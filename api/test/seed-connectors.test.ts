@@ -38,7 +38,14 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
 
   const result = await seedPublicConnectors(prisma)
 
-  assert.equal(result.seeded, 2)
+  assert.equal(result.seeded, 3)
+  const deepCrm = upserts.find((entry) => entry.create.name === 'deep-crm')
+  assert.ok(deepCrm)
+  assert.equal(deepCrm.create.authMethod, 'oauth2')
+  assert.equal(deepCrm.create.locked, false)
+  assert.deepEqual(deepCrm.create.defaultTransportConfig, {
+    transport: 'http', url: 'https://api.deepcrm.live/mcp',
+  })
   const crawl = upserts.find(
     (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
   )

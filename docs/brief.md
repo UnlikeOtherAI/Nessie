@@ -6,14 +6,14 @@
 
 ## Customer communication direction (2026-09-28)
 
-Communication (Comms) is the planned home for shared customer conversations,
+Clients is the planned home for shared customer conversations,
 channel accounts and numbers, staff/agent ownership, grounded automatic replies,
 knowledge learning and broadcasts, with a permanent doorway to the existing
 live Mailboxes surface. Customer records use the existing DeepCRM headless
 service or a selected external CRM such as HubSpot, through one customer UI;
 Nessie does not create a competing CRM store. Existing Tasks, agents, documents,
 dashboards and navigation remain the owning systems. The
-[Comms plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
+[Clients plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
 workflow, interface, integration boundaries and delivery gates. This is planned
 work, not a claim that the section or DeepCRM bridge has shipped.
 The revised menu is Inbox, Customers, Broadcasts, Mailboxes and Reports, with

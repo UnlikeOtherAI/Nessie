@@ -2,14 +2,20 @@
 
 Reviewed 28 September 2026 following the user's direction to remove navigation that explains the planning prompt instead of supporting real work.
 The baseline is the plan merged in PR #873 and its first interactive sketch.
-This review changes the proposed interface; it does not claim the Comms product has shipped.
+This review changes the proposed interface; it does not claim the Clients product has shipped.
+
+## Implementation direction after review
+
+The user subsequently requested implementation through parallel Sol agents and made the desktop structure explicit: resemble Respond.io closely while keeping the section menu in the same first column after the global rail as Channels, Admin and Projects.
+That direction supersedes this review's recommendation to collapse the menu when customer context opens. Keep the shared section menu persistent; use a context overlay or nested screen when all columns cannot fit.
+Inbox ownership and saved views belong in its contextual menu children; the queue owns search, sort and state/account filters. The historical review findings below remain the record of the earlier proposal, with the [interface](interface.md) and [implementation record](implementation.md) controlling current delivery.
 
 ## Audit findings and decisions
 
 | Finding in the first draft | Why it fails a person at work | Revised decision |
 | --- | --- | --- |
 | Nine menu items grouped under Work, Improve and Manage | Turns requested subsystems into a navigation taxonomy, with everyday and rare actions competing | Inbox, Customers, Broadcasts, Mailboxes and Reports; one footer Settings doorway |
-| Separate Knowledge and Automations applications inside Comms | Repeats existing Docs, Agent Designer and workflow homes | Saved replies in the composer, Sources on a reply, guide updates on a staff answer; setup reuses existing controls |
+| Separate Knowledge and Automations applications inside Clients | Repeats existing Docs, Agent Designer and workflow homes | Saved replies in the composer, Sources on a reply, guide updates on a staff answer; setup reuses existing controls |
 | Integration cards display Respond audit status and planned Nessie capabilities | Staff are made to read our migration/implementation notes to connect an account | Account state and concrete recovery actions only; complete catalog stays in research/delivery docs |
 | CRM authority and Change CRM mode foregrounded on customer pages | Configuration of the entire data system interrupts editing one customer's details | Administrator setup under Connected apps; a discreet source/edit link when useful |
 | Customer context hides the desktop queue while keeping the wide menu | Removes the next piece of work to preserve setup navigation | Collapse menu first, preserve queue and reader, adapt context at smaller widths |
@@ -41,7 +47,7 @@ Do not replace every label with a long natural-language explanation; concise con
 
 ## Navigation contract
 
-- Inbox is the default; returning to Comms restores the last useful view and draft.
+- Inbox is the default; returning to Clients restores the last useful view and draft.
 - Mailboxes remains permanently discoverable, preserving the original mailbox reachability requirement.
 - Search and New message are reachable from Inbox without entering setup.
 - A conversation exposes Reply, Internal note, Assign, Follow up and Resolve; agent takeover is beside the current response owner.
@@ -68,7 +74,7 @@ Test with staff after implementation; this review and a prototype are not a subs
 ## Independent review record
 
 Only sanitized planning documents were supplied; raw customer conversations, credentials and account exports were excluded.
-These are independent critiques of proposal text, not source-code tests or evidence that the proposed Comms features work.
+These are independent critiques of proposal text, not source-code tests or evidence that the proposed Clients features work.
 
 | Reviewer | Verified execution | Input and result |
 | --- | --- | --- |
@@ -84,7 +90,7 @@ The first failed Claude invocation was corrected before a model ran: the variadi
 
 ### Findings and dispositions
 
-The issues identify defects in the proposal or prototype, not observed failures in a shipped Comms product.
+The issues identify defects in the proposal or prototype, not observed failures in a shipped Clients product.
 Completing these planning corrections does not waive the implementation acceptance scenarios in Delivery.
 
 | Finding and issue | Disposition in this revision |
@@ -93,7 +99,7 @@ Completing these planning corrections does not waive the implementation acceptan
 | [Desktop context #877](https://github.com/UnlikeOtherAI/Nessie/issues/877) | Collapse section menu before queue; preserve the reader and draft while opening customer context. |
 | [Core journeys and drafts #878](https://github.com/UnlikeOtherAI/Nessie/issues/878) | Search, New message, attachments, handoff, follow-up, Resolve/next and isolated reply/note drafts take priority over setup demonstrations. |
 | [Reports #879](https://github.com/UnlikeOtherAI/Nessie/issues/879) | Defined comparisons and exact drill-through replace charts of overlapping Inbox counts. |
-| [Shared-mail send paths #881](https://github.com/UnlikeOtherAI/Nessie/issues/881) | Enrolled mail remains reachable through Mailboxes; sends enter Comms and every server path obeys its dispatch fence. External-client sends are reconciled within actual provider coverage. |
+| [Shared-mail send paths #881](https://github.com/UnlikeOtherAI/Nessie/issues/881) | Enrolled mail remains reachable through Mailboxes; sends enter Clients and every server path obeys its dispatch fence. External-client sends are reconciled within actual provider coverage. |
 | [Stable conversations and split routing #882](https://github.com/UnlikeOtherAI/Nessie/issues/882) | Conversation equals topic with a stable route. Ambiguity uses one monitored intake conversation, one obligation per message and explicit routing before automatic substantive replies. |
 | [Responder precedence #883](https://github.com/UnlikeOtherAI/Nessie/issues/883) | One effective responder; human ownership wins; explicit Resume auto replies revalidates authority and context. |
 | [Account cutover #884](https://github.com/UnlikeOtherAI/Nessie/issues/884) | Each sending account passes its required campaign parity before moving, not merely before final retirement. |
@@ -135,4 +141,4 @@ The kimix help path emitted a missing-rg error on the Mac because its wrapper's 
 [max #1](https://github.com/UnlikeOtherAI/max/issues/1) records that concrete defect. The subsequent bounded Kimi review completed successfully.
 
 Two inherited audit notes were also checked against current upstream source and filed separately: [Nessie #899](https://github.com/UnlikeOtherAI/Nessie/issues/899) covers Gmail's `message.created` events being filtered out by the arrival dispatcher, and [DeepCRM #2](https://github.com/UnlikeOtherAI/deepcrm.live/issues/2) covers its README still claiming no implementation despite the existing service code.
-These runtime/documentation fixes remain open alongside ChatterBox #8 and max #1; revising this Comms proposal does not fix them or establish a production incident.
+These runtime/documentation fixes remain open alongside ChatterBox #8 and max #1; revising this Clients proposal does not fix them or establish a production incident.
