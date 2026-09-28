@@ -24,6 +24,7 @@ export type NativeAttentionBadges = Partial<Record<TabKey, number>>
 type NativeTabRoute = {
   badge?: string
   key: string
+  preventsDefault?: boolean
   role?: 'search'
   title: string
 }

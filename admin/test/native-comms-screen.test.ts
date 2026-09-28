@@ -18,11 +18,13 @@ const comms: ScreenMessage = {
   title: 'Conversation',
 }
 
-test('older five-tab shell receives current Comms title, route and Back with a recognized section', () => {
+test('older five-tab shell receives current Clients title, route and Back with a recognized section', () => {
   const projected = nativeScreenForShell(comms, 'projects', undefined)
   assert.deepEqual(projected, { ...comms, section: 'projects' })
   assert.equal(isScreenMessage({ ...projected, type: 'nessie:screen' }), true)
-  assert.equal(isScreenMessage({ ...comms, type: 'nessie:screen' }), false)
+  // The current parser recognizes the new section; the projection is what
+  // keeps older installed shells on a section they already know.
+  assert.equal(isScreenMessage({ ...comms, type: 'nessie:screen' }), true)
 })
 
 test('a shell that advertises Comms accepts its actual section', () => {

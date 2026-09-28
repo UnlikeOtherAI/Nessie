@@ -82,6 +82,23 @@ test('nessie:screen updates the last-known screen and selects its section\'s tab
   assert.equal(state.index, TABS.findIndex((tab) => tab.key === 'knowledge'))
 })
 
+test('Comms reader selects its tab and retains native Back', () => {
+  const { input, state } = buildInput()
+  handleNativeShellMessage({
+    depth: 1,
+    hasBack: true,
+    path: '/comms/conversations/conversation_1',
+    screenType: 'detail',
+    section: 'comms',
+    title: 'Conversation',
+    type: 'nessie:screen',
+  }, input)
+
+  assert.equal(state.index, TABS.findIndex((tab) => tab.key === 'comms'))
+  assert.equal(state.lastKnownScreen.section, 'comms')
+  assert.equal(state.lastBackDepth, true)
+})
+
 test('hardware Back consumption follows nessie:screen.hasBack', () => {
   const { input, state } = buildInput()
 
