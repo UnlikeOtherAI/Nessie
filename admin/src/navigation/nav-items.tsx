@@ -129,7 +129,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'comms',
-    label: 'Comms',
+    label: 'Clients',
     to: '/comms',
     isActive: (pathname) => pathname.startsWith('/comms') || pathname.startsWith('/mail'),
     icon: CommsIcon,

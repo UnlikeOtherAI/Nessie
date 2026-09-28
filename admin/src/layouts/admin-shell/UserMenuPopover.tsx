@@ -119,7 +119,7 @@ export const UserMenuPopover = ({
         ) : null}
       </Link>
 
-      {/* Installed native shells with the original five tabs reach Comms here. */}
+      {/* Installed native shells with the original five tabs reach Clients here. */}
       <Link className="admin-account-menu-row" onClick={onClose} to="/comms">
         <MessageSquare aria-hidden="true" strokeWidth={2} />
         <span>{t('overhaul.comms')}</span>

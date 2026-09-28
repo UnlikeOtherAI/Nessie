@@ -160,12 +160,16 @@ const AuthenticatedAdminShellLayout = () => {
   const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp();
   const nativePhoneApp = useNativePhoneApp();
   const showPhoneTabRoot = phoneLayout && isPhoneTabRoot(shell.pathname);
+  const rootHasContextualList = phoneTabRootHasContextualList(shell.pathname);
+  // A contextual-list root is already the section menu. An outlet root such
+  // as Clients renders the work page, so its header menu still needs a drawer.
+  const phoneRootUsesListAsPage = showPhoneTabRoot && rootHasContextualList;
   // The callback, not `shell`: the shell object is rebuilt every render, so an
   // effect depending on it would close the drawer on every render.
   const closeMobileDrawer = shell.closeMobileDrawer;
   useEffect(() => {
-    if (showPhoneTabRoot) closeMobileDrawer();
-  }, [closeMobileDrawer, showPhoneTabRoot]);
+    if (phoneRootUsesListAsPage) closeMobileDrawer();
+  }, [closeMobileDrawer, phoneRootUsesListAsPage]);
 
   const isComposeRoute = shell.pathname === '/channels/new';
   // The web tab bar is only for mobile *web*; the native app draws its own
@@ -358,14 +362,13 @@ const AuthenticatedAdminShellLayout = () => {
   // Root content is the section's contextual list when one exists; /search
   // and /dashboards are full outlet pages with no secondary sidebar, so their
   // root page is the outlet itself rather than the channels fallback.
-  const rootHasContextualList = phoneTabRootHasContextualList(shell.pathname);
-  const phonePageContent = showPhoneTabRoot && rootHasContextualList
+  const phonePageContent = phoneRootUsesListAsPage
     ? rootListElement
     : mainContent;
 
   const contentRegion = phoneLayout ? (
     <>
-      {!showPhoneTabRoot ? (
+      {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
         </MobileNavDrawer>
