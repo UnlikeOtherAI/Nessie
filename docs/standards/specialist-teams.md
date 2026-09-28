@@ -76,7 +76,12 @@ explicit catalogue choice; a name alone is not evidence that it is cheapest.
 Ordinary agents discover their available roster with `agent_specialist_status`
 and assign work with `agent_specialist_delegate`. The runtime prompt explains
 these doors, temporary workers, parallel work, dependencies and review. The
-roster is an explicit read: private agent names and purposes are not silently
+shared `tool_catalog` agent-capability guide describes both operation groups;
+an agent loads the exact roster or assignment operation into its bounded
+provider snapshot before calling it. An inline temporary worker receives its
+own snapshot and cannot activate the durable assignment or further fan-out
+verbs. Catalog activation never grants a specialist access to a resource.
+The roster is an explicit read: private agent names and purposes are not silently
 injected into every shared-room reply. Returned roster nodes feed the ordinary
 agent disclosure scopes. A fresh coordinator turn can also inspect ongoing or
 undelivered work in the same conversation for the same requesting person;

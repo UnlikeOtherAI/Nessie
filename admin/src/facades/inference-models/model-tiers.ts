@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   EffectiveModelTiersSchema,
   ModelTiersSettingsSchema,
@@ -42,6 +42,7 @@ export {
 export const useEffectiveModelTiers = (agentId?: string) => {
   const apiClient = useApiClient()
   return useQuery<EffectiveModelTiers>({
+    placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(
       agentId
         ? `/api/inference/model-tiers?agentId=${encodeURIComponent(agentId)}`
@@ -74,6 +75,9 @@ export const useModelTierSettings = (
   const apiClient = useApiClient()
   return useQuery<ModelTiersSettings>({
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
+    // Organisation configuration, not private data; and each surface is
+    // remounted per scope, so a previous scope's ladder never stands in.
+    placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(settingsPath(scope, teamId), ModelTiersSettingsSchema),
     queryKey: inferenceModelKeys.modelTierSettings(scope, teamId),
   })

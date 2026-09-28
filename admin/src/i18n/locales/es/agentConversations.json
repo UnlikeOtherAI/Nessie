@@ -12,7 +12,9 @@
     "description": "Elige una conversación a la izquierda o inicia una nueva. Cada conversación conserva su propio contexto.",
     "descriptionTab": "Elige una conversación en la pestaña Conversaciones o inicia una nueva. Cada conversación conserva su propio contexto.",
     "descriptionFirst": "Inicia una conversación para empezar. Cada conversación conserva su propio contexto.",
-    "tryAsking": "Prueba a preguntar"
+    "tryAsking": "Prueba a preguntar",
+    "startWithLatest": "Empezar con la última conversación",
+    "startWithLatestFailed": "No se pudo guardar esta elección. Inténtalo de nuevo."
   },
   "panel": {
     "back": "Volver a la conversación",

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { mcpToolPolicyDefault } from '@nessie/schemas'
 import {
   findProtectedExplicitToolPolicyKeys,
   stripProtectedExplicitToolPolicy,
@@ -42,6 +43,7 @@ type RegistryPolicyEntry = {
   handlerKind: string
   id: string
   metadata: unknown
+  scopeKey?: string
   toolId: string
 }
 
@@ -54,7 +56,7 @@ export const registryEntryRequiresExplicitPolicy = (
   entry: RegistryPolicyEntry,
 ): boolean =>
   EXPLICIT_BUILTIN_IDS.has(entry.toolId)
-  || jsonRecord(entry.metadata).requiresExplicitGrant === true
+  || mcpToolPolicyDefault(entry.metadata, entry.scopeKey).allowMode
 
 /**
  * Builtins are authorized by their stable runtime id. Projected MCP tools are

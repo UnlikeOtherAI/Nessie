@@ -4,6 +4,7 @@ import test from 'node:test'
 import { getGoogleCapability, parseOrganizationId } from '@nessie/schemas'
 import { GmailDraftError } from '@nessie/team-admin'
 
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runCalendarEventsListTool } from './calendar-tools.js'
 import { runContactsSearchTool } from './gmail-organise-tools.js'
@@ -12,8 +13,10 @@ import { explainGoogleFailure } from './google-access.js'
 
 /**
  * A Google tool that meets a person with no usable Google connection must
- * answer with the in-chat card, never "Google request failed.". The read tools
- * run for real here, through the credential coordinator, over a fake Prisma.
+ * answer with the in-chat card, never "Google request failed.", and the card
+ * must be stamped with its owner's scope like the reply that follows it. The
+ * read tools run for real here, through the credential coordinator and the one
+ * stamped message write, over a fake Prisma.
  */
 
 const ORGANIZATION = '11111111-1111-4111-8111-111111111111'
@@ -23,6 +26,9 @@ const CHANNEL = '44444444-4444-4444-8444-444444444444'
 const THREAD = '55555555-5555-4555-8555-555555555555'
 const CARD_MESSAGE = '66666666-6666-4666-8666-666666666666'
 const CONNECTION = '77777777-7777-4777-8777-777777777777'
+const PROJECT = '88888888-8888-4888-8888-888888888888'
+const TEAM = '99999999-9999-4999-8999-999999999999'
+const OWNER_SCOPE = { scopeId: USER, scopeType: 'user' }
 
 type Connection = {
   disabledCapabilities: string[]
@@ -49,11 +55,49 @@ const withoutCredential = (connection: Connection) => ({
   provider: 'google',
 })
 
-const makeContext = (connections: Connection[]) => {
-  const consumed: Array<{ scopeId: string; scopeType: string }> = []
+/** Where the run replies: a shared project room, or the owner's own assistant DM. */
+const SHARED_ROOM = {
+  dmKey: null,
+  soleReaderUserId: null,
+  systemChannelType: null,
+  visibility: 'public',
+}
+const OWNERS_ASSISTANT_DM = {
+  dmKey: `pa:${ORGANIZATION}:${USER}`,
+  soleReaderUserId: USER,
+  systemChannelType: 'personal_assistant',
+  visibility: 'private',
+}
+
+const makeContext = (
+  connections: Connection[],
+  destination: typeof SHARED_ROOM | typeof OWNERS_ASSISTANT_DM = SHARED_ROOM,
+  { withRunContext = true } = {},
+) => {
+  const sink = createConsumedSourceSink()
   const cards: Array<{ content: unknown; metadata: unknown }> = []
-  const published: Array<{ data: Record<string, unknown>; event: string }> = []
+  const cardBasis: Array<{ messageId: string; scopeId: string; scopeType: string }> = []
+  const published: Array<{ data: Record<string, unknown>; event: string; scopes: unknown }> = []
+  // The message and its basis exist only inside the transaction, so a card
+  // written outside it, or stamped in a second write, fails here.
+  type CardRow = { content: string; metadata: unknown; role: string; threadId: string }
+  const transaction = {
+    message: {
+      create: async ({ data }: { data: CardRow }) => {
+        cards.push({ content: data.content, metadata: data.metadata })
+        return { ...data, createdAt: new Date(), id: CARD_MESSAGE }
+      },
+    },
+    messageBasisScope: {
+      createMany: async ({ data }: { data: Array<{ messageId: string; scopeId: string; scopeType: string }> }) => {
+        cardBasis.push(...data)
+        return { count: data.length }
+      },
+    },
+    runBasisScope: { createMany: async ({ data }: { data: unknown[] }) => ({ count: data.length }) },
+  }
   const prisma = {
+    $transaction: async <T>(work: (tx: typeof transaction) => Promise<T>) => work(transaction),
     commsConnection: {
       findMany: async () => connections,
       findUnique: async ({ where }: { where: { id: string } }) => {
@@ -61,16 +105,17 @@ const makeContext = (connections: Connection[]) => {
         return connection ? withoutCredential(connection) : null
       },
     },
-    message: {
-      create: async ({ data }: { data: { content: unknown; metadata: unknown } }) => {
-        cards.push({ content: data.content, metadata: data.metadata })
-        return { id: CARD_MESSAGE }
-      },
-    },
-    thread: {
-      findUnique: async () => ({ channel: { id: CHANNEL, systemChannelType: null } }),
-    },
   }
+  const channel = {
+    dmKey: destination.dmKey,
+    id: CHANNEL,
+    organizationId: ORGANIZATION,
+    projectId: PROJECT,
+    systemChannelType: destination.systemChannelType,
+    teamId: TEAM,
+    visibility: destination.visibility,
+  }
+  const run = { id: 'run-1', messageId: 'message-1', principalUserId: null, threadId: THREAD }
   const context = {
     agentId: AGENT,
     agentKind: 'personal_assistant',
@@ -80,19 +125,29 @@ const makeContext = (connections: Connection[]) => {
       tenant: { organizationId: parseOrganizationId(ORGANIZATION) },
     },
     channel: { id: CHANNEL, organizationId: parseOrganizationId(ORGANIZATION) },
-    consumedSources: {
-      add: (source: { scopeId: string; scopeType: string }) => consumed.push(source),
-    },
+    consumedSources: sink,
     prisma,
     realtimeTransport: {
-      publishWs: async (_scopes: unknown, input: { data: Record<string, unknown>; event: string }) => {
-        published.push({ data: input.data, event: input.event })
+      publishWs: async (scopes: unknown, input: { data: Record<string, unknown>; event: string }) => {
+        published.push({ data: input.data, event: input.event, scopes })
       },
     },
-    run: { id: 'run-1', messageId: 'message-1', threadId: THREAD },
+    run,
+    ...(withRunContext ? {
+      runContext: {
+        agent: { agentKind: 'personal_assistant', id: AGENT, systemSlug: null },
+        boundAgentIds: [AGENT],
+        channel,
+        consumedSources: sink,
+        emailMailboxId: null,
+        replyRootMessageId: null,
+        run,
+        soleReaderUserId: destination.soleReaderUserId,
+      },
+    } : {}),
     toolCallId: null,
   } as unknown as BuiltinToolRuntimeContext
-  return { cards, consumed, context, published }
+  return { cardBasis, cards, consumed: () => sink.list(), context, published }
 }
 
 // The coordinator resolves the worker's at-rest key ring before it reads
@@ -138,7 +193,7 @@ const READS_WITH_NO_CONNECTION = [
 
 for (const { capabilityId, read, words } of READS_WITH_NO_CONNECTION) {
   test(`a ${capabilityId} read with no Google account posts the connect card`, () => withAuthSecret(async () => {
-    const { cards, consumed, context, published } = makeContext([])
+    const { cardBasis, cards, consumed, context, published } = makeContext([])
 
     const message = await rejectionOf(read(context))
 
@@ -147,12 +202,12 @@ for (const { capabilityId, read, words } of READS_WITH_NO_CONNECTION) {
       content: words,
       metadata: { card: { kind: 'google_scope_request', capabilityId, remedy: 'connect' } },
     }])
-    assert.deepEqual(published.map(({ data, event }) => [event, data.messageId, data.contentPreview]), [
-      ['message.new', CARD_MESSAGE, words],
-    ])
-    // Nothing was read, but the reply that follows names the owner's missing
-    // account, so it is restricted to them like any other Google answer.
-    assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+    // Nothing was read, but the card names the owner's missing account, so in a
+    // shared room it and the reply after it are the owner's alone.
+    assert.deepEqual(consumed(), [OWNER_SCOPE])
+    assert.deepEqual(cardBasis, [{ ...OWNER_SCOPE, messageId: CARD_MESSAGE, organizationId: ORGANIZATION }])
+    const announced = published.map(({ data, event }) => [event, data.messageId, data.restricted, data.contentPreview])
+    assert.deepEqual(announced, [['message.new', CARD_MESSAGE, true, undefined]])
   }))
 }
 
@@ -168,7 +223,7 @@ test('a connection whose credential row is gone asks to connect again', () => wi
 }))
 
 test('an account without the scope is still asked for the permission', () => withAuthSecret(async () => {
-  const { cards, consumed, context } = makeContext([connectionWith([])])
+  const { cardBasis, cards, consumed, context } = makeContext([connectionWith([])])
 
   const message = await rejectionOf(runGmailSearchTool(context, {}))
 
@@ -180,7 +235,32 @@ test('an account without the scope is still asked for the permission', () => wit
   assert.deepEqual(cards.map(({ metadata }) => metadata), [
     { card: { kind: 'google_scope_request', capabilityId: 'gmail.read', remedy: 'grant' } },
   ])
-  assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+  assert.deepEqual(consumed(), [OWNER_SCOPE])
+  assert.deepEqual(cardBasis.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), [OWNER_SCOPE])
+}))
+
+test('in the owner\'s own assistant DM the card restricts nothing', () => withAuthSecret(async () => {
+  const { cardBasis, cards, context, published } = makeContext([], OWNERS_ASSISTANT_DM)
+
+  await rejectionOf(runGmailSearchTool(context, {}))
+
+  assert.equal(cards.length, 1)
+  assert.deepEqual(cardBasis, [])
+  assert.deepEqual(published.map(({ data, scopes }) => [data.restricted, data.contentPreview, scopes]), [[
+    undefined,
+    'Connect your Google account so I can read your email.',
+    [{ channelId: CHANNEL, kind: 'channel' }],
+  ]])
+}))
+
+test('without the run context no card is written, and the words say where to go', () => withAuthSecret(async () => {
+  const { cards, context, published } = makeContext([], SHARED_ROOM, { withRunContext: false })
+
+  const message = await rejectionOf(runGmailSearchTool(context, {}))
+
+  assert.equal(message, 'Connect your Google account so I can read your email. Open /settings/google to connect it.')
+  assert.deepEqual(cards, [])
+  assert.deepEqual(published, [])
 }))
 
 test('a draft with no Google account asks to connect, like a read', async () => {

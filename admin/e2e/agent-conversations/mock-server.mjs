@@ -26,6 +26,8 @@ export const START_PHRASE = 'start a conversation with'
  * matches it.
  */
 const FOLLOW_UP_REVIEW_MARKER = '[nessie.follow_up_review.v1]\n'
+/** How the short-title job opens its system message (`worker/src/control/conversation-title.ts`). */
+const CONVERSATION_TITLE_MARKER = '[nessie.conversation_title.v1]'
 /** The check's strict JSON: this answer is finished, nothing to continue. */
 const FOLLOW_UP_REVIEW_DONE = JSON.stringify({
   needsFollowUp: false,
@@ -69,6 +71,14 @@ const decide = (body, plan) => {
   const system = messages.filter((message) => message.role === 'system').map(textOf).join('\n')
   const user = textOf(lastOfRole(messages, 'user'))
   const hasTools = Array.isArray(body.tools) && body.tools.length > 0
+
+  if (!hasTools && system.startsWith(CONVERSATION_TITLE_MARKER)) {
+    // Keyed on the suite's own first messages. Any other gets no title, so its
+    // interim one stands, which is what every other case here reads.
+    const title = plan.conversationTitles?.[user]
+    plan.titleCalls = (plan.titleCalls ?? 0) + 1
+    return { latencyMs: 0, text: JSON.stringify(title ? { title } : {}) }
+  }
 
   if (!hasTools && system.startsWith('[nessie.agent_home_suggestions.v1]')) {
     plan.suggestionCalls = (plan.suggestionCalls ?? 0) + 1
@@ -165,6 +175,7 @@ const streamCompletion = async (response, model, turn, completionId) => {
  * @param plan.targetAgentName  The agent `agent_conversation_start` is told to open with.
  * @param plan.conversationTitle Title the scripted tool call asks for.
  * @param plan.echoLatencyMs    Delay before an echo answers, so a run can be photographed running.
+ * @param plan.conversationTitles Short title per exact first message; any other message gets none.
  */
 export const startMockModelServer = async (plan) => {
   const model = 'mock-model'

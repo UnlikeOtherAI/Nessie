@@ -6,6 +6,7 @@ export const useNavLabel = (): ((id: NavSectionId) => string) => {
   const { t } = useTranslation('shell')
   const labels: Record<NavSectionId, string> = {
     channels: t('navigation.channels'),
+    comms: t('navigation.comms'),
     projects: t('navigation.projects'),
     knowledge: t('navigation.knowledge'),
     admin: t('navigation.admin'),

@@ -23,6 +23,12 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
 `phone-navigation.ts` is a thin adapter over them, so the stack, the ledger,
 `resolveBack()`, the Back doorway and the native bridge all read one table.
 
+On a phone, a `contextualList` root shows its section menu as the root page and
+has no duplicate drawer. A root whose outlet is the work page, such as Clients
+Inbox at `/comms`, keeps the shared menu drawer mounted for its header doorway.
+The drawer also remains available on detail screens; arriving at an outlet
+root must not make its menu button inert.
+
 - **It is total.** There is no catch-all row and no fallback classification.
   `admin/test/navigation-surfaces-total.test.ts` and
   `scripts/lint-navigation-surfaces.mjs` (in the root `lint` chain) both read

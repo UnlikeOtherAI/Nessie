@@ -12,7 +12,9 @@
     "description": "Wähle links eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
     "descriptionTab": "Wähle unter „Unterhaltungen“ eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
     "descriptionFirst": "Beginne eine Unterhaltung, um loszulegen. Jede Unterhaltung behält ihren eigenen Kontext.",
-    "tryAsking": "Frag zum Beispiel"
+    "tryAsking": "Frag zum Beispiel",
+    "startWithLatest": "Mit der letzten Unterhaltung beginnen",
+    "startWithLatestFailed": "Diese Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
   },
   "panel": {
     "back": "Zurück zur Unterhaltung",

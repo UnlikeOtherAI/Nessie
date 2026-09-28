@@ -15,14 +15,16 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
   const registry = LOCALES.map((locale, index) =>
-    `import locale${index} from './locales/${locale}/accountMenu.json'\n`).join('')
+    `import locale${index} from './locales/${locale}/catalog'\n`).join('')
     + 'export const catalogs = {\n'
-    + LOCALES.map((locale, index) => `  '${locale}': {\n    accountMenu: locale${index},\n  },\n`).join('')
+    + LOCALES.map((locale, index) => `  '${locale}': locale${index},\n`).join('')
     + '}\n';
   await writeFile(join(i18n, 'catalogs.ts'), registry);
   await writeFile(join(sourceRoot, 'page.tsx'), source);
   for (const locale of LOCALES) {
     await mkdir(join(i18n, 'locales', locale), { recursive: true });
+    await writeFile(join(i18n, 'locales', locale, 'catalog.ts'),
+      "import accountMenu from './accountMenu.json'\nexport default {\n  accountMenu,\n}\n");
     const values = catalogs[locale] ?? catalogs.default ?? { greeting: 'Hello {{name}}' };
     await writeFile(join(i18n, 'locales', locale, 'accountMenu.json'), JSON.stringify(values));
   }
@@ -87,14 +89,20 @@ test('reports incomplete catalogs, namespace registration drift, and missing sou
 
 test('rejects missing or wrongly wired runtime locale catalogs', async (t) => {
   const paths = await fixture(t);
-  const path = join(paths.i18n, 'catalogs.ts');
-  const registry = await readFile(path, 'utf8');
-  await writeFile(path, registry
-    .replace("    accountMenu: locale2,", "    accountMenu: locale0,")
-    .replace("    accountMenu: locale4,", ''));
+  const path = join(paths.i18n, 'locales/cs/catalog.ts');
+  await writeFile(path, (await readFile(path, 'utf8')).replace('  accountMenu,', '  accountMenu: wrongLocale,'));
+  await rm(join(paths.i18n, 'locales/fr/catalog.ts'));
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('cs/accountMenu maps locale0 instead of locale2')));
-  assert.ok(errors.some((error) => error.includes('fr/accountMenu')));
+  assert.ok(errors.some((error) => error.includes('cs/accountMenu maps wrongLocale instead of accountMenu')));
+  assert.ok(errors.some((error) => error.includes('locales/fr/catalog.ts: runtime catalog registry is missing')));
+});
+
+test('rejects an aggregate that maps one locale to another locale registry', async (t) => {
+  const paths = await fixture(t);
+  const path = join(paths.i18n, 'catalogs.ts');
+  await writeFile(path, (await readFile(path, 'utf8')).replace("'cs': locale2", "'cs': locale0"));
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('missing runtime catalog map for cs')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {
