@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { createConsumedSourceSink } from './execute/disclosure-basis.js'
+import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 /** In-memory write boundary: no inference, private reads or global polling. */
 export const temporaryWorkerFixture = () => {

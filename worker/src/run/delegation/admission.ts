@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
+import { cancelAgentDelegations } from '@nessie/team-admin'
 import { revalidateSpecialist } from './dispatch.js'
 import { assertDelegationLineageReadable, delegationActor, delegationLineage, lockDelegationJob } from './records.js'
 import { assertDelegationBudget } from './budget.js'
@@ -30,8 +31,11 @@ export const admitDelegationRun = async (
         delegationRootRunId: parent.delegationRootRunId, delegationInvocationId: parent.delegationInvocationId,
         delegationDepth: parent.delegationDepth,
       } })
-      if (parent.delegationInvocationId) await tx.agentDelegation.update({
-        where: { id: parent.delegationInvocationId }, data: {
+      if (parent.delegationInvocationId) await tx.agentDelegation.updateMany({
+        where: {
+          id: parent.delegationInvocationId, targetRunId: parent.id,
+          status: { in: ['queued', 'working', 'awaiting_input'] },
+        }, data: {
         targetRunId: runId, status: 'working',
       } })
       return inherited
@@ -40,18 +44,28 @@ export const admitDelegationRun = async (
   if (!run.delegationRootRunId) return true
   try {
     await assertDelegationBudget(prisma, runId)
+    const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
+      ? { id: run.delegationInvocationId }
+      : { rootRunId: run.delegationRootRunId }, orderBy: { createdAt: 'asc' } })
     if (run.delegationInvocationId) {
-      const record = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: run.delegationInvocationId } })
-      if (record.status === 'cancelled' || record.targetRunId !== runId || record.targetAgentId !== run.agentId) {
+      if (source.status === 'cancelled' || source.targetRunId !== runId || source.targetAgentId !== run.agentId) {
         throw new Error('This assignment was cancelled or superseded.')
       }
-      await revalidateSpecialist(prisma, record)
-      await assertDelegationLineageReadable(prisma, record, delegationLineage(record))
+      await revalidateSpecialist(prisma, source)
+      await assertDelegationLineageReadable(prisma, source, delegationLineage(source))
+    }
+    // Dependency and fan-in messages carry a larger union than the initial
+    // assignment. Recheck those exact persisted bytes immediately before core
+    // loading/inference, including coordinator continuations with no invocation.
+    if (run.triggerMessageId) {
+      const trigger = await prisma.message.findUniqueOrThrow({
+        where: { id: run.triggerMessageId }, include: { basisScopes: true, disclosureSources: true },
+      })
+      await assertDelegationLineageReadable(prisma, source, {
+        basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
+      })
     }
     if (payload && run.id !== run.delegationRootRunId) {
-      const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
-        ? { id: run.delegationInvocationId }
-        : { rootRunId: run.delegationRootRunId }, orderBy: { createdAt: 'asc' } })
       const thread = await prisma.thread.findUniqueOrThrow({ where: { id: run.threadId }, include: { channel: true } })
       const actor = delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
         agentId: run.agentId, channelId: thread.channelId, organizationId: source.organizationId,
@@ -75,6 +89,10 @@ export const admitDelegationRun = async (
     }
     return true
   } catch {
+    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: run.agentId }, select: { organizationId: true } })
+    await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
+      organizationId: agent.organizationId, cancelledByUserId: null, runId,
+    }))
     await prisma.run.updateMany({ where: { id: runId, status: { in: ['pending', 'running'] } }, data: {
       status: 'cancelled', cancelRequestedAt: new Date(), finishedAt: new Date(),
     } })
