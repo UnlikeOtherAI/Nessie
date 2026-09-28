@@ -220,6 +220,40 @@ databaseTest('enrolled mail rejects legacy send and stale stream fences before S
       (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
       'a granted responder cannot bypass another person’s assignment',
     )
+    await prisma.commsConversation.update({
+      where: { id: conversationId }, data: { assignedUserId: memberId },
+    })
+    await assert.rejects(
+      sendConnectedMailboxMail(
+        prisma, { organizationId, userId: memberId }, mailboxId, mail, deps,
+        { conversationId, streamId, sendFenceRevision: 1,
+          authorizeCurrentActor: async () => {
+            await prisma.commsEndpoint.update({
+              where: { id: endpointId }, data: { status: 'disconnected' },
+            })
+            return true
+          } },
+      ),
+      (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
+      'account disable during live authorization is checked after the await',
+    )
+    await prisma.commsEndpoint.update({
+      where: { id: endpointId }, data: { status: 'active' },
+    })
+    await assert.rejects(
+      sendConnectedMailboxMail(
+        prisma, { organizationId, userId: memberId }, mailboxId, mail, deps,
+        { conversationId, streamId, sendFenceRevision: 1,
+          authorizeCurrentActor: async () => {
+            await prisma.commsEndpointGrant.delete({
+              where: { endpointId_userId: { endpointId, userId: memberId } },
+            })
+            return true
+          } },
+      ),
+      (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
+      'grant revoke during live authorization is checked after the await',
+    )
     assert.equal(await prisma.mailboxSendAction.count({
       where: { connectionId: mailboxId },
     }), 0, 'no SMTP action is created for a stale fence')
