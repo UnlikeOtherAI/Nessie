@@ -79,7 +79,7 @@ export const CommsCrmSettingsPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         backLabel={t('settings.back')}
-        onBack={() => void navigate('/comms/settings')}
+        onBack={() => void navigate('/comms/accounts')}
         title={t('settings.title')}
         subtitle={t('settings.subtitle')}
       />

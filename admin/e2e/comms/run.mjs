@@ -127,6 +127,12 @@ const run = async () => {
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
+    // The wide layout renders the page's own Back, so it must land on the
+    // parent the navigation registry names, not an address with no route.
+    await page.getByRole('button', { name: 'Back to Clients settings' }).click()
+    await page.waitForURL('**/comms/accounts')
+    await page.getByRole('heading', { level: 1, name: 'Channels' }).waitFor()
+    await shot(page, 'crm-settings-back-desktop')
     assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
     assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
     await context.close()
