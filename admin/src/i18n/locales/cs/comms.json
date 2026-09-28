@@ -1,0 +1,63 @@
+{
+  "navigation": {
+    "section": "Komunikace",
+    "inbox": "Doručené",
+    "mailboxes": "Poštovní schránky"
+  },
+  "sync": {
+    "action": "Synchronizovat",
+    "running": "Synchronizace…",
+    "error": "Účet se nepodařilo synchronizovat."
+  },
+  "views": {
+    "label": "Doručené",
+    "mine": "Moje",
+    "unassigned": "Nepřiřazené",
+    "all": "Vše"
+  },
+  "search": {
+    "label": "Hledat",
+    "placeholder": "Hledat konverzace",
+    "action": "Hledat"
+  },
+  "filters": {
+    "state": "Stav",
+    "endpoint": "Účet",
+    "allStates": "Všechny stavy",
+    "allAccounts": "Všechny účty"
+  },
+  "states": {
+    "needs_reply": "Čeká na odpověď",
+    "waiting_on_customer": "Čeká se na zákazníka",
+    "snoozed": "Odloženo",
+    "resolved": "Vyřešeno",
+    "closed": "Uzavřeno"
+  },
+  "queue": {
+    "empty": "Tomuto zobrazení neodpovídají žádné konverzace.",
+    "error": "Konverzace se nepodařilo načíst.",
+    "loading": "Načítání konverzací…",
+    "unknownCustomer": "Neznámý zákazník",
+    "accountUnavailable": "Účet není dostupný",
+    "selectConversation": "Vyberte konverzaci"
+  },
+  "reader": {
+    "title": "Konverzace",
+    "error": "Konverzaci se nepodařilo načíst.",
+    "loading": "Načítání konverzace…",
+    "claim": "Převzít",
+    "assignee": "Přiřazeno",
+    "unassigned": "Nepřiřazeno",
+    "state": "Stav",
+    "actionError": "Změnu se nepodařilo uložit. Obnovte stránku a zkuste to znovu.",
+    "noMessages": "Zatím žádné zprávy.",
+    "internalNote": "Interní poznámka",
+    "notePlaceholder": "Napište poznámku pro tým",
+    "addNote": "Přidat poznámku"
+  },
+  "messages": {
+    "inbound": "Zákazník",
+    "outbound": "Odpověď",
+    "note": "Interní poznámka"
+  }
+}

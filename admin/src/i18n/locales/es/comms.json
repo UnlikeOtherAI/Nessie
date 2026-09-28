@@ -1,0 +1,63 @@
+{
+  "navigation": {
+    "section": "Comunicación",
+    "inbox": "Bandeja de entrada",
+    "mailboxes": "Buzones"
+  },
+  "sync": {
+    "action": "Sincronizar",
+    "running": "Sincronizando…",
+    "error": "No se pudo sincronizar esta cuenta."
+  },
+  "views": {
+    "label": "Bandeja de entrada",
+    "mine": "Mías",
+    "unassigned": "Sin asignar",
+    "all": "Todas"
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscar conversaciones",
+    "action": "Buscar"
+  },
+  "filters": {
+    "state": "Estado",
+    "endpoint": "Cuenta",
+    "allStates": "Todos los estados",
+    "allAccounts": "Todas las cuentas"
+  },
+  "states": {
+    "needs_reply": "Necesita respuesta",
+    "waiting_on_customer": "Esperando al cliente",
+    "snoozed": "Pospuesta",
+    "resolved": "Resuelta",
+    "closed": "Cerrada"
+  },
+  "queue": {
+    "empty": "No hay conversaciones para esta vista.",
+    "error": "No se pudieron cargar las conversaciones.",
+    "loading": "Cargando conversaciones…",
+    "unknownCustomer": "Cliente desconocido",
+    "accountUnavailable": "Cuenta no disponible",
+    "selectConversation": "Selecciona una conversación"
+  },
+  "reader": {
+    "title": "Conversación",
+    "error": "No se pudo cargar la conversación.",
+    "loading": "Cargando conversación…",
+    "claim": "Tomar",
+    "assignee": "Asignado a",
+    "unassigned": "Sin asignar",
+    "state": "Estado",
+    "actionError": "No se pudo guardar el cambio. Actualiza e inténtalo de nuevo.",
+    "noMessages": "Aún no hay mensajes.",
+    "internalNote": "Nota interna",
+    "notePlaceholder": "Escribe una nota para el equipo",
+    "addNote": "Añadir nota"
+  },
+  "messages": {
+    "inbound": "Cliente",
+    "outbound": "Respuesta",
+    "note": "Nota interna"
+  }
+}

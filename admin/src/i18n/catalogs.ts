@@ -25,32 +25,29 @@ import frWorkflows from './locales/fr/workflows.json'
 import itWorkflows from './locales/it/workflows.json'
 import esWorkflows from './locales/es/workflows.json'
 import enGBMailConnections from './locales/en-GB/mailConnections.json'
+import enGBComms from './locales/en-GB/comms.json'; import enUSComms from './locales/en-US/comms.json'
+import csComms from './locales/cs/comms.json'; import deComms from './locales/de/comms.json'
+import frComms from './locales/fr/comms.json'; import itComms from './locales/it/comms.json'
+import esComms from './locales/es/comms.json'
 import enUSMailConnections from './locales/en-US/mailConnections.json'
 import csMailConnections from './locales/cs/mailConnections.json'
 import deMailConnections from './locales/de/mailConnections.json'
 import frMailConnections from './locales/fr/mailConnections.json'
 import itMailConnections from './locales/it/mailConnections.json'
 import esMailConnections from './locales/es/mailConnections.json'
-import enGBApps from './locales/en-GB/apps.json'
-import enGBBrowserCloud from './locales/en-GB/browserCloud.json'
+import enGBApps from './locales/en-GB/apps.json'; import enGBBrowserCloud from './locales/en-GB/browserCloud.json'
 import enGBWorkflowTools from './locales/en-GB/workflowTools.json'
-import enUSApps from './locales/en-US/apps.json'
-import enUSBrowserCloud from './locales/en-US/browserCloud.json'
+import enUSApps from './locales/en-US/apps.json'; import enUSBrowserCloud from './locales/en-US/browserCloud.json'
 import enUSWorkflowTools from './locales/en-US/workflowTools.json'
-import csApps from './locales/cs/apps.json'
-import csBrowserCloud from './locales/cs/browserCloud.json'
+import csApps from './locales/cs/apps.json'; import csBrowserCloud from './locales/cs/browserCloud.json'
 import csWorkflowTools from './locales/cs/workflowTools.json'
-import deApps from './locales/de/apps.json'
-import deBrowserCloud from './locales/de/browserCloud.json'
+import deApps from './locales/de/apps.json'; import deBrowserCloud from './locales/de/browserCloud.json'
 import deWorkflowTools from './locales/de/workflowTools.json'
-import frApps from './locales/fr/apps.json'
-import frBrowserCloud from './locales/fr/browserCloud.json'
+import frApps from './locales/fr/apps.json'; import frBrowserCloud from './locales/fr/browserCloud.json'
 import frWorkflowTools from './locales/fr/workflowTools.json'
-import itApps from './locales/it/apps.json'
-import itBrowserCloud from './locales/it/browserCloud.json'
+import itApps from './locales/it/apps.json'; import itBrowserCloud from './locales/it/browserCloud.json'
 import itWorkflowTools from './locales/it/workflowTools.json'
-import esApps from './locales/es/apps.json'
-import esBrowserCloud from './locales/es/browserCloud.json'
+import esApps from './locales/es/apps.json'; import esBrowserCloud from './locales/es/browserCloud.json'
 import esWorkflowTools from './locales/es/workflowTools.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
@@ -238,7 +235,6 @@ import frSpecialistTeams from './locales/fr/specialistTeams.json'
 import itSpecialistTeams from './locales/it/specialistTeams.json'
 import esSpecialistTeams from './locales/es/specialistTeams.json'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
-
 export const catalogs = {
   'en-GB': {
     accountMenu: enGBAccountMenu,
@@ -265,6 +261,7 @@ export const catalogs = {
     billing: enGBBilling,
     triggers: enGBTriggers,
     mailConnections: enGBMailConnections,
+    comms: enGBComms,
     workflows: enGBWorkflows,
     taskSets: enGBTaskSets,
     apps: enGBApps,
@@ -301,6 +298,7 @@ export const catalogs = {
     billing: enUSBilling,
     triggers: enUSTriggers,
     mailConnections: enUSMailConnections,
+    comms: enUSComms,
     workflows: enUSWorkflows,
     taskSets: enUSTaskSets,
     apps: enUSApps,
@@ -337,6 +335,7 @@ export const catalogs = {
     billing: csBilling,
     triggers: csTriggers,
     mailConnections: csMailConnections,
+    comms: csComms,
     workflows: csWorkflows,
     taskSets: csTaskSets,
     apps: csApps,
@@ -373,6 +372,7 @@ export const catalogs = {
     billing: deBilling,
     triggers: deTriggers,
     mailConnections: deMailConnections,
+    comms: deComms,
     workflows: deWorkflows,
     taskSets: deTaskSets,
     apps: deApps,
@@ -409,6 +409,7 @@ export const catalogs = {
     billing: frBilling,
     triggers: frTriggers,
     mailConnections: frMailConnections,
+    comms: frComms,
     workflows: frWorkflows,
     taskSets: frTaskSets,
     apps: frApps,
@@ -445,6 +446,7 @@ export const catalogs = {
     billing: itBilling,
     triggers: itTriggers,
     mailConnections: itMailConnections,
+    comms: itComms,
     workflows: itWorkflows,
     taskSets: itTaskSets,
     apps: itApps,
@@ -481,6 +483,7 @@ export const catalogs = {
     billing: esBilling,
     triggers: esTriggers,
     mailConnections: esMailConnections,
+    comms: esComms,
     workflows: esWorkflows,
     taskSets: esTaskSets,
     apps: esApps,
