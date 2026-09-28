@@ -864,16 +864,21 @@ the sync path does not use but the existing triggers' semantics assume.
 Register it when a config arm for the narrowing and the personal-mailbox
 hooks exist — a later change, and not trivially safe now.
 
-**Open questions only the user can answer:**
+**Decided (28 September 2026), superseding the text above where they differ:**
 
-- May an organisation owner who does not manage a Clients endpoint install
-  its responding agent through the Triggers page? This contract says no (the
-  install hook refuses on `endpointId`); "owners may always" is one line.
-- Should the reply caps (8/hour, 30/day) become trigger config with ceilings,
-  like `wakesPerTicket`? Left as constants here.
-- Instagram comment webhooks: the app-level `comments` subscription on the
-  `instagram` object must be confirmed on the live app before W4C's intake is
-  taken as delivered; W4C's PR states what it verified.
-- Comments on Instagram: `hide` is offered for Instagram as it is for
-  Facebook; if the live app's review scope excludes it, W4C drops the
-  Instagram arm and says so.
+- **An organisation owner or admin may install an endpoint's responding
+  agent and comment agent** without a `manager` grant on it — they can already
+  connect and disconnect channels, and refusing them the agent is a detour,
+  not a safeguard. The Clients and comment install hooks' `authorize` admits
+  an endpoint manager **or** an organisation owner/admin; the fire-time
+  recheck asks the same of `installedByUserId`; the endpoint picker in the
+  admin lists every endpoint the viewer manages or, for an owner/admin, every
+  endpoint of the organisation.
+- **The reply caps stay constants** (`CLIENTS_AGENT_REPLY_CAPS`); they are not
+  trigger config in this change.
+- **Instagram comment webhooks**: the orchestrator confirms the app-level
+  `comments` subscription on the live Meta app when it configures the
+  webhooks after deploy; W4C builds and tests the Instagram arm against
+  fixtures and says so.
+- **Instagram `hide` stays**: `instagram_manage_comments` is granted on the
+  live app.
