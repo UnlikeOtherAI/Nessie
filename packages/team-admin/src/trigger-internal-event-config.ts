@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import {
   internalEventByName,
   internalEventConfigArm,
@@ -231,10 +231,12 @@ export const mergeInternalEventConfigPatch = (
  * Why a stored internal-event trigger may not be switched back on, or null
  * when it may: its stored config resolved exactly as a create would, the
  * resumer in the author's place — the scope still there, the person still
- * admitted, and no other trigger live on an exclusive scope.
+ * admitted, and no other trigger live on an exclusive scope. Called inside
+ * the transaction that switches it on, so the scope's lock is held to its
+ * commit.
  */
 export const internalEventTriggerResumeRefusal = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
+  tx: Prisma.TransactionClient,
   trigger: {
     id: string
     agent: { id: string; name: string; organizationId: string | null } | null
@@ -247,19 +249,17 @@ export const internalEventTriggerResumeRefusal = async (
 ): Promise<string | null> => {
   const agent = trigger.agent
   if (!agent?.organizationId) return 'This trigger\'s agent is gone, so it cannot be resumed.'
-  const resolve = (tx: Prisma.TransactionClient) => resolveInternalEventTrigger(tx, {
-    agent: { id: agent.id, name: agent.name, organizationId: agent.organizationId! },
-    author: resumer,
-    config: internalEventConfigAsInput(trigger.config),
-    excludeTriggerId: trigger.id,
-    ...(trigger.eventName && trigger.scopeRef
-      ? { existing: { eventName: trigger.eventName, scopeRef: trigger.scopeRef } }
-      : {}),
-    targetChannelId: trigger.targetChannelId,
-  })
   try {
-    if ('$transaction' in prisma) await prisma.$transaction(resolve)
-    else await resolve(prisma)
+    await resolveInternalEventTrigger(tx, {
+      agent: { id: agent.id, name: agent.name, organizationId: agent.organizationId },
+      author: resumer,
+      config: internalEventConfigAsInput(trigger.config),
+      excludeTriggerId: trigger.id,
+      ...(trigger.eventName && trigger.scopeRef
+        ? { existing: { eventName: trigger.eventName, scopeRef: trigger.scopeRef } }
+        : {}),
+      targetChannelId: trigger.targetChannelId,
+    })
     return null
   } catch (error) {
     if (!(error instanceof TriggerConfigRefusalError)) throw error

@@ -4,6 +4,7 @@ import {
   extractTriggerLaunchOrigin,
   isJsonRecord,
 } from '@nessie/runtime'
+import { InternalEventScopeKindSchema } from '@nessie/schemas'
 import {
   acquireAgentTodoAgentLock,
   buildAgentVisibilityWhere,
@@ -13,6 +14,10 @@ import {
   documentTriggerResumeRefusal,
   endTicketWorkForTrigger,
   getAgentTrigger,
+  internalEventOneLiveRefusal,
+  internalEventScopePath,
+  internalEventTriggerResumeRefusal,
+  isInternalEventOneLiveViolation,
   listAgentTriggers,
   personalAssistantTriggerAuthorWhere,
   ticketTriggerResumeRefusal,
@@ -338,10 +343,13 @@ export const resumeAgentTrigger = async (
       agent: { select: { agentKind: true, id: true, name: true, organizationId: true } },
       config: true,
       enabled: true,
+      eventName: true,
       healthReason: true,
       healthRevision: true,
       id: true,
       scopeBoardId: true,
+      scopeKind: true,
+      scopeRef: true,
       status: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -353,10 +361,11 @@ export const resumeAgentTrigger = async (
   const triggerId = existing.id
 
   const needsRearm = SCHEDULER_TRIGGER_TYPES.includes(existing.type as AgentTriggerType)
-  // A ticket or document trigger has no fixed thread and no launch identity:
-  // its own resume check below resolves its whole stored config instead, so
-  // one that stopped on a health failure can be resumed once it is repaired.
+  // A ticket, document or internal event trigger has no launch identity: its
+  // own resume check below resolves its whole stored config instead, so one
+  // that stopped on a health failure can be resumed once it is repaired.
   const resolvedOnResume = existing.type === 'ticket_changed' || existing.type === 'document_changed'
+    || existing.eventName !== null
   if ((existing.status === 'error' || needsRearm) && !resolvedOnResume) {
     await assertTriggerCanResume(prisma, {
       agent: existing.agent,
@@ -388,6 +397,15 @@ export const resumeAgentTrigger = async (
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    // An internal event's trigger resolves as a create would, the resumer in
+    // the author's place, under its scope's lock: the scope still there, the
+    // person still admitted, and no other trigger live on an exclusive scope
+    // (docs/standards/internal-events.md). The resumer becomes the person
+    // whose standing its recheck asks.
+    if (existing.eventName) {
+      const refusal = await internalEventTriggerResumeRefusal(tx, existing, resumer)
+      if (refusal) throw new TriggerResumeError(refusal)
+    }
     // Switching a ticket trigger back on resolves its stored config exactly
     // as a create would: its channel still public and the agent in it, its
     // instructions written, and no other enabled trigger holding its column
@@ -418,6 +436,9 @@ export const resumeAgentTrigger = async (
         enabled: true,
         healthDetail: null,
         healthReason: null,
+        ...(existing.eventName && resumer
+          ? { config: { ...configRecord, installedByUserId: resumer.userId } as Prisma.InputJsonValue }
+          : {}),
         ...(needsRearm ? { nextRunAt: rearmed } : {}),
         schedulerClaimedAt: null,
         schedulerClaimId: null,
@@ -449,6 +470,17 @@ export const resumeAgentTrigger = async (
     await tx.runThreadPendingMessage.deleteMany({ where: { triggerId } })
 
     return tx.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
+  }).catch(async (error: unknown) => {
+    // The one-live index refused the switch-on: a race the check above lost,
+    // answered in its words, naming the trigger that holds the scope.
+    const scopeKind = InternalEventScopeKindSchema.safeParse(existing.scopeKind)
+    if (existing.eventName && existing.scopeRef && scopeKind.success && isInternalEventOneLiveViolation(error)) {
+      const refusal = await internalEventOneLiveRefusal(prisma, {
+        eventName: existing.eventName, scopeKind: scopeKind.data, scopeRef: existing.scopeRef,
+      }, internalEventScopePath(existing.eventName), triggerId)
+      throw new TriggerResumeError(`Edit this trigger before resuming it — ${refusal.message}.`)
+    }
+    throw error
   })
   return updated ? mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE) : null
 }
