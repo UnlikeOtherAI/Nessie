@@ -537,6 +537,12 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   chrome tracks the screen. New
   shells accept `comms` directly and select the Clients tab. The native badge
   stays zero until the admin publishes an authorized Clients count.
+  On iPhone the native UIKit controller may put the later destinations in its
+  **More** tab when six items exceed its direct-tab limit. This is the accepted
+  overflow behavior: Clients remains the second direct destination, and an
+  item chosen from More must still open its own section through the same tab
+  ledger, preserving its route and Back state. The iPad keeps its separate
+  native top-row presentation of the same destinations.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,
