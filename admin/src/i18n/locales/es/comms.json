@@ -86,14 +86,13 @@
   "search": {
     "label": "Buscar",
     "placeholder": "Buscar conversaciones",
-    "action": "Buscar"
+    "close": "Cerrar la búsqueda"
   },
   "filters": {
     "state": "Estado",
-    "endpoint": "Cuenta",
     "allStates": "Todos los estados",
-    "allAccounts": "Todas las cuentas",
-    "open": "Abiertas"
+    "open": "Abiertas",
+    "stateButton": "Estado: {{state}}"
   },
   "states": {
     "needs_reply": "Necesita respuesta",
@@ -116,8 +115,6 @@
     "title": "Conversación",
     "error": "No se pudo cargar la conversación.",
     "loading": "Cargando conversación…",
-    "claim": "Tomar",
-    "fromTo": "De {{from}} · Para {{to}}",
     "closeCustomerDetails": "Cerrar datos del cliente",
     "customerDetails": "Datos del cliente",
     "assignee": "Asignado a",
@@ -129,7 +126,6 @@
     "historyLoading": "Cargando mensajes anteriores…",
     "historyError": "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.",
     "internalNote": "Nota interna",
-    "notePrivate": "Visible solo para tu equipo",
     "notePlaceholder": "Escribe una nota para el equipo",
     "addNote": "Añadir nota",
     "composerMode": "Tipo de mensaje",
@@ -137,14 +133,12 @@
     "replyAccount": "Cuenta de respuesta",
     "replyPlaceholder": "Escribe una respuesta al cliente",
     "noReplyTarget": "No hay un mensaje del cliente al que responder",
-    "sendReply": "Enviar respuesta",
     "replySent": "Respuesta enviada.",
     "replyChanged": "La conversación ha cambiado. Revisa el mensaje más reciente antes de volver a enviar.",
     "replyError": "No se pudo enviar la respuesta. Tu borrador está guardado.",
     "deliveryUnknown": "La entrega no está confirmada. Revisa el mensaje antes de intentarlo de nuevo.",
     "threadingUnavailable": "No puedes responder a este mensaje desde Nessie. Revisa el historial de correo de la cuenta.",
     "noReplyNeeded": "No necesita respuesta",
-    "restoreReplyNeeded": "Restaurar respuesta pendiente",
     "checkDelivery": "Comprobar entrega",
     "retryFailed": "Editar e intentar de nuevo",
     "delivery": {
@@ -154,20 +148,21 @@
       "delivery_unknown": "Entrega sin confirmar",
       "failed": "Error al enviar"
     },
-    "resolve": "Resolver"
+    "resolve": "Resolver",
+    "assignToMe": "Asignarme",
+    "assignedTo": "Asignada a {{name}}",
+    "replyFirst": "Primero responde al cliente o marca su mensaje como que no necesita respuesta.",
+    "stateMenu": "Cambiar estado",
+    "waitingFor": "esperando {{wait}}",
+    "more": "Más acciones",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado"
   },
   "messages": {
     "inbound": "Cliente",
     "outbound": "Respuesta",
     "note": "Nota interna",
     "unknownAuthor": "Remitente desconocido"
-  },
-  "delivery": {
-    "pending": "Pendiente",
-    "dispatching": "Enviando",
-    "sent": "Enviado",
-    "delivery_unknown": "Entrega sin confirmar",
-    "failed": "Fallido"
   },
   "menu": {
     "openCount_one": "{{count}} conversación abierta",
@@ -258,5 +253,37 @@
       "error": "No se pudieron cargar los totales de conversaciones.",
       "range": "Últimos {{count}} días"
     }
+  },
+  "providers": {
+    "email": "Correo electrónico",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "sort": {
+    "label": "Ordenar conversaciones",
+    "button": "Orden: {{order}}",
+    "waiting": "Más tiempo en espera",
+    "newest": "Más recientes",
+    "oldest": "Más antiguas"
+  },
+  "timeline": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "showMore": "Mostrar más",
+    "showLess": "Mostrar menos",
+    "deliveryUnknown": "Entrega desconocida",
+    "notSent": "No enviado",
+    "needsReply": "Necesita respuesta",
+    "copyText": "Copiar texto",
+    "messageActions": "Acciones del mensaje",
+    "noteLabel": "Nota interna · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "De {{from}} → {{to}}",
+    "chooseStream": "Responder desde: {{current}}",
+    "replyPlaceholderSlash": "Escribe una respuesta… Escribe / para las respuestas guardadas",
+    "savedReplies": "Respuestas guardadas",
+    "noteHint": "Solo tu equipo lo ve",
+    "send": "Enviar"
   }
 }

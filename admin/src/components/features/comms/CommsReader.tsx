@@ -1,30 +1,45 @@
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Ellipsis, UserRound } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+import { ContextMenu } from '../../overlays/ContextMenu'
+import { useContextMenu } from '../../overlays/useContextMenu'
 import { QueryState } from '../../shared/QueryState'
-import {
-  useCommsAssignees,
-  useCommsConversation,
-  useCommsMutation,
-} from '../../../facades/comms/hooks'
+import { useCommsConversation } from '../../../facades/comms/hooks'
+import { useNow } from '../../../hooks/useNow'
+import { useToasts } from '../../../providers/ToastProvider'
+import { CommsAssigneePicker } from './CommsAssigneePicker'
 import { CommsConversationComposer } from './CommsConversationComposer'
+import { CommsStateControl } from './CommsStateControl'
 import { CommsTimeline } from './CommsTimeline'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
+import { formatWaitShort } from './inbox-format'
 
-/** The open conversation: its owner and state controls, timeline and composer. */
+/**
+ * The open conversation (docs/plans/2026-09-28-comms/inbox.md §3): one header
+ * row — who, the matter and its state, who holds it, Resolve, the customer's
+ * details and the rest — then the timeline and the reply card.
+ */
 export const CommsReader = ({ id }: { id: string }) => {
-  const { t } = useTranslation('comms')
-  const location = useLocation()
+  const { t, i18n } = useTranslation('comms')
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const { pushToast } = useToasts()
   const detail = useCommsConversation(id)
-  const mutation = useCommsMutation(id)
-  const assignees = useCommsAssignees(id, Boolean(detail.data?.conversation.permissions.canAssign))
   const conversation = detail.data?.conversation
+  const moreMenu = useContextMenu()
+  const moreButton = useRef<HTMLButtonElement | null>(null)
+  const now = useNow(60_000)
   const [actionError, setActionError] = useState('')
-  const run = async (action: () => Promise<unknown>) => {
+  const run = (action: () => Promise<unknown>) => {
     setActionError('')
-    try { await action() } catch { setActionError(t('reader.actionError')) }
+    void action().catch(() => setActionError(t('reader.actionError')))
   }
+  const conversationPath = `/comms/conversations/${encodeURIComponent(id)}`
+  // The page decides whether the details sit beside the reader or take the
+  // screen; this control only says which address the reader is at.
+  const detailsOpen = pathname.endsWith('/client')
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
@@ -35,69 +50,71 @@ export const CommsReader = ({ id }: { id: string }) => {
       >
         {() => conversation ? (
           <>
-            <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <CustomerIdentityTile
-                    name={conversation.customerLabel || t('queue.unknownCustomer')}
-                    seed={conversation.customerLabel}
-                    size={36}
-                  />
-                  <div className="min-w-0">
-                    <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">
-                      {conversation.customerLabel || t('queue.unknownCustomer')}
-                    </h1>
-                    <div className="truncate text-xs text-[color:var(--tx3)]">{conversation.topic}</div>
+            <div className="comms-reader-header shrink-0 border-b border-[color:var(--sep)]">
+              <div className="flex h-14 items-center gap-2 px-[var(--page-gutter)]">
+                <CustomerIdentityTile
+                  name={conversation.customerLabel || t('queue.unknownCustomer')}
+                  seed={conversation.customerLabel}
+                  size={32}
+                />
+                <div className="min-w-0 flex-1">
+                  <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">
+                    {conversation.customerLabel || t('queue.unknownCustomer')}
+                  </h1>
+                  <div className="truncate text-xs text-[color:var(--tx3)]">
+                    {[
+                      conversation.topic,
+                      t(`states.${conversation.state}`),
+                      conversation.oldestNeedsReplyAt
+                        ? t('reader.waitingFor', {
+                          wait: formatWaitShort(conversation.oldestNeedsReplyAt, now, i18n.language),
+                        }) : null,
+                    ].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <span className="ml-auto text-xs text-[color:var(--tx3)]">{t(`states.${conversation.state}`)}</span>
-                <Link
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  to={`/comms/conversations/${encodeURIComponent(id)}/client${location.search}`}
+                <CommsAssigneePicker conversation={conversation} onAction={run} />
+                <CommsStateControl conversation={conversation} onAction={run} onRefused={setActionError} />
+                <button
+                  aria-label={t('reader.customerDetails')}
+                  aria-pressed={detailsOpen}
+                  className="comms-icon-button"
+                  onClick={() => void navigate(`${conversationPath}${detailsOpen ? '' : '/client'}${search}`)}
+                  title={t('reader.customerDetails')}
+                  type="button"
                 >
-                  {t('reader.customerDetails')}
-                </Link>
+                  <UserRound aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                </button>
+                <button
+                  aria-expanded={moreMenu.anchor !== null}
+                  aria-haspopup="menu"
+                  aria-label={t('reader.more')}
+                  className="comms-icon-button"
+                  onClick={(event) => moreMenu.openFor(event.currentTarget)}
+                  ref={moreButton}
+                  title={t('reader.more')}
+                  type="button"
+                >
+                  <Ellipsis aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                </button>
+                <ContextMenu
+                  anchor={moreMenu.anchor}
+                  items={[{
+                    kind: 'item', id: 'copy-link', label: t('reader.copyLink'),
+                    onSelect: () => {
+                      void navigator.clipboard?.writeText(`${window.location.origin}${conversationPath}`)
+                      pushToast({ body: '', title: t('reader.linkCopied') })
+                    },
+                  }]}
+                  label={t('reader.more')}
+                  onClose={moreMenu.close}
+                  returnFocusRef={moreButton}
+                />
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                {conversation.permissions.canClaim && !conversation.assignedUserId ? (
-                  <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision))} type="button">
-                    {t('reader.claim')}
-                  </button>
-                ) : null}
-                {conversation.permissions.canAssign ? (
-                  <select
-                    aria-label={t('reader.assignee')}
-                    className="admin-input max-w-[170px]"
-                    disabled={mutation.update.isPending || assignees.isLoading}
-                    onChange={(event) => void run(() => mutation.update.mutateAsync({
-                      assignedUserId: event.target.value || null,
-                      expectedRevision: conversation.revision,
-                    }))}
-                    value={conversation.assignedUserId ?? ''}
-                  >
-                    <option value="">{t('reader.unassigned')}</option>
-                    {(assignees.data?.assignees ?? []).map((person) => (
-                      <option key={person.id} value={person.id}>{person.displayName}</option>
-                    ))}
-                  </select>
-                ) : null}
-                {conversation.permissions.canUpdateState && !conversation.oldestNeedsReplyAt && (
-                  conversation.state === 'needs_reply' || conversation.state === 'waiting_on_customer'
-                ) ? (
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    disabled={mutation.update.isPending}
-                    onClick={() => void run(() => mutation.update.mutateAsync({
-                      expectedRevision: conversation.revision,
-                      state: 'resolved',
-                    }))}
-                    type="button"
-                  >
-                    {t('reader.resolve')}
-                  </button>
-                ) : null}
-              </div>
-              {actionError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{actionError}</p> : null}
+              {actionError ? (
+                <p role="alert" className="px-[var(--page-gutter)] pb-2 text-sm text-[color:var(--danger-text)]">
+                  {actionError}
+                </p>
+              ) : null}
             </div>
             <CommsTimeline
               conversation={conversation}
