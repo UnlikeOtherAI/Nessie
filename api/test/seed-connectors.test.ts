@@ -11,11 +11,13 @@ type UpsertArgs = {
   create: Record<string, unknown>
 }
 
-const makePrismaStub = (): {
+const makePrismaStub = (previousDeepCrmUrl?: string): {
   prisma: PrismaClient
   upserts: UpsertArgs[]
+  invalidations: unknown[]
 } => {
   const upserts: UpsertArgs[] = []
+  const invalidations: unknown[] = []
   const prisma = {
     organizationMember: {
       findFirst: async () => ({
@@ -23,14 +25,20 @@ const makePrismaStub = (): {
       }),
     },
     mcpCatalogEntry: {
+      findUnique: async () => previousDeepCrmUrl
+        ? { defaultTransportConfig: { transport: 'http', url: previousDeepCrmUrl } }
+        : null,
       upsert: async (args: UpsertArgs) => {
         upserts.push(args)
         return args.create
       },
     },
+    mcpServerInstance: {
+      updateMany: async (args: unknown) => { invalidations.push(args) },
+    },
   }
 
-  return { prisma: prisma as unknown as PrismaClient, upserts }
+  return { prisma: prisma as unknown as PrismaClient, upserts, invalidations }
 }
 
 test('seedPublicConnectors publishes deep.agent crawl as the web scanning template', async () => {
@@ -62,4 +70,23 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
   assert.equal(crawl.update.label, 'deep.agent Crawl')
   assert.equal(crawl.update.vendor, 'deep.agent')
   assert.equal(crawl.update.sourceUrl, 'https://deep.agent')
+})
+
+test('configured DeepCRM endpoint replaces the catalog URL and resets old OAuth connections', async () => {
+  const { prisma, upserts, invalidations } = makePrismaStub('https://api.deepcrm.live/mcp')
+  await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
+  const deepCrm = upserts.find((entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003')
+  assert.deepEqual(deepCrm?.update.defaultTransportConfig, {
+    transport: 'http', url: 'https://crm.example.com/mcp',
+  })
+  assert.deepEqual(invalidations, [{
+    where: { catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003' },
+    data: { lifecycleState: 'pending_setup' },
+  }])
+})
+
+test('an unchanged DeepCRM endpoint preserves active OAuth connections', async () => {
+  const { prisma, invalidations } = makePrismaStub('https://crm.example.com/mcp')
+  await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
+  assert.equal(invalidations.length, 0)
 })
