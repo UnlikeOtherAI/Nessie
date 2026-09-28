@@ -58,6 +58,18 @@ Additional facts:
   does not request send/write permissions, create Graph subscriptions, or
   claim Teams support. Gmail uses the same adapter-declared polling path only
   when no Pub/Sub topic is configured.
+- Arrival notifications consume newly inserted incremental `message.created`
+  events from Google or Microsoft only. History, replayed versions, deletions,
+  edits and structurally identified own sends do not announce new mail. Every
+  arrival in the bounded provider page is considered; a per-page notification
+  cap must not silently discard already-persisted messages.
+  Dispatch and delivery retry recheck the live source owner and connection.
+  Personal-mail metadata may reach only that owner's trigger in their
+  single-reader system DM, proved by the canonical destination predicate;
+  shared-room and workflow-installation targets do not receive it. The kickoff
+  message carries the owner's user disclosure scope, inherited by the run.
+  Regression coverage starts with the real Gmail normalizer and exercises
+  sync, replay, owner isolation and source revocation against Postgres.
 - Chat-first: the `comms_connect_card` PA tool drives connect;
   `/settings/accounts` is the secondary UI, where each connection is a row of
   the one accounts list ([accounts](accounts.md)) and opens its account page
