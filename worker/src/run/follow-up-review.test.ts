@@ -182,14 +182,19 @@ for (const invalid of ['User Safety: safe', '```json\n{"needsFollowUp":false,"re
     let reviews = 0
     const result = await runAgenticLoop({
       ...base(), invocationSink: sink, runInference: async () => response('Disk: 1 TB.'),
-      reviewCompletion: (messages, answer, options) => reviewFollowUp(async (reviewMessages) => {
+      reviewCompletion: (messages, answer, options) => reviewFollowUp(async (prompts, _tools, utilityOptions) => {
         reviews += 1
         if (reviews === 2) {
-          assert.ok(reviewMessages.at(-1)?.content?.includes(JSON.stringify({ previousOutput: invalid })))
+          assert.ok(prompts.at(-1)?.content?.includes(JSON.stringify({ previousOutput: invalid })))
         }
-        return { ...response(reviews === 1 ? invalid : '{"needsFollowUp":false,"reason":"Done."}'),
+        const output = reviews === 1 ? invalid : '{"needsFollowUp":false,"reason":"Done."}'
+        assert.ok(utilityOptions)
+        assert.equal(utilityOptions?.utilityPurpose, 'follow_up_review')
+        return { ...response(output),
           invocations: [{ invocationId: `review-${reviews}`, requestId: 'test', provider: 'openai',
-            model: 'test', operationType: 'chat', latencyMs: 0, usage: { totalTokens: 10 } }] }
+            model: 'test', operationType: 'chat', latencyMs: 0, usage: { totalTokens: 10 },
+            metadata: { utilityPurpose: utilityOptions.utilityPurpose,
+              ...utilityOptions.invocationMetadata?.(output) } }] }
       }, messages, answer, sink, null, options),
     })
     assert.equal(result.finalText, 'Disk: 1 TB.')

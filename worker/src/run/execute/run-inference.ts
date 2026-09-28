@@ -36,6 +36,15 @@ import {
 
 const runtimeModelConfig = loadConfig().model
 
+export type RunUtilityOptions = {
+  responseFormat?: JsonObjectResponseFormat
+  toolResults?: DelegateToolResultCapture[]
+  signal?: AbortSignal
+  utilityPurpose?: 'follow_up_review' | 'reviewer'
+  /** Non-content diagnostics, computed before the first durable usage write. */
+  invocationMetadata?: (outputText: string) => Record<string, unknown>
+}
+
 export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =>
   tools.some((tool) => tool.toolName === KB_DOCUMENT_COMPOSE_TOOL_ID)
 
@@ -66,11 +75,7 @@ export type RunInference = {
   runUtility: (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
-    options?: {
-      responseFormat?: JsonObjectResponseFormat
-      toolResults?: DelegateToolResultCapture[]
-      signal?: AbortSignal
-    },
+    options?: RunUtilityOptions,
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
@@ -283,10 +288,25 @@ export const createRunInference = (
     }
   }
 
-  const call = (...args: Parameters<typeof unmeteredCall>): Promise<InferenceResult> =>
+  const call = (
+    utilityOptions: RunUtilityOptions | undefined,
+    ...args: Parameters<typeof unmeteredCall>
+  ): Promise<InferenceResult> =>
     meterDelegationInference(deps.prisma, payload.actorContext, {
       agentId: context.agent.id, runId: context.run.id,
-    }, () => unmeteredCall(...args))
+    }, async () => {
+      const result = await unmeteredCall(...args)
+      if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
+      const metadata = {
+        ...utilityOptions.invocationMetadata?.(result.outputText),
+        ...(utilityOptions.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
+      }
+      // The ledger is idempotent: labels added after this write cannot replace
+      // the first row when the run later persists its invocation sink.
+      return { ...result, invocations: result.invocations.map((invocation) => ({
+        ...invocation, metadata: { ...invocation.metadata, ...metadata },
+      })) }
+    })
 
   return {
     decide: decisionClient
@@ -300,12 +320,14 @@ export const createRunInference = (
     runMain: (messages, tools, callOptions) => {
       currentTurnStreamed = false
       return call(
+        undefined,
         messages, tools, runModel, true, callOptions?.stream !== false,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
     },
     runUtility: (messages, tools, utilityOptions) =>
       call(
+        utilityOptions,
         // Utility calls assemble model-generated prompts outside the main
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
