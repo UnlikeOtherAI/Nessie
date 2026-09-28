@@ -17,6 +17,12 @@ identity. DeepCRM must enable direct OAuth clients and register Nessie's
 callback before the connection can complete. Its existing app-key/delegation/
 provenance path remains a separate future agent integration.
 
+This integration calls the existing DeepCRM service at that pinned endpoint.
+Nessie's deployment does not bundle or operate DeepCRM, and the current
+connector does not accept an arbitrary DeepCRM deployment URL. Running the
+service alongside Nessie would be a separate deployment change; it would not
+move CRM records into Nessie's database.
+
 HubSpot setup probes the entered service token, then stores it in Nessie's
 encrypted MCP secret store. The administrator confirms that this token belongs
 to a dedicated portal for the selected team. HubSpot access is shared by that
