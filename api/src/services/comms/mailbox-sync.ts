@@ -87,7 +87,9 @@ export const syncCommsMailboxEndpoint = async (
         }
         const conversationId = stream.conversations[0]?.conversationId
         if (!conversationId) throw new Error('COMMS_STREAM_WITHOUT_CONVERSATION')
+        await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
         let added = 0
+        let addedEligibleInbound = 0
         let reconciled = false
         for (const message of remote.messages) {
           const occurredAt = message.receivedAt ? new Date(message.receivedAt) : new Date()
@@ -150,9 +152,10 @@ export const syncCommsMailboxEndpoint = async (
           })
           if (result.count === 0) continue
           added += 1
+          if (kind === 'inbound' && !imported) addedEligibleInbound += 1
         }
         if (added > 0 || reconciled) {
-          const [oldest, newest, latestExternal, current] = await Promise.all([
+          const [oldest, newest, current] = await Promise.all([
             tx.commsMessage.findFirst({
               where: {
                 conversationId,
@@ -169,15 +172,6 @@ export const syncCommsMailboxEndpoint = async (
               orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
               select: { occurredAt: true },
             }),
-            tx.commsMessage.findFirst({
-              where: {
-                conversationId,
-                kind: { in: ['inbound', 'outbound'] },
-                importedAt: null,
-              },
-              orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-              select: { kind: true },
-            }),
             tx.commsConversation.findUniqueOrThrow({
               where: { id: conversationId },
               select: { state: true },
@@ -190,10 +184,8 @@ export const syncCommsMailboxEndpoint = async (
               sendFenceRevision: { increment: 1 },
               latestMessageAt: newest?.occurredAt ?? null,
               oldestNeedsReplyAt: oldest?.occurredAt ?? null,
-              ...(current.state === 'needs_routing' ? {}
-                : oldest ? { state: 'needs_reply' }
-                  : latestExternal?.kind === 'outbound' ? { state: 'waiting_on_customer' }
-                    : {}),
+              ...(current.state !== 'needs_routing' && addedEligibleInbound > 0
+                ? { state: 'needs_reply', resolutionOutcome: null } : {}),
             },
           })
         }

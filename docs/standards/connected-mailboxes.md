@@ -89,6 +89,20 @@ recover a crashed reply from its durable mailbox send action. A stale reply
 with no send action fails after two minutes under the endpoint/stream locks;
 an in-flight or uncertain send keeps its claim until provider reconciliation.
 Recovery never issues a second SMTP send.
+If staff change the conversation after dispatch admission, the older send's
+completion cannot overwrite that newer explicit resolution. Its captured send
+fence must still match before delivery changes the conversation to Waiting on
+customer; a fresh reply from an unchanged resolved conversation may do so.
+An owner handoff changes the fence but does not itself resolve the work; when
+delivery clears the last obligation, an ordinary open conversation still
+becomes Waiting on customer.
+A newer explicit Snoozed, Resolved or inactivity-closed state survives older
+send settlement, even when a later inbound obligation remains. Terminal
+settlement advances the conversation revision so a stale UI edit cannot
+overwrite its resulting state.
+Provider echo and history refresh update transport evidence and receipt clocks;
+they do not rederive workflow state from the latest outbound message. Only a
+new eligible inbound arrival reopens a resolved conversation for a reply.
 
 The Comms history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
