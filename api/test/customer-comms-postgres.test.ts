@@ -438,3 +438,43 @@ databaseTest('a sent action recovers a crashed pending reply without sending aga
     })).repliedAt, null, 'an explicit no-reply disposition remains authoritative')
   })
 })
+
+databaseTest('late send completion preserves a newer explicit resolution', async () => {
+  await withFixture(async ({
+    prisma, organizationId, memberId, mailboxId, streamId, conversationId,
+  }) => {
+    const key = randomUUID()
+    const old = new Date(Date.now() - 180_000)
+    const inbound = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Resolved by phone',
+      providerMessageId: 'late-resolution-inbound', occurredAt: old,
+      replyClaimId: key, noReplyNeededAt: new Date(),
+    } })
+    await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'Follow-up',
+      clientRequestId: key, replyToMessageId: inbound.id,
+      deliveryState: 'pending', occurredAt: old, createdAt: old,
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: {
+      sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: old,
+    } })
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: {
+      state: 'resolved', resolutionOutcome: 'no_action_required', sendFenceRevision: 2,
+    } })
+    await prisma.mailboxSendAction.create({ data: {
+      id: randomUUID(), organizationId, ownerUserId: memberId,
+      connectionId: mailboxId, clientRequestId: key,
+      contentFingerprint: 'late-resolution-fixture',
+      messageId: `nessie-${key}@example.test`, state: 'sent', sentAt: new Date(),
+    } })
+    assert.equal(await recoverCommsReply(prisma, key), 'sent')
+    const conversation = await prisma.commsConversation.findUniqueOrThrow({
+      where: { id: conversationId },
+    })
+    assert.equal(conversation.state, 'resolved')
+    assert.equal(conversation.resolutionOutcome, 'no_action_required')
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: inbound.id },
+    })).repliedAt, null)
+  })
+})

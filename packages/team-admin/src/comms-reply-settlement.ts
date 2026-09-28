@@ -65,11 +65,7 @@ export const settleCommsReply = async (
     where: { replyClaimId: input.clientRequestId },
     data: { replyClaimId: null },
   })
-  await tx.commsStream.updateMany({
-    where: { id: outbound.streamId, sendClaimId: input.clientRequestId },
-    data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null },
-  })
-  const [oldest, newest, conversation] = await Promise.all([
+  const [oldest, newest, conversation, stream] = await Promise.all([
     tx.commsMessage.findFirst({
       where: {
         conversationId: outbound.conversationId,
@@ -86,9 +82,19 @@ export const settleCommsReply = async (
     }),
     tx.commsConversation.findUniqueOrThrow({
       where: { id: outbound.conversationId },
-      select: { state: true },
+      select: { state: true, sendFenceRevision: true },
+    }),
+    tx.commsStream.findUniqueOrThrow({
+      where: { id: outbound.streamId },
+      select: { sendClaimId: true, sendClaimFenceRevision: true },
     }),
   ])
+  const fenceUnchanged = stream.sendClaimId === input.clientRequestId
+    && stream.sendClaimFenceRevision === conversation.sendFenceRevision
+  await tx.commsStream.updateMany({
+    where: { id: outbound.streamId, sendClaimId: input.clientRequestId },
+    data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null },
+  })
   await tx.commsConversation.update({
     where: { id: outbound.conversationId },
     data: {
@@ -96,7 +102,8 @@ export const settleCommsReply = async (
       latestMessageAt: newest?.occurredAt ?? null,
       ...(conversation.state === 'needs_routing' ? {}
         : oldest ? { state: 'needs_reply' }
-          : input.deliveryState === 'sent' ? { state: 'waiting_on_customer' } : {}),
+          : input.deliveryState === 'sent' && fenceUnchanged
+            ? { state: 'waiting_on_customer' } : {}),
     },
   })
 }

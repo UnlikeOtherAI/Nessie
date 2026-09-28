@@ -89,6 +89,10 @@ recover a crashed reply from its durable mailbox send action. A stale reply
 with no send action fails after two minutes under the endpoint/stream locks;
 an in-flight or uncertain send keeps its claim until provider reconciliation.
 Recovery never issues a second SMTP send.
+If staff change the conversation after dispatch admission, the older send's
+completion cannot overwrite that newer explicit resolution. Its captured send
+fence must still match before delivery changes the conversation to Waiting on
+customer; a fresh reply from an unchanged resolved conversation may do so.
 
 The Comms history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
