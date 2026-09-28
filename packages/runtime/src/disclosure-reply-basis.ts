@@ -1,3 +1,5 @@
+import { delegatedSystemDmMemberId } from '@nessie/schemas'
+
 import type { BasisScopeRow } from './disclosure-predicate.js'
 
 /**
@@ -22,7 +24,54 @@ export type DisclosureDestinationChain = {
   projectId: string
   teamId: string
   channelId: string
+  /**
+   * The one person who can read this destination, when that is structural
+   * (`soleReaderOfChannel`). Their own `user` scope restricts nothing here: a
+   * reply built from their mail, in their own assistant's DM, reaches them and
+   * nobody else either way. Absent wherever a second reader is possible.
+   */
+  soleReaderUserId?: string | null
 }
+
+/**
+ * The person who is a channel's whole read audience, or null.
+ *
+ * Only a delegated system DM qualifies — the Personal Assistant's, or a global
+ * agent's home — because nobody can join one: `canModifyChannel` refuses every
+ * system channel, a new member is placed in standard rooms only, and bootstrap
+ * keeps exactly its owner. Even so the answer needs two proofs: the DM's key
+ * names the person, and its live membership is that person alone (`members`
+ * needs at most two rows to tell). A DM that has somehow gained a second
+ * member keeps every restriction.
+ */
+export const soleReaderOfChannel = (channel: {
+  dmKey?: string | null
+  members: ReadonlyArray<{ userId: string }>
+  organizationId: string
+  systemChannelType?: string | null
+}): string | null => {
+  const owner = delegatedSystemDmMemberId(channel)
+  return owner !== null && channel.members.length === 1 && channel.members[0]?.userId === owner
+    ? owner
+    : null
+}
+
+/** The destination chain of a channel row, sole reader included. */
+export const disclosureDestinationOf = (channel: {
+  dmKey?: string | null
+  id: string
+  members: ReadonlyArray<{ userId: string }>
+  organizationId: string
+  projectId: string
+  systemChannelType?: string | null
+  teamId: string
+}): DisclosureDestinationChain => ({
+  channelId: channel.id,
+  organizationId: channel.organizationId,
+  projectId: channel.projectId,
+  soleReaderUserId: soleReaderOfChannel(channel),
+  teamId: channel.teamId,
+})
 
 const scopeKey = (scope: BasisScopeRow): string => `${scope.scopeType}:${scope.scopeId}`
 
@@ -61,9 +110,10 @@ export const emailMailboxScope = (mailboxId: string): BasisScopeRow => ({
 })
 
 /**
- * The scopes a destination surface implies by its own chain and agent bindings.
- * A source at one of these is not privileged *here* — everyone who can see this
- * room can already reach it — so it never enters a basis.
+ * The scopes a destination surface implies by its own chain, its agent
+ * bindings and its sole reader. A source at one of these is not privileged
+ * *here* — everyone who can see this room can already reach it — so it never
+ * enters a basis.
  */
 const impliedByDestination = (
   destination: DisclosureDestinationChain,
@@ -81,6 +131,9 @@ const impliedByDestination = (
   { scopeId: destination.projectId, scopeType: 'project' },
   { scopeId: destination.teamId, scopeType: 'team' },
   { scopeId: destination.channelId, scopeType: 'channel' },
+  ...(destination.soleReaderUserId
+    ? [{ scopeId: destination.soleReaderUserId, scopeType: 'user' }]
+    : []),
   ...boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
   ...(impliedEmailMailboxId
     ? [emailMailboxScope(impliedEmailMailboxId)]
