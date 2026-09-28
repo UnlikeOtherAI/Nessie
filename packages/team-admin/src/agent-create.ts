@@ -225,7 +225,7 @@ export const createAgentRecord = async (
 
   const visibility = input.visibility ?? 'team'
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
-    id: input.id,
+    ...(input.id ? { id: input.id } : {}),
     agentKind: 'shared',
     avatarAttachmentId: input.avatarAttachmentId,
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
