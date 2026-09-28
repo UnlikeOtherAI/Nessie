@@ -110,7 +110,8 @@
     "more": "Další konverzace",
     "unknownCustomer": "Neznámý zákazník",
     "accountUnavailable": "Účet není dostupný",
-    "selectConversation": "Vyberte konverzaci"
+    "selectConversation": "Vyberte konverzaci",
+    "resize": "Změnit šířku seznamu konverzací"
   },
   "reader": {
     "title": "Konverzace",
@@ -154,7 +155,8 @@
       "delivery_unknown": "Doručení nepotvrzeno",
       "failed": "Odeslání selhalo"
     },
-    "resolve": "Vyřešit"
+    "resolve": "Vyřešit",
+    "resizeCustomerDetails": "Změnit šířku podrobností o zákazníkovi"
   },
   "messages": {
     "inbound": "Zákazník",
