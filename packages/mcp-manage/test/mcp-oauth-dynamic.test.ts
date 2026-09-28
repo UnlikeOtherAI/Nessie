@@ -66,6 +66,8 @@ const makePrisma = (options: {
   instance?: McpInstanceRow
   existingClient?: { clientId: string; clientSecretRef: string | null; redirectUris: string[] } | null
   managedCatalog?: boolean
+  catalogUrl?: () => string
+  liveInstance?: () => McpInstanceRow
 }): { prisma: PrismaClient; capture: PrismaCapture } => {
   const capture: PrismaCapture = {
     clientUpserts: [],
@@ -73,11 +75,15 @@ const makePrisma = (options: {
     overrideUpserts: [],
   }
   const prisma = {
+    $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
+    $queryRaw: async () => [{ id: 'instance-1' }],
     mcpServerInstance: {
       findFirst: async () => options.instance ?? userInstance,
+      findUniqueOrThrow: async () => options.liveInstance?.() ?? options.instance ?? userInstance,
       update: async (args: Record<string, unknown>) => {
         capture.instanceUpdates.push(args)
-        return {}
+        return { ...(options.liveInstance?.() ?? options.instance ?? userInstance),
+          ...(args.data as object) }
       },
     },
     mcpCatalogEntry: {
@@ -90,7 +96,9 @@ const makePrisma = (options: {
               organizationId: null,
               visibility: 'public',
             }
-          : dynamicCatalogEntry,
+          : { ...dynamicCatalogEntry, defaultTransportConfig: {
+            transport: 'http', url: options.catalogUrl?.() ?? SERVER,
+          } },
     },
     mcpOAuthClient: {
       findUnique: async () => options.existingClient ?? null,
@@ -305,7 +313,8 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
   assert.equal(exchanged['resource'], SERVER)
   // User-scope instance owned by the actor → token becomes the instance
   // credential (probes work immediately); no override row.
-  assert.equal(capture.instanceUpdates.length, 1)
+  assert.equal(capture.instanceUpdates.filter((row) =>
+    Object.hasOwn(row.data as object, 'credentialRef')).length, 1)
   assert.equal(capture.overrideUpserts.length, 0)
   assert.equal(refs.length, 1)
 })
@@ -335,6 +344,64 @@ test('callback refuses an OAuth flow started for a previous MCP endpoint before 
   )
   assert.equal(exchanged, false)
   assert.equal(capture.instanceUpdates.length, 0)
+})
+
+test('callback refuses a connector switch during token exchange before credential promotion', async () => {
+  let catalogUrl = SERVER
+  const { prisma, capture } = makePrisma({ catalogUrl: () => catalogUrl })
+  const store = createInMemoryStateStore()
+  await store.put('switch-during-exchange', {
+    instanceId: 'instance-1', organizationId: ORG, actorId: USER,
+    expiresAt: Date.now() + 60_000, mode: 'dynamic',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    codeVerifier: 'verifier', clientId: 'old-client',
+    tokenEndpoint: `${AS}/token`, resource: SERVER, transportUrl: SERVER,
+  })
+  await assert.rejects(
+    completeOAuth({
+      prisma, store, secretStore: secretStore([]),
+      tokenExchange: async () => {
+        catalogUrl = 'https://new-crm.example/mcp'
+        return { accessToken: 'old-token' }
+      },
+      state: 'switch-during-exchange', code: 'code',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    }),
+    (error: unknown) => error instanceof McpOAuthError
+      && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+  )
+  assert.equal(capture.instanceUpdates.some((row) =>
+    Object.hasOwn(row.data as object, 'credentialRef')), false)
+})
+
+test('callback refuses a changed instance transport during token exchange', async () => {
+  let transportConfig: McpInstanceRow['transportConfig'] = {}
+  const { prisma, capture } = makePrisma({
+    liveInstance: () => ({ ...userInstance, transportConfig }),
+  })
+  const store = createInMemoryStateStore()
+  await store.put('switch-instance-transport', {
+    instanceId: 'instance-1', organizationId: ORG, actorId: USER,
+    expiresAt: Date.now() + 60_000, mode: 'dynamic',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    codeVerifier: 'verifier', clientId: 'old-client',
+    tokenEndpoint: `${AS}/token`, resource: SERVER, transportUrl: SERVER,
+  })
+  await assert.rejects(
+    completeOAuth({
+      prisma, store, secretStore: secretStore([]),
+      tokenExchange: async () => {
+        transportConfig = { transport: 'http', url: 'https://new-crm.example/mcp' }
+        return { accessToken: 'old-token' }
+      },
+      state: 'switch-instance-transport', code: 'code',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    }),
+    (error: unknown) => error instanceof McpOAuthError
+      && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+  )
+  assert.equal(capture.instanceUpdates.some((row) =>
+    Object.hasOwn(row.data as object, 'credentialRef')), false)
 })
 
 test('completeOAuth stores a per-user override for shared instances', async () => {

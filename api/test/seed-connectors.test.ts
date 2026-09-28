@@ -23,6 +23,7 @@ const makePrismaStub = (previousDeepCrmUrl?: string): {
   const deletedOverrides: unknown[] = []
   const deletedStates: unknown[] = []
   const prisma = {
+    $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
     organizationMember: {
       findFirst: async () => ({
         userId: '00000000-0000-4000-8000-000000000001',
