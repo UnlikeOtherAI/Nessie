@@ -64,6 +64,8 @@ try {
   await page.waitForURL('**/google-consent-fixture')
   assert.deepEqual((await request()).capabilities, GOOGLE_CAPABILITIES.map(({ id }) => id))
   await open()
+  // `all()` does not wait, so collect the checkboxes only once the picker is up.
+  await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
   for (const box of await page.getByRole('checkbox').all()) await box.uncheck()
   assert.equal(await page.getByRole('button', { name: 'Grant selected permissions' }).isDisabled(), true)
   await page.getByLabel('Read your calendar', { exact: false }).check()
