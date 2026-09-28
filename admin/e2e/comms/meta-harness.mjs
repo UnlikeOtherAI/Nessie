@@ -58,7 +58,6 @@ export const createHarness = async (browser, {
     errors.push(`${response.status()} ${response.url()}`)
   })
 
-  let firstLoad = true
   const suffix = locale === 'en-GB' ? '' : `-${locale}`
 
   const settle = async () => {
@@ -69,12 +68,13 @@ export const createHarness = async (browser, {
 
   const harness = {
     context, errors, fixture, locale, page, viewport,
+    // A fresh Vite server compiles on the first load, and this machine is
+    // shared: a navigation gets two minutes before it counts as a failure.
     goto: async (path) => {
-      await page.goto(`${adminUrl}${path}`, { timeout: firstLoad ? 120_000 : 60_000, waitUntil: 'domcontentloaded' })
-      firstLoad = false
+      await page.goto(`${adminUrl}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
     },
     reload: async () => {
-      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.reload({ timeout: 120_000, waitUntil: 'domcontentloaded' })
     },
     /** `scrollTo` brings a section below an inner scroller's fold into the picture. */
     shot: async (screen, state, { scrollTo } = {}) => {
