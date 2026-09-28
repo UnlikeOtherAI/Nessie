@@ -42,6 +42,9 @@ export const CommsCustomerDetailPage = lazy(() =>
 export const CommsCrmSettingsPage = lazy(() =>
   import('./pages/comms/CommsCrmSettingsPage').then((m) => ({ default: m.CommsCrmSettingsPage })),
 )
+export const CommsSavedRepliesPage = lazy(() =>
+  import('./pages/comms/CommsSavedRepliesPage').then((m) => ({ default: m.CommsSavedRepliesPage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
