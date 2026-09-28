@@ -3976,6 +3976,14 @@ html[data-desktop-platform='linux'] #root {
     padding: 0;
   }
 
+  /* Clients uses a text-labelled Send control; the shared 34px icon frame
+     applies only to icon composers. Keep its visible label inside the button. */
+  .admin-compose-send.comms-compose-send {
+    width: auto;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
   /* The bottom line grows with the taller touch targets, and the collapsed
      editor follows it because both are measured from the same variable. */
   .admin-compose {

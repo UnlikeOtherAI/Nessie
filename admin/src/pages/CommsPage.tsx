@@ -19,6 +19,11 @@ import {
   useSyncCommsEndpoint,
 } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
+import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
+import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+
+const QUEUE_WIDTH = 260
+const MIN_READER_WIDTH = 448
 
 const VIEWS: CommsView[] = ['mine', 'unassigned', 'all']
 const STATES: CommsState[] = [
@@ -48,7 +53,7 @@ const queueDateLabel = (value: string | null): string => {
   return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date)
 }
 
-const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
+const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId?: string }) => {
   const { t } = useTranslation('comms')
   const [params, setParams] = useSearchParams()
   const view = readView(params.get('view'))
@@ -83,7 +88,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   const queryString = params.toString()
 
   return (
-    <aside className="flex h-full min-h-0 w-full min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] md:w-[260px] md:shrink-0">
+    <aside className={`flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${pinned ? 'w-[260px] shrink-0' : 'w-full'}`}>
       <div className="shrink-0 space-y-3 border-b border-[color:var(--sep)] px-3 py-3">
         {!selectedId ? <h1 className="text-sm font-semibold text-[color:var(--tx)]">{t('navigation.inbox')}</h1> : null}
         <form className="flex gap-2" onSubmit={submitSearch}>
@@ -309,13 +314,23 @@ export const CommsPage = () => {
   const { id } = useParams<{ id: string }>()
   const { pathname, search } = useLocation()
   const layout = useNavigationLayout()
+  const navigation = usePhoneNavigation()
+  const columnFit = useOptionalColumnFit(QUEUE_WIDTH + MIN_READER_WIDTH)
   const customerContextOpen = Boolean(id && pathname.endsWith('/client'))
   const contextDetail = useCommsConversation(customerContextOpen ? id : undefined)
-  const showQueue = !id || layout === 'split'
-  if (customerContextOpen && layout === 'single' && id) {
+  const adjacentReader = layout === 'split' && columnFit.fits === true
+  const inlineCustomerContext = adjacentReader
+    && (columnFit.width ?? 0) >= QUEUE_WIDTH + MIN_READER_WIDTH + 300
+  const showQueue = !id || adjacentReader
+  const readerOnly = Boolean(id && !adjacentReader)
+  if (customerContextOpen && !inlineCustomerContext && id) {
     return (
-      <div className="flex h-full min-h-0 w-full flex-col">
-        <ScreenHeader singleLayoutOnly title={t('reader.customerDetails')} />
+      <div className="flex h-full min-h-0 w-full flex-col" ref={columnFit.ref}>
+        <ScreenHeader
+          backLabel={t('reader.title')}
+          onBack={layout === 'split' ? () => navigation?.performRouteBack() : undefined}
+          title={t('reader.customerDetails')}
+        />
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <CustomerContextPanel
             canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
@@ -326,15 +341,20 @@ export const CommsPage = () => {
     )
   }
   return (
-    <div className="flex h-full min-h-0 w-full flex-col">
-      <ScreenHeader singleLayoutOnly title={id ? t('reader.title') : t('navigation.inbox')} />
+    <div className="flex h-full min-h-0 w-full flex-col" ref={columnFit.ref}>
+      <ScreenHeader
+        backLabel={t('navigation.inbox')}
+        onBack={layout === 'split' && readerOnly ? () => navigation?.performRouteBack() : undefined}
+        singleLayoutOnly={!readerOnly}
+        title={id ? t('reader.title') : t('navigation.inbox')}
+      />
       <div className="relative flex min-h-0 flex-1">
-        {showQueue ? <CommsQueue selectedId={id} /> : null}
-        {id ? <CommsReader id={id} key={id} /> : layout === 'split' ? (
+        {showQueue ? <CommsQueue pinned={adjacentReader} selectedId={id} /> : null}
+        {id ? <CommsReader id={id} key={id} /> : adjacentReader ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
         ) : null}
         {customerContextOpen && id ? (
-          <aside className="absolute inset-y-0 right-0 z-[var(--layer-stack)] w-[min(360px,100%)] overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 shadow-xl xl:relative xl:z-auto xl:w-[300px] xl:shrink-0 xl:shadow-none">
+          <aside className="relative w-[300px] shrink-0 overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4">
             <Link
               className="admin-button admin-button-secondary admin-button-compact mb-3"
               to={`/comms/conversations/${encodeURIComponent(id)}${search}`}
