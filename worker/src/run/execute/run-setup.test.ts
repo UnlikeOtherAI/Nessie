@@ -64,6 +64,17 @@ test('a withheld tool is absent from catalog admission', () => {
   assert.ok(resolved.allowedIds.has('send_message'))
 })
 
+test('a bounded Designer can return an inert job proposal without setup writes', () => {
+  const withheld = resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true,
+    outcomeDesign: true })
+  assert.equal(withheld.has('outcome_job_propose'), false)
+  assert.equal(withheld.has('agent_create'), true)
+  assert.equal(withheld.has('outcome_job_approve'), true)
+  const resolved = resolve(withheld, { outcome_job_propose: true, agent_create: true })
+  assert.equal(resolved.allowedIds.has('outcome_job_propose'), true)
+  assert.equal(resolved.allowedIds.has('agent_create'), false)
+})
+
 test('nothing withheld leaves delegate and the to-do builtins where the policy put them', () => {
   const resolved = resolve(new Set(), Object.fromEntries(['delegate', ...TODO_IDS].map((id) => [id, true])))
   for (const id of ['delegate', ...TODO_IDS]) {
