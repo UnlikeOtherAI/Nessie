@@ -303,6 +303,14 @@
     "description": "La pagina cercata non esiste o è stata spostata.",
     "backToChannels": "Torna ai canali"
   },
+  "routeError": {
+    "updatedTitle": "Nessie è stato aggiornato",
+    "updatingDescription": "Apertura dell'ultima versione…",
+    "updatedDescription": "Questa schermata fa parte di una versione più recente di Nessie. Ricarica per aprirla.",
+    "title": "Qualcosa è andato storto",
+    "description": "Impossibile mostrare questa schermata. Ricarica per riprovare.",
+    "reload": "Ricarica"
+  },
   "overhaul": {
     "projectSettings": "Impostazioni del progetto",
     "yourSettings": "Le tue impostazioni",
