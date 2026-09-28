@@ -36,6 +36,11 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       text: '', latencyMs: 0, toolCalls: [{ toolCallId: `${toolName}-${Date.now()}`, toolName, arguments: args }],
     })
     const execute = async (runId: string, turns: unknown[]) => {
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
+        select: { threadId: true } })
+      const priorAssistantTurns = await prisma.message.count({ where: {
+        threadId: run.threadId, role: 'assistant',
+      } })
       const requested = [...new Set(turns.flatMap((turn) => {
         const calls = (turn as { toolCalls?: Array<{ toolName: string }> }).toolCalls ?? []
         return calls.map((entry) => entry.toolName).filter((name) => name !== 'tool_catalog')
@@ -43,7 +48,10 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       const catalogLoad = requested.length ? [call('tool_catalog', {
         action: 'load', operationIds: requested,
       })] : []
-      scenario = parseScenario({ name: `outcome-${runId}`, turns: [...catalogLoad, ...turns] })
+      // The mock selects a scripted turn by counting assistant messages in the
+      // conversation. A continuation already has earlier assistant replies.
+      const unused = Array.from({ length: priorAssistantTurns }, () => ({ text: 'Unused prior turn.', latencyMs: 0 }))
+      scenario = parseScenario({ name: `outcome-${runId}`, turns: [...unused, ...catalogLoad, ...turns] })
       const queued = await prisma.queueJob.findFirstOrThrow({
         where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
       })
@@ -100,6 +108,11 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const frontProposalReturn = await continuationOf(seeded.runId)
     await execute(frontProposalReturn.id, [call('outcome_job_present', { jobId: job.id, revisionId: revision.id }),
       ...answer('Please review the proposed team and its budget.')])
+    const presentation = await prisma.toolCall.findFirst({ where: {
+      runId: frontProposalReturn.id, toolName: 'outcome_job_present',
+    }, orderBy: { startedAt: 'desc' } })
+    assert.equal(presentation?.success, true,
+      `setup presentation failed: ${presentation?.outputPreview ?? 'no tool call recorded'}`)
     const currentRevision = await prisma.outcomeJobSetupRevision.findUniqueOrThrow({ where: { id: revision.id } })
     assert(currentRevision.approvalCardId)
     const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: currentRevision.approvalCardId } })
