@@ -102,6 +102,8 @@ export const agentRecordInclude = {
  * personal-assistant provenance and of protected tool-policy keys.
  */
 export type CreateAgentRecordInput = {
+  /** Reserved by a durable setup application for crash-safe retries. */
+  id?: string
   agentKind?: 'personal_assistant' | 'shared'
   avatarAttachmentId?: string
   avatarBackgroundColor?: AgentAvatarBackgroundColor
@@ -122,6 +124,8 @@ export type CreateAgentRecordInput = {
   parentAgentId?: string
   projectId?: string
   provider?: string
+  /** Internal creation path pins the selected curated route identity. */
+  routingProfileId?: string
   role: string
   runLimits?: AgentRunLimits | null
   todosEnabled?: boolean
@@ -207,7 +211,7 @@ export const validateAgentCreateInput = async (
 }
 
 export const createAgentRecord = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: CreateAgentRecordInput,
 ): Promise<AgentRecord> => {
   if (
@@ -221,6 +225,7 @@ export const createAgentRecord = async (
 
   const visibility = input.visibility ?? 'team'
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
+    ...(input.id ? { id: input.id } : {}),
     agentKind: 'shared',
     avatarAttachmentId: input.avatarAttachmentId,
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
@@ -234,6 +239,7 @@ export const createAgentRecord = async (
     parentAgentId: input.parentAgentId,
     projectId: input.projectId,
     provider: input.provider,
+    routingProfileId: input.routingProfileId,
     role: input.role,
     runLimits: runLimitsWriteValue(input.runLimits),
     surfacePolicy: 'shared',
@@ -259,7 +265,7 @@ export const createAgentRecord = async (
     return mapAgentRecord(agent)
   }
 
-  return prisma.$transaction(async (tx) => {
+  const createPrivate = async (tx: Prisma.TransactionClient) => {
     await validateAgentCreateInput(tx, input)
     const ownerUserId = input.ownerUserId
     if (!ownerUserId) {
@@ -284,5 +290,8 @@ export const createAgentRecord = async (
       include: agentRecordInclude,
     })
     return mapAgentRecord({ ...record, homeChannelId })
-  })
+  }
+  return '$transaction' in prisma
+    ? prisma.$transaction(createPrivate)
+    : createPrivate(prisma)
 }

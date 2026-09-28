@@ -1,6 +1,7 @@
 import { loadConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
+  EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
   type RunDecisionEvaluator,
@@ -15,7 +16,7 @@ import {
 } from '@nessie/schemas'
 import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
-import { runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
+import { buildDirectRoute, runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
 import {
   startCancellationPoll,
 } from './document-cancel-poll.js'
@@ -23,6 +24,7 @@ import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { UtilityModel } from './utility-model.js'
 import { meterDelegationInference } from '../delegation/inference.js'
+import { assertOutcomeJobInferencePrice } from '../delegation/budget.js'
 import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
@@ -137,6 +139,14 @@ export const createRunInference = (
     responseFormat?: JsonObjectResponseFormat,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
+    const activeRoute = options.local || options.subscription ? null
+      : buildDirectRoute(agentModel, runtimeModelConfig).stages[0]
+    await assertOutcomeJobInferencePrice(deps.prisma, {
+      outcomeJobId: context.run.outcomeJobId,
+      organizationId: context.channel.organizationId,
+      local: Boolean(options.local || options.subscription),
+      provider: activeRoute?.provider ?? null, model: activeRoute?.model ?? null,
+    })
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()
@@ -171,7 +181,7 @@ export const createRunInference = (
         ),
         runFence: options.local.runFence, signal,
         thinking: streaming && reasoningEffort !== 'none',
-        tools,
+        tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
         throw new Error('Inference execution produced no final answer')
@@ -332,7 +342,7 @@ export const createRunInference = (
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
         options.local ? coverGeneratedUtilityInput(messages) : messages,
-        tools,
+        tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
         options.utilityModel
           ? { model: options.utilityModel.model, provider: options.utilityModel.provider }
           : runModel,

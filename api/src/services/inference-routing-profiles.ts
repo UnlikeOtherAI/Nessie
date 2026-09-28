@@ -1,4 +1,5 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isDeepStrictEqual } from 'node:util'
 import { RouteGraphSchema } from '../contracts/inference-core.js'
 import type {
   CreateInferenceRoutingProfileBody,
@@ -12,10 +13,23 @@ import {
   asJsonValue,
   mapRoutingProfileRecord,
   resetApproval,
-  sameJson,
   toDbStreamPolicy,
   type PrismaClient,
 } from './inference-control-plane-core.js'
+import { lockRoutingProfile, publishRoutingProfileRevision } from './inference-routing-profile-revisions.js'
+
+const curationData = (input: CreateInferenceRoutingProfileBody | UpdateInferenceRoutingProfileBody) => ({
+  ...(input.guidance === undefined ? {} : { guidance: input.guidance }),
+  ...(input.intendedUses === undefined ? {} : { intendedUses: input.intendedUses }),
+  ...(input.limitations === undefined ? {} : { limitations: input.limitations }),
+  ...(input.costSource === undefined ? {} : { costSource: input.costSource || null }),
+  ...(input.costUnit === undefined ? {} : { costUnit: input.costUnit || null }),
+  ...(input.estimatedUnitCost === undefined ? {} : { estimatedUnitCost: input.estimatedUnitCost }),
+  ...(input.pricingCurrency === undefined ? {} : { pricingCurrency: input.pricingCurrency || null }),
+  ...(input.pricingAsOf === undefined ? {} : { pricingAsOf: input.pricingAsOf ? new Date(input.pricingAsOf) : null }),
+  ...(input.latencyExpectation === undefined ? {} : { latencyExpectation: input.latencyExpectation || null }),
+  ...(input.dataHandling === undefined ? {} : { dataHandling: input.dataHandling || null }),
+})
 
 const validateRouteGraph = (
   input: {
@@ -159,6 +173,7 @@ export const createInferenceRoutingProfile = async (
       streamPolicy: toDbStreamPolicy(input.streamPolicy),
       toolMediatorProfileId: input.toolMediatorProfileId ?? null,
       routeGraph: asJsonValue(input.routeGraph),
+      ...curationData(input),
       createdByActorId: actorContext.actor.actorId,
       updatedByActorId: actorContext.actor.actorId,
     },
@@ -172,8 +187,9 @@ export const updateInferenceRoutingProfile = async (
   actorContext: AuthorizedActionContext,
   routingProfileId: string,
   input: UpdateInferenceRoutingProfileBody,
-): Promise<InferenceRoutingProfileRecord | null> => {
-  const profile = await prisma.inferenceRoutingProfile.findFirst({
+): Promise<InferenceRoutingProfileRecord | null> => prisma.$transaction(async (tx) => {
+  await lockRoutingProfile(tx, routingProfileId)
+  const profile = await tx.inferenceRoutingProfile.findFirst({
     where: {
       id: routingProfileId,
       organizationId: actorContext.tenant.organizationId,
@@ -198,7 +214,7 @@ export const updateInferenceRoutingProfile = async (
     profile.streamPolicy === 'buffered_judge' ? 'buffered-judge' : 'primary-only'
 
   const materialChanged =
-    (nextRouteGraph !== undefined && !sameJson(nextRouteGraph, profile.routeGraph)) ||
+    (nextRouteGraph !== undefined && !isDeepStrictEqual(nextRouteGraph, profile.routeGraph)) ||
     (input.mode !== undefined && input.mode !== profile.mode) ||
     (input.toolMediatorProfileId !== undefined &&
       input.toolMediatorProfileId !== profile.toolMediatorProfileId) ||
@@ -206,7 +222,7 @@ export const updateInferenceRoutingProfile = async (
       input.exposure !== (profile.exposure === 'admin_only' ? 'admin-only' : 'standard')) ||
     (input.streamPolicy !== undefined && input.streamPolicy !== currentStreamPolicy)
 
-  const updated = await prisma.inferenceRoutingProfile.update({
+  const updated = await tx.inferenceRoutingProfile.update({
     where: { id: profile.id },
     data: {
       label: input.label ?? profile.label,
@@ -228,23 +244,28 @@ export const updateInferenceRoutingProfile = async (
         nextRouteGraph !== undefined
           ? asJsonValue(nextRouteGraph)
           : asJsonValue(profile.routeGraph),
+      ...curationData(input),
       ...(materialChanged ? resetApproval(actorContext.actor.actorId) : {}),
       updatedByActorId: actorContext.actor.actorId,
     },
   })
 
-  return mapRoutingProfileRecord(updated)
-}
+  const published = updated.lifecycleStatus === 'approved'
+    ? await publishRoutingProfileRevision(tx, updated, actorContext.actor.actorId) : updated
+  return mapRoutingProfileRecord(published)
+})
 
 export const approveInferenceRoutingProfile = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   routingProfileId: string,
-): Promise<InferenceRoutingProfileRecord | null> =>
-  approveInferenceEntity(
-    prisma.inferenceRoutingProfile,
-    actorContext.tenant.organizationId,
-    routingProfileId,
-    actorContext.actor.actorId,
-    mapRoutingProfileRecord,
+): Promise<InferenceRoutingProfileRecord | null> => prisma.$transaction(async (tx) => {
+  await lockRoutingProfile(tx, routingProfileId)
+  const updated = await approveInferenceEntity(
+    tx.inferenceRoutingProfile, actorContext.tenant.organizationId,
+    routingProfileId, actorContext.actor.actorId, (profile) => profile,
   )
+  if (!updated) return null
+  validateRouteGraph({ mode: updated.mode, routeGraph: RouteGraphSchema.parse(updated.routeGraph) })
+  return mapRoutingProfileRecord(await publishRoutingProfileRevision(tx, updated, actorContext.actor.actorId))
+})

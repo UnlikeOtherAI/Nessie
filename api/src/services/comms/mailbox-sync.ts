@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   listConnectedMailThreads,
   readConnectedMailConversation,
+  settleCommsReply,
 } from '@nessie/team-admin'
 
 type MailDeps = {
@@ -86,7 +87,9 @@ export const syncCommsMailboxEndpoint = async (
         }
         const conversationId = stream.conversations[0]?.conversationId
         if (!conversationId) throw new Error('COMMS_STREAM_WITHOUT_CONVERSATION')
+        await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
         let added = 0
+        let addedEligibleInbound = 0
         let reconciled = false
         for (const message of remote.messages) {
           const occurredAt = message.receivedAt ? new Date(message.receivedAt) : new Date()
@@ -101,39 +104,33 @@ export const syncCommsMailboxEndpoint = async (
                 kind: 'outbound',
               },
             }) : null
-          if (knownOutbound) {
-            if (knownOutbound.deliveryState === 'delivery_unknown') {
-              await tx.commsMessage.update({
-                where: { id: knownOutbound.id },
-                data: { deliveryState: 'sent', providerMessageId: message.id },
+          const action = kind === 'outbound' && message.messageId
+            ? await tx.mailboxSendAction.findFirst({
+              where: { connectionId: accountId, messageId: message.messageId },
+              select: { id: true, clientRequestId: true },
+            }) : null
+          const pendingOutbound = !knownOutbound && action
+            ? await tx.commsMessage.findUnique({
+              where: { clientRequestId: action.clientRequestId },
+            }) : null
+          const matchingOutbound = knownOutbound
+            ?? (pendingOutbound?.conversationId === conversationId
+              && pendingOutbound.streamId === stream.id ? pendingOutbound : null)
+          if (matchingOutbound) {
+            if (matchingOutbound.deliveryState !== 'sent' && matchingOutbound.clientRequestId) {
+              await settleCommsReply(tx, {
+                clientRequestId: matchingOutbound.clientRequestId,
+                deliveryState: 'sent',
+                sendActionId: action?.id ?? matchingOutbound.sendActionId,
+                rfcMessageId: message.messageId,
+                providerMessageId: message.id,
               })
-              if (knownOutbound.replyToMessageId) {
-                const target = await tx.commsMessage.findUnique({
-                  where: { id: knownOutbound.replyToMessageId },
-                  select: { occurredAt: true },
+              if (action) {
+                await tx.mailboxSendAction.updateMany({
+                  where: { id: action.id, state: { not: 'sent' } },
+                  data: { state: 'sent', sentAt: new Date(), claimedAt: null },
                 })
-                if (target) {
-                  await tx.commsMessage.updateMany({
-                    where: {
-                      conversationId,
-                      streamId: stream.id,
-                      kind: 'inbound',
-                      occurredAt: { lte: target.occurredAt },
-                      repliedAt: null,
-                      noReplyNeededAt: null,
-                    },
-                    data: { repliedAt: new Date() },
-                  })
-                }
               }
-              await tx.commsStream.updateMany({
-                where: { id: stream.id, sendClaimId: knownOutbound.clientRequestId },
-                data: {
-                  sendClaimId: null,
-                  sendClaimedAt: null,
-                  sendClaimFenceRevision: null,
-                },
-              })
               reconciled = true
             }
             continue
@@ -155,9 +152,10 @@ export const syncCommsMailboxEndpoint = async (
           })
           if (result.count === 0) continue
           added += 1
+          if (kind === 'inbound' && !imported) addedEligibleInbound += 1
         }
         if (added > 0 || reconciled) {
-          const [oldest, newest, latestExternal, current] = await Promise.all([
+          const [oldest, newest, current] = await Promise.all([
             tx.commsMessage.findFirst({
               where: {
                 conversationId,
@@ -174,15 +172,6 @@ export const syncCommsMailboxEndpoint = async (
               orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
               select: { occurredAt: true },
             }),
-            tx.commsMessage.findFirst({
-              where: {
-                conversationId,
-                kind: { in: ['inbound', 'outbound'] },
-                importedAt: null,
-              },
-              orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-              select: { kind: true },
-            }),
             tx.commsConversation.findUniqueOrThrow({
               where: { id: conversationId },
               select: { state: true },
@@ -195,10 +184,8 @@ export const syncCommsMailboxEndpoint = async (
               sendFenceRevision: { increment: 1 },
               latestMessageAt: newest?.occurredAt ?? null,
               oldestNeedsReplyAt: oldest?.occurredAt ?? null,
-              ...(current.state === 'needs_routing' ? {}
-                : oldest ? { state: 'needs_reply' }
-                  : latestExternal?.kind === 'outbound' ? { state: 'waiting_on_customer' }
-                    : {}),
+              ...(current.state !== 'needs_routing' && addedEligibleInbound > 0
+                ? { state: 'needs_reply', resolutionOutcome: null } : {}),
             },
           })
         }

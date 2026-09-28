@@ -78,6 +78,10 @@ export const combineExecutorToolsets = (machines: Machine[]): ExecutorToolset =>
       const toolset = select(executorId, callId)
       return toolset ? toolset.mcpCatalog(server, callId) : { failure }
     },
+    finishCatalogRead: async (recordId, success, executorId) => {
+      const machine = machines.find((entry) => entry.executorId === executorId)?.toolset
+      await machine?.finishCatalogRead(recordId, success)
+    },
     timeoutErrorFor: (name, callId) => (callId ? calls.get(callId) : machines[0]?.toolset)
       ?.timeoutErrorFor(name, callId) ?? null,
     timeoutMsFor: (name) => {

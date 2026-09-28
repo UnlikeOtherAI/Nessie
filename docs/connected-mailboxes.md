@@ -14,7 +14,7 @@ entitled person compose or reply. The provider still holds the mail: Nessie
 holds a credential and an audit trail, imports no ordinary connected-account messages,
 and makes account, thread, conversation, and draft responses private and
 non-cacheable. An explicitly enrolled shared mailbox is the one exception:
-Comms stores a bounded, access-controlled operational history for its team.
+Clients stores a bounded, access-controlled operational history for its team.
 Personal mailboxes are never enrolled. Disconnecting an ordinary connected
 account leaves no copied correspondence behind. Google and
 Microsoft accounts share Connected accounts’ Mail and calendar tab but are

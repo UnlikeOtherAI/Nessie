@@ -1,7 +1,5 @@
 import { runNessieLink } from './nessie-link.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { appendStubbedBuiltinSchema } from './builtin-toolset-deferred.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
 import {
@@ -83,6 +81,7 @@ import {
 } from './content-tools.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
+import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
@@ -146,6 +145,8 @@ const executeBuiltinToolUncorrected = async (
   if (executorTool) return wrapTool(inputSummary, executorTool)
   const agentTool = agentManagementTool(toolName, args, context)
   if (agentTool) return wrapTool(inputSummary, agentTool)
+  const outcomeJobTool = dispatchOutcomeJobTool(toolName, context, args)
+  if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
   const browserResult = cloudBrowserTool(toolName, args, context)
@@ -463,7 +464,6 @@ export const executeBuiltinTool = async (
   toolName: string,
   args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext,
-  stubbedIds: ReadonlySet<string> = new Set(),
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
   // A ticket-work run has no person behind it; tools that act for one refuse.
@@ -472,16 +472,10 @@ export const executeBuiltinTool = async (
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
-  const result = await executeBuiltinToolUncorrected(
+  return executeBuiltinToolUncorrected(
     toolName,
     coerceJsonEncodedToolArguments(toolName, args),
     context,
     dependencies,
-  )
-  return appendStubbedBuiltinSchema(
-    toolName,
-    result,
-    stubbedIds,
-    BUILTIN_TOOL_DEFINITIONS,
   )
 }

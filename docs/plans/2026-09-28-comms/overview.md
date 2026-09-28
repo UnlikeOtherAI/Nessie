@@ -1,11 +1,12 @@
-# Communication in Nessie
+# Clients in Nessie
 
 Status: reviewed product direction; implementation started 28 September 2026.
 The [implementation record](implementation.md) distinguishes delivered work from work still in progress. This plan does not authorize a production migration.
 
 ## Recommendation
 
-Create **Communication**, shortened to **Comms** in compact navigation, as Nessie's customer-work section.
+Use **Clients** as the name of Nessie's customer-work section across desktop and mobile navigation.
+The user chose this name on 28 September 2026, superseding Communication/Comms. Existing `comms` route and API identifiers remain stable; they are not navigation labels.
 Its home is the Inbox, with a dedicated menu, reusable conversation workspace and customer context.
 Preserve the existing Mailboxes reader and give it a permanent, obvious doorway in this section.
 Use the existing parallel **DeepCRM** service for clients choosing the product-owned CRM experience, or an external CRM such as HubSpot for clients retaining their existing system.
@@ -39,7 +40,7 @@ It illustrates the proposed interface; none of its displayed operational values 
 
 The user has explicitly requested:
 
-- A Communication/Comms section with its own menu and a reachable mailbox link.
+- A Clients section with its own menu and a reachable mailbox link.
 - WhatsApp, email and multiple communication channels/accounts/numbers.
 - Visibility into who has picked up each conversation and what people or agents are doing.
 - Agents assigned to individual customers, plus learning documentation from staff answers.
@@ -47,7 +48,8 @@ The user has explicitly requested:
 - Both product-owned and external CRM options for clients.
 - Reuse of the existing parallel headless CRM project.
 - Keep DeepCRM separate; self-hosted operators install it themselves.
-- A working interface closely resembling Respond.io, with the Comms menu in the same first column after the global section rail as Channels, Admin and Projects.
+- A working interface closely resembling Respond.io, with the Clients menu in the same first column after the global section rail as Channels, Admin and Projects.
+- Keep the iPhone's native tab bar, with Clients directly visible and additional destinations in its native More menu. The user accepted More on 28 September 2026.
 
 The following are recommendations, not recorded user approvals:
 
@@ -55,7 +57,6 @@ The following are recommendations, not recorded user approvals:
 - Staff-confirmed topic splitting initially, with agent suggestions.
 - A staged migration with one authoritative sender per production account.
 - The order of additional, currently unused or unverified channel adapters.
-- The eventual five-versus-six native-tab arrangement. No existing tab is removed by this plan.
 
 The generic ChatGPT research is an input, not the architecture authority.
 Code and live workspace evidence determine reuse and parity.
@@ -63,9 +64,9 @@ Code and live workspace evidence determine reuse and parity.
 ## Navigation people can find
 
 ```text
-Global navigation: … Communication …
+Global navigation: … Clients …
 
-Communication
+Clients
   Inbox
     Mine · Unassigned · All · Saved views
   Customers
@@ -80,18 +81,18 @@ Communication
 
 Inbox is the daily working surface. Reports remains available when someone needs to make a staffing or service decision.
 The nine-destination Work/Improve/Manage menu from the first draft is superseded by this job-based menu.
-Knowledge and automation remain existing platform capabilities reached from the work; they do not each earn another permanent Comms destination.
+Knowledge and automation remain existing platform capabilities reached from the work; they do not each earn another permanent Clients destination.
 The composer offers Saved replies, an agent answer offers Sources, and a useful staff answer offers Save as reply or Suggest guide update.
 Settings exposes only usable setup actions; the research catalog and implementation caveats remain in these documents.
 Each capability also has an in-context doorway: sender badge → channel; customer name → customer; linked ticket → existing board work; answer evidence → knowledge; agent identity → existing Designer; delivery failure → account health.
 
-On desktop, use the existing global rail, persistent shared Comms menu, compact conversation queue, timeline/composer and optional customer details, in that order.
+On desktop, use the existing global rail, persistent shared Clients menu, compact conversation queue, timeline/composer and optional customer details, in that order.
 The section menu keeps the same position, sizing and chrome as Channels, Admin and Projects. This explicit user direction supersedes the earlier menu-collapse recommendation.
 When Inbox is active, its ownership views and saved views appear as contextual menu children; the queue owns search, sort and state/account filters. Do not duplicate the ownership selector.
 At narrower desktop widths, customer context uses the shared overlay/nested navigation rather than displacing the menu. Wide layouts may show all usable columns.
 On phone, list, conversation and context become successive screens using the existing navigation framework.
-The current phone shell has five native tabs. Adding Comms is feasible as a product feature, but six simultaneously visible icons must be verified on the actual native library/platform; it is not merely a hosted-web edit.
-The plan includes an older-shell doorway and capability negotiation, so users can reach Comms during staged native upgrades.
+The released phone shell has five native tabs. The next native build adds Clients; iPhone retains UIKit's More overflow, explicitly accepted by the user, while Android keeps six direct icons with labels only when they fit legibly. No destination is removed. Actual routing, Back and overflow behavior require device verification; this is not merely a hosted-web edit.
+The plan includes an older-shell doorway and capability negotiation, so users can reach Clients during staged native upgrades.
 
 ## How the pieces connect
 
@@ -101,7 +102,7 @@ flowchart LR
   EM[Shared support email] --> E
   IG[Instagram accounts] --> E
   E --> H[Provider history and delivery]
-  H --> I[Comms Inbox and topics]
+  H --> I[Clients Inbox and topics]
   C[Customer authority: DeepCRM or external CRM] <--> I
   I <--> T[Existing Nessie Tasks]
   I <--> A[Existing agents and specialist teams]
@@ -145,14 +146,14 @@ This is replacement scope because the inspected Respond workspace has recent cam
 | Area | What exists | What this plan must add |
 | --- | --- | --- |
 | Customer backend | DeepCRM generic records, relationships and CRM services in the parallel project | Nessie bridge and user-facing customer facade; alternate HubSpot adapter and explicit authority mapping |
-| Mailboxes | Gmail and SMTP/IMAP live account chooser, reader and composer at `/mail` | Permanent Comms doorway; separate authorized shared support-history contract |
+| Mailboxes | Gmail and SMTP/IMAP live account chooser, reader and composer at `/mail` | Permanent Clients doorway; separate authorized shared support-history contract |
 | Communication ingestion | Per-user Google/Microsoft/Slack observation/sync models | Shared business endpoints, WhatsApp/Instagram transports and operational Inbox semantics |
 | Outbound reliability | Existing Gmail/SMTP draft/claim/approval/delivery-unknown patterns | Shared dispatch contract and provider-specific reconciliation; new scoped business automatic-send authority |
 | Agents | Ordinary agents, Designer, grants, runs, delegation and cancellation | Customer/topic bindings, grounded reply policies, takeover fencing and operational status |
 | Knowledge | Documents, versions, hybrid retrieval and draft/publication tools | Full snippet import, customer-message provenance, learning policies, correction propagation |
 | Work management | Existing project/board Task model | Customer/conversation links and contextual entry points; no duplicate Case engine |
-| Dashboards | Project-owned dashboard renderer/designer; HTTP/static sources | Viewer-entitled Comms sources and safe drill-through; keep explicit project ownership initially |
-| Navigation | Shared registry, Back, headers, overlays and mobile bridge | Comms section and owned routes; native capability/release work |
+| Dashboards | Project-owned dashboard renderer/designer; HTTP/static sources | Viewer-entitled Clients sources and safe drill-through; keep explicit project ownership initially |
+| Navigation | Shared registry, Back, headers, overlays and mobile bridge | Clients section and owned routes; native capability/release work |
 | Broadcasts | Respond campaigns observed; Nessie primitives reusable | Audience/template/scheduling/dispatch/result workflow, with account-specific restrictions |
 
 Nessie's Microsoft observation connection does not establish an Outlook mailbox/send surface.
@@ -177,7 +178,7 @@ These are implementation gaps to budget explicitly.
 ## Delivery order and decisions still needed
 
 Start with contract and portability checks: DeepCRM bridge, CRM authority mappings, existing Make/Zapier/API dependencies, provider access, representative historical records and all snippets.
-Build the Comms navigation/history shell and provider paths, then develop staff collaboration and agents/learning together toward the first operational pilot.
+Build the Clients navigation/history shell and provider paths, then develop staff collaboration and agents/learning together toward the first operational pilot.
 The operational pilot starts when the first named account and staff group actually cut over in Phase 6. A test account or read-only shadow is verification, not live replacement.
 During staged migration, each account names its sending system and monitoring staff. Legacy history is mirrored only where supported; otherwise expose its entitled Respond doorway and coverage limits, including those limits in agent context.
 Broadcast parity is a separate workstream and a gate for each account that uses broadcasts before that account changes sender, as well as a retirement gate.
@@ -186,9 +187,9 @@ Each slice includes its UI, in-context doorway, authorization and realistic veri
 If Phase 0 confirms live HubSpot dependencies, retain HubSpot for the first pilot with a narrow working adapter; do not make customer migration a hidden prerequisite for changing the Inbox.
 Prove DeepCRM on a separate entitled scope in parallel. The product release supports both CRM choices; this workspace's pilot and Respond retirement require its selected mode, not a migration to both.
 
-Before implementation, settle the native-tab presentation, first pilot account and the exact autonomous-response/publication policies with the team.
+Before an operational pilot, settle its first account and the exact autonomous-response/publication policies with the team. The iPhone More presentation is settled; its native verification remains required.
 Before cutover, settle data-retention periods, historic media/note coverage and ownership of every external automation.
-None of these open details requires creating a second CRM or postponing a usable Comms interface.
+None of these open details requires creating a second CRM or postponing a usable Clients interface.
 
 ## Evidence and limits
 

@@ -1,6 +1,6 @@
 # Customer facade implementation
 
-Comms stores one selected `CommsCrmAuthority` per Nessie organisation and team,
+Clients stores one selected `CommsCrmAuthority` per Nessie organisation and team,
 bound to the exact UOA organisation/team IDs when that team uses UOA. An
 unbound installation uses its local organisation/team IDs for a dedicated
 HubSpot portal. DeepCRM requires the UOA binding. Switching a provider after
@@ -79,7 +79,7 @@ The facade routes are `GET /api/comms/crm-authorities`,
 `GET|POST /api/comms/customers`,
 `GET /api/comms/customers/:provider/:teamId/:recordId`, and
 `GET|POST /api/comms/conversations/:id/customer-links`. Reads intersect live
-Comms/team access with the selected provider's access path. DeepCRM applies
+Clients/team access with the selected provider's access path. DeepCRM applies
 the current person's record visibility. HubSpot applies the team's dedicated
 portal/service-token scope. Hidden linked DeepCRM records render as restricted
 references without leaking their labels.
