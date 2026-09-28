@@ -17,6 +17,9 @@ decides how a row is drawn:
   stands today.
 - Children may arrive later than their parent (an agent's conversations, a
   project's boards, a folder's documents).
+- Where two menus differ by a pixel, the larger value wins.
+- Identity tiles and glyphs sit in a 20px box, as in Documents.
+- Icons come from one library ("Icons" below).
 
 ## What is there today
 
@@ -195,7 +198,8 @@ same press by calling `toggle(id)` from `onSelect`.
 
 ### The spec
 
-Channels' tree rows are the spec.
+Channels' tree rows are the spec. Where two menus are a pixel apart the
+larger value is taken: 14px type over 13px, a 30px header over 29px.
 
 | Part | Desktop | Native shell |
 | --- | --- | --- |
@@ -204,9 +208,14 @@ Channels' tree rows are the spec.
 | Section "+" | 22 × 22, r6, 14px glyph | 28 × 28, r8 |
 | Row, first level | 32px, 14px, r8, padding 0 6px 0 18px | 38px |
 | Row, nested | 30px, 14px, r8, padding 0 8px | 38px |
+| Leading box | 20 × 20; a glyph is 16px centred in it | 22 × 22 |
 | Nesting | 24px indent, 1px `--sep` guide, 7px to the row, 2px between rows | same |
 | Selected, ancestor | `--sb-active` at 20%, at 10% | same |
 | Unread | 700, `--tx`, 16px accent count | same |
+
+The 20px box is Documents' size. Channels draws a project's picture at 15px
+and a person's at 18px today, so a Channels label starts 5px further right
+than it does now (68px from the column's edge rather than 63px).
 
 **Disclosure button.** 22 × 22, r5, `--overlay-weak` on hover and press, the
 10px chevron unchanged, centred where the Channels project chevron is centred
@@ -215,6 +224,39 @@ overflows it by 6px on each side, so the avatar and label do not move: 12px
 of row remain to its left and 2px before the avatar. In the native shell the
 target is 32 × 32 inside a 38px row. Every row reserves the slot, so rows
 with and without children line up.
+
+### Icons
+
+The menus alone draw from five sources. The chevron is a hand-drawn SVG in
+`SidebarTree.tsx` and FontAwesome in the conversation folds. The lock is
+FontAwesome. A project's section icons are lucide. Admin's and Clients' are
+hand-drawn in `nav-icons.tsx`. The gear is lucide in Projects and hand-drawn
+in Channels. The "+", "⋯" and the star are SVGs in one menu and text
+characters in another.
+
+Across the admin: FontAwesome is imported in 92 files, lucide in 29, and 55
+files hold 83 inline `<svg>` elements.
+
+One library, `admin/src/components/primitives/icons/`:
+
+- `<Icon name="…" />` with a closed union of names. A name says what the mark
+  means (`disclosure`, `add`, `more`, `settings`, `star`, `lock`, `folder`,
+  `document`, `board`, `inbox`), never which drawing it is.
+- One drawing source behind it: lucide, pinned by version. Its 24 × 24 grid at
+  a 1.8 stroke is what `docs/standards/design-system.md` already specifies for
+  navigation and action marks. A mark lucide lacks is drawn on the same grid
+  and registered under a name like any other.
+- Rendered at 16px; the caller never sets a size in pixels, only a named
+  step.
+- Identity marks stay outside it, as the standard says: people, agents,
+  project pictures, chosen emoji, and provider or brand marks.
+- A lint ratchet: no new import of `lucide-react` or `@fortawesome/*`, and no
+  new inline `<svg>`, outside the library. Existing uses sit in a baseline
+  that may only shrink.
+
+The menu needs about twenty-five names. The library ships with those first;
+the rest of the admin moves over area by area afterwards and does not hold
+the menu up.
 
 ### What each surface sees
 
@@ -244,26 +286,38 @@ Structure is untouched everywhere.
 
 Each step is its own pull request.
 
-1. The component, its stylesheet block and a fixture suite that draws every
+1. The icon library with the names the menus need, and its lint ratchet.
+2. The component, its stylesheet block and a fixture suite that draws every
    row type at 1280 and 390px and in the touch shell, asserting row height,
    label position and the disclosure target's size and centre. No surface
    changes.
-2. Channels. The reference: identical except for the changes listed above.
-3. Projects.
-4. Admin and Your settings.
-5. Clients.
-6. Documents tree.
-7. Remove the old classes and wrappers, and add the "one sidebar menu" rule to
-   `docs/standards/design-system.md`.
+3. Channels. The reference: identical except for the changes listed above.
+4. Projects.
+5. Admin and Your settings.
+6. Clients.
+7. Documents tree.
+8. Remove the old classes and wrappers, and add the "one sidebar menu" and
+   "one icon library" rules to `docs/standards/design-system.md`.
+
+The rest of the admin's icons move to the library in pull requests of their
+own, by area, outside this sequence.
 
 Builds, servers and browser suites run on Minis.
 
-## Decisions taken here, open to change
+## Decisions
 
-1. Direct messages adopt the tree rows (14px, r8) rather than the tree rows
-   shrinking to 13px.
-2. The agent chevron moves to the project chevron's position, so there is one
-   slot.
-3. One leading box of 18px, glyphs centred in it at 16px. Channels draws
-   project pictures at 15px today and Documents at 20px.
-4. Clients' nested rows gain the guide line.
+Settled by Ondrej, 2026-09-28:
+
+1. A one-pixel difference is resolved upward. Direct messages therefore take
+   the 14px, r8 tree rows.
+2. The leading box is 20px, as in Documents.
+3. Icons come from one library.
+4. Nested rows carry the guide line in every menu. It is part of why Channels
+   is the target, so Clients' nested rows gain it.
+
+Taken here, open to change:
+
+5. The agent chevron moves 8px right to the project chevron's position, so
+   there is one slot.
+6. Lucide is the library's one drawing source, rather than FontAwesome, which
+   more files import today but whose free set is filled rather than outline.
