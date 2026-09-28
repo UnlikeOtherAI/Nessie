@@ -30,7 +30,7 @@ type UseAccountSessionsInput = {
 
 /**
  * The several sign-ins one device can hold (docs/deployment-modes-and-auth-spec/
- * authentication.md → "Multiple signed-in accounts"): listing them, signing a
+ * multiple-accounts.md): listing them, signing a
  * new one in beside the rest, and switching between them. Every change still
  * queues through the one session coordinator, so a switch can never interleave
  * with a refresh of the account it replaces.

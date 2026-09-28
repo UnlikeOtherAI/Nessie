@@ -310,9 +310,8 @@ when one changes, the same turn updates it, not this section.
   queued through the one session coordinator. Adding an account asks the
   provider for its account chooser (`prompt=select_account`, forwarded by UOA
   to Google). Read
-  [docs/deployment-modes-and-auth-spec/authentication.md](docs/deployment-modes-and-auth-spec/authentication.md)
-  → "Multiple signed-in accounts" before touching refresh cookies, sign-in,
-  sign-out or the account menu.
+  [docs/deployment-modes-and-auth-spec/multiple-accounts.md](docs/deployment-modes-and-auth-spec/multiple-accounts.md)
+  before touching refresh cookies, sign-in, sign-out or the account menu.
 - **Automatic team access by verified email domain — Nessie holds the policy,
   UOA still authorizes every grant.** Every grant is a relay to `addTeamMember`
   carrying a fresh org-scoped subject assertion for the administrator who

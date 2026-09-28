@@ -4,7 +4,7 @@ import { getStoredJson, setStoredJson } from './storage'
 
 /**
  * This device's sign-ins (docs/deployment-modes-and-auth-spec/
- * authentication.md → "Multiple signed-in accounts").
+ * multiple-accounts.md).
  *
  * Every sign-in keeps its refresh family in its own httpOnly cookie, named by a
  * slot the admin mints here. A slot is used by exactly one sign-in and never

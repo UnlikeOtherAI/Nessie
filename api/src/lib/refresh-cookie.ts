@@ -8,8 +8,7 @@ export const REFRESH_COOKIE_NAME = 'nessie_refresh'
 
 /*
  * Which of this browser's signed-in accounts a cookie-bearing auth request is
- * about (docs/deployment-modes-and-auth-spec/authentication.md → "Multiple
- * signed-in accounts").
+ * about (docs/deployment-modes-and-auth-spec/multiple-accounts.md).
  *
  * A browser can hold several sign-ins at once — a personal and a work
  * account — and each keeps its own rotating refresh family in its own cookie.

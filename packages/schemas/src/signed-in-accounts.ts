@@ -10,8 +10,8 @@ import {
 
 /**
  * The header a cookie-bearing `/api/auth/*` request names its sign-in with
- * (docs/deployment-modes-and-auth-spec/authentication.md → "Multiple signed-in
- * accounts"). Absent means the original `nessie_refresh` cookie.
+ * (docs/deployment-modes-and-auth-spec/multiple-accounts.md). Absent means the
+ * original `nessie_refresh` cookie.
  */
 export const ACCOUNT_SLOT_HEADER = 'x-nessie-account-slot'
 

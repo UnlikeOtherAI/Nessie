@@ -74,7 +74,7 @@ type AuthSessionApiOptions = {
   /**
    * The host's current refresh-cookie slot, read at call time, for a host
    * that keeps several signed-in accounts (docs/deployment-modes-and-auth-spec/
-   * authentication.md → "Multiple signed-in accounts"). `null` is the original
+   * multiple-accounts.md). `null` is the original
    * cookie. Omitted, every call is about the original cookie and payloads
    * carry no slot.
    */
