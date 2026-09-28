@@ -12,6 +12,9 @@ import { saveOutcomeJobTeam } from '../src/outcome-job-save-team.js'
 const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 
 databaseTest('saving a Manager job retains an ordinary private team without starting work', async () => {
+  const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+  delete process.env.UOA_CONFIG_URL
+  delete process.env.UOA_DOMAIN
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `saved-outcome-${randomUUID()}` } })
   const user = await prisma.user.create({ data: {
@@ -86,5 +89,7 @@ databaseTest('saving a Manager job retains an ordinary private team without star
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
   }
 })

@@ -11,6 +11,9 @@ import { createOutcomeJob } from '../src/outcome-jobs.js'
 const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 
 const withJob = async (run: (prisma: PrismaClient, fixture: Awaited<ReturnType<typeof seed>>) => Promise<void>) => {
+  const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+  delete process.env.UOA_CONFIG_URL
+  delete process.env.UOA_DOMAIN
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   try { await run(prisma, fixture) } finally {
@@ -18,6 +21,8 @@ const withJob = async (run: (prisma: PrismaClient, fixture: Awaited<ReturnType<t
     await prisma.organization.delete({ where: { id: fixture.organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [fixture.alice.id, fixture.bob.id] } } })
     await prisma.$disconnect()
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
   }
 }
 
