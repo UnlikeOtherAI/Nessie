@@ -152,6 +152,13 @@ export type RunContext = {
   /** The email conversation this run is answering, when it was woken by mail. */
   emailConversationId?: string | null
   /**
+   * The Clients conversation this run's thread belongs to, when the thread is
+   * one a channel's agent works a customer's conversation in
+   * (`comms-conversation-context.ts`). Read by the send gate and the Clients
+   * tools; loaded once with the context.
+   */
+  commsConversationId?: string | null
+  /**
    * Scoped sources this run has consumed, accumulated as they arrive (memories
    * at setup, knowledge-base pages from tool handlers, transcript turns as the
    * window is admitted). Everything the run materialises is stamped from this.

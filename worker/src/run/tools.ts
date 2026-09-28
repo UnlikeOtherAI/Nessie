@@ -63,6 +63,7 @@ import {
   runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
+import { dispatchClientsTool } from './clients-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
 import { cloudBrowserTool } from './browser-cloud/browser-tools.js'
 import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
@@ -159,6 +160,8 @@ const executeBuiltinToolUncorrected = async (
   if (spreadsheetResult) return spreadsheetResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
   if (mailResult) return mailResult
+  const clientsResult = dispatchClientsTool(toolName, args, context, inputSummary)
+  if (clientsResult) return clientsResult
   const sandboxedResult = await dispatchSandboxedBuiltinTool(toolName, args, context, inputSummary)
   if (sandboxedResult) return sandboxedResult
   // Ticket activity, team structure (the project and team a channel lives

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
+import { rerenderClientsReplyKickoff } from '../../control/clients-reply-kickoff.js'
 import { rerenderTicketWorkKickoff } from '../../control/ticket-work-run.js'
 import { resolveAgentTodoKickoffPrompt } from './todo-kickoff.js'
 import type { RunContext } from './types.js'
@@ -16,6 +17,8 @@ import type { RunContext } from './types.js'
  *   every wake says"): a wake that pended behind another run may drain after
  *   the ticket moved on, the work ended or parked, and its run is told that —
  *   never the state it was queued in.
+ * - A Clients kickoff is rendered again from its conversation and the agent's
+ *   role as they are now (`rerenderClientsReplyKickoff`).
  */
 export const resolveRunKickoffPrompt = async (
   prisma: PrismaClient,
@@ -29,5 +32,12 @@ export const resolveRunKickoffPrompt = async (
     agentId: context.agent.id,
     threadId: context.run.threadId,
   })
-  return ticketWork ?? prompt
+  if (ticketWork) return ticketWork
+  const clients = await rerenderClientsReplyKickoff(prisma, {
+    messageId: input.messageId,
+    metadata: input.metadata,
+    agentId: context.agent.id,
+    threadId: context.run.threadId,
+  })
+  return clients ?? prompt
 }

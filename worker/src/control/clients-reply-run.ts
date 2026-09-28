@@ -1,0 +1,223 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import {
+  AuthorizedActionContextSchema,
+  CLIENTS_AGENT_REPLY_CAPS,
+  CLIENTS_REPLY_PURPOSE,
+  type CommsAgentWakeJobPayload,
+} from '@nessie/schemas'
+import {
+  bindCommsRoomAgent,
+  COMMS_RESPONDER_MODES,
+  commsAgentRoleAuthorized,
+  ensureCommsConversationThread,
+  lockCommsConversation,
+  pauseCommsConversationForAgent,
+  type CommsAgentArrival,
+} from '@nessie/team-admin'
+
+import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
+import {
+  clientsKickoffConversationId,
+  clientsKickoffMetadata,
+  loadClientsKickoffFacts,
+  renderClientsReplyKickoff,
+} from './clients-reply-kickoff.js'
+import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
+
+/**
+ * `queueClientsReplyRun`: a customer's new message wakes the channel's
+ * responder as a `clients.reply` run in the conversation's thread of the
+ * channel's activity room (docs/plans/2026-09-28-comms/meta-channel-agents.md
+ * §6), modelled line by line on `queueTicketWorkRun`. It runs inside the
+ * transaction that stored the message — intake's `onEligibleInbound`, under the
+ * endpoint, stream and conversation locks — so the message and its wake commit
+ * together or not at all.
+ *
+ * - **What decides a wake is structural**: the channel's responder, the
+ *   conversation's owner and pause, the channel's state, the conversation's
+ *   routing, the role's authority and a count. Never what the message says.
+ * - The run acts as the agent: `actorType: 'agent'`, no effective user,
+ *   `interactive: false`, purpose `clients.reply`.
+ * - **Wakes fold when they are enqueued.** While a kickoff for the
+ *   conversation is still pending, a new wake adds nothing: the run that
+ *   drains it reads the whole conversation when it starts.
+ */
+
+export type ClientsReplySkipReason =
+  | 'no_responder' | 'person_owns' | 'paused' | 'channel_not_sending'
+  | 'needs_routing' | 'authority_lost' | 'limit_reached'
+
+export type ClientsReplyRunOutcome =
+  | { kind: 'started' | 'pended' | 'folded' }
+  | { kind: 'skipped'; reason: ClientsReplySkipReason }
+
+const HOUR_MS = 60 * 60 * 1000
+const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+
+const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })
+
+/** Whether the conversation is at either automatic-reply limit, counted as the send's claim counts. */
+const atReplyLimit = async (tx: Prisma.TransactionClient, conversationId: string, now: Date): Promise<boolean> => {
+  const agentReplies = (since: number) => tx.commsMessage.count({
+    where: {
+      conversationId, kind: 'outbound', authorAgentId: { not: null },
+      createdAt: { gt: new Date(now.getTime() - since) },
+    },
+  })
+  const [lastHour, lastDay] = await Promise.all([agentReplies(HOUR_MS), agentReplies(24 * HOUR_MS)])
+  return lastHour >= CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour
+    || lastDay >= CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay
+}
+
+/** A `clients.reply` kickoff for this conversation still pending in its thread. */
+const hasPendingKickoff = async (
+  tx: Prisma.TransactionClient,
+  input: { agentId: string; threadId: string; conversationId: string },
+): Promise<boolean> => {
+  const pendings = await tx.runThreadPendingMessage.findMany({
+    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null },
+    orderBy: { seq: 'asc' },
+    select: { actorContext: true, message: { select: { metadata: true } } },
+  })
+  return pendings.some((pending) => {
+    const context = AuthorizedActionContextSchema.safeParse(pending.actorContext)
+    return context.success
+      && context.data.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+      && clientsKickoffConversationId(pending.message.metadata) === input.conversationId
+  })
+}
+
+export const queueClientsReplyRun = async (
+  tx: Prisma.TransactionClient,
+  arrival: CommsAgentArrival,
+  options: { now?: Date } = {},
+): Promise<ClientsReplyRunOutcome> => {
+  const now = options.now ?? new Date()
+  const [endpoint, responder, conversation] = await Promise.all([
+    tx.commsEndpoint.findFirst({
+      where: { id: arrival.endpointId, organizationId: arrival.organizationId },
+      select: {
+        id: true, organizationId: true, teamId: true, label: true, provider: true, status: true,
+        roomChannelId: true, metaPageConnection: { select: { status: true } },
+      },
+    }),
+    tx.commsEndpointAgentAccess.findFirst({
+      where: { endpointId: arrival.endpointId, mode: { in: [...COMMS_RESPONDER_MODES] } },
+      select: { agentId: true, grantedByUserId: true },
+    }),
+    tx.commsConversation.findFirst({
+      where: { id: arrival.conversationId, organizationId: arrival.organizationId },
+      select: { id: true, assignedUserId: true, automationPausedAt: true, state: true, agentThreadId: true },
+    }),
+  ])
+  if (!endpoint || !responder || !conversation) return skipped('no_responder')
+  // A person always wins: an assigned or paused conversation wakes nobody.
+  if (conversation.assignedUserId) return skipped('person_owns')
+  if (conversation.automationPausedAt) return skipped('paused')
+  if (endpoint.status !== 'active' || endpoint.metaPageConnection?.status !== 'active') {
+    return skipped('channel_not_sending')
+  }
+  if (conversation.state === 'needs_routing') return skipped('needs_routing')
+  const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,
+    endpointId: endpoint.id, agentId: responder.agentId, now }
+  const authorized = await commsAgentRoleAuthorized(tx, {
+    endpointId: endpoint.id, grantedByUserId: responder.grantedByUserId, organizationId: endpoint.organizationId,
+  })
+  if (!authorized) {
+    await pauseCommsConversationForAgent(tx, { ...pause, reason: 'authority' })
+    return skipped('authority_lost')
+  }
+  if (await atReplyLimit(tx, conversation.id, now)) {
+    await pauseCommsConversationForAgent(tx, { ...pause, reason: 'limit' })
+    return skipped('limit_reached')
+  }
+
+  const stream = await tx.commsStream.findUnique({
+    where: { id: arrival.streamId }, select: { customerDisplayName: true },
+  })
+  const customerLabel = stream?.customerDisplayName ?? `${PROVIDER_NAMES[endpoint.provider] ?? 'Clients'} customer`
+  const { threadId, room } = await ensureCommsConversationThread(tx, {
+    conversation, endpoint, agentId: responder.agentId, customerLabel,
+  })
+  await bindCommsRoomAgent(tx, { channelId: room.id, agentId: responder.agentId })
+  // The claim/drain lock first: the pending kickoff is then read consistently
+  // with every other wake and drain of this thread.
+  await lockThreadRunSlot(tx, { agentId: responder.agentId, threadId })
+  if (await hasPendingKickoff(tx, { agentId: responder.agentId, threadId, conversationId: conversation.id })) {
+    return { kind: 'folded' }
+  }
+  const facts = await loadClientsKickoffFacts(tx, { conversationId: conversation.id, agentId: responder.agentId })
+  const kickoff = await tx.message.create({
+    data: {
+      threadId,
+      role: 'system',
+      content: facts ? renderClientsReplyKickoff(facts) : '',
+      metadata: clientsKickoffMetadata(conversation.id),
+    },
+    select: { id: true },
+  })
+  // As the agent, and never as a person: nobody's identity stands behind a
+  // stranger's message.
+  const actorContext = buildAgentActorContext({
+    agentId: responder.agentId,
+    channelId: room.id,
+    effectiveUserId: null,
+    organizationId: endpoint.organizationId,
+    projectId: room.projectId,
+    source: CLIENTS_REPLY_PURPOSE,
+    teamId: room.teamId,
+    threadId,
+  })
+  const claim = await claimThreadRunOrPend(tx, {
+    agentId: responder.agentId,
+    threadId,
+    pending: { actorContext, channelId: room.id, interactive: false, messageId: kickoff.id, replyPlacement: 'channel' },
+  })
+  if (claim === 'claimed') {
+    await startAgentRun(tx, {
+      actorContext,
+      agentId: responder.agentId,
+      channelId: room.id,
+      messageId: kickoff.id,
+      organizationId: endpoint.organizationId,
+      purpose: `Client reply: ${customerLabel}`,
+      threadId,
+    })
+  }
+  return { kind: claim === 'claimed' ? 'started' : 'pended' }
+}
+
+/**
+ * `comms.agent.wake`: a person pressed Resume auto replies on a conversation a
+ * customer message is still owed in. In a transaction of its own, under the
+ * locks intake takes, the newest unanswered customer message wakes the
+ * channel's responder exactly as a new one would. Null when nothing is owed.
+ */
+export const wakeClientsConversation = (
+  prisma: PrismaClient,
+  payload: CommsAgentWakeJobPayload,
+): Promise<ClientsReplyRunOutcome | null> => prisma.$transaction(async (tx) => {
+  const locked = await lockCommsConversation(tx, payload.conversationId)
+  if (!locked) return null
+  const [conversation, owed] = await Promise.all([
+    tx.commsConversation.findUniqueOrThrow({
+      where: { id: payload.conversationId }, select: { organizationId: true },
+    }),
+    tx.commsMessage.findFirst({
+      where: {
+        conversationId: payload.conversationId, kind: 'inbound',
+        importedAt: null, repliedAt: null, noReplyNeededAt: null,
+      },
+      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, streamId: true },
+    }),
+  ])
+  if (!owed?.streamId) return null
+  return queueClientsReplyRun(tx, {
+    organizationId: conversation.organizationId,
+    endpointId: locked.endpointId,
+    conversationId: payload.conversationId,
+    streamId: owed.streamId,
+    messageId: owed.id,
+  })
+})
