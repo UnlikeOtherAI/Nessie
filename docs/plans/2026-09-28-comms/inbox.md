@@ -197,6 +197,9 @@ One row, 56px, with a bottom border:
 - **Earlier messages** and every scroll rule stay exactly as they are: open at
   the bottom, follow only while at the bottom, and keep the position when
   history loads.
+  **As built:** following at the bottom also covers the timeline getting
+  shorter — the reply card opening, or a draft growing — so the newest
+  message is never left under the card.
 
 ## 5. Composer (`CommsConversationComposer.tsx`)
 
