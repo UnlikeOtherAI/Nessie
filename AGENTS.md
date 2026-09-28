@@ -325,6 +325,10 @@ when one changes, the same turn updates it, not this section.
   live requester's own turn in a project channel it is in.
   Read [`docs/standards/personal-assistant-tools.md`](docs/standards/personal-assistant-tools.md)
   before writing code here.
+- **Designed specialist teams and temporary workers.** Ordinary agents form
+  reusable teams; the Designer and Sub-agents tab share the graph, authority
+  and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
+  before changing delegation, its tools or diagrams.
 - **Global agents, specialist delegation and `agent_handoff`.** App-provided
   agents are blueprints in code, one `systemManaged` row per organisation,
   reachable through a per-user single-agent DM.
@@ -336,8 +340,8 @@ when one changes, the same turn updates it, not this section.
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
-  a delegated run needs no special handling because a sub-agent run shares its
-  parent's thread, and an approver who cannot see that conversation gets the
+  an isolated specialist assignment uses its own thread, and an approver who
+  cannot see that conversation gets the
   card in their own Personal Assistant one. Read
   [`docs/approval-gating-spec.md`](docs/approval-gating-spec.md) → "Core rules"
   before adding an approval kind or a surface that lists them.

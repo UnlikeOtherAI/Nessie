@@ -321,18 +321,30 @@ runIfDatabase('a re-claim aborts the superseded handler instead of letting it fi
       { pollIntervalMs: 25 },
     )
 
-    try {
-      // A is still renewing its one-second lease, so keep expiring it until B
-      // wins the row. Once B holds it, A's renewals name the wrong attempt.
-      const expiring = setInterval(() => {
-        void pool.query(
+    const expiryStop = new AbortController()
+    // Serialize expiry writes: an interval floods the pool under load and
+    // leaves B's claim waiting behind the writes intended to let it proceed.
+    const expiring = (async (): Promise<void> => {
+      while (!expiryStop.signal.aborted) {
+        await pool.query(
           "UPDATE queue_jobs SET locked_until = now() - interval '1 minute' WHERE id = $1",
           [jobId],
-        ).catch(() => undefined)
-      }, 50)
-      expiring.unref()
-      const claimB = await claimedB.promise
-      clearInterval(expiring)
+        )
+        await delay(50, undefined, { signal: expiryStop.signal }).catch(() => undefined)
+      }
+    })()
+    try {
+      // A is still renewing its one-second lease. Once B holds the row,
+      // A's renewals name the wrong attempt.
+      const claimB = await Promise.race([
+        claimedB.promise,
+        delay(30_000, undefined, { signal: expiryStop.signal }).then(() => {
+          throw new Error('the successor did not reclaim the expired job within 30 seconds')
+        }),
+        expiring.then(() => { throw new Error('expiry stopped before the successor claimed the job') }),
+      ])
+      expiryStop.abort()
+      await expiring
 
       await subscriptionA.done
 
@@ -349,11 +361,13 @@ runIfDatabase('a re-claim aborts the superseded handler instead of letting it fi
       assert.equal(row.attempt, claimB.attempt)
       assert.equal(row.error_message, null)
     } finally {
+      expiryStop.abort()
       releaseB.resolve()
       subscriptionA.stop()
       subscriptionB.stop()
       await subscriptionA.done
       await subscriptionB.done
+      await expiring
       await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
     }
   })

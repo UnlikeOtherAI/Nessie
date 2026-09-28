@@ -45,6 +45,7 @@ import {
   assertAgentFieldAuthority,
   assertAgentModelSelection,
   bindAgentToChannel,
+  canReadTemporaryDelegationRun,
   generateAgentAvatar,
   generateAvatarForNewAgent,
   ledgerAgentModelCatalogRequestHeaders,
@@ -67,6 +68,7 @@ import {
 import type { RouteDeps } from './types.js'
 import { registerAgentDeleteRoutes } from './agent-delete.js'
 import { registerAgentDocumentRoutes } from './agent-documents.js'
+import { registerAgentSpecialistRoutes } from './agent-specialists.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import { projectAgentLocalInferenceAvailability } from '../services/local-inference-availability.js'
@@ -133,6 +135,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
   registerAgentDocumentRoutes(app, deps)
   registerAgentDeleteRoutes(app, deps)
+  registerAgentSpecialistRoutes(app, deps)
 
   app.get('/api/agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -280,7 +283,6 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       await validateAgentCreateInput(prisma, {
         organizationId: actorContext.tenant.organizationId,
         ownerUserId: actorContext.actor.actorId,
-        parentAgentId: body.parentAgentId,
         toolPolicy: body.toolPolicy,
         visibility: body.visibility,
       })
@@ -347,7 +349,6 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         // The person clicking "create" is this agent's steward, so a member
         // keeps sight of it before it is bound to any channel.
         ownerUserId: actorContext.actor.actorId,
-        parentAgentId: body.parentAgentId,
         projectId: actorContext.tenant.projectId,
         provider: body.provider,
         role: body.role ?? 'assistant',
@@ -1124,7 +1125,8 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
     const { agentId, runId } = request.params as { agentId: string; runId: string }
     const visibility = createAgentVisibilityScope(actorContext)
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
+    if (!(await isAgentAccessibleToActor(actorContext, agentId))
+      && !(await canReadTemporaryDelegationRun(prisma, actorContext, agentId, runId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }

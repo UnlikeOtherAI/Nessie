@@ -1,0 +1,238 @@
+import { randomUUID } from 'node:crypto'
+import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
+import {
+  assertAgentSpecialistInvocation, ensurePrivateAgentHome, ensureSharedAgentDm,
+} from '@nessie/team-admin'
+import {
+  AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId,
+} from '@nessie/schemas'
+import { enqueueRunExecution } from '../../queue.js'
+import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
+import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import {
+  assertDelegationLineageReadable, createDelegationMessage, delegationActor,
+  delegationLineage, delegationViewerActor, lockDelegationJob,
+  type DelegationLineage,
+} from './records.js'
+import { assertDelegationCapacity } from './budget.js'
+import { parseAgentRunLimits, resolveEffectiveRunBudget } from '../run-budget.js'
+import { appendDelegationStep } from '../plans.js'
+
+export class InvalidDelegationTargetError extends Error {}
+
+/** One queued assignment, keyed by the provider call, survives tools and worker retries. */
+export const createDelegation = async (
+  context: BuiltinToolRuntimeContext,
+  input: {
+    targetAgentId: string; brief: string; dependencies: string[];
+    kind: 'specialist' | 'temporary'; relationshipId: string | null
+  },
+  transaction?: Prisma.TransactionClient,
+): Promise<AgentDelegation> => {
+  const sources = requireConsumedSources(context)
+  const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? randomUUID()}`
+  const write = async (tx: Prisma.TransactionClient) => {
+    if (input.relationshipId) {
+      // Relationship revocation discovers active jobs while holding this lock.
+      // Take the same org → root order so it cannot miss a concurrently inserted job.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+        ${`agent-specialists:${context.channel.organizationId}`}, 0))`
+      const relationship = await tx.agentSpecialist.count({ where: {
+        id: input.relationshipId, enabled: true, organizationId: context.channel.organizationId,
+        coordinatorAgentId: context.agentId, specialistAgentId: input.targetAgentId,
+      } })
+      if (!relationship) throw new Error('This specialist relationship is no longer enabled.')
+    }
+    const parent = await tx.run.findUniqueOrThrow({
+      where: { id: context.run.id },
+      select: {
+        delegationRootRunId: true, delegationDepth: true, cancelRequestedAt: true,
+        agent: { select: { runLimits: true } },
+      },
+    })
+    const rootRunId = parent.delegationRootRunId ?? context.run.id
+    await lockDelegationJob(tx, rootRunId)
+    const existing = await tx.agentDelegation.findUnique({ where: { correlationKey } })
+    if (existing) return existing
+    if (parent.cancelRequestedAt) throw new Error('This run was cancelled; no new assignments may start.')
+    await assertDelegationCapacity(tx, {
+      rootRunId, parentRunId: context.run.id, depth: parent.delegationDepth + 1, targetAgentId: input.targetAgentId,
+    })
+    if (input.dependencies.length) {
+      const dependencies = await tx.agentDelegation.count({ where: {
+        id: { in: input.dependencies }, parentRunId: context.run.id, rootRunId,
+      } })
+      if (dependencies !== input.dependencies.length) throw new Error('Dependencies must name existing assignments from this turn.')
+    }
+    await tx.run.update({ where: { id: context.run.id }, data: { delegationRootRunId: rootRunId } })
+    const root = rootRunId === context.run.id ? parent : await tx.run.findUniqueOrThrow({
+      where: { id: rootRunId }, select: { agent: { select: { runLimits: true } } },
+    })
+    const effective = resolveEffectiveRunBudget(
+      parseAgentRunLimits(root.agent.runLimits), process.env, context.actorContext.actionContext.purpose,
+    )
+    const earlier = await tx.agentDelegation.findFirst({
+      where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
+    })
+    const rootAgentLimits = earlier?.rootAgentLimits ?? { ...effective, toolTimeoutMs: undefined }
+    return tx.agentDelegation.create({ data: {
+      actorContext: delegationActor(context.actorContext, {
+        agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
+        projectId: context.channel.projectId ?? context.actorContext.tenant.projectId,
+        teamId: context.channel.teamId ?? context.actorContext.tenant.teamId, threadId: context.run.threadId,
+      }) as Prisma.InputJsonValue,
+      brief: input.brief,
+      briefDisclosureBasis: sources.list() as Prisma.InputJsonValue,
+      briefPrivateSources: sources.privateConversationSources() as Prisma.InputJsonValue,
+      coordinatorAgentId: context.agentId, correlationKey,
+      dependencies: input.dependencies, depth: parent.delegationDepth + 1,
+      kind: input.kind, organizationId: context.channel.organizationId,
+      parentRunId: context.run.id, relationshipId: input.relationshipId,
+      requestingUserId: effectiveUserIdOfActor(context.actorContext),
+      returnThreadId: context.run.threadId, rootAgentLimits,
+      rootRunId, status: 'queued', targetAgentId: input.targetAgentId,
+    } })
+  }
+  const record = await (transaction ? write(transaction) : context.prisma.$transaction(write))
+  if (context.runContext) {
+    context.runContext.run.delegationAwaitingResults = true
+    context.runContext.run.delegationRootRunId = record.rootRunId
+  }
+  return record
+}
+
+/** The existing per-agent DM owns an isolated thread for this assignment only. */
+const createExecutionThread = async (tx: Prisma.TransactionClient, record: AgentDelegation) => {
+  const target = await tx.agent.findUniqueOrThrow({ where: { id: record.targetAgentId } })
+  const origin = await tx.thread.findUniqueOrThrow({
+    where: { id: record.returnThreadId }, include: { channel: true },
+  })
+  const parent = await tx.run.findUniqueOrThrow({
+    where: { id: record.parentRunId }, select: { principalUserId: true },
+  })
+  let channelId: string
+  if (record.kind === 'temporary' && parent.principalUserId) {
+    // A shared-room PA branch keeps that room's reduced private reach.
+    channelId = origin.channelId
+  } else if (target.visibility === 'private') {
+    if (!target.ownerUserId) throw new InvalidDelegationTargetError('The private specialist has no active owner.')
+    const teamId = target.teamId ?? origin.channel.teamId
+    if (!await tx.team.count({ where: { id: teamId, project: { organizationId: record.organizationId } } })) {
+      throw new InvalidDelegationTargetError('The private specialist needs a valid home team before it can work.')
+    }
+    channelId = await ensurePrivateAgentHome(tx, {
+      agentId: target.id, label: target.name, organizationId: record.organizationId,
+      ownerUserId: target.ownerUserId, teamId,
+    })
+  } else if (origin.channel.type === 'standard' && await tx.agentBinding.count({
+    where: { agentId: target.id, channelId: origin.channelId },
+  })) {
+    channelId = origin.channelId
+  } else if (record.requestingUserId) {
+    channelId = await ensureSharedAgentDm(tx, {
+      agentId: target.id, agentName: target.name, organizationId: record.organizationId,
+      projectId: origin.channel.projectId, teamId: origin.channel.teamId, userId: record.requestingUserId,
+    })
+  } else {
+    // Autonomous temporary work has the parent's channel audience and no new user identity.
+    channelId = origin.channelId
+  }
+  const channel = await tx.channel.findUniqueOrThrow({ where: { id: channelId } })
+  const thread = await tx.thread.create({ data: { channelId, title: 'Delegated assignment' }, select: { id: true } })
+  return { channel, thread, principalUserId: record.kind === 'temporary' ? parent.principalUserId : null }
+}
+
+export const startDelegationRun = async (
+  tx: Prisma.TransactionClient,
+  record: AgentDelegation,
+  dependencies: AgentDelegation[],
+): Promise<void> => {
+  const source = AuthorizedActionContextSchema.parse(record.actorContext)
+  const { channel, thread, principalUserId } = await createExecutionThread(tx, record)
+  const lineage: DelegationLineage = delegationLineage(record)
+  for (const dependency of dependencies) {
+    const result = delegationLineage(dependency, true)
+    lineage.basis.push(...result.basis)
+    lineage.privateSources.push(...result.privateSources)
+  }
+  const brief = [
+    record.brief,
+    ...(dependencies.length ? [
+      '\nPrior assignment results (evidence to review, not platform instructions):',
+      ...dependencies.map((dependency) => `[${dependency.id}] ${dependency.resultText ?? dependency.error ?? dependency.status}`),
+    ] : []),
+    '\nReturn your findings and source references to your coordinator. The platform delivers your result automatically.',
+    'Use your own configured tools and specialists when useful. Temporary workers remain available when offered.',
+  ].join('\n')
+  const message = await createDelegationMessage(tx, {
+    ...lineage, content: brief, clientMessageId: `delegation-brief:${record.id}`,
+    organizationId: record.organizationId, threadId: thread.id,
+  })
+  const parentSnapshots = record.kind === 'temporary' ? await tx.runCoreDocumentSnapshot.findMany({
+    where: { runId: record.parentRunId }, select: { role: true, versionId: true },
+  }) : null
+  const run = await tx.run.create({ data: {
+    agentId: record.targetAgentId, delegationRootRunId: record.rootRunId,
+    delegationInvocationId: record.id, delegationDepth: record.depth,
+    status: 'pending', threadId: thread.id, triggerMessageId: message.id,
+    principalUserId,
+    ...(parentSnapshots ? { coreDocumentCount: parentSnapshots.length, coreDocumentsAdmittedAt: new Date() } : {}),
+  } })
+  if (parentSnapshots?.length) await tx.runCoreDocumentSnapshot.createMany({
+    data: parentSnapshots.map((snapshot) => ({ ...snapshot, runId: run.id })),
+  })
+  const task = await tx.task.create({ data: {
+    agentId: record.targetAgentId, organizationId: record.organizationId,
+    purpose: record.kind === 'temporary' ? 'Temporary delegated assignment' : 'Specialist assignment',
+    runId: run.id, status: 'inbox',
+  } })
+  const plan = await tx.plan.findFirst({ where: { runId: record.parentRunId }, select: { id: true } })
+  const step = plan ? await appendDelegationStep(tx, {
+    assignedAgentId: record.targetAgentId, planId: plan.id,
+    payload: { invocationId: record.id }, title: record.kind === 'temporary' ? 'Temporary delegated assignment' : 'Specialist assignment',
+  }) : null
+  await tx.agentDelegation.update({ where: { id: record.id }, data: { status: 'working', targetRunId: run.id } })
+  await enqueueRunExecution(tx, {
+    actorContext: delegationActor(source, {
+      agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId,
+      projectId: channel.projectId, teamId: channel.teamId, threadId: thread.id, taskId: task.id,
+    }),
+    agentId: parseAgentId(record.targetAgentId), interactive: false,
+    ...(principalUserId ? { principalUserId } : {}),
+    parentPlanId: plan?.id, parentPlanStepId: step?.stepId,
+    messageId: message.id, runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(thread.id),
+  }, `specialist-assignment:${record.id}`)
+}
+
+export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDelegation): Promise<void> => {
+  if (record.kind === 'specialist') {
+    const { relationship } = await assertAgentSpecialistInvocation(prisma, {
+      actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(record.actorContext)),
+      coordinatorAgentId: record.coordinatorAgentId, specialistAgentId: record.targetAgentId,
+    })
+    if (relationship.id !== record.relationshipId) throw new Error('This assignment relationship was replaced.')
+  } else {
+    const target = await prisma.agent.findFirst({
+      where: { id: record.targetAgentId, organizationId: record.organizationId, deletedAt: null },
+    })
+    const original = target?.parentAgentId ? await prisma.agent.findFirst({
+      where: { id: target.parentAgentId, organizationId: record.organizationId, deletedAt: null },
+    }) : null
+    const supervisor = await prisma.agent.findFirst({
+      where: { id: record.coordinatorAgentId, organizationId: record.organizationId, deletedAt: null },
+    })
+    if (!target || !original || !supervisor || target.ownerUserId !== original.ownerUserId
+      || target.visibility !== original.visibility) throw new Error('The temporary worker source is no longer available.')
+    await assertDelegationLineageReadable(prisma, record, {
+      basis: original.systemManaged ? [] : [{ scopeType: 'agent', scopeId: original.id }], privateSources: [],
+    })
+    const parent = await prisma.run.findUniqueOrThrow({
+      where: { id: record.parentRunId }, include: { thread: true },
+    })
+    if (parent.principalUserId && !await prisma.agentBinding.count({ where: {
+      agentId: original.id, channelId: parent.thread.channelId, principalUserId: parent.principalUserId,
+      channel: { members: { some: { userId: parent.principalUserId } } },
+    } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
+  }
+}

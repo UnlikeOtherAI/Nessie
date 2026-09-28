@@ -477,13 +477,14 @@ export const createToolEffectLedger = (
 
   const { prepareTool } = seams
   return {
-    executeTool: async (toolName, args, toolCallId) => {
+    executeTool: async (toolName, args, toolCallId, signal) => {
+      signal?.throwIfAborted()
       if (!claimable(toolName, toolCallId)) {
-        return seams.executeTool(toolName, args, toolCallId)
+        return seams.executeTool(toolName, args, toolCallId, signal)
       }
       const answer = await answerBeforeAuthorizing(toolName, toolCallId)
       if (answer) return answer
-      return dispatch(toolName, toolCallId, () => seams.executeTool(toolName, args, toolCallId))
+      return dispatch(toolName, toolCallId, () => seams.executeTool(toolName, args, toolCallId, signal))
     },
     prepareTool: prepareTool
       ? async (toolName, args, toolCallId) => {
@@ -501,7 +502,10 @@ export const createToolEffectLedger = (
         // make the resumed run report an unknown outcome for tools that
         // provably never ran.
         return {
-          execute: () => dispatch(toolName, toolCallId, prepared.execute),
+          execute: (signal) => {
+            signal?.throwIfAborted()
+            return dispatch(toolName, toolCallId, () => prepared.execute(signal))
+          },
           kind: 'execute',
         }
       }

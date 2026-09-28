@@ -32,6 +32,7 @@ export const createRunLoopLifecycle = (
   let continuationPending = false
   return {
     reviewCompletion: async (messages, outputText, options) => {
+      if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
       await input.thinkingRecorder.appendStatus('checking_completion')
       const review = await reviewFollowUp(
         input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide,

@@ -475,6 +475,12 @@ export const loadRunContext = async (
     consumedSources,
     run: {
       id: run.id,
+      delegationRootRunId: run.delegationRootRunId,
+      delegationInvocationId: run.delegationInvocationId,
+      delegationDepth: run.delegationDepth,
+      delegationAwaitingResults: run.delegationRootRunId
+        ? await prisma.agentDelegation.count({ where: { parentRunId: run.id, deliveredAt: null } }) > 0
+        : false,
       triggerId: run.triggerId,
       triggerDeliveryId: run.triggerDeliveryId,
       principalUserId: run.principalUserId,

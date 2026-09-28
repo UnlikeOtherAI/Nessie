@@ -5,7 +5,7 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { CHECK_BACK_IN_MINUTES, TICKET_WORK_PURPOSE } from '@nessie/schemas'
 
-import { resolveWithheldRunToolIds } from '../src/run/execute/run-setup.js'
+import { resolveWithheldRunToolIds } from '../src/run/execute/run-tool-admission.js'
 import { ticketWorkToolRefusal } from '../src/run/execute/ticket-work-setup.js'
 import { REMINDER_TOOL_RUNNERS } from '../src/run/pa-tools/check-back-in.js'
 import { coerceJsonEncodedToolArguments } from '../src/run/tool-argument-coercion.js'

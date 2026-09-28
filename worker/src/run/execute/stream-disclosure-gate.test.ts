@@ -5,7 +5,7 @@ import { createConsumedSourceSink } from './disclosure-basis.js'
 import { runReplyIsRestricted } from './agent-message.js'
 import type { RunContext } from './types.js'
 
-// The gate reads exactly four fields off the context; the rest of a RunContext
+// The gate reads disclosure and delegation fields; the rest of a RunContext
 // is irrelevant to it, so the fixture states only what the predicate consults.
 const contextWith = (
   consumedSources: RunContext['consumedSources'],
@@ -20,6 +20,7 @@ const contextWith = (
       teamId: 'team-1',
     },
     consumedSources,
+    run: {},
   }) as unknown as RunContext
 
 test('a run that has consumed nothing is unrestricted, so it streams', () => {
@@ -86,4 +87,13 @@ test('runReplyIsRestricted remains synchronous for per-delta calls', () => {
   const result = runReplyIsRestricted(contextWith(createConsumedSourceSink()))
 
   assert.equal(typeof result, 'boolean')
+})
+
+test('delegated results and awaiting coordinators do not stream premature answers', () => {
+  const context = contextWith(createConsumedSourceSink())
+  context.run.delegationInvocationId = 'assignment-1'
+  assert.equal(runReplyIsRestricted(context), true)
+  context.run.delegationInvocationId = null
+  context.run.delegationAwaitingResults = true
+  assert.equal(runReplyIsRestricted(context), true)
 })

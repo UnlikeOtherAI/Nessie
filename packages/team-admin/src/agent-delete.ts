@@ -3,6 +3,7 @@ import { AGENT_EDIT_AUTHORITY_ERROR_CODES, resolveAgentEditAuthority, type Agent
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
+import { cancelAgentDelegations } from './agent-delegation-cancel.js'
 
 export type DeleteAgentResult =
   | { kind: 'deleted'; agentId: string }
@@ -33,6 +34,14 @@ export const deleteAgent = async (
   if (!authority.canEdit) return { kind: 'refused', ...(authority.refusal ?? { code: AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED, message: 'You cannot change this agent.' }) }
   const now = new Date()
   await prisma.$transaction(async (tx) => {
+    await cancelAgentDelegations(tx, {
+      organizationId: actorContext.tenant.organizationId, agentId: agent.id,
+      cancelledByUserId: actorContext.actor.actorId,
+    })
+    await tx.agentSpecialist.updateMany({
+      where: { OR: [{ coordinatorAgentId: agent.id }, { specialistAgentId: agent.id }] },
+      data: { enabled: false },
+    })
     await tx.agent.update({ where: { id: agent.id }, data: { deletedAt: now } })
     await tx.agentBinding.deleteMany({ where: { agentId: agent.id } })
     // Its ticket triggers' work and machine access end before the triggers go,
