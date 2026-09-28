@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isResearchRunRefMessage } from '@nessie/schemas'
+import { isResearchRunRefMessage, readSpecialistTeamRef } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
+import { SpecialistTeamMessage } from './SpecialistTeamMessage'
 import { ChannelMessageActions } from './ChannelMessageActions'
 import { AgentCardMessage } from './AgentCardMessage'
 import { AgentHandoffDoorway } from './AgentHandoffDoorway'
@@ -109,6 +110,7 @@ export const ChannelMessageBody = ({
   // A research card's text is its plain-text twin for search and models; the
   // feed renders the card, which reads the run live for this viewer.
   const carriesResearchCard = isResearchRunRefMessage(message.metadata)
+  const specialistTeam = readSpecialistTeamRef(message.metadata)
   const threadRootMessageId = message.rootMessageId ?? message.id
   const broadcastRootId = getReplyBroadcastRootId(message.metadata)
   const openThread =
@@ -163,7 +165,7 @@ export const ChannelMessageBody = ({
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
           {carriesAgentCard || carriesWebSearchCard || carriesResearchCard
-            || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
+            || specialistTeam || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <MessageMarkdown renderInlineText={renderContent}>{message.content}</MessageMarkdown>
           )}
           {voiceCall ? (
@@ -216,6 +218,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}
       {!isEditingMessage ? <ApprovalGate metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <SpecialistTeamMessage metadata={message.metadata} /> : null}
       {!isEditingMessage ? <WebSearchResultsCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <TodoProgressCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <DocumentRefChip metadata={message.metadata} /> : null}

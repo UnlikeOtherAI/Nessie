@@ -106,6 +106,23 @@ test('every nested read is bound to the lookup\'s conversation, whatever the mod
   assert.equal(result.invocations.length, 2)
 })
 
+test('the shared job budget can stop a bound history read before dispatch', async () => {
+  const metered: string[] = []
+  const { context, executed } = makeContext([
+    inference('', [{ arguments: { channelId: OTHER_CHANNEL_ID }, toolCallId: 'budget-call', toolName: 'message_history' }]),
+    inference('The job budget prevented this read.'),
+  ], {
+    wrapToolCall: async (name, args) => {
+      metered.push(name)
+      assert.equal(args['channelId'], CHANNEL_ID)
+      throw new Error('The supervising job reached its shared tool-call limit.')
+    },
+  })
+  await runHistoryLookup({ question: 'What was decided?' }, context)
+  assert.deepEqual(metered, ['message_history'])
+  assert.deepEqual(executed, [])
+})
+
 test('a tool outside the read set is refused without reaching the gate', async () => {
   const { authorized, context, executed } = makeContext([
     inference('', [{ arguments: { content: 'hi' }, toolCallId: 'call_1', toolName: 'send_message' }]),
