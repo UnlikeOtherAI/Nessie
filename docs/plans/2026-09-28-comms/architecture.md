@@ -1,4 +1,4 @@
-# Comms architecture, agents and learning
+# Clients architecture, agents and learning
 
 > Proposed design, 28 September 2026; not a claim of implementation.
 > Observed baseline: WhatsApp-heavy work; two WhatsApp connections, email,
@@ -6,7 +6,7 @@
 
 ## 1. Build the customer-work layer around the existing platform
 
-Comms owns customer communication, relationship context and the response queue. It reuses the agent designer, document editor,
+Clients owns customer communication, relationship context and the response queue. It reuses the agent designer, document editor,
 ticket engine, scheduler, account store and dashboard renderer.
 
 DeepCRM is a separate service in both hosted and self-hosted deployments. Hosted Nessie uses the existing hosted DeepCRM;
@@ -19,14 +19,14 @@ learning drafts using the existing agent platform.
 | Existing foundation | Evidence in the repository | Reuse and required extension |
 | --- | --- | --- |
 | Product-owned headless CRM | [Code-backed DeepCRM inventory](./deepcrm-inventory.md); [Nessie integration plan](../../../docs/plans/2026-08-24-deepcrm-integration.md) | Use existing DeepCRM as the product-owned customer authority, or an external CRM adapter. The Nessie bridge is still work to implement, not existing integration. |
-| Connected accounts and live mail | [Connected mailboxes](../../../docs/standards/connected-mailboxes.md); [account guide](../../../docs/connected-mailboxes.md) | Preserve account grants and the canonical `/mail` reader/composer. A Comms doorway does not share a personal account. |
+| Connected accounts and live mail | [Connected mailboxes](../../../docs/standards/connected-mailboxes.md); [account guide](../../../docs/connected-mailboxes.md) | Preserve account grants and the canonical `/mail` reader/composer. A Clients doorway does not share a personal account. |
 | Provider ingestion | [Prisma schema](../../../api/prisma/schema.prisma), `CommsConnection` and `CommsEvent` | Reuse normalization, cursors, event versions and dedupe where their contracts fit. The existing OAuth connection is per-user, not a shared endpoint. |
 | Hosted agent email | [Agent email standard](../../../docs/standards/agent-email.md); `EmailConversation` and `EmailMessage` | Preserve transport-specific mail storage and the internal operations-thread pattern. Do not make email ordinary internal messages. |
 | Ordinary agents and reusable teams | [Specialist teams](../../../docs/standards/specialist-teams.md); [relationship services](../../../packages/team-admin/src/agent-specialists.ts) | Reuse agent configuration, grants, execution, delegation, cancellation and durable returns. Add customer/conversation assignments. |
 | Documents and knowledge | [Knowledge writer](../../../worker/src/run/pa-tools/knowledge-write.ts); [worker provider](../../../worker/src/run/pa-tools/knowledge-provider.ts) | Reuse drafting, versioning, indexing and provenance. Add an authorized learning process and its customer-source references. |
 | Tickets and project collaboration | [Prisma schema](../../../api/prisma/schema.prisma), `Task`; [sales verification](../../../docs/testing/sales-agent-collaboration.md) | Formal work remains an existing Task on an existing board, linked to its customer matters. |
 | Playbooks | [Delivery log](../../../docs/plans/2026-08-12-workflows-delivery-log.md) | Reuse the shipped guarded sequence runner and triggers. Richer planned workflow primitives are not existing capabilities. |
-| Dashboards | [Dashboard Designer](../../../docs/dashboard-designer.md); [dashboard package](../../../packages/dashboard/src/index.ts) | Reuse widgets, canvas, agent editing and versions. Add explicit internal, viewer-entitled Comms sources. |
+| Dashboards | [Dashboard Designer](../../../docs/dashboard-designer.md); [dashboard package](../../../packages/dashboard/src/index.ts) | Reuse widgets, canvas, agent editing and versions. Add explicit internal, viewer-entitled Clients sources. |
 
 ## 2. Separate the transport stream, customer matter and formal work
 
@@ -36,7 +36,7 @@ WhatsApp to email. No single provider thread should become a ticket.
 
 | Proposed concept | Owns | Does not imply |
 | --- | --- | --- |
-| Customer / contact reference | Stable CRM record reference, entitled projection, external identities and Comms relationship links | A duplicate CRM record, Nessie user, UOA member, or organisation-wide access |
+| Customer / contact reference | Stable CRM record reference, entitled projection, external identities and Clients relationship links | A duplicate CRM record, Nessie user, UOA member, or organisation-wide access |
 | Communication endpoint | One connected WhatsApp number, mailbox or Instagram account; provider capability and team/inbox placement | That all accounts of the same provider have the same capabilities |
 | Provider stream | Ordered correspondence addressed through one endpoint, retaining provider identity, native threading and delivery receipts | One issue, one owner forever, or a project ticket |
 | Operational conversation | One topic with a stable ID, status, owner, next response obligation and relevant message links | A provider stream, second task engine or customer-wide case |
@@ -91,7 +91,7 @@ Formal deadlines stay in Task. An internal dependency such as “Waiting for May
 
 **First-release CRM authority is exactly the UOA (organisation, team) pair:** one selected provider, DeepCRM or an external CRM
 such as HubSpot, for that scope. Both modes are available at setup. The chosen provider owns each complete CRM profile; hybrid
-per-field authority is out of scope. Local conversation links, assignments and read state remain Comms facts, not competing CRM
+per-field authority is out of scope. Local conversation links, assignments and read state remain Clients facts, not competing CRM
 fields.
 
 Record identity includes provider connection, UOA organisation/team and provider record ID. Show all profiles the viewer may
@@ -105,7 +105,7 @@ may remain minimal endpoint identities: staff and agents can give general guidan
 record.
 
 Inbox rows, search and lifecycle filters use a minimal governed, read-only display projection: scoped record key, display name,
-company label, lifecycle, CRM owner and visibility metadata; Comms adds its own verification level. It is fed through authorized
+company label, lifecycle, CRM owner and visibility metadata; Clients adds its own verification level. It is fed through authorized
 CRM contracts/change feeds, never the CRM database, and is not editable or a second record authority. Retain source version,
 freshness and deletion/merge markers; exclude sensitive attributes. Counts intersect conversation and current CRM entitlements.
 An outage may show a truthful stale label only while current access can still be proved; otherwise hide protected fields/counts.
@@ -150,7 +150,7 @@ Cross-team handoff requires the receiver's conversation access and preserves eac
 link shows its restriction and access-request doorway; it must not offer clone/Create customer as an access workaround. New unlinked
 senders use the endpoint intake team's CRM scope for deliberate link/create actions.
 
-Reuse the existing agent detail and Designer for instructions, tools, knowledge and specialist teams. Comms adds an assignment
+Reuse the existing agent detail and Designer for instructions, tools, knowledge and specialist teams. Clients adds an assignment
 editor and a compact operational view, not another place to independently configure the same agent.
 
 ## 4. Authority belongs to live entitlements and explicit grants
@@ -159,7 +159,7 @@ editor and a compact operational view, not another place to independently config
   endpoints do not create a parallel organisation or membership hierarchy.
 - Personal connected accounts remain personal. Sharing an endpoint is an
   explicit, supported operation with its own grants, never a consequence of
-  opening Comms or identifying a customer in someone's mailbox.
+  opening Clients or identifying a customer in someone's mailbox.
 - Read, assign, reply, configure automation, manage endpoints and publish
   knowledge are distinct capabilities. A readable agent is not automatically
   an agent the caller can enlist; a readable endpoint is not send authority.
@@ -179,7 +179,7 @@ editor and a compact operational view, not another place to independently config
   guidance or human escalation; readable private context alone is not authority to reveal it.
 
 These rules extend [disclosure boundaries](../../../docs/standards/disclosure-boundaries.md) and [specialist
-authority](../../../docs/standards/specialist-teams.md). New Comms source scopes need explicit audience resolution and propagation
+authority](../../../docs/standards/specialist-teams.md). New Clients source scopes need explicit audience resolution and propagation
 through search, summaries, memories, delegated work, documents and dashboards.
 
 ### Customer endpoint verification
@@ -213,7 +213,7 @@ WhatsApp and Instagram policy details require current primary-provider verificat
 capability and window facts explicitly instead of assuming email semantics or freezing today's provider rules into the product
 plan.
 
-An enrolled shared-mail account remains readable in `/mail`, but Reply and New message hand off to Comms. Server-side legacy and
+An enrolled shared-mail account remains readable in `/mail`, but Reply and New message hand off to Clients. Server-side legacy and
 current send paths cross the same conversation fence and dispatch claim; a stale tab cannot bypass enrollment. Out-of-band
 provider sends reconcile where supported, with known coverage limits. Nessie cannot fence sends made directly in another mail
 client or provider application.
@@ -312,9 +312,9 @@ automatically merely because a source changed.
 ## 8. Reporting, rollout and verification boundaries
 
 Use the existing DashboardCanvas, widget schema, Designer and versioned deltas. Current sources are HTTP/static and dashboards
-require a project. Add named in-process Comms adapters evaluated under the live viewer, as prescribed by [the internal-source
+require a project. Add named in-process Clients adapters evaluated under the live viewer, as prescribed by [the internal-source
 design](../../../docs/plans/2026-08-13-live-data-dashboards/overview.md). Do not query Nessie's API with a privileged token or
-expose generic SQL. Keep reports project-owned and require an explicit project audience when creating one. Comms exposes entitled
+expose generic SQL. Keep reports project-owned and require an explicit project audience when creating one. Clients exposes entitled
 project dashboards; a new dashboard home model requires a separately deliberate refactor, never an implicit bypass.
 
 Define response, waiting, resolution, reopen, business-hours and handoff metrics once. Each explains a decision and opens an
