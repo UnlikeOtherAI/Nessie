@@ -69,6 +69,12 @@ The selected Nessie team must map exactly to the signed UOA team. A missing or
 stale UOA link fails closed; there is no fallback local identity or per-user
 DeepCRM login.
 
+People using Clients' customer screens use the same three proofs with no
+agent: the context attests `actor: "human"` and names no agent, run or tool
+call, and DeepCRM evaluates that person's own role. This path is live; the
+agent tool projection above is not yet built. See
+[MCP connectors](../standards/mcp-connectors.md), "DeepCRM endpoint".
+
 ## Tool exposure and grants
 
 DeepCRM tools are default ON for team agents because CRM reads and normal
