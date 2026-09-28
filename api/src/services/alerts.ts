@@ -7,7 +7,9 @@ import {
   resolvePageLimit,
   type PaginationDirection,
   type PaginationMeta,
+  ClientsAttentionSummarySchema,
 } from '@nessie/schemas'
+import { z } from 'zod'
 
 import { TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
@@ -25,6 +27,18 @@ const alertInclude = {
   trigger: { select: { name: true } },
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
+  },
+  commsEndpoint: { select: { provider: true, label: true } },
+  // The customer's name is the conversation's first linked stream's — the
+  // rule its Inbox summary uses. One query per page, like every relation here.
+  commsConversation: {
+    select: {
+      streams: {
+        orderBy: { streamId: 'asc' },
+        take: 1,
+        select: { stream: { select: { customerDisplayName: true } } },
+      },
+    },
   },
 } satisfies Prisma.UserAlertInclude
 
@@ -59,6 +73,31 @@ const budgetAlertSummary = (
     period: marker.period,
     scopeName: names.get(budgetScopeKey(marker)) ?? null,
     scopeType: marker.scopeType,
+  }
+}
+
+const ClientsAttentionMetadataSchema = z.object({
+  reason: ClientsAttentionSummarySchema.shape.reason,
+})
+
+// What a clients_attention row says, read when the bell is, so a renamed
+// channel or customer reads by its current name. The reason is the row's own;
+// metadata that does not name one reads as no summary rather than a guess,
+// and the bell shows its generic line.
+const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['clientsAttention'] => {
+  const parsed = ClientsAttentionMetadataSchema.safeParse(alert.metadata)
+  const endpoint = alert.commsEndpoint
+  if (!parsed.success || !endpoint) return null
+  const { reason } = parsed.data
+  if (reason === 'channel_needs_reconnecting') {
+    return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
+  }
+  return {
+    reason,
+    provider: endpoint.provider,
+    channelLabel: endpoint.label,
+    customerLabel: alert.commsConversation?.streams[0]?.stream.customerDisplayName ?? null,
+    agentName: alert.actorAgent?.name ?? null,
   }
 }
 
@@ -97,6 +136,13 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   localInferenceHostId: alert.localInferenceHostId ?? null,
   localInferenceBindingId: alert.localInferenceBindingId ?? null,
   ...(alert.kind === 'budget_alert' ? { budgetAlert: budgetAlertSummary(alert, budgetScopeNames) } : {}),
+  ...(alert.kind === 'clients_attention'
+    ? {
+        commsEndpointId: alert.commsEndpointId,
+        commsConversationId: alert.commsConversationId,
+        clientsAttention: clientsAttentionSummary(alert),
+      }
+    : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId,
