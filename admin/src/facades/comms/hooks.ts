@@ -1,77 +1,27 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  CommsAssigneeListResponseSchema,
+  CommsConversationDetailSchema,
+  CommsConversationListResponseSchema,
+  CommsEndpointListResponseSchema,
+  type CommsConversationDetail,
+  type CommsConversationListResponse,
+  type CommsConversationState,
+  type CommsConversationSummary,
+} from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { commsKeys } from './keys'
 
 export type CommsView = 'mine' | 'unassigned' | 'all'
-export type CommsState = 'needs_reply' | 'waiting_on_customer' | 'snoozed' | 'resolved' | 'closed'
-
-export type CommsConversation = {
-  id: string
-  topic: string
-  endpointId: string
-  customerLabel: string | null
-  state: CommsState
-  assignedUserId: string | null
-  assignedUserLabel: string | null
-  latestMessageAt: string | null
-  oldestNeedsReplyAt: string | null
-  revision: number
-}
-
-export type CommsMessage = {
-  id: string
-  kind: 'inbound' | 'outbound' | 'note'
-  body: string
-  occurredAt: string
-  authorLabel: string
-  deliveryState?: string | null
-}
-
-export type CommsEndpoint = {
-  id: string
-  label: string
-  address: string
-  provider: string
-  teamId: string
-  canRead: boolean
-  canReply: boolean
-  canSync: boolean
-  historyComplete: boolean
-  status: string
-  health: string
-}
-
-export type AvailableCommsMailbox = {
-  id: string
-  label: string
-  address: string
-  teamId: string
-}
-
-export type CommsDetail = {
-  conversation: CommsConversation & {
-    permissions: {
-      canRead: boolean
-      canNote: boolean
-      canClaim: boolean
-      canAssign: boolean
-      canUpdateState: boolean
-      canReply: boolean
-    }
-    sendFenceRevision: number
-  }
-  messages: CommsMessage[]
-}
-
-export type CommsAssignee = { id: string; displayName: string }
+export type CommsState = CommsConversationState
+export type CommsConversation = CommsConversationSummary
+export type CommsDetail = CommsConversationDetail
 
 export const useCommsEndpoints = () => {
   const api = useApiClient()
   return useQuery({
     queryKey: commsKeys.endpoints(),
-    queryFn: () => api.get<{ endpoints: CommsEndpoint[]; availableMailboxes: AvailableCommsMailbox[] }>(
-      '/api/comms/endpoints',
-    ),
+    queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
   })
 }
 
@@ -90,11 +40,16 @@ export const useSyncCommsEndpoint = () => {
 
 export const useCommsConversations = (filters: Record<string, string>) => {
   const api = useApiClient()
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: commsKeys.conversations(filters),
-    queryFn: () => api.get<{ conversations: CommsConversation[]; nextCursor?: string }>(
-      `/api/comms/conversations?${new URLSearchParams(filters)}`,
-    ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page: CommsConversationListResponse) => page.nextCursor,
+    queryFn: async ({ pageParam }) => CommsConversationListResponseSchema.parse(await api.get(
+      `/api/comms/conversations?${new URLSearchParams({
+        ...filters,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      })}`,
+    )),
   })
 }
 
@@ -103,7 +58,9 @@ export const useCommsConversation = (id: string | undefined) => {
   return useQuery({
     enabled: Boolean(id),
     queryKey: commsKeys.conversation(id ?? ''),
-    queryFn: () => api.get<CommsDetail>(`/api/comms/conversations/${encodeURIComponent(id ?? '')}`),
+    queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
+      `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
+    )),
   })
 }
 
@@ -112,9 +69,9 @@ export const useCommsAssignees = (id: string | undefined, enabled: boolean) => {
   return useQuery({
     enabled: Boolean(id && enabled),
     queryKey: commsKeys.assignees(id ?? ''),
-    queryFn: () => api.get<{ assignees: CommsAssignee[] }>(
+    queryFn: async () => CommsAssigneeListResponseSchema.parse(await api.get(
       `/api/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`,
-    ),
+    )),
   })
 }
 

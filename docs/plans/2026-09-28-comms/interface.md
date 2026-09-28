@@ -371,6 +371,8 @@ Role and permission checks remove irrelevant setup actions while preserving dail
 - A disconnected account explains the disabled action and opens its correct management home.
 - On a phone, enter Comms, switch queue, open a conversation, inspect linked work and return with the unsent draft intact.
 - On old and new native shells, verify section selection, native headers, Back, safe areas and reachable Comms entry points.
+
+The initial hosted-admin doorway works in existing five-tab native shells from the account menu. Those shells reject an unrecognized `comms` section in the `nessie:screen` message, so the shared bridge reports the last recognized tab section while preserving the actual Comms path, title, depth and Back state. This keeps chrome and Back current without changing the selected five-tab destination. A dedicated native Comms tab remains a separate platform release and must be verified on the installed iOS and Android shells before it is advertised.
 - Verify desktop, tablet and phone layouts headlessly with Playwright; verify native tab presentation on the actual native targets.
 - Revoke a person's access while a conversation is open; content, counts, search and derived doorways stop exposing it.
 - Confirm every implemented capability has its owning surface and at least one contextual doorway in the same delivery slice.

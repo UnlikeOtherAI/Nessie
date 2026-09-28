@@ -104,6 +104,27 @@ export const SURFACES: Surface[] = [
 
   // ── Communication ────────────────────────────────────────────────────────
   {
+    depth: 2,
+    identityOf: (match) => `comms-account:${match[1]}`,
+    keyScope: () => 'comms-account',
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    depth: 1,
+    intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
+    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/accounts$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
     depth: 1,
     identityOf: (match) => `comms-conversation:${match[1]}`,
     keyScope: () => 'comms-conversation',

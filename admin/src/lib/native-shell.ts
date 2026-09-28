@@ -12,6 +12,8 @@
 export type NativeShellInfo = {
   platform?: string
   formFactor?: 'ipad' | 'phone' | string
+  /** Sections accepted by this installed shell's nessie:screen parser. */
+  screenSections?: string[]
 }
 
 type NativeShellWindow = Window & {
