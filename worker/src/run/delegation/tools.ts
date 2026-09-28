@@ -2,8 +2,11 @@ import { z } from 'zod'
 import { assertAgentSpecialistInvocation, loadAgentSpecialistGraph } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
+import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { createDelegation, revalidateSpecialist } from './dispatch.js'
-import { assertDelegationLineageReadable, delegationLineage, delegationViewerActor } from './records.js'
+import {
+  ACTIVE_DELEGATION_STATES, assertDelegationLineageReadable, delegationLineage, delegationViewerActor,
+} from './records.js'
 
 const Assign = z.object({
   agentId: z.string().uuid(), brief: z.string().trim().min(1).max(8_000),
@@ -39,7 +42,11 @@ export const runAgentSpecialistStatusTool = async (
   const run = await context.prisma.run.findUniqueOrThrow({ where: { id: context.run.id } })
   const records = await context.prisma.agentDelegation.findMany({
     where: {
-      rootRunId: run.delegationRootRunId ?? run.id, coordinatorAgentId: context.agentId,
+      coordinatorAgentId: context.agentId,
+      ...(run.delegationRootRunId ? { rootRunId: run.delegationRootRunId } : {
+        returnThreadId: context.run.threadId, requestingUserId: effectiveUserIdOfActor(context.actorContext),
+        OR: [{ status: { in: ACTIVE_DELEGATION_STATES } }, { deliveredAt: null }],
+      }),
       ...(args.invocationId ? { id: args.invocationId } : {}),
     }, orderBy: { createdAt: 'asc' }, take: 32,
   })
@@ -68,7 +75,7 @@ export const runAgentSpecialistStatusTool = async (
       }
       lines.push(`${target.name} (${target.agentId}): ${edge.purpose}; model=${target.provider ?? ''}/${target.model ?? ''}; ${availability}`)
     }
-    lines.push('Assignments in this job:')
+    lines.push(run.delegationRootRunId ? 'Assignments in this job:' : 'Your ongoing assignments in this conversation:')
   }
   for (const record of records) {
     lines.push(`${record.id}: ${record.status}`)
@@ -81,5 +88,8 @@ export const runAgentSpecialistStatusTool = async (
       lines.push(record.resultText ?? '(No result text.)')
     } else if (record.error) lines.push(record.error)
   }
-  return { toolName: 'agent_specialist_status', inputSummary: args.invocationId ?? 'roster and current job', outputPreview: lines.join('\n') }
+  return {
+    toolName: 'agent_specialist_status', inputSummary: args.invocationId ?? 'roster and ongoing assignments',
+    outputPreview: lines.join('\n'),
+  }
 }
