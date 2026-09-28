@@ -362,7 +362,25 @@ export const router = createBrowserRouter([
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list') },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail') },
 
-      // ── Your settings: the avatar menu's pages ────────────────────────────
+      // Personal settings reuse the same pages within the Admin sidebar.
+      { path: '/admin/personal/profile', element: lazyElement(SettingsProfilePage, 'detail') },
+      { path: '/admin/personal/notifications', element: lazyElement(NotificationsPage, 'detail') },
+      { path: '/admin/personal/appearance', element: lazyElement(AppearancePage, 'detail') },
+      { path: '/admin/personal/status', element: lazyElement(StatusesPage, 'list') },
+      { path: '/admin/personal/status/:statusId', element: lazyElement(StatusDetailPage, 'detail') },
+      { path: '/admin/personal/google', element: lazyElement(GooglePage, 'detail') },
+      { path: '/admin/personal/google/:accountId', element: lazyElement(GoogleAccountPage, 'detail') },
+      { path: '/admin/personal/accounts', element: lazyElement(ConnectionsPage, 'list') },
+      { path: '/admin/personal/accounts/:accountId', element: lazyElement(PersonalAccountPage, 'detail') },
+      { path: '/admin/personal/computers', element: lazyElement(YourComputersPage, 'list') },
+      { path: '/admin/personal/keys', element: lazyElement(SecretsPage, 'list') },
+      { path: '/admin/personal/usage', element: lazyElement(PersonalUsagePage, 'detail') },
+      { path: '/admin/personal/security', element: lazyElement(SecurityPage, 'detail') },
+      {
+        path: '/admin/personal/security/programs/:credentialId',
+        element: lazyElement(PairedAgentDetailPage, 'detail'),
+      },
+      // The avatar menu opens only Your settings.
       { path: '/settings', element: <ContextualListRoute to="/settings/profile" /> },
       { path: '/settings/profile', element: lazyElement(SettingsProfilePage, 'detail') },
       { path: '/settings/notifications', element: lazyElement(NotificationsPage, 'detail') },
