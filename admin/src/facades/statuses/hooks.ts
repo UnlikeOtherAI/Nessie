@@ -35,6 +35,7 @@ export const useCreateStatus = () => {
     mutationFn: (input: {
       agentEnabled?: boolean
       agentInstructions?: string | null
+      clearAfterMinutes?: number | null
       emoji?: string | null
       label: string
     }) => apiClient.post<UserStatusRecord>('/api/statuses', input),
@@ -50,6 +51,7 @@ export const useUpdateStatus = () => {
     mutationFn: (input: {
       agentEnabled?: boolean
       agentInstructions?: string | null
+      clearAfterMinutes?: number | null
       emoji?: string | null
       label?: string
       statusId: string

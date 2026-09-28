@@ -110,6 +110,8 @@ export const UserStatusRecordSchema = z.object({
   emoji: z.string().nullable(),
   isActive: z.boolean(),
   activeNow: z.boolean(),
+  clearAfterMinutes: z.number().int().positive().nullable(),
+  manualExpiresAt: TimestampSchema.nullable(),
   agentEnabled: z.boolean(),
   agentInstructions: z.string().nullable(),
   schedules: UserStatusScheduleRecordSchema.array(),
@@ -124,6 +126,7 @@ export const CreateUserStatusBodySchema = z.object({
   emoji: z.string().max(16).nullable().optional(),
   agentEnabled: z.boolean().optional(),
   agentInstructions: z.string().max(8000).nullable().optional(),
+  clearAfterMinutes: z.number().int().positive().max(10080).nullable().optional(),
 })
 export type CreateUserStatusBody = z.infer<typeof CreateUserStatusBodySchema>
 
@@ -132,6 +135,7 @@ export const UpdateUserStatusBodySchema = z.object({
   emoji: z.string().max(16).nullable().optional(),
   agentEnabled: z.boolean().optional(),
   agentInstructions: z.string().max(8000).nullable().optional(),
+  clearAfterMinutes: z.number().int().positive().max(10080).nullable().optional(),
 })
 export type UpdateUserStatusBody = z.infer<typeof UpdateUserStatusBodySchema>
 

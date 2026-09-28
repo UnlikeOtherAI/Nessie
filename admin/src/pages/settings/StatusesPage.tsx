@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate } from 'react-router-dom'
-import { useClearActiveStatus, useStatuses } from '../../facades/statuses/hooks'
+import { useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses } from '../../facades/statuses/hooks'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { FormError } from '../../components/shared/FormActions'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
@@ -31,11 +31,33 @@ export const StatusesPage = () => {
   // Memoised so the empty-array fallback is not a fresh literal every render.
   const statusRows = useMemo(() => statuses.data ?? [], [statuses.data])
   const clearActiveStatus = useClearActiveStatus()
+  const activateStatus = useActivateStatus()
+  const createStatus = useCreateStatus()
   const [createOpen, setCreateOpen] = useState(false)
   // A clear that silently failed would leave a person believing their status
   // was down when everyone can still see it, which is the one outcome this
   // screen must never produce.
   const [actionError, setActionError] = useState<string | null>(null)
+  const quickAdd = async (emoji: string, label: string) => {
+    setActionError(null)
+    try {
+      const existing = statusRows.find((status) => status.emoji === emoji && status.label === label)
+      const statusId = existing?.id ?? (await createStatus.mutateAsync({ emoji, label })).id
+      await activateStatus.mutateAsync(statusId)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : t('statuses.createFailed'))
+    }
+  }
+
+  const changeActive = async (statusId?: string) => {
+    setActionError(null)
+    try {
+      if (statusId) await activateStatus.mutateAsync(statusId)
+      else await clearActiveStatus.mutateAsync()
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : t('statuses.clearFailed'))
+    }
+  }
 
   const [initialState] = useState(statusesListStore.load)
   const [pageSize, setPageSize] = useState(initialState.pageSize)
@@ -116,9 +138,26 @@ export const StatusesPage = () => {
       <StatusesTable
         emptyMessage={t('statuses.empty')}
         isLoading={statuses.isPending}
+        onActivate={(statusId) => void changeActive(statusId)}
+        onClear={() => void changeActive()}
         onOpen={(statusId) => void navigate(settingsPath(`/settings/status/${statusId}`))}
         statuses={pageStatuses}
       />
+
+      <section className="mt-7 grid gap-3">
+        <h2 className="text-base font-semibold text-[color:var(--tx)]">{t('statuses.quickAdd')}</h2>
+        <div className="flex flex-wrap gap-2">
+          {([
+            ['📅', t('statuses.presetMeeting')],
+            ['🤒', t('statuses.presetSick')],
+            ['🌴', t('statuses.presetVacation')],
+          ] as const).map(([emoji, label]) => (
+            <button className="admin-button admin-button-secondary rounded-full" disabled={createStatus.isPending || activateStatus.isPending} key={label} onClick={() => void quickAdd(emoji, label)} type="button">
+              <span aria-hidden>{emoji}</span><span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <CreateStatusDialog onClose={() => setCreateOpen(false)} open={createOpen} />
     </SettingsPanel>
