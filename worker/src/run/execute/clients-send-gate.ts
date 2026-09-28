@@ -97,7 +97,10 @@ const loadTarget = async (
 }
 
 /** What the activity room already implies: its organisation, project, team, channel and agents. */
-const roomImpliedScopes = async (prisma: PrismaClient, endpoint: ClientsSendTarget['endpoint']): Promise<BasisScope[]> => {
+const roomImpliedScopes = async (
+  prisma: PrismaClient,
+  endpoint: ClientsSendTarget['endpoint'],
+): Promise<BasisScope[]> => {
   const room = endpoint.roomChannelId
     ? await prisma.channel.findUnique({
       where: { id: endpoint.roomChannelId },

@@ -133,7 +133,9 @@ test('a standing run is offered no web, browser or delegate tool, and no connect
   for (const toolName of ['http_fetch', 'web_fetch', 'web_search', 'browser_open', 'delegate', 'spawn_subtask']) {
     assert.ok(withheld.has(toolName), toolName)
   }
-  assert.equal(resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, ticketWork: true, todosEnabled: true }).has('http_fetch'),
+  assert.equal(resolveWithheldRunToolIds({
+    clientsChannels: true, isHandoffTurn: false, ticketWork: true, todosEnabled: true,
+  }).has('http_fetch'),
     false, 'a ticket run with no machine keeps them')
   assert.deepEqual(withoutMcpTools().entries, [])
 })
