@@ -6662,7 +6662,7 @@ button.reaction-pill-active:focus-visible {
   padding: 1px 8px;
   color: var(--tx2);
   font-size: 12px;
-  line-height: 18px;
+  line-height: 16px;
 }
 
 /* The conversation header's state: Resolve and the transitions beside it. */
@@ -6720,6 +6720,14 @@ button.reaction-pill-active:focus-visible {
    their picture, so the row never wraps. */
 .comms-reader-header {
   container: comms-reader-header / inline-size;
+}
+
+/* A phone's header keeps the holder's picture and gives the chevron's room
+   to the customer's name. */
+@container comms-reader-header (max-width: 420px) {
+  .comms-assignee-chevron {
+    display: none;
+  }
 }
 
 @container comms-reader-header (max-width: 560px) {
@@ -6892,6 +6900,13 @@ button.reaction-pill-active:focus-visible {
 
 .admin-compose[data-expanded='false'] .comms-compose-editor {
   padding-right: var(--compose-send-clearance);
+}
+
+/* The hint stays one line, so the card at rest is one line wherever it is. */
+.admin-compose .comms-compose-editor:placeholder-shown {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .comms-compose-hint {
