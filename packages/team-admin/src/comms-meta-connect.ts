@@ -14,7 +14,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { claimCommsEndpointHealth } from './comms-meta-health.js'
+import { claimCommsEndpointHealth, lockCommsMetaConnection } from './comms-meta-health.js'
 
 /*
  * Connecting a Facebook Page and its Instagram account as Clients channels
@@ -223,6 +223,11 @@ const writeConnection = async (
   const { page } = chosen
   const encryptionSecret = deps.encryptionSecret
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`comms-meta-page:${page.pageId}`}))`
+  const known = await tx.commsMetaPageConnection.findUnique({
+    where: { organizationId_pageId: { organizationId: input.organizationId, pageId: page.pageId } },
+    select: { id: true },
+  })
+  if (known) await lockCommsMetaConnection(tx, known.id)
   const facts = {
     pageName: page.name,
     pageUsername: page.username,

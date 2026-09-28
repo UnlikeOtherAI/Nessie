@@ -7,6 +7,7 @@ import {
 } from '@nessie/runtime'
 
 import { CommsMetaConnectionError } from './comms-meta-connect.js'
+import { lockCommsMetaConnection } from './comms-meta-health.js'
 
 /*
  * A connected Facebook Page's lifecycle after it is connected: its token, its
@@ -111,6 +112,7 @@ export const disconnectCommsMetaEndpoint = async (
 ): Promise<{ disconnected: true; connectionClosed: boolean }> => {
   const outcome = await prisma.$transaction(async (tx) => {
     const endpoint = await lockMetaEndpoint(tx, input)
+    if (endpoint.metaPageConnection) await lockCommsMetaConnection(tx, endpoint.metaPageConnection.id)
     if (endpoint.status !== 'disconnected') {
       await tx.commsEndpoint.update({ where: { id: endpoint.id }, data: { status: 'disconnected' } })
       await tx.commsEndpointAgentAccess.deleteMany({ where: { endpointId: endpoint.id } })
