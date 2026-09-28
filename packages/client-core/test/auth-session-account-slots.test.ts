@@ -5,9 +5,9 @@ import { createAuthSessionApi, type SessionPayload } from '../src/auth-session.j
 
 // A host keeping several signed-in accounts names each cookie-bearing call's
 // sign-in with the slot header, and every payload says which slot it came
-// from (docs/deployment-modes-and-auth-spec/authentication.md → "Multiple
-// signed-in accounts"). The single-account behaviour is pinned in
-// auth-session.test.ts and stays byte-for-byte what it was.
+// from (docs/deployment-modes-and-auth-spec/multiple-accounts.md). The
+// single-account behaviour is pinned in auth-session.test.ts and stays
+// byte-for-byte what it was.
 
 const SLOT = '0123456789abcdef'
 const OTHER = 'fedcba9876543210'

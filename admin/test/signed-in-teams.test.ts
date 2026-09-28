@@ -13,7 +13,7 @@ import {
 } from '../src/lib/signed-in-accounts.js'
 
 // One device, several sign-ins (docs/deployment-modes-and-auth-spec/
-// authentication.md → "Multiple signed-in accounts"): the team switcher lists
+// multiple-accounts.md): the team switcher lists
 // every account's teams in one list.
 
 const me = {
@@ -24,7 +24,13 @@ const me = {
     { organizationId: 'org-personal', teamId: 'team-home', label: 'Home', active: true },
     { organizationId: 'org-personal', teamId: 'team-shared', label: 'Shared', active: false },
   ],
-  user: { id: 'user-personal', email: 'ada@personal.example', displayName: 'Ada', roleIds: ['owner'], superAdmin: false },
+  user: {
+    id: 'user-personal',
+    email: 'ada@personal.example',
+    displayName: 'Ada',
+    roleIds: ['owner'],
+    superAdmin: false,
+  },
 } as unknown as MeResponse
 
 const account = (overrides: Partial<SignedInAccount> & Pick<SignedInAccount, 'user'>): SignedInAccount => ({

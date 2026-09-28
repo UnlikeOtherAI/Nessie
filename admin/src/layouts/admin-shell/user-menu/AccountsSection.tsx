@@ -29,7 +29,7 @@ type AccountsSectionProps = {
  * The top of the avatar menu: the account the session is, the "+" that signs
  * another one in beside it, and every other account signed in on this device,
  * each one tap from being current (docs/deployment-modes-and-auth-spec/
- * authentication.md → "Multiple signed-in accounts").
+ * multiple-accounts.md).
  *
  * With one SSO provider "+" opens it directly, asking it for its account
  * chooser so the browser's current Google account is not silently reused;

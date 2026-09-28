@@ -470,8 +470,8 @@ same as no cookie, so anonymous traffic produces no errors.
 
 **Every sign-in the browser holds counts.** A browser signed into several
 accounts keeps one refresh cookie per sign-in
-(docs/deployment-modes-and-auth-spec/authentication.md → "Multiple signed-in
-accounts"), and the landing lists the teams of all of them: a team two of the
+([multiple signed-in accounts](../deployment-modes-and-auth-spec/multiple-accounts.md)),
+and the landing lists the teams of all of them: a team two of the
 accounts share is listed once, and each account's current team comes first.
 The reader is the one the app's account switcher uses
 (`services/signed-in-scope.ts`), so the two cannot disagree about what a

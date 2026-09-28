@@ -24,7 +24,7 @@ type AccountsRouteDeps = Pick<
 /**
  * The accounts this browser is signed into, for the account menu, the team
  * switcher and the sign-in screen (docs/deployment-modes-and-auth-spec/
- * authentication.md → "Multiple signed-in accounts").
+ * multiple-accounts.md).
  *
  * Public because the cookies are the proof: it lives under `/api/auth`, the
  * refresh cookies' path, and answers only for the sign-ins the browser
