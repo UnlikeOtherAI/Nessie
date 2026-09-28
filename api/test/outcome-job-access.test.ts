@@ -102,7 +102,7 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
       'resolved')
     assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })).status,
       'planning')
-    await assert.rejects(resume(), { code: 'OUTCOME_JOB_ACCESS_NOT_WAITING' })
+    await assert.rejects(resume(), { code: 'OUTCOME_JOB_NOT_ACTIVE' })
   } finally {
     await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
