@@ -71,6 +71,16 @@ test('the integration map has bounded, separate setup paths and offers no tools 
   assert.match(JSON.stringify(buildIntegrationGuide('communications', [])), /Teams messaging is not implemented/)
 })
 
+test('Google setup points at Personal → Google while mail keeps its own doorway', () => {
+  assert.equal(buildIntegrationGuide('calendar', [])?.settings, '/settings/google')
+  const email = buildIntegrationGuide('email', [])
+  assert.equal(email?.settings, '/settings/accounts')
+  assert.match(JSON.stringify(email?.steps), /Google accounts and their permissions are managed at \/settings\/google/)
+  for (const area of INTEGRATION_GUIDE_AREAS) {
+    assert.doesNotMatch(JSON.stringify(buildIntegrationGuide(area, [])), /Connect Calendar or Meet/)
+  }
+})
+
 test('a PA defers even one connector until selected and drops its schema after use', async () => {
   const toolset = await buildMcpToolset(
     makeMcpPrisma([{ id: 'r1', toolName: 'read_inbox', scopeType: 'organization', scopeId: 'org-1' }]),
