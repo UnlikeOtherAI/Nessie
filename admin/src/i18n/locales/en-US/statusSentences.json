@@ -86,7 +86,8 @@
     "reminder": "Reminder",
     "scheduler": "Schedule",
     "session": "Coding session update",
-    "webhook": "Webhook call"
+    "webhook": "Webhook call",
+    "internal_event": "Internal event"
   },
   "run": {
     "cancelled": {
