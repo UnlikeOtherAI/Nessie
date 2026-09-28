@@ -406,6 +406,80 @@ test('testInstance transitions to active and projects tools on a successful prob
   )
 })
 
+test('an OAuth probe cannot activate credentials after its connector endpoint changes', async () => {
+  const credentialRef = 'mcp-secret:callback-token'
+  const instance = { ...baseInstance, scopeType: 'user' as const,
+    scopeId: PROBE_USER_ID, credentialRef }
+  const oldUrl = 'https://93.184.216.34/mcp'
+  let liveTransportConfig: McpInstanceRow['transportConfig'] = {}
+  let projected = false
+  const { factory } = makeFakeManagerFactory({ listTools: () => {
+    liveTransportConfig = { transport: 'http', url: 'https://93.184.216.35/mcp' }
+    return []
+  } })
+  const prisma = {
+    mcpServerInstance: { findFirst: async () => instance, findUnique: async () => instance },
+    mcpCatalogEntry: { findFirst: async () => catalogEntryStub },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({
+      $queryRaw: async () => [{ id: instance.id }],
+      mcpServerInstance: {
+        findUniqueOrThrow: async () => ({ ...instance, transportConfig: liveTransportConfig }),
+      },
+      mcpCatalogEntry: { findFirst: async () => catalogEntryStub },
+      toolRegistryEntry: { findMany: async () => {
+        projected = true
+        return []
+      } },
+    }),
+  } as unknown as PrismaClient
+
+  await assert.rejects(
+    testInstance(prisma, 'org-1', instance.id, {
+      probeUserId: PROBE_USER_ID, managerFactory: factory,
+      expectedCredentialRef: credentialRef, expectedTransportUrl: oldUrl,
+    }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+  )
+  assert.equal(projected, false)
+})
+
+test('a mixed old-instance and new-catalog snapshot never probes with the old OAuth token', async () => {
+  const credentialRef = 'mcp-secret:old-token'
+  const instance = { ...baseInstance, scopeType: 'user' as const,
+    scopeId: PROBE_USER_ID, credentialRef }
+  const newCatalog = { ...catalogEntryStub,
+    defaultTransportConfig: { transport: 'http', url: 'https://93.184.216.35/mcp' } }
+  let resolvedSecret = false
+  let opened = false
+  const { factory } = makeFakeManagerFactory({ open: async () => {
+    opened = true
+    return 'connection-1' as McpConnectionId
+  } })
+  const prisma = {
+    mcpServerInstance: { findFirst: async () => instance, findUnique: async () => instance },
+    mcpCatalogEntry: { findFirst: async () => newCatalog },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+  } as unknown as PrismaClient
+
+  await assert.rejects(
+    testInstance(prisma, 'org-1', instance.id, {
+      probeUserId: PROBE_USER_ID, managerFactory: factory,
+      secretResolver: { resolve: async () => {
+        resolvedSecret = true
+        return 'old-token'
+      } },
+      expectedCredentialRef: credentialRef,
+      expectedTransportUrl: 'https://93.184.216.34/mcp',
+    }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+  )
+  assert.equal(resolvedSecret, false)
+  assert.equal(opened, false)
+})
+
 // ─── lastError set-on-failure / clear-on-success (task #27) ─────────────────
 //
 // Probe failures must persist `lastError` on the McpServerInstance row so the
