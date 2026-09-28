@@ -260,5 +260,7 @@ dbTest('job assignments retain repeated calls and queued work, with final coordi
       organizationId: f.organization.id, runId: root.id, cancelledByUserId: f.alice.id,
     }))
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: continuation.id } })).status, 'cancelled')
+    const stopped = await loadAgentSpecialistGraph(prisma, f.actor(), f.cto.id)
+    assert.equal(stopped.jobs.find((job) => job.rootRunId === root.id)?.status, 'cancelled')
   })
 })

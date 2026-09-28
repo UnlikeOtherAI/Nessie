@@ -47,7 +47,7 @@ export const listSpecialistGraphJobs = async (
       rootRun: { agent: viewer.where },
     },
     distinct: ['rootRunId'], orderBy: { createdAt: 'desc' }, take: 20,
-    select: { rootRun: { select: { id: true, createdAt: true, status: true } } },
+    select: { rootRun: { select: { id: true, createdAt: true, status: true, cancelRequestedAt: true } } },
   })
   const jobs: AgentSpecialistGraph['jobs'] = []
   for (const { rootRun } of assignments) {
@@ -65,7 +65,7 @@ export const listSpecialistGraphJobs = async (
     })
     jobs.push({
       rootRunId: rootRun.id, createdAt: rootRun.createdAt.toISOString(),
-      status: continuation?.status ?? (active ? 'running' : rootRun.status),
+      status: rootRun.cancelRequestedAt ? 'cancelled' : continuation?.status ?? (active ? 'running' : rootRun.status),
     })
   }
   return jobs
