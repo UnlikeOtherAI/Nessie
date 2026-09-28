@@ -4,7 +4,7 @@ export const AGENT_DESIGN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [{
   id: 'agent_design_discover',
   category: 'agents',
   label: 'Inspect Work Systems for Agent Design',
-  summary: 'Inspect existing projects, tickets and external board connections before proposing an agent workflow.',
+  summary: 'Inspect work systems before proposing an agent or team.',
   description: 'Read the requesting person’s accessible projects, boards, visible ticket counts, external board '
     + 'sources and personal board connections without creating or updating anything. Reports native provider '
     + 'capabilities separately from configured import/write mode, stored health and webhook registration. '
