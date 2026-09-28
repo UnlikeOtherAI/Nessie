@@ -862,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Berechtigung erforderlich",
-    "startError": "Berechtigungsanfrage konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
-    "opening": "Wird geöffnet…",
-    "grant": "Zugriff gewähren"
+    "connectNeeded": "Google-Konto erforderlich"
   },
   "workflowRun": {
     "view": "Lauf anzeigen",
