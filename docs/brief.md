@@ -4,6 +4,23 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Customer communication direction (2026-09-28)
+
+Communication (Comms) is the planned home for shared customer conversations,
+channel accounts and numbers, staff/agent ownership, grounded automatic replies,
+knowledge learning and broadcasts, with a permanent doorway to the existing
+live Mailboxes surface. Customer records use the existing DeepCRM headless
+service or a selected external CRM such as HubSpot, through one customer UI;
+Nessie does not create a competing CRM store. Existing Tasks, agents, documents,
+dashboards and navigation remain the owning systems. The
+[Comms plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
+workflow, interface, integration boundaries and delivery gates. This is planned
+work, not a claim that the section or DeepCRM bridge has shipped.
+The revised menu is Inbox, Customers, Broadcasts, Mailboxes and Reports, with
+Settings for setup; knowledge and agent tools stay in their existing homes.
+The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
+user-job audit, independent reviews and their concrete corrections.
+
 ## Current executor distribution scope
 
 The executor is installed through Homebrew on Apple Silicon macOS, native APT
@@ -122,6 +139,13 @@ The Designer presents the team as a Mermaid diagram in chat; the same diagram
 and relationship editor live in the agent's Sub-agents tab, making coordination
 and nested specialist relationships visible. The plan's rendered chart is the
 visual reference, with temporary job branches distinguished from the saved team.
+
+Before building, the Designer discovers existing work systems and proposes the
+complete operating setup in a review card with an expandable diagram thumbnail.
+The plan includes internal/external systems, source-of-truth and import/sync
+choices, browser or connector paths, event or scheduled activation, and visible
+readiness gaps. Reviewing creates no setup; applying rechecks current facts and
+uses the reviewed choices. See [operating proposals](standards/agent-design-proposals.md).
 
 ## Original vision
 

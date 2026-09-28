@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import {
@@ -14,7 +14,7 @@ import { LoginSessionImportButton } from '../components/shared/LoginSessionImpor
 import { useAuthProviders } from '../facades/auth/hooks'
 import { LANGUAGES, type Language } from '../i18n/languages'
 import { getBaseUrl } from '../lib/api-client'
-import { startExternalSignIn } from '../lib/external-auth'
+import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { clearPendingExternalAuth } from '../lib/pkce'
@@ -22,6 +22,7 @@ import { subscribeToNativeExternalAuthResults } from '../lib/native-external-aut
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
+import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
@@ -34,13 +35,25 @@ const LOCAL_DEMO_PASSWORD = 'Password123!'
 export const SSO_LAUNCH_PARAM = 'launch'
 export const SSO_LAUNCH_VALUE = 'sso'
 
+/**
+ * `/login?intent=add-account` is the avatar menu's "+" when a single SSO
+ * provider cannot simply be opened: several providers, or a local install's
+ * password. Signed in, the screen then signs another account in beside the
+ * current one; signed out, the intent means nothing and it is an ordinary
+ * sign-in (which never replaces an account either).
+ */
+const ADD_ACCOUNT_INTENT = 'add-account'
+const hasAddAccountIntent = (search: string): boolean =>
+  new URLSearchParams(search).get('intent') === ADD_ACCOUNT_INTENT
+
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
   const { language, setLanguage } = useLocalization()
   const navigate = useNavigate()
   const location = useLocation()
   const redirect = useRedirect()
-  const { devLogin, login, sessionState } = useAuthSession()
+  const { addAccount, devLogin, login, me, sessionState } = useAuthSession()
+  const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
   const { signInTheme } = useTheme()
   const {
     data: providers = [],
@@ -49,8 +62,11 @@ export const LoginPage = () => {
     refetch: refetchProviders,
   } = useAuthProviders()
   // Pre-filled dev credentials for convenience (local mode only).
-  const [email, setEmail] = useState(LOCAL_DEMO_EMAIL)
-  const [password, setPassword] = useState(LOCAL_DEMO_PASSWORD)
+  // Adding an account is for somebody else's credentials, never the demo owner's.
+  const [email, setEmail] = useState(() => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_EMAIL)
+  const [password, setPassword] = useState(
+    () => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_PASSWORD,
+  )
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const showMobileSessionImport = sessionState === 'unauthenticated' && isReactNativeWebView()
@@ -70,15 +86,17 @@ export const LoginPage = () => {
   )
 
   const beginSsoSignIn = useCallback(
-    (providerId: string): Promise<void> => startExternalSignIn(providerId, signInTheme),
-    [signInTheme],
+    (providerId: string): Promise<void> => addingAccount
+      ? startAddAccount({ providerId, theme: signInTheme })
+      : startExternalSignIn(providerId, signInTheme),
+    [addingAccount, signInTheme],
   )
 
   useEffect(() => {
-    if (sessionState === 'authenticated') {
+    if (sessionState === 'authenticated' && !addingAccount) {
       redirect('/channels')
     }
-  }, [redirect, sessionState])
+  }, [addingAccount, redirect, sessionState])
 
   useEffect(() => {
     if (launchRequested) {
@@ -120,7 +138,7 @@ export const LoginPage = () => {
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
 
-  if (sessionState === 'authenticated') {
+  if (sessionState === 'authenticated' && !addingAccount) {
     return <Navigate to="/channels" replace />
   }
 
@@ -134,7 +152,8 @@ export const LoginPage = () => {
     setIsSubmitting(true)
 
     try {
-      await login({ email, password })
+      if (addingAccount) await addAccount({ email, password })
+      else await login({ email, password })
       void navigate('/channels', { replace: true })
     } catch (submitError) {
       setError(submitError instanceof ApiClientError && submitError.code === 'INVALID_CREDENTIALS'
@@ -270,8 +289,10 @@ export const LoginPage = () => {
           slidesLabel={t('showcase.slidesLabel')}
         />}
         signInLabel={t('surface.signInRegion')}
-        title={t('surface.title')}
-        lede={t('surface.lede')}
+        title={addingAccount ? t('accounts.addTitle') : t('surface.title')}
+        lede={addingAccount && me
+          ? t('accounts.addLede', { email: me.user.email })
+          : t('surface.lede')}
       >
         <label className="signin-field mb-4">
           <span>{t('login.language')}</span>
@@ -333,6 +354,15 @@ export const LoginPage = () => {
             </button>
           </p>
         ) : null}
+        {addingAccount && !isSubmitting ? (
+          <p className="signin-note">
+            <Link className="signin-link" replace to="/channels">
+              {t('accounts.backToCurrent', { email: me?.user.email ?? '' })}
+            </Link>
+          </p>
+        ) : null}
+
+        <SignedInAccountsChooser enabled={sessionState === 'unauthenticated'} />
 
         {showWindowsSessionImport ? (
           <div className="signin-section">
@@ -372,14 +402,16 @@ export const LoginPage = () => {
             <button className="signin-cta signin-cta-primary" disabled={isSubmitting} type="submit">
               {isSubmitting ? t('login.signingIn') : t('login.signIn')}
             </button>
-            <button
-              className="signin-cta signin-cta-secondary"
-              disabled={isSubmitting}
-              onClick={() => void handleDevLogin()}
-              type="button"
-            >
-              {isSubmitting ? t('login.signingIn') : t('login.devLogin')}
-            </button>
+            {addingAccount ? null : (
+              <button
+                className="signin-cta signin-cta-secondary"
+                disabled={isSubmitting}
+                onClick={() => void handleDevLogin()}
+                type="button"
+              >
+                {isSubmitting ? t('login.signingIn') : t('login.devLogin')}
+              </button>
+            )}
           </form>
         ) : null}
       </SignInSurface>

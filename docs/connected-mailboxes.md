@@ -117,7 +117,7 @@ Common settings:
 | Most others | `:993` TLS | `:587` STARTTLS |
 
 > Gmail over an app password is a supported alternative to the Google
-> connection at `/settings/accounts`, not a replacement for it. The Google
+> connection at `/settings/google`, not a replacement for it. The Google
 > lane uses Gmail's own API with per-capability consent; this one is a password
 > that reaches the whole mailbox. Connect whichever suits the account, and the
 > two never share a send path — they are different tools with different names.

@@ -3,9 +3,11 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { GoogleScopeRequestCard } from '../../src/components/features/channels/GoogleScopeRequestCard'
 import { GooglePage } from '../../src/pages/settings/GooglePage'
 import { GoogleAccountPage, PersonalAccountPage } from '../../src/pages/settings/AccountPage'
 import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
+import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import { SettingsSidebarNav } from '../../src/layouts/admin-shell/SettingsSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
@@ -45,6 +47,7 @@ const client = {
     }
     if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
+    if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/gmail/send-grants') return { grants: [] }
     if (path === '/api/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
@@ -66,12 +69,30 @@ const client = {
   },
 } as unknown as ApiClient
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// The in-chat cards a Google tool posts: no Google account yet, then an
+// account without the permission.
+const ChatCards = () => <div className="grid max-w-2xl gap-4 p-6">
+  <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'gmail.read', kind: 'google_scope_request', remedy: 'connect' } }} />
+  <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'calendar.read', kind: 'google_scope_request', remedy: 'grant' } }} />
+</div>
 const Fixture = () => {
   useTrackLocationKey()
   const location = useLocation()
   return <div className="flex h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
-    <div className="hidden w-60 shrink-0 md:block"><SettingsSidebarNav pathname={location.pathname} /></div>
+    <div className={location.pathname === '/admin' ? 'w-full' : 'hidden w-60 shrink-0 md:block'}>
+      {location.pathname.startsWith('/admin') ? <AdminSidebarNav
+        canManageOrganization isAdmin isOwner isSuperAdmin={false} isUoaSession={false}
+        pathname={location.pathname}
+      /> : <SettingsSidebarNav pathname={location.pathname} />}
+    </div>
     <main className="min-w-0 flex-1"><Routes>
+      <Route path="/chat/google-cards" element={<ChatCards />} />
+      <Route path="/admin" element={null} />
+      <Route path="/admin/agents" element={null} />
+      <Route path="/admin/personal/google" element={<GooglePage />} />
+      <Route path="/admin/personal/google/:accountId" element={<GoogleAccountPage />} />
+      <Route path="/admin/personal/accounts/:accountId" element={<PersonalAccountPage />} />
+      <Route path="/admin/personal/accounts" element={<ConnectionsPage />} />
       <Route path="/settings/google" element={<GooglePage />} />
       <Route path="/settings/google/:accountId" element={<GoogleAccountPage />} />
       <Route path="/settings/accounts/:accountId" element={<PersonalAccountPage />} />

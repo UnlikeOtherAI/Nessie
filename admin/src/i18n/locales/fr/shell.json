@@ -71,7 +71,8 @@
     "startNewChat": "Démarrer une nouvelle discussion",
     "directMessages": "Messages directs",
     "starred": "Favoris",
-    "resize": "Redimensionner la barre latérale"
+    "resize": "Redimensionner la barre latérale",
+    "you": "vous"
   },
   "create": {
     "title": "Créer",
@@ -139,7 +140,8 @@
       "groups": {
         "agents": "Agents",
         "organisation": "Organisation",
-        "advanced": "Avancé"
+        "advanced": "Avancé",
+        "personal": "Personnel"
       },
       "items": {
         "agents": "Agents",
@@ -312,5 +314,8 @@
       "security": "Sécurité",
       "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} n’est plus connecté sur cet appareil. Ajoutez-le de nouveau depuis le menu du compte."
   }
 }

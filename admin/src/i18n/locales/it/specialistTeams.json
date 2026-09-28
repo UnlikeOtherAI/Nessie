@@ -61,5 +61,29 @@
     "failed": "Non riuscito",
     "cancelled": "Annullato"
   },
-  "assignment": "Incarico {{number}}"
+  "assignment": "Incarico {{number}}",
+  "operating": {
+    "title": "Piano operativo proposto",
+    "legend": "Una proposta, non una connessione attiva. Le frecce indicano delega, flusso di dati o attivazione; lo stato mostra cosa resta da verificare o configurare.",
+    "accessibleList": "Leggi il piano, le verifiche e i requisiti di configurazione",
+    "scroll": "Piano operativo; scorri per esplorare",
+    "node": {
+      "agent": "Agente",
+      "internal": "Sistema interno",
+      "external": "Sistema esterno",
+      "trigger": "Attivazione"
+    },
+    "status": {
+      "ready": "Pronto",
+      "needs_setup": "Da configurare",
+      "unverified": "Non verificato"
+    },
+    "edge": {
+      "delegation": "Delega",
+      "read": "Legge",
+      "write": "Scrive",
+      "sync": "Sincronizza",
+      "trigger": "Attiva"
+    }
+  }
 }

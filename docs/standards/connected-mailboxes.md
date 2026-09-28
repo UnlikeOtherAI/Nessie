@@ -235,7 +235,10 @@ Agents present connected email results with this tool rather than prose lists
 or universal action cards. No subject, sender or body is persisted in metadata;
 each viewer reads the selected conversations through the ordinary mail API.
 Rows show sender, subject and date, expand in place to a fifteen-line text
-preview, and offer **Show whole email**. That action rechecks the live read and
+preview, and offer **Show whole email**. Preview text deterministically collapses
+consecutive blank lines (including whitespace-only lines) to one visible empty
+line, for both plain text and HTML; the full reader preserves original formatting.
+That action rechecks the live read and
 opens the shared conversation reader in a full desktop dialog or the canonical
 Mail page on mobile. Lists retain their selected IDs and order across reloads;
 new mail cannot replace their rows. An unavailable row stays visibly unavailable.

@@ -302,6 +302,16 @@ when one changes, the same turn updates it, not this section.
   breaks `api.nessie.works` and cost an outage to learn:
   read [docs/standards/team-hosts.md](docs/standards/team-hosts.md) before
   touching host routing, CORS, tenant branding, or the edge.
+- **Multiple signed-in accounts on one device.** Every sign-in keeps its
+  refresh family in a cookie slot of its own (`nessie_refresh_<slot>`), named
+  per request by `x-nessie-account-slot` through the one helper in
+  `api/src/lib/refresh-cookie.ts`; a slot may be cleared, logout never clears
+  the original `nessie_refresh`, and switching accounts is a slot refresh
+  queued through the one session coordinator. Adding an account asks the
+  provider for its account chooser (`prompt=select_account`, forwarded by UOA
+  to Google). Read
+  [docs/deployment-modes-and-auth-spec/multiple-accounts.md](docs/deployment-modes-and-auth-spec/multiple-accounts.md)
+  before touching refresh cookies, sign-in, sign-out or the account menu.
 - **Automatic team access by verified email domain — Nessie holds the policy,
   UOA still authorizes every grant.** Every grant is a relay to `addTeamMember`
   carrying a fresh org-scoped subject assertion for the administrator who
@@ -330,6 +340,9 @@ when one changes, the same turn updates it, not this section.
   reusable teams; the Designer and Sub-agents tab share the graph, authority
   and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
   before changing delegation, its tools or diagrams.
+- **Agent design starts with system discovery and a reviewable operating plan.**
+  The Designer's `agent_design_discover` read and diagram proposal cards follow
+  [operating proposals](docs/standards/agent-design-proposals.md).
 - **Global agents, specialist delegation and `agent_handoff`.** App-provided
   agents are blueprints in code, one `systemManaged` row per organisation,
   reachable through a per-user single-agent DM.

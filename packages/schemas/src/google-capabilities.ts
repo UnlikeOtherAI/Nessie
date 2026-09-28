@@ -232,3 +232,13 @@ export const GoogleCapabilityListSchema = z
   .array(GoogleCapabilityIdSchema)
   .min(1)
   .max(GOOGLE_CAPABILITIES.length)
+
+/**
+ * What the in-chat `google_scope_request` card asks of the person: `connect`
+ * when they have no usable Google connection yet, so there is no account to
+ * grant a permission on, and `grant` when their account lacks the capability.
+ * The worker writes it from the typed credential failure; a card written
+ * before the field existed reads as `grant`.
+ */
+export const GoogleScopeRequestRemedySchema = z.enum(['connect', 'grant'])
+export type GoogleScopeRequestRemedy = z.infer<typeof GoogleScopeRequestRemedySchema>

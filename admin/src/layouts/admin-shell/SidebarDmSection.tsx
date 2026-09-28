@@ -1,20 +1,18 @@
 import {
   PersonalAssistantSidebarEntry,
 } from '../../components/features/personal-assistant/PersonalAssistantSurface';
-import { UserAvatar } from '../../components/shared/UserAvatar';
 import { AgentAvatar } from '../../components/shared/AgentAvatar';
 import { IdentityTile } from '../../components/primitives/IdentityTile';
-import { UserStatusEmoji } from '../../components/primitives/UserStatusEmoji';
 import type { AgentRecord } from '../../lib/api-client';
 import { isReactNativeWebView } from '../../lib/native-shell';
 import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
-import { usePresenceLookup } from '../../providers/PresenceProvider';
 import { renderUnreadCount } from './SidebarRow';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
 import { SidebarMenuSection } from './SidebarMenuSection';
 import { SidebarPlusIcon } from './SidebarPlusIcon';
 import { GroupDmSidebarLabel } from './GroupDmSidebarLabel';
+import { SidebarPersonRow } from './SidebarPersonRow';
 import { SidebarAgentSessions } from './SidebarAgentSessions';
 import { useLocation } from 'react-router-dom';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
@@ -96,7 +94,6 @@ export const SidebarDmSection = ({
   const { t: agentT } = useTranslation('agents');
   const { token } = useAuthSession();
   const prewarm = usePrewarm();
-  const getPresence = usePresenceLookup();
   const nativeTouchShell = isReactNativeWebView();
   const { pathname } = useLocation();
   const selectedSessionId = parseThreadIdFromPath(pathname);
@@ -109,6 +106,29 @@ export const SidebarDmSection = ({
   const personalAssistantDisplayAgent = personalAssistantAgent && personalAssistantName
     ? { ...personalAssistantAgent, name: personalAssistantName }
     : personalAssistantAgent;
+  // The viewer's own DM sits directly below the Personal Assistant, and heads
+  // the section when the PA is starred; see `resolvePeopleWithConversations`
+  // for why it is always listed.
+  const viewer = sidebarPeople.find((person) => person.isViewer);
+  const otherPeople = sidebarPeople.filter((person) => !person.isViewer);
+  const renderPersonRow = (person: SidebarPerson) => {
+    if (starredUserIds.has(person.id) || (person.dmChannelId && starredChannelIds.has(person.dmChannelId))) {
+      return null;
+    }
+    return (
+      <SidebarPersonRow
+        activeDmChannelId={activeDmChannelId}
+        key={person.id}
+        onNavigateDm={onNavigateDm}
+        onToggleStar={(userId) => onToggleStar('user', userId)}
+        person={person}
+        starred={false}
+        unreadCount={person.dmChannelId
+          ? unreadCountByChannelId.get(person.dmChannelId) ?? 0
+          : 0}
+      />
+    );
+  };
   return (
     <SidebarMenuSection
       action={
@@ -170,6 +190,7 @@ export const SidebarDmSection = ({
           unreadCount={personalAssistantUnreadCount}
         />
       ) : null}
+      {viewer ? renderPersonRow(viewer) : null}
       {sidebarProductAssistants.map((assistant) => {
         if (starredChannelIds.has(assistant.dmChannelId)) return null;
 
@@ -271,68 +292,7 @@ export const SidebarDmSection = ({
           </button>
         );
       })}
-      {sidebarPeople.map((person) => {
-        if (starredUserIds.has(person.id) || (person.dmChannelId && starredChannelIds.has(person.dmChannelId))) {
-          return null;
-        }
-
-        const isStarredUser = starredUserIds.has(person.id);
-        const unreadCount = person.dmChannelId
-          ? unreadCountByChannelId.get(person.dmChannelId) ?? 0
-          : 0;
-        const presence = getPresence(person.id);
-        return (
-          <button
-            aria-current={sidebarAriaCurrent(
-              Boolean(person.dmChannelId && activeDmChannelId === person.dmChannelId),
-            )}
-            key={person.id}
-            className={`admin-sb-item group ${unreadCount > 0 ? 'unread' : ''} ${person.dmChannelId && activeDmChannelId === person.dmChannelId ? 'active' : ''}`}
-            onClick={() => onNavigateDm(person.id)}
-            type="button"
-            // A person with no DM channel yet has nothing to warm: opening
-            // the conversation creates it, so there is no id to fetch.
-            {...(person.dmChannelId
-              ? prewarmRowHandlers(prewarm, `/channels/${person.dmChannelId}`)
-              : {})}
-          >
-            <UserAvatar
-              avatarAttachmentId={person.avatarAttachmentId ?? undefined}
-              avatarUrl={person.avatarUrl ?? undefined}
-              displayName={person.label}
-              presenceRingWidth={nativeTouchShell ? 3 : undefined}
-              ringColor={nativeTouchShell ? 'var(--sb)' : undefined}
-              showPresence={nativeTouchShell}
-              showStatus={false}
-              size={avatarSize}
-              token={token}
-              userId={person.id}
-            />
-            <span className="min-w-0 flex flex-1 items-center gap-1 overflow-hidden">
-              <span className="truncate">{person.label}</span>
-              <UserStatusEmoji
-                statusEmoji={presence?.statusEmoji}
-                statusLabel={presence?.statusLabel}
-              />
-            </span>
-            {renderUnreadCount(unreadCount)}
-            <span
-              className={[
-                'sidebar-row-star flex-shrink-0 cursor-pointer px-0.5 text-sm leading-none transition-opacity',
-                isStarredUser
-                  ? 'ml-1 text-[color:var(--warning-text)] opacity-100'
-                  : 'ml-auto text-[color:var(--tx3)] opacity-0 group-hover:opacity-100',
-              ].join(' ')}
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleStar('user', person.id);
-              }}
-            >
-              {isStarredUser ? '★' : '☆'}
-            </span>
-          </button>
-        );
-      })}
+      {otherPeople.map(renderPersonRow)}
     </SidebarMenuSection>
   );
 };

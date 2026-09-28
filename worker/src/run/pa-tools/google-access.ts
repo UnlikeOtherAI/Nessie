@@ -1,14 +1,13 @@
-import { Prisma } from '@prisma/client'
-import { publishMessageEnvelope } from '@nessie/runtime'
-import { parseThreadId } from '@nessie/schemas'
-import type { GoogleCapabilityId } from '@nessie/schemas'
+import type { GoogleCapabilityId, GoogleScopeRequestRemedy } from '@nessie/schemas'
 import {
   CommsCredentialCoordinatorError,
   GmailDraftError,
 } from '@nessie/team-admin'
 
+import { createAgentMessage } from '../execute/agent-message.js'
+import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
+import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { resolveEffectiveUserId } from './access.js'
 
 /**
@@ -72,68 +71,67 @@ const CAPABILITY_ASK: Record<GoogleCapabilityId, string> = {
 
 /**
  * Post the in-chat permission request and return the words the model should
- * say. This is what makes a missing scope recoverable inside the conversation
- * instead of a refusal the person cannot act on.
+ * say. This is what makes a missing scope — or a missing Google account —
+ * recoverable inside the conversation instead of a refusal the person cannot
+ * act on.
  *
- * The card is server-authored — the capability id comes from the tool that
- * failed, never from model output — and it carries the mailbox owner's basis
- * explicitly. A card can be posted before any read has happened, so relying on
- * the run's accumulated basis would leave it unrestricted and leak the owner's
- * identity and the fact of the request into a shared room.
+ * The card is server-authored — the capability id and the remedy come from
+ * the tool that failed, never from model output — and it is written like the
+ * run's own reply: through the one stamped write, where the run replies, and
+ * announced without content when it carries a basis. The owner's `user` scope
+ * enters the run's basis first, because a card can be posted before any read
+ * has happened and it still names the owner's missing account or permission:
+ * written unstamped it was readable by everyone in a shared room. In the
+ * owner's own assistant DM the destination implies that scope, so there the
+ * card carries none.
+ *
+ * `connect` is for a person with no usable Google connection: asking them to
+ * grant a permission would send them looking for an account that does not
+ * exist. Both remedies open Personal → Google (`/settings/google`), which
+ * offers the first connection when there is no account and the account list
+ * otherwise.
  */
 export const requestGoogleCapability = async (
   context: BuiltinToolRuntimeContext,
   capabilityId: GoogleCapabilityId,
   ownerUserId: string,
+  remedy: GoogleScopeRequestRemedy,
 ): Promise<string> => {
   recordGoogleRead(context, ownerUserId)
-  const threadId = context.run.threadId
-  const thread = await context.prisma.thread.findUnique({
-    where: { id: threadId },
-    select: { channel: { select: { id: true, systemChannelType: true } } },
-  })
-  if (!thread) {
-    return `I need permission to ${CAPABILITY_ASK[capabilityId]}. `
-      + 'Open /settings/accounts to grant it.'
+  const content = remedy === 'connect'
+    ? `Connect your Google account so I can ${CAPABILITY_ASK[capabilityId]}.`
+    : `I need permission to ${CAPABILITY_ASK[capabilityId]} before I can do that.`
+  const runContext = context.runContext
+  if (!runContext) {
+    return `${content} Open /settings/google to ${remedy === 'connect' ? 'connect it' : 'grant it'}.`
   }
-  const content =
-    `I need permission to ${CAPABILITY_ASK[capabilityId]} before I can do that.`
-  const message = await context.prisma.message.create({
-    data: {
-      content,
-      role: 'assistant',
-      agentId: context.agentId,
-      threadId: parseThreadId(threadId),
-      metadata: {
-        card: { kind: 'google_scope_request', capabilityId },
-      } as Prisma.InputJsonValue,
-    },
-    select: { id: true },
+  const message = await createAgentMessage(context.prisma, runContext, {
+    agentId: context.agentId,
+    content,
+    metadata: { card: { kind: 'google_scope_request', capabilityId, remedy } },
+    role: 'assistant',
+    threadId: context.run.threadId,
+    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
   })
-  await publishMessageEnvelope(
-    context.realtimeTransport,
-    buildRealtimeScopesForChannel({
-      channelId: thread.channel.id,
-      organizationId: context.channel.organizationId,
-      systemChannelType: thread.channel.systemChannelType,
-    }),
-    {
-      channelId: thread.channel.id,
-      message: {
-        agentId: context.agentId,
-        content,
-        id: message.id,
-        role: 'assistant',
-      },
-      threadId,
-    },
-  )
-  return `${content} I have put a Grant button in the chat.`
+  const reply = runContext.replyRootMessageId
+    ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
+    : undefined
+  await publishMessageCreated(context.realtimeTransport, runContext, {
+    content: message.content,
+    messageId: message.id,
+    role: 'assistant',
+    ...(message.basis.length > 0 ? { restricted: true } : {}),
+    ...(reply ? { reply } : {}),
+  })
+  return remedy === 'connect'
+    ? `${content} I have put a Connect Google button in the chat.`
+    : `${content} I have put a button to your Google settings in the chat.`
 }
 
 /**
  * Turn a credential or draft failure into words a person can act on, raising
- * the in-chat grant card when the remedy is a permission.
+ * the in-chat card when the remedy is connecting an account or granting a
+ * permission.
  */
 export const explainGoogleFailure = async (
   context: BuiltinToolRuntimeContext,
@@ -145,25 +143,35 @@ export const explainGoogleFailure = async (
     || error instanceof CommsCredentialCoordinatorError
     ? error.code
     : undefined
-  if (code === 'SCOPE_MISSING' || code === 'GOOGLE_NOT_CONNECTED') {
-    throw new Error(await requestGoogleCapability(context, capabilityId, ownerUserId))
+  // No usable connection: none at all, or one whose credential row is gone.
+  // The read tools meet the coordinator's own codes; the draft service maps
+  // both to GOOGLE_NOT_CONNECTED before they get here.
+  if (
+    code === 'CONNECTION_NOT_FOUND'
+    || code === 'CREDENTIAL_MISSING'
+    || code === 'GOOGLE_NOT_CONNECTED'
+  ) {
+    throw new Error(await requestGoogleCapability(context, capabilityId, ownerUserId, 'connect'))
+  }
+  if (code === 'SCOPE_MISSING') {
+    throw new Error(await requestGoogleCapability(context, capabilityId, ownerUserId, 'grant'))
   }
   if (code === 'CAPABILITY_BLOCKED') {
     throw new Error(
       `You have switched off "${CAPABILITY_ASK[capabilityId]}" for this account. `
-        + 'Turn it back on at /settings/accounts and ask me again.',
+        + 'Turn it back on at /settings/google and ask me again.',
     )
   }
   if (code === 'NEEDS_REAUTHORIZATION') {
     throw new Error(
-      'Your Google connection needs reauthorizing. Open /settings/accounts '
+      'Your Google connection needs reauthorizing. Open /settings/google '
         + 'and reconnect, then ask me again.',
     )
   }
   if (code === 'AMBIGUOUS_ACCOUNT') {
     throw new Error(
       'You have more than one Google account connected. Tell me which address '
-        + 'to use, or disconnect the one you do not want at /settings/accounts.',
+        + 'to use, or disconnect the one you do not want at /settings/google.',
     )
   }
   if (code === 'DRAFT_CHANGED') {

@@ -100,6 +100,12 @@ export const ApiPage = () => (
       stolen one is good only until the real client next refreshes.
     </p>
     <p>
+      A browser signed into several accounts keeps one such cookie per sign-in, named{' '}
+      <code>nessie_refresh_&lt;slot&gt;</code>, and names the one a request is about with
+      the <code>x-nessie-account-slot</code> header. A client that sends no such header
+      is about <code>nessie_refresh</code>, which is all a command-line client needs.
+    </p>
+    <p>
       A command-line client therefore needs a cookie jar. With <code>curl</code> that is{' '}
       <code>--cookie-jar</code> on the sign-in call and <code>--cookie</code> on the
       refresh, as in the worked example below.
