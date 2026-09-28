@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFinishOutcomeJob, useOutcomeJob, useOutcomeJobGraph, useSaveOutcomeTeam,
-  useStopOutcomeJob } from '../../../facades/outcome-jobs/hooks'
+  useResumeOutcomeJobAccess, useStopOutcomeJob } from '../../../facades/outcome-jobs/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useConversation } from '../../../facades/threads/hooks'
 import { QueryState } from '../../shared/QueryState'
@@ -46,6 +46,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
   const finish = useFinishOutcomeJob()
   const save = useSaveOutcomeTeam()
   const stop = useStopOutcomeJob()
+  const resume = useResumeOutcomeJobAccess()
   const [actionError, setActionError] = useState<string | null>(null)
   const job = query.data
   // Supplied only for an ordinary agent page the current viewer may open.
@@ -112,6 +113,13 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
           <ul className="grid gap-1">{waitingAccess.map((block) => <li key={block.id}>
             {block.operation} · {block.resourceRef} · {block.status}
             {block.setupHref ? <> · <JobLink href={block.setupHref}>{t('outcome.openSetup')}</JobLink></> : null}
+            {block.status === 'waiting' ? <> · <button className="text-[color:var(--lnk)] hover:underline"
+              disabled={resume.isPending} onClick={() => {
+                setActionError(null)
+                resume.mutate({ jobId: id, blockId: block.id }, {
+                  onError: (error) => setActionError(formErrorMessage(error, t('outcome.resumeError'))),
+                })
+              }} type="button">{t(resume.isPending ? 'outcome.resuming' : 'outcome.resume')}</button></> : null}
           </li>)}</ul>
         </div> : null}
         {job.artifacts.length ? <div className="grid gap-1 border-t border-[color:var(--sep)] pt-3">

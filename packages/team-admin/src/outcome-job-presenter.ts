@@ -1,7 +1,10 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { canReadSpace, loadSpaceViewer, mapSpace, spaceInclude } from '@nessie/knowledge'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
+  loadSpaceViewer, mapSpace, spaceInclude, viewerHoldsPageShare } from '@nessie/knowledge'
+import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
+  resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { z } from 'zod'
 import { OutcomeJobRecordSchema, OutcomeJobSetupProposalSchema,
   type AuthorizedActionContext, type OutcomeJobRecord } from '@nessie/schemas'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
@@ -10,14 +13,37 @@ import { OutcomeJobError, parsePinnedOutcomeProfileRevision, requireOutcomeJob }
 
 type ReadOptions = { canReadAttachment?: (attachmentId: string) => Promise<boolean> }
 type Viewer = Awaited<ReturnType<typeof requireOutcomeJob>>['viewer']
+type ArtifactRow = Prisma.OutcomeJobArtifactGetPayload<{
+  include: { job: { select: { originThreadId: true; leadAgentId: true } } }
+}>
+const Basis = z.array(z.object({ scopeType: z.string(), scopeId: z.string() }).strict())
 
 const artifactForViewer = async (
   prisma: PrismaClient,
   context: AuthorizedActionContext,
   viewer: Viewer,
-  artifact: Awaited<ReturnType<PrismaClient['outcomeJobArtifact']['findMany']>>[number],
+  artifact: ArtifactRow,
   options: ReadOptions,
 ): Promise<OutcomeJobRecord['artifacts'][number] | null> => {
+  const basis = Basis.safeParse(artifact.disclosureBasis)
+  if (!basis.success) return null
+  if (artifact.producedByRunId && !await canUserReadRunDerivedRecord(prisma, {
+    organizationId: viewer.organizationId, userId: viewer.userId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId: artifact.producedByRunId,
+  })) return null
+  if (basis.data.length) {
+    const origin = await prisma.thread.findUnique({ where: { id: artifact.job.originThreadId },
+      select: { channelId: true } })
+    if (!origin || !await canUserReadDisclosureBasis(prisma, {
+      organizationId: viewer.organizationId, userId: viewer.userId,
+      uoaIdentity: context.actionContext.uoaIdentity,
+      agentId: artifact.producedByAgentId ?? artifact.job.leadAgentId,
+      basis: basis.data, channelId: origin.channelId, messageId: null,
+    })) return null
+  }
+  const disclosureViewer = await resolveDisclosureViewer(prisma, viewer.organizationId, viewer.userId, {
+    uoaIdentity: context.actionContext.uoaIdentity,
+  })
   let href: string | undefined
   if (artifact.kind === 'document') {
     const page = await prisma.knowledgePage.findFirst({ where: {
@@ -34,7 +60,15 @@ const artifactForViewer = async (
     })
     const spaceViewer = await loadSpaceViewer(prisma, viewer.organizationId,
       { actorType: 'user', actorId: viewer.userId }, { liveEntitlements: entitlements })
-    if (!canReadSpace(mapSpace(space), spaceViewer)) return null
+    const provider = createNativeKnowledgeProvider(prisma)
+    const pageRecord = await provider.getPage(viewer.organizationId, page.id)
+    if (!pageRecord) return null
+    if (!canReadSpace(mapSpace(space), spaceViewer) && !await viewerHoldsPageShare(prisma, {
+      organizationId: viewer.organizationId, actorType: 'user', page: pageRecord,
+      viewer: spaceViewer, minimum: 'view',
+    })) return null
+    const versions = await provider.listVersions(viewer.organizationId, page.id)
+    if (!versions.every((version) => canReadKnowledgePageVersion(version, disclosureViewer))) return null
     href = `/documents/${encodeURIComponent(page.spaceId)}/${encodeURIComponent(page.id)}`
   } else if (artifact.kind === 'task') {
     if (!await isTaskAccessibleToUser(prisma, viewer, artifact.resourceId)) return null
@@ -75,11 +109,23 @@ export const getOutcomeJobRecord = async (
       outcomeJobId: job.id, setupRevisionId: job.approvedSetupRevisionId, enabled: true,
     } }) : [],
     prisma.outcomeJobAccessBlock.findMany({ where: { outcomeJobId: job.id }, orderBy: { createdAt: 'asc' } }),
-    prisma.outcomeJobArtifact.findMany({ where: { outcomeJobId: job.id }, orderBy: { createdAt: 'asc' } }),
+    prisma.outcomeJobArtifact.findMany({ where: { outcomeJobId: job.id },
+      orderBy: { createdAt: 'asc' }, include: { job: { select: { originThreadId: true, leadAgentId: true } } } }),
     prisma.agent.findFirst({ where: { id: job.savedLeadAgentId ?? job.leadAgentId,
       organizationId: job.organizationId, deletedAt: null } }),
   ])
-  const proposal = revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
+  const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
+    organizationId: viewer.organizationId, userId: viewer.userId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId,
+  })
+  const setupCard = revision?.approvalCardId ? await prisma.agentCard.findUnique({
+    where: { id: revision.approvalCardId }, select: { runId: true },
+  }) : null
+  const setupReadable = Boolean(revision && setupCard && await canReadRun(setupCard.runId))
+  const proposal = setupReadable && revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
+  const visibleBlocks = (await Promise.all(blocks.map(async (block) =>
+    block.runId && await canReadRun(block.runId) ? block : null)))
+    .filter((block): block is NonNullable<typeof block> => block !== null)
   const selected = new Map<string, string>()
   for (const member of proposal?.members ?? []) {
     if (member.routingProfileId && member.routingProfileRevisionId) {
@@ -127,7 +173,7 @@ export const getOutcomeJobRecord = async (
   const borrowedRoutesMatch = members.every((member) => member.lifetime !== 'borrowed'
     || !member.routingProfileId
     || endpointById.get(member.specialistAgentId)?.routingProfileId === member.routingProfileId)
-  const setup = revision ? { id: revision.id, revision: revision.revision,
+  const setup = proposal && revision ? { id: revision.id, revision: revision.revision,
     status: revision.approvedAt ? 'approved' as const : 'proposed' as const,
     proposal: proposal!,
     ...(revision.approvedByUserId ? { approvedByUserId: revision.approvedByUserId } : {}),
@@ -142,7 +188,7 @@ export const getOutcomeJobRecord = async (
     ...(job.taskId ? { taskId: job.taskId } : {}),
     title: job.title, outcome: job.outcome, status: job.status,
     ...(setup ? { setup } : {}),
-    accessBlocks: blocks.map((block) => ({ id: block.id, agentId: block.agentId,
+    accessBlocks: visibleBlocks.map((block) => ({ id: block.id, agentId: block.agentId,
       ...(block.runId ? { runId: block.runId } : {}),
       ...(block.delegationId ? { delegationId: block.delegationId } : {}),
       operation: block.operation, resourceRef: block.resourceRef,
@@ -157,7 +203,7 @@ export const getOutcomeJobRecord = async (
       ? '' : `&job=${encodeURIComponent(job.rootRunId)}`}` } : {}),
     canFinish: ['planning', 'working', 'needs_access'].includes(job.status)
       && (!job.currentSetupRevisionId || Boolean(job.approvedSetupRevisionId)),
-    canSaveTeam: Boolean(job.approvedSetupRevisionId && !job.savedLeadAgentId && members.length
+    canSaveTeam: Boolean(setupReadable && job.approvedSetupRevisionId && !job.savedLeadAgentId && members.length
       && canEditTeam && borrowedRoutesMatch),
     canStop: !['completed', 'stopped'].includes(job.status),
     createdAt: job.createdAt.toISOString(), updatedAt: job.updatedAt.toISOString(),

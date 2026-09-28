@@ -45,3 +45,13 @@ const useOutcomeJobAction = (action: 'finish' | 'save-team' | 'stop') => {
 export const useFinishOutcomeJob = () => useOutcomeJobAction('finish')
 export const useSaveOutcomeTeam = () => useOutcomeJobAction('save-team')
 export const useStopOutcomeJob = () => useOutcomeJobAction('stop')
+
+export const useResumeOutcomeJobAccess = () => {
+  const api = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: ({ jobId, blockId }: { jobId: string; blockId: string }) =>
+      api.post(`/api/outcome-jobs/${jobId}/access/${blockId}/resume`),
+    onSuccess: (_response, { jobId }) => cache.invalidateQueries({ queryKey: outcomeJobKeys.detail(jobId) }),
+  })
+}
