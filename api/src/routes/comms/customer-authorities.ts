@@ -149,7 +149,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         select: { id: true, authMethod: true, defaultTransportConfig: true },
       })
       const transport = catalog?.defaultTransportConfig as { url?: string } | null
-      if (catalog?.authMethod !== 'oauth2' || transport?.url !== 'https://api.deepcrm.live/mcp') {
+      if (catalog?.authMethod !== 'oauth2' || transport?.url !== deps.config.integrations.deepCrmMcpUrl) {
         return sendApiError(reply, 503, 'CRM_CONNECTOR_UNAVAILABLE', 'DeepCRM connector is not installed.')
       }
       connectionRef = catalog.id

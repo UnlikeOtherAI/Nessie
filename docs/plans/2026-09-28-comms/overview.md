@@ -49,6 +49,7 @@ The user has explicitly requested:
 - Reuse of the existing parallel headless CRM project.
 - Keep DeepCRM separate; self-hosted operators install it themselves.
 - A working interface closely resembling Respond.io, with the Clients menu in the same first column after the global section rail as Channels, Admin and Projects.
+- Keep the iPhone's native tab bar, with Clients directly visible and additional destinations in its native More menu. The user accepted More on 28 September 2026.
 
 The following are recommendations, not recorded user approvals:
 
@@ -56,7 +57,6 @@ The following are recommendations, not recorded user approvals:
 - Staff-confirmed topic splitting initially, with agent suggestions.
 - A staged migration with one authoritative sender per production account.
 - The order of additional, currently unused or unverified channel adapters.
-- The eventual five-versus-six native-tab arrangement. No existing tab is removed by this plan.
 
 The generic ChatGPT research is an input, not the architecture authority.
 Code and live workspace evidence determine reuse and parity.
@@ -91,7 +91,7 @@ The section menu keeps the same position, sizing and chrome as Channels, Admin a
 When Inbox is active, its ownership views and saved views appear as contextual menu children; the queue owns search, sort and state/account filters. Do not duplicate the ownership selector.
 At narrower desktop widths, customer context uses the shared overlay/nested navigation rather than displacing the menu. Wide layouts may show all usable columns.
 On phone, list, conversation and context become successive screens using the existing navigation framework.
-The current phone shell has five native tabs. Adding Clients is feasible as a product feature, but six simultaneously visible icons must be verified on the actual native library/platform; it is not merely a hosted-web edit.
+The released phone shell has five native tabs. The next native build adds Clients; iPhone retains UIKit's More overflow, explicitly accepted by the user, while Android keeps six direct icons with labels only when they fit legibly. No destination is removed. Actual routing, Back and overflow behavior require device verification; this is not merely a hosted-web edit.
 The plan includes an older-shell doorway and capability negotiation, so users can reach Clients during staged native upgrades.
 
 ## How the pieces connect
@@ -187,7 +187,7 @@ Each slice includes its UI, in-context doorway, authorization and realistic veri
 If Phase 0 confirms live HubSpot dependencies, retain HubSpot for the first pilot with a narrow working adapter; do not make customer migration a hidden prerequisite for changing the Inbox.
 Prove DeepCRM on a separate entitled scope in parallel. The product release supports both CRM choices; this workspace's pilot and Respond retirement require its selected mode, not a migration to both.
 
-Before implementation, settle the native-tab presentation, first pilot account and the exact autonomous-response/publication policies with the team.
+Before an operational pilot, settle its first account and the exact autonomous-response/publication policies with the team. The iPhone More presentation is settled; its native verification remains required.
 Before cutover, settle data-retention periods, historic media/note coverage and ownership of every external automation.
 None of these open details requires creating a second CRM or postponing a usable Clients interface.
 

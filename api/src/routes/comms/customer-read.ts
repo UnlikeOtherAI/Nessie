@@ -44,7 +44,8 @@ export const sendCustomerProviderError = (reply: FastifyReply, error: unknown): 
 export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   const providerFor = (authority: Parameters<typeof resolveCustomerProvider>[0]['authority'], userId: string) =>
-    resolveCustomerProvider({ prisma: deps.prisma, authority, userId, secretResolver })
+    resolveCustomerProvider({ prisma: deps.prisma, authority, userId, secretResolver,
+      deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl })
 
   app.get('/api/comms/customers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

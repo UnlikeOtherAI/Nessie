@@ -9,7 +9,7 @@
     "uoaRequired": "Před výběrem DeepCRM propojte tuto organizaci a tým přes UOA.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "K záznamům DeepCRM tohoto týmu použijte vlastní přihlášení UOA.",
+    "deepCrmDescription": "DeepCRM je samostatná služba. Správce této instance ji musí nainstalovat a nastavit připojení HTTPS. Poté se přihlaste svým účtem UOA a získejte přístup k záznamům tohoto týmu.",
     "objectType": "Typ zákaznického objektu",
     "displayNameAttribute": "Atribut zobrazovaného jména",
     "emailAttribute": "E-mailový atribut (volitelné)",

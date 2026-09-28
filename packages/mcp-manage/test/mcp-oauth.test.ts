@@ -203,9 +203,21 @@ const makePrismaStub = (options: StubOptions = {}): {
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({
-        mcpServerInstance: {
-          update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
+        $queryRaw: async () => [{ id: current?.id }],
+        mcpCatalogEntry: {
+          findFirst: async () => catalogEntry,
         },
+        mcpServerInstance: {
+          findFirst: async () => current,
+          findUnique: async () => current && { ...current, catalogEntry },
+          update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
+          updateMany: async ({ data }: { data: Record<string, unknown> }) => {
+            applyUpdate(data)
+            return { count: 1 }
+          },
+          findUniqueOrThrow: async () => current,
+        },
+        mcpServerCredentialOverride: prisma.mcpServerCredentialOverride,
         toolRegistryEntry: {
           findMany: async () => [],
           upsert: async () => ({}),

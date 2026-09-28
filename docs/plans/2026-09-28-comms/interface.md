@@ -57,8 +57,8 @@ Back restores the previous list or conversation position; browser Back and Andro
 The existing native bar contains Channels, Projects, Knowledge, Admin and Search.
 Adding Clients requires a native release as well as the hosted interface change.
 The user has not approved replacing Admin or Search; no removal is assumed here.
-The native prototype must compare six-destination behavior with a five-tab option and an explicit secondary doorway.
-Do not promise six always-visible phone icons before checking the installed tab library on actual target platforms.
+The user accepted iPhone's native More overflow on 28 September 2026. Keep Clients directly visible and all remaining destinations reachable through the native controller; do not replace it with a custom bar just to expose six simultaneous icons.
+Android retains six direct destinations, with accessible icon-only presentation when localized labels cannot fit legibly. Verify overflow selection, Back, reselect behavior and safe areas on the actual target platforms.
 During rollout, the shared account menu supplies a Clients doorway that older shells can reach without a new tab.
 Native capability negotiation must prevent an unknown Clients section from leaving old tab selection or chrome stale.
 
