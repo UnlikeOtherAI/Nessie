@@ -882,3 +882,35 @@ hooks exist — a later change, and not trivially safe now.
   fixtures and says so.
 - **Instagram `hide` stays**: `instagram_manage_comments` is granted on the
   live app.
+
+**Decided after W3A's hand-back (28 September 2026):**
+
+- **Per-subject wake limits (W4A).** `InternalEventDefinition` gains
+  `subjectWakeLimits?: { perHour, perDay }`, required for every untrusted
+  entry: a stranger's message stream must not keep an agent running without
+  end, and the reply caps bound sends, not runs. The fire counts this
+  trigger's `started` and `pended` deliveries for the subject (a real
+  `subject_key` column on the delivery, indexed with the trigger and time)
+  and skips `wake_limit` at either bound; a fold is never counted.
+  `clients.customer_message` and `social.page_comment`: 12 an hour, 40 a day,
+  per conversation and per post.
+- **The activity room opens to the channel's people (W4B).** A `client_channel`
+  room has no members, so "Open agent activity" found nothing and an approval
+  card reached people only through their Personal Assistant copy. The read
+  path — `buildAccessibleChannelWhere` (`packages/team-admin/src/agent-record.ts`)
+  and every check built on it — gains one arm: a `client_channel` system room
+  is readable by a person who holds a live grant (manager, responder or
+  monitor) on the endpoint whose `roomChannelId` it is, and by an organisation
+  owner or admin. No membership rows are written: the grants are the one
+  record, so nothing drifts. Posting in the room stays the agent's and the
+  approval card's; a person reads, approves and follows the agent's threads.
+- **The approval card shows the draft (W4B).** With the room's audience
+  exactly the people who may read the conversation, the `clients_reply` card
+  carries the draft text and the customer's name; the approver is unchanged.
+  The Inbox's inline suggestion card remains the auto-response session's.
+- **`document_read` is excluded by name** from `clients.customer_message` and
+  `social.page_comment` runs (W4B adds `excludedTools?: string[]` to the entry
+  and the confinement reads it; W4C lists it too): it reads the platform's own
+  documentation and records no source, so it could reach a customer unseen.
+- **Resume under lost authority** is moot: authority now stops the trigger,
+  not the conversation.
