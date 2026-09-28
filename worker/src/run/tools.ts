@@ -81,6 +81,7 @@ import {
 } from './content-tools.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
+import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
@@ -144,6 +145,8 @@ const executeBuiltinToolUncorrected = async (
   if (executorTool) return wrapTool(inputSummary, executorTool)
   const agentTool = agentManagementTool(toolName, args, context)
   if (agentTool) return wrapTool(inputSummary, agentTool)
+  const outcomeJobTool = dispatchOutcomeJobTool(toolName, context, args)
+  if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
   const browserResult = cloudBrowserTool(toolName, args, context)

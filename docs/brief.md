@@ -30,8 +30,11 @@ no suitable lead exists. Review a new team's concrete setup, access/action
 scope and estimated cost/budget once, then execute within that agreement
 without repeated team approvals. Meaning remains model-judged, with Jev for
 supported classifications and no regex/keyword interpretation of requests.
-The broader lifecycle and approval reuse are proposed work; existing
-specialist delegation and Designer previews are already implemented.
+The [cooperation runtime](standards/outcome-cooperation.md) implements durable
+jobs, bounded Manager–Designer collaboration, exact setup approval, curated
+profile revisions, job-only specialists, access recovery, original-chat
+delivery and saving a reusable team without activating recurring work.
+Provider-specific workflows and live-model quality evaluations remain separate.
 
 ## Current executor distribution scope
 

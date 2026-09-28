@@ -164,6 +164,17 @@ export const mapRoutingProfileRecord = (profile: {
   exposure: 'admin_only' | 'standard'
   id: string
   label: string
+  guidance: string
+  intendedUses: string
+  limitations: string
+  costSource: string | null
+  costUnit: string | null
+  estimatedUnitCost: Prisma.Decimal | number | null
+  pricingCurrency: string | null
+  pricingAsOf: Date | null
+  latencyExpectation: string | null
+  dataHandling: string | null
+  currentRevisionId: string | null
   lifecycleStatus: 'approved' | 'deprecated' | 'draft'
   mode: 'committee' | 'fallback' | 'pipeline' | 'shadow' | 'single'
   organizationId: string
@@ -176,6 +187,17 @@ export const mapRoutingProfileRecord = (profile: {
   id: profile.id,
   organizationId: parseOrganizationId(profile.organizationId),
   label: profile.label,
+  guidance: profile.guidance,
+  intendedUses: profile.intendedUses,
+  limitations: profile.limitations,
+  costSource: profile.costSource ?? undefined,
+  costUnit: profile.costUnit ?? undefined,
+  estimatedUnitCost: profile.estimatedUnitCost === null ? undefined : Number(profile.estimatedUnitCost),
+  pricingCurrency: profile.pricingCurrency ?? undefined,
+  pricingAsOf: toTimestamp(profile.pricingAsOf),
+  latencyExpectation: profile.latencyExpectation ?? undefined,
+  dataHandling: profile.dataHandling ?? undefined,
+  currentRevisionId: profile.currentRevisionId ?? undefined,
   enabled: profile.enabled,
   exposure:
     profile.exposure === 'admin_only' ? 'admin-only' : profile.exposure,

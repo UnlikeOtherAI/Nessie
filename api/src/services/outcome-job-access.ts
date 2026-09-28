@@ -1,0 +1,188 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { adoptPersonalBrowserAccessGrant } from '@nessie/browser-cloud'
+import { resolveExecutorAvailability } from '@nessie/executor-manage'
+import {
+  fingerprintMcpToolDescriptor,
+  isMcpRegistryRowExposed,
+  loadMcpRunScopeContext,
+  mcpToolDescriptorAnnotationsFromMetadata,
+  type McpRunScopeContext,
+} from '@nessie/mcp-manage'
+import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
+  type AuthorizedActionContext } from '@nessie/schemas'
+import { claimOutcomeJobAccessContinuation, isProjectAccessibleToUser,
+  OutcomeJobError, requireOutcomeJob } from '@nessie/team-admin'
+import { canUserReadRunBasis } from './run-disclosure.js'
+import { resumeSuspendedRun } from './run-resume-core.js'
+
+type Db = Prisma.TransactionClient
+
+const record = (value: unknown): Record<string, unknown> =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown> : {}
+
+type Block = {
+  agentId: string
+  resourceKind: string
+  resourceId: string
+  toolId: string | null
+  grantOperationKey: string | null
+  runId: string | null
+}
+
+const verifyConnectorTool = async (
+  tx: Db, context: AuthorizedActionContext, block: Block,
+  run: { agentId: string }, scope: McpRunScopeContext,
+): Promise<boolean> => {
+  if (!block.toolId) return false
+  const [agent, row, instance] = await Promise.all([
+    tx.agent.findUnique({ where: { id: block.agentId }, select: { toolPolicy: true, agentKind: true } }),
+    tx.toolRegistryEntry.findFirst({ where: { id: block.toolId, mcpInstanceId: block.resourceId,
+      organizationId: context.tenant.organizationId, handlerKind: 'mcp', enabled: true, status: 'active' },
+    include: { grants: { where: { agentId: block.agentId, roleId: null },
+      select: { agentId: true, config: true, state: true } } } }),
+    tx.mcpServerInstance.findFirst({ where: { id: block.resourceId,
+      organizationId: context.tenant.organizationId, lifecycleState: 'active' },
+    select: { scopeType: true, scopeId: true } }),
+  ])
+  if (!agent || !row || !instance) return false
+  const transport = record(row.transportConfig)
+  const name = typeof transport.toolName === 'string' ? transport.toolName
+    : row.toolId.slice(row.toolId.lastIndexOf(':') + 1)
+  if (!name) return false
+  const fingerprint = fingerprintMcpToolDescriptor({
+    annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
+    description: row.description,
+    inputSchema: row.inputSchema,
+    name,
+    outputSchema: row.outputSchema,
+  })
+  const toolPolicy = record(agent.toolPolicy) as Record<string, boolean>
+  return isMcpRegistryRowExposed(toolPolicy, row.id, instance, scope,
+    row.metadata, row.grants, run.agentId, fingerprint)
+}
+
+const verifyExecutor = async (
+  tx: Db, context: AuthorizedActionContext, outcomeJobId: string, block: Block,
+  run: { thread: { channel: { projectId: string | null } } },
+): Promise<boolean> => {
+  const operationKey = block.grantOperationKey
+  if (!operationKey || !IMPLEMENTED_EXECUTOR_OPERATION_KEYS.some((key) => key === operationKey)) return false
+  const { viewer } = await requireOutcomeJob(tx, context, outcomeJobId)
+  const [executor, agent, logicalTool, projectEntitled] = await Promise.all([
+    tx.executor.findFirst({ where: { id: block.resourceId,
+      organizationId: context.tenant.organizationId, removedAt: null },
+    include: { capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
+      operationGrants: { where: { agentId: block.agentId, operationKey }, take: 1 },
+      privateAssignments: { where: { OR: [
+        { principalKind: 'user', userId: context.actor.actorId },
+        { principalKind: 'agent', agentId: block.agentId },
+      ] } } } }),
+    tx.agent.findUnique({ where: { id: block.agentId }, select: { toolPolicy: true } }),
+    tx.toolRegistryEntry.findFirst({ where: { organizationId: context.tenant.organizationId,
+      scopeKey: 'executor', toolId: `executor.${operationKey}`, enabled: true }, select: { id: true } }),
+    run.thread.channel.projectId
+      ? isProjectAccessibleToUser(tx, viewer, run.thread.channel.projectId)
+      : Promise.resolve(false),
+  ])
+  if (!executor || !agent) return false
+  const latest = executor.capabilityRevisions[0]
+  const descriptor = latest ? ExecutorCapabilityDescriptorSchema.safeParse(latest.descriptor) : null
+  const humanPrivateAssignment = executor.privateAssignments.find(
+    (assignment) => assignment.principalKind === 'user' && assignment.userId === context.actor.actorId,
+  )
+  const scope = executor.scopeKind === 'private'
+    ? { kind: 'private' as const, agentAssigned: executor.privateAssignments.some(
+      (assignment) => assignment.principalKind === 'agent' && assignment.agentId === block.agentId),
+    humanAssignment: humanPrivateAssignment?.role ?? 'none' as const }
+    : executor.scopeKind === 'project'
+      ? { kind: 'project' as const, humanProjectEntitled: projectEntitled,
+        runProjectMatches: run.thread.channel.projectId === executor.projectId }
+      : { kind: 'organization' as const, humanOrganizationEntitled: true }
+  return resolveExecutorAvailability({
+    descriptorApproved: Boolean(latest?.reviewStatus === 'active' && descriptor?.success),
+    executorStatus: executor.status,
+    localPolicyAllows: Boolean(descriptor?.success && descriptor.data.operationKeys.some(
+      (key) => key === operationKey)),
+    logicalToolAllowed: Boolean(logicalTool && record(agent.toolPolicy)[logicalTool.id] === true),
+    operationGrantState: executor.operationGrants[0]?.state ?? null,
+    scope,
+  }).available
+}
+
+/** Exact grant check and existing checkpoint claim share one transaction. */
+export const resumeOutcomeJobAccess = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  outcomeJobId: string,
+  blockId: string,
+) => claimOutcomeJobAccessContinuation(prisma, context, outcomeJobId, blockId, {
+  verify: async (tx, block) => {
+    if (!block.runId) return false
+    const run = await tx.run.findFirst({ where: { id: block.runId,
+      outcomeJobId, agentId: block.agentId, status: 'waiting_input' },
+    select: { id: true, agentId: true, threadId: true, thread: { select: {
+      channelId: true, channel: { select: { projectId: true, teamId: true } },
+    } } } })
+    if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
+      runId: run.id, userId: context.actor.actorId,
+      uoaIdentity: context.actionContext.uoaIdentity })) return false
+    if (block.resourceKind === 'connector_tool') {
+      const agent = await tx.agent.findUnique({ where: { id: block.agentId },
+        select: { agentKind: true } })
+      if (!agent) return false
+      const scope = await loadMcpRunScopeContext(prisma, context, {
+        agentKind: agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
+        channelId: run.thread.channelId,
+      })
+      return verifyConnectorTool(tx, context, block, run, scope)
+    }
+    if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
+    if (block.resourceKind === 'browser') {
+      return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
+        id: block.resourceId, organizationId: context.tenant.organizationId,
+        agentId: block.agentId, runId: run.id, threadId: run.threadId,
+        userId: context.actor.actorId, status: 'active', expiresAt: { gt: new Date() },
+        session: { status: 'active' },
+      }, select: { id: true } }))
+    }
+    return false
+  },
+  resume: async (tx, block) => {
+    if (!block.runId) throw new OutcomeJobError('OUTCOME_JOB_RUN_INVALID', 'Blocked run is missing.', 409)
+    const run = await tx.run.findUnique({ where: { id: block.runId },
+      select: { triggerMessageId: true, threadId: true } })
+    if (!run?.triggerMessageId) throw new OutcomeJobError('OUTCOME_JOB_RUN_INVALID', 'Blocked input is missing.', 409)
+    const checkpoint = await tx.runCheckpoint.findUnique({
+      where: { runId: block.runId }, select: { id: true, note: true, reason: true, consumedByRunId: true },
+    })
+    if (!checkpoint || checkpoint.reason !== 'access_required' || checkpoint.consumedByRunId) {
+      throw new OutcomeJobError('OUTCOME_JOB_CHECKPOINT_INVALID', 'The access wait has no resumable checkpoint.', 409)
+    }
+    const effects = Array.isArray(block.completedEffects)
+      ? block.completedEffects.filter((effect): effect is string => typeof effect === 'string') : []
+    await tx.runCheckpoint.update({ where: { id: checkpoint.id }, data: {
+      note: `${checkpoint.note}\n\nAccess wait ${block.id} is resolved. `
+        + `Resume operation ${block.operationKey} (${block.operation}; ${block.resourceRef}). `
+        + `Previously completed effects reported for this operation: ${JSON.stringify(effects)}. `
+        + 'Check the existing tool effect ledger before any repeated write.',
+    } })
+    const resumed = await resumeSuspendedRun(tx, {
+      eventPayload: { outcomeAccessBlockId: block.id,
+        completedEffects: block.completedEffects as Prisma.InputJsonValue,
+        operationKey: block.operationKey },
+      interactive: false, organizationId: context.tenant.organizationId,
+      queueKeyPrefix: 'outcome-access', resumeActorContext: context,
+      resumedByUserId: context.actor.actorId,
+      runId: block.runId, suspendedStatus: 'waiting_input', triggerMessageId: run.triggerMessageId,
+    })
+    if (block.resourceKind === 'browser' && !await adoptPersonalBrowserAccessGrant(tx, {
+      expectedOriginalRunId: block.runId,
+      grantId: block.resourceId,
+      runId: resumed.runId,
+      threadId: run.threadId,
+      userId: context.actor.actorId,
+    })) throw new OutcomeJobError('OUTCOME_JOB_ACCESS_STILL_MISSING', 'Browser access is unavailable.', 409)
+    return resumed
+  },
+})

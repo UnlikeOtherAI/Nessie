@@ -8,6 +8,9 @@ file is the rule**.
 Reusable teams of ordinary designed agents have their separate relationship,
 invocation and diagram contract in [specialist teams](specialist-teams.md).
 `agent_handoff` remains the doorway into a built-in agent's conversation.
+The Delivery Manager's bounded background lead and Designer assignments follow
+[outcome-led cooperation](outcome-cooperation.md). They use per-requester
+conversations and existing return queues without widening identity-tool access.
 
 - **A global agent is a blueprint in code, one row per organisation, and a
   single-agent DM.** App-provided agents (the Agent Designer is the first) live

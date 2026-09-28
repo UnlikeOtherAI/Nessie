@@ -711,12 +711,14 @@
     },
     "blueprints": {
       "agentDesigner": "Progettista di agenti",
-      "dashboardDesigner": "Progettista di dashboard"
+      "dashboardDesigner": "Progettista di dashboard",
+      "deliveryManager": "Responsabile delle consegne"
     },
     "roles": {
       "personalAssistant": "Assistente",
       "agentDesigner": "Progettista di agenti",
-      "dashboardDesigner": "Progettista di dashboard"
+      "dashboardDesigner": "Progettista di dashboard",
+      "deliveryManager": "Responsabile delle consegne"
     }
   },
   "overhaul": {
