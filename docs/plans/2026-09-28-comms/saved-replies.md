@@ -1,6 +1,8 @@
 # Saved replies implementation
 
-Clients → Saved replies is the settings doorway. The conversation composer has a
+Clients → Saved replies is the directory doorway. Team and Knowledge space selectors,
+search, and the reply list appear together; New reply and Import open focused
+dialogs. Space creation appears when a team has no reply space. The conversation composer has a
 Saved replies picker and Save as reply action. These use the selected outbound
 endpoint's team, not the session's ambient team. The settings page lists teams
 the caller can see, then the Knowledge spaces explicitly owned by the chosen

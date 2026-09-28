@@ -10,6 +10,7 @@ const ids = {
   older: '66666666-6666-4666-8666-666666666666',
   user: '77777777-7777-4777-8777-777777777777',
   team: '88888888-8888-4888-8888-888888888888',
+  otherTeam: '88888888-8888-4888-8888-888888888889',
   space: '99999999-9999-4999-8999-999999999999',
   reply: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
 }
@@ -72,6 +73,8 @@ export const createCommsFixtures = () => {
     }
     if (pathname === '/api/teams' && method === 'GET') return json(route, [{
       id: ids.team, name: 'Support', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
+    }, {
+      id: ids.otherTeam, name: 'Billing', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
     }])
     if (pathname === '/api/knowledge-base/spaces' && method === 'GET') {
       return route.fulfill({ body: JSON.stringify({ data: [replySpace], meta: {

@@ -6,6 +6,7 @@
   "noSpaces": "Questo team non ha uno spazio Conoscenze per le risposte.", "noWritableSpaces": "Serve uno spazio Conoscenze del team con permesso di scrittura.",
   "openKnowledge": "Apri in Conoscenze", "newSpace": "Nome del nuovo spazio", "createSpace": "Crea spazio del team",
   "spaceCreated": "Spazio del team creato.", "spaceCreateFailed": "Impossibile creare lo spazio del team.",
+  "newReplyAction": "Nuova risposta", "importAction": "Importa", "importSummary": "Scegli un’esportazione JSON per questo spazio Conoscenze. Le risposte importate restano bozze.", "importFormat": "Formato di esportazione",
   "newReply": "Titolo della nuova risposta", "createReply": "Crea bozza di risposta", "replyCreateFailed": "Impossibile creare la bozza della risposta.",
   "search": "Cerca risposte", "empty": "Nessuna risposta salvata trovata.", "published": "Pubblicato", "draft": "Bozza",
   "more": "Carica altre", "manage": "Gestisci risposte salvate", "cancel": "Annulla", "saveFailed": "Impossibile salvare la bozza della risposta.",

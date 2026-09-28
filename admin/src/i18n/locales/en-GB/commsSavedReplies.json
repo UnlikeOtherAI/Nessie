@@ -6,6 +6,7 @@
   "noSpaces": "This team has no Knowledge space for replies.", "noWritableSpaces": "You need a writable team Knowledge space to save a reply.",
   "openKnowledge": "Open in Knowledge", "newSpace": "New space name", "createSpace": "Create team space",
   "spaceCreated": "Team space created.", "spaceCreateFailed": "The team space could not be created.",
+  "newReplyAction": "New reply", "importAction": "Import", "importSummary": "Choose a JSON export for this Knowledge space. Imported replies remain drafts.", "importFormat": "Export format",
   "newReply": "New reply title", "createReply": "Create reply draft", "replyCreateFailed": "The reply draft could not be created.",
   "search": "Search replies", "empty": "No saved replies found.", "published": "Published", "draft": "Draft",
   "more": "Load more", "manage": "Manage saved replies", "cancel": "Cancel", "saveFailed": "The reply draft could not be saved.",

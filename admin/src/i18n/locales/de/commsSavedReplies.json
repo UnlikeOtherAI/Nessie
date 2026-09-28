@@ -6,6 +6,7 @@
   "noSpaces": "Dieses Team hat keinen Wissensbereich für Antworten.", "noWritableSpaces": "Zum Speichern ist ein beschreibbarer Team-Wissensbereich nötig.",
   "openKnowledge": "In Wissen öffnen", "newSpace": "Name des neuen Bereichs", "createSpace": "Teambereich erstellen",
   "spaceCreated": "Teambereich erstellt.", "spaceCreateFailed": "Der Teambereich konnte nicht erstellt werden.",
+  "newReplyAction": "Neue Antwort", "importAction": "Importieren", "importSummary": "Wählen Sie einen JSON-Export für diesen Wissensbereich. Importierte Antworten bleiben Entwürfe.", "importFormat": "Exportformat",
   "newReply": "Titel der neuen Antwort", "createReply": "Antwortentwurf erstellen", "replyCreateFailed": "Der Antwortentwurf konnte nicht erstellt werden.",
   "search": "Antworten suchen", "empty": "Keine gespeicherten Antworten gefunden.", "published": "Veröffentlicht", "draft": "Entwurf",
   "more": "Mehr laden", "manage": "Gespeicherte Antworten verwalten", "cancel": "Abbrechen", "saveFailed": "Der Antwortentwurf konnte nicht gespeichert werden.",

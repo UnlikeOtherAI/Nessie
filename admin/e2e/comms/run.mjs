@@ -104,6 +104,20 @@ const run = async () => {
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
     await page.getByRole('link', { name: 'Launch update' }).waitFor()
     await shot(page, 'saved-replies-desktop')
+    await page.getByRole('button', { name: 'New reply', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
+    await shot(page, 'saved-reply-new-dialog-desktop')
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Import', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
+    await shot(page, 'saved-reply-import-dialog-desktop')
+    await page.keyboard.press('Escape')
+    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.otherTeam)
+    await page.getByText('This team has no Knowledge space for replies.').waitFor()
+    assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
+      'A saved reply from another team remained visible after switching team')
+    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
+    await page.getByRole('link', { name: 'Launch update' }).waitFor()
     await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Saved replies' }).click()
     await page.getByRole('button', { name: /Launch update/ }).click()
@@ -164,6 +178,11 @@ const run = async () => {
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
+    await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+    await phone.page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await shot(phone.page, 'saved-replies-phone-320')
+    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      '320px Saved replies directory overflows horizontally')
     await phone.context.close()
     process.stdout.write(`Comms browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
