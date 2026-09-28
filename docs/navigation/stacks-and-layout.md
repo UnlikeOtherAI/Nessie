@@ -192,8 +192,8 @@ calls the same route-back decision as the rest of navigation, retaining URL
 filters and conversation drafts. This changes content composition, never the
 native form-factor layout or the shell's section menu.
 The customer context joins the columns only when that same measured allocation
-fits queue, reader and context together; otherwise it overlays the readable
-reader, or takes the full content width on a narrow nested route. The page keeps
+fits queue, reader and context together; otherwise the nested context takes
+the full content width. The page keeps
 measuring while that nested route is open, so rotating the tablet restores the
 appropriate composition. On a cold Clients conversation or customer-context
 link, route Back carries only the parent surface's declared linkable Inbox
