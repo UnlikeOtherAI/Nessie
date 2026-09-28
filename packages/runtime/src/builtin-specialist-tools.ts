@@ -86,7 +86,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         agentId,
         brief: { type: 'string', minLength: 1, maxLength: 8000 },
-        dependsOn: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 16 },
+        dependsOn: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 8 },
       },
       required: ['agentId', 'brief'],
     },
