@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
+import { findAgentChannelRole } from '@nessie/team-admin'
 import { z } from 'zod'
 
 /*
@@ -46,7 +47,7 @@ export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string =>
 
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
-  client: Pick<Prisma.TransactionClient, 'commsConversation' | 'commsEndpointAgentAccess'>,
+  client: Pick<Prisma.TransactionClient, 'commsConversation'> & Parameters<typeof findAgentChannelRole>[0],
   input: { conversationId: string; agentId: string },
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
@@ -57,15 +58,12 @@ export const loadClientsKickoffFacts = async (
   })
   const endpoint = conversation?.streams[0]?.stream.endpoint
   if (!endpoint) return null
-  const access = await client.commsEndpointAgentAccess.findUnique({
-    where: { endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId } },
-    select: { mode: true },
-  })
+  const role = await findAgentChannelRole(client, { endpointId: endpoint.id, agentId: input.agentId })
   return {
     conversationId: input.conversationId,
     endpointLabel: endpoint.label,
     provider: endpoint.provider,
-    mode: access?.mode ?? null,
+    mode: role?.mode ?? null,
   }
 }
 

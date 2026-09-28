@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { COMMS_RESPONDER_MODES } from '@nessie/team-admin'
+import { countChannelResponders } from '@nessie/team-admin'
 
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunContext } from './types.js'
@@ -36,12 +36,9 @@ export const revalidateClientsReplyRunAdmission = async (
   if (!conversation || conversation.assignedUserId || conversation.automationPausedAt || owed === 0) {
     return 'cancelled'
   }
-  const responder = await prisma.commsEndpointAgentAccess.count({
-    where: {
-      agentId: context.agent.id,
-      endpointId: { in: conversation.streams.map(({ stream }) => stream.endpointId) },
-      mode: { in: [...COMMS_RESPONDER_MODES] },
-    },
+  const responder = await countChannelResponders(prisma, {
+    endpointIds: conversation.streams.map(({ stream }) => stream.endpointId),
+    agentId: context.agent.id,
   })
   return responder > 0 ? 'admitted' : 'cancelled'
 }

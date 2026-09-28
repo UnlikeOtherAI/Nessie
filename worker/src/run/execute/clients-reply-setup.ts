@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
+import { agentHasClientChannel } from '@nessie/team-admin'
 
 import { executorToolTimeouts } from '../executor-command-timing.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
@@ -63,19 +64,13 @@ export const clientsReplyRunRefusal = (
   : null
 
 /**
- * Whether the agent holds an access row on a connected Clients channel. One
- * count; without one the four Clients tools never enter its catalog.
+ * Whether the agent was added to a connected Clients channel. One count;
+ * without one the four Clients tools never enter its catalog.
  */
-export const agentHoldsClientsChannel = async (
-  prisma: Pick<PrismaClient, 'commsEndpointAgentAccess'>,
+export const agentHoldsClientsChannel = (
+  prisma: PrismaClient,
   input: { organizationId: string; agentId: string },
-): Promise<boolean> => (await prisma.commsEndpointAgentAccess.count({
-  where: {
-    organizationId: input.organizationId,
-    agentId: input.agentId,
-    endpoint: { provider: { in: ['facebook', 'instagram'] }, status: { not: 'disconnected' } },
-  },
-})) > 0
+): Promise<boolean> => agentHasClientChannel(prisma, input)
 
 const refused = async (_name: string, args: Record<string, unknown>) => ({
   inputSummary: summarizeToolInput(args), output: CLIENTS_REPLY_RUN_REFUSAL, success: false,

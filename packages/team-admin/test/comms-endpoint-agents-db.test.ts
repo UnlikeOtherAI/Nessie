@@ -5,9 +5,16 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import {
+  agentHasClientChannel,
   commsAgentRoleAuthorized,
-  CommsEndpointAgentError,
+  countChannelResponders,
+  findAgentChannelRole,
+  findChannelResponder,
   listAgentClientChannels,
+  listChannelResponders,
+} from '../src/comms-channel-responder.js'
+import {
+  CommsEndpointAgentError,
   listCommsEndpointAgentCandidates,
   listCommsEndpointAgents,
   setCommsEndpointAgentAccess,
@@ -303,5 +310,26 @@ databaseTest('candidates are the visible team agents not yet added; channels are
     assert.deepEqual(await listAgentClientChannels(prisma, { organizationId: fixture.organizationId, agentId: agents.juno }),
       [], 'a disconnected channel is no channel')
     assert.deepEqual(await candidates(), [], 'nothing is eligible on a disconnected channel')
+  })
+})
+
+databaseTest('the responder seam answers every reader from the one record', async () => {
+  await withAgents(async (fixture, agents) => {
+    const { prisma } = fixture
+    const endpointIds = [fixture.facebookEndpointId, fixture.instagramEndpointId]
+    assert.equal(await findChannelResponder(prisma, fixture.facebookEndpointId), null)
+    assert.equal(await agentHasClientChannel(prisma, { organizationId: fixture.organizationId, agentId: agents.juno }), false)
+    await set(fixture, { agentId: agents.juno, mode: 'draft' })
+    await set(fixture, { agentId: agents.mira, mode: 'on_request', endpointId: fixture.instagramEndpointId })
+    const juno = { agentId: agents.juno, mode: 'draft', grantorUserId: fixture.memberId }
+    assert.deepEqual(await findChannelResponder(prisma, fixture.facebookEndpointId), juno)
+    assert.equal(await findChannelResponder(prisma, fixture.instagramEndpointId), null, 'helping is not answering')
+    assert.deepEqual(await findAgentChannelRole(prisma, { endpointId: fixture.facebookEndpointId, agentId: agents.juno }), juno)
+    assert.equal(await findAgentChannelRole(prisma, { endpointId: fixture.facebookEndpointId, agentId: agents.mira }), null)
+    assert.equal(await countChannelResponders(prisma, { endpointIds }), 1)
+    assert.equal(await countChannelResponders(prisma, { endpointIds, agentId: agents.mira }), 0)
+    assert.deepEqual(await listChannelResponders(prisma, endpointIds),
+      [{ ...juno, endpointId: fixture.facebookEndpointId, agentName: 'Juno' }])
+    assert.equal(await agentHasClientChannel(prisma, { organizationId: fixture.organizationId, agentId: agents.mira }), true)
   })
 })

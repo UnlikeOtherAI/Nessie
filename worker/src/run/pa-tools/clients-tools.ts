@@ -9,6 +9,7 @@ import {
   CommsMetaReplyError,
   commsAgentRoleAuthorized,
   commsReplyLimit,
+  findAgentChannelRole,
   handOverCommsConversation,
   pauseCommsConversationAutomation,
   sendCommsMetaReply,
@@ -122,13 +123,10 @@ const roleStillAuthorized = async (
   context: BuiltinToolRuntimeContext,
   channel: AgentClientChannel,
 ): Promise<boolean> => {
-  const access = await context.prisma.commsEndpointAgentAccess.findUnique({
-    where: { endpointId_agentId: { endpointId: channel.endpointId, agentId: context.agentId } },
-    select: { grantedByUserId: true },
-  })
-  return access !== null && commsAgentRoleAuthorized(context.prisma, {
+  const role = await findAgentChannelRole(context.prisma, { endpointId: channel.endpointId, agentId: context.agentId })
+  return role !== null && commsAgentRoleAuthorized(context.prisma, {
     endpointId: channel.endpointId,
-    grantedByUserId: access.grantedByUserId,
+    grantedByUserId: role.grantorUserId,
     organizationId: context.channel.organizationId,
   })
 }
