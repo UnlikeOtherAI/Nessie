@@ -100,22 +100,3 @@ export const useSelectCustomerAuthority = () => {
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
   })
 }
-
-export const useStartDeepCrmConnection = () => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (teamId: string): Promise<string> => {
-      const instance = await api.post<{ instanceId: string }>(
-        `/api/comms/crm-authorities/${teamId}/deepcrm/connect`, { connect: true },
-      )
-      const start = await api.post<{ authorizationUrl: string }>(
-        `/api/mcp/instances/${instance.instanceId}/oauth/start`, {},
-      )
-      return start.authorizationUrl
-    },
-    // Same failure surface as the save above.
-    onError: () => undefined,
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
-  })
-}

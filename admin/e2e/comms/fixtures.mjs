@@ -245,16 +245,17 @@ export const createCommsFixtures = () => {
       return json(route, { revision: conversation.revision })
     }
     if (pathname === '/api/comms/crm-authorities') return json(route, {
-      catalogEntryId: ids.endpoint, canLink: true,
+      catalogEntryId: ids.endpoint, deepCrmAvailable: true, canLink: true,
       teams: [{ id: ids.team, name: 'Support', externalOrgId: 'portal-123',
         externalTeamId: 'portal-123', canConfigure: true }],
       authorities: [{ teamId: ids.team, externalOrgId: 'portal-123',
         externalTeamId: 'portal-123', provider: 'hubspot', providerAccountId: 'portal-123',
-        objectType: null, displayNameAttribute: null, emailAttribute: null, myConnection: null }],
+        objectType: null, displayNameAttribute: null, emailAttribute: null }],
     })
     if (pathname === `/api/comms/crm-authorities/${ids.team}` && method === 'PUT') {
       if (crmSaveRefusal) return route.fulfill({
-        body: JSON.stringify({ error: { code: crmSaveRefusal.code, message: crmSaveRefusal.message } }),
+        body: JSON.stringify({ error: { code: crmSaveRefusal.code, message: crmSaveRefusal.message,
+          ...(crmSaveRefusal.details ? { details: crmSaveRefusal.details } : {}) } }),
         contentType: 'application/json',
         status: crmSaveRefusal.status,
       })

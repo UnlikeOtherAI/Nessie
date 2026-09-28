@@ -182,10 +182,20 @@ const run = async () => {
     assert(await objectType.getAttribute('aria-invalid') === 'true', 'The empty object type is not marked invalid')
     assert(crmSaves().length === 1, 'An empty DeepCRM mapping was posted instead of being caught on the page')
     await shot(page, 'crm-settings-deepcrm-empty-field')
+    // A key the team's DeepCRM does not hold lands on its own field, in words.
+    fixture.setCrmSaveRefusal({ status: 409, code: 'CRM_MAPPING_NOT_FOUND', message: 'DeepCRM has no "lead" object type.',
+      details: { fields: ['objectType'] } })
+    await objectType.fill('lead')
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
+    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
+    await shot(page, 'crm-settings-deepcrm-unknown-object')
     fixture.setCrmSaveRefusal(null)
     await objectType.fill('person')
     await page.getByRole('button', { name: 'Save CRM choice' }).click()
-    await page.getByRole('status').filter({ hasText: 'CRM choice saved.' }).waitFor()
+    await page.getByRole('status').filter({ hasText: 'DeepCRM is ready for this team.' }).waitFor()
+    assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
+      'DeepCRM still asks each person to connect an account')
     const saved = JSON.parse(crmSaves().at(-1).body)
     assert(saved.provider === 'deepcrm' && saved.objectType === 'person' && saved.displayNameAttribute === 'name'
       && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
