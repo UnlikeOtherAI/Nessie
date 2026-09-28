@@ -904,9 +904,12 @@ long history can be searched and paged without leaving the DM. Like the
 sidebar's children it is the DM's own room (`channelId`), never the rooms the
 agent merely works in ([reply-threads.md](../standards/reply-threads.md)), and
 it is where the sidebar's **Show more** leads; the session home points at it
-rather than listing the same rows again. It is one component,
-`AgentConversationBrowser` (`admin/src/components/features/agents/conversations/`),
-in two places:
+rather than listing the same rows again. Neither place draws anything until
+the DM holds a conversation (`useAgentDmHasConversations`, reading the column's
+own first page): a DM nobody has talked in shows its home alone, and that home
+asks for the first conversation rather than pointing at an empty list. It is
+one component, `AgentConversationBrowser`
+(`admin/src/components/features/agents/conversations/`), in two places:
 
 - **A column on the left**, on every route of the DM (its home and each
   conversation), when the width the column and the conversation share leaves
@@ -918,12 +921,14 @@ in two places:
   re-renders only when the column appears or goes. `single` never gets the
   column — a phone decides its layout by form factor, so rotating it cannot
   make it multi-column.
-- **The DM's first tab, Conversations**, on the DM's home where there is no
-  column: phones and upright tablets. It is the tab the home opens on
-  (`useChannelTab` passes it as `useTabParam`'s fallback); inside a
-  conversation the way back to the list is Back, so the tab is not offered
-  there. Until the page is measured the tab is "not known yet", never
-  "unavailable", so a `?tab=conversations` link is not rewritten to Messages.
+- **The DM's first section, Conversations**, on every route of the DM where
+  there is no column: phones, upright tablets, a narrowed window — so
+  narrowing a window never takes the list away, inside a conversation or not.
+  The home opens on it (`useChannelTab` passes it as `useTabParam`'s
+  fallback); a conversation opens on Messages, with its own row marked in the
+  list. Until the page is measured and the DM's list has answered the tab is
+  "not known yet", never "unavailable", so a `?tab=conversations` link is not
+  rewritten to Messages.
 
 Both carry "New conversation" (`AgentConversationStartButton` — the rail
 column's button, blink and notice, not a copy), a search box, and the rows of

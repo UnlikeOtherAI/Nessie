@@ -4,11 +4,21 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 
+/** What the home says about where the DM's conversations are. */
+const HOME_DESCRIPTION_KEYS = {
+  column: 'home.description',
+  none: 'home.descriptionFirst',
+  tab: 'home.descriptionTab',
+} as const
+
 export type AgentSessionHomeProps = {
   channelId: string
   agent: AgentRecord
-  /** Where this page lists the agent's conversations, so the home can point at them. */
-  conversationsAt: 'column' | 'tab'
+  /**
+   * Where this page lists the DM's conversations, so the home can point at
+   * them — or `none` while the DM holds none yet and the home stands alone.
+   */
+  conversationsAt: 'column' | 'none' | 'tab'
   busy: boolean
   error: string | null
   onStart: (message?: string) => void
@@ -57,7 +67,7 @@ export const AgentSessionHome = ({
           })}
         </h2>
         <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-          {conversationsAt === 'column' ? t('home.description') : t('home.descriptionTab')}
+          {t(HOME_DESCRIPTION_KEYS[conversationsAt])}
         </p>
         <button
           className="admin-button admin-button-primary mt-6"
