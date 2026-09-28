@@ -37,18 +37,26 @@ export const settleCommsReply = async (
   const current = await tx.commsMessage.findUniqueOrThrow({
     where: { id: outbound.id }, select: { deliveryState: true },
   })
-  if (current.deliveryState === 'sent' && input.deliveryState !== 'sent') return
+  const metadata = {
+    ...(input.sendActionId === undefined ? {} : { sendActionId: input.sendActionId }),
+    ...(input.rfcMessageId === undefined ? {} : { rfcMessageId: input.rfcMessageId }),
+    ...(input.providerMessageId === undefined
+      ? {} : { providerMessageId: input.providerMessageId }),
+  }
+  if (current.deliveryState === 'sent') {
+    if (input.deliveryState === 'sent' && Object.keys(metadata).length > 0) {
+      await tx.commsMessage.update({
+        where: { id: outbound.id },
+        data: metadata,
+      })
+    }
+    return
+  }
   if (current.deliveryState === 'failed' && input.deliveryState !== 'sent') return
 
   await tx.commsMessage.update({
     where: { id: outbound.id },
-    data: {
-      deliveryState: input.deliveryState,
-      ...(input.sendActionId === undefined ? {} : { sendActionId: input.sendActionId }),
-      ...(input.rfcMessageId === undefined ? {} : { rfcMessageId: input.rfcMessageId }),
-      ...(input.providerMessageId === undefined
-        ? {} : { providerMessageId: input.providerMessageId }),
-    },
+    data: { deliveryState: input.deliveryState, ...metadata },
   })
   if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
 
@@ -95,6 +103,15 @@ export const settleCommsReply = async (
   ])
   const fenceUnchanged = stream.sendClaimId === input.clientRequestId
     && stream.sendClaimFenceRevision === conversation.sendFenceRevision
+  const newerExplicitState = !fenceUnchanged
+    && (conversation.state === 'resolved' || conversation.state === 'snoozed'
+      || conversation.state === 'closed_inactivity')
+  const nextState = conversation.state === 'needs_routing' || newerExplicitState
+    ? null : oldest ? 'needs_reply'
+      : input.deliveryState === 'sent'
+        && (fenceUnchanged || conversation.state === 'needs_reply'
+          || conversation.state === 'waiting_on_customer')
+        ? 'waiting_on_customer' : null
   await tx.commsStream.updateMany({
     where: { id: outbound.streamId, sendClaimId: input.clientRequestId },
     data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null },
@@ -102,14 +119,10 @@ export const settleCommsReply = async (
   await tx.commsConversation.update({
     where: { id: outbound.conversationId },
     data: {
+      revision: { increment: 1 },
       oldestNeedsReplyAt: oldest?.occurredAt ?? null,
       latestMessageAt: newest?.occurredAt ?? null,
-      ...(conversation.state === 'needs_routing' ? {}
-        : oldest ? { state: 'needs_reply' }
-          : input.deliveryState === 'sent'
-            && (fenceUnchanged || conversation.state === 'needs_reply'
-              || conversation.state === 'waiting_on_customer')
-            ? { state: 'waiting_on_customer' } : {}),
+      ...(nextState ? { state: nextState, resolutionOutcome: null } : {}),
     },
   })
 }
