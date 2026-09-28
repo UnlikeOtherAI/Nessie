@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { CommsQueue } from '../components/features/comms/CommsQueue'
+import { COMMS_QUEUE_WIDTH, CommsQueue } from '../components/features/comms/CommsQueue'
 import { CommsReader } from '../components/features/comms/CommsReader'
 import { CustomerContextPanel } from '../components/features/comms/CustomerContextPanel'
 import { useCommsConversation } from '../facades/comms/hooks'
@@ -9,7 +9,7 @@ import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 
-const QUEUE_WIDTH = 260
+const QUEUE_WIDTH = COMMS_QUEUE_WIDTH
 const MIN_READER_WIDTH = 448
 const CUSTOMER_CONTEXT_WIDTH = 300
 

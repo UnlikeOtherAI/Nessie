@@ -278,8 +278,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `--compose-send-clearance` is the one width both the collapsed editor and the
   toolbar keep clear of them; nothing in the toolbar may run under Send. The
   Clients reply and internal-note composer reuses `ComposerShell` and these
-  expansion rules; its text-labelled Send button retains its full width on
-  coarse-pointer tablets while icon-only send controls keep the 34px frame.
+  expansion rules; its mode tabs and sender line are the frame's first row,
+  the frame takes the `note` tone while it writes an internal note, and its
+  text-labelled Send button retains its full width on coarse-pointer tablets
+  while icon-only send controls keep the 34px frame.
   The opened editor must sit above Send before a draft screenshot is accepted.
   The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the
