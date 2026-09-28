@@ -1,0 +1,45 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createAgentSpecialistsApi } from '@nessie/client-core'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { specialistTeamKeys } from './keys'
+
+export const useSpecialistTeam = (agentId: string, options?: { revision?: string; rootRunId?: string }) => {
+  const api = createAgentSpecialistsApi(useApiClient())
+  return useQuery({
+    queryKey: specialistTeamKeys.graph(agentId, options?.revision, options?.rootRunId),
+    queryFn: () => api.graph(agentId, options),
+    // Snapshots still revalidate access on focus and mounting. Never persist a
+    // label-filled graph to the offline read cache or retain a prior root's data.
+    refetchInterval: options?.rootRunId ? 5_000 : false,
+  })
+}
+
+export const useSpecialistCandidates = (agentId: string, enabled: boolean) => {
+  const api = createAgentSpecialistsApi(useApiClient())
+  return useQuery({
+    enabled,
+    queryKey: specialistTeamKeys.candidates(agentId),
+    queryFn: () => api.candidates(agentId),
+  })
+}
+
+export const useSaveSpecialist = () => {
+  const api = createAgentSpecialistsApi(useApiClient())
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: ({ coordinatorAgentId, specialistAgentId, ...body }: {
+      coordinatorAgentId: string; specialistAgentId: string; purpose: string; enabled: boolean
+    }) => api.upsert(coordinatorAgentId, specialistAgentId, body),
+    onSuccess: () => cache.invalidateQueries({ queryKey: specialistTeamKeys.all }),
+  })
+}
+
+export const useRemoveSpecialist = () => {
+  const api = createAgentSpecialistsApi(useApiClient())
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { coordinatorAgentId: string; specialistAgentId: string }) =>
+      api.remove(input.coordinatorAgentId, input.specialistAgentId),
+    onSuccess: () => cache.invalidateQueries({ queryKey: specialistTeamKeys.all }),
+  })
+}

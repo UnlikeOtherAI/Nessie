@@ -77,7 +77,8 @@
       "activity": "Sus conversaciones, su ejecución actual, sus tareas pendientes y las ejecuciones que fallaron.",
       "instructions": "Sus instrucciones, cómo habla con la gente, sus documentos y sus listas de verificación.",
       "schedule": "Todo lo que despierta a este agente: horarios, intervalos, columnas del tablero y vigilancias de documentos.",
-      "settings": "Su nombre, rol, modelo, esfuerzo, límites de ejecución, voz, propiedad y tareas pendientes."
+      "settings": "Su nombre, rol, modelo, esfuerzo, límites de ejecución, voz, propiedad y tareas pendientes.",
+      "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo"
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
@@ -186,6 +187,7 @@
     "ariaLabel": "Secciones del agente",
     "instructions": "Instrucciones",
     "schedule": "Cronograma",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "subAgents": "Subagentes"
   }
 }
