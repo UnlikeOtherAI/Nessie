@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { commsKeys } from './keys'
+import { customerCommsKeys } from './keys'
 
 export type CommsGrant = {
   userId: string
@@ -20,7 +20,7 @@ export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
   const api = useApiClient()
   return useQuery({
     enabled,
-    queryKey: commsKeys.grantCandidates(id),
+    queryKey: customerCommsKeys.grantCandidates(id),
     queryFn: () => api.get<{ users: { id: string; displayName: string }[] }>(
       `/api/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
     ),
@@ -31,7 +31,7 @@ export const useCommsGrants = (id: string | undefined, enabled = true) => {
   const api = useApiClient()
   return useQuery({
     enabled: Boolean(id) && enabled,
-    queryKey: commsKeys.grants(id ?? ''),
+    queryKey: customerCommsKeys.grants(id ?? ''),
     queryFn: () => api.get<CommsGrants>(grantPath(id ?? '')),
   })
 }
@@ -41,8 +41,8 @@ export const useCommsManagement = (id: string | undefined) => {
   const queryClient = useQueryClient()
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: commsKeys.endpoints() }),
-      queryClient.invalidateQueries({ queryKey: commsKeys.grants(id ?? '') }),
+      queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
+      queryClient.invalidateQueries({ queryKey: customerCommsKeys.grants(id ?? '') }),
     ])
   }
   const endpointPath = `/api/comms/endpoints/${encodeURIComponent(id ?? '')}`
@@ -77,7 +77,7 @@ export const useEnrollCommsEndpoint = () => {
   return useMutation({
     mutationFn: (mailboxConnectionId: string) => api.post('/api/comms/endpoints', { mailboxConnectionId }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: commsKeys.endpoints() })
+      await queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
     },
   })
 }

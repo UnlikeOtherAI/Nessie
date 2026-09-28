@@ -12,7 +12,7 @@ import {
   type CommsConversationSummary,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { commsKeys } from './keys'
+import { customerCommsKeys } from './keys'
 
 export type CommsView = 'mine' | 'unassigned' | 'all'
 export type CommsState = CommsConversationState
@@ -30,7 +30,7 @@ export type CommsReplyInput = {
 export const useCommsEndpoints = () => {
   const api = useApiClient()
   return useQuery({
-    queryKey: commsKeys.endpoints(),
+    queryKey: customerCommsKeys.endpoints(),
     queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
   })
 }
@@ -42,7 +42,7 @@ export const useSyncCommsEndpoint = () => {
     mutationFn: (id: string) => api.post(`/api/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
     onSuccess: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: commsKeys.all }),
+        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
       ])
     },
   })
@@ -51,7 +51,7 @@ export const useSyncCommsEndpoint = () => {
 export const useCommsConversations = (filters: Record<string, string>) => {
   const api = useApiClient()
   return useInfiniteQuery({
-    queryKey: commsKeys.conversations(filters),
+    queryKey: customerCommsKeys.conversations(filters),
     refetchInterval: 15_000,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page: CommsConversationListResponse) => page.nextCursor,
@@ -68,7 +68,7 @@ export const useCommsConversation = (id: string | undefined) => {
   const api = useApiClient()
   return useQuery({
     enabled: Boolean(id),
-    queryKey: commsKeys.conversation(id ?? ''),
+    queryKey: customerCommsKeys.conversation(id ?? ''),
     refetchInterval: 10_000,
     queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
       `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
@@ -80,7 +80,7 @@ export const useCommsEarlierMessages = (id: string, firstCursor: string | undefi
   const api = useApiClient()
   return useInfiniteQuery({
     enabled: false,
-    queryKey: commsKeys.messages(id),
+    queryKey: customerCommsKeys.messages(id),
     initialPageParam: firstCursor ?? '',
     getNextPageParam: (page: CommsMessageListResponse) => page.nextCursor,
     queryFn: async ({ pageParam }) => CommsMessageListResponseSchema.parse(await api.get(
@@ -93,7 +93,7 @@ export const useCommsAssignees = (id: string | undefined, enabled: boolean) => {
   const api = useApiClient()
   return useQuery({
     enabled: Boolean(id && enabled),
-    queryKey: commsKeys.assignees(id ?? ''),
+    queryKey: customerCommsKeys.assignees(id ?? ''),
     queryFn: async () => CommsAssigneeListResponseSchema.parse(await api.get(
       `/api/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`,
     )),
@@ -105,8 +105,8 @@ export const useCommsMutation = (id: string) => {
   const client = useQueryClient()
   const refresh = async () => {
     await Promise.all([
-      client.invalidateQueries({ queryKey: commsKeys.conversation(id) }),
-      client.invalidateQueries({ queryKey: commsKeys.all }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.conversation(id) }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.all }),
     ])
   }
   const base = `/api/comms/conversations/${encodeURIComponent(id)}`
