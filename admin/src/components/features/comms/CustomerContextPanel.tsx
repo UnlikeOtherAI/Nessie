@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
 import { useCustomerLinks } from '../../../facades/comms-crm/hooks'
 
@@ -26,9 +25,7 @@ export const CustomerContextPanel = ({
             {row.customer.companyLabel ? <span className="ml-2 text-sm text-[var(--tx2)]">{row.customer.companyLabel}</span> : null}
           </Link>
           : <p className="text-sm text-[var(--tx2)]" key={row.id}>{t('context.restricted')}</p>)}
-      </div> : <EmptyState action={canLink ? <Link to={chooser}>{t('context.find')}</Link> : undefined}>
-        {t('context.empty')}
-      </EmptyState>}
+      </div> : <p className="text-sm text-[var(--tx2)]">{t('context.empty')}</p>}
     </QueryState>
   </section>
 }
