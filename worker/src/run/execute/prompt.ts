@@ -48,9 +48,9 @@ import {
 } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
-import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
 import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
+import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -156,6 +156,7 @@ export const buildModelPrompt = (
     /** Structural toolset facts driving the agent-conversation block. */
     conversations?: ConversationRoutingFacts
     specialists?: SpecialistRoutingFacts
+    outcomeJobs?: OutcomeJobPromptFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
     todoFacts?: AgentTodoPromptFacts | null
     /** Structural home-space and toolset facts driving the documents block. */
@@ -205,12 +206,16 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
-    options.hasIntegrationGuide ? INTEGRATION_ROUTING_INSTRUCTION : '',
+    options.hasIntegrationGuide
+      ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
+        + 'Explore relevant guides before concluding that an action is unavailable.'
+      : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',
     options.specialists ? buildSpecialistRoutingBlock(options.specialists) ?? '' : '',
+    options.outcomeJobs ? buildOutcomeJobPromptBlock(options.outcomeJobs) : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({

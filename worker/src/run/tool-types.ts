@@ -19,13 +19,10 @@ import type { WatchReport } from './tool-loop-detection.js'
 export type ToolExecutionUsage = Omit<ConnectorUsage, 'latencyMs' | 'success'>
 
 /**
- * A tool that posted an interactive card and asked to wait for the answer.
- * Unlike an approval gate — decided *before* dispatch — this is decided after,
- * because the card has to exist before anybody can press it.
+ * A tool that opened a durable human-input wait after dispatch: an answerable
+ * card or a job access block. Both keep the same run checkpoint until resumed.
  */
-export type AgentCardSuspension = {
-  cardId: string
-}
+export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
 
 export type ToolExecutionResult = {
   connectorUsage?: ToolExecutionUsage

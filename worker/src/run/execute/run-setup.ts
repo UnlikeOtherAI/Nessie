@@ -44,6 +44,7 @@ import {
 } from './history-recall.js'
 import { estimateTokens } from '../context-management.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
+import { loadOutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { loadExecutorReachFacts } from './executor-reach-facts.js'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
@@ -51,7 +52,7 @@ import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
-import { loadAllowedToolIds } from './tool-registry.js'
+import { loadToolSelection } from './tool-registry.js'
 import {
   ticketWorkRecallSkipped,
   withoutEndedWorkWrites,
@@ -86,7 +87,8 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
-  const allowedToolIds = await loadAllowedToolIds(deps.prisma, context)
+  const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
+    await loadToolSelection(deps.prisma, context)
 
   const agentRecord = await deps.prisma.agent.findUnique({
     where: { id: context.agent.id },
@@ -100,6 +102,10 @@ export const prepareRunExecution = async (
     },
   })
   const toolPolicy = agentRecord?.toolPolicy as Record<string, boolean> | null ?? null
+  const designInvocation = context.run.delegationInvocationId
+    ? await deps.prisma.agentDelegation.findUnique({
+        where: { id: context.run.delegationInvocationId }, select: { kind: true },
+      }) : null
   const ticketWorkRun = payload.actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
   // Bound before any tool is resolved: a standing run is offered less.
   const ticketWork = await prepareTicketWorkRun(deps.prisma, { context, payload })
@@ -156,12 +162,7 @@ export const prepareRunExecution = async (
   })
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
-  const {
-    descriptors: toolDefs,
-    allowedIds: resolvedToolIds,
-    stubbedIds: stubbedBuiltinToolIds,
-    toolSpecEnabled,
-  } = resolveAgentTools(
+  const { allowedIds: resolvedToolIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
@@ -183,6 +184,7 @@ export const prepareRunExecution = async (
       }),
       withheldToolIds: resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
+        outcomeDesign: designInvocation?.kind === 'design',
         todosEnabled: agentRecord?.todosEnabled ?? false,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
@@ -461,6 +463,7 @@ export const prepareRunExecution = async (
         hasSpecialistDelegate: resolvedToolIds.has('agent_specialist_delegate'),
         hasSpecialistStatus: resolvedToolIds.has('agent_specialist_status'),
       },
+      outcomeJobs: await loadOutcomeJobPromptFacts(deps.prisma, context.run.outcomeJobId, resolvedToolIds),
       hasCardTool: hasCardPromptTools(resolvedToolIds),
       hasBrowserLoginRequestTool: browserLoginRequestPromptTools(resolvedToolIds),
       // Structural, from the resolved toolset and the agent row: the grant
@@ -469,8 +472,7 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
-      hasIntegrationGuide: toolSpecEnabled
-        && (context.agent.agentKind === 'personal_assistant' || resolvedToolIds.has('agent_tool_catalog')),
+      hasIntegrationGuide: true,
       temporaryBrowserAccess,
       todoFacts,
       documents: documentsHome
@@ -483,9 +485,7 @@ export const prepareRunExecution = async (
     mcpToolset,
     memories,
     resolvedToolIds,
-    stubbedBuiltinToolIds,
-    toolDefs: [...toolDefs, ...executorToolset.descriptors],
-    toolSpecEnabled,
+    selectedOperationIds,
     toolPolicy,
   }
 }

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mcpToolPolicyDefault } from '@nessie/schemas'
 
 import {
   buildToolPolicy,
+  designerConnectorOptions,
   isAgentToolAccessBuiltin,
   isDesignerCatalogBuiltin,
   personalAssistantToolOptions,
@@ -66,6 +68,34 @@ test('explicit and project-delegated grants serialize as default-off allows', ()
     buildToolPolicy(grants, { agent_peer_delegate: true, browser_open: true, ticket_create: true }),
     { agent_peer_delegate: true, browser_open: true, ticket_create: true },
   )
+})
+
+test('ordinary connector defaults on and an explicit denial serializes as false', () => {
+  const defaults = mcpToolPolicyDefault({ requiresExplicitGrant: false })
+  assert.deepEqual(defaults, { allowMode: false, defaultEnabled: true })
+  const connector: DesignerToolOption = {
+    ...defaults, description: 'Read connected app', group: 'Connected apps',
+    key: 'registry-row', kind: 'mcp', label: 'Connected app',
+  }
+  assert.deepEqual(buildToolPolicy([connector], {}), {})
+  assert.deepEqual(buildToolPolicy([connector], { 'registry-row': false }),
+    { 'registry-row': false })
+})
+
+test('a user install is default-on even with explicit-grant metadata', () => {
+  assert.deepEqual(mcpToolPolicyDefault({ requiresExplicitGrant: true },
+    'mcp:org-1:user:person-1'), { allowMode: false, defaultEnabled: true })
+  assert.deepEqual(mcpToolPolicyDefault({ requiresExplicitGrant: true },
+    'mcp:org-1:team:team-1'), { allowMode: true, defaultEnabled: false })
+  const options = designerConnectorOptions([{ id: 'personal-row', label: 'Personal',
+    description: 'Search', builtin: false, enabled: true, status: 'active',
+    requiresExplicitGrant: true, scopeKey: 'mcp:org-1:user:person-1' },
+  { id: 'shared-row', label: 'Shared', description: 'Search', builtin: false,
+    enabled: true, status: 'active', requiresExplicitGrant: true,
+    scopeKey: 'mcp:org-1:team:team-1' }] as never)
+  assert.deepEqual(options.map((item) => item.key), ['personal-row'])
+  assert.deepEqual(buildToolPolicy(options, { 'personal-row': false }),
+    { 'personal-row': false })
 })
 
 

@@ -96,20 +96,21 @@ export const holdsProjectWriteTools = (
  * sub-agent), and the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant).
  *
- * Handed to `resolveAgentTools` rather than filtered out of its result: the
- * deferred view promotes an agent's explicit grants up to a budget and offers
- * `tool_spec` only while something is a stub, so a tool removed after the view
- * was built had already spent that budget — pushing a real grant back to a
- * stub — and could leave `tool_spec` offered with nothing to look up.
+ * Handed to `resolveAgentTools` so unavailable operations never enter the
+ * run's unified catalog, its capability guide, or its provider projection.
  */
 export const resolveWithheldRunToolIds = (input: {
   isHandoffTurn: boolean
   todosEnabled: boolean
+  /** A bounded Designer may inspect and save one inert setup proposal, but cannot apply it. */
+  outcomeDesign?: boolean
   /** A `ticket.work` run: never the tools that act for a person (`ticket-work-setup.ts`). */
   ticketWork?: boolean
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
   ticketWorkStanding?: boolean
 }): ReadonlySet<string> => new Set([
+  ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
+    && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
   ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID] : []),
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),

@@ -17,7 +17,8 @@ const source = (relativePath: string): string =>
 
 test('connected mail routes are closed-source, explicit-account surfaces', () => {
   assert.equal(mailPath({ accountId: 'mailbox 1', source: 'mailbox' }), '/mail/mailbox/mailbox%201')
-  assert.equal(matchSurface('/mail')?.surface.type, 'root')
+  assert.equal(matchSurface('/mail')?.surface.type, 'detail')
+  assert.equal(matchSurface('/mail')?.surface.root, '/comms')
   assert.equal(matchSurface('/mail/gmail/account/threads/thread')?.surface.type, 'nested')
   assert.equal(matchSurface('/mail/mailbox/account/compose')?.surface.type, 'flow')
   // Navigation stays generic so its totality check can classify dynamic router

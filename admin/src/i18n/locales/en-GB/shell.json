@@ -9,6 +9,7 @@
     "signIn": "Sign in"
   },
   "navigation": {
+    "comms": "Clients",
     "channels": "Channels",
     "projects": "Projects",
     "knowledge": "Knowledge",

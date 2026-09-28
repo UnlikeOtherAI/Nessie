@@ -1,4 +1,4 @@
-# Comms delivery, migration and acceptance plan
+# Clients delivery, migration and acceptance plan
 
 Status: proposed delivery sequence, based on the inspected workspace and source audit on 28 September 2026. This document authorises no live channel changes, exports, messages or campaign sends. Phases have evidence gates rather than estimated dates.
 
@@ -10,7 +10,9 @@ The observed connection inventory is two WhatsApp entries, including one labelle
 
 The inspected workspace shows Growth. Its workflow configuration includes draft/stopped work and its AI Agents setup is inactive; AI Assist has snippets enabled and outside knowledge disabled. HubSpot, Make, Zapier and Developer API are Connected, and a Draft response field suggests a possible external draft-generation path. These are configuration evidence, not proof of execution. Required broadcast behavior must work before each sending account moves.
 
-Build the smallest complete path through the existing platform. Comms adds channel accounts, external conversations, customer identity links and collaboration state. The built-in customer experience uses the existing sibling DeepCRM service; it does not rebuild contacts/companies in Nessie. Actionable customer requests extend and link Nessie's existing Task/board system; they do not create a separate Case engine, competing task state machine or second assignment directory.
+Build the smallest complete path through the existing platform. Clients adds channel accounts, external conversations, customer identity links and collaboration state. The built-in customer experience uses the existing sibling DeepCRM service; it does not rebuild contacts/companies in Nessie. Actionable customer requests extend and link Nessie's existing Task/board system; they do not create a separate Case engine, competing task state machine or second assignment directory.
+
+DeepCRM deployment stays separate by the user's decision: hosted Nessie connects to the existing service; self-hosted operators install and maintain DeepCRM themselves and configure its connection. Endpoint configuration and OAuth/resource validation must work for that separately installed service before claiming self-hosted DeepCRM support. There is no bundled CRM installer or automatic migration of the existing installation.
 
 ## Delivery dependencies
 
@@ -18,7 +20,7 @@ Phases 3 and 4 are parallel implementation workstreams, not successive product r
 
 | Workstream | Depends on | Evidence needed to progress |
 |---|---|---|
-| Navigation and mailbox doorway | Existing navigation framework | Comms can be opened from desktop and mobile; Mailboxes opens the existing mail surface. |
+| Navigation and mailbox doorway | Existing navigation framework | Clients can be opened from desktop and mobile; Mailboxes opens the existing mail surface. |
 | Customer identity and history | DeepCRM/external CRM authority, entitlements, channel-account identity | Same customer can have several verified endpoints without merging access. |
 | WhatsApp transport | Meta/BSP ownership and number configuration | Test endpoint receives, sends and reports delivery under the right number. |
 | Email collaboration | Shared business-mail retention decision | Business mail imports correctly; existing personal mail remains private. |
@@ -37,7 +39,7 @@ Phases 3 and 4 are parallel implementation workstreams, not successive product r
 4. For Instagram, inspect each account independently: business/account linkage, granted API permissions, webhook configuration, supported reply/media actions and any review requirements. Do not infer support from the other account.
 5. Map every required campaign type to its sending account and capture audience selection, exclusions, templates, scheduling, ownership, approval, pause/cancel, delivery visibility and retry rules. Its parity gate precedes that account's cutover, not merely retirement.
 6. Map Respond.io users and teams to existing Nessie users/teams. Preserve historical actor IDs even when someone is inactive; do not make an old staff member the current owner by accident.
-7. Choose the pilot's CRM explicitly for its exact UOA (organisation, team) scope: existing DeepCRM or an external CRM such as HubSpot. Each scope has one provider owning the complete CRM profile; no hybrid per-field authority. Map schema, IDs, writes, sync/conflicts, deletion and outages. Brands are endpoint/routing filters; do not flatten DeepCRM tenancy or silently merge cross-team profiles. Keep Comms assignments local.
+7. Choose the pilot's CRM explicitly for its exact UOA (organisation, team) scope: existing DeepCRM or an external CRM such as HubSpot. Each scope has one provider owning the complete CRM profile; no hybrid per-field authority. Map schema, IDs, writes, sync/conflicts, deletion and outages. Brands are endpoint/routing filters; do not flatten DeepCRM tenancy or silently merge cross-team profiles. Keep Clients assignments local.
 8. Decide which shared business-mail accounts may be imported and retained. Existing private connected mail is not silently promoted to a shared customer store.
 9. Inventory external automation behind Connected HubSpot, Make, Zapier and Developer API, including the Draft response field. Trace inbound/outbound webhooks, polling, triggers, writers and credentials with their owners; an inactive built-in workflow does not prove automation is absent.
 10. Preserve the integration catalogue as extension seams: scheduling (Cal.com, Calendly, Google Calendar), CRM (HubSpot and gated Salesforce), automation (n8n, Make, Zapier), ads (Meta/TikTok), developer API/webhooks/Dialogflow and Sheets/SDK/MCP. Availability in the catalogue is not evidence that each is configured or required for launch.
@@ -56,7 +58,7 @@ Phases 3 and 4 are parallel implementation workstreams, not successive product r
 The sibling is `dictator@dictator.local:/Users/dictator/Projects/deepcrm.live`. Its actual code implements generic records, schema metadata, person/company/deal templates, links, notes, timelines, tasks, search, merge, pipelines, compliance, files/events and HMAC webhooks. Its README's old “no code yet” line is stale; the Nessie-side integration remains a plan in the inspected checkout. See [cross-repository evidence](deepcrm-inventory.md).
 
 - Prove live service readiness and the Nessie bridge separately; historical deployment/test evidence is not a current end-to-end pass.
-- Reuse the authenticated MCP boundary and UOA org/team mapping. The Comms customer facade must not access DeepCRM's database or invent an unauthenticated CRM REST surface.
+- Reuse the authenticated MCP boundary and UOA org/team mapping. The Clients customer facade must not access DeepCRM's database or invent an unauthenticated CRM REST surface.
 - Prove both agent calls and human UI actions under real user authority. The existing product provenance contract must not be satisfied by fabricating an agent/run identity for a human click.
 - Install or map the appropriate live schema deliberately, discover it through MCP, and preserve DeepCRM visibility and attribute sensitivity. A built-in customer page is a view over CRM records, not a second record owner.
 - Resolve task overlap explicitly: Nessie Task remains the operational work authority; DeepCRM's existing task/activity capability receives a stable link/projection where useful, never an independent completion/assignment state.
@@ -67,7 +69,7 @@ The sibling is `dictator@dictator.local:/Users/dictator/Projects/deepcrm.live`. 
 
 ## Phase 1 — navigation, foundations and faithful read-only history
 
-- Add Comms to the shared navigation framework with its own contextual menu. Reuse the existing mail page under Mailboxes; existing mail links remain canonical and usable.
+- Add Clients to the shared navigation framework with its own contextual menu. Reuse the existing mail page under Mailboxes; existing mail links remain canonical and usable.
 - Follow the user-job navigation in [Interface](interface.md): five recurring destinations and one Settings doorway. Keep research inventories and implementation-readiness labels out of product screens.
 - Establish explicit account/endpoint identity: provider, provider account, business number/mailbox/Instagram account, connection reference, entitled team and available capabilities.
 - Fix the routable unit: an operational conversation is one topic, addressed by `/comms/conversations/:id`. Keep provider stream IDs separate. Splits allocate a new ID while old links stay stable; linking does not change IDs; intentional merges retain audited, authorized redirects. Full history is nested at `/comms/conversations/:id/history/:streamId`.
@@ -80,7 +82,7 @@ The sibling is `dictator@dictator.local:/Users/dictator/Projects/deepcrm.live`. 
 - Import attachments only through the existing FileService with the original audience. A metadata row or remote URL is not proof that the file's durable bytes are available.
 - Verify account disconnect, team removal and employee deactivation revoke relevant reads, searches, downloads and agent access live.
 
-**Gate:** a read-only sample presents a truthful, permission-correct history with an explicit completeness report. The team can open Comms and reach Mailboxes on desktop and mobile.
+**Gate:** a read-only sample presents a truthful, permission-correct history with an explicit completeness report. The team can open Clients and reach Mailboxes on desktop and mobile.
 
 ## Phase 2 — real provider paths and read-only validation
 
@@ -96,7 +98,7 @@ Use read-only shadow validation where the provider and subscription actually per
 - Reuse the existing communications credential coordinator and provider registry. Extend the account projection rather than creating another settings/credential system.
 - Keep the connector layer responsible for authentication, transport, normalisation and synchronization. Classification and routing decisions belong to agents/workflows.
 - Reuse durable claim-before-send and delivery-unknown behavior from existing Gmail/SMTP sends. An ambiguous provider outcome must not become an automatic second send.
-- For an enrolled shared mailbox, preserve `/mail` reads and hand Reply/New message into Comms. Enforce the same fence/claim on every server send path, including stale tabs and legacy routes; no second local send authority remains.
+- For an enrolled shared mailbox, preserve `/mail` reads and hand Reply/New message into Clients. Enforce the same fence/claim on every server send path, including stale tabs and legacy routes; no second local send authority remains.
 - Ensure messages sent outside Nessie reconcile into the history when the provider supports this; otherwise show the known coverage limitation.
 - During staged migration, show authorized other-account history as read-only Handled in Respond. Without a reliable mirror, show an explicit coverage indicator and restricted source link; never imply completeness. Agent context carries these limits and requires escalation when cross-account uncertainty matters. Name the monitor for each account in its current system.
 - State that external mail clients/provider apps cannot be fenced by Nessie. Test their sent-message reconciliation and make the coverage boundary explicit in the account's operational handover.
@@ -115,7 +117,7 @@ Use read-only shadow validation where the provider and subscription actually per
 - On escalation, atomically pause automation, release the agent, set Needs reply with a reason and notify the named entitled monitor. Assign a configured eligible available human or leave Unassigned; a Task alone cannot satisfy this handoff.
 - Reopen previously human-handled work with that person only if still active, entitled and available under existing status; otherwise Unassigned with previous-handler context and monitor alert. Reopening/absence never releases a human takeover pause. Deactivation/removal atomically releases assignments, pauses auto sends and alerts the monitor.
 - Cross-team handoff requires recipient conversation access and preserves the original CRM scope. Show a restricted linked profile with request-access, not duplicate/create; new unlinked senders use the endpoint intake team's scope. Do not add a roster or load balancer.
-- Use the existing Task service for actionable requests, due dates, priorities, checklists and internal work. Add typed customer/conversation links and a Comms projection, not a duplicate task implementation.
+- Use the existing Task service for actionable requests, due dates, priorities, checklists and internal work. Add typed customer/conversation links and a Clients projection, not a duplicate task implementation.
 - Initially, staff confirm topic splits and the creation/linking of distinct work when a customer changes subject. An agent can propose the split with evidence; it must not silently reorganise customer history or create parallel commitments from an uncertain interpretation.
 - Route an exact provider reply-to to its unique conversation; otherwise use the sole eligible open conversation. Multiple candidates reuse one durable Needs routing conversation per unresolved stream/episode under the configured monitor. Each message retains one obligation; substantive auto sends wait for primary selection. Related links grant no extra send rights.
 - After routing all pending messages, close intake but keep its original URL as history with authorized destination links. Messages can reach different conversations, so only a genuine single-survivor merge redirects. Test that old intake, split and task/report links remain truthful.
@@ -127,7 +129,7 @@ Use read-only shadow validation where the provider and subscription actually per
 - Deliver new-unassigned alerts to the configured monitor/team, assignments and customer replies to their current entitled recipients, and send failures to the responsible owner/monitor. Reuse existing notification preferences and native push; test after-hours coverage and subscription removal.
 - Implement the kept Phase 0 closing, summary and collaboration behaviors through existing primitives. Resolve outcomes and idle closure remain independent from Task completion.
 
-**Gate:** the selected CRM's human/agent paths work. Staff use Search/New message/lifecycle filters, handle unlinked senders, split and route without broken links, and complete concurrent composing, escalation, reopening, offboarding and restricted cross-team handoff. Canonical states and clocks reconcile; a reminder never sends externally. Shared-mail legacy sends cannot bypass Comms. Native push, coverage and selected closing behavior pass on phone.
+**Gate:** the selected CRM's human/agent paths work. Staff use Search/New message/lifecycle filters, handle unlinked senders, split and route without broken links, and complete concurrent composing, escalation, reopening, offboarding and restricted cross-team handoff. Canonical states and clocks reconcile; a reminder never sends externally. Shared-mail legacy sends cannot bypass Clients. Native push, coverage and selected closing behavior pass on phone.
 
 ## Phase 4 — agents, documentation and operational dashboards
 
@@ -146,7 +148,7 @@ Use read-only shadow validation where the provider and subscription actually per
 - Implement unattended business sending as a deliberate new contract. Scope authorization to the business account, inbox, agent, permitted actions and supervising owner; revocation and human takeover take effect before the next send. Update the shared SMTP approval standard in the same change. Personal Gmail standing grants do not authorise this work.
 - Implement Suggested/Linked/Verified with a separate verifier capability, authenticated/trusted confirmation evidence and explicit person versus company fact scope. Imported links are not verified by default; bulk evidence review is not blanket trust. Revalidate after endpoint, relationship or authority changes and before every private send; missing freshness means public guidance/escalation. Test impersonation, scope overreach and revocation between draft and dispatch.
 - Surface agent work where staff act: assigned assistant, current action, draft awaiting review, handover request and relevant run outcome beside the customer conversation.
-- Build dashboard data sources on authoritative Comms/Task events and reuse the existing dashboard renderer. Dashboards remain project-owned with their existing audience until a deliberate dashboard-home model refactor ships; a Comms doorway must not imply a new tenant-wide dashboard owner or audience. Keep customer work metrics apart from owner-only system telemetry.
+- Build dashboard data sources on authoritative Clients/Task events and reuse the existing dashboard renderer. Dashboards remain project-owned with their existing audience until a deliberate dashboard-home model refactor ships; a Clients doorway must not imply a new tenant-wide dashboard owner or audience. Keep customer work metrics apart from owner-only system telemetry.
 - Define response, backlog, resolution and overdue metrics before implementation. Historical import, automated acknowledgement, failed delivery and human reply must have distinct treatment.
 - Reports must support trends/comparisons and matching drill-through, rather than charting the same overlapping queue counts again. Surface learning and sources in the existing conversation/document controls.
 - Include actionable agent escalation, reopen-after-auto-reply and human-correction measures with matching entitled source/conversation drill-through.
@@ -239,7 +241,7 @@ Before provider cutover, rollback means leaving Respond.io authoritative. After 
 | Ambiguous inbound messages after a split | One durable monitored intake conversation; one obligation per message; no substantive auto sends before routing. Closing intake preserves its URL and authorized links to every chosen destination. |
 | Customer agent, routing agent and human owner conflict | One effective responder; human wins; explicit Resume auto replies creates a fresh authorized handback. |
 | Agent handles work, then needs help overnight | All with agent filter finds active work; escalation pauses/releases the agent, sets Needs reply and assigns an eligible available human or Unassigned with monitor alert. |
-| Enrolled shared mailbox opened through /mail or an old tab | Reads work; Reply/New enters Comms; every server send obeys the same fence/claim. |
+| Enrolled shared mailbox opened through /mail or an old tab | Reads work; Reply/New enters Clients; every server send obeys the same fence/claim. |
 | Multiple WhatsApp numbers and both Instagram accounts | Correct account routing, sender identity and isolation in each direction. |
 | Private mail/calendar matches a known customer | No exposure through shared history, search, notifications, exports, AI or knowledge drafts. |
 | Two people or an agent compose concurrently | Presence is informative; a stale/conflicting send is stopped server-side. |
@@ -264,7 +266,7 @@ Before provider cutover, rollback means leaving Respond.io authoritative. After 
 | Required broadcast runs | Correct audience/exclusions, approved identity/template, scheduling, pause and truthful delivery results. |
 | Broadcast reply with an unrelated support topic open | Exact campaign reference selects its conversation once; ambiguous context is held for routing. |
 | Idle close, outcomes, summaries, collaboration and calls | Every observed behavior has a tested keep/change path or an explicit accepted drop; Tasks remain independent. |
-| Desktop and native mobile navigation | Reachable Comms, functional own menu, stable deep links/Back and mailbox doorway. |
+| Desktop and native mobile navigation | Reachable Clients, functional own menu, stable deep links/Back and mailbox doorway. |
 
 Use meaningful package/service tests through the repository's Turbo path with DATABASE_URL set where needed. Add provider contract fixtures for transport/replay; use headless Playwright to visually verify the actual affected UI at desktop and mobile sizes. Validate native shell changes on the platform that owns the native build and record which hosts passed.
 

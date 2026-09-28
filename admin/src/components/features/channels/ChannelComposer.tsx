@@ -1,4 +1,4 @@
-import { useState, useRef, type FocusEvent, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
@@ -21,6 +21,7 @@ import type { SecretCapture } from './useSecretCapture'
 import type { MentionInviteController } from './useMentionInviteGate'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
 import { VoiceDictationControl } from './VoiceDictationControl'
+import { ComposerShell } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
@@ -88,7 +89,6 @@ export const ChannelComposer = ({
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [isFocusWithin, setIsFocusWithin] = useState(false)
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   // Text or at least one finished upload, and never mid-upload.
   const canSend =
@@ -100,22 +100,10 @@ export const ChannelComposer = ({
   // At rest the composer is a single line: just the placeholder and Send. It
   // opens while focus is anywhere inside it, and stays open while anything is
   // staged, so nothing a person has written or attached is ever folded away.
-  const isExpanded =
-    isFocusWithin
-    || message.trim().length > 0
+  const expandedByContent =
+    message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
-
-  // Focus moving between the editor and a toolbar button must not collapse the
-  // composer out from under the click, so this asks where focus went rather
-  // than reacting to the editor losing it. A null target with the window itself
-  // unfocused is the native file picker opening, not the person leaving.
-  const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
-    const next = event.relatedTarget
-    if (next instanceof Node && event.currentTarget.contains(next)) return
-    if (!next && !document.hasFocus()) return
-    setIsFocusWithin(false)
-  }
 
   return (
     // The shell fits the visual viewport, so the composer needs no keyboard
@@ -181,11 +169,8 @@ export const ChannelComposer = ({
           {sendError}
         </p>
       ) : null}
-      <form
-        className="admin-compose"
-        data-expanded={isExpanded ? 'true' : 'false'}
-        onBlur={handleBlur}
-        onFocus={() => setIsFocusWithin(true)}
+      <ComposerShell
+        expandedByContent={expandedByContent}
         onSubmit={(event) => {
           if (voiceDictationBlocksSubmit(voiceState)) {
             event.preventDefault()
@@ -328,7 +313,7 @@ export const ChannelComposer = ({
             </svg>
           </button>
         </div>
-      </form>
+      </ComposerShell>
       {secretCapture ? (
         <SecretCaptureDialog
           capture={secretCapture}

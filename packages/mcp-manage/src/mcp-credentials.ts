@@ -174,7 +174,7 @@ export const deleteOverride = async (
  * personal-token migration path.
  */
 export const resolveCredentialRefWithSource = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'mcpServerInstance' | 'mcpServerCredentialOverride'>,
   instanceId: string,
   context: CredentialResolutionContext,
 ): Promise<CredentialRefResolution> => {
@@ -258,7 +258,7 @@ export const resolveCredentialRefWithSource = async (
 
 /** Compatibility wrapper for callers that only need the opaque reference. */
 export const resolveCredentialRef = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'mcpServerInstance' | 'mcpServerCredentialOverride'>,
   instanceId: string,
   context: CredentialResolutionContext,
 ): Promise<string | null> =>

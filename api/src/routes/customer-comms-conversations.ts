@@ -18,6 +18,7 @@ import {
   visibleCommsEndpointIds,
 } from '../services/comms/access.js'
 import { requireMailMutationRequest } from './connected-mail.js'
+import { loadCommsMessagePage } from '../services/comms/message-page.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -145,17 +146,13 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
-    const [user, messages] = await Promise.all([
+    const [user, messagePage] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
           select: { displayName: true },
         }) : null,
-      prisma.commsMessage.findMany({
-        where: { conversationId: conversation.id },
-        orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-        take: 200,
-      }),
+      loadCommsMessagePage(prisma, conversation.id),
     ])
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
@@ -169,19 +166,8 @@ export const registerCustomerCommsConversationRoutes = (
           customerAddress: stream.customerAddress,
         })),
       },
-      messages: messages.reverse().map((message) => ({
-        id: message.id,
-        streamId: message.streamId,
-        kind: message.kind,
-        body: message.body,
-        occurredAt: message.occurredAt.toISOString(),
-        authorLabel: message.authorLabel,
-        deliveryState: message.deliveryState,
-        replyDisposition: message.kind !== 'inbound' ? null
-          : message.importedAt ? 'imported'
-            : message.noReplyNeededAt ? 'no_reply_needed'
-              : message.repliedAt ? 'replied' : 'needs_reply',
-      })),
+      messages: messagePage.messages,
+      ...(messagePage.nextCursor ? { nextMessagesCursor: messagePage.nextCursor } : {}),
     }))
   })
 

@@ -59,6 +59,10 @@ export const currentAllowedGrantFor = (
 export const makeMcpPrisma = (
   rows: RowSeed[],
   options: {
+    agentPolicy?: () => Record<string, boolean> | null
+    accessibleTeamIds?: string[]
+    accessibleProjectIds?: string[]
+    accessibleChannelIds?: string[]
     credentialOverrideRef?: string
     credentialOverrideUserId?: string
     onConnectorUsage?: () => void
@@ -66,12 +70,20 @@ export const makeMcpPrisma = (
   } = {},
 ): PrismaClient => {
   return {
+    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+    teamMember: { findMany: async () => (options.accessibleTeamIds ?? ['team-1'])
+      .map((teamId) => ({ teamId })) },
+    projectMember: { findMany: async () => (options.accessibleProjectIds ?? ['project-1'])
+      .map((projectId) => ({ projectId })) },
+    channelMember: { findMany: async () => (options.accessibleChannelIds ?? ['channel-1'])
+      .map((channelId) => ({ channelId })) },
     toolRegistryEntry: {
       findMany: async (args: unknown) => {
+        const rowWhere = (args as { where?: { id?: string; enabled?: boolean; status?: string } }).where
         const grantWhere = (args as {
           select?: { grants?: { where?: { agentId?: string; roleId?: null; state?: string } } }
         }).select?.grants?.where
-        return rows.map((row) => ({
+        return rows.filter((row) => !rowWhere?.id || row.id === rowWhere.id).map((row) => ({
           id: row.id,
           toolId: `mcp:inst-${row.id}:${row.toolName}`,
           label: row.toolName,
@@ -119,6 +131,7 @@ export const makeMcpPrisma = (
         }))
       },
     },
+    agent: { findUnique: async () => ({ toolPolicy: options.agentPolicy?.() ?? null }) },
     mcpServerInstance: {
       findUnique: async ({ where }: { where: { id: string } }) => {
         const row = rows.find((candidate) => `inst-${candidate.id}` === where.id)
