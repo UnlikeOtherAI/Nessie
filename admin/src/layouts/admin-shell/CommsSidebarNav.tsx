@@ -19,9 +19,10 @@ export const CommsSidebarNav = () => {
         {t('navigation.section')}
       </div>
       <SidebarTreePanel>
-        <div className="admin-sb-item text-[color:var(--tx2)]">
+        {/* A view below always carries the selection, so Inbox is only ever its parent. */}
+        <Link className={`admin-sb-item ${isInbox ? 'active-parent' : ''}`} to="/comms">
           {t('navigation.inbox')}
-        </div>
+        </Link>
         <SidebarTreeChildren>
           {views.map((view) => (
             <Link
