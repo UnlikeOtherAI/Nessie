@@ -237,9 +237,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   the admin's shared Back resolver in control until the upstream behavior is
   verified fixed on device.
 - **The six-tab Android dock preserves full-size labels only when they fit.**
-  Under 600dp of effective width (accounting for font scale), it shows six
-  icon-only targets with their full localized accessibility labels and the
-  same selected indicator. This keeps all destinations reachable at 320dp
+  When the capped dock width is under 600dp after font scaling (700dp in
+  landscape, where labels sit beside icons), it shows six icon-only targets
+  with their full localized accessibility labels and the same selected
+  indicator. This keeps all destinations reachable at 320dp
   without clipping longer locale labels or reducing text to unreadable type.
 - **Android runs full screen, and one published number owns its bottom edge.**
   Expo enforces edge-to-edge, which only moves the system bars *over* the app:
