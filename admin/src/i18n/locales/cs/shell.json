@@ -71,7 +71,8 @@
     "startNewChat": "Zahájit nový chat",
     "directMessages": "Soukromé zprávy",
     "starred": "Označené hvězdičkou",
-    "resize": "Změnit šířku postranního panelu"
+    "resize": "Změnit šířku postranního panelu",
+    "you": "vy"
   },
   "create": {
     "title": "Vytvořit",
