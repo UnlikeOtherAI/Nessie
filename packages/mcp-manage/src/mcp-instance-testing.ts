@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   ensureAuthConfigMatchesMethod,
@@ -61,7 +61,7 @@ const getInstance = async (
   })
 
 const resolveProbeCredentialRef = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'mcpServerInstance' | 'mcpServerCredentialOverride'>,
   organizationId: string,
   instance: McpInstanceRow,
   probeUserId: string,
@@ -153,115 +153,102 @@ export const testInstance = async (
   id: string,
   options: ProbeOptions,
 ): Promise<McpInstanceRow> => {
-  const instance = await getInstance(prisma, organizationId, id)
-  if (!instance) {
-    throw new McpInstanceError(
-      MCP_INSTANCE_ERROR_CODES.NOT_FOUND,
-      `MCP server instance ${id} not found`,
-    )
+  // Keep the managed-product lifecycle gate ahead of generic probe reads.
+  // This preflight grants nothing; the binding used for the network is still
+  // captured afresh under the instance row lock below.
+  const candidate = await getInstance(prisma, organizationId, id)
+  if (!candidate) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.NOT_FOUND,
+      `MCP server instance ${id} not found`)
   }
-  await assertCatalogLifecycleIsUserManaged(prisma, instance.catalogEntryId)
-
-  const catalogEntry = await getCatalogEntry(prisma, organizationId, instance.catalogEntryId)
-  if (!catalogEntry) {
-    throw new McpInstanceError(
-      MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
-      `Catalog entry ${instance.catalogEntryId} not found`,
-    )
-  }
-
-  ensureAuthConfigMatchesMethod(catalogEntry.authMethod, catalogEntry.authConfig)
-
-  const credentialRef = await resolveProbeCredentialRef(
-    prisma,
-    organizationId,
-    instance,
-    options.probeUserId,
-  )
-  if (options.expectedTransportUrl) {
-    // Resolve the endpoint and credential from the same pre-probe snapshot.
-    // Otherwise a reseed between the instance and catalog reads could send
-    // the old OAuth token to the new service before the post-probe guard runs.
-    const startingTransport = resolveInstanceTransport(instance, catalogEntry)
-    if (credentialRef !== options.expectedCredentialRef
-      || (startingTransport.transport !== 'http' && startingTransport.transport !== 'sse')
-      || startingTransport.url !== options.expectedTransportUrl) {
-      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
-        'Connector endpoint or credentials changed during sign-in')
+  await assertCatalogLifecycleIsUserManaged(prisma, candidate.catalogEntryId)
+  const readBinding = async (tx: Prisma.TransactionClient) => {
+    const instance = await tx.mcpServerInstance.findFirst({ where: { id, organizationId } })
+    if (!instance) {
+      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.NOT_FOUND,
+        `MCP server instance ${id} not found`)
     }
+    const catalogEntry = await tx.mcpCatalogEntry.findFirst({
+      where: { id: instance.catalogEntryId,
+        OR: [{ organizationId: null }, { organizationId }] },
+    })
+    if (!catalogEntry) {
+      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
+        `Catalog entry ${instance.catalogEntryId} not found`)
+    }
+    ensureAuthConfigMatchesMethod(catalogEntry.authMethod, catalogEntry.authConfig)
+    const credentialRef = await resolveProbeCredentialRef(
+      tx, organizationId, instance, options.probeUserId,
+    )
+    const endpoint = resolveInstanceTransport(instance, catalogEntry)
+    // Updated timestamps catch reseed and other connection/catalog mutations
+    // even when a transport override still resolves to the old URL.
+    const signature = JSON.stringify({
+      instanceId: instance.id, catalogEntryId: instance.catalogEntryId,
+      organizationId: instance.organizationId, scopeType: instance.scopeType,
+      scopeId: instance.scopeId, instanceUpdatedAt: instance.updatedAt,
+      transportConfig: instance.transportConfig,
+      catalogUpdatedAt: catalogEntry.updatedAt,
+      defaultTransportConfig: catalogEntry.defaultTransportConfig,
+      authMethod: catalogEntry.authMethod, authConfig: catalogEntry.authConfig,
+      credentialRef,
+    })
+    return { instance, catalogEntry, credentialRef, endpoint, signature }
+  }
+  const lockedBinding = async (tx: Prisma.TransactionClient) => {
+    await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${id}::uuid FOR UPDATE`
+    return readBinding(tx)
+  }
+
+  // Capture one coherent connection binding while reseed is excluded. Never
+  // hold the database lock while resolving a secret or opening the network.
+  const binding = await prisma.$transaction(lockedBinding)
+  if (binding.instance.catalogEntryId !== candidate.catalogEntryId) {
+    await assertCatalogLifecycleIsUserManaged(prisma, binding.instance.catalogEntryId)
+  }
+  if (options.expectedTransportUrl
+    && (binding.credentialRef !== options.expectedCredentialRef
+      || (binding.endpoint.transport !== 'http' && binding.endpoint.transport !== 'sse')
+      || binding.endpoint.url !== options.expectedTransportUrl)) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+      'Connector endpoint or credentials changed during sign-in')
   }
   const transport = await resolveProbeTransport(
-    { ...instance, credentialRef },
-    catalogEntry,
-    options.secretResolver,
+    { ...binding.instance, credentialRef: binding.credentialRef },
+    binding.catalogEntry, options.secretResolver,
   )
   const probe = await probeConnection(transport, options.managerFactory)
-
   const now = new Date()
-  if (!probe.ok) {
-    const failureMessage = probe.error ?? 'unknown error'
-    await prisma.mcpServerInstance.update({
-      where: { id },
-      data: {
-        lifecycleState: 'error',
-        healthFailureCount: { increment: 1 },
-        healthLastCheckedAt: now,
-        lastError: failureMessage,
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const live = await lockedBinding(tx)
+    if (live.signature !== binding.signature) {
+      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+        'Connector changed while its connection was being tested')
+    }
+    if (!probe.ok) {
+      return tx.mcpServerInstance.update({
+        where: { id }, data: {
+          lifecycleState: 'error', healthFailureCount: { increment: 1 },
+          healthLastCheckedAt: now, lastError: probe.error ?? 'unknown error',
+        },
+      })
+    }
+    const result = await tx.mcpServerInstance.update({
+      where: { id }, data: {
+        discoveredTools: (probe.descriptors ?? []) as unknown as object,
+        lifecycleState: 'active', healthFailureCount: 0,
+        healthLastCheckedAt: now, lastError: null,
       },
     })
-    throw new McpInstanceError(
-      MCP_INSTANCE_ERROR_CODES.PROBE_FAILED,
-      `MCP probe failed: ${failureMessage}`,
-    )
-  }
-
-  const descriptors = probe.descriptors ?? []
-
-  return prisma.$transaction(async (tx) => {
-    const activeData = {
-        discoveredTools: descriptors as unknown as object,
-        lifecycleState: 'active' as const,
-        healthFailureCount: 0,
-        healthLastCheckedAt: now,
-        lastError: null,
-    }
-    let updated: McpInstanceRow
-    if (options.expectedTransportUrl) {
-      // Reseed updates this row, so locking it makes the live transport and
-      // credential check atomic with activation.
-      await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${id}::uuid FOR UPDATE`
-      const liveInstance = await tx.mcpServerInstance.findUniqueOrThrow({ where: { id } })
-      const currentCatalog = await tx.mcpCatalogEntry.findFirst({
-        where: { id: liveInstance.catalogEntryId,
-          OR: [{ organizationId: null }, { organizationId }] },
-      })
-      const transport = currentCatalog
-        ? resolveInstanceTransport(liveInstance, currentCatalog) : null
-      const currentRef = liveInstance.scopeType === 'user'
-        ? liveInstance.credentialRef
-        : (await tx.mcpServerCredentialOverride.findUnique({
-          where: { instanceId_principalType_principalId: {
-            instanceId: id, principalType: 'user', principalId: options.probeUserId,
-          } }, select: { credentialRef: true },
-        }))?.credentialRef
-      if (liveInstance.catalogEntryId !== instance.catalogEntryId
-        || liveInstance.scopeType !== instance.scopeType
-        || liveInstance.scopeId !== instance.scopeId
-        || (liveInstance.scopeType === 'user'
-          && liveInstance.credentialRef !== options.expectedCredentialRef)
-        || !transport || (transport.transport !== 'http' && transport.transport !== 'sse')
-        || transport.url !== options.expectedTransportUrl
-        || currentRef !== options.expectedCredentialRef) {
-        throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
-          'Connector endpoint changed during sign-in')
-      }
-      updated = await tx.mcpServerInstance.update({ where: { id }, data: activeData })
-    } else {
-      updated = await tx.mcpServerInstance.update({ where: { id }, data: activeData })
-    }
-
-    await projectMcpToolDescriptors(tx, { organizationId, instance, descriptors })
-
-    return updated
+    await projectMcpToolDescriptors(tx, {
+      organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
+    })
+    return result
   })
+  if (!probe.ok) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_FAILED,
+      `MCP probe failed: ${probe.error ?? 'unknown error'}`)
+  }
+  return updated
 }
