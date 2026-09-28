@@ -3,7 +3,9 @@
     "section": "Comunicazione",
     "inbox": "Posta in arrivo",
     "mailboxes": "Caselle di posta",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "customers": "Clienti",
+    "crmSettings": "Schede clienti"
   },
   "accounts": {
     "title": "Canali",
@@ -88,6 +90,7 @@
     "error": "Impossibile caricare la conversazione.",
     "loading": "Caricamento della conversazione…",
     "claim": "Prendi in carico",
+    "customerDetails": "Dettagli cliente",
     "assignee": "Assegnato a",
     "unassigned": "Non assegnato",
     "state": "Stato",

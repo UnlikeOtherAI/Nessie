@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { CustomerIdentityTile } from '../components/features/comms/CustomerIdentityTile'
 import { CommsConversationComposer } from '../components/features/comms/CommsConversationComposer'
+import { CustomerContextPanel } from '../components/features/comms/CustomerContextPanel'
 import {
   type CommsConversation,
   type CommsState,
@@ -213,6 +214,7 @@ const CommsQueueRow = ({ conversation, endpointLabel, queryString, selected }: {
 
 const CommsReader = ({ id }: { id: string }) => {
   const { t } = useTranslation('comms')
+  const location = useLocation()
   const detail = useCommsConversation(id)
   const mutation = useCommsMutation(id)
   const assignees = useCommsAssignees(id, Boolean(detail.data?.conversation.permissions.canAssign))
@@ -246,6 +248,12 @@ const CommsReader = ({ id }: { id: string }) => {
                 <span className="text-xs text-[color:var(--tx3)]">{t(`states.${conversation.state}`)}</span>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Link
+                  className="admin-btn-secondary"
+                  to={`/comms/conversations/${encodeURIComponent(id)}/client${location.search}`}
+                >
+                  {t('reader.customerDetails')}
+                </Link>
                 {conversation.permissions.canClaim && !conversation.assignedUserId ? (
                   <button className="admin-btn-secondary" onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision))} type="button">
                     {t('reader.claim')}
@@ -337,15 +345,39 @@ const CommsReader = ({ id }: { id: string }) => {
 export const CommsPage = () => {
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
+  const { pathname } = useLocation()
   const layout = useNavigationLayout()
+  const customerContextOpen = Boolean(id && pathname.endsWith('/client'))
+  const contextDetail = useCommsConversation(customerContextOpen ? id : undefined)
   const showQueue = !id || layout === 'split'
+  if (customerContextOpen && layout === 'single' && id) {
+    return (
+      <div className="flex h-full min-h-0 w-full flex-col">
+        <ScreenHeader title={t('reader.customerDetails')} />
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <CustomerContextPanel
+            canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
+            conversationId={id}
+          />
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <ScreenHeader title={id ? t('reader.title') : t('navigation.inbox')} />
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         {showQueue ? <CommsQueue selectedId={id} /> : null}
         {id ? <CommsReader id={id} key={id} /> : layout === 'split' ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
+        ) : null}
+        {customerContextOpen && id ? (
+          <aside className="absolute inset-y-0 right-0 z-10 w-[min(360px,100%)] overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 shadow-xl 2xl:relative 2xl:z-auto 2xl:w-[300px] 2xl:shrink-0 2xl:shadow-none">
+            <CustomerContextPanel
+              canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
+              conversationId={id}
+            />
+          </aside>
         ) : null}
       </div>
     </div>

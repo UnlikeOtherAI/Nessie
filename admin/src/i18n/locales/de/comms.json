@@ -3,7 +3,9 @@
     "section": "Kommunikation",
     "inbox": "Posteingang",
     "mailboxes": "Postfächer",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "customers": "Kunden",
+    "crmSettings": "Kundendaten"
   },
   "accounts": {
     "title": "Kanäle",
@@ -88,6 +90,7 @@
     "error": "Konversation konnte nicht geladen werden.",
     "loading": "Konversation wird geladen…",
     "claim": "Übernehmen",
+    "customerDetails": "Kundendetails",
     "assignee": "Zugewiesen an",
     "unassigned": "Nicht zugewiesen",
     "state": "Status",

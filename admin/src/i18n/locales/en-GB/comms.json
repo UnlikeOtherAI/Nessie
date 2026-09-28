@@ -3,7 +3,9 @@
     "section": "Communication",
     "inbox": "Inbox",
     "mailboxes": "Mailboxes",
-    "settings": "Settings"
+    "settings": "Settings",
+    "customers": "Customers",
+    "crmSettings": "Customer records"
   },
   "accounts": {
     "title": "Channels",
@@ -88,6 +90,7 @@
     "error": "Conversation could not be loaded.",
     "loading": "Loading conversation…",
     "claim": "Claim",
+    "customerDetails": "Customer details",
     "assignee": "Assigned to",
     "unassigned": "Unassigned",
     "state": "State",
