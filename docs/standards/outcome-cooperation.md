@@ -117,9 +117,12 @@ review. Saved teams resolve their agents' current permitted profiles next time.
 explicit origin/root filters. `/:jobId` and `/:jobId/graph` provide one live
 projection for chat and Sub-agents. POST actions are `finish`, `stop`,
 `save-team` and `access/:blockId/resume`; none accepts an authority flag.
-The worker's `outcome_job_*` tools provide start, discover, design, propose,
-present, exact-card apply, artifact registration, access block, finish and save.
+The worker's `outcome_job_*` tools provide start, open, discover, design, propose,
+present, exact-card apply, artifact registration, access block, finish, stop and save.
 These machine verbs have their user-facing doors in the conversation.
+Opening an existing job on a later human turn preserves its original identity
+and allows a focused revision without creating a duplicate job. Closed jobs
+remain inspectable; doing the work again starts a separate job.
 
 Service-specific connector installation, browser login, imports, mirroring,
 webhooks and external writes still use their existing services and approvals.

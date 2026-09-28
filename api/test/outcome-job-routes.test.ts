@@ -12,8 +12,12 @@ const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 databaseTest('outcome job HTTP reads and lifecycle actions retain the originating requester boundary', async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `outcome-route-${randomUUID()}` } })
-  const owner = await prisma.user.create({ data: { email: `outcome-owner-${randomUUID()}@example.test` } })
-  const otherOwner = await prisma.user.create({ data: { email: `outcome-other-${randomUUID()}@example.test` } })
+  const owner = await prisma.user.create({ data: {
+    email: `outcome-owner-${randomUUID()}@example.test`, displayName: 'Outcome requester',
+  } })
+  const otherOwner = await prisma.user.create({ data: {
+    email: `outcome-other-${randomUUID()}@example.test`, displayName: 'Another owner',
+  } })
   await prisma.organizationMember.createMany({ data: [owner, otherOwner].map((user) => ({
     userId: user.id, organizationId: organization.id, role: 'owner' as const,
   })) })
