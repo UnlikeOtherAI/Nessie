@@ -176,7 +176,10 @@ export const updateInternalEventTrigger = async (
 ): Promise<AgentTriggerRecord | null> => {
   const agentId = existing.agentId
   if (!agentId) return null
-  const agent = await prisma.agent.findUnique({ where: { id: agentId }, select: { id: true, name: true, organizationId: true } })
+  const agent = await prisma.agent.findUnique({
+    where: { id: agentId },
+    select: { id: true, name: true, organizationId: true },
+  })
   if (!agent?.organizationId) return null
   const organizationId = agent.organizationId
   const status = input.status ?? (input.enabled === undefined ? undefined : input.enabled ? 'active' : 'paused')
@@ -185,7 +188,8 @@ export const updateInternalEventTrigger = async (
     || input.targetChannelId !== undefined || input.targetThreadId !== undefined
   const meta = { description: input.description, enabled, name: input.name, status }
   if (!reresolve) {
-    return mapTriggerRecord(await prisma.agentTrigger.update({ where: { id: existing.id }, data: meta }), TRIGGER_ADMIN_AUDIENCE)
+    const renamed = await prisma.agentTrigger.update({ where: { id: existing.id }, data: meta })
+    return mapTriggerRecord(renamed, TRIGGER_ADMIN_AUDIENCE)
   }
   const config = mergeInternalEventConfigPatch(
     internalEventConfigAsInput(existing.config),

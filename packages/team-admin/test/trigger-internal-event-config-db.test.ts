@@ -58,7 +58,9 @@ registerInternalEventFixture(PING, { install: needsAPerson })
 
 const INSTRUCTIONS = { general: 'Research the question and cite every source.' }
 
-const refusalsOf = async (work: Promise<unknown>): Promise<Array<{ path: string; reason: string; triggerId?: string }>> => {
+type Refusal = { path: string; reason: string; triggerId?: string }
+
+const refusalsOf = async (work: Promise<unknown>): Promise<Refusal[]> => {
   try {
     await work
   } catch (error) {

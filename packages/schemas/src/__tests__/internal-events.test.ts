@@ -175,11 +175,8 @@ test('the kickoff metadata round-trips every folded fire in order', () => {
   assert.deepEqual(parsed, metadata)
   assert.deepEqual(internalEventKickoffOf(metadata), metadata.internalEventKickoff)
   assert.equal(internalEventKickoffOf({ ticketWorkKickoff: {} }), null)
-  assert.equal(
-    InternalEventKickoffMetadataSchema.safeParse({ internalEventKickoff: { ...metadata.internalEventKickoff, events: [] } }).success,
-    false,
-    'a kickoff carries at least one fire',
-  )
+  const empty = { internalEventKickoff: { ...metadata.internalEventKickoff, events: [] } }
+  assert.equal(InternalEventKickoffMetadataSchema.safeParse(empty).success, false, 'a kickoff carries at least one fire')
 })
 
 test('a payload fits inline up to the limit and not a byte past it', () => {
