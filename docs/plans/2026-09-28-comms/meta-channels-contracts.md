@@ -124,10 +124,16 @@ export const CommsEndpointRepliesInputSchema = z.object({ enabled: z.boolean() }
 export const CommsEndpointDisconnectInputSchema = z.object({ confirm: z.literal(true) }).strict()
 ```
 
-Every literal that constructs one of the extended records is updated in the
-same change: route builders, `api/test/comms-fixture.ts`, the admin's
-`e2e/comms/fixtures.mjs`, and any cast Prisma fake. A required field added to a
-record breaks `.parse` at every hand-built site.
+**A field added to a record that already exists carries a Zod default**
+(`repliesEnabled` false, `connection` null, `attachments` empty,
+`automation` off, `replyWindow` `none`, and so on). During a blue-green swap
+the new admin reads responses from a replica one deploy behind, and a
+required field it does not send would break the Inbox for the length of the
+swap. The default is for that reader only: every route builder supplies the
+real value, and a test per route asserts each new field is present in the
+response it builds, so a forgotten construction site fails a test rather than
+silently reading as the default. `api/test/comms-fixture.ts` and the admin's
+`e2e/comms/fixtures.mjs` are updated in the same change.
 
 ## `@nessie/comms-meta`
 
