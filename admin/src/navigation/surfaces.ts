@@ -110,7 +110,7 @@ export const SURFACES: Surface[] = [
     intent: { state: ['conversationId'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
-    parentOf: () => ({ label: 'Back to Customers', pathname: '/comms/customers' }),
+    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
     pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
     root: COMMS_ROOT,
     section: 'comms',
@@ -145,7 +145,7 @@ export const SURFACES: Surface[] = [
   {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'search'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
     keyScope: () => 'comms-client',
     parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
     pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
@@ -178,11 +178,15 @@ export const SURFACES: Surface[] = [
   },
   {
     // The Inbox page draws the open conversation beside its list, so on split
-    // it is the Inbox's own screen; a phone pushes it over the list.
+    // it is the Inbox's own screen; a phone pushes it over the list. It is
+    // opened from the Inbox and from the Dashboard's Inbox card, so Back
+    // returns to whichever did — with that screen's filters, tab and page,
+    // which live in its URL — and to the Inbox on a cold link.
     depth: 2,
     identityOf: (match) => `comms-conversation:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'search'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
     keyScope: () => 'comms-conversation',
+    parent: 'origin',
     parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_INBOX }),
     pattern: /^\/comms\/conversations\/([^/]+)$/,
     root: COMMS_ROOT,
@@ -192,8 +196,20 @@ export const SURFACES: Surface[] = [
     fillsViewport: true,
   },
   {
+    // The Clients home: queue, team and trend cards over one team selection.
     depth: 1,
-    intent: { state: ['view', 'state', 'endpoint', 'search'] },
+    intent: {
+      state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage'],
+    },
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/dashboard$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 1,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/inbox$/,
     root: COMMS_ROOT,
@@ -203,7 +219,8 @@ export const SURFACES: Surface[] = [
   },
   {
     // A list root, like Admin: the Clients menu is the page on a phone, and a
-    // wider layout pins it beside the Inbox the route forwards to.
+    // wider layout pins it beside the Dashboard the route forwards to.
+
     contextualList: true,
     depth: 0,
     pattern: /^\/comms$/,

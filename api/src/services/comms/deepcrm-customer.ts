@@ -3,12 +3,21 @@ import type {
   CommsCustomerKey as CustomerRecordKey,
   CommsCustomerProviderPage as CustomerPage,
   CommsCustomerSummary as CustomerSummary,
+  CommsLifecycleSummary as LifecycleSummary,
 } from '@nessie/schemas'
 
 import {
   CustomerProviderError,
+  MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
+
+/**
+ * The lifecycle attribute of DeepCRM's standard CRM template: a tenant-editable
+ * select on the person and company object types. An object type without it
+ * cannot be counted by stage, and the dashboard says so instead of guessing.
+ */
+const LIFECYCLE_ATTRIBUTE = 'lifecycle_stage'
 
 type JsonObject = Record<string, unknown>
 
@@ -30,6 +39,34 @@ const toolPayload = (result: McpToolResult): JsonObject => {
   }
   if (!payload) throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned no structured result.')
   return payload
+}
+
+/** The live options of the object type's lifecycle select, in schema order. */
+const lifecycleOptions = (schema: JsonObject): Array<{ id: string; label: string }> => {
+  if (!Array.isArray(schema.attributes)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid object schema.')
+  }
+  const attribute = schema.attributes.map(object).find((candidate) =>
+    candidate?.slug === LIFECYCLE_ATTRIBUTE
+    && (candidate.type === 'select' || candidate.type === 'status')
+    && !candidate.archived_at)
+  const options = object(attribute?.config)?.options
+  if (!attribute || !Array.isArray(options)) {
+    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM has no lifecycle stage to count by.')
+  }
+  const live = options.map((raw) => {
+    const option = object(raw)
+    const id = string(option?.id)
+    const label = string(option?.label)
+    if (!id || !label) {
+      throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid lifecycle stage.')
+    }
+    return { id, label, archived: option?.archived === true }
+  }).filter((option) => !option.archived)
+  if (live.length > MAX_LIFECYCLE_STAGES) {
+    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM lists more lifecycle stages than can be counted.')
+  }
+  return live.map(({ id, label }) => ({ id, label }))
 }
 
 const recordSummary = (
@@ -146,9 +183,30 @@ export const createDeepCrmCustomerProvider = (input: {
         throw error
       }
     },
+    async lifecycleSummary(): Promise<LifecycleSummary> {
+      const options = lifecycleOptions(toolPayload(await input.call('crm_schema_get', {
+        object_type: input.objectType,
+      })))
+      const stages: LifecycleSummary['stages'] = []
+      // crm_records_count applies the caller's own record visibility, so each
+      // count is what this person may see, never the team's raw total.
+      for (const option of options) {
+        const payload = toolPayload(await input.call('crm_records_count', {
+          object_type: input.objectType,
+          filter: { attribute: LIFECYCLE_ATTRIBUTE, op: 'eq', value: option.id },
+        }))
+        const counted = payload.count
+        if (typeof counted !== 'number' || !Number.isSafeInteger(counted) || counted < 0) {
+          throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid stage count.')
+        }
+        stages.push({ key: option.id, label: option.label, count: counted })
+      }
+      return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
+    },
     async create({ displayName, email }): Promise<CustomerSummary> {
       const shapes = await attributeShapes(input.call, input.objectType)
       const payload = toolPayload(await input.call('crm_record_create', {
+
         object_type: input.objectType,
         data: {
           [input.displayNameAttribute]: attributeValue(shapes, input.displayNameAttribute, displayName),

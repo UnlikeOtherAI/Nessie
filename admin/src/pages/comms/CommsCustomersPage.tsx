@@ -6,6 +6,8 @@ import { EmptyState } from '../../components/shared/EmptyState'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { customerRecordSeed } from '../../components/features/comms/customer-avatar'
+import { CustomerIdentityTile } from '../../components/features/comms/CustomerIdentityTile'
 import {
   useCreateCustomer, useCustomerAuthorities, useCustomers, useLinkCustomer,
   type CustomerKey,
@@ -93,7 +95,8 @@ export const CommsCustomersPage = () => {
                   className="admin-card flex items-center justify-between gap-3 p-3"
                   key={`${customer.key.provider}:${customer.key.teamId}:${customer.key.recordId}`}
                 >
-                  <div className="min-w-0">
+                  <CustomerIdentityTile name={customer.displayName} seed={customerRecordSeed(customer.key)} size={32} />
+                  <div className="min-w-0 flex-1">
                     <Link className="font-medium text-[var(--tx)]" to={`/comms/customers/${customer.key.provider}/${encodeURIComponent(customer.key.teamId)}/${encodeURIComponent(customer.key.recordId)}${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`}>
                       {customer.displayName}
                     </Link>
