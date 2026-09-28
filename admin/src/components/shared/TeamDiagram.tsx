@@ -3,16 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { parseTeamDiagram, type TeamDiagramGraph } from '../../lib/team-diagram'
 import { renderTeamDiagram } from '../../lib/render-team-diagram'
 import { Dialog } from './Dialog'
+import { TeamDiagramList } from './TeamDiagramList'
 
 type TeamDiagramProps = {
   graph: TeamDiagramGraph | null
   proposed?: boolean
   pending?: boolean
   onNavigate?: (href: string) => void
+  /** A complete, fitted thumbnail; expansion retains the same graph and renderer. */
+  compact?: boolean
+  labels?: { title: string; legend: string; accessibleList: string; scroll: string }
 }
 
 /** One visual and accessible projection for drafts, saved chat and Sub-agents. */
-export const TeamDiagram = ({ graph, proposed = false, pending = false, onNavigate }: TeamDiagramProps) => {
+export const TeamDiagram = ({
+  graph, proposed = false, pending = false, onNavigate, compact = false, labels,
+}: TeamDiagramProps) => {
   const { t } = useTranslation('specialistTeams')
   const [expanded, setExpanded] = useState(false)
   const [fit, setFit] = useState(false)
@@ -54,9 +60,12 @@ export const TeamDiagram = ({ graph, proposed = false, pending = false, onNaviga
       onNavigate(node.href)
     }
   }
+  const thumbnail = compact && !expanded
   const canvas = (
-    <div ref={viewport} className={`team-diagram-viewport${fit ? ' team-diagram-fit' : ''}`}
-      tabIndex={0} aria-label={t('scroll')}>
+    <div ref={viewport}
+      className={`team-diagram-viewport${fit ? ' team-diagram-fit' : ''}${thumbnail ? ' team-diagram-thumbnail' : ''}`}
+      tabIndex={thumbnail ? undefined : 0} aria-label={thumbnail ? undefined : labels?.scroll ?? t('scroll')}
+      aria-hidden={thumbnail ? true : undefined}>
       {visible ? (
         <div
           className="team-diagram-svg"
@@ -71,51 +80,42 @@ export const TeamDiagram = ({ graph, proposed = false, pending = false, onNaviga
     </div>
   )
   const list = visible?.graph ?? graph
+  const relationships = list ? <TeamDiagramList graph={list} title={labels?.accessibleList}
+    onNavigate={onNavigate ? (href) => { setExpanded(false); onNavigate(href) } : undefined} /> : null
+  const fitControl = (
+    <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+      onClick={(event) => { event.stopPropagation(); setFit((value) => !value) }} aria-pressed={fit}>
+      {fit ? t('actualSize') : t('fit')}
+    </button>
+  )
   return (
     <div className="team-diagram" data-testid="team-diagram">
       <div className="team-diagram-controls">
         {proposed ? <strong className="text-xs text-[color:var(--tx2)]">{t('proposed')}</strong> : null}
+        {!compact ? fitControl : null}
         <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-          onClick={() => setFit((value) => !value)} aria-pressed={fit}>
-          {fit ? t('actualSize') : t('fit')}
-        </button>
-        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-          onClick={() => setExpanded(true)}>{t('expand')}</button>
+          onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{t('expand')}</button>
       </div>
       {!graph || failed ? (
         <p className="text-sm text-[color:var(--tx2)]" role="status">
           {pending ? t('pending') : t('invalid')}
         </p>
       ) : !visible ? <p role="status" className="text-sm text-[color:var(--tx2)]">{t('rendering')}</p> : null}
-      {!expanded ? canvas : null}
-      <p className="team-diagram-legend">{t('legend')}</p>
-      {list ? (
-        <details className="team-diagram-list">
-          <summary>{t('accessibleList')}</summary>
-          <ul>
-            {list.nodes.map((node) => (
-              <li key={node.id}>
-                {node.href && onNavigate ? (
-                  <button className="text-[color:var(--lnk)] hover:underline" type="button"
-                    onClick={() => onNavigate(node.href!)}>{node.label}</button>
-                ) : <span>{node.label}</span>}
-                {list.edges.filter((edge) => edge.from === node.id).map((edge, index) => {
-                  const target = list.nodes.find((candidate) => candidate.id === edge.to)
-                  return target ? (
-                    <div className="pl-4 text-[color:var(--tx2)]" key={`${edge.to}-${index}`}>
-                      {t(edge.temporary ? 'temporaryRelationship' : 'relationship', { name: target.label })}
-                      {edge.label ? ` — ${edge.label}` : ''}
-                    </div>
-                  ) : null
-                })}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-      <Dialog open={expanded} onClose={() => setExpanded(false)} size="full" title={t('title')}>
-        {canvas}
-        <p className="team-diagram-legend">{t('legend')}</p>
+      {compact ? (
+        // Keep the trigger mounted and focusable until Dialog captures focus;
+        // hiding or removing it first loses the framework's restore target.
+        <button className="team-diagram-thumbnail-button" type="button" aria-label={t('expand')}
+          onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{!expanded ? canvas : null}</button>
+      ) : !expanded ? canvas : null}
+      <p className="team-diagram-legend">{labels?.legend ?? t('legend')}</p>
+      {!expanded ? relationships : null}
+      <Dialog open={expanded} onClose={() => setExpanded(false)} size="full" title={labels?.title ?? t('title')}
+        headerActions={fitControl}>
+        <div className="min-h-0 overflow-auto">
+          {canvas}
+          <p className="team-diagram-legend">{labels?.legend ?? t('legend')}</p>
+          {relationships}
+        </div>
       </Dialog>
     </div>
   )

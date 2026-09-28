@@ -61,5 +61,29 @@
     "failed": "Fallido",
     "cancelled": "Cancelado"
   },
-  "assignment": "Encargo {{number}}"
+  "assignment": "Encargo {{number}}",
+  "operating": {
+    "title": "Plan operativo propuesto",
+    "legend": "Una propuesta, no una conexión activa. Las flechas indican delegación, flujo de datos o activación; el estado muestra qué falta por verificar o configurar.",
+    "accessibleList": "Leer el plan, las comprobaciones y los requisitos de configuración",
+    "scroll": "Plan operativo; desplázate para explorar",
+    "node": {
+      "agent": "Agente",
+      "internal": "Sistema interno",
+      "external": "Sistema externo",
+      "trigger": "Activador"
+    },
+    "status": {
+      "ready": "Listo",
+      "needs_setup": "Requiere configuración",
+      "unverified": "Sin verificar"
+    },
+    "edge": {
+      "delegation": "Delega",
+      "read": "Lee",
+      "write": "Escribe",
+      "sync": "Sincroniza",
+      "trigger": "Activa"
+    }
+  }
 }
