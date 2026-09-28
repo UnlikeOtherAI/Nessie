@@ -78,8 +78,10 @@ const makePrisma = (options: {
     $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
     $queryRaw: async () => [{ id: 'instance-1' }],
     mcpServerInstance: {
-      findFirst: async () => options.instance ?? userInstance,
+      findFirst: async () => options.liveInstance?.() ?? options.instance ?? userInstance,
       findUniqueOrThrow: async () => options.liveInstance?.() ?? options.instance ?? userInstance,
+      findUnique: async () => ({ ...(options.liveInstance?.() ?? options.instance ?? userInstance),
+        catalogEntry: dynamicCatalogEntry }),
       update: async (args: Record<string, unknown>) => {
         capture.instanceUpdates.push(args)
         return { ...(options.liveInstance?.() ?? options.instance ?? userInstance),
