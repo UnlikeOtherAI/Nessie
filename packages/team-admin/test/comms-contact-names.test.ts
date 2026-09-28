@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { contactNameContentHash, contactNameKey, emailSenderLabel, foldContactName } from '../src/index.js'
+import { emailSenderLabel } from '../src/comms-contact-identity.js'
+import { contactNameContentHash, contactNameKey, foldContactName } from '../src/comms-contact-names.js'
 
 /**
  * The one fold that decides exact name equality
