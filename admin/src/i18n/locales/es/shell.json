@@ -52,7 +52,9 @@
       "backStatus": "Volver al estado",
       "backTeams": "Volver a equipos",
       "backToolRegistry": "Volver al registro de herramientas",
-      "backYourSettings": "Volver a tus ajustes"
+      "backYourSettings": "Volver a tus ajustes",
+      "backCustomers": "Volver a los clientes",
+      "backInbox": "Volver a la bandeja de entrada"
     },
     "projectsRail": "Proy."
   },

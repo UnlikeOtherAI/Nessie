@@ -22,7 +22,10 @@ import { customerCommsKeys } from './keys'
 const endpointPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}`
 const connectPath = (id: string) => `/api/comms/meta/connect/${encodeURIComponent(id)}`
 
-const EnabledSchema = z.object({ enabled: z.boolean() })
+const RepliesSchema = z.object({
+  repliesEnabled: z.boolean(),
+  status: z.enum(['active', 'read_only', 'disconnected']),
+})
 const DisconnectedSchema = z.object({ disconnected: z.literal(true) })
 
 export const useCommsMetaStatus = (enabled = true) => {
@@ -84,7 +87,7 @@ export const useSetCommsEndpointReplies = (id: string) => {
   const client = useQueryClient()
   const refresh = () => client.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
   return useMutation({
-    mutationFn: async (enabled: boolean) => EnabledSchema.parse(
+    mutationFn: async (enabled: boolean) => RepliesSchema.parse(
       await api.post(`${endpointPath(id)}/replies`, { enabled }),
     ),
     onSuccess: refresh,
