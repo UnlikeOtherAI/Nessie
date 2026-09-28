@@ -18,7 +18,7 @@ export const specialistFixture = async (prisma: PrismaClient) => {
   const addSpecialist = async (name: string, coordinatorAgentId = team.agentId, shared = false) => {
     const target = await prisma.agent.create({ data: {
       name, organizationId: team.organizationId, role: 'specialist', ownerUserId: team.ownerId,
-      visibility: shared ? 'organization' : 'private', provider: 'openai', model: 'economical-specialist',
+      visibility: shared ? 'team' : 'private', provider: 'openai', model: 'economical-specialist',
       teamId: team.teamId, projectId: team.projectId,
       toolPolicy: { ticket_create: true, web_search: true },
     } })

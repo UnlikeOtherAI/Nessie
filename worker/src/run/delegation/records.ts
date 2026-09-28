@@ -56,7 +56,9 @@ export const createDelegationMessage = async (
     update: {}, select: { id: true },
   })
   if (input.basis.length) await tx.messageBasisScope.createMany({
-    data: input.basis.map((scope) => ({ ...scope, messageId: message.id, organizationId: input.organizationId })),
+    data: input.basis.map(({ scopeId, scopeType }) => ({
+      scopeId, scopeType, messageId: message.id, organizationId: input.organizationId,
+    })),
     skipDuplicates: true,
   })
   const sources = await persistablePrivateConversationSources(tx, input.privateSources)
