@@ -7,6 +7,8 @@ export type CatalogOperation = {
   capabilityBrief: string
   descriptor: ToolSchemaDescriptor
   summary: string
+  groupId?: string
+  groupLabel?: string
 }
 
 /** Discoverable reference data needed to select a capability, never callable authority. */
@@ -56,6 +58,7 @@ const gateway = (briefs: string): ToolSchemaDescriptor => ({
     properties: {
       action: { type: 'string', enum: ['list', 'open', 'load', 'release'] },
       capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
+      groupId: { type: 'string', description: 'Exact operation group ID from a capability guide.' },
       operationIds: { type: 'array', items: { type: 'string' },
         description: 'Exact operation IDs from a capability guide.' },
       cursor: { type: 'integer', minimum: 0,
@@ -156,9 +159,10 @@ export class ToolCatalog {
       if (!operation) continue
       this.operations.delete(id)
       this.active.delete(id)
-      this.capabilities.set(operation.capabilityId,
-        (this.capabilities.get(operation.capabilityId) ?? []).filter((entry) =>
-          entry.descriptor.toolName !== id))
+      const remaining = (this.capabilities.get(operation.capabilityId) ?? []).filter((entry) =>
+        entry.descriptor.toolName !== id)
+      if (remaining.length) this.capabilities.set(operation.capabilityId, remaining)
+      else this.capabilities.delete(operation.capabilityId)
     }
     this.refreshRevision()
   }
@@ -195,7 +199,9 @@ export class ToolCatalog {
         const item = { id, label: boundedSummary(entry!.capabilityLabel),
           brief: boundedSummary(entry!.capabilityBrief),
           operationCount: this.capabilities.get(id)?.length ?? 0 }
-        if (page.length && size({ capabilities: [...page, item] }) > RESULT_BUDGET_BYTES) break
+        const candidate = { capabilities: [...page, item],
+          nextCursor: next + 1 < all.length ? next + 1 : null }
+        if (size(candidate) > RESULT_BUDGET_BYTES) break
         page.push(item)
         next += 1
       }
@@ -208,10 +214,27 @@ export class ToolCatalog {
       if (!entries.length && !reference) {
         return { output: 'Unknown or unavailable capability. List capabilities first.', success: false }
       }
+      const groupId = typeof args['groupId'] === 'string' ? args['groupId'] : null
+      const groups = new Map<string, { label: string; count: number }>()
+      for (const entry of entries) {
+        if (!entry.groupId) continue
+        const group = groups.get(entry.groupId)
+        groups.set(entry.groupId, { label: entry.groupLabel ?? entry.groupId,
+          count: (group?.count ?? 0) + 1 })
+      }
+      if (groupId && !groups.has(groupId)) {
+        return { output: 'Unknown or unavailable operation group. Open the capability first.', success: false }
+      }
+      const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
+        : entries.filter((entry) => !entry.groupId)
       const sorted = [
-        ...entries.map((entry) => ({ id: entry.descriptor.toolName,
+        ...selected.map((entry) => ({ id: entry.descriptor.toolName,
           summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
-        ...(reference?.entries ?? []),
+        ...(!groupId ? [...groups].map(([id, group]) => ({ id: `group:${id}`,
+          summary: `${group.label} (${group.count} operations)`,
+          guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's operations.`,
+        })) : []),
+        ...(!groupId ? reference?.entries ?? [] : []),
       ].sort((a, b) => compare(a.id, b.id))
       const guide = sorted.flatMap((entry) => {
         const description = entry.guide
@@ -224,11 +247,13 @@ export class ToolCatalog {
       let next = cursor
       while (next < guide.length) {
         const item = guide[next]!
-        if (page.length && size({ capabilityId, operations: [...page, item] }) > RESULT_BUDGET_BYTES) break
+        const candidate = { capabilityId, ...(groupId ? { groupId } : {}),
+          operations: [...page, item], nextCursor: next + 1 < guide.length ? next + 1 : null }
+        if (size(candidate) > RESULT_BUDGET_BYTES) break
         page.push(item)
         next += 1
       }
-      return { output: JSON.stringify({ capabilityId, operations: page,
+      return { output: JSON.stringify({ capabilityId, ...(groupId ? { groupId } : {}), operations: page,
         nextCursor: next < guide.length ? next : null }), success: true }
     }
     if (action === 'load' || action === 'release') {
@@ -239,8 +264,11 @@ export class ToolCatalog {
       if (unknown.length) return { output: JSON.stringify({ unknown }), success: false }
       if (action === 'release') {
         for (const id of ids) this.active.delete(id)
-        return { output: JSON.stringify({ activeIds: this.snapshot().activeIds,
-          revision: this.snapshot().revision }), success: true }
+        const state = this.snapshot()
+        const receipt = { released: ids, activeIds: state.activeIds, revision: state.revision }
+        return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
+          ? receipt : { released: ids, activeCount: state.activeIds.length, revision: state.revision }),
+        success: true }
       }
       const next = new Set([...this.active, ...ids])
       const descriptors = [this.gateway, ...[...next].map((id) => this.operations.get(id)!.descriptor)]
@@ -249,15 +277,22 @@ export class ToolCatalog {
       if (requiredBytes > this.budgetBytes || requiredTokens > this.budgetTokens) {
         const choices = ids.map((id) => ({ id,
           bytes: size(this.operations.get(id)!.descriptor) }))
-        return { output: JSON.stringify({ reason: 'schema_budget', requiredBytes,
+        const refusal = { reason: 'schema_budget', requiredBytes,
           requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
           activeIds: this.snapshot().activeIds,
-          choices, advice: 'Release unneeded operations or load a smaller selection.' }), success: false }
+          choices, advice: 'Release unneeded operations or load a smaller selection.' }
+        return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
+          ? refusal : { ...refusal, activeIds: undefined,
+            activeCount: this.active.size }), success: false }
       }
       for (const id of ids) this.active.add(id)
-      return { output: JSON.stringify({ loaded: ids, activeIds: this.snapshot().activeIds,
-        revision: this.snapshot().revision, schemaBytes: requiredBytes,
-        schemaTokens: requiredTokens }), success: true }
+      const state = this.snapshot()
+      const receipt = { loaded: ids, activeIds: state.activeIds,
+        revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }
+      return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
+        ? receipt : { loaded: ids, activeCount: state.activeIds.length,
+          revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }),
+      success: true }
     }
     return { output: 'Use list, open with capabilityId, or load/release with operationIds.', success: false }
   }

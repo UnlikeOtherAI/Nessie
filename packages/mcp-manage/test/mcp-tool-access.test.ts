@@ -18,6 +18,9 @@ const run = (overrides: Partial<McpRunScopeContext> = {}): McpRunScopeContext =>
   isPersonalAssistantPresence: false,
   projectId: 'project-1',
   teamId: 'team-1',
+  accessibleTeamIds: ['team-1'],
+  accessibleProjectIds: ['project-1'],
+  accessibleChannelIds: ['channel-1'],
   ...overrides,
 })
 
@@ -154,5 +157,33 @@ test('scope discovery reads the requester memberships and ignores the PA system 
   assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'team-1' },
     requiresExplicitGrant: false }), true)
   assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'system-team' },
+    requiresExplicitGrant: false }), false)
+})
+
+test('owner management does not confer unrelated team connector use', async () => {
+  const prisma = {
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+  }
+  const scope = await loadMcpRunScopeContext(prisma as never, {
+    actor: { actorType: 'user', actorId: CREATOR }, tenant: { organizationId: 'org-1' },
+    actionContext: { effectiveUserId: CREATOR },
+  } as never, { agentKind: 'personal_assistant', channelId: 'pa-system-channel' })
+  assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'other-team' },
+    requiresExplicitGrant: false }), false)
+  assert.equal(exposed({ ctx: scope, instance: { scopeType: 'organization', scopeId: 'org-1' },
+    requiresExplicitGrant: false }), true)
+})
+
+test('unattended agent can use organization connectors but no private scopes', async () => {
+  const scope = await loadMcpRunScopeContext({} as never, {
+    actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1',
+      teamId: 'ambient-team' }, actionContext: { effectiveUserId: null },
+  } as never, { agentKind: 'shared', channelId: 'channel-1' })
+  assert.equal(exposed({ ctx: scope, instance: { scopeType: 'organization', scopeId: 'org-1' },
+    requiresExplicitGrant: false }), true)
+  assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'ambient-team' },
     requiresExplicitGrant: false }), false)
 })

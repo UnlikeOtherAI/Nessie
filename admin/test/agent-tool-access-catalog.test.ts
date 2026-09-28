@@ -81,6 +81,13 @@ test('ordinary connector defaults on and an explicit denial serializes as false'
     { 'registry-row': false })
 })
 
+test('a user install is default-on even with explicit-grant metadata', () => {
+  assert.deepEqual(mcpToolPolicyDefault({ requiresExplicitGrant: true },
+    'mcp:org-1:user:person-1'), { allowMode: false, defaultEnabled: true })
+  assert.deepEqual(mcpToolPolicyDefault({ requiresExplicitGrant: true },
+    'mcp:org-1:team:team-1'), { allowMode: true, defaultEnabled: false })
+})
+
 
 test('create and non-owner catalogues omit protected tools before policy serialization', () => {
   const browser = tool({ id: 'browser_open', requiresExplicitGrant: true })

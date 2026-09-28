@@ -63,6 +63,7 @@ export const createVoiceCall = (deps: {
   let resumptionHandle: string | null = null
   let rotateTimer: ReturnType<typeof setTimeout> | null = null
   let pendingCatalogReload = false
+  let pendingCatalogRevision: string | null = null
   let rotationInFlight = false
   let toolResponsesInFlight = 0
   let resumableAfterToolResponses = true
@@ -125,6 +126,7 @@ export const createVoiceCall = (deps: {
         credential = { ...credential, catalogRevision: answer.catalog.revision,
           functionDeclarations: answer.catalog.functionDeclarations }
         pendingCatalogReload = true
+        pendingCatalogRevision = answer.catalog.revision
       }
       return answer.result
     } catch (error) {
@@ -200,7 +202,6 @@ export const createVoiceCall = (deps: {
             if (pendingCatalogReload && toolResponsesInFlight === 0
               && resumableAfterToolResponses && resumptionHandle
               && !disposed && state.phase === 'live') {
-              pendingCatalogReload = false
               void rotate()
             }
           })
@@ -212,7 +213,6 @@ export const createVoiceCall = (deps: {
         if (toolResponsesInFlight === 0) resumableAfterToolResponses = true
         if (pendingCatalogReload && toolResponsesInFlight === 0
           && !disposed && state.phase === 'live') {
-          pendingCatalogReload = false
           void rotate()
         }
         break
@@ -363,11 +363,19 @@ export const createVoiceCall = (deps: {
       if (disposed || !credential || state.phase !== 'live') return
       credential = { ...credential, ...rotated }
       await openSocket(rotated.accessToken, rotated.websocketUrl)
+      if (pendingCatalogRevision === rotated.catalogRevision) {
+        pendingCatalogReload = false
+        pendingCatalogRevision = null
+      }
       scheduleRotation()
     } catch {
       if (!disposed && state.phase === 'live') failCall('The call reached its limit and ended.')
     } finally {
       rotationInFlight = false
+      if (pendingCatalogReload && !disposed && state.phase === 'live'
+        && toolResponsesInFlight === 0 && resumableAfterToolResponses && resumptionHandle) {
+        queueMicrotask(() => void rotate())
+      }
     }
   }
 

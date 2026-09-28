@@ -90,3 +90,47 @@ test('fresh availability revisions and restored selection reject removed operati
   assert.deepEqual(revoked.snapshot().activeIds, [])
   assert.deepEqual(revoked.snapshot().descriptors, [])
 })
+
+test('dropping the last operation removes its empty capability from discovery', () => {
+  const catalog = new ToolCatalog([operation('read')])
+  catalog.dropOperations(['read'])
+  assert.deepEqual(JSON.parse(catalog.execute({ action: 'list' }).output).capabilities, [])
+  assert.deepEqual(catalog.snapshot().descriptors, [])
+})
+
+test('every paginated result budgets its full serialized envelope', () => {
+  const entries = Array.from({ length: 30 }, (_, index) => ({
+    ...operation(`op-${index}`), summary: 'S', descriptor: {
+      ...operation(`op-${index}`).descriptor, description: 'x'.repeat(237),
+    },
+  }))
+  const catalog = new ToolCatalog(entries)
+  let cursor: number | null = 0
+  let seen = 0
+  while (cursor !== null) {
+    const output = catalog.execute({ action: 'open', capabilityId: 'mail', cursor }).output
+    assert.ok(new TextEncoder().encode(output).length <= 8_000)
+    const page = JSON.parse(output) as { operations: unknown[]; nextCursor: number | null }
+    seen += page.operations.length
+    cursor = page.nextCursor
+  }
+  assert.equal(seen, 30)
+})
+
+test('large active sets keep every receipt below the guide result cap', () => {
+  const entries = Array.from({ length: 110 }, (_, index) =>
+    operation(`long_operation_${String(index).padStart(3, '0')}_${'a'.repeat(70)}`))
+  const catalog = new ToolCatalog(entries, 50_000, [], 12_000)
+  let compactReceipts = 0
+  for (let index = 0; index < entries.length; index += 10) {
+    const result = catalog.execute({ action: 'load', operationIds: entries.slice(index, index + 10)
+      .map((entry) => entry.descriptor.toolName) })
+    assert.equal(result.success, true)
+    assert.ok(new TextEncoder().encode(result.output).length <= 8_000)
+    if (!('activeIds' in JSON.parse(result.output) as object)) compactReceipts += 1
+  }
+  assert.ok(compactReceipts > 0)
+  assert.equal(catalog.snapshot().activeIds.length, entries.length)
+  const release = catalog.execute({ action: 'release', operationIds: [entries[0]!.descriptor.toolName] })
+  assert.ok(new TextEncoder().encode(release.output).length <= 8_000)
+})

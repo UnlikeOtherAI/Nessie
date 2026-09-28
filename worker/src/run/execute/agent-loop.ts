@@ -14,6 +14,7 @@ import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
+import { recordMcpGuidePageSources } from '../mcp-disclosure.js'
 import { runDelegate } from '../delegate.js'
 import { runHistoryLookup } from '../history-lookup.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
@@ -289,6 +290,10 @@ export const runExecutionAgentLoop = async (
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const result = catalog.execute(args)
+      if (result.success && args.action === 'open' && args.capabilityId === 'connected-apps') {
+        await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
+          input.mcpToolset.entries, result.output)
+      }
       return { inputSummary: summarizeToolInput(args), ...result }
     }
     if (toolName === 'react') {
@@ -332,6 +337,8 @@ export const runExecutionAgentLoop = async (
       const result = await runDelegate(args, {
         catalog: childCatalog,
         mcpToolset: input.mcpToolset,
+        recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
+          context.consumedSources, input.mcpToolset.entries, output),
         runInference: input.inference.runUtility,
         authorizeSubAgentTool: authorizeSubAgentTool(mcpExposedNames),
         executeBuiltinTool: (

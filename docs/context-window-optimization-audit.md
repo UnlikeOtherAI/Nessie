@@ -315,8 +315,8 @@ What is **already** capped (do not regress these):
 |---|---|---|
 | Injected long-term memories | ≤ 5 items × ≤ 220 chars | `worker/src/run/execute/memory.ts` (`MAX_MEMORY_RESULTS`, `MAX_MEMORY_CONTEXT_LENGTH`) |
 | Conversation history | 20 most-recent non-system messages | `worker/src/run/execute/prompt.ts` (`loadConversation`, `take: 20`) |
-| MCP tool schemas | PA always deferred; other agents inline ≤ 12 tools; ≤ 15 loaded at once | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
-| MCP tool ordering | name-sorted descriptors, fixed allocation order | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
+| MCP tool schemas (historical) | PA deferred; other agents inline ≤ 12 tools; ≤ 15 loaded at once | Removed by the unified catalog |
+| MCP tool ordering (historical) | name-sorted descriptors, fixed allocation order | Replaced by the unified catalog snapshot |
 | Most builtin tool results | 32,000 chars, middle-out | `worker/src/run/tool-util.ts` (`truncateToolResult`) |
 | Web tool results (`web_search`, `web_fetch`, `document_read`) | ~4,000 chars | `worker/src/run/content-tools.ts` (`MAX_PREVIEW_LENGTH`) |
 | Raw HTTP bodies (`http_fetch`, HTTP transport) | 12,000 chars, middle-out | `worker/src/run/builtin-handlers/http-fetch.ts` (`MAX_RAW_BODY_CHARS`) |
@@ -337,7 +337,10 @@ Key constants:
 the `len/4` estimator governs only the local context-fit trim.
 </content>
 
-### Run-scoped schema discovery
+### Run-scoped schema discovery (superseded)
+
+The following paragraphs describe the removed implementation. Current behavior
+is specified in [the unified catalog plan](plans/2026-09-28-unified-tool-catalog.md).
 
 `tool_spec` resolves full builtin schemas and the current authorized executor and
 loaded MCP descriptors. A terminal schema lookup must not report an approved
@@ -346,7 +349,7 @@ own tool view, without their parent's executor bindings; dropped MCP tools stop
 being discoverable immediately. Schema lookup does not add tools or grant access.
 
 
-### Integration discovery on demand (2026-09-26)
+### Integration discovery on demand (2026-09-26; superseded)
 
 The Personal Assistant keeps integration builtin categories as summary stubs,
 including explicit grants and small toolsets. Its prompt contains a short

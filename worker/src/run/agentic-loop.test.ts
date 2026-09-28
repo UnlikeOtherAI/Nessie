@@ -12,6 +12,7 @@ import {
 } from './agentic-loop.js'
 import { classifyBudgetStop } from './execute/budget-stop.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { restoreRunCatalog } from './tool-catalog-adapter.js'
 
 const HIGH = 1_000_000
 
@@ -77,12 +78,14 @@ test('catalog load checkpoints IDs and the next inference uses the same snapshot
       inputSchema: { type: 'object' } } }]
   const catalog = new ToolCatalog(operations)
   const checkpointIds: string[][] = []
+  const checkpoints: LoopResumeState[] = []
   const offered: string[][] = []
   let turn = 0
   await runAgenticLoop({
     budget: budget({ maxIterations: 4 }),
     callbacks: { ...noopCallbacks(), onCheckpoint: async (state) => {
       checkpointIds.push(state.activeToolIds ?? [])
+      checkpoints.push(structuredClone(state))
     } },
     executeTool: async (name, args) => ({ inputSummary: name, ...catalog.execute(args) }),
     getToolSnapshot: () => catalog.snapshot(),
@@ -99,9 +102,19 @@ test('catalog load checkpoints IDs and the next inference uses the same snapshot
   })
   assert.deepEqual(offered, [['tool_catalog'], ['tool_catalog', 'read_mail']])
   assert.ok(checkpointIds.some((ids) => ids.includes('read_mail')))
+  const beforePersistence = checkpoints.find((state) => state.pendingToolCalls?.[0]?.toolCallId
+    === 'load-1' && !state.toolResults['load-1'])
+  const afterPersistence = checkpoints.find((state) => state.toolResults['load-1'])
+  assert.ok(beforePersistence)
+  assert.deepEqual(beforePersistence.activeToolIds, [])
+  assert.ok(afterPersistence)
+  assert.deepEqual(afterPersistence.activeToolIds, ['read_mail'])
   const restarted = new ToolCatalog(operations)
-  restarted.restore(checkpointIds.at(-1) ?? [])
+  restoreRunCatalog(restarted, afterPersistence)
   assert.deepEqual(restarted.snapshot().activeIds, ['read_mail'])
+  const preCallRestart = new ToolCatalog(operations)
+  restoreRunCatalog(preCallRestart, beforePersistence)
+  assert.deepEqual(preCallRestart.snapshot().activeIds, [])
 })
 
 test('a resumed legacy compaction note is demoted before a below-threshold inference', async () => {

@@ -3,7 +3,6 @@ import {
 } from '@nessie/schemas'
 import {
   ToolCatalog,
-  TOOL_CATALOG_NAME,
   type BuiltinToolDefinition,
   type CatalogGuide,
   type CatalogOperation,
@@ -23,7 +22,7 @@ export const builtinCatalogOperations = (
   return {
     capabilityId: category.id,
     capabilityLabel: category.label,
-    capabilityBrief: category.description,
+    capabilityBrief: category.discoveryBrief,
     descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
     summary: tool.summary,
   }
@@ -33,8 +32,8 @@ export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
   toolset.entries.map((entry) => ({
     capabilityId: 'connected-apps',
     capabilityLabel: 'Connected apps',
-    capabilityBrief: 'Read and act through connected services available to this requester. '
-      + 'Open this guide to see each service and its operations; calls retain their own grants and approvals.',
+    capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
+      + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
     descriptor: {
       toolName: entry.exposedName,
       description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
@@ -42,6 +41,8 @@ export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
     },
     summary: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId}): `
       + `${entry.description || entry.originalToolName}`,
+    groupId: entry.instanceId,
+    groupLabel: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`,
   }))
 
 export const executorCatalogOperations = (
@@ -71,8 +72,17 @@ export const createRunToolCatalog = (input: {
     ? properties.server.enum.filter((item): item is string => typeof item === 'string') : []
   const computers = Array.isArray(properties?.executorId?.enum)
     ? properties.executorId.enum.filter((item): item is string => typeof item === 'string') : []
-  const guides: CatalogGuide[] = servers.length && (!input.selectedOperationIds
-    || input.selectedOperationIds.has('executor_mcp_call')) ? [{
+  const builtinCapabilities = new Set(input.builtins.map((tool) => tool.category))
+  const guides: CatalogGuide[] = TOOL_CATEGORIES.filter((category) =>
+    builtinCapabilities.has(category.id)).map((category) => ({
+    capabilityId: category.id,
+    capabilityLabel: category.label,
+    capabilityBrief: category.discoveryBrief,
+    entries: [{ id: `guide:${category.id}`, summary: `How to use ${category.label}`,
+      guide: category.operatingGuide.join('\n') }],
+  }))
+  if (servers.length && (!input.selectedOperationIds
+    || input.selectedOperationIds.has('executor_mcp_call'))) guides.push({
     capabilityId: 'local-computers',
     capabilityLabel: 'Local computers',
     capabilityBrief: 'Use paired computers, their approved programs, terminals, coding sessions, and browsers. '
@@ -88,7 +98,7 @@ export const createRunToolCatalog = (input: {
           + 'Loading a program operation does not grant access to the computer.',
       })),
     ],
-  }] : []
+  })
   return new ToolCatalog([
   ...builtinCatalogOperations(input.builtins),
   ...mcpCatalogOperations(input.mcpToolset),
@@ -97,19 +107,10 @@ export const createRunToolCatalog = (input: {
   || input.selectedOperationIds.has(operation.descriptor.toolName)), undefined, guides)
 }
 
-/** A recorded gateway result can be newer than the last iteration checkpoint. */
+/** Checkpoints capture the catalog and recorded calls in one durable state write. */
 export const restoreRunCatalog = (catalog: ToolCatalog, resume: LoopResumeState): void => {
   const availability = catalog.snapshot().revision.split(':')[0]
-  const matches = (revision: unknown): boolean => typeof revision === 'string'
-    && revision.split(':')[0] === availability
-  if (matches(resume.activeCatalogRevision)) catalog.restore(resume.activeToolIds ?? [])
-  for (const result of Object.values(resume.toolResults)) {
-    if (result.toolName !== TOOL_CATALOG_NAME || !result.success) continue
-    try {
-      const parsed = JSON.parse(result.output) as { activeIds?: unknown; revision?: unknown }
-      if (Array.isArray(parsed.activeIds) && matches(parsed.revision)) {
-        catalog.restore(parsed.activeIds.filter((id): id is string => typeof id === 'string'))
-      }
-    } catch { /* List/open results need no activation replay. */ }
+  if (resume.activeCatalogRevision?.split(':')[0] === availability) {
+    catalog.restore(resume.activeToolIds ?? [])
   }
 }

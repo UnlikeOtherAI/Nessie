@@ -19,8 +19,10 @@ export const localProgramOperation = (
 ): { operation: CatalogOperation; call: LocalProgramCall } => {
   const schemaRevision = digest({ description: tool.description, inputSchema: tool.inputSchema })
   const identity = digest({ ...source, tool: tool.name, schemaRevision })
-  const toolName = `local_program_${segment(source.executorId ?? 'bound', 12)}`
-    + `_${segment(source.server, 16)}_${segment(tool.name, 25)}_${identity.slice(0, 24)}`
+  // OpenAI-compatible function names are limited to 64 characters. The
+  // readable prefix is only a hint; the 128-bit digest binds the full source.
+  const toolName = `local_${segment(source.server, 8)}_${segment(tool.name, 12)}`
+    + `_${identity.slice(0, 32)}`
   return {
     operation: {
       capabilityId: 'local-computers',
@@ -35,6 +37,8 @@ export const localProgramOperation = (
       },
       summary: `${source.server}${source.executorId ? ` on ${source.executorId}` : ''}: ${tool.name}`
         + `${tool.description ? ` — ${tool.description}` : ''}`,
+      groupId: `${source.executorId ?? 'bound'}:${source.server}`,
+      groupLabel: `${source.server}${source.executorId ? ` on ${source.executorId}` : ''}`,
     },
     call: { ...source, tool: tool.name, schemaRevision },
   }
@@ -67,9 +71,9 @@ export const inspectLocalProgram = async (
   for (const [name] of old) calls.delete(name)
   catalog.addOperations(entries.map((entry) => entry.operation))
   for (const entry of entries) calls.set(entry.operation.descriptor.toolName, entry.call)
-  const opened = catalog.execute({ action: 'open', capabilityId: 'local-computers', cursor })
-  const page = JSON.parse(opened.output) as Record<string, unknown>
-  return { ...opened, output: JSON.stringify({ ...page, inspectedProgram: source }),
+  const opened = catalog.execute({ action: 'open', capabilityId: 'local-computers',
+    groupId: `${source.executorId ?? 'bound'}:${source.server}`, cursor })
+  return { ...opened,
     ...(answer.toolCallRecordId ? { toolCallRecordId: answer.toolCallRecordId } : {}) }
 }
 
@@ -85,15 +89,7 @@ export const createLocalProgramRun = async (input: {
   const servers = !input.selectedOperationIds || input.selectedOperationIds.has('executor_mcp_call')
     ? localProgramServers(input.toolset) : []
   if (input.resume) {
-    const previous = [...(input.resume.localProgramSources ?? [])]
-    for (const recorded of Object.values(input.resume.toolResults)) {
-      if (recorded.toolName !== 'tool_catalog' || !recorded.success) continue
-      try {
-        const source = (JSON.parse(recorded.output) as { inspectedProgram?: LocalProgramSource }).inspectedProgram
-        if (source && typeof source.server === 'string' && !previous.some((entry) =>
-          entry.server === source.server && entry.executorId === source.executorId)) previous.push(source)
-      } catch { /* Other gateway receipts do not inspect a local program. */ }
-    }
+    const previous = input.resume.localProgramSources ?? []
     for (const [index, source] of previous.entries()) {
       if (!servers.includes(source.server)) continue
       if (input.toolset.machines?.length && !input.toolset.machines.some((machine) =>

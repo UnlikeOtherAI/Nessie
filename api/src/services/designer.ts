@@ -179,6 +179,9 @@ const streamModelTurn = async (
   let buffer = ''
   let reasoning = ''
   const toolCalls = new Map<number, DesignerToolCall>()
+  const visibleToolNames = new Set(toolSnapshot.descriptors.map((tool) => tool.toolName))
+  const shouldStreamTool = (name: string): boolean =>
+    name !== TOOL_CATALOG_NAME && visibleToolNames.has(name)
 
   try {
     while (true) {
@@ -197,13 +200,13 @@ const streamModelTurn = async (
           for (const [, tc] of toolCalls) {
             try {
               const args = JSON.parse(tc.argsBuffer) as Record<string, unknown>
-              if (tc.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.done', {
+              if (shouldStreamTool(tc.name)) writeSseEvent(reply, 'tool_call.done', {
                 id: tc.id,
                 name: tc.name,
                 args,
               })
             } catch {
-              if (tc.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.done', {
+              if (shouldStreamTool(tc.name)) writeSseEvent(reply, 'tool_call.done', {
                 id: tc.id,
                 name: tc.name,
                 args: tc.argsBuffer,
@@ -268,7 +271,7 @@ const streamModelTurn = async (
                   name: tc.function.name,
                 }
                 toolCalls.set(idx, existing)
-                if (tc.function.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.start', {
+                if (shouldStreamTool(tc.function.name)) writeSseEvent(reply, 'tool_call.start', {
                   id: tc.id,
                   name: tc.function.name,
                 })
@@ -276,7 +279,7 @@ const streamModelTurn = async (
 
               if (tc.function?.arguments && existing) {
                 existing.argsBuffer += tc.function.arguments
-                if (existing.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.delta', {
+                if (shouldStreamTool(existing.name)) writeSseEvent(reply, 'tool_call.delta', {
                   id: existing.id,
                   args: tc.function.arguments,
                 })

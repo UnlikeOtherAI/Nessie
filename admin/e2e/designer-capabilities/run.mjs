@@ -105,7 +105,7 @@ const main = async () => {
     const calls = await pipeline.prisma.toolCall.findMany({
       where: { runId: grantRun.id }, orderBy: { startedAt: 'asc' },
     })
-    for (const name of ['tool_spec', 'account_connections_list', 'agent_tool_catalog', 'agent_tool_access_inspect', 'agent_tool_access_set', 'agent_update']) {
+    for (const name of ['tool_catalog', 'account_connections_list', 'agent_tool_catalog', 'agent_tool_access_inspect', 'agent_tool_access_set', 'agent_update']) {
       const matches = calls.filter((call) => call.toolName === name)
       assert.equal(matches.length, 1, `${name} ran once without replay`)
       assert.equal(matches[0].success, true, `${name}: ${matches[0].outputPreview}`)
@@ -170,9 +170,9 @@ const main = async () => {
 
     for (const [index, area, request, answer, expectedTools] of [
       [0, 'email', 'ahoj, pripoj mi email prosim', EMAIL_ANSWER,
-        ['tool_spec', 'tool_spec', 'email_account_list', 'email_account_connect']],
+        ['tool_catalog', 'tool_catalog', 'email_account_list', 'email_account_connect']],
       [1, 'communications', 'help me hook up slack pls', SLACK_ANSWER,
-        ['tool_spec', 'tool_spec', 'comms_connect_card']],
+        ['tool_catalog', 'tool_catalog', 'comms_connect_card']],
     ]) {
       phase = area
       const thread = fixture.assistantConversations[index]
@@ -187,7 +187,7 @@ const main = async () => {
       assert.deepEqual(setupCalls.map((call) => call.toolName), expectedTools)
       for (const call of setupCalls) assert.equal(call.success, true, call.outputPreview)
       // Audit previews cap at 1,200 characters; the full guide is tested by the unit suite.
-      assert.ok(setupCalls[0].outputPreview.includes(`"area": "${area}"`))
+      assert.ok(setupCalls[0].outputPreview.includes('"capabilityId":"email-calendar"'))
       assert.doesNotMatch(setupCalls[0].outputPreview, /inputSchema|model_plans/)
       await showReply(page, answer)
       if (area === 'email') {

@@ -65,6 +65,9 @@ test('the Designer names every registry tool, with why an agent cannot simply ha
     { description: 'Run a command.', enabled: true, handlerKind: 'executor', id: 'exec-1', label: 'Run command', metadata: {}, source: 'executor', status: 'active', toolId: 'executor.run' },
     { description: 'Pending.', enabled: true, handlerKind: 'mcp', id: 'mcp-pending', label: 'Pending tool', metadata: {}, source: 'mcp_remote', status: 'pending_review', toolId: 'app:pending' },
     { description: 'Live.', enabled: true, handlerKind: 'mcp', id: 'mcp-live', label: 'Live tool', metadata: {}, source: 'mcp_remote', status: 'active', toolId: 'app:live' },
+    { description: 'Personal explicit.', enabled: true, handlerKind: 'mcp', id: 'mcp-personal',
+      label: 'Personal tool', metadata: { requiresExplicitGrant: true }, source: 'mcp_remote',
+      scopeKey: 'mcp:org-1:user:person-1', status: 'active', toolId: 'app:personal' },
   ]
   const catalogue = await loadAgentToolCatalog({
     toolRegistryEntry: {
@@ -82,8 +85,11 @@ test('the Designer names every registry tool, with why an agent cannot simply ha
   const live = catalogue.togglable.find((entry) => entry.key === 'mcp-live')
   assert.equal(live?.defaultEnabled, true)
   assert.equal(live?.allowMode, false)
+  const personal = catalogue.togglable.find((entry) => entry.key === 'mcp-personal')
+  assert.equal(personal?.defaultEnabled, true)
+  assert.equal(personal?.allowMode, false)
   // Only the live app tool counts as an active connected-app tool.
-  assert.equal(catalogue.connectorCount, 1)
+  assert.equal(catalogue.connectorCount, 2)
   // Every builtin is named somewhere, switched off or not.
   const named = new Set([...catalogue.togglable, ...catalogue.restricted].map((entry) => entry.key))
   for (const tool of BUILTIN_TOOL_DEFINITIONS) assert.ok(named.has(tool.id), tool.id)
