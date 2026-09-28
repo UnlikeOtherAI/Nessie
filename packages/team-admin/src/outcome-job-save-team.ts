@@ -68,14 +68,13 @@ export const saveOutcomeJobTeam = async (
     }
     agents.set(id, agent)
   }
-  // A per-job override must not silently rewrite a borrowed agent's settings
-  // for every other team. The Designer can prepare that permanent change.
+  // A per-job override must not silently rewrite an agent's settings for every
+  // other team or disappear on save. The Designer can prepare that change.
   for (const member of members) {
     const agent = agents.get(member.specialistAgentId)!
-    if (member.lifetime === 'borrowed' && member.routingProfileId
-      && member.routingProfileId !== agent.routingProfileId) {
+    if (member.routingProfileId && member.routingProfileId !== agent.routingProfileId) {
       throw new OutcomeJobError('OUTCOME_JOB_SAVE_PROFILE_REVIEW_REQUIRED',
-        'Ask the Designer to review permanent model settings for the borrowed specialist before saving.', 409)
+        'Ask the Designer to review permanent model settings for this specialist before saving.', 409)
     }
   }
   const savedLeadAgentId = providedLead ? await savedCoordinator(prisma, job) : lead.id
