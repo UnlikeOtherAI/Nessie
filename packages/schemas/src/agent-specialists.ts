@@ -34,6 +34,13 @@ export const AgentSpecialistGraphSchema = z.object({
   canEdit: z.boolean(),
   truncated: z.boolean(),
   rootRunId: z.string().uuid().optional(),
+  assignments: z.array(z.object({
+    invocationId: z.string().uuid(),
+    agentId: z.string().uuid(),
+    coordinatorAgentId: z.string().uuid(),
+    runId: z.string().uuid().nullable(),
+    status: z.string(),
+  }).strict()).default([]),
   jobs: z.array(z.object({
     rootRunId: z.string().uuid(),
     createdAt: z.string().datetime(),
