@@ -83,6 +83,11 @@ import {
 } from './content-tools.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
+import {
+  runOutcomeJobAccessBlockTool, runOutcomeJobApproveTool, runOutcomeJobArtifactTool, runOutcomeJobDesignTool,
+  runOutcomeJobDiscoverTool, runOutcomeJobFinishTool, runOutcomeJobPresentTool,
+  runOutcomeJobProposeTool, runOutcomeJobStartTool,
+} from './outcome-jobs/tools.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
@@ -209,6 +214,24 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
     case 'agent_specialist_status':
       return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
+    case 'outcome_job_start':
+      return wrapTool(inputSummary, () => runOutcomeJobStartTool(context, args))
+    case 'outcome_job_design':
+      return wrapTool(inputSummary, () => runOutcomeJobDesignTool(context, args))
+    case 'outcome_job_discover':
+      return wrapTool(inputSummary, () => runOutcomeJobDiscoverTool(context, args))
+    case 'outcome_job_propose':
+      return wrapTool(inputSummary, () => runOutcomeJobProposeTool(context, args))
+    case 'outcome_job_present':
+      return wrapTool(inputSummary, () => runOutcomeJobPresentTool(context, args))
+    case 'outcome_job_approve':
+      return wrapTool(inputSummary, () => runOutcomeJobApproveTool(context, args))
+    case 'outcome_job_artifact':
+      return wrapTool(inputSummary, () => runOutcomeJobArtifactTool(context, args))
+    case 'outcome_job_access_block':
+      return wrapTool(inputSummary, () => runOutcomeJobAccessBlockTool(context, args))
+    case 'outcome_job_finish':
+      return wrapTool(inputSummary, () => runOutcomeJobFinishTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(

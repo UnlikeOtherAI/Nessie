@@ -70,6 +70,8 @@ export const postAgentCard = async (
      * stored beside the spec and never in it: the spec is what viewers see.
      */
     preparedActions?: PreparedCardActions
+    /** Bind a domain record to the card in the same transaction as its message. */
+    afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
   },
 ): Promise<{ cardId: string; messageId: string }> => {
   const created = await context.prisma.$transaction(async (tx) => {
@@ -107,6 +109,7 @@ export const postAgentCard = async (
       },
       select: { id: true },
     })
+    await input.afterCardCreated?.(tx, card.id)
     await tx.message.update({
       data: {
         metadata: AgentCardMessageMetadataSchema.parse({
