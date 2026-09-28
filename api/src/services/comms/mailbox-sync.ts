@@ -87,6 +87,7 @@ export const syncCommsMailboxEndpoint = async (
         const conversationId = stream.conversations[0]?.conversationId
         if (!conversationId) throw new Error('COMMS_STREAM_WITHOUT_CONVERSATION')
         let added = 0
+        let reconciled = false
         for (const message of remote.messages) {
           const occurredAt = message.receivedAt ? new Date(message.receivedAt) : new Date()
           const kind = message.from?.toLowerCase() === endpoint.address.toLowerCase()
@@ -104,8 +105,27 @@ export const syncCommsMailboxEndpoint = async (
             if (knownOutbound.deliveryState === 'delivery_unknown') {
               await tx.commsMessage.update({
                 where: { id: knownOutbound.id },
-                data: { deliveryState: 'sent' },
+                data: { deliveryState: 'sent', providerMessageId: message.id },
               })
+              if (knownOutbound.replyToMessageId) {
+                const target = await tx.commsMessage.findUnique({
+                  where: { id: knownOutbound.replyToMessageId },
+                  select: { occurredAt: true },
+                })
+                if (target) {
+                  await tx.commsMessage.updateMany({
+                    where: {
+                      conversationId,
+                      streamId: stream.id,
+                      kind: 'inbound',
+                      occurredAt: { lte: target.occurredAt },
+                      repliedAt: null,
+                      noReplyNeededAt: null,
+                    },
+                    data: { repliedAt: new Date() },
+                  })
+                }
+              }
               await tx.commsStream.updateMany({
                 where: { id: stream.id, sendClaimId: knownOutbound.clientRequestId },
                 data: {
@@ -114,6 +134,7 @@ export const syncCommsMailboxEndpoint = async (
                   sendClaimFenceRevision: null,
                 },
               })
+              reconciled = true
             }
             continue
           }
@@ -135,7 +156,7 @@ export const syncCommsMailboxEndpoint = async (
           if (result.count === 0) continue
           added += 1
         }
-        if (added > 0) {
+        if (added > 0 || reconciled) {
           const [oldest, newest, latestExternal, current] = await Promise.all([
             tx.commsMessage.findFirst({
               where: {

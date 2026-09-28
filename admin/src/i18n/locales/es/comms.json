@@ -1,0 +1,146 @@
+{
+  "navigation": {
+    "section": "Comunicación",
+    "inbox": "Bandeja de entrada",
+    "mailboxes": "Buzones",
+    "settings": "Configuración",
+    "customers": "Clientes",
+    "crmSettings": "Fichas de clientes"
+  },
+  "accounts": {
+    "title": "Canales",
+    "loading": "Cargando canales…",
+    "error": "No se pudieron cargar los canales.",
+    "empty": "No hay canales compartidos conectados.",
+    "addMailbox": "Añadir un buzón compartido",
+    "chooseMailbox": "Elegir un buzón",
+    "enrollConsequence": "Al añadir este buzón, el historial de mensajes compartidos será visible para los miembros del equipo. El correo personal seguirá siendo privado.",
+    "enroll": "Añadir buzón",
+    "enrollError": "No se pudo añadir el buzón.",
+    "select": "Selecciona un canal",
+    "access": "Personas con acceso",
+    "grantsError": "No se pudo cargar el acceso.",
+    "grantsLoading": "Cargando acceso…",
+    "roles": {
+      "responder": "Responsable de responder",
+      "manager": "Administrador"
+    },
+    "remove": "Quitar",
+    "addPerson": "Elegir una persona",
+    "grantRole": "Rol",
+    "addAccess": "Añadir acceso",
+    "morePeople": "Más personas",
+    "monitor": "Responsable de la bandeja",
+    "chooseMonitor": "Elegir responsable",
+    "changeError": "No se pudo guardar el cambio.",
+    "activateTitle": "Empezar a enviar desde Nessie",
+    "activateHelp": "Confirma cuándo dejó de enviar el sistema anterior y registra el traspaso. Nessie comprobará la cuenta antes de activarla.",
+    "priorSenderStopped": "El remitente anterior dejó de enviar el",
+    "handoverReference": "Referencia del traspaso",
+    "activate": "Activar envío",
+    "activateError": "No se pudo activar el envío. Comprueba la cuenta, el responsable y el traspaso.",
+    "historyIncomplete": "La sincronización del historial sigue en curso.",
+    "status": {
+      "active": "Activo",
+      "read_only": "Solo lectura",
+      "disconnected": "Desconectado"
+    },
+    "roleFor": "Rol para {{name}}"
+  },
+  "sync": {
+    "action": "Sincronizar",
+    "running": "Sincronizando…",
+    "error": "No se pudo sincronizar esta cuenta."
+  },
+  "views": {
+    "label": "Bandeja de entrada",
+    "mine": "Mías",
+    "unassigned": "Sin asignar",
+    "all": "Todas"
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscar conversaciones",
+    "action": "Buscar"
+  },
+  "filters": {
+    "state": "Estado",
+    "endpoint": "Cuenta",
+    "allStates": "Todos los estados",
+    "allAccounts": "Todas las cuentas"
+  },
+  "states": {
+    "needs_reply": "Necesita respuesta",
+    "waiting_on_customer": "Esperando al cliente",
+    "snoozed": "Pospuesta",
+    "resolved": "Resuelta",
+    "closed_inactivity": "Cerrada por inactividad",
+    "needs_routing": "Necesita asignación"
+  },
+  "queue": {
+    "empty": "No hay conversaciones para esta vista.",
+    "error": "No se pudieron cargar las conversaciones.",
+    "loading": "Cargando conversaciones…",
+    "more": "Más conversaciones",
+    "unknownCustomer": "Cliente desconocido",
+    "accountUnavailable": "Cuenta no disponible",
+    "selectConversation": "Selecciona una conversación"
+  },
+  "reader": {
+    "title": "Conversación",
+    "error": "No se pudo cargar la conversación.",
+    "loading": "Cargando conversación…",
+    "claim": "Tomar",
+    "fromTo": "De {{from}} · Para {{to}}",
+    "closeCustomerDetails": "Cerrar datos del cliente",
+    "customerDetails": "Datos del cliente",
+    "assignee": "Asignado a",
+    "unassigned": "Sin asignar",
+    "state": "Estado",
+    "actionError": "No se pudo guardar el cambio. Actualiza e inténtalo de nuevo.",
+    "noMessages": "Aún no hay mensajes.",
+    "earlierMessages": "Mensajes anteriores",
+    "historyLoading": "Cargando mensajes anteriores…",
+    "historyError": "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.",
+    "internalNote": "Nota interna",
+    "notePrivate": "Visible solo para tu equipo",
+    "notePlaceholder": "Escribe una nota para el equipo",
+    "addNote": "Añadir nota",
+    "composerMode": "Tipo de mensaje",
+    "reply": "Respuesta",
+    "replyAccount": "Cuenta de respuesta",
+    "replyPlaceholder": "Escribe una respuesta al cliente",
+    "noReplyTarget": "No hay un mensaje del cliente al que responder",
+    "sendReply": "Enviar respuesta",
+    "replySent": "Respuesta enviada.",
+    "replyChanged": "La conversación ha cambiado. Revisa el mensaje más reciente antes de volver a enviar.",
+    "replyError": "No se pudo enviar la respuesta. Tu borrador está guardado.",
+    "deliveryUnknown": "La entrega no está confirmada. Revisa el mensaje antes de intentarlo de nuevo.",
+    "threadingUnavailable": "No puedes responder a este mensaje desde Nessie. Revisa el historial de correo de la cuenta.",
+    "noReplyNeeded": "No necesita respuesta",
+    "restoreReplyNeeded": "Restaurar respuesta pendiente",
+    "checkDelivery": "Comprobar entrega",
+    "retryFailed": "Editar e intentar de nuevo",
+    "delivery": {
+      "pending": "Pendiente de envío",
+      "dispatching": "Enviando",
+      "sent": "Enviado",
+      "delivery_unknown": "Entrega sin confirmar",
+      "failed": "Error al enviar"
+    },
+    "resolve": "Resolver"
+  },
+  "messages": {
+    "inbound": "Cliente",
+    "outbound": "Respuesta",
+    "note": "Nota interna",
+    "unknownAuthor": "Remitente desconocido"
+  },
+  "delivery": {
+    "pending": "Pendiente",
+    "dispatching": "Enviando",
+    "sent": "Enviado",
+    "delivery_unknown": "Entrega sin confirmar",
+    "failed": "Fallido"
+  }
+}

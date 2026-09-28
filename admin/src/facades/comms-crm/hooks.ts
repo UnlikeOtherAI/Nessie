@@ -12,21 +12,14 @@ import {
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { commsCrmKeys } from './keys'
 
 export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage, CustomerLinks }
-
-const keys = {
-  authorities: (conversationId: string) => ['comms-crm', 'authorities', conversationId] as const,
-  customers: (teamId: string, query: string, conversationId: string) =>
-    ['comms-crm', 'customers', teamId, query, conversationId] as const,
-  customer: (key: CustomerKey) => ['comms-crm', 'customer', key.provider, key.teamId, key.recordId] as const,
-  links: (conversationId: string) => ['comms-crm', 'links', conversationId] as const,
-}
 
 export const useCustomerAuthorities = (conversationId = '') => {
   const api = useApiClient()
   return useQuery<CustomerAuthorities>({
-    queryKey: keys.authorities(conversationId),
+    queryKey: commsCrmKeys.authorities(conversationId),
     queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get(
       `/api/comms/crm-authorities${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`,
     )),
@@ -36,7 +29,7 @@ export const useCustomerAuthorities = (conversationId = '') => {
 export const useCustomers = (teamId: string, query: string, conversationId = '') => {
   const api = useApiClient()
   return useInfiniteQuery<CustomerPage>({
-    queryKey: keys.customers(teamId, query, conversationId),
+    queryKey: commsCrmKeys.customers(teamId, query, conversationId),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => teamId ? lastPage.nextCursor : null,
     queryFn: async ({ pageParam }) => {
@@ -55,7 +48,7 @@ export const useCustomers = (teamId: string, query: string, conversationId = '')
 export const useCustomer = (key: CustomerKey | null) => {
   const api = useApiClient()
   return useQuery<CustomerSummary>({
-    queryKey: key ? keys.customer(key) : ['comms-crm', 'customer', 'none'],
+    queryKey: key ? commsCrmKeys.customer(key) : commsCrmKeys.customerPlaceholder,
     queryFn: async () => CommsCustomerSummarySchema.parse(await api.get(
       `/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
     )),
@@ -66,7 +59,7 @@ export const useCustomer = (key: CustomerKey | null) => {
 export const useCustomerLinks = (conversationId: string | null) => {
   const api = useApiClient()
   return useQuery<CustomerLinks>({
-    queryKey: keys.links(conversationId ?? 'none'),
+    queryKey: commsCrmKeys.links(conversationId ?? 'none'),
     queryFn: async () => CommsCustomerLinksSchema.parse(await api.get(
       `/api/comms/conversations/${conversationId}/customer-links`,
     )),
@@ -80,7 +73,7 @@ export const useCreateCustomer = () => {
   return useMutation({
     mutationFn: (body: { teamId: string; displayName: string; email?: string }) =>
       api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['comms-crm', 'customers'] }) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.customersRoot }) },
   })
 }
 
@@ -90,7 +83,7 @@ export const useLinkCustomer = (conversationId: string) => {
   return useMutation({
     mutationFn: (key: CustomerKey) =>
       api.post(`/api/comms/conversations/${conversationId}/customer-links`, { key }),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: keys.links(conversationId) }) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.links(conversationId) }) },
   })
 }
 
@@ -100,7 +93,7 @@ export const useSelectCustomerAuthority = () => {
   return useMutation({
     mutationFn: (input: { teamId: string; body: Record<string, unknown> }) =>
       api.put(`/api/comms/crm-authorities/${input.teamId}`, input.body),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['comms-crm', 'authorities'] }) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
   })
 }
 
@@ -117,6 +110,6 @@ export const useStartDeepCrmConnection = () => {
       )
       return start.authorizationUrl
     },
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['comms-crm', 'authorities'] }) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
   })
 }

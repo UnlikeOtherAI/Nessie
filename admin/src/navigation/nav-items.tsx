@@ -25,6 +25,7 @@ export const matchesSettingsRoute = (pathname: string): boolean =>
 
 export type NavSectionId =
   | 'channels'
+  | 'comms'
   | 'projects'
   | 'knowledge'
   | 'admin'
@@ -67,6 +68,13 @@ const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  </svg>
+);
+
+const CommsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
+  <svg className={className} {...svgProps}>
+    <path d="M4 5h16v11H9l-5 4V5z" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M8 9h8M8 12h5" strokeLinecap="round" />
   </svg>
 );
 
@@ -118,6 +126,14 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/channels',
     isActive: (pathname) => pathname.startsWith('/channels'),
     icon: ChannelsIcon,
+  },
+  {
+    id: 'comms',
+    label: 'Comms',
+    to: '/comms',
+    isActive: (pathname) => pathname.startsWith('/comms') || pathname.startsWith('/mail'),
+    icon: CommsIcon,
+    showInMobileTab: false,
   },
   {
     id: 'projects',
