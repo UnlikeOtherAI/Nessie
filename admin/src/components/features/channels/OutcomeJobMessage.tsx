@@ -59,7 +59,8 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
     budget.maxTokens === undefined ? null : t('outcome.budgetTokens', { count: budget.maxTokens }),
     budget.maxToolCalls === undefined ? null : t('outcome.budgetCalls', { count: budget.maxToolCalls }),
   ].filter((part): part is string => part !== null) : []
-  const waitingAccess = job?.accessBlocks.filter((block) => block.status === 'waiting') ?? []
+  const waitingAccess = job?.accessBlocks.filter((block) =>
+    block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
   return <QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
       {() => job ? <div className="grid gap-3 text-sm">
         <header className="flex flex-wrap items-start justify-between gap-2">
