@@ -97,6 +97,28 @@
     "notePrivate": "Nur für Ihr Team sichtbar",
     "notePlaceholder": "Notiz für das Team schreiben",
     "addNote": "Notiz hinzufügen",
+    "composerMode": "Nachrichtentyp",
+    "reply": "Antwort",
+    "replyAccount": "Antwortkonto",
+    "replyPlaceholder": "Antwort an den Kunden schreiben",
+    "noReplyTarget": "Keine Kundennachricht zum Beantworten vorhanden",
+    "sendReply": "Antwort senden",
+    "replySent": "Antwort gesendet.",
+    "replyChanged": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht, bevor Sie erneut senden.",
+    "replyError": "Die Antwort konnte nicht gesendet werden. Ihr Entwurf ist gespeichert.",
+    "deliveryUnknown": "Die Zustellung ist nicht bestätigt. Prüfen Sie die Nachricht vor einem erneuten Versuch.",
+    "threadingUnavailable": "Diese Nachricht kann nicht aus Nessie beantwortet werden. Prüfen Sie den E-Mail-Verlauf des Kontos.",
+    "noReplyNeeded": "Keine Antwort nötig",
+    "restoreReplyNeeded": "Antwortbedarf wiederherstellen",
+    "checkDelivery": "Zustellung prüfen",
+    "retryFailed": "Bearbeiten und erneut versuchen",
+    "delivery": {
+      "pending": "Warten auf Versand",
+      "dispatching": "Wird gesendet",
+      "sent": "Gesendet",
+      "delivery_unknown": "Zustellung unbestätigt",
+      "failed": "Senden fehlgeschlagen"
+    },
     "resolve": "Lösen"
   },
   "messages": {

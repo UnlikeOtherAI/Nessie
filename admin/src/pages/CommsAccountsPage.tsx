@@ -217,7 +217,6 @@ const AccountDetail = ({ id }: { id: string }) => {
   const { t } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
   const sync = useSyncCommsEndpoint()
-  const grants = useCommsGrants(id)
   const endpoint = endpoints.data?.endpoints.find((item) => item.id === id)
   if (endpoints.isLoading) return <p className="p-4 text-sm text-[color:var(--tx3)]">{t('accounts.loading')}</p>
   if (endpoints.isError || !endpoint) return <p className="p-4 text-sm text-[color:var(--danger-text)]">{t('accounts.error')}</p>
@@ -237,8 +236,8 @@ const AccountDetail = ({ id }: { id: string }) => {
       ) : null}
       {sync.isError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}
-      <AccountGrants endpointId={id} />
-      {endpoint.status === 'read_only' && grants.data?.canManage ? <ActivationForm endpointId={id} /> : null}
+      {endpoint.canManage ? <AccountGrants endpointId={id} /> : null}
+      {endpoint.status === 'read_only' && endpoint.canManage ? <ActivationForm endpointId={id} /> : null}
     </section>
   )
 }

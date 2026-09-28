@@ -97,6 +97,28 @@
     "notePrivate": "Visible solo para tu equipo",
     "notePlaceholder": "Escribe una nota para el equipo",
     "addNote": "Añadir nota",
+    "composerMode": "Tipo de mensaje",
+    "reply": "Respuesta",
+    "replyAccount": "Cuenta de respuesta",
+    "replyPlaceholder": "Escribe una respuesta al cliente",
+    "noReplyTarget": "No hay un mensaje del cliente al que responder",
+    "sendReply": "Enviar respuesta",
+    "replySent": "Respuesta enviada.",
+    "replyChanged": "La conversación ha cambiado. Revisa el mensaje más reciente antes de volver a enviar.",
+    "replyError": "No se pudo enviar la respuesta. Tu borrador está guardado.",
+    "deliveryUnknown": "La entrega no está confirmada. Revisa el mensaje antes de intentarlo de nuevo.",
+    "threadingUnavailable": "No puedes responder a este mensaje desde Nessie. Revisa el historial de correo de la cuenta.",
+    "noReplyNeeded": "No necesita respuesta",
+    "restoreReplyNeeded": "Restaurar respuesta pendiente",
+    "checkDelivery": "Comprobar entrega",
+    "retryFailed": "Editar e intentar de nuevo",
+    "delivery": {
+      "pending": "Pendiente de envío",
+      "dispatching": "Enviando",
+      "sent": "Enviado",
+      "delivery_unknown": "Entrega sin confirmar",
+      "failed": "Error al enviar"
+    },
     "resolve": "Resolver"
   },
   "messages": {

@@ -97,6 +97,28 @@
     "notePrivate": "Visible to your team only",
     "notePlaceholder": "Write a note for your team",
     "addNote": "Add note",
+    "composerMode": "Message type",
+    "reply": "Reply",
+    "replyAccount": "Reply account",
+    "replyPlaceholder": "Write a reply to the customer",
+    "noReplyTarget": "No customer message to reply to",
+    "sendReply": "Send reply",
+    "replySent": "Reply sent.",
+    "replyChanged": "The conversation changed. Review the latest message before sending again.",
+    "replyError": "Reply could not be sent. Your draft is saved.",
+    "deliveryUnknown": "Delivery is unconfirmed. Check the message before trying again.",
+    "threadingUnavailable": "This message cannot be replied to from Nessie. Check the account's mail history.",
+    "noReplyNeeded": "No reply needed",
+    "restoreReplyNeeded": "Restore reply needed",
+    "checkDelivery": "Check delivery",
+    "retryFailed": "Edit and try again",
+    "delivery": {
+      "pending": "Waiting to send",
+      "dispatching": "Sending",
+      "sent": "Sent",
+      "delivery_unknown": "Delivery unconfirmed",
+      "failed": "Send failed"
+    },
     "resolve": "Resolve"
   },
   "messages": {

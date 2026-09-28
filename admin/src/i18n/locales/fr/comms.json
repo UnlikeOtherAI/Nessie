@@ -97,6 +97,28 @@
     "notePrivate": "Visible uniquement par votre équipe",
     "notePlaceholder": "Rédiger une note pour l’équipe",
     "addNote": "Ajouter la note",
+    "composerMode": "Type de message",
+    "reply": "Réponse",
+    "replyAccount": "Compte de réponse",
+    "replyPlaceholder": "Écrire une réponse au client",
+    "noReplyTarget": "Aucun message client auquel répondre",
+    "sendReply": "Envoyer la réponse",
+    "replySent": "Réponse envoyée.",
+    "replyChanged": "La conversation a changé. Vérifiez le dernier message avant de renvoyer.",
+    "replyError": "La réponse n'a pas pu être envoyée. Votre brouillon est enregistré.",
+    "deliveryUnknown": "La livraison n'est pas confirmée. Vérifiez le message avant de réessayer.",
+    "threadingUnavailable": "Impossible de répondre à ce message depuis Nessie. Vérifiez l'historique du compte de messagerie.",
+    "noReplyNeeded": "Aucune réponse nécessaire",
+    "restoreReplyNeeded": "Rétablir la réponse nécessaire",
+    "checkDelivery": "Vérifier la livraison",
+    "retryFailed": "Modifier et réessayer",
+    "delivery": {
+      "pending": "En attente d'envoi",
+      "dispatching": "En cours d'envoi",
+      "sent": "Envoyé",
+      "delivery_unknown": "Livraison non confirmée",
+      "failed": "Échec de l'envoi"
+    },
     "resolve": "Résoudre"
   },
   "messages": {

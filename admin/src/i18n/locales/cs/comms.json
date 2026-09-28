@@ -97,6 +97,28 @@
     "notePrivate": "Viditelné pouze pro váš tým",
     "notePlaceholder": "Napište poznámku pro tým",
     "addNote": "Přidat poznámku",
+    "composerMode": "Typ zprávy",
+    "reply": "Odpověď",
+    "replyAccount": "Účet pro odpověď",
+    "replyPlaceholder": "Napište odpověď zákazníkovi",
+    "noReplyTarget": "Není k dispozici zpráva zákazníka, na kterou lze odpovědět",
+    "sendReply": "Odeslat odpověď",
+    "replySent": "Odpověď byla odeslána.",
+    "replyChanged": "Konverzace se změnila. Před dalším odesláním zkontrolujte poslední zprávu.",
+    "replyError": "Odpověď se nepodařilo odeslat. Koncept je uložen.",
+    "deliveryUnknown": "Doručení není potvrzeno. Před dalším pokusem zkontrolujte zprávu.",
+    "threadingUnavailable": "Na tuto zprávu nelze odpovědět z Nessie. Zkontrolujte historii pošty účtu.",
+    "noReplyNeeded": "Odpověď není potřeba",
+    "restoreReplyNeeded": "Obnovit potřebu odpovědi",
+    "checkDelivery": "Zkontrolovat doručení",
+    "retryFailed": "Upravit a zkusit znovu",
+    "delivery": {
+      "pending": "Čeká na odeslání",
+      "dispatching": "Odesílá se",
+      "sent": "Odesláno",
+      "delivery_unknown": "Doručení nepotvrzeno",
+      "failed": "Odeslání selhalo"
+    },
     "resolve": "Vyřešit"
   },
   "messages": {
