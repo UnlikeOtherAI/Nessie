@@ -50,7 +50,9 @@ export const registerCustomerCommsConversationRoutes = (
     if (!actor) return reply
     const query = parseInput(CommsConversationListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const cursor = query.cursor ? decodeCommsConversationCursor(query.cursor, query.sort) : null
+    // parseInput types the schema's input side; its default has applied.
+    const sort = query.sort ?? 'waiting'
+    const cursor = query.cursor ? decodeCommsConversationCursor(query.cursor, sort) : null
     if (query.cursor && !cursor) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid conversation cursor')
     }
@@ -62,7 +64,7 @@ export const registerCustomerCommsConversationRoutes = (
       include: { streams: { include: { stream: { include: {
         endpoint: { select: { provider: true } },
       } } } } },
-      orderBy: commsConversationOrder(query.sort),
+      orderBy: commsConversationOrder(sort),
       take: 51,
     })
 
@@ -83,7 +85,7 @@ export const registerCustomerCommsConversationRoutes = (
         latestMessages.get(row.id) ?? null,
       )),
       ...(rows.length > 50 && last
-        ? { nextCursor: encodeCommsConversationCursor(query.sort, last) } : {}),
+        ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}),
     }))
   })
 

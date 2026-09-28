@@ -156,7 +156,8 @@
     "waitingFor": "wartet seit {{wait}}",
     "more": "Weitere Aktionen",
     "copyLink": "Link kopieren",
-    "linkCopied": "Link kopiert"
+    "linkCopied": "Link kopiert",
+    "assigneeButton": "Zuständig: {{name}}"
   },
   "messages": {
     "inbound": "Kunde",

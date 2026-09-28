@@ -68,7 +68,7 @@ export const CommsAssigneePicker = ({ conversation, onAction }: {
   const busy = mutation.claim.isPending || mutation.update.isPending
   if (items.length === 0) {
     return (
-      <span className="comms-compact-button pointer-events-none min-w-0" title={t('reader.assignedTo', { name })}>
+      <span className="comms-compact-button pointer-events-none min-w-0" title={t('reader.assigneeButton', { name })}>
         {face}
         <span className="comms-assignee-name truncate">{name}</span>
       </span>
@@ -79,12 +79,12 @@ export const CommsAssigneePicker = ({ conversation, onAction }: {
       <button
         aria-expanded={menu.anchor !== null}
         aria-haspopup="menu"
-        aria-label={t('reader.assignedTo', { name })}
+        aria-label={t('reader.assigneeButton', { name })}
         className="comms-compact-button min-w-0"
         disabled={busy}
         onClick={(event) => menu.openFor(event.currentTarget)}
         ref={button}
-        title={t('reader.assignedTo', { name })}
+        title={t('reader.assigneeButton', { name })}
         type="button"
       >
         {face}

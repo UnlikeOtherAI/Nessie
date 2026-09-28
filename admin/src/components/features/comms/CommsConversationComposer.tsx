@@ -242,6 +242,7 @@ export const CommsConversationComposer = ({
           {canNote && canReply ? (
             <TabBar
               ariaLabel={t('reader.composerMode')}
+              collapse="never"
               items={[{ label: t('reader.reply'), value: 'reply' }, { label: t('reader.internalNote'), value: 'note' }]}
               onChange={(next) => { closePicker(); setMode(next) }}
               size="sm"

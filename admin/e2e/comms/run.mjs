@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
+import { walkInboxLayout } from './inbox-layout.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
@@ -77,25 +78,34 @@ const run = async () => {
       'Clients global doorway is missing')
     await shot(page, 'inbox-desktop')
     assert(await page.getByRole('link', { name: 'Mailboxes' }).count() > 0, 'Mailboxes doorway is missing')
-    await page.locator('a[href^="/comms/conversations/"]').first().click()
-    await page.getByRole('button', { name: 'Claim' }).click()
-    await page.getByText('Alex Example').first().waitFor()
+    await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
+    await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
+    await page.getByRole('menuitem', { name: 'Assign to me' }).click()
+    await page.getByRole('button', { name: 'Assignee: Alex Example' }).waitFor()
     await page.getByRole('button', { name: 'Earlier messages' }).click()
     await page.getByText('First contact on Friday.').waitFor()
-    await page.getByRole('button', { name: 'No reply needed' }).click()
-    await page.getByRole('button', { name: 'Restore reply needed' }).waitFor()
-    await page.getByRole('button', { name: 'Restore reply needed' }).click()
+    const latestCustomer = page.locator('.comms-message', { hasText: 'Please check' })
+    await latestCustomer.hover()
+    await latestCustomer.getByRole('button', { name: 'Message actions' }).click()
+    await page.getByRole('menuitem', { name: 'No reply needed' }).click()
+    await latestCustomer.getByText('No reply needed').waitFor()
+    await latestCustomer.hover()
+    await latestCustomer.getByRole('button', { name: 'Message actions' }).click()
+    await page.getByRole('menuitem', { name: 'Needs a reply' }).click()
+    await page.getByRole('button', { name: 'Resolve', exact: true }).waitFor()
     await page.getByRole('tab', { name: 'Internal note' }).click()
     await page.getByRole('textbox', { name: 'Internal note' }).fill('Ask Maya for the launch date.')
     await page.getByRole('button', { name: 'Add note' }).click()
     await page.getByText('Ask Maya for the launch date.').waitFor()
     await page.getByRole('tab', { name: 'Reply' }).click()
     await page.getByRole('textbox', { name: 'Reply' }).fill('Thanks, Casey. We are checking the launch date.')
-    await page.getByRole('button', { name: 'Send reply' }).click()
+    await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Reply sent.').waitFor()
     await shot(page, 'conversation-desktop')
-    await page.getByRole('link', { name: 'Customer details' }).click()
+    await page.getByRole('button', { name: 'Customer details' }).click()
     await page.getByText('No customer linked').first().waitFor()
+    assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
+      'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
     await page.getByRole('link', { name: 'Contacts', exact: true }).click()
     await page.waitForURL('**/comms/customers')
@@ -270,12 +280,12 @@ const run = async () => {
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
-    await phone.page.locator('a[href^="/comms/conversations/"]').first().click()
+    await phone.page.locator(`a[href^="/comms/conversations/${phoneFixture.ids.conversation}"]`).first().click()
     await phone.page.getByRole('textbox', { name: 'Reply' }).fill('Phone draft stays with this conversation.')
     await shot(phone.page, 'conversation-phone-320')
     const overflow = await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     assert(!overflow, '320px conversation overflows horizontally')
-    await phone.page.getByRole('link', { name: 'Customer details' }).click()
+    await phone.page.getByRole('button', { name: 'Customer details' }).click()
     await shot(phone.page, 'customer-context-phone-320')
     await phone.page.goBack()
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
@@ -305,7 +315,7 @@ const run = async () => {
       assert(await tablet.page.getByText('Select a conversation').count() === 0,
         `${width}px tablet leaves a clipped empty reader beside the queue`)
       await shot(tablet.page, `inbox-android-tablet-${width}`)
-      await tablet.page.locator('a[href^="/comms/conversations/"]').first().click()
+      await tablet.page.locator(`a[href^="/comms/conversations/${tabletFixture.ids.conversation}"]`).first().click()
       const reply = tablet.page.getByRole('textbox', { name: 'Reply' })
       await reply.fill(`Tablet ${width} draft stays with this conversation.`)
       const readerWidth = await reply.evaluate((element) => element.closest('section')?.getBoundingClientRect().width ?? 0)
@@ -328,7 +338,7 @@ const run = async () => {
         composerBounds.buttonContentWidth <= composerBounds.buttonWidth,
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
-      await tablet.page.getByRole('link', { name: 'Customer details' }).click()
+      await tablet.page.getByRole('button', { name: 'Customer details' }).click()
       await tablet.page.getByText('No customer linked').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
@@ -417,6 +427,8 @@ const run = async () => {
       .some((message) => message.back?.label === 'Back to Clients'))
     await shot(ios.page, 'inbox-iphone-app')
     await ios.context.close()
+
+    await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
