@@ -181,6 +181,24 @@ a phone cannot become multi-column by rotating. The shell frame carries
 `navigation === 'single'`; no page reads a breakpoint to decide its
 container. Pinned by `admin/test/navigation-layout.test.ts`.
 
+The shell's `split` decision does not require every page to fit two content
+columns beside its pinned section menu. `useOptionalColumnFit` measures the
+actual allocation left for a page's optional list and reader, then keeps the
+list beside the reader only when both remain readable. An agent DM uses it for
+its conversations column; Clients Inbox uses it for its queue. On a narrower
+portrait tablet, the Inbox route fills the allocation with the queue and a
+conversation route fills it with the reader. The reader's visible Back control
+calls the same route-back decision as the rest of navigation, retaining URL
+filters and conversation drafts. This changes content composition, never the
+native form-factor layout or the shell's section menu.
+The customer context joins the columns only when that same measured allocation
+fits queue, reader and context together; otherwise it overlays the readable
+reader, or takes the full content width on a narrow nested route. The page keeps
+measuring while that nested route is open, so rotating the tablet restores the
+appropriate composition. On a cold Clients conversation or customer-context
+link, route Back carries only the parent surface's declared linkable Inbox
+filters; when a real parent entry exists, the shared ledger pops to it exactly.
+
 For an explicitly identified native iPad, the tablet lane uses the available
 width (at least 600px), never the current height. The iOS wrapper shortens its
 WebView when a keyboard opens or moves; that must not switch navigation trees,
