@@ -470,7 +470,7 @@ export default [
       'packages/runtime/src/inference/connectors/codex.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
       'packages/runtime/src/inference/connectors/kimi.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
       'packages/client-core/src/pkce.ts', // (b) desktop/mobile shell → our own API's authorize-url endpoint.
-      'packages/client-core/src/auth-session.ts', // (b) desktop/mobile shell session calls → our own configured API base URL.
+      'packages/client-core/src/auth-session-api.ts', // (b) desktop/mobile shell session calls → our own configured API base URL.
       'packages/client-core/src/api-client.ts', // (b) desktop/mobile shell → our own configured API base URL.
       'packages/mcp-manage/src/mcp-security.ts', // (a) defines pinnedMcpFetch (`typeof fetch` shape wrapping safeFetch) — transport implementation.
       'packages/mcp-manage/src/mcp-oauth-secret-store.ts', // (c) `fetchImpl: typeof fetch` DI parameter types; callers pass the pinned fetch.

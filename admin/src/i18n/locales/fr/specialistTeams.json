@@ -61,5 +61,29 @@
     "failed": "Échec",
     "cancelled": "Annulé"
   },
-  "assignment": "Mission {{number}}"
+  "assignment": "Mission {{number}}",
+  "operating": {
+    "title": "Plan de fonctionnement proposé",
+    "legend": "Une proposition, pas une connexion active. Les flèches indiquent la délégation, le flux de données ou le déclenchement ; le statut précise ce qui reste à vérifier ou à configurer.",
+    "accessibleList": "Lire le plan, les éléments vérifiés et les étapes de configuration",
+    "scroll": "Plan de fonctionnement ; faites défiler pour explorer",
+    "node": {
+      "agent": "Agent",
+      "internal": "Système interne",
+      "external": "Système externe",
+      "trigger": "Déclencheur"
+    },
+    "status": {
+      "ready": "Prêt",
+      "needs_setup": "À configurer",
+      "unverified": "Non vérifié"
+    },
+    "edge": {
+      "delegation": "Délègue",
+      "read": "Lit",
+      "write": "Écrit",
+      "sync": "Synchronise",
+      "trigger": "Active"
+    }
+  }
 }

@@ -372,6 +372,7 @@ export const registerAuthCoreRoutes = (
 
   registerAuthLogoutRoute(app, {
     authSecret,
+    cookieMode: config.mode,
     getAuthorizationToken,
     // DELETE /api/auth/session is body-less, so no preflight stands between a
     // cross-site page and a forced logout across every device sharing the

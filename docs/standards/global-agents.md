@@ -529,7 +529,14 @@ they are standing in, and a DM still holding unread messages. Agent DMs keep the
 plain "has a message" rule — `ChannelRecord.lastMessageAt` is the default
 thread's only, so an agent DM busy with conversations reads as silent and would
 age out while in daily use (`docs/plans/2026-09-08-agent-conversations.md` →
-Later). Starring is unaffected —
+Later). **The viewer's own DM is the one exception: always listed, directly
+below the Personal Assistant — first in the section when the PA is starred —
+and marked "you"** — before its first message and however long it has been
+quiet, because it is where a person keeps notes to themselves and nobody else's
+activity ever surfaces it. Starring themselves moves the row to Starred like
+anyone else's. Selecting it before it exists provisions it through the same
+`POST /api/dm/:userId`, with the viewer's own id (`SidebarPersonRow`, shared
+with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
 explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: one

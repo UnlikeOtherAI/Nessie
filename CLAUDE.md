@@ -29,6 +29,8 @@ For real-provider testing before deployment, follow
 
 Designed specialist teams, their Designer tools, temporary workers and shared
 chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
+The Designer's `agent_design_discover` read, system discovery and diagram review
+cards follow [operating proposals](docs/standards/agent-design-proposals.md).
 
 Agent response length is prompt-guided rather than application-capped; follow
 the run-budget standard linked from `AGENTS.md` for provider protocol limits.

@@ -52,5 +52,15 @@
     "unreadNewsArticles": "Nepřečtené novinky: {{count}}",
     "alerts": "Upozornění",
     "unreadAlerts": "{{count}} nepřečtených upozornění"
+  },
+  "accounts": {
+    "add": "Přidat další účet",
+    "addLimit": "Chcete-li přidat další účet, odhlaste se z některého účtu na tomto zařízení.",
+    "addFailedTitle": "Přihlášení se nepodařilo otevřít",
+    "addFailedBody": "Nic se nezměnilo. Zkuste účet přidat znovu.",
+    "switchTo": "Přepnout na {{email}}",
+    "switchFailedTitle": "Účet se nepodařilo přepnout",
+    "switchFailedBody": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu pomocí +.",
+    "signOutOf": "Odhlásit {{email}}"
   }
 }

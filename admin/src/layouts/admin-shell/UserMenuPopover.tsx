@@ -4,9 +4,12 @@ import { Bell, Bug, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
-import { UserAvatar } from '../../components/shared/UserAvatar'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
+import { useSignedInAccounts } from '../../facades/auth/accounts'
+import { otherSignedInAccounts } from '../../lib/signed-in-accounts'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
+import { AccountsSection } from './user-menu/AccountsSection'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
 import { LANGUAGES } from '../../i18n/languages'
@@ -33,8 +36,10 @@ type UserMenuPopoverProps = {
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · Alerts · News · Your settings · Send feedback · Debug
-// · Sign out. Paired computers live under Your settings › Your computers.
+// Accounts · Availability · Status · Alerts · News · Your settings · Send
+// feedback · Debug · Sign out. Paired computers live under Your settings › Your
+// computers. The accounts section is the person, the "+" that signs another
+// account in beside them, and every other account signed in on this device.
 //
 // Alerts is here because this menu is the one control every shell opens — the
 // desktop rail and top bar, a phone browser's header, and the iPhone, iPad and
@@ -58,6 +63,11 @@ export const UserMenuPopover = ({
   const { language, setLanguage } = useLocalization()
   const { t } = useTranslation('accountMenu')
   const { t: tCommon } = useTranslation('common')
+  const { me } = useAuthSession()
+  // Signing out of one of several accounts continues as the next one, so the
+  // row says which account it ends.
+  const signsOutOfOne = otherSignedInAccounts(useSignedInAccounts({ enabled: open }).data, me)
+    .length > 0
 
   return (
     <Popover
@@ -69,26 +79,7 @@ export const UserMenuPopover = ({
       placement={placement === 'topbar' ? 'bottom-end' : 'right'}
       role="menu"
     >
-      <div className="flex items-center gap-2.5 px-2.5 py-2">
-        <UserAvatar
-          avatarAttachmentId={user.avatarAttachmentId}
-          avatarUrl={user.avatarUrl}
-          displayName={user.displayName}
-          focusPresence={focusModeEnabled}
-          ringColor="var(--panel)"
-          showPresence
-          showStatus
-          size={32}
-          token={token}
-          userId={user.id}
-        />
-        <div className="min-w-0">
-          <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]">
-            {user.displayName}
-          </div>
-          <div className="truncate text-[11px] text-[color:var(--tx3)]">{user.email}</div>
-        </div>
-      </div>
+      <AccountsSection onClose={onClose} open={open} token={token} user={user} />
 
       <div className="admin-account-menu-divider" />
 
@@ -166,7 +157,11 @@ export const UserMenuPopover = ({
         type="button"
       >
         <LogOut aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.signOut')}</span>
+        <span className="min-w-0 truncate">
+          {signsOutOfOne
+            ? t('accounts.signOutOf', { email: user.email })
+            : t('overhaul.signOut')}
+        </span>
       </button>
     </Popover>
   )

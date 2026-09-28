@@ -102,6 +102,7 @@ export const resolvePeopleDirectory = (
       label: me.user.displayName,
       avatarUrl: currentUser?.avatarUrl ?? me.user.avatarUrl ?? null,
       avatarAttachmentId: currentUser?.avatarAttachmentId ?? me.user.avatarAttachmentId ?? null,
+      isViewer: true,
     },
     ...users
       .filter((user) => user.id !== me.user.id)
@@ -123,13 +124,25 @@ export const resolvePeopleDirectory = (
   }))
 }
 
+/**
+ * The people rows of Direct messages. The viewer's own DM is the one
+ * exception to "conversations, not a directory": it is always listed, first
+ * among the people (the section draws it directly below the Personal
+ * Assistant), even before its first message and however long it has been
+ * quiet —
+ * it is where a person keeps notes to themselves, and nobody else's activity
+ * ever surfaces it. Selecting the row provisions the channel if it does not
+ * exist yet (`POST /api/dm/:userId` with the viewer's own id).
+ */
 export const resolvePeopleWithConversations = (
   peopleDirectory: SidebarPerson[],
   channels: ChannelRecord[],
   currentChannelId?: string,
   now?: number,
-): SidebarPerson[] =>
-  peopleDirectory.filter((person) => {
+): SidebarPerson[] => [
+  ...peopleDirectory.filter((person) => person.isViewer),
+  ...peopleDirectory.filter((person) => {
+    if (person.isViewer) return false
     const channel = person.dmChannelId
       ? channels.find((candidate) => candidate.id === person.dmChannelId)
       : undefined
@@ -137,7 +150,8 @@ export const resolvePeopleWithConversations = (
       ...(currentChannelId === undefined ? {} : { currentChannelId }),
       ...(now === undefined ? {} : { now }),
     }))
-  })
+  }),
+]
 
 type ResolveAgentDmsInput = {
   agents: AgentRecord[]

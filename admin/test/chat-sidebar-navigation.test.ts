@@ -177,6 +177,19 @@ test('a starred direct-message entry is removed from its original sidebar locati
   assert.match(source, /starredUserIds\.has\(person\.id\)/)
 })
 
+test("the viewer's own DM sits directly below the Personal Assistant", () => {
+  const source = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
+  const assistant = source.lastIndexOf('<PersonalAssistantSidebarEntry')
+  const viewer = source.indexOf('renderPersonRow(viewer)')
+  const productAssistants = source.indexOf('sidebarProductAssistants.map(')
+
+  // A starred PA renders nothing here, which leaves the viewer first; a
+  // starred viewer is skipped by `renderPersonRow` like any starred person.
+  assert.ok(assistant > 0 && assistant < viewer, 'the viewer follows the Personal Assistant')
+  assert.ok(viewer < productAssistants, 'and precedes every other Direct-messages row')
+  assert.equal(source.split('renderPersonRow(viewer)').length, 2, 'the viewer is drawn once')
+})
+
 test('group participant labels compact in every sidebar location without consuming the row click', () => {
   const sidebar = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
   const channels = readSource('../src/layouts/admin-shell/SidebarChannelsSection.tsx')

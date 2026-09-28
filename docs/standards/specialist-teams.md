@@ -3,6 +3,10 @@
 The owning surface is **Agent → Sub-agents**. The Agent Designer's conversation
 is the other editing doorway and can post the same saved team diagram. A node
 opens that ordinary agent; a selected job exposes its actual branches and Stop.
+Before setup, the Designer discovers the surrounding systems and presents an
+expandable operating-plan thumbnail in its review card. Discovery, readiness,
+system connections and applying the reviewed plan follow
+[Agent Designer operating proposals](agent-design-proposals.md).
 
 ## Two kinds of delegation
 
@@ -130,7 +134,11 @@ Status and edit rights are live. Hidden agents must not leak through Mermaid
 source or alternate text. Graphs are bounded at 80 nodes and 160 edges and say
 when truncated.
 
-Model-authored Mermaid is a **Proposed** draft. The renderer accepts a bounded
+The Designer's proposal card uses a structured `diagram` block for the planned
+agents, internal/external systems, directional flows and triggers. It reuses
+the shared renderer, labels readiness with evidence and is never a saved team.
+Model-authored Mermaid, including the form preview, is a **Proposed** draft.
+The renderer accepts a bounded
 flowchart vocabulary, regenerates safe identifiers and escapes labels. It
 disallows HTML, scripts, external resources and supplied navigation callbacks.
 Malformed or incomplete streaming input has a stable fallback. Expansion uses

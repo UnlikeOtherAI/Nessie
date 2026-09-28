@@ -98,16 +98,21 @@ test('imported bearer sessions stay nonrenewable and never register native push'
   const authProvider = readSource('../src/providers/AuthSessionProvider.tsx')
   const nativeBridge = readSource('../src/bridges/NativeShellBridge.tsx')
   const renewal = readSource('../src/providers/useAccessTokenRenewal.ts')
-  // The re-scoping refusal lives with the team switches it guards.
+  // The re-scoping refusal lives with the team switches it guards, and the
+  // logout that never revokes an imported bearer with the other sign-out paths.
   const teamRecovery = readSource('../src/providers/useTeamSessionRecovery.ts')
+  const logout = readSource('../src/providers/useSessionLogout.ts')
 
   assert.match(authProvider, /sessionMutations\.run\(/)
   assert.match(authProvider, /resolveImportedSession\(accessToken, authApi\.fetchSession\)/)
   assert.match(authProvider, /storeToken\(payload\.token, imported \? 'imported' : 'renewable'\)/)
   assert.match(authProvider, /resolveSessionRefreshAction\(/)
   assert.match(authProvider, /importedMutationsInFlightRef\.current > 0/)
-  assert.match(authProvider, /performTerminalSessionLogout\(/)
-  assert.match(authProvider, /ending\.mode === 'imported'/)
+  assert.match(logout, /performTerminalSessionLogout\(/)
+  assert.match(logout, /ending\.mode === 'imported'/)
+  // A pasted dump owns no sign-in: continuing as another account neither
+  // marks it signed out nor revokes anything for it.
+  assert.match(logout, /if \(initiating\.mode !== 'imported'\) rememberSignedOutSlot\(endingSlot\)/)
   assert.match(teamRecovery, /importedSessionScopeMessage\(\)/)
   assert.match(renewal, /getAccessTokenExpiresAtMs\(token\)/)
   assert.match(

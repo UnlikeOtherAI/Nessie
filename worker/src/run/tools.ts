@@ -9,13 +9,7 @@ import {
   runAttachmentListTool,
   runAttachmentReadTool,
   runAttachmentUploadTool,
-  runAgentAvatarGenerateTool, runAgentAvatarUpdateTool, runAgentBindChannelTool,
-  runAgentConversationStartTool, runAgentConversationsListTool, runAgentCreateTool,
-  runAgentDeepWaterAccessSetTool, runAgentListTool, runAgentReadTool,
-  runAgentToolAccessInspectTool, runAgentToolAccessSetTool, runAgentToolCatalogTool,
-  runAgentTriggerCreateTool, runAgentUpdateTool,
-  runAgentDeleteTool, runAgentTriggerDeleteTool, runAgentTriggerListTool,
-  runAgentTriggerUpdateTool, runAgentUnbindChannelTool,
+  runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -63,8 +57,6 @@ import {
   runWorkflowUpdateTool,
   runTeamSearchTool,
   runAgentPeerDelegateTool,
-  runAgentSpecialistsReadTool, runAgentSpecialistsSetTool,
-  runAgentSpecialistsRemoveTool, runAgentSpecialistsPresentTool,
   runTicketBoardCreateTool,
   runTicketChecklistApplyTool,
   runTicketChecklistReadTool,
@@ -73,6 +65,7 @@ import {
 import { dispatchMailTool } from './mail-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
 import { cloudBrowserTool } from './browser-cloud/browser-tools.js'
+import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
 import { connectorManagementTool } from './pa-tools/connector-dispatch.js'
 import { executorManagementTool } from './pa-tools/executor-dispatch.js'
 import {
@@ -149,6 +142,8 @@ const executeBuiltinToolUncorrected = async (
   }
   const executorTool = executorManagementTool(toolName, args, context)
   if (executorTool) return wrapTool(inputSummary, executorTool)
+  const agentTool = agentManagementTool(toolName, args, context)
+  if (agentTool) return wrapTool(inputSummary, agentTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
   const browserResult = cloudBrowserTool(toolName, args, context)
@@ -212,14 +207,6 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
     case 'agent_specialist_status':
       return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
-    case 'agent_specialists_read':
-      return wrapTool(inputSummary, () => runAgentSpecialistsReadTool(context, args))
-    case 'agent_specialists_set':
-      return wrapTool(inputSummary, () => runAgentSpecialistsSetTool(context, args))
-    case 'agent_specialists_remove':
-      return wrapTool(inputSummary, () => runAgentSpecialistsRemoveTool(context, args))
-    case 'agent_specialists_present':
-      return wrapTool(inputSummary, () => runAgentSpecialistsPresentTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(
@@ -296,8 +283,6 @@ const executeBuiltinToolUncorrected = async (
     // (the same create-trigger body the route parses), so they take `args` whole.
     case 'channel_create':
       return wrapTool(inputSummary, () => runChannelCreateTool(context, args))
-    case 'agent_create':
-      return wrapTool(inputSummary, () => runAgentCreateTool(context, args))
     case 'ticket_list':
       return wrapTool(inputSummary, () => runTicketListTool(context, args))
     case 'ticket_search':
@@ -334,41 +319,6 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runTicketIterationSetTool(context, args))
     case 'ticket_archive_done':
       return wrapTool(inputSummary, () => runTicketArchiveDoneTool(context, args))
-    case 'agent_list':
-      return wrapTool(inputSummary, () => runAgentListTool(context, args))
-    // Agent configuration: read one agent's record, rewrite it, list the tools
-    // this team can actually give it, set its portrait. Authority lives in
-    // the shared `canEditAgent` predicate the PUT route uses.
-    case 'agent_read':
-      return wrapTool(inputSummary, () => runAgentReadTool(context, args))
-    case 'agent_update':
-      return wrapTool(inputSummary, () => runAgentUpdateTool(context, args))
-    case 'agent_tool_catalog':
-      return wrapTool(inputSummary, () => runAgentToolCatalogTool(context, args))
-    case 'agent_tool_access_set':
-      return wrapTool(inputSummary, () => runAgentToolAccessSetTool(context, args))
-    case 'agent_tool_access_inspect':
-      return wrapTool(inputSummary, () => runAgentToolAccessInspectTool(context, args))
-    case 'agent_deepwater_access_set':
-      return wrapTool(inputSummary, () => runAgentDeepWaterAccessSetTool(context, args))
-    case 'agent_avatar_generate':
-      return wrapTool(inputSummary, () => runAgentAvatarGenerateTool(context, args))
-    case 'agent_avatar_update':
-      return wrapTool(inputSummary, () => runAgentAvatarUpdateTool(context, args))
-    case 'agent_bind_channel':
-      return wrapTool(inputSummary, () => runAgentBindChannelTool(context, args))
-    case 'agent_trigger_create':
-      return wrapTool(inputSummary, () => runAgentTriggerCreateTool(context, args))
-    case 'agent_delete':
-      return wrapTool(inputSummary, () => runAgentDeleteTool(context, args))
-    case 'agent_trigger_list':
-      return wrapTool(inputSummary, () => runAgentTriggerListTool(context, args))
-    case 'agent_trigger_update':
-      return wrapTool(inputSummary, () => runAgentTriggerUpdateTool(context, args))
-    case 'agent_trigger_delete':
-      return wrapTool(inputSummary, () => runAgentTriggerDeleteTool(context, args))
-    case 'agent_unbind_channel':
-      return wrapTool(inputSummary, () => runAgentUnbindChannelTool(context, args))
     // Conversations with an agent: open one and hand it a job, or list the ones
     // this person can see. `agent_conversations_list` is to a thread id what
     // `agent_list` is to an agent id.

@@ -102,6 +102,7 @@ export const TOOL_CATEGORIES = [
     operatingGuide: [
       'Check the manageable email-account inventory before claiming an account is missing. Reuse its exact kind and ID.',
       'Connect personal email through the secure address-first form, which chooses OAuth or IMAP/SMTP. Never collect passwords, server credentials or OAuth codes in chat.',
+      'Google account permissions are managed at /settings/google. Its picker requests only the capabilities the person selects; an account connection alone does not grant Calendar, contacts or Meet access.',
       'Connection, mailbox agent access and operation grants are separate. Gmail acts as the requester; connected mailbox tools act on that mailbox; agent mailbox tools act at the agent’s address. Sends retain approval gates.',
       'Microsoft native mail currently imports messages read-only. Do not promise Outlook send, calendar or Teams support from that connection; inspect a suitable connected App if needed.',
       'For Slack, Gmail or Microsoft communication setup, present the native provider-specific connection card. Slack state is on that card or Connected accounts; an MCP install inventory does not establish native sign-in state.',
@@ -175,6 +176,8 @@ export const TOOL_CATEGORIES = [
     discoveryBrief: 'Inspect and configure owned agents, bind them to channels, assign saved specialists, or branch to temporary workers. Agent Designer controls protected design verbs; the assistant can discover and initiate that handoff.',
     operatingGuide: [
       'Inspect the existing agent and its ownership before changing it. Reuse an agent where appropriate rather than creating a duplicate.',
+      'For a proposed operating setup, the Designer can load agent_design_discover to inspect the requester’s entitled projects, boards, ticket counts, external board sources and personal board connections. A failed read means unknown; discovery creates no agents, grants, imports or triggers.',
+      'Before applying a reviewed proposal, inspect the relevant connected systems and recheck access. Distinguish native board adapters from general app connectors and stored webhook configuration from proven event delivery.',
       'Agent design and protected tool grants use the Agent Designer handoff. Discoverability does not give the Personal Assistant direct Designer-verb authority.',
       'A delegated specialist operates under its documented scope and the live requester’s access; inspect the available handoff entry point before claiming design is unavailable.',
       'A saved specialist uses its own agent, model and tool policy, and returns a durable result to its coordinator. Temporary workers share a bounded run budget; inspect the roster and assignment status before creating duplicate work.',

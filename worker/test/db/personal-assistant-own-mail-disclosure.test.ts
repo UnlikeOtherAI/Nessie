@@ -63,10 +63,16 @@ const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promis
   return { ...room, agentId: assistant.id, roomId: dm.id, roomThreadId: thread.id }
 }
 
-const grantCardPosted = async (harness: RoomHarness, dm: Room): Promise<boolean> =>
-  (await harness.prisma.message.count({
+// The grant card names the owner's missing permission, so it is stamped like
+// the reply it comes with, in the card's own write.
+const grantCardOf = async (harness: RoomHarness, dm: Room) => {
+  const cards = await harness.prisma.message.findMany({
+    include: { basisScopes: true },
     where: { metadata: { equals: 'google_scope_request', path: ['card', 'kind'] }, threadId: dm.roomThreadId },
-  })) === 1
+  })
+  assert.equal(cards.length, 1, 'the Gmail read ran as the owner and posted its grant card')
+  return cards[0]!
+}
 
 runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (t) => {
   const harness = await startRoomHarness()
@@ -83,7 +89,9 @@ runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (
       toolCallTurns: [LOAD_MAIL, READ_MAIL],
     })
 
-    assert.equal(await grantCardPosted(harness, dm), true, 'the Gmail read ran as the owner')
+    const card = await grantCardOf(harness, dm)
+    assert.deepEqual(card.basisScopes, [])
+    assert.equal(await harness.readableBy(dm, room.ownerId, card), true)
     assert.deepEqual(posted.basisScopes, [])
     assert.equal(await harness.prisma.runBasisScope.count({ where: { runId } }), 0)
     assert.equal(await harness.readableBy(dm, room.ownerId, posted), true)
@@ -104,10 +112,12 @@ runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (
       toolCallTurns: [LOAD_MAIL, READ_MAIL],
     })
 
-    assert.equal(await grantCardPosted(harness, dm), true, 'the Gmail read ran as the owner')
-    assert.deepEqual(posted.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), [
-      { scopeId: room.ownerId, scopeType: 'user' },
-    ])
+    const ownerOnly = [{ scopeId: room.ownerId, scopeType: 'user' }]
+    const card = await grantCardOf(harness, dm)
+    assert.deepEqual(card.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), ownerOnly)
+    assert.equal(await harness.readableBy(dm, room.ownerId, card), true)
+    assert.equal(await harness.readableBy(dm, colleagueId, card), false)
+    assert.deepEqual(posted.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), ownerOnly)
     assert.equal(await harness.readableBy(dm, room.ownerId, posted), true)
     assert.equal(await harness.readableBy(dm, colleagueId, posted), false)
   })

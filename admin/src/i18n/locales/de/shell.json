@@ -71,7 +71,8 @@
     "startNewChat": "Neuen Chat beginnen",
     "directMessages": "Direktnachrichten",
     "starred": "Mit Stern markiert",
-    "resize": "Seitenleiste vergrößern oder verkleinern"
+    "resize": "Seitenleiste vergrößern oder verkleinern",
+    "you": "du"
   },
   "create": {
     "title": "Erstellen",
@@ -139,7 +140,8 @@
       "groups": {
         "agents": "Agenten",
         "organisation": "Organisation",
-        "advanced": "Erweitert"
+        "advanced": "Erweitert",
+        "personal": "Persönlich"
       },
       "items": {
         "agents": "Agenten",
@@ -312,5 +314,8 @@
       "security": "Sicherheit",
       "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Über das Kontomenü erneut hinzufügen."
   }
 }
