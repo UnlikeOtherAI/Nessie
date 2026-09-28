@@ -23,16 +23,20 @@ export const assertPersonalAssistantPresenceRunPlacement = async (
   const principalUserId = context.run.principalUserId
   if (!principalUserId) return
 
-  if (
-    context.agent.agentKind !== 'personal_assistant'
-    || context.channel.systemChannelType === 'personal_assistant'
-  ) {
+  const source = context.agent.parentAgentId ? await prisma.agent.findFirst({
+    where: {
+      id: context.agent.parentAgentId, agentKind: 'personal_assistant',
+      organizationId: context.channel.organizationId, deletedAt: null,
+    }, select: { id: true },
+  }) : null
+  if ((context.agent.agentKind !== 'personal_assistant' && !source)
+    || context.channel.systemChannelType === 'personal_assistant') {
     throw new PersonalAssistantPresencePlacementError()
   }
 
   const binding = await prisma.agentBinding.findFirst({
     where: {
-      agentId: context.agent.id,
+      agentId: source?.id ?? context.agent.id,
       channelId: context.channel.id,
       principalUserId,
       channel: {

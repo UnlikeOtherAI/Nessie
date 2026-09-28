@@ -66,7 +66,9 @@ export const returnDelegationResults = async (
       })
       return
     }
-    if (await isThreadRunSlotBusy(tx, { agentId: parent.agentId, threadId: parent.threadId })) return
+    if (await isThreadRunSlotBusy(tx, {
+      agentId: parent.agentId, threadId: parent.threadId, principalUserId: parent.principalUserId ?? undefined,
+    })) return
     const returns = await tx.run.count({
       where: { delegationRootRunId: source.rootRunId, continuationOfRunId: { not: null } },
     })
@@ -108,6 +110,7 @@ export const returnDelegationResults = async (
       agentId: parent.agentId, continuationOfRunId: parent.id,
       delegationRootRunId: source.rootRunId, delegationDepth: parent.delegationDepth,
       delegationInvocationId: parent.delegationInvocationId,
+      principalUserId: parent.principalUserId,
       coreDocumentCount: snapshots.length, coreDocumentsAdmittedAt: new Date(),
       status: 'pending', threadId: parent.threadId, triggerMessageId: message.id,
       replyPlacement: parent.replyPlacement, replyRootMessageId: parent.replyRootMessageId,
@@ -132,6 +135,7 @@ export const returnDelegationResults = async (
         projectId: channel.projectId, teamId: channel.teamId, taskId: task.id, threadId: parent.threadId,
       }),
       agentId: parseAgentId(parent.agentId), interactive: false, messageId: message.id,
+      ...(parent.principalUserId ? { principalUserId: parent.principalUserId } : {}),
       runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(parent.threadId),
     }, `specialist-return:${parent.id}`)
   })

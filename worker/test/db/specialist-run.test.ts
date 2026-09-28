@@ -71,7 +71,9 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
     assert(temporary.targetRunId)
     await execute(temporary.targetRunId, answer('Verified constraints: preserve access and use the existing queue.'))
     await sweepAgentDelegations(prisma)
-    const librarianReturn = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: assignment.targetRunId } })
+    const librarianReturn = await prisma.run.findFirstOrThrow({
+      where: { continuationOfRunId: assignment.targetRunId },
+    })
     await execute(librarianReturn.id, answer('The evidence confirms two constraints: preserve access and reuse the queue.'))
     await sweepAgentDelegations(prisma)
     const coordinatorReturn = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: seeded.runId } })

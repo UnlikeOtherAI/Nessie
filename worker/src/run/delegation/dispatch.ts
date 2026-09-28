@@ -19,6 +19,8 @@ import { assertDelegationCapacity } from './budget.js'
 import { parseAgentRunLimits, resolveEffectiveRunBudget } from '../run-budget.js'
 import { appendDelegationStep } from '../plans.js'
 
+export class InvalidDelegationTargetError extends Error {}
+
 /** One queued assignment, keyed by the provider call, survives tools and worker retries. */
 export const createDelegation = async (
   context: BuiltinToolRuntimeContext,
@@ -31,6 +33,17 @@ export const createDelegation = async (
   const sources = requireConsumedSources(context)
   const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? randomUUID()}`
   const write = async (tx: Prisma.TransactionClient) => {
+    if (input.relationshipId) {
+      // Relationship revocation discovers active jobs while holding this lock.
+      // Take the same org → root order so it cannot miss a concurrently inserted job.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+        ${`agent-specialists:${context.channel.organizationId}`}, 0))`
+      const relationship = await tx.agentSpecialist.count({ where: {
+        id: input.relationshipId, enabled: true, organizationId: context.channel.organizationId,
+        coordinatorAgentId: context.agentId, specialistAgentId: input.targetAgentId,
+      } })
+      if (!relationship) throw new Error('This specialist relationship is no longer enabled.')
+    }
     const parent = await tx.run.findUniqueOrThrow({
       where: { id: context.run.id },
       select: {
@@ -89,12 +102,22 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   const origin = await tx.thread.findUniqueOrThrow({
     where: { id: record.returnThreadId }, include: { channel: true },
   })
+  const parent = await tx.run.findUniqueOrThrow({
+    where: { id: record.parentRunId }, select: { principalUserId: true },
+  })
   let channelId: string
-  if (target.visibility === 'private') {
-    if (!target.ownerUserId) throw new Error('The private specialist has no active owner.')
+  if (record.kind === 'temporary' && parent.principalUserId) {
+    // A shared-room PA branch keeps that room's reduced private reach.
+    channelId = origin.channelId
+  } else if (target.visibility === 'private') {
+    if (!target.ownerUserId) throw new InvalidDelegationTargetError('The private specialist has no active owner.')
+    const teamId = target.teamId ?? origin.channel.teamId
+    if (!await tx.team.count({ where: { id: teamId, project: { organizationId: record.organizationId } } })) {
+      throw new InvalidDelegationTargetError('The private specialist needs a valid home team before it can work.')
+    }
     channelId = await ensurePrivateAgentHome(tx, {
       agentId: target.id, label: target.name, organizationId: record.organizationId,
-      ownerUserId: target.ownerUserId, teamId: target.teamId ?? origin.channel.teamId,
+      ownerUserId: target.ownerUserId, teamId,
     })
   } else if (origin.channel.type === 'standard' && await tx.agentBinding.count({
     where: { agentId: target.id, channelId: origin.channelId },
@@ -111,7 +134,7 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   }
   const channel = await tx.channel.findUniqueOrThrow({ where: { id: channelId } })
   const thread = await tx.thread.create({ data: { channelId, title: 'Delegated assignment' }, select: { id: true } })
-  return { channel, thread }
+  return { channel, thread, principalUserId: record.kind === 'temporary' ? parent.principalUserId : null }
 }
 
 export const startDelegationRun = async (
@@ -120,7 +143,7 @@ export const startDelegationRun = async (
   dependencies: AgentDelegation[],
 ): Promise<void> => {
   const source = AuthorizedActionContextSchema.parse(record.actorContext)
-  const { channel, thread } = await createExecutionThread(tx, record)
+  const { channel, thread, principalUserId } = await createExecutionThread(tx, record)
   const lineage: DelegationLineage = delegationLineage(record)
   for (const dependency of dependencies) {
     const result = delegationLineage(dependency, true)
@@ -147,6 +170,7 @@ export const startDelegationRun = async (
     agentId: record.targetAgentId, delegationRootRunId: record.rootRunId,
     delegationInvocationId: record.id, delegationDepth: record.depth,
     status: 'pending', threadId: thread.id, triggerMessageId: message.id,
+    principalUserId,
     ...(parentSnapshots ? { coreDocumentCount: parentSnapshots.length, coreDocumentsAdmittedAt: new Date() } : {}),
   } })
   if (parentSnapshots?.length) await tx.runCoreDocumentSnapshot.createMany({
@@ -169,6 +193,7 @@ export const startDelegationRun = async (
       projectId: channel.projectId, teamId: channel.teamId, threadId: thread.id, taskId: task.id,
     }),
     agentId: parseAgentId(record.targetAgentId), interactive: false,
+    ...(principalUserId ? { principalUserId } : {}),
     parentPlanId: plan?.id, parentPlanStepId: step?.stepId,
     messageId: message.id, runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(thread.id),
   }, `specialist-assignment:${record.id}`)
@@ -194,7 +219,14 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
     if (!target || !original || !supervisor || target.ownerUserId !== original.ownerUserId
       || target.visibility !== original.visibility) throw new Error('The temporary worker source is no longer available.')
     await assertDelegationLineageReadable(prisma, record, {
-      basis: [{ scopeType: 'agent', scopeId: original.id }], privateSources: [],
+      basis: original.systemManaged ? [] : [{ scopeType: 'agent', scopeId: original.id }], privateSources: [],
     })
+    const parent = await prisma.run.findUniqueOrThrow({
+      where: { id: record.parentRunId }, include: { thread: true },
+    })
+    if (parent.principalUserId && !await prisma.agentBinding.count({ where: {
+      agentId: original.id, channelId: parent.thread.channelId, principalUserId: parent.principalUserId,
+      channel: { members: { some: { userId: parent.principalUserId } } },
+    } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
   }
 }
