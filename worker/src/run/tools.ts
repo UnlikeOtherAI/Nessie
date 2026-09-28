@@ -86,7 +86,7 @@ import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './
 import {
   runOutcomeJobAccessBlockTool, runOutcomeJobApproveTool, runOutcomeJobArtifactTool, runOutcomeJobDesignTool,
   runOutcomeJobDiscoverTool, runOutcomeJobFinishTool, runOutcomeJobPresentTool,
-  runOutcomeJobProposeTool, runOutcomeJobStartTool,
+  runOutcomeJobProposeTool, runOutcomeJobSaveTeamTool, runOutcomeJobStartTool,
 } from './outcome-jobs/tools.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
@@ -232,6 +232,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runOutcomeJobAccessBlockTool(context, args))
     case 'outcome_job_finish':
       return wrapTool(inputSummary, () => runOutcomeJobFinishTool(context, args))
+    case 'outcome_job_save_team':
+      return wrapTool(inputSummary, () => runOutcomeJobSaveTeamTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(

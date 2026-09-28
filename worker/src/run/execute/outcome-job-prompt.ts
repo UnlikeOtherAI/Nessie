@@ -34,6 +34,7 @@ export const loadOutcomeJobPromptFacts = async (
     hasDesign: toolIds.has('outcome_job_design'), hasPropose: toolIds.has('outcome_job_propose'),
     hasPresent: toolIds.has('outcome_job_present'), hasArtifact: toolIds.has('outcome_job_artifact'),
     hasAccessBlock: toolIds.has('outcome_job_access_block'), hasFinish: toolIds.has('outcome_job_finish'),
+    hasSaveTeam: toolIds.has('outcome_job_save_team'),
     jobId, agreedScope,
   }
 }

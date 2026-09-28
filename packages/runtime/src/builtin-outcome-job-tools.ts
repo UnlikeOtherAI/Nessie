@@ -127,12 +127,25 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       operationKey: { type: 'string', description: 'Stable idempotency key for this unfinished operation.' },
       operation: { type: 'string', description: 'The exact action to retry after access is verified.' },
       resourceKind: { type: 'string', enum: ['connector_tool', 'executor', 'browser'] },
-      resourceId: { type: 'string', description: 'Exact connector/tool, machine or browser resource id.' },
-      toolId: { type: 'string', description: 'Exact tool id when resourceKind is connector_tool.' },
-      setupHref: { type: 'string' },
+      resourceId: { type: 'string', format: 'uuid',
+        description: 'MCP instance, executor or browser grant id, according to resourceKind.' },
+      toolId: { type: 'string', format: 'uuid',
+        description: 'ToolRegistryEntry id required for connector_tool.' },
+      grantOperationKey: { type: 'string',
+        description: 'Exact executor operation grant key required for executor; not prose.' },
       completedEffects: { type: 'array', items: { type: 'string' },
         description: 'Durable operations already completed; the continuation must not repeat these.' },
     }, required: ['jobId', 'operationKey', 'operation', 'resourceKind', 'resourceId'] },
+  },
+  {
+    id: 'outcome_job_save_team', category: 'agents', label: 'Save Job Team',
+    summary: 'Keep the approved job team for future work when the person asks. ',
+    description: 'Save the already approved roster as an ordinary reusable team only when the requester explicitly '
+      + 'asks to keep it. The job’s private context, results, temporary branches and access grants do not become '
+      + 'team instructions or recurring triggers. The server rechecks live ownership and current approval.',
+    safe: false,
+    parameters: { type: 'object', properties: { jobId },
+      description: 'Omit jobId to resolve an approved team in this conversation; if several exist, choose by returned title.' },
   },
   {
     id: 'outcome_job_finish', category: 'agents', label: 'Finish Outcome Job',

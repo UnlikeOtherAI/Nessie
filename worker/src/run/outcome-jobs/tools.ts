@@ -9,7 +9,7 @@ import {
   assertOutcomeJobDesignInvocation, assertOutcomeJobLeadInvocation,
   approveOutcomeJobSetup, createOutcomeJob, ensureGlobalAgentBootstrap,
   inspectDesignerWorkSystems, listAgentsForUser, listOutcomeJobProfileOptions,
-  proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, requireOutcomeJob,
+  proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, requireOutcomeJob, saveOutcomeJobTeam,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -35,12 +35,14 @@ const Artifact = z.object({
   resourceId: z.string().trim().min(1), summary: z.string().trim().max(1000).optional(),
 }).strict()
 const Finish = z.object({ jobId: z.string().uuid() }).strict()
+const SaveTeam = z.object({ jobId: z.string().uuid().optional() }).strict()
 const AccessBlock = z.object({
   jobId: z.string().uuid(), operationKey: z.string().trim().min(1).max(200),
   operation: z.string().trim().min(1).max(4000),
   resourceKind: z.enum(['connector_tool', 'executor', 'browser']),
-  resourceId: z.string().trim().min(1).max(500), toolId: z.string().trim().min(1).optional(),
-  setupHref: z.string().url().optional(), completedEffects: z.array(z.string().trim().min(1)).max(50).optional(),
+  resourceId: z.string().uuid(), toolId: z.string().uuid().optional(),
+  grantOperationKey: z.string().trim().min(1).optional(),
+  completedEffects: z.array(z.string().trim().min(1)).max(50).optional(),
 }).strict()
 const CARD_ALREADY_BOUND = 'Outcome job setup card already bound'
 
@@ -405,10 +407,11 @@ export const runOutcomeJobAccessBlockTool = async (
     ...(run.delegationInvocationId ? { delegationId: run.delegationInvocationId } : {}),
     operationKey: args.operationKey, operation: args.operation, resourceKind: args.resourceKind,
     resourceId: args.resourceId, ...(args.toolId ? { toolId: args.toolId } : {}),
-    ...(args.setupHref ? { setupHref: args.setupHref } : {}),
+    ...(args.grantOperationKey ? { grantOperationKey: args.grantOperationKey } : {}),
     ...(args.completedEffects ? { completedEffects: args.completedEffects } : {}),
   })
   return { toolName: 'outcome_job_access_block', inputSummary: `jobId=${args.jobId}`,
+    pendingInput: { accessBlockId: block.id },
     outputPreview: JSON.stringify({ jobId: args.jobId, blockId: block.id, status: block.status,
       next: 'Stop this operation. It remains pending until the exact live grant is verified. '
         + 'Continue independent authorized work only; do not repeat completed effects.' }) }
@@ -423,4 +426,32 @@ export const runOutcomeJobFinishTool = async (
   return { toolName: 'outcome_job_finish', inputSummary: `jobId=${args.jobId}`,
     outputPreview: JSON.stringify({ jobId: args.jobId, status: job.status,
       note: 'Report verified deliverables and any unfinished item in the originating conversation.' }) }
+}
+
+export const runOutcomeJobSaveTeamTool = async (
+  context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
+): Promise<ToolExecutionResult> => {
+  const args = SaveTeam.parse(input)
+  if (context.actorContext.actor.actorType !== 'user') {
+    throw new Error('A reusable team is saved only on the requester’s explicit instruction.')
+  }
+  let jobId = args.jobId
+  if (!jobId) {
+    const choices = await context.prisma.outcomeJob.findMany({ where: {
+      originThreadId: context.run.threadId,
+      requesterUserId: context.actorContext.actor.actorId,
+      organizationId: context.channel.organizationId,
+      approvedSetupRevisionId: { not: null },
+    }, select: { id: true, title: true, status: true }, orderBy: { createdAt: 'desc' }, take: 20 })
+    if (choices.length !== 1) return { toolName: 'outcome_job_save_team',
+      inputSummary: 'eligible teams in this conversation',
+      outputPreview: JSON.stringify({ choices,
+        next: 'Choose the intended job by its title and call this tool with its jobId.' }),
+    }
+    jobId = choices[0]!.id
+  }
+  const saved = await saveOutcomeJobTeam(context.prisma, context.actorContext, jobId)
+  return { toolName: 'outcome_job_save_team', inputSummary: `jobId=${jobId}`,
+    outputPreview: JSON.stringify({ jobId, savedLeadAgentId: saved.savedLeadAgentId,
+      status: saved.status, next: 'The saved team is available for future work; no recurring trigger was started.' }) }
 }
