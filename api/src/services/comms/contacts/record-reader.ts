@@ -3,7 +3,12 @@ import type { CommsCrmAuthority, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CommsCustomerKey, CommsCustomerSummary } from '@nessie/schemas'
 
 import { CustomerProviderError, type CustomerProvider } from '../customer-provider.js'
-import { resolveCustomerProvider } from '../customer-provider-resolution.js'
+import {
+  customerViewer,
+  resolveCustomerProvider,
+  type CustomerViewer,
+  type DeepCrmConnection,
+} from '../customer-provider-resolution.js'
 
 /**
  * Live reads of the CRM records contacts are linked to
@@ -21,10 +26,14 @@ export type ContactRecordRead =
 export type ContactCrmDeps = {
   prisma: PrismaClient
   secretResolver: SecretResolver
-  deepCrmMcpUrl: string
+  deepCrm: DeepCrmConnection
   /** The provider factory; tests put a stub CRM here. */
   resolveProvider?: typeof resolveCustomerProvider
 }
+
+/** The person a contact service reads the CRM as, for this request. */
+export const contactViewer = (actor: AuthorizedActionContext): CustomerViewer =>
+  customerViewer(actor, actor.actionContext.requestId)
 
 /** The scoped key a record link names, in the form the adapters build it. */
 export const contactRecordKey = (authority: CommsCrmAuthority, recordId: string): CommsCustomerKey => ({
@@ -34,17 +43,16 @@ export const contactRecordKey = (authority: CommsCrmAuthority, recordId: string)
   recordId,
 })
 
-/** The authority's CRM under one person: HubSpot's team token, DeepCRM's own connection. */
+/** The authority's CRM under one person: HubSpot's team token, DeepCRM's reader sign-in. */
 export const contactCrmProvider = (
   deps: ContactCrmDeps,
   authority: CommsCrmAuthority,
-  userId: string,
+  viewer: CustomerViewer,
 ): Promise<CustomerProvider> => (deps.resolveProvider ?? resolveCustomerProvider)({
-  prisma: deps.prisma,
   authority,
-  userId,
+  viewer,
   secretResolver: deps.secretResolver,
-  deepCrmMcpUrl: deps.deepCrmMcpUrl,
+  deepCrm: deps.deepCrm,
 })
 
 const classify = (error: CustomerProviderError): ContactRecordRead =>
@@ -100,7 +108,7 @@ export const createContactRecordReader = (
       if (missing.length === 0) return results
       let provider: CustomerProvider
       try {
-        provider = await contactCrmProvider(deps, authority, actor.actor.actorId)
+        provider = await contactCrmProvider(deps, authority, contactViewer(actor))
       } catch (error) {
         if (!(error instanceof CustomerProviderError)) throw error
         for (const recordId of missing) {

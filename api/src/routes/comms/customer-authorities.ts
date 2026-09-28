@@ -1,5 +1,5 @@
 import { CommsCustomerAuthoritiesSchema, isAdminActor } from '@nessie/schemas'
-import { createInstance } from '@nessie/mcp-manage'
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -11,11 +11,12 @@ import { withCustomerAuthorityLock } from '../../services/comms/customer-authori
 import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../../services/comms/hubspot-customer.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
-import { sendCustomerProviderError } from './customer-read.js'
+import { DeepCrmMappingError } from '../../services/comms/deepcrm-customer.js'
+import { customerViewer, resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
+import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const TeamParams = z.object({ teamId: z.string().uuid() })
 const AuthorityQuery = z.object({}).strict()
-const ConnectBody = z.object({ connect: z.literal(true) }).strict()
 const SelectBody = z.discriminatedUnion('provider', [
   z.object({
     provider: z.literal('deepcrm'),
@@ -53,6 +54,7 @@ export const registerCommsCustomerAuthorityRoutes = (
   deps: RouteDeps,
   hubSpotProbe: HubSpotProbe = defaultHubSpotProbe,
 ): void => {
+  const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   app.get('/api/comms/crm-authorities', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
@@ -65,16 +67,9 @@ export const registerCommsCustomerAuthorityRoutes = (
       select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
       orderBy: { name: 'asc' },
     })
-    const directInstances = await deps.prisma.mcpServerInstance.findMany({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        scopeType: 'user', scopeId: actor.actor.actorId,
-        catalogEntryId: DEEPCRM_CATALOG_ID,
-      },
-      select: { id: true, lifecycleState: true },
-    })
     return createApiResponse(CommsCustomerAuthoritiesSchema.parse({
       catalogEntryId: DEEPCRM_CATALOG_ID,
+      deepCrmAvailable: Boolean(deps.deepCrmMcpIdentity),
       teams: teams.map((team) => ({
         id: team.id,
         name: team.name,
@@ -92,9 +87,6 @@ export const registerCommsCustomerAuthorityRoutes = (
         displayNameAttribute: authority.displayNameAttribute,
         emailAttribute: authority.emailAttribute,
         phoneAttribute: authority.phoneAttribute,
-        ...(authority.provider === 'deepcrm' ? {
-          myConnection: directInstances[0] ?? null,
-        } : {}),
       })),
     }))
   })
@@ -137,15 +129,38 @@ export const registerCommsCustomerAuthorityRoutes = (
     let connectionRef: string
     let providerAccountId: string | null = null
     if (body.provider === 'deepcrm') {
-      const catalog = await deps.prisma.mcpCatalogEntry.findUnique({
-        where: { id: DEEPCRM_CATALOG_ID },
-        select: { id: true, authMethod: true, defaultTransportConfig: true },
-      })
-      const transport = catalog?.defaultTransportConfig as { url?: string } | null
-      if (catalog?.authMethod !== 'oauth2' || transport?.url !== deps.config.integrations.deepCrmMcpUrl) {
-        return sendApiError(reply, 503, 'CRM_CONNECTOR_UNAVAILABLE', 'DeepCRM connector is not installed.')
+      if (!deps.deepCrmMcpIdentity) {
+        return sendApiError(reply, 503, 'CRM_CONNECTOR_UNAVAILABLE', 'DeepCRM is not configured on this Nessie instance.')
       }
-      connectionRef = catalog.id
+      // DeepCRM is reached with each reader's own UOA sign-in, so there is no
+      // credential to store: the reference names the instance's DeepCRM.
+      connectionRef = DEEPCRM_CATALOG_ID
+      try {
+        const provider = await resolveCustomerProvider({
+          authority: {
+            provider: 'deepcrm',
+            organizationId: actor.tenant.organizationId,
+            teamId: params.teamId,
+            externalOrgId: team.externalOrgId,
+            externalTeamId: team.externalTeamId,
+            connectionRef,
+            objectType: body.objectType,
+            displayNameAttribute: body.displayNameAttribute,
+            emailAttribute: body.emailAttribute ?? null,
+            phoneAttribute: body.phoneAttribute ?? null,
+          },
+          viewer: customerViewer(actor, request.id),
+          secretResolver,
+          deepCrm: deepCrmConnectionFor(deps),
+        })
+        await provider.prepare?.()
+      } catch (error) {
+        if (error instanceof DeepCrmMappingError) {
+          return sendApiError(reply, 409, 'CRM_MAPPING_NOT_FOUND', error.message, undefined, { fields: error.fields })
+        }
+        if (sendCustomerProviderError(reply, error)) return reply
+        throw error
+      }
     } else {
       try {
         providerAccountId = await hubSpotProbe({
@@ -207,32 +222,5 @@ export const registerCommsCustomerAuthorityRoutes = (
       return sendApiError(reply, 409, 'CRM_AUTHORITY_POPULATED', 'A linked customer scope needs a reviewed migration to change CRM authority.')
     }
     return createApiResponse({ teamId: authority.teamId, provider: authority.provider })
-  })
-
-  app.post('/api/comms/crm-authorities/:teamId/deepcrm/connect', async (request, reply) => {
-    const actor = deps.requireActorContext(request, reply)
-    if (!actor) return reply
-    if (!deps.requireUserActor(actor, reply) || !requireMailMutationRequest(request, reply, deps)) return reply
-    const body = parseInput(ConnectBody, request.body, reply)
-    if (!body) return reply
-    const params = parseInput(TeamParams, request.params, reply, 'params')
-    if (!params) return reply
-    const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
-      .find((row) => row.teamId === params.teamId && row.provider === 'deepcrm')
-    if (!authority) return sendApiError(reply, 404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found')
-    const existing = await deps.prisma.mcpServerInstance.findFirst({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        catalogEntryId: DEEPCRM_CATALOG_ID,
-        scopeType: 'user', scopeId: actor.actor.actorId,
-      },
-      select: { id: true },
-    })
-    if (existing) return createApiResponse({ instanceId: existing.id })
-    const instance = await createInstance(deps.prisma, actor, {
-      catalogEntryId: DEEPCRM_CATALOG_ID,
-      scopeType: 'user', scopeId: actor.actor.actorId,
-    })
-    return reply.code(201).send(createApiResponse({ instanceId: instance.id }))
   })
 }

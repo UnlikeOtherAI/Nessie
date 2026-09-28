@@ -13,7 +13,7 @@ import type { CommsConversationScope } from '../conversation-query.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { ContactActionError } from './errors.js'
-import { contactCrmProvider } from './record-reader.js'
+import { contactCrmProvider, contactViewer } from './record-reader.js'
 import { loadContactSummaries } from './read.js'
 import { loadVisibleSuggestions } from './suggestion-rows.js'
 
@@ -145,7 +145,7 @@ const listLifecycleContacts = async (
   const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
     .find((row) => row.teamId === query.teamId)
   if (!authority) throw new ContactActionError(404, 'CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
-  const provider = await contactCrmProvider(deps, authority, actor.actor.actorId)
+  const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
   const page = await provider.listByLifecycle({
     stage: query.stage!, limit: query.limit, ...(query.cursor ? { cursor: query.cursor } : {}),
   })

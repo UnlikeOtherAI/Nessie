@@ -30,6 +30,22 @@ Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
 after deployment, send a synthetic sanitized browser error and confirm Sentry
 accepted it, since a successful bundle build does not prove CSP delivery.
 
+## Hosted admin across a deploy
+
+Each admin image serves only its own build's fingerprinted `/assets/`, and a
+blue-green swap removes the previous build's files. A tab left open across a
+deploy keeps running the old build until `admin/src/lib/build-freshness.ts`
+notices the new asset signature (on focus, visibility and a five-minute
+interval). The first lazy screen it opens before then gets a 404 page back
+instead of its chunk. That listener therefore also handles Vite's
+`vite:preloadError` for these missing-chunk failures and reloads into the
+current build, at most once a minute so a build that really lacks the file
+cannot loop. The router's eager `RouteErrorPage` explains the reload, or offers
+Reload when the guard held it back. Keep that page eager (the code-splitting
+test pins it) and never replace it with React Router's default screen.
+`pnpm --filter @nessie/admin test:e2e:stale-build` proves both paths against a
+production build (`pnpm --filter @nessie/admin build` first).
+
 ## Android signing
 
 - Android uses `com.unlikeotherai.nessie`. Expo prebuild generates the native project locally; Gradle signs the release APK with the dedicated Nessie app signing key. The prebuild plugin refuses a release build without all four `NESSIE_ANDROID_*` signing variables. Never use Expo Cloud for Android builds or commit a keystore.

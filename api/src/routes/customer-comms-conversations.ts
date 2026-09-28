@@ -27,6 +27,7 @@ import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { loadContactLabels, loadContactSummaries } from '../services/comms/contacts/read.js'
 import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
 import { commsCustomerSeed } from '../services/comms/overview.js'
+import { deepCrmConnectionFor } from './comms/customer-read.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -92,7 +93,7 @@ export const registerCustomerCommsConversationRoutes = (
   const contacts = createContactServiceDeps({
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
-    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   })
   /** Each conversation's contact, by its first stream's identity. */

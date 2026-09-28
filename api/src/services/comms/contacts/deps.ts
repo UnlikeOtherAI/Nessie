@@ -1,7 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 
-import type { resolveCustomerProvider } from '../customer-provider-resolution.js'
+import type { DeepCrmConnection, resolveCustomerProvider } from '../customer-provider-resolution.js'
 import { createContactRecordReader, type ContactCrmDeps, type ContactRecordReader } from './record-reader.js'
 
 /**
@@ -26,7 +26,7 @@ const THROTTLE_LIMIT = 1000
 export const createContactServiceDeps = (input: {
   prisma: PrismaClient
   encryptionKeyRing: Parameters<typeof createMcpSecretResolver>[1]
-  deepCrmMcpUrl: string
+  deepCrm: DeepCrmConnection
   embeddingModel: string | null
   resolveProvider?: typeof resolveCustomerProvider
   now?: () => number
@@ -35,7 +35,7 @@ export const createContactServiceDeps = (input: {
   const crm: ContactCrmDeps = {
     prisma: input.prisma,
     secretResolver: createMcpSecretResolver(input.prisma, input.encryptionKeyRing),
-    deepCrmMcpUrl: input.deepCrmMcpUrl,
+    deepCrm: input.deepCrm,
     ...(input.resolveProvider ? { resolveProvider: input.resolveProvider } : {}),
   }
   const evaluated = new Map<string, number>()

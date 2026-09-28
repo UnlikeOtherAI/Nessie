@@ -110,7 +110,8 @@
     "more": "Weitere Unterhaltungen",
     "unknownCustomer": "Unbekannter Kunde",
     "accountUnavailable": "Konto nicht verfügbar",
-    "selectConversation": "Konversation auswählen"
+    "selectConversation": "Konversation auswählen",
+    "resize": "Breite der Unterhaltungsliste ändern"
   },
   "reader": {
     "title": "Konversation",
@@ -154,7 +155,8 @@
       "delivery_unknown": "Zustellung unbestätigt",
       "failed": "Senden fehlgeschlagen"
     },
-    "resolve": "Lösen"
+    "resolve": "Lösen",
+    "resizeCustomerDetails": "Breite der Kundendetails ändern"
   },
   "messages": {
     "inbound": "Kunde",

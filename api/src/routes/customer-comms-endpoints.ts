@@ -18,6 +18,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { evaluateSuggestionsForNewIdentities, viewerOrigin } from '../services/comms/contacts/suggestions.js'
+import { deepCrmConnectionFor } from './comms/customer-read.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -45,7 +46,7 @@ export const registerCustomerCommsEndpointRoutes = (
   const contacts = createContactServiceDeps({
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
-    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   })
   const manageable = async (actor: Parameters<typeof visibleCommsTeamIds>[1], id: string) => {
@@ -219,7 +220,7 @@ export const registerCustomerCommsEndpointRoutes = (
         contactNames: { embeddingModel: contacts.embeddingModel, origin: viewerOrigin(actor) },
       })
       const { createdIdentityIds, ...imported } = result
-      await evaluateSuggestionsForNewIdentities(contacts, actor.actor.actorId, createdIdentityIds)
+      await evaluateSuggestionsForNewIdentities(contacts, actor, createdIdentityIds)
       return createApiResponse(imported)
     } catch (error) {
       if (error instanceof CommsMailboxSyncInProgressError) {

@@ -37,7 +37,7 @@ import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import { registerCommsContactMergeRoutes } from './contact-merges.js'
 import { registerCommsContactSuggestionRoutes } from './contact-suggestions.js'
-import { sendCustomerProviderError } from './customer-read.js'
+import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 /**
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/api.md). Reading
@@ -67,7 +67,7 @@ export const registerCommsContactRoutes = (
   const contacts = createContactServiceDeps({
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
-    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
     ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
   })

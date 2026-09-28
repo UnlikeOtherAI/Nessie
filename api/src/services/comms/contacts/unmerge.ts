@@ -7,7 +7,7 @@ import { combinedStanding } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { ContactActionError, contactChanged, contactMerged, contactNotFound } from './errors.js'
 import { CRM_MERGE_REASON, lockContacts, mergeCrmView, withContactLinkLock } from './merge.js'
-import { contactCrmProvider } from './record-reader.js'
+import { contactCrmProvider, contactViewer } from './record-reader.js'
 import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
 
 /**
@@ -138,7 +138,7 @@ export const unmergeContacts = async (
   if (linksAfterCrm && authority) {
     let outcome: Prisma.CommsContactMergeUpdateInput
     try {
-      const provider = await contactCrmProvider(deps, authority, actor.actor.actorId)
+      const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
       const undone = await provider.unmergeRecords({ ref: merge.crmMergeRef!, reason: CRM_MERGE_REASON })
       outcome = !undone || undone.state === 'restored'
         ? { unmergeConflicts: [] }

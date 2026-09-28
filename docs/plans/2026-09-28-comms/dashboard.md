@@ -84,7 +84,11 @@ primitive; do not build a Clients-only row.
 a `child` indent and the `activeParent` state; the glyphs join `nav-icons.tsx`
 at the house 16px size the design system sets for sidebar destinations rather
 than 18px. Children of an icon row start under its label (`sidebar-icon-children`
-in `styles.css`). The decisions — which section a route belongs to, which
+in `styles.css`). Every row carries an icon, the submenus included: All (two
+speech bubbles), Mine (the person glyph), Unassigned (the same glyph, dashed),
+each team (the teams glyph), each account (its channel mark), Mailboxes, Saved
+replies and Customer records. Each Inbox conversation row also shows its
+account's channel mark beside the account name. The decisions — which section a route belongs to, which
 section is open, whether an Inbox row is current — are pure functions in
 `layouts/admin-shell/comms-menu.ts`, over the Inbox's URL criteria in
 `components/features/comms/inbox-criteria.ts`, which the Inbox and the
