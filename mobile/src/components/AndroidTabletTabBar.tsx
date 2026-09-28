@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 14,
   },
-  labelNarrow: { fontSize: 10, lineHeight: 12 },
+  labelNarrow: { fontSize: 9, lineHeight: 11 },
   labelLandscape: {
     marginTop: 0,
     marginLeft: 6,
