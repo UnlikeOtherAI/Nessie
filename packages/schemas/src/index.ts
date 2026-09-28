@@ -90,6 +90,8 @@ export * from './connected-mail.js'
 export * from './comms.js'
 export * from './customer-comms.js'
 export * from './comms-customers.js'
+export * from './comms-overview.js'
+
 export * from './navigation.js'
 export * from './dashboards.js'
 export * from './board-lifecycle.js'

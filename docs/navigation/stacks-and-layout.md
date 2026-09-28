@@ -34,9 +34,12 @@ drawer, because the iPhone shell draws its own bar and no web header, so the
 drawer's doorway never exists there. Clients is the case that taught this: its
 root was the Inbox, and the iPhone app's Clients tab opened a page with no way
 to reach the menu. `/comms` is now a list root like `/admin` — the Clients menu
-on a phone, forwarding to the Inbox at `/comms/inbox` on a wider layout — and a
-conversation is a `splitInline` nested screen under the Inbox, so the wide Inbox
-still draws it beside the list without a push. A menu that becomes a root page
+on a phone, forwarding to the Clients Dashboard at `/comms/dashboard` on a wider
+layout — and a conversation is a `splitInline` nested screen under the Inbox, so
+the wide Inbox still draws it beside the list without a push. The conversation
+row is also `parent: 'origin'`: it is opened from the Inbox and from the
+Dashboard's Inbox card, and Back returns to whichever did, with that screen's
+URL state. A menu that becomes a root page
 also takes the shared sidebar shell (`touch-sidebar` in the app, and its
 scroller as `.admin-sidebar-scroll` with `data-phone-root-scroll`), which is
 what the native tab bar and compose button clear and what pull-to-refresh reads.
@@ -209,7 +212,9 @@ the full content width. The page keeps
 measuring while that nested route is open, so rotating the tablet restores the
 appropriate composition. On a cold Clients conversation or customer-context
 link, route Back carries only the parent surface's declared linkable Inbox
-filters; when a real parent entry exists, the shared ledger pops to it exactly.
+filters; when a real predecessor exists — the Inbox or, because the row is
+`parent: 'origin'`, the Clients Dashboard that opened it — the shared ledger
+pops to it exactly.
 
 For an explicitly identified native iPad, the tablet lane uses the available
 width (at least 600px), never the current height. The iOS wrapper shortens its

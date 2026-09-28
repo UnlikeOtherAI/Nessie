@@ -10,30 +10,30 @@ Customer names, addresses, telephone numbers and message contents are omitted.
 Use **Clients** as both the section title and compact navigation label.
 Clients owns customer-facing conversations; the existing Channels section keeps internal rooms and agent conversations.
 An external communication channel means a connected business account or number, not an internal Nessie Channel.
-The first visit to /comms opens the Inbox, with an explicit, visible view selection.
+Clients opens on its Dashboard at /comms/dashboard, as the user decided on 28 September 2026 ([Dashboard](dashboard.md)): lifecycle stages, the open queue beside the people working it, and conversations opened and closed per day. Every count on it opens the exact Inbox queue it counted, so the Dashboard is one step from answering a customer, never a wall in front of it.
+On a phone, /comms is the Clients menu; wider layouts pin the menu and forward /comms to the Dashboard.
 Subsequent section switches restore the last Clients screen, filters, selection and draft through the existing navigation ledger.
-A dashboard is available in Reports; it is not the compulsory landing page before somebody can answer a customer.
 
 The main menu names recurring user jobs. It does not mirror the feature inventory or this plan's chapters.
 
 | Placement | Item | What a person does here |
 | --- | --- | --- |
-| Main | Inbox | Answer, claim, hand over or follow up on a conversation |
-| Main | Customers | Find a customer and their conversations, contacts and open work |
-| Main | Broadcasts | Prepare, send and check a message to an audience |
-| Main | Mailboxes | Open an available mailbox and read or write email |
-| Main | Reports | Investigate response delays, workload and campaign results |
+| Main | Dashboard | See what is waiting, who is carrying it and how the week is going; open any of it |
+| Main | Inbox | Answer, claim, hand over or follow up on a conversation; Mailboxes sits inside it |
+| Main | Contacts | Find a customer and their conversations, contacts and open work |
 | Footer | Settings | Set up accounts, routing, agents, business hours and connected apps |
 
-The persistent Clients menu nests All, Mine and Unassigned under Inbox, followed by deliberately saved views when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters. Following is available for explicit subscriptions when implemented.
+Each main section leads with its line icon, and a wide layout opens only the active section's submenu; a phone's menu page shows every row. There is no AI Agents section, because agents are present everywhere in Nessie. Broadcasts and Reports join the menu when they ship, not before (Rule zero).
+
+The persistent Clients menu nests All, Mine and Unassigned under Inbox with their open counts, then one row per team when the reader sees more than one Clients team, one row per account with its provider mark, and Mailboxes; deliberately saved views follow when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters, and shows every other narrowing — Open, a team, an assignee — as a removable chip. Following is available for explicit subscriptions when implemented.
 Ownership views and handling-state filters are separate: Needs reply, Waiting on customer, Snoozed, Resolved and Closed for inactivity never masquerade as people or teams.
 Workload is a supervisor view reached from Inbox when the person can manage assignments, not a second permanent destination for every operator.
 Named team, brand and channel views are filters over that same Inbox implementation.
-Settings contains Channels, Routing & agents, Business hours, Saved replies, WhatsApp templates and Connected apps.
+Settings contains Channels, Routing & agents, Business hours, Saved replies, WhatsApp templates and Connected apps; today its footer rows are Channels (Settings), Saved replies and Customer records.
 Show only controls the caller may use. Saved replies also opens directly from the composer; templates open from the WhatsApp account and campaign composer.
 These are scoped doorways into the existing owning surfaces, not duplicated account, agent, document or workflow editors.
 Personal account management remains in Your settings. Reports appears only when there are entitled reports or the caller can create one.
-Broadcasts is a first-class Work destination because the inspected workspace contains 26 records, including several recent campaigns.
+Broadcasts becomes a first-class main section when it ships, because the inspected workspace contains 26 records, including several recent campaigns.
 That observation justifies a delivery lane; it does not establish that every campaign type was used or succeeded.
 All 46 snippets remain in scope for automatic reply retrieval. The user-facing control is **Saved replies**; embeddings and retrieval are implementation details.
 The existing Knowledge section owns documents. Source links, **Save as reply** and **Suggest guide update** are contextual doorways into it.
@@ -50,7 +50,7 @@ Every scrolling region has one owner; shell containers do not become additional 
 Tablet uses the existing native dock or web navigation and the same responsive workspace components.
 At the shared shell's single-column breakpoint, the section menu uses the same menu doorway as other sections. Until that breakpoint, it remains visible; customer context yields to a nested screen before the reader becomes unusable.
 Phone presents list, conversation and customer/work details as successive framework screens.
-Its Clients menu opens from the shared header/menu system; its root is a useful conversation list, not a directory screen.
+Its root is the Clients menu itself, because the iPhone shell draws no web header for a drawer doorway; the Dashboard and the Inbox are one tap below it.
 The fixed composer respects keyboard, safe-area and native-dock clearance published by the existing shell contract.
 Back restores the previous list or conversation position; browser Back and Android Back use the same resolver.
 
@@ -69,14 +69,16 @@ No separate router, history stack, custom modal navigation or copied Back implem
 
 | Home | In-context doorway | Registry and layout intent |
 | --- | --- | --- |
-| /comms | Global Clients rail/tab, legacy-shell account menu | Root Inbox; contextualList false |
+| /comms | Global Clients rail/tab, legacy-shell account menu | List root (`contextualList`): the Clients menu on a phone; forwards to /comms/dashboard on wider layouts |
+| /comms/dashboard | Clients menu Dashboard; the /comms forward | Detail at depth 1; intent state `team`, `range`, `tab`, `inboxPage`, `memberTeam`, `memberStatus`, `memberPage` |
+| /comms/inbox | Clients menu Inbox rows; Dashboard View all and counts | Detail at depth 1; intent state `view`, `state`, `endpoint`, `team`, `assignee`, `search` |
 | /comms/new | Inbox New message, customer Message action | Compose Flow under Inbox; phone Back restores the recipient/account-scoped draft |
 | /comms/search | Inbox Search | Results under Inbox; explicit query and filters, selected conversation returns here |
 | /comms/workload | Inbox Workload action for supervisors | Entitled staffing view under Inbox; phone Back returns to the previous queue |
-| /comms/conversations/:id | Inbox row, customer history, alert, linked ticket | Detail; selected reader on split, pushed screen on phone |
+| /comms/conversations/:id | Inbox row, Dashboard Inbox card row, customer history, alert, linked ticket | Nested `splitInline` at depth 2 with an origin-aware parent: Back returns to the Inbox or the Dashboard that opened it |
 | /comms/conversations/:id/client | Conversation customer header | Nested customer context; inline where space permits |
 | /comms/conversations/:id/history/:streamId | Conversation History action | Entitled provider history with the conversation retained as return context |
-| /comms/customers | Clients menu and customer search | Directory with explicit filters |
+| /comms/customers | Clients menu Contacts and customer search | Contacts directory with explicit filters |
 | /comms/customers/:id | Directory row, conversation identity | Customer detail with shared TabBar sections |
 | /mail | Clients Mailboxes and existing account/card links | Existing live-mail chooser; section ownership moves to Clients |
 | /comms/broadcasts | Clients menu and customer segment action | Campaign list with draft/scheduled/completed filters |
@@ -85,7 +87,7 @@ No separate router, history stack, custom modal navigation or copied Back implem
 | Existing Knowledge/document routes | Composer Saved replies, answer Save as reply or Suggest guide update, Settings Saved replies | One scoped source editor; no second Clients knowledge home |
 | /comms/settings | Footer Settings and a contextual setup/problem link | Task-based settings index, visible to entitled editors |
 | /comms/settings/routing | Settings Routing & agents; conversation reply-mode detail | Existing agents and automation infrastructure with Clients scope |
-| /comms/reports | Clients menu, queue metric | Existing dashboard capability scoped to Clients data |
+| /comms/reports | Clients menu once Reports ships, queue metric | Existing dashboard capability scoped to Clients data; the Clients Dashboard is not it |
 | /comms/accounts | Settings Channels, sender health warning | Explicit registry parent /comms/settings; entitled accounts and supported Add channel flow |
 | /comms/accounts/:id | Catalog row, receiving/sending account badge | Parent /comms/accounts; account detail; contextual entry retains origin-aware Back |
 | /comms/integrations | Settings Connected apps, CRM/scheduling problem or setup link | Explicit parent /comms/settings; supported apps and canonical connection management |

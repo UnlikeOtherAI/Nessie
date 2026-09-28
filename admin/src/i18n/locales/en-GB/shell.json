@@ -52,7 +52,10 @@
       "backStatus": "Back to Status",
       "backTeams": "Back to Teams",
       "backToolRegistry": "Back to Tool registry",
-      "backYourSettings": "Back to Your settings"
+      "backYourSettings": "Back to Your settings",
+      "backClients": "Back to Clients",
+      "backInbox": "Back to Inbox",
+      "backContacts": "Back to Contacts"
     },
     "projectsRail": "Projects"
   },

@@ -7,4 +7,16 @@ export const customerCommsKeys = {
   assignees: (id: string) => ['customer-comms', 'assignees', id] as const,
   grants: (id: string) => ['customer-comms', 'grants', id] as const,
   grantCandidates: (id: string) => ['customer-comms', 'grant-candidates', id] as const,
+  countsRoot: ['customer-comms', 'counts'] as const,
+  counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
+
+  // Everything the Dashboard draws sits under one root, so Refresh refetches
+  // exactly the cards on screen and nothing else.
+  overview: ['customer-comms', 'overview'] as const,
+  overviewQueue: (tab: string, page: number, teamId: string) =>
+    ['customer-comms', 'overview', 'queue', tab, page, teamId] as const,
+  overviewTeam: (teamId: string) => ['customer-comms', 'overview', 'team', teamId] as const,
+  overviewTrend: (days: number, timeZone: string, teamId: string) =>
+    ['customer-comms', 'overview', 'trend', days, timeZone, teamId] as const,
+  overviewLifecycle: (teamId: string) => ['customer-comms', 'overview', 'lifecycle', teamId] as const,
 }

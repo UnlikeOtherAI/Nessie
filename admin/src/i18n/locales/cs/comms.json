@@ -4,8 +4,11 @@
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
     "settings": "Nastavení",
-    "customers": "Zákazníci",
-    "crmSettings": "Záznamy zákazníků"
+    "crmSettings": "Záznamy zákazníků",
+    "dashboard": "Přehled",
+    "contacts": "Kontakty",
+    "teams": "Týmy",
+    "accounts": "Účty"
   },
   "accounts": {
     "title": "Kanály",
@@ -77,7 +80,8 @@
     "label": "Doručené",
     "mine": "Moje",
     "unassigned": "Nepřiřazené",
-    "all": "Vše"
+    "all": "Vše",
+    "assigned": "Přiřazené"
   },
   "search": {
     "label": "Hledat",
@@ -88,7 +92,8 @@
     "state": "Stav",
     "endpoint": "Účet",
     "allStates": "Všechny stavy",
-    "allAccounts": "Všechny účty"
+    "allAccounts": "Všechny účty",
+    "open": "Otevřené"
   },
   "states": {
     "needs_reply": "Čeká na odpověď",
@@ -163,5 +168,98 @@
     "sent": "Odesláno",
     "delivery_unknown": "Doručení nepotvrzeno",
     "failed": "Selhalo"
+  },
+  "menu": {
+    "openCount_one": "{{count}} otevřená konverzace",
+    "openCount_few": "{{count}} otevřené konverzace",
+    "openCount_other": "{{count}} otevřených konverzací",
+    "openCount": "{{count}} otevřených konverzací"
+  },
+  "chips": {
+    "label": "Aktivní filtry",
+    "remove": "Odebrat filtr: {{label}}",
+    "team": "Tým {{name}}",
+    "teamUnknown": "Jeden tým",
+    "assignee": "Přiřazeno: {{name}}",
+    "assigneeUnknown": "Přiřazeno jedné osobě",
+    "account": "Účet {{name}}",
+    "accountUnknown": "Jeden účet",
+    "search": "Hledání: {{query}}"
+  },
+  "dashboard": {
+    "title": "Přehled",
+    "allTeams": "Všechny týmy",
+    "teamLabel": "Tým",
+    "chooseTeam": "Vyberte tým",
+    "lastUpdated": "Naposledy aktualizováno {{time}}",
+    "timeZone": "Časové pásmo · {{zone}} ({{offset}})",
+    "updatedLabel": "Naposledy aktualizováno",
+    "refresh": "Obnovit",
+    "refreshing": "Obnovuji…",
+    "lifecycle": {
+      "title": "Životní cyklus",
+      "settings": "Nastavení CRM",
+      "notConfigured": "Připojte CRM a uvidíte fáze životního cyklu",
+      "setUp": "Nastavit CRM",
+      "askAdmin": "Požádejte správce o připojení CRM",
+      "needsTeam": "Vyberte tým a uvidíte jeho fáze životního cyklu",
+      "unavailable": "Fáze životního cyklu teď nejsou z {{provider}} dostupné",
+      "retry": "Zkusit znovu",
+      "loading": "Načítám fáze životního cyklu…",
+      "error": "Fáze životního cyklu se nepodařilo načíst."
+    },
+    "inbox": {
+      "title": "Doručené",
+      "tabsLabel": "Otevřené konverzace",
+      "tabs": {
+        "open": "Otevřené",
+        "assigned": "Přiřazené",
+        "unassigned": "Nepřiřazené"
+      },
+      "empty": "Žádné otevřené konverzace",
+      "connect": "Připojit kanál",
+      "viewAll": "Zobrazit vše",
+      "waiting": "Čeká na odpověď od {{date}}",
+      "customerWroteLast": "Naposledy psal zákazník",
+      "replied": "Odpovězeno",
+      "noMessages": "Zatím žádné zprávy",
+      "loading": "Načítám konverzace…",
+      "error": "Konverzace se nepodařilo načíst."
+    },
+    "members": {
+      "title": "Členové týmu",
+      "allStatuses": "Všechny stavy",
+      "statusLabel": "Stav",
+      "status": {
+        "online": "Online",
+        "away": "Pryč",
+        "offline": "Offline"
+      },
+      "open_one": "{{count}} otevřená konverzace",
+      "open_few": "{{count}} otevřené konverzace",
+      "open_other": "{{count}} otevřených konverzací",
+      "none": "Žádné otevřené konverzace",
+      "empty": "Zatím žádní členové týmu",
+      "loading": "Načítám členy týmu…",
+      "error": "Členy týmu se nepodařilo načíst.",
+      "open": "{{count}} otevřených konverzací",
+      "noMatch": "Tomuto stavu neodpovídají žádní členové týmu"
+    },
+    "conversations": {
+      "title": "Konverzace",
+      "rangeLabel": "Období",
+      "range_one": "Poslední den",
+      "range_few": "Poslední {{count}} dny",
+      "range_other": "Posledních {{count}} dní",
+      "opened": "Otevřené",
+      "closed": "Uzavřené",
+      "openedHelp": "Konverzace zahájené v tomto období",
+      "closedHelp": "Konverzace vyřešené nebo uzavřené pro nečinnost v tomto období",
+      "deltaTitle": "Změna oproti předchozímu stejně dlouhému období",
+      "chartLabel": "Otevřené a uzavřené konverzace po dnech",
+      "loading": "Načítám konverzace…",
+      "error": "Souhrny konverzací se nepodařilo načíst.",
+      "range": "Posledních {{count}} dní"
+    }
   }
 }

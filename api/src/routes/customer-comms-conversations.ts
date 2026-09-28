@@ -15,8 +15,12 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   eligibleCommsResponders,
   loadCommsConversationAccess,
-  visibleCommsEndpointIds,
 } from '../services/comms/access.js'
+import {
+  COMMS_INBOX_ORDER,
+  commsConversationWhere,
+  resolveCommsConversationScope,
+} from '../services/comms/conversation-query.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
 import type { RouteDeps } from './types.js'
@@ -83,22 +87,11 @@ export const registerCustomerCommsConversationRoutes = (
     if (query.cursor && !cursor) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid conversation cursor')
     }
-    const visibleEndpointIds = await visibleCommsEndpointIds(prisma, actor)
+    const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
+    if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
     const conditions: Prisma.CommsConversationWhereInput[] = [
-      { streams: { some: { stream: { endpointId: { in: visibleEndpointIds } } } } },
-      { streams: { every: { stream: { endpointId: { in: visibleEndpointIds } } } } },
+      commsConversationWhere(scope, query),
     ]
-    if (query.endpointId) {
-      conditions.push({ streams: { some: { stream: { endpointId: query.endpointId } } } })
-    }
-    if (query.search) {
-      conditions.push({ OR: [
-        { topic: { contains: query.search, mode: 'insensitive' } },
-        { streams: { some: { stream: { customerAddress: {
-          contains: query.search, mode: 'insensitive',
-        } } } } },
-      ] })
-    }
     if (cursor?.at) {
       const at = new Date(cursor.at)
       conditions.push({ OR: [
@@ -110,20 +103,12 @@ export const registerCustomerCommsConversationRoutes = (
       conditions.push({ oldestNeedsReplyAt: null, id: { gt: cursor.id } })
     }
     const rows = await prisma.commsConversation.findMany({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        AND: conditions,
-        ...(query.view === 'mine' ? { assignedUserId: actor.actor.actorId }
-          : query.view === 'unassigned' ? { assignedUserId: null } : {}),
-        ...(query.state ? { state: query.state } : {}),
-      },
+      where: { AND: conditions },
       include: { streams: { include: { stream: true }, orderBy: { streamId: 'asc' } } },
-      orderBy: [
-        { oldestNeedsReplyAt: { sort: 'asc', nulls: 'last' } },
-        { id: 'asc' },
-      ],
+      orderBy: COMMS_INBOX_ORDER,
       take: 51,
     })
+
     const page = rows.slice(0, 50)
     const users = await prisma.user.findMany({
       where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },

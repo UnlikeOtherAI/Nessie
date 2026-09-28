@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 
 import { QueryState } from '../../shared/QueryState'
 import { useCustomerLinks } from '../../../facades/comms-crm/hooks'
+import { customerRecordSeed } from './customer-avatar'
+import { CustomerIdentityTile } from './CustomerIdentityTile'
 
 export const CustomerContextPanel = ({
   conversationId,
@@ -19,10 +21,13 @@ export const CustomerContextPanel = ({
     <QueryState query={links} loadingLabel={t('loading')} errorLabel={t('context.unavailable')}>
       {() => links.data?.links.length ? <div className="grid gap-2">
         {links.data.links.map((row) => row.status === 'ready'
-          ? <Link className="admin-card block p-3" key={row.id}
+          ? <Link className="admin-card flex items-center gap-2 p-3" key={row.id}
             to={`/comms/customers/${row.customer.key.provider}/${encodeURIComponent(row.customer.key.teamId)}/${encodeURIComponent(row.customer.key.recordId)}?conversationId=${encodeURIComponent(conversationId)}`}>
-            <span className="font-medium text-[var(--tx)]">{row.customer.displayName}</span>
-            {row.customer.companyLabel ? <span className="ml-2 text-sm text-[var(--tx2)]">{row.customer.companyLabel}</span> : null}
+            <CustomerIdentityTile name={row.customer.displayName} seed={customerRecordSeed(row.customer.key)} />
+            <span className="min-w-0">
+              <span className="font-medium text-[var(--tx)]">{row.customer.displayName}</span>
+              {row.customer.companyLabel ? <span className="ml-2 text-sm text-[var(--tx2)]">{row.customer.companyLabel}</span> : null}
+            </span>
           </Link>
           : <p className="text-sm text-[var(--tx2)]" key={row.id}>{t('context.restricted')}</p>)}
       </div> : <p className="text-sm text-[var(--tx2)]">{t('context.empty')}</p>}
