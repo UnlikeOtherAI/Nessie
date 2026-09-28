@@ -66,7 +66,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       onSelect: create,
       primary: true,
       priority: 100,
-      ...(form.blocker ? { title: form.blocker } : {}),
+      ...(form.blocker && mode === 'configure' ? { title: form.blocker } : {}),
     },
   ]
 
@@ -98,8 +98,9 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
         tabs={<AgentCreationModeTabs onChange={selectMode} value={mode} />}
         title={t('create.newAgent')}
       />
-      {/* The blocked Create is in the header, so its reason sits right under it. */}
-      {form.blocker || form.saveError ? (
+      {/* The manual form explains missing fields; the prompt-first mode asks
+          for the work instead. Save errors remain visible in either mode. */}
+      {(mode === 'configure' && form.blocker) || form.saveError ? (
         <p
           className={[
             'flex-shrink-0 border-b border-[color:var(--sep)] bg-[color:var(--overlay-weak)]',
