@@ -67,13 +67,13 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
     block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
   return <QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
       {() => job ? <div className="grid gap-3 text-sm">
-        <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="font-semibold">{job.title}</h3>
             <p className="text-[color:var(--tx2)]">{job.outcome}</p>
           </div>
           <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
-        </header>
+        </div>
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>
