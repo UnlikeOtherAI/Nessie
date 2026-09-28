@@ -3092,6 +3092,8 @@ model UserStatus {
   label             String
   emoji             String?
   isActive          Boolean              @default(false) @map("is_active")
+  clearAfterMinutes Int?                 @map("clear_after_minutes")
+  manualExpiresAt   DateTime?            @map("manual_expires_at")
   agentEnabled      Boolean              @default(false) @map("agent_enabled")
   agentInstructions String?              @map("agent_instructions")
   createdAt         DateTime             @default(now()) @map("created_at")
