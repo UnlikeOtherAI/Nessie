@@ -68,7 +68,7 @@ export const createMailFixtures = () => {
     ...conversation,
     id: 'thread-2',
     messages: [{
-      ...conversation.messages[0], body: '<p>Budget confirmed.</p>', from: 'Morgan <morgan@example.com>',
+      ...conversation.messages[0], body: '<p>Budget confirmed.</p>' + Array.from({ length: 25 }, (_, i) => `<p>Budget detail ${i + 1}</p>`).join(''), from: 'Morgan <morgan@example.com>',
       id: 'message-2', subject: 'Budget', threadId: 'thread-2',
     }],
   }
@@ -194,6 +194,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/organizations/current') return json(null)
     if (pathname === '/api/presence') return json([])
+    if (pathname === '/api/tasks/assignees') return json([])
     if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})
     if (pathname === '/api/auth/me/preferences' && method === 'PATCH') return json(me)
     if (pathname === '/api/approvals/pending/count') return json({ count: gmailApprovalVisible ? 1 : 0 })
@@ -219,6 +220,7 @@ export const createMailFixtures = () => {
     })
     if (pathname === '/api/mail/accounts') return json(accounts())
     if (pathname.endsWith('/threads') && pathname.startsWith('/api/mail/accounts/')) return json(threads)
+    if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
     if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/mail/accounts/')) return json(conversationTwo)
     if (pathname === `/api/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({
