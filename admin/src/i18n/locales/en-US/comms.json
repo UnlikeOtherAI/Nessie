@@ -1,0 +1,63 @@
+{
+  "navigation": {
+    "section": "Communication",
+    "inbox": "Inbox",
+    "mailboxes": "Mailboxes"
+  },
+  "sync": {
+    "action": "Sync",
+    "running": "Syncing…",
+    "error": "Could not sync this account."
+  },
+  "views": {
+    "label": "Inbox",
+    "mine": "Mine",
+    "unassigned": "Unassigned",
+    "all": "All"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search conversations",
+    "action": "Search"
+  },
+  "filters": {
+    "state": "State",
+    "endpoint": "Account",
+    "allStates": "All states",
+    "allAccounts": "All accounts"
+  },
+  "states": {
+    "needs_reply": "Needs reply",
+    "waiting_on_customer": "Waiting on customer",
+    "snoozed": "Snoozed",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  },
+  "queue": {
+    "empty": "No conversations match this view.",
+    "error": "Conversations could not be loaded.",
+    "loading": "Loading conversations…",
+    "unknownCustomer": "Unknown customer",
+    "accountUnavailable": "Account unavailable",
+    "selectConversation": "Select a conversation"
+  },
+  "reader": {
+    "title": "Conversation",
+    "error": "Conversation could not be loaded.",
+    "loading": "Loading conversation…",
+    "claim": "Claim",
+    "assignee": "Assigned to",
+    "unassigned": "Unassigned",
+    "state": "State",
+    "actionError": "That change could not be saved. Refresh and try again.",
+    "noMessages": "No messages yet.",
+    "internalNote": "Internal note",
+    "notePlaceholder": "Write a note for your team",
+    "addNote": "Add note"
+  },
+  "messages": {
+    "inbound": "Customer",
+    "outbound": "Reply",
+    "note": "Internal note"
+  }
+}

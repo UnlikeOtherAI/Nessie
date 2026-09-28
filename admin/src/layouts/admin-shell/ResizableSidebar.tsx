@@ -21,7 +21,7 @@ const KEYBOARD_STEP_PERCENT = 1
  * own width: the lists differ in kind (a project tree is not a channel list),
  * so a width chosen for one is not a width chosen for the others.
  */
-export type SidebarSection = 'channels' | 'projects' | 'knowledge' | 'admin'
+export type SidebarSection = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin'
 
 // Hyphenated rather than dotted because getCookie builds a RegExp from the
 // name, and a dot there would match any character.

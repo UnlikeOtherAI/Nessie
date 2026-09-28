@@ -27,6 +27,9 @@ export const AgentMailboxPage = lazy(() =>
 export const ConnectedMailPage = lazy(() =>
   import('./pages/ConnectedMailPage').then((m) => ({ default: m.ConnectedMailPage })),
 )
+export const CommsPage = lazy(() =>
+  import('./pages/CommsPage').then((m) => ({ default: m.CommsPage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )

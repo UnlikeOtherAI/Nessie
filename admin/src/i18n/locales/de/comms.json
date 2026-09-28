@@ -1,0 +1,63 @@
+{
+  "navigation": {
+    "section": "Kommunikation",
+    "inbox": "Posteingang",
+    "mailboxes": "Postfächer"
+  },
+  "sync": {
+    "action": "Synchronisieren",
+    "running": "Synchronisierung…",
+    "error": "Dieses Konto konnte nicht synchronisiert werden."
+  },
+  "views": {
+    "label": "Posteingang",
+    "mine": "Meine",
+    "unassigned": "Nicht zugewiesen",
+    "all": "Alle"
+  },
+  "search": {
+    "label": "Suchen",
+    "placeholder": "Konversationen suchen",
+    "action": "Suchen"
+  },
+  "filters": {
+    "state": "Status",
+    "endpoint": "Konto",
+    "allStates": "Alle Status",
+    "allAccounts": "Alle Konten"
+  },
+  "states": {
+    "needs_reply": "Antwort erforderlich",
+    "waiting_on_customer": "Warten auf Kunden",
+    "snoozed": "Zurückgestellt",
+    "resolved": "Gelöst",
+    "closed": "Geschlossen"
+  },
+  "queue": {
+    "empty": "Keine Konversationen für diese Ansicht.",
+    "error": "Konversationen konnten nicht geladen werden.",
+    "loading": "Konversationen werden geladen…",
+    "unknownCustomer": "Unbekannter Kunde",
+    "accountUnavailable": "Konto nicht verfügbar",
+    "selectConversation": "Konversation auswählen"
+  },
+  "reader": {
+    "title": "Konversation",
+    "error": "Konversation konnte nicht geladen werden.",
+    "loading": "Konversation wird geladen…",
+    "claim": "Übernehmen",
+    "assignee": "Zugewiesen an",
+    "unassigned": "Nicht zugewiesen",
+    "state": "Status",
+    "actionError": "Die Änderung konnte nicht gespeichert werden. Bitte aktualisieren und erneut versuchen.",
+    "noMessages": "Noch keine Nachrichten.",
+    "internalNote": "Interne Notiz",
+    "notePlaceholder": "Notiz für das Team schreiben",
+    "addNote": "Notiz hinzufügen"
+  },
+  "messages": {
+    "inbound": "Kunde",
+    "outbound": "Antwort",
+    "note": "Interne Notiz"
+  }
+}

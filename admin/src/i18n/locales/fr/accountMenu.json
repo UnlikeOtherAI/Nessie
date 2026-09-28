@@ -45,6 +45,7 @@
   },
   "languageSaveFailed": "UnlikeOtherAI n’a pas pu enregistrer votre préférence de langue.",
   "overhaul": {
+    "comms": "Communication",
     "news": "Actualités",
     "yourSettings": "Vos paramètres",
     "sendFeedback": "Envoyer un avis",

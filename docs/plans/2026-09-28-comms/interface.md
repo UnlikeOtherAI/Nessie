@@ -25,7 +25,7 @@ The main menu names recurring user jobs. It does not mirror the feature inventor
 | Main | Reports | Investigate response delays, workload and campaign results |
 | Footer | Settings | Set up accounts, routing, agents, business hours and connected apps |
 
-Inbox offers Mine, Unassigned and All, followed by deliberately saved views; Following is available for explicit subscriptions.
+The persistent Comms menu nests All, Mine and Unassigned under Inbox, followed by deliberately saved views when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters. Following is available for explicit subscriptions when implemented.
 Ownership views and handling-state filters are separate: Needs reply, Waiting on customer, Snoozed, Resolved and Closed for inactivity never masquerade as people or teams.
 Workload is a supervisor view reached from Inbox when the person can manage assignments, not a second permanent destination for every operator.
 Named team, brand and channel views are filters over that same Inbox implementation.
@@ -41,10 +41,9 @@ Provider-approved templates retain their distinct editor and account status; sha
 
 ## 2. Layout on desktop, tablet and phone
 
-Desktop uses the existing global rail, a Comms menu, a conversation list and a reader.
-Customer context is an optional right-hand panel rather than a mandatory fifth narrow column.
-When customer context opens on a wide desktop, collapse the Comms menu first and keep the queue, reader and customer panel visible if their minimum usable widths fit.
-At intermediate widths, use the framework's context overlay or nested screen with a clear return. Do not silently discard the queue while retaining an expanded setup menu.
+Desktop uses the existing global rail, a persistent Comms section menu in the same position and style as other section menus, a compact conversation list and a reader.
+Customer context is an optional right-hand panel. On a wide desktop, keep the section menu, queue and reader visible when context opens if their minimum usable widths fit.
+At intermediate widths, use the framework's context overlay or nested screen with a clear return. Keep the Comms menu consistent with the other sections rather than collapsing it specifically for customer context.
 The selected view remains visible above the list. Phone context is a separate screen with Back to the same conversation.
 The reader header owns assignment and state; the composer owns the exact outbound identity and reply action.
 Every scrolling region has one owner; shell containers do not become additional competing scrollers.
