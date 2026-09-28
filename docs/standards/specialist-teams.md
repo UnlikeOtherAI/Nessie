@@ -74,7 +74,9 @@ and assign work with `agent_specialist_delegate`. The runtime prompt explains
 these doors, temporary workers, parallel work, dependencies and review. The
 roster is an explicit read: private agent names and purposes are not silently
 injected into every shared-room reply. Returned roster nodes feed the ordinary
-agent disclosure scopes.
+agent disclosure scopes. A fresh coordinator turn can also inspect ongoing or
+undelivered work in the same conversation for the same requesting person;
+delegated turns stay scoped to their own root job.
 
 `AgentDelegation` owns the assignment, brief, dependencies, original requester,
 root job, execution and continuation runs, result and source lineage. Existing

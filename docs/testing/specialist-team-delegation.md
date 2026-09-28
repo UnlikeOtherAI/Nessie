@@ -16,6 +16,7 @@ shared chat/tab renderer and local headless browser fixture.
 | Designer tools | `worker/test/db/specialist-designer.test.ts` exercises the shared editing service and saved presentation reference |
 | Queue and return | `worker/test/db/specialist-lifecycle.test.ts` exercises parallel jobs, dependencies, nested return and exactly-once continuation |
 | Admission | `worker/test/db/specialist-admission.test.ts` rechecks queued dependency/return evidence and closes revoked parked work |
+| Follow-up status | `worker/test/db/specialist-status.test.ts` checks fresh-turn visibility, requester isolation and live result access |
 | Family budget | `worker/test/db/specialist-budget.test.ts` checks shared metering under concurrent calls |
 | Full execution | `worker/test/db/specialist-run.test.ts` runs the real worker pipeline against scripted inference over HTTP |
 | Temporary utilities | Worker delegate/history/inline cancellation tests check tool restrictions, parent cancellation and shared tool metering |
