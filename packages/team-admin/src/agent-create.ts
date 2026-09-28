@@ -211,7 +211,7 @@ export const validateAgentCreateInput = async (
 }
 
 export const createAgentRecord = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: CreateAgentRecordInput,
 ): Promise<AgentRecord> => {
   if (
@@ -265,7 +265,7 @@ export const createAgentRecord = async (
     return mapAgentRecord(agent)
   }
 
-  return prisma.$transaction(async (tx) => {
+  const createPrivate = async (tx: Prisma.TransactionClient) => {
     await validateAgentCreateInput(tx, input)
     const ownerUserId = input.ownerUserId
     if (!ownerUserId) {
@@ -290,5 +290,8 @@ export const createAgentRecord = async (
       include: agentRecordInclude,
     })
     return mapAgentRecord({ ...record, homeChannelId })
-  })
+  }
+  return '$transaction' in prisma
+    ? prisma.$transaction(createPrivate)
+    : createPrivate(prisma)
 }
