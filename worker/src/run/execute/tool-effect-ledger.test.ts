@@ -13,7 +13,6 @@ import {
   externalDispatchPredicate,
   TOOL_EFFECT_STATES,
 } from './tool-effect-ledger.js'
-import { PREPARED_TOOL_CALL_ID_PREFIX } from './prepared-card-call.js'
 
 // What the ledger does when the world does not cooperate: a dispatch that
 // throws instead of returning, a call that has to be run a second time, and a

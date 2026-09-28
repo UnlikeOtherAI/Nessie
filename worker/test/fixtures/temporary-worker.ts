@@ -7,7 +7,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 export const temporaryWorkerFixture = () => {
   const organizationId = randomUUID()
   const agentId = randomUUID()
-  const runId = randomUUID()
+  const runId: string = randomUUID()
   const ownerUserId = randomUUID()
   const parent = {
     id: agentId, name: 'Librarian', effort: 'low', model: 'economical', provider: 'openai',
@@ -51,7 +51,8 @@ export const temporaryWorkerFixture = () => {
     },
     toolRegistryEntry: { findMany: async () => [] },
     toolCall: { count: async () => 0 },
-    $transaction: async <T>(work: (tx: typeof prisma) => Promise<T>): Promise<T> => work(prisma),
+    $transaction: async <T>(work: (tx: PrismaClient) => Promise<T>): Promise<T> =>
+      work(prisma as unknown as PrismaClient),
   }
   const consumedSources = createConsumedSourceSink()
   const context = {

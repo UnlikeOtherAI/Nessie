@@ -89,7 +89,7 @@ import {
   PersonalAssistantPresencePlacementError,
 } from './personal-assistant-presence-placement.js'
 import { revalidateScheduledTriggerRunAdmission } from './scheduled-trigger-admission.js'
-import { admitDelegationRun } from '../delegation/admission.js'
+import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
 
 const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
@@ -159,8 +159,13 @@ const runJobUnderFence = async (
     return
   }
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
-    && !await admitDelegationRun(deps.prisma, payload.runId)) return
-  const context = await loadRunContext(deps.prisma, payload)
+    && !await admitDelegationRun(deps.prisma, payload.runId, payload)) return
+  const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
+    if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
+      await failDelegationSetup(deps.prisma, payload.runId)
+    }
+    throw error
+  })
   if (!context) {
     return
   }
