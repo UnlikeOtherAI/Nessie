@@ -7,6 +7,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { AgentSubAgentsTab } from '../../src/components/features/agents/page/AgentSubAgentsTab'
 import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -31,6 +32,7 @@ let current: AgentSpecialistGraph = {
     edge(22, 1, 3, 'Plan dependencies after the researcher returns.'),
     edge(23, 3, 4, 'Review the proposed plan.'), edge(24, 2, 4, 'Review source accuracy.')],
   canEdit: true, truncated: false, jobs: [{ rootRunId: id(50), createdAt: '2026-09-28T09:00:00.000Z', status: 'running' }],
+  assignments: [],
 }
 const snapshot = structuredClone(current)
 const candidate = node(5, 'Accessibility specialist with an exceptionally long but readable name', 'review usability')
@@ -41,7 +43,10 @@ const project = (value: AgentSpecialistGraph) => !revoked ? value : {
 }
 const client = {
   get: async (path: string) => {
-    if (path.endsWith('/tools')) return []
+    if (path.endsWith('/tools')) {
+      document.getElementById('last-tool-path')!.textContent = path
+      return []
+    }
     if (path.endsWith('/candidates')) return { agents: [...nodes.slice(1), candidate] }
     if (path.includes('revision=')) return project(snapshot)
     if (path.includes('rootRunId=')) return project({
@@ -51,6 +56,13 @@ const client = {
         { ...node(7, 'Existing implementation', 'trace code'), temporary: true, runId: id(52) }],
       edges: [...current.edges, { ...edge(25, 2, 6, 'Read architecture'), temporary: true },
         { ...edge(26, 2, 7, 'Inspect implementation'), temporary: true }],
+      assignments: [
+        { invocationId: id(61), agentId: id(6), coordinatorAgentId: id(2), runId: id(51), status: 'completed' },
+        { invocationId: id(62), agentId: id(7), coordinatorAgentId: id(2), runId: id(52), status: 'failed' },
+        { invocationId: id(63), agentId: id(2), coordinatorAgentId: id(1), runId: id(53), status: 'completed' },
+        { invocationId: id(64), agentId: id(2), coordinatorAgentId: id(1), runId: id(54), status: 'awaiting_input' },
+        { invocationId: id(65), agentId: id(4), coordinatorAgentId: id(3), runId: null, status: 'queued' },
+      ],
     })
     return project(current)
   },
@@ -74,6 +86,9 @@ const client = {
     const match = /\/agents\/([^/]+)\/specialists\/([^/?]+)/u.exec(path)!
     current = { ...current, edges: current.edges.filter((entry) =>
       entry.coordinatorAgentId !== match[1] || entry.specialistAgentId !== match[2]) }
+    current.nodes = current.nodes.filter((entry) => entry.agentId === current.rootAgentId
+      || current.edges.some((relation) => relation.coordinatorAgentId === entry.agentId
+        || relation.specialistAgentId === entry.agentId))
     return project(current)
   },
 } as unknown as ApiClient
@@ -98,6 +113,7 @@ const Fixture = () => {
       </select>
     </div>
     <output data-testid="location">{location.pathname}{location.search}</output>
+    <output id="last-tool-path" data-testid="last-tool-path" hidden />
     <section data-testid="proposed-chat" className="my-6 min-w-0">
       <MessageMarkdown renderInlineText={(text) => text} streaming={streaming}>{`\`\`\`mermaid\n${source}\n\`\`\``}</MessageMarkdown>
     </section>
@@ -113,7 +129,7 @@ const Fixture = () => {
 }
 
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queryClient}><ApiClientProvider client={client}>
+  <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={client}>
     <MemoryRouter initialEntries={[`/admin/agents/${id(1)}?tab=sub-agents`]}><Fixture /></MemoryRouter>
-  </ApiClientProvider></QueryClientProvider>,
+  </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
 ))

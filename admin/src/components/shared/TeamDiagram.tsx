@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseTeamDiagram, type TeamDiagramGraph } from '../../lib/team-diagram'
 import { renderTeamDiagram } from '../../lib/render-team-diagram'
@@ -18,6 +18,7 @@ export const TeamDiagram = ({ graph, proposed = false, pending = false, onNaviga
   const [fit, setFit] = useState(false)
   const [rendered, setRendered] = useState<{ svg: string; graph: TeamDiagramGraph } | null>(null)
   const [failed, setFailed] = useState(false)
+  const viewport = useRef<HTMLDivElement>(null)
   useEffect(() => {
     let cancelled = false
     if (!graph) return
@@ -32,6 +33,16 @@ export const TeamDiagram = ({ graph, proposed = false, pending = false, onNaviga
   // Only a partial *draft* may retain the previous valid diagram. Saved reads
   // mount with their revision and never retain another viewer/scope's graph.
   const visible = proposed || rendered?.graph === graph ? rendered : null
+  useEffect(() => {
+    const element = viewport.current
+    if (!element || !visible) return
+    // Keep the top coordinator in view when the canvas is wider than a phone.
+    const center = () => { element.scrollLeft = Math.max(0, (element.scrollWidth - element.clientWidth) / 2) }
+    center()
+    const observer = new ResizeObserver(center)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [visible, fit, expanded])
   const activate = (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => {
     if ('key' in event && event.key !== 'Enter' && event.key !== ' ') return
     if (!(event.target instanceof Element)) return
@@ -44,7 +55,8 @@ export const TeamDiagram = ({ graph, proposed = false, pending = false, onNaviga
     }
   }
   const canvas = (
-    <div className={`team-diagram-viewport${fit ? ' team-diagram-fit' : ''}`} tabIndex={0} aria-label={t('scroll')}>
+    <div ref={viewport} className={`team-diagram-viewport${fit ? ' team-diagram-fit' : ''}`}
+      tabIndex={0} aria-label={t('scroll')}>
       {visible ? (
         <div
           className="team-diagram-svg"

@@ -11,6 +11,8 @@ Designer proposals use a Mermaid flowchart fence. Saved chat presentations use
 through the same live-authorized graph API as the tab. A proposed fence never
 becomes a saved presentation. The page always reads the current structure;
 saved chat reads its stated snapshot with the viewer's current access.
+Graph and candidate queries deliberately do not retain a previous root's data
+while a different root, revision or job resolves its authorization.
 
 `TeamDiagram` is the common Mermaid presentation. It uses top-down rectangles,
 solid coordinator-to-specialist arrows, readable scrolling, an optional fit
@@ -18,6 +20,8 @@ control and a full-size navigation `Dialog`. The equivalent list comes from
 the same graph. A selected job adds actual temporary branches with dashed
 arrows, a run-details doorway and the existing run cancellation control. The
 default structure excludes temporary branches; Activity retains their history.
+The selected job lists each assignment separately, including repeated calls to
+one specialist and queued assignments that have not yet started a run.
 
 Model-authored diagrams accept a bounded flowchart vocabulary: named
 rectangles, labelled solid arrows and dashed arrows. HTML, styles, Mermaid
