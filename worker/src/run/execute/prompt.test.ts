@@ -61,9 +61,9 @@ test('the PA gets a compact integration doorway instead of every setup guide', (
   const withGuide = systemContent(buildModelPrompt([], makeContext('Assistant'), 'help wiv email', null, {
     hasIntegrationGuide: true,
   }))
-  assert.match(withGuide, /tool_spec with integration/)
-  assert.match(withGuide, /do not load guides or accounts for unrelated work/)
-  assert.doesNotMatch(without, /tool_spec with integration/)
+  assert.match(withGuide, /tool_catalog to inspect available capabilities/)
+  assert.match(withGuide, /Explore relevant guides/)
+  assert.doesNotMatch(without, /tool_catalog to inspect/)
   assert.doesNotMatch(withGuide, /Microsoft native mail currently imports/)
   assert.ok(withGuide.length - without.length < 800)
 })

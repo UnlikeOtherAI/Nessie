@@ -52,7 +52,7 @@ import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
-import { loadAllowedToolIds } from './tool-registry.js'
+import { loadToolSelection } from './tool-registry.js'
 import {
   ticketWorkRecallSkipped,
   withoutEndedWorkWrites,
@@ -87,7 +87,8 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
-  const allowedToolIds = await loadAllowedToolIds(deps.prisma, context)
+  const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
+    await loadToolSelection(deps.prisma, context)
 
   const agentRecord = await deps.prisma.agent.findUnique({
     where: { id: context.agent.id },
@@ -161,12 +162,7 @@ export const prepareRunExecution = async (
   })
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
-  const {
-    descriptors: toolDefs,
-    allowedIds: resolvedToolIds,
-    stubbedIds: stubbedBuiltinToolIds,
-    toolSpecEnabled,
-  } = resolveAgentTools(
+  const { allowedIds: resolvedToolIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
@@ -476,8 +472,7 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
-      hasIntegrationGuide: toolSpecEnabled
-        && (context.agent.agentKind === 'personal_assistant' || resolvedToolIds.has('agent_tool_catalog')),
+      hasIntegrationGuide: true,
       temporaryBrowserAccess,
       todoFacts,
       documents: documentsHome
@@ -490,9 +485,7 @@ export const prepareRunExecution = async (
     mcpToolset,
     memories,
     resolvedToolIds,
-    stubbedBuiltinToolIds,
-    toolDefs: [...toolDefs, ...executorToolset.descriptors],
-    toolSpecEnabled,
+    selectedOperationIds,
     toolPolicy,
   }
 }
