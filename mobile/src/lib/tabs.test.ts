@@ -31,5 +31,6 @@ test('native Comms has its own tab without displacing Admin or Search', () => {
     'channels', 'comms', 'projects', 'knowledge', 'admin', 'search',
   ])
   assert.equal(TABS[indexOfKey('comms')]?.path, '/comms')
+  assert.equal(TABS[indexOfKey('comms')]?.title, 'Clients')
   assert.equal(TABS[indexOfKey('search')]?.role, 'search')
 })

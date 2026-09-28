@@ -6,7 +6,7 @@ The mobile app is a **WebView shell around the admin web UI** wrapped in native
 chrome, mirroring the desktop app. `mobile/App.tsx` renders **one persistent**
 `react-native-webview` that loads the admin, passing beneath a **native bottom tab
 bar** (`react-native-bottom-tabs`; iOS 26 Liquid Glass on iPhone, Material on
-Android) with six tabs — Channels · Comms · Projects · Knowledge · Admin · Search.
+Android) with six tabs — Channels · Clients · Projects · Knowledge · Admin · Search.
 Agents now live **under Admin** (the Admin section's nav lists Agents/Activity/
 Designer/Workflows/Triggers/Tools), and **Search** is the trailing tab (iOS 26
 separated search role) backed by a global `/search` page. The bar is hidden on
