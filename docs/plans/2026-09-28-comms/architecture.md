@@ -9,6 +9,10 @@
 Comms owns customer communication, relationship context and the response queue. It reuses the agent designer, document editor,
 ticket engine, scheduler, account store and dashboard renderer.
 
+DeepCRM is a separate service in both hosted and self-hosted deployments. Hosted Nessie uses the existing hosted DeepCRM;
+self-hosted operators install DeepCRM independently and configure its endpoint in Nessie. Integration owns the Nessie customer
+surface and authenticated API boundary, not installation or a second CRM database. HubSpot remains the alternative authority.
+
 The first useful release includes triage, summaries, customer assignments, grounded automatic replies, human takeover and
 learning drafts using the existing agent platform.
 

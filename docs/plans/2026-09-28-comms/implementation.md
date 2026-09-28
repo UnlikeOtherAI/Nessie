@@ -45,6 +45,7 @@ These are required scope, not a claim that the initial foundation slice replaces
 - Broadcast audience/template/scheduling/delivery workflows and reply routing, with parity before each sending account moves.
 - Project-owned service reports, lifecycle views and exact entitled drill-through.
 - Account-specific operational pilot, honest dual-running history, retained mail doorway, import fidelity and recovery gates.
+- Self-hosted DeepCRM endpoint configuration and authenticated connection to a separately installed service. The user explicitly chose independent installation rather than bundling DeepCRM with Nessie.
 
 Provider credentials, OAuth connections, live service enablement and chosen production accounts must be verified through their existing setup flows. Implementation does not silently enroll personal mail, migrate a number or send a customer message.
 
