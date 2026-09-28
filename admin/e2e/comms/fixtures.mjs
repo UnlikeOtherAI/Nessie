@@ -85,7 +85,16 @@ export const createCommsFixtures = () => {
       return json(route, { activated: true })
     }
     if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
-      conversations: [conversation],
+      conversations: [conversation, {
+        ...conversation, id: '99999999-9999-4999-8999-999999999991',
+        customerLabel: 'Morgan Ruiz', topic: 'Address update',
+        assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
+        latestMessageAt: '2026-09-27T15:15:00.000Z',
+      }, {
+        ...conversation, id: '99999999-9999-4999-8999-999999999992',
+        customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
+        oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
+      }],
     })
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
