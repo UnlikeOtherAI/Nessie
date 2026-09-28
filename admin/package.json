@@ -17,6 +17,7 @@
     "test:e2e:executor-lease": "node e2e/executor-lease/run.mjs",
     "test:e2e:executor-coding-sessions": "node e2e/executor-coding-sessions/run.mjs",
     "test:e2e:connected-mail": "node e2e/connected-mail/run.mjs",
+    "test:e2e:comms": "node e2e/comms/run.mjs",
     "test:e2e:browser-cloud": "node e2e/browser-cloud/run.mjs",
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
     "test:e2e:agent-proposal-card": "node e2e/agent-proposal-card/run.mjs",

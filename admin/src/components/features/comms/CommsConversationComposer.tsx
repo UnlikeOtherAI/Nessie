@@ -62,6 +62,10 @@ export const CommsConversationComposer = ({
       const rightDate = latestInbound(messages, right.id)?.occurredAt ?? ''
       return rightDate.localeCompare(leftDate)
     })[0]
+  const displayStream = replyDraft.draft.submitted
+    ? conversation.streams.find((stream) => stream.id === replyDraft.draft.submitted?.streamId)
+    : selectedStream
+  const displayEndpoint = endpoints.data?.endpoints.find((endpoint) => endpoint.id === displayStream?.endpointId)
   const replyTo = selectedStream ? latestInbound(messages, selectedStream.id) : undefined
   const canReply = conversation.permissions.canReply && replyStreams.length > 0
   const canNote = conversation.permissions.canNote
@@ -109,6 +113,9 @@ export const CommsConversationComposer = ({
       } else if (cause instanceof ApiClientError && cause.status === 409) {
         replyDraft.setDraft(resetRejectedReply(submitted))
         setError(t('reader.replyChanged'))
+      } else if (cause instanceof ApiClientError && cause.status === 422) {
+        replyDraft.setDraft(settleReply(submitted, 'failed'))
+        setError(t('reader.replyError'))
       } else {
         replyDraft.setDraft(settleReply(submitted, 'delivery_unknown'))
         setError(t('reader.deliveryUnknown'))
@@ -130,8 +137,14 @@ export const CommsConversationComposer = ({
         replyDraft.setDraft(settleReply(replyDraft.draft, result.deliveryState as ReplyDelivery))
         setNotice(t(`reader.delivery.${result.deliveryState}`))
       }
-    } catch {
-      setError(t('reader.deliveryUnknown'))
+    } catch (cause) {
+      if (cause instanceof ApiClientError && cause.status === 422) {
+        replyDraft.setDraft(settleReply(replyDraft.draft, 'failed'))
+        setError(t('reader.replyError'))
+      } else {
+        replyDraft.setDraft(settleReply(replyDraft.draft, 'delivery_unknown'))
+        setError(t('reader.deliveryUnknown'))
+      }
     }
   }
 
@@ -160,9 +173,20 @@ export const CommsConversationComposer = ({
           value={selectedStream?.id ?? ''}
         >
           {replyStreams.map((stream) => (
-            <option key={stream.id} value={stream.id}>{stream.customerAddress} · {stream.subject ?? conversation.topic}</option>
+            <option key={stream.id} value={stream.id}>
+              {endpoints.data?.endpoints.find((endpoint) => endpoint.id === stream.endpointId)?.address
+                ?? t('queue.accountUnavailable')} → {stream.customerAddress} · {stream.subject ?? conversation.topic}
+            </option>
           ))}
         </select>
+      ) : null}
+      {activeMode === 'reply' && displayStream ? (
+        <p className="mb-2 text-xs text-[color:var(--tx3)] [overflow-wrap:anywhere]">
+          {t('reader.fromTo', {
+            from: displayEndpoint?.address ?? t('queue.accountUnavailable'),
+            to: displayStream.customerAddress,
+          })}
+        </p>
       ) : null}
       <ComposerShell expandedByContent={Boolean(activeMode === 'reply'
         ? replyDraft.draft.body.trim() : noteDraft.draft.trim())} onSubmit={(event) => void submit(event)}>
@@ -179,7 +203,7 @@ export const CommsConversationComposer = ({
         />
         <div className="admin-compose-bar text-xs text-[color:var(--tx3)]">
           {activeMode === 'reply'
-            ? selectedStream?.customerAddress ?? t('reader.noReplyTarget')
+            ? !displayStream ? t('reader.noReplyTarget') : null
             : t('reader.notePrivate')}
         </div>
         <div className="admin-compose-send-slot">
@@ -203,14 +227,14 @@ export const CommsConversationComposer = ({
           </span>
           {replyDraft.draft.submitted.deliveryState === 'failed' ? (
             <button
-              className="admin-btn-secondary"
+              className="admin-button admin-button-secondary admin-button-compact"
               onClick={() => replyDraft.setDraft(retryFailedReply(replyDraft.draft))}
               type="button"
             >
               {t('reader.retryFailed')}
             </button>
           ) : (
-            <button className="admin-btn-secondary" disabled={mutation.reply.isPending} onClick={() => void checkDelivery()} type="button">
+            <button className="admin-button admin-button-secondary admin-button-compact" disabled={mutation.reply.isPending} onClick={() => void checkDelivery()} type="button">
               {t('reader.checkDelivery')}
             </button>
           )}
