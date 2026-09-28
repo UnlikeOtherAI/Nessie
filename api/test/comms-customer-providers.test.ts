@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createDeepCrmCustomerProvider } from '../src/services/comms/deepcrm-customer.js'
-import { createHubSpotCustomerProvider } from '../src/services/comms/hubspot-customer.js'
+import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../src/services/comms/hubspot-customer.js'
 
 const scope = { orgId: 'uoa-org-1', teamId: 'uoa-team-1' }
 
@@ -83,4 +83,16 @@ test('HubSpot scopes and projects only selected contact fields', async () => {
     displayName: 'Ada Lovelace', companyLabel: 'Analytical Engines',
     sourceVersion: '2026-09-27T00:00:00Z', fetchedAt: '2026-09-28T12:00:00.000Z',
   })
+})
+
+test('HubSpot account probe reads the portal identity without exposing its token', async () => {
+  const portalId = await probeHubSpotPortalId({
+    accessToken: 'test-token',
+    fetchImpl: async (url, init) => {
+      assert.equal(String(url), 'https://api.hubapi.com/integrations/v1/me')
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer test-token')
+      return new Response(JSON.stringify({ portalId: 123456 }), { status: 200 })
+    },
+  })
+  assert.equal(portalId, '123456')
 })

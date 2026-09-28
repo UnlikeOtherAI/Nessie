@@ -65,6 +65,54 @@ const parseRecord = (value: unknown): HubSpotRecord => {
   return value as HubSpotRecord
 }
 
+const requestHubSpot = async (input: {
+  accessToken: string
+  url: URL
+  method?: string
+  body?: unknown
+  fetchImpl: typeof safeFetch
+}): Promise<unknown> => {
+  let response: Response
+  try {
+    response = await input.fetchImpl(input.url, {
+      method: input.method ?? 'GET',
+      headers: {
+        Authorization: `Bearer ${input.accessToken}`,
+        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
+      signal: AbortSignal.timeout(10000),
+    }, { credentialsPresent: true, maxRedirects: 0 })
+  } catch {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is unavailable.')
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw new CustomerProviderError('UNAUTHORIZED', 'HubSpot access needs reconnection or permission.')
+  }
+  if (response.status === 404) return null
+  if (!response.ok) {
+    throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`)
+  }
+  return readJson(response)
+}
+
+/** HubSpot account identity, used to prevent token rotation into another portal. */
+export const probeHubSpotPortalId = async (input: {
+  accessToken: string
+  fetchImpl?: typeof safeFetch
+}): Promise<string> => {
+  const response = await requestHubSpot({
+    accessToken: input.accessToken,
+    url: new URL('https://api.hubapi.com/integrations/v1/me'),
+    fetchImpl: input.fetchImpl ?? safeFetch,
+  })
+  const portalId = isRecord(response) ? response.portalId : undefined
+  if (typeof portalId !== 'number' || !Number.isSafeInteger(portalId) || portalId <= 0) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot did not identify the connected portal.')
+  }
+  return String(portalId)
+}
+
 /** HubSpot's contact object remains authoritative; this adapter keeps no copy. */
 export const createHubSpotCustomerProvider = (input: {
   orgId: string
@@ -74,30 +122,8 @@ export const createHubSpotCustomerProvider = (input: {
   now?: () => Date
 }): CustomerProvider => {
   const fetchImpl = input.fetchImpl ?? safeFetch
-  const request = async (url: URL, method = 'GET', body?: unknown): Promise<unknown> => {
-    let response: Response
-    try {
-      response = await fetchImpl(url, {
-        method,
-        headers: {
-          Authorization: `Bearer ${input.accessToken}`,
-          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        signal: AbortSignal.timeout(10000),
-      }, { credentialsPresent: true, maxRedirects: 0 })
-    } catch {
-      throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is unavailable.')
-    }
-    if (response.status === 401 || response.status === 403) {
-      throw new CustomerProviderError('UNAUTHORIZED', 'HubSpot access needs reconnection or permission.')
-    }
-    if (response.status === 404) return null
-    if (!response.ok) {
-      throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`)
-    }
-    return readJson(response)
-  }
+  const request = (url: URL, method = 'GET', body?: unknown): Promise<unknown> =>
+    requestHubSpot({ accessToken: input.accessToken, url, method, body, fetchImpl })
   const summary = (raw: unknown): CustomerSummary => {
     const record = parseRecord(raw)
     if (record.archived) {
