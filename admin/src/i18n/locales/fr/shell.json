@@ -314,5 +314,8 @@
       "security": "Sécurité",
       "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} n’est plus connecté sur cet appareil. Ajoutez-le de nouveau depuis le menu du compte."
   }
 }

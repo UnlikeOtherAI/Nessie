@@ -124,6 +124,7 @@ export const buildExternalAuthAuthorizeUrl = async (
   provider: AuthProviderConfig,
   input: {
     codeChallenge: string
+    prompt?: 'select_account'
     redirectUri: string
     state: string
     teamHint?: string
@@ -148,6 +149,7 @@ export const buildExternalAuthAuthorizeUrl = async (
   url.searchParams.set('response_type', 'code')
   url.searchParams.set('scope', resolveScopes(provider))
   url.searchParams.set('state', input.state)
+  if (input.prompt) url.searchParams.set('prompt', input.prompt)
   return url.toString()
 }
 

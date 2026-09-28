@@ -70,6 +70,12 @@ export type CompletedExternalAuthCallbackCache = {
 export type PendingExternalAuthTarget = ExpectedTeamTarget
 
 export type PendingExternalAuth = {
+  /**
+   * This sign-in adds another account beside the one already signed in: the
+   * provider was asked for its account chooser, and the callback signs the
+   * new account in beside the current one instead of replacing it.
+   */
+  addAccount?: true
   codeVerifier: string
   providerId: string
   // App route to land on after the exchange completes (defaults to /channels).
@@ -91,6 +97,12 @@ export type PendingExternalAuthClaim =
   | { kind: 'state-mismatch'; pending: PendingExternalAuth }
 
 export type BeginExternalAuthInput = {
+  /**
+   * Add another account: the provider must show its account chooser
+   * (`prompt=select_account`) rather than reuse the account it is signed into.
+   * Never combined with `targetTeam`, which reauthorizes the current account.
+   */
+  addAccount?: boolean
   // Absolute API base URL (already resolved by the host app).
   baseUrl: string
   // Optional base used to resolve a relative `baseUrl` (web passes
@@ -134,6 +146,7 @@ const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
 }
 
 export const beginExternalAuth = async ({
+  addAccount,
   baseUrl,
   origin,
   providerId,
@@ -162,6 +175,9 @@ export const beginExternalAuth = async ({
   ) {
     throw new Error('The team-switch target must carry bounded organization and team ids.')
   }
+  if (addAccount && targetTeam) {
+    throw new Error('Adding an account cannot also reauthorize a team switch.')
+  }
 
   const existing = readPendingExternalAuth(storage)
   if (existing) {
@@ -180,6 +196,7 @@ export const beginExternalAuth = async ({
   storage.setItem(
     PENDING_EXTERNAL_AUTH_KEY,
     JSON.stringify({
+      ...(addAccount ? { addAccount: true as const } : {}),
       codeVerifier,
       providerId,
       ...(sanitizedReturnPath ? { returnPath: sanitizedReturnPath } : {}),
@@ -203,6 +220,7 @@ export const beginExternalAuth = async ({
     authorizeUrl.searchParams.set('state', state)
     if (sanitizedTheme) authorizeUrl.searchParams.set('theme', sanitizedTheme)
     if (sanitizedTeamHint) authorizeUrl.searchParams.set('teamHint', sanitizedTeamHint)
+    if (addAccount) authorizeUrl.searchParams.set('prompt', 'select_account')
 
     const response = await fetch(authorizeUrl.toString())
     if (!response.ok) {
@@ -335,6 +353,12 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
     return false
   }
   if (pending.theme !== undefined && !isBoundedId(pending.theme)) {
+    return false
+  }
+  if (
+    pending.addAccount !== undefined
+    && (pending.addAccount !== true || pending.targetTeam !== undefined)
+  ) {
     return false
   }
   if (pending.targetTeam !== undefined) {

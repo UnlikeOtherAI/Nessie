@@ -314,5 +314,8 @@
       "security": "Zabezpečení",
       "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu v nabídce účtu."
   }
 }

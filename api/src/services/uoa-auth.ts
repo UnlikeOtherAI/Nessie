@@ -328,6 +328,9 @@ export const buildPublicJwks = (settings: UoaSettings): { keys: Record<string, u
  */
 export const buildUoaAuthorizeUrl = (input: {
   codeChallenge: string
+  // `select_account` when a person is adding another account: UOA's social
+  // buttons forward it so Google shows its account chooser.
+  prompt?: 'select_account'
   redirectUri: string
   teamHint?: string
   theme?: SsoTheme
@@ -342,6 +345,9 @@ export const buildUoaAuthorizeUrl = (input: {
   url.searchParams.set('code_challenge_method', 'S256')
   if (input.teamHint) {
     url.searchParams.set('team_hint', input.teamHint)
+  }
+  if (input.prompt) {
+    url.searchParams.set('prompt', input.prompt)
   }
   return url.toString()
 }

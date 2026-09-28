@@ -6,8 +6,8 @@ import {
   type SessionTokenClaims,
 } from '../auth/session.js'
 import { recordAuthSession } from './auth-session-registry.js'
-import { DEFAULT_BOOTSTRAP_RECORD_IDS } from '../db/bootstrap.js'
 import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
+import { loadLocalSessionScope } from './local-session-scope.js'
 import { nextPushRegistrationGeneration } from './push-registration-generation.js'
 
 /** Build fresh or renewed access sessions from authoritative local context. */
@@ -32,45 +32,20 @@ export const createSessionIssuers = (input: {
     },
   ) => {
     const { sessionId, uoaIdentity, userAgent } = options ?? {}
-    const user = await input.prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        organizationMembers: {
-          orderBy: { createdAt: 'asc' },
-          select: { organizationId: true, role: true },
-        },
-        projectMembers: {
-          orderBy: { createdAt: 'asc' },
-          select: { projectId: true },
-        },
-        teamMembers: {
-          orderBy: { createdAt: 'asc' },
-          select: { teamId: true },
-        },
-      },
-    })
-
-    const organizationId = user?.organizationMembers[0]?.organizationId
-      ?? DEFAULT_BOOTSTRAP_RECORD_IDS.organizationId
-    const projectId = user?.projectMembers[0]?.projectId
-      ?? DEFAULT_BOOTSTRAP_RECORD_IDS.projectId
-    const teamId = user?.teamMembers[0]?.teamId
-      ?? DEFAULT_BOOTSTRAP_RECORD_IDS.teamId
-    const resolvedRoles = roles.length > 0
-      ? roles
-      : [user?.organizationMembers[0]?.role ?? 'member']
+    const scope = await loadLocalSessionScope(input.prisma, userId)
+    const resolvedRoles = roles.length > 0 ? roles : [scope.role]
 
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
     const issued = issueSessionToken(
       {
         sub: userId,
-        org: organizationId,
-        proj: projectId,
-        team: teamId,
+        org: scope.organizationId,
+        proj: scope.projectId,
+        team: scope.teamId,
         roles: resolvedRoles,
         providerId: provider?.providerId ?? LOCAL_AUTH_PROVIDER_ID,
         providerType: provider?.providerType ?? input.defaultProviderType,
-        tv: user?.tokenVersion ?? 0,
+        tv: scope.tokenVersion,
         pv: pushRegistrationVersion,
         ...(uoaIdentity ? { uoaIdentity } : {}),
       },
