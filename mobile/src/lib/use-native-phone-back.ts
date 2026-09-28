@@ -20,12 +20,14 @@ export const useNativePhoneBack = (enabled: boolean, runScript: RunScript): Nati
   const hasBackDepthRef = useRef(false)
 
   const noteBackState = useCallback((hasBackDepth: boolean): void => {
+    console.info('NESSIE_BACK_NOTE', hasBackDepth)
     hasBackDepthRef.current = hasBackDepth
   }, [])
 
   useEffect(() => {
     if (!enabled) return undefined
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      console.info('NESSIE_BACK_KEY', hasBackDepthRef.current)
       if (!shouldConsumeNativeBack(hasBackDepthRef.current)) return false
       runScript(nativeBackScript())
       return true

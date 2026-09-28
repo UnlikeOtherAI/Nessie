@@ -81,6 +81,7 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     return
   }
   if (isScreenMessage(message)) {
+    console.info('NESSIE_SCREEN', message.section, message.hasBack)
     input.screenActiveRef.current = true
     input.setLastKnownScreen({
       depth: message.depth,
