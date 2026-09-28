@@ -1,7 +1,7 @@
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { assertDelegationLineageReadable, delegationLineage, lockDelegationJob } from './records.js'
-import { revalidateSpecialist, startDelegationRun } from './dispatch.js'
+import { InvalidDelegationTargetError, revalidateSpecialist, startDelegationRun } from './dispatch.js'
 import { returnDelegationResults } from './return.js'
 import { delegationBudgetState } from './budget.js'
 
@@ -85,7 +85,12 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
       ...(run.status !== 'completed' ? { error: 'The specialist run stopped without a completed result. Open its run for details.' } : {}),
       finishedAt: new Date(),
     } })
-  }, { timeout: 30_000 })
+  }, { timeout: 30_000 }).catch(async (error: unknown) => {
+    if (!(error instanceof InvalidDelegationTargetError)) throw error
+    await prisma.agentDelegation.updateMany({ where: { id: candidate.id, status: 'queued' }, data: {
+      status: 'failed', error: error.message, finishedAt: new Date(),
+    } })
+  })
   await returnDelegationResults(prisma, candidate)
 }
 

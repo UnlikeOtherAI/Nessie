@@ -1,11 +1,12 @@
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
+import {
+  insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
+} from '@nessie/runtime'
 import {
   BasisScopeSchema, PrivateConversationSourceSchema,
   type BasisScope, type PrivateConversationSource,
 } from '../execute/disclosure-basis.js'
-import { persistablePrivateConversationSources } from '../execute/private-conversation-source-storage.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 
 export type DelegationTx = Prisma.TransactionClient
@@ -55,16 +56,11 @@ export const createDelegationMessage = async (
     },
     update: {}, select: { id: true },
   })
-  if (input.basis.length) await tx.messageBasisScope.createMany({
-    data: input.basis.map(({ scopeId, scopeType }) => ({
-      scopeId, scopeType, messageId: message.id, organizationId: input.organizationId,
-    })),
-    skipDuplicates: true,
+  await insertMessageBasis(tx, {
+    basis: input.basis, messageId: message.id, organizationId: input.organizationId,
   })
-  const sources = await persistablePrivateConversationSources(tx, input.privateSources)
-  if (sources.length) await tx.messageDisclosureSource.createMany({
-    data: sources.map((source) => ({ ...source, messageId: message.id, organizationId: input.organizationId })),
-    skipDuplicates: true,
+  await insertMessageDisclosureSources(tx, {
+    sources: input.privateSources, messageId: message.id, organizationId: input.organizationId,
   })
   return message
 }
