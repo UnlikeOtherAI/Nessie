@@ -127,6 +127,37 @@ const run = async () => {
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
+    // Choosing DeepCRM used to post empty mapping keys, and every refusal
+    // surfaced only as the generic "Something went wrong" toast.
+    await page.getByRole('radio', { name: 'DeepCRM' }).check()
+    const objectType = page.getByRole('textbox', { name: 'Customer object type' })
+    const displayName = page.getByRole('textbox', { name: 'Display name attribute' })
+    assert(await objectType.inputValue() === 'person', 'DeepCRM object type is not prefilled from the standard template')
+    assert(await displayName.inputValue() === 'name', 'DeepCRM display name attribute is not prefilled')
+    const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
+      && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
+    fixture.setCrmSaveRefusal({ status: 503, code: 'CRM_CONNECTOR_UNAVAILABLE', message: 'DeepCRM connector is not installed.' })
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('alert').filter({ hasText: 'DeepCRM isn\'t set up on this Nessie instance yet' }).waitFor()
+    assert(await page.getByText('Something went wrong').count() === 0,
+      'A named CRM refusal was covered by the generic toast')
+    await shot(page, 'crm-settings-deepcrm-not-installed')
+    // The refusal was deliberate; it is not a browser error.
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
+    await objectType.fill('')
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByText('Use the DeepCRM key').waitFor()
+    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The empty object type is not marked invalid')
+    assert(crmSaves().length === 1, 'An empty DeepCRM mapping was posted instead of being caught on the page')
+    await shot(page, 'crm-settings-deepcrm-empty-field')
+    fixture.setCrmSaveRefusal(null)
+    await objectType.fill('person')
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('status').filter({ hasText: 'CRM choice saved.' }).waitFor()
+    const saved = JSON.parse(crmSaves().at(-1).body)
+    assert(saved.provider === 'deepcrm' && saved.objectType === 'person' && saved.displayNameAttribute === 'name'
+      && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
+    await shot(page, 'crm-settings-deepcrm-saved')
     // The wide layout renders the page's own Back, so it must land on the
     // parent the navigation registry names, not an address with no route.
     await page.getByRole('button', { name: 'Back to Clients settings' }).click()
