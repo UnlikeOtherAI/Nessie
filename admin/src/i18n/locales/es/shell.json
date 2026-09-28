@@ -9,6 +9,7 @@
     "signIn": "Iniciar sesión"
   },
   "navigation": {
+    "comms": "Clientes",
     "channels": "Canales",
     "projects": "Proyectos",
     "knowledge": "Documentación",

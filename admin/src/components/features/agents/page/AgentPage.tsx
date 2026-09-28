@@ -74,7 +74,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onB
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
       case 'sub-agents':
-        return <AgentSubAgentsTab agentId={agent.id} />
+        return <AgentSubAgentsTab agentId={agent.id} jobOnly={agent.systemSlug === 'delivery-manager'} />
       case 'schedule':
         return <PageBody><AgentTriggerPanel agent={agent} /></PageBody>
       case 'activity':

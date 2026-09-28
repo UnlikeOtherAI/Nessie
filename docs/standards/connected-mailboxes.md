@@ -10,7 +10,7 @@ mailbox, where Nessie is the mail store. This one is the opposite case.
   work in a mailbox that already exists â€” a person's own, or a team's shared
   `support@`. Ordinary connected-mail reads run live with no message copy,
   which is the difference from a hosted mailbox. A team mailbox explicitly
-  enrolled into Comms has a bounded, team-entitled operational history; a
+  enrolled into Clients has a bounded, team-entitled operational history; a
   personal mailbox cannot be enrolled. The properties that carry it:
   **an access row per `(connection, agent)`**, because `Agent.toolPolicy` is
   keyed by tool id and cannot name a resource â€” a bare tool grant would silently
@@ -44,7 +44,7 @@ Plan and as-built deltas:
 
 ## As built
 
-### Shared mailbox enrollment in Comms
+### Shared mailbox enrollment in Clients
 
 An administrator who belongs to the mailbox's team may enroll a team-owned
 `MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores

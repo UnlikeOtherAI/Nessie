@@ -87,6 +87,7 @@ export type ExecutorToolset = {
    * the first time this run asks and kept for the rest of it.
    */
   mcpCatalog: (server: string, providerToolCallId: string, executorId?: unknown) => Promise<ExecutorMcpCatalogAnswer>
+  finishCatalogRead: (toolCallRecordId: string, success: boolean, executorId?: string) => Promise<void>
   /**
    * Fatal and replay-safe for this run's executor tools, naming the ToolCall
    * the provider call's command was recorded under; null for any other name.
@@ -128,6 +129,7 @@ export const buildExecutorToolset = async (
       dispatch: async () => unavailable,
       handledNames: new Set(),
       mcpCatalog: async () => ({ failure: unavailable }),
+      finishCatalogRead: async () => undefined,
       ...executorToolTimeouts(() => undefined),
     }
   }
@@ -420,6 +422,9 @@ export const buildExecutorToolset = async (
     mcpCatalog: async (server, providerToolCallId) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
       ? { failure: bridgeViaGenericPair({ server }) }
       : catalogs.load(server, providerToolCallId)),
+    finishCatalogRead: async (recordId, success) => endRecord('Program capability catalog inspected.')(
+      recordId, { inputSummary: 'program catalog', output: '', success }, 0,
+    ),
     timeoutErrorFor: timeouts.timeoutErrorFor,
     // A wait is ten minutes of reads; its own deadline ends it inside this.
     timeoutMsFor: (toolName) => (codingSessions && toolName === CODING_SESSION_TOOL_NAMES.wait

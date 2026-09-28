@@ -1,14 +1,13 @@
-import { Prisma } from '@prisma/client'
-import { publishMessageEnvelope } from '@nessie/runtime'
-import { parseThreadId } from '@nessie/schemas'
 import type { GoogleCapabilityId, GoogleScopeRequestRemedy } from '@nessie/schemas'
 import {
   CommsCredentialCoordinatorError,
   GmailDraftError,
 } from '@nessie/team-admin'
 
+import { createAgentMessage } from '../execute/agent-message.js'
+import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
+import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { resolveEffectiveUserId } from './access.js'
 
 /**
@@ -77,10 +76,14 @@ const CAPABILITY_ASK: Record<GoogleCapabilityId, string> = {
  * act on.
  *
  * The card is server-authored — the capability id and the remedy come from
- * the tool that failed, never from model output. The owner's `user` scope
- * enters the run's basis first: a card can be posted before any read has
- * happened, and the reply that follows it is about the owner's own account, so
- * relying on reads alone would leave that reply unrestricted in a shared room.
+ * the tool that failed, never from model output — and it is written like the
+ * run's own reply: through the one stamped write, where the run replies, and
+ * announced without content when it carries a basis. The owner's `user` scope
+ * enters the run's basis first, because a card can be posted before any read
+ * has happened and it still names the owner's missing account or permission:
+ * written unstamped it was readable by everyone in a shared room. In the
+ * owner's own assistant DM the destination implies that scope, so there the
+ * card carries none.
  *
  * `connect` is for a person with no usable Google connection: asking them to
  * grant a permission would send them looking for an account that does not
@@ -98,44 +101,28 @@ export const requestGoogleCapability = async (
   const content = remedy === 'connect'
     ? `Connect your Google account so I can ${CAPABILITY_ASK[capabilityId]}.`
     : `I need permission to ${CAPABILITY_ASK[capabilityId]} before I can do that.`
-  const threadId = context.run.threadId
-  const thread = await context.prisma.thread.findUnique({
-    where: { id: threadId },
-    select: { channel: { select: { id: true, systemChannelType: true } } },
-  })
-  if (!thread) {
+  const runContext = context.runContext
+  if (!runContext) {
     return `${content} Open /settings/google to ${remedy === 'connect' ? 'connect it' : 'grant it'}.`
   }
-  const message = await context.prisma.message.create({
-    data: {
-      content,
-      role: 'assistant',
-      agentId: context.agentId,
-      threadId: parseThreadId(threadId),
-      metadata: {
-        card: { kind: 'google_scope_request', capabilityId, remedy },
-      } as Prisma.InputJsonValue,
-    },
-    select: { id: true },
+  const message = await createAgentMessage(context.prisma, runContext, {
+    agentId: context.agentId,
+    content,
+    metadata: { card: { kind: 'google_scope_request', capabilityId, remedy } },
+    role: 'assistant',
+    threadId: context.run.threadId,
+    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
   })
-  await publishMessageEnvelope(
-    context.realtimeTransport,
-    buildRealtimeScopesForChannel({
-      channelId: thread.channel.id,
-      organizationId: context.channel.organizationId,
-      systemChannelType: thread.channel.systemChannelType,
-    }),
-    {
-      channelId: thread.channel.id,
-      message: {
-        agentId: context.agentId,
-        content,
-        id: message.id,
-        role: 'assistant',
-      },
-      threadId,
-    },
-  )
+  const reply = runContext.replyRootMessageId
+    ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
+    : undefined
+  await publishMessageCreated(context.realtimeTransport, runContext, {
+    content: message.content,
+    messageId: message.id,
+    role: 'assistant',
+    ...(message.basis.length > 0 ? { restricted: true } : {}),
+    ...(reply ? { reply } : {}),
+  })
   return remedy === 'connect'
     ? `${content} I have put a Connect Google button in the chat.`
     : `${content} I have put a button to your Google settings in the chat.`

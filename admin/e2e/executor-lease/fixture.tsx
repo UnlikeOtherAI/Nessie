@@ -10,6 +10,7 @@ import { ExecutorLeaseIndicator } from '../../src/components/features/executors/
 import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { SIDE_PANEL_DEFAULT_WIDTH, SIDE_PANEL_FULL_SCREEN_MAX_WIDTH } from '../../src/hooks/useSidePanelGeometry'
 import type { AgentRecord } from '../../src/lib/api-client'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
 import { useExecutorRunLauncher } from '../../src/pages/channels/useExecutorRunLauncher'
@@ -153,6 +154,7 @@ const ExecutorView = () => (
 )
 
 const params = new URLSearchParams(window.location.search)
+await initializeLocalization()
 const view = params.get('view') ?? 'composer'
 const client = createApiClient({ baseUrl: '', token: 'executor-lease-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })

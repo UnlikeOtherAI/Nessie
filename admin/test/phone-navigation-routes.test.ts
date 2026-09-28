@@ -22,14 +22,16 @@ test('URL state never changes the semantic route: search/hash normalize away', (
   assert.equal(phoneRouteHasBackDepth('/projects/proj_a?tab=board'), true)
 })
 
-test('tab roots are exactly the depth-0 roots; Search and Knowledge have no contextual list', () => {
+test('tab roots retain contextual-list pages while Clients uses its Inbox outlet', () => {
   assert.deepEqual(
-    ['/channels', '/projects', '/knowledge-base', '/admin', '/settings', '/search'].map(isPhoneTabRoot),
-    [true, true, true, true, true, true],
+    ['/channels', '/comms', '/projects', '/knowledge-base', '/admin', '/settings', '/search']
+      .map(isPhoneTabRoot),
+    [true, true, true, true, true, true, true],
   )
   // A dashboard is a project's, not a tab root.
   assert.equal(isPhoneTabRoot('/projects/p1/dashboards'), false)
   assert.equal(phoneTabRootHasContextualList('/channels'), true)
+  assert.equal(phoneTabRootHasContextualList('/comms'), false)
   assert.equal(phoneTabRootHasContextualList('/projects'), true)
   // Knowledge lost its secondary sidebar with the redesign, so on a phone its
   // root screen is the outlet — the Documents Finder's own root column —

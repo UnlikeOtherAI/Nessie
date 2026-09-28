@@ -3,9 +3,11 @@ import { createAgentSpecialistsApi } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { specialistTeamKeys } from './keys'
 
-export const useSpecialistTeam = (agentId: string, options?: { revision?: string; rootRunId?: string }) => {
+export const useSpecialistTeam = (agentId: string, options?: { revision?: string; rootRunId?: string },
+  enabled = true) => {
   const api = createAgentSpecialistsApi(useApiClient())
   return useQuery({
+    enabled,
     queryKey: specialistTeamKeys.graph(agentId, options?.revision, options?.rootRunId),
     queryFn: () => api.graph(agentId, options),
     // Snapshots still revalidate access on focus and mounting. Never persist a

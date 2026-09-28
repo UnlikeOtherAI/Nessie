@@ -28,9 +28,6 @@ const TRIGGER_EVENT_DISPATCH_TOPIC = 'trigger.event.dispatch'
 
 export const EMAIL_RECEIVED_EVENT_TYPE = 'comms.email.received'
 
-/** How many arrivals one sync page may fan out. */
-const MAX_ARRIVAL_DISPATCHES = 25
-
 export type ArrivalConnection = {
   id: string
   organizationId: string
@@ -66,9 +63,9 @@ const arrivalPayload = (
 })
 
 /**
- * The dispatcher reads only the organisation from this; each matching trigger
- * then builds its own run identity from its captured launch origin, which is
- * what keeps a schedule's authority its creator's rather than the mailbox's.
+ * Dispatch rechecks this connection owner's live authority and admits only
+ * that person's private assistant destination. The trigger keeps its own
+ * captured launch identity; the event never lends the mailbox owner's identity.
  */
 const arrivalActorContext = (
   connection: ArrivalConnection,
@@ -99,11 +96,14 @@ export const dispatchEmailArrivals = async (
   connection: ArrivalConnection,
   events: readonly NormalizedEvent[],
 ): Promise<number> => {
+  if (connection.provider !== 'google' && connection.provider !== 'microsoft') return 0
   const actorContext = arrivalActorContext(connection)
   const arrivals = events
-    // A deletion tombstone and an edit are not arrivals.
-    .filter((event) => !event.isDeleted && event.eventType === 'message')
-    .slice(0, MAX_ARRIVAL_DISPATCHES)
+    // Normalizers use the same vocabulary for mail and Slack. Only this
+    // connection's new mail counts; tombstones, edits and own sends do not.
+    .filter((event) => !event.isDeleted && event.eventType === 'message.created'
+      && event.provider === connection.provider
+      && event.senderEmail?.toLowerCase() !== connection.externalUserId.toLowerCase())
 
   let dispatched = 0
   for (const event of arrivals) {

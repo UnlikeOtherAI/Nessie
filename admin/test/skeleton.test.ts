@@ -109,6 +109,13 @@ const KEEP_PREVIOUS_EXEMPT = [
   // so it must never paint while the next identity is resolving.
   'src/facades/gmail/hooks.ts',
   'src/facades/mail/hooks.ts',
+  // Comms detail, permissions, assignees and grants are entitled per
+  // conversation or endpoint. CRM records and links are live-provider reads.
+  // Replaying the previous identity could disclose customer content or offer
+  // an action before the destination's own entitlement read has completed.
+  'src/facades/comms/hooks.ts',
+  'src/facades/comms/management.ts',
+  'src/facades/comms-crm/hooks.ts',
   // Watchers are recipients of external-board events. Replaying a prior
   // board's recipients while another board is loading would disclose who is
   // notified, so the board boundary intentionally renders empty first.

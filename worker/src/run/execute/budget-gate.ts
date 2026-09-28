@@ -30,6 +30,8 @@ type BudgetBlockOptions = {
    * (Agent.runLimits / NESSIE_RUN_BACKSTOP_*) still applies in full.
    */
   subscriptionPinned?: boolean
+  /** An approved job profile cannot silently switch to an unrelated cheap route. */
+  outcomeRoutePinned?: boolean
 }
 
 export const terminalizeBudgetBlockedRun = async (
@@ -160,6 +162,12 @@ export const applyBudgetGate = async (
     budgetDecision.action === 'degrade'
       ? { model: budgetDecision.model, provider: budgetDecision.provider }
       : null
+  if (budgetModelOverride && options.outcomeRoutePinned) {
+    await terminalizeBudgetBlockedRun(deps, payload, context,
+      'The organization budget cannot run this job on its approved model route', options)
+    await maybeEmitBudgetAlerts(deps, context, evaluation)
+    return { blocked: true }
+  }
   if (budgetModelOverride) {
     console.warn(
       `[worker] run ${context.run.id} degraded by budget to ${budgetModelOverride.provider}/${budgetModelOverride.model}`,

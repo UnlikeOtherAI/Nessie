@@ -2,7 +2,10 @@ import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { cancelAgentDelegations } from '@nessie/team-admin'
 import { assertDelegationLineageReadable, delegationLineage, lockDelegationJob } from './records.js'
-import { InvalidDelegationTargetError, revalidateSpecialist, startDelegationRun } from './dispatch.js'
+import {
+  InvalidDelegationTargetError, revalidateCompletedDelegationResult,
+  revalidateSpecialist, startDelegationRun,
+} from './dispatch.js'
 import { returnDelegationResults } from './return.js'
 import { delegationBudgetState } from './budget.js'
 
@@ -10,9 +13,14 @@ const dependenciesOf = (record: AgentDelegation): string[] => z.array(z.string()
 
 const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegation): Promise<void> => {
   let unavailable: string | null = null
+  const completedTarget = candidate.targetRunId ? await prisma.run.findUnique({
+    where: { id: candidate.targetRunId }, select: { status: true },
+  }) : null
   if (candidate.status === 'queued' || candidate.status === 'working' || candidate.status === 'awaiting_input') {
     try {
-      await revalidateSpecialist(prisma, candidate)
+      if (completedTarget?.status === 'completed') {
+        await revalidateCompletedDelegationResult(prisma, { ...candidate, status: 'completed' })
+      } else await revalidateSpecialist(prisma, candidate)
       await assertDelegationLineageReadable(prisma, candidate, delegationLineage(candidate))
       if (!candidate.targetRunId) {
         const dependencies = await prisma.agentDelegation.findMany({
@@ -36,7 +44,12 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
     // Rotate inspected rows; long-running jobs must not starve newly queued jobs.
     await tx.agentDelegation.update({ where: { id: record.id }, data: { updatedAt: new Date() } })
     if (['completed', 'failed', 'cancelled'].includes(record.status)) return
-    const { reason } = await delegationBudgetState(tx, record.rootRunId)
+    const target = record.targetRunId ? await tx.run.findUnique({
+      where: { id: record.targetRunId }, select: { status: true },
+    }) : null
+    const { reason } = await delegationBudgetState(tx, record.rootRunId, {
+      returningResults: target?.status === 'completed',
+    })
     const refusal = unavailable ?? reason
     if (refusal) {
       if (reason || record.targetRunId) await cancelAgentDelegations(tx, {
@@ -69,6 +82,10 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
     if (continuation) {
       await tx.run.update({ where: { id: continuation.id }, data: {
         delegationInvocationId: record.id, delegationRootRunId: record.rootRunId, delegationDepth: record.depth,
+        outcomeJobId: record.outcomeJobId,
+        outcomeProfileRevisionId: run.outcomeProfileRevisionId,
+        outcomeModelProvider: run.outcomeModelProvider,
+        outcomeModel: run.outcomeModel,
       } })
       await tx.agentDelegation.update({ where: { id: record.id }, data: { targetRunId: continuation.id, status: 'working' } })
       return
