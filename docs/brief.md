@@ -117,6 +117,10 @@ record the verified current state, gaps and proposed delivery. This is planned
 work, not a claim that configurable specialist teams have shipped.
 Temporary workers remain available to coordinators and invoked specialists:
 specialization adds reusable colleagues while preserving temporary branching.
+The Designer presents the team as a Mermaid diagram in chat; the same diagram
+and relationship editor live in the agent's Sub-agents tab, making coordination
+and nested specialist relationships visible. The plan's rendered chart is the
+visual reference, with temporary job branches distinguished from the saved team.
 
 ## Original vision
 
