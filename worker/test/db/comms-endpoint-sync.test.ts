@@ -86,7 +86,7 @@ databaseTest('read-only endpoint intake requires the named live manager on each 
         await prisma.commsEndpointGrant.deleteMany({ where: { endpointId, userId } })
         assert.equal(await deps.authorizeRead?.(), 'denied')
         return { importedThreads: 0, importedMessages: 0,
-          historyComplete: false, historyTruncated: false },
+          historyComplete: false, historyTruncated: false }
       }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
     }, { endpointId })
     assert.equal(providerCalls, 1)
@@ -96,8 +96,7 @@ databaseTest('read-only endpoint intake requires the named live manager on each 
       syncMailbox: (async (_prisma, _input, deps) => {
         assert.equal(await deps.authorizeRead(), 'denied')
         throw new CommsMailboxReadAuthorizationError()
-      })
-        as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+      }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
     }, { endpointId })
     assert.equal(await authorizeCommsEndpointMonitor(prisma, endpointId, userId, local), 'denied')
   })
@@ -106,14 +105,14 @@ databaseTest('read-only endpoint intake requires the named live manager on each 
 databaseTest('UOA monitor reach must name the exact endpoint team', async () => {
   await withEndpoint(async ({ prisma, endpointId, teamId, userId }) => {
     const elsewhere = async () => ({ status: 'allowed' as const, entitlements: {
-      kind: 'uoa' as const, organizationId: 'unused', organizationRole: 'ADMIN',
+      kind: 'uoa' as const, organizationId: 'unused', organizationRole: 'admin',
       teamIds: [randomUUID()], teamRoles: {}, userId,
     } })
     assert.equal(await authorizeCommsEndpointMonitor(
       prisma, endpointId, userId, elsewhere,
     ), 'denied')
     const here = async () => ({ status: 'allowed' as const, entitlements: {
-      kind: 'uoa' as const, organizationId: 'unused', organizationRole: 'ADMIN',
+      kind: 'uoa' as const, organizationId: 'unused', organizationRole: 'admin',
       teamIds: [teamId], teamRoles: {}, userId,
     } })
     assert.equal(await authorizeCommsEndpointMonitor(
@@ -130,8 +129,7 @@ databaseTest('unavailable live UOA check stops provider reads and requests a ret
       syncMailbox: (async (_prisma, _input, deps) => {
         assert.equal(await deps.authorizeRead(), 'unavailable')
         throw new CommsMailboxReadUnavailableError()
-      })
-        as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+      }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
     }, { endpointId }), /COMMS_MONITOR_AUTHORIZATION_UNAVAILABLE/)
   })
 })
