@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { temporaryWorkerFixture } from '../../test/fixtures/temporary-worker.js'
+import { temporaryWorkerFixture } from './temporary-worker.test-support.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 

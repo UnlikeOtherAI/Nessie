@@ -1,5 +1,6 @@
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
+import { cancelAgentDelegations } from '@nessie/team-admin'
 import { assertDelegationLineageReadable, delegationLineage, lockDelegationJob } from './records.js'
 import { InvalidDelegationTargetError, revalidateSpecialist, startDelegationRun } from './dispatch.js'
 import { returnDelegationResults } from './return.js'
@@ -38,14 +39,13 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
     const { reason } = await delegationBudgetState(tx, record.rootRunId)
     const refusal = unavailable ?? reason
     if (refusal) {
+      if (reason || record.targetRunId) await cancelAgentDelegations(tx, {
+        organizationId: record.organizationId, cancelledByUserId: null,
+        runId: reason ? record.rootRunId : record.targetRunId!,
+      })
       await tx.agentDelegation.update({ where: { id: record.id }, data: {
         status: 'cancelled', error: refusal, finishedAt: new Date(),
       } })
-      await tx.run.updateMany({
-        where: { delegationInvocationId: record.id, status: { in: ['pending', 'running', 'waiting_input', 'waiting_approval'] } },
-        data: { cancelRequestedAt: new Date() },
-      })
-      await tx.run.updateMany({ where: { delegationInvocationId: record.id, status: 'pending' }, data: { status: 'cancelled', finishedAt: new Date() } })
       return
     }
     if (!record.targetRunId) {

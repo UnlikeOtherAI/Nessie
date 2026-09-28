@@ -8,6 +8,8 @@ export const recordDelegationCompletion = async (
   context: RunContext,
   responseText: string,
 ): Promise<boolean> => {
+  if (!context.run.delegationRootRunId && !context.run.delegationInvocationId
+    && !context.run.delegationAwaitingResults) return false
   const run = await tx.run.findUnique({
     where: { id: context.run.id }, select: { delegationRootRunId: true, delegationInvocationId: true },
   })

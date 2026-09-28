@@ -72,7 +72,10 @@ export const createDelegation = async (
     const effective = resolveEffectiveRunBudget(
       parseAgentRunLimits(root.agent.runLimits), process.env, context.actorContext.actionContext.purpose,
     )
-    const rootAgentLimits = { ...effective, toolTimeoutMs: undefined }
+    const earlier = await tx.agentDelegation.findFirst({
+      where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
+    })
+    const rootAgentLimits = earlier?.rootAgentLimits ?? { ...effective, toolTimeoutMs: undefined }
     return tx.agentDelegation.create({ data: {
       actorContext: delegationActor(context.actorContext, {
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
@@ -92,7 +95,10 @@ export const createDelegation = async (
     } })
   }
   const record = await (transaction ? write(transaction) : context.prisma.$transaction(write))
-  if (context.runContext) context.runContext.run.delegationAwaitingResults = true
+  if (context.runContext) {
+    context.runContext.run.delegationAwaitingResults = true
+    context.runContext.run.delegationRootRunId = record.rootRunId
+  }
   return record
 }
 
