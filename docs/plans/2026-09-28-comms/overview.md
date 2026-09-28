@@ -35,6 +35,8 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | [Facebook and Instagram](meta-channels.md) | Connecting a Facebook Page and its Instagram account, receiving and replying, the reply window, and the screens |
 | [Facebook and Instagram contracts](meta-channels-contracts.md) | The shared shapes and the Meta package's API the two chapters are written against |
 | [Agents on a channel](meta-channel-agents.md) | Agent access per channel, the Clients tools, automatic replies, takeover and hand-back, and who is told |
+| [The universal event trigger](event-triggers.md) | Any part of Nessie fires a named internal event and an agent's `event` trigger wakes it, inside the source's transaction; Clients and public comments bind to it |
+| [Event trigger contracts](event-triggers-contracts.md) | The catalogue's TypeScript, the data model and migrations, every schema, signature, route and tool the event-trigger chapter is written against |
 
 The accompanying interactive sketch uses fictional customers and local-only interactions, centered on the observed POS-support work.
 It illustrates the proposed interface; none of its displayed operational values describe live Nessie or Respond data.
