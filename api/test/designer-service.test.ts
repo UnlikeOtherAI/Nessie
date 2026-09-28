@@ -106,10 +106,16 @@ const executorRow = {
  * executor reads as well as the tool ones: the pair is exactly what the
  * service queries, and a delegate it does not model is a runtime TypeError.
  */
-const fakePrisma = (overrides: { withExecutors?: boolean } = {}): PrismaClient => ({
+const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolean } = {}): PrismaClient => ({
   executor: {
-    findFirst: async () => (overrides.withExecutors ? executorRow : null),
-    findMany: async () => (overrides.withExecutors ? [executorRow] : []),
+    findFirst: async () => {
+      if (overrides.failExecutors) throw new Error('executor read failed')
+      return overrides.withExecutors ? executorRow : null
+    },
+    findMany: async () => {
+      if (overrides.failExecutors) throw new Error('executor read failed')
+      return overrides.withExecutors ? [executorRow] : []
+    },
     findUnique: async () => ({ localMcp: [], localMcpObservedAt: null }),
     updateMany: async () => ({ count: 0 }),
   },
@@ -159,7 +165,7 @@ const createFakeReply = (): { chunks: string[]; reply: FastifyReply } => {
 const runDesignerChat = async (
   input: DesignerChatInput,
   responses: Response[] = [fakeDoneResponse()],
-  prismaOverrides: { withExecutors?: boolean } = {},
+  prismaOverrides: { failExecutors?: boolean; withExecutors?: boolean } = {},
 ): Promise<{ calls: number; systemPromptSent: string; messagesSent: Array<{ content: string | null; role: string }> }> => {
   let capturedMessages: Array<{ content: string | null; role: string }> = []
   let calls = 0
@@ -309,12 +315,41 @@ test('an unknown tool stops the Designer loop instead of being acknowledged as a
   assert.equal(calls, 1)
 })
 
+test('an unloaded form tool is rejected, then can be loaded and retried without early form events', async () => {
+  const bodies: Array<Record<string, unknown>> = []
+  const responses = [
+    fakeToolResponse('set_name', { name: 'Too early' }, 'unloaded'),
+    fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['set_name'] }, 'load'),
+    fakeToolResponse('set_name', { name: 'Scout' }, 'loaded'),
+    fakeDoneResponse(),
+  ]
+  const modelClient = {
+    chatModel: 'test-chat-model',
+    fetchCompletion: async (body: Record<string, unknown>) => {
+      bodies.push(body)
+      return responses.shift() ?? fakeDoneResponse()
+    },
+    usage: { record: () => {} },
+  } as unknown as ModelClient
+  const { chunks, reply } = createFakeReply()
+  await streamDesignerChat(reply, { formState: baseFormState, messages: [] }, modelClient,
+    { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null,
+      modelProvider: 'openai', prisma: fakePrisma() }, {})
+  assert.equal(bodies.length, 4)
+  const rejection = (bodies[1]!['messages'] as Array<{ content?: string }>).find((item) =>
+    item.content?.includes('not loaded'))
+  assert.ok(rejection, 'the model sees how to recover')
+  const formEvents = chunks.filter((chunk) => /event: tool_call\.(start|delta|done)/.test(chunk))
+  assert.ok(formEvents.every((chunk) => !chunk.includes('unloaded')))
+  assert.ok(formEvents.some((chunk) => chunk.includes('loaded')))
+})
+
 test('a full bounded Designer loop reports that its explanation is unfinished', async () => {
   const responses = [fakeToolResponse('tool_catalog', { action: 'load',
-    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 5 }, (_, index) =>
+    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 9 }, (_, index) =>
     fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`))]
   const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
-  assert.equal(calls, 6)
+  assert.equal(calls, 10)
 })
 
 /**
@@ -342,12 +377,11 @@ test('the executors this person can reach travel into the on-demand guide', asyn
 })
 
 test('an executor read that fails says so rather than claiming there are none', async () => {
-  // `fakePrisma()` models no executor delegates at all, which is how a failed
-  // read looks to the service. `null` must never render as "you have none".
+  // A failed read is distinct from a successful, empty inventory.
   const { messagesSent } = await runDesignerChat({ messages: [], formState: baseFormState }, [
     fakeToolResponse('tool_catalog', { action: 'open', capabilityId: 'available-computers' }, 'guide'),
     fakeDoneResponse(),
-  ])
+  ], { failExecutors: true })
   assert.match(messagesSent.find((message) => message.role === 'tool')?.content ?? '', /could not be read just now/)
 })
 

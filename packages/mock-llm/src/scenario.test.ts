@@ -31,12 +31,16 @@ test('channel-list-tool scenario scripts a tool call then an answer', async () =
 
 test('reasoning-tool-answer scenario scripts reasoning on both turns', async () => {
   const scenario = await loadScenario('reasoning-tool-answer')
-  const [first, second] = scenario.turns
+  const [first, second, third, fourth] = scenario.turns
   assert.ok(first && 'reasoning' in first && first.reasoning)
   assert.ok(second && 'reasoning' in second && second.reasoning)
+  assert.ok(third && 'reasoning' in third && third.reasoning)
+  assert.ok(fourth && 'reasoning' in fourth && fourth.reasoning)
   if ('toolCalls' in first) {
-    assert.equal(first.toolCalls[0]?.toolName, 'channel_list')
+    assert.equal(first.toolCalls[0]?.toolName, 'tool_catalog')
   }
+  if (second && 'toolCalls' in second) assert.equal(second.toolCalls[0]?.toolName, 'tool_catalog')
+  if (third && 'toolCalls' in third) assert.equal(third.toolCalls[0]?.toolName, 'channel_list')
 })
 
 test('parseScenario accepts an optional reasoning field but still rejects unknown keys', () => {

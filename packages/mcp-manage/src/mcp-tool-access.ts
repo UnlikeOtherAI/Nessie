@@ -43,8 +43,10 @@ export const loadMcpRunScopeContext = async (
   runtimeContext: Parameters<typeof buildMcpRunScopeContext>[1],
 ): Promise<McpRunScopeContext> => {
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
-  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true, accessibleTeamIds: [],
-    accessibleProjectIds: [], accessibleChannelIds: [] }
+  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true,
+    accessibleTeamIds: base.teamId ? [base.teamId] : [],
+    accessibleProjectIds: base.projectId ? [base.projectId] : [],
+    accessibleChannelIds: [base.channelId] }
   const access = await resolveMcpUserAccess(prisma, actorContext.tenant.organizationId,
     base.effectiveUserId)
   return { ...base,

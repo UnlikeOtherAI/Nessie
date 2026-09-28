@@ -86,7 +86,7 @@ export const VoiceToolCallResponseSchema = z.object({
   /** True when this was a retry answered from the stored result. */
   replayed: z.boolean(),
   /** A provider-setup adapter, kept out of the model-visible function result. */
-  catalog: z.object({ revision: z.string(),
+  catalog: z.object({ revision: z.string(), sequence: z.number().int().nonnegative(),
     functionDeclarations: z.array(z.record(z.string(), z.unknown())) }).optional(),
 })
 export type VoiceToolCallResponse = z.infer<typeof VoiceToolCallResponseSchema>
@@ -187,6 +187,7 @@ export const VoiceSessionCredentialSchema = z.object({
   seedTurns: z.array(VoiceSeedTurnSchema),
   functionDeclarations: z.array(z.record(z.string(), z.unknown())),
   catalogRevision: z.string(),
+  catalogSequence: z.number().int().nonnegative(),
   limits: VoiceSessionLimitsSchema,
   channelId: z.string().uuid(),
   threadId: z.string().uuid(),
@@ -212,6 +213,7 @@ export const VoiceSessionRotationSchema = VoiceSessionCredentialSchema.pick({
   websocketUrl: true,
 }).extend({
   catalogRevision: z.string(),
+  catalogSequence: z.number().int().nonnegative(),
   functionDeclarations: z.array(z.record(z.string(), z.unknown())),
 })
 export type VoiceSessionRotation = z.infer<typeof VoiceSessionRotationSchema>

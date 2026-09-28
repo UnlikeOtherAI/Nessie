@@ -220,6 +220,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
             seedTurns,
             functionDeclarations: catalog.functionDeclarations,
             catalogRevision: catalog.revision,
+            catalogSequence: catalog.sequence,
             limits: {
               maxDurationMs: started.session.maxDurationMs,
               maxToolCalls: started.session.maxToolCalls,
@@ -263,6 +264,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
           expiresAt: rotated.session.credentialExpiresAt.toISOString(),
           newSessionExpiresAt: rotated.newSessionExpiresAt,
           catalogRevision: catalog.revision,
+          catalogSequence: catalog.sequence,
           functionDeclarations: catalog.functionDeclarations,
         }),
       )

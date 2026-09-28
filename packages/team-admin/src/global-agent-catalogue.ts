@@ -103,13 +103,10 @@ export type GlobalAgentCatalogueFacts = GlobalAgentModelCatalogueFacts & {
    * sidebar and the shared-channel face.
    */
   heldToolIds?: ReadonlySet<string>
-} & ({
-  inventory: 'deferred'
-} | {
-  inventory?: 'inline'
+} & {
   catalogue: AgentToolCatalog
   executors: GlobalAgentExecutorFacts[] | null
-})
+}
 
 const bullet = (line: string): string => `- ${line}`
 
@@ -387,23 +384,6 @@ export const buildGlobalAgentCatalogueBlock = (
   facts: GlobalAgentCatalogueFacts,
 ): string => {
   const access = facts.protectedAccess ?? NO_PROTECTED_ACCESS
-  if (facts.inventory === 'deferred') {
-    return [
-      'Agent design reference:',
-      ...parametersSection(avatarLine(facts)),
-      ...triggerCatalogueSection(),
-      ...ticketWorkFactsSection(),
-      ...documentTriggerFactsSection(),
-      'Discover only what this design needs: agent_tool_catalog(query) returns available policy keys and restrictions; '
-        + 'tool_catalog opens capability guides and loads exact operations for your current run. Inspect protected access before changing it. '
-        + 'Use account_connections_list for saved accounts and plans, executor_list/inspect for computers, '
-        + 'and tool_catalog for the relevant capability guide. Inventory is not preloaded; an absent list is not an empty one.',
-      ...modelCatalogueSection(facts),
-      ...proposalCardSection(),
-      ...neverSection(access),
-      WRITE_SURFACE_LINE[facts.writeSurface],
-    ].join('\n')
-  }
   const groups = new Map<string, AgentToolCatalogEntry[]>()
   for (const entry of facts.catalogue.togglable) {
     groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry])

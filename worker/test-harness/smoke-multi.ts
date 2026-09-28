@@ -431,18 +431,19 @@ const main = async (): Promise<void> => {
       JSON.stringify(answer?.content ?? null).slice(0, 70))
     check('answer threads under the posted message', answer?.rootMessageId === seed.messageId,
       `rootMessageId=${answer?.rootMessageId ?? 'null'}`)
-    check('one successful channel_list tool call',
-      toolCalls.length === 1 && toolCalls[0]?.toolName === 'channel_list' && toolCalls[0]?.success === true,
+    check('guide, load and channel_list calls succeed',
+      toolCalls.length === 3 && toolCalls[2]?.toolName === 'channel_list'
+      && toolCalls.every((call) => call.success === true),
       `${toolCalls.length} tool call(s)`)
-    // Three chat events: two scripted turns and one completion review. Posting the trigger message over
+    // Five chat events: four scripted turns and one completion review. Posting the trigger message over
     // HTTP also books an embedding for memory capture, which smoke.ts never sees.
     const chatEvents = ledger.filter((event) => event.operationType === 'chat')
-    check('two main calls and one metered completion review', chatEvents.length === 3
+    check('four main calls and one metered completion review', chatEvents.length === 5
       && chatEvents.filter((event) =>
         (event.metadata as Record<string, unknown> | null)?.utilityPurpose === 'follow_up_review').length === 1,
       `${chatEvents.length} chat of ${ledger.length} event(s)`)
     check('run.timing recorded',
-      timing['outcome'] === 'completed' && timing['inferenceCount'] === 3 && timing['toolCount'] === 1,
+      timing['outcome'] === 'completed' && timing['inferenceCount'] === 5 && timing['toolCount'] === 3,
       `outcome=${String(timing['outcome'])} inference=${String(timing['inferenceCount'])}`)
     check('thought log captured', thinking.length >= 3, `${thinking.length} chunk(s)`)
     check('agent back to idle and task done', agentRow.status === 'idle' && task.status === 'done',

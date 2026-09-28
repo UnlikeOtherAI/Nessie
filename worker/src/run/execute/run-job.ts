@@ -493,13 +493,12 @@ const runJobUnderFence = async (
       actorContext: payload.actorContext,
       ledgerIdentity: deps.ledgerIdentity ?? null,
       resolvedToolIds: setup.resolvedToolIds,
-      catalogAvailable: true,
     })
     const initialMessages = catalogueBlock
       ? [
         setup.initialMessages[0]!,
         coverProviderInputComponent(
-          { content: catalogueBlock, role: 'system' as const },
+          { content: catalogueBlock.brief, role: 'system' as const },
           'global_catalogue',
         ),
         ...setup.initialMessages.slice(1),
@@ -574,6 +573,8 @@ const runJobUnderFence = async (
       inference,
       isHandoffTurn: handoffLocator !== null,
       initialMessages,
+      catalogGuides: catalogueBlock ? [catalogueBlock.guide] : [],
+      catalogGuideSourceUserId: catalogueBlock?.sourceUserId ?? null,
       executorToolset: setup.executorToolset,
       invocationSink: invocations,
       deepWaterHandoffGuard,

@@ -383,7 +383,7 @@ export const streamDesignerChat = async (
       // and never reach role, prompt, or tool judgement. Unknown calls remain
       // terminal rather than being silently treated as designer actions.
       const needsContinuation = toolCalls.every((tc) =>
-        (tc.name === TOOL_CATALOG_NAME || catalog.isActive(tc.name))
+        (tc.name === TOOL_CATALOG_NAME || catalog.hasOperation(tc.name))
         && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds)))
       if (!needsContinuation) { exhausted = false; break }
 
@@ -408,6 +408,9 @@ export const streamDesignerChat = async (
             result = catalog.execute(JSON.parse(tc.argsBuffer) as Record<string, unknown>)
           } catch { /* Invalid JSON. */ }
           messages.push({ role: 'tool', content: result.output, tool_call_id: tc.id })
+        } else if (!catalog.isActive(tc.name)) {
+          messages.push({ role: 'tool', tool_call_id: tc.id,
+            content: 'That operation is available in the catalog but is not loaded. Load it with tool_catalog, then retry.' })
         } else if (tc.name === 'web_search') {
           let query = ''
           try {

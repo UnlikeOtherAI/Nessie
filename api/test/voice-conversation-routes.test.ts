@@ -7,6 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerVoiceConversationRoutes } from '../src/routes/voice-conversation.js'
+import { runVoiceToolCall } from '../src/services/voice/voice-tools.js'
 
 /**
  * The call's conversation bridge, which is the only way a *native* call can
@@ -229,6 +230,44 @@ dbTest('a hand-off posts as the person and starts the run a typed message would'
     assert.equal(after.toolCallCount, 1)
   } finally {
     await app.close()
+    await teardown(seeded)
+  }
+})
+
+dbTest('concurrent catalog loads serialize on the real voice row and replay exactly once', async () => {
+  const seeded = await seed('catalog-concurrency')
+  const second = new PrismaClient()
+  try {
+    const session = await seeded.prisma.voiceSession.findUniqueOrThrow({
+      where: { id: seeded.sessionId },
+    })
+    const input = (providerCallId: string, operationId: string) => ({
+      session, name: 'tool_catalog', providerCallId,
+      args: { action: 'load', operationIds: [operationId] },
+      context: { actorContext: actorContextFor(seeded), ledgerIdentity: null,
+        prisma: seeded.prisma, session },
+    })
+    const firstInput = input('catalog-first', 'web_search')
+    const secondInput = input('catalog-second', 'conversation_history')
+    const [first, other] = await Promise.all([
+      runVoiceToolCall(seeded.prisma, firstInput),
+      runVoiceToolCall(second, secondInput),
+    ])
+    assert.equal(first.replayed, false)
+    assert.equal(other.replayed, false)
+    const replay = await runVoiceToolCall(second, firstInput)
+    assert.equal(replay.replayed, true)
+    const catalogNames = replay.catalog?.functionDeclarations.map((item) => item['name'])
+    assert.ok(catalogNames?.includes('web_search'))
+    assert.ok(catalogNames?.includes('conversation_history'))
+    assert.equal(await seeded.prisma.voiceToolCall.count({
+      where: { voiceSessionId: seeded.sessionId },
+    }), 2)
+    assert.equal((await seeded.prisma.voiceSession.findUniqueOrThrow({
+      where: { id: seeded.sessionId },
+    })).toolCallCount, 2)
+  } finally {
+    await second.$disconnect()
     await teardown(seeded)
   }
 })

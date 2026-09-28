@@ -61,6 +61,7 @@ export const createRunToolCatalog = (input: {
   builtins: readonly BuiltinToolDefinition[]
   mcpToolset: McpToolset
   executorDescriptors: readonly ToolSchemaDescriptor[]
+  additionalGuides?: readonly CatalogGuide[]
   selectedOperationIds?: ReadonlySet<string> | null
 }): ToolCatalog => {
   const localCall = input.executorDescriptors.find((descriptor) =>
@@ -99,6 +100,7 @@ export const createRunToolCatalog = (input: {
       })),
     ],
   })
+  guides.push(...(input.additionalGuides ?? []))
   return new ToolCatalog([
   ...builtinCatalogOperations(input.builtins),
   ...mcpCatalogOperations(input.mcpToolset),

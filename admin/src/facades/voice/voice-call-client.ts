@@ -63,7 +63,7 @@ export const createVoiceCall = (deps: {
   let resumptionHandle: string | null = null
   let rotateTimer: ReturnType<typeof setTimeout> | null = null
   let pendingCatalogReload = false
-  let pendingCatalogRevision: string | null = null
+  let latestCatalogSequence = 0
   let rotationInFlight = false
   let toolResponsesInFlight = 0
   let resumableAfterToolResponses = true
@@ -122,11 +122,15 @@ export const createVoiceCall = (deps: {
         name: call.name,
         args: call.args,
       })
-      if (answer.catalog && answer.catalog.revision !== credential.catalogRevision) {
+      if (answer.catalog && answer.catalog.sequence > latestCatalogSequence) {
+        latestCatalogSequence = answer.catalog.sequence
+        const changed = answer.catalog.revision !== credential.catalogRevision
         credential = { ...credential, catalogRevision: answer.catalog.revision,
+          catalogSequence: answer.catalog.sequence,
           functionDeclarations: answer.catalog.functionDeclarations }
-        pendingCatalogReload = true
-        pendingCatalogRevision = answer.catalog.revision
+        if (changed) {
+          pendingCatalogReload = true
+        }
       }
       return answer.result
     } catch (error) {
@@ -361,11 +365,18 @@ export const createVoiceCall = (deps: {
     try {
       const rotated = await deps.api.rotateSession(credential.voiceSessionId)
       if (disposed || !credential || state.phase !== 'live') return
-      credential = { ...credential, ...rotated }
+      if (rotated.catalogSequence >= latestCatalogSequence) {
+        latestCatalogSequence = rotated.catalogSequence
+        credential = { ...credential, ...rotated }
+      } else {
+        credential = { ...credential, ...rotated,
+          catalogRevision: credential.catalogRevision,
+          catalogSequence: credential.catalogSequence,
+          functionDeclarations: credential.functionDeclarations }
+      }
       await openSocket(rotated.accessToken, rotated.websocketUrl)
-      if (pendingCatalogRevision === rotated.catalogRevision) {
+      if (rotated.catalogSequence >= latestCatalogSequence) {
         pendingCatalogReload = false
-        pendingCatalogRevision = null
       }
       scheduleRotation()
     } catch {
@@ -423,6 +434,7 @@ export const createVoiceCall = (deps: {
 
         const installationId = await deps.api.ensureInstallation()
         credential = await deps.api.startSession(installationId)
+        latestCatalogSequence = credential.catalogSequence
         publish({ agentName: credential.agentName })
         handoff = createAssistantHandoff({
           api: deps.api,

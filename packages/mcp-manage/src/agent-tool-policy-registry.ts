@@ -60,6 +60,7 @@ const registryEntrySelect = {
   },
   organizationId: true,
   outputSchema: true,
+  scopeKey: true,
   toolId: true,
   transportConfig: true,
 } satisfies Prisma.ToolRegistryEntrySelect
