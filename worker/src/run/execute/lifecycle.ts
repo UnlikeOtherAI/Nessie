@@ -2,8 +2,18 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, QueueRetryAfterError, type PgRealtimeTransport } from '@nessie/runtime'
-import type { RunExecuteJobPayload, RunStatus, TaskStatus } from '@nessie/schemas'
+import {
+  applyReplyBookkeeping,
+  QueueRetryAfterError,
+  soleReaderOfChannel,
+  type PgRealtimeTransport,
+} from '@nessie/runtime'
+import {
+  isDelegatedSystemDmChannelType,
+  type RunExecuteJobPayload,
+  type RunStatus,
+  type TaskStatus,
+} from '@nessie/schemas'
 import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
@@ -450,7 +460,7 @@ export const loadRunContext = async (
 
   // One indexed lookup, cached on the context. The live stream gate calls the
   // disclosure predicate for every delta and must never perform IO itself.
-  const [boundAgents, emailConversation] = await Promise.all([
+  const [boundAgents, emailConversation, members] = await Promise.all([
     prisma.agentBinding.findMany({
       where: { channelId: run.thread.channel.id },
       select: { agentId: true },
@@ -463,6 +473,14 @@ export const loadRunContext = async (
       where: { threadId: run.thread.id },
       select: { id: true, mailboxId: true },
     }),
+    // The same for the sole reader, which only a delegated system DM can have.
+    isDelegatedSystemDmChannelType(run.thread.channel.systemChannelType)
+      ? prisma.channelMember.findMany({
+        where: { channelId: run.thread.channel.id },
+        select: { userId: true },
+        take: 2,
+      })
+      : Promise.resolve([]),
   ])
 
   return {
@@ -471,6 +489,7 @@ export const loadRunContext = async (
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
+    soleReaderUserId: soleReaderOfChannel({ ...run.thread.channel, members }),
     channel: run.thread.channel,
     consumedSources,
     run: {

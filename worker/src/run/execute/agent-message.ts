@@ -61,18 +61,21 @@ const inTransaction = async <T>(tx: Tx, work: (inner: Tx) => Promise<T>): Promis
 /**
  * The scope chain of the surface a run is replying into. Both write paths below
  * and the live-stream gate must ask the same question of the same destination,
- * so the chain is built once rather than restated at each call.
+ * so the chain is built once rather than restated at each call. In a person's
+ * own Personal Assistant DM that person is the whole audience, so what the
+ * assistant read of theirs — their mail, their calendar — restricts nothing.
  */
-const destinationFor = (context: Pick<RunContext, 'channel'>) => ({
+const destinationFor = (context: Pick<RunContext, 'channel' | 'soleReaderUserId'>) => ({
   channelId: context.channel.id,
   organizationId: context.channel.organizationId,
   projectId: context.channel.projectId,
+  soleReaderUserId: context.soleReaderUserId ?? null,
   teamId: context.channel.teamId,
 })
 
 type ReplyDestinationContext = Pick<
   RunContext,
-  'boundAgentIds' | 'channel' | 'consumedSources' | 'emailMailboxId'
+  'boundAgentIds' | 'channel' | 'consumedSources' | 'emailMailboxId' | 'soleReaderUserId'
 >
 
 /**
