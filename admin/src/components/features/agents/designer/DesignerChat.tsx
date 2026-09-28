@@ -197,7 +197,7 @@ export const DesignerChat = ({
                 className={[
                   'max-w-[90%] rounded-xl px-3 py-2 text-sm',
                   msg.role === 'user'
-                    ? 'ml-auto bg-[color:var(--accent)] text-[var(--on-accent)]'
+                    ? 'designer-user-message ml-auto'
                     : [
                         'mr-auto border border-[color:var(--sep)]',
                         'bg-[color:var(--panel)] text-[color:var(--tx)]',
