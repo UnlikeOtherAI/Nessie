@@ -6,7 +6,7 @@
     "subtitle": "Choose one CRM for each team and connect your own account when required.",
     "team": "Team",
     "adminRequired": "A team owner or admin must select the CRM.",
-    "uoaRequired": "This team needs a UOA team binding before CRM setup.",
+    "uoaRequired": "Connect this organization and team through UOA before selecting DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Use your own UOA sign-in to access this team's DeepCRM records.",
@@ -30,14 +30,12 @@
   },
   "customers": {
     "title": "Customers",
-    "subtitle": "Find and link records from your team's selected CRM.",
     "team": "Team",
     "allTeams": "All accessible teams",
     "search": "Search customers",
     "setup": "Set up CRM",
     "noAuthority": "No team has a CRM selected yet.",
     "loadFailed": "Could not load customers.",
-    "connectionNeeded": "Some customer scopes need a connection or are unavailable.",
     "empty": "No customers found.",
     "link": "Link to conversation",
     "linked": "Customer linked to conversation.",
@@ -47,7 +45,8 @@
     "email": "Email (optional)",
     "create": "Create customer",
     "created": "Customer created in CRM.",
-    "createFailed": "Could not create customer."
+    "createFailed": "Could not create customer.",
+    "connectionFor": "Check {provider} for {team}."
   },
   "detail": {
     "title": "Customer",
@@ -56,15 +55,14 @@
     "noCompany": "No company on this record",
     "lifecycle": "Lifecycle",
     "owner": "Owner",
-    "provider": "CRM",
-    "fetchedAt": "Fetched"
+    "provider": "CRM"
   },
   "context": {
-    "title": "Customer context",
+    "title": "Customer",
     "link": "Link customer",
     "find": "Find a customer",
     "unavailable": "Customer context is unavailable.",
-    "restricted": "A linked customer is unavailable to your account.",
+    "restricted": "A linked customer is unavailable.",
     "empty": "No customer linked to this conversation."
   }
 }

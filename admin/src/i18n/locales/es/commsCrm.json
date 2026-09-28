@@ -6,7 +6,7 @@
     "subtitle": "Elige un CRM por equipo y conecta tu cuenta cuando sea necesario.",
     "team": "Equipo",
     "adminRequired": "El propietario o un administrador del equipo debe elegir el CRM.",
-    "uoaRequired": "Este equipo debe vincularse a un equipo UOA antes de configurar el CRM.",
+    "uoaRequired": "Conecta esta organización y este equipo mediante UOA antes de elegir DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Usa tu inicio de sesión UOA para acceder a los registros DeepCRM de este equipo.",
@@ -30,14 +30,12 @@
   },
   "customers": {
     "title": "Clientes",
-    "subtitle": "Busca y vincula registros del CRM elegido por tu equipo.",
     "team": "Equipo",
     "allTeams": "Todos los equipos accesibles",
     "search": "Buscar clientes",
     "setup": "Configurar CRM",
     "noAuthority": "Ningún equipo ha elegido aún un CRM.",
     "loadFailed": "No se pudieron cargar los clientes.",
-    "connectionNeeded": "Algunos ámbitos de clientes requieren conexión o no están disponibles.",
     "empty": "No se encontraron clientes.",
     "link": "Vincular a la conversación",
     "linked": "Cliente vinculado a la conversación.",
@@ -47,7 +45,8 @@
     "email": "Correo (opcional)",
     "create": "Crear cliente",
     "created": "Cliente creado en el CRM.",
-    "createFailed": "No se pudo crear el cliente."
+    "createFailed": "No se pudo crear el cliente.",
+    "connectionFor": "Revisa {provider} para {team}."
   },
   "detail": {
     "title": "Cliente",
@@ -56,15 +55,14 @@
     "noCompany": "El registro no tiene empresa",
     "lifecycle": "Ciclo de vida",
     "owner": "Responsable",
-    "provider": "CRM",
-    "fetchedAt": "Consultado"
+    "provider": "CRM"
   },
   "context": {
-    "title": "Contexto del cliente",
+    "title": "Cliente",
     "link": "Vincular cliente",
     "find": "Buscar cliente",
     "unavailable": "El contexto del cliente no está disponible.",
-    "restricted": "Un cliente vinculado no está disponible para tu cuenta.",
+    "restricted": "Un cliente vinculado no está disponible.",
     "empty": "No hay ningún cliente vinculado a esta conversación."
   }
 }
