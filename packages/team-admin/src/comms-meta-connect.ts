@@ -341,7 +341,8 @@ const writeEndpoint = async (
 
 const SINGLE_OWNER_INDEX = 'comms_endpoints_meta_single_owner'
 
-const isSingleOwnerViolation = (error: unknown): boolean => {
+/** The database refused a second live owner of one Page or Instagram account. */
+export const isCommsMetaSingleOwnerViolation = (error: unknown): boolean => {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') return false
   const target = error.meta?.target
   const named = Array.isArray(target) ? target.join(',') : String(target ?? '')
@@ -432,7 +433,7 @@ export const completeCommsMetaConnect = async (
       return written
     })
   } catch (error) {
-    if (!isSingleOwnerViolation(error)) throw error
+    if (!isCommsMetaSingleOwnerViolation(error)) throw error
     // Another organisation connected an account between the read above and
     // this write; the partial unique index refused it. Name which.
     const current = await commsMetaAccountAvailability(prisma, {
