@@ -1,0 +1,77 @@
+http://127.0.0.1:5485/channels/04f6e87d-5bc4-4fef-af70-2d23bee9f57f/tools/conversations
+
+Skip to content
+M
+Channels
+Projects
+Docs
+Admin
+Focus
+ML
+Threads
+Unread messages
+PROJECTS
+mock-llm-project-95640635
+☆
+#
+mock-llm-agent-conversations-browser-95640635
+mock-llm-agent-conversations-browser-95640635
+☆
+#
+Pricing room
+Pricing room
+☆
+#
+Team desk
+Team desk
+☆
+SHARED CHANNELS
+#
+general
+general
+☆
+#
+random
+random
+☆
+DIRECT MESSAGES
+⚡
+Personal Assistant
+☆
+ML
+Mock LLM 95640635
+you
+☆
+⚡
+Pricing Analyst 8b2957f5
+1
+＋
+New conversation
+Beta question two
+1
+Alpha question one
+Pricing Analyst 8b2957f5
+Conversations
+New conversation
+Beta question two
+Alpha question one
+1
+⚡
+Conversations
+×
+New conversation
+Beta question two
+Echo: Beta question two
+1m
+1
+Alpha question one
+Echo: Alpha question one
+1m
+Pricing room
+No messages yet
+#Pricing room
+Team desk
+No messages yet
+#Team desk
+Pricing Analyst 8b2957f5
+No messages yet
