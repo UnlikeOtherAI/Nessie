@@ -42,6 +42,7 @@ test('every section-sidebar row file wires sidebarAriaCurrent alongside its acti
     '../src/layouts/admin-shell/ProjectSectionRows.tsx',
     '../src/layouts/admin-shell/SidebarChannelsSection.tsx',
     '../src/layouts/admin-shell/SidebarDmSection.tsx',
+    '../src/layouts/admin-shell/SidebarPersonRow.tsx',
     '../src/layouts/admin-shell/SidebarProjectsSection.tsx',
     '../src/layouts/admin-shell/SidebarStarredSection.tsx',
     '../src/components/features/personal-assistant/PersonalAssistantSurface.tsx',
