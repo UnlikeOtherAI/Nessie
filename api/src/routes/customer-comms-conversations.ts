@@ -45,12 +45,10 @@ const encodeCursor = (row: { oldestNeedsReplyAt: Date | null; id: string }) =>
     id: row.id,
   })).toString('base64url')
 
-const streamsWithProvider = {
-  include: { stream: { include: { endpoint: { select: { provider: true, roomChannelId: true } } } } },
-} as const
-
 type ConversationWithStreams = Prisma.CommsConversationGetPayload<{
-  include: { streams: typeof streamsWithProvider }
+  include: { streams: {
+    include: { stream: { include: { endpoint: { select: { provider: true, roomChannelId: true } } } } },
+  } }
 }>
 
 /** A responder or manager grant on every stream: who may handle a conversation, as access.ts decides it. */
