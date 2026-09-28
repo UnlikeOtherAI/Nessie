@@ -3850,6 +3850,7 @@ model OutcomeJobAccessBlock {
   resourceKind    String    @map("resource_kind")
   resourceId      String    @map("resource_id")
   toolId          String?   @map("tool_id")
+  grantOperationKey String? @map("grant_operation_key")
   setupHref       String?   @map("setup_href")
   status          String    @default("waiting")
   completedEffects Json    @default("[]") @map("completed_effects")

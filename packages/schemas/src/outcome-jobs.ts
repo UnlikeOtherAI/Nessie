@@ -98,6 +98,7 @@ export const OutcomeJobAccessBlockSchema = z.object({
   resourceKind: z.enum(['connector_tool', 'executor', 'browser']),
   resourceId: NonEmpty,
   toolId: NonEmpty.optional(),
+  grantOperationKey: NonEmpty.optional(),
   status: z.enum(['waiting', 'ready', 'resuming', 'resolved', 'cancelled']),
   setupHref: z.string().optional(),
   createdAt: z.string().datetime(),
