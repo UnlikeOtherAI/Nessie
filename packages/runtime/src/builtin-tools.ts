@@ -25,6 +25,7 @@ import { TICKET_BOARD_CREATE_TOOL_DEFINITION, TICKET_TOOL_DEFINITIONS } from './
 import { AGENT_PEER_DELEGATE_TOOL_DEFINITION } from './builtin-peer-delegation-tools.js'
 import { BROWSER_TOOL_DEFINITIONS } from './builtin-browser-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
+import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
 import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
@@ -494,6 +495,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...EMAIL_TOOL_DEFINITIONS,
   ...GOOGLE_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
+  ...CLIENTS_TOOL_DEFINITIONS,
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,

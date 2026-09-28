@@ -769,6 +769,10 @@
         "label": "Messagerie de l’agent",
         "description": "Envoyer et lire les e-mails de l’adresse propre à l’agent."
       },
+      "clients": {
+        "label": "Clients",
+        "description": "Lire les conversations clients et y répondre sur les canaux auxquels cet agent a été ajouté."
+      },
       "calls": {
         "label": "Appels",
         "description": "Créer des liens de réunion et appeler un canal."
