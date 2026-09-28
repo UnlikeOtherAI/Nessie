@@ -3549,6 +3549,7 @@ model Agent {
   coordinatedOutcomeJobSpecialists OutcomeJobSpecialist[]        @relation("OutcomeJobCoordinator")
   outcomeJobSpecialistFor        OutcomeJobSpecialist[]          @relation("OutcomeJobSpecialistTarget")
   outcomeJobAccessBlocks         OutcomeJobAccessBlock[]
+  configuredForOutcomeJobs       OutcomeJobConfiguredAgent[]
   producedOutcomeJobArtifacts   OutcomeJobArtifact[]           @relation("OutcomeJobArtifactProducer")
   avatarAttachment               Attachment?                     @relation("AgentAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
   bindings                       AgentBinding[]
@@ -3742,6 +3743,7 @@ model OutcomeJob {
   currentSetupRevision OutcomeJobSetupRevision? @relation("OutcomeJobCurrentSetup", fields: [currentSetupRevisionId], references: [id], onDelete: SetNull)
   approvedSetupRevision OutcomeJobSetupRevision? @relation("OutcomeJobApprovedSetup", fields: [approvedSetupRevisionId], references: [id], onDelete: SetNull)
   specialists         OutcomeJobSpecialist[]
+  configuredAgents    OutcomeJobConfiguredAgent[]
   accessBlocks        OutcomeJobAccessBlock[]
   artifacts           OutcomeJobArtifact[]
   runs                Run[]
@@ -3811,6 +3813,22 @@ model OutcomeJobSpecialist {
   @@unique([outcomeJobId, coordinatorAgentId, specialistAgentId])
   @@index([organizationId, specialistAgentId])
   @@map("outcome_job_specialists")
+}
+
+/// Stable proposed-key reservation makes agent creation retryable after a
+/// crash between the ordinary create-agent service and membership wiring.
+model OutcomeJobConfiguredAgent {
+  id              String   @id @default(uuid()) @db.Uuid
+  outcomeJobId    String   @map("outcome_job_id") @db.Uuid
+  proposedKey     String   @map("proposed_key")
+  plannedAgentId  String   @unique @map("planned_agent_id") @db.Uuid
+  agentId         String?  @unique @map("agent_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  job             OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+  agent           Agent? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+
+  @@unique([outcomeJobId, proposedKey])
+  @@map("outcome_job_configured_agents")
 }
 
 /// Exact missing access for one unfinished operation; resolution only opens a
@@ -4057,6 +4075,9 @@ model Run {
   continuationOfRunId                 String?                         @map("continuation_of_run_id") @db.Uuid
   delegationRootRunId                  String?                         @map("delegation_root_run_id") @db.Uuid
   outcomeJobId                         String?                         @map("outcome_job_id") @db.Uuid
+  outcomeProfileRevisionId             String?                         @map("outcome_profile_revision_id") @db.Uuid
+  outcomeModelProvider                 String?                         @map("outcome_model_provider")
+  outcomeModel                         String?                         @map("outcome_model")
   delegationInvocationId              String?                         @map("delegation_invocation_id") @db.Uuid
   delegationDepth                     Int                             @default(0) @map("delegation_depth")
   // Pre-run reply-placement judgement (the orchestrator's model decision, or a

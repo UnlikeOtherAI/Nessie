@@ -102,6 +102,8 @@ export const agentRecordInclude = {
  * personal-assistant provenance and of protected tool-policy keys.
  */
 export type CreateAgentRecordInput = {
+  /** Reserved by a durable setup application for crash-safe retries. */
+  id?: string
   agentKind?: 'personal_assistant' | 'shared'
   avatarAttachmentId?: string
   avatarBackgroundColor?: AgentAvatarBackgroundColor
@@ -221,6 +223,7 @@ export const createAgentRecord = async (
 
   const visibility = input.visibility ?? 'team'
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
+    id: input.id,
     agentKind: 'shared',
     avatarAttachmentId: input.avatarAttachmentId,
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
