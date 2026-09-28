@@ -38,10 +38,11 @@ export type DisclosureDestinationChain = {
  *
  * Only a delegated system DM qualifies — the Personal Assistant's, or a global
  * agent's home — because nobody can join one: `canModifyChannel` refuses every
- * system channel, and bootstrap keeps exactly its owner. Even so the answer
- * needs two proofs: the DM's key names the person, and its live membership is
- * that person alone (`members` needs at most two rows to tell). A DM that has
- * somehow gained a second member keeps every restriction.
+ * system channel, a new member is placed in standard rooms only, and bootstrap
+ * keeps exactly its owner. Even so the answer needs two proofs: the DM's key
+ * names the person, and its live membership is that person alone (`members`
+ * needs at most two rows to tell). A DM that has somehow gained a second
+ * member keeps every restriction.
  */
 export const soleReaderOfChannel = (channel: {
   dmKey?: string | null
