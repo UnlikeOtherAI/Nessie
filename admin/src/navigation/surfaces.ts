@@ -146,6 +146,19 @@ export const SURFACES: Surface[] = [
     fillsViewport: true,
   },
   {
+    // Connecting Facebook & Instagram returns here from Facebook's sign-in.
+    // The attempt's id stays in the address so a reload finds it; this row
+    // must precede `/comms/accounts/:id`, which would otherwise match it.
+    depth: 2,
+    intent: { state: ['session'] },
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/connect$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'flow',
+    fillsViewport: true,
+  },
+  {
     depth: 2,
     identityOf: (match) => `comms-account:${match[1]}`,
     keyScope: () => 'comms-account',
