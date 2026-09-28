@@ -4,6 +4,9 @@ import {
 } from '@nessie/team-admin'
 import {
   buildTriggerPrompt,
+  insertMessageBasis,
+  extractTriggerLaunchOrigin,
+  isJsonRecord,
 } from '@nessie/runtime'
 import {
   type AgentTriggerType,
@@ -21,6 +24,8 @@ import {
   isAgentChannelAdmissionError,
   type TriggerRunAdmissionInput,
 } from './trigger-run-admission.js'
+import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
+import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
 
 // Shared "fire a run from a trigger" primitives used by both the scheduler sweep
 // and event dispatch. Kept separate from the scheduling/claim logic so the two
@@ -258,6 +263,25 @@ export const queueTriggerRun = async (
     trigger: TriggerRunTarget
   },
 ): Promise<void> => {
+  // Repeat on delivery retry, which enters here without event dispatch. Refuse
+  // before even recording a failure carrying somebody else's mail metadata.
+  let mailOwner: string | null = null
+  if (isJsonRecord(input.payload) && input.payload['eventType'] === EMAIL_RECEIVED_EVENT_TYPE) {
+    const origin = extractTriggerLaunchOrigin(input.trigger.config)
+    if (!origin) return
+    mailOwner = await loadEmailArrivalOwner(prisma, {
+      connectionId: input.payload['connectionId'],
+      organizationId: origin.organizationId,
+      ownerUserId: origin.userId,
+    })
+    if (!mailOwner || !(await canReceiveEmailArrival(prisma, {
+      ownerUserId: mailOwner,
+      organizationId: origin.organizationId,
+      config: input.trigger.config,
+      targetChannelId: input.trigger.targetChannelId,
+      workflow: false,
+    }))) return
+  }
   // The personal assistant is its owner's delegate, so it is exempt from the
   // *binding* gate — it is not bound to channels the way a shared agent is. It
   // is NOT exempt from the membership re-check: a PA's reach is its owner's
@@ -355,6 +379,13 @@ export const queueTriggerRun = async (
         select: { id: true },
       })
 
+      if (mailOwner) {
+        await insertMessageBasis(tx, {
+          messageId: message.id,
+          organizationId: executionOrigin.organizationId,
+          basis: [{ scopeType: 'user', scopeId: mailOwner }],
+        })
+      }
       const actorContext = buildActorContext({
         agentId: input.trigger.agentId,
         channelId: input.trigger.targetChannelId,
