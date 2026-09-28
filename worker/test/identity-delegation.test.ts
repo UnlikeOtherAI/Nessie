@@ -311,7 +311,6 @@ test('the personal assistant no longer reaches the designer-reserved tools', () 
     null,
     null,
     'personal_assistant',
-    { inlineToolLimit: BUILTIN_TOOL_DEFINITIONS.length },
   )
   for (const toolId of DESIGNER_RESERVED_TOOLS) {
     assert.equal(
@@ -342,7 +341,6 @@ test('toolset assembly OMITS the identity tools when the conditions do not hold'
   const build = (identityToolIds: ReadonlySet<string>) =>
     resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy, null, 'shared', {
       identityToolIds,
-      inlineToolLimit: BUILTIN_TOOL_DEFINITIONS.length,
       // The identity arm resolves only on the person's own interactive turn,
       // which is what the verbs that need a live requester ask for too.
       liveRequester: true,
@@ -355,14 +353,7 @@ test('toolset assembly OMITS the identity tools when the conditions do not hold'
 
   for (const toolId of AGENT_DESIGNER_BLUEPRINT.identityToolIds) {
     assert.equal(inHome.allowedIds.has(toolId), true, `${toolId} must be offered at home`)
-    assert.ok(
-      inHome.descriptors.some((descriptor) => descriptor.toolName === toolId),
-      `${toolId} must appear in the schema array at home`,
-    )
     assert.equal(elsewhere.allowedIds.has(toolId), false)
-    // Never offer-then-deny: the schema array must not carry it at all.
-    assert.ok(!elsewhere.descriptors.some((descriptor) => descriptor.toolName === toolId))
-    assert.ok(!elsewhere.stubbedIds.has(toolId))
   }
 
   // The blueprint's deny-mode narrowing still holds in both cases.

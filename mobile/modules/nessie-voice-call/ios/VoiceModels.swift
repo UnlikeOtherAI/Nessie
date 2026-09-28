@@ -18,6 +18,7 @@ struct VoiceSessionCredential: Decodable {
     let systemInstruction: String
     let seedTurns: [VoiceSeedTurn]
     let functionDeclarations: [JSONValue]
+    let catalogRevision: String
     let limits: VoiceSessionLimits
     let channelId: String
     let threadId: String
@@ -33,6 +34,8 @@ struct VoiceSessionRotation: Decodable {
     let model: String
     let expiresAt: String
     let newSessionExpiresAt: String
+    let functionDeclarations: [JSONValue]
+    let catalogRevision: String
 }
 
 struct VoiceSeedTurn: Decodable {
@@ -56,6 +59,12 @@ struct VoiceDeviceTokenResponse: Decodable {
 struct VoiceToolCallResult: Decodable {
     let result: JSONValue
     let replayed: Bool
+    let catalog: VoiceCatalogUpdate?
+}
+
+struct VoiceCatalogUpdate: Decodable {
+    let revision: String
+    let functionDeclarations: [JSONValue]
 }
 
 struct VoiceSendToAssistantResponse: Decodable {

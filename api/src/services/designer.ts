@@ -1,18 +1,13 @@
-import { randomUUID } from 'node:crypto'
-
-import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
   CREDITS_EXHAUSTED_USER_MESSAGE,
   isCreditsExhaustedError,
   reasoningTextFromOpenAi,
-  recordInferenceUsage,
   runWebSearch,
   WebSearchError,
-  type LedgerIdentityService,
-  type LedgerInvocation,
+  TOOL_CATALOG_NAME,
+  type ToolCatalogSnapshot,
   type ModelClient,
 } from '@nessie/runtime'
 import {
@@ -25,25 +20,11 @@ import type { FastifyReply } from 'fastify'
 import { isWebSearchConfigured } from './web-search.js'
 import {
   buildDesignerSystemPrompt,
-  DESIGNER_TOOLS,
   type DesignerChatInput,
 } from './designer-prompt.js'
-
-type DesignerUsageContext = {
-  actorContext: AuthorizedActionContext
-  /** Resolved once per request so usage records name the model actually called. */
-  designerModel: string
-  /** Signs `X-Nessie-Context` / `X-UOA-Delegation` on the Ledger search call. */
-  ledgerIdentity: LedgerIdentityService | null
-  modelProvider: string
-  prisma: PrismaClient
-}
-
-type DesignerUsageChunk = {
-  completion_tokens: number
-  prompt_tokens: number
-  total_tokens?: number
-}
+import { createDesignerToolCatalog, designerDeclarations } from './designer-tool-catalog.js'
+import { recordDesignerLedgerUsage, type DesignerUsageChunk,
+  type DesignerUsageContext } from './designer-usage.js'
 
 /**
  * The Designer's model, by the blueprint's own rule (D1/D9): a blueprint pin,
@@ -61,7 +42,7 @@ export const resolveDesignerModel = (modelClient: ModelClient): string =>
 // Five independent draft fields plus a final prose turn. Tool choices are
 // batched, so this is enough for a complete ordinary draft without an
 // unbounded model conversation.
-const MAX_TOOL_ROUNDS = 6
+const MAX_TOOL_ROUNDS = 10
 const DESIGNER_FORM_TOOLS = new Set([
   'set_name', 'set_role', 'set_system_prompt', 'set_model', 'set_tool_selection', 'toggle_tool', 'batch_toggle_tools',
 ])
@@ -152,46 +133,6 @@ const executeWebSearch = async (
   }
 }
 
-const recordDesignerLedgerUsage = async (
-  usageContext: DesignerUsageContext,
-  usage: DesignerUsageChunk,
-  latencyMs: number,
-): Promise<void> => {
-  const ledgerUsage: LedgerInvocation['usage'] = {
-    inputTokens: usage.prompt_tokens,
-    outputTokens: usage.completion_tokens,
-  }
-  if (usage.total_tokens !== undefined) {
-    ledgerUsage.totalTokens = usage.total_tokens
-  }
-
-  try {
-    const attribution = completeLedgerAttribution(
-      attributionFromActorContext(usageContext.actorContext, {
-        systemComponent: 'designer',
-      }),
-    )
-    await recordInferenceUsage(usageContext.prisma, {
-      attribution,
-      invocations: [
-        {
-          invocationId: randomUUID(),
-          requestId: usageContext.actorContext.actionContext.requestId,
-          correlationId:
-            usageContext.actorContext.actionContext.correlationId,
-          provider: usageContext.modelProvider,
-          model: usageContext.designerModel,
-          operationType: 'chat',
-          usage: ledgerUsage,
-          latencyMs,
-        },
-      ],
-    })
-  } catch {
-    // Ledger capture is best-effort; keep the SSE response alive.
-  }
-}
-
 type DesignerToolCall = { argsBuffer: string; id: string; name: string }
 
 type DesignerTurn = {
@@ -209,13 +150,14 @@ const streamModelTurn = async (
   messages: OpenAIMessage[],
   modelClient: ModelClient,
   usageContext: DesignerUsageContext,
+  toolSnapshot: ToolCatalogSnapshot,
 ): Promise<DesignerTurn> => {
   const startedAt = Date.now()
   const response = await modelClient.fetchCompletion(
     {
       model: resolveDesignerModel(modelClient),
       messages,
-      tools: DESIGNER_TOOLS,
+      tools: designerDeclarations(toolSnapshot),
       max_completion_tokens: 4096,
       stream: true,
       stream_options: { include_usage: true },
@@ -255,13 +197,13 @@ const streamModelTurn = async (
           for (const [, tc] of toolCalls) {
             try {
               const args = JSON.parse(tc.argsBuffer) as Record<string, unknown>
-              writeSseEvent(reply, 'tool_call.done', {
+              if (tc.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.done', {
                 id: tc.id,
                 name: tc.name,
                 args,
               })
             } catch {
-              writeSseEvent(reply, 'tool_call.done', {
+              if (tc.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.done', {
                 id: tc.id,
                 name: tc.name,
                 args: tc.argsBuffer,
@@ -326,7 +268,7 @@ const streamModelTurn = async (
                   name: tc.function.name,
                 }
                 toolCalls.set(idx, existing)
-                writeSseEvent(reply, 'tool_call.start', {
+                if (tc.function.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.start', {
                   id: tc.id,
                   name: tc.function.name,
                 })
@@ -334,7 +276,7 @@ const streamModelTurn = async (
 
               if (tc.function?.arguments && existing) {
                 existing.argsBuffer += tc.function.arguments
-                writeSseEvent(reply, 'tool_call.delta', {
+                if (existing.name !== TOOL_CATALOG_NAME) writeSseEvent(reply, 'tool_call.delta', {
                   id: existing.id,
                   args: tc.function.arguments,
                 })
@@ -379,6 +321,10 @@ export const streamDesignerChat = async (
     ).catch(() => null),
   ])
   const eligibleToolIds = new Set(catalogue.togglable.map((tool) => tool.key))
+  const catalog = createDesignerToolCatalog({
+    catalogue, executors, models: input.availableModels,
+    webSearchAvailable: isWebSearchConfigured(usageContext.ledgerIdentity),
+  })
 
   // Writing to reply.raw directly bypasses @fastify/cors, so the cross-origin
   // allow-origin header must be merged in here (computed by the route).
@@ -423,6 +369,7 @@ export const streamDesignerChat = async (
         messages,
         modelClient,
         usageContext,
+        catalog.snapshot(),
       )
 
       // No tool calls — model is done
@@ -433,7 +380,7 @@ export const streamDesignerChat = async (
       // and never reach role, prompt, or tool judgement. Unknown calls remain
       // terminal rather than being silently treated as designer actions.
       const needsContinuation = toolCalls.every((tc) =>
-        (tc.name === 'web_search' || DESIGNER_FORM_TOOLS.has(tc.name))
+        (tc.name === TOOL_CATALOG_NAME || catalog.isActive(tc.name))
         && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds)))
       if (!needsContinuation) { exhausted = false; break }
 
@@ -452,7 +399,13 @@ export const streamDesignerChat = async (
 
       // Execute web_search calls and add tool result messages
       for (const tc of toolCalls) {
-        if (tc.name === 'web_search') {
+        if (tc.name === TOOL_CATALOG_NAME) {
+          let result = { output: 'Invalid catalog arguments.', success: false }
+          try {
+            result = catalog.execute(JSON.parse(tc.argsBuffer) as Record<string, unknown>)
+          } catch { /* Invalid JSON. */ }
+          messages.push({ role: 'tool', content: result.output, tool_call_id: tc.id })
+        } else if (tc.name === 'web_search') {
           let query = ''
           try {
             const args = JSON.parse(tc.argsBuffer) as { query?: string }

@@ -81,12 +81,17 @@ const SEEDS: RowSeed[] = [
 ]
 
 const makePrisma = (seeds: RowSeed[]): PrismaClient => ({
+  organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+  teamMember: { findMany: async () => [{ teamId: 'team-1' }] },
+  projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
+  channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
   toolRegistryEntry: {
     findMany: async (args: unknown) => {
+      const rowId = (args as { where?: { id?: string } }).where?.id
       const grantWhere = (args as {
         select?: { grants?: { where?: { agentId?: string; roleId?: null; state?: string } } }
       }).select?.grants?.where
-      return seeds.map(registryRow).map((row) => ({
+      return seeds.filter((seed) => !rowId || seed.id === rowId).map(registryRow).map((row) => ({
         ...row,
         grants: row.grants.filter((grant) =>
           (!grantWhere?.agentId || grant.agentId === grantWhere.agentId)
@@ -95,6 +100,7 @@ const makePrisma = (seeds: RowSeed[]): PrismaClient => ({
       }))
     },
   },
+  agent: { findUnique: async () => ({ toolPolicy: null }) },
   mcpServerCredentialOverride: {
     findUnique: async () => null,
   },

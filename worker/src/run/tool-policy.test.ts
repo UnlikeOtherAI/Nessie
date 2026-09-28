@@ -158,13 +158,7 @@ test('a temporary-context narrowing below the threshold stays fully inline', () 
     null,
     null,
     'shared',
-    { inlineToolLimit: 2 },
   )
 
-  assert.equal(resolved.toolSpecEnabled, false)
-  assert.deepEqual(resolved.descriptors, narrowedDefinitions.slice(0, 2).map((tool) => ({
-    toolName: tool.id,
-    description: tool.description,
-    inputSchema: tool.parameters,
-  })))
+  assert.deepEqual([...resolved.allowedIds], ['web_search', 'message_search'])
 })

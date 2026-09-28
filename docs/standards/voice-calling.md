@@ -111,6 +111,17 @@ glyph. Spec and phasing:
   any thread the person can see. What keeps that scope real is that the thread
   is the call's own and is never named by the caller. Web and native use the
   same two routes — one path, so neither can drift.
+- **Voice declarations project the same execution catalog.** Gemini Live
+  accepts tool declarations in its initial setup and cannot change them on an
+  open socket ([Google's Live WebSockets reference](https://ai.google.dev/api/live)).
+  The call begins with `tool_catalog`; list/open/load/release changes the
+  server's selected IDs, and the web and native clients reconnect with a
+  fresh constrained setup and Gemini's session-resumption handle after the
+  prior function response has been sent. The ordinary `pa_send` route stays
+  separate and is callable only after its schema is selected. Rotation returns
+  the server catalog revision and declarations, so credential renewal and
+  replay converge on the same snapshot. Server-side call IDs, spend ceilings
+  and live requester checks remain in force across reconnection.
 - **The post-commit work of a message is one service, not one route's tail.**
   A message row on its own does nothing; `deliverCreatedMessage`
   (`api/src/services/message-delivery.ts`) is what wakes the agent, pushes to

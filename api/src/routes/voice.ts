@@ -15,7 +15,6 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { relayVoiceUsage } from '../services/voice/ledger-gemini-live.js'
 import { transcribeVoiceDictation } from '../services/voice/ledger-google-speech.js'
 import {
-  buildVoiceFunctionDeclarations,
   buildVoiceSystemInstruction,
   loadVoiceSeedTurns,
   resolveVoiceName,
@@ -28,7 +27,7 @@ import {
   rotateVoiceSession,
   startVoiceSession,
 } from '../services/voice/voice-session.js'
-import { runVoiceToolCall } from '../services/voice/voice-tools.js'
+import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
 
 import { registerVoiceCallRecordRoute } from './voice-call-record.js'
 import { registerVoiceConversationRoutes } from './voice-conversation.js'
@@ -199,6 +198,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         }),
       ])
 
+      const catalog = await voiceSessionCatalog(prisma, started.session.id)
       return reply.code(201).send(
         createApiResponse(
           VoiceSessionCredentialSchema.parse({
@@ -218,7 +218,8 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               userDisplayName: user?.displayName ?? null,
             }),
             seedTurns,
-            functionDeclarations: buildVoiceFunctionDeclarations(),
+            functionDeclarations: catalog.functionDeclarations,
+            catalogRevision: catalog.revision,
             limits: {
               maxDurationMs: started.session.maxDurationMs,
               maxToolCalls: started.session.maxToolCalls,
@@ -252,6 +253,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         ledgerIdentity,
         session,
       })
+      const catalog = await voiceSessionCatalog(prisma, rotated.session.id)
       return createApiResponse(
         VoiceSessionRotationSchema.parse({
           voiceSessionId: rotated.session.id,
@@ -260,6 +262,8 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
           model: rotated.session.model,
           expiresAt: rotated.session.credentialExpiresAt.toISOString(),
           newSessionExpiresAt: rotated.newSessionExpiresAt,
+          catalogRevision: catalog.revision,
+          functionDeclarations: catalog.functionDeclarations,
         }),
       )
     } catch (error) {
@@ -342,7 +346,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         userId: actorContext.actor.actorId,
       })
 
-      const { result, replayed } = await runVoiceToolCall(prisma, {
+      const { result, replayed, catalog } = await runVoiceToolCall(prisma, {
         session,
         name: body.name,
         args: body.args,
@@ -350,7 +354,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         context: { actorContext, ledgerIdentity, prisma, session },
       })
 
-      return createApiResponse(VoiceToolCallResponseSchema.parse({ result, replayed }))
+      return createApiResponse(VoiceToolCallResponseSchema.parse({ result, replayed, catalog }))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
     }
@@ -376,4 +380,3 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return reply.code(204).send()
   })
 }
-

@@ -1,7 +1,5 @@
 import { runNessieLink } from './nessie-link.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { appendStubbedBuiltinSchema } from './builtin-toolset-deferred.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
 import {
@@ -498,7 +496,6 @@ export const executeBuiltinTool = async (
   toolName: string,
   args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext,
-  stubbedIds: ReadonlySet<string> = new Set(),
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
   // A ticket-work run has no person behind it; tools that act for one refuse.
@@ -507,16 +504,10 @@ export const executeBuiltinTool = async (
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
-  const result = await executeBuiltinToolUncorrected(
+  return executeBuiltinToolUncorrected(
     toolName,
     coerceJsonEncodedToolArguments(toolName, args),
     context,
     dependencies,
-  )
-  return appendStubbedBuiltinSchema(
-    toolName,
-    result,
-    stubbedIds,
-    BUILTIN_TOOL_DEFINITIONS,
   )
 }

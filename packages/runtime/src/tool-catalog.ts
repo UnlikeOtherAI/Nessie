@@ -1,0 +1,267 @@
+import type { ToolSchemaDescriptor } from './inference/types.js'
+
+/** A callable operation already filtered by the caller's authorization policy. */
+export type CatalogOperation = {
+  capabilityId: string
+  capabilityLabel: string
+  capabilityBrief: string
+  descriptor: ToolSchemaDescriptor
+  summary: string
+}
+
+/** Discoverable reference data needed to select a capability, never callable authority. */
+export type CatalogGuide = {
+  capabilityId: string
+  capabilityLabel: string
+  capabilityBrief: string
+  entries: Array<{ id: string; summary: string; guide: string }>
+}
+
+export type ToolCatalogSnapshot = {
+  revision: string
+  activeIds: string[]
+  descriptors: ToolSchemaDescriptor[]
+  instructions: string
+  schemaBytes: number
+  schemaTokens: number
+}
+
+export const TOOL_CATALOG_NAME = 'tool_catalog'
+export const DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES = 24_000
+export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
+
+const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
+const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length
+const RESULT_BUDGET_BYTES = 8_000
+const GUIDE_CHUNK_CHARACTERS = 1_800
+const boundedSummary = (value: string): string => value.length > 600
+  ? `${value.slice(0, 597)}...` : value
+const fingerprint = (value: unknown): string => {
+  const bytes = new TextEncoder().encode(JSON.stringify(value))
+  let hash = 2_166_136_261
+  for (const byte of bytes) hash = Math.imul(hash ^ byte, 16_777_619)
+  return (hash >>> 0).toString(16)
+}
+const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
+  `${descriptor.toolName}: ${descriptor.description} ${JSON.stringify(descriptor.inputSchema)}`.length / 4,
+)
+
+const gateway = (briefs: string): ToolSchemaDescriptor => ({
+  toolName: TOOL_CATALOG_NAME,
+  description: 'Discover and load only the operations needed for the current task. '
+    + 'Before saying a task is unavailable, list and open relevant capabilities. '
+    + 'Loading grants no access. Available capabilities:\n' + briefs,
+  inputSchema: {
+    type: 'object',
+    properties: {
+      action: { type: 'string', enum: ['list', 'open', 'load', 'release'] },
+      capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
+      operationIds: { type: 'array', items: { type: 'string' },
+        description: 'Exact operation IDs from a capability guide.' },
+      cursor: { type: 'integer', minimum: 0,
+        description: 'Next index from a paginated list or guide.' },
+      server: { type: 'string', description: 'Reviewed local program to inspect when opening local-computers.' },
+      executorId: { type: 'string', description: 'Paired computer ID when more than one is available.' },
+    },
+    required: ['action'],
+    additionalProperties: false,
+  },
+})
+
+/** Pure context projection shared by every agent and provider transport. */
+export class ToolCatalog {
+  private readonly operations: Map<string, CatalogOperation>
+  private readonly capabilities: Map<string, CatalogOperation[]>
+  private readonly guides: Map<string, CatalogGuide>
+  private readonly gateway: ToolSchemaDescriptor
+  private readonly active = new Set<string>()
+  private availabilityRevision: string
+
+  constructor(
+    operations: readonly CatalogOperation[],
+    private readonly budgetBytes = DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES,
+    guides: readonly CatalogGuide[] = [],
+    private readonly budgetTokens = DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS,
+  ) {
+    this.operations = new Map()
+    this.capabilities = new Map()
+    this.guides = new Map(guides.map((guide) => [guide.capabilityId, guide]))
+    for (const operation of operations) {
+      const id = operation.descriptor.toolName
+      if (id === TOOL_CATALOG_NAME || this.operations.has(id)) {
+        throw new Error(`Duplicate or reserved catalog operation: ${id}`)
+      }
+      if (!operation.capabilityId || !operation.summary || !operation.capabilityBrief) {
+        throw new Error(`Incomplete catalog membership: ${id}`)
+      }
+      this.operations.set(id, operation)
+      this.capabilities.set(operation.capabilityId, [
+        ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
+      ])
+    }
+    const briefs = [...new Set([...this.capabilities.keys(), ...this.guides.keys()])]
+      .sort(compare)
+      .map((id) => {
+        const entry = this.capabilities.get(id)?.[0] ?? this.guides.get(id)
+        return `${id}: ${boundedSummary(entry!.capabilityBrief)}`
+      })
+      .join('\n')
+    this.gateway = gateway(briefs)
+    this.availabilityRevision = fingerprint({ gateway: this.gateway,
+      operations: [...this.operations.values()], guides })
+    if (size(this.gateway) > this.budgetBytes || tokens(this.gateway) > this.budgetTokens) {
+      throw new Error('Capability briefs exceed the catalog context budget.')
+    }
+  }
+
+  snapshot(): ToolCatalogSnapshot {
+    const activeIds = [...this.active].sort(compare)
+    const descriptors = [
+      ...(this.operations.size || this.guides.size ? [this.gateway] : []),
+      ...activeIds.map((id) => this.operations.get(id)!.descriptor),
+    ]
+    return {
+      revision: `${this.availabilityRevision}:${fingerprint(activeIds)}`, activeIds, descriptors,
+      instructions: this.operations.size || this.guides.size ? this.gateway.description : '',
+      schemaBytes: size(descriptors),
+      schemaTokens: descriptors.reduce((sum, descriptor) => sum + tokens(descriptor), 0),
+    }
+  }
+
+  hasOperation(id: string): boolean { return this.operations.has(id) }
+  isActive(id: string): boolean { return this.active.has(id) }
+
+  /** Add a freshly inspected provider catalog to this run's existing projection. */
+  addOperations(operations: readonly CatalogOperation[]): void {
+    for (const operation of operations) {
+      const id = operation.descriptor.toolName
+      if (id === TOOL_CATALOG_NAME || !operation.capabilityId || !operation.summary
+        || !operation.capabilityBrief) throw new Error(`Incomplete catalog membership: ${id}`)
+      const previous = this.operations.get(id)
+      if (previous && JSON.stringify(previous) !== JSON.stringify(operation)) {
+        throw new Error(`Catalog operation changed within a run: ${id}`)
+      }
+      if (previous) continue
+      this.operations.set(id, operation)
+      this.capabilities.set(operation.capabilityId, [
+        ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
+      ])
+    }
+    this.refreshRevision()
+  }
+
+  dropOperations(ids: readonly string[]): void {
+    for (const id of ids) {
+      const operation = this.operations.get(id)
+      if (!operation) continue
+      this.operations.delete(id)
+      this.active.delete(id)
+      this.capabilities.set(operation.capabilityId,
+        (this.capabilities.get(operation.capabilityId) ?? []).filter((entry) =>
+          entry.descriptor.toolName !== id))
+    }
+    this.refreshRevision()
+  }
+
+  private refreshRevision(): void {
+    this.availabilityRevision = fingerprint({ gateway: this.gateway,
+      operations: [...this.operations.values()], guides: [...this.guides.values()] })
+  }
+
+  /** A resume rechecks availability by constructing a fresh catalog first. */
+  restore(ids: readonly string[]): void {
+    this.active.clear()
+    for (const id of ids) {
+      if (!this.operations.has(id)) continue
+      const next = [...this.active, id].map((name) => this.operations.get(name)!.descriptor)
+      if (size([this.gateway, ...next]) <= this.budgetBytes
+        && [this.gateway, ...next].reduce((sum, item) => sum + tokens(item), 0)
+          <= this.budgetTokens) this.active.add(id)
+    }
+  }
+
+  execute(args: Record<string, unknown>): { output: string; success: boolean } {
+    const action = args['action']
+    const capabilityId = args['capabilityId']
+    const cursor = Number.isInteger(args['cursor']) && Number(args['cursor']) >= 0
+      ? Number(args['cursor']) : 0
+    if (action === 'list') {
+      const all = [...new Set([...this.capabilities.keys(), ...this.guides.keys()])].sort(compare)
+      const page: Array<{ id: string; label: string; brief: string; operationCount: number }> = []
+      let next = cursor
+      while (next < all.length) {
+        const id = all[next]!
+        const entry = this.capabilities.get(id)?.[0] ?? this.guides.get(id)
+        const item = { id, label: boundedSummary(entry!.capabilityLabel),
+          brief: boundedSummary(entry!.capabilityBrief),
+          operationCount: this.capabilities.get(id)?.length ?? 0 }
+        if (page.length && size({ capabilities: [...page, item] }) > RESULT_BUDGET_BYTES) break
+        page.push(item)
+        next += 1
+      }
+      return { output: JSON.stringify({ capabilities: page,
+        nextCursor: next < all.length ? next : null }), success: true }
+    }
+    if (action === 'open' && typeof capabilityId === 'string') {
+      const entries = this.capabilities.get(capabilityId) ?? []
+      const reference = this.guides.get(capabilityId)
+      if (!entries.length && !reference) {
+        return { output: 'Unknown or unavailable capability. List capabilities first.', success: false }
+      }
+      const sorted = [
+        ...entries.map((entry) => ({ id: entry.descriptor.toolName,
+          summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
+        ...(reference?.entries ?? []),
+      ].sort((a, b) => compare(a.id, b.id))
+      const guide = sorted.flatMap((entry) => {
+        const description = entry.guide
+        const parts = description.match(new RegExp(`[\\s\\S]{1,${GUIDE_CHUNK_CHARACTERS}}`, 'g')) ?? ['']
+        return parts.map((part, index) => ({ id: entry.id,
+          summary: boundedSummary(entry.summary), part: index + 1,
+          parts: parts.length, guide: part }))
+      })
+      const page: typeof guide = []
+      let next = cursor
+      while (next < guide.length) {
+        const item = guide[next]!
+        if (page.length && size({ capabilityId, operations: [...page, item] }) > RESULT_BUDGET_BYTES) break
+        page.push(item)
+        next += 1
+      }
+      return { output: JSON.stringify({ capabilityId, operations: page,
+        nextCursor: next < guide.length ? next : null }), success: true }
+    }
+    if (action === 'load' || action === 'release') {
+      const ids = Array.isArray(args['operationIds'])
+        ? args['operationIds'].filter((id): id is string => typeof id === 'string') : []
+      if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false }
+      const unknown = ids.filter((id) => !this.operations.has(id))
+      if (unknown.length) return { output: JSON.stringify({ unknown }), success: false }
+      if (action === 'release') {
+        for (const id of ids) this.active.delete(id)
+        return { output: JSON.stringify({ activeIds: this.snapshot().activeIds,
+          revision: this.snapshot().revision }), success: true }
+      }
+      const next = new Set([...this.active, ...ids])
+      const descriptors = [this.gateway, ...[...next].map((id) => this.operations.get(id)!.descriptor)]
+      const requiredBytes = size(descriptors)
+      const requiredTokens = descriptors.reduce((sum, item) => sum + tokens(item), 0)
+      if (requiredBytes > this.budgetBytes || requiredTokens > this.budgetTokens) {
+        const choices = ids.map((id) => ({ id,
+          bytes: size(this.operations.get(id)!.descriptor) }))
+        return { output: JSON.stringify({ reason: 'schema_budget', requiredBytes,
+          requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
+          activeIds: this.snapshot().activeIds,
+          choices, advice: 'Release unneeded operations or load a smaller selection.' }), success: false }
+      }
+      for (const id of ids) this.active.add(id)
+      return { output: JSON.stringify({ loaded: ids, activeIds: this.snapshot().activeIds,
+        revision: this.snapshot().revision, schemaBytes: requiredBytes,
+        schemaTokens: requiredTokens }), success: true }
+    }
+    return { output: 'Use list, open with capabilityId, or load/release with operationIds.', success: false }
+  }
+}
+
+/** Utility/review calls that have no tool authority use this same projection shape. */
+export const EMPTY_TOOL_CATALOG_SNAPSHOT: ToolCatalogSnapshot = new ToolCatalog([]).snapshot()

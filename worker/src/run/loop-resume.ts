@@ -71,6 +71,11 @@ export type RecordedToolResult = {
  * ask the provider again.
  */
 export type LoopResumeState = {
+  /** Catalog selections only; fresh setup rechecks availability on restore. */
+  activeToolIds?: string[]
+  activeCatalogRevision?: string
+  /** Local program catalogs inspected in this run; re-read under fresh machine policy. */
+  localProgramSources?: Array<{ server: string; executorId?: string }>
   /** Corrective continuations already used; retained across worker restart. */
   followUpAttempts?: number
   /** The run-budget zero-output compaction recovery has already been spent. */

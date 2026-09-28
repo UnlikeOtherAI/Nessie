@@ -40,7 +40,7 @@ export const loadGlobalAgentCatalogueBlock = async (
   input: {
     actorContext: AuthorizedActionContext
     ledgerIdentity: LedgerIdentityService | null
-    toolSpecEnabled: boolean
+    catalogAvailable: boolean
     resolvedToolIds: ReadonlySet<string>
   },
 ): Promise<string | null> => {
@@ -70,7 +70,7 @@ export const loadGlobalAgentCatalogueBlock = async (
     : 'read_only'
 
   // Defer only when this run can retrieve every omitted inventory.
-  const deferredInventory = writeSurface === 'agent_tools' && input.toolSpecEnabled
+  const deferredInventory = writeSurface === 'agent_tools' && input.catalogAvailable
     && ['agent_tool_catalog', 'account_connections_list', 'executor_list', 'executor_inspect']
       .every((toolId) => input.resolvedToolIds.has(toolId))
 

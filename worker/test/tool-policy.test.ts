@@ -51,10 +51,6 @@ test('resolveAgentTools does not let agent policy allow ungranted tools', () => 
   )
 
   assert.deepEqual([...resolved.allowedIds].sort(), ['web_search'])
-  assert.deepEqual(
-    resolved.descriptors.map((descriptor) => descriptor.toolName),
-    ['web_search'],
-  )
 })
 
 test('resolveAgentTools lets agent policy deny a granted tool', () => {
@@ -79,7 +75,6 @@ test('resolveAgentTools exposes a granted message send tool to a shared agent', 
   )
 
   assert.deepEqual([...resolved.allowedIds].sort(), ['send_message', 'web_search'])
-  assert.ok(resolved.descriptors.some((d) => d.toolName === 'send_message'))
 })
 
 test('resolveAgentTools grants personal-assistant-only tools to the personal assistant', () => {
@@ -189,7 +184,7 @@ test('meeting link and call start tools are PA-only without an explicit grant', 
       authorizeToolCall(tool.id, new Set([tool.id]), BUILTIN_TOOL_DEFINITIONS, null, null, 'shared'),
       { allowed: false, reason: 'personal_assistant_only' },
     )
-    assert.ok(!shared.descriptors.some((descriptor) => descriptor.toolName === tool.id))
+    assert.equal(shared.allowedIds.has(tool.id), false)
   }
 })
 

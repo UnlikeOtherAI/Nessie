@@ -22,6 +22,7 @@ const fixture = (executorId: string, calls: unknown[], toolName = 'terminal_sess
       return { inputSummary: '', output: executorId, success: true }
     },
     mcpCatalog: async () => ({ failure: { inputSummary: '', output: executorId, success: false } }),
+    finishCatalogRead: async () => undefined,
     timeoutErrorFor: () => new Error(executorId), timeoutMsFor: () => 30_000,
   }
 }

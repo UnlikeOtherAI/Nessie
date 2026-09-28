@@ -1,4 +1,4 @@
-import type { VoiceSessionCredential, VoiceTranscriptLine } from '@nessie/schemas'
+import type { VoiceSessionCredential } from '@nessie/schemas'
 
 import {
   buildAudioPayload,
@@ -27,49 +27,11 @@ import {
 } from './voice-usage-outbox'
 import { collectTranscript, type TranscriptCollector } from './voice-transcript-collector'
 import { createAssistantHandoff, type AssistantHandoff } from './voice-assistant-handoff'
+import { normaliseUsage } from './voice-usage-normalization'
+import { IDLE_STATE, type VoiceCallState } from './voice-call-state'
+export type { VoiceCallPhase, VoiceCallState } from './voice-call-state'
 
-/**
- * One voice call, from the button press to the durable record.
- *
- * The controller owns the Gemini socket, the microphone, and the call's own
- * lifecycle. Everything with authority — the credential, tool execution, the
- * record — happens server-side; this file only carries bytes and state.
- */
-
-/**
- * `held` is native-only: a cellular call arrived and the platform took ours.
- * The browser has no equivalent, but the phase lives here because both clients
- * render through the one in-call surface.
- */
-export type VoiceCallPhase = 'idle' | 'connecting' | 'live' | 'held' | 'ending' | 'failed'
-
-export type VoiceCallState = {
-  phase: VoiceCallPhase
-  muted: boolean
-  error: string | null
-  /** Finalised lines, oldest first. */
-  transcript: VoiceTranscriptLine[]
-  /** What the person is saying right now, before it finalises. */
-  liveUserText: string
-  /** What the assistant is saying right now. */
-  liveAssistantText: string
-  assistantSpeaking: boolean
-  /** Set once audio is flowing, for the call timer. */
-  startedAt: number | null
-  agentName: string | null
-}
-
-const IDLE_STATE: VoiceCallState = {
-  phase: 'idle',
-  muted: false,
-  error: null,
-  transcript: [],
-  liveUserText: '',
-  liveAssistantText: '',
-  assistantSpeaking: false,
-  startedAt: null,
-  agentName: null,
-}
+/** Browser call controller; authority and durable records stay server-side. */
 
 /** Rotate a minute early, leaving room for a retry before the credential dies. */
 const ROTATE_LEAD_MS = 60_000
@@ -100,6 +62,10 @@ export const createVoiceCall = (deps: {
   let credential: VoiceSessionCredential | null = null
   let resumptionHandle: string | null = null
   let rotateTimer: ReturnType<typeof setTimeout> | null = null
+  let pendingCatalogReload = false
+  let rotationInFlight = false
+  let toolResponsesInFlight = 0
+  let resumableAfterToolResponses = true
   let usageSequence = 0
   let disposed = false
   let collector: TranscriptCollector = collectTranscript()
@@ -140,6 +106,9 @@ export const createVoiceCall = (deps: {
    */
   const handleToolCall = async (call: GeminiToolCall): Promise<unknown> => {
     if (call.name === 'pa_send') {
+      if (!credential?.functionDeclarations.some((item) => item['name'] === 'pa_send')) {
+        return { ok: false, error: 'Load longer-work with tool_catalog first.' }
+      }
       if (!handoff) return { ok: false, error: 'Hand-off is unavailable on this call.' }
       const text = typeof call.args['text'] === 'string' ? call.args['text'] : ''
       if (text.trim().length === 0) return { ok: false, error: 'No request text was provided.' }
@@ -152,6 +121,11 @@ export const createVoiceCall = (deps: {
         name: call.name,
         args: call.args,
       })
+      if (answer.catalog && answer.catalog.revision !== credential.catalogRevision) {
+        credential = { ...credential, catalogRevision: answer.catalog.revision,
+          functionDeclarations: answer.catalog.functionDeclarations }
+        pendingCatalogReload = true
+      }
       return answer.result
     } catch (error) {
       const status = (error as { status?: unknown } | null)?.status
@@ -213,17 +187,34 @@ export const createVoiceCall = (deps: {
         break
       }
       case 'tool-calls': {
+        // A handle issued before a function call may omit its response on
+        // resumption. Wait for a fresh resumable update after answering.
+        resumableAfterToolResponses = false
         for (const call of event.calls) {
           // Never await inside the socket handler: a hand-off does a network
           // round trip, and blocking here would stall incoming audio.
+          toolResponsesInFlight += 1
           void handleToolCall(call).then((result) => {
             send(buildToolResponsePayload([{ id: call.id, name: call.name, result }]))
+            toolResponsesInFlight -= 1
+            if (pendingCatalogReload && toolResponsesInFlight === 0
+              && resumableAfterToolResponses && resumptionHandle
+              && !disposed && state.phase === 'live') {
+              pendingCatalogReload = false
+              void rotate()
+            }
           })
         }
         break
       }
       case 'resumption-handle': {
         resumptionHandle = event.handle
+        if (toolResponsesInFlight === 0) resumableAfterToolResponses = true
+        if (pendingCatalogReload && toolResponsesInFlight === 0
+          && !disposed && state.phase === 'live') {
+          pendingCatalogReload = false
+          void rotate()
+        }
         break
       }
       case 'go-away': {
@@ -271,6 +262,7 @@ export const createVoiceCall = (deps: {
 
   const openSocket = (accessToken: string, websocketUrl: string): Promise<void> =>
     new Promise((resolve, reject) => {
+      const previousSocket = socket
       // A browser cannot set request headers on a WebSocket, so the ephemeral
       // credential travels in the query string. It must be `access_token`,
       // not `key`: an ephemeral `auth_tokens/…` credential is not an API key,
@@ -292,7 +284,11 @@ export const createVoiceCall = (deps: {
       let settled = false
 
       next.onopen = () => {
-        if (!credential) return
+        if (!credential || disposed || state.phase === 'ending') {
+          next.close()
+          reject(new Error('The call ended before reconnecting.'))
+          return
+        }
         send(
           buildSetupPayload({
             model: credential.model,
@@ -302,6 +298,7 @@ export const createVoiceCall = (deps: {
             ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
           }),
         )
+        if (previousSocket && previousSocket !== next) previousSocket.close()
         settled = true
         resolve()
       }
@@ -359,14 +356,18 @@ export const createVoiceCall = (deps: {
    * stay attached to this one call; only Google's 30-minute credential moves.
    */
   const rotate = async (): Promise<void> => {
-    if (disposed || !credential || state.phase !== 'live') return
+    if (disposed || !credential || state.phase !== 'live' || rotationInFlight) return
+    rotationInFlight = true
     try {
       const rotated = await deps.api.rotateSession(credential.voiceSessionId)
+      if (disposed || !credential || state.phase !== 'live') return
       credential = { ...credential, ...rotated }
       await openSocket(rotated.accessToken, rotated.websocketUrl)
       scheduleRotation()
     } catch {
-      failCall('The call reached its limit and ended.')
+      if (!disposed && state.phase === 'live') failCall('The call reached its limit and ended.')
+    } finally {
+      rotationInFlight = false
     }
   }
 
@@ -491,38 +492,5 @@ export const createVoiceCall = (deps: {
       disposed = true
       void teardown()
     },
-  }
-}
-
-/** Google's usage metadata, mapped onto the shape Ledger stores. */
-const normaliseUsage = (metadata: Record<string, unknown>): Record<string, unknown> => {
-  const count = (key: string): number => {
-    const value = metadata[key]
-    return typeof value === 'number' && Number.isFinite(value) ? value : 0
-  }
-  const modalities = (key: string): Record<string, number> => {
-    const raw = metadata[key]
-    if (!Array.isArray(raw)) return {}
-    const totals: Record<string, number> = {}
-    for (const entry of raw) {
-      const item = entry as { modality?: unknown; tokenCount?: unknown }
-      if (typeof item?.modality !== 'string') continue
-      const tokens = typeof item.tokenCount === 'number' ? item.tokenCount : 0
-      totals[item.modality] = (totals[item.modality] ?? 0) + tokens
-    }
-    return totals
-  }
-
-  return {
-    promptTokens: count('promptTokenCount'),
-    cachedPromptTokens: count('cachedContentTokenCount'),
-    responseTokens: count('responseTokenCount'),
-    toolUsePromptTokens: count('toolUsePromptTokenCount'),
-    thoughtTokens: count('thoughtsTokenCount'),
-    totalTokens: count('totalTokenCount'),
-    inputModalities: modalities('promptTokensDetails'),
-    cachedModalities: modalities('cacheTokensDetails'),
-    outputModalities: modalities('responseTokensDetails'),
-    toolUsePromptModalities: modalities('toolUsePromptTokensDetails'),
   }
 }

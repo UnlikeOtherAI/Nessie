@@ -1,6 +1,7 @@
 import { loadConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
+  EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
   type RunDecisionEvaluator,
@@ -160,7 +161,7 @@ export const createRunInference = (
         ),
         runFence: options.local.runFence, signal,
         thinking: streaming && reasoningEffort !== 'none',
-        tools,
+        tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
         throw new Error('Inference execution produced no final answer')
@@ -299,7 +300,7 @@ export const createRunInference = (
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
         options.local ? coverGeneratedUtilityInput(messages) : messages,
-        tools,
+        tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
         options.utilityModel
           ? { model: options.utilityModel.model, provider: options.utilityModel.provider }
           : runModel,

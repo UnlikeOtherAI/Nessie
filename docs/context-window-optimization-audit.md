@@ -3,14 +3,15 @@
 **Date:** 2026-07-07
 **Scope:** The worker's agentic run pipeline — everything that consumes LLM
 context-window tokens on a `run.execute` job.
-**Status:** Audit + prioritized roadmap. Findings are current as of the commit
-that adds this document; line numbers are approximate and will drift.
+**Status:** Historical audit. The deferred builtin and MCP implementations
+described below were superseded by the [unified tool catalog](plans/2026-09-28-unified-tool-catalog.md);
+the measurements and line references are retained as the baseline, not current behavior.
 
 > Companion to the MCP connector work in
 > [`external-tool-integration.md`](./external-tool-integration.md) §5. That
-> slice made MCP **tool schemas** context-safe (deferred `mcp_find_tools` /
-> `mcp_load_tools` / `mcp_drop_tools` above a threshold). This document audits
-> the rest of the pipeline for the same class of problem.
+> slice formerly deferred MCP schemas above a threshold. The unified catalog
+> now covers the complete tool surface. This document records the earlier
+> pipeline audit for comparison.
 
 ---
 

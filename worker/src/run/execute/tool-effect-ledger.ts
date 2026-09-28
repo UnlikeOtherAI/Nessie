@@ -199,9 +199,8 @@ export type ExternalDispatchSources = {
 /**
  * Does this name reach a transport that leaves Nessie?
  *
- * A FUNCTION over the live sets, never a set copied at loop setup, because the
- * MCP view is mutable by the run itself: `mcp_load_tools` / `mcp_drop_tools`
- * rewrite what the model can see mid-run, and `agent-loop.ts` decides where to
+ * A FUNCTION over the transport identity sets. Catalog selection changes what
+ * the model sees, while `agent-loop.ts` decides where to
  * dispatch a call by asking `mcpView.handledNames` and
  * `executorToolset.handledNames` at the moment of the call. The claim decision
  * has to ask the same two objects at the same moment: a snapshot is a second

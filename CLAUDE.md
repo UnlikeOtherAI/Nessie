@@ -78,8 +78,8 @@ sentence changes only if the invariant itself did.
   and any open launcher run. Read
   [`docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md`](docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
 
-Personal Assistant and conversational Agent Designer integration setup use on-demand `tool_spec` guides and
-schemas, with credentials captured only by secure forms; read
+Agent tool discovery uses the execution-scoped `tool_catalog` for bounded guides and selected schemas;
+connected-app defaults follow install metadata, and credentials enter only secure forms. Read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
 

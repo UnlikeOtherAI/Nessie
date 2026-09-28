@@ -14,6 +14,9 @@ extension VoiceCallSession {
         }
 
         if name == "pa_send" {
+            guard client?.hasDeclaredTool("pa_send") == true else {
+                return ["ok": false, "error": "Load longer-work with tool_catalog first."]
+            }
             let text = (arguments["text"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             guard let text, !text.isEmpty else {
@@ -33,6 +36,11 @@ extension VoiceCallSession {
                 name: name,
                 args: arguments
             )
+            if let catalog = answer.catalog, catalog.revision != catalogRevision,
+               !isTearingDown, credential != nil {
+                catalogRevision = catalog.revision
+                client?.queueCatalogDeclarations(catalog.functionDeclarations.map(\.foundationValue))
+            }
             return answer.result.foundationValue
         } catch let error as NessieVoiceApiError {
             if case .http(let status, _, _) = error, status == 429 {

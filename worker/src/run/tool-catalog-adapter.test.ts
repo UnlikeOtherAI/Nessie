@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog } from '@nessie/runtime'
+
+import { builtinCatalogOperations, createRunToolCatalog,
+  restoreRunCatalog } from './tool-catalog-adapter.js'
+import { estimateToolSchemaTokens } from './context-management.js'
+import { hasDocumentComposeTool } from './execute/run-inference.js'
+
+test('every builtin has one complete capability membership and guide', () => {
+  const operations = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
+  assert.equal(operations.length, BUILTIN_TOOL_DEFINITIONS.length)
+  assert.deepEqual(
+    new Set(operations.map((operation) => operation.descriptor.toolName)).size,
+    BUILTIN_TOOL_DEFINITIONS.length,
+  )
+  for (const operation of operations) {
+    assert.ok(operation.capabilityId)
+    assert.ok(operation.capabilityLabel)
+    assert.ok(operation.capabilityBrief)
+    assert.ok(operation.summary)
+    assert.ok(operation.descriptor.description)
+  }
+  const catalog = new ToolCatalog(operations)
+  const initial = catalog.snapshot()
+  assert.ok(initial.schemaBytes < 24_000)
+  assert.ok(initial.schemaTokens < estimateToolSchemaTokens(
+    operations.map((operation) => operation.descriptor)) / 3)
+  assert.equal(initial.schemaTokens, estimateToolSchemaTokens(initial.descriptors))
+  for (const [capabilityId, expected] of [
+    ['browser', 'browser_open'], ['email-calendar', 'mailbox_search'],
+  ] as const) {
+    let cursor: number | null = 0
+    let found = false
+    while (cursor !== null) {
+      const guide = catalog.execute({ action: 'open', capabilityId, cursor })
+      assert.equal(guide.success, true)
+      assert.ok(!guide.output.includes('inputSchema'))
+      const page = JSON.parse(guide.output) as { operations: Array<{ id: string }>;
+        nextCursor: number | null }
+      found ||= page.operations.some((entry) => entry.id === expected)
+      cursor = page.nextCursor
+    }
+    assert.equal(found, true)
+  }
+  const compose = operations.find((operation) => operation.descriptor.toolName === 'kb_document_compose')
+  if (compose) {
+    assert.equal(hasDocumentComposeTool(initial.descriptors), false)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [compose.descriptor.toolName] }).success, true)
+    assert.equal(hasDocumentComposeTool(catalog.snapshot().descriptors), true)
+  }
+})
+
+test('a temporary context selects across builtin, connector and local operations', () => {
+  const catalog = createRunToolCatalog({
+    builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id === 'web_search'),
+    mcpToolset: { entries: [{ exposedName: 'mcp:example:read', originalToolName: 'read',
+      connectorLabel: 'Example', description: 'Read an example', inputSchema: { type: 'object' },
+      scopeType: 'organization', scopeId: 'org-1' }] } as never,
+    executorDescriptors: [{ toolName: 'executor_browser_open', description: 'Open local browser',
+      inputSchema: { type: 'object' } }],
+    selectedOperationIds: new Set(['mcp:example:read']),
+  })
+  assert.deepEqual(catalog.execute({ action: 'list' }).success, true)
+  assert.equal(catalog.hasOperation('mcp:example:read'), true)
+  assert.equal(catalog.hasOperation('web_search'), false)
+  assert.equal(catalog.hasOperation('executor_browser_open'), false)
+})
+
+test('resume replays a completed catalog load newer than the last checkpoint', () => {
+  const operation = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
+    .find((item) => item.descriptor.toolName === 'web_search')!
+  const catalog = new ToolCatalog([operation])
+  restoreRunCatalog(catalog, { activeToolIds: [], toolResults: {
+    load: { toolName: 'tool_catalog', success: true, inputSummary: '',
+      output: JSON.stringify({ activeIds: ['web_search', 'revoked_tool'],
+        revision: catalog.snapshot().revision }) },
+  } } as never)
+  assert.deepEqual(catalog.snapshot().activeIds, ['web_search'])
+  const changed = new ToolCatalog([{ ...operation,
+    descriptor: { ...operation.descriptor, description: 'Changed schema and meaning.' } }])
+  restoreRunCatalog(changed, { activeToolIds: ['web_search'],
+    activeCatalogRevision: catalog.snapshot().revision, toolResults: {} } as never)
+  assert.deepEqual(changed.snapshot().activeIds, [])
+})

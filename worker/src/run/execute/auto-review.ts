@@ -1,4 +1,5 @@
-import { BUILTIN_TOOL_DEFINITIONS, type InferenceResult, type InvocationRecord } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME,
+  type InferenceResult, type InvocationRecord } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
@@ -6,12 +7,8 @@ import { executorToolName } from '../executor-toolset.js'
 import { truncateToolResult, stableJsonStringify } from '../tool-util.js'
 import type { RunContext } from './types.js'
 
-/** The only deferred-MCP controls that never leave the worker process. */
-export const LOCAL_MCP_DIRECTORY_TOOL_NAMES = new Set([
-  'mcp_find_tools',
-  'mcp_load_tools',
-  'mcp_drop_tools',
-])
+/** Catalog selection changes context only; it is not an external action. */
+export const LOCAL_MCP_DIRECTORY_TOOL_NAMES = new Set([TOOL_CATALOG_NAME])
 
 /** The executor operations that can cause an action, rather than observe one. */
 export const EXECUTOR_ACTUATION_TOOL_NAMES = new Set([

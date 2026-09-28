@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { ToolCatalog } from '@nessie/runtime'
 
 import { executeExecutorMcpCommand } from '../../executor/src/mcp-dispatch.js'
 import { createExecutorMcpSessionManager } from '../../executor/src/mcp-session-manager.js'
 import { createExecutorMcpCatalogs } from '../src/run/executor-mcp-catalog.js'
+import { inspectLocalProgram, localProgramOperation } from '../src/run/local-program-catalog.js'
 import {
-  presentExecutorMcpCatalogAnswer,
   presentExecutorResultForModel,
 } from '../src/run/executor-result-presentation.js'
 import { descriptorFor } from '../src/run/executor-tool-descriptors.js'
@@ -176,18 +177,23 @@ test('the run walks a paged catalog once and answers from its own copy after tha
   // Forty padded tools against an 8 KiB result budget make the daemon page.
   const { catalogs, ended, pages, sessions } = lane('many-tools', 8_192)
   try {
-    const answer = await catalogs.load('kelpie', 'call-1')
+    const catalog = new ToolCatalog([], undefined, [{ capabilityId: 'local-computers',
+      capabilityLabel: 'Local computers', capabilityBrief: 'Use reviewed programs.', entries: [] }])
+    const listing = await inspectLocalProgram(catalog, { mcpCatalog: catalogs.load } as never,
+      new Map(), { server: 'kelpie' }, 'call-1')
+    const answer = await catalogs.load('kelpie', 'call-2')
     assert.ok(!('failure' in answer))
     assert.equal(answer.tools.length, 40)
     assert.ok(pages.length > 1, `expected pages, got ${pages.length}`)
     assert.equal(ended.length, pages.length - 1, 'every page after the first is ended by the walk')
-    const listing = presentExecutorMcpCatalogAnswer({ server: 'kelpie' }, answer)
-    assert.match(listing.output.split('\n')[0]!, /offers 40 tools/)
-    assert.ok(listing.output.split('\n').includes('- tool_039: Tool 39.'))
+    assert.equal(listing.success, true)
+    assert.ok(!listing.output.includes('inputSchema'))
     assert.equal(listing.toolCallRecordId, 'page-record-1')
     const walked = pages.length
-    const schema = presentExecutorMcpCatalogAnswer({ server: 'kelpie', tool: 'tool_007' }, await catalogs.load('kelpie', 'call-2'))
-    assert.ok(schema.output.split('\n').includes('Input schema: {"type":"object","properties":{"value":{"type":"string"}}}'))
+    const operation = localProgramOperation({ server: 'kelpie' }, answer.tools[7]!)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [operation.operation.descriptor.toolName] }).success, true)
+    assert.deepEqual(catalog.snapshot().descriptors[1]?.inputSchema,
+      { type: 'object', properties: { value: { type: 'string' } } })
     assert.equal(pages.length, walked, 'no second trip to the program')
   } finally {
     await sessions.stopAll()

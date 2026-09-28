@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 
-import { BUILTIN_STUB_INPUT_SCHEMA, BUILTIN_TOOL_SPEC_NAME } from '../builtin-toolset-deferred.js'
 import { resolveAgentTools } from '../tool-policy.js'
 import {
   holdsProjectWriteTools,
@@ -35,33 +34,18 @@ const resolve = (withheldToolIds: ReadonlySet<string>, policy: Record<string, bo
     policy,
     null,
     'shared',
-    { inlineToolLimit: 20, withheldToolIds },
+    { withheldToolIds },
   )
 
-// F15 edge: the exclusions used to run on the finished view. A withheld tool
-// the policy granted `true` had already been promoted — spending the schema
-// budget a real grant then lost — and the view's `tool_spec` decision was
-// never taken again.
-test('a withheld tool is gone before the deferred view is built', () => {
+test('a withheld tool is absent from catalog admission', () => {
   const withheld = resolveWithheldRunToolIds({ isHandoffTurn: true, todosEnabled: false })
   const policy = Object.fromEntries(['delegate', ...TODO_IDS, 'send_message'].map((id) => [id, true]))
   const resolved = resolve(withheld, policy)
 
   for (const id of withheld) {
     assert.equal(resolved.allowedIds.has(id), false, `${id} is not allowed`)
-    assert.equal(resolved.stubbedIds.has(id), false, `${id} is not a stub`)
-    assert.equal(resolved.descriptors.some((tool) => tool.toolName === id), false, `${id} has no descriptor`)
   }
-  // The grant beside them still arrives in full.
-  const sendMessage = resolved.descriptors.find((tool) => tool.toolName === 'send_message')
-  assert.ok(sendMessage)
-  assert.notEqual(sendMessage.inputSchema, BUILTIN_STUB_INPUT_SCHEMA)
-  // `tool_spec` is offered exactly while a stub remains to look up.
-  assert.equal(resolved.toolSpecEnabled, resolved.stubbedIds.size > 0)
-  assert.equal(
-    resolved.descriptors.some((tool) => tool.toolName === BUILTIN_TOOL_SPEC_NAME),
-    resolved.toolSpecEnabled,
-  )
+  assert.ok(resolved.allowedIds.has('send_message'))
 })
 
 test('nothing withheld leaves delegate and the to-do builtins where the policy put them', () => {

@@ -9,6 +9,7 @@ import type {
   VoiceSendToAssistantResponse,
   VoiceSessionCredential,
   VoiceSessionRotation,
+  VoiceToolCallResponse,
   VoiceTranscriptLine,
 } from '@nessie/schemas'
 
@@ -108,8 +109,8 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
   runTool: (
     voiceSessionId: string,
     call: { providerCallId: string; name: string; args: Record<string, unknown> },
-  ): Promise<{ result: Record<string, unknown>; replayed: boolean }> =>
-    apiClient.post<{ result: Record<string, unknown>; replayed: boolean }>(
+  ): Promise<VoiceToolCallResponse> =>
+    apiClient.post<VoiceToolCallResponse>(
       `/api/voice/sessions/${voiceSessionId}/tool-call`,
       call,
     ),

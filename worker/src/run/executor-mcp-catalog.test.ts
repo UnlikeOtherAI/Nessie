@@ -6,7 +6,6 @@ import type { ExecutorMcpTool } from '@nessie/schemas'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
 import { executorToolTimeouts, ExecutorUnknownOutcomeError } from './executor-command-timing.js'
 import { createExecutorMcpCatalogs } from './executor-mcp-catalog.js'
-import { presentExecutorMcpCatalogAnswer } from './executor-result-presentation.js'
 import { executeToolBatch } from './tool-batch.js'
 import type { AgenticToolResult } from './tools.js'
 
@@ -193,10 +192,12 @@ test('a two-page walk whose second page queues past one command’s backstop sti
     },
     circuitBreaker: new ToolCircuitBreaker(),
     dispatchesInOrder: () => true,
-    executeTool: async (_name, args, toolCallId) => presentExecutorMcpCatalogAnswer(
-      args,
-      await catalogs.load('kelpie', toolCallId),
-    ),
+    executeTool: async (_name, _args, toolCallId) => {
+      const answer = await catalogs.load('kelpie', toolCallId)
+      return 'failure' in answer ? answer.failure : { inputSummary: 'kelpie',
+        output: `offers ${answer.tools.length} tools`, success: true,
+        toolCallRecordId: answer.toolCallRecordId }
+    },
     signatureCounts: new Map(),
     toolCalls: [{ arguments: { server: 'kelpie' }, toolCallId: 'call-1', toolName: 'executor_mcp_tools' }],
     toolTimeoutError: timeouts.timeoutErrorFor,

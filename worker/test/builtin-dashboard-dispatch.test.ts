@@ -14,7 +14,6 @@ test('top-level dispatcher routes dashboard_source_import through the dashboard 
     'dashboard_source_import',
     { content: 'quarter,revenue\nQ2,28', format: 'csv', name: 'Quarterly CSV' },
     context,
-    new Set(),
     {
       dashboard: {
         resolveServices: async (prisma) => {

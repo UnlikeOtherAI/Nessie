@@ -27,7 +27,7 @@ export const AGENT_HANDOFF_TOOL_ID = 'agent_handoff'
 export const AGENT_HANDOFF_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: AGENT_HANDOFF_TOOL_ID,
   category: 'agents',
-  summary: 'Hand this conversation to a built-in specialist agent.',
+  summary: 'Hand specialist work, including agent design, to its built-in agent.',
   label: 'Hand off to a specialist',
   description:
     'Open (or continue) the person\'s own private conversation with a built-in specialist '
@@ -36,7 +36,11 @@ export const AGENT_HANDOFF_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'handover note to a colleague: what the person asked for, the details they already '
     + 'gave, and anything you found out that saves repeating the conversation. It is not '
     + 'shown to the person, so never put a question to them in it. You do not follow them '
-    + 'there; the specialist replies in its own chat.',
+    + 'there; the specialist replies in its own chat. For creating or redesigning '
+    + 'an agent, use target agent-designer. Its own chat handles the protected '
+    + 'design operations; this handoff does not grant those operations to you.',
+    // Agent design remains the Designer's identity-delegated authority. The
+    // Personal Assistant can discover and complete that workflow by handoff.
   parameters: {
     type: 'object',
     properties: {

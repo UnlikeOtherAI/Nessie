@@ -1283,17 +1283,13 @@ Generated plugins and execution environments are part of the same capability sys
 
 ## 5. Temporary Context and Tool Resolution
 
-> **Implemented for MCP connectors** (`worker/src/run/mcp-toolset-deferred.ts`):
-> up to `NESSIE_MCP_INLINE_TOOL_LIMIT` (default 12) exposed MCP tools are
-> inlined as ordinary schemas; above that the toolset presents exactly three
-> small meta tools — `mcp_find_tools` (ranked directory search with parameter
-> summaries and a per-connector count directory in the description),
-> `mcp_load_tools` (loads full schemas into the LIVE tool array the loop
-> recomposes each iteration; capped at 15 with oldest-first eviction) and
-> `mcp_drop_tools` (frees them again). Known tool names dispatch even when
-> their schema is not loaded, and every consumer (main loop, each delegate
-> sub-agent) gets an independent view so loads never leak across contexts.
-> The resolver-sub-agent variant below remains the fuller design target.
+> **Current implementation:** Builtin, MCP, executor, Designer, and voice
+> operations use the same `ToolCatalog` contract described in
+> [the unified catalog design](plans/2026-09-28-unified-tool-catalog.md).
+> The always-visible gateway carries bounded capability briefs; its `open`
+> action provides paged guides and `load` activates exact schemas within a byte
+> budget. A run and each child own independent activation state. The historical
+> resolver design below remains background context, not the current runtime.
 
 Tool schemas consume context window space. An agent with access to 50 MCP tools and 30 API endpoints would waste thousands of tokens on tool definitions it doesn't need. The solution: a two-part context model where the main agent's context has a **permanent** section (conversation, reasoning, memories) and a **temporary** section (tool schemas loaded on demand and dropped when no longer needed). A cheap resolver sub-agent finds the right tools; the main agent uses them directly.
 

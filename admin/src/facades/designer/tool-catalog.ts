@@ -3,6 +3,7 @@ import {
   TOOL_CATEGORIES,
   findToolCategory,
   isSharedAgentToolEligible,
+  mcpToolPolicyDefault,
 } from '@nessie/schemas'
 import type { ToolDescriptor } from '../../lib/api-client'
 import { useMcpToolRegistry } from '../tool-grants/hooks'
@@ -16,8 +17,8 @@ import { useTools } from '../tools/hooks'
  * `worker/src/run/mcp-toolset.ts`):
  *   - builtin tools are keyed by their tool id (e.g. `web_search`) and are
  *     allowed unless the policy sets them to `false`;
- *   - MCP/connector tools are keyed by their registry entry uuid and are
- *     denied unless the policy sets them to `true`.
+ *   - MCP/connector tools are keyed by their registry entry uuid; projected
+ *     metadata distinguishes default-on installs from explicit-grant installs.
  *
  * The exception is a builtin flagged `requiresExplicitGrant` (e.g.
  * `deep_water_run_update`): like a connector it is OFF by default and needs an
@@ -193,8 +194,7 @@ export const useDesignerToolCatalog = (
         label: tool.label,
         description: tool.description,
         kind: 'mcp' as const,
-        defaultEnabled: false,
-        allowMode: true,
+        ...mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant }),
         group: CONNECTOR_GROUP,
       }))
 

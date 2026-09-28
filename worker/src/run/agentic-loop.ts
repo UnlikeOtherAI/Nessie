@@ -87,11 +87,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   const drainGate: DrainGate = createDrainGate(input.drainSignal)
   const retryBudget = createRetryBudget(6)
   retryBudget.remaining = Math.max(0, retryBudget.total - (resume?.retriesUsed ?? 0))
-  const toolSchemaTokens = estimateToolSchemaTokens(input.tools)
+  const initialToolSchemaTokens = estimateToolSchemaTokens(input.tools)
   const circuitBreaker = new ToolCircuitBreaker()
   circuitBreaker.restore(resume?.toolFailureCounts ?? {})
-  const contextPlan = input.contextPlan
-    ?? buildContextPlan({ model: null, toolSchemaTokens })
+  let contextPlan = input.contextPlan
+    ?? buildContextPlan({ model: null, toolSchemaTokens: initialToolSchemaTokens })
   const compactionGovernor = createCompactionGovernor(contextPlan)
   if (resume) restoreCompactionGovernor(compactionGovernor, resume)
 
@@ -158,6 +158,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
 
   const checkpoint = async (): Promise<void> => {
     await callbacks.onCheckpoint?.({
+      ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
+        activeCatalogRevision: input.getToolSnapshot().revision } : {}),
+      ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
       followUpAttempts: followUp.attempts,
       budgetRecoveryAttempted,
       compactionAttempts,
@@ -255,7 +258,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // The plan's thresholds already exclude the tool schemas, so only the
     // transcript is measured against them.
     const transcriptTokens = estimateMessagesTokens(messages)
-    if (!force && !compactionGovernor.shouldAttempt({ iteration, transcriptTokens })) return
+    if (!force && !compactionGovernor.shouldAttempt({
+      iteration, transcriptTokens, triggerTokens: contextPlan.triggerTokens,
+    })) return
     if (force && compactionAttempts >= MAX_COMPACTIONS_PER_RUN) return
     compactionGovernor.recordAttempt(iteration)
     compactionAttempts += 1
@@ -320,6 +325,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       // the provider nothing.
       toolCalls = reenteredToolCalls
     } else {
+      const toolSnapshot = input.getToolSnapshot?.()
+      const toolSchemaTokens = toolSnapshot?.schemaTokens ?? initialToolSchemaTokens
+      if (input.contextPlanForTools) contextPlan = input.contextPlanForTools(toolSchemaTokens)
       iterations += 1
       await callbacks.onIterationStart(iterations)
 
@@ -406,6 +414,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
               : { maxOutputTokens: currentAdmission.requestedOutputTokens }),
             ...(finalizationPending && outputFinalization.noTools ? { noTools: true } : {}),
           },
+          toolSnapshot,
         ),
         retryBudget,
         contextPlan.targetTokens,
