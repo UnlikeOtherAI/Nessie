@@ -132,6 +132,14 @@ the next bounded page while one remains. `catching_up` stays visible until the
 live cycle completes, and `lastSyncedAt` names the last fully completed cycle,
 not the latest partial page. A stale UID-validity cursor restarts from the
 fresh head without clearing the separate explicit history cursor.
+The Clients Channels list shows sync attention only to endpoint managers. Its
+account detail has the incoming-mail status, last completed cycle, and a manual
+Sync now action for callers with their own live reader authority. Catch-up is
+shown until the continuation finishes. A lost named monitor directs managers
+to the existing monitor control; provider reauthorization opens the canonical
+shared mailbox settings at the owning team's Company connections. Neither
+remedy changes sender activation, and a manager's manual success does not hide
+the named monitor's unresolved authorization failure.
 
 - **Three tool families, deliberately disjoint.** `mailbox_search` /
   `mailbox_read` / `mailbox_send` act on a connected mailbox; `gmail_*` acts on
