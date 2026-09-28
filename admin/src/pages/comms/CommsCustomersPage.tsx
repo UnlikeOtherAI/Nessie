@@ -59,7 +59,7 @@ export const CommsCustomersPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('customers.title')} />
       <PageBody>
-        <div className="mx-auto grid max-w-3xl gap-5">
+        <div className="grid w-full gap-5">
           <QueryState query={authorities} loadingLabel={t('loading')} errorLabel={t('customers.loadFailed')}>
             {() => configuredTeams.length ? (
               <label className="grid gap-1 text-sm text-[var(--tx2)]">
