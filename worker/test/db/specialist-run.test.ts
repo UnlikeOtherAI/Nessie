@@ -52,15 +52,19 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'completed')
     }
     const answer = (text: string) => Array.from({ length: 10 }, () => ({ text, latencyMs: 0 }))
+    const load = (operationId: string) => ({ text: '', latencyMs: 0, toolCalls: [{
+      toolCallId: `load-${operationId}`, toolName: 'tool_catalog',
+      arguments: { action: 'load', operationIds: [operationId] },
+    }] })
     await pipeline.enqueueRun(seeded.payload)
-    await execute(seeded.runId, [{ text: '', latencyMs: 0, toolCalls: [{
+    await execute(seeded.runId, [load('agent_specialist_delegate'), { text: '', latencyMs: 0, toolCalls: [{
       toolCallId: 'cto-delegate', toolName: 'agent_specialist_delegate',
       arguments: { agentId: specialist.id, brief: 'Find the implementation constraints.' },
     }] }, { text: 'Waiting for the librarian’s findings.', latencyMs: 0 }])
     await sweepAgentDelegations(prisma)
     const assignment = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: seeded.runId } })
     assert(assignment.targetRunId)
-    await execute(assignment.targetRunId, [{ text: '', latencyMs: 0, toolCalls: [{
+    await execute(assignment.targetRunId, [load('spawn_subtask'), { text: '', latencyMs: 0, toolCalls: [{
       toolCallId: 'librarian-branch', toolName: 'spawn_subtask',
       arguments: { role: 'researcher', task: 'Independently verify the two implementation constraints.' },
     }] }, { text: 'Waiting for the independent check.', latencyMs: 0 }])
