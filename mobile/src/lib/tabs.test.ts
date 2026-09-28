@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { DEFAULT_TAB_KEY, TABS, tabIndexForSection, type TabKey } from './tabs'
+import {
+  DEFAULT_TAB_KEY,
+  nativeTabTitles,
+  TABS,
+  tabIndexForSection,
+  type TabKey,
+} from './tabs'
 
 const indexOfKey = (key: string): number => TABS.findIndex((tab) => tab.key === key)
 
@@ -24,6 +30,21 @@ test('tabIndexForSection falls back to Channels for an unrecognized section', ()
 test('the cold-start default is the Channels tab, before the first nessie:screen message', () => {
   assert.equal(DEFAULT_TAB_KEY, 'channels')
   assert.equal(tabIndexForSection(DEFAULT_TAB_KEY), indexOfKey('channels'))
+})
+
+// The iPad strip draws localized copies, which are never entries of TABS; an
+// identity lookup gave every button -1, so one tap selected them all.
+test('a localized tab resolves to its own index by key', () => {
+  const labels = Object.fromEntries(
+    TABS.map((tab) => [tab.key, `localized ${tab.key}`]),
+  ) as Record<TabKey, string>
+  const localized = nativeTabTitles(labels)
+
+  assert.ok(localized.every((tab) => !TABS.includes(tab)))
+  assert.deepEqual(
+    localized.map((tab) => tabIndexForSection(tab.key)),
+    TABS.map((_, index) => index),
+  )
 })
 
 test('native Comms has its own tab without displacing Admin or Search', () => {
