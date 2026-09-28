@@ -36,7 +36,14 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       text: '', latencyMs: 0, toolCalls: [{ toolCallId: `${toolName}-${Date.now()}`, toolName, arguments: args }],
     })
     const execute = async (runId: string, turns: unknown[]) => {
-      scenario = parseScenario({ name: `outcome-${runId}`, turns })
+      const requested = [...new Set(turns.flatMap((turn) => {
+        const calls = (turn as { toolCalls?: Array<{ toolName: string }> }).toolCalls ?? []
+        return calls.map((entry) => entry.toolName).filter((name) => name !== 'tool_catalog')
+      }))]
+      const catalogLoad = requested.length ? [call('tool_catalog', {
+        action: 'load', operationIds: requested,
+      })] : []
+      scenario = parseScenario({ name: `outcome-${runId}`, turns: [...catalogLoad, ...turns] })
       const queued = await prisma.queueJob.findFirstOrThrow({
         where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
       })
