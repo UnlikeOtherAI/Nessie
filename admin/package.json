@@ -59,6 +59,7 @@
     "test:e2e:spreadsheet-shell": "node e2e/spreadsheet-shell/run.mjs",
     "test:e2e:spreadsheets": "node e2e/spreadsheets/run.mjs",
     "test:e2e:tabbar-full": "node e2e/tabbar-full/run.mjs",
+    "test:e2e:icon-library": "node e2e/icon-library/run.mjs",
     "test:e2e:sidebar-menus": "node e2e/sidebar-menus/run.mjs",
     "test:e2e:sidebar-menus:compare": "node e2e/sidebar-menus/compare.mjs",
     "test:e2e:task-sets": "node e2e/task-sets/run.mjs",
