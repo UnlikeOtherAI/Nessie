@@ -27,23 +27,35 @@ let staleBuildReloadPending = false
 /** True once a missing chunk has sent this page to the current build. */
 export const isStaleBuildReloadPending = (): boolean => staleBuildReloadPending
 
+/** The page's own session storage and reload, unless a caller supplies them. */
+export type StaleBuildPage = {
+  storage: () => Pick<Storage, 'getItem' | 'setItem'>
+  reload: () => void
+}
+
+const browserPage: StaleBuildPage = {
+  storage: () => sessionStorage,
+  reload: () => window.location.reload(),
+}
+
 /**
  * Reload into the current build, at most once a minute: if the reloaded page
  * is still missing the file, the build itself is broken and another reload
  * would only loop. Returns whether it reloaded.
  */
-export const reloadForStaleBuild = (now = Date.now()): boolean => {
+export const reloadForStaleBuild = (now = Date.now(), page: StaleBuildPage = browserPage): boolean => {
   if (staleBuildReloadPending) return true
   try {
-    const last = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_MARKER))
+    const storage = page.storage()
+    const last = Number(storage.getItem(STALE_CHUNK_RELOAD_MARKER))
     if (Number.isFinite(last) && now - last < STALE_CHUNK_RELOAD_WINDOW_MS) return false
-    sessionStorage.setItem(STALE_CHUNK_RELOAD_MARKER, String(now))
+    storage.setItem(STALE_CHUNK_RELOAD_MARKER, String(now))
   } catch {
     // No storage means no loop guard; the error screen offers Reload instead.
     return false
   }
   staleBuildReloadPending = true
-  window.location.reload()
+  page.reload()
   return true
 }
 
