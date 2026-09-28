@@ -250,11 +250,23 @@ const presentOutcomeJobRevision = async (
   if (ids.some((id) => !names.has(id))) {
     throw new Error('An existing agent in this proposal is no longer visible to the requester.')
   }
+  const profileOptions = await listOutcomeJobProfileOptions(context.prisma, member.actorContext, jobId)
+  const profiles = new Map<string, { revisionId: string; name: string }>(profileOptions.map((profile) => [profile.profileId, {
+    revisionId: profile.revisionId,
+    name: `${profile.label} (${profile.provider}/${profile.model})`,
+  }]))
+  for (const selection of [...proposal.members, ...proposal.proposedAgents]) {
+    if (selection.routingProfileId && selection.routingProfileRevisionId
+      && profiles.get(selection.routingProfileId)?.revisionId !== selection.routingProfileRevisionId) {
+      throw new Error('A selected model profile has changed; request a revised proposal.')
+    }
+  }
+  const profileNames = new Map([...profiles].map(([id, profile]) => [id, profile.name]))
   for (const id of ids) if (id !== job.leadAgentId) sink.add({ scopeType: 'agent', scopeId: id })
   let card: { cardId: string; messageId: string }
   try {
     card = await postAgentCard(context, runContext, {
-      card: proposalCard(proposal, job.title, names, job.leadAgentId), expiresAt: null,
+      card: proposalCard(proposal, job.title, names, profileNames, job.leadAgentId), expiresAt: null,
       respondentUserIds: [job.requesterUserId],
       preparedActions: { accept: { tool: 'outcome_job_approve', arguments: {
         jobId, revisionId,
