@@ -8,6 +8,11 @@ expandable operating-plan thumbnail in its review card. Discovery, readiness,
 system connections and applying the reviewed plan follow
 [Agent Designer operating proposals](agent-design-proposals.md).
 
+For dynamically proposed teams, [outcome-led cooperation](outcome-cooperation.md)
+adds a durable job, one exact setup approval, job-only membership, profile pins,
+access recovery and lifecycle controls in the originating chat. Its job graph
+uses the same projection and renderer; saving uses the ordinary roster below.
+
 ## Two kinds of delegation
 
 A designed specialist is an ordinary `Agent`: its own model or linked model
@@ -43,7 +48,9 @@ refuses with an explanation; inline workers retain the parent's approved lane.
 The API and Designer call the same `@nessie/team-admin` services. Reads use live
 entitlements, with no silent project filter. Creating or updating an edge
 requires edit authority over both regular agents in the same organisation.
-System agents and temporary children cannot be enlisted. An editor of either
+System agents and temporary children cannot be enlisted in a saved roster. A
+Delivery Manager may coordinate job-only membership through the bounded
+outcome-job contract; saving creates a private ordinary coordinator. An editor of either
 endpoint can remove the edge. Enlistment records its authorizer and target
 owner; dispatch revalidates them. A readable agent is not necessarily an agent
 the caller can enlist.

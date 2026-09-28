@@ -111,6 +111,10 @@ export const resumeSuspendedRun = async (
       delegationRootRunId: true,
       delegationInvocationId: true,
       delegationDepth: true,
+      outcomeJobId: true,
+      outcomeProfileRevisionId: true,
+      outcomeModelProvider: true,
+      outcomeModel: true,
       principalUserId: true,
       replyPlacement: true,
       promptOverride: true,
@@ -184,6 +188,10 @@ export const resumeSuspendedRun = async (
     data: {
       agentId: run.agentId,
       continuationOfRunId: input.runId,
+      outcomeJobId: run.outcomeJobId,
+      outcomeProfileRevisionId: run.outcomeProfileRevisionId,
+      outcomeModelProvider: run.outcomeModelProvider,
+      outcomeModel: run.outcomeModel,
       ...(run.delegationRootRunId ? {
         delegationRootRunId: run.delegationRootRunId,
         delegationInvocationId: run.delegationInvocationId,

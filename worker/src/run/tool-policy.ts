@@ -80,7 +80,12 @@ export type ToolDenialReason =
  * Further temporary branching is bounded by the durable job's depth, fan-out,
  * cancellation and shared spend envelope, rather than by an ancestry ban.
  */
-const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set(['agent_specialist_delegate', AGENT_HANDOFF_TOOL_ID])
+const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set([
+  'agent_specialist_delegate', AGENT_HANDOFF_TOOL_ID,
+  'outcome_job_start', 'outcome_job_open', 'outcome_job_design', 'outcome_job_propose', 'outcome_job_present',
+  'outcome_job_approve', 'outcome_job_artifact', 'outcome_job_access_block',
+  'outcome_job_save_team', 'outcome_job_finish', 'outcome_job_stop',
+])
 
 export type ToolAuthorizationDecision =
   | { allowed: true }

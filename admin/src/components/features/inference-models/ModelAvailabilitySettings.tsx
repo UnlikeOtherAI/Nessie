@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { DeploymentModelsTable, pairId } from './DeploymentModelsTable'
+import { CuratedProfiles } from './CuratedProfiles'
 import { ModelAgentsDialog } from './ModelAgentsDialog'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -255,8 +256,10 @@ export const ModelAvailabilitySettings = ({
             below sits directly on the catalogue it filters. */}
         <OwnComputersPolicy {...(teamId ? { teamId } : {})} />
 
-        {/* What people are offered by name, chosen from the catalogue below. */}
+        {/* What people are offered by name, chosen from the catalogue on this page. */}
         <ModelTiersSettings {...(teamId ? { teamId } : {})} />
+
+        {!teamId && !testUnavailableReason ? <CuratedProfiles models={catalog.items} /> : null}
 
         <ListToolbar
           count={matchingLabel}

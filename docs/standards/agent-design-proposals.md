@@ -6,6 +6,12 @@ form assistant's **Continue in chat** is the doorway for discovering and
 building a complete team. After creation, **Agent → Sub-agents** owns the saved
 relationships and the Designer can present that same saved graph.
 
+For a team requested through another agent, [outcome-led cooperation](outcome-cooperation.md)
+provides a bounded background design assignment. Discovery and the proposed
+operating diagram return to the originating conversation, where one exact
+setup card authorizes agent materialization, scope and budget. This path does
+not lend the background Designer its interactive identity/setup tools.
+
 ## Discover before recommending
 
 Design the work and its connections before configuring agents. The Designer's

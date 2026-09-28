@@ -372,6 +372,7 @@ const runJobUnderFence = async (
 
     const budgetGate = await applyBudgetGate(deps, context, payload, {
       subscriptionPinned: subscriptionBinding !== null || localLane.kind === 'local',
+      outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId),
       ...(handoffLocator
         ? {
             beforeBlockedRunTerminalization: async () => {
