@@ -7,7 +7,8 @@ import {
   assertOutcomeJobDesignInvocation, assertOutcomeJobLeadInvocation,
   approveOutcomeJobSetup, createOutcomeJob, ensureGlobalAgentBootstrap,
   inspectDesignerWorkSystems, listAgentsForUser, listOutcomeJobProfileOptions,
-  proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, requireOutcomeJob, saveOutcomeJobTeam,
+  proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, requireOutcomeJob,
+  resolveAgentRoutingProfileRoute, resolveLiveProfileRoute, saveOutcomeJobTeam,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -250,18 +251,16 @@ const presentOutcomeJobRevision = async (
   if (ids.some((id) => !names.has(id))) {
     throw new Error('An existing agent in this proposal is no longer visible to the requester.')
   }
-  const profileOptions = await listOutcomeJobProfileOptions(context.prisma, member.actorContext, jobId)
-  const profiles = new Map<string, { revisionId: string; name: string }>(profileOptions.map((profile) => [profile.profileId, {
-    revisionId: profile.revisionId,
-    name: `${profile.label} (${profile.provider}/${profile.model})`,
-  }]))
+  const profileNames = new Map<string, string>()
   for (const selection of [...proposal.members, ...proposal.proposedAgents]) {
-    if (selection.routingProfileId && selection.routingProfileRevisionId
-      && profiles.get(selection.routingProfileId)?.revisionId !== selection.routingProfileRevisionId) {
-      throw new Error('A selected model profile has changed; request a revised proposal.')
-    }
+    if (!selection.routingProfileId || profileNames.has(selection.routingProfileId)) continue
+    const route = selection.routingProfileRevisionId
+      ? await resolveLiveProfileRoute(context.prisma, member.organizationId,
+        selection.routingProfileId, selection.routingProfileRevisionId)
+      : await resolveAgentRoutingProfileRoute(context.prisma, member.organizationId,
+        selection.routingProfileId)
+    profileNames.set(selection.routingProfileId, `${route.label} (${route.provider}/${route.model})`)
   }
-  const profileNames = new Map([...profiles].map(([id, profile]) => [id, profile.name]))
   for (const id of ids) if (id !== job.leadAgentId) sink.add({ scopeType: 'agent', scopeId: id })
   let card: { cardId: string; messageId: string }
   try {
