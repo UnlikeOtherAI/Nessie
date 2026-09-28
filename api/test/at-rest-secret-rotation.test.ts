@@ -7,6 +7,8 @@ import {
   deriveSecretKey,
   encryptWithKey,
   encryptWithKeyRing,
+  openSecret,
+  sealSecret,
 } from '@nessie/runtime'
 import { createPgSecretResolver } from '@nessie/mcp-manage'
 
@@ -33,6 +35,8 @@ const basePrisma = (
   boardSourceConnectionCredential: { findMany: emptyFindMany },
   cloudBrowserSession: { findMany: emptyFindMany },
   commsConnectionCredential: { findMany: emptyFindMany },
+  commsMetaConnectSession: { findMany: emptyFindMany },
+  commsMetaPageCredential: { findMany: emptyFindMany },
   executorCommand: { findMany: emptyFindMany },
   mailboxConnectionCredential: { findMany: emptyFindMany },
   mcpOAuthSecret: { findMany: emptyFindMany },
@@ -182,6 +186,8 @@ test('writes the active string version to every credential progress mirror', asy
   const board = { accessTokenCiphertext: packed('board-token'), id: 'board-a', refreshTokenCiphertext: null }
   const comms = { accessTokenCiphertext: packed('comms-token'), id: 'comms-a', refreshTokenCiphertext: null }
   const mailbox = { id: 'mailbox-a', secretCiphertext: packed('mailbox-password') }
+  const metaPage = { id: 'meta-page-a', pageTokenCiphertext: packed('page-token') }
+  const metaSession = { discoveryCiphertext: packed('{"pages":[]}'), id: 'meta-session-a' }
   const written: Array<Record<string, unknown>> = []
   const page = <T extends { id: string }>(row: T) =>
     async (args: { where?: { id?: { gt: string } } }) => args.where?.id ? [] : [row]
@@ -207,17 +213,91 @@ test('writes the active string version to every credential progress mirror', asy
         return { count: 1 }
       },
     },
+    commsMetaPageCredential: {
+      findMany: page(metaPage),
+      updateMany: async (args: { data: Record<string, unknown> }) => {
+        written.push(args.data)
+        return { count: 1 }
+      },
+    },
+    commsMetaConnectSession: {
+      findMany: page(metaSession),
+      updateMany: async (args: { data: Record<string, unknown> }) => {
+        written.push(args.data)
+        return { count: 1 }
+      },
+    },
   })
 
   const result = await rotateDurableAtRestSecrets(prisma as never, ring)
 
   assert.deepEqual(
     written.map((data) => data.keyVersion),
-    [ring.activeVersion, ring.activeVersion, ring.activeVersion],
+    Array.from({ length: 5 }, () => ring.activeVersion),
   )
   assert.equal(result.board_source_connection_credentials.rotated, 1)
   assert.equal(result.comms_connection_credentials.rotated, 1)
   assert.equal(result.mailbox_connection_credentials.rotated, 1)
+  assert.equal(result.comms_meta_page_credentials.rotated, 1)
+  assert.equal(result.comms_meta_connect_sessions.rotated, 1)
+})
+
+test('re-seals Meta Page tokens and connect discoveries under their own purposes', async () => {
+  const rotationRing = {
+    ...ring,
+    keys: { '2026-06': 'prior-root-for-meta-rotation', ...ring.keys },
+  }
+  const priorWriteRing = { ...rotationRing, activeVersion: '2026-06' }
+  const pageToken = sealSecret(priorWriteRing, 'page-token-101', AT_REST_SECRET_PURPOSE.commsMetaCredential)
+  const discovery = sealSecret(
+    priorWriteRing, '{"pages":[{"pageId":"101"}]}', AT_REST_SECRET_PURPOSE.commsMetaDiscovery,
+  )
+  const writes: Record<string, Record<string, unknown>> = {}
+  const where: Record<string, Record<string, unknown>> = {}
+  const page = <T extends { id: string }>(row: T) =>
+    async (args: { where?: { id?: { gt: string } } }) => args.where?.id ? [] : [row]
+  const capture = (store: string) => async (args: {
+    data: Record<string, unknown>
+    where: Record<string, unknown>
+  }) => {
+    writes[store] = args.data
+    where[store] = args.where
+    return { count: 1 }
+  }
+  const prisma = basePrisma({ findMany: emptyFindMany }, {
+    commsMetaPageCredential: {
+      findMany: page({ id: 'credential-a', pageTokenCiphertext: pageToken }),
+      updateMany: capture('credential'),
+    },
+    commsMetaConnectSession: {
+      findMany: page({ discoveryCiphertext: discovery, id: 'session-a' }),
+      updateMany: capture('session'),
+    },
+  })
+
+  await rotateDurableAtRestSecrets(prisma as never, rotationRing)
+
+  assert.deepEqual(where.credential, { id: 'credential-a', pageTokenCiphertext: pageToken })
+  assert.deepEqual(where.session, { id: 'session-a', discoveryCiphertext: discovery })
+  assert.equal(writes.credential?.keyVersion, rotationRing.activeVersion)
+  assert.equal(writes.session?.keyVersion, rotationRing.activeVersion)
+  assert.equal(openSecret(ring, String(writes.credential?.pageTokenCiphertext),
+    AT_REST_SECRET_PURPOSE.commsMetaCredential), 'page-token-101', 'the prior root is no longer needed')
+  assert.equal(openSecret(ring, String(writes.session?.discoveryCiphertext),
+    AT_REST_SECRET_PURPOSE.commsMetaDiscovery), '{"pages":[{"pageId":"101"}]}')
+
+  const crossed = basePrisma({ findMany: emptyFindMany }, {
+    commsMetaPageCredential: {
+      findMany: page({ id: 'credential-b', pageTokenCiphertext: discovery }),
+      updateMany: capture('crossed'),
+    },
+  })
+  await assert.rejects(
+    rotateDurableAtRestSecrets(crossed as never, rotationRing),
+    (error: unknown) => error instanceof AtRestSecretRotationError
+      && error.message.includes('comms_meta_page_credentials'),
+    'a discovery ciphertext is never accepted as a Page credential',
+  )
 })
 
 test('fails closed when a required root is missing or ciphertext belongs to another purpose', async () => {
