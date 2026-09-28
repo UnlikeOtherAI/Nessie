@@ -10,6 +10,8 @@ Its home is the Inbox, with a dedicated menu, reusable conversation workspace an
 Preserve the existing Mailboxes reader and give it a permanent, obvious doorway in this section.
 Use the existing parallel **DeepCRM** service for clients choosing the product-owned CRM experience, or an external CRM such as HubSpot for clients retaining their existing system.
 Both modes use the same Nessie interface. Do not build a duplicate CRM database inside Nessie.
+The selection belongs to the existing UOA organisation/team scope; one selected CRM owns the customer profile there. Brands remain account/routing filters unless they already belong to separate teams.
+First release supports either choice during setup, with no live switch for an already populated customer store until its migration contract is implemented.
 
 Replicate the useful working pattern in Respond—queues, clear ownership, timeline, composer, customer context and channel-specific sending—while integrating Nessie's agents, documents, tickets and dashboards.
 Do not mechanically copy every screen or treat every catalog integration as a first-release requirement.
@@ -25,8 +27,9 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | [Architecture](architecture.md) | DeepCRM/external CRM boundary, existing code reuse, provider streams/topics/tickets, agent authority, learning and safe sending |
 | [DeepCRM inventory](deepcrm-inventory.md) | Implemented code in the parallel CRM project and the unfinished Nessie bridge |
 | [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |
+| [Navigation review](navigation-review.md) | User-job audit, removed planning-language UI, revised navigation and independent review dispositions |
 
-The accompanying interactive sketch uses fictional customers and local-only interactions.
+The accompanying interactive sketch uses fictional customers and local-only interactions, centered on the observed POS-support work.
 It illustrates the proposed interface; none of its displayed operational values describe live Nessie or Respond data.
 
 ## Confirmed direction and recommended decisions
@@ -58,25 +61,26 @@ Code and live workspace evidence determine reuse and parity.
 Global navigation: … Communication …
 
 Communication
-  Work
-    Inbox
-      Mine · Unassigned · All · Collaborating · Team work · Saved views
-    Customers
-    Mailboxes
-    Broadcasts
-  Improve
-    Knowledge
-    Automations
-    Reports
-  Manage
-    Channels & numbers
-    Integrations
+  Inbox
+    Mine · Unassigned · All · Saved views
+  Customers
+  Broadcasts
+  Mailboxes
+  Reports
+
+  Settings
+    Channels · Routing & agents · Business hours
+    Saved replies · WhatsApp templates · Connected apps
 ```
 
 Inbox is the daily working surface. Reports remains available when someone needs to make a staffing or service decision.
+The nine-destination Work/Improve/Manage menu from the first draft is superseded by this job-based menu.
+Knowledge and automation remain existing platform capabilities reached from the work; they do not each earn another permanent Comms destination.
+The composer offers Saved replies, an agent answer offers Sources, and a useful staff answer offers Save as reply or Suggest guide update.
+Settings exposes only usable setup actions; the research catalog and implementation caveats remain in these documents.
 Each capability also has an in-context doorway: sender badge → channel; customer name → customer; linked ticket → existing board work; answer evidence → knowledge; agent identity → existing Designer; delivery failure → account health.
 
-On desktop, the conversation list and reader are primary, with customer details optionally visible on the right.
+On desktop, the conversation list and reader are primary, with customer details optionally visible on the right. Collapse the Comms menu before displacing these work areas.
 On phone, list, conversation and context become successive screens using the existing navigation framework.
 The current phone shell has five native tabs. Adding Comms is feasible as a product feature, but six simultaneously visible icons must be verified on the actual native library/platform; it is not merely a hosted-web edit.
 The plan includes an older-shell doorway and capability negotiation, so users can reach Comms during staged native upgrades.
@@ -166,8 +170,13 @@ These are implementation gaps to budget explicitly.
 
 Start with contract and portability checks: DeepCRM bridge, CRM authority mappings, existing Make/Zapier/API dependencies, provider access, representative historical records and all snippets.
 Build the Comms navigation/history shell and provider paths, then develop staff collaboration and agents/learning together toward the first operational pilot.
-Broadcast parity is a separate workstream but a mandatory retirement gate.
+The operational pilot starts when the first named account and staff group actually cut over in Phase 6. A test account or read-only shadow is verification, not live replacement.
+During staged migration, each account names its sending system and monitoring staff. Legacy history is mirrored only where supported; otherwise expose its entitled Respond doorway and coverage limits, including those limits in agent context.
+Broadcast parity is a separate workstream and a gate for each account that uses broadcasts before that account changes sender, as well as a retirement gate.
 Each slice includes its UI, in-context doorway, authorization and realistic verification.
+
+If Phase 0 confirms live HubSpot dependencies, retain HubSpot for the first pilot with a narrow working adapter; do not make customer migration a hidden prerequisite for changing the Inbox.
+Prove DeepCRM on a separate entitled scope in parallel. The product release supports both CRM choices; this workspace's pilot and Respond retirement require its selected mode, not a migration to both.
 
 Before implementation, settle the native-tab presentation, first pilot account and the exact autonomous-response/publication policies with the team.
 Before cutover, settle data-retention periods, historic media/note coverage and ownership of every external automation.
