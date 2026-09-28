@@ -55,8 +55,9 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   computer's session are 3. Your settings is a root of
   its own, `/settings`, under the same `admin` section id (the section ids are
   a wire contract with the native shells), and a `contextualList` root too
-  (its first page is Profile); its nine pages are depth 1 and
+  (its first page is Profile); its personal pages, including Google (`/settings/google`), are depth 1 and
   `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:accountId`
+  and `/settings/google/:accountId` (a Google account, with Google as its cold-link parent)
   (an account of any kind, addressed `<kind>:<id>`) and
   `/settings/security/programs/:id` at 2. Connected
   mail is `/mail` 1 (the entitled account chooser),

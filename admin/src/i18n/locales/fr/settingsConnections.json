@@ -1,22 +1,22 @@
 {
-    "sendAuthorization": {
-      "saveError": "Enregistrement impossible. Réessayez.",
-      "revoke": "Révoquer",
-      "judged": "Suit vos consignes et demande en cas de doute",
-      "onRequest": "Envoie lorsque vous le demandez",
-      "untilRevoked": "Jusqu’à révocation",
-      "untilDate": "Jusqu’au {{date}}",
-      "noDecisions": "Rien pour le moment",
-      "sentCount": "Envois : {{count}}",
-      "askedCount": "Questions posées : {{count}}",
-      "edit": "Modifier",
-      "save": "Enregistrer",
-      "cancel": "Annuler",
-      "description": "Ces agents peuvent agir en votre nom lorsque vous le leur demandez, sans validation de chaque action. Ils ne peuvent jamais le faire depuis une automatisation ou un calendrier, ni sur un contenu que vous n’avez pas vu.",
-      "empty": "Rien pour le moment.",
-      "listLabel": "Autorisations d’envoi permanentes",
-      "revokeError": "Impossible de révoquer cette autorisation."
-    },
+  "sendAuthorization": {
+    "saveError": "Enregistrement impossible. Réessayez.",
+    "revoke": "Révoquer",
+    "judged": "Suit vos consignes et demande en cas de doute",
+    "onRequest": "Envoie lorsque vous le demandez",
+    "untilRevoked": "Jusqu’à révocation",
+    "untilDate": "Jusqu’au {{date}}",
+    "noDecisions": "Rien pour le moment",
+    "sentCount": "Envois : {{count}}",
+    "askedCount": "Questions posées : {{count}}",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "description": "Ces agents peuvent agir en votre nom lorsque vous le leur demandez, sans validation de chaque action. Ils ne peuvent jamais le faire depuis une automatisation ou un calendrier, ni sur un contenu que vous n’avez pas vu.",
+    "empty": "Rien pour le moment.",
+    "listLabel": "Autorisations d’envoi permanentes",
+    "revokeError": "Impossible de révoquer cette autorisation."
+  },
   "page": {
     "title": "Comptes connectés",
     "eyebrow": "Utilisateur",
@@ -755,5 +755,16 @@
         "you": "Connectez votre compte Slack ci-dessous."
       }
     }
+  },
+  "googlePage": {
+    "connect": "Connecter Google",
+    "manage": "Gérer les services Google",
+    "accounts": "Comptes Google",
+    "back": "Retour à Google",
+    "grantAll": "Accorder toutes les autorisations",
+    "grantSelected": "Accorder les autorisations sélectionnées",
+    "description": "Connectez Gmail, Agenda, Meet et Contacts et choisissez les accès de Nessie.",
+    "localBlocks": "Les autorisations bloquées dans Nessie le restent après le consentement Google. Débloquez-les individuellement ci-dessous.",
+    "title": "Google"
   }
 }

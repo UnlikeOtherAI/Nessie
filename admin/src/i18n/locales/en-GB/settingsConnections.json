@@ -1,22 +1,22 @@
 {
-    "sendAuthorization": {
-      "saveError": "That did not save. Try again.",
-      "revoke": "Revoke",
-      "judged": "Decides within your note, and asks when unsure",
-      "onRequest": "Sends whenever you ask",
-      "untilRevoked": "Until you revoke it",
-      "untilDate": "Until {{date}}",
-      "noDecisions": "Nothing yet",
-      "sentCount": "Sent: {{count}}",
-      "askedCount": "Asked you: {{count}}",
-      "edit": "Edit",
-      "save": "Save",
-      "cancel": "Cancel",
-      "description": "These agents can act as you when you ask them to, without approving each one. They can never act from an automation or a schedule, and never on something other than what you saw.",
-      "empty": "Nothing yet.",
-      "listLabel": "Standing send permissions",
-      "revokeError": "Could not revoke it."
-    },
+  "sendAuthorization": {
+    "saveError": "That did not save. Try again.",
+    "revoke": "Revoke",
+    "judged": "Decides within your note, and asks when unsure",
+    "onRequest": "Sends whenever you ask",
+    "untilRevoked": "Until you revoke it",
+    "untilDate": "Until {{date}}",
+    "noDecisions": "Nothing yet",
+    "sentCount": "Sent: {{count}}",
+    "askedCount": "Asked you: {{count}}",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "description": "These agents can act as you when you ask them to, without approving each one. They can never act from an automation or a schedule, and never on something other than what you saw.",
+    "empty": "Nothing yet.",
+    "listLabel": "Standing send permissions",
+    "revokeError": "Could not revoke it."
+  },
   "page": {
     "title": "Connected accounts",
     "eyebrow": "User",
@@ -755,5 +755,16 @@
         "you": "Connect your own Slack account below."
       }
     }
+  },
+  "googlePage": {
+    "connect": "Connect Google",
+    "manage": "Manage Google services",
+    "accounts": "Google accounts",
+    "back": "Back to Google",
+    "grantAll": "Grant all permissions",
+    "grantSelected": "Grant selected permissions",
+    "description": "Connect Gmail, Calendar, Meet and Contacts, and choose what Nessie may access.",
+    "localBlocks": "Permissions blocked in Nessie stay blocked after Google consent. Unblock them individually below.",
+    "title": "Google"
   }
 }

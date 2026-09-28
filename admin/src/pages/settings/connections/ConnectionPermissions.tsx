@@ -1,3 +1,4 @@
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
@@ -59,23 +60,14 @@ const CapabilityRow = ({
 
   const grant = async () => {
     setError(null)
-    // Opened synchronously inside the click, then pointed when the mutation
-    // resolves: a `window.open` after an await is outside the gesture stack and
-    // Safari and popup-strict Chrome block it.
-    const popup = window.open('', '_blank', 'noopener,noreferrer')
     try {
       const result = await start.mutateAsync({
         provider: 'google',
         capabilities: [capability.id],
         connectionId: connection.id,
       })
-      if (popup) {
-        popup.location.href = result.authorizeUrl
-      } else {
-        window.open(result.authorizeUrl, '_blank', 'noopener,noreferrer')
-      }
+      window.location.assign(result.authorizeUrl)
     } catch {
-      popup?.close()
       setError(t('permissions.requestError'))
     }
   }
@@ -162,6 +154,21 @@ export const ConnectionPermissions = ({
 }) => {
   const { t } = useTranslation('settingsConnections')
   const update = useUpdateCommsCapabilities()
+  const start = useStartCommsConnection()
+  const [error, setError] = useState<string | null>(null)
+
+  const grantAll = async () => {
+    setError(null)
+    try {
+      const result = await start.mutateAsync({
+        provider: 'google', connectionId: connection.id,
+        capabilities: GOOGLE_CAPABILITIES.map(({ id }) => id),
+      })
+      window.location.assign(result.authorizeUrl)
+    } catch {
+      setError(t('permissions.requestError'))
+    }
+  }
 
   if (capabilities.length === 0) {
     return null
@@ -173,6 +180,16 @@ export const ConnectionPermissions = ({
 
   return (
     <div data-testid="connection-permissions">
+      <div className="mb-4 grid gap-2">
+        <div><button
+          className="admin-button admin-button-primary"
+          disabled={start.isPending}
+          onClick={() => void grantAll()}
+          type="button"
+        >{start.isPending ? t('google.opening') : t('googlePage.grantAll')}</button></div>
+        {disabledCapabilities.length > 0 ? <p className="text-sm text-[color:var(--tx2)]">{t('googlePage.localBlocks')}</p> : null}
+        <FormError>{error ?? (update.isError ? t('permissions.requestError') : null)}</FormError>
+      </div>
       <RowList label={t('permissions.rowLabel')}>
         {capabilities.map((capability) => (
           <CapabilityRow
