@@ -11,8 +11,11 @@ import {
   type CommsConversationState,
   type CommsConversationSummary,
 } from '@nessie/schemas'
+import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
+
+const RevisionSchema = z.object({ revision: z.number().int().positive() })
 
 export type CommsView = 'mine' | 'unassigned' | 'all'
 export type CommsState = CommsConversationState
@@ -143,6 +146,14 @@ export const useCommsMutation = (id: string) => {
       mutationFn: (input: { expectedRevision: number; state?: CommsState; assignedUserId?: string | null }) =>
         api.patch(base, input),
       onSuccess: refresh,
+    }),
+    /** Hands the conversation back to its agent; the refusal renders on the agent line. */
+    resume: useMutation({
+      mutationFn: async (expectedRevision: number) => RevisionSchema.parse(
+        await api.post(`${base}/automation/resume`, { expectedRevision }),
+      ),
+      onSuccess: refresh,
+      onError: refresh,
     }),
   }
 }
