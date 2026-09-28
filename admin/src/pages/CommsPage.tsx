@@ -5,6 +5,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { CustomerIdentityTile } from '../components/features/comms/CustomerIdentityTile'
 import { CommsConversationComposer } from '../components/features/comms/CommsConversationComposer'
+import { CommsTimeline } from '../components/features/comms/CommsTimeline'
 import { CustomerContextPanel } from '../components/features/comms/CustomerContextPanel'
 import {
   type CommsConversation,
@@ -31,11 +32,6 @@ const readState = (value: string | null): CommsState | '' =>
 
 const dateLabel = (value: string | null): string =>
   value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : ''
-
-const messageDateLabel = (value: string): string =>
-  new Intl.DateTimeFormat(undefined, {
-    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-  }).format(new Date(value))
 
 const queueDateLabel = (value: string | null): string => {
   if (!value) return ''
@@ -89,6 +85,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   return (
     <aside className="flex h-full min-h-0 w-full min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] md:w-[260px] md:shrink-0">
       <div className="shrink-0 space-y-3 border-b border-[color:var(--sep)] px-3 py-3">
+        {!selectedId ? <h1 className="text-sm font-semibold text-[color:var(--tx)]">{t('navigation.inbox')}</h1> : null}
         <form className="flex gap-2" onSubmit={submitSearch}>
           <input
             aria-label={t('search.label')}
@@ -98,7 +95,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
             type="search"
             value={searchInput}
           />
-          <button className="admin-btn-secondary" type="submit">{t('search.action')}</button>
+          <button className="admin-button admin-button-secondary admin-button-compact" type="submit">{t('search.action')}</button>
         </form>
         <div className="flex gap-2">
           <select
@@ -126,7 +123,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
           <div className="flex items-center justify-between gap-2">
             <span className="min-w-0 truncate text-xs text-[color:var(--tx3)]">{selectedEndpoint.address}</span>
             <button
-              className="admin-btn-secondary"
+              className="admin-button admin-button-secondary admin-button-compact"
               disabled={sync.isPending}
               onClick={() => sync.mutate(selectedEndpoint.id)}
               type="button"
@@ -157,7 +154,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
             ))}
             {conversations.hasNextPage ? (
               <button
-                className="admin-btn-secondary mx-3 my-3"
+                className="admin-button admin-button-secondary admin-button-compact mx-3 my-3"
                 disabled={conversations.isFetchingNextPage}
                 onClick={() => void conversations.fetchNextPage()}
                 type="button"
@@ -234,35 +231,35 @@ const CommsReader = ({ id }: { id: string }) => {
       >
         {() => conversation ? (
           <>
-            <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <CustomerIdentityTile name={conversation.customerLabel || t('queue.unknownCustomer')} size={36} />
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-[color:var(--tx)]">
+                    <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">
                       {conversation.customerLabel || t('queue.unknownCustomer')}
-                    </div>
+                    </h1>
                     <div className="truncate text-xs text-[color:var(--tx3)]">{conversation.topic}</div>
                   </div>
                 </div>
-                <span className="text-xs text-[color:var(--tx3)]">{t(`states.${conversation.state}`)}</span>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="ml-auto text-xs text-[color:var(--tx3)]">{t(`states.${conversation.state}`)}</span>
                 <Link
-                  className="admin-btn-secondary"
+                  className="admin-button admin-button-secondary admin-button-compact"
                   to={`/comms/conversations/${encodeURIComponent(id)}/client${location.search}`}
                 >
                   {t('reader.customerDetails')}
                 </Link>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 {conversation.permissions.canClaim && !conversation.assignedUserId ? (
-                  <button className="admin-btn-secondary" onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision))} type="button">
+                  <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision))} type="button">
                     {t('reader.claim')}
                   </button>
                 ) : null}
                 {conversation.permissions.canAssign ? (
                   <select
                     aria-label={t('reader.assignee')}
-                    className="admin-input"
+                    className="admin-input max-w-[170px]"
                     disabled={mutation.update.isPending || assignees.isLoading}
                     onChange={(event) => void run(() => mutation.update.mutateAsync({
                       assignedUserId: event.target.value || null,
@@ -280,7 +277,7 @@ const CommsReader = ({ id }: { id: string }) => {
                   conversation.state === 'needs_reply' || conversation.state === 'waiting_on_customer'
                 ) ? (
                   <button
-                    className="admin-btn-secondary"
+                    className="admin-button admin-button-secondary admin-button-compact"
                     disabled={mutation.update.isPending}
                     onClick={() => void run(() => mutation.update.mutateAsync({
                       expectedRevision: conversation.revision,
@@ -294,46 +291,11 @@ const CommsReader = ({ id }: { id: string }) => {
               </div>
               {actionError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{actionError}</p> : null}
             </div>
-            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4">
-              {(detail.data?.messages ?? []).length === 0 ? (
-                <p className="text-sm text-[color:var(--tx3)]">{t('reader.noMessages')}</p>
-              ) : (detail.data?.messages ?? []).map((message) => (
-                <div
-                  className={`flex ${message.kind === 'outbound' ? 'justify-end' : message.kind === 'note' ? 'justify-center' : 'justify-start'}`}
-                  key={message.id}
-                >
-                  <article className={`min-w-0 max-w-[82%] rounded-xl px-3 py-2 ${message.kind === 'note' ? 'border border-dashed border-[color:var(--sep)] bg-[color:var(--sb)]' : message.kind === 'outbound' ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--panel)]'}`}>
-                    <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--tx3)]">
-                      <span>{message.authorLabel ?? t('messages.unknownAuthor')} · {t(`messages.${message.kind}`)}</span>
-                      <time dateTime={message.occurredAt} title={dateLabel(message.occurredAt)}>
-                        {messageDateLabel(message.occurredAt)}
-                      </time>
-                    </div>
-                    <p className="break-words whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
-                    {message.deliveryState ? (
-                      <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`delivery.${message.deliveryState}`)}</div>
-                    ) : null}
-                    {conversation.permissions.canUpdateState && message.kind === 'inbound'
-                      && (message.replyDisposition === 'needs_reply'
-                        || message.replyDisposition === 'no_reply_needed') ? (
-                        <button
-                          className="mt-2 text-xs font-semibold text-[color:var(--accent)] underline"
-                          disabled={mutation.disposition.isPending}
-                          onClick={() => void run(() => mutation.disposition.mutateAsync({
-                            expectedRevision: conversation.revision,
-                            messageId: message.id,
-                            reverse: message.replyDisposition === 'no_reply_needed',
-                          }))}
-                          type="button"
-                        >
-                          {message.replyDisposition === 'no_reply_needed'
-                            ? t('reader.restoreReplyNeeded') : t('reader.noReplyNeeded')}
-                        </button>
-                    ) : null}
-                  </article>
-                </div>
-              ))}
-            </div>
+            <CommsTimeline
+              conversation={conversation}
+              latestMessages={detail.data?.messages ?? []}
+              nextMessagesCursor={detail.data?.nextMessagesCursor}
+            />
             <CommsConversationComposer conversation={conversation} messages={detail.data?.messages ?? []} />
           </>
         ) : null}
@@ -345,7 +307,7 @@ const CommsReader = ({ id }: { id: string }) => {
 export const CommsPage = () => {
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const layout = useNavigationLayout()
   const customerContextOpen = Boolean(id && pathname.endsWith('/client'))
   const contextDetail = useCommsConversation(customerContextOpen ? id : undefined)
@@ -353,7 +315,7 @@ export const CommsPage = () => {
   if (customerContextOpen && layout === 'single' && id) {
     return (
       <div className="flex h-full min-h-0 w-full flex-col">
-        <ScreenHeader title={t('reader.customerDetails')} />
+        <ScreenHeader singleLayoutOnly title={t('reader.customerDetails')} />
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <CustomerContextPanel
             canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
@@ -365,14 +327,20 @@ export const CommsPage = () => {
   }
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <ScreenHeader title={id ? t('reader.title') : t('navigation.inbox')} />
+      <ScreenHeader singleLayoutOnly title={id ? t('reader.title') : t('navigation.inbox')} />
       <div className="relative flex min-h-0 flex-1">
         {showQueue ? <CommsQueue selectedId={id} /> : null}
         {id ? <CommsReader id={id} key={id} /> : layout === 'split' ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
         ) : null}
         {customerContextOpen && id ? (
-          <aside className="absolute inset-y-0 right-0 z-10 w-[min(360px,100%)] overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 shadow-xl 2xl:relative 2xl:z-auto 2xl:w-[300px] 2xl:shrink-0 2xl:shadow-none">
+          <aside className="absolute inset-y-0 right-0 z-10 w-[min(360px,100%)] overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 shadow-xl xl:relative xl:z-auto xl:w-[300px] xl:shrink-0 xl:shadow-none">
+            <Link
+              className="admin-button admin-button-secondary admin-button-compact mb-3"
+              to={`/comms/conversations/${encodeURIComponent(id)}${search}`}
+            >
+              {t('reader.closeCustomerDetails')}
+            </Link>
             <CustomerContextPanel
               canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
               conversationId={id}

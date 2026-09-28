@@ -3,9 +3,11 @@ import {
   CommsAssigneeListResponseSchema,
   CommsConversationDetailSchema,
   CommsConversationListResponseSchema,
+  CommsMessageListResponseSchema,
   CommsEndpointListResponseSchema,
   type CommsConversationDetail,
   type CommsConversationListResponse,
+  type CommsMessageListResponse,
   type CommsConversationState,
   type CommsConversationSummary,
 } from '@nessie/schemas'
@@ -70,6 +72,19 @@ export const useCommsConversation = (id: string | undefined) => {
     refetchInterval: 10_000,
     queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
       `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
+    )),
+  })
+}
+
+export const useCommsEarlierMessages = (id: string, firstCursor: string | undefined) => {
+  const api = useApiClient()
+  return useInfiniteQuery({
+    enabled: false,
+    queryKey: commsKeys.messages(id),
+    initialPageParam: firstCursor ?? '',
+    getNextPageParam: (page: CommsMessageListResponse) => page.nextCursor,
+    queryFn: async ({ pageParam }) => CommsMessageListResponseSchema.parse(await api.get(
+      `/api/comms/conversations/${encodeURIComponent(id)}/messages?before=${encodeURIComponent(pageParam)}`,
     )),
   })
 }
