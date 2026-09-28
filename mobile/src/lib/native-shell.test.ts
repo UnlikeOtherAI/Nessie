@@ -7,6 +7,7 @@ import {
   nativePushPathScript,
   nativeShellInfoScript,
 } from './native-shell'
+import { TABS } from './tabs'
 
 type NativeEvent = {
   detail?: unknown
@@ -60,6 +61,7 @@ test('caches a cold-start push path before the WebView application mounts', () =
     bottomInset: 34,
     formFactor: 'phone',
     platform: 'ios',
+    screenSections: TABS.map((tab) => tab.key),
     voiceCall: true,
   })
   // The icon in effect rides every load, so a reload never forgets a switch.
@@ -84,6 +86,7 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     bottomInset: 21,
     formFactor: 'large-phone-landscape',
     platform: 'ios',
+    screenSections: TABS.map((tab) => tab.key),
     voiceCall: true,
   })
   assert.equal(window.__nessieNativeAppIcon, undefined)

@@ -31,7 +31,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
     type: 'nessie:screen',
     path: string,
     title: string,
-    section: 'channels' | 'projects' | 'knowledge' | 'admin' | 'search',
+    section: 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search',
     screenType: 'root' | 'detail' | 'nested' | 'tabHost' | 'flow',
     depth: number,
     hasBack: boolean,
@@ -471,7 +471,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
     type: 'nessie:screen',   // the bridge message discriminant
     path: string,
     title: string,
-    section: 'channels' | 'projects' | 'knowledge' | 'admin' | 'search',
+    section: 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search',
     screenType: 'root' | 'detail' | 'nested' | 'tabHost' | 'flow',
     depth: number,
     hasBack: boolean,
@@ -496,7 +496,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   has arrived it is authoritative and a `nessie:back-state` arriving after it
   no longer overrides Back consumption.
 - **`nessie:attention { badges: Record<section, number> }`** carries a badge
-  count per tab section (`section` the same five-value union as above,
+  count per tab section (`section` the same six-value union as above,
   replacing the earlier three-field `{ assignedWork, channels, knowledge,
   total }` shape). `isAttentionMessage` guards it;
   `native-shell-presentation.ts` `attentionBadges`/`nativeAttentionTotal`
@@ -518,15 +518,18 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `/admin`. `/settings` itself is untouched as an address; only the tap is
   mapped, because a tab names a section and installed apps cannot be updated
   from here.
-- **Comms in installed five-tab shells.** The hosted admin exposes Comms from
-  the account menu. Existing mobile shells accept only their five tab section
-  names in `nessie:screen`; an unknown `comms` section would be discarded and
-  leave native title and Back chrome stale. The shared bridge projects Comms
-  onto the last recognized tab section for shells that do not advertise Comms
-  support. It still sends the real Comms path, screen type, depth, title and
-  Back state, so the highlighted tab stays where the person entered while the
-  chrome tracks the screen. This is a compatibility doorway, not a sixth
-  native tab; a tab release needs native platform validation.
+- **Comms across native shell versions.** The current native shell has a Comms
+  tab backed by `/comms` and advertises its accepted tab sections in
+  `window.__nessieNativeShell.screenSections`. The hosted admin still exposes
+  Comms from the account menu on older installed shells. Those shells accept
+  only their five original tab section names in `nessie:screen`; an unknown
+  `comms` section would be discarded and leave native title and Back chrome
+  stale. The shared bridge projects Comms onto the last recognized tab section
+  only when the shell does not advertise Comms support. It still sends the real
+  Comms path, screen type, depth, title and Back state, so the highlighted tab
+  stays where the person entered while the chrome tracks the screen. New
+  shells accept the Comms section directly and select its own tab. The native
+  badge stays zero until the admin publishes an authorized Comms count.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,
