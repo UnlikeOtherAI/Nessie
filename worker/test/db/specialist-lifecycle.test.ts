@@ -145,6 +145,7 @@ runDatabaseTest('temporary PA presence descendants retain reduced private reach 
   try {
     await prisma.agent.update({ where: { id: f.team.agentId }, data: {
       agentKind: 'personal_assistant', ownerUserId: null, systemManaged: true, visibility: 'team',
+      delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only',
     } })
     await prisma.run.update({ where: { id: f.team.runId }, data: { principalUserId: f.team.ownerId } })
     await prisma.agentBinding.create({ data: {
