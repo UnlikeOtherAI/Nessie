@@ -14,9 +14,18 @@ transport supplies; Nessie never derives it from message content.
 | `facebook` (reserved) | The page id | The page-scoped user id (PSID) | The profile name | Scoped per page |
 
 `CommsEndpointProvider` has `email | whatsapp | instagram` today
-(`schema.prisma:10859-10863`); `facebook` is not added until an adapter
-exists (overview, open question 2). The identity row's `provider` reuses that
-enum.
+(`schema.prisma:10859-10863`); `facebook` is not added in these waves — its
+shape above is reserved for the Meta integration adapter being built
+separately. The identity row's `provider` reuses that enum.
+
+`senderLabel` is the sender name the provider reported, latest seen. It is
+persisted because the user authorised name evidence
+([suggestions](suggestions.md) §1.1, §6): it is identity data as the channel
+presented it — the same class of fact as `CommsMessage.authorLabel`
+(`schema.prisma:11058`) — not a profile. Nessie never edits it, never shows
+it over a linked record's name (§3), and never writes it to the CRM.
+`nameKey` is its folded form for exact equality, computed by the one function
+in `packages/team-admin/src/comms-contact-names.ts`.
 
 Because Instagram and Facebook ids are scoped per business account, two
 identities of the same person on two brands can never be matched by id. The
@@ -56,8 +65,11 @@ export const resolveContactIdentity = (
   part becomes `senderLabel`.
 - `whatsapp`: `+` + digits of `waId`; `profileName` becomes `senderLabel`.
 - `instagram`: `igsid` as given; `username` lower-cased into `handle`.
-- On a hit it updates `lastSeenAt` and, when the provider sent a label, `senderLabel` and `handle` (the newest label wins; it is a transport fact, not a profile).
+- On a hit it updates `lastSeenAt` and, when the provider sent a label, `senderLabel`, `nameKey` and `handle` (the newest label wins; it is a transport fact, not a profile).
 - On a miss it creates the identity and a new `CommsContact` in the endpoint's team.
+- When the label changed or is new, it claims the name-embedding projection
+  and enqueues its job in the same transaction ([suggestions](suggestions.md)
+  §6.2), carrying the sync's origin when the sync has one (§6.3 there).
 
 The stream row then carries `identityId`. Future WhatsApp and Instagram
 adapters call the same function with their facts at stream creation; there is
@@ -105,7 +117,7 @@ contact:
   scope. A second link to the same authority replaces the first and records it
   in `CommsActivity`;
 - the conversation-level routes `GET|POST /api/comms/conversations/:id/customer-links`
-  are retired, not forwarded ([api](api.md) §6);
+  are retired, not forwarded ([api](api.md) §7);
 - `verification` is not carried on the link. The [architecture](../architecture.md)
   §4 levels are: *Suggested* = an open `link` suggestion row, *Linked* = an
   active record link on the contact, *Verified* = per-identity evidence the
@@ -151,18 +163,43 @@ model CommsContactIdentity {
   providerScope  String                @default("") @map("provider_scope")
   senderKey      String                @map("sender_key")
   senderLabel    String?               @map("sender_label")
+  nameKey        String?               @map("name_key")      // folded senderLabel, suggestions.md §1.1
   handle         String?               // instagram username, lower-cased
   firstSeenAt    DateTime              @map("first_seen_at")
   lastSeenAt     DateTime              @map("last_seen_at")
+  judgedAt       DateTime?             @map("judged_at")     // shortlist walked, suggestions.md §6.4
   createdAt      DateTime              @default(now()) @map("created_at")
 
   contact CommsContact @relation(fields: [contactId], references: [id], onDelete: Restrict)
   streams CommsStream[]
+  nameEmbedding CommsContactNameEmbedding?
 
   @@unique([organizationId, teamId, provider, providerScope, senderKey])
   @@index([contactId])
   @@index([organizationId, teamId, provider, handle])
+  @@index([organizationId, teamId, nameKey])
   @@map("comms_contact_identities")
+}
+
+// A projection of senderLabel for the model-judged shortlist; never an
+// authority. Same contract as task_embeddings (schema.prisma:5914-5930).
+model CommsContactNameEmbedding {
+  id             String                @id @default(uuid()) @db.Uuid
+  identityId     String                @unique @map("identity_id") @db.Uuid
+  contentHash    String                @map("content_hash")
+  embedding      Unsupported("vector")?
+  embeddingModel String?               @map("embedding_model")
+  dims           Int?
+  status         String                @default("pending")   // pending | indexed | failed | skipped
+  lastError      String?               @map("last_error")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  identity CommsContactIdentity @relation(fields: [identityId], references: [id], onDelete: Cascade)
+
+  @@index([embeddingModel, dims])
+  @@index([status])
+  @@map("comms_contact_name_embeddings")
 }
 
 model CommsContactRecordLink {
@@ -203,6 +240,23 @@ in SQL to make that explicit:
 CREATE UNIQUE INDEX comms_contact_record_links_active
   ON comms_contact_record_links (contact_id, authority_id) WHERE revoked_at IS NULL;
 ```
+
+The embedding column and its index are declared in SQL, as
+`20260923090000_task_embedding_projection` does:
+
+```sql
+ALTER TABLE comms_contact_name_embeddings ALTER COLUMN embedding TYPE vector(1024);
+CREATE INDEX comms_contact_name_embeddings_vector_hnsw_idx
+  ON comms_contact_name_embeddings USING hnsw (embedding vector_cosine_ops)
+  WHERE embedding IS NOT NULL;
+```
+
+The width is `EMBEDDING_DIMENSIONS`; the migration states the number once
+because SQL cannot import the constant, and a width change re-types this
+column with the other five ([embeddings](../../../standards/embeddings.md)).
+The shortlist query filters by team through the identity join after the
+index scan; at Clients volumes that post-filter is acceptable and is noted in
+the standard.
 
 Stream and activity gain one column each:
 
@@ -263,7 +317,9 @@ immutable):
    For each distinct (organization, team, key) insert one contact and one
    identity (`first_seen_at` = min stream `created_at`, `last_seen_at` = max
    `updated_at`, `sender_label` = the label of the newest stream that had
-   one), then set `identity_id` on the streams.
+   one), then set `identity_id` on the streams. `name_key` stays null here:
+   the fold is defined once in TypeScript, so the first-boot pass below
+   computes it rather than a second SQL spelling.
 3. Migrate `comms_customer_links` with `revoked_at IS NULL`: resolve
    conversation → stream → identity → contact; insert a
    `comms_contact_record_links` row with `source = 'migrated'`. When one
@@ -275,15 +331,18 @@ immutable):
    written to the activity log the same way and not migrated.
 4. Drop `comms_customer_links` and the `CommsCustomerVerification` type.
 
-Merge evidence for the backfilled contacts is evaluated by a one-off
-`evaluateSuggestionsForTeam` pass the API runs on first boot after the
-migration ([suggestions](suggestions.md) §2, "backfill"); no cron is added.
+A one-off pass the API runs on first boot after the migration, per team:
+`backfillContactNames` (sets `name_key`, claims every name embedding) and then
+`evaluateSuggestionsForTeam` ([suggestions](suggestions.md) §2, "backfill").
+The judge jobs it would need run only on a deployment that does not sign
+Ledger calls; on a signing deployment they wait for a viewer's read
+([suggestions](suggestions.md) §6.3). No cron is added.
 
 ## 7. What a screen may read
 
 | Fact | Source | Cached |
 | --- | --- | --- |
-| Identities, labels, handles, seen times | Local tables | — |
+| Identities, sender names, handles, seen times | Local tables | — |
 | Name, company, lifecycle, email, phone of a linked contact | Live facade read under the viewer | 60 s per authority, bounded map, never an authorization input ([team model](../../../standards/team-model.md) §"Live entitlement readers") |
 | Open conversations count | `GET /api/comms/conversations/counts` where-builder ([dashboard](../dashboard.md) §5) with `contactId` | — |
 
