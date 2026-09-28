@@ -21,6 +21,8 @@ const ANSWER = 'I could not read your mail yet: grant Gmail access with the butt
 // tool stamps the owner's scope and posts its grant card without a network
 // call — the same stamp a successful read makes before it fetches anything.
 const READ_MAIL = [{ arguments: { query: 'from:jana' }, toolName: 'gmail_search' }]
+const LOAD_MAIL = [{ arguments: { action: 'load', operationIds: ['gmail_search'] },
+  toolName: 'tool_catalog' }]
 
 const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promise<Room> => {
   const { prisma } = harness
@@ -78,7 +80,7 @@ runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (
       asUserId: room.ownerId,
       question: QUESTION,
       text: ANSWER,
-      toolCalls: READ_MAIL,
+      toolCallTurns: [LOAD_MAIL, READ_MAIL],
     })
 
     assert.equal(await grantCardPosted(harness, dm), true, 'the Gmail read ran as the owner')
@@ -99,7 +101,7 @@ runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (
       asUserId: room.ownerId,
       question: QUESTION,
       text: ANSWER,
-      toolCalls: READ_MAIL,
+      toolCallTurns: [LOAD_MAIL, READ_MAIL],
     })
 
     assert.equal(await grantCardPosted(harness, dm), true, 'the Gmail read ran as the owner')
