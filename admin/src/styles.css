@@ -2620,6 +2620,23 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
+/* An agent DM's conversations (`AgentConversationBrowser`). The column is a
+   plane one small step off the page it sits beside: mixed toward the theme's
+   own text colour, so it is a touch darker than a light page and a touch
+   lighter than a dark one, in every built-in theme and in an organisation's
+   palette alike, without a colour token of its own to derive. Its rows — and
+   the Conversations section's on the page itself — hover and select a step
+   further along the same line. Declared on the component rather than `:root`
+   so a surface that redeclares `--main` (focus mode) is followed too. */
+.agent-conversations-browser {
+  --conversations-row-hover: color-mix(in srgb, var(--main) 93%, var(--tx) 7%);
+  --conversations-row-active: color-mix(in srgb, var(--main) 89%, var(--tx) 11%);
+}
+
+.agent-conversations-browser[data-layout='column'] {
+  background: color-mix(in srgb, var(--main) 96%, var(--tx) 4%);
+}
+
 .admin-sidebar-nav .admin-sb-item.sidebar-shared-channel {
   width: 100%;
   min-height: 30px;
