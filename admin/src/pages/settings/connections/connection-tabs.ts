@@ -6,10 +6,8 @@ import type { CommsProvider } from '../../../lib/api-client'
  * Connected accounts' tabs, grouped by what an account is for rather than by
  * how it connects.
  *
- * A Google account's mail and calendar capabilities are one row on Mail and
- * calendar, whichever of that tab's two connect actions made it — before, a
- * calendar-only connection was started on a Calendar tab and then listed under
- * Email. Slack is Chat, a project's board accounts are Tickets and code, the
+ * Google has its own Personal page; this list links there. Slack is Chat,
+ * a project's board accounts are Tickets and code, the
  * cloud browser is Browsers, the plans and local models the agents you own
  * run on are AI plans, and the apps you connected for yourself are Apps. Every
  * tab lists its rows from the one accounts read (`GET /api/accounts?scope=me`)

@@ -251,7 +251,7 @@ Facts not restated there:
   audience passes it can still carry the private conversation it was captured
   from. So when containment applies **and** the run was offered a
   project-delegated tool that writes (`holdsProjectWriteTools` in
-  `run-setup.ts`: lent, offered, not `safe`), recall admits only lineage scopes
+  `run-tool-admission.ts`: lent, offered, not `safe`), recall admits only lineage scopes
   `{organization, project:<channel.projectId>}` —
   `constrainScopesToProjectWrite` narrows the search, and
   `isWithinProjectWriteScopes` judges each recalled thought's whole lineage and

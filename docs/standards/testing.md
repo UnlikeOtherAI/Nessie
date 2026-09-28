@@ -66,6 +66,16 @@ individual guides describe database and fixture flags. For example,
 lifecycle with a deterministic mediated-provider fixture. Screenshots remain
 local artifacts. UI changes still receive targeted headless visual verification.
 
+**A suite's servers are never `detached` on Windows.** There `detached` means
+no console at all, so every console program the server starts without
+`windowsHide` gets a new, visible one: Vite's `net use` probe at startup opened
+a Windows Terminal window on the developer's desktop for each suite run, every
+minute or two while agents ran suites. Start them attached with
+`windowsHide: true` (which gives them a console with no window, inherited by
+their children) and stop them with `taskkill /t`, as
+[`admin/e2e/navigation/lib/servers.mjs`](../../admin/e2e/navigation/lib/servers.mjs)
+does; keep `detached` for the POSIX process-group kill.
+
 ## Process count and memory
 
 The executor test runner also caps file concurrency at four, including its

@@ -8,6 +8,11 @@ summary and points here; **this file is the rule**.
 Account-menu language selection and feature-owned translation catalogs follow
 the [localization standard](localization.md).
 
+Specialist-team diagrams share `TeamDiagram` across Mermaid proposals, saved
+chat references and Agent → Sub-agents. Authorized graph data owns identities
+and navigation; diagrams never store configuration. Rendering, accessibility
+and browser verification follow [specialist team diagrams](../testing/specialist-team-diagrams.md).
+
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
   `admin/src/styles.css`** — the base `:root` is the default "nebula" theme, and

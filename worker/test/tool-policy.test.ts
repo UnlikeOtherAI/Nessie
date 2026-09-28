@@ -133,8 +133,13 @@ test('authorizeToolCall reports structured denial reasons', () => {
     { allowed: false, reason: 'agent_policy_denied' },
   )
   assert.deepEqual(
-    authorizeToolCall('spawn_subtask', new Set(['spawn_subtask']), definitions, null, 'parent-1', 'shared'),
+    authorizeToolCall('agent_specialist_delegate', new Set(['agent_specialist_delegate']),
+      BUILTIN_TOOL_DEFINITIONS, null, 'parent-1', 'shared'),
     { allowed: false, reason: 'parent_agent_subtask_denied' },
+  )
+  assert.deepEqual(
+    authorizeToolCall('spawn_subtask', new Set(['spawn_subtask']), definitions, null, 'parent-1', 'shared'),
+    { allowed: true },
   )
   assert.deepEqual(
     authorizeToolCall('web_search', new Set(), definitions, null, null, 'shared'),

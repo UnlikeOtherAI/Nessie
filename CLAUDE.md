@@ -27,6 +27,9 @@ before changing that path.
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 
+Designed specialist teams, their Designer tools, temporary workers and shared
+chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
+
 Agent response length is prompt-guided rather than application-capped; follow
 the run-budget standard linked from `AGENTS.md` for provider protocol limits.
 

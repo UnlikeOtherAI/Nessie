@@ -6,6 +6,17 @@ catalog". The invariants themselves are in
 the facts that live nowhere else. Split out of `CLAUDE.md` when that file
 reached its structure-lint cap.
 
+### Personal Google page
+
+Open **Google** in your personal settings. Its Font Awesome Google brand icon
+identifies the single home for Gmail, Calendar, Meet and Contacts authorization.
+Connect an account with all supported permissions or select individual ones.
+Open an existing account to grant all, review granted/declined permissions,
+unblock a locally blocked capability, resync, disconnect, or manage send approvals.
+Google confirms consent; a requested permission is not shown as granted until
+Google returns it. This page covers the supported capability catalog, not
+unimplemented services such as Drive.
+
 ### Google scopes are a capability catalog, and the checks fail closed
 
 `packages/schemas/src/google-capabilities.ts` is the single source of truth for
@@ -61,3 +72,14 @@ derive a capability from a raw scope string at a call site. Plan and phasing:
   not, and asks for the union of current and new scopes so a grant never
   narrows.
 
+
+### UI verification
+
+Run `pnpm --filter @nessie/admin test:e2e:google-permissions` with this
+worktree's `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` and a headless Chromium
+path when required. The Vite fixture renders the real Google list and shared
+account page at their registered routes. It verifies the catalog-wide grant,
+a selected Calendar-only grant, existing-account binding, blocked and declined
+permission states, legacy account and consent-return links, unavailable-provider
+and consent-start errors, the Google sidebar icon, and phone overflow. Provider
+requests are intercepted; the suite never grants real Google permissions.

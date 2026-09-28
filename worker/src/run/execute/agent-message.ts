@@ -99,7 +99,8 @@ export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
   )
 
 export const runReplyIsRestricted = (context: RunContext): boolean =>
-  runReplyBasis(context).length > 0
+  Boolean(context.run.delegationInvocationId || context.run.delegationAwaitingResults)
+  || runReplyBasis(context).length > 0
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
 

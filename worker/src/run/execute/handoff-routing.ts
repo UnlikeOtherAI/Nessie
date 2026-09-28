@@ -43,6 +43,7 @@ export const buildHandoffRoutingBlock = (
       + ' they want and what you already know. It opens their own private chat with'
       + ' that specialist; say where the conversation continues.',
     '- Do not attempt the work yourself first, and do not hand off for anything'
-      + ' outside those descriptions — for everything else you are the right agent.',
+      + ' outside those descriptions. For other work, keep responsibility for the'
+      + ' outcome and use your configured specialists or temporary workers when useful.',
   ].join('\n')
 }
