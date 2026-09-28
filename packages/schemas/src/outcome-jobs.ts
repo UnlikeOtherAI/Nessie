@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AgentCardDiagramSchema } from './agent-card-diagram.js'
 
 const Id = z.string().uuid()
 const NonEmpty = z.string().trim().min(1)
@@ -71,6 +72,7 @@ export const OutcomeJobSetupProposalSchema = z.object({
   members: OutcomeJobMemberSchema.array().max(32),
   proposedAgents: OutcomeJobProposedAgentSchema.array().max(32),
   deliverables: NonEmpty.array().max(32),
+  diagram: AgentCardDiagramSchema.optional(),
 }).strict()
 export type OutcomeJobSetupProposal = z.infer<typeof OutcomeJobSetupProposalSchema>
 
