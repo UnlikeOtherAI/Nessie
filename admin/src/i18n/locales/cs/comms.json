@@ -3,7 +3,9 @@
     "section": "Komunikace",
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
-    "settings": "Nastavení"
+    "settings": "Nastavení",
+    "customers": "Zákazníci",
+    "crmSettings": "Záznamy zákazníků"
   },
   "accounts": {
     "title": "Kanály",
@@ -88,6 +90,7 @@
     "error": "Konverzaci se nepodařilo načíst.",
     "loading": "Načítání konverzace…",
     "claim": "Převzít",
+    "customerDetails": "Údaje o zákazníkovi",
     "assignee": "Přiřazeno",
     "unassigned": "Nepřiřazeno",
     "state": "Stav",

@@ -33,6 +33,15 @@ export const CommsPage = lazy(() =>
 export const CommsAccountsPage = lazy(() =>
   import('./pages/CommsAccountsPage').then((m) => ({ default: m.CommsAccountsPage })),
 )
+export const CommsCustomersPage = lazy(() =>
+  import('./pages/comms/CommsCustomersPage').then((m) => ({ default: m.CommsCustomersPage })),
+)
+export const CommsCustomerDetailPage = lazy(() =>
+  import('./pages/comms/CommsCustomerDetailPage').then((m) => ({ default: m.CommsCustomerDetailPage })),
+)
+export const CommsCrmSettingsPage = lazy(() =>
+  import('./pages/comms/CommsCrmSettingsPage').then((m) => ({ default: m.CommsCrmSettingsPage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )

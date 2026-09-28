@@ -3,7 +3,9 @@
     "section": "Communication",
     "inbox": "Boîte de réception",
     "mailboxes": "Boîtes mail",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "customers": "Clients",
+    "crmSettings": "Fiches clients"
   },
   "accounts": {
     "title": "Canaux",
@@ -88,6 +90,7 @@
     "error": "Impossible de charger la conversation.",
     "loading": "Chargement de la conversation…",
     "claim": "Prendre en charge",
+    "customerDetails": "Informations client",
     "assignee": "Attribué à",
     "unassigned": "Non attribué",
     "state": "État",

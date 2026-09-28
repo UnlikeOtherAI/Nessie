@@ -3,7 +3,9 @@
     "section": "Comunicación",
     "inbox": "Bandeja de entrada",
     "mailboxes": "Buzones",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "customers": "Clientes",
+    "crmSettings": "Fichas de clientes"
   },
   "accounts": {
     "title": "Canales",
@@ -88,6 +90,7 @@
     "error": "No se pudo cargar la conversación.",
     "loading": "Cargando conversación…",
     "claim": "Tomar",
+    "customerDetails": "Datos del cliente",
     "assignee": "Asignado a",
     "unassigned": "Sin asignar",
     "state": "Estado",
