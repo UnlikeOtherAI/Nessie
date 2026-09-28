@@ -1,8 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { cancelAgentDelegations } from '@nessie/team-admin'
+import {
+  assertOutcomeJobSpecialistInvocation, assertPinnedAgentRoutingProfileRoute,
+} from '@nessie/team-admin'
 import { revalidateSpecialist } from './dispatch.js'
-import { assertDelegationLineageReadable, delegationActor, delegationLineage, lockDelegationJob } from './records.js'
+import {
+  assertDelegationLineageReadable, delegationActor, delegationLineage,
+  delegationViewerActor, lockDelegationJob,
+} from './records.js'
 import { assertDelegationBudget } from './budget.js'
 
 /** The queue may retry transient setup failures, but its last attempt must settle the job. */
@@ -29,7 +35,10 @@ export const admitDelegationRun = async (
       await lockDelegationJob(tx, parent.delegationRootRunId!)
       const inherited = await tx.run.update({ where: { id: runId }, data: {
         delegationRootRunId: parent.delegationRootRunId, delegationInvocationId: parent.delegationInvocationId,
-        delegationDepth: parent.delegationDepth,
+        delegationDepth: parent.delegationDepth, outcomeJobId: parent.outcomeJobId,
+        outcomeProfileRevisionId: parent.outcomeProfileRevisionId,
+        outcomeModelProvider: parent.outcomeModelProvider,
+        outcomeModel: parent.outcomeModel,
       } })
       if (parent.delegationInvocationId) await tx.agentDelegation.updateMany({
         where: {
@@ -55,6 +64,25 @@ export const admitDelegationRun = async (
         throw new Error('This assignment was cancelled or is unavailable.')
       }
       await revalidateSpecialist(prisma, source)
+      if (source.kind === 'specialist') {
+        const jobRoute = source.outcomeJobId ? (await assertOutcomeJobSpecialistInvocation(prisma, {
+          actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(source.actorContext)),
+          outcomeJobId: source.outcomeJobId, coordinatorAgentId: source.coordinatorAgentId,
+          specialistAgentId: source.targetAgentId,
+        })).route : undefined
+        const target = !jobRoute ? await prisma.agent.findUniqueOrThrow({
+          where: { id: source.targetAgentId }, select: { routingProfileId: true },
+        }) : null
+        const route = jobRoute ?? (target?.routingProfileId && run.outcomeProfileRevisionId
+          ? await assertPinnedAgentRoutingProfileRoute(prisma, source.organizationId,
+            target.routingProfileId, run.outcomeProfileRevisionId)
+          : undefined)
+        if ((route?.revisionId ?? null) !== run.outcomeProfileRevisionId
+          || (route?.provider ?? null) !== run.outcomeModelProvider
+          || (route?.model ?? null) !== run.outcomeModel) {
+          throw new Error('The approved model profile for this assignment changed.')
+        }
+      }
       await assertDelegationLineageReadable(prisma, source, delegationLineage(source))
     }
     // Dependency and fan-in messages carry a larger union than the initial
