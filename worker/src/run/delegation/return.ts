@@ -19,7 +19,9 @@ export const returnDelegationResults = async (
   })
   if (!candidates.length || candidates.some((item) => !TERMINAL_DELEGATION_STATES.includes(item.status))) return
   const available = new Set<string>()
-  const destination = await prisma.thread.findUniqueOrThrow({ where: { id: source.returnThreadId }, select: { channelId: true } })
+  const destination = await prisma.thread.findUniqueOrThrow({
+    where: { id: source.returnThreadId }, select: { channelId: true },
+  })
   await assertDelegationLineageReadable(prisma, source, {
     basis: [{ scopeType: 'channel', scopeId: destination.channelId }], privateSources: [],
   })
@@ -28,6 +30,12 @@ export const returnDelegationResults = async (
   } }, include: { basisScopes: true, disclosureSources: true } })
   if (parentNotes) await assertDelegationLineageReadable(prisma, source, {
     basis: parentNotes.basisScopes, privateSources: parentNotes.disclosureSources,
+  })
+  const original = await prisma.run.findUniqueOrThrow({ where: { id: source.parentRunId }, select: {
+    triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
+  } })
+  if (original.triggerMessage) await assertDelegationLineageReadable(prisma, source, {
+    basis: original.triggerMessage.basisScopes, privateSources: original.triggerMessage.disclosureSources,
   })
   for (const item of candidates) {
     if (item.status !== 'completed') continue
@@ -45,16 +53,23 @@ export const returnDelegationResults = async (
     const items = await tx.agentDelegation.findMany({ where: { parentRunId: source.parentRunId, deliveredAt: null } })
     if (!items.length || items.some((item) => !TERMINAL_DELEGATION_STATES.includes(item.status))) return
     const parent = await tx.run.findUniqueOrThrow({
-      where: { id: source.parentRunId }, include: { thread: { include: { channel: true } }, triggerMessage: true },
+      where: { id: source.parentRunId }, include: {
+        thread: { include: { channel: true } },
+        triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
+      },
     })
     if (parent.status !== 'completed' && parent.status !== 'failed' && parent.status !== 'cancelled') return
     const { reason } = await delegationBudgetState(tx, source.rootRunId)
     if (reason || parent.cancelRequestedAt || parent.status === 'cancelled') {
-      await tx.agentDelegation.updateMany({ where: { id: { in: items.map((item) => item.id) } }, data: { deliveredAt: new Date() } })
+      await tx.agentDelegation.updateMany({
+        where: { id: { in: items.map((item) => item.id) } }, data: { deliveredAt: new Date() },
+      })
       return
     }
     if (await isThreadRunSlotBusy(tx, { agentId: parent.agentId, threadId: parent.threadId })) return
-    const returns = await tx.run.count({ where: { delegationRootRunId: source.rootRunId, continuationOfRunId: { not: null } } })
+    const returns = await tx.run.count({
+      where: { delegationRootRunId: source.rootRunId, continuationOfRunId: { not: null } },
+    })
     if (returns >= MAX_COORDINATOR_RETURNS) {
       await tx.run.update({ where: { id: source.rootRunId }, data: { cancelRequestedAt: new Date() } })
       return
@@ -63,7 +78,11 @@ export const returnDelegationResults = async (
       threadId: parent.threadId, clientMessageId: `delegation-result:${parent.id}`,
     } }, include: { basisScopes: true, disclosureSources: true } })
     const basis = notes?.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })) ?? []
-    const privateSources = notes?.disclosureSources.map(({ sourceAuthorUserId, sourceChannelId }) => ({ sourceAuthorUserId, sourceChannelId })) ?? []
+    const privateSources = notes?.disclosureSources.map(({ sourceAuthorUserId, sourceChannelId }) => ({
+      sourceAuthorUserId, sourceChannelId,
+    })) ?? []
+    basis.push(...parent.triggerMessage?.basisScopes ?? [])
+    privateSources.push(...parent.triggerMessage?.disclosureSources ?? [])
     const results = items.map((item) => {
       if (item.status !== 'completed') return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`
       if (!available.has(item.id)) return `Assignment ${item.id}: result unavailable because access changed. Do not infer its contents.`
@@ -82,7 +101,9 @@ export const returnDelegationResults = async (
       ].join('\n\n'),
       organizationId: source.organizationId, threadId: parent.threadId,
     })
-    const snapshots = await tx.runCoreDocumentSnapshot.findMany({ where: { runId: parent.id }, select: { role: true, versionId: true } })
+    const snapshots = await tx.runCoreDocumentSnapshot.findMany({
+      where: { runId: parent.id }, select: { role: true, versionId: true },
+    })
     const run = await tx.run.create({ data: {
       agentId: parent.agentId, continuationOfRunId: parent.id,
       delegationRootRunId: source.rootRunId, delegationDepth: parent.delegationDepth,
@@ -91,14 +112,17 @@ export const returnDelegationResults = async (
       status: 'pending', threadId: parent.threadId, triggerMessageId: message.id,
       replyPlacement: parent.replyPlacement, replyRootMessageId: parent.replyRootMessageId,
     } })
-    if (snapshots.length) await tx.runCoreDocumentSnapshot.createMany({ data: snapshots.map((snapshot) => ({ ...snapshot, runId: run.id })) })
+    if (snapshots.length) await tx.runCoreDocumentSnapshot.createMany({
+      data: snapshots.map((snapshot) => ({ ...snapshot, runId: run.id })),
+    })
     const task = await tx.task.create({ data: {
       agentId: parent.agentId, organizationId: source.organizationId, purpose: 'Review delegated results', runId: run.id, status: 'inbox',
     } })
     await tx.agentDelegation.updateMany({ where: { id: { in: items.map((item) => item.id) } }, data: {
       continuationRunId: run.id, deliveredAt: new Date(),
     } })
-    if (parent.delegationInvocationId) await tx.agentDelegation.update({ where: { id: parent.delegationInvocationId }, data: {
+    if (parent.delegationInvocationId) await tx.agentDelegation.update({
+      where: { id: parent.delegationInvocationId }, data: {
       targetRunId: run.id, status: 'working', resultText: null,
     } })
     const channel = parent.thread.channel

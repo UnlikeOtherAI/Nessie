@@ -16,7 +16,7 @@ export const runAgentSpecialistDelegateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = Assign.parse(input)
   const { relationship } = await assertAgentSpecialistInvocation(context.prisma, {
-    actorContext: await delegationViewerActor(context.prisma, context.actorContext),
+    actorContext: delegationViewerActor(context.actorContext),
     coordinatorAgentId: context.agentId, specialistAgentId: args.agentId,
   })
   const record = await createDelegation(context, {
@@ -44,9 +44,11 @@ export const runAgentSpecialistStatusTool = async (
     }, orderBy: { createdAt: 'asc' }, take: 32,
   })
   const lines: string[] = []
-  const actingAgent = await context.prisma.agent.findUniqueOrThrow({ where: { id: context.agentId }, select: { parentAgentId: true } })
+  const actingAgent = await context.prisma.agent.findUniqueOrThrow({
+    where: { id: context.agentId }, select: { parentAgentId: true },
+  })
   if (!args.invocationId && !actingAgent.parentAgentId) {
-    const viewerActor = await delegationViewerActor(context.prisma, context.actorContext)
+    const viewerActor = delegationViewerActor(context.actorContext)
     const graph = await loadAgentSpecialistGraph(context.prisma, viewerActor, context.agentId)
     lines.push('Configured specialists:')
     for (const edge of graph.edges.filter((edge) => edge.coordinatorAgentId === context.agentId)) {

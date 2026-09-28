@@ -50,8 +50,11 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
     }
     if (!record.targetRunId) {
       const dependencyIds = dependenciesOf(record)
-      const dependencies = await tx.agentDelegation.findMany({ where: { id: { in: dependencyIds }, rootRunId: record.rootRunId } })
-      if (dependencies.length !== dependencyIds.length || dependencies.some((item) => ['failed', 'cancelled'].includes(item.status))) {
+      const dependencies = await tx.agentDelegation.findMany({
+        where: { id: { in: dependencyIds }, rootRunId: record.rootRunId },
+      })
+      if (dependencies.length !== dependencyIds.length
+        || dependencies.some((item) => ['failed', 'cancelled'].includes(item.status))) {
         await tx.agentDelegation.update({ where: { id: record.id }, data: {
           status: 'failed', error: 'A required assignment did not complete; revise this dependency.', finishedAt: new Date(),
         } })
