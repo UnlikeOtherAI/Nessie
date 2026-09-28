@@ -80,7 +80,9 @@ runDatabaseTest('a private named specialist can branch temporary work and cancel
     const temporaryRun = await prisma.run.findUniqueOrThrow({
       where: { id: temporary.targetRunId! }, include: { thread: { include: { channel: true } } },
     })
-    assert.equal(temporaryRun.thread.channel.systemChannelType, 'private_agent')
+    assert.equal(temporaryRun.thread.channel.type, 'dm')
+    assert.equal(temporaryRun.thread.channel.visibility, 'private')
+    assert(temporaryRun.thread.channel.dmKey?.endsWith(`:${temporary.targetAgentId}`))
     await f.complete(f.context, 'Waiting.')
     await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
       organizationId: f.team.organizationId, cancelledByUserId: f.team.ownerId, runId: f.team.runId,
@@ -106,7 +108,7 @@ runDatabaseTest('an independently bound specialist keeps project scope and can c
     const specialist = await f.childContext(assignment)
     assert.equal(specialist.channel.id, f.team.channelId)
     assert.notEqual(specialist.run.threadId, f.team.threadId)
-    await runTicketCreateTool(specialist, { title: 'Delegated project plan', description: 'Write the implementation plan.' })
+    await runTicketCreateTool(specialist, { title: 'Delegated project plan', detail: 'Write the implementation plan.' })
     assert.equal(await prisma.task.count({ where: { projectId: f.team.projectId, title: 'Delegated project plan' } }), 1)
   } finally { await f.cleanup(); await prisma.$disconnect() }
 })
