@@ -168,21 +168,58 @@ const structureOf = (item) =>
 const describe = (item) => `${'  '.repeat(item.depth)}${item.kind} "${item.label}"`
 
 /**
+ * The two outlines laid beside each other: a row both hold is a pair, a row
+ * only one holds stands alone. Rows are the same row when they are the same
+ * kind under the same name, matched in order (a longest common subsequence),
+ * so one row added or removed is one entry rather than a shift of every row
+ * after it.
+ */
+const align = (before, after) => {
+  const same = (was, is) => was.kind === is.kind && was.label === is.label
+  const rows = before.length
+  const columns = after.length
+  const longest = Array.from({ length: rows + 1 }, () => new Array(columns + 1).fill(0))
+  for (let row = rows - 1; row >= 0; row -= 1) {
+    for (let column = columns - 1; column >= 0; column -= 1) {
+      longest[row][column] = same(before[row], after[column])
+        ? longest[row + 1][column + 1] + 1
+        : Math.max(longest[row + 1][column], longest[row][column + 1])
+    }
+  }
+  const aligned = []
+  let row = 0
+  let column = 0
+  while (row < rows && column < columns) {
+    if (same(before[row], after[column])) {
+      aligned.push({ is: after[column], was: before[row] })
+      row += 1
+      column += 1
+    } else if (longest[row + 1][column] >= longest[row][column + 1]) {
+      aligned.push({ is: null, was: before[row] })
+      row += 1
+    } else {
+      aligned.push({ is: after[column], was: null })
+      column += 1
+    }
+  }
+  for (; row < rows; row += 1) aligned.push({ is: null, was: before[row] })
+  for (; column < columns; column += 1) aligned.push({ is: after[column], was: null })
+  return aligned
+}
+
+/**
  * How two outlines of one menu differ in what they hold. An empty list means
  * the same rows, in the same order, at the same depth, in the same state.
  */
 export const compareStructure = (before, after) => {
   const differences = []
-  const length = Math.max(before.items.length, after.items.length)
-  for (let index = 0; index < length; index += 1) {
-    const was = before.items[index]
-    const is = after.items[index]
+  for (const { is, was } of align(before.items, after.items)) {
     if (!was) {
-      differences.push(`+ ${describe(is)} was added at position ${index + 1}`)
+      differences.push(`+ ${describe(is)} was added`)
       continue
     }
     if (!is) {
-      differences.push(`- ${describe(was)} is gone from position ${index + 1}`)
+      differences.push(`- ${describe(was)} is gone`)
       continue
     }
     const left = structureOf(was)
@@ -198,9 +235,8 @@ export const compareStructure = (before, after) => {
 }
 
 /** Where each row stood and stands, for the rows both captures hold. */
-export const compareGeometry = (before, after) => before.items
-  .map((was, index) => ({ is: after.items[index], was }))
-  .filter(({ is, was }) => is && is.label === was.label && is.kind === was.kind)
+export const compareGeometry = (before, after) => align(before.items, after.items)
+  .filter(({ is, was }) => is && was)
   .map(({ is, was }) => ({
     row: describe(was).trim(),
     font: [was.box.font, is.box.font],
