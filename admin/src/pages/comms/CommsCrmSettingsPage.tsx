@@ -90,7 +90,7 @@ export const CommsCrmSettingsPage = () => {
           errorLabel={t('settings.loadFailed')}
         >
           {() => data?.teams.length ? (
-            <div className="mx-auto grid max-w-2xl gap-5">
+            <div className="grid w-full gap-5">
               <label className="grid gap-1 text-sm text-[var(--tx2)]">
                 <span>{t('settings.team')}</span>
                 <select className="admin-input" value={teamId} onChange={(event) => {
