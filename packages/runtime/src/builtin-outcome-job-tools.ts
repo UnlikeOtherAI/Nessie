@@ -4,6 +4,18 @@ const jobId = { type: 'string', format: 'uuid', description: 'The outcome job id
 
 export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
+    id: 'outcome_job_open', category: 'agents', label: 'Open Outcome Job',
+    summary: 'Resume a job from an earlier turn in this conversation.',
+    description: 'On a later request about a job, find the requester’s still-readable jobs in this '
+      + 'conversation. Omit jobId to list or select one. An exact jobId must still belong to this '
+      + 'conversation and requester. This attaches the selected job to the current run so its plan can '
+      + 'be revised or its work continued; it never creates an agent or grants access.',
+    safe: true,
+    parameters: { type: 'object', properties: { jobId: { ...jobId,
+      description: 'Omit to discover entitled jobs in this conversation; supply an exact id to select one.',
+    } } },
+  },
+  {
     id: 'outcome_job_start', category: 'agents', label: 'Start Outcome Job',
     summary: 'Track an outcome in this conversation with one accountable lead.',
     description: 'Create an outcome job for the person’s request in this conversation. Choose a concise title and '
@@ -144,8 +156,9 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'asks to keep it. The job’s private context, results, temporary branches and access grants do not become '
       + 'team instructions or recurring triggers. The server rechecks live ownership and current approval.',
     safe: false,
-    parameters: { type: 'object', properties: { jobId },
-      description: 'Omit jobId to resolve an approved team in this conversation; if several exist, choose by returned title.' },
+    parameters: { type: 'object', properties: { jobId: { ...jobId,
+      description: 'Omit to resolve an approved team in this conversation; choose by returned title if several exist.',
+    } } },
   },
   {
     id: 'outcome_job_finish', category: 'agents', label: 'Finish Outcome Job',

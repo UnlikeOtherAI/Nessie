@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { delegationBudgetState } from '../../src/run/delegation/budget.js'
+import { assertDelegationBudget, delegationBudgetState } from '../../src/run/delegation/budget.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -33,6 +33,8 @@ runDatabaseTest('approved outcome budget sums later roots and permits zero-cost 
       outcomeJobId: job.id,
     } })
     assert.equal((await delegationBudgetState(prisma, fixture.team.runId)).reason, null)
+    await assert.doesNotReject(assertDelegationBudget(prisma, fixture.team.runId),
+      'a solo job with zero spend can begin under a zero USD ceiling')
     await prisma.tokenLedgerEvent.create({ data: {
       runId: second.id, organizationId: fixture.team.organizationId,
       actorId: fixture.team.ownerId, actorType: 'user', requestId: randomUUID(),
@@ -40,5 +42,6 @@ runDatabaseTest('approved outcome budget sums later roots and permits zero-cost 
       inputTokens: 101, outputTokens: 0, providerCostAmount: 0, providerCostCurrency: 'USD',
     } })
     assert.match((await delegationBudgetState(prisma, fixture.team.runId)).reason ?? '', /total token limit/)
+    await assert.rejects(assertDelegationBudget(prisma, fixture.team.runId), /total token limit/)
   } finally { await fixture.cleanup(); await prisma.$disconnect() }
 })

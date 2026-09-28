@@ -20,6 +20,7 @@ import { delegationViewerActor } from '../delegation/records.js'
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
 import { resolveActingMember } from '../pa-tools/access.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
+import { readableOutcomeJob } from './open.js'
 
 const Start = z.object({
   title: z.string().trim().min(1).max(160),
@@ -274,6 +275,7 @@ const presentOutcomeJobRevision = async (
 ): Promise<ToolExecutionResult> => {
   const runContext = context.runContext
   if (!runContext) throw new Error('Unable to resolve the original conversation.')
+  const readable = await readableOutcomeJob(context, jobId)
   const job = await context.prisma.outcomeJob.findUniqueOrThrow({
     where: { id: jobId }, select: { title: true, requesterUserId: true, originThreadId: true,
       currentSetupRevisionId: true, leadAgentId: true },
@@ -291,14 +293,32 @@ const presentOutcomeJobRevision = async (
     outputPreview: JSON.stringify({ jobId, revisionId, cardId: revision.approvalCardId }),
   }
   const proposal = knownProposal ?? OutcomeJobSetupProposalSchema.parse(revision.proposal)
+  const member = await resolveActingMember(context)
+  const visibleAgents = await listAgentsForUser(context.prisma, member.userId,
+    member.organizationId, member.isOwner)
   const ids = [...new Set([job.leadAgentId, ...proposal.members.flatMap((member) => [
     member.coordinatorAgentId, member.specialistAgentId,
   ]).filter((value): value is string => Boolean(value))])]
-  const namedAgents = await context.prisma.agent.findMany({
-    where: { id: { in: ids }, organizationId: context.channel.organizationId, deletedAt: null },
-    select: { id: true, name: true },
-  })
-  const names = new Map(namedAgents.map((agent) => [agent.id, agent.name]))
+  const names = new Map(visibleAgents.map((agent) => [agent.id, agent.name]))
+  if (!names.has(job.leadAgentId) && job.leadAgentId === context.agentId) {
+    names.set(job.leadAgentId, 'Job lead')
+  }
+  if (!names.has(job.leadAgentId)) {
+    const lead = await context.prisma.agent.findUnique({
+      where: { id: job.leadAgentId }, select: { systemSlug: true },
+    })
+    if (lead?.systemSlug !== DELIVERY_MANAGER_BLUEPRINT.slug) {
+      throw new Error('The job lead is no longer visible to the requester.')
+    }
+    names.set(job.leadAgentId, DELIVERY_MANAGER_BLUEPRINT.name)
+  }
+  if (ids.some((id) => !names.has(id))) {
+    throw new Error('An existing agent in this proposal is no longer visible to the requester.')
+  }
+  const sink = requireConsumedSources(context)
+  sink.add({ scopeType: 'user', scopeId: member.userId })
+  sink.addAll(readable.sourceBasis)
+  for (const id of ids) if (id !== job.leadAgentId) sink.add({ scopeType: 'agent', scopeId: id })
   let card: { cardId: string; messageId: string }
   try {
     card = await postAgentCard(context, runContext, {
@@ -437,12 +457,21 @@ export const runOutcomeJobSaveTeamTool = async (
   }
   let jobId = args.jobId
   if (!jobId) {
-    const choices = await context.prisma.outcomeJob.findMany({ where: {
+    const candidates = await context.prisma.outcomeJob.findMany({ where: {
       originThreadId: context.run.threadId,
       requesterUserId: context.actorContext.actor.actorId,
       organizationId: context.channel.organizationId,
       approvedSetupRevisionId: { not: null },
     }, select: { id: true, title: true, status: true }, orderBy: { createdAt: 'desc' }, take: 20 })
+    const choices: Array<{ id: string; title: string; status: string }> = []
+    for (const candidate of candidates) {
+      try {
+        const readable = await readableOutcomeJob(context, candidate.id)
+        requireConsumedSources(context).addAll(readable.sourceBasis)
+        choices.push(candidate)
+      } catch { /* Revoked job or origin visibility is not revealed. */ }
+    }
+    requireConsumedSources(context).add({ scopeType: 'user', scopeId: context.actorContext.actor.actorId })
     if (choices.length !== 1) return { toolName: 'outcome_job_save_team',
       inputSummary: 'eligible teams in this conversation',
       outputPreview: JSON.stringify({ choices,
