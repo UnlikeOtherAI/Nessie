@@ -16,6 +16,10 @@ dashboards and navigation remain the owning systems. The
 [Comms plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
 workflow, interface, integration boundaries and delivery gates. This is planned
 work, not a claim that the section or DeepCRM bridge has shipped.
+The revised menu is Inbox, Customers, Broadcasts, Mailboxes and Reports, with
+Settings for setup; knowledge and agent tools stay in their existing homes.
+The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
+user-job audit, independent reviews and their concrete corrections.
 
 ## Current executor distribution scope
 
