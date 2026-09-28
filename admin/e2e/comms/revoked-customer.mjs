@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // A cached CRM read must disappear when a mounted page loses access on refetch.
+import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 
 const assert = (value, message) => { if (!value) throw new Error(message) }
+const shots = join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
 const denied = (route) => route.fulfill({
   status: 403,
   contentType: 'application/json',
@@ -13,6 +17,7 @@ const denied = (route) => route.fulfill({
 })
 
 const run = async () => {
+  await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
   const browser = await chromium.launch({
     headless: true, executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -41,44 +46,40 @@ const run = async () => {
     const page = await context.newPage()
     page.setDefaultTimeout(20_000)
     page.setDefaultNavigationTimeout(60_000)
-    page.on('pageerror', (error) => process.stderr.write(`Browser error: ${error}\n`))
-    page.on('console', (message) => {
-      if (message.type() === 'error') process.stderr.write(`Console error: ${message.text()}\n`)
-    })
-    page.on('response', (response) => {
-      if (response.status() >= 400) process.stderr.write(`HTTP ${response.status()}: ${response.url()}\n`)
-    })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    try {
-      await page.getByText('Casey Morgan').first().waitFor()
-    } catch (error) {
-      process.stderr.write(`Page content: ${(await page.locator('body').innerText()).slice(0, 1200)}\n`)
-      throw error
-    }
+    await page.getByText('Casey Morgan').first().waitFor()
     await page.getByRole('link', { name: 'Customers', exact: true }).click()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).click()
     await page.getByRole('heading', { name: 'Casey Morgan' }).waitFor()
 
-    await page.goBack()
-    await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     denyDetail = true
-    await page.getByRole('link', { name: 'Casey Morgan' }).click()
+    await page.evaluate(async () => {
+      const { adminQueryClient } = await import('/src/providers/QueryProvider.tsx')
+      await adminQueryClient.refetchQueries({ queryKey: ['comms-crm', 'customer'] })
+    })
     await page.getByText('Customer record is unavailable.').waitFor()
     assert(await page.getByRole('heading', { name: 'Casey Morgan' }).count() === 0,
       'a denied customer refetch retained the cached name in the title')
     await page.getByRole('heading', { name: 'Customer', exact: true }).waitFor()
+    await page.screenshot({ path: join(shots, 'customer-revoked-detail.png'), fullPage: true })
 
     await page.goBack()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
-    await page.getByRole('link', { name: 'Casey Morgan' }).click()
     denyAuthorities = true
-    await page.goBack()
+    await page.evaluate(async () => {
+      const { adminQueryClient } = await import('/src/providers/QueryProvider.tsx')
+      await adminQueryClient.refetchQueries({ queryKey: ['comms-crm', 'authorities'] })
+    })
     await page.getByText('Could not load customers.').waitFor()
     assert(await page.getByRole('link', { name: 'Casey Morgan' }).count() === 0,
       'a denied authorities refetch retained the cached customer directory')
     assert(await page.getByRole('combobox', { name: 'Team' }).count() === 0,
       'a denied authorities refetch retained the cached team selector')
+    await page.screenshot({ path: join(shots, 'customer-revoked-directory.png'), fullPage: true })
+    assert(errors.length === 0, `Browser errors: ${errors.join('\n')}`)
     await context.close()
     process.stdout.write('Comms CRM revoked-refetch browser case passed.\n')
   } finally {
