@@ -19,7 +19,9 @@ provenance path remains a separate future agent integration.
 
 HubSpot setup probes the entered service token, then stores it in Nessie's
 encrypted MCP secret store. The administrator confirms that this token belongs
-to a dedicated portal for the selected team. The adapter calls HubSpot's
+to a dedicated portal for the selected team. HubSpot access is shared by that
+team and limited by the portal/service-token permissions; it does not supply
+per-reader record ACLs. The adapter calls HubSpot's
 2026-09 contacts search/list/get/create API. Neither provider's customer
 profile is copied into a Nessie customer table. The current read projection
 contains the provider record key, display name, optional company/lifecycle/
@@ -41,9 +43,13 @@ The facade routes are `GET /api/comms/crm-authorities`,
 `GET|POST /api/comms/customers`,
 `GET /api/comms/customers/:provider/:teamId/:recordId`, and
 `GET|POST /api/comms/conversations/:id/customer-links`. Reads intersect live
-Comms/team access with the CRM's own permission checks. Hidden linked records
-render as restricted references without leaking their labels.
+Comms/team access with the selected provider's access path. DeepCRM applies
+the current person's record visibility. HubSpot applies the team's dedicated
+portal/service-token scope. Hidden linked DeepCRM records render as restricted
+references without leaking their labels.
 
 The adapter tests use mocked public provider contracts and the entitlement
 test uses an isolated PostgreSQL database. They do not prove a production
 DeepCRM OAuth registration, a live HubSpot portal, or customer data migration.
+DeepCRM keyword search returns a bounded first page without an upstream cursor;
+the UI does not present it as an exhaustive result set.

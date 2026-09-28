@@ -97,7 +97,18 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
       provider: 'hubspot', orgId: externalOrgId, teamId: `team-hidden-${suffix}`, recordId: 'outside-record',
     } },
   })
-  assert.equal(linkAttempt.statusCode, 404)
+  assert.equal(linkAttempt.statusCode, 403, 'a reader cannot change customer identity')
+  await prisma.commsEndpointGrant.create({ data: {
+    endpointId: endpoint.id, userId: user.id, role: 'manager', grantedByUserId: user.id,
+  } })
+  const hiddenLinkAttempt = await app.inject({
+    method: 'POST', url: `/api/comms/conversations/${conversation.id}/customer-links`,
+    headers: { origin: 'https://app.example.test' },
+    payload: { key: {
+      provider: 'hubspot', orgId: externalOrgId, teamId: `team-hidden-${suffix}`, recordId: 'outside-record',
+    } },
+  })
+  assert.equal(hiddenLinkAttempt.statusCode, 404, 'a manager still needs CRM team entitlement')
 
   const token = `test-token-${suffix}`
   const store = createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' })
