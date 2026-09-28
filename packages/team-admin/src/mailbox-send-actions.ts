@@ -119,47 +119,66 @@ export type MailboxSendActionResult = {
 const requireCommsDispatchClaim = async (
   prisma: PrismaClient,
   input: MailboxSendActionInput,
+  admitDispatch = false,
 ): Promise<void> => {
   const enrolled = await prisma.commsEndpoint.findUnique({
     where: { mailboxConnectionId: input.connection.id },
-    select: { id: true, status: true },
+    select: { id: true },
   })
   if (!enrolled) return
   const claim = input.commsDispatch
-  if (!claim || enrolled.status !== 'active') {
+  if (!claim) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
   if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
-  const [stream, conversation, grant] = await Promise.all([
-    prisma.commsStream.findFirst({
-      where: {
-        id: claim.streamId,
-        endpointId: enrolled.id,
-        sendClaimId: input.clientRequestId,
-        sendClaimFenceRevision: claim.sendFenceRevision,
-        conversations: { some: { conversationId: claim.conversationId } },
-      },
-      select: { id: true },
-    }),
-    prisma.commsConversation.findFirst({
-      where: {
-        id: claim.conversationId,
-        organizationId: input.organizationId,
-        sendFenceRevision: claim.sendFenceRevision,
-        assignedUserId: input.ownerUserId,
-      },
-      select: { id: true },
-    }),
-    prisma.commsEndpointGrant.findUnique({
-      where: { endpointId_userId: {
-        endpointId: enrolled.id, userId: input.ownerUserId,
-      } },
-      select: { role: true },
-    }),
-  ])
-  if (!stream || !conversation || !grant) {
+  const admitted = await prisma.$transaction(async (tx) => {
+    // Grant changes and ingestion use this endpoint lock. Lock the rows used
+    // for the final decision so owner takeover and account disable serialize
+    // with admission, then update the durable stream claim in this transaction.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${enrolled.id}))`
+    await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${enrolled.id}::uuid FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${claim.conversationId}::uuid FOR UPDATE`
+    const [endpoint, stream, conversation, grant] = await Promise.all([
+      tx.commsEndpoint.findUnique({
+        where: { id: enrolled.id }, select: { status: true },
+      }),
+      tx.commsStream.findFirst({
+        where: {
+          id: claim.streamId,
+          endpointId: enrolled.id,
+          sendClaimId: input.clientRequestId,
+          sendClaimFenceRevision: claim.sendFenceRevision,
+          conversations: { some: { conversationId: claim.conversationId } },
+        },
+        select: { id: true },
+      }),
+      tx.commsConversation.findFirst({
+        where: {
+          id: claim.conversationId,
+          organizationId: input.organizationId,
+          sendFenceRevision: claim.sendFenceRevision,
+          assignedUserId: input.ownerUserId,
+        },
+        select: { id: true },
+      }),
+      tx.commsEndpointGrant.findUnique({
+        where: { endpointId_userId: {
+          endpointId: enrolled.id, userId: input.ownerUserId,
+        } },
+        select: { role: true },
+      }),
+    ])
+    if (endpoint?.status !== 'active' || !stream || !conversation || !grant) return false
+    if (admitDispatch) {
+      await tx.commsStream.update({
+        where: { id: stream.id }, data: { sendClaimedAt: new Date() },
+      })
+    }
+    return true
+  })
+  if (!admitted) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
 }
@@ -173,7 +192,7 @@ export const dispatchMailboxSendAction = async (
   const mail = prepareMailboxSend(input.mail)
   const fingerprint = mailboxSendFingerprint(mail)
   const id = randomUUID()
-  const domain = input.connection.address.split('@')[1] ?? 'localhost'
+  const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
   preflightMailboxMime(input.connection, mail, messageId)
   const action = await prisma.mailboxSendAction.upsert({
@@ -221,7 +240,7 @@ export const dispatchMailboxSendAction = async (
   // The durable stream claim is the send boundary. A takeover or a newly
   // arrived message may advance the fence while credentials are resolving.
   try {
-    await requireCommsDispatchClaim(prisma, input)
+    await requireCommsDispatchClaim(prisma, input, true)
   } catch (error) {
     await prisma.mailboxSendAction.updateMany({
       where: { id: action.id, state: 'dispatching' },
