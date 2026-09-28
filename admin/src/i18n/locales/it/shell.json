@@ -52,7 +52,9 @@
       "backStatus": "Torna allo stato",
       "backTeams": "Torna ai team",
       "backToolRegistry": "Torna al registro strumenti",
-      "backYourSettings": "Torna alle impostazioni"
+      "backYourSettings": "Torna alle impostazioni",
+      "backCustomers": "Torna ai clienti",
+      "backInbox": "Torna alla posta in arrivo"
     },
     "projectsRail": "Progetti"
   },

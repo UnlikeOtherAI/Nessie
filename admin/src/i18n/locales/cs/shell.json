@@ -52,7 +52,9 @@
       "backStatus": "Zpět na stav",
       "backTeams": "Zpět na týmy",
       "backToolRegistry": "Zpět do registru nástrojů",
-      "backYourSettings": "Zpět do nastavení"
+      "backYourSettings": "Zpět do nastavení",
+      "backCustomers": "Zpět na zákazníky",
+      "backInbox": "Zpět na Doručené"
     },
     "projectsRail": "Projekty"
   },

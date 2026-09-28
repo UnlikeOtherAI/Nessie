@@ -2,11 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
-
-const messageDateLabel = (value: string): string =>
-  new Intl.DateTimeFormat(undefined, {
-    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-  }).format(new Date(value))
+import { CommsMessageBubble } from './CommsMessageBubble'
 
 export const CommsTimeline = ({
   conversation,
@@ -51,6 +47,10 @@ export const CommsTimeline = ({
     }
     if (nearBottom.current) element.scrollTop = element.scrollHeight
   }, [conversation.id, messages])
+  const providerOf = useMemo(
+    () => new Map(conversation.streams.map((stream) => [stream.id, stream.provider])),
+    [conversation.streams],
+  )
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
     if (scroller.current) previousHeight.current = scroller.current.scrollHeight
@@ -107,22 +107,10 @@ export const CommsTimeline = ({
             ? 'justify-end' : message.kind === 'note' ? 'justify-center' : 'justify-start'}`}
           key={message.id}
         >
-          <article className={`min-w-0 max-w-[82%] rounded-xl px-3 py-2 ${message.kind === 'note'
-            ? 'border border-dashed border-[color:var(--sep)] bg-[color:var(--sb)]'
-            : message.kind === 'outbound' ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--panel)]'}`}>
-            <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--tx3)]">
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {message.authorLabel ?? t('messages.unknownAuthor')}
-                {message.kind === 'note' ? ` · ${t('messages.note')}` : ''}
-              </span>
-              <time dateTime={message.occurredAt}>
-                {messageDateLabel(message.occurredAt)}
-              </time>
-            </div>
-            <p className="break-words whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
-            {message.deliveryState ? (
-              <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`delivery.${message.deliveryState}`)}</div>
-            ) : null}
+          <CommsMessageBubble
+            message={message}
+            provider={providerOf.get(message.streamId ?? '') ?? conversation.provider}
+          >
             {conversation.permissions.canUpdateState && message.kind === 'inbound'
               && (message.replyDisposition === 'needs_reply'
                 || message.replyDisposition === 'no_reply_needed') ? (
@@ -136,7 +124,7 @@ export const CommsTimeline = ({
                     ? t('reader.restoreReplyNeeded') : t('reader.noReplyNeeded')}
                 </button>
             ) : null}
-          </article>
+          </CommsMessageBubble>
         </div>
       ))}
     </div>

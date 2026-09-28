@@ -115,6 +115,11 @@ const KEEP_PREVIOUS_EXEMPT = [
   // an action before the destination's own entitlement read has completed.
   'src/facades/comms/hooks.ts',
   'src/facades/comms/management.ts',
+  // A channel's agents are its managers' read, and a connect attempt is its
+  // starter's alone: replaying another channel's roster or another attempt's
+  // Pages would show accounts and agents before this one's entitlement read.
+  'src/facades/comms/agents.ts',
+  'src/facades/comms/meta.ts',
   'src/facades/comms-crm/hooks.ts',
   // Watchers are recipients of external-board events. Replaying a prior
   // board's recipients while another board is loading would disclose who is
