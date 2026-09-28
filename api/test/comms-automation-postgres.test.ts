@@ -181,7 +181,7 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
   })
 })
 
-databaseTest('the list derives automation for every row, and its query count does not grow with the page', async () => {
+databaseTest('the list derives automation for every row, and its query count does not grow with the page', async (t) => {
   await withJuno(async (fixture, agentId) => {
     const { prisma } = fixture
     const room = (await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })).roomChannelId!
@@ -234,7 +234,9 @@ databaseTest('the list derives automation for every row, and its query count doe
         ['paused_by_agent', 'paused_limit', 'paused_authority', 'on'])
       assert.equal(large.conversations.length, small.conversations.length + 4)
       // Counted with a Prisma query listener, on the same route, two pages apart.
-      assert.equal(large.queries, small.queries, `${small.queries} queries for 2 rows, ${large.queries} for 6`)
+      t.diagnostic(`${small.queries} queries for ${small.conversations.length} rows, `
+        + `${large.queries} for ${large.conversations.length}`)
+      assert.equal(large.queries, small.queries)
     } finally {
       await counted.$disconnect()
     }
