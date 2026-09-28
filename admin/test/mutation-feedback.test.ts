@@ -76,6 +76,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'facades/channels/dm-navigation.ts': REASON,
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
+  'pages/ChannelsPage.tsx':
+    'The Join press predates the app-wide MutationCache.onError default and still relies on it: a refused '
+    + 'join toasts. The file passed only while the start handler of the agent home, now useAgentSessionHome, lived here.',
   'pages/WorkflowsPage.tsx': REASON,
   'pages/channels/ThreadInboxCard.tsx': REASON,
   'pages/channels/ChannelConversationSurface.tsx':

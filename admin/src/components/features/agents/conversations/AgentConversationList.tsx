@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { useAgentConversations } from '../../../../facades/agents/hooks'
-import { useConversation } from '../../../../facades/threads/hooks'
+import { useConversation } from '../../../../facades/threads/conversation'
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { Notice } from '../../../primitives/Notice'
