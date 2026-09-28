@@ -23,6 +23,7 @@ afterEach(() => {
 })
 
 const seedPending = async (input: {
+  addAccount?: boolean
   returnPath?: string
   targetTeam?: { organizationId: string; teamId: string }
 }): Promise<string> => {
@@ -49,10 +50,12 @@ const envelope = (code: string, state: string | null) => ({
 const complete = (input: {
   callback: ReturnType<typeof envelope>['callback'] | { kind: 'cancelled'; state: string | null }
     | { error: string; kind: 'provider-error'; state: string | null }
+  addAccount?: () => Promise<void>
   login?: () => Promise<void>
   recovery?: () => Promise<SessionPayload>
   ready?: () => Promise<AuthSessionState>
 }) => completeExternalAuthCallback({
+  addAccount: input.addAccount ?? (async () => undefined),
   envelope: { callback: input.callback, redirectUri: 'nessie://auth/callback' },
   login: input.login ?? (async () => undefined),
   recoveryExchange: input.recovery ?? (async () => payload()),
@@ -345,4 +348,38 @@ test('a recreated hub can finish an interrupted web callback without wedging the
   await seedPending({})
   assert.ok(readPendingExternalAuth())
   releaseInterrupted?.()
+})
+
+test('an added account signs in beside the current one and opens at its own home', async () => {
+  const state = await seedPending({ addAccount: true, returnPath: '/channels/chan-of-current-account' })
+  const events: string[] = []
+  const result = await complete({
+    addAccount: async () => { events.push('add') },
+    callback: envelope('code', state).callback,
+    login: async () => { events.push('login') },
+  })
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
+  assert.deepEqual(events, ['add'])
+  assert.equal(readPendingExternalAuth(), null)
+})
+
+test('a cancelled or failed added account leaves the current account where it was', async () => {
+  const cancelledState = await seedPending({ addAccount: true, returnPath: '/projects/p1' })
+  assert.deepEqual(await complete({ callback: { kind: 'cancelled', state: cancelledState } }), {
+    claimed: true,
+    messageKey: 'cancelled',
+    outcome: 'cancelled',
+    returnPath: '/projects/p1',
+  })
+
+  const failedState = await seedPending({ addAccount: true, returnPath: '/projects/p1' })
+  assert.deepEqual(await complete({
+    addAccount: async () => { throw new Error('exchange refused') },
+    callback: envelope('code', failedState).callback,
+  }), {
+    claimed: true,
+    messageKey: 'failed',
+    outcome: 'failed',
+    returnPath: '/projects/p1',
+  })
 })

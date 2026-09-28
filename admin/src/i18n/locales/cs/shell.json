@@ -71,7 +71,8 @@
     "startNewChat": "Zahájit nový chat",
     "directMessages": "Soukromé zprávy",
     "starred": "Označené hvězdičkou",
-    "resize": "Změnit šířku postranního panelu"
+    "resize": "Změnit šířku postranního panelu",
+    "you": "vy"
   },
   "create": {
     "title": "Vytvořit",
@@ -139,7 +140,8 @@
       "groups": {
         "agents": "Agenti",
         "organisation": "Organizace",
-        "advanced": "Pokročilé"
+        "advanced": "Pokročilé",
+        "personal": "Osobní"
       },
       "items": {
         "agents": "Agenti",
@@ -312,5 +314,8 @@
       "security": "Zabezpečení",
       "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu v nabídce účtu."
   }
 }

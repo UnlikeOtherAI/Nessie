@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
@@ -37,6 +38,7 @@ const pairedAgentsListStore = createListPageStore()
 export const ProgramsSignedInAsYou = () => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const credentials = useAgentAccessCredentials()
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
@@ -92,7 +94,7 @@ export const ProgramsSignedInAsYou = () => {
         credentials={pageRows}
         emptyMessage={t('pairedAgents.nothingPairedDescription')}
         isLoading={credentials.isPending}
-        onOpen={(credentialId) => void navigate(`/settings/security/programs/${credentialId}`)}
+        onOpen={(credentialId) => void navigate(settingsPath(`/settings/security/programs/${credentialId}`))}
         onRevoke={(credentialId) => {
           setActionError(null)
           revoke.mutate(credentialId, {

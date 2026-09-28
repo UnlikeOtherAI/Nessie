@@ -56,7 +56,7 @@ export const createMailFixtures = () => {
     messages: [
       {
         attachments: [], blockedRemoteContent: true,
-        body: '<p>Hello from <strong>Acme</strong>.</p><img alt="remote logo" data-blocked-src="https://tracker.example/pixel.png">',
+        body: '<p>Hello from <strong>Acme</strong>.</p><p>  </p><p>&nbsp;</p><p>Next paragraph.</p><img alt="remote logo" data-blocked-src="https://tracker.example/pixel.png">',
         bodyFormat: 'html', cc: [], from: 'Casey <casey@acme.example>',
         id: 'message-1', inReplyTo: null, messageId: null, receivedAt: now, subject: 'Launch checklist',
         threadId: 'thread-1', to: ['alex@example.com'],
@@ -68,7 +68,9 @@ export const createMailFixtures = () => {
     ...conversation,
     id: 'thread-2',
     messages: [{
-      ...conversation.messages[0], body: '<p>Budget confirmed.</p>' + Array.from({ length: 25 }, (_, i) => `<p>Budget detail ${i + 1}</p>`).join(''), from: 'Morgan <morgan@example.com>',
+      ...conversation.messages[0], bodyFormat: 'text',
+      body: 'Budget confirmed.\r\n  \r\n\t\r\n\r\n' + Array.from({ length: 25 }, (_, i) => `Budget detail ${i + 1}`).join('\n'),
+      from: 'Morgan <morgan@example.com>',
       id: 'message-2', subject: 'Budget', threadId: 'thread-2',
     }],
   }

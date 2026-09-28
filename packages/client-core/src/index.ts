@@ -200,6 +200,7 @@ export {
   getAccessTokenExpiresAtMs,
   getAccessTokenRenewalDelayMs,
   type AccessTokenRefreshCoordinator,
+  type AccountSlotChoice,
   type AuthSessionApi,
   type AuthSessionState,
   type BootstrapInput,
