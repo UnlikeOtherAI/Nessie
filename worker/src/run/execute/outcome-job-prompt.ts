@@ -30,7 +30,8 @@ export const loadOutcomeJobPromptFacts = async (
       + 'Ask for a focused revision before a material scope, audience, destination or budget change.',
   ].join('\n') : null
   return {
-    hasStart: toolIds.has('outcome_job_start'), hasDiscover: toolIds.has('outcome_job_discover'),
+    hasStart: toolIds.has('outcome_job_start'), hasOpen: toolIds.has('outcome_job_open'),
+    hasDiscover: toolIds.has('outcome_job_discover'),
     hasDesign: toolIds.has('outcome_job_design'), hasPropose: toolIds.has('outcome_job_propose'),
     hasPresent: toolIds.has('outcome_job_present'), hasArtifact: toolIds.has('outcome_job_artifact'),
     hasAccessBlock: toolIds.has('outcome_job_access_block'), hasFinish: toolIds.has('outcome_job_finish'),

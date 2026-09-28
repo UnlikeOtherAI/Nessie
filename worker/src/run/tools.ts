@@ -88,6 +88,7 @@ import {
   runOutcomeJobDiscoverTool, runOutcomeJobFinishTool, runOutcomeJobPresentTool,
   runOutcomeJobProposeTool, runOutcomeJobSaveTeamTool, runOutcomeJobStartTool,
 } from './outcome-jobs/tools.js'
+import { runOutcomeJobOpenTool } from './outcome-jobs/open.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
@@ -216,6 +217,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
     case 'outcome_job_start':
       return wrapTool(inputSummary, () => runOutcomeJobStartTool(context, args))
+    case 'outcome_job_open':
+      return wrapTool(inputSummary, () => runOutcomeJobOpenTool(context, args))
     case 'outcome_job_design':
       return wrapTool(inputSummary, () => runOutcomeJobDesignTool(context, args))
     case 'outcome_job_discover':
