@@ -83,8 +83,8 @@ sentence changes only if the invariant itself did.
   and any open launcher run. Read
   [`docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md`](docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
 
-Personal Assistant and conversational Agent Designer integration setup use on-demand `tool_spec` guides and
-schemas, with credentials captured only by secure forms; read
+Agent tool discovery uses the execution-scoped `tool_catalog` for bounded guides and selected schemas;
+connected-app defaults follow install metadata, and credentials enter only secure forms. Read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
 
@@ -151,7 +151,10 @@ schemas, with credentials captured only by secure forms; read
   threads folded under Tickets at every width with their wake rows, the row a
   cancelled reminder leaves, and the read-only line for a room member who
   cannot edit the board, and a document trigger's review threads folded under
-  Documents the same way; two assertions
+  Documents the same way, and last a first message's eight-word interim title
+  replaced live by the model's short one, an empty conversation leaving the
+  list once its opener leaves, and the home's "Start with the latest
+  conversation" switch steering the agent's sidebar entry; two assertions
   deliberately pin known gaps and say so in their own message. It starts its
   own API and admin, on `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT` when set.
 - **Agent proposal card coverage:** run

@@ -3,8 +3,11 @@ import type {
   InvocationRecord,
   ProviderMessage,
   ToolSchemaDescriptor,
+  ToolCatalog,
 } from '@nessie/runtime'
+import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
+import { buildContextPlan } from './context-window.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import type { McpToolset } from './mcp-toolset.js'
@@ -38,13 +41,12 @@ export type DelegateRunner = (
 
 export type DelegateExecuteContext = {
   signal?: AbortSignal
-  /** Durable accounting for an authorized inline tool, including MCP calls. */
   wrapToolCall?: (
     name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
   ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
-  /** The sub-agent's own MCP view, created by the caller. */
-  mcpView: ReturnType<McpToolset['createView']>
+  /** Independent child projection over freshly authorized operations. */
+  catalog: ToolCatalog
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
   /**
@@ -65,8 +67,9 @@ export type DelegateExecuteContext = {
     gmailDraftSendApproved?: true,
     gmailDraftSendStandingAuthorized?: true,
   ) => Promise<AgenticToolResult>
-  /** Builtin descriptors the sub-agent is allowed to call (already filtered to exclude `delegate`). */
-  builtinDescriptors: ToolSchemaDescriptor[]
+  builtinNames: ReadonlySet<string>
+  recordMcpGuidePage?: (output: string) => Promise<void>
+  recordMcpLoadedSources?: (operationIds: unknown) => Promise<void>
 }
 
 export type DelegateResult = AgenticToolResult & {
@@ -115,18 +118,9 @@ export const runDelegate = async (
     }
   }
 
-  // The sub-agent gets its own MCP view (created by the caller): in deferred
-  // mode it searches/loads schemas independently without mutating the parent
-  // agent's tool list.
-  const mcpView = ctx.mcpView
-  const builtinDescriptors = ctx.builtinDescriptors.filter(
-    (descriptor) => !INLINE_WORKER_DENIED_TOOL_IDS.has(descriptor.toolName),
-  )
   const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
-  const tools: ToolSchemaDescriptor[] = [
-    ...mcpView.descriptors,
-    ...builtinDescriptors,
-  ]
+  ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
+  const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
     return {
@@ -140,7 +134,7 @@ export const runDelegate = async (
     }
   }
 
-  const mcpExposedNames = mcpView.handledNames
+  const mcpExposedNames = new Set(ctx.mcpToolset.entries.map((entry) => entry.exposedName))
 
   const loopResult = await runAgenticLoop({
     budget: DELEGATE_BUDGET,
@@ -154,6 +148,22 @@ export const runDelegate = async (
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
       signal.throwIfAborted()
+      if (toolName === TOOL_CATALOG_NAME) {
+        const result = ctx.catalog.execute(toolArgs)
+        if (result.success && toolArgs.action === 'open'
+          && toolArgs.capabilityId === 'connected-apps') {
+          await ctx.recordMcpGuidePage?.(result.output)
+        }
+        if (result.success && toolArgs.action === 'load') {
+          await ctx.recordMcpLoadedSources?.(toolArgs.operationIds)
+        }
+        return { inputSummary: summarizeToolInput(toolArgs), ...result }
+      }
+      if (toolName !== TOOL_CATALOG_NAME
+        && (!ctx.catalog.hasOperation(toolName) || !ctx.catalog.isActive(toolName))) {
+        return { inputSummary: summarizeToolInput(toolArgs),
+          output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
+      }
       if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
@@ -175,10 +185,10 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        const dispatch = () => mcpView.dispatch(toolName, toolArgs, toolCallId)
+        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
         return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
-      if (builtinDescriptors.some((descriptor) => descriptor.toolName === toolName)) {
+      if (ctx.builtinNames.has(toolName)) {
         const dispatch = () => ctx.executeBuiltinTool(
           toolName,
           toolArgs,
@@ -196,11 +206,14 @@ export const runDelegate = async (
       }
     },
     initialMessages: buildInitialMessages(task, hint),
-    runInference: (messages, captured) => {
+    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      toolSchemaTokens: schemaTokens }),
+    getToolSnapshot: () => ctx.catalog.snapshot(),
+    runInference: (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
       return ctx.runInference(
         messages,
-        [...mcpView.descriptors, ...builtinDescriptors],
+        (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
           signal,
           toolResults: (captured?.toolResults ?? []).map((toolResult) => ({

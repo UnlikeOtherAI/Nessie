@@ -3,14 +3,15 @@
 **Date:** 2026-07-07
 **Scope:** The worker's agentic run pipeline — everything that consumes LLM
 context-window tokens on a `run.execute` job.
-**Status:** Audit + prioritized roadmap. Findings are current as of the commit
-that adds this document; line numbers are approximate and will drift.
+**Status:** Historical audit. The deferred builtin and MCP implementations
+described below were superseded by the [unified tool catalog](2026-09-28-unified-tool-catalog.md);
+the measurements and line references are retained as the baseline, not current behavior.
 
 > Companion to the MCP connector work in
-> [`external-tool-integration.md`](./external-tool-integration.md) §5. That
-> slice made MCP **tool schemas** context-safe (deferred `mcp_find_tools` /
-> `mcp_load_tools` / `mcp_drop_tools` above a threshold). This document audits
-> the rest of the pipeline for the same class of problem.
+> [`external-tool-integration.md`](../external-tool-integration.md) §5. That
+> slice formerly deferred MCP schemas above a threshold. The unified catalog
+> now covers the complete tool surface. This document records the earlier
+> pipeline audit for comparison.
 
 ---
 
@@ -314,8 +315,8 @@ What is **already** capped (do not regress these):
 |---|---|---|
 | Injected long-term memories | ≤ 5 items × ≤ 220 chars | `worker/src/run/execute/memory.ts` (`MAX_MEMORY_RESULTS`, `MAX_MEMORY_CONTEXT_LENGTH`) |
 | Conversation history | 20 most-recent non-system messages | `worker/src/run/execute/prompt.ts` (`loadConversation`, `take: 20`) |
-| MCP tool schemas | PA always deferred; other agents inline ≤ 12 tools; ≤ 15 loaded at once | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
-| MCP tool ordering | name-sorted descriptors, fixed allocation order | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
+| MCP tool schemas (historical) | PA deferred; other agents inline ≤ 12 tools; ≤ 15 loaded at once | Removed by the unified catalog |
+| MCP tool ordering (historical) | name-sorted descriptors, fixed allocation order | Replaced by the unified catalog snapshot |
 | Most builtin tool results | 32,000 chars, middle-out | `worker/src/run/tool-util.ts` (`truncateToolResult`) |
 | Web tool results (`web_search`, `web_fetch`, `document_read`) | ~4,000 chars | `worker/src/run/content-tools.ts` (`MAX_PREVIEW_LENGTH`) |
 | Raw HTTP bodies (`http_fetch`, HTTP transport) | 12,000 chars, middle-out | `worker/src/run/builtin-handlers/http-fetch.ts` (`MAX_RAW_BODY_CHARS`) |
@@ -336,7 +337,10 @@ Key constants:
 the `len/4` estimator governs only the local context-fit trim.
 </content>
 
-### Run-scoped schema discovery
+### Run-scoped schema discovery (superseded)
+
+The following paragraphs describe the removed implementation. Current behavior
+is specified in [the unified catalog plan](2026-09-28-unified-tool-catalog.md).
 
 `tool_spec` resolves full builtin schemas and the current authorized executor and
 loaded MCP descriptors. A terminal schema lookup must not report an approved
@@ -345,7 +349,7 @@ own tool view, without their parent's executor bindings; dropped MCP tools stop
 being discoverable immediately. Schema lookup does not add tools or grant access.
 
 
-### Integration discovery on demand (2026-09-26)
+### Integration discovery on demand (2026-09-26; superseded)
 
 The Personal Assistant keeps integration builtin categories as summary stubs,
 including explicit grants and small toolsets. Its prompt contains a short

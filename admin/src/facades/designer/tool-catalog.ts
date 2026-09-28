@@ -3,9 +3,10 @@ import {
   TOOL_CATEGORIES,
   findToolCategory,
   isSharedAgentToolEligible,
+  mcpToolPolicyDefault,
 } from '@nessie/schemas'
 import type { ToolDescriptor } from '../../lib/api-client'
-import { useMcpToolRegistry } from '../tool-grants/hooks'
+import { useMcpToolRegistry, type McpToolRegistryRecord } from '../tool-grants/hooks'
 import { useTools } from '../tools/hooks'
 
 /**
@@ -16,8 +17,8 @@ import { useTools } from '../tools/hooks'
  * `worker/src/run/mcp-toolset.ts`):
  *   - builtin tools are keyed by their tool id (e.g. `web_search`) and are
  *     allowed unless the policy sets them to `false`;
- *   - MCP/connector tools are keyed by their registry entry uuid and are
- *     denied unless the policy sets them to `true`.
+ *   - MCP/connector tools are keyed by their registry entry uuid; projected
+ *     metadata distinguishes default-on installs from explicit-grant installs.
  *
  * The exception is a builtin flagged `requiresExplicitGrant` (e.g.
  * `deep_water_run_update`): like a connector it is OFF by default and needs an
@@ -142,6 +143,21 @@ export const isDesignerCatalogBuiltin = (
 ): boolean => isAgentToolAccessBuiltin(tool)
   && (!tool.requiresExplicitGrant || (includeProtectedExplicit && registryEntryId !== undefined))
 
+/** The same scope-aware projection used by the hook and its access tests. */
+export const designerConnectorOptions = (
+  tools: readonly McpToolRegistryRecord[],
+): DesignerToolOption[] => tools.filter((tool) => !tool.builtin && tool.enabled
+  && tool.status === 'active'
+  && !mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant },
+    tool.scopeKey).allowMode).map((tool) => ({
+  key: tool.id,
+  label: tool.label,
+  description: tool.description,
+  kind: 'mcp',
+  ...mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant }, tool.scopeKey),
+  group: CONNECTOR_GROUP,
+}))
+
 export const useDesignerToolCatalog = (
   includeConnectors: boolean,
   includeProtectedExplicit = false,
@@ -178,25 +194,7 @@ export const useDesignerToolCatalog = (
         } : {}),
       }))
 
-    const connectors: DesignerToolOption[] = (
-      includeConnectors ? registryQuery.data ?? [] : []
-    )
-      .filter(
-        (tool) =>
-          !tool.builtin
-          && tool.enabled
-          && tool.status === 'active'
-          && !tool.requiresExplicitGrant,
-      )
-      .map((tool) => ({
-        key: tool.id,
-        label: tool.label,
-        description: tool.description,
-        kind: 'mcp' as const,
-        defaultEnabled: false,
-        allowMode: true,
-        group: CONNECTOR_GROUP,
-      }))
+    const connectors = designerConnectorOptions(includeConnectors ? registryQuery.data ?? [] : [])
 
     return [...builtin, ...connectors]
   }, [builtinQuery.data, includeConnectors, includeProtectedExplicit, registryQuery.data])
