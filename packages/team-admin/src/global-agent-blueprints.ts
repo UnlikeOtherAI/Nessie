@@ -153,7 +153,7 @@ export const AGENT_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
     outcome_job_open: false,
     outcome_job_design: false,
     outcome_job_discover: true,
-    outcome_job_propose: false,
+    outcome_job_propose: true,
     outcome_job_present: false,
     outcome_job_approve: false,
     outcome_job_artifact: false,
