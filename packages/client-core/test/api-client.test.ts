@@ -260,6 +260,24 @@ test('getPage keeps the envelope, because a list lives in its meta', async () =>
   )
 })
 
+test('postPage retains the cursor for a paged Knowledge search', async () => {
+  await withMockFetch(
+    async (_input, init) => {
+      assert.equal(init?.method, 'POST')
+      assert.deepEqual(JSON.parse(String(init?.body)), { labels: ['comms-saved-reply'], cursor: 'c1' })
+      return pageResponse()
+    },
+    async () => {
+      const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
+      const page = await client.postPage<Array<{ id: string }>>('/api/knowledge-base/search', {
+        labels: ['comms-saved-reply'], cursor: 'c1',
+      })
+      assert.equal(page.meta?.nextCursor, 'c2')
+      assert.deepEqual(page.data, [{ id: 'a' }, { id: 'b' }])
+    },
+  )
+})
+
 test('getPage renews and retries on a 401 like every other method', async () => {
   let calls = 0
   await withMockFetch(
