@@ -77,6 +77,8 @@
     "budgetAlertsDescription": "Avvisi e blocchi operativi sul budget per i proprietari dell’organizzazione.",
     "scheduledFailures": "Errori delle attività pianificate",
     "scheduledFailuresDescription": "Un’attività pianificata ha smesso di funzionare e richiede attenzione.",
+    "clientsAttention": "Clienti che richiedono attenzione",
+    "clientsAttentionDescription": "Un canale di Clienti deve essere ricollegato, un agente ha bisogno di aiuto con un cliente o le risposte automatiche sono in pausa.",
     "assignedWork": "Lavoro assegnato",
     "assignedWorkDescription": "Lavoro di progetto assegnato a te da un’altra persona.",
     "publishedKnowledge": "Conoscenze pubblicate",

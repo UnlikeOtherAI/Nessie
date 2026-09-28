@@ -77,6 +77,8 @@
     "budgetAlertsDescription": "Provozní varování a blokace rozpočtu pro vlastníky organizace.",
     "scheduledFailures": "Selhání naplánovaných úloh",
     "scheduledFailuresDescription": "Naplánovaná úloha přestala běžet a vyžaduje pozornost.",
+    "clientsAttention": "Klienti vyžadující pozornost",
+    "clientsAttentionDescription": "Kanál v sekci Klienti je třeba znovu připojit, agent potřebuje pomoc se zákazníkem nebo jsou pozastavené automatické odpovědi.",
     "assignedWork": "Přiřazená práce",
     "assignedWorkDescription": "Práce na projektu, kterou vám přiřadila jiná osoba.",
     "publishedKnowledge": "Publikované znalosti",

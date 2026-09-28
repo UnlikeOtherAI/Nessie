@@ -77,6 +77,8 @@
     "budgetAlertsDescription": "Operational budget warnings and blocks for organisation owners.",
     "scheduledFailures": "Scheduled task failures",
     "scheduledFailuresDescription": "A scheduled task that stopped running and needs attention.",
+    "clientsAttention": "Clients that need attention",
+    "clientsAttentionDescription": "A Clients channel needs reconnecting, an agent needs help with a customer, or automatic replies are paused.",
     "assignedWork": "Assigned work",
     "assignedWorkDescription": "Project work assigned to you by another person.",
     "publishedKnowledge": "Published knowledge",

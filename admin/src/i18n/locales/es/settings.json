@@ -77,6 +77,8 @@
     "budgetAlertsDescription": "Avisos y bloqueos operativos de presupuesto para propietarios de la organización.",
     "scheduledFailures": "Fallos de tareas programadas",
     "scheduledFailuresDescription": "Una tarea programada dejó de ejecutarse y requiere atención.",
+    "clientsAttention": "Clientes que requieren atención",
+    "clientsAttentionDescription": "Hay que volver a conectar un canal de Clientes, un agente necesita ayuda con un cliente o las respuestas automáticas están en pausa.",
     "assignedWork": "Trabajo asignado",
     "assignedWorkDescription": "Trabajo del proyecto que otra persona te ha asignado.",
     "publishedKnowledge": "Conocimiento publicado",

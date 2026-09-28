@@ -101,6 +101,12 @@ export const UserPreferencesSchema = z.object({
   pushTriggerHealth: z.boolean().optional(),
   pushAssignedWork: z.boolean().optional(),
   pushPublishedKnowledge: z.boolean().optional(),
+  // A Clients channel needs reconnecting, an agent needs help with a customer,
+  // or a customer's automatic replies are paused (`clients_attention`). Absent
+  // means on, like its siblings: not a Zod default, because this schema also
+  // parses the per-key preferences PATCH, where a default would re-enable the
+  // switch on every unrelated save.
+  pushClientsAttention: z.boolean().optional(),
   // `null` clears quiet hours via the partial-merge PATCH; absent leaves them unchanged.
   pushQuietHours: PushQuietHoursSchema.nullish(),
   // `organization` means "my organisation's colours, wherever I am" — a fixed

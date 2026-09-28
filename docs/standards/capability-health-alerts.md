@@ -81,6 +81,23 @@ restated there:
   (`/admin/automations?tab=workflows&failedRuns=1&run=<id>`), which is safe to open cold and
   does not depend on a registered device.
 
+- A Clients channel or conversation that needs a person writes one
+  `clients_attention` `UserAlert` per recipient
+  (`worker/src/control/comms-attention-alerts.ts`): a channel entering
+  `provider_needs_reauthorization` goes to its managers, keyed
+  `clients-attention:endpoint:<id>:<healthRevision>`; an agent's handover or a
+  customer's automatic replies pausing goes to the channel's monitor, else its
+  managers, keyed `clients-attention:conversation:<id>:<revision>`. The row is
+  shown while the recipient holds a grant on the channel, the channel is
+  connected and the cause still stands, so a reconnect or a resume clears it
+  without a delete. Its push is generic ("A Clients channel needs
+  reconnecting", "An agent needs help with a customer", "Automatic replies to
+  a customer are paused") — no channel, customer or agent name and no message
+  text — and is silenced by its own `pushClientsAttention` preference
+  (Settings › Notifications › "Clients that need attention"; absent means on,
+  never a Zod default, because the preferences PATCH parses with the same
+  schema), as well as push-off, focus mode and quiet hours.
+
 - **Admin › Overview is the standing doorway beside the bell** (`/admin/overview`,
   `GET /api/admin/overview`). An alert fires once per transition; the Overview
   counts what is *still* broken whenever an administrator looks: schedules in
