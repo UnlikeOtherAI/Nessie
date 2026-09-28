@@ -131,7 +131,10 @@ const resolveTargetChannel = async (
   return channelId
 }
 
-/** Resolve and check an internal-event trigger's config, or throw `TriggerConfigRefusalError` naming every wrong field. */
+/**
+ * Resolve and check an internal-event trigger's config, or throw
+ * `TriggerConfigRefusalError` naming every wrong field.
+ */
 export const resolveInternalEventTrigger = async (
   tx: Prisma.TransactionClient,
   input: InternalEventResolveInput,
