@@ -13,7 +13,7 @@
     "objectType": "Customer object type",
     "displayNameAttribute": "Display name attribute",
     "emailAttribute": "Email attribute (optional)",
-    "connected": "Your DeepCRM account is connected.",
+    "connected": "DeepCRM sign-in saved. Customer access is checked when you browse.",
     "connectNeeded": "Connect your DeepCRM account to browse customers.",
     "connectMine": "Connect my account",
     "hubSpotDescription": "Use a dedicated HubSpot portal and service token for this team's customers.",
