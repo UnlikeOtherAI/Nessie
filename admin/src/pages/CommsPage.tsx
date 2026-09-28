@@ -334,7 +334,7 @@ export const CommsPage = () => {
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
         ) : null}
         {customerContextOpen && id ? (
-          <aside className="absolute inset-y-0 right-0 z-10 w-[min(360px,100%)] overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 shadow-xl xl:relative xl:z-auto xl:w-[300px] xl:shrink-0 xl:shadow-none">
+          <aside className="absolute inset-y-0 right-0 z-[var(--layer-stack)] w-[min(360px,100%)] overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 shadow-xl xl:relative xl:z-auto xl:w-[300px] xl:shrink-0 xl:shadow-none">
             <Link
               className="admin-button admin-button-secondary admin-button-compact mb-3"
               to={`/comms/conversations/${encodeURIComponent(id)}${search}`}

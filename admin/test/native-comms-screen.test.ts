@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import { nativeScreenForShell } from '../src/navigation/native-screen-compat.js'
 import type { ScreenMessage } from '../src/navigation/screen.js'
-import { isScreenMessage } from '../../mobile/src/lib/native-shell-message.js'
+import { isScreenMessage } from '../../mobile/src/lib/native-shell-message.ts'
 
 const comms: ScreenMessage = {
   depth: 1,
