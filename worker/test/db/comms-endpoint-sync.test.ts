@@ -152,3 +152,23 @@ databaseTest('bounded sweep coalesces one receive job per enrolled endpoint and 
     } }), 0)
   })
 })
+
+databaseTest('a partial live page queues immediate continuation', async () => {
+  await withEndpoint(async ({ prisma, endpointId, organizationId, userId }) => {
+    await syncEnrolledCommsEndpoint({
+      prisma, encryptionSecret: 'unused',
+      resolveEntitlements: async () => ({ status: 'allowed' as const, entitlements: {
+        kind: 'local' as const, organizationId, userId,
+      } }),
+      syncMailbox: (async () => ({
+        importedThreads: 25, importedMessages: 25,
+        historyComplete: false, historyTruncated: false,
+        nextCursor: 'stable-provider-page', continuationNeeded: true,
+      })) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+    }, { endpointId })
+    assert.equal(await prisma.queueJob.count({ where: {
+      topic: 'comms.endpoint.sync',
+      idempotencyKey: { startsWith: `comms-endpoint-sync:${endpointId}:continue:` },
+    } }), 1)
+  })
+})

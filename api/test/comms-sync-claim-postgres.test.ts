@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import {
   CommsMailboxSyncClaimLostError,
+  ConnectedMailError,
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
 
@@ -135,5 +136,82 @@ databaseTest('a revoked named monitor records health within its claim', async ()
     const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
     assert.equal(endpoint.syncHealthCode, 'monitor_needs_reauthorization')
     assert.equal(endpoint.syncClaimId, null)
+  })
+})
+
+databaseTest('live intake resumes more than 25 arrivals without claiming partial health', async () => {
+  await withFixture(async (fixture) => {
+    await enableCommsMonitor(fixture)
+    const { prisma, endpointId, organizationId, memberId } = fixture
+    const makeSummary = (number: number) => ({
+      id: `burst-${number}`, from: 'customer@example.test', subject: 'Support',
+      snippet: 'Please help', receivedAt: new Date().toISOString(),
+      unread: true, hasAttachments: false, messageCount: 1,
+    })
+    const listThreads = (async (_prisma: unknown, _actor: unknown, input: { cursor?: string }) => {
+      if (input.cursor === 'page-2') return {
+        items: [makeSummary(26)], nextCursor: 'page-3',
+      }
+      if (input.cursor === 'page-3') return { items: [makeSummary(27)] }
+      return { items: Array.from({ length: 25 }, (_, index) => makeSummary(index + 1)),
+        nextCursor: 'page-2' }
+    }) as typeof listEmpty
+    const readThread = (async (_prisma: unknown, _actor: unknown, input: { threadId: string }) => ({
+      id: input.threadId,
+      earlierMessagesMayExist: false,
+      messages: [{
+        id: `message-${input.threadId}`, messageId: `${input.threadId}@example.test`,
+        threadId: input.threadId, from: 'customer@example.test',
+        to: ['help@example.test'], cc: [], subject: 'Support',
+        receivedAt: new Date().toISOString(), body: 'Please help',
+        bodyFormat: 'text' as const, blockedRemoteContent: false,
+        attachments: [], inReplyTo: null,
+      }],
+    })) as typeof import('@nessie/team-admin').readConnectedMailConversation
+    const input = { endpointId, organizationId, actorUserId: memberId,
+      history: false, monitorOnly: true }
+    const deps = { encryptionSecret: 'unused', authorizeRead: async () => 'allowed' as const,
+      listThreads, readThread }
+    const first = await syncCommsMailboxEndpoint(prisma, input, deps)
+    assert.equal(first.importedThreads, 26)
+    assert.equal(first.continuationNeeded, true)
+    const partial = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    assert.equal(partial.syncHealthCode, 'catching_up')
+    assert.equal(partial.liveCursor, 'page-3')
+    assert.equal(partial.lastSyncedAt, null)
+
+    const second = await syncCommsMailboxEndpoint(prisma, input, deps)
+    assert.equal(second.continuationNeeded, false)
+    const complete = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    assert.equal(complete.syncHealthCode, 'healthy')
+    assert.equal(complete.liveCursor, null)
+    assert.ok(complete.lastSyncedAt)
+    assert.equal(await prisma.commsMessage.count({ where: {
+      stream: { endpointId },
+    } }), 27)
+  })
+})
+
+databaseTest('stale live cursor restarts from the fresh head only', async () => {
+  await withFixture(async (fixture) => {
+    await enableCommsMonitor(fixture)
+    const { prisma, endpointId, organizationId, memberId } = fixture
+    await prisma.commsEndpoint.update({ where: { id: endpointId }, data: {
+      liveCursor: 'old-uid-validity', historyCursor: 'history-stays',
+    } })
+    await syncCommsMailboxEndpoint(prisma, {
+      endpointId, organizationId, actorUserId: memberId,
+      history: false, monitorOnly: true,
+    }, {
+      encryptionSecret: 'unused', authorizeRead: async () => 'allowed',
+      listThreads: (async (_prisma, _actor, input) => {
+        if (input.cursor) throw new ConnectedMailError('STALE_CURSOR')
+        return emptyPage
+      }) as typeof listEmpty,
+    })
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    assert.equal(endpoint.liveCursor, null)
+    assert.equal(endpoint.historyCursor, 'history-stays')
+    assert.equal(endpoint.syncHealthCode, 'healthy')
   })
 })

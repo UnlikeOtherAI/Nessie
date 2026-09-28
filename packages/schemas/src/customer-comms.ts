@@ -23,10 +23,11 @@ export const CommsEndpointSchema = z.object({
   activatedAt: z.string().datetime().nullable(),
   health: z.enum(['healthy', 'needs_attention', 'unavailable']),
   syncHealthCode: z.enum([
-    'not_synced', 'healthy', 'monitor_needs_reauthorization',
+    'not_synced', 'healthy', 'catching_up', 'monitor_needs_reauthorization',
     'provider_needs_reauthorization', 'temporarily_unavailable',
   ]),
   lastSyncAttemptAt: z.string().datetime().nullable(),
+  lastSyncedAt: z.string().datetime().nullable(),
 })
 export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
 

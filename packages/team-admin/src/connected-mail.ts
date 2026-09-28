@@ -43,6 +43,7 @@ export type ConnectedMailErrorCode =
   | 'INVALID_RECIPIENT'
   | 'DELIVERY_REJECTED'
   | 'DELIVERY_UNKNOWN'
+  | 'STALE_CURSOR'
   | 'PROVIDER_FAILED'
 
 /** Foreign, stale and absent resources intentionally collapse to NOT_FOUND. */
@@ -272,6 +273,9 @@ export const listConnectedMailThreads = async (
     if (error instanceof MailboxCredentialMissingError || (error instanceof ImapError && error.kind === 'auth')) {
       await markMailboxNeedsReauthorization(prisma, connection.id)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
+    }
+    if (error instanceof ImapError && error.kind === 'not_found' && input.cursor) {
+      throw new ConnectedMailError('STALE_CURSOR')
     }
     throw new ConnectedMailError('PROVIDER_FAILED')
   }
