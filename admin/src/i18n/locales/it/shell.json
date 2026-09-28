@@ -311,5 +311,8 @@
       "usage": "Utilizzo",
       "security": "Sicurezza"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} non è più connesso su questo dispositivo. Aggiungilo di nuovo dal menu account."
   }
 }

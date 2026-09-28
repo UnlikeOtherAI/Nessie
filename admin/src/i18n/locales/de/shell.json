@@ -311,5 +311,8 @@
       "usage": "Nutzung",
       "security": "Sicherheit"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Über das Kontomenü erneut hinzufügen."
   }
 }

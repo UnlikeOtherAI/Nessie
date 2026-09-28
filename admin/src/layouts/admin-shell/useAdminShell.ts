@@ -343,7 +343,9 @@ export const useAdminShell = () => {
   }, [location.hash, location.pathname, location.search, navigate]);
 
   const logoutAndRedirect = useCallback(() => {
-    void logout().then(() => navigate('/login', { replace: true }));
+    // Signing out of one of several accounts continues as the next one.
+    void logout().then((outcome) =>
+      navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }));
   }, [logout, navigate]);
 
   const {

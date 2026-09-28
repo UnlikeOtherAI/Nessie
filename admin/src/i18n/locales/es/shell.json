@@ -311,5 +311,8 @@
       "usage": "Uso",
       "security": "Seguridad"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} ya no tiene la sesión iniciada en este dispositivo. Vuelve a añadirla desde el menú de cuenta."
   }
 }
