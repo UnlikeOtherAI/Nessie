@@ -153,6 +153,9 @@ const assertBranches = async (page) => {
 }
 
 const capture = async (page, viewport) => {
+  // A picture of the menus at rest: nothing hovered, nothing focused.
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.activeElement?.blur?.())
   const captures = []
   const directory = resolve(output, viewport)
   await mkdir(directory, { recursive: true })

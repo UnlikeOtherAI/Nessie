@@ -3238,6 +3238,15 @@ html[data-desktop-platform='linux'] #root {
   line-height: 1.25;
 }
 
+/* The Documents tree stands inside its Finder pane, which is a panel of its
+   own: the menu brings its own padding and its own scrolling. */
+.knowledge-sidebar-tree-panel.sidebar-menu-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
 .touch-sidebar .sidebar-menu {
   --menu-row: 38px;
   --menu-row-nested: 38px;
