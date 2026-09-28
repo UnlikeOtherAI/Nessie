@@ -86,14 +86,13 @@
   "search": {
     "label": "Hledat",
     "placeholder": "Hledat konverzace",
-    "action": "Hledat"
+    "close": "Zavřít hledání"
   },
   "filters": {
     "state": "Stav",
-    "endpoint": "Účet",
     "allStates": "Všechny stavy",
-    "allAccounts": "Všechny účty",
-    "open": "Otevřené"
+    "open": "Otevřené",
+    "stateButton": "Stav: {{state}}"
   },
   "states": {
     "needs_reply": "Čeká na odpověď",
@@ -117,8 +116,6 @@
     "title": "Konverzace",
     "error": "Konverzaci se nepodařilo načíst.",
     "loading": "Načítání konverzace…",
-    "claim": "Převzít",
-    "fromTo": "Od {{from}} · Komu {{to}}",
     "closeCustomerDetails": "Zavřít údaje o zákazníkovi",
     "customerDetails": "Údaje o zákazníkovi",
     "assignee": "Přiřazeno",
@@ -130,7 +127,6 @@
     "historyLoading": "Načítání starších zpráv…",
     "historyError": "Starší zprávy se nepodařilo načíst. Zkuste to znovu.",
     "internalNote": "Interní poznámka",
-    "notePrivate": "Viditelné pouze pro váš tým",
     "notePlaceholder": "Napište poznámku pro tým",
     "addNote": "Přidat poznámku",
     "composerMode": "Typ zprávy",
@@ -138,14 +134,12 @@
     "replyAccount": "Účet pro odpověď",
     "replyPlaceholder": "Napište odpověď zákazníkovi",
     "noReplyTarget": "Není k dispozici zpráva zákazníka, na kterou lze odpovědět",
-    "sendReply": "Odeslat odpověď",
     "replySent": "Odpověď byla odeslána.",
     "replyChanged": "Konverzace se změnila. Před dalším odesláním zkontrolujte poslední zprávu.",
     "replyError": "Odpověď se nepodařilo odeslat. Koncept je uložen.",
     "deliveryUnknown": "Doručení není potvrzeno. Před dalším pokusem zkontrolujte zprávu.",
     "threadingUnavailable": "Na tuto zprávu nelze odpovědět z Nessie. Zkontrolujte historii pošty účtu.",
     "noReplyNeeded": "Odpověď není potřeba",
-    "restoreReplyNeeded": "Obnovit potřebu odpovědi",
     "checkDelivery": "Zkontrolovat doručení",
     "retryFailed": "Upravit a zkusit znovu",
     "delivery": {
@@ -156,6 +150,15 @@
       "failed": "Odeslání selhalo"
     },
     "resolve": "Vyřešit",
+    "assignToMe": "Přiřadit mně",
+    "assignedTo": "Přiřazeno: {{name}}",
+    "replyFirst": "Nejdřív zákazníkovi odpovězte, nebo u jeho zprávy označte, že odpověď není potřeba.",
+    "stateMenu": "Změnit stav",
+    "waitingFor": "čeká {{wait}}",
+    "more": "Další akce",
+    "copyLink": "Kopírovat odkaz",
+    "linkCopied": "Odkaz zkopírován",
+    "assigneeButton": "Přiřazeno: {{name}}",
     "resizeCustomerDetails": "Změnit šířku podrobností o zákazníkovi"
   },
   "messages": {
@@ -163,13 +166,6 @@
     "outbound": "Odpověď",
     "note": "Interní poznámka",
     "unknownAuthor": "Neznámý odesílatel"
-  },
-  "delivery": {
-    "pending": "Čeká",
-    "dispatching": "Odesílá se",
-    "sent": "Odesláno",
-    "delivery_unknown": "Doručení nepotvrzeno",
-    "failed": "Selhalo"
   },
   "menu": {
     "openCount_one": "{{count}} otevřená konverzace",
@@ -263,5 +259,37 @@
       "error": "Souhrny konverzací se nepodařilo načíst.",
       "range": "Posledních {{count}} dní"
     }
+  },
+  "providers": {
+    "email": "E-mail",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "sort": {
+    "label": "Řazení konverzací",
+    "button": "Řazení: {{order}}",
+    "waiting": "Nejdéle čekající",
+    "newest": "Nejnovější",
+    "oldest": "Nejstarší"
+  },
+  "timeline": {
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "showMore": "Zobrazit více",
+    "showLess": "Zobrazit méně",
+    "deliveryUnknown": "Doručení neznámé",
+    "notSent": "Neodesláno",
+    "needsReply": "Potřebuje odpověď",
+    "copyText": "Kopírovat text",
+    "messageActions": "Akce zprávy",
+    "noteLabel": "Interní poznámka · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "Od {{from}} → {{to}}",
+    "chooseStream": "Odpovědět z: {{current}}",
+    "replyPlaceholderSlash": "Napište odpověď… Napište / pro uložené odpovědi",
+    "savedReplies": "Uložené odpovědi",
+    "noteHint": "Uvidí to jen váš tým",
+    "send": "Odeslat"
   }
 }

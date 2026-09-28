@@ -6592,3 +6592,430 @@ button.reaction-pill-active:focus-visible {
 .comms-dashboard-surface {
   background: color-mix(in srgb, var(--tx) 3%, var(--main));
 }
+
+/* The Clients Inbox (docs/plans/2026-09-28-comms/inbox.md). Sizes, padding and
+   type live in these unlayered rules rather than utilities at the call site,
+   because the `button, input, select, textarea { font: inherit }` reset and
+   the `.admin-*` control rules claim them first. */
+.comms-icon-button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--tx2);
+}
+
+.comms-icon-button:hover:not(:disabled),
+.comms-icon-button[aria-expanded='true'],
+.comms-icon-button[aria-pressed='true'] {
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.comms-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.comms-compact-button {
+  display: inline-flex;
+  height: 28px;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  padding: 0 8px;
+  color: var(--tx2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.comms-compact-button:hover:not(:disabled),
+.comms-compact-button[aria-expanded='true'] {
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.comms-icon-button:focus-visible,
+.comms-compact-button:focus-visible,
+.comms-split-main:focus-visible,
+.comms-split-chevron:focus-visible,
+.comms-text-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.admin-input.admin-input-compact.comms-search-input {
+  height: 28px;
+  padding: 3px 8px;
+}
+
+/* A queue row: the selected one keeps the hover surface and an accent edge. */
+.comms-queue-row {
+  position: relative;
+}
+
+.comms-queue-row:hover,
+.comms-queue-row[aria-current='page'] {
+  background: var(--overlay);
+}
+
+.comms-queue-row[aria-current='page']::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--accent);
+  content: '';
+}
+
+/* The network a conversation came through, badged on the customer's picture
+   the way presence is badged on a person's. */
+.comms-provider-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: flex;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.comms-topic-pill {
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 1px 8px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* The conversation header's state: Resolve and the transitions beside it. */
+.comms-split-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 6px;
+}
+
+.comms-split-main,
+.comms-split-chevron {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.comms-split-main {
+  padding: 0 10px;
+}
+
+.comms-split-chevron {
+  justify-content: center;
+  width: 24px;
+  border-left: 1px solid var(--sep);
+  color: var(--tx2);
+}
+
+.comms-split-main:hover:not([aria-disabled='true']),
+.comms-split-chevron:hover:not(:disabled) {
+  background: var(--overlay);
+}
+
+.comms-split-main[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--tx3);
+}
+
+.comms-state-label {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 2px 10px;
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The header is its own size container: below 560px the holder keeps only
+   their picture, so the row never wraps. */
+.comms-reader-header {
+  container: comms-reader-header / inline-size;
+}
+
+/* A phone's header keeps the holder's picture and gives the chevron's room
+   to the customer's name. */
+@container comms-reader-header (max-width: 420px) {
+  .comms-assignee-chevron {
+    display: none;
+  }
+}
+
+@container comms-reader-header (max-width: 560px) {
+  .comms-assignee-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* The timeline. */
+.comms-day-separator {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.comms-message-meta {
+  display: flex;
+  max-width: 100%;
+  gap: 6px;
+  padding: 0 4px;
+  color: var(--tx3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comms-bubble {
+  border: 1px solid var(--sep);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--panel);
+  padding: 8px 12px;
+  color: var(--tx);
+}
+
+.comms-bubble-outbound {
+  border-color: transparent;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--accent-soft);
+}
+
+.comms-bubble-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.comms-bubble-body[data-clamped='true'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+  line-clamp: 12;
+}
+
+.comms-bubble-footer {
+  display: flex;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comms-delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comms-text-button {
+  margin-top: 2px;
+  color: var(--lnk);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comms-note {
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: 80%;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--warning-border);
+  border-radius: 12px;
+  background: var(--warning-soft);
+  padding: 8px 12px;
+}
+
+.comms-note-label {
+  color: var(--warning-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.comms-note-body {
+  color: var(--tx);
+}
+
+/* The per-message menu shows on hover and focus; a touch screen has no hover,
+   so there it is always shown. */
+.comms-message-menu {
+  opacity: 0;
+}
+
+.comms-message:hover .comms-message-menu,
+.comms-message:focus-within .comms-message-menu,
+.comms-message-menu[aria-expanded='true'] {
+  opacity: 1;
+}
+
+@media (any-pointer: coarse) {
+  .comms-message-menu {
+    opacity: 1;
+  }
+}
+
+/* The reply card: the shared composer frame on the panel surface, tinted while
+   it writes an internal note. Its first row carries the mode tabs and who the
+   reply goes out as; the editor grows from one line to eight. */
+.admin-compose.comms-compose {
+  border-color: var(--sep);
+  background: var(--panel);
+}
+
+.admin-compose.comms-compose[data-tone='note'] {
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+}
+
+.comms-compose-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+
+.comms-compose-mode {
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comms-sender-line {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-compose .comms-compose-editor {
+  line-height: 20px;
+  padding: calc((var(--compose-line) - 20px) / 2) 16px;
+  overflow-y: auto;
+}
+
+.admin-compose[data-expanded='false'] .comms-compose-editor {
+  padding-right: var(--compose-send-clearance);
+}
+
+/* The hint stays one line, so the card at rest is one line wherever it is. */
+.admin-compose .comms-compose-editor:placeholder-shown {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comms-compose-hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-compose-send.comms-compose-send {
+  display: flex;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--accent);
+  padding: 0 14px;
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-compose-send.comms-compose-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Touch keeps the taller send target the shared composer gives it. */
+@media (any-pointer: coarse) {
+  .admin-compose-send.comms-compose-send {
+    height: 34px;
+  }
+}
+
+.comms-compose-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.comms-reply-picker {
+  width: min(22rem, 100vw - 24px);
+  overflow-y: auto;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px var(--scrim-strong);
+}
+
+.comms-reply-option {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  color: var(--tx);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+}
+
+.comms-reply-option[aria-current='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.comms-reply-summary {
+  color: var(--tx2);
+  font-size: 12px;
+}
+
+.comms-reply-option[aria-current='true'] .comms-reply-summary {
+  color: var(--on-accent);
+}

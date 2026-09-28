@@ -1,0 +1,69 @@
+import { useTranslation } from 'react-i18next'
+import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
+
+import { UserAvatar } from '../../shared/UserAvatar'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { CommsMessageBubble } from './CommsMessageBubble'
+import { CustomerIdentityTile } from './CustomerIdentityTile'
+import { timeLabel } from './inbox-format'
+
+type Conversation = CommsConversationDetail['conversation']
+
+/**
+ * One author's run of messages (docs/plans/2026-09-28-comms/inbox.md §4): the
+ * customer's on the left with their picture beside the last bubble, the
+ * team's on the right with the author's, and internal notes as one tinted
+ * card between them. The meta line is drawn once for the run.
+ */
+export const CommsMessageGroup = ({ conversation, messages, onDisposition }: {
+  conversation: Conversation
+  messages: CommsMessage[]
+  onDisposition: (message: CommsMessage) => void
+}) => {
+  const { t, i18n } = useTranslation('comms')
+  const { token } = useAuthSession()
+  const first = messages[0]!
+  const authorName = first.authorLabel || (first.kind === 'inbound' ? conversation.customerLabel : '')
+    || t('messages.unknownAuthor')
+  const time = timeLabel(first.occurredAt, i18n.language)
+  const bubbles = messages.map((message) => (
+    <CommsMessageBubble
+      canUpdateState={conversation.permissions.canUpdateState}
+      key={message.id}
+      message={message}
+      onDisposition={onDisposition}
+    />
+  ))
+  if (first.kind === 'note') {
+    return (
+      <div className="flex justify-center">
+        <section aria-label={t('messages.note')} className="comms-note">
+          <div className="comms-note-label">{t('timeline.noteLabel', { author: authorName, time })}</div>
+          {bubbles}
+        </section>
+      </div>
+    )
+  }
+  const inbound = first.kind === 'inbound'
+  const customerSeed = conversation.streams.find((stream) => stream.id === first.streamId)?.customerAddress
+    ?? conversation.customerLabel
+  return (
+    <div className={`flex items-end gap-2 ${inbound ? '' : 'flex-row-reverse'}`}>
+      <span className="mb-0.5 shrink-0">
+        {inbound ? (
+          <CustomerIdentityTile name={authorName} seed={customerSeed} size={28} />
+        ) : (
+          <UserAvatar displayName={authorName} size={28} token={token} userId={first.authorUserId ?? undefined} />
+        )}
+      </span>
+      <div className={`flex min-w-0 max-w-[72%] flex-col gap-1 ${inbound ? 'items-start' : 'items-end'}`}>
+        <div className="comms-message-meta">
+          <span className="min-w-0 truncate">{authorName}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={first.occurredAt}>{time}</time>
+        </div>
+        {bubbles}
+      </div>
+    </div>
+  )
+}

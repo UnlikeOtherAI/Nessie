@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
+import { walkInboxLayout } from './inbox-layout.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
@@ -39,6 +40,25 @@ const createPage = async (browser, fixture, width, height, nativeTablet = false)
 }
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
+
+/** Nothing may scroll the page itself: the conversation header stays above the timeline. */
+const assertHeaderOnScreen = async (page, step) => {
+  const scrolled = await page.evaluate(() => {
+    const header = document.querySelector('.comms-reader-header')
+    const shifted = []
+    for (let node = header?.parentElement; node; node = node.parentElement) {
+      if (node.scrollTop > 0) {
+        shifted.push({ node: `${node.tagName}.${node.className}`, top: node.scrollTop,
+          scroll: node.scrollHeight, client: node.clientHeight,
+          children: [...node.children].map((child) => `${child.tagName}.${child.className.slice(0, 60)} `
+            + `${Math.round(child.getBoundingClientRect().height)}`) })
+      }
+    }
+    return { top: header?.getBoundingClientRect().top ?? -1, shifted }
+  })
+  assert(scrolled.top >= 0 && scrolled.shifted.length === 0,
+    `${step}: the conversation header left the screen: ${JSON.stringify(scrolled)}`)
+}
 
 const run = async () => {
   await mkdir(shots, { recursive: true })
@@ -77,25 +97,39 @@ const run = async () => {
       'Clients global doorway is missing')
     await shot(page, 'inbox-desktop')
     assert(await page.getByRole('link', { name: 'Mailboxes' }).count() > 0, 'Mailboxes doorway is missing')
-    await page.locator('a[href^="/comms/conversations/"]').first().click()
-    await page.getByRole('button', { name: 'Claim' }).click()
-    await page.getByText('Alex Example').first().waitFor()
+    await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
+    await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
+    await page.getByRole('menuitem', { name: 'Assign to me' }).click()
+    await page.getByRole('button', { name: 'Assignee: Alex Example' }).waitFor()
+    await assertHeaderOnScreen(page, 'after claiming')
     await page.getByRole('button', { name: 'Earlier messages' }).click()
     await page.getByText('First contact on Friday.').waitFor()
-    await page.getByRole('button', { name: 'No reply needed' }).click()
-    await page.getByRole('button', { name: 'Restore reply needed' }).waitFor()
-    await page.getByRole('button', { name: 'Restore reply needed' }).click()
+    await assertHeaderOnScreen(page, 'after earlier messages')
+    const latestCustomer = page.locator('.comms-message', { hasText: 'Please check' })
+    await latestCustomer.hover()
+    await latestCustomer.getByRole('button', { name: 'Message actions' }).click()
+    await page.getByRole('menuitem', { name: 'No reply needed' }).click()
+    await latestCustomer.getByText('No reply needed').waitFor()
+    await latestCustomer.hover()
+    await latestCustomer.getByRole('button', { name: 'Message actions' }).click()
+    await page.getByRole('menuitem', { name: 'Needs a reply' }).click()
+    await page.getByRole('button', { name: 'Resolve', exact: true }).waitFor()
+    await assertHeaderOnScreen(page, 'after the disposition round trip')
     await page.getByRole('tab', { name: 'Internal note' }).click()
     await page.getByRole('textbox', { name: 'Internal note' }).fill('Ask Maya for the launch date.')
     await page.getByRole('button', { name: 'Add note' }).click()
     await page.getByText('Ask Maya for the launch date.').waitFor()
+    await assertHeaderOnScreen(page, 'after the note')
     await page.getByRole('tab', { name: 'Reply' }).click()
     await page.getByRole('textbox', { name: 'Reply' }).fill('Thanks, Casey. We are checking the launch date.')
-    await page.getByRole('button', { name: 'Send reply' }).click()
+    await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Reply sent.').waitFor()
+    await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
-    await page.getByRole('link', { name: 'Customer details' }).click()
+    await page.getByRole('button', { name: 'Customer details' }).click()
     await page.getByText('No customer linked').first().waitFor()
+    assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
+      'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
     await page.getByRole('link', { name: 'Contacts', exact: true }).click()
     await page.waitForURL('**/comms/customers')
@@ -235,6 +269,8 @@ const run = async () => {
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
     await page.getByRole('link', { name: 'Launch update' }).waitFor()
     await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
+    // At rest the composer is one line; its toolbar unfolds once it has focus.
+    await page.getByRole('textbox', { name: 'Reply' }).click()
     await page.getByRole('button', { name: 'Saved replies' }).click()
     await page.getByRole('button', { name: /Launch update/ }).click()
     await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
@@ -284,14 +320,18 @@ const run = async () => {
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
+    // The shared header already reads "Inbox": the queue's row names only its view.
+    const phoneQueueHeader = await phone.page.locator('.comms-queue-header').innerText()
+    assert(!phoneQueueHeader.includes('Inbox') && phoneQueueHeader.includes('All'),
+      `the phone queue repeats the screen title: ${JSON.stringify(phoneQueueHeader)}`)
     assert(await phone.page.getByRole('separator', { name: 'Resize the conversation list' }).count() === 0,
       'A full-width phone queue offers a column resize handle')
-    await phone.page.locator('a[href^="/comms/conversations/"]').first().click()
+    await phone.page.locator(`a[href^="/comms/conversations/${phoneFixture.ids.conversation}"]`).first().click()
     await phone.page.getByRole('textbox', { name: 'Reply' }).fill('Phone draft stays with this conversation.')
     await shot(phone.page, 'conversation-phone-320')
     const overflow = await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     assert(!overflow, '320px conversation overflows horizontally')
-    await phone.page.getByRole('link', { name: 'Customer details' }).click()
+    await phone.page.getByRole('button', { name: 'Customer details' }).click()
     await shot(phone.page, 'customer-context-phone-320')
     await phone.page.goBack()
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
@@ -321,7 +361,7 @@ const run = async () => {
       assert(await tablet.page.getByText('Select a conversation').count() === 0,
         `${width}px tablet leaves a clipped empty reader beside the queue`)
       await shot(tablet.page, `inbox-android-tablet-${width}`)
-      await tablet.page.locator('a[href^="/comms/conversations/"]').first().click()
+      await tablet.page.locator(`a[href^="/comms/conversations/${tabletFixture.ids.conversation}"]`).first().click()
       const reply = tablet.page.getByRole('textbox', { name: 'Reply' })
       await reply.fill(`Tablet ${width} draft stays with this conversation.`)
       const readerWidth = await reply.evaluate((element) => element.closest('section')?.getBoundingClientRect().width ?? 0)
@@ -340,11 +380,20 @@ const run = async () => {
           sendTop: send?.getBoundingClientRect().top ?? 0,
           buttonWidth: button?.clientWidth ?? 0, buttonContentWidth: button?.scrollWidth ?? 0 }
       })
+      // The opened card shortens the timeline from below; its last message stays in view.
+      const lastMessageShown = () => {
+        const last = [...document.querySelectorAll('.comms-message')].at(-1)
+        const feed = last?.closest('.overflow-y-auto')
+        return Boolean(last && feed && last.getBoundingClientRect().bottom <= feed.getBoundingClientRect().bottom + 1)
+      }
+      await tablet.page.waitForFunction(lastMessageShown, null, { timeout: 5_000 }).catch(() => {
+        throw new Error(`${width}px tablet reply card hides the last message`)
+      })
       assert(composerBounds.editorBottom <= composerBounds.sendTop + 8 &&
         composerBounds.buttonContentWidth <= composerBounds.buttonWidth,
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
-      await tablet.page.getByRole('link', { name: 'Customer details' }).click()
+      await tablet.page.getByRole('button', { name: 'Customer details' }).click()
       await tablet.page.getByText('No customer linked').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
@@ -479,6 +528,8 @@ const run = async () => {
       .some((message) => message.back?.label === 'Back to Clients'))
     await shot(ios.page, 'inbox-iphone-app')
     await ios.context.close()
+
+    await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
