@@ -318,6 +318,13 @@ export const createSidebarMenuFixtures = () => {
     if (path.endsWith('/tasks') && path.includes('/boards/')) return { tasks: [], truncated: false }
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return {}
 
+    // The conversation a thread route is standing in: the same record its row
+    // in the menu was drawn from.
+    const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
+    if (standing) {
+      return Object.values(conversations).flat().find((row) => row.id === standing[1]) ?? null
+    }
+
     const projectBoards = /^\/api\/projects\/([^/]+)\/boards$/u.exec(path)
     if (projectBoards) return boards[projectBoards[1]] ?? []
     const oneProject = /^\/api\/projects\/([^/]+)$/u.exec(path)
