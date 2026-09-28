@@ -146,7 +146,8 @@ export const claimOutcomeJobAccessContinuation = async <T>(
       where: { outcomeJobId: job.id, status: 'waiting' },
     })
     if (remaining === 0) await tx.outcomeJob.updateMany({
-      where: { id: job.id, status: 'needs_access' }, data: { status: 'working' },
+      where: { id: job.id, status: 'needs_access' },
+      data: { status: current.approvedSetupRevisionId ? 'working' : 'planning' },
     })
     return resumed
   })
