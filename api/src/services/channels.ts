@@ -159,13 +159,19 @@ export const listChannelsForUser = async (
       (channel.threads.find((thread) => !thread.agentId) ?? channel.threads[0]!).id,
     ]),
   )
-  const defaultThreadIds = [...defaultThreadIdByChannel.values()]
-  const unreadCountsByThread = await loadUnreadCountsByThread(
-    prisma,
-    channels.flatMap((channel) => channel.threads.map((thread) => thread.id)),
-    userId,
-  )
-  const lastMessageAtByThread = await loadLastMessageAtByThread(prisma, defaultThreadIds)
+  const allThreadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+  const unreadCountsByThread = await loadUnreadCountsByThread(prisma, allThreadIds, userId)
+  const lastMessageAtByThread = await loadLastMessageAtByThread(prisma, allThreadIds)
+  // A room's recency is its newest message in any thread, as its unread badge
+  // is every thread's: an agent DM whose talk is all in conversations would
+  // otherwise read as never used and drop out of Direct messages the moment
+  // its reader left it. Every thread is readable by the room's audience, so
+  // the instant says nothing the badge does not. ISO strings compare in order.
+  const lastMessageAtOf = (channel: (typeof channels)[number]): string | null =>
+    channel.threads.reduce<string | null>((latest, thread) => {
+      const at = lastMessageAtByThread.get(thread.id)
+      return at && (!latest || at > latest) ? at : latest
+    }, null)
 
   // `viewerCanManage` mirrors `canModifyChannel` (`@nessie/team-admin`), batched
   // rather than looked up per row: the viewer's channel membership is already
@@ -285,8 +291,7 @@ export const listChannelsForUser = async (
       (total, thread) => total + (unreadCountsByThread.get(thread.id) ?? 0),
       0,
     ),
-    lastMessageAt:
-      lastMessageAtByThread.get(defaultThreadIdByChannel.get(channel.id)!) ?? null,
+    lastMessageAt: lastMessageAtOf(channel),
     topic: channel.topic ?? null,
     description: channel.description ?? null,
     decisionPolicy: ChannelDecisionPolicySchema.nullable().parse(channel.decisionPolicy ?? null),

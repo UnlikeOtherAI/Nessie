@@ -151,7 +151,10 @@ schemas, with credentials captured only by secure forms; read
   threads folded under Tickets at every width with their wake rows, the row a
   cancelled reminder leaves, and the read-only line for a room member who
   cannot edit the board, and a document trigger's review threads folded under
-  Documents the same way; two assertions
+  Documents the same way, and last a first message's eight-word interim title
+  replaced live by the model's short one, an empty conversation leaving the
+  list once its opener leaves, and the home's "Start with the latest
+  conversation" switch steering the agent's sidebar entry; two assertions
   deliberately pin known gaps and say so in their own message. It starts its
   own API and admin, on `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT` when set.
 - **Agent proposal card coverage:** run

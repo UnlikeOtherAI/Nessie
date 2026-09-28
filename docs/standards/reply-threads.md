@@ -130,10 +130,12 @@ otherwise be mistaken for it:
 channel-record read), `api/src/services/channels.ts` (the list's
 `defaultThreadId`, which keeps meaning the General thread),
 `worker/src/control/channels.ts` and
-`worker/src/run/pa-tools/message-destination.ts`. `Channel.unreadCount` is the
-opposite: it sums **every** thread of the channel the viewer can see, so the
-sidebar still says "something new here" when the new thing is inside a
-conversation. Recency was not widened with it — see the plan's "Later".
+`worker/src/run/pa-tools/message-destination.ts`. `Channel.unreadCount` and
+`Channel.lastMessageAt` are the opposite: they read **every** thread of the
+channel the viewer can see, so the sidebar still says "something new here" when
+the new thing is inside a conversation, and an agent DM whose talk is all in
+conversations counts as started and stays in Direct messages — it is also the
+agent's own doorway (`isStartedConversation`).
 
 **The doors.** `GET`/`POST /api/agents/:agentId/conversations`,
 `PATCH /api/threads/:threadId` (rename; refused for a General thread with

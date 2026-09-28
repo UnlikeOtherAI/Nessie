@@ -26,6 +26,7 @@ import {
 } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { exerciseConversationCard } from './conversation-card.mjs'
+import { exerciseConversationStart } from './conversation-start.mjs'
 import { exerciseDocumentsFold, seedDocumentReviewThread } from './documents-fold.mjs'
 import { saveFailureEvidence } from './failure-evidence.mjs'
 import {
@@ -1261,12 +1262,32 @@ const main = async () => {
       screenshots: SCREENSHOTS,
     })
 
+    // ---- conversation-start -----------------------------------------------
+    // The model's short title, an empty conversation leaving the list, and
+    // the home's "Start with the latest conversation". Last: it opens
+    // conversations in the DM, and the archive above is older than all of them.
+    await exerciseConversationStart({
+      api,
+      composer,
+      expectTopHeading,
+      fixture,
+      gallery,
+      goto,
+      ownerToken,
+      plan,
+      prisma: pipeline.prisma,
+      screenshots: SCREENSHOTS,
+      sendNamingMessage,
+      sidebarNewConversation,
+    })
+
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
       + ' first message → one empty conversation at a time → rename → concurrent runs'
       + ' → scoped visibility → live card → phone column → agent page'
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
-      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab',
+      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab'
+      + ' → a short title, an empty conversation leaving, and starting with the latest',
     )
   } catch (error) {
     await saveFailureEvidence({
