@@ -1,22 +1,22 @@
 {
-    "sendAuthorization": {
-      "saveError": "Nepodařilo se uložit změnu. Zkuste to znovu.",
-      "revoke": "Odvolat",
-      "judged": "Rozhoduje se podle vašich pokynů a při nejistotě se zeptá",
-      "onRequest": "Odesílá, kdykoli ho požádáte",
-      "untilRevoked": "Dokud povolení neodvoláte",
-      "untilDate": "Do {{date}}",
-      "noDecisions": "Zatím nic",
-      "sentCount": "Odesláno: {{count}}",
-      "askedCount": "Dotazů na vás: {{count}}",
-      "edit": "Upravit",
-      "save": "Uložit",
-      "cancel": "Zrušit",
-      "description": "Tito agenti mohou jednat vaším jménem, když je o to požádáte, bez schvalování každé akce. Nikdy tak nesmějí jednat z automatizace ani podle plánu a mohou pracovat jen s tím, co jste viděli.",
-      "empty": "Zatím nic.",
-      "listLabel": "Trvalá oprávnění k odesílání",
-      "revokeError": "Oprávnění se nepodařilo odvolat."
-    },
+  "sendAuthorization": {
+    "saveError": "Nepodařilo se uložit změnu. Zkuste to znovu.",
+    "revoke": "Odvolat",
+    "judged": "Rozhoduje se podle vašich pokynů a při nejistotě se zeptá",
+    "onRequest": "Odesílá, kdykoli ho požádáte",
+    "untilRevoked": "Dokud povolení neodvoláte",
+    "untilDate": "Do {{date}}",
+    "noDecisions": "Zatím nic",
+    "sentCount": "Odesláno: {{count}}",
+    "askedCount": "Dotazů na vás: {{count}}",
+    "edit": "Upravit",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "description": "Tito agenti mohou jednat vaším jménem, když je o to požádáte, bez schvalování každé akce. Nikdy tak nesmějí jednat z automatizace ani podle plánu a mohou pracovat jen s tím, co jste viděli.",
+    "empty": "Zatím nic.",
+    "listLabel": "Trvalá oprávnění k odesílání",
+    "revokeError": "Oprávnění se nepodařilo odvolat."
+  },
   "page": {
     "title": "Propojené účty",
     "eyebrow": "Uživatel",
@@ -755,5 +755,16 @@
         "you": "Níže připojte svůj účet Slack."
       }
     }
+  },
+  "googlePage": {
+    "connect": "Připojit Google",
+    "manage": "Spravovat služby Google",
+    "accounts": "Účty Google",
+    "back": "Zpět na Google",
+    "grantAll": "Udělit všechna oprávnění",
+    "grantSelected": "Udělit vybraná oprávnění",
+    "description": "Připojte Gmail, Kalendář, Meet a Kontakty a vyberte, k čemu má Nessie přístup.",
+    "localBlocks": "Oprávnění zablokovaná v Nessie zůstávají zablokovaná i po souhlasu v Googlu. Níže je můžete jednotlivě odblokovat.",
+    "title": "Google"
   }
 }

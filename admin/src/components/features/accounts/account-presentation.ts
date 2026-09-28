@@ -57,8 +57,11 @@ export const agentsSummary = (agents: AccountAgentsSummary): string => {
  * An account's own page: under Your settings for a person's own account, under
  * Company connections for a team's or the company's.
  */
-export const accountPagePath = (account: Pick<AccountRecord, 'id' | 'scope'>): string =>
-  account.scope === 'person' ? `/settings/accounts/${account.id}` : `/admin/connections/${account.id}`
+export const accountPagePath = (account: Pick<AccountRecord, 'id' | 'scope'> & Partial<Pick<AccountRecord, 'kind' | 'service'>>): string =>
+  account.scope === 'person'
+    ? account.kind === 'comms' && account.service === 'google'
+      ? `/settings/google/${account.id}` : `/settings/accounts/${account.id}`
+    : `/admin/connections/${account.id}`
 
 /** Connected accounts' tab for each purpose; a person's own apps have a tab of their own. */
 export const purposeLabel = (purpose: AccountPurpose): string => {

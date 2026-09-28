@@ -1,22 +1,22 @@
 {
-    "sendAuthorization": {
-      "saveError": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
-      "revoke": "Widerrufen",
-      "judged": "Entscheidet nach Ihrer Anweisung und fragt im Zweifel nach",
-      "onRequest": "Sendet, wenn Sie darum bitten",
-      "untilRevoked": "Bis Sie die Erlaubnis widerrufen",
-      "untilDate": "Bis {{date}}",
-      "noDecisions": "Noch nichts",
-      "sentCount": "Gesendet: {{count}}",
-      "askedCount": "Rückfragen: {{count}}",
-      "edit": "Bearbeiten",
-      "save": "Speichern",
-      "cancel": "Abbrechen",
-      "description": "Diese Agenten dürfen in Ihrem Namen handeln, wenn Sie sie darum bitten, ohne jede Aktion einzeln freizugeben. Das gilt nie für Automatisierungen oder Zeitpläne und nur für Inhalte, die Sie gesehen haben.",
-      "empty": "Noch nichts.",
-      "listLabel": "Dauerhafte Sendeerlaubnisse",
-      "revokeError": "Die Erlaubnis konnte nicht widerrufen werden."
-    },
+  "sendAuthorization": {
+    "saveError": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
+    "revoke": "Widerrufen",
+    "judged": "Entscheidet nach Ihrer Anweisung und fragt im Zweifel nach",
+    "onRequest": "Sendet, wenn Sie darum bitten",
+    "untilRevoked": "Bis Sie die Erlaubnis widerrufen",
+    "untilDate": "Bis {{date}}",
+    "noDecisions": "Noch nichts",
+    "sentCount": "Gesendet: {{count}}",
+    "askedCount": "Rückfragen: {{count}}",
+    "edit": "Bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "description": "Diese Agenten dürfen in Ihrem Namen handeln, wenn Sie sie darum bitten, ohne jede Aktion einzeln freizugeben. Das gilt nie für Automatisierungen oder Zeitpläne und nur für Inhalte, die Sie gesehen haben.",
+    "empty": "Noch nichts.",
+    "listLabel": "Dauerhafte Sendeerlaubnisse",
+    "revokeError": "Die Erlaubnis konnte nicht widerrufen werden."
+  },
   "page": {
     "title": "Verbundene Konten",
     "eyebrow": "Benutzer",
@@ -755,5 +755,16 @@
         "you": "Verbinde unten dein eigenes Slack-Konto."
       }
     }
+  },
+  "googlePage": {
+    "connect": "Google verbinden",
+    "manage": "Google-Dienste verwalten",
+    "accounts": "Google-Konten",
+    "back": "Zurück zu Google",
+    "grantAll": "Alle Berechtigungen erteilen",
+    "grantSelected": "Ausgewählte Berechtigungen erteilen",
+    "description": "Verbinden Sie Gmail, Kalender, Meet und Kontakte und wählen Sie, worauf Nessie zugreifen darf.",
+    "localBlocks": "In Nessie gesperrte Berechtigungen bleiben nach der Google-Zustimmung gesperrt. Sie können sie unten einzeln freigeben.",
+    "title": "Google"
   }
 }
