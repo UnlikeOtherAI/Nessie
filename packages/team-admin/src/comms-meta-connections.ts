@@ -6,6 +6,7 @@ import {
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
+import { unbindCommsRoomAgents } from './comms-endpoint-room.js'
 import { CommsMetaConnectionError } from './comms-meta-connect.js'
 import { lockCommsMetaConnection } from './comms-meta-health.js'
 
@@ -55,7 +56,11 @@ const lockMetaEndpoint = async (
   return endpoint
 }
 
-const advanceEndpointFences = (tx: Prisma.TransactionClient, endpointId: string) =>
+/**
+ * Every conversation on the endpoint changes revision and send fence, so a
+ * reply admitted under the channel's previous settings is refused at dispatch.
+ */
+export const advanceCommsEndpointFences = (tx: Prisma.TransactionClient, endpointId: string) =>
   tx.commsConversation.updateMany({
     where: { streams: { some: { stream: { endpointId } } } },
     data: { sendFenceRevision: { increment: 1 }, revision: { increment: 1 } },
@@ -88,7 +93,7 @@ export const setCommsMetaEndpointReplies = async (
       ...(input.enabled ? { senderActivatedAt: now, senderActivatedByUserId: input.actorUserId } : {}),
     },
   })
-  await advanceEndpointFences(tx, endpoint.id)
+  await advanceCommsEndpointFences(tx, endpoint.id)
   await tx.commsActivity.create({ data: {
     organizationId: input.organizationId,
     endpointId: endpoint.id,
@@ -115,8 +120,15 @@ export const disconnectCommsMetaEndpoint = async (
     if (endpoint.metaPageConnection) await lockCommsMetaConnection(tx, endpoint.metaPageConnection.id)
     if (endpoint.status !== 'disconnected') {
       await tx.commsEndpoint.update({ where: { id: endpoint.id }, data: { status: 'disconnected' } })
+      // Its agents leave with it: their access rows and their place in the room.
+      const agents = await tx.commsEndpointAgentAccess.findMany({
+        where: { endpointId: endpoint.id }, select: { agentId: true },
+      })
+      await unbindCommsRoomAgents(tx, {
+        roomChannelId: endpoint.roomChannelId, agentIds: agents.map((row) => row.agentId),
+      })
       await tx.commsEndpointAgentAccess.deleteMany({ where: { endpointId: endpoint.id } })
-      await advanceEndpointFences(tx, endpoint.id)
+      await advanceCommsEndpointFences(tx, endpoint.id)
       await tx.commsActivity.create({ data: {
         organizationId: input.organizationId,
         endpointId: endpoint.id,

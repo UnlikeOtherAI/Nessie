@@ -33,8 +33,8 @@ export type CommsMetaIntakeInput = {
   now?: Date
 }
 
-/** A conversation's topic when its first message has no text. */
-const ATTACHMENT_LABELS: Readonly<Record<CommsAttachmentKind, string>> = {
+/** What an attachment is called where its bytes are not shown: a topic, an agent's transcript. */
+export const COMMS_ATTACHMENT_LABELS: Readonly<Record<CommsAttachmentKind, string>> = {
   image: 'Photo',
   video: 'Video',
   audio: 'Voice message',
@@ -56,7 +56,7 @@ const topicOf = (provider: MetaProvider, event: MetaInboundEvent): string => {
   const line = event.text.split(/\r?\n/).map((part) => part.trim()).find((part) => part.length > 0)
   if (line) return [...line].slice(0, TOPIC_LIMIT).join('')
   const attachment = event.attachments[0]
-  if (attachment) return ATTACHMENT_LABELS[attachment]
+  if (attachment) return COMMS_ATTACHMENT_LABELS[attachment]
   return provider === 'facebook' ? 'Facebook conversation' : 'Instagram conversation'
 }
 
