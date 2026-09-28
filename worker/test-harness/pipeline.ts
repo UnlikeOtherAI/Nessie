@@ -291,6 +291,9 @@ export const cleanupScope = async (
   await prisma.tokenLedgerEvent.deleteMany({
     where: { organizationId: scope.organizationId },
   })
+  // A job can enlist agents from the same organization with restrictive FKs.
+  // Delete it before the organization cascade reaches those agent rows.
+  await prisma.outcomeJob.deleteMany({ where: { organizationId: scope.organizationId } })
   try {
     await prisma.organization.delete({ where: { id: scope.organizationId } })
   } catch (error) {
