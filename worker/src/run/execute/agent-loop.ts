@@ -37,7 +37,9 @@ import { createToolImageInference } from './tool-image-inference.js'
 import type { RunInference } from './run-inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
-import { claimPreparedCardCall, preparedLoopInput, recordPreparedCardOutcome } from './prepared-card-call.js'
+import {
+  claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
+} from './prepared-card-call.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
 
@@ -368,9 +370,7 @@ export const runExecutionAgentLoop = async (
   const mainDispatch = createCatalogDispatch({ authorize: authorizeMainTool, catalog,
     canonical: localPrograms.canonical, dispatchArgs: localPrograms.dispatchArgs,
     executeAuthorized: executeAuthorizedTool, normalizeToolName,
-    isPreparedCall: (name, args, callId) => prepared?.call.toolCallId === callId
-      && prepared.call.toolName === name
-      && JSON.stringify(prepared.call.arguments) === JSON.stringify(args),
+    isPreparedCall: (name, args, callId) => isClaimedPreparedCall(prepared, name, args, callId),
   })
 
   // Durable tool idempotency (invariant 4 / plan 3.2): a side-effecting call is

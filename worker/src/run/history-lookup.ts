@@ -194,6 +194,6 @@ export const runHistoryLookup = async (
       ? finalText
       : `${HISTORY_LOOKUP_TOOL_ID} exhausted its budget (${loopResult.exhaustedBudget ?? 'unknown'}) `
         + 'without an answer. Read the history yourself with message_history.',
-    success: !loopResult.exhaustedBudget && finalText.length > 0,
+    success: !loopResult.cancelled && !loopResult.exhaustedBudget && finalText.length > 0,
   }
 }
