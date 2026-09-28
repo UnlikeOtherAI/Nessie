@@ -192,6 +192,7 @@ test('startOAuth dynamic mode discovers, registers a client, and builds a PKCE a
   assert.equal(record?.mode, 'dynamic')
   assert.equal(record?.clientId, 'dyn-client-1')
   assert.equal(record?.tokenEndpoint, `${AS}/token`)
+  assert.equal(record?.transportUrl, SERVER)
   assert.ok((record?.codeVerifier ?? '').length >= 43)
 })
 
@@ -278,6 +279,7 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
     clientId: 'dyn-client-1',
     tokenEndpoint: `${AS}/token`,
     resource: SERVER,
+    transportUrl: SERVER,
   })
 
   let exchanged: Record<string, unknown> = {}
@@ -306,6 +308,33 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
   assert.equal(capture.instanceUpdates.length, 1)
   assert.equal(capture.overrideUpserts.length, 0)
   assert.equal(refs.length, 1)
+})
+
+test('callback refuses an OAuth flow started for a previous MCP endpoint before token exchange', async () => {
+  const { prisma, capture } = makePrisma({})
+  const store = createInMemoryStateStore()
+  await store.put('old-endpoint-state', {
+    instanceId: 'instance-1', organizationId: ORG, actorId: USER,
+    expiresAt: Date.now() + 60_000, mode: 'dynamic',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    codeVerifier: 'verifier', clientId: 'old-client',
+    tokenEndpoint: 'https://old-crm.example/token',
+    resource: 'https://old-crm.example/mcp',
+    transportUrl: 'https://old-crm.example/mcp',
+  })
+  let exchanged = false
+  await assert.rejects(
+    completeOAuth({
+      prisma, store, secretStore: secretStore([]),
+      tokenExchange: async () => { exchanged = true; return { accessToken: 'old-token' } },
+      state: 'old-endpoint-state', code: 'code',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    }),
+    (error: unknown) => error instanceof McpOAuthError
+      && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+  )
+  assert.equal(exchanged, false)
+  assert.equal(capture.instanceUpdates.length, 0)
 })
 
 test('completeOAuth stores a per-user override for shared instances', async () => {
