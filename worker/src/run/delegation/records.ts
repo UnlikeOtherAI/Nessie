@@ -13,17 +13,14 @@ export const TERMINAL_DELEGATION_STATES = ['completed', 'failed', 'cancelled']
 export const ACTIVE_DELEGATION_STATES = ['queued', 'working', 'awaiting_input']
 
 /** Only the authorization viewer changes; execution retains its actual actor. */
-export const delegationViewerActor = async (
-  prisma: PrismaClient, actorContext: AuthorizedActionContext,
-): Promise<AuthorizedActionContext> => {
+export const delegationViewerActor = (
+  actorContext: AuthorizedActionContext,
+): AuthorizedActionContext => {
   const userId = effectiveUserIdOfActor(actorContext)
   if (!userId) throw new Error('A saved specialist assignment requires an authorized requesting person.')
-  const member = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: actorContext.tenant.organizationId, userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  if (!member || member.deactivatedAt) throw new Error('The requesting person no longer has active access.')
-  return { ...actorContext, actor: { ...actorContext.actor, actorType: 'user', actorId: userId, roles: [member.role] } }
+  // The shared gate resolves this subject's live UOA/local entitlements next;
+  // a queued role claim grants nothing and is deliberately not reconstructed.
+  return { ...actorContext, actor: { ...actorContext.actor, actorType: 'user', actorId: userId, roles: [] } }
 }
 
 /** All fan-out, result settlement and return claims share one durable job lock. */
@@ -38,7 +35,9 @@ export type DelegationLineage = {
 
 export const delegationLineage = (record: AgentDelegation, result = false): DelegationLineage => ({
   basis: BasisScopeSchema.array().parse(result ? record.resultDisclosureBasis : record.briefDisclosureBasis),
-  privateSources: PrivateConversationSourceSchema.array().parse(result ? record.resultPrivateSources : record.briefPrivateSources),
+  privateSources: PrivateConversationSourceSchema.array().parse(
+    result ? record.resultPrivateSources : record.briefPrivateSources,
+  ),
 })
 
 /** Hidden instructions still retain the full, unsubtracted source union. */
@@ -72,14 +71,14 @@ export const createDelegationMessage = async (
 export const delegationActor = (
   source: AuthorizedActionContext,
   input: {
-    agentId: string; channelId: string; organizationId: string; projectId: string;
-    teamId: string; taskId?: string; threadId: string
+    agentId: string; channelId: string; organizationId: string; projectId?: string | null;
+    teamId?: string | null; taskId?: string; threadId: string
   },
 ): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
   actor: source.actor,
   tenant: {
-    organizationId: input.organizationId, projectId: input.projectId,
-    teamId: input.teamId, channelId: input.channelId,
+    organizationId: input.organizationId, projectId: input.projectId ?? undefined,
+    teamId: input.teamId ?? undefined, channelId: input.channelId,
   },
   actionContext: {
     requestId: source.actionContext.requestId,
@@ -89,6 +88,7 @@ export const delegationActor = (
     effectiveUserId: source.actionContext.effectiveUserId
       ?? (source.actor.actorType === 'user' ? source.actor.actorId : undefined),
     uoaIdentity: source.actionContext.uoaIdentity,
+    agentCredentialId: source.actionContext.agentCredentialId,
   },
 })
 

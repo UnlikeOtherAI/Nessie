@@ -70,7 +70,9 @@ export const assertDelegationCapacity = async (
     >= MAX_ACTIVE_DELEGATIONS) throw new Error('Wait for an active assignment to finish before delegating again.')
   let runId: string | null = input.parentRunId
   while (runId) {
-    const run = await tx.run.findUnique({ where: { id: runId }, select: { agentId: true, delegationInvocationId: true } })
+    const run: { agentId: string; delegationInvocationId: string | null } | null = await tx.run.findUnique({
+      where: { id: runId }, select: { agentId: true, delegationInvocationId: true },
+    })
     if (!run) break
     if (run.agentId === input.targetAgentId) throw new Error('A delegation cannot call an agent already supervising this branch.')
     runId = records.find((record) => record.id === run.delegationInvocationId)?.parentRunId ?? null
