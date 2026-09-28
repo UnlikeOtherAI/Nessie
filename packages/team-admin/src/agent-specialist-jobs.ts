@@ -16,7 +16,11 @@ export const canReadTemporaryDelegationRun = async (
   agentId: string,
   runId: string,
 ): Promise<boolean> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
+  let viewer: Awaited<ReturnType<typeof resolveSpecialistViewer>>
+  try { viewer = await resolveSpecialistViewer(prisma, context) } catch (error) {
+    if (error instanceof AgentSpecialistError) return false
+    throw error
+  }
   const run = await prisma.run.findFirst({
     where: {
       id: runId, agentId,

@@ -147,6 +147,7 @@ dbTest('dispatch rechecks revocation, ownership and the enlisting person’s liv
       data: { deactivatedAt: new Date() },
     })
     await assert.rejects(assertAgentSpecialistInvocation(prisma, input), { code: 'SPECIALIST_ACCESS_DENIED' })
+    assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), f.librarian.id, randomUUID()), false)
   })
 })
 
