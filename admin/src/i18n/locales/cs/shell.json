@@ -311,5 +311,8 @@
       "usage": "Využití",
       "security": "Zabezpečení"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu v nabídce účtu."
   }
 }

@@ -468,6 +468,15 @@ same family, the failure the section above already avoids. A revoked,
 expired, rotated-away or unbindable session answers `200 { teams: [] }`, the
 same as no cookie, so anonymous traffic produces no errors.
 
+**Every sign-in the browser holds counts.** A browser signed into several
+accounts keeps one refresh cookie per sign-in
+(docs/deployment-modes-and-auth-spec/authentication.md → "Multiple signed-in
+accounts"), and the landing lists the teams of all of them: a team two of the
+accounts share is listed once, and each account's current team comes first.
+The reader is the one the app's account switcher uses
+(`services/signed-in-scope.ts`), so the two cannot disagree about what a
+sign-in reaches.
+
 **The list is the one `/api/auth/me` serves.** Under UOA it is
 `loadUoaTeamDirectory` — the bounded in-memory directory, freshness read and
 cold-cache fallback — so nothing new is stored. Each entry links to the team's

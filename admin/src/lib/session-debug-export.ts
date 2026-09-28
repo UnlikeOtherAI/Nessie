@@ -1,6 +1,6 @@
 import type { MeResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
-import { loadStoredToken } from './storage'
+import { loadStoredAccountSlot, loadStoredToken } from './storage'
 
 // Decode the payload segment of a JWT without verifying it — purely so the
 // claims (org / project / team / exp) are visible in the dump alongside the
@@ -58,7 +58,10 @@ export const buildSessionDebugDump = (me: MeResponse | null): string => {
       accessToken: token,
       accessTokenDecoded: decodeJwtPayload(token),
       refreshToken:
-        '(httpOnly cookie "nessie_refresh" — not readable by JavaScript by design)',
+        '(httpOnly cookie "nessie_refresh", or "nessie_refresh_<accountSlot>" for a sign-in with a slot'
+        + ' — not readable by JavaScript by design)',
+      // Which of this device's sign-ins the token is; null is the original cookie.
+      accountSlot: loadStoredAccountSlot(),
     },
     session: me?.session ?? null,
     context: me?.context ?? null,

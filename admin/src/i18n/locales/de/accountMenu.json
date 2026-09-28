@@ -52,5 +52,15 @@
     "unreadNewsArticles": "{{count}} ungelesene Neuigkeiten",
     "alerts": "Meldungen",
     "unreadAlerts": "{{count}} ungelesene Meldungen"
+  },
+  "accounts": {
+    "add": "Weiteres Konto hinzufügen",
+    "addLimit": "Melden Sie sich auf diesem Gerät von einem Konto ab, um ein weiteres hinzuzufügen.",
+    "addFailedTitle": "Anmeldung konnte nicht geöffnet werden",
+    "addFailedBody": "Es wurde nichts geändert. Bitte das Konto erneut hinzufügen.",
+    "switchTo": "Zu {{email}} wechseln",
+    "switchFailedTitle": "Konto konnte nicht gewechselt werden",
+    "switchFailedBody": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Mit + erneut hinzufügen.",
+    "signOutOf": "{{email}} abmelden"
   }
 }

@@ -269,7 +269,7 @@ Claims:
 - the access JWT is **short-lived**: default 30 minutes, configurable via `NESSIE_AUTH_TOKEN_TTL`
 - issued by `POST /api/auth/session` (login), `POST /api/auth/bootstrap` (first user), `GET /api/auth/dev-login`, `POST /api/auth/switch-context`, `POST /api/auth/uoa/team`, and `POST /api/auth/refresh`
 - sent by the client as `Authorization: Bearer <token>` header on every request
-- alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
+- alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
 - app startup and API 401 recovery use one in-process single-flight coordinator,
   because a rotating refresh cookie may be consumed only once. Authenticated
   data queries mount only after session restoration completes
@@ -452,6 +452,82 @@ Claims:
   remaining live row, and erase encrypted UOA state once either the upstream
   credential or current local token has expired
 - cookie attributes: `HttpOnly`, `SameSite=None; Secure` in hosted/self-hosted (admin and API are different subdomains), `SameSite=Lax` over http in local (same origin via the Vite proxy)
+
+#### Multiple signed-in accounts
+
+One browser can hold several Nessie sign-ins at once — a personal and a work
+account — and switch between them without signing in again. The avatar menu
+lists them with a "+" that adds another, and the team switcher lists every
+signed-in account's teams in one list.
+
+- **One refresh cookie per sign-in.** Every sign-in the admin makes (the login
+  screen, "Add another account", bootstrap, dev login) mints a fresh random
+  *slot* — 16 lowercase hex characters (`AccountSlotSchema`) — and its refresh
+  family lives in `nessie_refresh_<slot>`, with the same attributes and
+  `/api/auth` path as `nessie_refresh`. A cookie-bearing auth request names its
+  sign-in with the `x-nessie-account-slot` header; without it the request is
+  about the original `nessie_refresh`, so older clients and every session from
+  before slots are unchanged. `api/src/lib/refresh-cookie.ts` is the only
+  reader and writer of these names, so login, refresh, team switching and
+  logout all honour the header without a line of their own. A malformed header
+  is refused with `400 INVALID_ACCOUNT_SLOT` before any route runs.
+- **A slot may be cleared; the original cookie may not.** A slot is minted for
+  one sign-in and never again, so the server can clear it without any risk of
+  erasing a newer login: `DELETE /api/auth/session` clears a named slot once
+  that slot's own session is revoked, and `GET /api/auth/accounts` clears a
+  named slot whose whole family has ended (a slot presenting a just-rotated
+  predecessor of a live family is neither listed nor cleared). The two routes
+  that put a new family into an existing slot — team-switch reauthorization and
+  a local context switch — leave the previous family live, so a clear keyed on
+  a dead family never reaches its replacement. The original cookie keeps its
+  rule: logout never clears it.
+- **`GET /api/auth/accounts`** lists the accounts the presented cookies prove,
+  read without rotating any (`services/signed-in-accounts.ts` over
+  `services/signed-in-scope.ts`, which the public landing reads too): per
+  sign-in its slot, the profile mirror (`id`, `email`, `displayName`,
+  `avatarUrl`), its provider, the team a refresh of it lands on, and the teams
+  it reaches — UOA's directory for an SSO session, the local membership tree
+  otherwise. It is public because the cookies are the proof, and a present
+  Origin must be one the deployment serves. Nothing new is stored anywhere:
+  identity stays UOA's, the directory is the bounded cache `GET /api/auth/me`
+  reads, and a browser shows at most `MAX_SIGNED_IN_ACCOUNTS` (6) sign-ins.
+- **Switching** is `POST /api/auth/refresh` naming the target slot, queued
+  through the one session coordinator like every other session change. The
+  applied payload carries its slot, which becomes the tab's current one and is
+  stored beside — and bound to — the bearer (`nessie.admin.account-slot`), so
+  another tab's later token never reloads against this tab's slot. A signed-out
+  tab keeps its ended sign-in's slot, so a reload retries that sign-in and
+  stops rather than waking the original cookie as whoever it holds. A slot that
+  has ended answers `401` and is cleared; the current account is untouched.
+- **Adding an account** is the ordinary PKCE flow with `prompt=select_account`
+  on `GET /api/auth/providers/:providerId/authorize`. UOA forwards it from its
+  hosted `GET /auth` to Google, which then shows its account chooser instead of
+  silently reusing the Google account the browser is signed into; an OIDC
+  provider receives the standard value as-is. The pending intent carries
+  `addAccount` (never beside a `targetTeam`), and its callback signs the new
+  account in beside the current one. A cancelled or failed add leaves the
+  current account where it was; a completed one opens at `/channels`. When the
+  chooser picks an account that is already here, only the newest sign-in is
+  kept: the older named slot is revoked and cleared.
+- **Signing out** of one of several accounts continues as the next one. Its
+  push registrations are removed with its own bearer while it still has one,
+  the next account is applied like any switch, and only then is the ended
+  session revoked, by its own bearer in its own slot. Alone, it is the terminal
+  logout above. Either way the slot is first marked signed out on this device
+  (`nessie.admin.signed-out-slots`): a revocation that never lands — offline, a
+  dropped response — would otherwise bring the account back as a one-click row,
+  so a marked slot is hidden from every list, a marked named slot the server
+  still lists is revoked again on the next read, and the mark is dropped once
+  the server stops listing it.
+- **The sign-in screen** offers the accounts still signed in on this device
+  ("Continue as …") when the current one has ended, and
+  `/login?intent=add-account` adds an account where "+" cannot open a single
+  SSO provider directly — several providers, or a local install's passwords.
+- **Only the current account is live.** Realtime, notifications and push follow
+  it: the web push service worker renders pushes only for the active user, and
+  the native shell re-registers its device for the account it switched to. A
+  team host (`<team>.<org>.<base>`) switches teams within the current account;
+  opening another account's team host does not switch accounts yet.
 
 #### Active project/team
 

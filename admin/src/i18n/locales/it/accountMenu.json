@@ -52,5 +52,15 @@
     "unreadNewsArticles": "{{count}} novità non lette",
     "alerts": "Avvisi",
     "unreadAlerts": "{{count}} avvisi non letti"
+  },
+  "accounts": {
+    "add": "Aggiungi un altro account",
+    "addLimit": "Esci da un account su questo dispositivo per aggiungerne un altro.",
+    "addFailedTitle": "Impossibile aprire l’accesso",
+    "addFailedBody": "Non è stato modificato nulla. Prova di nuovo ad aggiungere l’account.",
+    "switchTo": "Passa a {{email}}",
+    "switchFailedTitle": "Impossibile cambiare account",
+    "switchFailedBody": "{{email}} non è più connesso su questo dispositivo. Aggiungilo di nuovo con +.",
+    "signOutOf": "Esci da {{email}}"
   }
 }

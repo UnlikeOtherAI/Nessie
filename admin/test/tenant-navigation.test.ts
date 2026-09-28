@@ -196,13 +196,15 @@ test('every in-app switch lands through the one hook', () => {
     assert.doesNotMatch(source, /navigate\('\/channels'/, path)
   }
 
-  // The switcher keeps a router navigation for local sessions, which have no
-  // tenant address and cannot be on a tenant host. Both of its UOA arrivals —
-  // the ordinary switch and the one recovery that finds the switch already
-  // landed — go through the hook.
-  const switcher = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
-  assert.match(switcher, /useTeamSwitchNavigation\(\)/)
-  assert.equal(switcher.match(/await landInTeam\(team\.teamId\)/g)?.length, 2)
+  // The switcher's selection (useTeamSelect) keeps a router navigation for
+  // local sessions, which have no tenant address and cannot be on a tenant
+  // host. Every UOA arrival — the ordinary switch, the one recovery that finds
+  // the switch already landed, and a switch to another signed-in account that
+  // is already on the team — goes through its one `land`, and `land` is the hook.
+  const select = readSource('../src/layouts/admin-shell/useTeamSelect.ts')
+  assert.match(select, /useTeamSwitchNavigation\(\)/)
+  assert.equal(select.match(/await landInTeam\(team\.teamId\)/g)?.length, 1)
+  assert.equal(select.match(/await land\(team\)/g)?.length, 3)
 })
 
 test('OrgPortal leaves the portal host through the shared policy', () => {
