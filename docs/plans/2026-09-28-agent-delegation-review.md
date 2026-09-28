@@ -4,6 +4,7 @@ Date: 2026-09-28. Reviewed revision: `39d494fa78fe30e8aaf8bdb7c98621b61abad487`.
 
 Status: implementation follows this original review. The current contract is
 the [specialist-team standard](../standards/specialist-teams.md), with the
+[runtime verification procedure](../testing/specialist-team-delegation.md) and
 [diagram verification procedure](../testing/specialist-team-diagrams.md).
 The audit below describes the reviewed revision, before implementation; its
 source references and line numbers are historical. Three independent reviews
