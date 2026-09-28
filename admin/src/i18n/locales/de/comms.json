@@ -1,0 +1,115 @@
+{
+  "navigation": {
+    "section": "Kommunikation",
+    "inbox": "Posteingang",
+    "mailboxes": "Postfächer",
+    "settings": "Einstellungen"
+  },
+  "accounts": {
+    "title": "Kanäle",
+    "loading": "Kanäle werden geladen…",
+    "error": "Kanäle konnten nicht geladen werden.",
+    "empty": "Keine gemeinsamen Kanäle verbunden.",
+    "addMailbox": "Gemeinsames Postfach hinzufügen",
+    "chooseMailbox": "Postfach auswählen",
+    "enroll": "Postfach hinzufügen",
+    "enrollError": "Postfach konnte nicht hinzugefügt werden.",
+    "select": "Kanal auswählen",
+    "access": "Personen mit Zugriff",
+    "grantsError": "Zugriff konnte nicht geladen werden.",
+    "grantsLoading": "Zugriff wird geladen…",
+    "roles": {
+      "responder": "Antwortberechtigt",
+      "manager": "Verwalter"
+    },
+    "remove": "Entfernen",
+    "addPerson": "Person auswählen",
+    "grantRole": "Rolle",
+    "addAccess": "Zugriff hinzufügen",
+    "morePeople": "Weitere Personen",
+    "monitor": "Posteingangsverantwortliche",
+    "chooseMonitor": "Verantwortliche Person auswählen",
+    "changeError": "Änderung konnte nicht gespeichert werden.",
+    "activateTitle": "Senden über Nessie starten",
+    "activateHelp": "Bestätigen Sie, wann das vorherige Sendesystem gestoppt wurde, und dokumentieren Sie die Übergabe. Nessie prüft vor der Aktivierung das Konto.",
+    "priorSenderStopped": "Vorheriger Sender gestoppt am",
+    "handoverReference": "Übergabereferenz",
+    "activate": "Senden aktivieren",
+    "activateError": "Senden konnte nicht aktiviert werden. Prüfen Sie Konto, Verantwortliche und Übergabe.",
+    "historyIncomplete": "Die Synchronisierung des Verlaufs läuft noch.",
+    "status": {
+      "active": "Aktiv",
+      "read_only": "Schreibgeschützt",
+      "disconnected": "Getrennt"
+    },
+    "roleFor": "Rolle für {{name}}"
+  },
+  "sync": {
+    "action": "Synchronisieren",
+    "running": "Synchronisierung…",
+    "error": "Dieses Konto konnte nicht synchronisiert werden."
+  },
+  "views": {
+    "label": "Posteingang",
+    "mine": "Meine",
+    "unassigned": "Nicht zugewiesen",
+    "all": "Alle"
+  },
+  "search": {
+    "label": "Suchen",
+    "placeholder": "Konversationen suchen",
+    "action": "Suchen"
+  },
+  "filters": {
+    "state": "Status",
+    "endpoint": "Konto",
+    "allStates": "Alle Status",
+    "allAccounts": "Alle Konten"
+  },
+  "states": {
+    "needs_reply": "Antwort erforderlich",
+    "waiting_on_customer": "Warten auf Kunden",
+    "snoozed": "Zurückgestellt",
+    "resolved": "Gelöst",
+    "closed_inactivity": "Wegen Inaktivität geschlossen",
+    "needs_routing": "Zuordnung erforderlich"
+  },
+  "queue": {
+    "empty": "Keine Konversationen für diese Ansicht.",
+    "error": "Konversationen konnten nicht geladen werden.",
+    "loading": "Konversationen werden geladen…",
+    "more": "Weitere Unterhaltungen",
+    "unknownCustomer": "Unbekannter Kunde",
+    "accountUnavailable": "Konto nicht verfügbar",
+    "selectConversation": "Konversation auswählen"
+  },
+  "reader": {
+    "title": "Konversation",
+    "error": "Konversation konnte nicht geladen werden.",
+    "loading": "Konversation wird geladen…",
+    "claim": "Übernehmen",
+    "assignee": "Zugewiesen an",
+    "unassigned": "Nicht zugewiesen",
+    "state": "Status",
+    "actionError": "Die Änderung konnte nicht gespeichert werden. Bitte aktualisieren und erneut versuchen.",
+    "noMessages": "Noch keine Nachrichten.",
+    "internalNote": "Interne Notiz",
+    "notePrivate": "Nur für Ihr Team sichtbar",
+    "notePlaceholder": "Notiz für das Team schreiben",
+    "addNote": "Notiz hinzufügen",
+    "resolve": "Lösen"
+  },
+  "messages": {
+    "inbound": "Kunde",
+    "outbound": "Antwort",
+    "note": "Interne Notiz",
+    "unknownAuthor": "Unbekannter Absender"
+  },
+  "delivery": {
+    "pending": "Ausstehend",
+    "dispatching": "Wird gesendet",
+    "sent": "Gesendet",
+    "delivery_unknown": "Zustellung unbestätigt",
+    "failed": "Fehlgeschlagen"
+  }
+}

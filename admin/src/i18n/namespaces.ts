@@ -3,7 +3,7 @@ export const translationNamespaces = [
   'accountMenu', 'shell', 'projects', 'settings', 'nativeShell', 'common', 'feedback', 'inbox',
   'auth', 'search', 'knowledgeFinder', 'knowledgeContent', 'spreadsheet',
   'channels', 'agentConversations', 'agents', 'agentPage', 'opsBudget', 'operations', 'billing', 'triggers',
-  'mailConnections', 'workflows', 'taskSets', 'apps', 'browserCloud', 'announcements',
+  'mailConnections', 'comms', 'workflows', 'taskSets', 'apps', 'browserCloud', 'announcements',
   'workflowTools', 'settingsConnections', 'deepWater', 'dashboards', 'executors',
   'statusSentences', 'specialistTeams',
 ] as const

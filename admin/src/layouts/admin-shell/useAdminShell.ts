@@ -74,6 +74,7 @@ export const useAdminShell = () => {
   const canManageOrganization = organization.data?.administration.status === 'allowed';
   const isSettingsRoute = matchesSettingsRoute(location.pathname);
   const isKnowledgeRoute = location.pathname.startsWith('/knowledge-base');
+  const isCommsRoute = location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail');
   const isProjectsRoute = location.pathname.startsWith('/projects');
   const isFeedbackRoute = location.pathname.startsWith('/feedback');
   const isAdminRoute = matchesAdminRoute(location.pathname);
@@ -443,6 +444,7 @@ export const useAdminShell = () => {
     isSettingsRoute,
     isFeedbackRoute,
     isKnowledgeRoute,
+    isCommsRoute,
     isProjectsRoute,
     isOwner,
     isAdmin,

@@ -22,6 +22,7 @@ import { AttentionDisplayManager } from '../bridges/AttentionDisplayManager';
 import { ToastProvider } from '../providers/ToastProvider';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { AdminSidebarNav } from './admin-shell/AdminSidebarNav';
+import { CommsSidebarNav } from './admin-shell/CommsSidebarNav';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
@@ -268,6 +269,8 @@ const AuthenticatedAdminShellLayout = () => {
   // names travel to the native shell, which knows no sixth.
   const sidebarSection: SidebarSection = shell.isKnowledgeRoute
     ? 'knowledge'
+    : shell.isCommsRoute
+      ? 'comms'
     : shell.isProjectsRoute
       ? 'projects'
       : shell.isAdminRoute || shell.isSettingsRoute
@@ -283,6 +286,8 @@ const AuthenticatedAdminShellLayout = () => {
     // root of the Documents Finder, and a navy picker in front of it was the
     // thing the redesign removed. Feedback is the other section with none.
     null
+  ) : shell.isCommsRoute ? (
+    <CommsSidebarNav />
   ) : shell.isProjectsRoute ? (
     <ProjectsSidebarNav
       onToggleStar={shell.toggleStar}
