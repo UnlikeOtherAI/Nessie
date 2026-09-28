@@ -150,8 +150,9 @@ export const unmergeContacts = async (
       }
     } catch (error) {
       if (!(error instanceof CustomerProviderError)) throw error
+      // The records stay merged in DeepCRM; so does the restored contact's link.
       outcome = { crmError: error.message }
-      recordLink = { status: 'not_restored', reason: 'crm_conflicts' }
+      recordLink = { status: 'not_restored', reason: 'crm_failed' }
     }
     current = await deps.prisma.commsContactMerge.update({ where: { id: merge.id }, data: outcome })
   }

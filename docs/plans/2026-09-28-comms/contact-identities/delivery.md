@@ -55,6 +55,17 @@ against the mock LLM, `NAME_SHORTLIST_MAX_DISTANCE` is calibrated and its
 value recorded with the fixture in `docs/standards/comms-contacts.md`, and the
 retired routes are gone from the route index.
 
+**As built:** wave 1 also edited, outside the list above and only as far as
+the change needed: the schemas package index (exports),
+`api/prisma/deploy-incompatible-migrations.json` (the dropped table),
+`api/src/register-api-routes.ts` (the comms route registration),
+`api/src/services/comms/customer-provider-resolution.ts` (DeepCRM's phone
+attribute), `api/src/routes/customer-comms-endpoints.ts` (a manual sync's
+origin, embedding model and HubSpot evidence), `api/src/routes/comms/overview.ts`
+(the Dashboard queue's contact names), `api/src/db/reconcile-cli.ts` (the
+post-migrate pass), `worker/scripts/contact-judge-eval.mjs` (the manual run)
+and, for the new required conversation fields, `admin/e2e/comms/fixtures.mjs`.
+
 ## 2. Wave 2 — admin
 
 Owns:

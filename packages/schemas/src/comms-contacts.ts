@@ -150,7 +150,7 @@ export type CommsContactEvidence = z.infer<typeof CommsContactEvidenceSchema>
 // worker/test/fixtures/contact-judge-names.json and recorded, with how it was
 // chosen, in docs/standards/comms-contacts.md.
 export const NAME_SHORTLIST_LIMIT = 5
-export const NAME_SHORTLIST_MAX_DISTANCE = 0.55
+export const NAME_SHORTLIST_MAX_DISTANCE = 0.6
 export const NAME_JUDGE_TEAM_HOURLY_LIMIT = 200
 export const CONTACT_JUDGE_PROMPT_VERSION = 'nessie.contact_identity_judge.v1'
 
@@ -263,15 +263,15 @@ export const CommsContactUnmergeResultSchema = z.object({
   /**
    * What happened to the restored contact's record link: `restored`, `none`
    * when it had none, or `not_restored` with the reason — the survivor's link
-   * changed since, HubSpot merged the records (irreversible), or DeepCRM
-   * reported conflicts and kept them merged.
+   * changed since, HubSpot merged the records (irreversible), DeepCRM reported
+   * conflicts and kept them merged, or DeepCRM could not be asked.
    */
   recordLink: z.discriminatedUnion('status', [
     z.object({ status: z.literal('restored') }).strict(),
     z.object({ status: z.literal('none') }).strict(),
     z.object({
       status: z.literal('not_restored'),
-      reason: z.enum(['survivor_link_changed', 'hubspot_merged', 'crm_conflicts']),
+      reason: z.enum(['survivor_link_changed', 'hubspot_merged', 'crm_conflicts', 'crm_failed']),
     }).strict(),
   ]),
 }).strict()
