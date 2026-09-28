@@ -57,7 +57,9 @@ export const cancelAgentDelegations = async (
   // continuation already admitted between result delivery and this request.
   if (run && !run.delegationInvocationId) {
     const coordinators = await tx.run.findMany({
-      where: { OR: [{ id: roots[0] }, { delegationRootRunId: roots[0] }], agent: { organizationId: input.organizationId } },
+      where: {
+        OR: [{ id: roots[0] }, { delegationRootRunId: roots[0] }], agent: { organizationId: input.organizationId },
+      },
       select: { id: true },
     })
     coordinators.forEach((row) => runIds.add(row.id))

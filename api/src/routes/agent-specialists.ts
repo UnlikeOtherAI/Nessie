@@ -12,7 +12,9 @@ import type { RouteDeps } from './types.js'
 
 const RootParams = z.object({ agentId: z.string().uuid() }).strict()
 const EdgeParams = RootParams.extend({ specialistId: z.string().uuid() })
-const GraphQuery = z.object({ revision: z.string().uuid().optional(), rootRunId: z.string().uuid().optional() }).strict()
+const GraphQuery = z.object({
+  revision: z.string().uuid().optional(), rootRunId: z.string().uuid().optional(),
+}).strict()
 const sendSpecialistError = (reply: FastifyReply, error: unknown) => {
   if (!(error instanceof AgentSpecialistError)) throw error
   return sendApiError(reply, error.statusCode, error.code, error.message)
