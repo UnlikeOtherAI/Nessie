@@ -44,7 +44,7 @@ let revoked = false
 const at = '2026-09-28T09:00:00.000Z'
 const outcomeJob: OutcomeJobRecord = {
   id: id(91), organizationId: id(92), requesterUserId: id(93), originThreadId: id(94),
-  rootRunId: id(50), leadAgentId: id(1), title: 'Prepare an evidence brief',
+  rootRunId: id(90), leadAgentId: id(1), title: 'Prepare an evidence brief',
   outcome: 'An editable report with cited findings.', status: 'needs_access',
   setup: { id: id(71), revision: 1, status: 'approved', approvedByUserId: id(93),
     approvedAt: at, createdAt: at,
@@ -54,15 +54,18 @@ const outcomeJob: OutcomeJobRecord = {
       members: [{ coordinatorAgentId: id(1), specialistAgentId: id(2), purpose: 'Find evidence', lifetime: 'borrowed',
         routingProfileId: id(70), routingProfileRevisionId: id(72) }] } },
   accessBlocks: [
-    { id: id(80), agentId: id(2), operation: 'Read evidence', resourceRef: 'Knowledge space', status: 'waiting',
+    { id: id(80), agentId: id(2), operation: 'Read evidence', resourceRef: 'Knowledge space',
+      resourceKind: 'connector_tool', resourceId: 'knowledge-space', status: 'waiting',
       setupHref: '/settings/connections', createdAt: at },
-    { id: id(81), agentId: id(2), operation: 'Old blocker', resourceRef: 'Resolved source', status: 'resolved',
+    { id: id(81), agentId: id(2), operation: 'Old blocker', resourceRef: 'Resolved source',
+      resourceKind: 'connector_tool', resourceId: 'old-source', status: 'resolved',
       createdAt: at, resolvedAt: at },
   ],
   artifacts: [{ id: id(82), kind: 'document', resourceId: id(83), href: '/knowledge/document',
     summary: 'Evidence brief', verifiedAt: at, createdAt: at }],
   profileDetails: [{ profileId: id(70), revisionId: id(72), label: 'Quick discovery', guidance: 'Inspect and cite.',
     intendedUses: 'Research', limitations: 'No image input', provider: 'configured-provider', model: 'economical-model' }],
+  teamHref: `/admin/agents/${id(1)}?tab=sub-agents&job=${id(90)}`,
   canFinish: false, canSaveTeam: false, canStop: true, createdAt: at, updatedAt: at,
 }
 const project = (value: AgentSpecialistGraph) => !revoked ? value : {
@@ -81,8 +84,13 @@ const client = {
   get: async (path: string) => {
     if (path === '/api/inference/routing-profiles') return []
     if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
-    if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current, rootRunId: id(50) })
-    if (path === `/api/outcome-jobs?rootRunId=${id(50)}`) return [structuredClone(outcomeJob)]
+    if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
+      rootRunId: id(90), canEdit: false,
+      nodes: current.nodes.map((agent) => ({ ...agent, canEdit: false })),
+      edges: current.edges.map((relation) => ({ ...relation, canEdit: false, canRemove: false })),
+      jobs: [{ rootRunId: id(90), createdAt: at, status: outcomeJob.status }],
+    })
+    if (path === `/api/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
     if (path === `/api/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
     if (path.startsWith('/api/agent-cards/')) return structuredClone(operatingCard)
     if (path.endsWith('/tools')) {
@@ -109,6 +117,10 @@ const client = {
     return project(current)
   },
   post: async (path: string, body: { actionKey: string }) => {
+    if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
+      outcomeJob.accessBlocks[0]!.status = 'resolved'
+      return { status: 'resolved' }
+    }
     if (path.startsWith('/api/agent-cards/')) {
       document.getElementById('card-responses')!.textContent = '1'
       return respondToOperatingCard(body.actionKey)

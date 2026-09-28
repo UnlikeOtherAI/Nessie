@@ -26,7 +26,8 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   })
   const query = useSpecialistTeam(agentId, rootRunId ? { rootRunId } : undefined, !jobOnly)
   const outcomeQuery = useOutcomeJobForRun(rootRunId)
-  const outcomeJobId = outcomeQuery.data?.[0]?.id ?? null
+  const selectedOutcome = outcomeQuery.data?.[0]
+  const outcomeJobId = selectedOutcome?.id ?? null
   const jobGraph = useOutcomeJobGraph(outcomeJobId)
   const displayedQuery = outcomeJobId ? jobGraph : query
   const [editing, setEditing] = useState<AgentSpecialistEdge | 'new' | null>(null)
@@ -57,7 +58,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                     {graph.jobs.map((job) => (
                       <option key={job.rootRunId} value={job.rootRunId}>
                         {new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
-                          .format(new Date(job.createdAt))} — {runStatusSentence(job.status).sentence}
+                          .format(new Date(job.createdAt))} — {selectedOutcome && job.rootRunId === rootRunId
+                          ? t(`outcome.status.${selectedOutcome.status}`)
+                          : runStatusSentence(job.status).sentence}
                       </option>
                     ))}
                   </select>
