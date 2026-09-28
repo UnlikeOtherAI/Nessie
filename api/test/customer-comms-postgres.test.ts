@@ -138,6 +138,12 @@ databaseTest('team entitlement grants read, responder grant is required for work
     await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
     assert.equal((await loadCommsConversationAccess(
       prisma, actor(organizationId, memberId), conversationId,
+    ))?.permissions.canReply, false, 'a responder must claim the conversation first')
+    await prisma.commsConversation.update({
+      where: { id: conversationId }, data: { assignedUserId: memberId },
+    })
+    assert.equal((await loadCommsConversationAccess(
+      prisma, actor(organizationId, memberId), conversationId,
     ))?.permissions.canReply, true)
     await prisma.teamMember.delete({
       where: { teamId_userId: { teamId: fixture.teamId, userId: memberId } },
@@ -150,7 +156,10 @@ databaseTest('team entitlement grants read, responder grant is required for work
 
 databaseTest('enrolled mail rejects legacy send and stale stream fences before SMTP', async () => {
   await withFixture(async (fixture) => {
-    const { prisma, organizationId, memberId, mailboxId, endpointId, streamId, conversationId } = fixture
+    const {
+      prisma, organizationId, memberId, outsiderId, mailboxId,
+      endpointId, streamId, conversationId,
+    } = fixture
     const mail = {
       idempotencyKey: randomUUID(),
       to: ['customer@example.test'],
@@ -178,9 +187,38 @@ databaseTest('enrolled mail rejects legacy send and stale stream fences before S
     await assert.rejects(
       sendConnectedMailboxMail(
         prisma, { organizationId, userId: memberId }, mailboxId, mail, deps,
-        { conversationId, streamId, sendFenceRevision: 1 },
+        { conversationId, streamId, sendFenceRevision: 1,
+          authorizeCurrentActor: async () => true },
       ),
       (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
+    )
+    await prisma.commsConversation.update({
+      where: { id: conversationId },
+      data: { sendFenceRevision: 1, assignedUserId: memberId },
+    })
+    await assert.rejects(
+      sendConnectedMailboxMail(
+        prisma, { organizationId, userId: memberId }, mailboxId, mail, deps,
+        { conversationId, streamId, sendFenceRevision: 1,
+          authorizeCurrentActor: async () => true },
+      ),
+      (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
+      'a stream claim without a live responder grant cannot reach SMTP',
+    )
+    await prisma.commsEndpointGrant.create({ data: {
+      endpointId, userId: memberId, role: 'responder', grantedByUserId: memberId,
+    } })
+    await prisma.commsConversation.update({
+      where: { id: conversationId }, data: { assignedUserId: outsiderId },
+    })
+    await assert.rejects(
+      sendConnectedMailboxMail(
+        prisma, { organizationId, userId: memberId }, mailboxId, mail, deps,
+        { conversationId, streamId, sendFenceRevision: 1,
+          authorizeCurrentActor: async () => true },
+      ),
+      (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
+      'a granted responder cannot bypass another person’s assignment',
     )
     assert.equal(await prisma.mailboxSendAction.count({
       where: { connectionId: mailboxId },
@@ -257,5 +295,67 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
     assert.equal(await prisma.commsMessage.count({
       where: { conversationId: fixture.conversationId },
     }), 2, 'replaying the same provider message cannot duplicate it')
+  })
+})
+
+databaseTest('provider replay reconciles an uncertain reply without a second send', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, endpointId, streamId, conversationId, organizationId, memberId } = fixture
+    const mailbox = await prisma.mailboxConnection.findUniqueOrThrow({
+      where: { id: fixture.mailboxId }, select: { address: true },
+    })
+    const inbound = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Please help',
+      providerMessageId: 'inbound-1', rfcMessageId: 'inbound-1@example.test',
+      occurredAt: new Date(Date.now() - 60_000),
+    } })
+    const key = randomUUID()
+    const outgoing = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'We can help',
+      clientRequestId: key, replyToMessageId: inbound.id,
+      rfcMessageId: 'nessie-uncertain@example.test',
+      occurredAt: new Date(), deliveryState: 'delivery_unknown',
+    } })
+    await prisma.commsConversation.update({
+      where: { id: conversationId },
+      data: { oldestNeedsReplyAt: inbound.occurredAt, state: 'needs_reply' },
+    })
+    await prisma.commsStream.update({
+      where: { id: streamId },
+      data: { sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: new Date() },
+    })
+    await syncCommsMailboxEndpoint(prisma, {
+      endpointId, organizationId, actorUserId: memberId, history: false,
+    }, {
+      encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      listThreads: (async () => ({ items: [{
+        id: 'existing-thread', from: mailbox.address, subject: 'Printer support',
+        snippet: 'We can help', receivedAt: new Date().toISOString(),
+        unread: false, hasAttachments: false, messageCount: 1,
+      }] })) as typeof import('@nessie/team-admin').listConnectedMailThreads,
+      readThread: (async () => ({
+        id: 'existing-thread', earlierMessagesMayExist: false,
+        messages: [{
+          id: 'provider-outbound-1', messageId: 'nessie-uncertain@example.test',
+          threadId: 'existing-thread', from: mailbox.address,
+          to: ['customer@example.test'], cc: [], subject: 'Printer support',
+          receivedAt: new Date().toISOString(), body: 'We can help', bodyFormat: 'text',
+          blockedRemoteContent: false, attachments: [], inReplyTo: 'inbound-1@example.test',
+        }],
+      })) as typeof import('@nessie/team-admin').readConnectedMailConversation,
+    })
+    const settled = await prisma.commsMessage.findUniqueOrThrow({ where: { id: outgoing.id } })
+    assert.equal(settled.deliveryState, 'sent')
+    assert.equal(settled.providerMessageId, 'provider-outbound-1')
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: inbound.id },
+    })).repliedAt !== null, true)
+    const conversation = await prisma.commsConversation.findUniqueOrThrow({
+      where: { id: conversationId },
+    })
+    assert.equal(conversation.oldestNeedsReplyAt, null)
+    assert.equal(conversation.state, 'waiting_on_customer')
+    assert.equal((await prisma.commsStream.findUniqueOrThrow({ where: { id: streamId } })).sendClaimId, null)
+    assert.equal(await prisma.commsMessage.count({ where: { conversationId } }), 2)
   })
 })

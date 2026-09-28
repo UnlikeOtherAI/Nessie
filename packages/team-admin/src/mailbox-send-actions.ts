@@ -105,6 +105,8 @@ export type MailboxSendActionInput = {
     conversationId: string
     streamId: string
     sendFenceRevision: number
+    /** Rechecks the requester's live UOA/team entitlement at dispatch. */
+    authorizeCurrentActor: () => Promise<boolean>
   }
 }
 
@@ -127,7 +129,10 @@ const requireCommsDispatchClaim = async (
   if (!claim || enrolled.status !== 'active') {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
-  const [stream, conversation] = await Promise.all([
+  if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
+    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+  }
+  const [stream, conversation, grant] = await Promise.all([
     prisma.commsStream.findFirst({
       where: {
         id: claim.streamId,
@@ -143,11 +148,20 @@ const requireCommsDispatchClaim = async (
         id: claim.conversationId,
         organizationId: input.organizationId,
         sendFenceRevision: claim.sendFenceRevision,
+        assignedUserId: input.ownerUserId,
       },
       select: { id: true },
     }),
+    prisma.commsEndpointGrant.findUnique({
+      where: { endpointId_userId: {
+        endpointId: enrolled.id, userId: input.ownerUserId,
+      } },
+      select: { role: true },
+    }),
   ])
-  if (!stream || !conversation) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+  if (!stream || !conversation || !grant) {
+    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+  }
 }
 
 export const dispatchMailboxSendAction = async (
