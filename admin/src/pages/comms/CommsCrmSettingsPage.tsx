@@ -12,10 +12,9 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import {
   useCustomerAuthorities,
   useSelectCustomerAuthority,
-  useStartDeepCrmConnection,
 } from '../../facades/comms-crm/hooks'
 import {
-  crmConnectFailure, crmSaveFailure, DEEPCRM_DEFAULT_MAPPING, invalidMappingFields,
+  crmSaveFailure, DEEPCRM_DEFAULT_MAPPING, invalidMappingFields,
   type DeepCrmMappingField,
 } from '../../facades/comms-crm/setup-errors'
 
@@ -24,11 +23,11 @@ export const CommsCrmSettingsPage = () => {
   const navigate = useNavigate()
   const authorities = useCustomerAuthorities()
   const select = useSelectCustomerAuthority()
-  const connect = useStartDeepCrmConnection()
   const [requestedTeamId, setRequestedTeamId] = useState('')
   const [requestedProvider, setRequestedProvider] = useState<'deepcrm' | 'hubspot' | null>(null)
   const [mappingEdits, setMappingEdits] = useState<Partial<Record<DeepCrmMappingField, string>>>({})
   const [invalidFields, setInvalidFields] = useState<DeepCrmMappingField[]>([])
+  const [fieldMessageKey, setFieldMessageKey] = useState('errors.mappingField')
   const [accessToken, setAccessToken] = useState('')
   const [dedicatedScopeConfirmed, setDedicatedScopeConfirmed] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,6 +38,8 @@ export const CommsCrmSettingsPage = () => {
   const team = data?.teams.find((row) => row.id === teamId)
   const current = data?.authorities.find((row) => row.teamId === teamId)
   const provider = requestedProvider ?? current?.provider ?? 'deepcrm'
+  // Older servers did not say; only an explicit `false` means DeepCRM is absent.
+  const deepCrmAvailable = data?.deepCrmAvailable !== false
   // What the field shows: the person's edit, else the team's saved mapping,
   // else DeepCRM's standard template — so a team on the template can save
   // without knowing its keys.
@@ -66,6 +67,7 @@ export const CommsCrmSettingsPage = () => {
     if (provider === 'deepcrm') {
       const invalid = invalidMappingFields(mapping)
       setInvalidFields(invalid)
+      setFieldMessageKey('errors.mappingField')
       if (invalid.length) return
     }
     try {
@@ -88,32 +90,19 @@ export const CommsCrmSettingsPage = () => {
         })
         setAccessToken('')
       }
-      setSaved(t('settings.saved'))
+      setSaved(t(provider === 'deepcrm' ? 'settings.deepCrmReady' : 'settings.saved'))
     } catch (cause) {
-      const failure = crmSaveFailure(cause)
+      const failure = crmSaveFailure(cause, provider)
       setInvalidFields(failure.fields)
+      setFieldMessageKey(failure.messageKey)
       // A refusal that landed on its fields is already said there.
       if (!failure.fields.length) setError(t(`settings.${failure.messageKey}`))
     }
   }
 
-  const startConnection = async () => {
-    if (!teamId) return
-    clearMessages()
-    const popup = window.open('', '_blank')
-    try {
-      const url = await connect.mutateAsync(teamId)
-      if (popup && !popup.closed) popup.location.replace(url)
-      else window.location.assign(url)
-    } catch (cause) {
-      popup?.close()
-      setError(t(`settings.${crmConnectFailure(cause).messageKey}`))
-    }
-  }
-
   const mappingField = (field: DeepCrmMappingField, required: boolean) => (
     <FormField
-      error={invalidFields.includes(field) ? t('settings.errors.mappingField') : undefined}
+      error={invalidFields.includes(field) ? t(`settings.${fieldMessageKey}`) : undefined}
       help={t(`settings.${field}Help`)}
       label={t(`settings.${field}`)}
       required={required}
@@ -176,16 +165,10 @@ export const CommsCrmSettingsPage = () => {
                   {mappingField('objectType', true)}
                   {mappingField('displayNameAttribute', true)}
                   {mappingField('emailAttribute', false)}
-                  {current?.provider === 'deepcrm' ? (
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--tx2)]">
-                      <span>{current.myConnection?.lifecycleState === 'active'
-                        ? t('settings.connected') : t('settings.connectNeeded')}</span>
-                      <button className="admin-button admin-button-secondary" disabled={connect.isPending}
-                        onClick={() => void startConnection()} type="button">
-                        {current.myConnection?.lifecycleState === 'active'
-                          ? t('settings.reconnectMine') : t('settings.connectMine')}
-                      </button>
-                    </div>
+                  {!deepCrmAvailable ? (
+                    <p className="text-sm text-[var(--danger-text)]">{t('settings.errors.deepCrmNotInstalled')}</p>
+                  ) : current?.provider === 'deepcrm' ? (
+                    <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmConnected')}</p>
                   ) : null}
                 </div>
               ) : (
@@ -209,7 +192,7 @@ export const CommsCrmSettingsPage = () => {
                 </div>
               )}
               {team?.canConfigure ? (
-                <button className="admin-button admin-button-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && !team.externalTeamId)}
+                <button className="admin-button admin-button-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && (!team.externalTeamId || !deepCrmAvailable))}
                   onClick={() => void save()} type="button">{t('settings.save')}</button>
               ) : null}
               <FormError>{error}</FormError>

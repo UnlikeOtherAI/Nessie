@@ -42,6 +42,12 @@ export type CustomerProvider = {
   mergeRecords(input: { survivorId: string; mergedId: string; reason: string }): Promise<CustomerRecordMergeOutcome>
   /** Undo a merge by its reference; null when the provider cannot undo one. */
   unmergeRecords(input: { ref: string; reason: string }): Promise<CustomerRecordUnmergeOutcome | null>
+  /**
+   * Run once when a team owner or admin selects this CRM, as that person: make
+   * the CRM ready for the mapping it was saved with, or refuse the save. A CRM
+   * with nothing to prepare leaves it out.
+   */
+  prepare?(): Promise<void>
 }
 
 /** Lifecycle stages are counted one request each; a CRM with more is refused. */

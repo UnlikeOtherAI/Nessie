@@ -303,6 +303,14 @@
     "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "backToChannels": "Zurück zu den Kanälen"
   },
+  "routeError": {
+    "updatedTitle": "Nessie wurde aktualisiert",
+    "updatingDescription": "Die neueste Version wird geöffnet…",
+    "updatedDescription": "Dieser Bildschirm gehört zu einer neueren Version von Nessie. Laden Sie die Seite neu, um ihn zu öffnen.",
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Dieser Bildschirm konnte nicht angezeigt werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "reload": "Neu laden"
+  },
   "overhaul": {
     "projectSettings": "Projekteinstellungen",
     "yourSettings": "Deine Einstellungen",

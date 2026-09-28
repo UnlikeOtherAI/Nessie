@@ -45,6 +45,12 @@ export type CommsCustomerDirectoryPage = z.infer<typeof CommsCustomerDirectoryPa
 
 export const CommsCustomerAuthoritiesSchema = z.object({
   catalogEntryId: z.string(),
+  /**
+   * Whether this Nessie instance can reach DeepCRM for its readers (it holds
+   * Nessie's DeepCRM app key and a UOA signer). There is nothing to connect
+   * per person: each reader's own UOA sign-in is carried to DeepCRM.
+   */
+  deepCrmAvailable: z.boolean().optional(),
   canLink: z.boolean().optional(),
   teams: z.array(z.object({
     id: z.string().uuid(),
@@ -63,7 +69,6 @@ export const CommsCustomerAuthoritiesSchema = z.object({
     displayNameAttribute: z.string().nullable(),
     emailAttribute: z.string().nullable(),
     phoneAttribute: z.string().nullable().default(null),
-    myConnection: z.object({ id: z.string(), lifecycleState: z.string() }).nullable().optional(),
   })),
 })
 export type CommsCustomerAuthorities = z.infer<typeof CommsCustomerAuthoritiesSchema>

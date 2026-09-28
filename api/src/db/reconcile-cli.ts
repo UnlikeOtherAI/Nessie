@@ -125,7 +125,9 @@ const main = async (): Promise<void> => {
     const contactCrm = config.auth.secret ? createContactServiceDeps({
       prisma,
       encryptionKeyRing: resolveEncryptionKeyRing(config, config.auth.secret),
-      deepCrmMcpUrl: config.integrations.deepCrmMcpUrl,
+      // HubSpot only: DeepCRM is read with a person's own sign-in, which a
+      // deploy job does not have.
+      deepCrm: { mcpUrl: config.integrations.deepCrmMcpUrl, identity: null },
       embeddingModel: null,
     }) : null
     await runReconcile(prisma, (message) => {

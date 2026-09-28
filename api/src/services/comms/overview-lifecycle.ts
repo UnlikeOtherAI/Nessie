@@ -9,13 +9,16 @@ import {
 
 import { listVisibleCustomerAuthorities } from './customer-authority-access.js'
 import { CustomerProviderError } from './customer-provider.js'
-import { resolveCustomerProvider } from './customer-provider-resolution.js'
+import {
+  customerViewer, resolveCustomerProvider, type DeepCrmConnection,
+} from './customer-provider-resolution.js'
 
 const LIFECYCLE_TTL_MS = 60_000
 const LIFECYCLE_CACHE_LIMIT = 200
 
 export type CommsLifecycleReader = (
   actor: AuthorizedActionContext,
+  requestId: string,
   teamId?: string,
 ) => Promise<CommsOverviewLifecycle>
 
@@ -33,7 +36,7 @@ export type CommsLifecycleReader = (
 export const createCommsLifecycleReader = (deps: {
   prisma: PrismaClient
   secretResolver: SecretResolver
-  deepCrmMcpUrl: string
+  deepCrm: DeepCrmConnection
   resolveProvider?: typeof resolveCustomerProvider
   now?: () => number
 }): CommsLifecycleReader => {
@@ -48,7 +51,7 @@ export const createCommsLifecycleReader = (deps: {
     }
     cache.set(key, { at: now(), summary })
   }
-  return async (actor, teamId) => {
+  return async (actor, requestId, teamId) => {
     const authorities = (await listVisibleCustomerAuthorities(deps.prisma, actor))
       .filter((authority) => teamId === undefined || authority.teamId === teamId)
     const authority = authorities[0]
@@ -64,11 +67,10 @@ export const createCommsLifecycleReader = (deps: {
     if (cached && now() - cached.at < LIFECYCLE_TTL_MS) return ready(cached.summary)
     try {
       const provider = await resolveProvider({
-        prisma: deps.prisma,
         authority,
-        userId: actor.actor.actorId,
+        viewer: customerViewer(actor, requestId),
         secretResolver: deps.secretResolver,
-        deepCrmMcpUrl: deps.deepCrmMcpUrl,
+        deepCrm: deps.deepCrm,
       })
       const summary = CommsLifecycleSummarySchema.parse(await provider.lifecycleSummary())
       remember(key, summary)

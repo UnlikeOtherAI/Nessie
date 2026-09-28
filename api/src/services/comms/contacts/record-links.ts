@@ -10,7 +10,7 @@ import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
 import { contactMerged, ContactActionError, contactNotFound, suggestionNotFound } from './errors.js'
 import type { ContactServiceDeps } from './deps.js'
-import { contactCrmProvider } from './record-reader.js'
+import { contactCrmProvider, contactViewer } from './record-reader.js'
 import { contactRecordLinkView } from './read.js'
 import { pruneEvidenceForRevokedLink } from './suggestion-rekey.js'
 import { evaluateSuggestionsForRecord } from './suggestions.js'
@@ -83,7 +83,7 @@ export const linkContactRecord = async (
 ): Promise<CommsContactRecordLink> => {
   if (contact.mergedIntoId) throw contactMerged(contact.mergedIntoId)
   const authority = await authorityForKey(deps, actor, contact, input.key)
-  const provider = await contactCrmProvider(deps, authority, actor.actor.actorId)
+  const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
   const record: CommsCustomerSummary | null = await provider.get(input.key.recordId)
   if (!record) throw customerNotFound()
   const providerRecordId = record.key.recordId

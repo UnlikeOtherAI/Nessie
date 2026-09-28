@@ -17,8 +17,9 @@ import {
 
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { CustomerProviderError, type CustomerProvider } from '../customer-provider.js'
+import type { CustomerViewer } from '../customer-provider-resolution.js'
 import type { ContactServiceDeps } from './deps.js'
-import { contactCrmProvider } from './record-reader.js'
+import { contactCrmProvider, contactViewer } from './record-reader.js'
 
 /**
  * When contact evidence is evaluated (contact-identities/suggestions.md §2).
@@ -167,7 +168,7 @@ export const evaluateSuggestionsForContact = async (
       where: { contactId: contact.id, provider: { in: ['email', 'whatsapp'] } },
     })
     try {
-      const provider = await contactCrmProvider(deps, authority, actor.actor.actorId)
+      const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
       await evaluateIdentitiesUnder(deps.prisma, provider, authority, identities)
     } catch (error) {
       if (!(error instanceof CustomerProviderError)) throw error
@@ -183,7 +184,7 @@ export const evaluateSuggestionsForContact = async (
  */
 export const evaluateSuggestionsForNewIdentities = async (
   deps: ContactServiceDeps,
-  actorUserId: string,
+  actor: AuthorizedActionContext,
   identityIds: string[],
 ): Promise<void> => {
   if (identityIds.length === 0) return
@@ -199,7 +200,7 @@ export const evaluateSuggestionsForNewIdentities = async (
     const authority = await teamAuthority(deps.prisma, first.organizationId, first.teamId)
     if (authority?.provider !== 'hubspot') continue
     try {
-      const provider = await contactCrmProvider(deps, authority, actorUserId)
+      const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
       await evaluateIdentitiesUnder(deps.prisma, provider, authority, group)
     } catch (error) {
       if (!(error instanceof CustomerProviderError)) throw error
@@ -282,8 +283,13 @@ export const evaluateSuggestionsForTeam = async (
   for (const identity of identities) await evaluateLocalContactEvidence(deps.prisma, identity.id)
   const authority = await teamAuthority(deps.prisma, input.organizationId, input.teamId)
   if (authority?.provider !== 'hubspot' || !input.actorUserId) return
+  // HubSpot reads under the team's token; the viewer only names the principal
+  // the provider resolution records, and carries no sign-in.
+  const viewer: CustomerViewer = {
+    userId: input.actorUserId, uoaIdentity: undefined, requestId: 'reconcile:comms-contacts',
+  }
   try {
-    const provider = await contactCrmProvider(deps, authority, input.actorUserId)
+    const provider = await contactCrmProvider(deps, authority, viewer)
     await evaluateIdentitiesUnder(deps.prisma, provider, authority,
       identities.filter((identity) => identity.provider !== 'instagram'))
   } catch (error) {

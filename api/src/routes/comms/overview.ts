@@ -27,6 +27,7 @@ import {
 } from '../../services/comms/overview-lifecycle.js'
 import { isValidTimeZone, loadCommsOverviewTrend } from '../../services/comms/overview-trend.js'
 import type { RouteDeps } from '../types.js'
+import { deepCrmConnectionFor } from './customer-read.js'
 
 /**
  * The Clients menu counts and the Dashboard's four reads
@@ -40,7 +41,7 @@ export const registerCommsOverviewRoutes = (
   lifecycle: CommsLifecycleReader = createCommsLifecycleReader({
     prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    deepCrm: deepCrmConnectionFor(deps),
   }),
 ): void => {
   const { prisma } = deps
@@ -48,7 +49,7 @@ export const registerCommsOverviewRoutes = (
   const contacts = createContactServiceDeps({
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
-    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   })
 
@@ -120,7 +121,7 @@ export const registerCommsOverviewRoutes = (
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
     if (!actor || !query || !scope) return reply
     return createApiResponse(CommsOverviewLifecycleSchema.parse(
-      await lifecycle(actor, query.teamId),
+      await lifecycle(actor, request.id, query.teamId),
     ))
   })
 }
