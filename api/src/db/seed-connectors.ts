@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
 
 /**
@@ -98,25 +98,6 @@ export const seedPublicConnectors = async (
     where: { id: DEEPCRM_CATALOG_ID }, select: { defaultTransportConfig: true },
   })
   const previousUrl = (previousDeepCrm?.defaultTransportConfig as { url?: string } | null)?.url
-  if (previousUrl && previousUrl !== deepCrmMcpUrl) {
-    // OAuth resource indicators are endpoint-bound. Never carry an active
-    // user connection across a change of the configured CRM service.
-    const instances = await prisma.mcpServerInstance.findMany({
-      where: { catalogEntryId: DEEPCRM_CATALOG_ID }, select: { id: true },
-    })
-    await prisma.mcpServerInstance.updateMany({
-      where: { catalogEntryId: DEEPCRM_CATALOG_ID },
-      data: { lifecycleState: 'pending_setup', credentialRef: null },
-    })
-    await prisma.mcpServerCredentialOverride.deleteMany({
-      where: { instance: { catalogEntryId: DEEPCRM_CATALOG_ID } },
-    })
-    if (instances.length) {
-      await prisma.mcpOAuthState.deleteMany({
-        where: { OR: instances.map(({ id }) => ({ payload: { path: ['instanceId'], equals: id } })) },
-      })
-    }
-  }
 
   for (const connector of SEED_CONNECTORS) {
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
@@ -125,7 +106,7 @@ export const seedPublicConnectors = async (
       : {}
     const authMethod = connector.authMethod ?? 'none'
     const authConfig = { method: authMethod }
-    await prisma.mcpCatalogEntry.upsert({
+    const upsertEntry = (db: Prisma.TransactionClient) => db.mcpCatalogEntry.upsert({
       where: { id: connector.id },
       update: {
         name: connector.name,
@@ -160,6 +141,31 @@ export const seedPublicConnectors = async (
         createdBy,
       },
     })
+    if (connector.id === DEEPCRM_CATALOG_ID && previousUrl && previousUrl !== deepCrmMcpUrl) {
+      // The instance row update serializes with OAuth credential promotion.
+      // Keep the invalidation and new catalog URL in one transaction so no
+      // callback can observe an old URL after its credential was cleared.
+      await prisma.$transaction(async (tx) => {
+        const instances = await tx.mcpServerInstance.findMany({
+          where: { catalogEntryId: DEEPCRM_CATALOG_ID }, select: { id: true },
+        })
+        await tx.mcpServerInstance.updateMany({
+          where: { catalogEntryId: DEEPCRM_CATALOG_ID },
+          data: { lifecycleState: 'pending_setup', credentialRef: null },
+        })
+        await tx.mcpServerCredentialOverride.deleteMany({
+          where: { instance: { catalogEntryId: DEEPCRM_CATALOG_ID } },
+        })
+        if (instances.length) {
+          await tx.mcpOAuthState.deleteMany({
+            where: { OR: instances.map(({ id }) => ({ payload: { path: ['instanceId'], equals: id } })) },
+          })
+        }
+        await upsertEntry(tx)
+      })
+    } else {
+      await upsertEntry(prisma)
+    }
     seeded += 1
   }
 

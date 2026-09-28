@@ -11,6 +11,7 @@ import {
 } from './mcp-instance-errors.js'
 import {
   probeConnection,
+  resolveInstanceTransport,
   resolveProbeTransport,
   type ManagerFactory,
 } from './mcp-instance-probe.js'
@@ -39,6 +40,9 @@ export type ProbeOptions = {
    * probe runs with their own token.
    */
   probeUserId: string
+  /** OAuth callback preconditions; absent for ordinary manual probes. */
+  expectedCredentialRef?: string
+  expectedTransportUrl?: string
 }
 
 export type HealthcheckResult = {
@@ -174,6 +178,18 @@ export const testInstance = async (
     instance,
     options.probeUserId,
   )
+  if (options.expectedTransportUrl) {
+    // Resolve the endpoint and credential from the same pre-probe snapshot.
+    // Otherwise a reseed between the instance and catalog reads could send
+    // the old OAuth token to the new service before the post-probe guard runs.
+    const startingTransport = resolveInstanceTransport(instance, catalogEntry)
+    if (credentialRef !== options.expectedCredentialRef
+      || (startingTransport.transport !== 'http' && startingTransport.transport !== 'sse')
+      || startingTransport.url !== options.expectedTransportUrl) {
+      throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+        'Connector endpoint or credentials changed during sign-in')
+    }
+  }
   const transport = await resolveProbeTransport(
     { ...instance, credentialRef },
     catalogEntry,
@@ -202,16 +218,47 @@ export const testInstance = async (
   const descriptors = probe.descriptors ?? []
 
   return prisma.$transaction(async (tx) => {
-    const updated = await tx.mcpServerInstance.update({
-      where: { id },
-      data: {
+    const activeData = {
         discoveredTools: descriptors as unknown as object,
-        lifecycleState: 'active',
+        lifecycleState: 'active' as const,
         healthFailureCount: 0,
         healthLastCheckedAt: now,
         lastError: null,
-      },
-    })
+    }
+    let updated: McpInstanceRow
+    if (options.expectedTransportUrl) {
+      // Reseed updates this row, so locking it makes the live transport and
+      // credential check atomic with activation.
+      await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${id}::uuid FOR UPDATE`
+      const liveInstance = await tx.mcpServerInstance.findUniqueOrThrow({ where: { id } })
+      const currentCatalog = await tx.mcpCatalogEntry.findFirst({
+        where: { id: liveInstance.catalogEntryId,
+          OR: [{ organizationId: null }, { organizationId }] },
+      })
+      const transport = currentCatalog
+        ? resolveInstanceTransport(liveInstance, currentCatalog) : null
+      const currentRef = liveInstance.scopeType === 'user'
+        ? liveInstance.credentialRef
+        : (await tx.mcpServerCredentialOverride.findUnique({
+          where: { instanceId_principalType_principalId: {
+            instanceId: id, principalType: 'user', principalId: options.probeUserId,
+          } }, select: { credentialRef: true },
+        }))?.credentialRef
+      if (liveInstance.catalogEntryId !== instance.catalogEntryId
+        || liveInstance.scopeType !== instance.scopeType
+        || liveInstance.scopeId !== instance.scopeId
+        || (liveInstance.scopeType === 'user'
+          && liveInstance.credentialRef !== options.expectedCredentialRef)
+        || !transport || (transport.transport !== 'http' && transport.transport !== 'sse')
+        || transport.url !== options.expectedTransportUrl
+        || currentRef !== options.expectedCredentialRef) {
+        throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+          'Connector endpoint changed during sign-in')
+      }
+      updated = await tx.mcpServerInstance.update({ where: { id }, data: activeData })
+    } else {
+      updated = await tx.mcpServerInstance.update({ where: { id }, data: activeData })
+    }
 
     await projectMcpToolDescriptors(tx, { organizationId, instance, descriptors })
 
