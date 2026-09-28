@@ -346,6 +346,7 @@ test('DeepCRM follows a merged record to its visible survivor and hides one it c
   assert.equal((await survivor.provider.get('old'))?.key.recordId, 'survivor')
   const hidden = deepCrmAnswering(() => refused('MERGED'))
   assert.equal(await hidden.provider.get('old'), null)
+})
 
 const toolError = (code: string): McpToolResult => ({
   isError: true, content: [], structuredContent: { code, message: code, next: 'fix_input' },
