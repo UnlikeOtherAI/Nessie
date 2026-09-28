@@ -8,6 +8,7 @@ const views = ['all', 'mine', 'unassigned'] as const
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const { t } = useTranslation('comms')
+  const { t: tSaved } = useTranslation('commsSavedReplies')
   const selectedView = new URLSearchParams(search).get('view') ?? 'all'
   const isInbox = pathname === '/comms' || pathname.startsWith('/comms/conversations/')
   return (
@@ -19,9 +20,10 @@ export const CommsSidebarNav = () => {
         {t('navigation.section')}
       </div>
       <SidebarTreePanel>
-        <div className="admin-sb-item text-[color:var(--tx2)]">
+        {/* A view below always carries the selection, so Inbox is only ever its parent. */}
+        <Link className={`admin-sb-item ${isInbox ? 'active-parent' : ''}`} to="/comms">
           {t('navigation.inbox')}
-        </div>
+        </Link>
         <SidebarTreeChildren>
           {views.map((view) => (
             <Link
@@ -58,6 +60,13 @@ export const CommsSidebarNav = () => {
           {t('navigation.settings')}
         </Link>
         <SidebarTreeChildren>
+          <Link
+            aria-current={pathname === '/comms/saved-replies' ? 'page' : undefined}
+            className={`admin-sb-item ${pathname === '/comms/saved-replies' ? 'active' : ''}`}
+            to="/comms/saved-replies"
+          >
+            {tSaved('title')}
+          </Link>
           <Link
             aria-current={pathname === '/comms/crm-settings' ? 'page' : undefined}
             className={`admin-sb-item ${pathname === '/comms/crm-settings' ? 'active' : ''}`}
