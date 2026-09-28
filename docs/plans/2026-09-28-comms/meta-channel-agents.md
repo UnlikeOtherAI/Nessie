@@ -396,7 +396,13 @@ predicate has no arm for it, so it never reads the row.
 | `auto_replies_paused` | a pause for `limit` or `authority` | the monitor, else the managers | `/comms/conversations/:id` |
 
 - The row carries `commsEndpointId`, and `commsConversationId` for the two
-  conversation reasons; `actorAgentId` for a handover.
+  conversation reasons; `actorAgentId` for a handover; and
+  `metadata: { reason }`.
+- The alert record the bell reads gains `commsEndpointId`,
+  `commsConversationId` and `clientsAttention` — the reason, the provider,
+  the channel's label, and the customer's and agent's names, read when the
+  bell is. All three are optional on the record, as `budgetAlert` is, so a
+  replica one deploy behind still parses.
 - `eventKey` is `clients-attention:endpoint:<id>:<healthRevision>` or
   `clients-attention:conversation:<id>:<revision>`; `(userId, eventKey)` is
   already unique, so a retry writes nothing.
