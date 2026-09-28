@@ -91,3 +91,15 @@ The first Android Clients tap encountered an old, missing lazy-loaded web file a
 
 Record the exact merged commit/PR and checks for each delivered slice below as work lands. Keep unit/contract tests, local wire tests, browser fixtures, native builds and live-provider tests distinct.
 Do not mark an operational pilot ready until its selected CRM, staff/agent journeys and account-specific campaign gates actually pass.
+
+## Clients Dashboard and section menu, 28 September 2026
+
+Built on branch `claude/clients-dashboard` against the [Dashboard](dashboard.md) contract; the PR and its checks are recorded here when it lands.
+
+- **Landing and menu.** Clients opens on `/comms/dashboard`; `/comms` stays the list root, forwarding there on wider layouts. The menu is Dashboard, Inbox and Contacts with line icons and Settings in the footer; only the active section opens on a wide layout. Inbox carries All, Mine and Unassigned with open counts, a row per Clients team when there is more than one, a row per account with its provider mark, and Mailboxes.
+- **One where-builder.** `api/src/services/comms/conversation-query.ts` serves the Inbox list, the counts endpoint and the Dashboard rows. The list gained `view=assigned`, `state=open`, `teamId` and `assignee`; a team outside the reader's entitlement answers 404. New reads: `GET /api/comms/conversations/counts` and `GET /api/comms/overview/{queue,team,trend,lifecycle}`, with schemas in `packages/schemas/src/comms-overview.ts`.
+- **Dashboard.** Lifecycle (CRM stages, or the doorway that makes them possible), the open queue beside the people working it, and conversations opened and closed per day. Every count opens the exact Inbox queue it counted; the Inbox names its view and shows every other narrowing as a removable chip. A conversation opened from a Dashboard row returns to the Dashboard with its tab and page.
+- **Lifecycle.** `CustomerProvider.lifecycleSummary()`: HubSpot counts its `lifecyclestage` options; DeepCRM counts its `lifecycle_stage` select through `crm_records_count` under the reader's own visibility. Neither was exercised against a live provider.
+- **Customer avatars.** Generated, deterministic faces on eight tones through the house identity tile, at every customer call site.
+
+Verification: the API suite's new Postgres cases cover counts against the list for every view, hidden and partly hidden conversations, 404 for a team outside entitlement, queue order and previews, the roster, day buckets across a Prague midnight and the no-action exclusion; removing the "every stream visible" guard turned two of them red. Headless screenshots at 1280 and 390 px, light and dark, cover the Dashboard with fictional seeded data, an empty organisation, each Lifecycle state (the ready and unavailable states through an intercepted response), the Clients menu on desktop and as the phone root, each View all and a team-member doorway landing on matching Inbox rows and chips, and phone Back from a Dashboard row to the Dashboard with its tab and page. The manual `test:e2e:comms` and `test:e2e:comms-revoked` suites pass against the new structure.

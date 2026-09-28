@@ -26,6 +26,7 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | --- | --- |
 | [Respond audit](respond-audit.md) | What is visibly configured and used; every Add Channel and Integrations catalog entry; what is inactive or unverified |
 | [Interface](interface.md) | Menu, page layout, routes, desktop/phone behavior, mailbox doorways, ownership and daily journeys |
+| [Dashboard](dashboard.md) | The Clients home, its section menu, the open-queue, team and trend reads behind them, and generated customer avatars |
 | [Architecture](architecture.md) | DeepCRM/external CRM boundary, existing code reuse, provider streams/topics/tickets, agent authority, learning and safe sending |
 | [DeepCRM inventory](deepcrm-inventory.md) | Implemented code in the parallel CRM project and the unfinished Nessie bridge |
 | [Customer facade](customer-facade.md) | Implemented customer contracts, CRM selection, live access and provider prerequisites |

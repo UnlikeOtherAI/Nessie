@@ -3,7 +3,8 @@
 Status: direction approved by the user on 28 September 2026; this is the
 implementation contract. When a brief and this document disagree, this
 document wins; when the code and this document disagree, the code wins and
-the deviation is reported.
+the deviation is reported. Built on branch `claude/clients-dashboard`; each
+place where the build departs from the text below is marked **As built**.
 
 The user asked for a Clients home page that follows Respond.io's Dashboard
 one-to-one, with Respond.io's left-hand structure: a few main sections, each
@@ -60,6 +61,15 @@ nested `splitInline` row supports one. If it does not, keep "Back to Inbox" and
 report the gap; do not hand-roll Back. The desktop rail, the account menu and a
 fresh desktop visit all land on the Dashboard through the `/comms` forward.
 
+**As built:** the conversation row declares `parent: 'origin'`, which the
+nested `splitInline` row supports unchanged. Back pops to whichever screen
+opened the conversation — the Dashboard with its `tab` and `inboxPage`, or the
+Inbox with its filters — and replaces to the Inbox on a cold link. Two
+consequences of the framework's origin rule: the control reads "Back" rather
+than "Back to Dashboard" when it pops somewhere other than the declared
+parent, and a cold link on a phone seeds the Clients menu beneath the
+conversation instead of the Inbox, as the Contacts detail row already does.
+
 ## 3. Section menu
 
 `admin/src/layouts/admin-shell/CommsSidebarNav.tsx`, using the shared
@@ -68,6 +78,18 @@ leading 18px line icon, drawn in the style of `navigation/nav-items.tsx`.
 **Only the active main section shows its submenu**, which is how Respond.io
 behaves. If the shared sidebar row has no icon slot, add one to the shared
 primitive; do not build a Clients-only row.
+
+**As built:** the shared row with an icon slot already existed —
+`SidebarNavLink`, which Admin and Your settings draw. It gains a quiet `count`,
+a `child` indent and the `activeParent` state; the glyphs join `nav-icons.tsx`
+at the house 16px size the design system sets for sidebar destinations rather
+than 18px. Children of an icon row start under its label (`sidebar-icon-children`
+in `styles.css`). The decisions — which section a route belongs to, which
+section is open, whether an Inbox row is current — are pure functions in
+`layouts/admin-shell/comms-menu.ts`, over the Inbox's URL criteria in
+`components/features/comms/inbox-criteria.ts`, which the Inbox and the
+Dashboard's doorways share. A "Clients team" is an entitled team that
+owns at least one Clients account; teams with no account are not listed.
 
 ```
 CLIENTS
@@ -120,6 +142,12 @@ stacked 12px lines: "Last updated {relative time}" and "Time zone ·
 {IANA zone} (GMT{offset})", from `Intl`. Last comes a primary **Refresh**
 button that refetches every card and shows its busy state while fetching.
 
+**As built:** Refresh is a secondary action with the rotate glyph. The design
+system's header rule is that re-reading a screen is never primary, and this
+header has no other action to outrank. The page body uses
+`.comms-dashboard-surface` — the work surface one step toward the text colour —
+because no `--bg` token exists.
+
 **Row 1: Lifecycle** (full width). A section heading, **Lifecycle** (18px
 semibold), sits outside the cards. On the right is a gear icon button to
 `/comms/crm-settings`, visible only to people who may edit CRM settings. Below
@@ -141,6 +169,9 @@ states:
 
 **Row 2, two equal columns** (stacked below 1024px): Inbox card | Team members
 card. Five rows each, with a fixed row height so both cards align.
+**As built:** the columns restack on the page's own width (a container query at
+760px), since the admin forbids arbitrary viewport breakpoints and the pinned
+Clients menu takes a third of a 1024px window.
 
 *Inbox card.* Title **Inbox**, then the shared `TabBar` with
 **Open {n} · Assigned {n} · Unassigned {n}** (counts in `--tx3`), where the
@@ -169,6 +200,14 @@ button on the right that opens the exact Inbox queue for that tab. Open is
 open conversations". Viewers who may add a channel and have no accounts also
 see a **Connect a channel** link to `/comms/accounts`.
 
+**As built:** with a team chosen, View all and each team member's count link
+also carry `&team=`, so the queue they open is the one they counted. The tab
+counts render through the shared `TabBar`'s `count` as "Open (22)". The pager
+is the card's own compact ‹ › control: the card is a fixed five-row preview
+whose full, paged list is the queue View all opens, so it offers no page-size
+choice. On a phone the assignee column keeps the picture and leaves its name
+to assistive technology.
+
 *Team members card.* Title **Team members**, then two compact selects: **All
 teams** (hidden when there is only one team) and **All statuses** (Online,
 Away, Offline). Each row has:
@@ -183,6 +222,9 @@ Away, Offline). Each row has:
 
 Rows sort online first, then away, then offline; within each group by open
 count descending, then by name. The footer is the pager only.
+
+**As built:** the card's own team select appears only while the page is on All
+teams; a chosen page team scopes the card instead.
 
 **Row 3: Conversations** (full width). Title **Conversations**; on the right a
 range select: Last 7 days, **Last 14 days** (the default) or Last 30 days,
@@ -201,7 +243,9 @@ the dashboards feature's conventions (`components/features/dashboards/`):
 - the tooltip is Nessie's own and renders its values as text nodes. Reuse
   `WidgetTooltip` rather than writing another;
 - Opened is `--accent` and Closed is a lighter accent tone. Add a token if none
-  exists, defined for both themes;
+  exists, defined for both themes. **As built:** `--comms-trend-closed` on
+  `.comms-trend-chart`, the accent mixed toward each theme's `--surface-inverse`,
+  so it is paler than Opened on dark themes too;
 - the legend sits top-left, the x axis reads "15 Sep", the gridlines are
   dashed `--sep`, and the chart is 240px tall.
 
@@ -287,6 +331,18 @@ follow `query-keys.ts`:
   under the caller's identity, exactly as the Contacts directory's do. Cache
   them for 60 seconds per authority in a bounded in-memory map.
 
+  **As built:** DeepCRM can count by lifecycle. `crm_schema_get` names the
+  object type's `lifecycle_stage` select (the standard CRM template's
+  attribute) and its options, and `crm_records_count` counts each non-archived
+  option under the caller's own record visibility; an object type without that
+  select answers `unavailable`. HubSpot reads
+  `crm/properties/2026-09/contacts/lifecyclestage` beside the adapter's
+  date-versioned object path; neither provider was exercised live. The cache is
+  keyed per authority **and per caller**, because DeepCRM's counts follow each
+  person's visibility, and it lives in the route factory's closure, bounded to
+  200 entries — a read-through cache that is never an authority. At most 30
+  stages are counted.
+
 ## 6. Customer avatars
 
 `components/features/comms/CustomerIdentityTile.tsx` becomes the only customer
@@ -300,7 +356,17 @@ pick three things:
 - a mouth variant (smile, open or flat).
 
 The face is inline SVG in a contrasting ink, rendered through `IdentityTile`'s
-`{ kind: 'icon' }` fallback so size and shape stay the house tile. Keep the
+`{ kind: 'icon' }` fallback so size and shape stay the house tile.
+
+**As built:** the eight tones are fixed hues (`.customer-avatar-tone-0`…`7` in
+`styles.css`); each tile mixes its hue into `--panel` and its ink toward `--tx`
+on the element itself, so every theme block, the navy chrome and an
+organisation palette get a pale tile with a deep face or a deep tile with a
+light face without declaring anything. A CRM record in Contacts and the
+customer context has no address to seed from yet, so its seed is its scoped
+record key; until contact identities land, the same person can wear a
+different face in the Inbox and in Contacts. The Contacts page title now reads
+**Contacts** to match the menu. Keep the
 house rounded-square shape rather than Respond.io's circles
 ([design system](../../standards/design-system.md)). Every existing call site
 picks the avatar up: Inbox rows, the reader header, the customer context panel
