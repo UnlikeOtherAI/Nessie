@@ -49,8 +49,20 @@ const run = async () => {
     const { context, page } = await createPage(browser, fixture, 1440, 900)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`))
+    page.on('response', (response) => {
+      if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
+    })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    await page.getByText('Casey Morgan').first().waitFor()
+    try {
+      await page.getByText('Casey Morgan').first().waitFor()
+    } catch (error) {
+      process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
+      process.stderr.write(`Page errors: ${errors.join('\n')}\n`)
+      const moduleResponse = await fetch(`${adminUrl}/src/providers/ApiClientProvider.tsx`)
+      process.stderr.write(`Vite module: ${(await moduleResponse.text()).slice(0, 2_000)}\n`)
+      throw error
+    }
     assert(await page.getByRole('navigation', { name: 'Clients' }).count() === 1,
       'Clients section menu label is missing')
     assert(await page.getByRole('link', { name: 'Clients', exact: true }).count() > 0,
@@ -86,7 +98,9 @@ const run = async () => {
     await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
     await page.getByRole('button', { name: 'Add mailbox' }).click()
     await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
-    await page.getByRole('button', { name: 'Sync' }).click()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
+    await page.getByRole('button', { name: 'Sync now' }).click()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
     await page.getByLabel('Inbox monitor').selectOption(fixture.ids.user)
     await page.getByLabel('Previous sender stopped at').fill('2026-09-28T09:00')
     await page.getByLabel('Handover reference').fill('handover-test-001')
@@ -99,11 +113,79 @@ const run = async () => {
     assert(evidence.handoverReference === 'handover-test-001', 'Handover evidence was lost')
     assert(evidence.priorSenderStoppedAt.endsWith('Z'), 'Stop time was not UTC')
     await shot(page, 'account-active')
+    fixture.setEnrolledHealth('catching_up')
+    await page.reload()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Catching up').waitFor()
+    await shot(page, 'account-catching-up')
+    fixture.setEnrolledHealth('monitor_needs_reauthorization')
+    await page.reload()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Inbox monitor needs attention').waitFor()
+    await page.getByRole('button', { name: 'Sync now' }).click()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Inbox monitor needs attention').waitFor()
+    await shot(page, 'account-monitor-remedy')
+    fixture.setEnrolledHealth('provider_needs_reauthorization')
+    await page.reload()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Mailbox needs reconnecting').waitFor()
+    await shot(page, 'account-reconnect-remedy')
+    await page.getByRole('button', { name: 'Open mailbox settings' }).click()
+    await page.waitForURL(`**/admin/connections*#*${fixture.ids.mailbox}`)
+    assert(fixture.calls.some((call) => call.pathname.endsWith('/sync')),
+      'The manual refresh doorway was not sent')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
+    await page.getByRole('radio', { name: 'DeepCRM' }).check()
+    await page.getByText('DeepCRM is a separate service.').waitFor()
+    assert(await page.getByRole('button', { name: 'Save CRM choice' }).isVisible(),
+      'DeepCRM team setup action is missing')
+    await shot(page, 'crm-settings-deepcrm-desktop')
+    await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
+    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await shot(page, 'saved-replies-desktop')
+    await page.getByRole('button', { name: 'New reply', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
+    await shot(page, 'saved-reply-new-dialog-desktop')
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Import', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
+    await shot(page, 'saved-reply-import-dialog-desktop')
+    await page.keyboard.press('Escape')
+    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.otherTeam)
+    await page.getByText('This team has no Knowledge space for replies.').waitFor()
+    assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
+      'A saved reply from another team remained visible after switching team')
+    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
+    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Saved replies' }).click()
+    await page.getByRole('button', { name: /Launch update/ }).click()
+    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
+      .includes('We will share the launch date when it is confirmed.'))
+    assert((await page.getByRole('textbox', { name: 'Reply' }).inputValue())
+      .includes('We will share the launch date when it is confirmed.'),
+    'The selected published Knowledge reply did not enter the composer')
+    await shot(page, 'saved-reply-in-composer-desktop')
+    assert(await page.getByRole('button', { name: 'Save as reply' }).isEnabled(),
+      'Save as reply is unavailable for an editable reply draft')
+    await page.getByRole('button', { name: 'Save as reply' }).click()
+    await page.getByText('Review and edit the reply for this team').waitFor()
+    assert((await page.locator('#saved-reply-body').inputValue())
+      .includes('We will share the launch date when it is confirmed.'),
+    'The staff response was not offered for review')
+    await page.getByRole('textbox', { name: 'Reply title' }).fill('Approved launch guidance')
+    await page.locator('#saved-reply-body')
+      .fill('Share the launch date after confirmation.')
+    await shot(page, 'save-as-reply-draft-desktop')
     assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
     assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
+    await page.getByRole('button', { name: 'Save draft' }).click()
+    await page.waitForFunction(() => window.location.pathname.startsWith('/knowledge-base/spaces/'))
+    assert(fixture.savedDrafts.length === 1, 'Reviewed reply did not create a Knowledge draft')
+    assert(fixture.savedDrafts[0].body === 'Share the launch date after confirmation.',
+      `Saved reply body differs from the reviewed text: ${JSON.stringify(fixture.savedDrafts[0])}`)
+    assert(fixture.savedDrafts[0].labels.includes('comms-saved-reply'),
+      'Saved reply draft is missing the canonical Knowledge label')
     await context.close()
 
     const phoneFixture = createCommsFixtures()
@@ -135,6 +217,18 @@ const run = async () => {
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
+    await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+    await phone.page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await shot(phone.page, 'saved-replies-phone-320')
+    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      '320px Saved replies directory overflows horizontally')
+    phoneFixture.setEndpointHealth('catching_up')
+    await phone.page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
+    await phone.page.locator(`a[href="/comms/accounts/${phoneFixture.ids.endpoint}"]`).click()
+    await phone.page.getByRole('region', { name: 'Incoming mail' }).getByText('Catching up').waitFor()
+    await shot(phone.page, 'account-catching-up-phone-320')
+    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      '320px channel health overflows horizontally')
     await phone.context.close()
 
     for (const width of [686, 800]) {
@@ -210,10 +304,20 @@ const run = async () => {
       await reply.waitFor()
       await tablet.page.getByRole('button', { name: 'Inbox' }).click()
       await tablet.page.waitForURL('**/comms?view=mine&state=needs_reply')
+      if (width === 686) {
+        await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
+          '/client?view=mine', { waitUntil: 'domcontentloaded' })
+        await tablet.page.getByRole('button', { name: 'Conversation' }).waitFor()
+        await tablet.page.setViewportSize({ width: 1700, height: 1097 })
+        await reply.waitFor()
+        await tablet.page.setViewportSize({ width, height: 1097 })
+        await tablet.page.getByRole('button', { name: 'Conversation' }).click()
+        await tablet.page.waitForURL(`**/comms/conversations/${tabletFixture.ids.conversation}?view=mine`)
+      }
       assert(tabletErrors.length === 0, `${width}px tablet browser errors: ${tabletErrors.join('\n')}`)
       await tablet.context.close()
     }
-    process.stdout.write(`Comms browser workflow passed. Screenshots: ${shots}\n`)
+    process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
     await admin.stop()

@@ -3,13 +3,12 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import {
-  ConnectedMailError, sendConnectedMailboxMail,
+  ConnectedMailError, sendConnectedMailboxMail, syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
 
 import { loadCommsConversationAccess } from '../src/services/comms/access.js'
-import { syncCommsMailboxEndpoint } from '../src/services/comms/mailbox-sync.js'
 
-import { actor, withFixture } from './comms-fixture.js'
+import { actor, enableCommsMonitor, withFixture } from './comms-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -176,6 +175,7 @@ databaseTest('enrolled mail rejects legacy send and stale stream fences before S
 
 databaseTest('mail refresh dedupes replay and keeps original obligation across out-of-order pages', async () => {
   await withFixture(async (fixture) => {
+    await enableCommsMonitor(fixture)
     const { prisma, organizationId, memberId, endpointId } = fixture
     const later = new Date(Date.now() - 3_600_000)
     const earlier = new Date(later.getTime() - 3_600_000)
@@ -184,6 +184,7 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
     const deps = {
       encryptionSecret: 'unused',
       threadTokenSecret: 'unused',
+      authorizeRead: async () => 'allowed' as const,
       listThreads: (async () => ({
         items: [{
           id: 'existing-thread',
@@ -218,11 +219,11 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
       })) as typeof import('@nessie/team-admin').readConnectedMailConversation,
     }
     await syncCommsMailboxEndpoint(prisma, {
-      endpointId, organizationId, actorUserId: memberId, history: true,
+      endpointId, organizationId, actorUserId: memberId, history: true, monitorOnly: true,
     }, deps)
     page = 1
     await syncCommsMailboxEndpoint(prisma, {
-      endpointId, organizationId, actorUserId: memberId, history: true,
+      endpointId, organizationId, actorUserId: memberId, history: true, monitorOnly: true,
     }, deps)
     const conversation = await prisma.commsConversation.findUniqueOrThrow({
       where: { id: fixture.conversationId },
@@ -238,7 +239,7 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
     assert.equal(endpoint.historyTruncated, true)
     assert.equal(endpoint.historyCompleteAt, null, 'a capped provider thread is incomplete')
     await syncCommsMailboxEndpoint(prisma, {
-      endpointId, organizationId, actorUserId: memberId, history: false,
+      endpointId, organizationId, actorUserId: memberId, history: false, monitorOnly: true,
     }, deps)
     assert.equal(await prisma.commsMessage.count({
       where: { conversationId: fixture.conversationId },
@@ -248,6 +249,7 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
 
 databaseTest('provider replay reconciles an uncertain reply without a second send', async () => {
   await withFixture(async (fixture) => {
+    await enableCommsMonitor(fixture)
     const {
       prisma, endpointId, streamId, conversationId, organizationId, memberId, mailboxId,
     } = fixture
@@ -286,9 +288,10 @@ databaseTest('provider replay reconciles an uncertain reply without a second sen
       data: { sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: new Date() },
     })
     await syncCommsMailboxEndpoint(prisma, {
-      endpointId, organizationId, actorUserId: memberId, history: false,
+      endpointId, organizationId, actorUserId: memberId, history: false, monitorOnly: true,
     }, {
       encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      authorizeRead: async () => 'allowed' as const,
       listThreads: (async () => ({ items: [{
         id: 'existing-thread', from: mailbox.address, subject: 'Printer support',
         snippet: 'We can help', receivedAt: new Date().toISOString(),
@@ -330,6 +333,7 @@ databaseTest('provider replay reconciles an uncertain reply without a second sen
 
 databaseTest('late provider echo preserves a newer no-reply resolution', async () => {
   await withFixture(async (fixture) => {
+    await enableCommsMonitor(fixture)
     const {
       prisma, endpointId, streamId, conversationId, organizationId, memberId, mailboxId,
     } = fixture
@@ -361,9 +365,10 @@ databaseTest('late provider echo preserves a newer no-reply resolution', async (
       where: { id: mailboxId }, select: { address: true },
     })
     await syncCommsMailboxEndpoint(prisma, {
-      endpointId, organizationId, actorUserId: memberId, history: false,
+      endpointId, organizationId, actorUserId: memberId, history: false, monitorOnly: true,
     }, {
       encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      authorizeRead: async () => 'allowed' as const,
       listThreads: (async () => ({ items: [{
         id: 'existing-thread', from: mailbox.address, subject: 'Printer support',
         snippet: 'Follow-up', receivedAt: new Date().toISOString(),
