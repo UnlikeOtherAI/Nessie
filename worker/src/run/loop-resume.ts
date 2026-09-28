@@ -214,10 +214,10 @@ export const createToolExecutionRecorder = (input: {
 
   const { prepareTool } = input
   return {
-    executeTool: async (toolName, args, toolCallId) => {
+    executeTool: async (toolName, args, toolCallId, signal) => {
       const already = results.get(toolCallId)
       if (already) return { ...already, toolCallId }
-      return record(toolName, toolCallId, await input.executeTool(toolName, args, toolCallId))
+      return record(toolName, toolCallId, await input.executeTool(toolName, args, toolCallId, signal))
     },
     prepareTool: prepareTool
       ? async (toolName, args, toolCallId) => {
@@ -228,7 +228,7 @@ export const createToolExecutionRecorder = (input: {
         const prepared = await prepareTool(toolName, args, toolCallId)
         if (prepared.kind === 'suspend') return prepared
         return {
-          execute: async () => record(toolName, toolCallId, await prepared.execute()),
+          execute: async (signal) => record(toolName, toolCallId, await prepared.execute(signal)),
           kind: 'execute',
         }
       }

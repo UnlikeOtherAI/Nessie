@@ -1,6 +1,6 @@
+import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
-  HISTORY_LOOKUP_TOOL_ID,
   type InvocationRecord,
   type ProviderMessage,
   type ToolSchemaDescriptor,
@@ -13,13 +13,10 @@ import type { LoopResumeState } from '../loop-resume.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { estimateToolSchemaTokens } from '../context-management.js'
-import { runDelegate } from '../delegate.js'
-import { runHistoryLookup } from '../history-lookup.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createDelegateGate } from '../run-budget.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
-import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
@@ -104,21 +101,8 @@ export const runExecutionAgentLoop = async (
   // the initial plan record was created. Make that complete basis durable before
   // this loop can write a thought, a tool record, or any model-derived state.
   await persistCurrentRunBasis(deps.prisma, context)
-  // The sub-agent inherits the run's resolved builtin set (minus `delegate`)
-  // for advertisement; execution still passes the authorization gate below.
-  const subAgentBuiltinDescriptors = input.toolDefs.filter(
-    (descriptor) =>
-      descriptor.toolName !== 'delegate'
-      && (
-        input.resolvedToolIds.has(descriptor.toolName)
-        || (input.toolSpecEnabled && descriptor.toolName === BUILTIN_TOOL_SPEC_NAME)
-      ),
-  )
   const allowedBuiltinDefinitions = BUILTIN_TOOL_DEFINITIONS.filter((definition) =>
     input.resolvedToolIds.has(definition.id),
-  )
-  const subAgentBuiltinDefinitions = allowedBuiltinDefinitions.filter(
-    (definition) => definition.id !== 'delegate',
   )
   // Per-run MCP view: in deferred mode its descriptor array is LIVE
   // (mcp_load_tools / mcp_drop_tools mutate it), so the model's tool list is
@@ -279,83 +263,35 @@ export const runExecutionAgentLoop = async (
         },
       )
 
+  const executeInlineWorker = createInlineWorkerExecutor({
+    authorize: authorizeSubAgentTool,
+    builtin: builtinToolExecutor,
+    channelId: context.channel.id,
+    definitions: allowedBuiltinDefinitions,
+    descriptors: input.toolDefs.filter((descriptor) => input.resolvedToolIds.has(descriptor.toolName)
+      || (input.toolSpecEnabled && descriptor.toolName === BUILTIN_TOOL_SPEC_NAME)),
+    gate: delegateGate,
+    inference: input.inference,
+    invocationSink: input.invocationSink,
+    mcpToolset: input.mcpToolset,
+  })
+
   const executeAuthorizedTool = async (
     toolName: string,
     args: Record<string, unknown>,
     toolCallId: string,
     authorization: Extract<ToolAuthorizationDecision, { decision: 'allow' }>,
+    signal?: AbortSignal,
   ) => {
+    signal?.throwIfAborted()
     if (toolName === BUILTIN_TOOL_SPEC_NAME) {
       return executeToolSpec(args, allowedBuiltinDefinitions, [...input.toolDefs, ...mcpView.descriptors])
     }
     if (toolName === 'react') {
       input.onReacted?.()
     }
-    if (toolName === HISTORY_LOOKUP_TOOL_ID) {
-      if (!delegateGate.tryAcquire()) {
-        return {
-          inputSummary: summarizeToolInput(args),
-          output: delegateGate.overLimitMessage(HISTORY_LOOKUP_TOOL_ID),
-          success: false,
-        }
-      }
-      const result = await runHistoryLookup(args, {
-        authorizeSubAgentTool: authorizeSubAgentTool(new Set()),
-        channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
-          ? args['channelId'].trim()
-          : context.channel.id,
-        definitions: allowedBuiltinDefinitions,
-        executeBuiltinTool: (name, nestedArgs, id, toolActorContext) =>
-          builtinToolExecutor.execute(name, nestedArgs, toolActorContext, id),
-        runInference: input.inference.runUtility,
-      })
-      input.invocationSink.push(...result.invocations)
-      return { inputSummary: result.inputSummary, output: result.output, success: result.success }
-    }
-    if (toolName === 'delegate') {
-      if (!delegateGate.tryAcquire()) {
-        return {
-          inputSummary: summarizeToolInput(args),
-          output: delegateGate.overLimitMessage(),
-          success: false,
-        }
-      }
-      // Created here rather than inside runDelegate so the authorization
-      // gate can recognize the sub-agent view's exposed MCP names.
-      const subAgentMcpView = input.mcpToolset.createView()
-      const result = await runDelegate(args, {
-        mcpView: subAgentMcpView,
-        mcpToolset: input.mcpToolset,
-        runInference: input.inference.runUtility,
-        authorizeSubAgentTool: authorizeSubAgentTool(subAgentMcpView.handledNames),
-        executeBuiltinTool: (
-          n,
-          a,
-          id,
-          toolActorContext,
-          gmailDraftSendApproved,
-          gmailDraftSendStandingAuthorized,
-        ) =>
-          n === BUILTIN_TOOL_SPEC_NAME
-            ? Promise.resolve(executeToolSpec(
-              a, subAgentBuiltinDefinitions, [...subAgentBuiltinDescriptors, ...subAgentMcpView.descriptors],
-            ))
-            : builtinToolExecutor.execute(
-              n,
-              a,
-              toolActorContext,
-              id,
-              { gmailDraftSendApproved, gmailDraftSendStandingAuthorized },
-            ),
-        builtinDescriptors: subAgentBuiltinDescriptors,
-      })
-      input.invocationSink.push(...result.invocations)
-      return {
-        inputSummary: result.inputSummary,
-        output: result.output,
-        success: result.success,
-      }
-    }
+    const inlineResult = await executeInlineWorker(toolName, args, signal)
+    if (inlineResult) return inlineResult
     if (mcpExposedNames.has(toolName)) {
       return mcpView.dispatch(toolName, args, toolCallId)
     }
@@ -382,7 +318,9 @@ export const runExecutionAgentLoop = async (
     const bare = name.slice(separator + 1)
     return isOfferedToolName(bare) ? bare : name
   }
-  const executeMainTool = async (requestedToolName: string, args: Record<string, unknown>, toolCallId: string) => {
+  const executeMainTool = async (
+    requestedToolName: string, args: Record<string, unknown>, toolCallId: string, signal?: AbortSignal,
+  ) => {
     const toolName = normalizeToolName(requestedToolName)
     const authorization = await authorizeMainTool(toolName, args, toolCallId)
     if (authorization.decision === 'deny') {
@@ -391,10 +329,12 @@ export const runExecutionAgentLoop = async (
     if (authorization.decision === 'suspend') {
       return buildApprovalSuspensionResult(args, authorization)
     }
-    return executeAuthorizedTool(toolName, authorization.executionArgs ?? args, toolCallId, authorization)
+    return executeAuthorizedTool(toolName, authorization.executionArgs ?? args, toolCallId, authorization, signal)
   }
 
-  const executePreparedTool = async (requestedToolName: string, args: Record<string, unknown>, toolCallId: string) => {
+  const executePreparedTool = async (
+    requestedToolName: string, args: Record<string, unknown>, toolCallId: string, signal?: AbortSignal,
+  ) => {
     const toolName = normalizeToolName(requestedToolName)
     // A preflight verified any proof without consuming it. Re-run the gate at
     // dispatch to claim the one-time proof only when this tool will run.
@@ -408,7 +348,7 @@ export const runExecutionAgentLoop = async (
     if (authorization.decision === 'suspend') {
       throw new Error('Prepared tool authorization unexpectedly requested approval.')
     }
-    return executeAuthorizedTool(toolName, authorization.executionArgs ?? args, toolCallId, authorization)
+    return executeAuthorizedTool(toolName, authorization.executionArgs ?? args, toolCallId, authorization, signal)
   }
 
   // Every main-loop call is prepared before it runs, so this resolves the name as
@@ -429,10 +369,10 @@ export const runExecutionAgentLoop = async (
       }
     }
     return {
-      execute: async () =>
+      execute: async (signal?: AbortSignal) =>
         authorization.decision === 'deny'
           ? authorization.result
-          : executePreparedTool(toolName, args, toolCallId),
+          : executePreparedTool(toolName, args, toolCallId, signal),
       kind: 'execute' as const,
     }
   }
@@ -500,7 +440,8 @@ export const runExecutionAgentLoop = async (
     normalizeToolName,
     toolTimeoutError: (name, toolCallId) => input.executorToolset.timeoutErrorFor(normalizeToolName(name), toolCallId)
       ?? input.mcpToolset.timeoutErrorFor(normalizeToolName(name)),
-    toolTimeoutMsFor: (name) => input.executorToolset.timeoutMsFor(normalizeToolName(name)),
+    toolTimeoutMsFor: (name) => inlineWorkerTimeoutMs(normalizeToolName(name))
+      ?? input.executorToolset.timeoutMsFor(normalizeToolName(name)),
     tools: mainToolDefs,
   })
 
