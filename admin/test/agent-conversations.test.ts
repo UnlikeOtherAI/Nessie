@@ -24,6 +24,7 @@ import {
   focusComposerState,
   readFocusComposerIntent,
 } from '../src/components/features/agents/conversations/conversation-intent'
+import { unlistedStandingConversation } from '../src/components/features/agents/conversations/standing-conversation'
 import { applyConversationTitle } from '../src/facades/messages/hooks'
 import {
   fullScreenSidePanelOpen,
@@ -323,6 +324,48 @@ describe('the name a send gives a conversation', () => {
     } finally {
       await i18n.changeLanguage(original)
     }
+  })
+})
+
+describe('the empty conversation the reader is standing in', () => {
+  // The server lists a conversation once something has been said in it, so
+  // the one "New conversation" just opened is shown only here, to the reader
+  // standing in it, and goes when they leave.
+  const opened = record({ id: uuid('0010'), lastActivityAt: null, lastMessagePreview: null })
+  const standing = (overrides: Partial<Parameters<typeof unlistedStandingConversation>[0]> = {}) =>
+    unlistedStandingConversation({
+      activeThreadId: opened.id,
+      agentId: opened.agentId,
+      listed: [record()],
+      record: opened,
+      roomId: opened.channel.id,
+      ...overrides,
+    })
+
+  it('heads the list while the reader is in it', () => {
+    assert.equal(standing(), opened)
+    // The agent's list across every room shows it too.
+    assert.equal(standing({ roomId: null }), opened)
+  })
+
+  it('is gone once the reader stands anywhere else', () => {
+    assert.equal(standing({ activeThreadId: null }), null)
+    assert.equal(standing({ activeThreadId: uuid('0011') }), null)
+    // A record kept from the previous screen is not the one on screen.
+    assert.equal(standing({ record: record({ id: uuid('0012'), lastActivityAt: null }) }), null)
+  })
+
+  it('never doubles a row the server already lists', () => {
+    assert.equal(standing({ listed: [opened] }), null)
+    // Once something is said in it, the server lists it and this steps aside.
+    assert.equal(standing({ record: { ...opened, lastActivityAt: '2026-09-28T10:00:00.000Z' } }), null)
+  })
+
+  it('belongs only to its own agent, its own room and no one else\u2019s thread', () => {
+    assert.equal(standing({ agentId: uuid('0099') }), null)
+    assert.equal(standing({ roomId: uuid('0098') }), null)
+    assert.equal(standing({ record: { ...opened, isGeneral: true } }), null)
+    assert.equal(standing({ record: { ...opened, ticket: { taskId: uuid('0097') } } as AgentConversationRecord }), null)
   })
 })
 

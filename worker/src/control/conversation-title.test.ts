@@ -133,7 +133,12 @@ test('where Ledger signs, a job with no session identity asks nothing', async ()
   const { prisma, state } = fakeStore(INTERIM)
   const model = modelAnswering(() => ({ title: 'Invoice review' }))
   await executeConversationTitleJob(
-    { ledgerSigningConfigured: true, modelClient: model.modelClient as never, prisma, realtime: recorder().realtime as never },
+    {
+      ledgerSigningConfigured: true,
+      modelClient: model.modelClient as never,
+      prisma,
+      realtime: recorder().realtime as never,
+    },
     payload({ origin: undefined }),
   )
   assert.equal(model.calls.length, 0)
