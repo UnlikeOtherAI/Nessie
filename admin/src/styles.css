@@ -1551,6 +1551,29 @@ html:has([data-phone-navigation-layout="single"]) body {
   cursor: col-resize;
 }
 
+/* A page's own column edge (`ColumnEdgeResizer`): the Clients queue and the
+   customer context beside a conversation. */
+.column-edge-resize-control {
+  position: absolute;
+  z-index: var(--layer-stack);
+  top: 0;
+  bottom: 0;
+  display: flex;
+  width: 12px;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.column-edge-resize-control[data-edge='end'] {
+  right: -6px;
+}
+
+.column-edge-resize-control[data-edge='start'] {
+  left: -6px;
+}
+
 .column-resize-handle {
   position: relative;
   z-index: 1;
@@ -1612,6 +1635,18 @@ html:has([data-phone-navigation-layout="single"]) body {
   .thread-panel-resize-control {
     left: -14px;
     width: 28px;
+  }
+
+  .column-edge-resize-control {
+    width: 28px;
+  }
+
+  .column-edge-resize-control[data-edge='end'] {
+    right: -14px;
+  }
+
+  .column-edge-resize-control[data-edge='start'] {
+    left: -14px;
   }
 
   .column-resize-handle {

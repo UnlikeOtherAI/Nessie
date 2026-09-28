@@ -208,7 +208,11 @@ filters and conversation drafts. This changes content composition, never the
 native form-factor layout or the shell's section menu.
 The customer context joins the columns only when that same measured allocation
 fits queue, reader and context together; otherwise the nested context takes
-the full content width. The page keeps
+the full content width. Beside a reader, the queue and the context are
+drag-resizable columns (the shared pill, `ColumnEdgeResizer`) that remember
+their widths. A chosen width narrows to keep the reader at its minimum, and
+the thresholds above still use each column's minimum width
+(`components/features/comms/inbox-columns.ts`). The page keeps
 measuring while that nested route is open, so rotating the tablet restores the
 appropriate composition. On a cold Clients conversation or customer-context
 link, route Back carries only the parent surface's declared linkable Inbox
