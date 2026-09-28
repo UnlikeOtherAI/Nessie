@@ -27,10 +27,10 @@ export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
   })
 }
 
-export const useCommsGrants = (id: string | undefined) => {
+export const useCommsGrants = (id: string | undefined, enabled = true) => {
   const api = useApiClient()
   return useQuery({
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
     queryKey: commsKeys.grants(id ?? ''),
     queryFn: () => api.get<CommsGrants>(grantPath(id ?? '')),
   })
