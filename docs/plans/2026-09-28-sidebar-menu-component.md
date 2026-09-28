@@ -520,20 +520,17 @@ Settled by Ondrej, 2026-09-28:
 3. Icons come from one library.
 4. Nested rows carry the guide line in every menu. It is part of why Channels
    is the target.
-
-Open, with the choice this plan is written to:
-
-5. **The agent chevron.** It stands 8px left of a project's today, because
-   Direct messages are indented 8px less than projects. This plan gives every
-   first-level row one spacing, so the two line up and the agent chevron
-   moves 8px right — each stays where it is relative to its own picture.
-   Keeping it where it is means Direct messages keep a spacing of their own.
-6. **What "20px" covers.** This plan reads it as pictures at 20px and icons
-   at 16px centred in the same 20px box, which is what Documents does. The
-   other reading is icons at 20px too.
-7. **Lucide** is the library's one drawing source, rather than FontAwesome,
-   which more files import today but whose free set is filled rather than
-   outline.
+5. An agent's chevron is the Projects button, further left than Projects
+   has it: in the one slot every first-level row shares. It therefore lines
+   up with a project's chevron.
+6. The leading box is Documents' 20px, which also suits touch. Pictures fill
+   it; an icon is 16px centred in it, as in Documents. The icon's size is one
+   value in the component's stylesheet, so step 2's screenshots can settle
+   whether icons should grow too.
+7. Lucide is the library's one drawing source, provided every mark the menus
+   draw today has a place in it. A mark lucide lacks keeps its present
+   drawing, registered under a name. Step 1 delivers a sheet showing each
+   mark as it is now beside what the library draws.
 
 ## Review record
 
@@ -573,4 +570,4 @@ Rejected:
 | kimix: the conversations query shares its key with the DM column | It repeated the first version's error. `agentKeys.roomConversations` includes the page size, and `agent-conversations-column.test.ts` asserts the two keys differ. |
 | kimix: `packages/sign-in-surface` imports lucide | It imports FontAwesome only. Its conclusion, that the package stays outside the library, stands. |
 | kimix: branches as a closed list of kinds the component interprets | It would make the menu import every domain's reads. Adapters keep them in the surface. |
-| Astra: the agent chevron must stay where it is | Not settled by review. It is open decision 5. |
+| Astra: the agent chevron must stay where it is | Put to Ondrej, who chose the shared slot (decision 5). |
