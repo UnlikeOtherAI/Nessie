@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import type { MeResponse, SignedInAccount } from '@nessie/schemas'
+import {
+  orderTeamsWithActiveFirst,
+  teamKey,
+  teamsAcrossAccounts,
+} from '../src/lib/teams.js'
+import {
+  canAddSignedInAccount,
+  otherSignedInAccounts,
+} from '../src/lib/signed-in-accounts.js'
+
+// One device, several sign-ins (docs/deployment-modes-and-auth-spec/
+// multiple-accounts.md): the team switcher lists
+// every account's teams in one list.
+
+const me = {
+  auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+  context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team', bootstrapMode: false },
+  session: { sessionId: 'session', issuedAt: '2026-09-28T00:00:00.000Z' },
+  uoaTeams: [
+    { organizationId: 'org-personal', teamId: 'team-home', label: 'Home', active: true },
+    { organizationId: 'org-personal', teamId: 'team-shared', label: 'Shared', active: false },
+  ],
+  user: {
+    id: 'user-personal',
+    email: 'ada@personal.example',
+    displayName: 'Ada',
+    roleIds: ['owner'],
+    superAdmin: false,
+  },
+} as unknown as MeResponse
+
+const account = (overrides: Partial<SignedInAccount> & Pick<SignedInAccount, 'user'>): SignedInAccount => ({
+  auth: { providerId: 'uoa', providerType: 'uoa' },
+  context: {
+    organizationId: '00000000-0000-4000-8000-000000000001',
+    projectId: '00000000-0000-4000-8000-000000000002',
+    teamId: '00000000-0000-4000-8000-000000000003',
+  },
+  slot: null,
+  ...overrides,
+} as SignedInAccount)
+
+const work = account({
+  slot: '0123456789abcdef',
+  user: { id: 'user-work', email: 'ada@work.example', displayName: 'Ada at work' } as SignedInAccount['user'],
+  uoaTeams: [
+    { organizationId: 'org-work', teamId: 'team-shared', label: 'Shared', active: false },
+    { organizationId: 'org-work', teamId: 'team-design', label: 'Design', active: true },
+  ],
+})
+
+const local = account({
+  auth: { providerId: 'local', providerType: 'local-bootstrap' },
+  context: {
+    organizationId: '00000000-0000-4000-8000-00000000000a',
+    projectId: '00000000-0000-4000-8000-00000000000b',
+    teamId: '00000000-0000-4000-8000-00000000000d',
+  },
+  memberships: [{
+    organizationId: '00000000-0000-4000-8000-00000000000a',
+    organizationName: 'Lab',
+    role: 'member',
+    projects: [{
+      projectId: '00000000-0000-4000-8000-00000000000b',
+      projectName: 'Lab',
+      teams: [
+        { teamId: '00000000-0000-4000-8000-00000000000c', teamName: 'Bench' },
+        { teamId: '00000000-0000-4000-8000-00000000000d', teamName: 'Field' },
+      ],
+    }],
+  }],
+  slot: 'fedcba9876543210',
+  user: { id: 'user-lab', email: 'ada@lab.example', displayName: 'Ada in the lab' } as SignedInAccount['user'],
+} as Partial<SignedInAccount> & Pick<SignedInAccount, 'user'>)
+
+test('every account\'s teams in one list, the current account\'s first and its own', () => {
+  const teams = teamsAcrossAccounts(me, [
+    // The current person, as the server lists them too: never twice.
+    account({ user: me.user as unknown as SignedInAccount['user'] }),
+    work,
+    local,
+  ])
+  assert.deepEqual(teams.map((team) => [team.label, team.account?.email ?? 'current']), [
+    ['Home', 'current'],
+    ['Shared', 'current'],
+    ['Shared', 'ada@work.example'],
+    ['Design', 'ada@work.example'],
+    ['Bench', 'ada@lab.example'],
+    ['Field', 'ada@lab.example'],
+  ])
+  // Another account's team is never this session's active one; its own current
+  // team only decides whether a switch to it needs a team switch as well.
+  assert.deepEqual(teams.filter((team) => team.account).map((team) => [
+    team.label, team.active, team.account?.landsHere, team.account?.slot,
+  ]), [
+    ['Shared', undefined, false, '0123456789abcdef'],
+    ['Design', undefined, true, '0123456789abcdef'],
+    ['Bench', undefined, false, 'fedcba9876543210'],
+    ['Field', undefined, true, 'fedcba9876543210'],
+  ])
+})
+
+test('a team two accounts share is two rows, never one key', () => {
+  const keys = teamsAcrossAccounts(me, [work]).map(teamKey)
+  assert.equal(new Set(keys).size, keys.length)
+})
+
+test('ordering hoists only the current account\'s active team', () => {
+  const teams = teamsAcrossAccounts(me, [work])
+  // `team-shared` is the active id here; the work account's "Shared" row
+  // with the same id must not be hoisted beside it.
+  const ordered = orderTeamsWithActiveFirst(teams, 'team-shared')
+  assert.deepEqual(ordered.map((team) => [team.label, team.account ? 'work' : 'current']), [
+    ['Home', 'current'],
+    ['Shared', 'current'],
+    ['Shared', 'work'],
+    ['Design', 'work'],
+  ])
+})
+
+test('the other accounts are each person once, and the device has a ceiling', () => {
+  const duplicateWork = { ...work, slot: 'aaaaaaaaaaaaaaaa' }
+  assert.deepEqual(
+    otherSignedInAccounts([account({ user: me.user as unknown as SignedInAccount['user'] }), work, duplicateWork], me)
+      .map((entry) => entry.slot),
+    ['0123456789abcdef'],
+  )
+  const people = Array.from({ length: 5 }, (_, index) =>
+    account({ user: { id: `user-${index}`, email: `p${index}@example.test` } as SignedInAccount['user'] }))
+  assert.equal(canAddSignedInAccount(people.slice(0, 4), me), true)
+  assert.equal(canAddSignedInAccount(people, me), false)
+})

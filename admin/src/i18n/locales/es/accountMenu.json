@@ -52,5 +52,15 @@
     "unreadNewsArticles": "{{count}} novedades sin leer",
     "alerts": "Alertas",
     "unreadAlerts": "{{count}} alertas sin leer"
+  },
+  "accounts": {
+    "add": "Añadir otra cuenta",
+    "addLimit": "Cierra la sesión de una cuenta en este dispositivo para añadir otra.",
+    "addFailedTitle": "No se pudo abrir el inicio de sesión",
+    "addFailedBody": "No se ha cambiado nada. Vuelve a intentar añadir la cuenta.",
+    "switchTo": "Cambiar a {{email}}",
+    "switchFailedTitle": "No se pudo cambiar de cuenta",
+    "switchFailedBody": "{{email}} ya no tiene la sesión iniciada en este dispositivo. Vuelve a añadirla con +.",
+    "signOutOf": "Cerrar la sesión de {{email}}"
   }
 }

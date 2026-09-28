@@ -52,5 +52,15 @@
     "unreadNewsArticles": "{{count}} unread news articles",
     "alerts": "Alerts",
     "unreadAlerts": "{{count}} unread alerts"
+  },
+  "accounts": {
+    "add": "Add another account",
+    "addLimit": "Sign out of an account on this device to add another.",
+    "addFailedTitle": "Could not open sign-in",
+    "addFailedBody": "Nothing was changed. Try adding the account again.",
+    "switchTo": "Switch to {{email}}",
+    "switchFailedTitle": "Could not switch accounts",
+    "switchFailedBody": "{{email}} is no longer signed in on this device. Add it again with +.",
+    "signOutOf": "Sign out of {{email}}"
   }
 }

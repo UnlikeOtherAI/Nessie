@@ -52,5 +52,15 @@
     "unreadNewsArticles": "{{count}} actualités non lues",
     "alerts": "Alertes",
     "unreadAlerts": "{{count}} alertes non lues"
+  },
+  "accounts": {
+    "add": "Ajouter un autre compte",
+    "addLimit": "Déconnectez-vous d’un compte sur cet appareil pour en ajouter un autre.",
+    "addFailedTitle": "Impossible d’ouvrir la connexion",
+    "addFailedBody": "Rien n’a été modifié. Réessayez d’ajouter le compte.",
+    "switchTo": "Passer à {{email}}",
+    "switchFailedTitle": "Impossible de changer de compte",
+    "switchFailedBody": "{{email}} n’est plus connecté sur cet appareil. Ajoutez-le de nouveau avec +.",
+    "signOutOf": "Déconnecter {{email}}"
   }
 }
