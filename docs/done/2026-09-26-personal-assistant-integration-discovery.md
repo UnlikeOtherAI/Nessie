@@ -1,5 +1,8 @@
 # Personal Assistant integration map and setup discovery
 
+**Historical design, superseded by the [unified tool catalog](2026-09-28-unified-tool-catalog.md).**
+The `tool_spec` and MCP find/load/drop flow below is no longer current.
+
 ## Goal and behavior
 
 When a person asks the Personal Assistant to use or connect a service, it
@@ -74,5 +77,5 @@ It verifies setup reachability without third-party account changes or messages.
 The 2026-09-27 follow-up extends integration schema deferral and setup routing
 to conversational Agent Designer. Account discovery can select one family with
 `area`; setup explanations are conditional on a missing connection, repair or
-a requested change. The [prompt review](2026-09-27-agent-prompt-review.md) records
+a requested change. The [prompt review](../plans/2026-09-27-agent-prompt-review.md) records
 the broader findings and remaining opportunities.

@@ -55,7 +55,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         _ arguments: [String: Any]
     ) async -> Any
 
-    let setup: GeminiSetup
+    var setup: GeminiSetup
     let credentialProvider: CredentialProvider
     let toolHandler: ToolHandler
     var onEvent: ((Event) -> Void)?
@@ -79,6 +79,9 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
     var didSeedContext = false
     var isSocketOpen = false
     var isReadyForRealtimeInput = false
+    var catalogReloadPending = false
+    var toolResponsesInFlight = 0
+    var resumableAfterToolResponses = true
     var isModelSpeaking = false
 
     // Audio state.

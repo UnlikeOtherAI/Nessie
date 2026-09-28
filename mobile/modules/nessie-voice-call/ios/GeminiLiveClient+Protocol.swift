@@ -69,6 +69,10 @@ extension GeminiLiveClient {
            let handle = update["newHandle"] as? String,
            !handle.isEmpty {
             sessionResumptionHandle = handle
+            messageStateLock.withLock {
+                if toolResponsesInFlight == 0 { resumableAfterToolResponses = true }
+            }
+            reloadCatalogIfReady()
         }
 
         if let toolCall = json["toolCall"] as? [String: Any],
@@ -188,6 +192,10 @@ extension GeminiLiveClient {
             // their values.
             VoiceLog.shape("tool call \(name) argKeys=\(arguments.keys.sorted().joined(separator: ","))")
 
+            messageStateLock.withLock {
+                toolResponsesInFlight += 1
+                resumableAfterToolResponses = false
+            }
             Task { [weak self] in
                 guard let self else { return }
                 let result = await self.toolHandler(callID, name, arguments)
@@ -209,6 +217,8 @@ extension GeminiLiveClient {
                         ]]]
                     ])
                 }
+                self.messageStateLock.withLock { self.toolResponsesInFlight -= 1 }
+                self.reloadCatalogIfReady()
             }
         }
     }

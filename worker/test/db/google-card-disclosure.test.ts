@@ -38,7 +38,10 @@ runDatabaseTest('an agent\'s Google card in a shared room', async (t) => {
       asUserId: room.ownerId,
       question: QUESTION,
       text: ANSWER,
-      toolCalls: [{ arguments: { query: 'from:jana' }, toolName: 'gmail_search' }],
+      toolCallTurns: [
+        [{ arguments: { action: 'load', operationIds: ['gmail_search'] }, toolName: 'tool_catalog' }],
+        [{ arguments: { query: 'from:jana' }, toolName: 'gmail_search' }],
+      ],
     })
 
     const card = await cardOf(harness, room)

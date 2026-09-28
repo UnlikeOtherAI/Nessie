@@ -41,9 +41,16 @@ const FIND_CALL_ID = 'mock-call-channel-find-1'
 
 const SCENARIO = {
   defaults: { latencyMs: 0, model: 'mock-model' },
-  description: 'Turn 0 schedules a task and looks a channel up; turn 1 answers.',
+  description: 'Loads schedule_task and channel_find, then calls both and answers.',
   name: 'tool-effect-ledger',
   turns: [
+    {
+      latencyMs: 0,
+      text: 'Loading the scheduling and channel operations.',
+      toolCalls: [{ arguments: { action: 'load', operationIds: ['schedule_task', 'channel_find'] },
+        toolCallId: 'mock-call-load-effect-tools-1', toolName: 'tool_catalog' }],
+      usage: { inputTokens: 100, outputTokens: 12 },
+    },
     {
       latencyMs: 0,
       text: 'Scheduling that, and checking where to post it.',
