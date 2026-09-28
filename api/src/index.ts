@@ -17,6 +17,7 @@ import {
   isLedgerEndpoint,
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
+import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
 import { createLifecycleState, installApiShutdownHandlers } from './lifecycle.js'
@@ -291,6 +292,7 @@ export const buildApp = async (
   })
 
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
+  registerAccountSlotGuard(app)
 
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),
