@@ -142,6 +142,13 @@ export type RunContext = {
    * disclosure gate consults it per streamed delta and must stay synchronous.
    */
   emailMailboxId?: string | null
+  /**
+   * The one person who can read this run's destination, when that is
+   * structural: the member of the Personal Assistant's DM or a global agent's
+   * home (`soleReaderOfChannel`). Loaded once with the context, like the
+   * mailbox above, for the same per-delta reason.
+   */
+  soleReaderUserId?: string | null
   /** The email conversation this run is answering, when it was woken by mail. */
   emailConversationId?: string | null
   /**

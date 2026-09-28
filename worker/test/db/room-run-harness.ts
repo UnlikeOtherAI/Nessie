@@ -21,9 +21,22 @@ process.env['OPENAI_API_KEY'] ??= 'mock-token'
 process.env['NESSIE_DB_URL'] ??= process.env['DATABASE_URL'] ?? ''
 
 // The engine picks its turn by the assistant turns already in the window, so
-// every turn of the script is the one reply the next run should give.
-const scenarioFor = (text: string, parse: (input: unknown) => MockScenario): MockScenario =>
-  parse({ name: 'room-run', turns: Array.from({ length: 30 }, () => ({ latencyMs: 0, text })) })
+// every turn of the script is the one reply the next run should give. A run
+// that first calls tools does so on turn 0, which is only its own first turn
+// in a thread with no assistant turns yet.
+type ScriptedToolCall = { arguments?: Record<string, unknown>; toolName: string }
+
+const scenarioFor = (
+  text: string,
+  parse: (input: unknown) => MockScenario,
+  toolCalls: readonly ScriptedToolCall[] = [],
+): MockScenario => parse({
+  name: 'room-run',
+  turns: [
+    ...(toolCalls.length > 0 ? [{ latencyMs: 0, toolCalls }] : []),
+    ...Array.from({ length: 30 }, () => ({ latencyMs: 0, text })),
+  ],
+})
 
 const startRecordingProxy = async (
   target: string,
@@ -154,12 +167,13 @@ export const startRoomHarness = async (options: {
 } = {}) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let reply = 'Nothing to say.'
+  let toolCalls: readonly ScriptedToolCall[] = []
   const requests: string[] = []
   const mock = await createMockLlmServer({
     scenario: { ...scenarioFor(reply, parseScenario), ...(options.completionReview ? {
       completionReview: { text: options.completionReview, latencyMs: 0, usage: {} },
     } : {}) },
-    mainScenarioResolver: () => scenarioFor(reply, parseScenario),
+    mainScenarioResolver: () => scenarioFor(reply, parseScenario, toolCalls),
   })
   const proxy = await startRecordingProxy(mock.url, requests)
   process.env['NESSIE_MODEL_BASE_URL'] = `${proxy.url}/v1`
@@ -179,8 +193,14 @@ export const startRoomHarness = async (options: {
 
   // Runs one queued run to completion with the given reply, and returns what
   // it posted and every request the model received while it ran.
-  const execute = async (runId: string, text: string, expectedStatus: 'completed' | 'failed' | 'cancelled' = 'completed') => {
+  const execute = async (
+    runId: string,
+    text: string,
+    expectedStatus: 'completed' | 'failed' | 'cancelled' = 'completed',
+    firstToolCalls: readonly ScriptedToolCall[] = [],
+  ) => {
     reply = text
+    toolCalls = firstToolCalls
     requests.length = 0
     const job = await prisma.queueJob.findFirstOrThrow({
       where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
@@ -248,6 +268,8 @@ export const startRoomHarness = async (options: {
       question: string
       replyPlacement?: 'channel'
       text: string
+      /** Tools the model calls before it answers, on its first turn. */
+      toolCalls?: readonly ScriptedToolCall[]
     }) => {
       const agentId = input.agentId ?? room.agentId
       const asked = await prisma.message.create({
@@ -296,7 +318,7 @@ export const startRoomHarness = async (options: {
           topic: 'run.execute',
         },
       })
-      return execute(run.id, input.text, input.expectedStatus)
+      return execute(run.id, input.text, input.expectedStatus, input.toolCalls)
     },
 
     readableBy: async (

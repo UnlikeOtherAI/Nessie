@@ -22,6 +22,29 @@ export const isDelegatedSystemDmChannelType = (
   value === 'personal_assistant' || value === 'system_agent'
 
 /**
+ * The person a delegated system DM belongs to, as its unique key records them:
+ * `pa:{orgId}:{userId}` for the Personal Assistant, and
+ * `gagent:{slug}:{orgId}:{userId}` for a global agent's home — the segment the
+ * membership trigger reads. Null for every other channel, and for a key that
+ * names another organisation or has the wrong shape.
+ *
+ * The key alone proves who the DM is *for*, not who is in it; a caller that
+ * needs the audience checks the live membership as well.
+ */
+export const delegatedSystemDmMemberId = (channel: {
+  dmKey?: string | null
+  organizationId: string
+  systemChannelType?: string | null
+}): string | null => {
+  if (!channel.dmKey || !isDelegatedSystemDmChannelType(channel.systemChannelType)) return null
+  const segments = channel.dmKey.split(':')
+  const [organizationId, userId] = channel.systemChannelType === 'personal_assistant'
+    ? (segments.length === 3 && segments[0] === 'pa' ? segments.slice(1) : [])
+    : (segments.length === 4 && segments[0] === 'gagent' ? segments.slice(2) : [])
+  return organizationId === channel.organizationId && userId ? userId : null
+}
+
+/**
  * Stamp the delegated identity a single-member system DM implies.
  *
  * A run started in one of those DMs must carry `effectiveUserId = that
