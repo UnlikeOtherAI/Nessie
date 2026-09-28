@@ -479,7 +479,9 @@ export const prepareRunExecution = async (
   // A `ticket.work` run recalls nothing: its context is its kickoff and the
   // filtered window above, and recall from its own thread would bring back
   // exactly the messages that filter keeps out (`ticketWorkRecallSkipped`).
-  const recall = !ticketWorkRecallSkipped(payload.actorContext)
+  // Each delegated assignment has its own brief and thread. Automatically
+  // recalling another assignment or the specialist's private DM defeats that isolation.
+  const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
   const memories = recall
     ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,
@@ -608,6 +610,13 @@ export const prepareRunExecution = async (
         hasListTool: resolvedToolIds.has(AGENT_CONVERSATIONS_LIST_TOOL_ID),
         hasReferenceTool: resolvedToolIds.has(CONVERSATION_REFERENCE_TOOL_ID),
         hasStartTool: resolvedToolIds.has(AGENT_CONVERSATION_START_TOOL_ID),
+      },
+      specialists: {
+        hasDelegate: resolvedToolIds.has('delegate'),
+        hasHistoryLookup: resolvedToolIds.has('history_lookup'),
+        hasSpawnSubtask: resolvedToolIds.has('spawn_subtask'),
+        hasSpecialistDelegate: resolvedToolIds.has('agent_specialist_delegate'),
+        hasSpecialistStatus: resolvedToolIds.has('agent_specialist_status'),
       },
       hasCardTool: hasCardPromptTools(resolvedToolIds),
       hasBrowserLoginRequestTool: browserLoginRequestPromptTools(resolvedToolIds),

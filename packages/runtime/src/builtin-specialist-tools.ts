@@ -45,7 +45,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Remove Specialist Relationship',
     summary: 'Remove a specialist relationship while keeping both agents.',
     description: 'Remove a saved coordinator-to-specialist relationship. Both agents keep their configuration '
-      + 'and remain ordinary agents. Requires configuration authority over both agents.',
+      + 'and remain ordinary agents. An editor of either agent can revoke the relationship.',
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
     safe: false,
@@ -95,8 +95,9 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'agent_specialist_status',
     category: 'agents',
     label: 'Read Specialist Job Status',
-    summary: 'Inspect specialist jobs in the current task.',
-    description: 'Read current invocation states and results for this task, optionally one invocation ID. '
+    summary: 'Read your configured specialist roster and jobs in the current task.',
+    description: 'Read your available specialists with their purpose and model, plus current invocation '
+      + 'states and results for this task, optionally one invocation ID. '
       + 'Use to resolve a specific status question; completion resumes the coordinator automatically.',
     sharedAgentOnly: true,
     safe: true,

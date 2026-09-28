@@ -10,6 +10,7 @@ import {
 import { runAgenticLoop } from './agentic-loop.js'
 import type { DelegateRunner } from './delegate.js'
 import { HISTORY_LOOKUP_BUDGET } from './run-budget.js'
+import { inlineWorkerSignal } from './inline-worker-policy.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
@@ -31,6 +32,7 @@ Rules:
 - ${AGENT_SECRET_SAFETY_INSTRUCTION}`
 
 export type HistoryLookupContext = {
+  signal?: AbortSignal
   /** The same pre-dispatch gate the main loop runs, for the nested tool name. */
   authorizeSubAgentTool: (
     toolName: string,
@@ -114,8 +116,10 @@ export const runHistoryLookup = async (
     ),
   ]
 
+  const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
   const loopResult = await runAgenticLoop({
     budget: HISTORY_LOOKUP_BUDGET,
+    checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
       onToolCallStart: async () => undefined,
@@ -124,6 +128,7 @@ export const runHistoryLookup = async (
       onBudgetExhausted: async () => undefined,
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
+      signal.throwIfAborted()
       if (!offered.has(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
@@ -145,18 +150,21 @@ export const runHistoryLookup = async (
       return ctx.executeBuiltinTool(toolName, boundArgs, toolCallId, authorization.toolActorContext)
     },
     initialMessages,
-    runInference: (messages, captured) =>
-      ctx.runInference(
+    runInference: (messages, captured) => {
+      signal.throwIfAborted()
+      return ctx.runInference(
         messages,
         tools,
-        captured && {
-          toolResults: captured.toolResults.map((toolResult) => ({
+        {
+          signal,
+          toolResults: (captured?.toolResults ?? []).map((toolResult) => ({
             output: toolResult.output,
             success: toolResult.success,
             toolName: toolResult.toolName ?? '',
           })),
         },
-      ),
+      )
+    },
     tools,
   })
 
@@ -168,6 +176,6 @@ export const runHistoryLookup = async (
       ? finalText
       : `${HISTORY_LOOKUP_TOOL_ID} exhausted its budget (${loopResult.exhaustedBudget ?? 'unknown'}) `
         + 'without an answer. Read the history yourself with message_history.',
-    success: !loopResult.exhaustedBudget && finalText.length > 0,
+    success: !loopResult.cancelled && !loopResult.exhaustedBudget && finalText.length > 0,
   }
 }
