@@ -23,8 +23,11 @@ endpoint; a self-hosted Nessie operator installs DeepCRM separately and sets
 the trusted, instance-level HTTPS `/mcp` URL before seeding the connector.
 The chosen URL is checked at authority selection and at every customer call;
 no request can supply another endpoint. Re-seeding after an endpoint change
-returns existing user OAuth connections to setup, requiring a new authorization
-for the new OAuth resource. Nessie never owns DeepCRM's customer database.
+returns existing user OAuth connections to setup, clears their old credential
+references and pending authorization states, and requires new authorization
+for the new OAuth resource. Callback state also binds its starting transport
+URL, so an in-flight authorization cannot complete against a changed service.
+Nessie never owns DeepCRM's customer database.
 The current MCP egress policy rejects local, private and special-use addresses,
 including LAN hostnames; a self-hosted DeepCRM must presently be reachable at
 a public HTTPS address. Private-network support needs a separate, reviewed

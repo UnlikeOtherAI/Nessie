@@ -101,10 +101,21 @@ export const seedPublicConnectors = async (
   if (previousUrl && previousUrl !== deepCrmMcpUrl) {
     // OAuth resource indicators are endpoint-bound. Never carry an active
     // user connection across a change of the configured CRM service.
+    const instances = await prisma.mcpServerInstance.findMany({
+      where: { catalogEntryId: DEEPCRM_CATALOG_ID }, select: { id: true },
+    })
     await prisma.mcpServerInstance.updateMany({
       where: { catalogEntryId: DEEPCRM_CATALOG_ID },
-      data: { lifecycleState: 'pending_setup' },
+      data: { lifecycleState: 'pending_setup', credentialRef: null },
     })
+    await prisma.mcpServerCredentialOverride.deleteMany({
+      where: { instance: { catalogEntryId: DEEPCRM_CATALOG_ID } },
+    })
+    if (instances.length) {
+      await prisma.mcpOAuthState.deleteMany({
+        where: { OR: instances.map(({ id }) => ({ payload: { path: ['instanceId'], equals: id } })) },
+      })
+    }
   }
 
   for (const connector of SEED_CONNECTORS) {
