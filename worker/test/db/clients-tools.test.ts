@@ -161,7 +161,7 @@ databaseTest('a read that fails after its stamp has still stamped the run', asyn
   })
 })
 
-databaseTest('a stale token is refused after a new message, after a take-over and after a role change', async () => {
+databaseTest('a stale token is refused after a new message and after a role change', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
     const conversationId = await openConversation(fixture)
@@ -174,8 +174,21 @@ databaseTest('a stale token is refused after a new message, after a take-over an
     await prisma.run.updateMany({ where: { agentId: fixture.agentId }, data: { status: 'completed' } })
     assert.equal(await refusal(reply(fixture, token)), CLIENTS_CHANGED, 'a new message')
 
-    // A person takes it over between the agent's read and its reply.
     token = tokenOf((await read(fixture, conversationId)).output)
+    await fixture.grant('draft')
+    assert.equal(await refusal(reply(fixture, token)), CLIENTS_CHANGED, 'a role change')
+    assert.equal(fixture.meta.callsTo('sendText').length, 0, 'nothing reached Meta')
+    assert.equal(await prisma.commsMessage.count({ where: { conversationId, kind: 'outbound' } }), 0)
+  })
+})
+
+databaseTest('a take-over between the agent\'s read and its reply refuses the send', async () => {
+  await withClients(async (fixture) => {
+    const { prisma } = fixture
+    const conversationId = await openConversation(fixture)
+    const token = tokenOf((await read(fixture, conversationId)).output)
+    // What the claim route does: a person takes the conversation, which pauses
+    // the agent and advances the send fence.
     await prisma.commsConversation.update({
       where: { id: conversationId },
       data: {
@@ -183,15 +196,7 @@ databaseTest('a stale token is refused after a new message, after a take-over an
         revision: { increment: 1 }, sendFenceRevision: { increment: 1 },
       },
     })
-    assert.equal(await refusal(reply(fixture, token)), CLIENTS_CHANGED, 'a take-over')
-    await prisma.commsConversation.update({
-      where: { id: conversationId },
-      data: { assignedUserId: null, automationPausedAt: null, automationPausedReason: null },
-    })
-
-    token = tokenOf((await read(fixture, conversationId)).output)
-    await fixture.grant('draft')
-    assert.equal(await refusal(reply(fixture, token)), CLIENTS_CHANGED, 'a role change')
+    assert.equal(await refusal(reply(fixture, token)), CLIENTS_CHANGED)
     assert.equal(fixture.meta.callsTo('sendText').length, 0, 'nothing reached Meta')
     assert.equal(await prisma.commsMessage.count({ where: { conversationId, kind: 'outbound' } }), 0)
   })
