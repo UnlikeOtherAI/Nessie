@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkOperatingProposal } from './operating-checks.mjs'
 
 await assertFreshServersAvailable()
 const admin = await startAdmin()
@@ -16,6 +17,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(30_000)
   await page.goto(`${ADMIN_URL}/e2e/specialist-teams/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+  await checkOperatingProposal(page, screenshots)
   const saved = page.getByTestId('saved-chat')
   const tab = page.getByTestId('sub-agents-tab')
   const proposal = page.getByTestId('proposed-chat')
@@ -72,7 +74,7 @@ try {
   await tab.getByLabel('Show', { exact: true }).selectOption('')
   await tab.locator('.team-diagram-temporary').first().waitFor({ state: 'detached' })
   await tab.getByRole('button', { name: 'Expand diagram', exact: true }).click()
-  await page.getByRole('dialog').locator('svg').waitFor()
+  await page.getByRole('dialog').locator('.team-diagram-svg svg').waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({ state: 'detached' })
   await tab.locator('.node[role="link"]').last().focus()

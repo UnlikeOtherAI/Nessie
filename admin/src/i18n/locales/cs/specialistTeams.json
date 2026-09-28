@@ -61,5 +61,29 @@
     "failed": "Selhalo",
     "cancelled": "Zrušeno"
   },
-  "assignment": "Zadání {{number}}"
+  "assignment": "Zadání {{number}}",
+  "operating": {
+    "title": "Navržený plán fungování",
+    "legend": "Jde o návrh, nikoli aktivní propojení. Šipky označují delegování, tok dat nebo spuštění; stav ukazuje, co je třeba ověřit či nastavit.",
+    "accessibleList": "Přečíst plán, podklady a požadavky na nastavení",
+    "scroll": "Plán fungování; posouváním zobrazíte další části",
+    "node": {
+      "agent": "Agent",
+      "internal": "Interní systém",
+      "external": "Externí systém",
+      "trigger": "Spouštěč"
+    },
+    "status": {
+      "ready": "Připraveno",
+      "needs_setup": "Vyžaduje nastavení",
+      "unverified": "Neověřeno"
+    },
+    "edge": {
+      "delegation": "Deleguje",
+      "read": "Čte",
+      "write": "Zapisuje",
+      "sync": "Synchronizuje",
+      "trigger": "Spouští"
+    }
+  }
 }
