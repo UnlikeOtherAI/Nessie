@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  isInternalEventTriggerConfig,
   ScheduledTriggerLaunchOriginSchema,
   type AgentTriggerRecord,
   type AgentTriggerType,
@@ -18,6 +19,7 @@ import {
 import { stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { DOCUMENT_TRIGGER_NEEDS_A_PERSON, resolveDocumentChangedTrigger } from './trigger-document-config.js'
+import { createInternalEventTrigger } from './trigger-internal-event-write.js'
 import { resolveTicketChangedTrigger } from './trigger-ticket-config.js'
 import { unreleasedTriggerTypeRefusal } from './trigger-type-availability.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
@@ -50,6 +52,10 @@ export const validateTodoTemplateTriggerConfig = async (
     },
   }))
 }
+
+/** Why a catalogue event is refused on the Personal Assistant. */
+export const PERSONAL_ASSISTANT_INTERNAL_EVENT_REFUSAL =
+  'the Personal Assistant\'s triggers act for its person; an internal event wakes an ordinary agent as itself'
 
 type CreateAgentTriggerInput = {
   config?: Record<string, unknown>
@@ -148,6 +154,25 @@ export const createAgentTrigger = async (
     return null
   }
 
+  // A catalogue event (docs/standards/internal-events.md): resolved and
+  // written in one transaction, like a ticket trigger. It wakes the agent as
+  // itself, never as a person, so the Personal Assistant — whose every trigger
+  // acts for its person — holds none.
+  if (input.type === 'event' && isInternalEventTriggerConfig(clientConfig)) {
+    if (!agent.organizationId) return null
+    if (isPersonalAssistant) {
+      throw new TriggerConfigRefusalError([{ path: 'event', reason: PERSONAL_ASSISTANT_INTERNAL_EVENT_REFUSAL }])
+    }
+    return createInternalEventTrigger(prisma, {
+      agent: { id: agent.id, name: agent.name, organizationId: agent.organizationId },
+      author: authorUserId
+        ? { userId: authorUserId, ...(trusted.authorUoaIdentity ? { uoaIdentity: trusted.authorUoaIdentity } : {}) }
+        : null,
+      authorship,
+      clientConfig,
+      input,
+    })
+  }
   if (input.type === 'ticket_changed') {
     if (!agent.organizationId) return null
     return createTicketChangedTrigger(prisma, {
