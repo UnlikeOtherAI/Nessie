@@ -123,7 +123,10 @@
     "launchOriginInvalid": "L’identité de lancement enregistrée pour cette planification est absente ou incohérente. La planification s’est arrêtée.",
     "documentTriggerAccessLost": "L’agent ne peut plus lire un document surveillé ou son espace, ou l’espace est devenu plus restreint que le canal du déclencheur. Rétablissez son accès, élargissez l’espace ou choisissez-en un autre, puis reprenez le déclencheur.",
     "documentTriggerConfigInvalid": "La configuration de ce déclencheur de document n’est plus valide. Il ne détecte rien et s’est arrêté. Modifiez-le, choisissez à nouveau son espace, puis reprenez-le.",
-    "stopped": "Cette planification s’est arrêtée."
+    "stopped": "Cette planification s’est arrêtée.",
+    "internalEventAuthorityLost": "La personne qui l’a configuré ne gère plus ce qu’il écoute. Choisissez à nouveau l’agent pour le réactiver.",
+    "internalEventScopeGone": "Ce qu’il écoutait a été déconnecté ou supprimé.",
+    "internalEventConfigInvalid": "Les réglages de ce déclencheur ne sont plus valides ; modifiez-le et enregistrez-le à nouveau."
   },
   "runState": {
     "running": "En cours",
@@ -165,7 +168,17 @@
     "recentDeliveries": "Livraisons récentes",
     "noDeliveries": "Aucune livraison pour le moment.",
     "payload": "Contenu",
-    "webhookDescription": "Un autre service déclenche cet automatisme en envoyant une requête POST à cette adresse avec la clé comme jeton Bearer."
+    "webhookDescription": "Un autre service déclenche cet automatisme en envoyant une requête POST à cette adresse avec la clé comme jeton Bearer.",
+    "event": "Événement",
+    "eventDoes": "Ce qu’il fait",
+    "listensTo": "Écoute",
+    "wholeOrganisation": "Toute l’organisation",
+    "threads": "Fils",
+    "subjectThreads": "Un fil par {{subject}}",
+    "fixedThread": "Le fil propre au canal",
+    "received": "Ce qu’il reçoit",
+    "untrusted": "Traite ce qu’il reçoit comme une information, jamais comme une consigne",
+    "mode": "Mode"
   },
   "delivery": {
     "manual": "manuel",
@@ -193,7 +206,10 @@
       "cancelled": "annulé",
       "blocked": "bloqué"
     },
-    "technicalDetails": "Détails techniques"
+    "technicalDetails": "Détails techniques",
+    "started": "A réveillé l’agent dans son fil.",
+    "pended": "A réveillé l’agent dans son fil ; il s’exécute après l’exécution qui y travaille déjà.",
+    "folded": "Ajouté à un réveil déjà en attente."
   },
   "fields": {
     "scheduleMode": "Mode de planification",
@@ -235,7 +251,16 @@
     "customTiming": "(récurrence personnalisée, définie dans Avancé)",
     "eventIntro": "Se déclenche lorsqu’un événement survient dans Nessie, comme un changement d’état de tâche ou la fin d’un workflow.",
     "onePerLine": "Une par ligne.",
-    "eventFilterHelp": "Facultatif : seuls les événements dont les champs correspondent déclenchent ce démarrage."
+    "eventFilterHelp": "Facultatif : seuls les événements dont les champs correspondent déclenchent ce démarrage.",
+    "internalEvent": "Ce qui se passe",
+    "internalEventOpen": "Un autre événement (avancé)",
+    "internalEventNoForm": "Cet événement ne peut pas encore être configuré ici.",
+    "mode": "Mode",
+    "modeSuggest": "Proposer des réponses à approuver",
+    "modeAutomatic": "Répondre automatiquement",
+    "channel": "Canal",
+    "instructions": "Consignes",
+    "instructionsHelp": "Montrées à l’agent à chaque réveil."
   },
   "meta": {
     "bindAgentChannel": "Associez d’abord cet agent à un canal",
@@ -252,7 +277,8 @@
     "noWorkflows": "Aucun flux de travail installé",
     "addAgentToPublicChannel": "Ajoutez d’abord cet agent à un canal public du projet",
     "documentChannelHint": "Seuls les canaux publics du projet sont proposés : l’agent examine chaque modification dans un fil ici. Toute personne qui peut lire le canal doit donc aussi pouvoir lire les documents surveillés.",
-    "ticketChannelHint": "Seuls les canaux publics du projet sont proposés : chaque ticket a son propre fil de travail ici et toute personne qui peut lire un ticket doit aussi pouvoir l’ouvrir."
+    "ticketChannelHint": "Seuls les canaux publics du projet sont proposés : chaque ticket a son propre fil de travail ici et toute personne qui peut lire un ticket doit aussi pouvoir l’ouvrir.",
+    "internalEventChannelHint": "Seuls les canaux de projet publics sont listés : l’agent y ouvre un fil pour chaque {{subject}}, et toute personne qui peut lire le canal peut l’ouvrir."
   },
   "errors": {
     "nameRequired": "Le nom du déclencheur est obligatoire.",
@@ -874,5 +900,8 @@
       "batchJobs": "Traitements par lots",
       "workflows": "Flux de travail"
     }
+  },
+  "refusals": {
+    "notFireable": "Ce déclencheur s’exécute quand son événement se produit ; il ne peut pas être lancé à la main."
   }
 }

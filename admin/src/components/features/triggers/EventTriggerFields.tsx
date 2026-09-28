@@ -1,26 +1,113 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
+import { internalEvents } from '@nessie/schemas'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
+import {
+  chosenInternalEvent,
+  getDefaultInternalEventState,
+  type InternalEventFormState,
+} from './internal-event-form'
+import { internalEventFormFor } from './internal-event-forms'
+import { internalEventDescription, internalEventLabel } from './internal-event-presentation'
+import { TriggerFieldError } from './TriggerFieldParts'
+import type { TriggerFieldErrors } from './trigger-refusals'
 
 type EventTriggerFieldsProps = {
+  /** The agent the trigger wakes, for a catalogue event's own form. */
+  agentId: string
+  /**
+   * Whether the catalogue is offered: an ordinary agent's trigger. A workflow
+   * has no thread of its own to wake in, and the Personal Assistant's triggers
+   * act for its person, so both keep the open form.
+   */
+  catalogue: boolean
+  /** An edit: the event it listens to is fixed, and so is the choice of form. */
+  eventLocked: boolean
+  errors: TriggerFieldErrors
   form: TriggerFormState
   setForm: Dispatch<SetStateAction<TriggerFormState>>
 }
 
 /**
- * A system event in words first; the event names and the filter are the
- * technical part, under Advanced. The fold opens on its own while no event is
- * named — a new trigger needs one, and a closed fold would hide the one field
- * standing between the person and a save.
+ * What happens, in words first (docs/standards/internal-events.md → "The
+ * admin"): the catalogue's events by label, each with what it does and its
+ * own form (`internal-event-forms/`), and last "Another event (advanced)" —
+ * the open names and filter, the technical part, under Advanced.
  */
 export const EventTriggerFields = ({
+  agentId,
+  catalogue,
+  errors,
+  eventLocked,
   form,
   setForm,
 }: EventTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
-  const [initiallyOpen] = useState(() => form.eventNames.trim().length === 0)
+  const state = form.internalEvent ?? getDefaultInternalEventState()
+  const chosen = catalogue ? chosenInternalEvent(state) : null
+  const entries = catalogue && !eventLocked ? internalEvents() : []
+  const setState = (next: InternalEventFormState) => setForm((current) => ({ ...current, internalEvent: next }))
+  const EventForm = chosen ? internalEventFormFor(chosen.name) : null
   return (
     <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
+      {entries.length > 0 ? (
+        <div className="grid gap-1.5">
+          <label className={fieldLabelClass} htmlFor="trigger-internal-event">{t('fields.internalEvent')}</label>
+          <select
+            className="admin-input"
+            id="trigger-internal-event"
+            onChange={(nextEvent) => setState({ event: nextEvent.target.value, values: {} })}
+            value={chosen?.name ?? 'open'}
+          >
+            {entries.map((entry) => (
+              <option key={entry.name} value={entry.name}>{internalEventLabel(entry)}</option>
+            ))}
+            <option value="open">{t('fields.internalEventOpen')}</option>
+          </select>
+          <TriggerFieldError field="event" message={errors.event} />
+        </div>
+      ) : chosen ? (
+        <div className="grid gap-1.5">
+          <div className={fieldLabelClass}>{t('fields.internalEvent')}</div>
+          <div className="admin-input cursor-default opacity-70">{internalEventLabel(chosen)}</div>
+        </div>
+      ) : null}
+      {chosen ? (
+        <>
+          <p className="text-sm text-[color:var(--tx2)]" data-testid="internal-event-description">
+            {internalEventDescription(chosen)}
+          </p>
+          {EventForm ? (
+            <EventForm
+              agentId={agentId}
+              errors={errors}
+              onChange={(values) => setState({ event: chosen.name, values })}
+              values={state.values}
+            />
+          ) : (
+            <p className="text-xs text-[color:var(--tx3)]">{t('fields.internalEventNoForm')}</p>
+          )}
+        </>
+      ) : (
+        <OpenEventFields form={form} setForm={setForm} />
+      )}
+    </section>
+  )
+}
+
+/**
+ * An open event: the names and the filter under Advanced. The fold opens on
+ * its own while no event is named — a new trigger needs one, and a closed fold
+ * would hide the one field standing between the person and a save.
+ */
+const OpenEventFields = ({
+  form,
+  setForm,
+}: Pick<EventTriggerFieldsProps, 'form' | 'setForm'>) => {
+  const { t } = useTranslation('triggers')
+  const [initiallyOpen] = useState(() => form.eventNames.trim().length === 0)
+  return (
+    <>
       <p className="text-sm text-[color:var(--tx2)]">
         {t('fields.eventIntro')}
       </p>
@@ -66,6 +153,6 @@ export const EventTriggerFields = ({
           </div>
         </div>
       </details>
-    </section>
+    </>
   )
 }

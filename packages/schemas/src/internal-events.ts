@@ -37,12 +37,16 @@ export type InternalEventName = string
 
 /**
  * A fixture's own hooks, registered beside it the way a feature registers its
- * hooks beside its entry. Opaque here, because the hooks take a database
- * client this package does not know: `@nessie/team-admin` reads `install`
- * (`installHooksFor`), the worker reads `fire` (`fireHooksFor`), each after
- * its own shipped table.
+ * hooks and its form beside its entry. Opaque here, because each is typed by
+ * the package that reads it: `@nessie/team-admin` reads `install`
+ * (`installHooksFor`), the worker `fire` (`fireHooksFor`), the admin `form`
+ * (`internalEventFormFor`), each after its own shipped table.
  */
-export type InternalEventFixtureHooks = { readonly install?: object; readonly fire?: object }
+export type InternalEventFixtureHooks = {
+  readonly install?: object
+  readonly fire?: object
+  readonly form?: object
+}
 
 type Fixture = { readonly entry: InternalEventDefinition; hooks: InternalEventFixtureHooks }
 

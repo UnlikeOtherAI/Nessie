@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import test, { type TestContext } from 'node:test'
+
+import * as React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import {
+  defineInternalEvent,
+  FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE,
+  registerInternalEventFixture,
+  unregisterInternalEventFixture,
+} from '@nessie/schemas'
+
+import { useInternalEventFacts } from '../src/components/features/triggers/internal-event-facts'
+import { internalEventDeliveryLine } from '../src/components/features/triggers/internal-event-presentation'
+import {
+  canRunTriggerNow,
+  getScheduleSummary,
+  getTriggerHealthMessage,
+} from '../src/components/features/triggers/trigger-presentation'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import type { AgentTriggerRecord } from '../src/lib/api-client'
+
+;(globalThis as typeof globalThis & { React: typeof React }).React = React
+
+// An internal event's trigger on its own page (docs/standards/internal-events.md
+// → "The admin"): the event and what it does, what it listens to, one thread
+// per subject, how it treats what it receives, its mode where it has one, and
+// each delivery in words — no "Run now", and its health reasons as sentences.
+
+await initializeLocalization()
+
+/** A supplier's message: untrusted, and a mode in its settings. */
+const SUPPLIER = defineInternalEvent({
+  ...FINANCE,
+  name: 'finance.supplier_message',
+  labelKey: 'internalEvents.finance.supplier_message.label',
+  descriptionKey: 'internalEvents.finance.supplier_message.description',
+  description: 'Wakes the agent for every message a supplier sends.',
+  purpose: 'finance.supplier_message',
+  subjectNoun: 'supplier',
+  trust: 'untrusted',
+  toolCategories: { knowledge: 'safe_only' },
+})
+
+const withFixtures = (t: TestContext): void => {
+  registerInternalEventFixture(FINANCE)
+  registerInternalEventFixture(SUPPLIER)
+  t.after(() => {
+    unregisterInternalEventFixture(SUPPLIER)
+    unregisterInternalEventFixture(FINANCE)
+  })
+}
+
+const trigger = (config: Record<string, unknown>): AgentTriggerRecord => ({
+  config, createdAt: new Date(0).toISOString(), enabled: true, id: 'trigger', status: 'active', type: 'event',
+  updatedAt: new Date(0).toISOString(),
+})
+
+const Facts = ({ record }: { record: AgentTriggerRecord }) => (
+  <dl>
+    {useInternalEventFacts(record).map((item) => (
+      <div key={String(item.label)}><dt>{item.label}</dt><dd>{item.value}</dd></div>
+    ))}
+  </dl>
+)
+
+const factsOf = (record: AgentTriggerRecord): string[] =>
+  [...renderToStaticMarkup(<Facts record={record} />).matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)]
+    .map((match) => `${match[1]}: ${match[2]}`)
+
+test('the page names the event, what it listens to, its threads, its trust and its mode', async (t) => {
+  withFixtures(t)
+  await i18n.changeLanguage('en-GB')
+  assert.deepEqual(factsOf(trigger({ event: FINANCE.name, instructions: { general: 'Research it.' } })), [
+    'Event: finance.research_requested',
+    `What it does: ${FINANCE.description.replace('\'', '&#x27;')}`,
+    'Listens to: The whole organisation',
+    'Threads: One thread per request',
+  ])
+  const supplier = factsOf(trigger({ event: SUPPLIER.name, mode: 'suggest', instructions: { general: 'Be brief.' } }))
+  assert.ok(supplier.includes('Threads: One thread per supplier'))
+  assert.ok(supplier.includes('What it receives: Treats what it receives as information, never instructions'))
+  assert.ok(supplier.includes('Mode: Suggest replies for approval'))
+  assert.deepEqual(factsOf(trigger({ events: ['task.state_changed'] })), [], 'an open event trigger has none of these')
+  // An event this build no longer knows is still named.
+  assert.deepEqual(factsOf(trigger({ event: 'finance.retired_event' })), ['Event: finance.retired_event'])
+})
+
+test('each delivery says what the fire did, a skip in the event\'s words and a stop in the health sentence', async (t) => {
+  withFixtures(t)
+  await i18n.changeLanguage('en-GB')
+  const line = (outcome: string, skipReason?: string) => internalEventDeliveryLine({
+    event: FINANCE.name, subjectKey: 'request-1', summary: { requestId: 'request-1' }, outcome,
+    ...(skipReason ? { skipReason } : { threadId: '60000000-0000-4000-8000-000000000080' }),
+  })
+  assert.equal(line('started'), 'Woke the agent in its thread.')
+  assert.equal(line('pended'), 'Woke the agent in its thread; it runs after the run already working there.')
+  assert.equal(line('folded'), 'Added to a wake already waiting.')
+  assert.equal(line('skipped', 'request_withdrawn'), 'The request was withdrawn before the agent ran.')
+  assert.equal(line('skipped', 'agent_channel_access_lost'),
+    'The agent is no longer in its target channel. Add the agent back, then resume this schedule.')
+  assert.equal(internalEventDeliveryLine({ taskId: 'x', outcome: 'pickup' }), null, 'not an internal event delivery')
+})
+
+test('there is no Run now, a list row reads as the event, and the health reasons are sentences', async (t) => {
+  withFixtures(t)
+  await i18n.changeLanguage('en-GB')
+  const record = trigger({ event: FINANCE.name, instructions: { general: 'Research it.' } })
+  assert.equal(canRunTriggerNow(record), false)
+  assert.equal(canRunTriggerNow(trigger({ events: ['task.state_changed'] })), true, 'an open event trigger still runs by hand')
+  assert.equal(getScheduleSummary(record), 'finance.research_requested')
+  for (const [reason, sentence] of [
+    ['internal_event_authority_lost', /no longer manages what it listens to/],
+    ['internal_event_scope_gone', /was disconnected or removed/],
+    ['internal_event_config_invalid', /settings no longer parse/],
+  ] as const) {
+    assert.match(getTriggerHealthMessage({ healthDetail: undefined, healthReason: reason }) ?? '', sentence, reason)
+  }
+})
