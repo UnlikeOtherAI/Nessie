@@ -110,7 +110,8 @@
     "more": "More conversations",
     "unknownCustomer": "Unknown customer",
     "accountUnavailable": "Account unavailable",
-    "selectConversation": "Select a conversation"
+    "selectConversation": "Select a conversation",
+    "resize": "Resize the conversation list"
   },
   "reader": {
     "title": "Conversation",
@@ -154,7 +155,8 @@
       "delivery_unknown": "Delivery unconfirmed",
       "failed": "Send failed"
     },
-    "resolve": "Resolve"
+    "resolve": "Resolve",
+    "resizeCustomerDetails": "Resize customer details"
   },
   "messages": {
     "inbound": "Customer",

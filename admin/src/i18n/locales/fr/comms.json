@@ -110,7 +110,8 @@
     "more": "Plus de conversations",
     "unknownCustomer": "Client inconnu",
     "accountUnavailable": "Compte indisponible",
-    "selectConversation": "Sélectionnez une conversation"
+    "selectConversation": "Sélectionnez une conversation",
+    "resize": "Redimensionner la liste des conversations"
   },
   "reader": {
     "title": "Conversation",
@@ -154,7 +155,8 @@
       "delivery_unknown": "Livraison non confirmée",
       "failed": "Échec de l'envoi"
     },
-    "resolve": "Résoudre"
+    "resolve": "Résoudre",
+    "resizeCustomerDetails": "Redimensionner les détails du client"
   },
   "messages": {
     "inbound": "Client",

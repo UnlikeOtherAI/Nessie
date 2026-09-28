@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url'
  * router.tsx statically imports only the pages a session needs before the
  * shell can even decide where to send it: the auth gate (`LoginRoute`,
  * `BootstrapPage`, `ExternalAuthCompletionPage`), the catch-all
- * (`NotFoundPage`), and `ChannelsPage` — the first screen almost every
+ * (`NotFoundPage`), the router's error screen (`RouteErrorPage`, which must
+ * explain a lazy screen whose file a deploy removed and so cannot itself be
+ * lazy), and `ChannelsPage` — the first screen almost every
  * session lands on. Everything else is `React.lazy`, routed through the
  * router's one `lazyElement` Suspense wrapper (fallback: the shared
  * `Skeleton` primitive, never a second `<h1>` — docs/navigation/verification-
@@ -34,7 +36,9 @@ const source = readFileSync(ROUTER_PATH, 'utf8').replaceAll('\r\n', '\n')
 const LAZY_PAGES_PATH = fileURLToPath(new URL('../src/router-lazy-pages.ts', import.meta.url))
 const lazySource = readFileSync(LAZY_PAGES_PATH, 'utf8').replaceAll('\r\n', '\n')
 
-const EAGER_PAGES = ['BootstrapPage', 'ChannelsPage', 'ExternalAuthCompletionPage', 'LoginRoute', 'NotFoundPage']
+const EAGER_PAGES = [
+  'BootstrapPage', 'ChannelsPage', 'ExternalAuthCompletionPage', 'LoginRoute', 'NotFoundPage', 'RouteErrorPage',
+]
 
 // Non-page structural elements a route may reference directly (never through
 // lazyElement): the two eager layouts, the redirect primitive, the landing
