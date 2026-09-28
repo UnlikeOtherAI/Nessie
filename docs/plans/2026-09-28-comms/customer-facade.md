@@ -10,6 +10,7 @@ customer links exist is refused pending a reviewed migration.
 DeepCRM asks for the live customer object type and display-name attribute
 mapping, then each reader connects their own account through Nessie's
 user-scoped MCP OAuth flow. The seeded public `deep-crm` catalog endpoint is
+the instance's `NESSIE_DEEPCRM_MCP_URL`, defaulting to
 `https://api.deepcrm.live/mcp`. Its direct UOA OAuth token must name the exact
 selected UOA organisation and team; DeepCRM verifies the token and record
 visibility on each tool call. Direct human calls carry no invented agent/run
@@ -17,11 +18,17 @@ identity. DeepCRM must enable direct OAuth clients and register Nessie's
 callback before the connection can complete. Its existing app-key/delegation/
 provenance path remains a separate future agent integration.
 
-This integration calls the existing DeepCRM service at that pinned endpoint.
-Nessie's deployment does not bundle or operate DeepCRM, and the current
-connector does not accept an arbitrary DeepCRM deployment URL. Running the
-service alongside Nessie would be a separate deployment change; it would not
-move CRM records into Nessie's database.
+DeepCRM remains a separate service. Hosted Nessie uses the existing hosted
+endpoint; a self-hosted Nessie operator installs DeepCRM separately and sets
+the trusted, instance-level HTTPS `/mcp` URL before seeding the connector.
+The chosen URL is checked at authority selection and at every customer call;
+no request can supply another endpoint. Re-seeding after an endpoint change
+returns existing user OAuth connections to setup, requiring a new authorization
+for the new OAuth resource. Nessie never owns DeepCRM's customer database.
+The current MCP egress policy rejects local, private and special-use addresses,
+including LAN hostnames; a self-hosted DeepCRM must presently be reachable at
+a public HTTPS address. Private-network support needs a separate, reviewed
+operator allowlist design.
 
 HubSpot setup probes the entered service token, then stores it in Nessie's
 encrypted MCP secret store. The administrator confirms that this token belongs

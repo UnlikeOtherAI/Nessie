@@ -58,6 +58,22 @@ test('an emptied mapped variable is skipped rather than written as ""', () => {
   assert.notEqual(config.model.provider, '')
 })
 
+test('DeepCRM uses the hosted service by default and accepts an instance-level HTTPS endpoint', () => {
+  assert.equal(load({}).integrations.deepCrmMcpUrl, 'https://api.deepcrm.live/mcp')
+  assert.equal(load({ NESSIE_DEEPCRM_MCP_URL: 'https://crm.example.com/mcp' })
+    .integrations.deepCrmMcpUrl, 'https://crm.example.com/mcp')
+})
+
+test('DeepCRM rejects credentials, query strings and insecure endpoint URLs', () => {
+  for (const value of [
+    'http://crm.example.com/mcp',
+    'https://user:pass@crm.example.com/mcp',
+    'https://crm.example.com/mcp?redirect=elsewhere',
+  ]) {
+    assert.throws(() => load({ NESSIE_DEEPCRM_MCP_URL: value }), /DeepCRM MCP URL/)
+  }
+})
+
 test('the independent encryption key ring is parsed from its one JSON environment value', () => {
   const config = load({
     NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: '2026-09',

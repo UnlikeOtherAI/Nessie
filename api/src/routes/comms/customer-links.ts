@@ -47,6 +47,7 @@ export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: Rout
         const provider = await resolveCustomerProvider({
           prisma: deps.prisma, authority,
           userId: actor.actor.actorId, secretResolver,
+          deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
         })
         const customer = await provider.get(link.providerRecordId)
         results.push(customer
@@ -85,6 +86,7 @@ export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: Rout
       const provider = await resolveCustomerProvider({
         prisma: deps.prisma, authority,
         userId: actor.actor.actorId, secretResolver,
+        deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
       })
       const customer = await provider.get(body.key.recordId)
       if (!customer) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
