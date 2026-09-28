@@ -7,12 +7,13 @@ import { EmojiPickerPanel } from '../../../components/shared/EmojiPickerPanel'
 import { useFormFieldControl } from '../../../components/shared/FormField'
 
 type StatusEmojiPickerProps = {
+  className?: string
   label: string
   onChange: (value: string) => void
   value: string
 }
 
-export const StatusEmojiPicker = ({ label, onChange, value }: StatusEmojiPickerProps) => {
+export const StatusEmojiPicker = ({ className, label, onChange, value }: StatusEmojiPickerProps) => {
   const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
   const pickerId = useId()
@@ -36,7 +37,7 @@ export const StatusEmojiPicker = ({ label, onChange, value }: StatusEmojiPickerP
         aria-haspopup="dialog"
         aria-invalid={field?.invalid || undefined}
         aria-label={label}
-        className="admin-input flex items-center justify-between gap-2 text-left"
+        className={['admin-input flex items-center justify-between gap-2 text-left', className ?? ''].filter(Boolean).join(' ')}
         id={field?.id}
         onClick={() => setOpen((current) => !current)}
         ref={triggerRef}

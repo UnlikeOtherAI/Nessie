@@ -284,6 +284,8 @@ const run = async () => {
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
+    assert(await phone.page.getByRole('separator', { name: 'Resize the conversation list' }).count() === 0,
+      'A full-width phone queue offers a column resize handle')
     await phone.page.locator('a[href^="/comms/conversations/"]').first().click()
     await phone.page.getByRole('textbox', { name: 'Reply' }).fill('Phone draft stays with this conversation.')
     await shot(phone.page, 'conversation-phone-320')
@@ -395,6 +397,52 @@ const run = async () => {
       assert(tabletErrors.length === 0, `${width}px tablet browser errors: ${tabletErrors.join('\n')}`)
       await tablet.context.close()
     }
+
+    // An iPad in Safari, landscape: the queue is a drag-resizable column,
+    // wider than the old fixed 260px, and every Clients menu row and every
+    // conversation row carries its icon.
+    const ipadFixture = createCommsFixtures()
+    const ipad = await createPage(browser, ipadFixture, 1180, 820)
+    const ipadErrors = []
+    ipad.page.on('pageerror', (error) => ipadErrors.push(String(error)))
+    await ipad.page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
+    await ipad.page.getByText('Casey Morgan').first().waitFor()
+    const menuRows = await ipad.page.getByRole('navigation', { name: 'Clients' }).locator('a').evaluateAll(
+      (links) => links.map((link) => ({ label: link.textContent?.trim(), icon: Boolean(link.querySelector('svg')) })))
+    const bareRows = menuRows.filter((row) => !row.icon)
+    assert(menuRows.length >= 9 && bareRows.length === 0,
+      `Clients menu rows without an icon: ${JSON.stringify(bareRows)}`)
+    // The customer tile is one svg; the conversation's channel mark is the other.
+    const rowIcons = await ipad.page.locator('a[href^="/comms/conversations/"]').evaluateAll(
+      (rows) => rows.map((row) => row.querySelectorAll('svg').length))
+    assert(rowIcons.length > 0 && rowIcons.every((count) => count >= 2),
+      `Inbox rows without a channel mark: ${JSON.stringify(rowIcons)}`)
+    const queue = ipad.page.getByRole('separator', { name: 'Resize the conversation list' })
+    const queueWidth = () => queue.evaluate((element) => element.parentElement?.getBoundingClientRect().width ?? 0)
+    const firstWidth = await queueWidth()
+    assert(firstWidth >= 330, `iPad queue opens only ${firstWidth}px wide`)
+    await shot(ipad.page, 'inbox-ipad-1180')
+    const handle = await queue.boundingBox()
+    await ipad.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+    await ipad.page.mouse.down()
+    await ipad.page.mouse.move(handle.x + handle.width / 2 + 60, handle.y + handle.height / 2, { steps: 6 })
+    await ipad.page.mouse.up()
+    const widened = await queueWidth()
+    assert(widened >= firstWidth + 50, `Dragging the queue edge moved it from ${firstWidth}px to ${widened}px`)
+    const readerWidth = await ipad.page.getByText('Select a conversation').evaluate(
+      (element) => element.getBoundingClientRect().width)
+    assert(readerWidth >= 448, `A widened queue left the reader ${readerWidth}px`)
+    await shot(ipad.page, 'inbox-ipad-1180-widened')
+    await ipad.page.reload({ waitUntil: 'domcontentloaded' })
+    await ipad.page.getByText('Casey Morgan').first().waitFor()
+    const restored = await queueWidth()
+    assert(Math.abs(restored - widened) <= 1, `The queue came back ${restored}px after being set to ${widened}px`)
+    await ipad.page.keyboard.press('Tab')
+    await queue.focus()
+    await ipad.page.keyboard.press('Home')
+    assert(Math.round(await queueWidth()) === 260, 'Home does not narrow the queue to its minimum')
+    assert(ipadErrors.length === 0, `iPad browser errors: ${ipadErrors.join('\n')}`)
+    await ipad.context.close()
 
     // The iPhone app draws its own bar and no web header, so a menu behind the
     // header's drawer doorway could never open there: the tab lands on it.

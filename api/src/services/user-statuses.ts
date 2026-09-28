@@ -85,8 +85,14 @@ const normalizeTimezone = (value: string | undefined): string => {
   return timezone
 }
 
+const isManualStatusActive = (status: StatusWithRelations, now: Date): boolean =>
+  status.isActive && (!status.manualExpiresAt || status.manualExpiresAt > now)
+
 const isStatusActiveNow = (status: StatusWithRelations, now = new Date()): boolean =>
-  status.isActive || status.schedules.some((schedule) => isScheduleActive(schedule, now))
+  isManualStatusActive(status, now) || status.schedules.some((schedule) => isScheduleActive(schedule, now))
+
+const expirationFromNow = (minutes: number | null, now = new Date()): Date | null =>
+  minutes === null ? null : new Date(now.getTime() + minutes * 60_000)
 
 const mapStatus = (status: StatusWithRelations, now = new Date()): UserStatusRecord => ({
   id: status.id,
@@ -94,8 +100,10 @@ const mapStatus = (status: StatusWithRelations, now = new Date()): UserStatusRec
   userId: parseUserId(status.userId),
   label: status.label,
   emoji: status.emoji,
-  isActive: status.isActive,
+  isActive: isManualStatusActive(status, now),
   activeNow: isStatusActiveNow(status, now),
+  clearAfterMinutes: status.clearAfterMinutes,
+  manualExpiresAt: status.manualExpiresAt?.toISOString() ?? null,
   agentEnabled: status.agentEnabled,
   agentInstructions: status.agentInstructions,
   schedules: status.schedules.map((schedule) => ({
@@ -135,7 +143,7 @@ export const resolveActiveStatus = (
   now = new Date(),
 ): UserActiveStatus | null => {
   const status =
-    statuses.find((entry) => entry.isActive) ??
+    statuses.find((entry) => isManualStatusActive(entry, now)) ??
     statuses.find((entry) => entry.schedules.some((schedule) => isScheduleActive(schedule, now)))
   return status && isStatusActiveNow(status, now)
     ? { id: status.id, label: status.label, emoji: status.emoji, activeNow: true }
@@ -258,6 +266,7 @@ export const createUserStatus = async (
       userId: owner.userId,
       label: input.label.trim(),
       emoji: cleanNullable(input.emoji),
+      clearAfterMinutes: input.clearAfterMinutes === undefined ? 60 : input.clearAfterMinutes,
       agentEnabled: input.agentEnabled ?? false,
       agentInstructions: cleanNullable(input.agentInstructions),
     },
@@ -278,12 +287,20 @@ export const updateUserStatus = async (
   statusId: string,
   input: UpdateUserStatusBody,
 ): Promise<UserStatusRecord> => {
-  await ensureStatus(prisma, owner, statusId)
+  const current = await ensureStatus(prisma, owner, statusId)
   const status = await prisma.userStatus.update({
     where: { id: statusId },
     data: {
       ...(input.label !== undefined ? { label: input.label.trim() } : {}),
       ...(input.emoji !== undefined ? { emoji: cleanNullable(input.emoji) } : {}),
+      ...(input.clearAfterMinutes !== undefined
+        ? {
+            clearAfterMinutes: input.clearAfterMinutes,
+            ...(isManualStatusActive(current, new Date())
+              ? { manualExpiresAt: expirationFromNow(input.clearAfterMinutes) }
+              : {}),
+          }
+        : {}),
       ...(input.agentEnabled !== undefined ? { agentEnabled: input.agentEnabled } : {}),
       ...(input.agentInstructions !== undefined
         ? { agentInstructions: cleanNullable(input.agentInstructions) }
@@ -308,15 +325,18 @@ export const setActiveUserStatus = async (
   owner: StatusOwner,
   statusId: string,
 ): Promise<UserStatusRecord> => {
-  await ensureStatus(prisma, owner, statusId)
+  const existing = await ensureStatus(prisma, owner, statusId)
   const status = await prisma.$transaction(async (transaction) => {
     await transaction.userStatus.updateMany({
       where: { organizationId: owner.organizationId, userId: owner.userId, isActive: true },
-      data: { isActive: false },
+      data: { isActive: false, manualExpiresAt: null },
     })
     return transaction.userStatus.update({
       where: { id: statusId },
-      data: { isActive: true },
+      data: {
+        isActive: true,
+        manualExpiresAt: expirationFromNow(existing.clearAfterMinutes),
+      },
       include: statusInclude,
     })
   })
@@ -329,7 +349,7 @@ export const clearActiveUserStatus = async (
 ): Promise<void> => {
   await prisma.userStatus.updateMany({
     where: { organizationId: owner.organizationId, userId: owner.userId },
-    data: { isActive: false },
+    data: { isActive: false, manualExpiresAt: null },
   })
 }
 

@@ -1,0 +1,249 @@
+# Clients Inbox layout
+
+Status: direction approved by the user on 28 September 2026; this is the
+implementation contract. When a brief and this document disagree, this
+document wins; when the code and this document disagree, the code wins and
+the deviation is reported.
+
+The user asked for the Inbox to work like Respond.io's: a compact
+conversation list with message previews, a one-row conversation header, chat
+bubbles, and one reply card. Behaviour stays the same: claiming, assignment,
+state changes, dispositions, fenced replies, drafts, saved replies and #939's
+tablet fit all keep their current contracts. This is a layout and density
+change plus the small API additions it needs.
+
+## 1. Decisions
+
+- **Sort is one icon button with no label.** It opens a menu with three
+  choices: **Waiting longest** (the oldest outstanding customer reply first),
+  **Newest** and **Oldest** (by the latest message). The choice is saved in
+  this browser and becomes the person's default. A first visit starts on
+  Waiting longest. Sort is a per-browser preference, not URL state.
+- **The Inbox shows open conversations unless asked otherwise.** A missing
+  `state` means `open`, so the counts in the menu equal the rows they open.
+  **All states** is an explicit choice in the state menu.
+- **The account filter leaves the list header.** The menu's Accounts rows
+  already set `endpoint`, and the active account shows as a removable chip.
+- **The conversation header is one row.** Customer details moves to an icon
+  button in that header.
+- **Messages are bubbles.** Customer messages sit on the left, the team's on
+  the right, and internal notes are a tinted card between them. "No reply
+  needed" and "Save as reply" move into a per-message menu.
+- **The composer is one card.** Reply and Internal note are tabs on the card.
+  Typing `/` opens saved replies. The card is tinted in note mode.
+- **Out of scope:** calls, collaborators, search inside a conversation, AI
+  Assist and Summarize (they belong with the agent-reply work), snooze with a
+  wake time (the API refuses `snoozed` until a wake workflow exists,
+  `customer-comms-conversations.ts`, `STATE_REQUIRES_WORKFLOW`), assignment and
+  state events inline in the timeline, attachments, and email quote folding.
+
+## 2. Conversation list (`CommsQueue.tsx`)
+
+The pinned width goes from 260px to 300px. #939's fit measurement in
+`CommsPage` stays the single decision about pinning; move its thresholds with
+the width and keep its tablet walk green.
+
+**Header**, one row, 44px tall:
+
+```
+Inbox · All            [Open ▾]  [⇅]  [⌕]
+```
+
+- The title keeps today's `Inbox · {view}` and the h1 rule from the current
+  code.
+- **State menu**: a compact text button showing the current state label with
+  a chevron. It opens a `Popover` list: Open (the default), Needs reply,
+  Waiting on customer, Snoozed, Needs routing, Resolved, Closed for inactivity,
+  then All states. It writes `state` to the URL. Choosing Open removes the
+  parameter.
+- **Sort**: a 28px icon button with an arrows-up-down glyph. Its `aria-label`
+  is "Sort: {current}", and its tooltip is the same text. It opens a `Popover`
+  menu (`role="menu"`, `menuitemradio` items with a check on the active one).
+  The choice is stored with `setStoredJson('nessie.admin.comms.inbox-sort',
+  value)` from `admin/src/lib/storage.ts` and read with `getStoredJson`. A
+  missing or unknown value means `waiting`.
+- **Search**: a 28px icon button. Pressing it swaps the header's right side for
+  an input that has focus, placeholder "Search conversations", Enter to apply
+  and Escape or ✕ to close and clear. An active search keeps the input open and
+  shows its chip.
+- Chips (`CommsInboxChips`) sit on the row below when any non-default
+  criterion is active: account, team, assignee, search or a non-open state.
+- The sync control for a selected account stays, as one compact line under
+  the chips.
+
+**Row**, about 76px, the whole row one link:
+
+```
+[avatar●]  Customer label                         11:30
+           ↙ Last message preview, one line…
+           [Topic pill]                        (assignee)
+```
+
+- **Avatar**: 36px `CustomerIdentityTile`, with a 14px provider badge at its
+  bottom-right in the `PresenceBadge` style. The badge reuses the provider
+  marks in `CommsProviderMark.tsx`; draw no new icons.
+- **Line 1**: the customer label (14px semibold, truncated) and the latest
+  message time on the right (12px `--tx3`), using the existing
+  `queueDateLabel`.
+- **Line 2**: a direction arrow and the preview (13px `--tx2`, one line). The
+  arrow is ↙ in `--warning-text` with the label "Customer wrote last", or ↗ in
+  `--accent` with "Replied". With no message it shows the topic.
+- **Line 3**: the topic as a small pill (12px, `--overlay` background). When
+  `oldestNeedsReplyAt` is set, a wait label ("2d", "5h") in `--warning-text`
+  follows, titled "Waiting for a reply since {date}". An 18px `UserAvatar` for
+  the assignee sits on the right, or nothing when unassigned.
+- **Selected**: `--overlay` background and a 2px `--accent` bar on the left
+  edge, plus `aria-current="page"`.
+
+## 3. Conversation header (`CommsReader.tsx`)
+
+One row, 56px, with a bottom border:
+
+```
+[avatar] Customer label                   [(av) Sofia Rossi ▾] [Resolve ▾] [👤] [⋯]
+         Topic · Needs reply · waiting 2d
+```
+
+- The avatar is 32px. The subtitle joins the topic, the state label and the
+  wait (when `oldestNeedsReplyAt` is set) with middle dots.
+- **Assignee picker**: a compact button with a 20px avatar, name and chevron,
+  or "Unassigned". It opens a `Popover` list of eligible assignees from
+  `useCommsAssignees`, each with its avatar. **Assign to me** comes first when
+  the viewer may claim, and **Unassigned** comes last. It calls the existing
+  `claim` and `update` mutations with `expectedRevision`. Without
+  `canAssign`, the control is read-only text.
+- **State split button**: the main part performs **Resolve**. The chevron
+  opens exactly the transitions the API allows: Resolve and Waiting on
+  customer. An option the server would refuse because a customer reply is
+  outstanding stays visible, disabled, with the reason "Reply to the customer
+  or mark their message as not needing a reply first." A resolved or closed
+  conversation shows a read-only state label instead. No state the API refuses
+  (snoozed, needs routing, closed for inactivity) is offered.
+- **Customer details**: a 28px person icon button. It toggles the existing
+  context panel when #939's fit allows a column, and otherwise opens the
+  existing `/comms/conversations/:id/client` route. `aria-pressed` reflects the
+  open panel.
+- **⋯** holds only real actions. In this slice that is **Copy link**; the menu
+  is omitted if nothing else qualifies.
+- Action errors show as they do today, as an alert line under the header.
+
+## 4. Timeline (`CommsTimeline.tsx`)
+
+- **Day separators**: a centred 12px `--tx3` label, "Today", "Yesterday" or
+  "28 Sept", from `Intl`.
+- **Groups**: consecutive messages of the same kind and author less than 5
+  minutes apart form a group. The meta line (author name and time, 12px
+  `--tx3`) appears once per group, and every bubble carries its full time as a
+  `title`.
+- **Inbound**: left-aligned, with a 28px customer avatar beside the group's
+  last bubble. The bubble has a `--panel` surface, a 1px `--sep` border and a
+  16px radius with a 4px corner at the avatar side. Width is at most 72%.
+- **Outbound**: right-aligned, with a 28px `UserAvatar` of the author. The
+  bubble is `--accent-soft` with `--tx` text, mirroring the inbound radii.
+  Delivery shows at the bubble's bottom-right as a 12px glyph with its label as
+  `title` and screen-reader text:
+  - pending or dispatching: a clock;
+  - sent: a check;
+  - delivery unknown: `--warning-text` "Delivery unknown", with the existing
+    **Check delivery** reached from the composer;
+  - failed: `--danger-text` "Not sent".
+- **Note**: a centred card, at most 80% wide, on `--warning-soft` with a
+  `--warning-border` border. Its label reads "Internal note · {author} ·
+  {time}", in `--warning-text`.
+- **Per-message menu**: a ⋯ button that appears on hover and focus, and is
+  always visible on touch layouts. It holds:
+  - on an inbound message whose disposition allows it, **No reply needed**
+    or **Needs a reply**, calling the existing `disposition` mutation;
+  - **Copy text**.
+  Remove the underlined link under each message.
+- **Long bodies**: more than 12 lines clamp, with a **Show more** toggle.
+  Text stays `whitespace-pre-wrap` with `overflow-wrap:anywhere`, so the
+  long-URL case in the Clients browser suite stays inside the bubble.
+- **Earlier messages** and every scroll rule stay exactly as they are: open at
+  the bottom, follow only while at the bottom, and keep the position when
+  history loads.
+
+## 5. Composer (`CommsConversationComposer.tsx`)
+
+One card with the design-system radius, a 1px `--sep` border and `--panel`
+surface. In note mode it switches to `--warning-soft`, `--warning-border` and a
+"Only your team sees this" hint.
+
+```
+[Reply | Internal note]              From Help email → casey@acme.example ▾
+Write a reply… Type / for saved replies
+[📑] [＋ Save as reply]                                              [Send ▸]
+```
+
+- **Tabs**: the shared `TabBar` in its compact size. A mode the viewer lacks
+  is absent, as today.
+- **Sender line** (reply mode only): "From {endpoint label} → {customer
+  address}". When there is more than one reply stream, it is a compact picker
+  over the existing `streamChoice`. The rules for the default and the stream
+  pinned after submitting are unchanged.
+- **Textarea**: grows from one to eight lines with no border inside the card.
+  Cmd/Ctrl+Enter sends; Enter adds a newline.
+- **`/` shortcut**: a `/` typed at the start of the text, or after whitespace,
+  opens `SavedReplyPicker` as a popover anchored to the caret line, filtered by
+  the text after the slash. Arrow keys and Enter choose; Escape closes and
+  leaves the slash. Choosing replaces the slash token with the reply. The
+  existing toolbar button opens the same picker. There is no second picker.
+- **Toolbar**: 28px icon buttons for Saved replies and Save as reply (the
+  existing `SaveAsReply` component with its current body rule), then the send
+  button on the right: accent, "Send" or "Add note", disabled until there is
+  text. The delivery states from `reply-draft-state.ts` (sending, check
+  delivery, failed with retry) keep their behaviour and show as one line under
+  the toolbar. "Reply sent." becomes a status line that clears on the next
+  keystroke.
+- The phone keeps the fixed composer and its clearance rules
+  ([native shell](../../navigation/native-shell.md)).
+
+## 6. API and wire changes
+
+All changes are additive and required on the wire. Update every construction
+site: list, detail, the Dashboard queue if it shares the row, the admin
+fixtures in `admin/e2e/**` and any cached fixture snapshot. A missing field
+fails `.parse` in production.
+
+- **`CommsConversationListQuerySchema`** gains `sort: 'waiting' | 'newest' |
+  'oldest'`, defaulting to `waiting`.
+  - `waiting` is today's `COMMS_INBOX_ORDER`.
+  - `newest` is `latestMessageAt desc nulls last, id desc`.
+  - `oldest` is `latestMessageAt asc nulls last, id asc`.
+  The cursor encodes the sort with its key, and a cursor from another sort
+  answers `400 VALIDATION_ERROR`. The where-builder is unchanged; the order
+  and cursor live beside it in `conversation-query.ts`.
+- **`CommsConversationSummarySchema`** gains `provider` (the first stream's
+  endpoint provider) and `latestMessage: { kind: 'inbound' | 'outbound';
+  preview: string; occurredAt: string } | null`, built from the latest inbound
+  or outbound message with the Dashboard's `commsMessagePreview`. Notes are
+  never previewed. One preview builder serves both surfaces.
+- **`CommsMessageSchema`** gains `authorUserId: string | null`, from
+  `CommsMessage.authorUserId`, so an outbound bubble can draw its author's
+  `UserAvatar`.
+- No schema migration.
+
+## 7. Verification
+
+- **API tests on Postgres.** Each sort orders correctly across two cursor
+  pages. A cross-sort cursor is refused. `latestMessage` skips notes and
+  truncates. `authorUserId` is present on outbound messages and null on
+  inbound. The counts still equal the list for `state` absent, treated as
+  open, in the admin. Prove one test red without its fix.
+- **Admin unit tests.** The stored sort is read and written, and an unknown
+  value falls back to `waiting`. Group and day-separator bucketing is
+  correct. The `/` token detection covers start, after a space, mid-word (no
+  trigger) and Escape.
+- **Browser** (`pnpm --filter @nessie/admin test:e2e:comms`, extended).
+  Screenshots at 1440, 1280, 768×1024 and 390 px, light and dark. Cover:
+  - the list with previews, badges and wait labels;
+  - the sort menu open, then Newest chosen, persisting across a reload, and
+    storage cleared returning to Waiting longest;
+  - the header with the assignee picker open and a disabled Resolve with its
+    reason;
+  - bubbles with a note, every delivery state and a long URL;
+  - the composer in reply and note modes with the `/` picker open;
+  - #939's tablet walk.
+- **Docs.** Update [Interface](interface.md) §4–5 where they describe the
+  list or the composer, and record the slice in
+  [Implementation](implementation.md).
