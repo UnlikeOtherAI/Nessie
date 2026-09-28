@@ -1,0 +1,316 @@
+# Clients Dashboard and section menu
+
+Status: direction approved by the user on 28 September 2026; this is the
+implementation contract. When a brief and this document disagree, this
+document wins; when the code and this document disagree, the code wins and
+the deviation is reported.
+
+The user asked for a Clients home page that follows Respond.io's Dashboard
+one-to-one, with Respond.io's left-hand structure: a few main sections, each
+opening into its own submenu. This supersedes two statements in
+[Interface](interface.md) §1: Clients no longer opens on the Inbox, and the
+dashboard no longer waits for Reports.
+
+## 1. Decisions
+
+- **Clients opens on the Dashboard at `/comms`.** The rail, the account menu
+  and the mobile tab (`mobile/src/lib/tabs.ts`, path `/comms`) all land there.
+- **The Inbox moves to `/comms/inbox`.** `/comms/conversations/:id` and
+  `/comms/conversations/:id/client` keep their addresses. Old `/comms?view=…`
+  addresses land on the Dashboard, which ignores `view`; retired addresses are
+  not forwarded.
+- **Three main sections: Dashboard, Inbox, Contacts.** There is no AI Agents
+  entry, because agents are present everywhere in Nessie. Settings stays pinned
+  in the menu footer. Broadcasts, Workflows and Reports are not added.
+- **Arrangement and density follow Respond.io; the drawing is Nessie's.** Use
+  Nessie tokens, primitives and the house identity-tile shape. Do not copy any
+  Respond.io logo, illustration, icon artwork or wording beyond plain labels.
+- **Cards without Nessie data yet.** Lifecycle reads the team's CRM authority or
+  shows a setup doorway. Merge suggestions arrive with the contact-identity work,
+  designed separately in `contact-identities.md`; the Dashboard does not render
+  that card until the capability exists. Upcoming Broadcasts is omitted until
+  Broadcasts ships.
+- **Customer avatars are generated, deterministic and drawn by Nessie.** Team
+  member avatars remain the existing UOA-backed `UserAvatar`.
+
+## 2. Routes, registry and Back
+
+All changes go through `admin/src/navigation/surfaces.ts` and the existing
+framework ([overview](../../navigation/overview.md)). No second router, stack
+or Back implementation.
+
+| Path | Screen | Registry | Back |
+| --- | --- | --- | --- |
+| `/comms` | Dashboard | root, depth 0, section `comms`; intent state `team`, `range`, `tab`, `inboxPage`, `memberTeam`, `memberStatus`, `memberPage` | — |
+| `/comms/inbox` | Inbox (queue + reader placeholder) | depth 1, `fillsViewport`; intent state `view`, `state`, `endpoint`, `team`, `assignee`, `search` | Back to Dashboard |
+| `/comms/conversations/:id` | Inbox with reader | depth 2, `fillsViewport`, `parent: 'origin'` | Back to wherever it was opened: the Inbox with its filters, or the Dashboard |
+| `/comms/conversations/:id/client` | Customer context | unchanged nested row, parent is the conversation | Back to Conversation |
+| `/comms/customers` | Contacts directory | depth 1 | Back to Dashboard |
+| `/comms/customers/:provider/:teamId/:recordId` | Contact detail | unchanged, `parent: 'origin'` | Back to Contacts |
+| `/comms/accounts`, `/comms/accounts/:id`, `/comms/crm-settings` | Settings | unchanged parents, except `/comms/accounts` now returns to Dashboard | as today |
+
+Phone (`single` layout): the Dashboard is the root. Inbox, Contacts and
+Settings are pushed from the menu. A conversation opened from a Dashboard row
+returns to the Dashboard with its tabs and page intact; one opened from the
+Inbox returns to the Inbox with its filters intact. Every "Back to Inbox"
+label that pointed at `/comms` now points at `/comms/inbox`.
+
+## 3. Section menu
+
+`admin/src/layouts/admin-shell/CommsSidebarNav.tsx`, using the shared
+`SidebarTree` primitives. The three main sections are top-level rows with a
+leading 18px line icon, drawn in the style of `navigation/nav-items.tsx`.
+**Only the active main section shows its submenu**, which is how Respond.io
+behaves. If the shared sidebar row has no icon slot, add one to the shared
+primitive; do not build a Clients-only row.
+
+```
+CLIENTS
+▦  Dashboard                       /comms
+✉  Inbox                      148  /comms/inbox?view=all
+      All                     148  /comms/inbox?view=all
+      Mine                      3  /comms/inbox?view=mine
+      Unassigned               44  /comms/inbox?view=unassigned
+      TEAMS            (only when the viewer sees more than one Clients team)
+      CS                      101  /comms/inbox?view=all&team=<teamId>
+      ACCOUNTS
+      [provider] Help email        /comms/inbox?view=all&endpoint=<endpointId>
+      [provider] Support WhatsApp
+      Mailboxes                    /mail
+👤 Contacts                        /comms/customers
+…
+⚙  Settings (footer)               /comms/accounts
+      CRM settings                 /comms/crm-settings
+```
+
+- Inbox is active on `/comms/inbox*`, `/comms/conversations/*` and `/mail*`.
+  Contacts is active on `/comms/customers*`. Dashboard and Contacts have no
+  submenu in this slice; the contact-identity work adds Contacts' children.
+- Counts are **open** conversations (see §5) under exactly that row's
+  criteria, from the same counts endpoint the Dashboard uses. Show a count only
+  when it is above zero. Counts are right-aligned, `tabular-nums`, `--tx3`.
+- Account rows list the Clients endpoints the viewer can see, with the provider
+  mark (email, WhatsApp, Instagram) and the endpoint label.
+- An active item uses the existing `active` / `aria-current="page"` treatment;
+  an Inbox child is active only when its criteria match the current URL.
+
+## 4. Dashboard layout
+
+Page: `admin/src/pages/comms/CommsDashboardPage.tsx`, with cards under
+`admin/src/components/features/comms/dashboard/`. Each file stays under the
+500-line cap. Page background `--bg`. Cards are `--panel` with a 1px `--sep`
+border, the design-system card radius and 16px padding. Content padding is
+24px on desktop and 16px on phones, with a 16px gap between cards.
+
+**Header bar** (the shared screen header, not a new one): title **Dashboard**
+on the left. On the right, when the viewer sees more than one Clients team, a
+compact **All teams** select (`?team=`) that scopes every card. Then two
+stacked 12px lines: "Last updated {relative time}" and "Time zone ·
+{IANA zone} (GMT{offset})", from `Intl`. Last comes a primary **Refresh**
+button that refetches every card and shows its busy state while fetching.
+
+**Row 1: Lifecycle** (full width). A section heading, **Lifecycle** (18px
+semibold), sits outside the cards. On the right is a gear icon button to
+`/comms/crm-settings`, visible only to people who may edit CRM settings. Below
+it is a wrapping row of stage tiles, each at least 150px wide and sized to its
+content: the stage label (13px semibold), then the count (22px semibold) with
+its share of the listed total (12px, `--tx3`). Tiles appear in the CRM's own
+stage order, including stages with a zero count. Tiles are not links in this
+slice; the Contacts work adds lifecycle filters and then wires them. Other
+states:
+
+- `not_configured`: one compact card, "Connect a CRM to see lifecycle
+  stages", with a **Set up CRM** button to `/comms/crm-settings` for editors.
+  Anyone else reads "Ask an admin to connect a CRM".
+- `needs_team`: shown when All teams is selected and more than one visible
+  team has an authority. The card reads "Choose a team to see its lifecycle
+  stages" and has an inline team select.
+- `unavailable`: "Lifecycle stages are unavailable from {provider} right now",
+  with **Retry**.
+
+**Row 2, two equal columns** (stacked below 1024px): Inbox card | Team members
+card. Five rows each, with a fixed row height so both cards align.
+
+*Inbox card.* Title **Inbox**, then the shared `TabBar` with
+**Open {n} · Assigned {n} · Unassigned {n}** (counts in `--tx3`), where the
+tab is the `tab` URL state. Each row is a link to the conversation:
+
+- a 36px generated customer avatar;
+- line 1, the customer label (14px semibold, truncated). This is the same
+  label the Inbox shows today, `customerLabel`;
+- line 2, the provider mark (14px), then the latest customer or staff message
+  preview (13px `--tx2`, one line, plain text; the server truncates it to 120
+  characters and never includes notes). A direction arrow follows: ↙ in amber
+  when the customer wrote last (label "Customer wrote last"), ↗ in accent when
+  staff replied last (label "Replied");
+- the right column, line 1: when `oldestNeedsReplyAt` is set, the wait as
+  "152d 10h 5m" (12px `--tx3`, `tabular-nums`) with a clock icon and the title
+  "Waiting for a reply since {date}". Otherwise it shows the latest message's
+  relative time with no clock;
+- the right column, line 2: a 20px `UserAvatar` for the assignee with their
+  name (13px), or a neutral person glyph and "Unassigned".
+
+Footer: a pager on the left (‹ › "Page 1 of 30") and a secondary **View all**
+button on the right that opens the exact Inbox queue for that tab. Open is
+`/comms/inbox?view=all&state=open`, Assigned is
+`/comms/inbox?view=assigned&state=open`, and Unassigned is
+`/comms/inbox?view=unassigned&state=open`. With no rows, the card shows "No
+open conversations". Viewers who may add a channel and have no accounts also
+see a **Connect a channel** link to `/comms/accounts`.
+
+*Team members card.* Title **Team members**, then two compact selects: **All
+teams** (hidden when there is only one team) and **All statuses** (Online,
+Away, Offline). Each row has:
+
+- a 36px `UserAvatar` with the shared `PresenceBadge` at its bottom-right;
+- the name (14px semibold);
+- line 2, "{n} open conversations" or "No open conversations" (13px `--tx3`),
+  which links to `/comms/inbox?view=all&state=open&assignee=<userId>`;
+- on the right, the presence label (Online / Away / Offline, or the person's
+  status emoji and label when they set one). Nessie presence records no
+  transition time, so there is no "Since 8:11 PM"; do not invent one.
+
+Rows sort online first, then away, then offline; within each group by open
+count descending, then by name. The footer is the pager only.
+
+**Row 3: Conversations** (full width). Title **Conversations**; on the right a
+range select: Last 7 days, **Last 14 days** (the default) or Last 30 days,
+held in `range` URL state. It shows two stats, each with an info tooltip:
+
+- **Opened** ("Conversations started in this period");
+- **Closed** ("Conversations resolved or closed for inactivity in this
+  period").
+
+Each stat shows a 28px value and a delta badge against the preceding period of
+equal length: green when it rose, red when it fell, and "—" when the previous
+period was zero. Below them is a grouped bar chart built with Recharts, using
+the dashboards feature's conventions (`components/features/dashboards/`):
+
+- SVG fills are `var(--token)`, so a theme switch repaints the chart;
+- the tooltip is Nessie's own and renders its values as text nodes. Reuse
+  `WidgetTooltip` rather than writing another;
+- Opened is `--accent` and Closed is a lighter accent tone. Add a token if none
+  exists, defined for both themes;
+- the legend sits top-left, the x axis reads "15 Sep", the gridlines are
+  dashed `--sep`, and the chart is 240px tall.
+
+There is no "View all reports" button, because Reports does not exist.
+
+**Phone (390px)**: one column. Lifecycle tiles form a two-column grid. The
+header wraps: the title and Refresh share the first line, and the time-zone
+lines move to the second.
+
+## 5. Definitions and API
+
+**Open** means state ∈ {`needs_reply`, `waiting_on_customer`, `snoozed`,
+`needs_routing`}. **Assigned** means open with `assignedUserId` set, and
+**Unassigned** means open without one. Rows use the Inbox order
+(`oldestNeedsReplyAt` ascending, nulls last, then `id`).
+
+One where-builder serves the Inbox list, every count and the Dashboard rows. It
+is extracted from `api/src/routes/customer-comms-conversations.ts` into
+`api/src/services/comms/`. A count can then never disagree with the list it
+opens. The list API gains:
+
+- `view=assigned`;
+- `state=open`, the pseudo-state above;
+- `teamId`, matching the endpoint's team, which must be one of the viewer's
+  visible teams or the request answers 404;
+- `assignee=<userId>`.
+
+The Inbox reads these values from the URL. It shows every non-default criterion
+as a removable chip above the list, for example "Open", "Assigned to Jakub" or
+"Team CS", and names the `assigned` view in its header.
+
+New endpoints, with strict zod schemas in `packages/schemas`
+(`comms-overview.ts`) and admin facades in `admin/src/facades/comms` that
+follow `query-keys.ts`:
+
+```ts
+// GET /api/comms/conversations/counts?teamId=
+{ all: number; mine: number; assigned: number; unassigned: number } // open only
+
+// GET /api/comms/overview/queue?tab=open|assigned|unassigned&page=1&teamId=
+{ counts: { open: number; assigned: number; unassigned: number }
+  page: number; pageCount: number                        // 5 rows per page
+  rows: Array<{
+    id: string; customerLabel: string; customerSeed: string
+    provider: 'email' | 'whatsapp' | 'instagram'
+    latestMessage: { kind: 'inbound' | 'outbound'; preview: string; occurredAt: string } | null
+    oldestNeedsReplyAt: string | null; latestMessageAt: string | null
+    assignee: { userId: string; label: string } | null }> }
+
+// GET /api/comms/overview/team?teamId=
+{ members: Array<{ userId: string | null; uoaSub: string | null; label: string; openAssigned: number }> }
+
+// GET /api/comms/overview/trend?days=7|14|30&tz=<IANA>&teamId=
+{ days: Array<{ date: string /* YYYY-MM-DD in tz */; opened: number; closed: number }>
+  totals: { opened: number; closed: number }; previous: { opened: number; closed: number } }
+
+// GET /api/comms/overview/lifecycle?teamId=
+| { state: 'ready'; teamId: string; provider: 'hubspot' | 'deepcrm'
+    stages: Array<{ key: string; label: string; count: number }>; total: number }
+| { state: 'not_configured' } | { state: 'needs_team' }
+| { state: 'unavailable'; provider: 'hubspot' | 'deepcrm' }
+```
+
+- **Scope.** Every endpoint resolves `visibleCommsEndpointIds` /
+  `visibleCommsTeamIds` for the caller. Scope comes from entitlement, never
+  from the session's active team.
+- **Team roster.** The roster is the union of the active members of the visible
+  Clients teams. Bound tenants read names and `uoaSub` from UOA
+  (`listTeamMembers` under the roster subject assertion, as
+  `eligibleCommsAssignees` does) and keep no local copy. Unbound tenants read
+  `TeamMember`. Open counts are grouped by local user id. The client filters
+  by status using `usePresenceLookup` and pages five rows at a time.
+- **Trend.** Opened counts conversations by `createdAt`. Closed counts distinct
+  conversations per day with a `state_changed` activity whose `detail.to` is
+  `resolved` or `closed_inactivity`. Conversations whose `resolutionOutcome` is
+  `no_action_required` are excluded. Days are bucketed in SQL with
+  `AT TIME ZONE`, using a tz validated with `Intl` (otherwise 400).
+- **Lifecycle.** Add `lifecycleSummary()` to the `CustomerProvider` facade
+  (`api/src/services/comms/customer-provider.ts`). HubSpot reads the
+  `lifecyclestage` property's options (label, display order) and one search
+  per stage for its `total`. DeepCRM uses its record query/count tool when that
+  tool can filter by lifecycle, and otherwise answers `unavailable`. Reads run
+  under the caller's identity, exactly as the Contacts directory's do. Cache
+  them for 60 seconds per authority in a bounded in-memory map.
+
+## 6. Customer avatars
+
+`components/features/comms/CustomerIdentityTile.tsx` becomes the only customer
+avatar and takes a `seed`. For now the seed is the normalised customer address;
+the contact-identity work replaces it with a contact id. The seed is hashed to
+pick three things:
+
+- one of eight background tones, which are design tokens defined for both
+  themes;
+- an eye variant (dots, arcs or closed);
+- a mouth variant (smile, open or flat).
+
+The face is inline SVG in a contrasting ink, rendered through `IdentityTile`'s
+`{ kind: 'icon' }` fallback so size and shape stay the house tile. Keep the
+house rounded-square shape rather than Respond.io's circles
+([design system](../../standards/design-system.md)). Every existing call site
+picks the avatar up: Inbox rows, the reader header, the customer context panel
+and the Contacts directory. The accessible label stays the customer's name.
+
+## 7. Verification
+
+- **API tests on Postgres.** For each view, the counts equal the list's totals.
+  A conversation on an endpoint the caller cannot see is never counted or
+  listed. Trend bucketing is correct across a tz day boundary. Closed excludes
+  `no_action_required`. `teamId` outside the visible set answers 404. Prove one
+  test red without its fix.
+- **Admin unit tests.** The same seed gives the same avatar, and the tones are
+  distributed. The menu expands only the active section. Each Inbox child's
+  active state matches its URL.
+- **Browser.** Take screenshots at 1280 and 390 px, light and dark, of:
+  - a Dashboard with data, an empty organisation, and Lifecycle
+    `not_configured`;
+  - each "View all" and team-member link landing on the matching Inbox rows
+    and chips;
+  - on a phone, Back from a conversation to the Dashboard with the tab and
+    page kept.
+- **Docs.** Update [Interface](interface.md) §1–3 and record the slice in
+  [Implementation](implementation.md).
