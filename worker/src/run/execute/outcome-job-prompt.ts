@@ -35,6 +35,7 @@ export const loadOutcomeJobPromptFacts = async (
     hasDesign: toolIds.has('outcome_job_design'), hasPropose: toolIds.has('outcome_job_propose'),
     hasPresent: toolIds.has('outcome_job_present'), hasArtifact: toolIds.has('outcome_job_artifact'),
     hasAccessBlock: toolIds.has('outcome_job_access_block'), hasFinish: toolIds.has('outcome_job_finish'),
+    hasStop: toolIds.has('outcome_job_stop'),
     hasSaveTeam: toolIds.has('outcome_job_save_team'),
     jobId, agreedScope,
   }
@@ -70,6 +71,9 @@ export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string
   facts.hasFinish ? 'Use outcome_job_finish only after reviewing whether the agreed '
     + 'outcome was delivered and naming any unfinished item. Completion ends new execution authority '
     + 'but keeps the verified result readable for its requester.' : '',
+  facts.hasStop ? 'When the requester declines setup or explicitly stops unfinished work, '
+    + 'use outcome_job_stop for the selected job in this original conversation. Do not infer this from '
+    + 'word matching; judge the person’s meaning.' : '',
   facts.hasSaveTeam ? 'Only when the requester asks to keep the approved team for future '
     + 'work, use outcome_job_save_team. A saved team does not inherit job results, '
     + 'private inputs, access grants or a recurring schedule.' : '',
