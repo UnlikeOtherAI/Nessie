@@ -388,7 +388,7 @@
     "matchingModels_many": "{{count}} odpovídajícího modelu",
     "team": "Tým",
     "organisation": "Organizace",
-    "title": "Modelky",
+    "title": "Modely",
     "filterName": "Filtrovat podle názvu modelu",
     "nameContains": "Název modelu obsahuje…",
     "filterProvider": "Filtrovat podle poskytovatele inference",
