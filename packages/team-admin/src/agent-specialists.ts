@@ -61,11 +61,14 @@ export const upsertAgentSpecialist = async (
     }
     const relationship = await tx.agentSpecialist.upsert({
       where: { coordinatorAgentId_specialistAgentId: { coordinatorAgentId, specialistAgentId } },
-      create: { organizationId: viewer.actor.organizationId, coordinatorAgentId, specialistAgentId, ...body, ...authorization },
+      create: {
+        organizationId: viewer.actor.organizationId, coordinatorAgentId, specialistAgentId, ...body, ...authorization,
+      },
       update: { ...body, ...authorization, revision: { increment: 1 } },
     })
     if (!body.enabled) await cancelAgentDelegations(tx, {
-      organizationId: viewer.actor.organizationId, cancelledByUserId: viewer.actor.userId, relationshipId: relationship.id,
+      organizationId: viewer.actor.organizationId, cancelledByUserId: viewer.actor.userId,
+      relationshipId: relationship.id,
     })
     await writeAuditEntryInTransaction(tx, {
       organizationId: viewer.actor.organizationId, actorType: 'user', actorId: viewer.actor.userId,
@@ -96,7 +99,8 @@ export const removeAgentSpecialist = async (
     })
     if (!relationship) return
     await cancelAgentDelegations(tx, {
-      organizationId: viewer.actor.organizationId, cancelledByUserId: viewer.actor.userId, relationshipId: relationship.id,
+      organizationId: viewer.actor.organizationId, cancelledByUserId: viewer.actor.userId,
+      relationshipId: relationship.id,
     })
     await tx.agentSpecialist.delete({ where: { id: relationship.id } })
     await writeAuditEntryInTransaction(tx, {
