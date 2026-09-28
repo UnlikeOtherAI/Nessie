@@ -48,7 +48,8 @@ export const AndroidTabletTabBar = ({
   // Six 48dp touch targets leave no room for full translated labels on a
   // narrow phone. Keep the icons and accessible names instead of shrinking
   // the type or clipping destinations. Larger text reaches this layout sooner.
-  const iconsOnly = !landscape && width < 600 * fontScale
+  const dockWidth = Math.min(width * 0.96, 700)
+  const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
   const tabs = nativeTabTitles(copy.tabs)
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
