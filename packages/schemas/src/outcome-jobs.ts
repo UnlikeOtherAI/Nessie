@@ -18,10 +18,15 @@ export const OutcomeJobScopeSchema = z.object({
 export type OutcomeJobScope = z.infer<typeof OutcomeJobScopeSchema>
 
 export const OutcomeJobBudgetSchema = z.object({
-  maxCostCents: z.number().int().positive(),
+  maxCostCents: z.number().int().nonnegative().optional(),
+  currency: z.literal('USD'),
   maxTokens: z.number().int().positive().optional(),
   maxToolCalls: z.number().int().positive().optional(),
-}).strict()
+}).strict().refine(
+  (budget) => budget.maxCostCents !== undefined || budget.maxTokens !== undefined
+    || budget.maxToolCalls !== undefined,
+  'At least one explicit budget limit is required',
+)
 export type OutcomeJobBudget = z.infer<typeof OutcomeJobBudgetSchema>
 
 export const OutcomeJobEstimateSchema = z.object({
@@ -34,20 +39,37 @@ export const OutcomeJobEstimateSchema = z.object({
 export type OutcomeJobEstimate = z.infer<typeof OutcomeJobEstimateSchema>
 
 export const OutcomeJobMemberSchema = z.object({
-  coordinatorAgentId: Id,
-  specialistAgentId: Id,
+  coordinatorAgentId: Id.optional(),
+  proposedCoordinatorKey: NonEmpty.optional(),
+  specialistAgentId: Id.optional(),
+  proposedAgentKey: NonEmpty.optional(),
   purpose: NonEmpty.max(1000),
   lifetime: z.enum(['borrowed', 'job_only']),
   routingProfileId: Id.optional(),
   routingProfileRevisionId: Id.optional(),
-}).strict()
+}).strict().refine(
+  (member) => (member.specialistAgentId === undefined) !== (member.proposedAgentKey === undefined)
+    && (member.coordinatorAgentId === undefined) !== (member.proposedCoordinatorKey === undefined),
+  'Each member endpoint names an existing or proposed agent',
+)
 export type OutcomeJobMember = z.infer<typeof OutcomeJobMemberSchema>
+
+export const OutcomeJobProposedAgentSchema = z.object({
+  key: NonEmpty.max(80),
+  name: NonEmpty.max(120),
+  role: NonEmpty.max(240),
+  instructions: NonEmpty.max(10000),
+  routingProfileId: Id.optional(),
+  toolIds: NonEmpty.array().max(64),
+}).strict()
+export type OutcomeJobProposedAgent = z.infer<typeof OutcomeJobProposedAgentSchema>
 
 export const OutcomeJobSetupProposalSchema = z.object({
   scope: OutcomeJobScopeSchema,
   budget: OutcomeJobBudgetSchema,
   estimate: OutcomeJobEstimateSchema.optional(),
   members: OutcomeJobMemberSchema.array().max(32),
+  proposedAgents: OutcomeJobProposedAgentSchema.array().max(32),
   deliverables: NonEmpty.array().max(32),
 }).strict()
 export type OutcomeJobSetupProposal = z.infer<typeof OutcomeJobSetupProposalSchema>
@@ -79,14 +101,30 @@ export type OutcomeJobAccessBlock = z.infer<typeof OutcomeJobAccessBlockSchema>
 
 export const OutcomeJobArtifactSchema = z.object({
   id: Id,
-  kind: NonEmpty,
+  kind: z.enum(['document', 'attachment', 'task', 'external']),
   resourceId: NonEmpty,
-  href: NonEmpty,
+  href: NonEmpty.optional(),
   summary: z.string().optional(),
   verifiedAt: z.string().datetime().optional(),
   createdAt: z.string().datetime(),
 }).strict()
 export type OutcomeJobArtifact = z.infer<typeof OutcomeJobArtifactSchema>
+
+export const OutcomeJobProfileDetailSchema = z.object({
+  profileId: Id,
+  revisionId: Id,
+  label: NonEmpty,
+  guidance: z.string(),
+  intendedUses: z.string(),
+  limitations: z.string(),
+  provider: NonEmpty,
+  model: NonEmpty,
+  costSource: z.string().optional(),
+  costUnit: z.string().optional(),
+  estimatedUnitCost: z.number().nonnegative().optional(),
+  pricingCurrency: z.string().optional(),
+  pricingAsOf: z.string().datetime().optional(),
+}).strict()
 
 export const OutcomeJobRecordSchema = z.object({
   id: Id,
@@ -103,6 +141,7 @@ export const OutcomeJobRecordSchema = z.object({
   setup: OutcomeJobSetupRevisionSchema.optional(),
   accessBlocks: OutcomeJobAccessBlockSchema.array(),
   artifacts: OutcomeJobArtifactSchema.array(),
+  profileDetails: OutcomeJobProfileDetailSchema.array(),
   canFinish: z.boolean(),
   canSaveTeam: z.boolean(),
   canStop: z.boolean(),

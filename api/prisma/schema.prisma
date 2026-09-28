@@ -1160,6 +1160,9 @@ model User {
   threadReadStates                      ThreadReadState[]
   announcementDeliveries                AnnouncementDelivery[]
   startedThreads                        Thread[]                               @relation("ThreadStartedBy")
+  requestedOutcomeJobs                  OutcomeJob[]                           @relation("OutcomeJobRequester")
+  approvedOutcomeJobSetups              OutcomeJobSetupRevision[]              @relation("OutcomeJobSetupApprover")
+  ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
   userAlerts                            UserAlert[]
   disclosureGrants                      DisclosureGrant[]
@@ -1445,6 +1448,8 @@ model Organization {
   dashboards                            Dashboard[]
   dashboardDataSources                  DashboardDataSource[]
   tasks                                 Task[]
+  outcomeJobs                           OutcomeJob[]
+  inferenceRoutingProfileRevisions      InferenceRoutingProfileRevision[]
   taskChecklists                        TaskChecklist[]
   budgets                               Budget[]
   plans                                 Plan[]
@@ -1820,6 +1825,7 @@ model Project {
   approvalRequests         ApprovalRequest[]
   statusRules              UserStatusRule[]
   tasks                    Task[]
+  outcomeJobs              OutcomeJob[]
   boards                   Board[]
   taskFieldDefinitions     TaskFieldDefinition[]
   boardSources             BoardSource[]
@@ -2735,6 +2741,7 @@ model Thread {
   readStates                 ThreadReadState[]
   userAlerts                 UserAlert[]
   runs                       Run[]
+  outcomeJobs                OutcomeJob[]
   runThreadPendingMessages   RunThreadPendingMessage[]
   streamEvents               ThreadStreamEvent[]
   triggerTargets             AgentTrigger[]              @relation("TriggerTargetThread")
@@ -3537,6 +3544,12 @@ model Agent {
   specialistGraphRevisions       AgentSpecialistGraphRevision[]
   coordinatedDelegations         AgentDelegation[]               @relation("DelegationCoordinator")
   specialistDelegations          AgentDelegation[]               @relation("DelegationAgentTarget")
+  ledOutcomeJobs                 OutcomeJob[]                    @relation("OutcomeJobLead")
+  proposedOutcomeJobSetups       OutcomeJobSetupRevision[]       @relation("OutcomeJobSetupProposer")
+  coordinatedOutcomeJobSpecialists OutcomeJobSpecialist[]        @relation("OutcomeJobCoordinator")
+  outcomeJobSpecialistFor        OutcomeJobSpecialist[]          @relation("OutcomeJobSpecialistTarget")
+  outcomeJobAccessBlocks         OutcomeJobAccessBlock[]
+  producedOutcomeJobArtifacts   OutcomeJobArtifact[]           @relation("OutcomeJobArtifactProducer")
   avatarAttachment               Attachment?                     @relation("AgentAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
   bindings                       AgentBinding[]
   scopeDisclosureGrants          ScopeDisclosureGrant[]
@@ -3694,6 +3707,8 @@ model AgentDelegation {
   continuationRun Run? @relation("DelegationContinuation", fields: [continuationRunId], references: [id], onDelete: SetNull)
   relationship AgentSpecialist? @relation(fields: [relationshipId], references: [id], onDelete: SetNull)
   invocationRuns Run[] @relation("RunDelegationInvocation")
+  outcomeJob OutcomeJob? @relation(fields: [outcomeJobId], references: [id], onDelete: SetNull)
+  outcomeJobAccessBlocks OutcomeJobAccessBlock[]
 
   @@index([organizationId, rootRunId, status])
   @@index([outcomeJobId, status])
@@ -3724,13 +3739,23 @@ model OutcomeJob {
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
   setupRevisions      OutcomeJobSetupRevision[]
+  currentSetupRevision OutcomeJobSetupRevision? @relation("OutcomeJobCurrentSetup", fields: [currentSetupRevisionId], references: [id], onDelete: SetNull)
+  approvedSetupRevision OutcomeJobSetupRevision? @relation("OutcomeJobApprovedSetup", fields: [approvedSetupRevisionId], references: [id], onDelete: SetNull)
   specialists         OutcomeJobSpecialist[]
   accessBlocks        OutcomeJobAccessBlock[]
   artifacts           OutcomeJobArtifact[]
+  runs                Run[]
+  delegations         AgentDelegation[]
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requester           User @relation("OutcomeJobRequester", fields: [requesterUserId], references: [id], onDelete: Restrict)
+  originThread        Thread @relation(fields: [originThreadId], references: [id], onDelete: Restrict)
+  rootRun             Run? @relation("OutcomeJobRootRun", fields: [rootRunId], references: [id], onDelete: SetNull)
+  leadAgent           Agent @relation("OutcomeJobLead", fields: [leadAgentId], references: [id], onDelete: Restrict)
+  project             Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  task                Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, requesterUserId, createdAt(sort: Desc)])
   @@index([originThreadId, createdAt(sort: Desc)])
-  @@index([rootRunId])
   @@map("outcome_jobs")
 }
 
@@ -3747,6 +3772,12 @@ model OutcomeJobSetupRevision {
   approvalCardId   String?   @map("approval_card_id") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at")
   job              OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+  currentForJobs   OutcomeJob[] @relation("OutcomeJobCurrentSetup")
+  approvedForJobs  OutcomeJob[] @relation("OutcomeJobApprovedSetup")
+  proposedByAgent  Agent? @relation("OutcomeJobSetupProposer", fields: [proposedByAgentId], references: [id], onDelete: SetNull)
+  approvedByUser   User? @relation("OutcomeJobSetupApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  approvalCard     AgentCard? @relation(fields: [approvalCardId], references: [id], onDelete: SetNull)
+  specialists      OutcomeJobSpecialist[]
 
   @@unique([outcomeJobId, revision])
   @@index([outcomeJobId, approvedAt])
@@ -3770,6 +3801,12 @@ model OutcomeJobSpecialist {
   createdAt              DateTime @default(now()) @map("created_at")
   updatedAt              DateTime @updatedAt @map("updated_at")
   job                    OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+  coordinator            Agent @relation("OutcomeJobCoordinator", fields: [coordinatorAgentId], references: [id], onDelete: Restrict)
+  specialist             Agent @relation("OutcomeJobSpecialistTarget", fields: [specialistAgentId], references: [id], onDelete: Restrict)
+  setupRevision          OutcomeJobSetupRevision @relation(fields: [setupRevisionId], references: [id], onDelete: Restrict)
+  routingProfile         InferenceRoutingProfile? @relation(fields: [routingProfileId], references: [id], onDelete: SetNull)
+  routingProfileRevision InferenceRoutingProfileRevision? @relation(fields: [routingProfileRevisionId], references: [id], onDelete: SetNull)
+  targetOwner            User? @relation("OutcomeJobTargetOwner", fields: [targetOwnerUserId], references: [id], onDelete: SetNull)
 
   @@unique([outcomeJobId, coordinatorAgentId, specialistAgentId])
   @@index([organizationId, specialistAgentId])
@@ -3796,6 +3833,9 @@ model OutcomeJobAccessBlock {
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
   job             OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+  agent           Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  run             Run? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  delegation      AgentDelegation? @relation(fields: [delegationId], references: [id], onDelete: SetNull)
 
   @@unique([outcomeJobId, operationKey])
   @@index([outcomeJobId, status])
@@ -3810,7 +3850,6 @@ model OutcomeJobArtifact {
   organizationId  String    @map("organization_id") @db.Uuid
   kind            String
   resourceId      String    @map("resource_id")
-  href            String
   summary         String?
   producedByAgentId String? @map("produced_by_agent_id") @db.Uuid
   producedByRunId String?   @map("produced_by_run_id") @db.Uuid
@@ -3818,6 +3857,8 @@ model OutcomeJobArtifact {
   verifiedAt      DateTime? @map("verified_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   job             OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+  producedByAgent Agent? @relation("OutcomeJobArtifactProducer", fields: [producedByAgentId], references: [id], onDelete: SetNull)
+  producedByRun   Run? @relation(fields: [producedByRunId], references: [id], onDelete: SetNull)
 
   @@unique([outcomeJobId, kind, resourceId])
   @@index([organizationId, resourceId])
@@ -3918,6 +3959,8 @@ model InferenceRoutingProfile {
   costSource            String?                  @map("cost_source")
   costUnit              String?                  @map("cost_unit")
   estimatedUnitCost     Decimal?                 @map("estimated_unit_cost") @db.Decimal(16, 6)
+  pricingCurrency       String?                  @map("pricing_currency")
+  pricingAsOf           DateTime?                @map("pricing_as_of")
   latencyExpectation    String?                  @map("latency_expectation")
   dataHandling          String?                  @map("data_handling")
   currentRevisionId     String?                  @map("current_revision_id") @db.Uuid
@@ -3928,7 +3971,10 @@ model InferenceRoutingProfile {
   createdAt             DateTime                 @default(now()) @map("created_at")
   updatedAt             DateTime                 @updatedAt @map("updated_at")
   organization          Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  currentRevision       InferenceRoutingProfileRevision? @relation("ProfileCurrentRevision", fields: [currentRevisionId], references: [id], onDelete: SetNull)
   agents                Agent[]
+  revisions             InferenceRoutingProfileRevision[]
+  outcomeJobSpecialists OutcomeJobSpecialist[]
 
   @@unique([organizationId, label])
   @@index([organizationId, enabled, lifecycleStatus])
@@ -3946,6 +3992,10 @@ model InferenceRoutingProfileRevision {
   snapshot       Json
   createdByActorId String @map("created_by_actor_id")
   createdAt      DateTime @default(now()) @map("created_at")
+  profile        InferenceRoutingProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  outcomeJobSpecialists OutcomeJobSpecialist[]
+  currentForProfile InferenceRoutingProfile[] @relation("ProfileCurrentRevision")
 
   @@unique([profileId, revision])
   @@index([organizationId, profileId])
@@ -4065,6 +4115,10 @@ model Run {
   assignedDelegations                  AgentDelegation[]               @relation("DelegationParent")
   targetedDelegations                  AgentDelegation[]               @relation("DelegationTarget")
   continuedDelegations                 AgentDelegation[]               @relation("DelegationContinuation")
+  outcomeJob                            OutcomeJob?                     @relation(fields: [outcomeJobId], references: [id], onDelete: SetNull)
+  rootedOutcomeJobs                     OutcomeJob[]                    @relation("OutcomeJobRootRun")
+  outcomeJobAccessBlocks                OutcomeJobAccessBlock[]
+  outcomeJobArtifacts                   OutcomeJobArtifact[]
   checkpoint                          RunCheckpoint?
   toolEffects                         RunToolEffect[]
   tasks                               Task[]
@@ -4206,6 +4260,7 @@ model AgentCard {
   resolvedBy      User?        @relation("AgentCardResolvedBy", fields: [resolvedByUserId], references: [id], onDelete: SetNull)
   executorAccessChange ExecutorContinuation? @relation("AgentCardExecutorAccessChange", fields: [executorAccessChangeId], references: [id], onDelete: SetNull)
   executorWorkspacePromotion ExecutorContinuation? @relation("AgentCardExecutorWorkspacePromotion", fields: [executorWorkspacePromotionId], references: [id], onDelete: SetNull)
+  outcomeJobSetupRevisions OutcomeJobSetupRevision[]
 
   @@index([organizationId, status, expiresAt])
   @@index([threadId, status])
@@ -5796,6 +5851,7 @@ model Task {
   externalAssets          TaskExternalAsset[]
   embedding               TaskEmbedding?
   agentWork               AgentTicketWork[]
+  outcomeJobs              OutcomeJob[]
 
   @@index([agentId, status])
   @@index([organizationId, status])

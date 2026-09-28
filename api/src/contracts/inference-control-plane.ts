@@ -196,6 +196,8 @@ export const InferenceRoutingProfileRecordSchema = z.object({
   costSource: z.string().optional(),
   costUnit: z.string().optional(),
   estimatedUnitCost: z.number().nonnegative().optional(),
+  pricingCurrency: z.string().optional(),
+  pricingAsOf: TimestampSchema.optional(),
   latencyExpectation: z.string().optional(),
   dataHandling: z.string().optional(),
   currentRevisionId: z.string().uuid().optional(),
@@ -224,6 +226,8 @@ export const CreateInferenceRoutingProfileBodySchema = z.object({
   costSource: z.string().max(240).optional(),
   costUnit: z.string().max(120).optional(),
   estimatedUnitCost: z.number().nonnegative().optional(),
+  pricingCurrency: z.string().max(12).optional(),
+  pricingAsOf: TimestampSchema.optional(),
   latencyExpectation: z.string().max(240).optional(),
   dataHandling: z.string().max(1000).optional(),
 })
@@ -245,6 +249,8 @@ export const UpdateInferenceRoutingProfileBodySchema = z.object({
   costSource: z.string().max(240).nullable().optional(),
   costUnit: z.string().max(120).nullable().optional(),
   estimatedUnitCost: z.number().nonnegative().nullable().optional(),
+  pricingCurrency: z.string().max(12).nullable().optional(),
+  pricingAsOf: TimestampSchema.nullable().optional(),
   latencyExpectation: z.string().max(240).nullable().optional(),
   dataHandling: z.string().max(1000).nullable().optional(),
 })
