@@ -3545,6 +3545,7 @@ model Agent {
   coordinatedDelegations         AgentDelegation[]               @relation("DelegationCoordinator")
   specialistDelegations          AgentDelegation[]               @relation("DelegationAgentTarget")
   ledOutcomeJobs                 OutcomeJob[]                    @relation("OutcomeJobLead")
+  savedOutcomeJobs               OutcomeJob[]                    @relation("OutcomeJobSavedLead")
   proposedOutcomeJobSetups       OutcomeJobSetupRevision[]       @relation("OutcomeJobSetupProposer")
   coordinatedOutcomeJobSpecialists OutcomeJobSpecialist[]        @relation("OutcomeJobCoordinator")
   outcomeJobSpecialistFor        OutcomeJobSpecialist[]          @relation("OutcomeJobSpecialistTarget")
@@ -3728,6 +3729,8 @@ model OutcomeJob {
   originThreadId      String    @map("origin_thread_id") @db.Uuid
   rootRunId           String?   @unique @map("root_run_id") @db.Uuid
   leadAgentId         String    @map("lead_agent_id") @db.Uuid
+  savedLeadAgentId    String?   @map("saved_lead_agent_id") @db.Uuid
+  savedAt             DateTime? @map("saved_at")
   projectId           String?   @map("project_id") @db.Uuid
   taskId              String?   @map("task_id") @db.Uuid
   title               String
@@ -3753,6 +3756,7 @@ model OutcomeJob {
   originThread        Thread @relation(fields: [originThreadId], references: [id], onDelete: Restrict)
   rootRun             Run? @relation("OutcomeJobRootRun", fields: [rootRunId], references: [id], onDelete: SetNull)
   leadAgent           Agent @relation("OutcomeJobLead", fields: [leadAgentId], references: [id], onDelete: Restrict)
+  savedLeadAgent      Agent? @relation("OutcomeJobSavedLead", fields: [savedLeadAgentId], references: [id], onDelete: SetNull)
   project             Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
   task                Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
 
