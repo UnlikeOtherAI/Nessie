@@ -390,29 +390,35 @@ files hold 83 inline `<svg>` elements.
 
 One library, `admin/src/components/primitives/icons/`:
 
-- `<Icon name="…" />` with a closed union of names. A name says what the mark
-  means (`disclosure`, `add`, `more`, `settings`, `star`, `lock`, `folder`,
-  `document`, `board`, `inbox`), never which drawing it is. A surface that
-  picks an icon from data — a project's sections, a file's family, a tool's
-  category — maps its own value to a name.
-- One drawing source behind it: lucide, pinned by version and drawn at a
-  1.8 stroke, which the library sets because lucide's own default is 2. The
-  design system specifies the 24 × 24 outline at 1.8; it names no vendor.
-  A mark lucide lacks is drawn on the same grid and registered under a name
-  like any other.
-- Drawn at 16px in the menu, centred in the leading box.
+- `<Icon name="…" />` with a closed union of names. A mark shared by many
+  places keeps the plain word for what it shows (`plus`, `folder`,
+  `checklist`); a mark that belongs to one destination is named for it
+  (`announcements`, `mailboxes`). Knowledge already had such a vocabulary of
+  some seventy names; the library is that vocabulary moved down a layer and
+  added to, so nothing is named twice. A surface that picks an icon from data
+  — a project's sections, a file's family, a tool's category — maps its own
+  value to a name.
+- One drawing source behind it: lucide, pinned by version. None of the
+  thirty-four marks `nav-icons.tsx` draws by hand is a copy of a lucide
+  drawing, so each changes a little; `test:e2e:icon-library` writes a sheet
+  of every mark as it is now beside the library's. A mark lucide lacks is
+  drawn on the same grid and registered under a name like any other.
+- One line, 1.2px on screen, at every size. That is the design system's 1.8
+  stroke on a 24 × 24 grid at 16px, and holding the line rather than the
+  stroke keeps a 10px chevron from thinning beside a 16px mark.
+- Four sizes by name: 10, 14, 16 and 20px. 16px is the menu's, centred in the
+  leading box.
 - It covers navigation and action marks only. Outside it, as the standard
   says: people, agents, project pictures, chosen emoji, provider and brand
   marks, and artwork that is not an icon.
-- The ratchet is a gate test beside `admin/test/navigation-gates.test.ts`,
-  with the same shrinking allowlist: inside `admin/src`, no file outside the
-  library and the allowlist imports `lucide-react` or `@fortawesome/*` for a
-  navigation or action mark, and an allowlisted file may not gain imports.
+- The ratchet is `admin/test/icon-library.test.ts`. It is enforced by
+  directory, starting with `components/primitives` and
+  `layouts/admin-shell`: a file there that imports lucide or FontAwesome's
+  solid or regular set, or holds an inline `<svg>`, must be on a list that
+  only shrinks. A directory is added when its area has moved over.
   `packages/sign-in-surface` is a separate package and is left alone.
 
-The menus need about sixty names: thirty-four for Admin, Your settings and
-Clients, seven for a project's sections, some fifteen for Documents, and the
-controls. The library ships with those first; the rest of the admin moves
+The library ships with the names the menus need; the rest of the admin moves
 over area by area afterwards and does not hold the menu up.
 
 ### What each surface sees
@@ -577,7 +583,7 @@ Accepted, and now in the plan:
 | Step 8 removed classes the contracts kept; moving suites to test ids is now a step | kimix |
 | The sidebar and the DM column do not share a cache entry (pages of 5 and 30) | Astra |
 | Documents folders are 32px at every depth; `SidebarTreeLeading` owns geometry; the open-state inventory was short | both |
-| The menus need about sixty icon names, not twenty-five | own check |
+| The menus need about sixty icon names, not twenty-five; none of the hand-drawn ones is a lucide copy | own check |
 
 Rejected:
 
