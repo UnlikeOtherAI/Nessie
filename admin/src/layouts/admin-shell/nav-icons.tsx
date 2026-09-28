@@ -225,6 +225,52 @@ export const inboxIcon = icon(
   </>,
 )
 
+// Clients: every conversation — two speech bubbles.
+export const allConversationsIcon = icon(
+  <>
+    <path d="M14 9V6a2 2 0 00-2-2H5a2 2 0 00-2 2v5a2 2 0 002 2h1v3l3-3" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M10 11a2 2 0 012-2h7a2 2 0 012 2v5a2 2 0 01-2 2h-1v3l-3-3h-3a2 2 0 01-2-2z"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </>,
+)
+
+// Clients: conversations nobody is assigned to — the person glyph, dashed.
+export const unassignedIcon = icon(
+  <>
+    <circle cx="12" cy="8" r="4" strokeDasharray="2.6 2" />
+    <path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" strokeDasharray="2.6 2" strokeLinecap="round" />
+  </>,
+)
+
+// Clients: the connected mailboxes — a post box on its flag.
+export const mailboxesIcon = icon(
+  <>
+    <path d="M3 19v-7a4 4 0 014-4h10a4 4 0 014 4v7z" strokeLinejoin="round" />
+    <path d="M7 8a4 4 0 014 4v7" strokeLinejoin="round" />
+    <path d="M15 12V4h3v2.5h-3" strokeLinecap="round" strokeLinejoin="round" />
+  </>,
+)
+
+// Clients: saved replies — a message with its lines already written.
+export const savedRepliesIcon = icon(
+  <>
+    <path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5v9a1.5 1.5 0 01-1.5 1.5H9l-5 4z" strokeLinejoin="round" />
+    <path d="M8 8.5h8M8 12h5" strokeLinecap="round" />
+  </>,
+)
+
+// Clients: the customer records store the CRM keeps.
+export const customerRecordsIcon = icon(
+  <>
+    <ellipse cx="12" cy="6" rx="7" ry="2.5" />
+    <path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" />
+    <path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" />
+  </>,
+)
+
 // Clients: a contact card.
 export const contactsIcon = icon(
   <>
