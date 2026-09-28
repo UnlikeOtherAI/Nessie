@@ -1,4 +1,5 @@
 export { runCardPostTool } from './pa-tools/cards.js'
+export { runAgentDesignDiscoverTool } from './pa-tools/agent-design-discovery.js'
 export {
   runAgentConversationStartTool,
   runAgentConversationsListTool,

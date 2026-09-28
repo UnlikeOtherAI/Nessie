@@ -329,6 +329,9 @@ when one changes, the same turn updates it, not this section.
   reusable teams; the Designer and Sub-agents tab share the graph, authority
   and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
   before changing delegation, its tools or diagrams.
+- **Agent design starts with system discovery and a reviewable operating plan.**
+  The Designer's `agent_design_discover` read and diagram proposal cards follow
+  [operating proposals](docs/standards/agent-design-proposals.md).
 - **Global agents, specialist delegation and `agent_handoff`.** App-provided
   agents are blueprints in code, one `systemManaged` row per organisation,
   reachable through a per-user single-agent DM.

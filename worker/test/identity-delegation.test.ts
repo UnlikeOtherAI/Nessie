@@ -48,6 +48,7 @@ const NON_IDENTITY_PA_TOOL = 'pa_join_channel'
 const DESIGNER_RESERVED_TOOLS = [
   'agent_avatar_update',
   'agent_create',
+  'agent_design_discover',
   'agent_read',
   'agent_tool_catalog',
   'agent_update',
