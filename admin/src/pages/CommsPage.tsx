@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { ComposerShell } from '../components/shared/ComposerShell'
+import { CustomerIdentityTile } from '../components/features/comms/CustomerIdentityTile'
 import {
   type CommsConversation,
   type CommsState,
@@ -18,7 +20,9 @@ import { useNavigationLayout } from '../navigation/mobile-shell'
 import { draftKey, useDraft } from '../navigation/useDraft'
 
 const VIEWS: CommsView[] = ['mine', 'unassigned', 'all']
-const STATES: CommsState[] = ['needs_reply', 'waiting_on_customer', 'snoozed', 'resolved', 'closed']
+const STATES: CommsState[] = [
+  'needs_reply', 'waiting_on_customer', 'snoozed', 'resolved', 'closed_inactivity', 'needs_routing',
+]
 
 const readView = (value: string | null): CommsView =>
   VIEWS.find((view) => view === value) ?? 'all'
@@ -27,6 +31,21 @@ const readState = (value: string | null): CommsState | '' =>
 
 const dateLabel = (value: string | null): string =>
   value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : ''
+
+const queueDateLabel = (value: string | null): string => {
+  if (!value) return ''
+  const date = new Date(value)
+  const today = new Date()
+  if (date.toDateString() === today.toDateString()) {
+    return new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date)
+  }
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  if (date.toDateString() === yesterday.toDateString()) {
+    return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-1, 'day')
+  }
+  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date)
+}
 
 const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   const { t } = useTranslation('comms')
@@ -44,6 +63,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
     ...(search ? { search } : {}),
   }), [endpointId, search, state, view])
   const conversations = useCommsConversations(filters)
+  const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
   const endpoints = useCommsEndpoints()
   const sync = useSyncCommsEndpoint()
   const selectedEndpoint = endpoints.data?.endpoints.find((item) => item.id === endpointId)
@@ -116,19 +136,31 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
         <QueryState
           emptyLabel={t('queue.empty')}
           errorLabel={t('queue.error')}
-          isEmpty={conversations.data?.conversations.length === 0}
+          isEmpty={rows.length === 0}
           loadingLabel={t('queue.loading')}
           query={conversations}
         >
-          {() => (conversations.data?.conversations ?? []).map((conversation) => (
-            <CommsQueueRow
-              conversation={conversation}
-              endpointLabel={endpoints.data?.endpoints.find((item) => item.id === conversation.endpointId)?.label}
-              key={conversation.id}
-              queryString={queryString}
-              selected={selectedId === conversation.id}
-            />
-          ))}
+          {() => <>
+            {rows.map((conversation) => (
+              <CommsQueueRow
+                conversation={conversation}
+                endpointLabel={endpoints.data?.endpoints.find((item) => item.id === conversation.endpointId)?.label}
+                key={conversation.id}
+                queryString={queryString}
+                selected={selectedId === conversation.id}
+              />
+            ))}
+            {conversations.hasNextPage ? (
+              <button
+                className="admin-btn-secondary mx-3 my-3"
+                disabled={conversations.isFetchingNextPage}
+                onClick={() => void conversations.fetchNextPage()}
+                type="button"
+              >
+                {conversations.isFetchingNextPage ? t('queue.loading') : t('queue.more')}
+              </button>
+            ) : null}
+          </>}
         </QueryState>
       </div>
     </aside>
@@ -149,16 +181,27 @@ const CommsQueueRow = ({ conversation, endpointLabel, queryString, selected }: {
       className={`block border-b border-[color:var(--sep)] px-3 py-3 hover:bg-[color:var(--overlay)] ${selected ? 'bg-[color:var(--overlay)]' : ''}`}
       to={target}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-[color:var(--tx)]">{conversation.customerLabel ?? t('queue.unknownCustomer')}</span>
-        <time className="shrink-0 text-xs text-[color:var(--tx3)]" dateTime={conversation.latestMessageAt ?? undefined}>
-          {dateLabel(conversation.latestMessageAt)}
-        </time>
-      </div>
-      <div className="mt-1 truncate text-sm text-[color:var(--tx)]">{conversation.topic}</div>
-      <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[color:var(--tx3)]">
-        <span className="truncate">{endpointLabel ?? t('queue.accountUnavailable')}</span>
-        <span>{conversation.assignedUserLabel ?? t('reader.unassigned')} · {t(`states.${conversation.state}`)}</span>
+      <div className="flex items-start gap-2">
+        <CustomerIdentityTile name={conversation.customerLabel || t('queue.unknownCustomer')} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <span className="truncate text-sm font-semibold text-[color:var(--tx)]">
+              {conversation.customerLabel || t('queue.unknownCustomer')}
+            </span>
+            <time
+              className="shrink-0 text-xs text-[color:var(--tx3)]"
+              dateTime={conversation.latestMessageAt ?? undefined}
+              title={dateLabel(conversation.latestMessageAt)}
+            >
+              {queueDateLabel(conversation.latestMessageAt)}
+            </time>
+          </div>
+          <div className="mt-1 truncate text-sm text-[color:var(--tx)]">{conversation.topic}</div>
+          <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[color:var(--tx3)]">
+            <span className="truncate">{endpointLabel ?? t('queue.accountUnavailable')}</span>
+            <span className="truncate">{conversation.assignedUserLabel ?? t('reader.unassigned')}</span>
+          </div>
+        </div>
       </div>
     </Link>
   )
@@ -202,9 +245,14 @@ const CommsReader = ({ id }: { id: string }) => {
           <>
             <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-sm font-semibold text-[color:var(--tx)]">{conversation.topic}</div>
-                  <div className="text-xs text-[color:var(--tx3)]">{conversation.customerLabel ?? t('queue.unknownCustomer')}</div>
+                <div className="flex min-w-0 items-center gap-2">
+                  <CustomerIdentityTile name={conversation.customerLabel || t('queue.unknownCustomer')} size={36} />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-[color:var(--tx)]">
+                      {conversation.customerLabel || t('queue.unknownCustomer')}
+                    </div>
+                    <div className="truncate text-xs text-[color:var(--tx3)]">{conversation.topic}</div>
+                  </div>
                 </div>
                 <span className="text-xs text-[color:var(--tx3)]">{t(`states.${conversation.state}`)}</span>
               </div>
@@ -231,19 +279,20 @@ const CommsReader = ({ id }: { id: string }) => {
                     ))}
                   </select>
                 ) : null}
-                {conversation.permissions.canUpdateState ? (
-                  <select
-                    aria-label={t('reader.state')}
-                    className="admin-input"
+                {conversation.permissions.canUpdateState && !conversation.oldestNeedsReplyAt && (
+                  conversation.state === 'needs_reply' || conversation.state === 'waiting_on_customer'
+                ) ? (
+                  <button
+                    className="admin-btn-secondary"
                     disabled={mutation.update.isPending}
-                    onChange={(event) => void run(() => mutation.update.mutateAsync({
+                    onClick={() => void run(() => mutation.update.mutateAsync({
                       expectedRevision: conversation.revision,
-                      state: event.target.value as CommsState,
+                      state: 'resolved',
                     }))}
-                    value={conversation.state}
+                    type="button"
                   >
-                    {STATES.map((item) => <option key={item} value={item}>{t(`states.${item}`)}</option>)}
-                  </select>
+                    {t('reader.resolve')}
+                  </button>
                 ) : null}
               </div>
               {actionError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{actionError}</p> : null}
@@ -252,35 +301,55 @@ const CommsReader = ({ id }: { id: string }) => {
               {(detail.data?.messages ?? []).length === 0 ? (
                 <p className="text-sm text-[color:var(--tx3)]">{t('reader.noMessages')}</p>
               ) : (detail.data?.messages ?? []).map((message) => (
-                <article
-                  className={`rounded-lg border border-[color:var(--sep)] p-3 ${message.kind === 'note' ? 'bg-[color:var(--sb)]' : 'bg-[color:var(--panel)]'}`}
+                <div
+                  className={`flex ${message.kind === 'outbound' ? 'justify-end' : message.kind === 'note' ? 'justify-center' : 'justify-start'}`}
                   key={message.id}
                 >
-                  <div className="mb-2 flex justify-between gap-2 text-xs text-[color:var(--tx3)]">
-                    <span>{message.authorLabel} · {t(`messages.${message.kind}`)}</span>
-                    <time dateTime={message.occurredAt}>{dateLabel(message.occurredAt)}</time>
-                  </div>
-                  <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
-                  {message.deliveryState ? <div className="mt-2 text-xs text-[color:var(--tx3)]">{message.deliveryState}</div> : null}
-                </article>
+                  <article className={`max-w-[82%] rounded-xl px-3 py-2 ${message.kind === 'note' ? 'border border-dashed border-[color:var(--sep)] bg-[color:var(--sb)]' : message.kind === 'outbound' ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--panel)]'}`}>
+                    <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--tx3)]">
+                      <span>{message.authorLabel ?? t('messages.unknownAuthor')} · {t(`messages.${message.kind}`)}</span>
+                      <time dateTime={message.occurredAt} title={dateLabel(message.occurredAt)}>
+                        {new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(message.occurredAt))}
+                      </time>
+                    </div>
+                    <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
+                    {message.deliveryState ? (
+                      <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`delivery.${message.deliveryState}`)}</div>
+                    ) : null}
+                  </article>
+                </div>
               ))}
             </div>
             {conversation.permissions.canNote ? (
-              <form className="shrink-0 border-t border-[color:var(--sep)] bg-[color:var(--panel)] p-3" onSubmit={(event) => void postNote(event)}>
-                <label className="mb-1 block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-note">{t('reader.internalNote')}</label>
-                <textarea
-                  className="admin-input min-h-20 w-full resize-y"
-                  id="comms-note"
-                  onChange={(event) => noteDraft.setDraft(event.target.value)}
-                  placeholder={t('reader.notePlaceholder')}
-                  value={noteDraft.draft}
-                />
-                <div className="mt-2 flex justify-end">
-                  <button className="admin-btn-primary" disabled={!noteDraft.draft.trim() || mutation.note.isPending} type="submit">
-                    {t('reader.addNote')}
-                  </button>
-                </div>
-              </form>
+              <div className="shrink-0 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
+                <div className="mb-2 text-xs font-semibold text-[color:var(--tx3)]">{t('reader.internalNote')}</div>
+                <ComposerShell
+                  expandedByContent={Boolean(noteDraft.draft.trim())}
+                  onSubmit={(event) => void postNote(event)}
+                >
+                  <textarea
+                    aria-label={t('reader.internalNote')}
+                    className="comms-compose-editor mention-editor"
+                    onChange={(event) => noteDraft.setDraft(event.target.value)}
+                    placeholder={t('reader.notePlaceholder')}
+                    rows={1}
+                    value={noteDraft.draft}
+                  />
+                  <div className="admin-compose-bar text-xs text-[color:var(--tx3)]">
+                    {t('reader.notePrivate')}
+                  </div>
+                  <div className="admin-compose-send-slot">
+                    <button
+                      aria-label={t('reader.addNote')}
+                      className="admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
+                      disabled={!noteDraft.draft.trim() || mutation.note.isPending}
+                      type="submit"
+                    >
+                      {t('reader.addNote')}
+                    </button>
+                  </div>
+                </ComposerShell>
+              </div>
             ) : null}
           </>
         ) : null}

@@ -2,7 +2,47 @@
   "navigation": {
     "section": "Comunicación",
     "inbox": "Bandeja de entrada",
-    "mailboxes": "Buzones"
+    "mailboxes": "Buzones",
+    "settings": "Configuración"
+  },
+  "accounts": {
+    "title": "Canales",
+    "loading": "Cargando canales…",
+    "error": "No se pudieron cargar los canales.",
+    "empty": "No hay canales compartidos conectados.",
+    "addMailbox": "Añadir un buzón compartido",
+    "chooseMailbox": "Elegir un buzón",
+    "enroll": "Añadir buzón",
+    "enrollError": "No se pudo añadir el buzón.",
+    "select": "Selecciona un canal",
+    "access": "Personas con acceso",
+    "grantsError": "No se pudo cargar el acceso.",
+    "grantsLoading": "Cargando acceso…",
+    "roles": {
+      "responder": "Responsable de responder",
+      "manager": "Administrador"
+    },
+    "remove": "Quitar",
+    "addPerson": "Elegir una persona",
+    "grantRole": "Rol",
+    "addAccess": "Añadir acceso",
+    "morePeople": "Más personas",
+    "monitor": "Responsable de la bandeja",
+    "chooseMonitor": "Elegir responsable",
+    "changeError": "No se pudo guardar el cambio.",
+    "activateTitle": "Empezar a enviar desde Nessie",
+    "activateHelp": "Confirma cuándo dejó de enviar el sistema anterior y registra el traspaso. Nessie comprobará la cuenta antes de activarla.",
+    "priorSenderStopped": "El remitente anterior dejó de enviar el",
+    "handoverReference": "Referencia del traspaso",
+    "activate": "Activar envío",
+    "activateError": "No se pudo activar el envío. Comprueba la cuenta, el responsable y el traspaso.",
+    "historyIncomplete": "La sincronización del historial sigue en curso.",
+    "status": {
+      "active": "Activo",
+      "read_only": "Solo lectura",
+      "disconnected": "Desconectado"
+    },
+    "roleFor": "Rol para {{name}}"
   },
   "sync": {
     "action": "Sincronizar",
@@ -31,12 +71,14 @@
     "waiting_on_customer": "Esperando al cliente",
     "snoozed": "Pospuesta",
     "resolved": "Resuelta",
-    "closed": "Cerrada"
+    "closed_inactivity": "Cerrada por inactividad",
+    "needs_routing": "Necesita asignación"
   },
   "queue": {
     "empty": "No hay conversaciones para esta vista.",
     "error": "No se pudieron cargar las conversaciones.",
     "loading": "Cargando conversaciones…",
+    "more": "Más conversaciones",
     "unknownCustomer": "Cliente desconocido",
     "accountUnavailable": "Cuenta no disponible",
     "selectConversation": "Selecciona una conversación"
@@ -52,12 +94,22 @@
     "actionError": "No se pudo guardar el cambio. Actualiza e inténtalo de nuevo.",
     "noMessages": "Aún no hay mensajes.",
     "internalNote": "Nota interna",
+    "notePrivate": "Visible solo para tu equipo",
     "notePlaceholder": "Escribe una nota para el equipo",
-    "addNote": "Añadir nota"
+    "addNote": "Añadir nota",
+    "resolve": "Resolver"
   },
   "messages": {
     "inbound": "Cliente",
     "outbound": "Respuesta",
-    "note": "Nota interna"
+    "note": "Nota interna",
+    "unknownAuthor": "Remitente desconocido"
+  },
+  "delivery": {
+    "pending": "Pendiente",
+    "dispatching": "Enviando",
+    "sent": "Enviado",
+    "delivery_unknown": "Entrega sin confirmar",
+    "failed": "Fallido"
   }
 }

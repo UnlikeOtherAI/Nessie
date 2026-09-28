@@ -1,0 +1,83 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { commsKeys } from './keys'
+
+export type CommsGrant = {
+  userId: string
+  displayName: string
+  role: 'responder' | 'manager'
+}
+
+export type CommsGrants = {
+  grants: CommsGrant[]
+  monitorUserId: string | null
+  canManage: boolean
+}
+
+const grantPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/grants`
+
+export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled,
+    queryKey: commsKeys.grantCandidates(id),
+    queryFn: () => api.get<{ users: { id: string; displayName: string }[] }>(
+      `/api/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
+    ),
+  })
+}
+
+export const useCommsGrants = (id: string | undefined) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: commsKeys.grants(id ?? ''),
+    queryFn: () => api.get<CommsGrants>(grantPath(id ?? '')),
+  })
+}
+
+export const useCommsManagement = (id: string | undefined) => {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: commsKeys.endpoints() }),
+      queryClient.invalidateQueries({ queryKey: commsKeys.grants(id ?? '') }),
+    ])
+  }
+  const endpointPath = `/api/comms/endpoints/${encodeURIComponent(id ?? '')}`
+  return {
+    grant: useMutation({
+      mutationFn: ({ userId, role }: { userId: string; role: CommsGrant['role'] }) =>
+        api.put(`${grantPath(id ?? '')}/${encodeURIComponent(userId)}`, { role }),
+      onSuccess: refresh,
+    }),
+    removeGrant: useMutation({
+      mutationFn: (userId: string) => api.delete(
+        `${grantPath(id ?? '')}/${encodeURIComponent(userId)}`,
+        { remove: true },
+      ),
+      onSuccess: refresh,
+    }),
+    monitor: useMutation({
+      mutationFn: (monitorUserId: string) => api.patch(`${endpointPath}/monitor`, { monitorUserId }),
+      onSuccess: refresh,
+    }),
+    activate: useMutation({
+      mutationFn: (input: { priorSenderStoppedAt: string; handoverReference: string }) =>
+        api.post(`${endpointPath}/activate`, input),
+      onSuccess: refresh,
+    }),
+  }
+}
+
+export const useEnrollCommsEndpoint = () => {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (mailboxConnectionId: string) => api.post('/api/comms/endpoints', { mailboxConnectionId }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: commsKeys.endpoints() })
+    },
+  })
+}

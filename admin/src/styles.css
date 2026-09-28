@@ -3944,6 +3944,16 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
+.admin-compose .comms-compose-editor {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  font: inherit;
+}
+
 /* Keep touch-device composer glyphs at their familiar size while giving every
    secondary action the same easy-to-tap frame as Send. This follows the input
    capability instead of viewport width, so iPad Safari and Android tablets

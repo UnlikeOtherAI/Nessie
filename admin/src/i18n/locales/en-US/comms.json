@@ -2,7 +2,47 @@
   "navigation": {
     "section": "Communication",
     "inbox": "Inbox",
-    "mailboxes": "Mailboxes"
+    "mailboxes": "Mailboxes",
+    "settings": "Settings"
+  },
+  "accounts": {
+    "title": "Channels",
+    "loading": "Loading channels…",
+    "error": "Channels could not be loaded.",
+    "empty": "No shared channels are connected.",
+    "addMailbox": "Add a shared mailbox",
+    "chooseMailbox": "Choose a mailbox",
+    "enroll": "Add mailbox",
+    "enrollError": "Mailbox could not be added.",
+    "select": "Select a channel",
+    "access": "People with access",
+    "grantsError": "Access could not be loaded.",
+    "grantsLoading": "Loading access…",
+    "roles": {
+      "responder": "Responder",
+      "manager": "Manager"
+    },
+    "remove": "Remove",
+    "addPerson": "Choose a person",
+    "grantRole": "Role",
+    "addAccess": "Add access",
+    "morePeople": "More people",
+    "monitor": "Inbox monitor",
+    "chooseMonitor": "Choose a monitor",
+    "changeError": "Change could not be saved.",
+    "activateTitle": "Start sending from Nessie",
+    "activateHelp": "Confirm when the previous sender stopped and record the handover. Nessie checks account readiness before activation.",
+    "priorSenderStopped": "Previous sender stopped at",
+    "handoverReference": "Handover reference",
+    "activate": "Activate sending",
+    "activateError": "Sending could not be activated. Check the account, monitor and handover details.",
+    "historyIncomplete": "History sync is still in progress.",
+    "status": {
+      "active": "Active",
+      "read_only": "Read only",
+      "disconnected": "Disconnected"
+    },
+    "roleFor": "Role for {{name}}"
   },
   "sync": {
     "action": "Sync",
@@ -31,12 +71,14 @@
     "waiting_on_customer": "Waiting on customer",
     "snoozed": "Snoozed",
     "resolved": "Resolved",
-    "closed": "Closed"
+    "closed_inactivity": "Closed after inactivity",
+    "needs_routing": "Needs routing"
   },
   "queue": {
     "empty": "No conversations match this view.",
     "error": "Conversations could not be loaded.",
     "loading": "Loading conversations…",
+    "more": "More conversations",
     "unknownCustomer": "Unknown customer",
     "accountUnavailable": "Account unavailable",
     "selectConversation": "Select a conversation"
@@ -52,12 +94,22 @@
     "actionError": "That change could not be saved. Refresh and try again.",
     "noMessages": "No messages yet.",
     "internalNote": "Internal note",
+    "notePrivate": "Visible to your team only",
     "notePlaceholder": "Write a note for your team",
-    "addNote": "Add note"
+    "addNote": "Add note",
+    "resolve": "Resolve"
   },
   "messages": {
     "inbound": "Customer",
     "outbound": "Reply",
-    "note": "Internal note"
+    "note": "Internal note",
+    "unknownAuthor": "Unknown sender"
+  },
+  "delivery": {
+    "pending": "Pending",
+    "dispatching": "Sending",
+    "sent": "Sent",
+    "delivery_unknown": "Delivery unconfirmed",
+    "failed": "Failed"
   }
 }

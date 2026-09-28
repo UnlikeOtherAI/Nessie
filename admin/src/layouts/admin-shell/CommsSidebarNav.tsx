@@ -9,6 +9,7 @@ export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const { t } = useTranslation('comms')
   const selectedView = new URLSearchParams(search).get('view') ?? 'all'
+  const isInbox = pathname === '/comms' || pathname.startsWith('/comms/conversations/')
   return (
     <nav
       aria-label={t('navigation.section')}
@@ -19,7 +20,7 @@ export const CommsSidebarNav = () => {
       </div>
       <SidebarTreePanel>
         <Link
-          className={`admin-sb-item ${pathname.startsWith('/comms') ? 'active' : ''}`}
+          className={`admin-sb-item ${isInbox ? 'active' : ''}`}
           to="/comms"
         >
           {t('navigation.inbox')}
@@ -27,8 +28,8 @@ export const CommsSidebarNav = () => {
         <SidebarTreeChildren>
           {views.map((view) => (
             <Link
-              aria-current={pathname.startsWith('/comms') && selectedView === view ? 'page' : undefined}
-              className={`admin-sb-item ${pathname.startsWith('/comms') && selectedView === view ? 'active' : ''}`}
+              aria-current={isInbox && selectedView === view ? 'page' : undefined}
+              className={`admin-sb-item ${isInbox && selectedView === view ? 'active' : ''}`}
               key={view}
               to={`/comms?view=${view}`}
             >
@@ -43,6 +44,13 @@ export const CommsSidebarNav = () => {
         to="/mail"
       >
         {t('navigation.mailboxes')}
+      </Link>
+      <Link
+        aria-current={pathname.startsWith('/comms/accounts') ? 'page' : undefined}
+        className={`admin-sb-item mt-auto ${pathname.startsWith('/comms/accounts') ? 'active' : ''}`}
+        to="/comms/accounts"
+      >
+        {t('navigation.settings')}
       </Link>
     </nav>
   )
