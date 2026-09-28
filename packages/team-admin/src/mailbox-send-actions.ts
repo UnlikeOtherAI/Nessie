@@ -100,6 +100,12 @@ export type MailboxSendActionInput = {
   organizationId: string
   ownerUserId: string
   mail: ConnectedMailboxSendInput
+  /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
+  commsDispatch?: {
+    conversationId: string
+    streamId: string
+    sendFenceRevision: number
+  }
 }
 
 export type MailboxSendActionResult = {
@@ -108,11 +114,48 @@ export type MailboxSendActionResult = {
   status: 'dispatching' | 'sent'
 }
 
+const requireCommsDispatchClaim = async (
+  prisma: PrismaClient,
+  input: MailboxSendActionInput,
+): Promise<void> => {
+  const enrolled = await prisma.commsEndpoint.findUnique({
+    where: { mailboxConnectionId: input.connection.id },
+    select: { id: true, status: true },
+  })
+  if (!enrolled) return
+  const claim = input.commsDispatch
+  if (!claim || enrolled.status !== 'active') {
+    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+  }
+  const [stream, conversation] = await Promise.all([
+    prisma.commsStream.findFirst({
+      where: {
+        id: claim.streamId,
+        endpointId: enrolled.id,
+        sendClaimId: input.clientRequestId,
+        sendClaimFenceRevision: claim.sendFenceRevision,
+        conversations: { some: { conversationId: claim.conversationId } },
+      },
+      select: { id: true },
+    }),
+    prisma.commsConversation.findFirst({
+      where: {
+        id: claim.conversationId,
+        organizationId: input.organizationId,
+        sendFenceRevision: claim.sendFenceRevision,
+      },
+      select: { id: true },
+    }),
+  ])
+  if (!stream || !conversation) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+}
+
 export const dispatchMailboxSendAction = async (
   prisma: PrismaClient,
   input: MailboxSendActionInput,
   deps: ConnectedMailDeps,
 ): Promise<MailboxSendActionResult> => {
+  await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
   const fingerprint = mailboxSendFingerprint(mail)
   const id = randomUUID()
@@ -159,6 +202,17 @@ export const dispatchMailboxSendAction = async (
       await markMailboxNeedsReauthorization(prisma, input.connection.id)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
+    throw error
+  }
+  // The durable stream claim is the send boundary. A takeover or a newly
+  // arrived message may advance the fence while credentials are resolving.
+  try {
+    await requireCommsDispatchClaim(prisma, input)
+  } catch (error) {
+    await prisma.mailboxSendAction.updateMany({
+      where: { id: action.id, state: 'dispatching' },
+      data: { state: 'ready', claimedAt: null },
+    })
     throw error
   }
   try {
@@ -231,10 +285,12 @@ export const sendConnectedMailboxMail = async (
   accountId: string,
   input: ConnectedMailboxSendInput,
   deps: ConnectedMailDeps,
+  commsDispatch?: MailboxSendActionInput['commsDispatch'],
 ): Promise<MailboxSendActionResult> => {
   const connection = await mailboxForActor(prisma, actor, accountId)
   return dispatchMailboxSendAction(prisma, {
     clientRequestId: input.idempotencyKey, connection, mail: input,
     organizationId: actor.organizationId, ownerUserId: actor.userId,
+    commsDispatch,
   }, deps)
 }

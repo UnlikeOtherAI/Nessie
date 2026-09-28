@@ -8,8 +8,10 @@ mailbox, where Nessie is the mail store. This one is the opposite case.
 - **A connected mailbox is somebody else's store, and reaching it takes two
   decisions, not one.** SMTP/IMAP connections (agent email Model A) let an agent
   work in a mailbox that already exists â€” a person's own, or a team's shared
-  `support@`. Nothing is synced and no mail is stored: reads run live, which is
-  the whole difference from a hosted mailbox. The properties that carry it:
+  `support@`. Ordinary connected-mail reads run live with no message copy,
+  which is the difference from a hosted mailbox. A team mailbox explicitly
+  enrolled into Comms has a bounded, team-entitled operational history; a
+  personal mailbox cannot be enrolled. The properties that carry it:
   **an access row per `(connection, agent)`**, because `Agent.toolPolicy` is
   keyed by tool id and cannot name a resource â€” a bare tool grant would silently
   widen to every mailbox connected afterwards; **the effective user for a
@@ -41,6 +43,37 @@ Plan and as-built deltas:
 [`docs/connected-mailboxes.md`](../connected-mailboxes.md).
 
 ## As built
+
+### Shared mailbox enrollment in Comms
+
+An administrator who belongs to the mailbox's team may enroll a team-owned
+`MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
+bounded provider history as operational `CommsConversation`, `CommsStream`, and
+`CommsMessage` rows. Personal mailbox connections cannot be enrolled. A team
+member may read the endpoint; response, claim, note and state authority require
+an explicit endpoint responder or manager grant. Assignment requires a manager
+grant, and the assignee must remain an active member with responder access to
+every endpoint in the conversation. In a UOA-bound organization, live UOA team
+membership and roster determine eligibility; local membership rows do not
+substitute for the identity provider.
+
+The endpoint manager is a team administrator with an explicit manager grant.
+They manage grants and a named monitor. Activating the sender requires a recent
+successful history sync, complete (untruncated) history, an active connection,
+an eligible monitor, and recorded handover from the prior sender. Enrollment
+does not imply sending authority. An enrolled endpoint's human reply goes
+through the conversation's stream claim and revision fence; the ordinary
+`/mail` send route is refused for that connection so it cannot bypass the
+claim. Imported history carries no fresh reply obligation. New inbound mail
+retains its receipt clock across replay, and disposition changes or human
+takeover advance the send fence. An uncertain SMTP result remains pending for
+reconciliation and is never represented as a successful delivery.
+
+The Comms history is an explicit shared-account exception to ordinary
+connected-mail no-store reads. It is team-entitled operational history, not a
+copy of someone's personal mailbox or a general CRM. The endpoint's provider
+stream remains distinct from the operational conversation so later channels
+can join without changing provider history identity.
 
 - **Three tool families, deliberately disjoint.** `mailbox_search` /
   `mailbox_read` / `mailbox_send` act on a connected mailbox; `gmail_*` acts on
