@@ -252,6 +252,10 @@ carrying the provider's own words.
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
+| AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own |
+| An agent's page → Settings → Model and limits (and New agent) → model picker | with choices on: the choices by name, a cost meter, the model in small type | picks a choice |
+| An agent's page → About, and a channel's agent drawer | the choice's name and cost, the model in small type | — |
+| A team's page → Overrides | "Simple model choices" row with inheritance chips | `/admin/models?scope=team:<id>` |
 
 **One page, a scope switch.** `/admin/models` is the organisation's catalogue
 and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`
