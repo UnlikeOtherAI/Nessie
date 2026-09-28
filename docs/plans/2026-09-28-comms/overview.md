@@ -10,6 +10,7 @@ Its home is the Inbox, with a dedicated menu, reusable conversation workspace an
 Preserve the existing Mailboxes reader and give it a permanent, obvious doorway in this section.
 Use the existing parallel **DeepCRM** service for clients choosing the product-owned CRM experience, or an external CRM such as HubSpot for clients retaining their existing system.
 Both modes use the same Nessie interface. Do not build a duplicate CRM database inside Nessie.
+DeepCRM remains a separately deployed service, as explicitly chosen by the user. Hosted Nessie connects to the existing hosted DeepCRM. Self-hosted operators install and maintain DeepCRM separately and configure Nessie's connection; Nessie does not bundle or automatically install it.
 The selection belongs to the existing UOA organisation/team scope; one selected CRM owns the customer profile there. Brands remain account/routing filters unless they already belong to separate teams.
 First release supports either choice during setup, with no live switch for an already populated customer store until its migration contract is implemented.
 
@@ -45,6 +46,7 @@ The user has explicitly requested:
 - All snippets embedded for LLM-driven automatic replies.
 - Both product-owned and external CRM options for clients.
 - Reuse of the existing parallel headless CRM project.
+- Keep DeepCRM separate; self-hosted operators install it themselves.
 - A working interface closely resembling Respond.io, with the Comms menu in the same first column after the global section rail as Channels, Admin and Projects.
 
 The following are recommendations, not recorded user approvals:
