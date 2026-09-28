@@ -30,7 +30,11 @@ export const ConnectedMailPage = lazy(() =>
 export const CommsPage = lazy(() =>
   import('./pages/CommsPage').then((m) => ({ default: m.CommsPage })),
 )
+export const CommsDashboardPage = lazy(() =>
+  import('./pages/comms/CommsDashboardPage').then((m) => ({ default: m.CommsDashboardPage })),
+)
 export const CommsAccountsPage = lazy(() =>
+
   import('./pages/CommsAccountsPage').then((m) => ({ default: m.CommsAccountsPage })),
 )
 export const CommsCustomersPage = lazy(() =>

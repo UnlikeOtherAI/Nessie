@@ -4,8 +4,11 @@
     "inbox": "Posta in arrivo",
     "mailboxes": "Caselle di posta",
     "settings": "Impostazioni",
-    "customers": "Clienti",
-    "crmSettings": "Schede clienti"
+    "crmSettings": "Schede clienti",
+    "dashboard": "Panoramica",
+    "contacts": "Contatti",
+    "teams": "Team",
+    "accounts": "Account"
   },
   "accounts": {
     "title": "Canali",
@@ -77,7 +80,8 @@
     "label": "Posta in arrivo",
     "mine": "Mie",
     "unassigned": "Non assegnate",
-    "all": "Tutte"
+    "all": "Tutte",
+    "assigned": "Assegnate"
   },
   "search": {
     "label": "Cerca",
@@ -88,7 +92,8 @@
     "state": "Stato",
     "endpoint": "Account",
     "allStates": "Tutti gli stati",
-    "allAccounts": "Tutti gli account"
+    "allAccounts": "Tutti gli account",
+    "open": "Aperte"
   },
   "states": {
     "needs_reply": "Richiede risposta",
@@ -163,5 +168,94 @@
     "sent": "Inviato",
     "delivery_unknown": "Consegna non confermata",
     "failed": "Non riuscito"
+  },
+  "menu": {
+    "openCount_one": "{{count}} conversazione aperta",
+    "openCount_other": "{{count}} conversazioni aperte",
+    "openCount": "{{count}} conversazioni aperte"
+  },
+  "chips": {
+    "label": "Filtri attivi",
+    "remove": "Rimuovi filtro: {{label}}",
+    "team": "Team {{name}}",
+    "teamUnknown": "Un team",
+    "assignee": "Assegnata a {{name}}",
+    "assigneeUnknown": "Assegnata a una persona",
+    "account": "Account {{name}}",
+    "accountUnknown": "Un account",
+    "search": "Ricerca: {{query}}"
+  },
+  "dashboard": {
+    "title": "Panoramica",
+    "allTeams": "Tutti i team",
+    "teamLabel": "Team",
+    "chooseTeam": "Scegli un team",
+    "lastUpdated": "Ultimo aggiornamento {{time}}",
+    "timeZone": "Fuso orario · {{zone}} ({{offset}})",
+    "updatedLabel": "Ultimo aggiornamento",
+    "refresh": "Aggiorna",
+    "refreshing": "Aggiornamento…",
+    "lifecycle": {
+      "title": "Ciclo di vita",
+      "settings": "Impostazioni CRM",
+      "notConfigured": "Collega un CRM per vedere le fasi del ciclo di vita",
+      "setUp": "Configura CRM",
+      "askAdmin": "Chiedi a un amministratore di collegare un CRM",
+      "needsTeam": "Scegli un team per vedere le fasi del suo ciclo di vita",
+      "unavailable": "Le fasi del ciclo di vita non sono disponibili da {{provider}} in questo momento",
+      "retry": "Riprova",
+      "loading": "Caricamento delle fasi del ciclo di vita…",
+      "error": "Impossibile caricare le fasi del ciclo di vita."
+    },
+    "inbox": {
+      "title": "Posta in arrivo",
+      "tabsLabel": "Conversazioni aperte",
+      "tabs": {
+        "open": "Aperte",
+        "assigned": "Assegnate",
+        "unassigned": "Non assegnate"
+      },
+      "empty": "Nessuna conversazione aperta",
+      "connect": "Collega un canale",
+      "viewAll": "Mostra tutto",
+      "waiting": "In attesa di risposta dal {{date}}",
+      "customerWroteLast": "Il cliente ha scritto per ultimo",
+      "replied": "Risposto",
+      "noMessages": "Ancora nessun messaggio",
+      "loading": "Caricamento delle conversazioni…",
+      "error": "Impossibile caricare le conversazioni."
+    },
+    "members": {
+      "title": "Membri del team",
+      "allStatuses": "Tutti gli stati",
+      "statusLabel": "Stato",
+      "status": {
+        "online": "Online",
+        "away": "Assente",
+        "offline": "Offline"
+      },
+      "open_one": "{{count}} conversazione aperta",
+      "open_other": "{{count}} conversazioni aperte",
+      "none": "Nessuna conversazione aperta",
+      "empty": "Nessun membro corrispondente",
+      "loading": "Caricamento dei membri…",
+      "error": "Impossibile caricare i membri del team.",
+      "open": "{{count}} conversazioni aperte"
+    },
+    "conversations": {
+      "title": "Conversazioni",
+      "rangeLabel": "Periodo",
+      "range_one": "Ultimo giorno",
+      "range_other": "Ultimi {{count}} giorni",
+      "opened": "Aperte",
+      "closed": "Chiuse",
+      "openedHelp": "Conversazioni iniziate in questo periodo",
+      "closedHelp": "Conversazioni risolte o chiuse per inattività in questo periodo",
+      "deltaTitle": "Variazione rispetto al periodo precedente di pari durata",
+      "chartLabel": "Conversazioni aperte e chiuse al giorno",
+      "loading": "Caricamento delle conversazioni…",
+      "error": "Impossibile caricare i totali delle conversazioni.",
+      "range": "Ultimi {{count}} giorni"
+    }
   }
 }

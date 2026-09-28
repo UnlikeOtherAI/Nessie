@@ -29,7 +29,7 @@
     "portalId": "HubSpot portal ID"
   },
   "customers": {
-    "title": "Customers",
+    "title": "Contacts",
     "team": "Team",
     "allTeams": "All accessible teams",
     "search": "Search customers",
