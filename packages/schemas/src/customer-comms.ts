@@ -1,0 +1,142 @@
+import { z } from 'zod'
+
+export const CommsConversationStateSchema = z.enum([
+  'needs_reply', 'waiting_on_customer', 'snoozed', 'resolved',
+  'closed_inactivity', 'needs_routing',
+])
+export type CommsConversationState = z.infer<typeof CommsConversationStateSchema>
+
+export const CommsEndpointSchema = z.object({
+  id: z.string().uuid(),
+  label: z.string(),
+  address: z.string(),
+  provider: z.enum(['email', 'whatsapp', 'instagram']),
+  teamId: z.string().uuid(),
+  status: z.enum(['active', 'read_only', 'disconnected']),
+  canRead: z.boolean(),
+  canReply: z.boolean(),
+  canSync: z.boolean(),
+  canManage: z.boolean(),
+  historyComplete: z.boolean(),
+  historyTruncated: z.boolean(),
+  activatedAt: z.string().datetime().nullable(),
+  health: z.enum(['healthy', 'needs_attention', 'unavailable']),
+})
+export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
+
+export const CommsEndpointListResponseSchema = z.object({
+  endpoints: z.array(CommsEndpointSchema),
+  availableMailboxes: z.array(z.object({
+    id: z.string().uuid(),
+    label: z.string(),
+    address: z.string(),
+    teamId: z.string().uuid(),
+  })),
+})
+export type CommsEndpointListResponse = z.infer<typeof CommsEndpointListResponseSchema>
+
+export const CommsConversationPermissionsSchema = z.object({
+  canRead: z.boolean(),
+  canNote: z.boolean(),
+  canClaim: z.boolean(),
+  canAssign: z.boolean(),
+  canUpdateState: z.boolean(),
+  canReply: z.boolean(),
+})
+export type CommsConversationPermissions = z.infer<typeof CommsConversationPermissionsSchema>
+
+export const CommsConversationSummarySchema = z.object({
+  id: z.string().uuid(),
+  topic: z.string(),
+  state: CommsConversationStateSchema,
+  endpointId: z.string().uuid(),
+  customerLabel: z.string(),
+  assignedUserId: z.string().uuid().nullable(),
+  assignedUserLabel: z.string().nullable(),
+  latestMessageAt: z.string().datetime().nullable(),
+  oldestNeedsReplyAt: z.string().datetime().nullable(),
+  resolutionOutcome: z.string().nullable(),
+  revision: z.number().int().positive(),
+})
+export type CommsConversationSummary = z.infer<typeof CommsConversationSummarySchema>
+
+export const CommsMessageSchema = z.object({
+  id: z.string().uuid(),
+  streamId: z.string().uuid().nullable(),
+  kind: z.enum(['inbound', 'outbound', 'note']),
+  body: z.string(),
+  occurredAt: z.string().datetime(),
+  authorLabel: z.string().nullable(),
+  deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
+  replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
+})
+export type CommsMessage = z.infer<typeof CommsMessageSchema>
+
+export const CommsConversationDetailSchema = z.object({
+  conversation: CommsConversationSummarySchema.extend({
+    sendFenceRevision: z.number().int().positive(),
+    permissions: CommsConversationPermissionsSchema,
+    streams: z.array(z.object({
+      id: z.string().uuid(),
+      endpointId: z.string().uuid(),
+      subject: z.string().nullable(),
+      customerAddress: z.string(),
+    })),
+  }),
+  messages: z.array(CommsMessageSchema),
+})
+export type CommsConversationDetail = z.infer<typeof CommsConversationDetailSchema>
+
+export const CommsConversationListQuerySchema = z.object({
+  view: z.enum(['mine', 'unassigned', 'all']).default('all'),
+  state: CommsConversationStateSchema.optional(),
+  endpointId: z.string().uuid().optional(),
+  search: z.string().trim().min(1).max(200).optional(),
+  cursor: z.string().min(1).max(500).optional(),
+}).strict()
+export type CommsConversationListQuery = z.infer<typeof CommsConversationListQuerySchema>
+
+export const CommsConversationListResponseSchema = z.object({
+  conversations: z.array(CommsConversationSummarySchema),
+  nextCursor: z.string().min(1).optional(),
+})
+export type CommsConversationListResponse = z.infer<typeof CommsConversationListResponseSchema>
+
+export const CommsEndpointEnrollInputSchema = z.object({
+  mailboxConnectionId: z.string().uuid(),
+}).strict()
+
+export const CommsNoteInputSchema = z.object({
+  body: z.string().trim().min(1).max(20_000),
+}).strict()
+
+export const CommsClaimInputSchema = z.object({
+  expectedRevision: z.number().int().positive(),
+}).strict()
+
+export const CommsConversationPatchInputSchema = z.object({
+  expectedRevision: z.number().int().positive(),
+  topic: z.string().trim().min(1).max(300).optional(),
+  state: CommsConversationStateSchema.optional(),
+  assignedUserId: z.string().uuid().nullable().optional(),
+}).strict().refine(
+  (value) => value.topic !== undefined || value.state !== undefined
+    || value.assignedUserId !== undefined,
+  'At least one change is required',
+)
+
+export const CommsAssigneeListResponseSchema = z.object({
+  assignees: z.array(z.object({
+    id: z.string().uuid(),
+    displayName: z.string(),
+  })),
+})
+
+export const CommsReplyInputSchema = z.object({
+  expectedRevision: z.number().int().positive(),
+  expectedSendFenceRevision: z.number().int().positive(),
+  streamId: z.string().uuid(),
+  inReplyToMessageId: z.string().uuid(),
+  idempotencyKey: z.string().uuid(),
+  body: z.string().trim().min(1).max(100_000),
+}).strict()
