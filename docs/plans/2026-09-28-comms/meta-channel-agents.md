@@ -62,14 +62,19 @@ Under the endpoint's advisory lock, in one transaction, it:
 
 - refuses an endpoint that is not `facebook` or `instagram`
   (`AGENT_ACCESS_UNAVAILABLE`), or is `disconnected`;
-- refuses an agent that is `systemManaged`, archived, or from another
-  organisation (`AGENT_NOT_ELIGIBLE`) — the Personal Assistant and the global
-  agents are nobody's customer-service agent;
+- refuses an agent that is `systemManaged`, archived, private, or from
+  another organisation (`AGENT_NOT_ELIGIBLE`). The Personal Assistant and the
+  global agents are nobody's customer-service agent, and a private agent is
+  its owner's alone: the database already refuses to bind one anywhere but its
+  owner's home conversation (`reject_private_agent_binding`), and a channel
+  the whole team answers is not that. Candidates list team agents only;
 - refuses a second `draft` or `auto` agent (`RESPONDER_EXISTS`, naming the
   agent that holds the role); the partial unique index is the backstop;
 - creates the channel's activity room on the first grant (§3) and keeps one
   `AgentBinding` per agent with access;
 - stamps `grantedByUserId` on every write, so saving a role re-authorizes it;
+- records every `CommsActivity` with its actor — the person, or the agent in
+  `actorAgentId`. The database refuses a row that names neither;
 - advances the send fence of the endpoint's conversations and records
   `agent_access_changed` with the old and new role.
 
@@ -144,7 +149,7 @@ room, exactly as a hosted mailbox does:
 
 | Fact | Value |
 | --- | --- |
-| Channel | `systemChannelType: 'client_channel'`, `type: 'standard'`, `visibility: 'public'`, in the endpoint's team and that team's project |
+| Channel | `systemChannelType: 'client_channel'`, `type: 'standard'`, `visibility: 'public'`, `dmKey` null, in the endpoint's team and that team's project; a slug built from the endpoint's label and id, because every standard channel needs one (`channels_standard_slug_required`); no announcement controls |
 | Label | the endpoint's label, then "· agent activity" |
 | Description | "What agents did on this channel, and their approval requests. The conversations themselves are in Clients." |
 | Threads | one per conversation an agent has worked on: `agentId` the responder, `startedByUserId: null`, `title` the customer's name, `metadata: { commsConversationId }` |
