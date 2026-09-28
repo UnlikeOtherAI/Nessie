@@ -5,12 +5,12 @@
 <h1 align="center">Nessie</h1>
 
 <p align="center">
-  <strong>A shared workspace for people, AI agents, and the work they do together.</strong>
+  <strong>The workspace where your team and AI agents get work done.</strong>
 </p>
 
 <p align="center">
   Conversations, clients, projects, documents, and connected computers.<br>
-  From the first question to the finished work, in one place.
+  From the first question to the finished work, together.
 </p>
 
 <p align="center">
@@ -22,93 +22,82 @@
 
 ---
 
-## What is Nessie?
+## Meet Nessie
 
-Nessie brings your team and its AI agents into the same workspace. Talk in channels and private conversations, organise projects, work with clients, and keep the documents behind every decision close to the work.
+Nessie brings people, AI agents, and everyday work into one shared workspace. Discuss an idea, turn it into a project, give agents the tools to help, and follow the result — with your conversations, clients, and knowledge in the same place.
 
-Give an agent a responsibility, the knowledge it needs, and access to the right tools. It can research a question, prepare a document, update a ticket, coordinate specialists, or work on a connected computer — then bring the result back to the conversation.
-
-**Built for software development and the wider business around it.** Engineering teams can coordinate delivery across remote machines. Agencies, sales teams, operations teams, and other knowledge workers can use the same workspace to communicate, research, document, and follow through.
+**Built for development. Useful across your business.** Ship software, research a market, prepare a client response, organise operations, or keep your documentation current. Your agents work alongside the people who know the business.
 
 <p align="center">
-  <a href="web/public/screenshots/hero-team.png">
-    <img src="web/public/screenshots/hero-team.png" width="100%" alt="Nessie workspace showing people and their agents together">
+  <a href="web/public/screenshots/hero-brief.png">
+    <img src="web/public/screenshots/hero-brief.png" width="100%" alt="People and an agent working through a customer renewal in a Nessie channel">
   </a>
 </p>
 
-## Your team, with agents alongside it
+*Product screenshots use demonstration data.*
 
-Start with Nessie's built-in assistants, then create specialists for the way your business works.
+## Build the team you need
 
-| Agent | What it helps you do |
+Start with Nessie's built-in agents:
+
+| Agent | A helping hand with… |
 | --- | --- |
-| **Personal Assistant** | Get work moving from a private conversation: find information, manage tasks and reminders, and act through the tools and accounts you connect. |
-| **Agent Designer** | Describe the help you need and turn it into an agent with a role, instructions, model, knowledge, and appropriate tool access. Build reusable teams of specialists. |
-| **Librarian** | Search the knowledge your agents can access, read relevant documents, and bring useful answers back into the conversation. |
-| **Dashboard Designer** | Turn a question about your data into a project dashboard, using supported API sources and the same dashboard you can open and edit yourself. |
+| **Personal Assistant** | Everyday questions, tasks, reminders, and work across your connected tools. |
+| **Agent Designer** | Turning “I need help with…” into an agent or a whole team of specialists. |
+| **Librarian** | Finding useful answers in the documents and knowledge your agents can access. |
+| **Dashboard Designer** | Turning connected data into dashboards your project can use. |
 
-**Your own agents can take on your own roles:** a development coordinator, sales researcher, account assistant, operations analyst, editor, or any other specialist your work calls for. Give each its own instructions, personality, documents, model, and tools. Keep it personal or bring it into the team conversations where it belongs.
+Then create **your own specialists**: a development coordinator, sales researcher, account assistant, operations analyst, or editor. Give each a role, personality, instructions, knowledge, model, and tools. Talk to them privately or bring them into your team's channels.
 
-For larger jobs, a coordinator can assign work to reusable specialists and temporary helpers, collect their results, and continue. See the team and its assignments in **Sub-agents**. Schedules, triggers, and workflows let agreed work happen again without starting from scratch each time.
+For bigger jobs, agents can delegate to specialists and temporary helpers, collect their results, and carry the work forward. You can see who is working on what and step in when needed.
 
-[Explore agent teams](docs/standards/specialist-teams.md) · [Agent documents and instructions](docs/standards/agent-documents.md)
+[Explore agent teams →](docs/standards/specialist-teams.md)
 
-## Conversations that lead to finished work
+## Turn conversations into progress
 
-Channels, threads, and direct messages give people and agents a shared place to work. Ask a question where the context already lives, involve the right colleague, and keep the discussion with the result.
+Keep people and agents together in **channels, threads, and direct messages**. Ask where the context already lives, bring in the right colleague, and keep the answer with the discussion.
 
-- **Work together:** bring people and agents into project conversations, with replies and handoffs in the same thread.
-- **Keep momentum:** turn follow-ups into tickets, reminders, scheduled work, and repeatable workflows.
-- **Stay involved:** answer an agent's question, review an approval, or stop a running task from the conversation.
+**Projects** bring conversations, ticket boards, documents, and dashboards together. Turn a request into a ticket, organise delivery, and let agents help move the work along. Use schedules, triggers, and workflows for jobs that need to happen again.
 
-## Clients, communication, and CRM
+### Your computers, wherever they are
 
-**Clients** brings customer conversations and customer context into Nessie. Work through a shared inbox, see who owns a conversation, read its history, add internal notes, and reply through a configured shared mailbox. Your existing **Mailboxes** reader stays within reach.
+Connect a **Mac, Windows PC, or Linux machine anywhere with internet access** and put its tools to work from Nessie. Give agents access to the computers a project needs, with permissions you control.
 
-Choose **DeepCRM** or connect **HubSpot** for customer records in the same workspace. DeepCRM runs as a separate service; self-hosted installations connect to their own configured service.
+Work with **Codex, Claude Code, and other development tools** through interactive sessions. Assign work, follow progress, send a correction, and review the result — using the tools and accounts on your connected machine.
 
-The current release covers the Clients inbox, shared-mail controls, and CRM connection. Additional messaging channels and automated customer replies are being developed; the [Clients delivery record](docs/plans/2026-09-28-comms/implementation.md) tracks availability.
+[Connect a computer →](docs/running-the-apps/executor-cli.md) · [Interactive sessions →](docs/executor-protocol/host-coding-sessions.md)
 
-## Projects that can reach your computers
+## Keep your clients in the conversation
 
-A project keeps its conversations, ticket boards, documents, and dashboards together. Turn a request into a ticket, organise the work on a board, and give people and agents a common place to follow delivery.
+**Clients** brings customer communication and CRM into the workspace. Work through a shared inbox, see who owns each conversation, read its history, add an internal note, and reply through a connected shared mailbox.
 
-**Connect a computer anywhere with internet access.** Nessie's executor connects your Mac, Windows PC, or Linux machine to the workspace, so authorised agents can work with the files, commands, and tools you make available. Share a machine with a project or team to support its work.
+Connect **DeepCRM or HubSpot** to keep customer context close to the conversation. Spend less time reconstructing who a customer is and more time helping them.
 
-On your own private computer, agents can also drive **interactive Codex and Claude Code sessions**: give them an assignment, follow their progress, send follow-ups, and review what changed. These sessions use the development tools and accounts already on that machine. Interactive terminals extend this to other permitted command-line tools, with a live terminal view in Nessie.
+The Clients inbox, shared-mail controls, and CRM connection are available today. More messaging channels and automated customer replies are on the way. [See what's available →](docs/plans/2026-09-28-comms/implementation.md)
 
-Project ticket execution and personal coding sessions have different access rules. Host coding and terminal sessions are available to the private computer's pairing owner; they are not automatically shared with everyone on a project. You control folders and commands locally on each computer.
+## Make your knowledge useful
 
-[Connect a computer](docs/running-the-apps/executor-cli.md) · [Pairing and sharing](docs/executor-pairing.md) · [Coding sessions](docs/executor-protocol/host-coding-sessions.md) · [Live terminals](docs/executor-protocol/terminal-sessions.md)
+Give your team's knowledge a home: **guides, research, uploaded files, and project documentation**. Find it in Knowledge or open it directly from a project's Docs tab. Agents can consult the documents they have access to and help maintain them with the tools you enable.
 
-## Knowledge that stays with the work
+Their own instructions and supporting documents are visible and versioned, too. You can shape how an agent works as your needs change.
 
-Keep guides, research, uploaded files, and project documentation in **Knowledge**. Browse folders, search for what you need, and open the same documents from a project's **Docs** tab.
+Connect apps and **MCP tools** to extend what agents can do. Enable **DeepWater** for deeper research, and bring connected data into project dashboards.
 
-Agents can read the knowledge they have access to and use it in their work. Their own instructions and supporting documents live in visible, versioned files, so you can understand and change how they operate. Authorised tools let them help maintain documentation as well as consult it.
+## Stay in control
 
-Connect external services through apps and **MCP** to give agents useful tools. Enable **DeepWater** for deeper research when a task needs it, and use dashboards to make connected data useful to the team.
+Choose which conversations, documents, tools, and computers your agents can reach. Review approvals in context, inspect their activity, stop a running task, and manage usage and budgets.
 
-## You decide the reach
+Use **hosted Nessie** or **self-host on your own infrastructure**. Start with one assistant and a useful piece of work; grow from there.
 
-- **Access follows the work.** People and agents have defined access to conversations, documents, tools, and computers.
-- **Approvals stay in context.** Review requests in the conversation where the work is happening.
-- **Activity stays visible.** Inspect agent runs, review their actions, and manage usage and budgets.
-- **Hosting is your choice.** Use the hosted service or run Nessie on your own infrastructure.
+## Start with something you want done
 
-## Get started
+1. **[Open Nessie](https://app.nessie.works)** and meet your Personal Assistant.
+2. **Create a project** and bring in your people, documents, and tickets.
+3. **Ask Agent Designer for help** building the specialist you need.
+4. **Connect your tools** — a mailbox, CRM, or computer — and get to work.
 
-1. **[Open Nessie](https://app.nessie.works)** and start a conversation with your Personal Assistant.
-2. **Create a project** for a real piece of work. Bring in the people, documents, and tickets it needs.
-3. **Ask Agent Designer for help** building the agent or specialist team you want.
-4. **Connect the tools you use.** Add a CRM or mailbox for client work, or pair a computer for development and local tasks.
+---
 
-| Looking for… | Start here |
-| --- | --- |
-| Your own Nessie installation | [Self-hosting and deployment](docs/deployment.md) |
-| Desktop and mobile apps | [Downloads](https://github.com/UnlikeOtherAI/Nessie/releases) · [Platform guides](docs/running-the-apps/overview.md) |
-| Work on a connected computer | [Executor installation](docs/running-the-apps/executor-cli.md) |
-| Development and contributions | [Architecture](docs/architecture.md) · [Agent and contributor standards](AGENTS.md) · [Testing](docs/standards/testing.md) |
-| License terms | [LICENSE](LICENSE) · [Licensing guide](docs/licensing.md) |
+[Self-hosting](docs/deployment.md) · [Desktop and mobile](docs/running-the-apps/overview.md) · [Development guide](AGENTS.md) · [Architecture](docs/architecture.md)
 
-Nessie is source-available under **FSL-1.1-ALv2**.
+Nessie is source-available under **[FSL-1.1-ALv2](LICENSE)**. See the [licensing guide](docs/licensing.md) for details.
