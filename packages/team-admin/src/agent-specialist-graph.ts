@@ -128,6 +128,12 @@ export const loadAgentSpecialistGraph = async (
       })),
     jobs: await listSpecialistGraphJobs(prisma, context, rootAgentId), assignments: [],
   }
+  // A hidden intermediary must not leave a readable but disconnected branch
+  // advertising the private historical relationship through its presence.
+  const connected = projectConnectedSpecialistGraph(rootAgentId, graph.nodes, graph.edges)
+  graph.nodes = connected.nodes
+  graph.edges = connected.edges
+  graph.truncated ||= connected.truncated
   if (options.rootRunId) await addSpecialistJobGraph(prisma, context, graph, options.rootRunId)
   return AgentSpecialistGraphSchema.parse(graph)
 }
