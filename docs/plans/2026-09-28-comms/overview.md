@@ -1,7 +1,7 @@
 # Communication in Nessie
 
-Status: research-backed product and delivery proposal, 28 September 2026.
-This plan does not implement Comms, connect services or authorize a production migration.
+Status: reviewed product direction; implementation started 28 September 2026.
+The [implementation record](implementation.md) distinguishes delivered work from work still in progress. This plan does not authorize a production migration.
 
 ## Recommendation
 
@@ -28,6 +28,7 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | [DeepCRM inventory](deepcrm-inventory.md) | Implemented code in the parallel CRM project and the unfinished Nessie bridge |
 | [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |
 | [Navigation review](navigation-review.md) | User-job audit, removed planning-language UI, revised navigation and independent review dispositions |
+| [Implementation record](implementation.md) | Active implementation boundaries, merged slices, verification and remaining release gates |
 
 The accompanying interactive sketch uses fictional customers and local-only interactions, centered on the observed POS-support work.
 It illustrates the proposed interface; none of its displayed operational values describe live Nessie or Respond data.
@@ -43,6 +44,7 @@ The user has explicitly requested:
 - All snippets embedded for LLM-driven automatic replies.
 - Both product-owned and external CRM options for clients.
 - Reuse of the existing parallel headless CRM project.
+- A working interface closely resembling Respond.io, with the Comms menu in the same first column after the global section rail as Channels, Admin and Projects.
 
 The following are recommendations, not recorded user approvals:
 
@@ -80,7 +82,10 @@ The composer offers Saved replies, an agent answer offers Sources, and a useful 
 Settings exposes only usable setup actions; the research catalog and implementation caveats remain in these documents.
 Each capability also has an in-context doorway: sender badge → channel; customer name → customer; linked ticket → existing board work; answer evidence → knowledge; agent identity → existing Designer; delivery failure → account health.
 
-On desktop, the conversation list and reader are primary, with customer details optionally visible on the right. Collapse the Comms menu before displacing these work areas.
+On desktop, use the existing global rail, persistent shared Comms menu, compact conversation queue, timeline/composer and optional customer details, in that order.
+The section menu keeps the same position, sizing and chrome as Channels, Admin and Projects. This explicit user direction supersedes the earlier menu-collapse recommendation.
+When Inbox is active, its ownership views and saved views appear as contextual menu children; the queue owns search, sort and state/account filters. Do not duplicate the ownership selector.
+At narrower desktop widths, customer context uses the shared overlay/nested navigation rather than displacing the menu. Wide layouts may show all usable columns.
 On phone, list, conversation and context become successive screens using the existing navigation framework.
 The current phone shell has five native tabs. Adding Comms is feasible as a product feature, but six simultaneously visible icons must be verified on the actual native library/platform; it is not merely a hosted-web edit.
 The plan includes an older-shell doorway and capability negotiation, so users can reach Comms during staged native upgrades.
