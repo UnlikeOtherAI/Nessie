@@ -30,7 +30,6 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | [Architecture](architecture.md) | DeepCRM/external CRM boundary, existing code reuse, provider streams/topics/tickets, agent authority, learning and safe sending |
 | [DeepCRM inventory](deepcrm-inventory.md) | Implemented code in the parallel CRM project and the unfinished Nessie bridge |
 | [Customer facade](customer-facade.md) | Implemented customer contracts, CRM selection, live access and provider prerequisites |
-| [Dashboard](dashboard.md) | The Clients home page, its cards and the section menu contract; Contacts' submenu and the Merge suggestions card are specified by the contact-identities design |
 | [Contact identities](contact-identities/overview.md) | Channel identities across WhatsApp, Instagram and email, the contact that groups them, merge suggestions, the merge and unmerge acts, and the Contacts section's information architecture |
 | [Saved replies](saved-replies.md) | Team Knowledge sources, reviewed staff-answer drafts, published-only picker and selected export import |
 | [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |

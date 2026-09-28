@@ -32,7 +32,7 @@ dashboard no longer waits for Reports.
   Respond.io logo, illustration, icon artwork or wording beyond plain labels.
 - **Cards without Nessie data yet.** Lifecycle reads the team's CRM authority or
   shows a setup doorway. Merge suggestions arrive with the contact-identity work,
-  designed separately in `contact-identities.md`; the Dashboard does not render
+  designed separately in [contact identities](contact-identities/overview.md); the Dashboard does not render
   that card until the capability exists. Upcoming Broadcasts is omitted until
   Broadcasts ships.
 - **Customer avatars are generated, deterministic and drawn by Nessie.** Team
