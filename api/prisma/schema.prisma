@@ -1400,6 +1400,7 @@ model Organization {
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
   commsCrmAuthorities CommsCrmAuthority[]
+  commsActivities CommsActivity[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
   // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
@@ -10647,6 +10648,18 @@ enum CommsDeliveryState {
   failed
 }
 
+enum CommsActivityKind {
+  no_reply_needed
+  reply_required
+  claimed
+  assigned
+  state_changed
+  endpoint_enrolled
+  grant_changed
+  monitor_changed
+  sender_activated
+}
+
 enum CommsCrmProvider {
   deepcrm
   hubspot
@@ -10686,6 +10699,7 @@ model CommsEndpoint {
   mailboxConnection MailboxConnection? @relation(fields: [mailboxConnectionId], references: [id], onDelete: Restrict)
   streams CommsStream[]
   grants CommsEndpointGrant[]
+  activities CommsActivity[]
 
   @@unique([organizationId, provider, externalAccountId])
   @@index([organizationId, teamId, status])
@@ -10752,6 +10766,7 @@ model CommsConversation {
   streams CommsConversationStream[]
   messages CommsMessage[]
   customerLinks CommsCustomerLink[]
+  activities CommsActivity[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
@@ -10798,6 +10813,28 @@ model CommsMessage {
   @@map("comms_messages")
 }
 
+// Append-only record of decisions that change response ownership or authority.
+// It is written in the same transaction as each domain mutation.
+model CommsActivity {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  endpointId     String?           @map("endpoint_id") @db.Uuid
+  conversationId String?           @map("conversation_id") @db.Uuid
+  messageId      String?           @map("message_id") @db.Uuid
+  actorUserId    String            @map("actor_user_id") @db.Uuid
+  kind           CommsActivityKind
+  detail         Json              @default("{}")
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  endpoint CommsEndpoint? @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  conversation CommsConversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([endpointId, createdAt])
+  @@map("comms_activities")
+}
+
 // One selected customer authority for the exact UOA organisation/team pair.
 // Unbound local installs keep their local ids and null external bindings.
 model CommsCrmAuthority {
@@ -10808,6 +10845,7 @@ model CommsCrmAuthority {
   externalTeamId    String?          @map("external_team_id")
   provider          CommsCrmProvider
   connectionRef     String           @map("connection_ref")
+    providerAccountId String?          @map("provider_account_id")
   objectType        String?          @map("object_type")
   displayNameAttribute String?       @map("display_name_attribute")
   emailAttribute    String?          @map("email_attribute")
