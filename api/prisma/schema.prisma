@@ -3659,6 +3659,7 @@ model AgentDelegation {
   id                       String    @id @default(uuid()) @db.Uuid
   organizationId           String    @map("organization_id") @db.Uuid
   rootRunId                String    @map("root_run_id") @db.Uuid
+  outcomeJobId             String?   @map("outcome_job_id") @db.Uuid
   parentRunId              String    @map("parent_run_id") @db.Uuid
   coordinatorAgentId       String    @map("coordinator_agent_id") @db.Uuid
   targetAgentId            String    @map("target_agent_id") @db.Uuid
@@ -3695,10 +3696,132 @@ model AgentDelegation {
   invocationRuns Run[] @relation("RunDelegationInvocation")
 
   @@index([organizationId, rootRunId, status])
+  @@index([outcomeJobId, status])
   @@index([parentRunId, deliveredAt])
   @@index([relationshipId, status])
   @@index([targetRunId])
   @@map("agent_delegations")
+}
+
+/// One requested outcome across runs, access waits and team revisions. A Task
+/// remains an optional ticket; its board lifecycle does not govern this job.
+model OutcomeJob {
+  id                  String    @id @default(uuid()) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  requesterUserId     String    @map("requester_user_id") @db.Uuid
+  originThreadId      String    @map("origin_thread_id") @db.Uuid
+  rootRunId           String?   @unique @map("root_run_id") @db.Uuid
+  leadAgentId         String    @map("lead_agent_id") @db.Uuid
+  projectId           String?   @map("project_id") @db.Uuid
+  taskId              String?   @map("task_id") @db.Uuid
+  title               String
+  outcome             String
+  status              String    @default("planning")
+  currentSetupRevisionId String? @map("current_setup_revision_id") @db.Uuid
+  approvedSetupRevisionId String? @map("approved_setup_revision_id") @db.Uuid
+  completedAt         DateTime? @map("completed_at")
+  stoppedAt           DateTime? @map("stopped_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  setupRevisions      OutcomeJobSetupRevision[]
+  specialists         OutcomeJobSpecialist[]
+  accessBlocks        OutcomeJobAccessBlock[]
+  artifacts           OutcomeJobArtifact[]
+
+  @@index([organizationId, requesterUserId, createdAt(sort: Desc)])
+  @@index([originThreadId, createdAt(sort: Desc)])
+  @@index([rootRunId])
+  @@map("outcome_jobs")
+}
+
+/// A proposed setup is immutable. Approval points at this exact revision,
+/// preventing a model-authored or stale proposal from silently changing scope.
+model OutcomeJobSetupRevision {
+  id               String    @id @default(uuid()) @db.Uuid
+  outcomeJobId     String    @map("outcome_job_id") @db.Uuid
+  revision         Int
+  proposal         Json
+  proposedByAgentId String? @map("proposed_by_agent_id") @db.Uuid
+  approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime? @map("approved_at")
+  approvalCardId   String?   @map("approval_card_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+  job              OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+
+  @@unique([outcomeJobId, revision])
+  @@index([outcomeJobId, approvedAt])
+  @@map("outcome_job_setup_revisions")
+}
+
+/// Job-only enlistment never changes the reusable AgentSpecialist graph.
+model OutcomeJobSpecialist {
+  id                     String   @id @default(uuid()) @db.Uuid
+  outcomeJobId           String   @map("outcome_job_id") @db.Uuid
+  organizationId         String   @map("organization_id") @db.Uuid
+  coordinatorAgentId     String   @map("coordinator_agent_id") @db.Uuid
+  specialistAgentId      String   @map("specialist_agent_id") @db.Uuid
+  setupRevisionId        String   @map("setup_revision_id") @db.Uuid
+  purpose                String
+  lifetime               String
+  routingProfileId       String?  @map("routing_profile_id") @db.Uuid
+  routingProfileRevisionId String? @map("routing_profile_revision_id") @db.Uuid
+  targetOwnerUserId      String?  @map("target_owner_user_id") @db.Uuid
+  enabled                Boolean  @default(true)
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+  job                    OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+
+  @@unique([outcomeJobId, coordinatorAgentId, specialistAgentId])
+  @@index([organizationId, specialistAgentId])
+  @@map("outcome_job_specialists")
+}
+
+/// Exact missing access for one unfinished operation; resolution only opens a
+/// continuation claim after live authorization is checked again.
+model OutcomeJobAccessBlock {
+  id              String    @id @default(uuid()) @db.Uuid
+  outcomeJobId    String    @map("outcome_job_id") @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  agentId         String    @map("agent_id") @db.Uuid
+  runId           String?   @map("run_id") @db.Uuid
+  delegationId    String?   @map("delegation_id") @db.Uuid
+  operationKey    String    @map("operation_key")
+  operation       String
+  resourceRef     String    @map("resource_ref")
+  setupHref       String?   @map("setup_href")
+  status          String    @default("waiting")
+  completedEffects Json    @default("[]") @map("completed_effects")
+  claimedAt       DateTime? @map("claimed_at")
+  resolvedAt      DateTime? @map("resolved_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  job             OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+
+  @@unique([outcomeJobId, operationKey])
+  @@index([outcomeJobId, status])
+  @@map("outcome_job_access_blocks")
+}
+
+/// Typed reference to a durable result. Resource ACL and disclosure remain
+/// authoritative when a viewer opens the referenced document or attachment.
+model OutcomeJobArtifact {
+  id              String    @id @default(uuid()) @db.Uuid
+  outcomeJobId    String    @map("outcome_job_id") @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  kind            String
+  resourceId      String    @map("resource_id")
+  href            String
+  summary         String?
+  producedByAgentId String? @map("produced_by_agent_id") @db.Uuid
+  producedByRunId String?   @map("produced_by_run_id") @db.Uuid
+  disclosureBasis Json      @default("[]") @map("disclosure_basis")
+  verifiedAt      DateTime? @map("verified_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  job             OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
+
+  @@unique([outcomeJobId, kind, resourceId])
+  @@index([organizationId, resourceId])
+  @@map("outcome_job_artifacts")
 }
 
 model InferenceProvider {
@@ -3789,6 +3912,15 @@ model InferenceRoutingProfile {
   streamPolicy          InferenceStreamPolicy    @default(primary_only) @map("stream_policy")
   toolMediatorProfileId String?                  @map("tool_mediator_profile_id") @db.Uuid
   routeGraph            Json                     @default("{}") @map("route_graph_json")
+  guidance              String                   @default("")
+  intendedUses          String                   @default("") @map("intended_uses")
+  limitations           String                   @default("")
+  costSource            String?                  @map("cost_source")
+  costUnit              String?                  @map("cost_unit")
+  estimatedUnitCost     Decimal?                 @map("estimated_unit_cost") @db.Decimal(16, 6)
+  latencyExpectation    String?                  @map("latency_expectation")
+  dataHandling          String?                  @map("data_handling")
+  currentRevisionId     String?                  @map("current_revision_id") @db.Uuid
   createdByActorId      String                   @map("created_by_actor_id")
   updatedByActorId      String                   @map("updated_by_actor_id")
   approvedByActorId     String?                  @map("approved_by_actor_id")
@@ -3802,6 +3934,22 @@ model InferenceRoutingProfile {
   @@index([organizationId, enabled, lifecycleStatus])
   @@index([organizationId, exposure, lifecycleStatus])
   @@map("inference_routing_profiles")
+}
+
+/// Immutable operator curation snapshot. Active jobs pin this revision while
+/// live provider/model disablement and grants continue to apply immediately.
+model InferenceRoutingProfileRevision {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  profileId      String   @map("profile_id") @db.Uuid
+  revision       Int
+  snapshot       Json
+  createdByActorId String @map("created_by_actor_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([profileId, revision])
+  @@index([organizationId, profileId])
+  @@map("inference_routing_profile_revisions")
 }
 
 model AgentBinding {
@@ -3858,6 +4006,7 @@ model Run {
   // RunCheckpoint seeded it.
   continuationOfRunId                 String?                         @map("continuation_of_run_id") @db.Uuid
   delegationRootRunId                  String?                         @map("delegation_root_run_id") @db.Uuid
+  outcomeJobId                         String?                         @map("outcome_job_id") @db.Uuid
   delegationInvocationId              String?                         @map("delegation_invocation_id") @db.Uuid
   delegationDepth                     Int                             @default(0) @map("delegation_depth")
   // Pre-run reply-placement judgement (the orchestrator's model decision, or a
@@ -3954,6 +4103,7 @@ model Run {
 
   @@unique([id, agentId, threadId])
   @@index([agentId, status])
+  @@index([outcomeJobId, status])
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
   @@index([threadId, createdAt])
   @@index([triggerId, createdAt])

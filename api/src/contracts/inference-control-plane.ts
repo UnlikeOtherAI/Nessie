@@ -190,6 +190,15 @@ export const InferenceRoutingProfileRecordSchema = z.object({
   streamPolicy: InferenceStreamPolicySchema,
   toolMediatorProfileId: z.string().uuid().optional(),
   routeGraph: RouteGraphSchema,
+  guidance: z.string(),
+  intendedUses: z.string(),
+  limitations: z.string(),
+  costSource: z.string().optional(),
+  costUnit: z.string().optional(),
+  estimatedUnitCost: z.number().nonnegative().optional(),
+  latencyExpectation: z.string().optional(),
+  dataHandling: z.string().optional(),
+  currentRevisionId: z.string().uuid().optional(),
   createdByActorId: NonEmptyStringSchema,
   updatedByActorId: NonEmptyStringSchema,
   approvedByActorId: NonEmptyStringSchema.optional(),
@@ -209,6 +218,14 @@ export const CreateInferenceRoutingProfileBodySchema = z.object({
   streamPolicy: InferenceStreamPolicySchema.optional(),
   toolMediatorProfileId: z.string().uuid().optional(),
   routeGraph: RouteGraphSchema,
+  guidance: z.string().max(4000).optional(),
+  intendedUses: z.string().max(4000).optional(),
+  limitations: z.string().max(4000).optional(),
+  costSource: z.string().max(240).optional(),
+  costUnit: z.string().max(120).optional(),
+  estimatedUnitCost: z.number().nonnegative().optional(),
+  latencyExpectation: z.string().max(240).optional(),
+  dataHandling: z.string().max(1000).optional(),
 })
 export type CreateInferenceRoutingProfileBody = z.infer<
   typeof CreateInferenceRoutingProfileBodySchema
@@ -222,6 +239,14 @@ export const UpdateInferenceRoutingProfileBodySchema = z.object({
   streamPolicy: InferenceStreamPolicySchema.optional(),
   toolMediatorProfileId: z.string().uuid().nullable().optional(),
   routeGraph: RouteGraphSchema.optional(),
+  guidance: z.string().max(4000).optional(),
+  intendedUses: z.string().max(4000).optional(),
+  limitations: z.string().max(4000).optional(),
+  costSource: z.string().max(240).nullable().optional(),
+  costUnit: z.string().max(120).nullable().optional(),
+  estimatedUnitCost: z.number().nonnegative().nullable().optional(),
+  latencyExpectation: z.string().max(240).nullable().optional(),
+  dataHandling: z.string().max(1000).nullable().optional(),
 })
 export type UpdateInferenceRoutingProfileBody = z.infer<
   typeof UpdateInferenceRoutingProfileBodySchema
