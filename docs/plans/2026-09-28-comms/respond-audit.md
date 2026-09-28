@@ -20,7 +20,7 @@ Navigation, configuration and records were sampled; an interview or historical e
 
 | Surface | Observed interface and records | Consequence for Nessie |
 | --- | --- | --- |
-| Global navigation | Dashboard, Inbox, Contacts, AI Agents, Broadcasts, Workflows, Reports, Settings | Give Comms its own coherent section menu; default to useful work in Inbox |
+| Global navigation | Dashboard, Inbox, Contacts, AI Agents, Broadcasts, Workflows, Reports, Settings | Give Clients its own coherent section menu; default to useful work in Inbox |
 | Dashboard | Open, assigned and unassigned conversation totals; lifecycle counts; team roster and assignment load | Queue and staffing decisions matter; don't copy every metric into a new landing page |
 | Inbox navigation | All, Mine, Collaborations, Unassigned, incoming calls, lifecycle views, CS team and custom Instagram/WhatsApp views | One inbox implementation with explicit saved filters for team, brand, account and lifecycle |
 | Conversation list | Chats/calls, search, open/newest sorting, unreplied filter | Separate unread, needs-reply, waiting and overdue meanings |
@@ -81,7 +81,7 @@ Provider setup, app review, permissions, template rules, media limits and region
 The Browse catalog was read through accessibility content and then visually scrolled to the bottom.
 The bottom section, **Other tools you can explore**, contains Google Sheets, SDK and Model Context Protocol (MCP).
 
-| Group | Entry | Inspected state | How it fits Comms |
+| Group | Entry | Inspected state | How it fits Clients |
 | --- | --- | --- | --- |
 | CRM | HubSpot | Connected | Existing dependency; selectable external customer authority with explicit field mapping |
 | CRM | Salesforce | Available; Upgrade marker | Later external CRM adapter behind the same customer contract |

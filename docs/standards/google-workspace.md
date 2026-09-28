@@ -27,7 +27,14 @@ file is the rule**.
   for a Google account rather than a permission; `SCOPE_MISSING` posts
   `remedy: 'grant'`. The read tools once let the first two fall through to
   "Google request failed.", a dead end for anyone who had not connected Google
-  yet. A local block is not a revocation — a provider grant can only be
+  yet. Either card names the owner's missing account or permission, so
+  `requestGoogleCapability` first puts their `user` scope in the run's basis
+  and then writes the card through `createAgentMessage`, where the run
+  replies: in a shared room only the owner reads it and its announcement
+  carries no content, and in the owner's own assistant DM it carries no basis
+  ([disclosure boundaries](disclosure-boundaries.md) → "A sole reader"). It
+  used to be a plain insert that everyone in the room could read. A local
+  block is not a revocation — a provider grant can only be
   revoked whole — so it is enforced server-side and the copy says so. OAuth
   state binds the connection being widened and the expected provider account,
   because a callback that trusts whoever finished consent will silently

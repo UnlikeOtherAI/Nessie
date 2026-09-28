@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { GoogleCapabilityId } from '../../../lib/api-client'
+import { GoogleCapabilityIcon } from '../google/GoogleProductIcon'
 
 /**
  * The in-chat Google request.
@@ -70,7 +71,8 @@ export const GoogleScopeRequestCard = ({
       <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
         {connect ? t('googleScope.connectNeeded') : t('googleScope.needed')}
       </span>
-      <div className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
+      <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-[color:var(--tx)]">
+        <GoogleCapabilityIcon capabilityId={capabilityId} size={18} />
         {capabilityLabel}
       </div>
       <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">

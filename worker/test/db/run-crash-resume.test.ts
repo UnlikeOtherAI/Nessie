@@ -35,9 +35,16 @@ const PROBE_TASK = 'crash-resume probe subtask'
 
 const SCENARIO = {
   defaults: { latencyMs: 0, model: 'mock-model' },
-  description: 'Turn 0 spawns a subtask; turn 1 answers. Turn 1 is slow on purpose.',
+  description: 'Turn 0 loads the subtask operation; turn 1 spawns; turn 2 answers slowly.',
   name: 'crash-resume-subtask',
   turns: [
+    {
+      latencyMs: 0,
+      text: 'Loading the subtask operation.',
+      toolCalls: [{ arguments: { action: 'load', operationIds: ['spawn_subtask'] },
+        toolCallId: 'mock-call-load-subtask-1', toolName: 'tool_catalog' }],
+      usage: { inputTokens: 100, outputTokens: 12 },
+    },
     {
       latencyMs: 0,
       text: 'Handing the detail off to a sub-agent first.',
@@ -98,7 +105,7 @@ const waitForRecordedTool = async (
       harnessed.pipeline.prisma,
       runId,
     )
-    if (state && Object.keys(state.toolResults).length > 0) return
+    if (state && state.toolResults['mock-call-spawn-subtask-1']) return
     await sleep(10)
   }
   throw new Error(`run ${runId} never recorded a tool result in its crash checkpoint`)

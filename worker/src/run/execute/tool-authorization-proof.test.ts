@@ -205,7 +205,7 @@ test('private conversation schema discovery is allowed while external content di
   }
   const schema = await authorizeToolExecution(
     fakePrisma().prisma as never,
-    actor(), privateContext, 'tool_spec', { names: ['card_post'] }, 'schema-call',
+    actor(), privateContext, 'tool_catalog', { action: 'open', capabilityId: 'conversation' }, 'schema-call',
     {
       agentKind: 'shared',
       allowedToolIds: new Set(),
@@ -214,7 +214,7 @@ test('private conversation schema discovery is allowed while external content di
       parentAgentId: null,
       resolvedBuiltinToolIds: new Set(),
       toolPolicy: null,
-      unregisteredToolNames: new Set(['tool_spec', 'mcp_publish']),
+      unregisteredToolNames: new Set(['tool_catalog', 'mcp_publish']),
     },
     hooks,
   )
@@ -231,7 +231,7 @@ test('private conversation schema discovery is allowed while external content di
       parentAgentId: null,
       resolvedBuiltinToolIds: new Set(),
       toolPolicy: null,
-      unregisteredToolNames: new Set(['tool_spec', 'mcp_publish']),
+      unregisteredToolNames: new Set(['tool_catalog', 'mcp_publish']),
     },
     hooks,
   )

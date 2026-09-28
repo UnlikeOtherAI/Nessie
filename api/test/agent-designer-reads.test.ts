@@ -282,9 +282,9 @@ dbTest('the catalogue lists a live connector and can emit no secret', async () =
     const after = await loadAgentToolCatalog(prisma, { organizationId: orgId })
     const connector = after.togglable.find((entry) => entry.key === connectorEntryId)
     assert.ok(connector, 'the new connector row is in the catalogue')
-    // Keyed by the registry uuid and allow-mode, exactly as the worker reads it.
-    assert.equal(connector.allowMode, true)
-    assert.equal(connector.defaultEnabled, false)
+    // Non-explicit shared rows are default-on in the worker; a draft may deny.
+    assert.equal(connector.allowMode, false)
+    assert.equal(connector.defaultEnabled, true)
     assert.equal(connector.kind, 'connector')
 
     // A grant-requiring row is NAMED but never togglable.

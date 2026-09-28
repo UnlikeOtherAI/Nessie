@@ -1,4 +1,4 @@
-# Comms implementation record
+# Clients implementation record
 
 Implementation began on 28 September 2026 after the user requested parallel Sol implementation and explicit coordination of the major components.
 This record distinguishes actual merged capabilities from plans, fixtures and provider prerequisites. The complete operating and acceptance contracts remain in [Delivery](delivery.md) and [Architecture](architecture.md).
@@ -7,15 +7,17 @@ This record distinguishes actual merged capabilities from plans, fixtures and pr
 
 - [PR #873](https://github.com/UnlikeOtherAI/Nessie/pull/873) merged the Respond audit and initial product plan.
 - [PR #900](https://github.com/UnlikeOtherAI/Nessie/pull/900) merged the revised navigation, Opus/Kimi/Fable dispositions and operating contracts. All twelve required checks were green.
-- No Comms implementation slice is recorded as merged yet. A prototype or a mocked provider contract is not a live provider pass.
+- No Clients implementation slice is recorded as merged yet. A prototype or a mocked provider contract is not a live provider pass.
 - [PR #908](https://github.com/UnlikeOtherAI/Nessie/pull/908) contains the combined inbox, explicit shared-mail enrollment and CRM facade. It remains under review and verification.
 
 ## Interface direction
 
+The section is named **Clients** on desktop and mobile, as explicitly chosen by the user. It owns the inbox, customer records, mailbox doorway and communication settings; `comms` remains an internal route and code identifier.
+
 Use the established Nessie shell, with the working density and arrangement of Respond.io:
 
 1. Existing global section rail.
-2. Persistent Comms section menu, using the same shared component, width behavior and styling as Channels, Admin and Projects.
+2. Persistent Clients section menu, using the same shared component, width behavior and styling as Channels, Admin and Projects.
 3. Compact conversation queue, with search, sort and state/account filters.
 4. Conversation timeline, clear response owner and anchored composer.
 5. Optional customer context; use the framework's overlay/nested screen when an additional usable column cannot fit.
@@ -29,7 +31,7 @@ Phone remains sequential with the shared Back/draft contract. Adding or replacin
 | Lane | Owns | Integration condition |
 | --- | --- | --- |
 | Conversation backend | Shared public contracts, schema/migrations, endpoint/stream/conversation identity, entitlements, notes, ownership/state and fenced delivery | Real API and corresponding interface land together; preserve personal-mail privacy and stable links |
-| Interface | Shared navigation and Comms menu, Inbox/reader/composer, permanent Mailboxes doorway, reachable customer work, translations and headless visual tests | Use the backend's authoritative schemas and actual capability state; no mock data in ordinary product paths |
+| Interface | Shared navigation and Clients menu, Inbox/reader/composer, permanent Mailboxes doorway, reachable customer work, translations and headless visual tests | Use the backend's authoritative schemas and actual capability state; no mock data in ordinary product paths |
 | Customer integration | One customer facade with DeepCRM and external-CRM options, real human authority, scoped references and verification | No competing CRM store, fabricated agent identity, or unused-provider gate on a selected-mode pilot |
 
 Each lane uses an isolated worktree. The backend lane owns Prisma changes to prevent competing migrations. The coordinator reviews the combined behavior before merging green PRs.
@@ -57,7 +59,11 @@ The implemented inbox uses the persistent shared menu and a compact queue. Custo
 
 Headless browser verification on Windows exercises the actual Vite application with fictional, intercepted API responses: claim, history continuation, reversible no-reply disposition, notes, fenced replies, CRM/account screens, sequential phone navigation and draft retention at 320 pixels. It verifies rendering and client behavior, not real provider delivery. The isolated API and Vite servers passed their health checks. Browser review corrected missing button styles, oversized headers, duplicate selection, an absent context return and premature loading-state screenshots.
 
+A separate headless browser case first loads authorized CRM data, then returns 403 on explicit refetch while the page stays mounted. The customer name disappears from the detail header, and denied authority refresh removes the directory and team selector. Both resulting screens were inspected visually; cached data does not stand in for a successful current access check.
+
 The shared-mail package's full Turbo suite passed 615 tests with an isolated database. The admin Turbo suite passed all 2,614 tests; the existing channel composer also passed its headless focus, blur and staged-draft checks after the shared composer extraction. All 42 package lint tasks passed, alongside the repository policy checks. Windows' root command still passes a literal `$TURBO_SCOPE` to Turbo; [issue #912](https://github.com/UnlikeOtherAI/Nessie/issues/912) tracks that existing wrapper defect separately from the equivalent checks run directly.
+
+Send recovery captures the exact outstanding inbound messages at admission. Delayed receipts and provider echoes preserve a newer explicit resolution or snooze, and terminal settlement advances the conversation revision. Final-source isolated database coverage passed all six recovery cases and five customer/provider-echo cases through the CI runner's narrow shards. The integrated worker and its dependency closure rebuilt successfully after these changes.
 
 The Windows isolated-runner regression passed all 11 cases; all 14 translation-linter tests and seven locale checks passed after splitting runtime registries by locale. At commit `00c954fc8`, Linux CI passed the worker unit leg and both worker database shards (267 and 246 tests), including the corrected private-mail arrival fixture. An earlier Windows worker run passed 1,801 unit tests with four skips but failed database prerequisites and fixtures; [issue #913](https://github.com/UnlikeOtherAI/Nessie/issues/913) records the precise local failures and Linux comparison. This is not a final-head Windows pass.
 

@@ -84,9 +84,11 @@ Rejected alternatives, so nobody re-litigates them:
 - **One in-flight run per conversation, many per agent.** Unchanged
   invariant, now useful: two conversations with the same agent run at the
   same time; a second message in the same conversation pends and batches.
-- **Titles are text, not intent.** `threads.title` is the caller's title or
-  the first line of the opening message (whitespace-collapsed, ≤ 80 chars);
-  no model call. Renamable by whoever started it or can manage the channel.
+- **Titles are text first.** `threads.title` is the caller's title or the
+  first line of the opening message (whitespace-collapsed, ≤ 80 chars); since
+  2026-09-28 that line is an interim title a model shortens afterwards (see
+  "Short titles…" below). Renamable by whoever started it or can manage the
+  channel.
 
 ## Data
 
@@ -630,8 +632,8 @@ each line is a fact somebody will otherwise rediscover.
   service also makes. Deliberate: the client has to tell "too large, offer a
   file upload" from generic validation, exactly as `POST /api/threads/:id/messages`
   does.
-- `Channel.lastMessageAt` is still General-only. `unreadCount` was widened;
-  recency was not — see "Later".
+- `Channel.lastMessageAt` was General-only until 2026-09-28; it now reads
+  every thread, like `unreadCount`.
 - The thread-activity row fields are `threadTitle` / `threadAgentId` (not
   `title` / `agentId`), because the row already had both names for the channel.
 - The rename function is `renameThreadForUser`.
@@ -818,6 +820,29 @@ the same `useAgentConversationStart` the shared room's column uses; the
 browser case still proves the notice in a shared room's column.
 
 
+### Short titles, unlisted empty conversations, the entry's landing (2026-09-28)
+
+Three changes a person asked for, each stated in full in
+[reply-threads.md](../standards/reply-threads.md):
+
+- **Short titles.** The first line is now clipped to eight words and is only
+  the interim title; a `conversation.title` job, enqueued with the message,
+  asks the shared model for four or five words and swaps them in while the
+  interim title still stands ("Titles").
+- **An empty conversation is nobody's row.** The list leaves out every
+  conversation nothing has been said in; the one a person just opened shows,
+  on their screen only, while they stand in it. The start door still hands it
+  back with the nudge above, which now also explains an abandoned empty
+  conversation reappearing ("The list rule").
+- **Start with the latest conversation.** A per-DM switch on the home makes
+  the agent's sidebar entry open the latest conversation; pressing the entry
+  again from inside the DM returns to the home ("Where the agent's entry
+  lands"). That entry had been vanishing: `Channel.lastMessageAt` read only
+  the General thread, so a DM used only through conversations counted as
+  never started and left Direct messages once its reader did. Recency now
+  reads every thread, as the unread badge already did (the "Later" item it
+  retires).
+
 ## Cross-model review (2026-09-08)
 
 Codex Sol reviewed the committed tip read-only in three briefs (server
@@ -881,10 +906,6 @@ Decided out of scope for this run, each one change away:
   by the requester), with a conversation card back in the origin — a fresh
   context and a way in, instead of interleaving. Same grant, same depth bound,
   same mailbox; only the destination changes.
-- **`Channel.lastMessageAt` across threads.** The sidebar's recency still
-  tracks the General thread only; `unreadCount` was widened, recency was not,
-  so a busy conversation does not lift its room in the sidebar. Widen it when
-  a person reports the room "not moving".
 - **Fold `agentHandoffDoorway` onto `conversationRef`.** The handoff doorway
   points at a global agent's DM (a channel); a conversation ref points at a
   thread. One renderer parameterised by target is the Rule-zero shape; kept

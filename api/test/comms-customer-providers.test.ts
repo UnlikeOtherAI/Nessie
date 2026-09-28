@@ -38,7 +38,7 @@ test('DeepCRM uses public tools and preserves provider scope without storing a p
     tool: 'crm_record_create',
     args: {
       object_type: 'person', data: { full_name: 'Grace', email: 'grace@example.test' },
-      reason: 'Created from Nessie Comms customer screen',
+      reason: 'Created from Nessie Clients customer screen',
     },
   })
 })
