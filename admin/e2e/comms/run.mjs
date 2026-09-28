@@ -12,8 +12,15 @@ import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
-const createPage = async (browser, fixture, width, height) => {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })
+const createPage = async (browser, fixture, width, height, nativeTablet = false) => {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
+    hasTouch: nativeTablet })
+  if (nativeTablet) {
+    await context.addInitScript(() => {
+      window.__nessieNativeShell = { platform: 'android', formFactor: 'tablet' }
+      window.ReactNativeWebView = { postMessage: () => {} }
+    })
+  }
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
     class QuietWebSocket extends EventTarget {
@@ -105,7 +112,11 @@ const run = async () => {
     await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
     await page.getByRole('button', { name: 'Add mailbox' }).click()
     await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
-    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
+    try {
+      await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
+    } catch {
+      throw new Error(`New mailbox health did not load: ${(await page.locator('body').innerText()).slice(0, 1200)}`)
+    }
     await page.getByRole('button', { name: 'Sync now' }).click()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
     await page.getByLabel('Inbox monitor').selectOption(fixture.ids.user)
@@ -275,6 +286,93 @@ const run = async () => {
     assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       '320px channel health overflows horizontally')
     await phone.context.close()
+
+    for (const width of [686, 800]) {
+      const tabletFixture = createCommsFixtures()
+      const tablet = await createPage(browser, tabletFixture, width, 1097, true)
+      const tabletErrors = []
+      tablet.page.on('pageerror', (error) => tabletErrors.push(String(error)))
+      await tablet.page.goto(`${adminUrl}/comms/inbox?view=mine`, { waitUntil: 'domcontentloaded' })
+      await tablet.page.getByText('Casey Morgan').first().waitFor()
+      assert(await tablet.page.getByText('Select a conversation').count() === 0,
+        `${width}px tablet leaves a clipped empty reader beside the queue`)
+      await shot(tablet.page, `inbox-android-tablet-${width}`)
+      await tablet.page.locator('a[href^="/comms/conversations/"]').first().click()
+      const reply = tablet.page.getByRole('textbox', { name: 'Reply' })
+      await reply.fill(`Tablet ${width} draft stays with this conversation.`)
+      const readerWidth = await reply.evaluate((element) => element.closest('section')?.getBoundingClientRect().width ?? 0)
+      assert(readerWidth >= 400, `${width}px tablet reader is only ${readerWidth}px wide`)
+      await tablet.page.waitForFunction(() => {
+        const form = document.querySelector('.admin-compose')
+        const bar = form?.querySelector('.admin-compose-bar')
+        return form?.getAttribute('data-expanded') === 'true' &&
+          (bar?.getBoundingClientRect().height ?? 0) >= 40
+      })
+      const composerBounds = await reply.evaluate((element) => {
+        const form = element.closest('form')
+        const send = form?.querySelector('.admin-compose-send-slot')
+        const button = form?.querySelector('.comms-compose-send')
+        return { editorBottom: element.getBoundingClientRect().bottom,
+          sendTop: send?.getBoundingClientRect().top ?? 0,
+          buttonWidth: button?.clientWidth ?? 0, buttonContentWidth: button?.scrollWidth ?? 0 }
+      })
+      assert(composerBounds.editorBottom <= composerBounds.sendTop + 8 &&
+        composerBounds.buttonContentWidth <= composerBounds.buttonWidth,
+        `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
+      await shot(tablet.page, `conversation-android-tablet-${width}`)
+      await tablet.page.getByRole('link', { name: 'Customer details' }).click()
+      await tablet.page.getByText('No customer linked').first().waitFor()
+      await shot(tablet.page, `customer-context-android-tablet-${width}`)
+      if (width === 686) {
+        // A direct nested route starts with no prior measurement. Widening while
+        // it is open must restore columns only when context also fits.
+        await tablet.page.setViewportSize({ width: 1280, height: 1097 })
+        await tablet.page.getByRole('button', { name: 'Conversation' }).waitFor()
+        assert(await reply.count() === 0,
+          '1280px tablet context overlays a visible reader instead of taking a nested screen')
+        await shot(tablet.page, 'customer-context-android-tablet-1280')
+        await tablet.page.setViewportSize({ width: 1700, height: 1097 })
+        await reply.waitFor()
+        const columnBounds = await tablet.page.evaluate(() => {
+          const reader = document.querySelector('textarea[aria-label="Reply"]')?.closest('section')
+          const context = Array.from(document.querySelectorAll('aside')).at(-1)
+          if (!reader || !context) return null
+          const readerBox = reader.getBoundingClientRect()
+          const contextBox = context.getBoundingClientRect()
+          return { readerWidth: readerBox.width, readerRight: readerBox.right, contextLeft: contextBox.left }
+        })
+        assert(columnBounds && columnBounds.readerWidth >= 448 &&
+          columnBounds.readerRight <= columnBounds.contextLeft,
+        `1700px tablet inline context overlaps reader: ${JSON.stringify(columnBounds)}`)
+        await shot(tablet.page, 'customer-context-android-tablet-1700')
+        await tablet.page.setViewportSize({ width, height: 1097 })
+        await tablet.page.getByRole('button', { name: 'Conversation' }).waitFor()
+      }
+      await tablet.page.getByRole('button', { name: 'Conversation' }).click()
+      await reply.waitFor()
+      assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
+        `${width}px tablet lost its reply draft after customer details`)
+      await tablet.page.getByRole('button', { name: 'Inbox' }).click()
+      await tablet.page.waitForURL('**/comms/inbox?view=mine')
+      await tablet.page.getByText('Casey Morgan').first().waitFor()
+      await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
+        '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
+      await reply.waitFor()
+      await tablet.page.getByRole('button', { name: 'Inbox' }).click()
+      await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
+      if (width === 686) {
+        await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
+          '/client?view=mine', { waitUntil: 'domcontentloaded' })
+        await tablet.page.getByRole('button', { name: 'Conversation' }).waitFor()
+        await tablet.page.setViewportSize({ width: 1700, height: 1097 })
+        await reply.waitFor()
+        await tablet.page.setViewportSize({ width, height: 1097 })
+        await tablet.page.getByRole('button', { name: 'Conversation' }).click()
+        await tablet.page.waitForURL(`**/comms/conversations/${tabletFixture.ids.conversation}?view=mine`)
+      }
+      assert(tabletErrors.length === 0, `${width}px tablet browser errors: ${tabletErrors.join('\n')}`)
+      await tablet.context.close()
+    }
 
     // The iPhone app draws its own bar and no web header, so a menu behind the
     // header's drawer doorway could never open there: the tab lands on it.
