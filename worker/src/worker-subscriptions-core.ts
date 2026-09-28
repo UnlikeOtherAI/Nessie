@@ -1,5 +1,4 @@
 import { enqueueQueueJob, withSweepLock } from '@nessie/db'
-import { assertValidVapidSubject, loadVapidPrivateKey } from '@nessie/push'
 import {
   AttachmentThumbnailJobPayloadSchema,
   ATTACHMENT_THUMBNAIL_TOPIC,
@@ -68,6 +67,7 @@ import { handleBudgetAlertDispatch } from './control/budget-alert-dispatch.js'
 import { handleTriggerHealthAlert } from './control/trigger-health-dispatch.js'
 import { handleWorkflowRunFailureDispatch } from './control/workflow-failure-dispatch.js'
 import { handleAttentionDispatch } from './control/attention-dispatch.js'
+import { resolveWebPushCredentials } from './control/web-push-credentials.js'
 import { dispatchEventTriggers, dispatchWebhookTrigger } from './control/triggers.js'
 import { executeWorkflowRun } from './control/workflows.js'
 import { executeRunJob } from './run/execute.js'
@@ -237,29 +237,13 @@ subscribe(
   },
   { signal: abortSignal },
 )
-const webPush = config.webPush
-let webPushCreds = webPush.publicKey && webPush.privateKey && webPush.subject
-  ? {
-    publicKey: webPush.publicKey,
-    privateKey: webPush.privateKey,
-    subject: webPush.subject,
-  }
-  : undefined
-if (webPushCreds) {
-  // Fail fast at startup, not per-notification: validate the subject + key
-  // material once. If it's malformed, disable web push with a clear warning
-  // rather than logging an error on every subscription forever.
-  try {
-    assertValidVapidSubject(webPushCreds.subject)
-    loadVapidPrivateKey(webPushCreds)
-  } catch (error) {
-    console.warn(
-      '[worker] Web Push disabled — invalid VAPID configuration:',
-      error instanceof Error ? error.message : String(error),
-    )
-    webPushCreds = undefined
-  }
+// Fail fast at startup, not per-notification: a malformed VAPID configuration
+// disables web push with one clear warning.
+const webPush = resolveWebPushCredentials(config.webPush)
+if (webPush.status === 'invalid') {
+  console.warn('[worker] Web Push disabled — invalid VAPID configuration:', webPush.reason)
 }
+const webPushCreds = webPush.status === 'configured' ? webPush.credentials : undefined
 subscribe(
   'call.ring-dispatch',
   async (job) => {
