@@ -63,6 +63,19 @@ export const registerCustomerCommsDispositionRoutes = (
         where: { id: message.id },
         data: { noReplyNeededAt: reverse ? null : new Date() },
       })
+      await tx.commsActivity.create({
+        data: {
+          organizationId: actor.tenant.organizationId,
+          conversationId: message.conversationId,
+          messageId: message.id,
+          actorUserId: actor.actor.actorId,
+          kind: reverse ? 'reply_required' : 'no_reply_needed',
+          detail: {
+            from: reverse ? 'no_reply_needed' : 'needs_reply',
+            to: reverse ? 'needs_reply' : 'no_reply_needed',
+          },
+        },
+      })
       const oldest = await tx.commsMessage.findFirst({
         where: {
           conversationId: message.conversationId,
