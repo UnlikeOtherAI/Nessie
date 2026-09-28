@@ -55,7 +55,7 @@ const connectedMailStatus = (error: ConnectedMailError): number => {
 }
 
 /** Cookie-authenticated provider writes reject cross-site and simple-form requests. */
-const requireMailMutationRequest = (
+export const requireMailMutationRequest = (
   request: FastifyRequest,
   reply: Parameters<typeof sendApiError>[0],
   deps: RouteDeps,
