@@ -66,7 +66,7 @@ test('cold Clients detail Back retains only linkable Inbox filters', () => {
     ledger: ledgerOf(['/comms/conversations/c1?search=why?&view=mine&state=needs_reply&ignored=secret']),
   })
   assert.equal(cold?.mode, 'replace')
-  assert.equal(cold?.to, '/comms?view=mine&state=needs_reply&search=why%3F')
+  assert.equal(cold?.to, '/comms/inbox?view=mine&state=needs_reply&search=why%3F')
 
   const nested = resolveBack({
     pathname: '/comms/conversations/c1/client',
