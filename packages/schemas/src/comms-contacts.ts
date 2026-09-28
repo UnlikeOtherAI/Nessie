@@ -284,3 +284,12 @@ export const CommsContactLinkInputSchema = z.object({
 export type CommsContactLinkInput = z.infer<typeof CommsContactLinkInputSchema>
 
 export const CommsContactSplitResultSchema = z.object({ contactId: z.string().uuid() }).strict()
+
+// A change with nothing to say still carries a body: cookie-authenticated
+// writes refuse an empty one, so a simple cross-site form cannot make them.
+export const CommsContactUnlinkInputSchema = z.object({ unlink: z.literal(true) }).strict()
+export const CommsContactSplitInputSchema = z.object({ split: z.literal(true) }).strict()
+export const CommsContactDismissInputSchema = z.object({ dismiss: z.literal(true) }).strict()
+export const CommsContactReopenInputSchema = z.object({ reopen: z.literal(true) }).strict()
+export const CommsContactUnmergeInputSchema = z.object({ unmerge: z.literal(true) }).strict()
+export const CommsContactRetryCrmInputSchema = z.object({ retry: z.literal(true) }).strict()

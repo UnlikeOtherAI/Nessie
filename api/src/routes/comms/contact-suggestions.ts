@@ -1,4 +1,6 @@
 import {
+  CommsContactDismissInputSchema,
+  CommsContactReopenInputSchema,
   CommsContactSuggestionListQuerySchema,
   CommsContactSuggestionListResponseSchema,
   CommsContactSuggestionSchema,
@@ -64,7 +66,9 @@ export const registerCommsContactSuggestionRoutes = (
   ) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
-    if (!actor || !params) return reply
+    const body = params && parseInput(
+      to === 'dismissed' ? CommsContactDismissInputSchema : CommsContactReopenInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
     const teamIds = await visibleCommsTeamIds(prisma, actor)
     const from = to === 'dismissed' ? 'open' : 'dismissed'
     const row = teamIds.length === 0 ? null : await prisma.commsContactSuggestion.findFirst({

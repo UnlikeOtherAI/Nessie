@@ -10,7 +10,9 @@ import {
   CommsContactRecordLinkSchema,
   CommsContactSearchQuerySchema,
   CommsContactSearchResponseSchema,
+  CommsContactSplitInputSchema,
   CommsContactSplitResultSchema,
+  CommsContactUnlinkInputSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -184,7 +186,8 @@ export const registerCommsContactRoutes = (
   app.delete('/api/comms/contacts/:id/record-link', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
-    if (!actor || !params) return reply
+    const body = params && parseInput(CommsContactUnlinkInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
     const contact = await actionable(actor, reply, params.id)
     if (!contact) return reply
     try {
@@ -224,7 +227,8 @@ export const registerCommsContactRoutes = (
   app.post('/api/comms/contacts/:id/identities/:identityId/split', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(SplitParams, request.params, reply, 'params')
-    if (!actor || !params) return reply
+    const body = params && parseInput(CommsContactSplitInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
     const contact = await loadVisibleContact(prisma, actor, params.id)
     if (!contact) {
       helpers.sendKnownError(reply, contactNotFound())

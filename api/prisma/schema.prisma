@@ -11184,8 +11184,9 @@ enum CommsContactMergeCrmState {
 // team. It carries no profile: the linked record, read live, is the person.
 // Deletes that reach a contact through a cascade (its organisation or team)
 // take its identities with them, so the self-reference and the identity
-// reference are NO ACTION — checked once the statement's cascades are done —
-// rather than RESTRICT, which would refuse the organisation's own delete.
+// reference are NO ACTION, declared DEFERRABLE INITIALLY DEFERRED in the
+// migration — checked at commit, once the delete's cascades have run — rather
+// than RESTRICT, which would refuse the organisation's own delete.
 model CommsContact {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid

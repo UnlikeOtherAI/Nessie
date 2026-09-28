@@ -1,4 +1,4 @@
-import type { CommsContact, CommsContactMerge as MergeRow, CommsCrmAuthority, Prisma } from '@prisma/client'
+import { Prisma, type CommsContact, type CommsContactMerge as MergeRow, type CommsCrmAuthority } from '@prisma/client'
 import type {
   AuthorizedActionContext,
   CommsContactMergeCrm,
@@ -39,6 +39,15 @@ export const withContactLinkLock = <T>(
   ? withCustomerAuthorityLock(deps.prisma, scope, action)
   : deps.prisma.$transaction(action, { timeout: 15000 })
 
+/**
+ * Lock the contacts a change touches, in id order, so two changes of one pair
+ * in opposite directions queue behind each other instead of deadlocking; the
+ * loser's revision guard then fails and answers 409.
+ */
+export const lockContacts = (tx: Prisma.TransactionClient, ids: string[]) => tx.$queryRaw(Prisma.sql`
+  SELECT id FROM comms_contacts WHERE id = ANY(${[...ids].sort()}::uuid[]) ORDER BY id FOR UPDATE
+`)
+
 export const mergeCrmView = (row: Pick<MergeRow, 'crmState' | 'crmError' | 'unmergeConflicts'>): CommsContactMergeCrm => ({
   state: row.crmState,
   error: row.crmError,
@@ -69,13 +78,16 @@ export const runCrmMerge = async (
   return deps.prisma.commsContactMerge.update({ where: { id: merge.id }, data })
 }
 
+/**
+ * A revision guard failed (merge.md §5): CONTACT_MERGED with its survivor when
+ * the contact being merged already redirects, else CONTACT_CHANGED.
+ */
 const guardFailure = async (
-  deps: ContactServiceDeps,
-  ids: string[],
+  tx: Prisma.TransactionClient,
+  mergedId: string,
 ): Promise<ContactActionError> => {
-  const rows = await deps.prisma.commsContact.findMany({ where: { id: { in: ids } }, select: { mergedIntoId: true } })
-  const redirected = rows.find((row) => row.mergedIntoId)
-  return redirected?.mergedIntoId ? contactMerged(redirected.mergedIntoId) : contactChanged()
+  const merged = await tx.commsContact.findUnique({ where: { id: mergedId }, select: { mergedIntoId: true } })
+  return merged?.mergedIntoId ? contactMerged(merged.mergedIntoId) : contactChanged()
 }
 
 export const mergeContacts = async (
@@ -136,6 +148,7 @@ export const mergeContacts = async (
         throw new ContactActionError(409, 'CRM_AUTHORITY_CHANGED', 'CRM choice changed; review the merge again.')
       }
     }
+    await lockContacts(tx, [survivor.id, merged.id])
     const kept = await tx.commsContact.updateMany({
       where: { id: survivor.id, teamId: survivor.teamId, mergedIntoId: null, revision: input.survivorRevision },
       data: { revision: { increment: 1 } },
@@ -144,7 +157,7 @@ export const mergeContacts = async (
       where: { id: merged.id, teamId: survivor.teamId, mergedIntoId: null, revision: input.mergedRevision },
       data: { mergedIntoId: survivor.id, revision: { increment: 1 } },
     })
-    if (kept.count !== 1 || redirected.count !== 1) throw await guardFailure(deps, [merged.id, survivor.id])
+    if (kept.count !== 1 || redirected.count !== 1) throw await guardFailure(tx, merged.id)
     const identities = await tx.commsContactIdentity.findMany({
       where: { contactId: merged.id }, select: { id: true },
     })
