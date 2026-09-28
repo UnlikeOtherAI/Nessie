@@ -70,6 +70,7 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
   const creates: Record<string, unknown>[] = []
   const prisma = {
     mailboxConnection: { findMany: async () => [connection] },
+    commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
       findUnique: async () => {
         credentialReads += 1
@@ -129,6 +130,7 @@ test('the mailbox-send execution identity is stable per run and tool call', () =
 test('an agent reports a live SMTP action as checking, never as sent', async () => {
   const prisma = {
     mailboxConnection: { findMany: async () => [connection] },
+    commsEndpoint: { findUnique: async () => null },
     mailboxSendAction: { upsert: async ({ create }: { create: Record<string, unknown> }) => ({
       ...create, state: 'dispatching',
     }) },
