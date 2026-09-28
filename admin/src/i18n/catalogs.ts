@@ -185,12 +185,19 @@ import frTaskSets from './locales/fr/taskSets.json'
 import itTaskSets from './locales/it/taskSets.json'
 import esTaskSets from './locales/es/taskSets.json'
 import enGBSettingsConnections from './locales/en-GB/settingsConnections.json'
+import enGBCommsCrm from './locales/en-GB/commsCrm.json'
 import enUSSettingsConnections from './locales/en-US/settingsConnections.json'
+import enUSCommsCrm from './locales/en-US/commsCrm.json'
 import csSettingsConnections from './locales/cs/settingsConnections.json'
+import csCommsCrm from './locales/cs/commsCrm.json'
 import deSettingsConnections from './locales/de/settingsConnections.json'
+import deCommsCrm from './locales/de/commsCrm.json'
 import frSettingsConnections from './locales/fr/settingsConnections.json'
+import frCommsCrm from './locales/fr/commsCrm.json'
 import itSettingsConnections from './locales/it/settingsConnections.json'
+import itCommsCrm from './locales/it/commsCrm.json'
 import esSettingsConnections from './locales/es/settingsConnections.json'
+import esCommsCrm from './locales/es/commsCrm.json'
 import enGBDeepWater from './locales/en-GB/deepWater.json'
 import enUSDeepWater from './locales/en-US/deepWater.json'
 import csDeepWater from './locales/cs/deepWater.json'
@@ -270,6 +277,7 @@ export const catalogs = {
     deepWater: enGBDeepWater,
     workflowTools: enGBWorkflowTools,
     settingsConnections: enGBSettingsConnections,
+    commsCrm: enGBCommsCrm,
     executors: enGBExecutors,
     statusSentences: enGBStatusSentences,
   },
@@ -307,6 +315,7 @@ export const catalogs = {
     deepWater: enUSDeepWater,
     workflowTools: enUSWorkflowTools,
     settingsConnections: enUSSettingsConnections,
+    commsCrm: enUSCommsCrm,
     executors: enUSExecutors,
     statusSentences: enUSStatusSentences,
   },
@@ -344,6 +353,7 @@ export const catalogs = {
     deepWater: csDeepWater,
     workflowTools: csWorkflowTools,
     settingsConnections: csSettingsConnections,
+    commsCrm: csCommsCrm,
     executors: csExecutors,
     statusSentences: csStatusSentences,
   },
@@ -381,6 +391,7 @@ export const catalogs = {
     deepWater: deDeepWater,
     workflowTools: deWorkflowTools,
     settingsConnections: deSettingsConnections,
+    commsCrm: deCommsCrm,
     executors: deExecutors,
     statusSentences: deStatusSentences,
   },
@@ -418,6 +429,7 @@ export const catalogs = {
     deepWater: frDeepWater,
     workflowTools: frWorkflowTools,
     settingsConnections: frSettingsConnections,
+    commsCrm: frCommsCrm,
     executors: frExecutors,
     statusSentences: frStatusSentences,
   },
@@ -455,6 +467,7 @@ export const catalogs = {
     deepWater: itDeepWater,
     workflowTools: itWorkflowTools,
     settingsConnections: itSettingsConnections,
+    commsCrm: itCommsCrm,
     executors: itExecutors,
     statusSentences: itStatusSentences,
   },
@@ -492,6 +505,7 @@ export const catalogs = {
     deepWater: esDeepWater,
     workflowTools: esWorkflowTools,
     settingsConnections: esSettingsConnections,
+    commsCrm: esCommsCrm,
     executors: esExecutors,
     statusSentences: esStatusSentences,
   },
