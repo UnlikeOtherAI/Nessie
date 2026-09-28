@@ -6,6 +6,7 @@
   "noSpaces": "Este equipo no tiene un espacio de Conocimiento para respuestas.", "noWritableSpaces": "Necesitas un espacio de Conocimiento del equipo con permiso de escritura.",
   "openKnowledge": "Abrir en Conocimiento", "newSpace": "Nombre del espacio nuevo", "createSpace": "Crear espacio del equipo",
   "spaceCreated": "Espacio del equipo creado.", "spaceCreateFailed": "No se pudo crear el espacio del equipo.",
+  "newReplyAction": "Nueva respuesta", "importAction": "Importar", "importSummary": "Elige una exportación JSON para este espacio de Conocimiento. Las respuestas importadas quedan como borradores.", "importFormat": "Formato de exportación",
   "newReply": "Título de la nueva respuesta", "createReply": "Crear borrador de respuesta", "replyCreateFailed": "No se pudo crear el borrador de respuesta.",
   "search": "Buscar respuestas", "empty": "No se encontraron respuestas guardadas.", "published": "Publicado", "draft": "Borrador",
   "more": "Cargar más", "manage": "Gestionar respuestas guardadas", "cancel": "Cancelar", "saveFailed": "No se pudo guardar el borrador de respuesta.",

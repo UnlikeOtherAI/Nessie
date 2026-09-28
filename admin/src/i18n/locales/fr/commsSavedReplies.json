@@ -6,6 +6,7 @@
   "noSpaces": "Cette équipe n’a pas d’espace de connaissances pour les réponses.", "noWritableSpaces": "Un espace de connaissances d’équipe modifiable est nécessaire.",
   "openKnowledge": "Ouvrir dans Connaissances", "newSpace": "Nom du nouvel espace", "createSpace": "Créer un espace d’équipe",
   "spaceCreated": "Espace d’équipe créé.", "spaceCreateFailed": "Impossible de créer l’espace d’équipe.",
+  "newReplyAction": "Nouvelle réponse", "importAction": "Importer", "importSummary": "Choisissez une exportation JSON pour cet espace Connaissances. Les réponses importées restent des brouillons.", "importFormat": "Format d’exportation",
   "newReply": "Titre de la nouvelle réponse", "createReply": "Créer un brouillon", "replyCreateFailed": "Impossible de créer le brouillon de réponse.",
   "search": "Rechercher des réponses", "empty": "Aucune réponse enregistrée trouvée.", "published": "Publié", "draft": "Brouillon",
   "more": "Charger plus", "manage": "Gérer les réponses enregistrées", "cancel": "Annuler", "saveFailed": "Impossible d’enregistrer le brouillon de réponse.",
