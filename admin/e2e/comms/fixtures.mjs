@@ -34,15 +34,16 @@ export const createCommsFixtures = () => {
   let monitorUserId = null
   let grants = [{ userId: ids.user, displayName: 'Alex Example', role: 'manager' }]
   let conversation = {
-    id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint,
+    id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
     customerLabel: 'Casey Morgan', state: 'needs_reply', assignedUserId: null,
+    latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
     resolutionOutcome: null, revision: 1,
   }
   let messages = [{
     id: ids.inbound, streamId: ids.stream, kind: 'inbound',
     body: 'Please check https://example.com/' + 'very-long-unbroken-path-'.repeat(12),
-    occurredAt: now, authorLabel: 'Casey Morgan', deliveryState: null,
+    occurredAt: now, authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null,
     replyDisposition: 'needs_reply',
   }]
   let customerLinks = []
@@ -198,7 +199,7 @@ export const createCommsFixtures = () => {
     if (pathname === `/api/comms/conversations/${ids.conversation}/messages`) return json(route, {
       messages: [{ id: ids.older, streamId: ids.stream, kind: 'inbound',
         body: 'First contact on Friday.', occurredAt: '2026-09-25T08:15:00.000Z',
-        authorLabel: 'Casey Morgan', deliveryState: null, replyDisposition: 'imported' }],
+        authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported' }],
     })
     if (pathname === '/api/comms/assignees') return json(route, {
       assignees: [{ id: ids.user, displayName: 'Alex Example' }],
@@ -218,13 +219,13 @@ export const createCommsFixtures = () => {
     if (pathname.endsWith('/notes') && method === 'POST') {
       messages = [...messages, { id: crypto.randomUUID(), streamId: null, kind: 'note',
         body: JSON.parse(request.postData()).body, occurredAt: now,
-        authorLabel: 'Alex Example', deliveryState: null, replyDisposition: null }]
+        authorLabel: 'Alex Example', authorUserId: ids.user, deliveryState: null, replyDisposition: null }]
       return json(route, { id: messages.at(-1).id })
     }
     if (pathname.endsWith('/replies') && method === 'POST') {
       const body = JSON.parse(request.postData())
       messages = [...messages, { id: crypto.randomUUID(), streamId: body.streamId, kind: 'outbound',
-        body: body.body, occurredAt: now, authorLabel: 'Alex Example',
+        body: body.body, occurredAt: now, authorLabel: 'Alex Example', authorUserId: ids.user,
         deliveryState: 'sent', replyDisposition: null }]
       conversation = { ...conversation, revision: conversation.revision + 1,
         state: 'waiting_on_customer', oldestNeedsReplyAt: null }
