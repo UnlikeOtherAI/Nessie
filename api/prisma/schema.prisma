@@ -10794,6 +10794,7 @@ model CommsMessage {
   clientRequestId    String?           @unique @map("client_request_id") @db.Uuid
   sendActionId       String?           @map("send_action_id") @db.Uuid
   replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
+  replyClaimId       String?           @map("reply_claim_id") @db.Uuid
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
@@ -10810,6 +10811,7 @@ model CommsMessage {
 
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
+  @@index([replyClaimId])
   @@map("comms_messages")
 }
 

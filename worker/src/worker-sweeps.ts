@@ -31,6 +31,7 @@ import {
 import { sweepDueBoardSources } from './control/board-source-sync.js'
 import { reapStuckWorkflowSteps } from './control/workflow-step-reaper.js'
 import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './control/mailbox.js'
+import { sweepStaleCommsReplies } from '@nessie/team-admin'
 import { sweepAgentDelegations } from './run/delegation/reconcile.js'
 import { retryFailedTriggerDeliveries, reattemptTriggerDelivery, sweepDueScheduledTriggers } from './control/triggers.js'
 import {
@@ -350,6 +351,7 @@ const deliveryRetryInterval = setInterval(async () => {
 }, 15_000)
 
 let mailboxSweepInFlight = false
+let lastCommsReplyRecoveryAt = 0
 const mailboxSweepInterval = setInterval(async () => {
   if (mailboxSweepInFlight || abortSignal.aborted) {
     return
@@ -358,6 +360,10 @@ const mailboxSweepInterval = setInterval(async () => {
   mailboxSweepInFlight = true
   try {
     await reclaimExpiredMailboxMessages(prisma)
+    if (Date.now() - lastCommsReplyRecoveryAt >= 60_000) {
+      await sweepStaleCommsReplies(prisma)
+      lastCommsReplyRecoveryAt = Date.now()
+    }
     await sweepAgentDelegations(prisma)
 
     let dispatched = true

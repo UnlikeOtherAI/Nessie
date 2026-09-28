@@ -1,0 +1,102 @@
+import type { Prisma } from '@prisma/client'
+
+type Resolution = 'sent' | 'dispatching' | 'delivery_unknown' | 'failed'
+
+/**
+ * Settle only the inbound rows captured by this reply's durable claim. An
+ * arrival imported after the claim has no matching replyClaimId, even when its
+ * provider timestamp ties or precedes the replied-to message's timestamp.
+ */
+export const settleCommsReply = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    clientRequestId: string
+    deliveryState: Resolution
+    sendActionId?: string | null
+    rfcMessageId?: string | null
+    providerMessageId?: string | null
+  },
+): Promise<void> => {
+  const outbound = await tx.commsMessage.findUnique({
+    where: { clientRequestId: input.clientRequestId },
+    select: {
+      id: true, conversationId: true, streamId: true,
+      deliveryState: true,
+      stream: { select: { endpointId: true } },
+    },
+  })
+  if (!outbound?.streamId || !outbound.stream) return
+  // Intake, dispatch admission and recovery all acquire endpoint then stream.
+  // Recheck after locking: a concurrent settlement may already be terminal.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.stream.endpointId}))`
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.streamId}))`
+  const current = await tx.commsMessage.findUniqueOrThrow({
+    where: { id: outbound.id }, select: { deliveryState: true },
+  })
+  if (current.deliveryState === 'sent' && input.deliveryState !== 'sent') return
+  if (current.deliveryState === 'failed' && input.deliveryState !== 'sent') return
+
+  await tx.commsMessage.update({
+    where: { id: outbound.id },
+    data: {
+      deliveryState: input.deliveryState,
+      ...(input.sendActionId === undefined ? {} : { sendActionId: input.sendActionId }),
+      ...(input.rfcMessageId === undefined ? {} : { rfcMessageId: input.rfcMessageId }),
+      ...(input.providerMessageId === undefined
+        ? {} : { providerMessageId: input.providerMessageId }),
+    },
+  })
+  if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
+
+  if (input.deliveryState === 'sent') {
+    await tx.commsMessage.updateMany({
+      where: {
+        conversationId: outbound.conversationId,
+        streamId: outbound.streamId,
+        kind: 'inbound',
+        replyClaimId: input.clientRequestId,
+        repliedAt: null,
+        noReplyNeededAt: null,
+      },
+      data: { repliedAt: new Date() },
+    })
+  }
+  await tx.commsMessage.updateMany({
+    where: { replyClaimId: input.clientRequestId },
+    data: { replyClaimId: null },
+  })
+  await tx.commsStream.updateMany({
+    where: { id: outbound.streamId, sendClaimId: input.clientRequestId },
+    data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null },
+  })
+  const [oldest, newest, conversation] = await Promise.all([
+    tx.commsMessage.findFirst({
+      where: {
+        conversationId: outbound.conversationId,
+        kind: 'inbound', importedAt: null,
+        repliedAt: null, noReplyNeededAt: null,
+      },
+      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
+      select: { occurredAt: true },
+    }),
+    tx.commsMessage.findFirst({
+      where: { conversationId: outbound.conversationId },
+      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+      select: { occurredAt: true },
+    }),
+    tx.commsConversation.findUniqueOrThrow({
+      where: { id: outbound.conversationId },
+      select: { state: true },
+    }),
+  ])
+  await tx.commsConversation.update({
+    where: { id: outbound.conversationId },
+    data: {
+      oldestNeedsReplyAt: oldest?.occurredAt ?? null,
+      latestMessageAt: newest?.occurredAt ?? null,
+      ...(conversation.state === 'needs_routing' ? {}
+        : oldest ? { state: 'needs_reply' }
+          : input.deliveryState === 'sent' ? { state: 'waiting_on_customer' } : {}),
+    },
+  })
+}
