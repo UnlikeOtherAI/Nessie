@@ -172,7 +172,9 @@ const authorNames = async (prisma: PrismaClient, rows: readonly Row[]): Promise<
   const userIds = [...new Set(rows.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))]
   const agentIds = [...new Set(rows.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
   const [users, agents] = await Promise.all([
-    userIds.length ? prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } }) : [],
+    userIds.length
+      ? prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } })
+      : [],
     agentIds.length ? prisma.agent.findMany({ where: { id: { in: agentIds } }, select: { id: true, name: true } }) : [],
   ])
   return new Map([

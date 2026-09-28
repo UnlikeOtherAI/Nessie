@@ -121,7 +121,9 @@ export const listAgentClientChannels = async (
   input: { organizationId: string; agentId: string },
 ): Promise<AgentClientChannel[]> => {
   const rows = await client.commsEndpointAgentAccess.findMany({
-    where: { organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId) },
+    where: {
+      organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+    },
     orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
     select: {
       mode: true, grantedByUserId: true,
@@ -154,5 +156,7 @@ export const agentHasClientChannel = async (
   client: Reader,
   input: { organizationId: string; agentId: string },
 ): Promise<boolean> => (await client.commsEndpointAgentAccess.count({
-  where: { organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId) },
+  where: {
+    organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+  },
 })) > 0

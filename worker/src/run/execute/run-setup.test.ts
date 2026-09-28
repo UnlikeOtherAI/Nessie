@@ -29,7 +29,10 @@ test('specialist project work retains only its own granted project tools and ori
 })
 
 test('an ordinary turn of a to-do agent withholds nothing', () => {
-  assert.deepEqual([...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })], [])
+  assert.deepEqual(
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
+    [],
+  )
 })
 
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
