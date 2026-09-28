@@ -8,9 +8,11 @@ import type {
 
 import {
   CustomerProviderError,
+  FIND_BY_IDENTITY_LIMIT,
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
+import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
 
 /**
  * The lifecycle attribute of DeepCRM's standard CRM template: a tenant-editable
@@ -27,6 +29,10 @@ const object = (value: unknown): JsonObject | null =>
 
 const string = (value: unknown): string | undefined =>
   typeof value === 'string' && value.length > 0 ? value : undefined
+
+/** The error code a DeepCRM tool answered with, when it answered with one. */
+const toolErrorCode = (result: McpToolResult): string | undefined =>
+  result.isError ? string(object(result.structuredContent)?.code) : undefined
 
 const toolPayload = (result: McpToolResult): JsonObject => {
   const payload = object(result.structuredContent)
@@ -69,10 +75,28 @@ const lifecycleOptions = (schema: JsonObject): Array<{ id: string; label: string
   return live.map(({ id, label }) => ({ id, label }))
 }
 
+type ContactAttributes = { emailAttribute?: string | undefined; phoneAttribute?: string | undefined }
+
+/**
+ * The strings an attribute holds, whatever its shape: a scalar, a list, or
+ * DeepCRM's `{ value }` / `{ email }` / `{ number }` element objects.
+ */
+const attributeStrings = (value: unknown): string[] => {
+  const values = Array.isArray(value) ? value : [value]
+  return values.flatMap((entry) => {
+    if (typeof entry === 'string') return [entry]
+    const element = object(entry)
+    const text = string(element?.value) ?? string(element?.email) ?? string(element?.number)
+      ?? string(element?.original_phone_number)
+    return text ? [text] : []
+  })
+}
+
 const recordSummary = (
   value: unknown,
   key: Omit<CustomerRecordKey, 'recordId'>,
   fetchedAt: string,
+  attributes: ContactAttributes,
 ): CustomerSummary => {
   const record = object(value)
   const id = string(record?.id)
@@ -88,6 +112,8 @@ const recordSummary = (
     ...(string(data?.lifecycle) ? { lifecycle: string(data?.lifecycle) } : {}),
     ...(typeof record?.version === 'number' ? { sourceVersion: String(record.version) } : {}),
     fetchedAt,
+    emails: attributes.emailAttribute ? normaliseCrmEmails(attributeStrings(data?.[attributes.emailAttribute])) : [],
+    phones: attributes.phoneAttribute ? normaliseCrmPhones(attributeStrings(data?.[attributes.phoneAttribute])) : [],
   }
 }
 
@@ -142,11 +168,23 @@ export const createDeepCrmCustomerProvider = (input: {
   objectType: string
   displayNameAttribute: string
   emailAttribute?: string
+  /** The attribute holding a person's phone; unset, phone lookups find nothing. */
+  phoneAttribute?: string
   call: (tool: string, args: JsonObject) => Promise<McpToolResult>
   now?: () => Date
 }): CustomerProvider => {
   const key = { provider: 'deepcrm' as const, orgId: input.orgId, teamId: input.teamId }
   const fetchedAt = (): string => (input.now ?? (() => new Date()))().toISOString()
+  const attributes: ContactAttributes = {
+    emailAttribute: input.emailAttribute, phoneAttribute: input.phoneAttribute,
+  }
+  const summaries = (records: unknown): CustomerSummary[] => {
+    if (!Array.isArray(records)) {
+      throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid record page.')
+    }
+    const at = fetchedAt()
+    return records.map((record) => recordSummary(record, key, at, attributes))
+  }
   return {
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       if (query?.trim()) {
@@ -158,29 +196,88 @@ export const createDeepCrmCustomerProvider = (input: {
         }
         const at = fetchedAt()
         return {
-          records: payload.hits.map((hit) => recordSummary(object(hit)?.record, key, at)),
+          records: payload.hits.map((hit) => recordSummary(object(hit)?.record, key, at, attributes)),
           nextCursor: null,
         }
       }
       const payload = toolPayload(await input.call('crm_records_query', {
         object_type: input.objectType, cursor, limit,
       }))
-      if (!Array.isArray(payload.records)) {
-        throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid record page.')
-      }
-      const at = fetchedAt()
       return {
-        records: payload.records.map((record) => recordSummary(record, key, at)),
+        records: summaries(payload.records),
         nextCursor: typeof payload.next_cursor === 'string' ? payload.next_cursor : null,
       }
     },
     async get(recordId): Promise<CustomerSummary | null> {
+      const result = await input.call('crm_record_get', { id: recordId })
+      // A record merged into one the caller cannot see answers MERGED with no
+      // survivor to show: to this caller it is restricted. A visible survivor
+      // comes back as the record itself, with `redirected_from`.
+      if (toolErrorCode(result) === 'MERGED') return null
       try {
-        const payload = toolPayload(await input.call('crm_record_get', { id: recordId }))
-        return recordSummary(payload.record, key, fetchedAt())
+        const payload = toolPayload(result)
+        return recordSummary(payload.record, key, fetchedAt(), attributes)
       } catch (error) {
         if (error instanceof CustomerProviderError && error.code === 'UNAUTHORIZED') return null
         throw error
+      }
+    },
+    async findByIdentity({ email, phone }): Promise<CustomerSummary[]> {
+      const attribute = email ? input.emailAttribute : phone ? input.phoneAttribute : undefined
+      const value = email ?? phone
+      // A mapping the team never set is not an error: there is nothing to match.
+      if (!attribute || !value) return []
+      const payload = toolPayload(await input.call('crm_records_query', {
+        object_type: input.objectType,
+        filter: { attribute, op: 'eq', value },
+        limit: FIND_BY_IDENTITY_LIMIT,
+      }))
+      return summaries(payload.records).filter((record) =>
+        email ? record.emails.includes(email) : record.phones.includes(value))
+    },
+    async listByLifecycle({ stage, cursor, limit }) {
+      const payload = toolPayload(await input.call('crm_records_query', {
+        object_type: input.objectType,
+        filter: { attribute: LIFECYCLE_ATTRIBUTE, op: 'eq', value: stage },
+        ...(cursor ? { cursor } : {}),
+        limit,
+      }))
+      return {
+        records: summaries(payload.records),
+        nextCursor: typeof payload.next_cursor === 'string' ? payload.next_cursor : null,
+        total: null,
+      }
+    },
+    async mergeRecords({ survivorId, mergedId, reason }) {
+      const result = await input.call('crm_merge_records', {
+        survivor_id: survivorId, merged_ids: [mergedId], reason,
+      })
+      const code = toolErrorCode(result)
+      // DeepCRM's approval wrapper either raises APPROVAL_REQUIRED or answers
+      // with an input request instead of a result; both wait for a person.
+      if (code === 'APPROVAL_REQUIRED') {
+        return { state: 'approval_required', error: 'DeepCRM needs an approval before it merges these records.' }
+      }
+      if (code === 'POLICY_DENIED') {
+        return { state: 'denied', error: 'DeepCRM policy does not allow you to merge these records.' }
+      }
+      const payload = toolPayload(result)
+      const ref = string(payload.merge_change_id)
+      if (!ref) {
+        return { state: 'approval_required', error: 'DeepCRM needs an approval before it merges these records.' }
+      }
+      return { state: 'done', ref }
+    },
+    async unmergeRecords({ ref, reason }) {
+      const payload = toolPayload(await input.call('crm_unmerge', { merge_change_id: ref, reason }))
+      const conflicts = Array.isArray(payload.conflicts) ? payload.conflicts.map(object) : []
+      if (conflicts.length === 0) return { state: 'restored' }
+      return {
+        state: 'conflicts',
+        conflicts: conflicts.map((conflict) => ({
+          kind: string(conflict?.kind) ?? 'unknown',
+          ...(string(conflict?.attribute) ? { attribute: string(conflict?.attribute) } : {}),
+        })),
       }
     },
     async lifecycleSummary(): Promise<LifecycleSummary> {
@@ -215,7 +312,7 @@ export const createDeepCrmCustomerProvider = (input: {
         },
         reason: 'Created from Nessie Clients customer screen',
       }))
-      return recordSummary(payload.record, key, fetchedAt())
+      return recordSummary(payload.record, key, fetchedAt(), attributes)
     },
   }
 }

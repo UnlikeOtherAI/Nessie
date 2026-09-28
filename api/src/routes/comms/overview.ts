@@ -19,6 +19,8 @@ import {
   resolveCommsConversationScope,
 } from '../../services/comms/conversation-query.js'
 import { loadCommsOverviewQueue, loadCommsOverviewTeam } from '../../services/comms/overview.js'
+import { createContactServiceDeps } from '../../services/comms/contacts/deps.js'
+import { loadContactLabels } from '../../services/comms/contacts/read.js'
 import {
   createCommsLifecycleReader,
   type CommsLifecycleReader,
@@ -42,6 +44,13 @@ export const registerCommsOverviewRoutes = (
   }),
 ): void => {
   const { prisma } = deps
+  // Queue rows name a contact as the Inbox does (contact-identities/surfaces.md §7).
+  const contacts = createContactServiceDeps({
+    prisma,
+    encryptionKeyRing: deps.encryptionKeyRing,
+    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
+  })
 
   const actorFor = (request: FastifyRequest, reply: FastifyReply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -71,12 +80,12 @@ export const registerCommsOverviewRoutes = (
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsOverviewQueueQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
-    if (!query || !scope) return reply
+    if (!actor || !query || !scope) return reply
     return createApiResponse(CommsOverviewQueueSchema.parse(
       // parseInput types the schema's input side; the defaults have applied.
       await loadCommsOverviewQueue(prisma, scope, {
         tab: query.tab ?? 'open', page: query.page ?? 1, teamId: query.teamId,
-      }),
+      }, (contactIds) => loadContactLabels(contacts, actor, contactIds)),
 
     ))
   })

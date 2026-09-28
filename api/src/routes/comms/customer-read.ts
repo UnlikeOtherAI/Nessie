@@ -6,7 +6,6 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { loadCommsConversationAccess } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { CustomerProviderError } from '../../services/comms/customer-provider.js'
 import { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
@@ -15,7 +14,6 @@ import { requireMailMutationRequest } from '../connected-mail.js'
 
 const ListQuery = z.object({
   teamId: z.string().uuid().optional(),
-  conversationId: z.string().uuid().optional(),
   query: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().max(2048).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(25),
@@ -55,16 +53,8 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     if (query.cursor && !query.teamId) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a team to continue its customer page.')
     }
-    const access = query.conversationId
-      ? await loadCommsConversationAccess(deps.prisma, actor, query.conversationId) : null
-    if (query.conversationId && !access) {
-      return sendApiError(reply, 404, 'CONVERSATION_NOT_FOUND', 'Conversation not found')
-    }
-    const conversationTeamIds = access
-      ? new Set(access.conversation.streams.map((row) => row.stream.endpoint.teamId)) : null
     const authorities = (await listVisibleCustomerAuthorities(deps.prisma, actor))
-      .filter((authority) => (!query.teamId || authority.teamId === query.teamId)
-        && (!conversationTeamIds || conversationTeamIds.has(authority.teamId)))
+      .filter((authority) => !query.teamId || authority.teamId === query.teamId)
     const records = []
     const scopes = []
     for (const authority of authorities) {

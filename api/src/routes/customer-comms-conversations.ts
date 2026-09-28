@@ -23,6 +23,10 @@ import {
 } from '../services/comms/conversation-query.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
+import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
+import { loadContactLabels, loadContactSummaries } from '../services/comms/contacts/read.js'
+import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
+import { commsCustomerSeed } from '../services/comms/overview.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -48,15 +52,21 @@ type ConversationWithStreams = Prisma.CommsConversationGetPayload<{
   include: { streams: { include: { stream: true } } }
 }>
 
+/** The conversation's contact, derived through its first stream's identity. */
+type ConversationContact = { id: string; label: string } | null
+
 const summary = (
   conversation: ConversationWithStreams,
   assignedUserLabel: string | null,
+  contact: ConversationContact,
 ) => ({
   id: conversation.id,
   topic: conversation.topic,
   state: conversation.state,
   endpointId: conversation.streams[0]!.stream.endpointId,
-  customerLabel: conversation.streams[0]!.stream.customerAddress,
+  customerLabel: contact?.label ?? conversation.streams[0]!.stream.customerAddress,
+  contactId: contact?.id ?? null,
+  customerSeed: contact?.id ?? commsCustomerSeed(conversation.streams[0]!.stream.customerAddress),
   assignedUserId: conversation.assignedUserId,
   assignedUserLabel,
   latestMessageAt: conversation.latestMessageAt?.toISOString() ?? null,
@@ -76,6 +86,30 @@ export const registerCustomerCommsConversationRoutes = (
   ) => {
     const actor = requireActorContext(request, reply)
     return actor && requireUserActor(actor, reply) ? actor : null
+  }
+  // Contact labels read a linked record's name live, under the viewer
+  // (contact-identities/identity-model.md §3), through a minute-long cache.
+  const contacts = createContactServiceDeps({
+    prisma,
+    encryptionKeyRing: deps.encryptionKeyRing,
+    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
+  })
+  /** Each conversation's contact, by its first stream's identity. */
+  const conversationContacts = async (
+    actor: NonNullable<ReturnType<typeof actorFor>>,
+    rows: ConversationWithStreams[],
+  ): Promise<Map<string, ConversationContact>> => {
+    const identityIds = rows.flatMap((row) => row.streams[0]?.stream.identityId ?? [])
+    const identities = identityIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
+      where: { id: { in: identityIds } }, select: { id: true, contactId: true },
+    })
+    const contactOf = new Map(identities.map((identity) => [identity.id, identity.contactId]))
+    const labels = await loadContactLabels(contacts, actor, [...new Set(contactOf.values())])
+    return new Map(rows.map((row) => {
+      const contactId = contactOf.get(row.streams[0]?.stream.identityId ?? '')
+      return [row.id, contactId ? { id: contactId, label: labels.get(contactId) ?? '' } : null]
+    }))
   }
 
   app.get('/api/comms/conversations', async (request, reply) => {
@@ -115,9 +149,11 @@ export const registerCustomerCommsConversationRoutes = (
       select: { id: true, displayName: true },
     })
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
+    const rowContacts = await conversationContacts(actor, page)
     return createApiResponse(CommsConversationListResponseSchema.parse({
       conversations: page.map((row) =>
-        summary(row, row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null)),
+        summary(row, row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
+          rowContacts.get(row.id) ?? null)),
       ...(rows.length > 50 && page.at(-1)
         ? { nextCursor: encodeCursor(page[page.length - 1]!) } : {}),
     }))
@@ -139,9 +175,18 @@ export const registerCustomerCommsConversationRoutes = (
         }) : null,
       loadCommsMessagePage(prisma, conversation.id),
     ])
+    const contactRef = (await conversationContacts(actor, [conversation])).get(conversation.id) ?? null
+    // Opening the conversation's customer panel is one of the reads that
+    // evaluates CRM evidence and asks the judge (suggestions.md §2).
+    const contactRow = contactRef
+      ? await prisma.commsContact.findUnique({ where: { id: contactRef.id } }) : null
+    const scope = contactRow ? await resolveCommsConversationScope(prisma, actor) : null
+    if (contactRow && !contactRow.mergedIntoId) await evaluateSuggestionsForContact(contacts, actor, contactRow)
+    const contact = contactRow && scope
+      ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
-        ...summary(conversation, user?.displayName ?? null),
+        ...summary(conversation, user?.displayName ?? null, contactRef),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
         streams: conversation.streams.map(({ stream }) => ({
@@ -149,7 +194,9 @@ export const registerCustomerCommsConversationRoutes = (
           endpointId: stream.endpointId,
           subject: stream.subject,
           customerAddress: stream.customerAddress,
+          identityId: stream.identityId,
         })),
+        contact,
       },
       messages: messagePage.messages,
       ...(messagePage.nextCursor ? { nextMessagesCursor: messagePage.nextCursor } : {}),

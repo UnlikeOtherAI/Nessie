@@ -16,6 +16,8 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
+import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
+import { evaluateSuggestionsForNewIdentities, viewerOrigin } from '../services/comms/contacts/suggestions.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -37,6 +39,15 @@ export const registerCustomerCommsEndpointRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
+  // A person's sync names new contacts: their sender names are claimed with
+  // this API's embedding model and the person's origin, and their HubSpot
+  // evidence is read under the team's token (contact-identities/suggestions.md §2).
+  const contacts = createContactServiceDeps({
+    prisma,
+    encryptionKeyRing: deps.encryptionKeyRing,
+    deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
+  })
   const manageable = async (actor: Parameters<typeof visibleCommsTeamIds>[1], id: string) => {
     if (!isAdminActor(actor)) return null
     const teamIds = await visibleCommsTeamIds(prisma, actor)
@@ -205,8 +216,11 @@ export const registerCustomerCommsEndpointRoutes = (
         authorizeRead: () => authorizeCommsEndpointReader(
           prisma, endpoint.id, actor.actor.actorId,
         ),
+        contactNames: { embeddingModel: contacts.embeddingModel, origin: viewerOrigin(actor) },
       })
-      return createApiResponse(result)
+      const { createdIdentityIds, ...imported } = result
+      await evaluateSuggestionsForNewIdentities(contacts, actor.actor.actorId, createdIdentityIds)
+      return createApiResponse(imported)
     } catch (error) {
       if (error instanceof CommsMailboxSyncInProgressError) {
         return sendApiError(reply, 409, 'SYNC_IN_PROGRESS', 'A mailbox refresh is already running')
