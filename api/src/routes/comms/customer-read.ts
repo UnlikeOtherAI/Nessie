@@ -1,4 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import {
+  CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema,
+} from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
@@ -78,11 +81,11 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
         scopes.push({ teamId: authority.teamId, provider: authority.provider, status: error.code, nextCursor: null })
       }
     }
-    return createApiResponse({
+    return createApiResponse(CommsCustomerDirectoryPageSchema.parse({
       records,
       scopes,
       nextCursor: query.teamId ? scopes[0]?.nextCursor ?? null : null,
-    })
+    }))
   })
 
   app.get('/api/comms/customers/:provider/:teamId/:recordId', async (request, reply) => {
@@ -98,7 +101,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
       const provider = await providerFor(authority, actor.actor.actorId)
       const customer = await provider.get(params.recordId)
       if (!customer) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
-      return createApiResponse(customer)
+      return createApiResponse(CommsCustomerSummarySchema.parse(customer))
     } catch (error) {
       if (sendCustomerProviderError(reply, error)) return reply
       throw error
@@ -117,7 +120,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     try {
       const provider = await providerFor(authority, actor.actor.actorId)
       const customer = await provider.create({ displayName: body.displayName, email: body.email })
-      return reply.code(201).send(createApiResponse(customer))
+      return reply.code(201).send(createApiResponse(CommsCustomerSummarySchema.parse(customer)))
     } catch (error) {
       if (sendCustomerProviderError(reply, error)) return reply
       throw error

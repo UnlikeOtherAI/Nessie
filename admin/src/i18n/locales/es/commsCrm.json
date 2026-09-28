@@ -46,7 +46,10 @@
     "create": "Crear cliente",
     "created": "Cliente creado en el CRM.",
     "createFailed": "No se pudo crear el cliente.",
-    "connectionFor": "Revisa {provider} para {team}."
+    "connectionFor": "Revisa {provider} para {team}.",
+    "moreFrom": "Más clientes de {team}",
+    "more": "Cargar más clientes",
+    "loadingMore": "Cargando más clientes…"
   },
   "detail": {
     "title": "Cliente",

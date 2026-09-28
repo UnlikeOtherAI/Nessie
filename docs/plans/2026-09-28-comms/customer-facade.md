@@ -37,7 +37,12 @@ while links exist. The token itself never becomes a customer identity.
 
 `/comms/customers` lists/searches and creates customers in the selected CRM.
 When opened from a conversation, the customer chooser is limited to that
-conversation's endpoint teams. `/comms/conversations/:id/client` reuses the
+conversation's endpoint teams. The directory shows the first page across
+all entitled team scopes, then offers each scope's continuation through an
+explicit team selection; a selected team's next cursor loads further pages.
+The public customer keys, summaries, authority and link projections use the
+shared `@nessie/schemas` contracts at both API and admin boundaries.
+`/comms/conversations/:id/client` reuses the
 customer context panel to show currently entitled linked records. A manual
 link checks both conversation access and a live CRM read, and receives
 `linked` verification only. It cannot authorize automatic private replies;
