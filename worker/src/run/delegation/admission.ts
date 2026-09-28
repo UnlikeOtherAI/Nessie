@@ -90,8 +90,9 @@ export const admitDelegationRun = async (
     return true
   } catch {
     const agent = await prisma.agent.findUniqueOrThrow({ where: { id: run.agentId }, select: { organizationId: true } })
-    await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
-      organizationId: agent.organizationId, cancelledByUserId: null, runId,
+    const organizationId = agent.organizationId
+    if (organizationId) await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
+      organizationId, cancelledByUserId: null, runId,
     }))
     await prisma.run.updateMany({ where: { id: runId, status: { in: ['pending', 'running'] } }, data: {
       status: 'cancelled', cancelRequestedAt: new Date(), finishedAt: new Date(),
