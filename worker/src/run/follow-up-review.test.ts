@@ -380,7 +380,8 @@ test('a tool\u2019s pictures are not the request, and with no request left the f
 
 test('completion review requests JSON mode and knows the platform delivers the answer', async () => {
   const result = await reviewFollowUp(async (messages, _tools, options) => {
-    assert.deepEqual(options, { responseFormat: { type: 'json_object' } })
+    assert.deepEqual(options?.responseFormat, { type: 'json_object' })
+    assert.equal(options?.utilityPurpose, 'follow_up_review')
     assert.match(messages[0]?.content ?? '', /automatically publishes an accepted final answer/)
     assert.match(messages[0]?.content ?? '', /requires no send_message tool/)
     return response('{"needsFollowUp":false,"reason":"The reply is ready for automatic delivery."}')
