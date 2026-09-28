@@ -75,9 +75,9 @@ in a day, and a person is told.
 If Facebook stops accepting Nessie's access — somebody changed their Facebook
 password, left the Page, or removed the app — the channel says **Needs
 reconnecting**, its managers get an alert, and no message arrives until
-somebody presses **Reconnect** and signs in again. Messages sent to the Page
-in between are not delivered later; use **Import recent conversations** after
-reconnecting to see them.
+somebody presses **Reconnect** and signs in again. Messages customers send in
+between do not come into Nessie afterwards: answer those in Meta Business
+Suite.
 
 **Disconnect channel** stops receiving and sending. Conversations already in
 the Inbox stay.

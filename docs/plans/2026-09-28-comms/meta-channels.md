@@ -422,7 +422,13 @@ stream's, the same order `settleCommsReply` takes:
   `importedAt` is set, a new conversation is `resolved`, nothing is reopened
   and nothing is woken.
 - **An echo** whose `mid` or `metadata` matches an outbound message settles
-  it as `sent` through `settleCommsReply`. An echo that matches nothing is a
+  it as `sent` through `settleCommsReply`. Instagram echoes carry no
+  `metadata`, so an Instagram echo that arrives before Meta's answer to the
+  send is matched to the stream's single in-flight or uncertain send when its
+  text is exactly the text Nessie sent. That is an identity check on Nessie's
+  own payload, not a reading of anyone's meaning; the stream claim allows only
+  one such send at a time, and the success settlement removes a duplicate
+  "sent outside Nessie" row carrying the same Meta id. An echo that matches nothing is a
   message sent outside Nessie: an outbound row, `deliveryState: 'sent'`,
   `authorLabel` the endpoint's label, no author; the send fence advances, and
   no reply obligation is cleared by it.
@@ -438,7 +444,11 @@ customer".
 **Recent conversations** (`comms.meta.history`): claims the endpoint's
 existing sync lease, reads the 20 most recent conversations with 20 messages
 each, keeps only messages older than the endpoint's `createdAt` — the webhook
-owns everything after — and imports them in `history` mode. It ends with
+owns everything after — and imports them in `history` mode. A message imported
+as history is inert, so a later cutoff would let a live message that raced the
+import land with no reply obligation and wake nobody. The cost is stated to
+people: a channel that was disconnected does not bring in what arrived while
+it was, and the guide says to answer those in Meta Business Suite. It ends with
 `lastSyncedAt` now and `syncHealthCode = 'healthy'`.
 `POST /api/comms/endpoints/:id/sync` queues it for a Meta endpoint and answers
 `{ queued: true }`; for email it behaves as it does today.
@@ -523,11 +533,17 @@ It throws `CommsMetaReplyError` with a `code` and an HTTP status:
 | `PROVIDER_REJECTED` | 422 | any other definite refusal, including Meta's own window refusal |
 | `DELIVERY_UNKNOWN` | 409 | an uncertain outcome |
 
-In order: validate length and window; `claimCommsReply`; re-read the endpoint,
-connection, stream claim, fence, window and `authorize()` and, in one
-transaction under the endpoint and stream locks, set
-`deliveryState = 'dispatching'` and `dispatchedAt`; call `sendText`; settle
-with `settleCommsReply`. A definite refusal settles `failed` with
+In order: validate length and window; `claimCommsReply`; `authorize()`; open
+the Page token; then, in one transaction under the endpoint and stream locks
+and the conversation row, re-read the endpoint, connection, stream claim,
+fence, author and window, and set `deliveryState = 'dispatching'` and
+`dispatchedAt`; call `sendText`; settle with `settleCommsReply`. A repeated
+send key never sends again: a changed request is `SEND_KEY_REUSED`, and an
+in-flight or uncertain one reports its state. `completeCommsMetaConnect`
+claims its session inside the writing transaction, so a refusal — including
+the database's single-owner refusal — leaves the session ready to retry with
+another selection. Every writer of one Page connection (health, disconnect,
+reconnect) takes one per-connection advisory lock, after the endpoint's. A definite refusal settles `failed` with
 `deliveryErrorCode`; an uncertain one settles `delivery_unknown` and keeps the
 stream claim.
 
