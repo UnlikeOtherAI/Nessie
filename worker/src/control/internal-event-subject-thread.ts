@@ -1,0 +1,65 @@
+import { Prisma } from '@prisma/client'
+import { CONVERSATION_TITLE_MAX_CHARS, type InternalEventName } from '@nessie/schemas'
+
+/**
+ * One thread per (trigger, subject) for a `per_subject` internal event whose
+ * source keeps no mapping of its own (docs/standards/internal-events.md →
+ * "Threads"): a conversation with the trigger's agent in its target channel,
+ * opened by nobody, with metadata `{ internalEvent: { triggerId, event,
+ * subjectKey } }`, over `agent_trigger_subject_threads`.
+ *
+ * Taken under a lock of its own (trigger, subject), after the source's locks
+ * and before the thread's run slot: two fires for one new subject never both
+ * create a thread, and neither can hit the mapping's primary key inside the
+ * source's transaction — which would abort it, fact and all.
+ */
+
+const clip = (title: string): string => {
+  const trimmed = title.trim().replace(/\s+/g, ' ')
+  return trimmed.length <= CONVERSATION_TITLE_MAX_CHARS ? trimmed : `${trimmed.slice(0, CONVERSATION_TITLE_MAX_CHARS - 1)}…`
+}
+
+export const ensureSubjectThread = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    triggerId: string
+    event: InternalEventName
+    subjectKey: string
+    agentId: string
+    channelId: string
+    title: string
+  },
+): Promise<{ id: string; reused: boolean }> => {
+  await tx.$executeRaw(
+    Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`ie-subject:${input.triggerId}:${input.subjectKey}`}, 0))`,
+  )
+  const title = clip(input.title) || clip(input.subjectKey)
+  const mapped = await tx.agentTriggerSubjectThread.findUnique({
+    where: { triggerId_subjectKey: { triggerId: input.triggerId, subjectKey: input.subjectKey } },
+    select: { thread: { select: { id: true, agentId: true, channelId: true, title: true } } },
+  })
+  // Still the agent's conversation in the trigger's channel: the subject's thread.
+  if (mapped && mapped.thread.channelId === input.channelId && mapped.thread.agentId === input.agentId) {
+    if (mapped.thread.title !== title) {
+      await tx.thread.update({ where: { id: mapped.thread.id }, data: { title } })
+    }
+    return { id: mapped.thread.id, reused: true }
+  }
+  const thread = await tx.thread.create({
+    data: {
+      agentId: input.agentId,
+      channelId: input.channelId,
+      startedByUserId: null,
+      title,
+      metadata: { internalEvent: { triggerId: input.triggerId, event: input.event, subjectKey: input.subjectKey } },
+    },
+    select: { id: true },
+  })
+  // The channel moved (an edit) or the agent changed: the subject starts again here.
+  await tx.agentTriggerSubjectThread.upsert({
+    where: { triggerId_subjectKey: { triggerId: input.triggerId, subjectKey: input.subjectKey } },
+    create: { triggerId: input.triggerId, subjectKey: input.subjectKey, threadId: thread.id },
+    update: { threadId: thread.id },
+  })
+  return { id: thread.id, reused: false }
+}

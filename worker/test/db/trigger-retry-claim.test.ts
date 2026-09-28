@@ -469,3 +469,55 @@ runDatabaseTest('delivery-owned cadence settlement preserves classified trigger 
     await prisma.$disconnect()
   }
 })
+
+// An internal event's delivery is written in its source's transaction and never
+// left failed (docs/standards/internal-events.md → "The fire path"): a fire
+// that throws rolls back with the fact, and the source retries. So a failed
+// `internal_event` row — which nothing writes — is never re-attempted: routed
+// to `queueTriggerRun` it would wake the agent in a fixed thread with a
+// generic kickoff, outside the event's recheck and confinement.
+runDatabaseTest('an internal event delivery is never re-attempted by the retry poller', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedFailedDeliveries(prisma, 0)
+  try {
+    const thread = await prisma.thread.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { id: true } })
+    const agent = await prisma.agentBinding.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { agentId: true } })
+    const trigger = await prisma.agentTrigger.create({
+      data: {
+        agentId: agent.agentId,
+        config: { event: 'finance.research_requested', instructions: { general: 'Research it.' } },
+        eventName: 'finance.research_requested',
+        scopeKind: 'organization',
+        scopeRef: seed.organizationId,
+        targetChannelId: seed.channelId,
+        targetThreadId: thread.id,
+        type: 'event',
+      },
+    })
+    const delivery = await prisma.agentTriggerDelivery.create({
+      data: {
+        dedupeKey: `ie:finance.research_requested:${randomUUID()}`,
+        nextRetryAt: new Date(Date.now() - 60_000),
+        payload: { event: 'finance.research_requested', subjectKey: null, summary: {}, outcome: 'started' },
+        retryCount: 1,
+        source: 'internal_event',
+        status: 'failed',
+        triggerId: trigger.id,
+      },
+    })
+
+    await retryFailedTriggerDeliveries(prisma, reattemptTriggerDelivery, { limit: 10 })
+
+    const settled = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { id: delivery.id },
+      select: { nextRetryAt: true, retryCount: true, status: true },
+    })
+    assert.deepEqual(settled, { nextRetryAt: null, retryCount: 1, status: 'failed' })
+    assert.equal(await prisma.run.count({ where: { triggerId: trigger.id } }), 0, 'nothing woke')
+    assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 0, 'no kickoff was written')
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
