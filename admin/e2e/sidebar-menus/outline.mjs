@@ -243,5 +243,6 @@ export const compareGeometry = (before, after) => align(before.items, after.item
     height: [was.box.height, is.box.height],
     labelX: [was.box.labelX, is.box.labelX],
     shown: [was.box.shown, is.box.shown],
+    top: [was.box.y, is.box.y],
     radius: [was.box.radius, is.box.radius],
   }))
