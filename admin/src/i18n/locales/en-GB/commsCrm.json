@@ -9,7 +9,7 @@
     "uoaRequired": "Connect this organisation and team through UOA before selecting DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "Use your own UOA sign-in to access this team's DeepCRM records.",
+    "deepCrmDescription": "DeepCRM is a separate service. Your instance operator must install and configure its HTTPS connection. Then use your own UOA sign-in to access this team's records.",
     "objectType": "Customer object type",
     "displayNameAttribute": "Display name attribute",
     "emailAttribute": "Email attribute (optional)",
