@@ -17,7 +17,8 @@ export const createAgentSpecialistsApi = (client: ApiClient) => ({
     `/api/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`,
     body, undefined, AgentSpecialistGraphSchema,
   ),
-  remove: async (agentId: string, specialistId: string): Promise<AgentSpecialistGraph> => AgentSpecialistGraphSchema.parse(
-    await client.delete(`/api/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`),
-  ),
+  remove: async (agentId: string, specialistId: string): Promise<AgentSpecialistGraph> =>
+    AgentSpecialistGraphSchema.parse(
+      await client.delete(`/api/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`),
+    ),
 })

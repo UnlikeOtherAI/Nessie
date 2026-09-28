@@ -45,6 +45,7 @@ import {
   assertAgentFieldAuthority,
   assertAgentModelSelection,
   bindAgentToChannel,
+  canReadTemporaryDelegationRun,
   generateAgentAvatar,
   generateAvatarForNewAgent,
   ledgerAgentModelCatalogRequestHeaders,
@@ -1124,7 +1125,8 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
     const { agentId, runId } = request.params as { agentId: string; runId: string }
     const visibility = createAgentVisibilityScope(actorContext)
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
+    if (!(await isAgentAccessibleToActor(actorContext, agentId))
+      && !(await canReadTemporaryDelegationRun(prisma, actorContext, agentId, runId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }

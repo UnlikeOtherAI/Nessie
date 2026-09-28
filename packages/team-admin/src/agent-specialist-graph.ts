@@ -97,7 +97,11 @@ export const loadAgentSpecialistGraph = async (
       ...snapshot, nodes: snapshot.nodes.map(({ status: _status, ...node }) => node),
     })).digest('hex')
     const saved = await prisma.agentSpecialistGraphRevision.upsert({
-      where: { organizationId_rootAgentId_contentHash: { organizationId: viewer.actor.organizationId, rootAgentId, contentHash } },
+      where: {
+        organizationId_rootAgentId_contentHash: {
+          organizationId: viewer.actor.organizationId, rootAgentId, contentHash,
+        },
+      },
       create: { organizationId: viewer.actor.organizationId, rootAgentId, contentHash, snapshot },
       update: {},
     })
@@ -107,7 +111,8 @@ export const loadAgentSpecialistGraph = async (
     where: { AND: [viewer.where], id: { in: snapshot.nodes.map((node) => node.agentId) } },
   })
   const current = new Map(currentAgents.map((agent) => [agent.id, agent]))
-  const editable = new Map(await Promise.all(currentAgents.map(async (agent) => [agent.id, await viewer.canEdit(agent)] as const)))
+  const editable = new Map(await Promise.all(currentAgents.map(async (agent) =>
+    [agent.id, await viewer.canEdit(agent)] as const)))
   const graph: AgentSpecialistGraph = {
     ...snapshot, revision, canEdit: await viewer.canEdit(root),
     nodes: snapshot.nodes.filter((node) => current.has(node.agentId)).map((node) => ({
@@ -133,7 +138,10 @@ export const listAgentSpecialistCandidates = async (
   const viewer = await resolveSpecialistViewer(prisma, context)
   const root = await requireSpecialistAgent(prisma, viewer, rootAgentId)
   if (!await viewer.canEdit(root)) throw new AgentSpecialistError('SPECIALIST_EDIT_DENIED', 'You cannot edit this agent’s team.')
-  const agents = await prisma.agent.findMany({ where: { AND: [viewer.where], id: { not: rootAgentId } }, orderBy: { name: 'asc' } })
-  const nodes = await Promise.all(agents.map(async (agent) => await viewer.canEdit(agent) ? projectSpecialistNode(agent, true) : null))
+  const agents = await prisma.agent.findMany({
+    where: { AND: [viewer.where], id: { not: rootAgentId } }, orderBy: { name: 'asc' },
+  })
+  const nodes = await Promise.all(agents.map(async (agent) =>
+    await viewer.canEdit(agent) ? projectSpecialistNode(agent, true) : null))
   return { agents: nodes.filter((node): node is AgentSpecialistNode => node !== null) }
 }
