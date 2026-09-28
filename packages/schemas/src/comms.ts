@@ -16,6 +16,22 @@ export const COMMS_SYNC_INCREMENTAL_TOPIC = 'comms.sync.incremental'
 export const COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC = 'comms.sync.incremental-sweep'
 export const COMMS_SUBSCRIPTIONS_RENEW_TOPIC = 'comms.subscriptions.renew'
 export const COMMS_WEBHOOK_PROCESS_TOPIC = 'comms.webhook.process'
+export const COMMS_ENDPOINT_SWEEP_TOPIC = 'comms.endpoint.sweep'
+export const COMMS_ENDPOINT_SYNC_TOPIC = 'comms.endpoint.sync'
+
+/** One bounded page of explicitly enrolled shared endpoints. */
+export const CommsEndpointSweepJobPayloadSchema = z.object({
+  bucket: z.number().int().nonnegative(),
+  afterId: z.string().uuid().optional(),
+  limit: z.number().int().positive().max(100).optional(),
+})
+export type CommsEndpointSweepJobPayload = z.infer<typeof CommsEndpointSweepJobPayloadSchema>
+
+/** One receive-only refresh; the worker rechecks the named monitor on every attempt. */
+export const CommsEndpointSyncJobPayloadSchema = z.object({
+  endpointId: z.string().uuid(),
+})
+export type CommsEndpointSyncJobPayload = z.infer<typeof CommsEndpointSyncJobPayloadSchema>
 
 export const CommsProviderSchema = z.enum(['slack', 'google', 'microsoft'])
 export type CommsProvider = z.infer<typeof CommsProviderSchema>

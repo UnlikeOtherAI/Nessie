@@ -15,6 +15,17 @@ holds a credential and an audit trail, imports no ordinary connected-account mes
 and makes account, thread, conversation, and draft responses private and
 non-cacheable. An explicitly enrolled shared mailbox is the one exception:
 Clients stores a bounded, access-controlled operational history for its team.
+After a team administrator enrolls the mailbox, the named manager monitor's
+current team access is checked on each automatic receive-only refresh. The
+Clients Channels account card shows whether the mailbox or monitor needs
+reconnection; its mailbox settings link opens the existing shared-account
+controls. The queue checks enrolled mail about once a minute. A manager can
+also refresh immediately using their own mailbox access; that action does not
+clear a separate warning about the configured automatic monitor. This receive
+path does not activate Clients sending.
+When a large mailbox needs several provider pages, the account shows
+**Catching up** until the receive cycle finishes; the last completed refresh
+time does not advance on a partial page.
 Personal mailboxes are never enrolled. Disconnecting an ordinary connected
 account leaves no copied correspondence behind. Google and
 Microsoft accounts share Connected accounts’ Mail and calendar tab but are

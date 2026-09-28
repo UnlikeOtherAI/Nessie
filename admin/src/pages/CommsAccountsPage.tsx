@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useCommsEndpoints, useSyncCommsEndpoint } from '../facades/comms/hooks'
+import { useCommsEndpoints } from '../facades/comms/hooks'
 import {
   useCommsGrants,
   useCommsGrantCandidates,
@@ -13,6 +13,7 @@ import {
 } from '../facades/comms/management'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { draftKey, useDraft } from '../navigation/useDraft'
+import { EndpointHealthLabel, EndpointSyncHealth } from './comms/EndpointSyncHealth'
 
 const AccountList = ({ selectedId }: { selectedId?: string }) => {
   const { t } = useTranslation('comms')
@@ -47,6 +48,7 @@ const AccountList = ({ selectedId }: { selectedId?: string }) => {
                 <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{endpoint.label}</div>
                 <div className="truncate text-xs text-[color:var(--tx3)]">{endpoint.address}</div>
                 <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</div>
+                <EndpointHealthLabel endpoint={endpoint} />
               </Link>
             ))}
             {(endpoints.data?.availableMailboxes ?? []).length > 0 ? (
@@ -217,7 +219,6 @@ const ActivationForm = ({ endpointId }: { endpointId: string }) => {
 const AccountDetail = ({ id }: { id: string }) => {
   const { t } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
-  const sync = useSyncCommsEndpoint()
   const endpoint = endpoints.data?.endpoints.find((item) => item.id === id)
   if (endpoints.isLoading) return <p className="p-4 text-sm text-[color:var(--tx3)]">{t('accounts.loading')}</p>
   if (endpoints.isError || !endpoint) return <p className="p-4 text-sm text-[color:var(--danger-text)]">{t('accounts.error')}</p>
@@ -230,12 +231,7 @@ const AccountDetail = ({ id }: { id: string }) => {
         </div>
         <span className="text-sm text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</span>
       </div>
-      {endpoint.canSync ? (
-        <button className="admin-button admin-button-secondary admin-button-compact mt-4" disabled={sync.isPending} onClick={() => sync.mutate(id)} type="button">
-          {sync.isPending ? t('sync.running') : t('sync.action')}
-        </button>
-      ) : null}
-      {sync.isError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
+      <EndpointSyncHealth endpoint={endpoint} />
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}
       {endpoint.canManage ? <AccountGrants endpointId={id} /> : null}
       {endpoint.status === 'read_only' && endpoint.canManage ? <ActivationForm endpointId={id} /> : null}
