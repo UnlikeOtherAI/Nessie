@@ -61,3 +61,30 @@ test('per-event preferences are enabled by default and suppress only their own e
     true,
   )
 })
+
+test('Clients attention pushes have their own switch, on when absent', () => {
+  const now = new Date('2026-06-07T12:00:00.000Z')
+  assert.equal(shouldSuppressPushForPreferences({}, now, 'clientsAttention'), false)
+  assert.equal(
+    shouldSuppressPushForPreferences({ pushClientsAttention: false }, now, 'clientsAttention'),
+    true,
+  )
+  // No other switch silences it, and it silences nothing else.
+  assert.equal(shouldSuppressPushForPreferences({
+    pushAssignedWork: false,
+    pushBudgetAlerts: false,
+    pushMentions: false,
+    pushMessages: false,
+    pushTriggerHealth: false,
+  }, now, 'clientsAttention'), false)
+  assert.equal(
+    shouldSuppressPushForPreferences({ pushClientsAttention: false }, now, 'triggerHealth'),
+    false,
+  )
+  // The global switches still win.
+  assert.equal(shouldSuppressPushForPreferences({ pushEnabled: false }, now, 'clientsAttention'), true)
+  assert.equal(
+    shouldSuppressPushForPreferences({ focusModeEnabled: true }, now, 'clientsAttention'),
+    true,
+  )
+})

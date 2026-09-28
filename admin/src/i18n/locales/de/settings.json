@@ -77,6 +77,8 @@
     "budgetAlertsDescription": "Operative Budgetwarnungen und Sperren für Organisationsinhaber.",
     "scheduledFailures": "Fehler geplanter Aufgaben",
     "scheduledFailuresDescription": "Eine geplante Aufgabe wurde angehalten und benötigt Aufmerksamkeit.",
+    "clientsAttention": "Klienten, die Aufmerksamkeit brauchen",
+    "clientsAttentionDescription": "Ein Kanal in Klienten muss neu verbunden werden, ein Agent braucht Hilfe bei einer Kundenanfrage oder automatische Antworten sind pausiert.",
     "assignedWork": "Zugewiesene Arbeit",
     "assignedWorkDescription": "Projektarbeit, die dir von einer anderen Person zugewiesen wurde.",
     "publishedKnowledge": "Veröffentlichtes Wissen",
