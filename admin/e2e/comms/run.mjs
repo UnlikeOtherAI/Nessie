@@ -190,6 +190,7 @@ const run = async () => {
     await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
     assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
     await shot(page, 'crm-settings-deepcrm-unknown-object')
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
     fixture.setCrmSaveRefusal(null)
     await objectType.fill('person')
     await page.getByRole('button', { name: 'Save CRM choice' }).click()
