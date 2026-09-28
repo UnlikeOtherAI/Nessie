@@ -109,7 +109,8 @@
     "more": "Weitere Unterhaltungen",
     "unknownCustomer": "Unbekannter Kunde",
     "accountUnavailable": "Konto nicht verfügbar",
-    "selectConversation": "Konversation auswählen"
+    "selectConversation": "Konversation auswählen",
+    "resize": "Breite der Unterhaltungsliste ändern"
   },
   "reader": {
     "title": "Konversation",
@@ -157,7 +158,8 @@
     "more": "Weitere Aktionen",
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert",
-    "assigneeButton": "Zuständig: {{name}}"
+    "assigneeButton": "Zuständig: {{name}}",
+    "resizeCustomerDetails": "Breite der Kundendetails ändern"
   },
   "messages": {
     "inbound": "Kunde",

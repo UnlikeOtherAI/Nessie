@@ -13,6 +13,7 @@ import { ChannelsPage } from './pages/ChannelsPage'
 import { ExternalAuthCompletionPage } from './pages/ExternalAuthCompletionPage'
 import { LoginRoute } from './pages/LoginRoute'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
   AgentDetailPage,
   AgentMailboxPage,
@@ -91,9 +92,10 @@ import {
   YourComputersPage,
 } from './router-lazy-pages'
 
-// Every route below is imported eagerly except the seven eager names above:
+// Every route below is imported eagerly except the eight eager names above:
 // the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`,
-// `ExternalAuthCompletionPage`), the catch-all, and `ChannelsPage` — the
+// `ExternalAuthCompletionPage`), the catch-all, the error screen
+// (`RouteErrorPage`), and `ChannelsPage` — the
 // first screen almost every session lands on. Everything else is behind
 // `React.lazy` in `router-lazy-pages.ts`, so the entry chunk stops shipping
 // the workflow designer, the agent designer, every settings tab and every
@@ -146,6 +148,8 @@ const ContextualListRoute = ({ to }: { to: string }) => {
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    // Eager, like the shell roots: it explains a lazy screen that failed to load.
+    errorElement: <RouteErrorPage />,
     children: [
   {
     path: '/',

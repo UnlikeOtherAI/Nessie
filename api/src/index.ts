@@ -9,6 +9,7 @@ import websocket from '@fastify/websocket'
 import Fastify from 'fastify'
 import {
   createFileService,
+  createDeepCrmMcpIdentityServiceFromEnv,
   createDeepSignalMcpIdentityServiceFromEnv,
   createLedgerDecisionClient,
   createLedgerIdentityServiceFromEnv,
@@ -306,6 +307,7 @@ export const buildApp = async (
   const deepSignalMcpIdentity =
     createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
+  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
 
   // Wire the Individual Communications Connector adapters into the shared
   // registry so the OAuth callback (`connect`) and disconnect paths resolve.
@@ -340,6 +342,7 @@ export const buildApp = async (
     thoughtService,
     ledgerIdentity,
     deepSignalMcpIdentity,
+    deepCrmMcpIdentity,
     fileService,
     mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
       refPrefix: 'secret_mcp_',

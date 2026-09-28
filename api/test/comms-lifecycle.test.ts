@@ -100,11 +100,12 @@ databaseTest('the lifecycle row follows the visible CRM authorities and caches p
       },
     } as unknown as CustomerProvider
     const read = createCommsLifecycleReader({
-      prisma, secretResolver: { resolve: async () => null }, deepCrmMcpUrl: 'https://crm.example.test/mcp',
+      prisma, secretResolver: { resolve: async () => null },
+      deepCrm: { mcpUrl: 'https://crm.example.test/mcp', identity: null },
       resolveProvider: async () => fakeProvider, now: () => clock,
     })
     const meActor = overviewActor(org.id, me.id)
-    assert.deepEqual(await read(meActor), { state: 'not_configured' })
+    assert.deepEqual(await read(meActor, 'request-1'), { state: 'not_configured' })
     await prisma.commsCrmAuthority.create({ data: {
       organizationId: org.id, teamId: teamA.id, provider: 'hubspot', connectionRef: 'opaque',
     } })
@@ -112,14 +113,14 @@ databaseTest('the lifecycle row follows the visible CRM authorities and caches p
       state: 'ready', teamId: teamA.id, provider: 'hubspot',
       stages: [{ key: 'lead', label: 'Lead', count: 2 }], total: 2,
     }
-    assert.deepEqual(await read(meActor), ready)
-    assert.deepEqual(await read(meActor), ready)
+    assert.deepEqual(await read(meActor, 'request-1'), ready)
+    assert.deepEqual(await read(meActor, 'request-1'), ready)
     assert.equal(lookups, 1, 'a second read within a minute is the cached answer')
-    await read(overviewActor(org.id, mate.id))
+    await read(overviewActor(org.id, mate.id), 'request-2')
     assert.equal(lookups, 2, 'another person never receives the first person\'s answer')
     clock += 61_000
     failing = true
-    assert.deepEqual(await read(meActor), { state: 'unavailable', provider: 'hubspot' })
+    assert.deepEqual(await read(meActor, 'request-1'), { state: 'unavailable', provider: 'hubspot' })
     assert.equal(lookups, 3, 'an expired answer is asked again')
     const second = await prisma.team.create({ data: { projectId: teamA.projectId, name: 'Second' } })
     await prisma.teamMember.create({ data: { teamId: second.id, userId: me.id } })
@@ -127,8 +128,8 @@ databaseTest('the lifecycle row follows the visible CRM authorities and caches p
       organizationId: org.id, teamId: second.id, provider: 'hubspot', connectionRef: 'opaque-2',
     } })
     failing = false
-    assert.deepEqual(await read(meActor), { state: 'needs_team' })
-    assert.deepEqual(await read(meActor, teamA.id), ready)
+    assert.deepEqual(await read(meActor, 'request-1'), { state: 'needs_team' })
+    assert.deepEqual(await read(meActor, 'request-3', teamA.id), ready)
   } finally {
     await fixture.cleanup()
     await prisma.$disconnect()

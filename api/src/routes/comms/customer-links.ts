@@ -10,10 +10,10 @@ import { loadCommsConversationAccess } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { withCustomerAuthorityLock } from '../../services/comms/customer-authority-lock.js'
 import { CustomerProviderError } from '../../services/comms/customer-provider.js'
-import { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
+import { customerViewer, resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
-import { sendCustomerProviderError } from './customer-read.js'
+import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const Params = z.object({ id: z.string().uuid() })
 const LinkBody = z.object({
@@ -45,9 +45,8 @@ export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: Rout
       }
       try {
         const provider = await resolveCustomerProvider({
-          prisma: deps.prisma, authority,
-          userId: actor.actor.actorId, secretResolver,
-          deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+          authority, viewer: customerViewer(actor, request.id), secretResolver,
+          deepCrm: deepCrmConnectionFor(deps),
         })
         const customer = await provider.get(link.providerRecordId)
         results.push(customer
@@ -84,9 +83,8 @@ export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: Rout
     }
     try {
       const provider = await resolveCustomerProvider({
-        prisma: deps.prisma, authority,
-        userId: actor.actor.actorId, secretResolver,
-        deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+        authority, viewer: customerViewer(actor, request.id), secretResolver,
+        deepCrm: deepCrmConnectionFor(deps),
       })
       const customer = await provider.get(body.key.recordId)
       if (!customer) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
