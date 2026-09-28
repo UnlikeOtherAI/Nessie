@@ -6,7 +6,7 @@
     "subtitle": "Wählen Sie ein CRM pro Team und verbinden Sie bei Bedarf Ihr Konto.",
     "team": "Team",
     "adminRequired": "Ein Teaminhaber oder Administrator muss das CRM auswählen.",
-    "uoaRequired": "Dieses Team benötigt vor der CRM-Einrichtung eine UOA-Teamzuordnung.",
+    "uoaRequired": "Verbinden Sie diese Organisation und das Team über UOA, bevor Sie DeepCRM auswählen.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Greifen Sie mit Ihrer UOA-Anmeldung auf die DeepCRM-Datensätze dieses Teams zu.",
@@ -30,14 +30,12 @@
   },
   "customers": {
     "title": "Kunden",
-    "subtitle": "Datensätze im ausgewählten CRM Ihres Teams suchen und verknüpfen.",
     "team": "Team",
     "allTeams": "Alle zugänglichen Teams",
     "search": "Kunden suchen",
     "setup": "CRM einrichten",
     "noAuthority": "Noch kein Team hat ein CRM ausgewählt.",
     "loadFailed": "Kunden konnten nicht geladen werden.",
-    "connectionNeeded": "Einige Kundenbereiche benötigen eine Verbindung oder sind nicht verfügbar.",
     "empty": "Keine Kunden gefunden.",
     "link": "Mit Unterhaltung verknüpfen",
     "linked": "Kunde mit Unterhaltung verknüpft.",
@@ -47,7 +45,8 @@
     "email": "E-Mail (optional)",
     "create": "Kunden erstellen",
     "created": "Kunde im CRM erstellt.",
-    "createFailed": "Kunde konnte nicht erstellt werden."
+    "createFailed": "Kunde konnte nicht erstellt werden.",
+    "connectionFor": "Prüfen Sie {provider} für {team}."
   },
   "detail": {
     "title": "Kunde",
@@ -56,15 +55,14 @@
     "noCompany": "Kein Unternehmen im Datensatz",
     "lifecycle": "Lebenszyklus",
     "owner": "Zuständig",
-    "provider": "CRM",
-    "fetchedAt": "Abgerufen"
+    "provider": "CRM"
   },
   "context": {
-    "title": "Kundenkontext",
+    "title": "Kunde",
     "link": "Kunden verknüpfen",
     "find": "Kunden suchen",
     "unavailable": "Kundenkontext ist nicht verfügbar.",
-    "restricted": "Ein verknüpfter Kunde ist für Ihr Konto nicht verfügbar.",
+    "restricted": "Ein verknüpfter Kunde ist nicht verfügbar.",
     "empty": "Mit dieser Unterhaltung ist kein Kunde verknüpft."
   }
 }

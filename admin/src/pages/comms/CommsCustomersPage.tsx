@@ -26,6 +26,7 @@ export const CommsCustomersPage = () => {
   const link = useLinkCustomer(conversationId ?? '')
   const configuredTeams = authorities.data?.teams.filter((team) =>
     authorities.data?.authorities.some((authority) => authority.teamId === team.id)) ?? []
+  const canLink = Boolean(conversationId && authorities.data?.canLink)
 
   const linkRecord = async (key: CustomerKey) => {
     if (!conversationId) return
@@ -54,7 +55,7 @@ export const CommsCustomersPage = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={t('customers.title')} subtitle={t('customers.subtitle')} />
+      <ScreenHeader title={t('customers.title')} />
       <PageBody>
         <div className="mx-auto grid max-w-3xl gap-5">
           <QueryState query={authorities} loadingLabel={t('loading')} errorLabel={t('customers.loadFailed')}>
@@ -77,26 +78,30 @@ export const CommsCustomersPage = () => {
             </label>
             <QueryState query={customerPage} loadingLabel={t('loading')} errorLabel={t('customers.loadFailed')}>
               {() => <div className="grid gap-2">
-                {customerPage.data?.scopes.some((scope) => scope.status !== 'ready') ?
-                  <p role="status" className="text-sm text-[var(--tx2)]">
-                    {t('customers.connectionNeeded')} <Link to="/comms/crm-settings">{t('customers.setup')}</Link>
-                  </p> : null}
+                {customerPage.data?.scopes.filter((scope) => scope.status !== 'ready')
+                  .map((scope) => <p role="status" className="text-sm text-[var(--tx2)]" key={scope.teamId}>
+                    {t('customers.connectionFor', {
+                      team: authorities.data?.teams.find((team) => team.id === scope.teamId)?.name ?? scope.teamId,
+                      provider: scope.provider === 'deepcrm' ? 'DeepCRM' : 'HubSpot',
+                    })}{' '}
+                    <Link to="/comms/crm-settings">{t('customers.setup')}</Link>
+                  </p>)}
                 {customerPage.data?.records.length ? customerPage.data.records.map((customer) => <div
                   className="admin-card flex items-center justify-between gap-3 p-3"
                   key={`${customer.key.provider}:${customer.key.teamId}:${customer.key.recordId}`}
                 >
                   <div className="min-w-0">
-                    <Link className="font-medium text-[var(--tx)]" to={`/comms/customers/${customer.key.provider}/${encodeURIComponent(customer.key.teamId)}/${encodeURIComponent(customer.key.recordId)}`}>
+                    <Link className="font-medium text-[var(--tx)]" to={`/comms/customers/${customer.key.provider}/${encodeURIComponent(customer.key.teamId)}/${encodeURIComponent(customer.key.recordId)}${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`}>
                       {customer.displayName}
                     </Link>
                     {customer.companyLabel ? <p className="text-sm text-[var(--tx2)]">{customer.companyLabel}</p> : null}
                   </div>
-                  {conversationId ? <button className="admin-btn-secondary" disabled={link.isPending}
+                  {canLink ? <button className="admin-btn-secondary" disabled={link.isPending}
                     onClick={() => void linkRecord(customer.key)} type="button">{t('customers.link')}</button> : null}
                 </div>) : <EmptyState>{t('customers.empty')}</EmptyState>}
               </div>}
             </QueryState>
-            {teamId ? <div className="admin-card grid gap-3 p-4">
+            {teamId && (!conversationId || canLink) ? <div className="admin-card grid gap-3 p-4">
               <h2 className="font-semibold text-[var(--tx)]">{t('customers.createTitle')}</h2>
               <input aria-label={t('customers.name')} className="admin-input" onChange={(event) => setName(event.target.value)}
                 placeholder={t('customers.name')} value={name} />

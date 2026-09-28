@@ -82,6 +82,7 @@ export const registerCommsCustomerAuthorityRoutes = (
     })
     return createApiResponse({
       catalogEntryId: DEEPCRM_CATALOG_ID,
+      ...(access ? { canLink: access.permissions.canAssign } : {}),
       teams: teams.map((team) => ({
         id: team.id,
         name: team.name,
