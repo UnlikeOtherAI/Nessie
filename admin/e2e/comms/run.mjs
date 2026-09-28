@@ -54,6 +54,8 @@ const run = async () => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
     })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+    // A wide layout pins the Clients menu, so its root forwards to the Inbox.
+    await page.waitForURL((url) => url.pathname === '/comms/inbox')
     try {
       await page.getByText('Casey Morgan').first().waitFor()
     } catch (error) {
@@ -94,6 +96,18 @@ const run = async () => {
     await page.getByRole('heading', { name: 'Customers' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await shot(page, 'customers-desktop')
+    const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
+    await desktopMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await page.waitForURL((url) => url.pathname === '/comms/inbox')
+    await page.getByText('Select a conversation').waitFor()
+    await desktopMenu.locator('a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
+    await desktopMenu.locator('a.active-parent[href="/comms/inbox"]').waitFor()
+    assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
+      'Customers stayed current after Inbox')
+    // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
+    await page.mouse.move(900, 600)
+    await page.waitForTimeout(250)
+    await shot(page, 'inbox-from-menu-desktop')
     await page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
     await page.getByRole('button', { name: 'Add mailbox' }).click()
@@ -138,6 +152,37 @@ const run = async () => {
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
+    // Choosing DeepCRM used to post empty mapping keys, and every refusal
+    // surfaced only as the generic "Something went wrong" toast.
+    await page.getByRole('radio', { name: 'DeepCRM' }).check()
+    const objectType = page.getByRole('textbox', { name: 'Customer object type' })
+    const displayName = page.getByRole('textbox', { name: 'Display name attribute' })
+    assert(await objectType.inputValue() === 'person', 'DeepCRM object type is not prefilled from the standard template')
+    assert(await displayName.inputValue() === 'name', 'DeepCRM display name attribute is not prefilled')
+    const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
+      && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
+    fixture.setCrmSaveRefusal({ status: 503, code: 'CRM_CONNECTOR_UNAVAILABLE', message: 'DeepCRM connector is not installed.' })
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('alert').filter({ hasText: 'DeepCRM isn\'t set up on this Nessie instance yet' }).waitFor()
+    assert(await page.getByText('Something went wrong').count() === 0,
+      'A named CRM refusal was covered by the generic toast')
+    await shot(page, 'crm-settings-deepcrm-not-installed')
+    // The refusal was deliberate; it is not a browser error.
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
+    await objectType.fill('')
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByText('Use the DeepCRM key').waitFor()
+    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The empty object type is not marked invalid')
+    assert(crmSaves().length === 1, 'An empty DeepCRM mapping was posted instead of being caught on the page')
+    await shot(page, 'crm-settings-deepcrm-empty-field')
+    fixture.setCrmSaveRefusal(null)
+    await objectType.fill('person')
+    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('status').filter({ hasText: 'CRM choice saved.' }).waitFor()
+    const saved = JSON.parse(crmSaves().at(-1).body)
+    assert(saved.provider === 'deepcrm' && saved.objectType === 'person' && saved.displayNameAttribute === 'name'
+      && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
+    await shot(page, 'crm-settings-deepcrm-saved')
     // The wide layout's Back follows the navigation registry parent.
     await page.getByRole('button', { name: 'Back to Clients settings' }).click()
     await page.waitForURL('**/comms/accounts')
@@ -201,22 +246,22 @@ const run = async () => {
 
     const phoneFixture = createCommsFixtures()
     const phone = await createPage(browser, phoneFixture, 320, 700)
+    // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByText('Casey Morgan').first().waitFor()
-    await shot(phone.page, 'inbox-phone-320')
-    await phone.page.getByRole('button', { name: 'Open navigation' }).click()
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.waitFor()
-    await phone.page.waitForFunction(() => {
-      const menu = document.querySelector('nav[aria-label="Clients"]')
-      return menu && menu.getBoundingClientRect().left >= -1
-    })
+    await clientsMenu.getByRole('link', { name: 'Customers' }).waitFor()
+    assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
+      'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
     await clientsMenu.getByRole('link', { name: 'Customers' }).click()
     await phone.page.waitForURL('**/comms/customers')
     await phone.page.getByRole('heading', { name: 'Customers' }).waitFor()
-    await phone.page.goBack()
+    await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
+    await phone.page.waitForURL((url) => url.pathname === '/comms')
+    await clientsMenu.getByRole('link', { name: 'All', exact: true }).click()
+    await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
+    await shot(phone.page, 'inbox-phone-320')
     await phone.page.locator('a[href^="/comms/conversations/"]').first().click()
     await phone.page.getByRole('textbox', { name: 'Reply' }).fill('Phone draft stays with this conversation.')
     await shot(phone.page, 'conversation-phone-320')
@@ -247,7 +292,7 @@ const run = async () => {
       const tablet = await createPage(browser, tabletFixture, width, 1097, true)
       const tabletErrors = []
       tablet.page.on('pageerror', (error) => tabletErrors.push(String(error)))
-      await tablet.page.goto(`${adminUrl}/comms?view=mine`, { waitUntil: 'domcontentloaded' })
+      await tablet.page.goto(`${adminUrl}/comms/inbox?view=mine`, { waitUntil: 'domcontentloaded' })
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       assert(await tablet.page.getByText('Select a conversation').count() === 0,
         `${width}px tablet leaves a clipped empty reader beside the queue`)
@@ -308,13 +353,13 @@ const run = async () => {
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
       await tablet.page.getByRole('button', { name: 'Inbox' }).click()
-      await tablet.page.waitForURL('**/comms?view=mine')
+      await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
       await tablet.page.getByRole('button', { name: 'Inbox' }).click()
-      await tablet.page.waitForURL('**/comms?view=mine&state=needs_reply')
+      await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
         await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
           '/client?view=mine', { waitUntil: 'domcontentloaded' })
@@ -328,6 +373,42 @@ const run = async () => {
       assert(tabletErrors.length === 0, `${width}px tablet browser errors: ${tabletErrors.join('\n')}`)
       await tablet.context.close()
     }
+
+    // The iPhone app draws its own bar and no web header, so a menu behind the
+    // header's drawer doorway could never open there: the tab lands on it.
+    const iosFixture = createCommsFixtures()
+    const ios = await createPage(browser, iosFixture, 390, 844)
+    await ios.context.addInitScript(() => {
+      window.__nessieScreenBars = []
+      window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
+      window.ReactNativeWebView = {
+        postMessage: (raw) => {
+          try {
+            const message = JSON.parse(raw)
+            if (message.type === 'nessie:screen-bar') window.__nessieScreenBars.push(message)
+          } catch { /* not a bar message */ }
+        },
+      }
+    })
+    await ios.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+    const iosMenu = ios.page.getByRole('navigation', { name: 'Clients' })
+    await iosMenu.getByRole('link', { name: 'Inbox', exact: true }).waitFor()
+    // The app injects its tab bar's height (49pt bar + 34pt home indicator);
+    // the pinned Settings rows must end above it, not under the glass.
+    await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
+    const customerRecords = iosMenu.getByRole('link', { name: 'Customer records' })
+    await customerRecords.scrollIntoViewIfNeeded()
+    const rowBottom = (await customerRecords.boundingBox()).y + (await customerRecords.boundingBox()).height
+    assert(rowBottom <= 844 - 83, `Customer records ends at ${rowBottom}px, under the iPhone tab bar`)
+    await shot(ios.page, 'clients-tab-iphone-app')
+    await iosMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
+    await ios.page.getByText('Casey Morgan').first().waitFor()
+    // The native bar's Back is what returns to the menu there.
+    await ios.page.waitForFunction(() => window.__nessieScreenBars
+      .some((message) => message.back?.label === 'Back to Clients'))
+    await shot(ios.page, 'inbox-iphone-app')
+    await ios.context.close()
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()

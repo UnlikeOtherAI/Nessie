@@ -162,7 +162,7 @@ const AuthenticatedAdminShellLayout = () => {
   const showPhoneTabRoot = phoneLayout && isPhoneTabRoot(shell.pathname);
   const rootHasContextualList = phoneTabRootHasContextualList(shell.pathname);
   // A contextual-list root is already the section menu. An outlet root such
-  // as Clients renders the work page, so its header menu still needs a drawer.
+  // as Search renders the work page, so its header menu still needs a drawer.
   const phoneRootUsesListAsPage = showPhoneTabRoot && rootHasContextualList;
   // The callback, not `shell`: the shell object is rebuilt every render, so an
   // effect depending on it would close the drawer on every render.
