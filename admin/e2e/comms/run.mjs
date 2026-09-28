@@ -98,7 +98,11 @@ const run = async () => {
     await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
     await page.getByRole('button', { name: 'Add mailbox' }).click()
     await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
-    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
+    try {
+      await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
+    } catch {
+      throw new Error(`New mailbox health did not load: ${(await page.locator('body').innerText()).slice(0, 1200)}`)
+    }
     await page.getByRole('button', { name: 'Sync now' }).click()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
     await page.getByLabel('Inbox monitor').selectOption(fixture.ids.user)
