@@ -80,6 +80,9 @@ export const SystemChannelTypeSchema = z.enum([
   'agent_email',
   // The per-user private home DM of a global agent (Agent Designer, ...).
   'system_agent',
+  // A Clients channel's agent activity room: one channel per CommsEndpoint
+  // with an agent, one thread per customer conversation an agent worked on.
+  'client_channel',
 ])
 export type SystemChannelType = z.infer<typeof SystemChannelTypeSchema>
 

@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import type { RouteDeps } from '../src/routes/types.js'
+
 export type CommsFixture = {
   prisma: PrismaClient
   organizationId: string
@@ -113,4 +115,11 @@ export const actor = (organizationId: string, userId: string): AuthorizedActionC
   tenant: { organizationId },
   actionContext: { requestId: randomUUID() },
 })
+
+/** Route dependencies for `app.inject`: the fixture's database, signed in as `userId`. */
+export const commsRouteDeps = (fixture: CommsFixture, userId: string): RouteDeps => ({
+  prisma: fixture.prisma,
+  requireActorContext: () => actor(fixture.organizationId, userId),
+  requireUserActor: () => true,
+}) as unknown as RouteDeps
 

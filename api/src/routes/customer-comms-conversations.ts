@@ -8,6 +8,9 @@ import {
   CommsConversationListResponseSchema,
   CommsConversationPatchInputSchema,
   CommsNoteInputSchema,
+  commsAutomationOff,
+  commsReplyWindowNone,
+  type CommsConversationSummary,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -40,26 +43,37 @@ const encodeCursor = (row: { oldestNeedsReplyAt: Date | null; id: string }) =>
     id: row.id,
   })).toString('base64url')
 
+const streamsWithProvider = {
+  include: { stream: { include: { endpoint: { select: { provider: true } } } } },
+} as const
+
 type ConversationWithStreams = Prisma.CommsConversationGetPayload<{
-  include: { streams: { include: { stream: true } } }
+  include: { streams: typeof streamsWithProvider }
 }>
 
+// No agent answers an email conversation, which is every conversation until
+// the Facebook and Instagram channels land, so `automation` is always off here.
 const summary = (
   conversation: ConversationWithStreams,
   assignedUserLabel: string | null,
-) => ({
-  id: conversation.id,
-  topic: conversation.topic,
-  state: conversation.state,
-  endpointId: conversation.streams[0]!.stream.endpointId,
-  customerLabel: conversation.streams[0]!.stream.customerAddress,
-  assignedUserId: conversation.assignedUserId,
-  assignedUserLabel,
-  latestMessageAt: conversation.latestMessageAt?.toISOString() ?? null,
-  oldestNeedsReplyAt: conversation.oldestNeedsReplyAt?.toISOString() ?? null,
-  resolutionOutcome: conversation.resolutionOutcome,
-  revision: conversation.revision,
-})
+): CommsConversationSummary => {
+  const stream = conversation.streams[0]!.stream
+  return {
+    id: conversation.id,
+    topic: conversation.topic,
+    state: conversation.state,
+    endpointId: stream.endpointId,
+    customerLabel: stream.customerDisplayName ?? stream.customerAddress,
+    assignedUserId: conversation.assignedUserId,
+    assignedUserLabel,
+    latestMessageAt: conversation.latestMessageAt?.toISOString() ?? null,
+    oldestNeedsReplyAt: conversation.oldestNeedsReplyAt?.toISOString() ?? null,
+    resolutionOutcome: conversation.resolutionOutcome,
+    revision: conversation.revision,
+    provider: stream.endpoint.provider,
+    automation: commsAutomationOff(),
+  }
+}
 
 export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
@@ -117,7 +131,7 @@ export const registerCustomerCommsConversationRoutes = (
           : query.view === 'unassigned' ? { assignedUserId: null } : {}),
         ...(query.state ? { state: query.state } : {}),
       },
-      include: { streams: { include: { stream: true }, orderBy: { streamId: 'asc' } } },
+      include: { streams: { ...streamsWithProvider, orderBy: { streamId: 'asc' } } },
       orderBy: [
         { oldestNeedsReplyAt: { sort: 'asc', nulls: 'last' } },
         { id: 'asc' },
@@ -159,11 +173,16 @@ export const registerCustomerCommsConversationRoutes = (
         ...summary(conversation, user?.displayName ?? null),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
+        // Email has no reply window and no length limit Nessie enforces.
         streams: conversation.streams.map(({ stream }) => ({
           id: stream.id,
           endpointId: stream.endpointId,
           subject: stream.subject,
           customerAddress: stream.customerAddress,
+          provider: stream.endpoint.provider,
+          customerDisplayName: stream.customerDisplayName,
+          replyWindow: commsReplyWindowNone(),
+          replyLimit: null,
         })),
       },
       messages: messagePage.messages,
