@@ -6,6 +6,7 @@ import type {
   CommsConnectionSummary,
   GoogleCapabilityId,
 } from '../../../lib/api-client'
+import { GoogleCapabilityIcon } from '../../../components/features/google/GoogleProductIcon'
 import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
@@ -81,6 +82,7 @@ const CapabilityRow = ({
 
   return (
     <Row
+      leading={<GoogleCapabilityIcon capabilityId={capability.id} />}
       title={
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[color:var(--tx)]">

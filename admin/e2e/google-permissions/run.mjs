@@ -25,12 +25,18 @@ await context.route('**/google-consent-fixture', (route) => route.fulfill({ body
 const open = () => page.goto(`${ADMIN_URL}/settings/google`)
 const openChatCards = () => page.goto(`${ADMIN_URL}/chat/google-cards`)
 const request = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('google-fixture-request')))
+// Each permission wears its Google product's mark, in catalog order; every
+// capability id is prefixed with the product it opens.
+const expectedProducts = GOOGLE_CAPABILITIES.map(({ id }) => id.split('.')[0])
+const productIcons = (scope) => page.locator(`${scope} svg[data-google-product]`)
+  .evaluateAll((icons) => icons.map((icon) => icon.getAttribute('data-google-product')))
 try {
   // A person with no Google account is asked to connect one, and the card's
   // button lands on the first-connection picker rather than an account list.
   await openChatCards()
   await page.getByText('Google account needed', { exact: true }).waitFor()
   await page.getByText('Permission needed', { exact: true }).waitFor()
+  assert.deepEqual(await productIcons('[data-testid="google-scope-request-card"]'), ['gmail', 'calendar'])
   assert.equal(await page.getByRole('link', { name: 'Manage Google services' }).getAttribute('href'), '/settings/google')
   await page.screenshot({ path: resolve(screenshots, 'google-chat-cards.png'), fullPage: true })
   await page.getByRole('link', { name: 'Connect Google' }).click()
@@ -58,6 +64,9 @@ try {
   assert.equal(await page.locator('#admin-nav-organisation').count(), 0)
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
   assert.equal(await page.getByRole('checkbox').count(), GOOGLE_CAPABILITIES.length)
+  assert.deepEqual(await productIcons('fieldset'), expectedProducts)
+  assert.deepEqual(await page.locator('fieldset svg[data-google-product]').first().boundingBox()
+    .then((box) => [box?.width, box?.height]), [20, 20])
   await page.locator('svg[data-icon="google"]').waitFor()
   await page.screenshot({ path: resolve(screenshots, 'google-desktop.png'), fullPage: true })
   await page.getByRole('button', { name: 'Grant all permissions' }).click()
@@ -79,6 +88,7 @@ try {
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
   await page.getByRole('button', { name: 'Unblock', exact: true }).waitFor()
   await page.getByRole('button', { name: 'Ask again', exact: true }).waitFor()
+  assert.deepEqual(await productIcons('[data-testid="connection-permissions"]'), expectedProducts)
   await page.screenshot({ path: resolve(screenshots, 'google-account.png'), fullPage: true })
   await page.getByRole('button', { name: 'Grant all permissions' }).click()
   await page.waitForURL('**/google-consent-fixture')
