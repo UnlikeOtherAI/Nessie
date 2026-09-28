@@ -113,7 +113,7 @@ export const createDeepCrmCustomerProvider = (input: {
           [input.displayNameAttribute]: displayName,
           ...(email && input.emailAttribute ? { [input.emailAttribute]: email } : {}),
         },
-        reason: 'Created from Nessie Comms customer screen',
+        reason: 'Created from Nessie Clients customer screen',
       }))
       return recordSummary(payload.record, key, fetchedAt())
     },

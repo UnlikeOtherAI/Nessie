@@ -2706,6 +2706,9 @@ model ChannelMember {
   // sp-channels: per-channel membership role (manager can manage the channel)
   role      MemberRole @default(member)
   muted     Boolean    @default(false) @map("muted")
+  /// On an agent DM: pressing its entry opens the member's latest conversation
+  /// there instead of the DM's home (docs/standards/reply-threads.md).
+  startWithLatestConversation Boolean @default(false) @map("start_with_latest_conversation")
   createdAt DateTime   @default(now()) @map("created_at")
   channel   Channel    @relation(fields: [channelId], references: [id], onDelete: Cascade)
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -10794,6 +10797,7 @@ model CommsMessage {
   clientRequestId    String?           @unique @map("client_request_id") @db.Uuid
   sendActionId       String?           @map("send_action_id") @db.Uuid
   replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
+  replyClaimId       String?           @map("reply_claim_id") @db.Uuid
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
@@ -10810,6 +10814,7 @@ model CommsMessage {
 
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
+  @@index([replyClaimId])
   @@map("comms_messages")
 }
 
