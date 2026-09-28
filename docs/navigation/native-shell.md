@@ -229,13 +229,18 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   it has no effect), so an Android tablet had no in-app Back at all: the key
   backgrounded the app from any depth. Consumption is unchanged
   (`shouldConsumeNativeBack(hasBackDepth)` off the latest back-state — see
-  `nessie:screen` below for what now feeds it). Android's predictive back
-  gesture is opted in alongside it (`android.predictiveBackGestureEnabled` in
-  `mobile/app.json`, per plan §7): React Native 0.81+ (the installed
-  `react-native` is 0.83) moved `BackHandler` onto the invoked-callback-compatible
-  path so the plain `hardwareBackPress` listener keeps firing with the flag
-  on; the system's predictive-back preview only ever shows the launcher,
-  never an in-app screen, and the in-app motion stays the web stack's.
+  `nessie:screen` below for what now feeds it). Predictive Back is disabled in
+  `mobile/app.json`: on an Android 14 emulator with the SDK 55 / React Native
+  0.83 debug build targeting SDK 36, the enabled flag sent a detail-screen
+  hardware Back to the launcher without firing `BackHandler`, even after the
+  shell accepted `nessie:screen.hasBack=true`. The ordinary Back event keeps
+  the admin's shared Back resolver in control until the upstream behavior is
+  verified fixed on device.
+- **The six-tab Android dock preserves full-size labels only when they fit.**
+  Under 600dp of effective width (accounting for font scale), it shows six
+  icon-only targets with their full localized accessibility labels and the
+  same selected indicator. This keeps all destinations reachable at 320dp
+  without clipping longer locale labels or reducing text to unreadable type.
 - **Android runs full screen, and one published number owns its bottom edge.**
   Expo enforces edge-to-edge, which only moves the system bars *over* the app:
   on a tablet that still left the status bar across the top, the system
