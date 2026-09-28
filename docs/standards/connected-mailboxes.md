@@ -93,6 +93,12 @@ If staff change the conversation after dispatch admission, the older send's
 completion cannot overwrite that newer explicit resolution. Its captured send
 fence must still match before delivery changes the conversation to Waiting on
 customer; a fresh reply from an unchanged resolved conversation may do so.
+An owner handoff changes the fence but does not itself resolve the work; when
+delivery clears the last obligation, an ordinary open conversation still
+becomes Waiting on customer.
+Provider echo and history refresh update transport evidence and receipt clocks;
+they do not rederive workflow state from the latest outbound message. Only a
+new eligible inbound arrival reopens a resolved conversation for a reply.
 
 The Comms history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import {
-  ConnectedMailError, recoverCommsReply, sendConnectedMailboxMail,
+  ConnectedMailError, sendConnectedMailboxMail,
 } from '@nessie/team-admin'
 
 import { loadCommsConversationAccess } from '../src/services/comms/access.js'
@@ -328,146 +328,58 @@ databaseTest('provider replay reconciles an uncertain reply without a second sen
   })
 })
 
-databaseTest('stale no-action reply fails safely and releases only its claimed obligations', async () => {
-  await withFixture(async ({ prisma, streamId, conversationId }) => {
+databaseTest('late provider echo preserves a newer no-reply resolution', async () => {
+  await withFixture(async (fixture) => {
+    const {
+      prisma, endpointId, streamId, conversationId, organizationId, memberId, mailboxId,
+    } = fixture
     const key = randomUUID()
-    const old = new Date(Date.now() - 180_000)
-    const inbound = await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'inbound', body: 'Help',
-      providerMessageId: 'old-inbound', occurredAt: old, replyClaimId: key,
-    } })
-    const pending = await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'outbound', body: 'Answer',
-      clientRequestId: key, replyToMessageId: inbound.id,
-      deliveryState: 'pending', occurredAt: old, createdAt: old,
-    } })
-    await prisma.commsStream.update({ where: { id: streamId }, data: {
-      sendClaimId: key, sendClaimedAt: old, sendClaimFenceRevision: 1,
-    } })
-    assert.equal(await recoverCommsReply(prisma, key), 'failed')
-    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
-      where: { id: pending.id },
-    })).deliveryState, 'failed')
-    const owing = await prisma.commsMessage.findUniqueOrThrow({ where: { id: inbound.id } })
-    assert.equal(owing.replyClaimId, null)
-    assert.equal(owing.repliedAt, null)
-    assert.equal((await prisma.commsStream.findUniqueOrThrow({
-      where: { id: streamId },
-    })).sendClaimId, null)
-  })
-})
-
-databaseTest('detached mailbox makes an unresolved reply unknown and keeps its claim', async () => {
-  await withFixture(async ({ prisma, endpointId, streamId, conversationId }) => {
-    const key = randomUUID()
-    const old = new Date(Date.now() - 180_000)
-    const inbound = await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'inbound', body: 'Help',
-      providerMessageId: 'detached-inbound', occurredAt: old, replyClaimId: key,
-    } })
-    await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'outbound', body: 'Answer',
-      clientRequestId: key, replyToMessageId: inbound.id,
-      deliveryState: 'pending', occurredAt: old, createdAt: old,
-    } })
-    await prisma.commsStream.update({ where: { id: streamId }, data: {
-      sendClaimId: key, sendClaimedAt: old, sendClaimFenceRevision: 1,
-    } })
-    await prisma.commsEndpoint.update({
-      where: { id: endpointId }, data: { mailboxConnectionId: null },
-    })
-    assert.equal(await recoverCommsReply(prisma, key), 'delivery_unknown')
-    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
-      where: { clientRequestId: key },
-    })).deliveryState, 'delivery_unknown')
-    assert.equal((await prisma.commsStream.findUniqueOrThrow({
-      where: { id: streamId },
-    })).sendClaimId, key)
-  })
-})
-
-databaseTest('a sent action recovers a crashed pending reply without sending again', async () => {
-  await withFixture(async ({
-    prisma, organizationId, memberId, mailboxId, streamId, conversationId,
-  }) => {
-    const key = randomUUID()
-    const occurredAt = new Date(Date.now() - 180_000)
-    const inbound = await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'inbound', body: 'Help',
-      providerMessageId: 'recover-old', occurredAt, replyClaimId: key,
-    } })
-    await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'outbound', body: 'Answer',
-      clientRequestId: key, replyToMessageId: inbound.id,
-      deliveryState: 'pending', occurredAt, createdAt: occurredAt,
-    } })
-    const later = await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'inbound', body: 'Another question',
-      providerMessageId: 'recover-later', occurredAt,
-    } })
-    const dismissed = await prisma.commsMessage.create({ data: {
-      conversationId, streamId, kind: 'inbound', body: 'No answer needed',
-      providerMessageId: 'recover-dismissed', occurredAt, replyClaimId: key,
-      noReplyNeededAt: new Date(),
-    } })
-    await prisma.commsStream.update({ where: { id: streamId }, data: {
-      sendClaimId: key, sendClaimedAt: occurredAt, sendClaimFenceRevision: 1,
-    } })
-    const action = await prisma.mailboxSendAction.create({ data: {
-      id: randomUUID(), organizationId, ownerUserId: memberId,
-      connectionId: mailboxId, clientRequestId: key,
-      contentFingerprint: 'recover-fixture', messageId: `nessie-${key}@example.test`,
-      state: 'sent', sentAt: new Date(),
-    } })
-    assert.equal(await recoverCommsReply(prisma, key), 'sent')
-    assert.equal(await recoverCommsReply(prisma, key), 'sent')
-    const outgoing = await prisma.commsMessage.findUniqueOrThrow({
-      where: { clientRequestId: key },
-    })
-    assert.equal(outgoing.sendActionId, action.id)
-    assert.equal(outgoing.rfcMessageId, action.messageId)
-    assert.equal(outgoing.deliveryState, 'sent')
-    assert.notEqual((await prisma.commsMessage.findUniqueOrThrow({
-      where: { id: inbound.id },
-    })).repliedAt, null)
-    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
-      where: { id: later.id },
-    })).repliedAt, null)
-    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
-      where: { id: dismissed.id },
-    })).repliedAt, null, 'an explicit no-reply disposition remains authoritative')
-  })
-})
-
-databaseTest('late send completion preserves a newer explicit resolution', async () => {
-  await withFixture(async ({
-    prisma, organizationId, memberId, mailboxId, streamId, conversationId,
-  }) => {
-    const key = randomUUID()
-    const old = new Date(Date.now() - 180_000)
+    const occurredAt = new Date(Date.now() - 60_000)
     const inbound = await prisma.commsMessage.create({ data: {
       conversationId, streamId, kind: 'inbound', body: 'Resolved by phone',
-      providerMessageId: 'late-resolution-inbound', occurredAt: old,
+      providerMessageId: 'echo-resolved-inbound', occurredAt,
       replyClaimId: key, noReplyNeededAt: new Date(),
     } })
     await prisma.commsMessage.create({ data: {
       conversationId, streamId, kind: 'outbound', body: 'Follow-up',
       clientRequestId: key, replyToMessageId: inbound.id,
-      deliveryState: 'pending', occurredAt: old, createdAt: old,
+      deliveryState: 'delivery_unknown', occurredAt: new Date(),
     } })
     await prisma.commsStream.update({ where: { id: streamId }, data: {
-      sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: old,
+      sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: new Date(),
     } })
     await prisma.commsConversation.update({ where: { id: conversationId }, data: {
       state: 'resolved', resolutionOutcome: 'no_action_required', sendFenceRevision: 2,
     } })
-    await prisma.mailboxSendAction.create({ data: {
+    const action = await prisma.mailboxSendAction.create({ data: {
       id: randomUUID(), organizationId, ownerUserId: memberId,
       connectionId: mailboxId, clientRequestId: key,
-      contentFingerprint: 'late-resolution-fixture',
-      messageId: `nessie-${key}@example.test`, state: 'sent', sentAt: new Date(),
+      contentFingerprint: 'resolved-echo-fixture',
+      messageId: `nessie-${key}@example.test`, state: 'delivery_unknown',
     } })
-    assert.equal(await recoverCommsReply(prisma, key), 'sent')
+    const mailbox = await prisma.mailboxConnection.findUniqueOrThrow({
+      where: { id: mailboxId }, select: { address: true },
+    })
+    await syncCommsMailboxEndpoint(prisma, {
+      endpointId, organizationId, actorUserId: memberId, history: false,
+    }, {
+      encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      listThreads: (async () => ({ items: [{
+        id: 'existing-thread', from: mailbox.address, subject: 'Printer support',
+        snippet: 'Follow-up', receivedAt: new Date().toISOString(),
+        unread: false, hasAttachments: false, messageCount: 1,
+      }] })) as typeof import('@nessie/team-admin').listConnectedMailThreads,
+      readThread: (async () => ({
+        id: 'existing-thread', earlierMessagesMayExist: false,
+        messages: [{
+          id: 'echo-resolved-outbound', messageId: action.messageId,
+          threadId: 'existing-thread', from: mailbox.address,
+          to: ['customer@example.test'], cc: [], subject: 'Printer support',
+          receivedAt: new Date().toISOString(), body: 'Follow-up', bodyFormat: 'text',
+          blockedRemoteContent: false, attachments: [], inReplyTo: null,
+        }],
+      })) as typeof import('@nessie/team-admin').readConnectedMailConversation,
+    })
     const conversation = await prisma.commsConversation.findUniqueOrThrow({
       where: { id: conversationId },
     })

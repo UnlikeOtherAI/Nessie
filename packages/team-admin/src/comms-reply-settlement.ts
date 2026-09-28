@@ -30,6 +30,10 @@ export const settleCommsReply = async (
   // Recheck after locking: a concurrent settlement may already be terminal.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.stream.endpointId}))`
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.streamId}))`
+  // UI disposition/state mutations lock this row before changing a message.
+  // Read their final state only after taking the same row lock, and keep that
+  // order before touching inbound rows to avoid an inverse-lock deadlock.
+  await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${outbound.conversationId}::uuid FOR UPDATE`
   const current = await tx.commsMessage.findUniqueOrThrow({
     where: { id: outbound.id }, select: { deliveryState: true },
   })
@@ -102,7 +106,9 @@ export const settleCommsReply = async (
       latestMessageAt: newest?.occurredAt ?? null,
       ...(conversation.state === 'needs_routing' ? {}
         : oldest ? { state: 'needs_reply' }
-          : input.deliveryState === 'sent' && fenceUnchanged
+          : input.deliveryState === 'sent'
+            && (fenceUnchanged || conversation.state === 'needs_reply'
+              || conversation.state === 'waiting_on_customer')
             ? { state: 'waiting_on_customer' } : {}),
     },
   })
