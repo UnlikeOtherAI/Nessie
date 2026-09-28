@@ -20,6 +20,7 @@ import {
   internalEvents,
   isInternalEventTriggerConfig,
   registerInternalEventFixture,
+  unregisterInternalEventFixture,
 } from '../internal-events.js'
 import { FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE } from '../internal-events/finance-research-requested.js'
 import { AgentTriggerConfigInputSchema, AnyEventTriggerConfigSchema, describeAgentTriggerType } from '../trigger-configs.js'
@@ -177,6 +178,15 @@ test('the kickoff metadata round-trips every folded fire in order', () => {
   assert.equal(internalEventKickoffOf({ ticketWorkKickoff: {} }), null)
   const empty = { internalEventKickoff: { ...metadata.internalEventKickoff, events: [] } }
   assert.equal(InternalEventKickoffMetadataSchema.safeParse(empty).success, false, 'a kickoff carries at least one fire')
+})
+
+test('a fixture leaves the catalogue again, and nothing derived keeps it', () => {
+  unregisterInternalEventFixture(FINANCE)
+  assert.equal(internalEventByName(FINANCE.name), null)
+  assert.equal(internalEventPurposes().has(FINANCE.purpose), false)
+  assert.doesNotMatch(describeAgentTriggerType('event').join('\n'), /finance\.research_requested/)
+  assert.equal(InternalEventTriggerConfigSchema.safeParse({ event: FINANCE.name, ...INSTRUCTIONS }).success, false)
+  unregisterInternalEventFixture(FINANCE)
 })
 
 test('a payload fits inline up to the limit and not a byte past it', () => {

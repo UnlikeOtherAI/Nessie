@@ -74,6 +74,16 @@ export const registerInternalEventFixture = (
   else fixtures.push({ entry, hooks })
 }
 
+/**
+ * The fixture leaves the catalogue again. A suite that shares its process
+ * with others (`--experimental-test-isolation=none`) registers around its own
+ * tests only, so no other suite ever sees the fixture.
+ */
+export const unregisterInternalEventFixture = (entry: InternalEventDefinition): void => {
+  const index = fixtures.findIndex((candidate) => candidate.entry === entry)
+  if (index >= 0) fixtures.splice(index, 1)
+}
+
 /** A registered fixture's hooks, or none: a shipped entry's hooks live in their own tables. */
 export const internalEventFixtureHooks = (name: string): InternalEventFixtureHooks =>
   fixtures.find((fixture) => fixture.entry.name === name)?.hooks ?? {}
