@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
 import { cancelAgentDelegations } from '@nessie/team-admin'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { admitDelegationRun } from '../../src/run/delegation/admission.js'
 import { delegationBudgetState } from '../../src/run/delegation/budget.js'
 import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
 import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
+import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../../src/run/tool-policy.js'
+import { assertPersonalAssistantPresenceRunPlacement } from '../../src/run/execute/personal-assistant-presence-placement.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -132,5 +135,49 @@ runDatabaseTest('revoked relationships and exhausted aggregate budgets refuse qu
       runId: f.team.runId, agentId: f.team.agentId, toolName: 'test', inputSummary: 'test', startedAt: new Date(),
     } })
     assert.match((await delegationBudgetState(prisma, f.team.runId)).reason ?? '', /shared tool-call limit/)
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})
+
+runDatabaseTest('temporary PA presence descendants retain reduced private reach and live placement', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    await prisma.agent.update({ where: { id: f.team.agentId }, data: {
+      agentKind: 'personal_assistant', ownerUserId: null, systemManaged: true, visibility: 'team',
+    } })
+    await prisma.run.update({ where: { id: f.team.runId }, data: { principalUserId: f.team.ownerId } })
+    await prisma.agentBinding.create({ data: {
+      agentId: f.team.agentId, channelId: f.team.channelId, principalUserId: f.team.ownerId,
+    } })
+    await runSpawnSubtaskTool(f.context, { task: 'Work within this shared room.' })
+    await sweepAgentDelegations(prisma)
+    const first = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: f.team.runId } })
+    const child = await f.childContext(first)
+    assert.equal(child.runContext!.run.principalUserId, f.team.ownerId)
+    assert.equal(child.channel.id, f.team.channelId)
+    const childAgent = await prisma.agent.findUniqueOrThrow({ where: { id: child.agentId } })
+    child.runContext!.agent.parentAgentId = childAgent.parentAgentId
+    const reduced = isPersonalAssistantPresenceRun({
+      agentKind: 'shared', principalUserId: child.runContext!.run.principalUserId,
+      systemChannelType: child.channel.systemChannelType,
+    })
+    assert.equal(reduced, true)
+    const tools = resolveAgentTools(new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id)),
+      BUILTIN_TOOL_DEFINITIONS, null, childAgent.parentAgentId, 'shared', { isPersonalAssistantPresence: reduced })
+    assert.equal(tools.allowedIds.has('message_history'), false)
+    assert.equal(tools.allowedIds.has('kb_search'), false)
+    assert.equal(tools.allowedIds.has('spawn_subtask'), true)
+    await assertPersonalAssistantPresenceRunPlacement(prisma, child.runContext!)
+    await runSpawnSubtaskTool(child, { task: 'Check this subtask within the same reduced scope.' })
+    await sweepAgentDelegations(prisma)
+    const second = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: child.run.id } })
+    const grandchild = await f.childContext(second)
+    assert.equal(grandchild.runContext!.run.principalUserId, f.team.ownerId)
+    assert.equal(grandchild.channel.id, f.team.channelId)
+    await prisma.agentBinding.deleteMany({ where: {
+      agentId: f.team.agentId, channelId: f.team.channelId, principalUserId: f.team.ownerId,
+    } })
+    assert.equal(await admitDelegationRun(prisma, grandchild.run.id), false)
   } finally { await f.cleanup(); await prisma.$disconnect() }
 })
