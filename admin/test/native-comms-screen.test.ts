@@ -3,7 +3,11 @@ import { test } from 'node:test'
 
 import { nativeScreenForShell } from '../src/navigation/native-screen-compat.js'
 import type { ScreenMessage } from '../src/navigation/screen.js'
-import { isScreenMessage } from '../../mobile/src/lib/native-shell-message.ts'
+import nativeShellMessage from '../../mobile/src/lib/native-shell-message.ts'
+
+// The mobile package is CommonJS in this Node test runner; its parser is the
+// same function the installed shell calls after bundling.
+const { isScreenMessage } = nativeShellMessage
 
 const comms: ScreenMessage = {
   depth: 1,
