@@ -862,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Autorisation requise",
-    "startError": "Impossible de lancer la demande d’autorisation. Réessayez.",
-    "opening": "Ouverture…",
-    "grant": "Autoriser"
+    "connectNeeded": "Compte Google requis"
   },
   "workflowRun": {
     "view": "Afficher l’exécution",

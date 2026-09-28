@@ -81,5 +81,8 @@ path when required. The Vite fixture renders the real Google list and shared
 account page at their registered routes. It verifies the catalog-wide grant,
 a selected Calendar-only grant, existing-account binding, blocked and declined
 permission states, legacy account and consent-return links, unavailable-provider
-and consent-start errors, the Google sidebar icon, and phone overflow. Provider
-requests are intercepted; the suite never grants real Google permissions.
+and consent-start errors, the Google sidebar icon, and phone overflow. It also
+renders the in-chat card both ways — **Connect Google** for a person with no
+Google account, the permission request otherwise — and follows Connect Google
+to the first-connection picker. Provider requests are intercepted; the suite
+never grants real Google permissions.

@@ -862,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Permission needed",
-    "startError": "Could not start the permission request. Please try again.",
-    "opening": "Opening…",
-    "grant": "Grant"
+    "connectNeeded": "Google account needed"
   },
   "workflowRun": {
     "view": "View run",
