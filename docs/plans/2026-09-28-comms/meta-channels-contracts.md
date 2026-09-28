@@ -79,6 +79,22 @@ export const CommsMetaWebhookJobPayloadSchema = z.object({
 export const CommsMetaHistoryJobPayloadSchema = z.object({ endpointId: z.string().uuid() })
 export const CommsMetaVerifyJobPayloadSchema = z.object({ connectionId: z.string().uuid() })
 
+/** One alert per transition; the handler derives the recipients. */
+export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason', [
+  z.object({
+    reason: z.literal('channel_needs_reconnecting'),
+    endpointId: z.string().uuid(),
+    healthRevision: z.number().int().positive(),
+  }),
+  z.object({
+    reason: z.enum(['agent_needs_help', 'auto_replies_paused']),
+    conversationId: z.string().uuid(),
+    /** The conversation's revision after the pause was written. */
+    revision: z.number().int().positive(),
+    agentId: z.string().uuid().nullable(),
+  }),
+])
+
 export const CommsMetaStatusSchema = z.object({
   configured: z.boolean(), humanAgentWindow: z.boolean(),
 })
