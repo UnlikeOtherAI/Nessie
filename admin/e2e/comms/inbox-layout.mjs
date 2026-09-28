@@ -84,7 +84,8 @@ const assertBehaviour = async ({ adminUrl, browser, createCommsFixtures, createP
   assert(await resolve.getAttribute('aria-disabled') === 'true', 'Resolve is offered while a reply is owed')
   const reason = 'Reply to the customer or mark their message as not needing a reply first.'
   assert(await resolve.getAttribute('title') === reason, 'the disabled Resolve does not say why')
-  await resolve.click()
+  // A person can still press it; `aria-disabled` keeps it in reach so it can say why.
+  await resolve.click({ force: true })
   await page.getByRole('alert').filter({ hasText: reason }).waitFor()
   const bounds = await page.evaluate(() => {
     const bubble = [...document.querySelectorAll('.comms-bubble')].find((node) =>
