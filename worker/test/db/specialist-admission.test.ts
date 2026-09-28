@@ -5,6 +5,31 @@ import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
+runDatabaseTest('redelivery of a parked run cannot cancel its newer continuation', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    const target = await f.addSpecialist('Specialist')
+    const assignment = await f.delegate(target.id)
+    await sweepAgentDelegations(prisma)
+    const child = await f.childContext(assignment)
+    await prisma.run.update({ where: { id: child.run.id }, data: { status: 'waiting_input' } })
+    const continuation = await prisma.run.create({ data: {
+      agentId: target.id, threadId: child.run.threadId, continuationOfRunId: child.run.id,
+      delegationRootRunId: f.team.runId, delegationInvocationId: assignment.id, delegationDepth: 1,
+      triggerMessageId: child.run.messageId, status: 'pending',
+    } })
+    await prisma.agentDelegation.update({ where: { id: assignment.id }, data: {
+      targetRunId: continuation.id, status: 'working',
+    } })
+    assert.equal(await admitDelegationRun(prisma, child.run.id), false)
+    assert.equal(await admitDelegationRun(prisma, continuation.id), true)
+    assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })).status, 'working')
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: continuation.id } })).status, 'pending')
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})
+
 for (const stage of ['dependency', 'coordinator'] as const) {
   runDatabaseTest(`queued ${stage} inference rechecks the actual returned-source union`, async () => {
     const prisma = new PrismaClient()
