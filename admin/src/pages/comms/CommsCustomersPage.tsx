@@ -26,9 +26,10 @@ export const CommsCustomersPage = () => {
   const customerScopes = customerPage.data?.pages[0]?.scopes ?? []
   const create = useCreateCustomer()
   const link = useLinkCustomer(conversationId ?? '')
-  const configuredTeams = authorities.data?.teams.filter((team) =>
-    authorities.data?.authorities.some((authority) => authority.teamId === team.id)) ?? []
-  const canLink = Boolean(conversationId && authorities.data?.canLink)
+  const authorityData = authorities.isSuccess ? authorities.data : null
+  const configuredTeams = authorityData?.teams.filter((team) =>
+    authorityData.authorities.some((authority) => authority.teamId === team.id)) ?? []
+  const canLink = Boolean(conversationId && authorityData?.canLink)
 
   const linkRecord = async (key: CustomerKey) => {
     if (!conversationId) return
@@ -83,7 +84,7 @@ export const CommsCustomersPage = () => {
                 {customerScopes.filter((scope) => scope.status !== 'ready')
                   .map((scope) => <p role="status" className="text-sm text-[var(--tx2)]" key={scope.teamId}>
                     {t('customers.connectionFor', {
-                      team: authorities.data?.teams.find((team) => team.id === scope.teamId)?.name ?? scope.teamId,
+                      team: authorityData?.teams.find((team) => team.id === scope.teamId)?.name ?? scope.teamId,
                       provider: scope.provider === 'deepcrm' ? 'DeepCRM' : 'HubSpot',
                     })}{' '}
                     <Link to="/comms/crm-settings">{t('customers.setup')}</Link>
@@ -105,7 +106,7 @@ export const CommsCustomersPage = () => {
                   <button className="admin-button admin-button-secondary justify-self-start" key={scope.teamId}
                     onClick={() => setTeamId(scope.teamId)} type="button">
                     {t('customers.moreFrom', {
-                      team: authorities.data?.teams.find((team) => team.id === scope.teamId)?.name ?? scope.teamId,
+                      team: authorityData?.teams.find((team) => team.id === scope.teamId)?.name ?? scope.teamId,
                     })}
                   </button>
                 )) : null}
