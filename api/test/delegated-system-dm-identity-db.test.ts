@@ -331,3 +331,60 @@ dbTest('a resumed wait:true card run recovers the delegated identity', async () 
     await teardown(context)
   }
 })
+
+dbTest('a delegated checkpoint resumes inside its original cancellable job without an interactive grant', async () => {
+  const context = await seed('specialist-resume')
+  const { prisma } = context
+  try {
+    const coordinator = await prisma.agent.create({ data: {
+      name: 'Coordinator', organizationId: context.organizationId, ownerUserId: context.userId,
+    } })
+    const specialist = await prisma.agent.create({ data: {
+      name: 'Researcher', organizationId: context.organizationId, ownerUserId: context.userId,
+    } })
+    const trigger = await prisma.message.create({ data: {
+      role: 'user', content: 'Research this design', threadId: context.ordinaryThreadId,
+    } })
+    const root = await prisma.run.create({ data: {
+      agentId: coordinator.id, threadId: context.ordinaryThreadId, status: 'completed',
+    } })
+    const parked = await prisma.run.create({ data: {
+      agentId: specialist.id, threadId: context.ordinaryThreadId, status: 'waiting_input',
+      triggerMessageId: trigger.id, delegationRootRunId: root.id, delegationDepth: 1,
+    } })
+    const invocation = await prisma.agentDelegation.create({ data: {
+      organizationId: context.organizationId, rootRunId: root.id, parentRunId: root.id,
+      coordinatorAgentId: coordinator.id, targetAgentId: specialist.id, targetRunId: parked.id,
+      requestingUserId: context.userId, kind: 'specialist', status: 'awaiting_input',
+      correlationKey: randomUUID(), depth: 1, brief: 'Research', actorContext: actorContextFor(context),
+      returnThreadId: context.ordinaryThreadId,
+    } })
+    await prisma.run.update({ where: { id: parked.id }, data: { delegationInvocationId: invocation.id } })
+    await prisma.runCheckpoint.create({ data: {
+      agentId: specialist.id, organizationId: context.organizationId, reason: 'card_wait', note: 'Waiting',
+      runId: parked.id, threadId: context.ordinaryThreadId,
+    } })
+    const input = {
+      interactive: true, organizationId: context.organizationId, queueKeyPrefix: 'run:card',
+      resumeActorContext: actorContextFor(context), resumedByUserId: context.userId,
+      runId: parked.id, suspendedStatus: 'waiting_input' as const, triggerMessageId: trigger.id,
+    }
+    await prisma.run.update({ where: { id: root.id }, data: { cancelRequestedAt: new Date() } })
+    await assert.rejects(prisma.$transaction((tx) => resumeSuspendedRun(tx, input)), { reason: 'invalid_resume_state' })
+    const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: parked.id } })
+    assert.equal(checkpoint.consumedByRunId, null)
+    await prisma.run.update({ where: { id: root.id }, data: { cancelRequestedAt: null } })
+    const resumed = await prisma.$transaction((tx) => resumeSuspendedRun(tx, input))
+    const next = await prisma.run.findUniqueOrThrow({ where: { id: resumed.runId } })
+    assert.equal(next.delegationRootRunId, root.id)
+    assert.equal(next.delegationInvocationId, invocation.id)
+    assert.equal(next.delegationDepth, 1)
+    const resumedInvocation = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: invocation.id } })
+    assert.equal(resumedInvocation.targetRunId, next.id)
+    const key = `run:card:${next.id}`
+    const jobs = await prisma.$queryRaw<{ payload: { interactive: boolean } }[]>`
+      SELECT payload FROM queue_jobs WHERE idempotency_key = ${key}
+    `
+    assert.equal(jobs[0]?.payload.interactive, false)
+  } finally { await teardown(context) }
+})
