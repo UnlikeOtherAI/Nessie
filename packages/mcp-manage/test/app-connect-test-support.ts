@@ -180,10 +180,18 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({
+        $queryRaw: async () => [{ id: current?.id }],
         agent: { findFirst: async () => null },
+        mcpCatalogEntry: prisma.mcpCatalogEntry,
         mcpServerInstance: {
           update: async (args: { data: Record<string, unknown> }) => applyUpdate(args.data),
+          updateMany: async (args: { data: Record<string, unknown> }) => {
+            applyUpdate(args.data)
+            return { count: 1 }
+          },
+          findUniqueOrThrow: async () => current,
         },
+        mcpServerCredentialOverride: prisma.mcpServerCredentialOverride,
         toolRegistryEntry: toolRegistry,
       }),
   } as unknown as PrismaClient
