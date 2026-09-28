@@ -51,6 +51,8 @@ Then create **your own specialists**: a development coordinator, sales researche
 
 For bigger jobs, agents can delegate to specialists and temporary helpers, collect their results, and carry the work forward. You can see who is working on what and step in when needed.
 
+[![Two Nessie agents handing off a month-end reconciliation and returning the result for review](web/public/screenshots/teamwork-handoff.png)](web/public/screenshots/teamwork-handoff.png)
+
 [Explore agent teams →](docs/standards/specialist-teams.md)
 
 ## Turn conversations into progress
