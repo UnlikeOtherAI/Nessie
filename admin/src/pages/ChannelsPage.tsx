@@ -27,7 +27,6 @@ import { ChatToolDock } from '../components/features/channels/tool-rail/ChatTool
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
 import { conversationPath } from '../components/features/agents/conversations/AgentConversationList'
-import { AgentConversationBrowser } from '../components/features/agents/conversations/AgentConversationBrowser'
 import { focusComposerState } from '../components/features/agents/conversations/conversation-intent'
 import { ChannelOverlays } from './channels/ChannelOverlays'
 import { ChannelConversationSurface } from './channels/ChannelConversationSurface'
@@ -182,6 +181,10 @@ export const ChannelsPage = () => {
     }),
     personalAssistantAgent,
   })
+  // An agent DM's conversations, for its column or its Conversations section.
+  const dmConversations = activeChannel?.type === 'dm' && conversationAgent
+    ? { activeThreadId: threadId ?? null, agent: conversationAgent, channelId: activeChannel.id }
+    : null
   const sessionHome = !threadId && activeChannel?.type === 'dm' && conversationAgent
     ? {
         agent: conversationAgent,
@@ -336,22 +339,13 @@ export const ChannelsPage = () => {
         ].join(' ')}
       >
         {/* The width the conversations column and the conversation share: what
-            `useConversationsColumnFit` measures, beside any panel on the right. */}
+            `useConversationsColumnFit` measures, beside any panel on the right.
+            The column itself stands inside the surface, below its header. */}
         <div className="flex min-h-0 min-w-0 flex-1" ref={conversationsColumn.ref}>
-          {conversationsColumnShown && conversationAgent && activeChannel ? (
-            <AgentConversationBrowser
-              key={conversationAgent.id}
-              activeThreadId={threadId ?? null}
-              agent={conversationAgent}
-              channelId={activeChannel.id}
-              layout="column"
-            />
-          ) : null}
           {details.screen ?? <ChannelConversationSurface
             sessionHome={sessionHome}
-            conversationsTab={conversationsTabAvailable && conversationAgent && activeChannel
-              ? { activeThreadId: threadId ?? null, agent: conversationAgent, channelId: activeChannel.id }
-              : null}
+            conversationsColumn={conversationsColumnShown && dmConversations ? dmConversations : null}
+            conversationsTab={conversationsTabAvailable && dmConversations ? dmConversations : null}
             activeCall={activeCall}
             activeChannel={activeChannel}
             activeThreadId={activeThreadId ?? null}
