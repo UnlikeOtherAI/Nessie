@@ -1,201 +1,114 @@
 <p align="center">
-  <img src="assets/icon-trimmed.png" width="128" height="128" alt="Nessie icon">
+  <img src="assets/logo/nessie-mark.svg" width="112" height="112" alt="Nessie logo">
 </p>
 
 <h1 align="center">Nessie</h1>
 
 <p align="center">
-  The European Slack alternative for an AI world.<br>
-  Channels, threads and DMs your team already knows &mdash; with agents that do the work in them.
+  <strong>A shared workspace for people, AI agents, and the work they do together.</strong>
 </p>
 
 <p align="center">
-  <a href="docs/standards/team-model.md">Team Model</a> &middot;
-  <a href="docs/brief.md">Product Brief</a> &middot;
-  <a href="docs/remote/brief.md">Remote Brief</a> &middot;
-  <a href="docs/review-findings.md">Validated Findings</a>
+  Conversations, clients, projects, documents, and connected computers.<br>
+  From the first question to the finished work, in one place.
+</p>
+
+<p align="center">
+  <a href="https://app.nessie.works">Open Nessie</a> &middot;
+  <a href="https://nessie.works">Website</a> &middot;
+  <a href="docs/deployment.md">Self-host</a> &middot;
+  <a href="https://github.com/UnlikeOtherAI/Nessie/releases">Downloads</a>
 </p>
 
 ---
 
-## Screenshots
+## What is Nessie?
 
-| Ask in a thread | It follows through | The team reads it |
-|---|---|---|
-| [<img src="web/public/screenshots/nessie-assistant.png" alt="A Nessie thread where the assistant drafts an all-team note about a new expense policy" width="280">](web/public/screenshots/nessie-assistant.png) | [<img src="web/public/screenshots/nessie-actions.png" alt="The assistant confirming it posted the note to #General and scheduled a follow-up check" width="280">](web/public/screenshots/nessie-actions.png) | [<img src="web/public/screenshots/nessie-channel.png" alt="The #General channel in Nessie showing the published expense policy note" width="280">](web/public/screenshots/nessie-channel.png) |
-| The assistant drafts the note in the reply thread where it was asked. | It posts to `#General` and schedules the Monday follow-up itself. | Channels, threads and DMs, exactly where the team already looks. |
+Nessie brings your team and its AI agents into the same workspace. Talk in channels and private conversations, organise projects, work with clients, and keep the documents behind every decision close to the work.
 
-These are the same images the public site (`web/`) shows at [nessie.works](https://nessie.works).
+Give an agent a responsibility, the knowledge it needs, and access to the right tools. It can research a question, prepare a document, update a ticket, coordinate specialists, or work on a connected computer — then bring the result back to the conversation.
 
-## What it is
+**Built for software development and the wider business around it.** Engineering teams can coordinate delivery across remote machines. Agencies, sales teams, operations teams, and other knowledge workers can use the same workspace to communicate, research, document, and follow through.
 
-Nessie is a multi-tenant, self-hosted agentic work platform: channels, threads
-and DMs your team already knows, with agents that do the work in them.
-Organisations host their own instance.
+<p align="center">
+  <a href="web/public/screenshots/hero-team.png">
+    <img src="web/public/screenshots/hero-team.png" width="100%" alt="Nessie workspace showing people and their agents together">
+  </a>
+</p>
 
-### How it is organised
+## Your team, with agents alongside it
 
-Identity and the organisation structure come from **UnlikeOtherAI (UOA)**, the
-SSO. It owns two levels and the people in them, and Nessie mirrors them one for
-one — UOA stays the only authority over them:
+Start with Nessie's built-in assistants, then create specialists for the way your business works.
 
-```text
-Organisation                 ← one UOA organisation
-  └── Team              ← one UOA team. A user can be in many.
-        ├── Project          ← Nessie's own. UOA has no such concept.
-        │     └── Channel
-        └── agents, knowledge, boards, …
-```
-
-A **team is the SSO's team** — the same thing under the product's own
-word, not a container for one. A **project is a construct within Nessie**: a
-body of work living inside exactly one team, so "which team does this
-project belong to?" always has exactly one answer.
-
-The model in full, including the vocabulary rules and the one place the schema
-currently contradicts it, is
-[docs/standards/team-model.md](docs/standards/team-model.md).
-
-## Run locally
-
-### Prerequisites
-
-- `pnpm`
-- PostgreSQL with `pgvector`
-
-### API and admin UI
-
-```bash
-pnpm install
-pnpm dev
-```
-
-That runs the API on **5454** and the admin UI on **5455**, both with hot
-reload. Those ports are fixed — other tooling in the repo assumes them.
-
-## Connect your computers
-
-Executors let agents work on your own computers. Pairing connects a machine;
-reviewing its capabilities and granting an agent access are separate steps.
-
-### Install the executor
-
-| Platform | Install |
+| Agent | What it helps you do |
 | --- | --- |
-| macOS 15+, Apple Silicon CLI | `brew install unlikeotherai/tap/nessie-executor` |
-| Mac desktop app | `brew install --cask unlikeotherai/tap/nessie` |
-| Mac executor app | `brew install --cask unlikeotherai/tap/nessie-executor-app` |
-| Debian / Ubuntu x86_64 | Add the signed APT repository, then `sudo apt-get install nessie-executor` |
-| Fedora / Rocky / AlmaLinux x86_64 | Add the signed RPM repository, then `sudo dnf install nessie-executor` |
-| Windows executor | `winget install --exact --id UnlikeOtherAI.NessieExecutor` |
+| **Personal Assistant** | Get work moving from a private conversation: find information, manage tasks and reminders, and act through the tools and accounts you connect. |
+| **Agent Designer** | Describe the help you need and turn it into an agent with a role, instructions, model, knowledge, and appropriate tool access. Build reusable teams of specialists. |
+| **Librarian** | Search the knowledge your agents can access, read relevant documents, and bring useful answers back into the conversation. |
+| **Dashboard Designer** | Turn a question about your data into a project dashboard, using supported API sources and the same dashboard you can open and edit yourself. |
 
-[Install instructions and repository setup](docs/running-the-apps/executor-cli.md)
-are also on the [website](https://nessie.works/docs/executor-setup).
+**Your own agents can take on your own roles:** a development coordinator, sales researcher, account assistant, operations analyst, editor, or any other specialist your work calls for. Give each its own instructions, personality, documents, model, and tools. Keep it personal or bring it into the team conversations where it belongs.
 
-```sh
-nessie-executor login --api nessie --workspace "/path/to/work"
-nessie-executor teams
-```
+For larger jobs, a coordinator can assign work to reusable specialists and temporary helpers, collect their results, and continue. See the team and its assignments in **Sub-agents**. Schedules, triggers, and workflows let agreed work happen again without starting from scratch each time.
 
-Paste the eight-digit code into **Admin › Computers › Pair a computer** in
-Nessie, then confirm the team on the computer. Repeat to pair more teams.
-Each team has separate folder and command permissions stored only on the
-computer. Nessie manages who may use the executor; it cannot change those
-local permissions. The desktop executor's **Add team** uses the same code flow.
+[Explore agent teams](docs/standards/specialist-teams.md) · [Agent documents and instructions](docs/standards/agent-documents.md)
 
-- [Pairing, permissions, disconnecting and recovery](docs/executor-pairing.md)
-- [macOS menu bar executor](docs/running-the-apps/executor-menu-bar-macos.md#pairing-and-unpairing)
-- [Windows executor and user-session Desktop](docs/running-the-apps/windows-desktop.md#pairing-and-unpairing)
-- [Linux headless executor](docs/running-the-apps/linux-desktop.md#pairing-and-unpairing)
-- [Live terminal sessions and view-only sharing](docs/executor-protocol/terminal-sessions.md)
+## Conversations that lead to finished work
 
-## Key features
+Channels, threads, and direct messages give people and agents a shared place to work. Ask a question where the context already lives, involve the right colleague, and keep the discussion with the result.
 
-- **Channels, threads and DMs** — the collaboration surface people already know,
-  organised into teams and projects.
-- **Agents that work in them** — they draft, follow through, and post where the
-  team is already looking, rather than in a separate tool.
-- **SSO-backed identity** — organisations, teams and membership come from
-  UnlikeOtherAI, which stays their only authority.
-- **RBAC and approval gates** — with an audit trail behind them.
-- **A token-cost ledger** — so agent spend is attributable.
-- **MCP connector management** — for the tools agents reach.
-- **Triggers and scheduling**, video calling, and human work distribution.
+- **Work together:** bring people and agents into project conversations, with replies and handoffs in the same thread.
+- **Keep momentum:** turn follow-ups into tickets, reminders, scheduled work, and repeatable workflows.
+- **Stay involved:** answer an agent's question, review an approval, or stop a running task from the conversation.
 
-## Architecture
+## Clients, communication, and CRM
 
-```text
- [Admin web UI]  [iOS / iPad]  [macOS]      ← the admin UI is the primary surface
-        |             |            |
-        +-------------+------------+
-                      |
-                HTTP / WS / SSE
-                      |
-              [Nessie API :5454] ──── [UnlikeOtherAI SSO]
-                      |                 identity, organisations,
-                      |                 teams (teams), membership
-                      +--> [Worker / orchestrator]
-                      +--> [Executors]
-                      +--> [MCP connectors]
-                      +--> [Postgres]
-```
+**Clients** brings customer conversations and customer context into Nessie. Work through a shared inbox, see who owns a conversation, read its history, add internal notes, and reply through a configured shared mailbox. Your existing **Mailboxes** reader stays within reach.
 
-UOA is the only authority over identity and the organisation structure. Nessie
-keeps the binding keys — the external organisation id, the external team
-id, the user's subject — and asks UOA for the rest. Some display data (profile
-names, team names) is still mirrored locally and re-synced from UOA;
-removing those mirrors is tracked in
-[the unification plan](docs/plans/2026-09-02-uoa-as-a-service-unification.md).
+Choose **DeepCRM** or connect **HubSpot** for customer records in the same workspace. DeepCRM runs as a separate service; self-hosted installations connect to their own configured service.
 
-## Repository structure
+The current release covers the Clients inbox, shared-mail controls, and CRM connection. Additional messaging channels and automated customer replies are being developed; the [Clients delivery record](docs/plans/2026-09-28-comms/implementation.md) tracks availability.
 
-```text
-api/           HTTP/WS API (port 5454)
-admin/         Admin web UI — the primary surface (port 5455)
-worker/        Agent orchestration and background runs
-packages/      Shared libraries (schemas, db, runtime, team-admin, …)
-executor/      Sandboxed tool execution
-gateway/       Edge routing
-web/           Public marketing site
-mobile/        iOS / iPad client
-desktop/       Desktop shell
-cli/           Command-line tooling
-macos/         Legacy macOS voice companion (separate from the above)
-remote/        Go remote control-plane scaffold
-docs/          Standards, plans, and product documentation
-```
+## Projects that can reach your computers
 
-## Documentation
+A project keeps its conversations, ticket boards, documents, and dashboards together. Turn a request into a ticket, organise the work on a board, and give people and agents a common place to follow delivery.
 
-| Doc | Description |
-|---|---|
-| [Deployment](docs/deployment.md) | **Production deployment** (self-hosted, Hetzner + shared Caddy) |
-| [Secret management](docs/secret-management-spec.md) | **A configured Infisical vault is required to save any secret** — scope, grants, and what is stored where |
-| [Apple publishing & direct device delivery](docs/publishing-apple-testflight.md) | TestFlight releases and the default standalone phone/tablet delivery policy |
-| [Running the native apps](docs/running-the-apps/overview.md#default-physical-device-delivery) | Direct installation policy and local development paths |
-| [Product Brief](docs/brief.md) | Vision, modes, architecture, MVP direction |
-| [Team Model](docs/standards/team-model.md) | Organisation, team, project — what each is and which the SSO owns |
-| [Remote Brief](docs/remote/brief.md) | Remote control-plane scope |
-| [Remote Tech Stack](docs/remote/techstack.md) | Remote service technology choices |
-| [Remote SSO](docs/remote/sso.md) | Remote authentication notes |
-| [Validated Findings](docs/review-findings.md) | cleaned review of the repo's real issues |
-| [Licensing](docs/licensing.md) | FSL-1.1-ALv2 explained — what self-hosting, modifying and redistributing Nessie allows |
+**Connect a computer anywhere with internet access.** Nessie's executor connects your Mac, Windows PC, or Linux machine to the workspace, so authorised agents can work with the files, commands, and tools you make available. Share a machine with a project or team to support its work.
 
-## License
+On your own private computer, agents can also drive **interactive Codex and Claude Code sessions**: give them an assignment, follow their progress, send follow-ups, and review what changed. These sessions use the development tools and accounts already on that machine. Interactive terminals extend this to other permitted command-line tools, with a live terminal view in Nessie.
 
-Nessie is licensed under the [Functional Source License, Version 1.1, Apache
-2.0 Future License](https://fsl.software/) (FSL-1.1-ALv2):
+Project ticket execution and personal coding sessions have different access rules. Host coding and terminal sessions are available to the private computer's pairing owner; they are not automatically shared with everyone on a project. You control folders and commands locally on each computer.
 
-- **Free to self-host**, including for commercial organisations running it
-  for their own internal use.
-- **Free to inspect, modify, and fork** for internal use, non-commercial
-  education/research, or while providing services to a licensee running
-  Nessie.
-- **Not free to turn into a competing commercial product or service** — you
-  cannot take a current release and offer it (or something substantially
-  similar) as a hosted alternative to Nessie.
-- **Automatically becomes Apache License 2.0 two years after each release**,
-  at which point that release is fully open source with no restrictions.
+[Connect a computer](docs/running-the-apps/executor-cli.md) · [Pairing and sharing](docs/executor-pairing.md) · [Coding sessions](docs/executor-protocol/host-coding-sessions.md) · [Live terminals](docs/executor-protocol/terminal-sessions.md)
 
-See [`LICENSE`](LICENSE) for the full legal text and
-[`docs/licensing.md`](docs/licensing.md) for the plain-English explanation.
+## Knowledge that stays with the work
+
+Keep guides, research, uploaded files, and project documentation in **Knowledge**. Browse folders, search for what you need, and open the same documents from a project's **Docs** tab.
+
+Agents can read the knowledge they have access to and use it in their work. Their own instructions and supporting documents live in visible, versioned files, so you can understand and change how they operate. Authorised tools let them help maintain documentation as well as consult it.
+
+Connect external services through apps and **MCP** to give agents useful tools. Enable **DeepWater** for deeper research when a task needs it, and use dashboards to make connected data useful to the team.
+
+## You decide the reach
+
+- **Access follows the work.** People and agents have defined access to conversations, documents, tools, and computers.
+- **Approvals stay in context.** Review requests in the conversation where the work is happening.
+- **Activity stays visible.** Inspect agent runs, review their actions, and manage usage and budgets.
+- **Hosting is your choice.** Use the hosted service or run Nessie on your own infrastructure.
+
+## Get started
+
+1. **[Open Nessie](https://app.nessie.works)** and start a conversation with your Personal Assistant.
+2. **Create a project** for a real piece of work. Bring in the people, documents, and tickets it needs.
+3. **Ask Agent Designer for help** building the agent or specialist team you want.
+4. **Connect the tools you use.** Add a CRM or mailbox for client work, or pair a computer for development and local tasks.
+
+| Looking for… | Start here |
+| --- | --- |
+| Your own Nessie installation | [Self-hosting and deployment](docs/deployment.md) |
+| Desktop and mobile apps | [Downloads](https://github.com/UnlikeOtherAI/Nessie/releases) · [Platform guides](docs/running-the-apps/overview.md) |
+| Work on a connected computer | [Executor installation](docs/running-the-apps/executor-cli.md) |
+| Development and contributions | [Architecture](docs/architecture.md) · [Agent and contributor standards](AGENTS.md) · [Testing](docs/standards/testing.md) |
+| License terms | [LICENSE](LICENSE) · [Licensing guide](docs/licensing.md) |
+
+Nessie is source-available under **FSL-1.1-ALv2**.
