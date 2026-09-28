@@ -27,6 +27,8 @@ import { labelDirectory } from './paths.mjs'
 
 const label = process.env.SIDEBAR_MENUS_LABEL?.trim() || 'current'
 const output = labelDirectory(label)
+// A comma-separated list of state names, for working on one menu at a time.
+const only = process.env.SIDEBAR_MENUS_ONLY?.split(',').map((name) => name.trim()).filter(Boolean)
 
 const ASIDE = 'aside:has([data-phone-root-scroll])'
 const TREE = '[data-knowledge-tree-pane]'
@@ -151,6 +153,16 @@ const capture = async (context, viewportName, state) => {
     await mkdir(directory, { recursive: true })
     await menu.screenshot({ path: resolve(directory, `${state.name}.png`) })
     return { ...outline, errors, state: state.name, viewport: viewportName }
+  } catch (error) {
+    // What was on screen when the menu did not arrive, and what the page said.
+    await mkdir(output, { recursive: true })
+    const evidence = resolve(output, `failure--${viewportName}--${state.name}.png`)
+    await page.screenshot({ path: evidence }).catch(() => {})
+    throw new Error(
+      `${viewportName}/${state.name} at ${page.url()}: ${error.message}\n`
+        + `picture: ${evidence}\npage errors: ${JSON.stringify(errors)}`,
+      { cause: error },
+    )
   } finally {
     await page.close()
   }
@@ -164,7 +176,8 @@ try {
   for (const viewportName of Object.keys(VIEWPORTS)) {
     const context = await openContext(browser, viewportName, fixture)
     try {
-      const states = viewportName === 'desktop' ? DESKTOP_STATES : PHONE_STATES
+      const states = (viewportName === 'desktop' ? DESKTOP_STATES : PHONE_STATES)
+        .filter((state) => !only || only.includes(state.name))
       for (const state of states) {
         const result = await capture(context, viewportName, state)
         captures.push(result)
