@@ -832,9 +832,8 @@ Three changes a person asked for, each stated in full in
 - **An empty conversation is nobody's row.** The list leaves out every
   conversation nothing has been said in; the one a person just opened shows,
   on their screen only, while they stand in it. The start door still hands it
-  back, and the nudge above now speaks only to a reader already in it — from
-  anywhere else the reused conversation is simply their new one ("The list
-  rule").
+  back with the nudge above, which now also explains an abandoned empty
+  conversation reappearing ("The list rule").
 - **Start with the latest conversation.** A per-DM switch on the home makes
   the agent's sidebar entry open the latest conversation; pressing the entry
   again from inside the DM returns to the home ("Where the agent's entry

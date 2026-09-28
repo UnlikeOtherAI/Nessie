@@ -653,10 +653,11 @@ export type StartAgentConversationOutcome =
   | { kind: 'created'; thread: { id: string; channelId: string; title: string } }
   /**
    * The unnamed conversation this person already has here, still empty. A
-   * bare start is answered with it instead of stacking a second empty thread.
-   * The list never shows an empty one to anybody not standing in it, so to a
-   * reader elsewhere this is simply their new conversation; only a reader
-   * already in it is told why nothing opened (`useAgentConversationStart`).
+   * bare start is answered with it instead of stacking a second empty thread,
+   * and the caller says so rather than going quiet: the reader lands in it,
+   * its row blinks and a notice explains (`useAgentConversationStart`). The
+   * list shows an empty conversation only to the person standing in it, so
+   * that row is on screen by the time it blinks.
    */
   | { kind: 'reused'; thread: { id: string; channelId: string; title: string } }
   | { kind: 'agent_not_found' }
