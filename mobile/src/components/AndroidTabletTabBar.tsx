@@ -150,7 +150,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   bar: {
-    width: '88%',
+    // Six 48-point tab targets and the glass inset still fit a 320-point phone.
+    width: '96%',
     maxWidth: 700,
     borderRadius: 35,
     elevation: 8,

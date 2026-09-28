@@ -14,7 +14,7 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name']
 // `section` off that message. iOS uses SF Symbols for the glass bar; Android
 // uses Material icons. The Search tab uses the iOS 26 search role so it
 // renders separated on the trailing edge.
-export type TabKey = 'channels' | 'projects' | 'knowledge' | 'admin' | 'search'
+export type TabKey = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search'
 
 export type TabDef = {
   key: TabKey
@@ -32,6 +32,13 @@ export const TABS: TabDef[] = [
     path: '/channels',
     sfSymbol: 'message',
     materialIcon: 'chat-bubble-outline',
+  },
+  {
+    key: 'comms',
+    title: 'Comms',
+    path: '/comms',
+    sfSymbol: 'tray.full',
+    materialIcon: 'inbox',
   },
   {
     key: 'projects',

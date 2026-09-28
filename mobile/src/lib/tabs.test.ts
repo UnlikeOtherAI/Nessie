@@ -7,6 +7,7 @@ const indexOfKey = (key: string): number => TABS.findIndex((tab) => tab.key === 
 
 test('tabIndexForSection maps each nessie:screen section to its own tab', () => {
   assert.equal(tabIndexForSection('channels'), indexOfKey('channels'))
+  assert.equal(tabIndexForSection('comms'), indexOfKey('comms'))
   assert.equal(tabIndexForSection('projects'), indexOfKey('projects'))
   assert.equal(tabIndexForSection('knowledge'), indexOfKey('knowledge'))
   assert.equal(tabIndexForSection('admin'), indexOfKey('admin'))
@@ -23,4 +24,12 @@ test('tabIndexForSection falls back to Channels for an unrecognized section', ()
 test('the cold-start default is the Channels tab, before the first nessie:screen message', () => {
   assert.equal(DEFAULT_TAB_KEY, 'channels')
   assert.equal(tabIndexForSection(DEFAULT_TAB_KEY), indexOfKey('channels'))
+})
+
+test('native Comms has its own tab without displacing Admin or Search', () => {
+  assert.deepEqual(TABS.map((tab) => tab.key), [
+    'channels', 'comms', 'projects', 'knowledge', 'admin', 'search',
+  ])
+  assert.equal(TABS[indexOfKey('comms')]?.path, '/comms')
+  assert.equal(TABS[indexOfKey('search')]?.role, 'search')
 })

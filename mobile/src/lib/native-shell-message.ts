@@ -4,15 +4,15 @@ import type { NativeScreenBarAction } from './native-shell-layout'
 export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
 
 /** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts). */
-export type ScreenSection = 'channels' | 'projects' | 'knowledge' | 'admin' | 'search'
+export type ScreenSection = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search'
 
 /**
- * The `nessie:list-column` bridge message's section — the four shell sections
+ * The `nessie:list-column` bridge message's section — the five shell sections
  * that own a pinned secondary navigation column (`SidebarSection` in
  * admin/src/layouts/admin-shell/ResizableSidebar.tsx). Deliberately not
  * `ScreenSection`: Search has no column of its own.
  */
-export type ListColumnSection = 'channels' | 'projects' | 'knowledge' | 'admin'
+export type ListColumnSection = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin'
 
 /** The `nessie:screen` bridge message's screen node type, from the surface registry. */
 export type ScreenType = 'root' | 'detail' | 'nested' | 'tabHost' | 'flow'
@@ -93,6 +93,7 @@ export type NativeShellMessage = {
 
 const SCREEN_SECTIONS: ReadonlySet<string> = new Set<ScreenSection>([
   'channels',
+  'comms',
   'projects',
   'knowledge',
   'admin',
@@ -135,6 +136,7 @@ export const isScreenMessage = (message: NativeShellMessage): message is ScreenM
 
 const LIST_COLUMN_SECTIONS: ReadonlySet<string> = new Set<ListColumnSection>([
   'channels',
+  'comms',
   'projects',
   'knowledge',
   'admin',
