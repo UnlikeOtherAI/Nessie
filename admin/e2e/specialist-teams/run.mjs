@@ -24,7 +24,7 @@ try {
   const outcome = page.getByTestId('outcome-chat')
   await outcome.getByText('Quick discovery', { exact: true }).waitFor()
   assert.equal(await outcome.getByText('Old blocker').count(), 0, 'resolved access no longer asks for setup')
-  await outcome.getByText('100,000 tokens').waitFor()
+  await outcome.getByText('100000 tokens').waitFor()
   await outcome.getByRole('link', { name: 'Open setup' }).waitFor()
   await outcome.screenshot({ path: resolve(screenshots, 'outcome-job-chat.png') })
   const profiles = page.getByTestId('curated-profiles')
