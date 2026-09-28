@@ -117,7 +117,7 @@ const stringList = (value: unknown): string[] =>
  * customer — never the customer's name or the draft's text, which a viewer who
  * may read the conversation resolves at read time from the frozen invocation.
  */
-const clientsReplyCardContext = (input: CreateToolApprovalRequestInput) => {
+export const clientsReplyCardContext = (input: CreateToolApprovalRequestInput) => {
   const extra = input.contextExtra ?? {}
   const channel = typeof extra.clientsChannel === 'string' ? extra.clientsChannel : 'a Clients channel'
   return {

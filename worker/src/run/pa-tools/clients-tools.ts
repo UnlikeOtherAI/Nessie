@@ -195,7 +195,13 @@ export const runClientsReplyTool = async (
   const target = await agentConversation(context, channels, token.c)
   if (!target.conversation.streams.some(({ stream }) => stream.id === token.s)) throw new Error(CLIENTS_NOT_FOUND)
   if (!context.toolCallId) throw new Error(CLIENTS_NOT_SENT)
-  if (!await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
+  const idempotencyKey = clientsReplySendKey(context.run.id, context.toolCallId)
+  // A replayed call finds its own row and reports it; only a first attempt is
+  // held to the conversation as the agent read it.
+  const replayed = await context.prisma.commsMessage.findUnique({
+    where: { clientRequestId: idempotencyKey }, select: { id: true },
+  })
+  if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
   const client = metaClientFor(context)
   if (!client) throw new Error('Facebook and Instagram are not configured on this deployment, so nothing can be sent.')
   try {
@@ -203,7 +209,7 @@ export const runClientsReplyTool = async (
       organizationId: context.channel.organizationId,
       conversationId: token.c,
       streamId: token.s,
-      idempotencyKey: clientsReplySendKey(context.run.id, context.toolCallId),
+      idempotencyKey,
       body: args.text,
       expectedRevision: token.r,
       expectedSendFenceRevision: token.f,
