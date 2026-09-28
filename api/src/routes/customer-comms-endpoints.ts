@@ -16,6 +16,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
+import { commsEndpointRecord } from '../services/comms/endpoint-record.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -77,34 +78,9 @@ export const registerCustomerCommsEndpointRoutes = (
         orderBy: { label: 'asc' },
       })
       : []
+    const viewer = { isAdmin: isAdminActor(actor) }
     return createApiResponse(CommsEndpointListResponseSchema.parse({
-      endpoints: endpoints.map((endpoint) => ({
-        id: endpoint.id,
-        label: endpoint.label,
-        address: endpoint.address,
-        provider: endpoint.provider,
-        teamId: endpoint.teamId,
-        mailboxConnectionId: endpoint.mailboxConnectionId,
-        status: endpoint.status,
-        canRead: true,
-        canReply: endpoint.status === 'active'
-          && endpoint.provider === 'email'
-          && endpoint.mailboxConnection?.status === 'active'
-          && ['responder', 'manager'].includes(endpoint.grants[0]?.role ?? ''),
-        canSync: endpoint.provider === 'email'
-          && endpoint.mailboxConnection?.status === 'active'
-          && endpoint.grants[0]?.role === 'manager' && isAdminActor(actor),
-        canManage: endpoint.grants[0]?.role === 'manager' && isAdminActor(actor),
-        historyComplete: endpoint.historyCompleteAt !== null,
-        historyTruncated: endpoint.historyTruncated,
-        activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
-        health: endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
-          : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
-          : endpoint.mailboxConnection?.status === 'active' ? 'healthy' : 'unavailable',
-        syncHealthCode: endpoint.syncHealthCode,
-        lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
-        lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
-      })),
+      endpoints: endpoints.map((endpoint) => commsEndpointRecord(endpoint, viewer)),
       availableMailboxes: availableMailboxes.map((mailbox) => ({
         id: mailbox.id,
         label: mailbox.label,
