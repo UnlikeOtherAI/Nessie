@@ -133,4 +133,3 @@ export const AgentCardSecretDestinationSchema = z
       }),
   ])
 export type AgentCardSecretDestination = z.infer<typeof AgentCardSecretDestinationSchema>
-

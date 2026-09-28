@@ -1,4 +1,4 @@
-import type { ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
+import type { ProviderMessage } from '@nessie/runtime'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { LoadedRunCheckpoint } from './checkpoint.js'
@@ -25,9 +25,7 @@ export type RunExecutionSetup = {
   mcpToolset: McpToolset
   memories: RetrievedMemory[]
   resolvedToolIds: Set<string>
-  stubbedBuiltinToolIds: Set<string>
-  toolDefs: ToolSchemaDescriptor[]
-  toolSpecEnabled: boolean
+  selectedOperationIds: Set<string> | null
   toolPolicy: Record<string, boolean> | null
 }
 

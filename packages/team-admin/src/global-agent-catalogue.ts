@@ -103,13 +103,10 @@ export type GlobalAgentCatalogueFacts = GlobalAgentModelCatalogueFacts & {
    * sidebar and the shared-channel face.
    */
   heldToolIds?: ReadonlySet<string>
-} & ({
-  inventory: 'deferred'
-} | {
-  inventory?: 'inline'
+} & {
   catalogue: AgentToolCatalog
   executors: GlobalAgentExecutorFacts[] | null
-})
+}
 
 const bullet = (line: string): string => `- ${line}`
 
@@ -271,8 +268,10 @@ const parametersSection = (avatarLineText: string): string[] => [
   ),
   bullet(
     'toolPolicy — a sparse map of tool key to boolean. Built-in tools are ON '
-    + 'unless the policy says false; connector tools, explicit-grant tools and '
-    + 'project board tools are OFF unless the policy says true. An agent that '
+    + 'unless the policy says false. A connector follows its install metadata: '
+    + 'a person-scoped connection and a non-explicit shared connection are ON '
+    + 'within scope unless denied; a protected shared connection needs a current '
+    + 'descriptor grant. Project board tools are OFF unless policy says true. An agent that '
     + 'works a project\'s board needs every board tool it will use set true, '
     + 'and it reaches that board only from the project\'s channels it is bound '
     + 'to: on a person\'s turn there, or when a ticket_changed trigger wakes it '
@@ -385,23 +384,6 @@ export const buildGlobalAgentCatalogueBlock = (
   facts: GlobalAgentCatalogueFacts,
 ): string => {
   const access = facts.protectedAccess ?? NO_PROTECTED_ACCESS
-  if (facts.inventory === 'deferred') {
-    return [
-      'Agent design reference:',
-      ...parametersSection(avatarLine(facts)),
-      ...triggerCatalogueSection(),
-      ...ticketWorkFactsSection(),
-      ...documentTriggerFactsSection(),
-      'Discover only what this design needs: agent_tool_catalog(query) returns available policy keys and restrictions; '
-        + 'tool_spec(names) returns exact schemas for your current tools. Inspect protected access before changing it. '
-        + 'Use account_connections_list for saved accounts and plans, executor_list/inspect for computers, '
-        + 'and tool_spec(integration) for the relevant setup guide. Inventory is not preloaded; an absent list is not an empty one.',
-      ...modelCatalogueSection(facts),
-      ...proposalCardSection(),
-      ...neverSection(access),
-      WRITE_SURFACE_LINE[facts.writeSurface],
-    ].join('\n')
-  }
   const groups = new Map<string, AgentToolCatalogEntry[]>()
   for (const entry of facts.catalogue.togglable) {
     groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry])
