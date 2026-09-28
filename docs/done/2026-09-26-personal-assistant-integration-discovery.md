@@ -75,5 +75,5 @@ It verifies setup reachability without third-party account changes or messages.
 The 2026-09-27 follow-up extends integration schema deferral and setup routing
 to conversational Agent Designer. Account discovery can select one family with
 `area`; setup explanations are conditional on a missing connection, repair or
-a requested change. The [prompt review](2026-09-27-agent-prompt-review.md) records
+a requested change. The [prompt review](../plans/2026-09-27-agent-prompt-review.md) records
 the broader findings and remaining opportunities.

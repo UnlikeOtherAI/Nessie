@@ -284,7 +284,7 @@ as toasts with the code's meaning.
   `web_search` / `web_fetch` / `document_read`, 12,000 for raw `http_fetch`
   bodies, 32,000 as the chokepoint ceiling. Oversized results are re-billed on
   every remaining iteration, so no ordinary discovery tool may dwarf the
-  others. See `docs/context-window-optimization-audit.md` §F1.
+  others. See `docs/done/context-window-optimization-audit.md` §F1.
 - **Stable tool array:** MCP descriptors are name-sorted and exposed names are
   allocated in a fixed order (Prisma reads the registry unordered), so the
   tool list is byte-identical across iterations and the provider's

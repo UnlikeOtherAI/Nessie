@@ -673,7 +673,7 @@ before writing code here.
 
 - [brief.md](docs/brief.md) — Historical architecture brief (see banner)
 - [build-ai-coworker.md](docs/done/build-ai-coworker.md) — Historical macOS app build plan (moved to done/)
-- [context-window-optimization-audit.md](docs/context-window-optimization-audit.md) — Audit + prioritized roadmap for LLM context-window usage in the agentic run pipeline
+- [context-window-optimization-audit.md](docs/done/context-window-optimization-audit.md) — Historical audit of LLM context-window usage in the agentic run pipeline
 - [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; two fixes in flight as of 2026-07-23)
 - Finished documents belong in `docs/done/`.
 

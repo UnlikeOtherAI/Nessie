@@ -1285,7 +1285,7 @@ Generated plugins and execution environments are part of the same capability sys
 
 > **Current implementation:** Builtin, MCP, executor, Designer, and voice
 > operations use the same `ToolCatalog` contract described in
-> [the unified catalog design](plans/2026-09-28-unified-tool-catalog.md).
+> [the unified catalog design](done/2026-09-28-unified-tool-catalog.md).
 > The always-visible gateway carries bounded capability briefs; its `open`
 > action provides paged guides and `load` activates exact schemas within a byte
 > budget. A run and each child own independent activation state. The historical

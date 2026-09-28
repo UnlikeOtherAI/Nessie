@@ -16,6 +16,10 @@ pnpm --filter @nessie/admin test:e2e:designer-capabilities
 The harness refuses to adopt existing API or admin processes. Servers use the
 repository's shared port resolver, and Chromium runs headless. Screenshots and
 the result record are written to `e2e/screenshots/designer-capabilities/`.
+The team connection check reads the cloud-browser account row in Company
+connections: the connected team says "Connected" and the other team's disabled
+account says "Turned off". Its screenshots are `team-browser-connected.png`
+and `other-team-browser-turned-off.png`.
 
 The owner submits a Czech request through the rendered conversation composer.
 Before any tool executes, scripted reasoning returns `finish_reason=length`
