@@ -95,7 +95,10 @@ and combines it into the answer. A specialist's own nested assignments settle
 before its final result returns upstream. Failures and revoked access return
 explicit states rather than invented results. Briefs, dependent results and
 final synthesis preserve disclosure basis and private-conversation lineage in
-both directions. A saved relationship never opens unrelated DM history.
+both directions. Admission rechecks the exact persisted trigger's source union
+after queueing, including dependent results and coordinator returns. Revocation
+closes parked runs, their tasks and their waiting cards. A saved relationship
+never opens unrelated DM history.
 
 The root lock bounds concurrent fan-out, cycle checks and return claims. A job
 permits at most eight active assignments, 32 total assignments, four delegation
@@ -126,3 +129,7 @@ disallows HTML, scripts, external resources and supplied navigation callbacks.
 Malformed or incomplete streaming input has a stable fallback. Expansion uses
 the navigation framework; the text relationship list supplies the same content
 without requiring the diagram.
+
+Verification procedures cover the [runtime](../testing/specialist-team-delegation.md)
+and [shared diagrams](../testing/specialist-team-diagrams.md), including the
+distinction between scripted execution tests and live-model acceptance.
