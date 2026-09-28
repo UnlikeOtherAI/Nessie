@@ -55,22 +55,22 @@ databaseTest('a manager lists, adds, changes and removes the channel\'s agents',
     try {
       const empty = await app.inject({ method: 'GET', url: `${base(fixture)}/agents` })
       assert.equal(empty.statusCode, 200, empty.body)
-      assert.deepEqual(empty.json(), { agents: [], roomChannelId: null })
+      assert.deepEqual(empty.json().data, { agents: [], roomChannelId: null })
       const candidates = await app.inject({ method: 'GET', url: `${base(fixture)}/agent-candidates` })
-      assert.deepEqual(candidates.json().agents.map((agent: { name: string }) => agent.name), ['Juno', 'Mira'],
+      assert.deepEqual(candidates.json().data.agents.map((agent: { name: string }) => agent.name), ['Juno', 'Mira'],
         'team agents the viewer may see, never a system, archived, foreign or private one')
 
       const added = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.juno}`, { mode: 'auto' }))
       assert.equal(added.statusCode, 200, added.body)
-      assert.deepEqual(added.json(), { agentId: agents.juno, mode: 'auto' })
+      assert.deepEqual(added.json().data, { agentId: agents.juno, mode: 'auto' })
       await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.mira}`, { mode: 'on_request' }))
-      const listed = (await app.inject({ method: 'GET', url: `${base(fixture)}/agents` })).json()
+      const listed = (await app.inject({ method: 'GET', url: `${base(fixture)}/agents` })).json().data
       assert.ok(listed.roomChannelId)
       assert.deepEqual(listed.agents, [
         { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true },
         { agentId: agents.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true },
       ])
-      assert.deepEqual((await app.inject({ method: 'GET', url: `${base(fixture)}/agent-candidates` })).json(),
+      assert.deepEqual((await app.inject({ method: 'GET', url: `${base(fixture)}/agent-candidates` })).json().data,
         { agents: [] })
 
       const second = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.mira}`, { mode: 'draft' }))
@@ -80,7 +80,7 @@ databaseTest('a manager lists, adds, changes and removes the channel\'s agents',
 
       const removed = await app.inject(mutation('DELETE', `${base(fixture)}/agents/${agents.juno}`, { remove: true }))
       assert.equal(removed.statusCode, 200, removed.body)
-      assert.deepEqual(removed.json(), { removed: true })
+      assert.deepEqual(removed.json().data, { removed: true })
       assert.equal((await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.mira}`, { mode: 'draft' })))
         .statusCode, 200, 'with Juno gone, Mira may answer')
     } finally {

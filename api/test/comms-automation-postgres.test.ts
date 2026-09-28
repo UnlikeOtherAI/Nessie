@@ -107,7 +107,7 @@ databaseTest('taking over marks a person\'s pause; Resume hands it back and wake
         [fixture.memberId, 'person', null])
       assert.ok(taken.automationPausedAt)
 
-      const detail = (await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })).json()
+      const detail = (await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })).json().data
       assert.equal(detail.conversation.automation.state, 'paused_by_person')
       assert.equal(detail.conversation.automation.canResume, true)
       assert.equal(detail.conversation.automation.agent.name, 'Juno')
@@ -118,7 +118,7 @@ databaseTest('taking over marks a person\'s pause; Resume hands it back and wake
       const resumed = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
         { expectedRevision: taken.revision }))
       assert.equal(resumed.statusCode, 200, resumed.body)
-      assert.deepEqual(resumed.json(), { revision: taken.revision + 1 })
+      assert.deepEqual(resumed.json().data, { revision: taken.revision + 1 })
       const back = await current(prisma, conversationId)
       assert.deepEqual(
         [back.assignedUserId, back.previousAssignedUserId, back.automationPausedAt, back.automationPausedReason,
@@ -130,7 +130,7 @@ databaseTest('taking over marks a person\'s pause; Resume hands it back and wake
       assert.deepEqual(await wakeJobs(prisma, conversationId), [{
         idempotencyKey: `comms-agent-wake:${conversationId}:${back.revision}`, payload: { conversationId },
       }])
-      const on = (await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })).json()
+      const on = (await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })).json().data
       assert.equal(on.conversation.automation.state, 'on')
       assert.equal(on.conversation.automation.canResume, false)
     } finally {
@@ -201,7 +201,7 @@ databaseTest('the list derives automation for every row, and its query count doe
         queries = 0
         const answered = await app.inject({ method: 'GET', url: '/api/comms/conversations' })
         assert.equal(answered.statusCode, 200, answered.body)
-        return { queries, conversations: answered.json().conversations as Array<{ id: string; automation: { state: string } }> }
+        return { queries, conversations: answered.json().data.conversations as Array<{ id: string; automation: { state: string } }> }
       } finally {
         await app.close()
       }
