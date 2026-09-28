@@ -46,6 +46,7 @@ export const createCommsFixtures = () => {
     replyDisposition: 'needs_reply',
   }]
   let customerLinks = []
+  let crmSaveRefusal = null
   const customer = {
     key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'contact-12' },
     displayName: 'Casey Morgan', companyLabel: 'Acme', lifecycle: 'Customer',
@@ -222,6 +223,14 @@ export const createCommsFixtures = () => {
         externalTeamId: 'portal-123', provider: 'hubspot', providerAccountId: 'portal-123',
         objectType: null, displayNameAttribute: null, emailAttribute: null, myConnection: null }],
     })
+    if (pathname === `/api/comms/crm-authorities/${ids.team}` && method === 'PUT') {
+      if (crmSaveRefusal) return route.fulfill({
+        body: JSON.stringify({ error: { code: crmSaveRefusal.code, message: crmSaveRefusal.message } }),
+        contentType: 'application/json',
+        status: crmSaveRefusal.status,
+      })
+      return json(route, { teamId: ids.team, provider: JSON.parse(request.postData()).provider })
+    }
     if (pathname === '/api/comms/customers' && method === 'GET') return json(route, {
       records: [customer], scopes: [{ teamId: ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
       nextCursor: null,
@@ -244,5 +253,7 @@ export const createCommsFixtures = () => {
     endpoint = { ...endpoint, syncHealthCode: code,
       health: code === 'healthy' ? 'healthy' : 'needs_attention' }
   }
-  return { calls, ids, respond, savedDrafts, setEndpointHealth, setEnrolledHealth, shell }
+  /** `null` accepts the next CRM save; `{ status, code, message }` refuses it. */
+  const setCrmSaveRefusal = (refusal) => { crmSaveRefusal = refusal }
+  return { calls, ids, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth, shell }
 }

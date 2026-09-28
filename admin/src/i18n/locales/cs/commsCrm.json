@@ -11,8 +11,11 @@
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM je samostatná služba. Správce této instance ji musí nainstalovat a nastavit připojení HTTPS. Poté se přihlaste svým účtem UOA a získejte přístup k záznamům tohoto týmu.",
     "objectType": "Typ zákaznického objektu",
+    "objectTypeHelp": "Objekt DeepCRM, ve kterém jsou uloženi vaši zákazníci. Standardní šablona CRM používá person.",
     "displayNameAttribute": "Atribut zobrazovaného jména",
+    "displayNameAttributeHelp": "Atribut se jménem zákazníka. Standardní šablona používá name.",
     "emailAttribute": "E-mailový atribut (volitelné)",
+    "emailAttributeHelp": "Nechte prázdné, pokud váš zákaznický objekt nemá jeden e-mailový atribut.",
     "connected": "Přihlášení k DeepCRM je uloženo. Přístup k zákazníkům se ověří při procházení.",
     "connectNeeded": "Pro zobrazení zákazníků připojte svůj účet DeepCRM.",
     "connectMine": "Připojit můj účet",
@@ -26,7 +29,22 @@
     "connectFailed": "Přihlášení DeepCRM se nepodařilo zahájit.",
     "loadFailed": "Nastavení CRM se nepodařilo načíst.",
     "noTeams": "Nejsou dostupné žádné přístupné týmy.",
-    "portalId": "ID portálu HubSpot"
+    "portalId": "ID portálu HubSpot",
+    "errors": {
+      "mappingField": "Použijte klíč z DeepCRM: malá písmena, číslice a podtržítka, na začátku písmeno.",
+      "deepCrmNotInstalled": "DeepCRM zatím není na této instanci Nessie nastavené. Požádejte správce instance, aby nainstaloval jeho připojení, a pak to zkuste znovu.",
+      "teamUnavailable": "Tento tým už pro vás není dostupný. Obnovte stránku a vyberte jiný tým.",
+      "authorityPopulated": "K současnému CRM tohoto týmu už jsou připojení zákazníci, takže ho tady nelze změnit.",
+      "portalMismatch": "Tento token patří jinému portálu HubSpot. Zákazníci propojení s tímto týmem potřebují stejný portál.",
+      "hubSpotUnreachable": "HubSpot se s tímto tokenem nepodařilo zastihnout. Zkuste to znovu za pár minut.",
+      "hubSpotTokenRefused": "HubSpot tento token odmítl. Ověřte, že může číst a vytvářet kontakty.",
+      "hubSpotTokenInvalid": "Vložte celý servisní token HubSpot.",
+      "dedicatedScopeRequired": "Potvrďte, že token patří vyhrazenému portálu tohoto týmu.",
+      "signInAgain": "Vaše relace skončila. Přihlaste se znovu a zkuste to ještě jednou.",
+      "saveBeforeConnecting": "Než připojíte svůj účet, uložte DeepCRM jako CRM tohoto týmu.",
+      "tooManyAttempts": "Příliš mnoho pokusů o přihlášení. Počkejte minutu a zkuste to znovu.",
+      "deepCrmSignInUnavailable": "Přihlášení do DeepCRM teď není dostupné. Zkuste to znovu za pár minut."
+    }
   },
   "customers": {
     "title": "Zákazníci",
