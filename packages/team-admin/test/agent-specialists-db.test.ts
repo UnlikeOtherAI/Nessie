@@ -105,6 +105,9 @@ dbTest('a saved graph never leaks a newly hidden or private specialist through l
   await withDb(async (prisma, f) => {
     const shared = await f.agent('Shared coordinator', { visibility: 'team' })
     await prisma.agentBinding.create({ data: { agentId: shared.id, channelId: f.channel.id } })
+    const leaf = await f.agent('Shared leaf', { visibility: 'team' })
+    await prisma.agentBinding.create({ data: { agentId: leaf.id, channelId: f.channel.id } })
+    await upsertAgentSpecialist(prisma, f.actor(), f.librarian.id, leaf.id, configured)
     const saved = await upsertAgentSpecialist(prisma, f.actor(), shared.id, f.librarian.id, configured)
     const seenByBob = await loadAgentSpecialistGraph(prisma, f.actor(f.bob.id), shared.id, { revision: saved.revision })
     assert.deepEqual(seenByBob.nodes.map((node) => node.agentId), [shared.id])
