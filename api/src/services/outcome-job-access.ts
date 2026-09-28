@@ -4,7 +4,9 @@ import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
   fingerprintMcpToolDescriptor,
   isMcpRegistryRowExposed,
+  loadMcpRunScopeContext,
   mcpToolDescriptorAnnotationsFromMetadata,
+  type McpRunScopeContext,
 } from '@nessie/mcp-manage'
 import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
   type AuthorizedActionContext } from '@nessie/schemas'
@@ -30,8 +32,7 @@ type Block = {
 
 const verifyConnectorTool = async (
   tx: Db, context: AuthorizedActionContext, block: Block,
-  run: { threadId: string; agentId: string; thread: { channelId: string;
-    channel: { projectId: string | null; teamId: string | null } } },
+  run: { agentId: string }, scope: McpRunScopeContext,
 ): Promise<boolean> => {
   if (!block.toolId) return false
   const [agent, row, instance] = await Promise.all([
@@ -57,14 +58,8 @@ const verifyConnectorTool = async (
     outputSchema: row.outputSchema,
   })
   const toolPolicy = record(agent.toolPolicy) as Record<string, boolean>
-  return isMcpRegistryRowExposed(toolPolicy, row.id, instance, {
-    agentKind: agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
-    effectiveUserId: context.actor.actorId,
-    isPersonalAssistantPresence: false,
-    channelId: run.thread.channelId,
-    teamId: run.thread.channel.teamId,
-    projectId: run.thread.channel.projectId,
-  }, row.metadata, row.grants, run.agentId, fingerprint)
+  return isMcpRegistryRowExposed(toolPolicy, row.id, instance, scope,
+    row.metadata, row.grants, run.agentId, fingerprint)
 }
 
 const verifyExecutor = async (
@@ -132,7 +127,16 @@ export const resumeOutcomeJobAccess = async (
     if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
       runId: run.id, userId: context.actor.actorId,
       uoaIdentity: context.actionContext.uoaIdentity })) return false
-    if (block.resourceKind === 'connector_tool') return verifyConnectorTool(tx, context, block, run)
+    if (block.resourceKind === 'connector_tool') {
+      const agent = await tx.agent.findUnique({ where: { id: block.agentId },
+        select: { agentKind: true } })
+      if (!agent) return false
+      const scope = await loadMcpRunScopeContext(prisma, context, {
+        agentKind: agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
+        channelId: run.thread.channelId,
+      })
+      return verifyConnectorTool(tx, context, block, run, scope)
+    }
     if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
       return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
