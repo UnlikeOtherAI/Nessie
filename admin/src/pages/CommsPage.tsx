@@ -3,8 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { ComposerShell } from '../components/shared/ComposerShell'
 import { CustomerIdentityTile } from '../components/features/comms/CustomerIdentityTile'
+import { CommsConversationComposer } from '../components/features/comms/CommsConversationComposer'
 import {
   type CommsConversation,
   type CommsState,
@@ -17,7 +17,6 @@ import {
   useSyncCommsEndpoint,
 } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
-import { draftKey, useDraft } from '../navigation/useDraft'
 
 const VIEWS: CommsView[] = ['mine', 'unassigned', 'all']
 const STATES: CommsState[] = [
@@ -31,6 +30,11 @@ const readState = (value: string | null): CommsState | '' =>
 
 const dateLabel = (value: string | null): string =>
   value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : ''
+
+const messageDateLabel = (value: string): string =>
+  new Intl.DateTimeFormat(undefined, {
+    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+  }).format(new Date(value))
 
 const queueDateLabel = (value: string | null): string => {
   if (!value) return ''
@@ -213,25 +217,10 @@ const CommsReader = ({ id }: { id: string }) => {
   const mutation = useCommsMutation(id)
   const assignees = useCommsAssignees(id, Boolean(detail.data?.conversation.permissions.canAssign))
   const conversation = detail.data?.conversation
-  const noteDraft = useDraft(draftKey('comms-note', `${id}:${conversation?.endpointId ?? 'unknown'}`), {
-    initial: '',
-    local: { debounceMs: 300 },
-    isEmpty: (value) => value.trim().length === 0,
-    revive: (value) => typeof value === 'string' ? value : null,
-  })
   const [actionError, setActionError] = useState('')
   const run = async (action: () => Promise<unknown>) => {
     setActionError('')
     try { await action() } catch { setActionError(t('reader.actionError')) }
-  }
-  const postNote = async (event: FormEvent) => {
-    event.preventDefault()
-    const body = noteDraft.draft.trim()
-    if (!body) return
-    await run(async () => {
-      await mutation.note.mutateAsync(body)
-      noteDraft.clear()
-    })
   }
 
   return (
@@ -305,52 +294,39 @@ const CommsReader = ({ id }: { id: string }) => {
                   className={`flex ${message.kind === 'outbound' ? 'justify-end' : message.kind === 'note' ? 'justify-center' : 'justify-start'}`}
                   key={message.id}
                 >
-                  <article className={`max-w-[82%] rounded-xl px-3 py-2 ${message.kind === 'note' ? 'border border-dashed border-[color:var(--sep)] bg-[color:var(--sb)]' : message.kind === 'outbound' ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--panel)]'}`}>
+                  <article className={`min-w-0 max-w-[82%] rounded-xl px-3 py-2 ${message.kind === 'note' ? 'border border-dashed border-[color:var(--sep)] bg-[color:var(--sb)]' : message.kind === 'outbound' ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--panel)]'}`}>
                     <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--tx3)]">
                       <span>{message.authorLabel ?? t('messages.unknownAuthor')} · {t(`messages.${message.kind}`)}</span>
                       <time dateTime={message.occurredAt} title={dateLabel(message.occurredAt)}>
-                        {new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(message.occurredAt))}
+                        {messageDateLabel(message.occurredAt)}
                       </time>
                     </div>
-                    <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
+                    <p className="break-words whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
                     {message.deliveryState ? (
                       <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`delivery.${message.deliveryState}`)}</div>
+                    ) : null}
+                    {conversation.permissions.canUpdateState && message.kind === 'inbound'
+                      && (message.replyDisposition === 'needs_reply'
+                        || message.replyDisposition === 'no_reply_needed') ? (
+                        <button
+                          className="mt-2 text-xs font-semibold text-[color:var(--accent)] underline"
+                          disabled={mutation.disposition.isPending}
+                          onClick={() => void run(() => mutation.disposition.mutateAsync({
+                            expectedRevision: conversation.revision,
+                            messageId: message.id,
+                            reverse: message.replyDisposition === 'no_reply_needed',
+                          }))}
+                          type="button"
+                        >
+                          {message.replyDisposition === 'no_reply_needed'
+                            ? t('reader.restoreReplyNeeded') : t('reader.noReplyNeeded')}
+                        </button>
                     ) : null}
                   </article>
                 </div>
               ))}
             </div>
-            {conversation.permissions.canNote ? (
-              <div className="shrink-0 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
-                <div className="mb-2 text-xs font-semibold text-[color:var(--tx3)]">{t('reader.internalNote')}</div>
-                <ComposerShell
-                  expandedByContent={Boolean(noteDraft.draft.trim())}
-                  onSubmit={(event) => void postNote(event)}
-                >
-                  <textarea
-                    aria-label={t('reader.internalNote')}
-                    className="comms-compose-editor mention-editor"
-                    onChange={(event) => noteDraft.setDraft(event.target.value)}
-                    placeholder={t('reader.notePlaceholder')}
-                    rows={1}
-                    value={noteDraft.draft}
-                  />
-                  <div className="admin-compose-bar text-xs text-[color:var(--tx3)]">
-                    {t('reader.notePrivate')}
-                  </div>
-                  <div className="admin-compose-send-slot">
-                    <button
-                      aria-label={t('reader.addNote')}
-                      className="admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
-                      disabled={!noteDraft.draft.trim() || mutation.note.isPending}
-                      type="submit"
-                    >
-                      {t('reader.addNote')}
-                    </button>
-                  </div>
-                </ComposerShell>
-              </div>
-            ) : null}
+            <CommsConversationComposer conversation={conversation} messages={detail.data?.messages ?? []} />
           </>
         ) : null}
       </QueryState>

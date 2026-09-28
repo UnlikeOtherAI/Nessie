@@ -16,6 +16,14 @@ export type CommsView = 'mine' | 'unassigned' | 'all'
 export type CommsState = CommsConversationState
 export type CommsConversation = CommsConversationSummary
 export type CommsDetail = CommsConversationDetail
+export type CommsReplyInput = {
+  expectedRevision: number
+  expectedSendFenceRevision: number
+  streamId: string
+  inReplyToMessageId: string
+  idempotencyKey: string
+  body: string
+}
 
 export const useCommsEndpoints = () => {
   const api = useApiClient()
@@ -42,6 +50,7 @@ export const useCommsConversations = (filters: Record<string, string>) => {
   const api = useApiClient()
   return useInfiniteQuery({
     queryKey: commsKeys.conversations(filters),
+    refetchInterval: 15_000,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page: CommsConversationListResponse) => page.nextCursor,
     queryFn: async ({ pageParam }) => CommsConversationListResponseSchema.parse(await api.get(
@@ -58,6 +67,7 @@ export const useCommsConversation = (id: string | undefined) => {
   return useQuery({
     enabled: Boolean(id),
     queryKey: commsKeys.conversation(id ?? ''),
+    refetchInterval: 10_000,
     queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
       `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
     )),
@@ -86,6 +96,24 @@ export const useCommsMutation = (id: string) => {
   }
   const base = `/api/comms/conversations/${encodeURIComponent(id)}`
   return {
+    reply: useMutation({
+      mutationFn: (input: CommsReplyInput) => api.post<{
+        messageId: string; deliveryState: string
+      }>(`${base}/replies`, input),
+      onSuccess: refresh,
+      onError: refresh,
+    }),
+    disposition: useMutation({
+      mutationFn: ({ messageId, expectedRevision, reverse }: {
+        messageId: string; expectedRevision: number; reverse: boolean
+      }) => {
+        const path = `/api/comms/messages/${encodeURIComponent(messageId)}/no-reply-needed`
+        const body = { expectedRevision }
+        return reverse ? api.delete(path, body) : api.post(path, body)
+      },
+      onSuccess: refresh,
+      onError: refresh,
+    }),
     note: useMutation({
       mutationFn: (body: string) => api.post(`${base}/notes`, { body }),
       onSuccess: refresh,
