@@ -9,6 +9,7 @@ const views = ['all', 'mine', 'unassigned'] as const
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const { t } = useTranslation('comms')
+  const { t: tSaved } = useTranslation('commsSavedReplies')
   const selectedView = new URLSearchParams(search).get('view') ?? 'all'
   const isInbox = pathname === '/comms/inbox' || pathname.startsWith('/comms/conversations/')
   // On a phone this menu is the Clients tab's page. The scroller is the one
@@ -68,6 +69,13 @@ export const CommsSidebarNav = () => {
               {t('navigation.settings')}
             </Link>
             <SidebarTreeChildren>
+              <Link
+                aria-current={pathname === '/comms/saved-replies' ? 'page' : undefined}
+                className={`admin-sb-item ${pathname === '/comms/saved-replies' ? 'active' : ''}`}
+                to="/comms/saved-replies"
+              >
+                {tSaved('title')}
+              </Link>
               <Link
                 aria-current={pathname === '/comms/crm-settings' ? 'page' : undefined}
                 className={`admin-sb-item ${pathname === '/comms/crm-settings' ? 'active' : ''}`}

@@ -36,6 +36,7 @@ import {
   CommsCustomersPage,
   CommsCustomerDetailPage,
   CommsCrmSettingsPage,
+  CommsSavedRepliesPage,
   ConnectionsPage,
   DocumentWindowPage,
   ExecutorDetailPage,
@@ -302,6 +303,7 @@ export const router = createBrowserRouter([
       { path: '/comms/customers', element: lazyElement(CommsCustomersPage, 'list') },
       { path: '/comms/customers/:provider/:teamId/:recordId', element: lazyElement(CommsCustomerDetailPage, 'detail') },
       { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
+      { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {

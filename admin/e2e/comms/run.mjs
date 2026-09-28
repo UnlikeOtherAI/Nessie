@@ -141,14 +141,65 @@ const run = async () => {
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
-    // The wide layout renders the page's own Back, so it must land on the
-    // parent the navigation registry names, not an address with no route.
+    // The wide layout's Back follows the navigation registry parent.
     await page.getByRole('button', { name: 'Back to Clients settings' }).click()
     await page.waitForURL('**/comms/accounts')
     await page.getByRole('heading', { level: 1, name: 'Channels' }).waitFor()
     await shot(page, 'crm-settings-back-desktop')
+    await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('HubSpot').first().waitFor()
+    await page.getByRole('radio', { name: 'DeepCRM' }).check()
+    await page.getByText('DeepCRM is a separate service.').waitFor()
+    assert(await page.getByRole('button', { name: 'Save CRM choice' }).isVisible(),
+      'DeepCRM team setup action is missing')
+    await shot(page, 'crm-settings-deepcrm-desktop')
+    await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
+    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await shot(page, 'saved-replies-desktop')
+    await page.getByRole('button', { name: 'New reply', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
+    await shot(page, 'saved-reply-new-dialog-desktop')
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Import', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
+    await shot(page, 'saved-reply-import-dialog-desktop')
+    await page.keyboard.press('Escape')
+    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.otherTeam)
+    await page.getByText('This team has no Knowledge space for replies.').waitFor()
+    assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
+      'A saved reply from another team remained visible after switching team')
+    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
+    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Saved replies' }).click()
+    await page.getByRole('button', { name: /Launch update/ }).click()
+    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
+      .includes('We will share the launch date when it is confirmed.'))
+    assert((await page.getByRole('textbox', { name: 'Reply' }).inputValue())
+      .includes('We will share the launch date when it is confirmed.'),
+    'The selected published Knowledge reply did not enter the composer')
+    await shot(page, 'saved-reply-in-composer-desktop')
+    assert(await page.getByRole('button', { name: 'Save as reply' }).isEnabled(),
+      'Save as reply is unavailable for an editable reply draft')
+    await page.getByRole('button', { name: 'Save as reply' }).click()
+    await page.getByText('Review and edit the reply for this team').waitFor()
+    assert((await page.locator('#saved-reply-body').inputValue())
+      .includes('We will share the launch date when it is confirmed.'),
+    'The staff response was not offered for review')
+    await page.getByRole('textbox', { name: 'Reply title' }).fill('Approved launch guidance')
+    await page.locator('#saved-reply-body')
+      .fill('Share the launch date after confirmation.')
+    await shot(page, 'save-as-reply-draft-desktop')
     assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
     assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
+    await page.getByRole('button', { name: 'Save draft' }).click()
+    await page.waitForFunction(() => window.location.pathname.startsWith('/knowledge-base/spaces/'))
+    assert(fixture.savedDrafts.length === 1, 'Reviewed reply did not create a Knowledge draft')
+    assert(fixture.savedDrafts[0].body === 'Share the launch date after confirmation.',
+      `Saved reply body differs from the reviewed text: ${JSON.stringify(fixture.savedDrafts[0])}`)
+    assert(fixture.savedDrafts[0].labels.includes('comms-saved-reply'),
+      'Saved reply draft is missing the canonical Knowledge label')
     await context.close()
 
     const phoneFixture = createCommsFixtures()
@@ -180,6 +231,11 @@ const run = async () => {
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
+    await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+    await phone.page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await shot(phone.page, 'saved-replies-phone-320')
+    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      '320px Saved replies directory overflows horizontally')
     phoneFixture.setEndpointHealth('catching_up')
     await phone.page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
     await phone.page.locator(`a[href="/comms/accounts/${phoneFixture.ids.endpoint}"]`).click()

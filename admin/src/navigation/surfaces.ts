@@ -135,6 +135,14 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/saved-replies$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
     keyScope: () => 'comms-client',
