@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 import type { RefObject } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
@@ -44,6 +44,7 @@ export const AndroidTabletTabBar = ({
   surfaceColor,
 }: AndroidTabletTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
+  const { width } = useWindowDimensions()
   const tabs = nativeTabTitles(copy.tabs)
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
@@ -116,7 +117,12 @@ export const AndroidTabletTabBar = ({
               />
               <Text
                 numberOfLines={1}
-                style={[styles.label, landscape ? styles.labelLandscape : null, { color }]}
+                style={[
+                  styles.label,
+                  width <= 360 && !landscape ? styles.labelNarrow : null,
+                  landscape ? styles.labelLandscape : null,
+                  { color },
+                ]}
               >
                 {tab.title}
               </Text>
@@ -180,6 +186,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 14,
   },
+  labelNarrow: { fontSize: 10, lineHeight: 12 },
   labelLandscape: {
     marginTop: 0,
     marginLeft: 6,
