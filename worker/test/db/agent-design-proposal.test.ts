@@ -14,6 +14,7 @@ dbTest('discovery and a proposed operating card create no setup and preserve pri
   const prisma = new PrismaClient()
   const team = await seed(prisma)
   try {
+    await prisma.project.update({ where: { id: team.projectId }, data: { visibility: 'protected' } })
     const context = buildContext(prisma, team)
     const configuration = async () => ({
       agents: await prisma.agent.count({ where: { organizationId: team.organizationId } }),
