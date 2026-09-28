@@ -16,13 +16,14 @@ Do not mechanically copy every screen or treat every catalog integration as a fi
 Grounded automatic agent replies, human takeover and documentation learning are core scope.
 WhatsApp, help email, both Instagram identities and the team's active broadcast work must pass parity checks before Respond is retired.
 
-## Read the plan
+## Table of Contents
 
 | Chapter | What it answers |
 | --- | --- |
 | [Respond audit](respond-audit.md) | What is visibly configured and used; every Add Channel and Integrations catalog entry; what is inactive or unverified |
 | [Interface](interface.md) | Menu, page layout, routes, desktop/phone behavior, mailbox doorways, ownership and daily journeys |
 | [Architecture](architecture.md) | DeepCRM/external CRM boundary, existing code reuse, provider streams/topics/tickets, agent authority, learning and safe sending |
+| [DeepCRM inventory](deepcrm-inventory.md) | Implemented code in the parallel CRM project and the unfinished Nessie bridge |
 | [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |
 
 The accompanying interactive sketch uses fictional customers and local-only interactions.
