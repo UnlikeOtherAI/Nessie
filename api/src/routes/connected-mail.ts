@@ -59,6 +59,11 @@ export const requireMailMutationRequest = (
   request: FastifyRequest,
   reply: Parameters<typeof sendApiError>[0],
   deps: RouteDeps,
+  /**
+   * `emptyBody`: the action carries no input (starting a sign-in), so no body,
+   * or an empty JSON object, is accepted. The origin check is unchanged.
+   */
+  options: { emptyBody?: boolean } = {},
 ): boolean => {
   const origin = deps.parseHeaderValue(request.headers.origin)
   if (!origin || !isOriginAllowed({
@@ -68,6 +73,12 @@ export const requireMailMutationRequest = (
   })) {
     sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'A permitted browser origin is required')
     return false
+  }
+  const body = request.body
+  if (options.emptyBody && (body === undefined || body === null)) return true
+  if (options.emptyBody && deps.isJsonContentType(request) && typeof body === 'object'
+    && body !== null && !Array.isArray(body) && Object.keys(body).length === 0) {
+    return true
   }
   if (!deps.isJsonContentType(request)) {
     sendApiError(reply, 415, 'UNSUPPORTED_MEDIA_TYPE', 'Expected application/json')

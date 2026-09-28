@@ -1,8 +1,32 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { settleCommsReply } from './comms-reply-settlement.js'
 
 const ORPHAN_AGE_MS = 2 * 60 * 1000
+
+type RecoveredState = 'pending' | 'dispatching' | 'delivery_unknown' | 'sent' | 'failed'
+
+/**
+ * A Meta reply has no send action to consult. A row still `pending` after two
+ * minutes was never admitted, so it never reached Meta and fails. A row
+ * `dispatching` for two minutes was admitted and may have been sent, so it
+ * becomes `delivery_unknown` and keeps its stream claim; the echo settles it
+ * if it arrives. Nothing here ever sends again.
+ */
+const recoverMetaReply = async (
+  tx: Prisma.TransactionClient,
+  clientRequestId: string,
+  message: { deliveryState: RecoveredState | null; createdAt: Date; dispatchedAt: Date | null },
+  now: Date,
+): Promise<RecoveredState> => {
+  const state = message.deliveryState ?? 'pending'
+  if (state === 'delivery_unknown') return state
+  const since = state === 'dispatching' ? message.dispatchedAt ?? message.createdAt : message.createdAt
+  if (since.getTime() > now.getTime() - ORPHAN_AGE_MS) return state
+  const next = state === 'dispatching' ? 'delivery_unknown' as const : 'failed' as const
+  await settleCommsReply(tx, { clientRequestId, deliveryState: next })
+  return next
+}
 
 /**
  * Recover a crashed reply without issuing SMTP again. The endpoint/stream
@@ -35,7 +59,9 @@ export const recoverCommsReply = async (
     await tx.$queryRaw`SELECT id FROM comms_streams WHERE id = ${streamId}::uuid FOR UPDATE`
     const message = await tx.commsMessage.findUnique({
       where: { clientRequestId },
-      select: { deliveryState: true, createdAt: true, streamId: true, sendActionId: true },
+      select: {
+        deliveryState: true, createdAt: true, dispatchedAt: true, streamId: true, sendActionId: true,
+      },
     })
     if (!message?.streamId) return null
     if (message.deliveryState === 'sent' || message.deliveryState === 'failed') {
@@ -43,8 +69,11 @@ export const recoverCommsReply = async (
     }
     const endpoint = await tx.commsEndpoint.findUnique({
       where: { id: endpointId },
-      select: { mailboxConnectionId: true },
+      select: { mailboxConnectionId: true, metaPageConnectionId: true },
     })
+    if (endpoint?.metaPageConnectionId) {
+      return recoverMetaReply(tx, clientRequestId, message, now)
+    }
     const action = endpoint?.mailboxConnectionId
       ? await tx.mailboxSendAction.findUnique({
         where: { connectionId_clientRequestId: {

@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { MetaGraphError } from '@nessie/comms-meta'
+
+import { importCommsMetaHistoryJob } from '../../src/control/comms-meta-history.js'
+import { sweepCommsMetaConnections, verifyCommsMetaConnection } from '../../src/control/comms-meta-verify.js'
+import { processCommsMetaWebhookJob } from '../../src/control/comms-meta-webhook.js'
+import {
+  fakeWorkerMetaClient,
+  graphId,
+  META_WORKER_ENCRYPTION,
+  withWorkerMetaChannel,
+  type WorkerMetaFixture,
+} from './comms-meta-fixture.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+const delivery = (accountId: string, customerId: string, text: string) => JSON.stringify({
+  object: 'page',
+  entry: [{ id: accountId, time: Date.now(), messaging: [{
+    sender: { id: customerId }, recipient: { id: accountId }, timestamp: Date.now(),
+    message: { mid: `m_${randomUUID()}`, text },
+  }] }],
+})
+
+const jobDeps = (fixture: WorkerMetaFixture, client: ReturnType<typeof fakeWorkerMetaClient>['client'] | null) => ({
+  prisma: fixture.prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client,
+})
+
+databaseTest('the webhook job stores a message for a connected Page and drops one nobody connected', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const customerId = graphId()
+    const meta = fakeWorkerMetaClient({ customerProfile: async () => ({ displayName: 'Jana Nováková' }) })
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: delivery(fixture.pageId, customerId, 'Dobrý den, máte otevřeno i v neděli? 🙏'),
+      receivedAt: new Date().toISOString(),
+    })
+    const stream = await fixture.prisma.commsStream.findUniqueOrThrow({
+      where: { endpointId_externalStreamId: { endpointId: fixture.facebookEndpointId, externalStreamId: customerId } },
+      include: { messages: true, conversations: { include: { conversation: true } } },
+    })
+    assert.equal(stream.messages.length, 1)
+    assert.equal(stream.customerDisplayName, 'Jana Nováková')
+    assert.equal(stream.conversations[0]!.conversation.state, 'needs_reply')
+    assert.deepEqual(meta.callsTo('customerProfile').map((call) => call.input), [{
+      provider: 'facebook', customerId, pageToken: fixture.pageToken,
+    }])
+
+    const stranger = graphId()
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: delivery(graphId(), stranger, 'hello?'), receivedAt: new Date().toISOString(),
+    })
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: '{"object":"page","entry":[', receivedAt: new Date().toISOString(),
+    })
+    assert.equal(await fixture.prisma.commsStream.count({ where: { externalStreamId: stranger } }), 0)
+  })
+})
+
+databaseTest('a refused profile lookup still stores the message and claims reconnecting once', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const meta = fakeWorkerMetaClient({
+      customerProfile: async () => { throw new MetaGraphError({ code: 'NEEDS_REAUTHORIZATION', httpStatus: 401 }) },
+    })
+    const customerId = graphId()
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: delivery(fixture.pageId, customerId, 'r u guys open tmrw'), receivedAt: new Date().toISOString(),
+    })
+    assert.equal(await fixture.prisma.commsMessage.count({
+      where: { stream: { endpointId: fixture.facebookEndpointId, externalStreamId: customerId } },
+    }), 1)
+    const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })
+    assert.deepEqual([endpoint.syncHealthCode, endpoint.healthRevision], ['provider_needs_reauthorization', 1])
+    const connection = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({ where: { id: fixture.connectionId } })
+    assert.equal(connection.status, 'needs_reauthorization')
+  })
+})
+
+databaseTest('the history job imports only messages older than the channel and leaves it healthy', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const customerId = graphId()
+    const before = new Date(fixture.endpointCreatedAt.getTime() - 60_000).toISOString()
+    const after = new Date(fixture.endpointCreatedAt.getTime() + 60_000).toISOString()
+    const message = (kind: 'message' | 'echo', text: string, occurredAt: string) => ({
+      provider: 'instagram' as const, accountId: fixture.instagramAccountId, customerId, kind,
+      messageId: `m_${randomUUID()}`, text, attachments: [], occurredAt, metadata: null,
+    })
+    const meta = fakeWorkerMetaClient({
+      listConversations: async () => [{
+        customerId,
+        customerName: 'Giulia Rossi',
+        messages: [
+          message('message', 'Ciao! Avete la tazza rossa? ☕', before),
+          message('echo', 'Sì, certo!', before),
+          message('message', 'perfetto, grazie mille', after),
+        ],
+      }],
+    })
+    await importCommsMetaHistoryJob(jobDeps(fixture, meta.client), { endpointId: fixture.instagramEndpointId })
+    assert.deepEqual(meta.callsTo('listConversations').map((call) => call.input), [{
+      provider: 'instagram', pageId: fixture.pageId, pageToken: fixture.pageToken,
+      conversations: 20, messagesEach: 20,
+    }])
+    const stream = await fixture.prisma.commsStream.findUniqueOrThrow({
+      where: { endpointId_externalStreamId: { endpointId: fixture.instagramEndpointId, externalStreamId: customerId } },
+      include: { messages: true, conversations: { include: { conversation: true } } },
+    })
+    assert.equal(stream.messages.length, 2, 'the webhook owns everything after the channel was made')
+    assert.ok(stream.messages.every((row) => row.importedAt !== null))
+    assert.equal(stream.customerDisplayName, 'Giulia Rossi')
+    assert.equal(stream.conversations[0]!.conversation.state, 'resolved')
+    const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.instagramEndpointId } })
+    assert.equal(endpoint.syncHealthCode, 'healthy')
+    assert.deepEqual([endpoint.syncClaimId, endpoint.syncLeaseUntil], [null, null], 'the lease is released')
+    assert.ok(endpoint.lastSyncedAt && endpoint.historyCompleteAt)
+  })
+})
+
+databaseTest('the history job leaves a channel whose lease another import holds alone', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const holder = randomUUID()
+    await fixture.prisma.commsEndpoint.update({
+      where: { id: fixture.facebookEndpointId },
+      data: { syncClaimId: holder, syncLeaseUntil: new Date(Date.now() + 60_000) },
+    })
+    const meta = fakeWorkerMetaClient()
+    await importCommsMetaHistoryJob(jobDeps(fixture, meta.client), { endpointId: fixture.facebookEndpointId })
+    assert.equal(meta.calls.length, 0)
+    const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })
+    assert.equal(endpoint.syncClaimId, holder)
+  })
+})
+
+databaseTest('the verify job subscribes a Page again once and claims reconnecting on a refusal', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const unsubscribed = fakeWorkerMetaClient({
+      verifyPage: async () => ({ name: 'Harbour Books & Café', subscribed: false }),
+    })
+    await verifyCommsMetaConnection(jobDeps(fixture, unsubscribed.client), { connectionId: fixture.connectionId })
+    assert.equal(unsubscribed.callsTo('subscribePage').length, 1)
+    const verified = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({ where: { id: fixture.connectionId } })
+    assert.equal(verified.pageName, 'Harbour Books & Café')
+    assert.ok(verified.lastVerifiedAt)
+
+    const refused = fakeWorkerMetaClient({
+      verifyPage: async () => { throw new MetaGraphError({ code: 'NEEDS_REAUTHORIZATION', graphCode: 190 }) },
+    })
+    await verifyCommsMetaConnection(jobDeps(fixture, refused.client), { connectionId: fixture.connectionId })
+    const endpoints = await fixture.prisma.commsEndpoint.findMany({
+      where: { metaPageConnectionId: fixture.connectionId }, orderBy: { provider: 'asc' },
+    })
+    assert.deepEqual(endpoints.map((row) => [row.syncHealthCode, row.healthRevision]), [
+      ['provider_needs_reauthorization', 1], ['provider_needs_reauthorization', 1],
+    ])
+    assert.equal(await fixture.prisma.queueJob.count({
+      where: { idempotencyKey: { in: endpoints.map((row) => `clients-attention:endpoint:${row.id}:1`) } },
+    }), 2, 'one alert per channel, once')
+    await verifyCommsMetaConnection(jobDeps(fixture, refused.client), { connectionId: fixture.connectionId })
+    assert.equal(refused.callsTo('verifyPage').length, 1, 'a refused connection is not asked again')
+  })
+})
+
+databaseTest('the verify sweep queues each active connection once per bucket', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const bucket = Math.floor(Date.now() / 900_000) + 1_000_000
+    const key = `comms-meta-verify:${fixture.connectionId}:${bucket}`
+    try {
+      await sweepCommsMetaConnections(fixture.prisma, bucket)
+      await sweepCommsMetaConnections(fixture.prisma, bucket)
+      assert.equal(await fixture.prisma.queueJob.count({ where: { idempotencyKey: key } }), 1)
+    } finally {
+      await fixture.prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'comms-meta-verify:' , endsWith: `:${bucket}` } } })
+    }
+  })
+})
+
+databaseTest('every Clients Meta job does nothing when Meta is not configured', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const customerId = graphId()
+    await processCommsMetaWebhookJob(jobDeps(fixture, null), {
+      rawBody: delivery(fixture.pageId, customerId, 'hallo'), receivedAt: new Date().toISOString(),
+    })
+    await importCommsMetaHistoryJob(jobDeps(fixture, null), { endpointId: fixture.facebookEndpointId })
+    await verifyCommsMetaConnection(jobDeps(fixture, null), { connectionId: fixture.connectionId })
+    assert.equal(await fixture.prisma.commsStream.count({ where: { externalStreamId: customerId } }), 0)
+    const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })
+    assert.equal(endpoint.syncHealthCode, 'catching_up')
+  })
+})

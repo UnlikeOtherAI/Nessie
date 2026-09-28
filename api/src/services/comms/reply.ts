@@ -1,9 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
+import type { MetaGraphClient } from '@nessie/comms-meta'
 import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  claimCommsReply,
+  CommsMetaReplyError,
   ConnectedMailError,
   recoverCommsReply,
+  sendCommsMetaReply,
   sendConnectedMailboxMail,
   settleCommsReply,
 } from '@nessie/team-admin'
@@ -20,6 +24,8 @@ type ReplyDeps = {
   prisma: PrismaClient
   encryptionSecret: ConnectedMailDeps['encryptionSecret']
   threadTokenSecret: string
+  /** The deployment's Meta client; null when Facebook and Instagram are not configured. */
+  meta: { client: MetaGraphClient; humanAgentTag: boolean } | null
 }
 
 export class CommsReplyFailure extends Error {
@@ -29,6 +35,92 @@ export class CommsReplyFailure extends Error {
     message: string,
   ) {
     super(message)
+  }
+}
+
+/** The customer message a reply answers, which must be the stream's latest. */
+const findReplyTarget = async (
+  prisma: PrismaClient,
+  conversationId: string,
+  input: ReplyInput,
+) => {
+  const replyingTo = await prisma.commsMessage.findFirst({
+    where: {
+      id: input.inReplyToMessageId,
+      conversationId: conversationId,
+      streamId: input.streamId,
+      kind: 'inbound',
+    },
+  })
+  if (!replyingTo) {
+    throw new CommsReplyFailure(409, 'REPLY_CONTEXT_CHANGED', 'Choose a current customer message')
+  }
+  return replyingTo
+}
+
+const requireLatestInbound = async (
+  prisma: PrismaClient,
+  conversationId: string,
+  input: ReplyInput,
+  replyingToId: string,
+): Promise<void> => {
+  const latestInbound = await prisma.commsMessage.findFirst({
+    where: { conversationId: conversationId, streamId: input.streamId, kind: 'inbound' },
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+    select: { id: true },
+  })
+  if (latestInbound?.id !== replyingToId) {
+    throw new CommsReplyFailure(409, 'REPLY_CONTEXT_CHANGED', 'Reply to the latest customer message')
+  }
+}
+
+/** Asked again immediately before the provider call: the person may still reply here. */
+const authorizeReplier = (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  conversationId: string,
+  teamId: string,
+) => async (): Promise<boolean> => {
+  const current = await loadCommsConversationAccess(prisma, actor, conversationId)
+  if (!current?.permissions.canReply) return false
+  const members = await eligibleCommsAssignees(prisma, actor, [teamId])
+  return members.some((user) => user.id === actor.actor.actorId)
+}
+
+const sendMetaReply = async (
+  deps: ReplyDeps,
+  actor: AuthorizedActionContext,
+  target: { conversationId: string; endpointTeamId: string; input: ReplyInput },
+) => {
+  const { prisma } = deps
+  const { conversationId, input } = target
+  const replyingTo = await findReplyTarget(prisma, conversationId, input)
+  await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
+  if (!deps.meta) {
+    throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'Facebook and Instagram are not set up on this server')
+  }
+  try {
+    return await sendCommsMetaReply(prisma, {
+      organizationId: actor.tenant.organizationId,
+      conversationId,
+      streamId: input.streamId,
+      idempotencyKey: input.idempotencyKey,
+      body: input.body,
+      expectedRevision: input.expectedRevision,
+      expectedSendFenceRevision: input.expectedSendFenceRevision,
+      inReplyToMessageId: input.inReplyToMessageId,
+      author: { kind: 'person', userId: actor.actor.actorId },
+      authorize: authorizeReplier(prisma, actor, conversationId, target.endpointTeamId),
+    }, {
+      encryptionSecret: deps.encryptionSecret,
+      client: deps.meta.client,
+      humanAgentTag: deps.meta.humanAgentTag,
+    })
+  } catch (error) {
+    if (error instanceof CommsMetaReplyError) {
+      throw new CommsReplyFailure(error.status, error.code, error.message)
+    }
+    throw error
   }
 }
 
@@ -63,87 +155,32 @@ export const sendHumanCommsReply = async (
   }
   const link = access.conversation.streams.find((item) => item.streamId === input.streamId)
   const endpoint = link?.stream.endpoint
+  if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
+    return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+  }
   if (!link || !endpoint || endpoint.provider !== 'email'
     || endpoint.status !== 'active'
     || endpoint.mailboxConnection?.status !== 'active'
     || !endpoint.mailboxConnectionId || endpoint.grants.length === 0) {
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
-  const replyingTo = await prisma.commsMessage.findFirst({
-    where: {
-      id: input.inReplyToMessageId,
-      conversationId: conversationId,
-      streamId: input.streamId,
-      kind: 'inbound',
-    },
-  })
-  if (!replyingTo) {
-    throw new CommsReplyFailure(409, 'REPLY_CONTEXT_CHANGED', 'Choose a current customer message')
-  }
+  const replyingTo = await findReplyTarget(prisma, conversationId, input)
   if (!replyingTo.rfcMessageId) {
     throw new CommsReplyFailure(409, 'EMAIL_THREADING_UNAVAILABLE', 'The source message has no reply reference')
   }
-  const latestInbound = await prisma.commsMessage.findFirst({
-    where: { conversationId: conversationId, streamId: input.streamId, kind: 'inbound' },
-    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-    select: { id: true },
-  })
-  if (latestInbound?.id !== replyingTo.id) {
-    throw new CommsReplyFailure(409, 'REPLY_CONTEXT_CHANGED', 'Reply to the latest customer message')
-  }
-  const claimed = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
-    const stream = await tx.commsStream.findUnique({
-      where: { id: input.streamId },
-      select: { sendClaimId: true },
-    })
-    if (!stream || stream.sendClaimId) return false
-    const updated = await tx.commsConversation.updateMany({
-      where: {
-        id: conversationId,
-        organizationId: actor.tenant.organizationId,
-        revision: input.expectedRevision,
-        sendFenceRevision: input.expectedSendFenceRevision,
-      },
-      data: { revision: { increment: 1 } },
-    })
-    if (updated.count !== 1) return false
-    await tx.commsStream.update({
-      where: { id: input.streamId },
-      data: {
-        sendClaimId: input.idempotencyKey,
-        sendClaimedAt: new Date(),
-        sendClaimFenceRevision: input.expectedSendFenceRevision,
-      },
-    })
-    await tx.commsMessage.create({
-      data: {
-        conversationId: conversationId,
-        streamId: input.streamId,
-        clientRequestId: input.idempotencyKey,
-        replyToMessageId: input.inReplyToMessageId,
-        kind: 'outbound',
-        body: input.body,
-        authorUserId: actor.actor.actorId,
-        occurredAt: new Date(),
-        deliveryState: 'pending',
-      },
-    })
-    await tx.commsMessage.updateMany({
-      where: {
-        conversationId,
-        streamId: input.streamId,
-        kind: 'inbound',
-        importedAt: null,
-        repliedAt: null,
-        noReplyNeededAt: null,
-        replyClaimId: null,
-      },
-      data: { replyClaimId: input.idempotencyKey },
-    })
-    return true
-  })
+  await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
+  const claimed = await claimCommsReply(prisma, {
+    organizationId: actor.tenant.organizationId,
+    conversationId,
+    streamId: input.streamId,
+    endpointId: endpoint.id,
+    inReplyToMessageId: input.inReplyToMessageId,
+    idempotencyKey: input.idempotencyKey,
+    body: input.body,
+    expectedRevision: input.expectedRevision,
+    expectedSendFenceRevision: input.expectedSendFenceRevision,
+    author: { kind: 'person', userId: actor.actor.actorId },
+  }) === 'claimed'
   if (!claimed) {
     throw new CommsReplyFailure(409, 'CONVERSATION_CHANGED', 'A new message or send changed this conversation')
   }
@@ -169,14 +206,7 @@ export const sendHumanCommsReply = async (
         conversationId: conversationId,
         streamId: input.streamId,
         sendFenceRevision: input.expectedSendFenceRevision,
-        authorizeCurrentActor: async () => {
-          const current = await loadCommsConversationAccess(prisma, actor, conversationId)
-          if (!current?.permissions.canReply) return false
-          const members = await eligibleCommsAssignees(
-            prisma, actor, [endpoint.teamId],
-          )
-          return members.some((user) => user.id === actor.actor.actorId)
-        },
+        authorizeCurrentActor: authorizeReplier(prisma, actor, conversationId, endpoint.teamId),
       },
     )
   } catch (error) {

@@ -27,7 +27,9 @@ import {
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
+import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
+import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 
 const config = loadConfig()
@@ -219,6 +221,17 @@ export const startWorker = async (
     runnerLabelPrefix,
     subscribe,
   })
+  const clients = registerWorkerClientsSubscriptions({
+    abortSignal: abortController.signal,
+    encryptionKeyRing,
+    prisma,
+    subscribe,
+  })
+  const clientsSweeps = startClientsSweeps({
+    abortSignal: abortController.signal,
+    metaConfigured: clients.metaConfigured,
+    prisma,
+  })
   const sweeps = startWorkerSweeps({
     abortSignal: abortController.signal,
     automaticMembershipEnabled,
@@ -272,6 +285,7 @@ export const startWorker = async (
       subscription.stop()
     }
     sweeps.stop()
+    clientsSweeps.stop()
     deepWater.stop()
     const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
     if (timedOut) {
