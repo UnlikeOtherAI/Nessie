@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  DEEP_WATER_ORIGIN_CHANNEL_SELECT,
+  disclosureDestinationOf,
   isDeepWaterRunVisible,
   readDeepWaterBriefRun,
   resolveDisclosureViewer,
@@ -80,7 +82,7 @@ const loadOriginReach = async (
     }),
     prisma.thread.findMany({
       where: { id: { in: threadIds }, channel: { organizationId: viewer.organizationId, deletedAt: null } },
-      select: { id: true, channel: { select: { id: true, organizationId: true, projectId: true, teamId: true } } },
+      select: { id: true, channel: { select: DEEP_WATER_ORIGIN_CHANNEL_SELECT } },
     }),
   ])
   const channelIds = [...new Set(threads.map((thread) => thread.channel.id))]
@@ -91,12 +93,7 @@ const loadOriginReach = async (
         select: { agentId: true, channelId: true },
       })
   const destinations = new Map<string, DeepWaterOriginDestination>(threads.map((thread) => [thread.id, {
-    chain: {
-      organizationId: thread.channel.organizationId,
-      projectId: thread.channel.projectId,
-      teamId: thread.channel.teamId,
-      channelId: thread.channel.id,
-    },
+    chain: disclosureDestinationOf(thread.channel),
     boundAgentIds: bindings
       .filter((binding) => binding.channelId === thread.channel.id)
       .map((binding) => binding.agentId),
