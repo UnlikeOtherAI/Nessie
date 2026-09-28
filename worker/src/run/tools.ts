@@ -81,12 +81,7 @@ import {
 } from './content-tools.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
-import {
-  runOutcomeJobAccessBlockTool, runOutcomeJobApproveTool, runOutcomeJobArtifactTool, runOutcomeJobDesignTool,
-  runOutcomeJobDiscoverTool, runOutcomeJobFinishTool, runOutcomeJobPresentTool,
-  runOutcomeJobProposeTool, runOutcomeJobSaveTeamTool, runOutcomeJobStartTool,
-} from './outcome-jobs/tools.js'
-import { runOutcomeJobOpenTool } from './outcome-jobs/open.js'
+import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
@@ -150,6 +145,8 @@ const executeBuiltinToolUncorrected = async (
   if (executorTool) return wrapTool(inputSummary, executorTool)
   const agentTool = agentManagementTool(toolName, args, context)
   if (agentTool) return wrapTool(inputSummary, agentTool)
+  const outcomeJobTool = dispatchOutcomeJobTool(toolName, context, args)
+  if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
   const browserResult = cloudBrowserTool(toolName, args, context)
@@ -213,28 +210,6 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
     case 'agent_specialist_status':
       return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
-    case 'outcome_job_start':
-      return wrapTool(inputSummary, () => runOutcomeJobStartTool(context, args))
-    case 'outcome_job_open':
-      return wrapTool(inputSummary, () => runOutcomeJobOpenTool(context, args))
-    case 'outcome_job_design':
-      return wrapTool(inputSummary, () => runOutcomeJobDesignTool(context, args))
-    case 'outcome_job_discover':
-      return wrapTool(inputSummary, () => runOutcomeJobDiscoverTool(context, args))
-    case 'outcome_job_propose':
-      return wrapTool(inputSummary, () => runOutcomeJobProposeTool(context, args))
-    case 'outcome_job_present':
-      return wrapTool(inputSummary, () => runOutcomeJobPresentTool(context, args))
-    case 'outcome_job_approve':
-      return wrapTool(inputSummary, () => runOutcomeJobApproveTool(context, args))
-    case 'outcome_job_artifact':
-      return wrapTool(inputSummary, () => runOutcomeJobArtifactTool(context, args))
-    case 'outcome_job_access_block':
-      return wrapTool(inputSummary, () => runOutcomeJobAccessBlockTool(context, args))
-    case 'outcome_job_finish':
-      return wrapTool(inputSummary, () => runOutcomeJobFinishTool(context, args))
-    case 'outcome_job_save_team':
-      return wrapTool(inputSummary, () => runOutcomeJobSaveTeamTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(
