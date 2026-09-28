@@ -1,5 +1,6 @@
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { runOutcomeJobOpenTool } from './open.js'
+import { runOutcomeJobStopTool } from './stop.js'
 import {
   runOutcomeJobAccessBlockTool, runOutcomeJobApproveTool, runOutcomeJobArtifactTool,
   runOutcomeJobDesignTool, runOutcomeJobDiscoverTool, runOutcomeJobFinishTool,
@@ -21,6 +22,7 @@ const runners: Record<string, Runner> = {
   outcome_job_artifact: runOutcomeJobArtifactTool,
   outcome_job_access_block: runOutcomeJobAccessBlockTool,
   outcome_job_finish: runOutcomeJobFinishTool,
+  outcome_job_stop: runOutcomeJobStopTool,
   outcome_job_save_team: runOutcomeJobSaveTeamTool,
 }
 

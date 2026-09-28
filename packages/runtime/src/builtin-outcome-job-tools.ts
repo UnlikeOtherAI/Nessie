@@ -161,6 +161,15 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     } } },
   },
   {
+    id: 'outcome_job_stop', category: 'agents', label: 'Stop Outcome Job',
+    summary: 'Stop an unfinished job and its pending branches on the requester’s instruction.',
+    description: 'Use when the requester explicitly stops or declines the proposed job in its original '
+      + 'conversation. The server checks live ownership and source access, cancels pending work, and '
+      + 'leaves shared agent identities unchanged. This does not save a team or publish work.',
+    safe: false,
+    parameters: { type: 'object', properties: { jobId }, required: ['jobId'] },
+  },
+  {
     id: 'outcome_job_finish', category: 'agents', label: 'Finish Outcome Job',
     summary: 'Settle a job after checking its deliverables and unfinished work.',
     description: 'Finish the job after verifying results. Report saved artifact references and any precise blocker. '
