@@ -1,0 +1,115 @@
+{
+  "navigation": {
+    "section": "Communication",
+    "inbox": "Boîte de réception",
+    "mailboxes": "Boîtes mail",
+    "settings": "Paramètres"
+  },
+  "accounts": {
+    "title": "Canaux",
+    "loading": "Chargement des canaux…",
+    "error": "Impossible de charger les canaux.",
+    "empty": "Aucun canal partagé connecté.",
+    "addMailbox": "Ajouter une boîte mail partagée",
+    "chooseMailbox": "Choisir une boîte mail",
+    "enroll": "Ajouter la boîte mail",
+    "enrollError": "Impossible d’ajouter la boîte mail.",
+    "select": "Sélectionnez un canal",
+    "access": "Personnes ayant accès",
+    "grantsError": "Impossible de charger les accès.",
+    "grantsLoading": "Chargement des accès…",
+    "roles": {
+      "responder": "Répondant",
+      "manager": "Gestionnaire"
+    },
+    "remove": "Retirer",
+    "addPerson": "Choisir une personne",
+    "grantRole": "Rôle",
+    "addAccess": "Ajouter l’accès",
+    "morePeople": "Plus de personnes",
+    "monitor": "Responsable de la boîte de réception",
+    "chooseMonitor": "Choisir un responsable",
+    "changeError": "Impossible d’enregistrer la modification.",
+    "activateTitle": "Commencer à envoyer depuis Nessie",
+    "activateHelp": "Confirmez l’arrêt de l’ancien expéditeur et consignez la passation. Nessie vérifiera le compte avant l’activation.",
+    "priorSenderStopped": "Arrêt de l’ancien expéditeur",
+    "handoverReference": "Référence de passation",
+    "activate": "Activer l’envoi",
+    "activateError": "Impossible d’activer l’envoi. Vérifiez le compte, le responsable et la passation.",
+    "historyIncomplete": "La synchronisation de l’historique est en cours.",
+    "status": {
+      "active": "Actif",
+      "read_only": "Lecture seule",
+      "disconnected": "Déconnecté"
+    },
+    "roleFor": "Rôle pour {{name}}"
+  },
+  "sync": {
+    "action": "Synchroniser",
+    "running": "Synchronisation…",
+    "error": "Impossible de synchroniser ce compte."
+  },
+  "views": {
+    "label": "Boîte de réception",
+    "mine": "Les miens",
+    "unassigned": "Non attribués",
+    "all": "Tous"
+  },
+  "search": {
+    "label": "Rechercher",
+    "placeholder": "Rechercher des conversations",
+    "action": "Rechercher"
+  },
+  "filters": {
+    "state": "État",
+    "endpoint": "Compte",
+    "allStates": "Tous les états",
+    "allAccounts": "Tous les comptes"
+  },
+  "states": {
+    "needs_reply": "Réponse nécessaire",
+    "waiting_on_customer": "En attente du client",
+    "snoozed": "Reportée",
+    "resolved": "Résolue",
+    "closed_inactivity": "Fermée après inactivité",
+    "needs_routing": "Routage nécessaire"
+  },
+  "queue": {
+    "empty": "Aucune conversation ne correspond à cette vue.",
+    "error": "Impossible de charger les conversations.",
+    "loading": "Chargement des conversations…",
+    "more": "Plus de conversations",
+    "unknownCustomer": "Client inconnu",
+    "accountUnavailable": "Compte indisponible",
+    "selectConversation": "Sélectionnez une conversation"
+  },
+  "reader": {
+    "title": "Conversation",
+    "error": "Impossible de charger la conversation.",
+    "loading": "Chargement de la conversation…",
+    "claim": "Prendre en charge",
+    "assignee": "Attribué à",
+    "unassigned": "Non attribué",
+    "state": "État",
+    "actionError": "Impossible d'enregistrer la modification. Actualisez et réessayez.",
+    "noMessages": "Aucun message pour le moment.",
+    "internalNote": "Note interne",
+    "notePrivate": "Visible uniquement par votre équipe",
+    "notePlaceholder": "Rédiger une note pour l’équipe",
+    "addNote": "Ajouter la note",
+    "resolve": "Résoudre"
+  },
+  "messages": {
+    "inbound": "Client",
+    "outbound": "Réponse",
+    "note": "Note interne",
+    "unknownAuthor": "Expéditeur inconnu"
+  },
+  "delivery": {
+    "pending": "En attente",
+    "dispatching": "Envoi en cours",
+    "sent": "Envoyé",
+    "delivery_unknown": "Livraison non confirmée",
+    "failed": "Échec"
+  }
+}

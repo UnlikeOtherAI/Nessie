@@ -31,6 +31,8 @@ import {
   CompanyConnectionsPage,
   ComputersPage,
   ConnectedMailPage,
+  CommsPage,
+  CommsAccountsPage,
   ConnectionsPage,
   DocumentWindowPage,
   ExecutorDetailPage,
@@ -287,6 +289,11 @@ export const router = createBrowserRouter([
         path: '/knowledge-base/views/:productView',
         element: lazyElement(KnowledgeBasePage, 'list'),
       },
+      // ── Communication ────────────────────────────────────────────────────
+      { path: '/comms', element: lazyElement(CommsPage, 'feed') },
+      { path: '/comms/conversations/:id', element: lazyElement(CommsPage, 'feed') },
+      { path: '/comms/accounts', element: lazyElement(CommsAccountsPage, 'list') },
+      { path: '/comms/accounts/:id', element: lazyElement(CommsAccountsPage, 'detail') },
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {

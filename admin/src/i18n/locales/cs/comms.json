@@ -1,0 +1,115 @@
+{
+  "navigation": {
+    "section": "Komunikace",
+    "inbox": "Doručené",
+    "mailboxes": "Poštovní schránky",
+    "settings": "Nastavení"
+  },
+  "accounts": {
+    "title": "Kanály",
+    "loading": "Načítání kanálů…",
+    "error": "Kanály se nepodařilo načíst.",
+    "empty": "Nejsou připojeny žádné sdílené kanály.",
+    "addMailbox": "Přidat sdílenou schránku",
+    "chooseMailbox": "Vyberte schránku",
+    "enroll": "Přidat schránku",
+    "enrollError": "Schránku se nepodařilo přidat.",
+    "select": "Vyberte kanál",
+    "access": "Lidé s přístupem",
+    "grantsError": "Přístupy se nepodařilo načíst.",
+    "grantsLoading": "Načítání přístupů…",
+    "roles": {
+      "responder": "Odpovídající",
+      "manager": "Správce"
+    },
+    "remove": "Odebrat",
+    "addPerson": "Vyberte osobu",
+    "grantRole": "Role",
+    "addAccess": "Přidat přístup",
+    "morePeople": "Další lidé",
+    "monitor": "Dohled nad doručenými",
+    "chooseMonitor": "Vyberte dohlížející osobu",
+    "changeError": "Změnu se nepodařilo uložit.",
+    "activateTitle": "Začít odesílat z Nessie",
+    "activateHelp": "Potvrďte, kdy předchozí odesílatel skončil, a zaznamenejte předání. Nessie před aktivací ověří připravenost účtu.",
+    "priorSenderStopped": "Předchozí odesílatel skončil",
+    "handoverReference": "Odkaz na předání",
+    "activate": "Aktivovat odesílání",
+    "activateError": "Odesílání se nepodařilo aktivovat. Zkontrolujte účet, dohled a předání.",
+    "historyIncomplete": "Synchronizace historie stále probíhá.",
+    "status": {
+      "active": "Aktivní",
+      "read_only": "Pouze pro čtení",
+      "disconnected": "Odpojeno"
+    },
+    "roleFor": "Role pro {{name}}"
+  },
+  "sync": {
+    "action": "Synchronizovat",
+    "running": "Synchronizace…",
+    "error": "Účet se nepodařilo synchronizovat."
+  },
+  "views": {
+    "label": "Doručené",
+    "mine": "Moje",
+    "unassigned": "Nepřiřazené",
+    "all": "Vše"
+  },
+  "search": {
+    "label": "Hledat",
+    "placeholder": "Hledat konverzace",
+    "action": "Hledat"
+  },
+  "filters": {
+    "state": "Stav",
+    "endpoint": "Účet",
+    "allStates": "Všechny stavy",
+    "allAccounts": "Všechny účty"
+  },
+  "states": {
+    "needs_reply": "Čeká na odpověď",
+    "waiting_on_customer": "Čeká se na zákazníka",
+    "snoozed": "Odloženo",
+    "resolved": "Vyřešeno",
+    "closed_inactivity": "Uzavřeno pro nečinnost",
+    "needs_routing": "Vyžaduje směrování"
+  },
+  "queue": {
+    "empty": "Tomuto zobrazení neodpovídají žádné konverzace.",
+    "error": "Konverzace se nepodařilo načíst.",
+    "loading": "Načítání konverzací…",
+    "more": "Další konverzace",
+    "unknownCustomer": "Neznámý zákazník",
+    "accountUnavailable": "Účet není dostupný",
+    "selectConversation": "Vyberte konverzaci"
+  },
+  "reader": {
+    "title": "Konverzace",
+    "error": "Konverzaci se nepodařilo načíst.",
+    "loading": "Načítání konverzace…",
+    "claim": "Převzít",
+    "assignee": "Přiřazeno",
+    "unassigned": "Nepřiřazeno",
+    "state": "Stav",
+    "actionError": "Změnu se nepodařilo uložit. Obnovte stránku a zkuste to znovu.",
+    "noMessages": "Zatím žádné zprávy.",
+    "internalNote": "Interní poznámka",
+    "notePrivate": "Viditelné pouze pro váš tým",
+    "notePlaceholder": "Napište poznámku pro tým",
+    "addNote": "Přidat poznámku",
+    "resolve": "Vyřešit"
+  },
+  "messages": {
+    "inbound": "Zákazník",
+    "outbound": "Odpověď",
+    "note": "Interní poznámka",
+    "unknownAuthor": "Neznámý odesílatel"
+  },
+  "delivery": {
+    "pending": "Čeká",
+    "dispatching": "Odesílá se",
+    "sent": "Odesláno",
+    "delivery_unknown": "Doručení nepotvrzeno",
+    "failed": "Selhalo"
+  }
+}
