@@ -494,6 +494,14 @@ when one changes, the same turn updates it, not this section.
   viewer-scoped Mail surface authorizes their live read or edit.
   Read [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md)
   before writing code here.
+- **A Facebook Page or Instagram account is a Clients channel through Meta's
+  official API only.** One sealed token per Page, one owning organisation per
+  account (a database index), a webhook verified before it is queued, a send
+  marked `dispatching` before Meta is called and never re-sent when its outcome
+  is uncertain, and an agent that answers only on a channel it was added to,
+  with 24 hours and nothing else.
+  Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
+  before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
   the one grant write fans out to the table that already decides, through its
