@@ -122,17 +122,24 @@ const openContext = async (browser, name, fixture) => {
   return context
 }
 
-/** The outline once it has stopped changing: reads land one after another. */
-const settledOutline = async (page, menu) => {
+/**
+ * The outline once it holds what the fixture fed it and has stopped changing:
+ * reads land one after another. Rows are matched by their whole names, since
+ * a name that does not fit is drawn shortened.
+ */
+const settledOutline = async (page, menu, holds) => {
   let previous = ''
-  for (let attempt = 0; attempt < 40; attempt += 1) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
     const outline = await menu.evaluate(readOutline)
+    const labels = new Set(outline.items.map((item) => item.label))
     const now = JSON.stringify(outline.items.map((item) => [item.label, item.depth, item.expanded]))
-    if (now === previous && outline.items.length > 0) return outline
+    if (now === previous && holds.every((label) => labels.has(label))) return outline
     previous = now
     await page.waitForTimeout(350)
   }
-  throw new Error(`the menu never settled; it last read ${previous.slice(0, 1500)}`)
+  throw new Error(
+    `the menu never settled holding ${JSON.stringify(holds)}; it last read ${previous.slice(0, 1500)}`,
+  )
 }
 
 const capture = async (context, viewportName, state, unanswered) => {
@@ -148,10 +155,7 @@ const capture = async (context, viewportName, state, unanswered) => {
     // hold columns of its own after it (the Clients queue).
     const menu = page.locator(`${state.root ?? ASIDE}:visible`).first()
     await menu.waitFor()
-    for (const text of state.holds) {
-      await menu.getByText(text, { exact: true }).first().waitFor()
-    }
-    const outline = await settledOutline(page, menu)
+    const outline = await settledOutline(page, menu, state.holds)
     const directory = resolve(output, viewportName)
     await mkdir(directory, { recursive: true })
     await menu.screenshot({ path: resolve(directory, `${state.name}.png`) })
