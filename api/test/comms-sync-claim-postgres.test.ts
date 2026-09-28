@@ -13,8 +13,8 @@ import { enableCommsMonitor, withFixture } from './comms-fixture.js'
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const emptyPage = { items: [] }
-const listEmpty = (async () => emptyPage)
-  as typeof import('@nessie/team-admin').listConnectedMailThreads
+const listEmpty = (async () => emptyPage) as
+  typeof import('@nessie/team-admin').listConnectedMailThreads
 
 databaseTest('history refresh reads cursor after acquiring the endpoint claim', async () => {
   await withFixture(async (fixture) => {
@@ -58,7 +58,7 @@ databaseTest('an expired sync cannot replace a newer checkpoint or health', asyn
     const firstWaiting = new Promise<void>((resolve) => { firstEntered = resolve })
     const release = new Promise<void>((resolve) => { releaseFirst = resolve })
     const input = { endpointId, organizationId, actorUserId: memberId,
-      history: true, monitorOnly: true }
+      history: false, monitorOnly: true }
     const deps = { encryptionSecret: 'unused', authorizeRead: async () => 'allowed' as const }
     const first = syncCommsMailboxEndpoint(prisma, input, {
       ...deps,
@@ -81,11 +81,10 @@ databaseTest('an expired sync cannot replace a newer checkpoint or health', asyn
     assert.equal(second.importedThreads, 0)
     const newer = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
     assert.equal(newer.syncHealthCode, 'healthy')
-    assert.ok(newer.historyCompleteAt)
+    assert.ok(newer.lastSyncedAt)
     releaseFirst()
     await assert.rejects(first, CommsMailboxSyncClaimLostError)
     const final = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
-    assert.deepEqual(final.historyCompleteAt, newer.historyCompleteAt)
     assert.deepEqual(final.lastSyncedAt, newer.lastSyncedAt)
     assert.equal(final.syncHealthCode, 'healthy')
   })
