@@ -589,9 +589,11 @@ Starting the flow calls `POST /api/comms/meta/connect`, then
 ### Connect screen
 
 `/comms/accounts/connect`, a Flow: `section: 'comms'`, `depth: 2`, parent
-"Back to Channels" → `/comms/accounts`, `intent.consume: ['session']`. Its
-registry row sits before the `/comms/accounts/:id` row, which would otherwise
-match it. Title: "Connect Facebook & Instagram".
+"Back to Channels" → `/comms/accounts`, `intent.state: ['session']`. The
+session id stays in the address so a reload, and the native shell coming back
+to the foreground, find the same attempt; it is a random id that only its
+owner can read. Its registry row sits before the `/comms/accounts/:id` row,
+which would otherwise match it. Title: "Connect Facebook & Instagram".
 
 | State | What the screen shows |
 | --- | --- |
