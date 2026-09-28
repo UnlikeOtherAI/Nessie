@@ -91,6 +91,46 @@ const recordSummary = (
   }
 }
 
+type AttributeShape = { type: string; isMulti: boolean }
+
+/**
+ * The live shape of each active attribute on the customer object, read from
+ * DeepCRM's own schema on every create: the team's mapping names attributes,
+ * and only DeepCRM knows what each one holds. Its standard template's
+ * `person.name` is a `personal_name` object and `person.emails` a list, so a
+ * bare string for either is refused.
+ */
+const attributeShapes = async (
+  call: (tool: string, args: JsonObject) => Promise<McpToolResult>,
+  objectType: string,
+): Promise<Map<string, AttributeShape>> => {
+  const payload = toolPayload(await call('crm_schema_get', { object_type: objectType }))
+  if (!Array.isArray(payload.attributes)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid customer object schema.')
+  }
+  const shapes = new Map<string, AttributeShape>()
+  for (const value of payload.attributes) {
+    const attribute = object(value)
+    const slug = string(attribute?.slug)
+    const type = string(attribute?.type)
+    if (!slug || !type || attribute?.archived_at) continue
+    shapes.set(slug, { type, isMulti: attribute?.is_multi === true })
+  }
+  return shapes
+}
+
+/** One string written in the shape its attribute stores. */
+const attributeValue = (shapes: Map<string, AttributeShape>, slug: string, value: string): unknown => {
+  const shape = shapes.get(slug)
+  if (!shape) {
+    throw new CustomerProviderError(
+      'UPSTREAM_ERROR', `DeepCRM has no active "${slug}" attribute on the selected customer object.`,
+    )
+  }
+  const single = shape.type === 'personal_name' ? { full: value } : value
+  return shape.isMulti ? [single] : single
+}
+
 /**
  * The caller supplies a transport bound to the current principal. DeepCRM
  * applies its own live record visibility and redaction to every tool result.
@@ -164,12 +204,14 @@ export const createDeepCrmCustomerProvider = (input: {
       return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
     },
     async create({ displayName, email }): Promise<CustomerSummary> {
+      const shapes = await attributeShapes(input.call, input.objectType)
       const payload = toolPayload(await input.call('crm_record_create', {
 
         object_type: input.objectType,
         data: {
-          [input.displayNameAttribute]: displayName,
-          ...(email && input.emailAttribute ? { [input.emailAttribute]: email } : {}),
+          [input.displayNameAttribute]: attributeValue(shapes, input.displayNameAttribute, displayName),
+          ...(email && input.emailAttribute
+            ? { [input.emailAttribute]: attributeValue(shapes, input.emailAttribute, email) } : {}),
         },
         reason: 'Created from Nessie Clients customer screen',
       }))

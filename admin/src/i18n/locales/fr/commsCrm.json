@@ -11,8 +11,11 @@
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM est un service distinct. L’exploitant de votre instance doit l’installer et configurer sa connexion HTTPS. Connectez-vous ensuite avec votre compte UOA pour accéder aux fiches de cette équipe.",
     "objectType": "Type d’objet client",
+    "objectTypeHelp": "L’objet DeepCRM dans lequel vos clients sont enregistrés. Le modèle CRM standard utilise person.",
     "displayNameAttribute": "Attribut du nom affiché",
+    "displayNameAttributeHelp": "L’attribut qui contient le nom du client. Le modèle standard utilise name.",
     "emailAttribute": "Attribut e-mail (facultatif)",
+    "emailAttributeHelp": "Laissez vide sauf si votre objet client a un seul attribut e-mail.",
     "connected": "La connexion DeepCRM est enregistrée. L’accès aux clients sera vérifié lors de la consultation.",
     "connectNeeded": "Connectez votre compte DeepCRM pour parcourir les clients.",
     "connectMine": "Connecter mon compte",
@@ -26,7 +29,22 @@
     "connectFailed": "Impossible de démarrer la connexion DeepCRM.",
     "loadFailed": "Impossible de charger les paramètres du CRM.",
     "noTeams": "Aucune équipe accessible.",
-    "portalId": "ID du portail HubSpot"
+    "portalId": "ID du portail HubSpot",
+    "errors": {
+      "mappingField": "Utilisez la clé DeepCRM : lettres minuscules, chiffres et tirets bas, en commençant par une lettre.",
+      "deepCrmNotInstalled": "DeepCRM n’est pas encore configuré sur cette instance Nessie. Demandez à l’exploitant de votre instance d’installer sa connexion, puis réessayez.",
+      "teamUnavailable": "Cette équipe ne vous est plus accessible. Rechargez la page et choisissez une autre équipe.",
+      "authorityPopulated": "Des clients sont déjà liés au CRM actuel de cette équipe ; il ne peut donc pas être changé ici.",
+      "portalMismatch": "Ce jeton appartient à un autre portail HubSpot. Les clients liés à cette équipe exigent le même portail.",
+      "hubSpotUnreachable": "HubSpot n’a pas pu être joint avec ce jeton. Réessayez dans quelques minutes.",
+      "hubSpotTokenRefused": "HubSpot a refusé ce jeton. Vérifiez qu’il peut lire et créer des contacts.",
+      "hubSpotTokenInvalid": "Collez le jeton de service HubSpot complet.",
+      "dedicatedScopeRequired": "Confirmez que ce jeton appartient à un portail dédié à cette équipe.",
+      "signInAgain": "Votre session a expiré. Reconnectez-vous, puis réessayez.",
+      "saveBeforeConnecting": "Enregistrez DeepCRM comme CRM de cette équipe avant de connecter votre compte.",
+      "tooManyAttempts": "Trop de tentatives de connexion. Patientez une minute, puis réessayez.",
+      "deepCrmSignInUnavailable": "La connexion à DeepCRM n’est pas disponible pour le moment. Réessayez dans quelques minutes."
+    }
   },
   "customers": {
     "title": "Contacts",

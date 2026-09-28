@@ -59,6 +59,23 @@ test('route Back pops when the previous entry is the parent, else replaces', () 
   assert.equal(replaced?.to, '/channels')
 })
 
+test('cold Clients detail Back retains only linkable Inbox filters', () => {
+  const cold = resolveBack({
+    pathname: '/comms/conversations/c1',
+    owners: null,
+    ledger: ledgerOf(['/comms/conversations/c1?search=why?&view=mine&state=needs_reply&ignored=secret']),
+  })
+  assert.equal(cold?.mode, 'replace')
+  assert.equal(cold?.to, '/comms/inbox?view=mine&state=needs_reply&search=why%3F')
+
+  const nested = resolveBack({
+    pathname: '/comms/conversations/c1/client',
+    owners: null,
+    ledger: ledgerOf(['/comms/conversations/c1/client?view=mine&endpoint=e1']),
+  })
+  assert.equal(nested?.to, '/comms/conversations/c1?view=mine&endpoint=e1')
+})
+
 test('an origin screen pops to the real predecessor and says only "Back"', () => {
   const popped = resolveBack({
     pathname: '/alerts',
