@@ -7,10 +7,10 @@ chrome, mirroring the desktop app. `mobile/App.tsx` renders **one persistent**
 `react-native-webview` that loads the admin, passing beneath a **native bottom tab
 bar** (`react-native-bottom-tabs`; iOS 26 Liquid Glass on iPhone, Material on
 Android) with six tabs — Channels · Clients · Projects · Knowledge · Admin · Search.
-On iPhone, UIKit can place later sections in its native **More** tab; Clients
-stays directly visible as the second destination. The More presentation is an
-accepted part of the native iPhone navigation, with the same hosted routes and
-Back behavior for its overflow sections.
+On iPhone the bar presents Channels, Clients, Projects, Knowledge and a native
+**More** control. Its system action sheet opens Admin or Search through the
+same hosted navigation and Back framework; Cancel leaves the current section
+in place. Clients stays directly visible as the second destination.
 The Android dock shows icons with full accessibility names on narrow phones;
 full-size localized labels appear when the available width can hold all six.
 Agents now live **under Admin** (the Admin section's nav lists Agents/Activity/
