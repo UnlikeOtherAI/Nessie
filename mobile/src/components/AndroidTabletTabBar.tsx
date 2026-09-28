@@ -44,7 +44,11 @@ export const AndroidTabletTabBar = ({
   surfaceColor,
 }: AndroidTabletTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
-  const { width } = useWindowDimensions()
+  const { width, fontScale } = useWindowDimensions()
+  // Six 48dp touch targets leave no room for full translated labels on a
+  // narrow phone. Keep the icons and accessible names instead of shrinking
+  // the type or clipping destinations. Larger text reaches this layout sooner.
+  const iconsOnly = !landscape && width < 600 * fontScale
   const tabs = nativeTabTitles(copy.tabs)
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
@@ -115,17 +119,14 @@ export const AndroidTabletTabBar = ({
                 name={tab.materialIcon}
                 size={landscape ? 20 : 24}
               />
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.label,
-                  width <= 360 && !landscape ? styles.labelNarrow : null,
-                  landscape ? styles.labelLandscape : null,
-                  { color },
-                ]}
-              >
-                {tab.title}
-              </Text>
+              {!iconsOnly ? (
+                <Text
+                  numberOfLines={1}
+                  style={[styles.label, landscape ? styles.labelLandscape : null, { color }]}
+                >
+                  {tab.title}
+                </Text>
+              ) : null}
               {badge > 0 ? (
                 <Text style={[styles.badge, { backgroundColor: activeTintColor, color: onAccentColor }]}>
                   {badge > 99 ? '99+' : badge}
@@ -186,7 +187,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 14,
   },
-  labelNarrow: { fontSize: 9, lineHeight: 11 },
   labelLandscape: {
     marginTop: 0,
     marginLeft: 6,
