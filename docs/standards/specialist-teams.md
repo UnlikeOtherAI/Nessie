@@ -84,6 +84,10 @@ isolated thread. A shared specialist already assigned to the originating
 project channel can use a fresh thread there with its own project grants;
 otherwise it uses its authorized per-user agent DM. Private agents keep their
 own DM placement. Automatic recall is disabled for specialist invocations.
+Temporary workers created by a Personal Assistant presence stay in the
+original shared channel, in isolated threads, with its per-run principal and
+reduced tools. Nested workers and return turns preserve that restriction;
+admission rechecks the original assistant's live channel binding.
 
 When all assignments from a coordinator turn settle, the durable sweep claims
 one return and queues one continuation. The coordinator reviews the evidence
