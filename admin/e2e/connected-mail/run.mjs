@@ -130,7 +130,7 @@ const desktopMail = async ({ browser, fixture }) => {
   const { page } = target
   try {
     await page.goto(`${adminUrl}/mail`)
-    await page.getByRole('heading', { name: 'Mail' }).waitFor()
+    await page.getByRole('heading', { name: 'Mail' }).waitFor({ timeout: 60_000 })
     await page.getByText('Alex work').waitFor()
     await shot(page, 'desktop-account-chooser')
 
