@@ -3,18 +3,25 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { approveOutcomeJobSetup, finishOutcomeJob,
+import { approveOutcomeJobSetup, assertOutcomeJobSpecialistInvocation,
+  claimOutcomeJobAccessContinuation, finishOutcomeJob,
   proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, stopOutcomeJob } from '../src/outcome-jobs.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const withJob = async (run: (prisma: PrismaClient, fixture: Awaited<ReturnType<typeof seed>>) => Promise<void>) => {
+  const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+  delete process.env.UOA_CONFIG_URL
+  delete process.env.UOA_DOMAIN
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   try { await run(prisma, fixture) } finally {
+    await prisma.outcomeJob.deleteMany({ where: { organizationId: fixture.organizationId } })
     await prisma.organization.delete({ where: { id: fixture.organizationId } })
     await prisma.user.delete({ where: { id: fixture.userId } })
     await prisma.$disconnect()
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
   }
 }
 
@@ -27,8 +34,15 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.create({ data: {
     organizationId: organization.id, userId: user.id, role: 'member',
   } })
+  const project = await prisma.project.create({ data: {
+    organizationId: organization.id, name: 'Outcome project',
+  } })
+  const team = await prisma.team.create({ data: {
+    projectId: project.id, name: 'Outcome team',
+  } })
   const channel = await prisma.channel.create({ data: {
-    organizationId: organization.id, slug: `outcome-${suffix}`, label: 'Work',
+    organizationId: organization.id, projectId: project.id, teamId: team.id,
+    slug: `outcome-${suffix}`, label: 'Work',
     visibility: 'public',
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
@@ -94,8 +108,15 @@ dbTest('chat-only work can finish without setup; unrelated access wait is refuse
 
 dbTest('a visible borrowed agent is not enlisted without edit authority', async () => {
   await withJob(async (prisma, f) => {
+    const bob = await prisma.user.create({ data: { email: `borrowed-${randomUUID()}@test.local`,
+      displayName: 'Borrowed owner' } })
+    try {
+      await prisma.organizationMember.create({ data: {
+        organizationId: f.organizationId, userId: bob.id, role: 'member',
+      } })
     const borrowed = await prisma.agent.create({ data: {
-      organizationId: f.organizationId, name: 'Shared but not owned', visibility: 'team',
+      organizationId: f.organizationId, ownerUserId: bob.id,
+      name: 'Shared but not owned', visibility: 'team',
     } })
     await prisma.agentBinding.create({ data: {
       agentId: borrowed.id, channelId: (await prisma.thread.findUniqueOrThrow({
@@ -110,5 +131,108 @@ dbTest('a visible borrowed agent is not enlisted without edit authority', async 
       proposedAgents: [], deliverables: ['Answer in chat'],
     }), { code: 'OUTCOME_JOB_ENLISTMENT_DENIED' })
     assert.equal(await prisma.outcomeJobSetupRevision.count({ where: { outcomeJobId: f.job.id } }), 0)
+    } finally {
+      await prisma.agent.deleteMany({ where: { organizationId: f.organizationId, ownerUserId: bob.id } })
+      await prisma.organizationMember.deleteMany({ where: { organizationId: f.organizationId, userId: bob.id } })
+      await prisma.user.delete({ where: { id: bob.id } })
+    }
+  })
+})
+
+dbTest('a cyclic proposed team is rejected before writing a revision', async () => {
+  await withJob(async (prisma, f) => {
+    await assert.rejects(proposeOutcomeJobSetup(prisma, f.actor(), f.job.id, {
+      scope: { resourceRefs: [], allowedActions: [], audience: { kind: 'private' } },
+      budget: { currency: 'USD', maxTokens: 1000 },
+      members: [
+        { proposedCoordinatorKey: 'a', proposedAgentKey: 'b', purpose: 'First handoff', lifetime: 'job_only' },
+        { proposedCoordinatorKey: 'b', proposedAgentKey: 'a', purpose: 'Return loop', lifetime: 'job_only' },
+      ],
+      proposedAgents: ['a', 'b'].map((key) => ({ key, name: key,
+        role: 'Researcher', instructions: 'Work on the task.', toolIds: [] })),
+      deliverables: ['Answer in chat'],
+    }), { code: 'OUTCOME_JOB_TEAM_CYCLE' })
+    assert.equal(await prisma.outcomeJobSetupRevision.count({ where: { outcomeJobId: f.job.id } }), 0)
+  })
+})
+
+dbTest('an access wait claims only after verification and only once', async () => {
+  await withJob(async (prisma, f) => {
+    const run = await prisma.run.create({ data: {
+      agentId: f.lead.id, threadId: f.job.originThreadId, outcomeJobId: f.job.id,
+      status: 'waiting_input',
+    } })
+    const block = await recordOutcomeJobAccessBlock(prisma, f.actor(), f.job.id, {
+      agentId: f.lead.id, runId: run.id,
+      operationKey: 'read:source', operation: 'Read the source', resourceKind: 'executor',
+      resourceId: randomUUID(), grantOperationKey: 'file.read', completedEffects: ['found target'],
+    })
+    const claim = (authorized: boolean) => claimOutcomeJobAccessContinuation(
+      prisma, f.actor(), f.job.id, block.id, {
+        verify: async () => authorized,
+        resume: async (_tx, waiting) => waiting.operationKey,
+      },
+    )
+    await assert.rejects(claim(false), { code: 'OUTCOME_JOB_ACCESS_STILL_MISSING' })
+    assert.equal((await prisma.outcomeJobAccessBlock.findUniqueOrThrow({ where: { id: block.id } })).status,
+      'waiting')
+    assert.equal(await claim(true), 'read:source')
+    await assert.rejects(claim(true), { code: 'OUTCOME_JOB_ACCESS_NOT_WAITING' })
+    assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: f.job.id } })).status, 'working')
+  })
+})
+
+dbTest('job dispatch keeps its approved executable route revision until explicitly disabled', async () => {
+  await withJob(async (prisma, f) => {
+    const specialist = await prisma.agent.create({ data: {
+      organizationId: f.organizationId, ownerUserId: f.userId,
+      visibility: 'private', name: 'Specialist',
+    } })
+    const profile = await prisma.inferenceRoutingProfile.create({ data: {
+      organizationId: f.organizationId, label: 'Curated', mode: 'single',
+      enabled: true, lifecycleStatus: 'approved', createdByActorId: f.userId,
+      updatedByActorId: f.userId,
+    } })
+    const snapshot = (model: string) => ({
+      routeGraph: { stages: [{ role: 'executor', provider: 'openai', model }] },
+      label: 'Curated', guidance: 'Use for concise research.',
+      intendedUses: 'Research', limitations: 'No live web access.',
+    })
+    const first = await prisma.inferenceRoutingProfileRevision.create({ data: {
+      organizationId: f.organizationId, profileId: profile.id, revision: 1,
+      snapshot: snapshot('model-one'), createdByActorId: f.userId,
+    } })
+    await prisma.inferenceRoutingProfile.update({ where: { id: profile.id },
+      data: { currentRevisionId: first.id } })
+    const setup = await prisma.outcomeJobSetupRevision.create({ data: {
+      outcomeJobId: f.job.id, revision: 1, proposal: {}, approvedAt: new Date(),
+      approvedByUserId: f.userId,
+    } })
+    await prisma.outcomeJob.update({ where: { id: f.job.id }, data: {
+      status: 'working', currentSetupRevisionId: setup.id, approvedSetupRevisionId: setup.id,
+    } })
+    await prisma.outcomeJobSpecialist.create({ data: {
+      outcomeJobId: f.job.id, organizationId: f.organizationId,
+      coordinatorAgentId: f.lead.id, specialistAgentId: specialist.id,
+      setupRevisionId: setup.id, purpose: 'Find evidence', lifetime: 'job_only',
+      routingProfileId: profile.id, routingProfileRevisionId: first.id,
+      targetOwnerUserId: f.userId,
+    } })
+    const dispatch = () => assertOutcomeJobSpecialistInvocation(prisma, {
+      actorContext: f.actor(), outcomeJobId: f.job.id,
+      coordinatorAgentId: f.lead.id, specialistAgentId: specialist.id,
+    })
+    assert.equal((await dispatch()).route?.model, 'model-one')
+    const second = await prisma.inferenceRoutingProfileRevision.create({ data: {
+      organizationId: f.organizationId, profileId: profile.id, revision: 2,
+      snapshot: snapshot('model-two'), createdByActorId: f.userId,
+    } })
+    await prisma.inferenceRoutingProfile.update({ where: { id: profile.id }, data: {
+      currentRevisionId: second.id,
+    } })
+    assert.equal((await dispatch()).route?.revisionId, first.id)
+    assert.equal((await dispatch()).route?.model, 'model-one')
+    await prisma.inferenceRoutingProfile.update({ where: { id: profile.id }, data: { enabled: false } })
+    await assert.rejects(dispatch(), { code: 'OUTCOME_JOB_PROFILE_UNAVAILABLE' })
   })
 })
