@@ -8,7 +8,8 @@ import {
 } from '@nessie/mcp-manage'
 import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
   type AuthorizedActionContext } from '@nessie/schemas'
-import { claimOutcomeJobAccessContinuation, OutcomeJobError } from '@nessie/team-admin'
+import { claimOutcomeJobAccessContinuation, isProjectAccessibleToUser,
+  OutcomeJobError, requireOutcomeJob } from '@nessie/team-admin'
 import { canUserReadRunBasis } from './run-disclosure.js'
 import { resumeSuspendedRun } from './run-resume-core.js'
 
@@ -67,12 +68,13 @@ const verifyConnectorTool = async (
 }
 
 const verifyExecutor = async (
-  tx: Db, context: AuthorizedActionContext, block: Block,
+  tx: Db, context: AuthorizedActionContext, outcomeJobId: string, block: Block,
   run: { thread: { channel: { projectId: string | null } } },
 ): Promise<boolean> => {
   const operationKey = block.grantOperationKey
   if (!operationKey || !IMPLEMENTED_EXECUTOR_OPERATION_KEYS.some((key) => key === operationKey)) return false
-  const [executor, agent, logicalTool, projectMember] = await Promise.all([
+  const { viewer } = await requireOutcomeJob(tx, context, outcomeJobId)
+  const [executor, agent, logicalTool, projectEntitled] = await Promise.all([
     tx.executor.findFirst({ where: { id: block.resourceId,
       organizationId: context.tenant.organizationId, removedAt: null },
     include: { capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
@@ -84,10 +86,9 @@ const verifyExecutor = async (
     tx.agent.findUnique({ where: { id: block.agentId }, select: { toolPolicy: true } }),
     tx.toolRegistryEntry.findFirst({ where: { organizationId: context.tenant.organizationId,
       scopeKey: 'executor', toolId: `executor.${operationKey}`, enabled: true }, select: { id: true } }),
-    run.thread.channel.projectId ? tx.projectMember.count({ where: {
-      projectId: run.thread.channel.projectId, userId: context.actor.actorId,
-      project: { organizationId: context.tenant.organizationId },
-    } }) : Promise.resolve(0),
+    run.thread.channel.projectId
+      ? isProjectAccessibleToUser(tx, viewer, run.thread.channel.projectId)
+      : Promise.resolve(false),
   ])
   if (!executor || !agent) return false
   const latest = executor.capabilityRevisions[0]
@@ -100,7 +101,7 @@ const verifyExecutor = async (
       (assignment) => assignment.principalKind === 'agent' && assignment.agentId === block.agentId),
     humanAssignment: humanPrivateAssignment?.role ?? 'none' as const }
     : executor.scopeKind === 'project'
-      ? { kind: 'project' as const, humanProjectEntitled: projectMember > 0,
+      ? { kind: 'project' as const, humanProjectEntitled: projectEntitled,
         runProjectMatches: run.thread.channel.projectId === executor.projectId }
       : { kind: 'organization' as const, humanOrganizationEntitled: true }
   return resolveExecutorAvailability({
@@ -132,7 +133,7 @@ export const resumeOutcomeJobAccess = async (
       runId: run.id, userId: context.actor.actorId,
       uoaIdentity: context.actionContext.uoaIdentity })) return false
     if (block.resourceKind === 'connector_tool') return verifyConnectorTool(tx, context, block, run)
-    if (block.resourceKind === 'executor') return verifyExecutor(tx, context, block, run)
+    if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
       return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
         id: block.resourceId, organizationId: context.tenant.organizationId,
