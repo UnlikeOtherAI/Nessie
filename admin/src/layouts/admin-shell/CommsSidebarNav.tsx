@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import { useCommsCounts, useCommsOverviewLifecycle, useCommsTeamOpenCounts } from '../../facades/comms/overview'
@@ -15,6 +17,7 @@ import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
  */
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
+  const [creating, setCreating] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: savedReplies } = useTranslation('commsSavedReplies')
   const counts = useCommsCounts()
@@ -31,20 +34,24 @@ export const CommsSidebarNav = () => {
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
 
   return (
-    <SidebarMenu
-      expansion={controller}
-      model={buildClientsMenuModel({
-        accounts: endpoints.filter((endpoint) => endpoint.canRead),
-        contactCounts: contactCounts.data,
-        counts: counts.data,
-        lifecycle: lifecycle.data?.state === 'ready'
-          ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
-        pathname,
-        search,
-        t: { comms, savedReplies },
-        teamOpenCounts,
-        teams,
-      })}
-    />
+    <>
+      <SidebarMenu
+        expansion={controller}
+        model={buildClientsMenuModel({
+          accounts: endpoints.filter((endpoint) => endpoint.canRead),
+          contactCounts: contactCounts.data,
+          counts: counts.data,
+          lifecycle: lifecycle.data?.state === 'ready'
+            ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
+          onCreateContact: () => setCreating(true),
+          pathname,
+          search,
+          t: { comms, savedReplies },
+          teamOpenCounts,
+          teams,
+        })}
+      />
+      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} teamId={stageTeam} /> : null}
+    </>
   )
 }

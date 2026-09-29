@@ -256,6 +256,7 @@
     }
   },
   "menu": {
+    "addContact": "Přidat kontakt",
     "openCount_one": "{{count}} otevřená konverzace",
     "openCount_few": "{{count}} otevřené konverzace",
     "openCount_other": "{{count}} otevřených konverzací",
