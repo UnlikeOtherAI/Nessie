@@ -1410,7 +1410,6 @@ model Organization {
   commsActivities CommsActivity[]
   commsMetaPageConnections CommsMetaPageConnection[]
   commsMetaConnectSessions CommsMetaConnectSession[]
-  commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
   // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
@@ -3644,7 +3643,6 @@ model Agent {
   browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
-  commsEndpointAccess         CommsEndpointAgentAccess[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
   // "which agents does this person steward" — the first non-channel-derived
@@ -10998,14 +10996,6 @@ enum CommsMetaConnectStatus {
   failed
 }
 
-/// How far an agent on a Clients channel may go alone: `on_request` helps when
-/// asked, `draft` is woken and a person approves each reply, `auto` answers.
-enum CommsAgentMode {
-  on_request
-  draft
-  auto
-}
-
 enum CommsCrmProvider {
   deepcrm
   hubspot
@@ -11052,7 +11042,9 @@ model CommsEndpoint {
   /// The credential store of a `facebook` or `instagram` endpoint, as
   /// `mailboxConnectionId` is an email endpoint's.
   metaPageConnectionId String?            @map("meta_page_connection_id") @db.Uuid
-  /// The channel's agent activity room, created on the first agent grant.
+  /// The channel's agent activity room, created when its first agent is chosen.
+  /// Its agents are `event` triggers on `clients.customer_message` scoped to
+  /// this endpoint (docs/standards/internal-events.md); there is no access table.
   roomChannelId       String?             @unique @map("room_channel_id") @db.Uuid
   /// Advanced by the one conditional update that claims a health transition,
   /// so a `clients_attention` alert is written once per transition.
@@ -11068,7 +11060,6 @@ model CommsEndpoint {
   streams CommsStream[]
   grants CommsEndpointGrant[]
   activities CommsActivity[]
-  agentAccess CommsEndpointAgentAccess[]
   userAlerts UserAlert[]
 
   @@unique([organizationId, provider, externalAccountId])
@@ -11135,7 +11126,7 @@ model CommsConversation {
   revision                Int                    @default(1)
   sendFenceRevision       Int                    @default(1) @map("send_fence_revision")
   automationPausedAt      DateTime?              @map("automation_paused_at")
-  /// `person`, `agent`, `limit` or `authority`; set with `automationPausedAt`.
+  /// `person`, `agent` or `limit`; set with `automationPausedAt`.
   automationPausedReason  String?                @map("automation_paused_reason")
   /// The agent's own words when it handed the conversation over (at most 500
   /// characters).
@@ -11305,32 +11296,6 @@ model CommsMetaConnectSession {
   @@index([organizationId, userId])
   @@index([expiresAt])
   @@map("comms_meta_connect_sessions")
-}
-
-/// Which agent may work on which channel, and how far it may go alone.
-///
-/// The partial unique index `comms_endpoint_agent_access_one_responder` on
-/// (endpoint_id) WHERE mode IN ('draft', 'auto') — at most one responder per
-/// channel — lives only in the migration (`20260928200100_comms_meta_channels`),
-/// because Prisma cannot express a partial index.
-model CommsEndpointAgentAccess {
-  id              String   @id @default(uuid()) @db.Uuid
-  organizationId  String   @map("organization_id") @db.Uuid
-  endpointId      String   @map("endpoint_id") @db.Uuid
-  agentId         String   @map("agent_id") @db.Uuid
-  mode            CommsAgentMode @default(on_request)
-  grantedByUserId String   @map("granted_by_user_id") @db.Uuid
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
-
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  endpoint     CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
-  /// Composite so a row cannot name an agent from another tenant.
-  agent        Agent         @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade)
-
-  @@unique([endpointId, agentId])
-  @@index([organizationId, agentId])
-  @@map("comms_endpoint_agent_access")
 }
 
 // One selected customer authority for the exact UOA organisation/team pair.
