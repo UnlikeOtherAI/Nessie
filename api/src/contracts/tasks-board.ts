@@ -51,6 +51,9 @@ export const CreateTaskBodySchema = z.object({
   // description references, linked on create.
   labelIds: TaskLabelIdsSchema.optional(),
   attachmentIds: TaskAttachmentIdsSchema.optional(),
+  // A type of the board the ticket lands on (`TYPE_NOT_ON_BOARD` otherwise).
+  // Absent is "No type".
+  typeId: z.string().uuid().optional(),
 })
 
 export const UpdateTaskBodySchema = z.object({
@@ -68,6 +71,8 @@ export const UpdateTaskBodySchema = z.object({
   // Uploads the caller made to link to the ticket (an edited description's
   // new inline images).
   attachmentIds: TaskAttachmentIdsSchema.optional(),
+  // A type of the ticket's home board; absent leaves it alone, `null` clears it.
+  typeId: z.string().uuid().nullable().optional(),
 })
 
 // Archive completed work from one explicit project, and — when the caller is a
