@@ -164,6 +164,13 @@ never orphans a live child in v1.
     keep in step (Rule zero §4).
 - `listProjectTasks` (the Backlog's `GET /api/tasks?project=`) returns `type`
   on each record through `projectTaskInclude`, and nothing else changes there.
+- **An id never confirms a ticket exists.** The ticket-activity access rule
+  also covers `parentTaskId`. Suppose a child is readable and its epic is not
+  (a restricted run's ticket, say). Then every read that projects the child —
+  board read, detail, search, the tools — returns `parentTaskId: null` for
+  that viewer, and the child sits at the top level of the viewer's tree. The
+  readability `listEpicSummaries` computes is reused for this, not asked a
+  second time.
 
 ### 4.5 History and realtime
 

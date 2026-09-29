@@ -82,6 +82,12 @@ epic that holds tickets, naming the count (§4.2).
   called from the move, create and transition writers) return no assignment
   for an epic. An epic is therefore never assigned to the trigger's agent by
   being moved.
+- **The start re-asks.** `startTicketWork`
+  (`worker/src/control/ticket-work.ts:91-187`) already re-reads the ticket's
+  column under `lockTicketForWork` before it starts. It asks under the same
+  lock whether the ticket is an epic, and skips with `epic_ticket` if so. A
+  ticket made an epic between the decision and the start therefore still
+  starts nothing.
 - **The vocabulary.** `TicketTriggerSkipReasonSchema`
   (`packages/schemas/src/ticket-triggers.ts:195`) gains `epic_ticket`.
   `TICKET_TRIGGER_SKIP_SENTENCES` gains *"This is an epic, so work did not
