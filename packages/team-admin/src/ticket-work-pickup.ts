@@ -44,7 +44,10 @@ const isEpicTicket = async (
   input: { taskId: string | null; typeId?: string | null },
 ): Promise<boolean> => {
   if (input.taskId) {
-    const ticket = await prisma.task.findUnique({ where: { id: input.taskId }, select: { type: { select: { role: true } } } })
+    const ticket = await prisma.task.findUnique({
+      where: { id: input.taskId },
+      select: { type: { select: { role: true } } },
+    })
     return ticket?.type?.role === 'epic'
   }
   if (!input.typeId) return false

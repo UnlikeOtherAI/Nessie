@@ -1,3 +1,5 @@
+import { isTaskHierarchyErrorCode, taskHierarchyRefusalSentence } from '@nessie/schemas'
+
 /**
  * A shared ticket function's typed refusal, said in words the model can act
  * on. The route maps the same codes to statuses (`sendTaskActivityError`);
@@ -33,5 +35,20 @@ export const throwIfTypeRefused = (outcome: { error?: string }): void => {
     throw new Error(
       'That type is not one of the types of this ticket\'s board. Read the board\'s types with ticket_board_read.',
     )
+  }
+}
+
+/**
+ * An epic rule the shared writer refused (docs/standards/ticket-types-and-epics.md):
+ * a parent that is not an epic, an epic in an epic, another board's epic, a
+ * closed one, an epic that still holds tickets, an epic in a sprint.
+ */
+export const throwIfHierarchyRefused = (
+  outcome: { error?: string; count?: number },
+  options: { moving?: boolean } = {},
+): void => {
+  if (isTaskHierarchyErrorCode(outcome.error)) {
+    const refusal = { error: outcome.error, ...(outcome.count === undefined ? {} : { count: outcome.count }) }
+    throw new Error(taskHierarchyRefusalSentence(refusal, options))
   }
 }

@@ -72,7 +72,13 @@ export const DEFAULT_BOARD_TASK_TYPES: readonly {
 export type TaskTypeError =
   | { error: 'TYPE_NOT_FOUND' }
   | { error: 'TYPE_NAME_TAKEN'; existing: TaskTypeRecord }
-  | { error: 'TYPE_REPLACEMENT_INVALID' }
+  | {
+      error: 'TYPE_REPLACEMENT_INVALID'
+      /** Epics of the deleted type that hold tickets: only another epic type can replace it (H6). */
+      epicsWithChildren?: number
+      /** Tickets of the deleted type that sit in an epic: an epic type cannot replace it (H3). */
+      ticketsWithParent?: number
+    }
   | { error: 'BOARD_ARCHIVED' }
 
 export const isTaskTypeError = (value: unknown): value is TaskTypeError =>
@@ -125,14 +131,14 @@ export const nextTaskTypePosition = async (db: Db, boardId: string): Promise<num
 
 /**
  * Add a type to a board, after its others. A name already taken on that board
- * (by normalised name) is refused with the existing type. Every type a door
- * makes is a standard ticket: the epic role arrives with the hierarchy that
- * gives it meaning.
+ * (by normalised name) is refused with the existing type. Its role — a
+ * standard ticket, or an epic that can hold tickets — is chosen here, once:
+ * absent is `standard`, and nothing changes it later.
  */
 export const createBoardTaskType = async (
   prisma: PrismaClient,
   board: BoardRef,
-  input: { name: string; color?: string; icon: TaskTypeIcon; createdByUserId: string | null },
+  input: { name: string; role?: TaskTypeRole; color?: string; icon: TaskTypeIcon; createdByUserId: string | null },
 ): Promise<TaskTypeRecord | TaskTypeError> => {
   if (await isBoardArchived(prisma, board.id)) return { error: 'BOARD_ARCHIVED' }
   const name = input.name.trim()
@@ -146,7 +152,7 @@ export const createBoardTaskType = async (
         boardId: board.id,
         name,
         normalizedName: normalizeLabelName(name),
-        role: 'standard',
+        role: input.role ?? 'standard',
         color: (input.color ?? DEFAULT_LABEL_COLOR).toLowerCase(),
         icon: input.icon,
         position: await nextTaskTypePosition(prisma, board.id),
@@ -260,16 +266,33 @@ export const deleteBoardTaskType = async (
   return prisma.$transaction(async (tx): Promise<{ ok: true; ticketCount: number } | TaskTypeError> => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM tasks WHERE type_id = ${typeId}::uuid ORDER BY id FOR UPDATE`)
     await tx.$queryRaw(Prisma.sql`SELECT id FROM projects WHERE id = ${board.projectId}::uuid FOR UPDATE`)
-    const type = await tx.taskType.findFirst({ where: { id: typeId, boardId: board.id }, select: { id: true, name: true } })
+    const type = await tx.taskType.findFirst({
+      where: { id: typeId, boardId: board.id },
+      select: { id: true, name: true, role: true },
+    })
     if (!type) return { error: 'TYPE_NOT_FOUND' }
     if (await isBoardArchived(tx, board.id)) return { error: 'BOARD_ARCHIVED' }
     const replacement = input.replacementTypeId
-    if (replacement !== null) {
-      const valid = replacement !== typeId
-        && (await tx.taskType.count({ where: { id: replacement, boardId: board.id } })) > 0
-      if (!valid) return { error: 'TYPE_REPLACEMENT_INVALID' }
+    const replacingWith = replacement !== null && replacement !== typeId
+      ? await tx.taskType.findFirst({ where: { id: replacement, boardId: board.id }, select: { role: true } })
+      : null
+    if (replacement !== null && !replacingWith) return { error: 'TYPE_REPLACEMENT_INVALID' }
+    // The tree survives the re-point: an epic holding tickets stays an epic
+    // (H6), and a ticket in an epic does not become one (H3).
+    const becomesEpic = replacingWith?.role === 'epic'
+    if (type.role === 'epic' && !becomesEpic) {
+      const epicsWithChildren = await tx.task.count({ where: { typeId, childTasks: { some: {} } } })
+      if (epicsWithChildren > 0) return { error: 'TYPE_REPLACEMENT_INVALID', epicsWithChildren }
     }
-    const { count } = await tx.task.updateMany({ where: { typeId }, data: { typeId: replacement } })
+    if (becomesEpic) {
+      const ticketsWithParent = await tx.task.count({ where: { typeId, parentTaskId: { not: null } } })
+      if (ticketsWithParent > 0) return { error: 'TYPE_REPLACEMENT_INVALID', ticketsWithParent }
+    }
+    const { count } = await tx.task.updateMany({
+      where: { typeId },
+      // Tickets that become epics leave their sprints in the same write (H8).
+      data: { typeId: replacement, ...(becomesEpic && type.role !== 'epic' ? { iterationId: null } : {}) },
+    })
     await tx.taskType.delete({ where: { id: typeId } })
     await writeAuditEntryInTransaction(tx, {
       organizationId: board.organizationId,
