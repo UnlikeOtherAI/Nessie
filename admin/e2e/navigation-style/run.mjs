@@ -20,7 +20,8 @@
 //   Documents    Tree opens the Tree view, Classic Columns, on the Documents
 //                section and on a project's Docs tab; the view strip writes the
 //                style back, and a first choice of Classic made there is
-//                recorded rather than left looking like none.
+//                recorded rather than left looking like none. A document has a
+//                Back over a Classic browser and none beside the tree.
 //
 // It needs the admin server and nothing else: no API, no database. Rules:
 // docs/plans/2026-09-29-navigation-style-preference.md.
@@ -140,6 +141,41 @@ const appearance = (browser, viewport) => scenario(browser, {
   assert.equal(await select.inputValue(), 'classic', 'the choice is the account\'s')
 })
 
+/**
+ * A write that is refused puts the dropdown back where the account still is and
+ * says so. Two writes inside one round trip end on the last choice: the second
+ * waits for the first, so the first's late answer cannot put the screen back on
+ * the earlier one.
+ */
+const appearanceWrites = (browser) => scenario(browser, {
+  fixture: createSidebarMenuFixtures({ navigationStyle: 'classic' }),
+  name: 'appearance-writes',
+}, async ({ fixture, page }) => {
+  await go(page, '/settings/appearance')
+  const select = page.getByTestId('navigation-style-select')
+  await select.waitFor()
+
+  fixture.failNextPatch()
+  await select.selectOption('tree')
+  await page.getByText('Couldn\'t save this choice. Try again.').waitFor()
+  assert.equal(await select.inputValue(), 'classic', 'the dropdown is back where the account still is')
+  assert.equal(fixture.preferences().navigationStyle, 'classic', 'and the account was not changed')
+  await shot(page, 'appearance-save-failed-desktop')
+
+  const lateAnswer = fixture.delayNextPatch(1500)
+  await select.selectOption('tree')
+  await select.selectOption('classic')
+  await page.getByTestId('navigation-style-saved').getByText('Saved.').waitFor({ timeout: 20_000 })
+  // The first write's answer is the last to land when nothing orders them, and
+  // it is the account as that write left it: Tree.
+  await lateAnswer
+  await page.waitForTimeout(500)
+  assert.equal(await select.inputValue(), 'classic', 'the screen ends on the last choice')
+  assert.equal(fixture.preferences().navigationStyle, 'classic', 'and so does the account')
+  assert.deepEqual(stylePatches(fixture).slice(-2), [{ navigationStyle: 'tree' }, { navigationStyle: 'classic' }],
+    'the writes went in the order they were asked for')
+})
+
 const treeConversations = (browser) => scenario(browser, {
   fixture: createSidebarMenuFixtures({ navigationStyle: 'tree' }),
   name: 'tree-conversations',
@@ -173,6 +209,13 @@ const treeConversations = (browser) => scenario(browser, {
   await rowCount(page, TOTAL)
   await page.getByTestId('agent-conversation-load-more').waitFor({ state: 'detached' })
   await shot(page, 'tree-dm-all-desktop')
+
+  // Closing the row forgets what was revealed; opening it again starts from the window.
+  await page.getByRole('button', { name: 'Collapse conversations with CTO' }).click()
+  await rows(page).first().waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'Expand conversations with CTO' }).click()
+  await rowCount(page, RECENT)
+  await page.getByTestId('agent-conversation-load-more').waitFor()
 })
 
 /**
@@ -298,6 +341,34 @@ const documentsStrip = (browser) => scenario(browser, {
   await viewControl(page, 'Columns').waitFor()
 })
 
+/**
+ * The workspace decides the Finder's view once and the document's Back with it:
+ * a document opened over a Classic browser has a Back, one opened beside the
+ * tree does not, because the hierarchy is already on screen.
+ */
+const documentBack = async (browser) => {
+  const open = `/knowledge-base/spaces/${ids.myDocuments}?pageId=${ids.supplier}`
+  const back = (page) => page.getByRole('button', { name: 'Back from Supplier agreement' })
+  await scenario(browser, {
+    fixture: createSidebarMenuFixtures({ navigationStyle: 'classic' }),
+    name: 'document-back-classic',
+  }, async ({ page }) => {
+    await go(page, open)
+    await page.locator('.kb-reader').waitFor()
+    await back(page).first().waitFor()
+    await shot(page, 'document-classic')
+  })
+  await scenario(browser, {
+    fixture: createSidebarMenuFixtures({ navigationStyle: 'tree' }),
+    name: 'document-back-tree',
+  }, async ({ page }) => {
+    await go(page, open)
+    await page.locator('.kb-reader').waitFor()
+    assert.equal(await back(page).count(), 0, 'beside the tree the document has no Back of its own')
+    await shot(page, 'document-tree')
+  })
+}
+
 /** Someone who never chose picks a classic view on the strip: that is their first choice, and it is recorded. */
 const documentsFirstChoice = (browser) => scenario(browser, {
   fixture: createSidebarMenuFixtures({ navigationStyle: null }),
@@ -319,6 +390,7 @@ try {
   await mkdir(SCREENSHOTS, { recursive: true })
   await appearance(browser, 'desktop')
   await appearance(browser, 'phone')
+  await appearanceWrites(browser)
   await treeConversations(browser)
   await treeConversationsPhone(browser)
   await classicConversations(browser, 'desktop')
@@ -326,6 +398,7 @@ try {
   await documentsDefaults(browser)
   await documentsStrip(browser)
   await documentsFirstChoice(browser)
+  await documentBack(browser)
 } finally {
   await browser.close()
   await stopProcess(admin)

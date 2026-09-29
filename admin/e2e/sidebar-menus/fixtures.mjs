@@ -299,6 +299,9 @@ export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => 
   const calls = []
   const conversationQueries = []
   const patches = []
+  let failNextPatch = false
+  let patchDelayMs = 0
+  let delayedAnswerLanded = null
   const unanswered = new Set()
   const preferences = {
     ...me.user.preferences,
@@ -416,7 +419,26 @@ export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => 
     if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
       const body = request.postDataJSON() ?? {}
       patches.push(body)
+      if (failNextPatch) {
+        failNextPatch = false
+        return route.fulfill({
+          json: { error: { code: 'INTERNAL_ERROR', message: 'The account could not be saved' } },
+          status: 500,
+        })
+      }
       Object.assign(preferences, body)
+      // The answer is the account as this write left it, however late it lands.
+      const answered = currentMe()
+      const landed = delayedAnswerLanded
+      if (patchDelayMs > 0) {
+        const wait = patchDelayMs
+        patchDelayMs = 0
+        delayedAnswerLanded = null
+        await new Promise((done) => { setTimeout(done, wait) })
+      }
+      await route.fulfill({ json: { data: answered } })
+      landed?.()
+      return undefined
     }
     if (path.endsWith('/stream')) {
       return route.fulfill({ body: '', contentType: 'text/event-stream' })
@@ -459,6 +481,16 @@ export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => 
   return {
     calls,
     conversationQueries,
+    /**
+     * The next preferences write answers after this long: the first of two in
+     * flight. Resolves once that late answer has been sent.
+     */
+    delayNextPatch: (ms) => {
+      patchDelayMs = ms
+      return new Promise((done) => { delayedAnswerLanded = done })
+    },
+    /** The next preferences write is refused. */
+    failNextPatch: () => { failNextPatch = true },
     patches,
     preferences: () => ({ ...preferences }),
     respond,

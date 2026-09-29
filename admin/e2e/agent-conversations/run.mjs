@@ -433,19 +433,16 @@ const main = async () => {
   // queue would serialise the very thing this suite is here to disprove.
   const pipeline = await startMockPipeline({ workers: 2 })
   const fixture = await seedFixture(pipeline, seedScope, ensurePersonalAssistantBootstrap)
-  // The reader prefers Tree: their DM's conversations are the rows under its
-  // row in the sidebar, which most cases below read. The DM's own column is
-  // Classic's, so its cases switch the account to Classic through the real
-  // preferences route and back (`setNavigationStyle`).
-  await pipeline.prisma.user.update({
-    data: { preferences: { navigationStyle: 'tree' } },
-    where: { id: fixture.owner.id },
-  })
   agentDmChannelId = fixture.dmRoom.id
   plan.targetAgentName = fixture.agent.name
   const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
   const outsiderToken = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const runIds = []
+  // The reader starts on Classic, the default, which is what the first case
+  // judges: a DM nobody has talked in draws no column or section. From the
+  // assistant case on they prefer Tree, whose sidebar rows most cases read, and
+  // the DM's own column is walked as Classic again by `home-column`. The
+  // runner writes the account's choice through the real preferences route.
   /** Where the owner wants an agent's conversations, written as the account's own choice. */
   const setNavigationStyle = async (navigationStyle) => {
     const saved = await apiOk('/api/auth/me/preferences', ownerToken, {
@@ -503,6 +500,10 @@ const main = async () => {
     assert.equal(await desktop.getByTestId('agent-session-home').getByRole('button', {
       name: 'New conversation',
     }).count(), 1, 'the home offers a new session')
+
+    // From here the reader prefers Tree: their DM's conversations are the rows
+    // under its row in the sidebar, which the cases below read.
+    await setNavigationStyle('tree')
 
     // The Personal Assistant's DM before anything is said in it: its tree is
     // "New conversation" alone. The assistant is system-managed, which the
@@ -780,14 +781,16 @@ const main = async () => {
     assert.equal(desktop.url(), standingInRoom,
       'the second press stays in the conversation that is already empty')
     // The blink first: it stands for as long as the notice does, and the
-    // database read below is not worth spending that window on.
-    assert.equal(
-      await desktop.locator(
-        '[data-testid="agent-conversation-row"].admin-attention-pulse',
-      ).count(),
-      1,
-      'the conversation it handed back is the row that blinks',
+    // database read below is not worth spending that window on. The empty
+    // conversation is listed to the reader standing in it once its own record
+    // has been read (`standing-conversation.ts`), which can land a moment after
+    // the answer that raised the notice, so the row is waited for inside the
+    // notice's window rather than counted the instant the notice shows.
+    const blinking = desktop.locator(
+      '[data-testid="agent-conversation-row"].admin-attention-pulse',
     )
+    await blinking.first().waitFor({ timeout: 5_000 })
+    assert.equal(await blinking.count(), 1, 'the conversation it handed back is the row that blinks')
     await shot(desktop, SCREENSHOTS, 'empty-nudge', 'desktop')
     const roomEmpty = await emptyConversations(fixture.privateRoom.id)
     assert.equal(roomEmpty.length, 1, 'and leaves exactly one empty conversation in the room, not two')
