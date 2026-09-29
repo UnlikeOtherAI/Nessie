@@ -29,8 +29,6 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'layouts/admin-shell/AdminSidebarNav.tsx': 'Full refresh; leaves when Admin moves to the menu',
   'layouts/admin-shell/AlertsBell.tsx': 'the bell',
   'layouts/admin-shell/CreateMenuTrigger.tsx': 'the create menu',
-  'layouts/admin-shell/ProjectRow.tsx': 'the gear; leaves when Projects moves to the menu',
-  'layouts/admin-shell/ProjectsSidebarNav.tsx': 'the star; leaves when Projects moves to the menu',
   'layouts/admin-shell/SidebarRail.tsx': 'the rail',
   'layouts/admin-shell/TeamMenu.tsx': 'the team menu',
   'layouts/admin-shell/TeamSwitcher.tsx': 'the team switcher',
