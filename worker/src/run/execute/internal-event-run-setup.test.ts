@@ -181,7 +181,11 @@ test('authorization refuses by name on an untrusted event\'s wake, whatever view
       toolPolicy: allowEverything },
     { deepWaterHandoffGuard: {} as never, emitAudit: async (_actor, input) => { audited.push(String(input.reason)) } },
   )
-  for (const name of ['ticket_create', 'mailbox_send', 'ledger_delete_invoice', 'executor_run_command', 'send_message']) {
+  const outsideTheEvent = ['ticket_create', 'mailbox_send', 'ledger_delete_invoice', 'executor_run_command', 'send_message']
+  for (const name of outsideTheEvent) {
+    assert.match(internalEventRunRefusal(name, wakeOf(SUPPLIER.purpose)) ?? '', /holds only the tools that event allows/, name)
+  }
+  for (const name of outsideTheEvent) {
     const decision = await deny(name, SUPPLIER.purpose)
     assert.equal(decision.decision, 'deny', name)
     assert.match(decision.decision === 'deny' ? decision.result.output : '', /holds only the tools that event allows/, name)
