@@ -147,7 +147,7 @@ export const NativeScreenBarRow = ({
         </>
       )}
       <View style={[styles.trailing, !team ? { width: sideWidth } : null]}>
-        {visible.filter((item) => item.id !== 'account' && item.id !== 'focus').map(renderItem)}
+        {visible.filter((item) => item.kind !== 'account' && item.kind !== 'focus').map(renderItem)}
         {overflow.length ? <View style={styles.slot}>
           <Pressable accessibilityLabel={copy.toolbar.moreActions} accessibilityRole="button"
             onPress={() => setSheet('@overflow')} style={({ pressed }) => [styles.circle, circle,
@@ -155,7 +155,7 @@ export const NativeScreenBarRow = ({
             <MaterialIcons color={headerText} name="more-horiz" size={20} />
           </Pressable>
         </View> : null}
-        {visible.filter((item) => item.id === 'focus' || item.id === 'account').map(renderItem)}
+        {visible.filter((item) => item.kind === 'focus' || item.kind === 'account').map(renderItem)}
       </View>
       {sheet !== null && layerKey !== null && (sheet === '@overflow' || menu) ? (
         <NativeBarOverflow accent={accentColor} entries={rows} onClose={closeSheet} onSelect={chooseItem}

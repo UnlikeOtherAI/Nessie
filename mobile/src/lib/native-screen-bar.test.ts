@@ -40,6 +40,14 @@ test('a root with page tools reserves More and keeps the avatar trailing', () =>
   assert.deepEqual(result.overflow.map((entry) => entry.id), ['recents', 'alerts'])
 })
 
+test('identity slots follow item kinds while ids remain opaque dispatch keys', () => {
+  const result = partitionNativeScreenBarItems([
+    item('account'), item('focus'), { ...account, id: 'person-menu' }, { ...focus, id: 'quiet-mode' },
+  ], 3)
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['quiet-mode', 'person-menu'])
+  assert.deepEqual(result.overflow.map((entry) => entry.id), ['account', 'focus'])
+})
+
 test('primary and collapse ordering stay inside the budget with guaranteed overflow', () => {
   const result = partitionNativeScreenBarItems([
     item('low', { priority: 1 }), item('pinned', { collapse: 'never', priority: 2 }),
