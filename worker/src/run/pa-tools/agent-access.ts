@@ -4,25 +4,41 @@ import {
   listInstancesVisibleToUser,
   mcpToolDescriptorAnnotationsFromMetadata,
   setAgentExplicitToolAccess,
+  setAgentExplicitToolAccessEntries,
   setDeepWaterAgentAccess,
 } from '@nessie/mcp-manage'
 import { agentHoldsExplicitBuiltin, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
-import { parseAgentId, parseOrganizationId } from '@nessie/schemas'
+import { AGENT_TOOL_POLICY_BATCH_LIMIT, parseAgentId, parseOrganizationId } from '@nessie/schemas'
 import {
+  AgentToolPolicyError,
   listAgentToolPolicyTargets,
   registryEntryRequiresExplicitPolicy,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { describeDeepCrmAccess, isDeepCrmCatalogEntry } from './agent-access-deepcrm.js'
+
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireOwnerMember, resolveActingMember } from './access.js'
 
+/**
+ * One registry id, or several at once — "give it the whole Records group" is
+ * one call through the batch writer the owner's group switch uses, all or
+ * nothing (docs/plans/2026-09-28-deepcrm-agent-tools/grants-and-picker.md →
+ * "The Designer's verbs").
+ */
 const AgentToolAccessSetInputSchema = z.object({
   agentId: z.string().uuid(),
   enabled: z.boolean(),
-  toolRegistryEntryId: z.string().uuid(),
-})
+  toolRegistryEntryId: z.string().uuid().optional(),
+  toolRegistryEntryIds: z.array(z.string().uuid()).min(1).max(AGENT_TOOL_POLICY_BATCH_LIMIT)
+    .refine((ids) => new Set(ids).size === ids.length, 'toolRegistryEntryIds must be distinct.')
+    .optional(),
+}).refine(
+  (args) => (args.toolRegistryEntryId === undefined) !== (args.toolRegistryEntryIds === undefined),
+  'Name exactly one of toolRegistryEntryId or toolRegistryEntryIds.',
+)
 
 const AgentDeepWaterAccessSetInputSchema = z.object({
   agentId: z.string().uuid(),
@@ -82,45 +98,45 @@ export const runAgentToolAccessSetTool = async (
   const args = AgentToolAccessSetInputSchema.parse(input)
   const member = await resolveActingMember(context)
   requireOwnerMember(member, 'change protected agent tool access')
+  const ids = args.toolRegistryEntryIds ?? (args.toolRegistryEntryId ? [args.toolRegistryEntryId] : [])
 
-  const requested = await context.prisma.toolRegistryEntry.findFirst({
+  const requested = await context.prisma.toolRegistryEntry.findMany({
     where: {
-      id: args.toolRegistryEntryId,
+      id: { in: ids },
       OR: [
         { organizationId: null },
         { organizationId: member.organizationId },
       ],
     },
-    select: { mcpInstance: { select: { id: true } } },
+    select: { mcpInstance: { select: { id: true } }, organizationId: true, source: true },
   })
-  const executorManaged = await context.prisma.toolRegistryEntry.findFirst({
-    where: {
-      id: args.toolRegistryEntryId,
-      organizationId: member.organizationId,
-      source: 'executor',
-    },
-    select: { id: true },
-  })
-  if (executorManaged) {
+  if (requested.some((entry) => entry.source === 'executor' && entry.organizationId === member.organizationId)) {
     throw new Error(
       'Executor logical tools are managed from the Executors access controls.',
     )
   }
   const visibleInstances = await visibleMcpInstanceIds(context, member)
-  if (requested?.mcpInstance && !visibleInstances.has(requested.mcpInstance.id)) {
+  if (requested.some((entry) => entry.mcpInstance && !visibleInstances.has(entry.mcpInstance.id))) {
     throw new Error('This connection is outside your accessible scope.')
   }
 
-  const target = await setAgentExplicitToolAccess(context.prisma, {
-    ...args,
+  const writer = {
+    agentId: args.agentId,
     actorUserId: member.userId,
+    enabled: args.enabled,
     organizationId: member.organizationId,
-  })
+  }
+  const target = args.toolRegistryEntryIds
+    ? await setAgentExplicitToolAccessEntries(context.prisma, { ...writer, toolRegistryEntryIds: ids })
+      .catch((error: unknown) => { throw namedPolicyError(error) })
+    : await setAgentExplicitToolAccess(context.prisma, { ...writer, toolRegistryEntryId: ids[0]! })
   await emitWorkerAuditEvent(context.prisma, member.actorContext, {
     action: 'agent.tool_access.updated',
     metadata: {
       enabled: args.enabled,
-      toolRegistryEntryId: args.toolRegistryEntryId,
+      ...(args.toolRegistryEntryIds
+        ? { toolRegistryEntryIds: ids }
+        : { toolRegistryEntryId: ids[0] }),
     },
     outcome: 'success',
     resourceId: args.agentId,
@@ -130,12 +146,48 @@ export const runAgentToolAccessSetTool = async (
 
   return {
     inputSummary:
-      `agentId=${args.agentId} tool=${args.toolRegistryEntryId} `
+      `agentId=${args.agentId} ${ids.length === 1 ? `tool=${ids[0]}` : `tools=${ids.length}`} `
       + `enabled=${args.enabled}`,
     outputPreview:
-      `${args.enabled ? 'Granted' : 'Revoked'} protected tool access for ${target.name}.`,
+      `${args.enabled ? 'Granted' : 'Revoked'} protected tool access for ${target.name}`
+      + `${args.toolRegistryEntryIds ? ` (${ids.length} tools)` : ''}.`,
     toolName: 'agent_tool_access_set',
   }
+}
+
+/** A batch refusal says which tool refused and why, in the words the model reads. */
+const namedPolicyError = (error: unknown): unknown => {
+  if (!(error instanceof AgentToolPolicyError)) return error
+  const details = error.details && typeof error.details === 'object' && !Array.isArray(error.details)
+    ? error.details as Record<string, unknown> : {}
+  const named = typeof details.toolRegistryEntryId === 'string'
+    ? ` (toolRegistryEntryId=${details.toolRegistryEntryId})` : ''
+  return new Error(`${error.code}: ${error.message}${named} Nothing was changed.`)
+}
+
+/** The descriptor fingerprint a current grant of an MCP row names. */
+const registryFingerprint = (entry: {
+  description: string
+  handlerKind: string
+  inputSchema: unknown
+  metadata: unknown
+  outputSchema: unknown
+  toolId: string
+  transportConfig: unknown
+}): string | null => {
+  const configured = entry.transportConfig && typeof entry.transportConfig === 'object'
+    ? (entry.transportConfig as Record<string, unknown>).toolName
+    : null
+  const name = typeof configured === 'string' ? configured : entry.toolId.split(':').at(-1)
+  return entry.handlerKind === 'mcp' && name
+    ? fingerprintMcpToolDescriptor({
+        annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
+        description: entry.description,
+        inputSchema: entry.inputSchema,
+        name,
+        outputSchema: entry.outputSchema,
+      })
+    : null
 }
 
 export const runAgentToolAccessInspectTool = async (
@@ -163,7 +215,13 @@ export const runAgentToolAccessInspectTool = async (
       inputSchema: true,
       label: true,
       metadata: true,
-      mcpInstance: { select: { id: true } },
+      mcpInstance: {
+        select: {
+          id: true,
+          scopeId: true,
+          catalogEntry: { select: { name: true, visibility: true, integratedProducts: { select: { slug: true } } } },
+        },
+      },
       outputSchema: true,
       source: true,
       toolId: true,
@@ -171,22 +229,50 @@ export const runAgentToolAccessInspectTool = async (
     },
   })
   const visibleInstances = await visibleMcpInstanceIds(context, member)
+  const visible = (entry: (typeof candidates)[number]) =>
+    !entry.mcpInstance || visibleInstances.has(entry.mcpInstance.id)
+  // DeepCRM's rows, standard ones included, are read by team and group below.
+  const deepCrmEntries = candidates.filter((entry) => isDeepCrmCatalogEntry(entry.mcpInstance) && visible(entry))
   const entries = candidates.filter(
     (entry) => entry.source !== 'executor'
+      && !isDeepCrmCatalogEntry(entry.mcpInstance)
       && registryEntryRequiresExplicitPolicy(entry)
-      && (!entry.mcpInstance || visibleInstances.has(entry.mcpInstance.id)),
+      && visible(entry),
   )
   const grants = await context.prisma.toolGrant.findMany({
     where: {
       agentId,
       roleId: null,
       toolId: {
-        in: entries
+        in: [...entries, ...deepCrmEntries]
           .filter((entry) => entry.handlerKind === 'mcp')
           .map((entry) => entry.id),
       },
     },
     select: { config: true, state: true, toolId: true },
+  })
+  const grantedMcp = (entry: (typeof candidates)[number]): boolean => {
+    const fingerprint = registryFingerprint(entry)
+    return fingerprint !== null && grants.some(
+      (grant) => grant.toolId === entry.id && isCurrentAllowedMcpToolGrant(grant, fingerprint),
+    )
+  }
+  const teams = deepCrmEntries.length === 0 ? [] : await context.prisma.team.findMany({
+    where: { id: { in: [...new Set(deepCrmEntries.flatMap((entry) => entry.mcpInstance?.scopeId ?? []))] } },
+    select: { id: true, name: true },
+  })
+  const deepCrmSections = describeDeepCrmAccess({
+    rows: deepCrmEntries.map((entry) => ({
+      id: entry.id,
+      label: entry.label,
+      metadata: entry.metadata,
+      teamName: teams.find((team) => team.id === entry.mcpInstance?.scopeId)?.name ?? 'a team',
+    })),
+    granted: (id) => {
+      const entry = deepCrmEntries.find((candidate) => candidate.id === id)
+      return entry ? grantedMcp(entry) : false
+    },
+    toolPolicy: agent.toolPolicy ?? null,
   })
 
   return {
@@ -194,31 +280,11 @@ export const runAgentToolAccessInspectTool = async (
     outputPreview: [
       `Protected access for ${agent.name}:`,
       ...entries.map((entry) => {
-        const configured = entry.transportConfig
-          && typeof entry.transportConfig === 'object'
-          ? (entry.transportConfig as Record<string, unknown>).toolName
-          : null
-        const name = typeof configured === 'string'
-          ? configured
-          : entry.toolId.split(':').at(-1)
-        const fingerprint = entry.handlerKind === 'mcp' && name
-          ? fingerprintMcpToolDescriptor({
-              annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-              description: entry.description,
-              inputSchema: entry.inputSchema,
-              name,
-              outputSchema: entry.outputSchema,
-            })
-          : null
         // The Personal Assistant holds every builtin it is eligible for, so it
         // reads as granted exactly where the worker's gate lets it through.
         const granted = entry.handlerKind === 'builtin'
           ? agentHoldsExplicitBuiltin(agent, entry.toolId)
-          : fingerprint !== null
-            && grants.some(
-              (grant) => grant.toolId === entry.id
-                && isCurrentAllowedMcpToolGrant(grant, fingerprint),
-            )
+          : grantedMcp(entry)
         // A capability grant is no tool anybody would recognise by its label,
         // so it says what it lets the agent do.
         const capability = entry.handlerKind === 'builtin'
@@ -227,6 +293,10 @@ export const runAgentToolAccessInspectTool = async (
         return `- ${entry.label} | registryId=${entry.id} | ${granted ? 'granted' : 'not granted'}`
           + (capability ? ` | ${capability.description}` : '')
       }),
+      ...(deepCrmSections.length > 0
+        ? ['', 'DeepCRM tools (explicit ones are granted here; standard ones are switched by the agent\'s tool policy):',
+          ...deepCrmSections]
+        : []),
     ].join('\n'),
     toolName: 'agent_tool_access_inspect',
   }
