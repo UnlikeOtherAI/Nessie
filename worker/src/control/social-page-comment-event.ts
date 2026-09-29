@@ -180,8 +180,8 @@ const kickoff = ({ events, facts, trigger }: InternalEventKickoffContext): strin
   return [
     '## Why you were woken',
     payloads.length > 1
-      ? `${payloads.length} people commented on a post of ${label} on ${provider} since your last run, in order.`
-      : `A customer commented on a post of ${label} on ${provider}.`,
+      ? `${payloads.length} comments arrived on a post of ${label} on ${provider} since your last run, in order.`
+      : `Someone commented publicly on a post of ${label} on ${provider}.`,
     '',
     '## This post',
     `Post: ${postId}${permalink ? ` (${permalink})` : ''}, comment${comments.length > 1 ? 's' : ''}: ${comments.join(', ')}.`,
