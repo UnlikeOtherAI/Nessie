@@ -65,6 +65,9 @@ const render = (element: ReactElement, groups?: DeepCrmToolGroupsResponse): Docu
 const app = (overrides: Partial<AppDetailRecord> = {}): AppDetailRecord => ({
   agentsWithAccess: [],
   aliases: [],
+  canLock: false,
+  locks: [],
+  lockScopes: [],
   appSource: 'nessie',
   capabilities: { tools: [] },
   categories: ['crm_sales'],
@@ -117,11 +120,11 @@ test('About lists DeepCRM\'s groups in its order, each with its tools and how ma
   const page = render(createElement(AppCapabilityList, { app: app() }), synced)
   const rows = [...page.querySelectorAll('[data-deep-crm-group]')]
   assert.deepEqual(rows.map((row) => row.getAttribute('data-deep-crm-group')), ['schema', 'records', 'links', 'other'])
-  assert.deepEqual(rows.map((row) => text(row)), [
-    'Schema18 tools · 16 need a grant',
-    'Records12 tools · 2 need a grant',
-    'Links1 tool',
-    'Other4 tools',
+  assert.deepEqual(rows.map((row) => [text(row.querySelector('div.min-w-0 > div')), text(row.querySelector('p'))]), [
+    ['Schema', '18 tools · 16 need a grant'],
+    ['Records', '12 tools · 2 need a grant'],
+    ['Links', '1 tool'],
+    ['Other', '4 tools'],
   ])
   const summary = text(page.querySelector('[data-testid="app-capabilities"]'))
   assert.ok(summary.startsWith('35 tools in 4 groups'), summary)
