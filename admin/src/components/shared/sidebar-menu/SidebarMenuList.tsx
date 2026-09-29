@@ -93,7 +93,7 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
         >
           {shape.slot ? <span aria-hidden="true" className="sidebar-menu-disclosure-space" /> : null}
           <Link
-            className="sidebar-menu-press admin-sb-item"
+            className="sidebar-menu-press"
             data-menu-part="link"
             data-testid={state.more.testId}
             to={state.more.to}

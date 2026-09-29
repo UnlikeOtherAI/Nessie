@@ -34,7 +34,7 @@ const sidebarRows = (page) => page.locator('[data-testid="agent-session-sidebar-
  * the agent. It is the row that opens and closes; its conversations are not.
  */
 const agentEntry = (page, agentName) => page
-  .locator('.sidebar-menu-row[data-menu-expanded] > button.admin-sb-item:visible', { hasText: agentName })
+  .locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', { hasText: agentName })
   .first()
 
 const threadIdOf = (page) => new URL(page.url()).pathname.split('/threads/')[1] ?? null
@@ -90,7 +90,7 @@ export const exerciseConversationStart = async ({
   await shot(desktop, screenshots, 'conversation-start', 'desktop-empty-standing')
 
   // Left the way a person leaves: another room, pressed in the same sidebar.
-  await desktop.locator('button.admin-sb-item:visible', { hasText: 'Pricing room' }).first().click()
+  await desktop.locator('button[data-menu-part="link"]:visible', { hasText: 'Pricing room' }).first().click()
   await desktop.waitForURL((url) => url.pathname.startsWith(elsewhere), { timeout: 30_000 })
   await composer(desktop).waitFor({ timeout: 60_000 })
   await sidebarRows(desktop).filter({ hasText: NAMING_TITLE }).first().waitFor({ timeout: 30_000 })
