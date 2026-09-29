@@ -261,5 +261,18 @@
     "person": "Osoba",
     "privateAgent": "Soukromý agent",
     "sharedAgent": "Sdílený agent"
+  },
+  "screenRoots": {
+    "channels": "Kanály",
+    "comms": "Klienti",
+    "admin": "Správa",
+    "settings": "Nastavení",
+    "knowledge": "Dokumenty",
+    "projects": "Projekty"
+  },
+  "threadPanel": {
+    "thread": "Vlákno",
+    "announcement": "Oznámení",
+    "backToChannel": "Zpět na kanál"
   }
 }

@@ -1,7 +1,6 @@
 import type { IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { ScreenBarIconName } from '../../navigation/screen-bar'
 
 type PageHeaderMenuItemBase = {
   checked?: boolean
@@ -62,7 +61,7 @@ type PageHeaderActionBase = {
    * set. Separate from `icon`: that one is FontAwesome for the web header,
    * and the native bar draws Material glyphs from a vocabulary it owns.
    */
-  barIcon?: ScreenBarIconName
+  barIcon?: 'panel-right'
   compact?: boolean
   disabled?: boolean
   /** Keeps a stateful label from changing the action row's measured width. */
@@ -74,7 +73,7 @@ type PageHeaderActionBase = {
   label: string
   // Never collapses into More. For a control that carries the screen's own
   // state rather than firing an action — a menu row could not stand in for it.
-  pinned?: boolean
+  collapse?: 'auto' | 'never'
   primary?: boolean
   priority: number
   pressed?: boolean
@@ -119,7 +118,7 @@ export type PageHeaderToggleAction = PageHeaderActionBase & {
 // renders menu items, and this action has none.
 export type PageHeaderCustomAction = PageHeaderActionBase & {
   kind: 'custom'
-  pinned: true
+  collapse: 'never'
   render: (measuring: boolean) => ReactNode
 }
 

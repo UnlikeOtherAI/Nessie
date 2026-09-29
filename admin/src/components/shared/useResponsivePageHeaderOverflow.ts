@@ -88,7 +88,7 @@ export const useResponsivePageHeaderOverflow = ({
       const moreWidth = moreMeasureRef.current?.getBoundingClientRect().width ?? 0
       const layouts: PageHeaderActionLayout[] = actions.map((action) => ({
         id: action.id,
-        pinned: action.pinned,
+        collapse: action.collapse,
         primary: action.primary,
         priority: action.priority,
         width: actionMeasureRefs.current[action.id]?.getBoundingClientRect().width ?? 0,

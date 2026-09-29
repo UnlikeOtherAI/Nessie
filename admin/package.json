@@ -84,7 +84,8 @@
     "shots:restore": "node e2e/marketing-shots/snapshot.mjs restore",
     "test:e2e:designer-capabilities": "node --import tsx e2e/designer-capabilities/run.mjs",
     "test:e2e:specialist-teams": "node e2e/specialist-teams/run.mjs",
-    "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs"
+    "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs",
+    "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

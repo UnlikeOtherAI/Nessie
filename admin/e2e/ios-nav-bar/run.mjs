@@ -146,7 +146,7 @@ const main = async () => {
       'a tab root publishes a bar naming a layer, with no Back',
       // Not merely `back === null`: the bridge posts that for *no* descriptor
       // too, so without the layer key this passes when nothing published.
-      rootBar?.hasDescriptor === true && rootBar.back === null && typeof rootBar.layerKey === 'string',
+      rootBar?.bar?.leading?.kind === 'team' && rootBar.bar.items.some((item) => item.id === 'account') && typeof rootBar.layerKey === 'string',
       JSON.stringify(rootBar),
     )
 
@@ -156,12 +156,12 @@ const main = async () => {
     await app.page.reload()
     await app.page.waitForFunction(() =>
       (window.__nessieScreenBarMessages ?? []).some((message) =>
-        typeof message.layerKey === 'string' && message.back === null))
+        typeof message.layerKey === 'string' && message.bar?.leading?.kind === 'team'))
     const reloadedRootBar = await lastBar(app.page)
     check(
       'a document reload republishes the root bar',
-      reloadedRootBar?.hasDescriptor === true
-        && reloadedRootBar.layerKey === rootBar?.layerKey && reloadedRootBar.back === null,
+      reloadedRootBar?.bar?.leading?.kind === 'team'
+        && reloadedRootBar.layerKey === rootBar?.layerKey,
       JSON.stringify(reloadedRootBar),
     )
 
@@ -210,7 +210,7 @@ const main = async () => {
     )
     check(
       'a detail publishes its title and a named Back',
-      Boolean(detailBar && detailBar.title && detailBar.back?.label),
+      Boolean(detailBar && detailBar.bar?.title && detailBar.bar?.leading?.kind === 'back' && detailBar.bar.leading.label),
       JSON.stringify(detailBar),
     )
     check(
@@ -244,7 +244,7 @@ const main = async () => {
     // header without carrying them across would make them unreachable. The
     // count to beat is the same screen's own actions in Safari, read from the
     // DOM there rather than written down here.
-    const barActionIds = (detailBar?.actions ?? []).map((entry) => entry.id).sort()
+    const barActionIds = (detailBar?.bar?.items ?? []).map((entry) => entry.id).sort()
     check(
       'every action the web header rendered survives into the bar',
       safariActionIds.every((id) => barActionIds.includes(id)),
@@ -258,7 +258,7 @@ const main = async () => {
     await app.page.screenshot({ path: `${SHOTS}shell-after-swipe.png` })
     check(
       'a back swipe returns the bar to the root layer it revealed',
-      Boolean(afterSwipe && afterSwipe.back === null && afterSwipe.layerKey === rootBar?.layerKey),
+      Boolean(afterSwipe && afterSwipe.bar?.leading?.kind === 'team' && afterSwipe.layerKey === rootBar?.layerKey),
       JSON.stringify(afterSwipe),
     )
     const swipeTransitions = await transitions(app.page)
@@ -278,66 +278,29 @@ const main = async () => {
     )
     check(
       'the root it returns to carries no detail actions',
-      (afterSwipe?.actions ?? []).length === 0,
-      JSON.stringify(afterSwipe?.actions?.map((entry) => entry.id)),
+      JSON.stringify(afterSwipe?.bar?.items.map((entry) => entry.id))
+        === JSON.stringify(rootBar?.bar?.items.map((entry) => entry.id)),
+      JSON.stringify(afterSwipe?.bar?.items.map((entry) => entry.id)),
     )
-    // ---- 4. A root that owns actions keeps them --------------------------
-    // The band draws a root as the team and account lanes, and neither has a
-    // place for New or Sort, so the Docs root draws its own toolbar. Deciding
-    // that from the published Back regressed once: an open menu owns Back, so
-    // the header swapped itself for the bar's under the tap that opened it and
-    // the menu closed as it opened.
+    // ---- 4. Docs owns New and Sort in its descriptor, including at root.
     const docs = await shell.newPage()
     await installShell(docs.page)
     await gotoPath(docs.page, '/knowledge-base')
     await docs.page.waitForSelector('h1')
     await docs.page.waitForTimeout(600)
-    const docsRoot = await docs.page.evaluate(() => {
-      const heading = document.querySelector('h1')
-      return {
-        actions: [...new Set([...document.querySelectorAll('header [data-page-header-action]')]
-          .filter((node) => !node.closest('[aria-hidden="true"]'))
-          .map((node) => node.getAttribute('data-page-header-action')))].sort(),
-        doorway: Boolean(document.querySelector('[aria-label="Open navigation"]')),
-        headingVisible: Boolean(heading && !heading.className.includes('sr-only')),
-      }
-    })
     const docsBar = await lastBar(docs.page)
     await docs.page.screenshot({ path: `${SHOTS}shell-docs-root.png` })
-    check(
-      'the Docs root draws its own toolbar inside the shell',
-      docsRoot.headingVisible && docsRoot.actions.includes('new') && docsRoot.actions.includes('sort'),
-      JSON.stringify(docsRoot),
-    )
-    check(
-      'the toolbar carries no drawer doorway beside the native tab bar',
-      !docsRoot.doorway,
-      JSON.stringify(docsRoot),
-    )
-    check(
-      'the root still publishes a bar with no Back, so the band keeps its team and account lanes',
-      docsBar?.hasDescriptor === true && docsBar.back === null,
-      JSON.stringify(docsBar),
-    )
-    const newButton = docs.page.getByRole('button', { exact: true, name: 'New' })
-    await newButton.click()
-    await docs.page.waitForTimeout(600)
-    check(
-      'its New menu opens and stays open',
-      (await newButton.getAttribute('aria-expanded')) === 'true'
-        && await docs.page.getByRole('menuitem', { name: /Space/u }).isVisible(),
-      String(await newButton.getAttribute('aria-expanded')),
-    )
-    // A menu is not navigation. Its owner would turn the root's published Back
-    // non-null, and the native band would swap to a back lane while the menu is
-    // open and back again when it closes.
-    const menuBar = await lastBar(docs.page)
-    check(
-      'an open toolbar menu leaves the band on its root lanes',
-      menuBar?.hasDescriptor === true && menuBar.back === null
-        && (menuBar.actions ?? []).length === 0,
-      JSON.stringify(menuBar),
-    )
+    check('the Docs root publishes team, New, Sort and account without Focus',
+      docsBar?.bar?.leading?.kind === 'team'
+        && ['new', 'sort', 'account'].every((id) => docsBar.bar.items.some((item) => item.id === id))
+        && !docsBar.bar.items.some((item) => item.id === 'focus'), JSON.stringify(docsBar))
+    check('the Docs root keeps its accessible heading without a duplicate toolbar',
+      await docs.page.locator('h1.sr-only').count() > 0
+        && await docs.page.locator('header [data-page-header-action="new"]').count() === 0)
+    // A native menu draws its own rows, then sends only the chosen entry.
+    await docs.page.evaluate(({ layerKey }) => window.__nessieScreenBarAction(layerKey, 'new', 'new-folder'), docsBar)
+    await docs.page.getByRole('dialog').waitFor({ state: 'visible' })
+    check('the root New menu entry reaches the shared create-space dialog', true)
     await docs.page.keyboard.press('Escape')
 
     const spaceName = 'Navigation E2E Space'
@@ -357,11 +320,11 @@ const main = async () => {
     )
     await docs.page.waitForTimeout(900)
     const spaceBar = await lastBar(docs.page)
-    const spaceBarIds = (spaceBar?.actions ?? []).map((entry) => entry.id)
+    const spaceBarIds = (spaceBar?.bar?.items ?? []).map((entry) => entry.id)
     await docs.page.screenshot({ path: `${SHOTS}shell-docs-space.png` })
     check(
       'a space hands its New and Sort to the native bar, beside a named Back',
-      Boolean(spaceBar?.back?.label) && spaceBarIds.includes('new') && spaceBarIds.includes('sort'),
+      spaceBar?.bar?.leading?.kind === 'back' && spaceBarIds.includes('new') && spaceBarIds.includes('sort'),
       JSON.stringify(spaceBar),
     )
     if (docs.errors.length > 0) console.log(`      page errors: ${docs.errors.slice(0, 3).join(' | ')}`)

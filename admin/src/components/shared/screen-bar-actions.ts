@@ -1,118 +1,90 @@
+import type { ScreenBar, ScreenBarItem, ScreenBarMenuEntry } from '@nessie/screen-bar'
 import { openExternalUrl } from '../../lib/open-external-url'
-import type {
-  PageHeaderAction,
-  PageHeaderMenuButtonItem,
-  PageHeaderMenuItem,
-  PageHeaderMenuLinkItem,
-} from './ResponsivePageHeader'
-import type { ScreenBarAction, ScreenBarMenuItem } from '../../navigation/screen-bar'
+import type { PublishedBar, ScreenBarHandlers } from '../../navigation/screen-bar'
+import type { PageHeaderAction, PageHeaderMenuItem } from './page-header-action-types'
 
-// A header action, described for the native navigation bar.
-//
-// Everything that changes what the action *looks like* travels as data;
-// everything that decides what it *does* stays in a closure (`perform`). That
-// split is deliberate. Three of the four kinds do not run their `onSelect`:
-//
-//   - a `submit` action's `onSelect` is `() => undefined` and the work is in
-//     its form's `onSubmit` — Notifications' "Save preferences", the Knowledge
-//     editor's Save. Reconstructing that natively would mean shipping the rule
-//     as well as the data;
-//   - a toggle inverts its own `checked` through `onChange`;
-//   - a link may have to leave through the shell rather than follow an href.
-//
-// `selected` and `checked` travel because a live call or open search is a
-// state the bar has to show, not just an action to fire.
+const externalHref = (href: string, target?: string): boolean =>
+  target === '_blank' || !href.startsWith('/') || href.startsWith('//')
 
-// Separators and notes carry no press, so the native bar must never publish
-// them as rows of its own — a sheet full of hairlines and footnotes that
-// answer a tap with nothing is the phone version of the same defect.
-const isInteractiveMenuItem = (
-  item: PageHeaderMenuItem,
-): item is PageHeaderMenuButtonItem | PageHeaderMenuLinkItem => !('kind' in item)
+const toMenuEntry = (item: PageHeaderMenuItem): ScreenBarMenuEntry => {
+  if ('kind' in item) return item
+  return {
+    kind: 'item', id: item.id, label: item.label, icon: null,
+    checked: item.checked ?? null, checkbox: item.checkbox ?? false, disabled: item.disabled ?? false,
+    detail: item.detail ?? null, href: 'href' in item ? item.href : null,
+    external: 'href' in item ? externalHref(item.href, item.target) : false,
+  }
+}
 
-const toMenuItem = (
-  item: PageHeaderMenuButtonItem | PageHeaderMenuLinkItem,
-): ScreenBarMenuItem => ({
-  checked: item.checked ?? false,
-  disabled: item.disabled ?? false,
-  id: item.id,
-  label: item.label,
-})
-
-/**
- * A `submit` action works only by submitting its form, so the bar submits it.
- * `getElementById`, never `querySelector`: these ids come from React's
- * `useId()` and contain colons, which are not valid in a CSS selector.
- */
 const submitForm = (formId: string | undefined): void => {
   if (!formId) return
   const form = document.getElementById(formId)
   if (form instanceof HTMLFormElement) form.requestSubmit()
 }
 
-const performFor = (action: PageHeaderAction): ((itemId?: string) => void) => {
-  // Filtered out before this is reached; answered rather than asserted so a
-  // future caller gets a no-op instead of a crash.
+type Navigate = (href: string) => void
+const followLink = (href: string, target: string | undefined, navigate: Navigate): void => {
+  if (!externalHref(href, target)) { navigate(href); return }
+  void openExternalUrl(href).then((dispatch) => {
+    if (dispatch === 'browser') window.open(href, target ?? '_self', 'noopener')
+  })
+}
+
+const performFor = (action: PageHeaderAction, navigate: Navigate): ((itemId?: string) => void) => {
   if (action.kind === 'custom') return () => undefined
   if (action.kind === 'menu') {
     return (itemId?: string) => {
       const item = action.items.find((candidate) => candidate.id === itemId)
-      // A dropped row's id can still arrive from a stale native snapshot;
-      // answer with a no-op rather than a press that fires nothing.
-      if (!item || !isInteractiveMenuItem(item) || item.disabled) return
-      if ('href' in item) {
-        void openExternalUrl(item.href).then((dispatch) => {
-          if (dispatch === 'browser') window.open(item.href, item.target ?? '_self')
-        })
-        return
-      }
-      item.onSelect()
+      if (!item || 'kind' in item || item.disabled) return
+      if ('href' in item) followLink(item.href, item.target, navigate)
+      else item.onSelect()
     }
   }
-  if (action.kind === 'link') {
-    return () => {
-      void openExternalUrl(action.href).then((dispatch) => {
-        if (dispatch === 'browser') window.open(action.href, action.target ?? '_self')
-      })
-    }
+  if (action.kind === 'link') return () => followLink(action.href, action.target, navigate)
+  if (action.kind === 'toggle') return () => action.onChange(!action.checked)
+  return () => { if (action.submit) submitForm(action.form); else action.onSelect() }
+}
+
+const toItem = (action: Exclude<PageHeaderAction, { kind: 'custom' }>): ScreenBarItem => {
+  const base = {
+    id: action.id, label: action.label, accessibilityLabel: action.title ?? null,
+    icon: action.barIcon === 'panel-right' ? 'columns' as const : null,
+    priority: action.priority, collapse: action.collapse ?? 'auto', primary: action.primary ?? false,
+    disabled: action.disabled ?? false, selected: action.selected ?? action.pressed ?? false,
+    tone: action.tone ?? null, badge: null,
   }
-  if (action.kind === 'toggle') {
-    return () => action.onChange(!action.checked)
-  }
-  return () => {
-    if (action.submit) {
-      submitForm(action.form)
-      return
-    }
-    action.onSelect()
+  switch (action.kind) {
+    case 'menu': return { ...base, kind: 'menu', entries: action.items.map(toMenuEntry) }
+    case 'link': return { ...base, kind: 'link', href: action.href, external: externalHref(action.href, action.target) }
+    case 'toggle': return { ...base, kind: 'toggle', checked: action.checked }
+    default: return { ...base, kind: 'button', submit: action.submit ?? false }
   }
 }
 
-/**
- * A `custom` action is React the screen draws itself, so the native bar has no
- * lane for it and it is left out here rather than published as a button that
- * would fire nothing. It is not dropped: `ScreenHeader` renders custom actions
- * with the page under the native bar, the way `eyebrow` and `leading` already
- * stay with the page.
- */
-export const toScreenBarActions = (
-  actions: PageHeaderAction[] | undefined,
-): ScreenBarAction[] => (actions ?? [])
-  .filter((action) => action.kind !== 'custom')
-  .map((action) => ({
-    checked: action.kind === 'toggle' ? action.checked : null,
-    disabled: action.disabled ?? false,
-    icon: action.barIcon ?? null,
-    id: action.id,
-    items: action.kind === 'menu' ? action.items.filter(isInteractiveMenuItem).map(toMenuItem) : null,
-    kind: action.kind ?? 'button',
-    label: action.label,
-    perform: performFor(action),
-    primary: action.primary ?? false,
-    priority: action.priority,
-    selected: action.selected ?? action.pressed ?? false,
-    submit: action.kind !== 'menu' && action.kind !== 'toggle' && action.kind !== 'link'
-      ? action.submit ?? false
-      : false,
-    tone: action.tone ?? null,
-  }))
+export type PublishedBarProps = {
+  title: string
+  subtitle?: string | null
+  leading: ScreenBar['leading']
+  actions?: PageHeaderAction[]
+  onBack: (() => void) | null
+  navigate: Navigate
+}
+export type PublishedShellItems = { items: ScreenBarItem[]; handlers: ScreenBarHandlers }
+
+/** Convert once: only descriptor data crosses the wire, closures stay here. */
+export const toPublishedBar = (
+  props: PublishedBarProps,
+  shell: PublishedShellItems = { items: [], handlers: {} },
+): PublishedBar => {
+  const actions = (props.actions ?? []).filter(
+    (action): action is Exclude<PageHeaderAction, { kind: 'custom' }> => action.kind !== 'custom',
+  )
+  return {
+    bar: { title: props.title, subtitle: props.subtitle ?? null, leading: props.leading,
+      items: [...actions.map(toItem), ...shell.items] },
+    onBack: props.onBack,
+    handlers: Object.fromEntries([
+      ...Object.entries(shell.handlers), ...actions.map((action) => [action.id, performFor(action, props.navigate)]),
+    ]),
+  }
+}

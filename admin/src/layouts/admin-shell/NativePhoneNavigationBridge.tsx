@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isReactNativeWebView } from '../../lib/native-shell'
-import { useNativeIOSPhoneApp, useNativeShellInfo, usePhoneLayout } from '../../navigation/mobile-shell'
+import { useNativeScreenBar, useNativeShellInfo, usePhoneLayout } from '../../navigation/mobile-shell'
 import {
   onScreenTransition,
   sameScreenBar,
+  performScreenBarAction,
+  performScreenBarBack,
   useCurrentScreenBar,
   type ScreenBar,
 } from '../../navigation/screen-bar'
@@ -23,8 +25,8 @@ import { isNativeTabSection, nativeScreenForShell, type NativeTabSection } from 
 type NativePhoneWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieNativeBack?: () => void
-  __nessieScreenBarAction?: (id: string, itemId?: string) => void
-  __nessieScreenBarBack?: () => void
+  __nessieScreenBarAction?: (layerKey: string, id: string, itemId?: string) => void
+  __nessieScreenBarBack?: (layerKey: string) => void
   __nessieSelectTab?: (path: string) => void
 }
 
@@ -41,10 +43,8 @@ export const NativePhoneNavigationBridge = () => {
   const localBack = useLocalBackSnapshot()?.active ?? null
   const phoneLayout = usePhoneLayout()
   const nativePhone = isReactNativeWebView() && phoneLayout
-  // The native navigation bar is an iOS-shell surface. Mobile Safari, Android
-  // and iPad keep the header the web draws, so nothing below this line may
-  // change what they render.
-  const nativeIOSPhone = useNativeIOSPhoneApp() && phoneLayout
+  // One native screen bar on both phone platforms; split layouts keep web headers.
+  const nativeScreenBar = useNativeScreenBar()
   const nativeShellInfo = useNativeShellInfo()
   const { bar, layerKey } = useCurrentScreenBar()
   // The resolver's answer for the current location: an owner, a route
@@ -96,36 +96,20 @@ export const NativePhoneNavigationBridge = () => {
   // out by `sameScreenBar`.
   const postedBar = useRef<{ bar: ScreenBar | null, layerKey: string | null } | null>(null)
   useEffect(() => {
-    if (!nativeIOSPhone) return
+    if (!isReactNativeWebView()) return
+    const currentBar = nativeScreenBar ? bar : null
+    const currentKey = nativeScreenBar ? layerKey : null
     const posted = postedBar.current
-    if (posted && posted.layerKey === layerKey && sameScreenBar(posted.bar, bar)) return
-    postedBar.current = { bar, layerKey }
+    if (posted && posted.layerKey === currentKey && sameScreenBar(posted.bar, currentBar)) return
+    postedBar.current = { bar: currentBar, layerKey: currentKey }
     ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
       JSON.stringify({
         type: 'nessie:screen-bar',
-        layerKey,
-        hasDescriptor: bar !== null,
-        title: bar?.title ?? '',
-        back: bar?.back ? { label: bar.back.label } : null,
-        // Everything that decides what an action looks like; what it *does*
-        // stays behind `__nessieScreenBarAction`, because three of the four
-        // kinds do not simply call an `onSelect` (screen-bar-actions.ts).
-        actions: (bar?.actions ?? []).map((action) => ({
-          checked: action.checked,
-          disabled: action.disabled,
-          icon: action.icon ?? null,
-          id: action.id,
-          items: action.items,
-          kind: action.kind,
-          label: action.label,
-          primary: action.primary,
-          priority: action.priority,
-          selected: action.selected,
-          tone: action.tone,
-        })),
+        layerKey: currentKey,
+        bar: currentBar,
       }),
     )
-  }, [bar, layerKey, nativeIOSPhone])
+  }, [bar, layerKey, nativeScreenBar])
 
   // `nessie:screen-transition` — the bar runs the stack's motion beside it.
   // Announced from the viewport's layout effect as the transition starts,
@@ -133,28 +117,22 @@ export const NativePhoneNavigationBridge = () => {
   // the native side fills that lane when the descriptor arrives rather than
   // restarting the animation.
   useEffect(() => {
-    if (!nativeIOSPhone) return undefined
+    if (!nativeScreenBar) return undefined
     return onScreenTransition((transition) => {
       ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
         JSON.stringify({ type: 'nessie:screen-transition', ...transition }),
       )
     })
-  }, [nativeIOSPhone])
+  }, [nativeScreenBar])
 
   // The bar's Back is the header's own, not the resolver's, so the native
   // chevron runs the handler the live descriptor carries rather than
   // `performBack()` — a Flow that owns its Back returns somewhere the registry
   // cannot name.
-  const barRef = useRef<ScreenBar | null>(bar)
-  barRef.current = bar
   useEffect(() => {
     const target = window as NativePhoneWindow
-    target.__nessieScreenBarBack = () => barRef.current?.back?.onBack()
-    target.__nessieScreenBarAction = (id: string, itemId?: string) => {
-      const action = barRef.current?.actions.find((candidate) => candidate.id === id)
-      if (!action || action.disabled) return
-      action.perform(itemId)
-    }
+    target.__nessieScreenBarBack = performScreenBarBack
+    target.__nessieScreenBarAction = performScreenBarAction
     return () => {
       delete target.__nessieScreenBarAction
       delete target.__nessieScreenBarBack

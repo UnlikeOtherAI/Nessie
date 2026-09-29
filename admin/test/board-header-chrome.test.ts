@@ -42,7 +42,7 @@ test('the assignee filter is a control in the row, not a menu row in it', () => 
   // A picker with avatars and a search cannot be flattened into menu items,
   // so it is drawn by the screen and pinned: More has no rows to put it in.
   assert.match(view, /id: 'board-assignee',\s*\n\s*kind: 'custom',/)
-  assert.match(view, /pinned: true,/)
+  assert.match(view, /collapse: 'never',/)
   assert.match(view, /render: \(\) => \(\s*\n\s*<BoardAssigneeFilter/)
   // The single column has a title to fit in the same row, so there it is one
   // 44px mark and the name goes to the accessible name.

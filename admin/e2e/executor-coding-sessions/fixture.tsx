@@ -39,7 +39,7 @@ createRoot(root).render(
         <LocalBackProvider>
           <ShellStateProvider value={{ onCreateAgent: () => undefined, onCreateChannel: () => undefined,
             onSelectAgent: () => undefined, onLogout: () => undefined, openDrawer: () => undefined,
-            showHeaderAccountMenu: false }}>
+            showHeaderAccountMenu: false, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '' }}>
           <PhoneNavigationProvider>
           <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
             <Routes>

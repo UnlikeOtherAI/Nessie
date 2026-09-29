@@ -240,7 +240,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   )
   // LEGACY_NATIVE_SHELL: installed builds recognise only this message, so it
   // keeps its field untouched — the raw URL, and never a revision.
-  assert.match(teamSwitcher, /type: 'nessie:workspace', workspaceAvatarUrl: avatarImageUrl/)
+  assert.doesNotMatch(teamSwitcher, /nessie:workspace|__nessieToggleWorkspaceMenu/)
   // Installed builds still speak the old message, so the reducer accepts either field.
   assert.match(
     nativePresentation,

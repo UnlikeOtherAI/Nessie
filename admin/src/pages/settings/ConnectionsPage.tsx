@@ -122,7 +122,7 @@ const ConnectedAccounts = () => {
             id: 'connect-mailbox',
             kind: 'custom',
             label: t('page.connectMailboxAction'),
-            pinned: true,
+            collapse: 'never',
             priority: 100,
             render: () => (
               <MailboxConnectionForm

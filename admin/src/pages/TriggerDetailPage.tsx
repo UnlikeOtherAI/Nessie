@@ -227,7 +227,7 @@ export const TriggerDetailPage = () => {
         backLabel={t('detail.backToAutomations')}
         eyebrow={t('list.title')}
         onBack={backToList}
-        subtitle={
+        subtitleContent={
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
               {triggerStatusSentence(trigger.status).label}
