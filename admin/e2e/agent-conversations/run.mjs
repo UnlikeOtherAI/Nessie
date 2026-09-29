@@ -433,11 +433,27 @@ const main = async () => {
   // queue would serialise the very thing this suite is here to disprove.
   const pipeline = await startMockPipeline({ workers: 2 })
   const fixture = await seedFixture(pipeline, seedScope, ensurePersonalAssistantBootstrap)
+  // The reader prefers Tree: their DM's conversations are the rows under its
+  // row in the sidebar, which most cases below read. The DM's own column is
+  // Classic's, so its cases switch the account to Classic through the real
+  // preferences route and back (`setNavigationStyle`).
+  await pipeline.prisma.user.update({
+    data: { preferences: { navigationStyle: 'tree' } },
+    where: { id: fixture.owner.id },
+  })
   agentDmChannelId = fixture.dmRoom.id
   plan.targetAgentName = fixture.agent.name
   const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
   const outsiderToken = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const runIds = []
+  /** Where the owner wants an agent's conversations, written as the account's own choice. */
+  const setNavigationStyle = async (navigationStyle) => {
+    const saved = await apiOk('/api/auth/me/preferences', ownerToken, {
+      body: JSON.stringify({ navigationStyle }),
+      method: 'PATCH',
+    })
+    assert.equal(saved.user.preferences.navigationStyle, navigationStyle)
+  }
 
   let apiServer = null
   let adminServer = null
@@ -495,7 +511,7 @@ const main = async () => {
       const url = new URL(response.url())
       return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversations`
         && url.searchParams.get('channelId') === fixture.assistant.channelId
-        && url.searchParams.get('limit') === '5'
+        && url.searchParams.get('limit') === '15'
     }, { timeout: 60_000 })
     await goto(desktop, `/channels/${fixture.assistant.channelId}`)
     await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
@@ -1251,9 +1267,10 @@ const main = async () => {
     })
 
     // ---- home-column ------------------------------------------------------
-    // The DM's own list: a column at 1280 px, the home's first tab below it,
-    // searched and paged on the server. Last, because it seeds a history
-    // longer than a page and every count above would move.
+    // The DM's own list, Classic's: a column at 1280 px, the home's first tab
+    // below it, searched and paged on the server. Last, because it seeds a
+    // history longer than a page and every count above would move.
+    await setNavigationStyle('classic')
     await exerciseHomeColumn({
       fixture,
       gallery,
@@ -1261,6 +1278,28 @@ const main = async () => {
       prisma: pipeline.prisma,
       screenshots: SCREENSHOTS,
     })
+
+    // ---- the same history, as Tree -----------------------------------------
+    // Tree draws neither the column nor the section: the sidebar lists the
+    // conversations, opening on the recent ones (three to fifteen) with the
+    // archive behind Load more, which shows ten more in place.
+    await setNavigationStyle('tree')
+    await goto(desktop, `/channels/${fixture.dmRoom.id}`)
+    await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+    assert.equal(await desktop.getByTestId('agent-conversations-column').count(), 0,
+      'Tree: the DM has no conversations column')
+    assert.equal(await desktop.getByTestId('agent-conversations-tab').count(), 0,
+      'and no Conversations section')
+    await desktop.getByTestId('agent-conversation-load-more').waitFor({ timeout: 30_000 })
+    const treeRows = await desktop.getByTestId('agent-session-sidebar-row').count()
+    assert.ok(treeRows >= 3 && treeRows <= 15, `the tree opens with three to fifteen rows, not ${treeRows}`)
+    await desktop.getByTestId('agent-conversation-load-more').click()
+    await desktop.waitForFunction(
+      (count) => document.querySelectorAll('[data-testid="agent-session-sidebar-row"]').length > count,
+      treeRows,
+      { timeout: 30_000 },
+    )
+    await shot(desktop, SCREENSHOTS, 'tree-load-more', 'desktop')
 
     // ---- conversation-start -----------------------------------------------
     // The model's short title, an empty conversation leaving the list, and
@@ -1286,7 +1325,8 @@ const main = async () => {
       + ' first message → one empty conversation at a time → rename → concurrent runs'
       + ' → scoped visibility → live card → phone column → agent page'
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
-      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab'
+      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab (Classic)'
+      + ' → the same history as Tree, with Load more'
       + ' → a short title, an empty conversation leaving, and starting with the latest',
     )
   } catch (error) {
