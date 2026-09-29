@@ -5,6 +5,7 @@ import type { AgentRecord } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAgents } from '../agents/hooks'
 import type { AgentFormState } from './types'
+import type { ChatMessage } from './hooks'
 
 /**
  * The sidebar is the Agent Designer, not a generic "Design Assistant".
@@ -31,9 +32,9 @@ export type ContinueInChatResult = {
 }
 
 /**
- * "Continue in chat": hand the open draft to the person's own Agent Designer
- * conversation and go there. The server writes it as the same kind of hidden
- * briefing `agent_handoff` writes — never a message impersonating the person.
+ * "Continue in chat": hand the request, conversation and open draft to the
+ * person's own Agent Designer conversation. The server writes one hidden
+ * briefing, never a message impersonating the person.
  */
 export const useContinueDesignInChat = () => {
   const apiClient = useApiClient()
@@ -42,9 +43,11 @@ export const useContinueDesignInChat = () => {
     mutationFn: (input: {
       editingAgentId?: string
       formState: AgentFormState
+      messages: ChatMessage[]
     }) =>
       apiClient.post<ContinueInChatResult>('/api/designer/continue-in-chat', {
         ...(input.editingAgentId ? { editingAgentId: input.editingAgentId } : {}),
+        messages: input.messages,
         formState: {
           model: input.formState.model,
           name: input.formState.name,
