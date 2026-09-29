@@ -9,8 +9,8 @@ import Foundation
 public struct PackagedRuntime: Equatable, Sendable {
     public static let directoryName = "executor-runtime"
     public static let bundleFileName = "nessie-executor.cjs"
-    /// POSIX hosts run `node`; the Windows name never occurs in this app.
-    public static let nodeFileName = "node"
+    /// POSIX hosts run `nessie-executor-runtime`; the Windows name never occurs in this app.
+    public static let nodeFileName = "nessie-executor-runtime"
 
     public let root: URL
 

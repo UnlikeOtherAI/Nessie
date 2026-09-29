@@ -59,7 +59,7 @@ An existing pairing created by
 an older release can publish or recover its projection through the same lock:
 
 ```text
-"/absolute/path/to/nessie-runtime/node" \
+"/absolute/path/to/nessie-runtime/nessie-executor-runtime" \
   "/absolute/path/to/nessie-runtime/nessie-executor.cjs" \
   publish-deeptest-source-grant --state-dir "/absolute/path/to/paired-state"
 ```

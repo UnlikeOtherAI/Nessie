@@ -6,9 +6,15 @@
 // never two implementations of it.
 //
 // The layout is host-shaped in two ways only, and the manifest states both so
-// no reader has to guess from its own platform: Windows runs `node.exe` and
-// installs `LICENSE` beside it, while POSIX runs `node` and keeps the licence
-// one directory up.
+// no reader has to guess from its own platform: Windows runs
+// `nessie-executor-runtime.exe` and installs `LICENSE` beside it, while POSIX
+// runs `nessie-executor-runtime` and keeps the licence one directory up.
+//
+// The Node binary ships under the product's name, never as `node`: people
+// clearing a loaded machine stop every process called `node` (`taskkill /IM
+// node.exe`, `Stop-Process -Name node`, `pkill node`), and a daemon that shares
+// that name dies with the dev servers. Its children start from
+// `process.execPath`, so they carry the same name.
 import { createHash } from 'node:crypto'
 import { chmod, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -19,7 +25,7 @@ import { build } from 'esbuild'
 export const EXECUTOR_RUNTIME_FIXED_FILES = ['nessie-executor.cjs', 'manifest.json', 'NODE_LICENSE']
 
 /** The only two names the packaged Node binary may have. */
-export const EXECUTOR_NODE_EXECUTABLES = ['node', 'node.exe']
+export const EXECUTOR_NODE_EXECUTABLES = ['nessie-executor-runtime', 'nessie-executor-runtime.exe']
 
 /** The only two names the packaged native helper may have. */
 export const EXECUTOR_NATIVE_HELPERS = ['nessie-executor-native', 'nessie-executor-native.exe']
@@ -34,14 +40,16 @@ export const EXECUTOR_RUNTIME_MANIFEST_FORMAT = 1
 
 const digest = async (path) => createHash('sha256').update(await readFile(path)).digest('hex')
 
-/** Windows installs `LICENSE` beside `node.exe`; POSIX keeps it one level up. */
+/** Windows installs Node's `LICENSE` beside `node.exe`; POSIX keeps it one level up. */
 export const nodeLicensePath = (nodeExecutablePath, platform) => (
   platform === 'win32'
     ? resolve(dirname(nodeExecutablePath), 'LICENSE')
     : resolve(dirname(nodeExecutablePath), '..', 'LICENSE')
 )
 
-export const nodeExecutableName = (platform) => (platform === 'win32' ? 'node.exe' : 'node')
+export const nodeExecutableName = (platform) => (
+  platform === 'win32' ? 'nessie-executor-runtime.exe' : 'nessie-executor-runtime'
+)
 
 const nativeHelperName = (platform) => (
   platform === 'win32' ? 'nessie-executor-native.exe' : 'nessie-executor-native'

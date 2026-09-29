@@ -1,9 +1,9 @@
-import { isBuiltinCodingSessionsServer } from '../coding-sessions-policy.js'
+import { isBuiltinCodingSessionsServer, withBridgeOnRuntime } from '../coding-sessions-policy.js'
 import type { ExecutorLocalState } from '../state-store.js'
 
 /** Local-only setup for Claude's native channel requirement, using the installed executor's launch vector. */
 export const existingClaudeChannelConfiguration = (state: ExecutorLocalState, stateDir: string) => {
-  const bridge = state.mcpServers?.find(isBuiltinCodingSessionsServer)
+  const bridge = withBridgeOnRuntime(state.mcpServers ?? []).find(isBuiltinCodingSessionsServer)
   if (!bridge) return undefined
   const prefix = bridge.command.slice(0, bridge.command.indexOf('serve-coding-session-mcp'))
   return { mcpServers: { nessie: {

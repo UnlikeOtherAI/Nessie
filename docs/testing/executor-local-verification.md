@@ -180,7 +180,7 @@ conditions are in `executor/test/windows-prerequisites.ts`:
 - **Executor state (53 tests).** On Windows, state is owner-only through a
   DACL that only the packaged native helper sets and reads. The helper runs
   only when `NESSIE_EXECUTOR_PACKAGED_CLI=1` is set and
-  `nessie-executor-native.exe` sits beside the running `node.exe`. A
+  `nessie-executor-native.exe` sits beside the running Node. A
   development Node has neither, so every state save refuses. Some of these
   tests then waited for a guest start that never came, and that hung the
   run. The four tests that wait on such a start now also carry a 60 s
@@ -232,7 +232,7 @@ passed, 4 skipped (two for symlinks, one for a packaged bundle, one for the
 guest resources) and 0 failed. `browser-config`, `guest-runtime` and
 `guest-vm-artifacts` also need the guest resources. They passed (7 passed, 2
 skipped) under the installed package's own Node,
-`C:\Program Files\Nessie Executor\node.exe`, with the same marker. With the
+`C:\Program Files\Nessie Executor\nessie-executor-runtime.exe`, with the same marker. With the
 helper built, `coding-session-containment.test.ts` finds it in `native/target`
 and runs its Job Object case in the ordinary run too.
 
