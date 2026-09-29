@@ -46,3 +46,15 @@ file is the rule**.
   document, a duplicate edit is visible to the agent on its next read and
   reversible through `sheet_versions restore`, and these are high-frequency
   writes where a ledger row per call would be paid where it buys least.
+- **A managed connector's groups are its tools' own, carried on the wire.**
+  DeepCRM puts `_meta["live.deepcrm/group"]` (`{ id, label, order }`) and
+  `_meta["live.deepcrm/access"]` on every tool in its `tools/list`; the
+  projection stores what the wire said (`metadata.deepCrm`) and infers nothing
+  from a name — a tool that names no group is *Other*, one that names no access
+  class is `explicit`. The picker draws a DeepCRM section per team between the
+  builtin categories and Connected apps, and DeepCRM's groups inside it as
+  **level-2** sections (`DesignerToolGroup.subgroups`, `ToolGroupSection
+  level={2}`: the same header one step in, with a switch that reads `true`,
+  `false` or `mixed`), ordered by DeepCRM's `order` and labelled by its
+  `label`. No group name or order is written in Nessie, and still never a
+  prefix. The rule in full is [DeepCRM](deepcrm.md).

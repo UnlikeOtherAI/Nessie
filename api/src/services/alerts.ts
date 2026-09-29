@@ -26,6 +26,7 @@ const alertInclude = {
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
   },
+  productTeamEnablement: { select: { team: { select: { name: true } } } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
@@ -97,6 +98,10 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   localInferenceHostId: alert.localInferenceHostId ?? null,
   localInferenceBindingId: alert.localInferenceBindingId ?? null,
   ...(alert.kind === 'budget_alert' ? { budgetAlert: budgetAlertSummary(alert, budgetScopeNames) } : {}),
+  // The team a DeepCRM alert is about, by the name it has now.
+  ...(alert.kind === 'deep_crm_tools_changed' || alert.kind === 'deep_crm_sync_health'
+    ? { deepCrmTeamName: alert.productTeamEnablement?.team.name ?? null }
+    : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId,

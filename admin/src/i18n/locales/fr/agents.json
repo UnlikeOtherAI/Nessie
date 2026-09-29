@@ -818,5 +818,21 @@
         "description": "Rechercher dans l’annuaire de l’équipe et modifier les préférences."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Fiches clients dans DeepCRM, au nom de la personne pour laquelle cet agent agit. Activez un groupe entier ou un seul outil ; chaque outil vient directement de DeepCRM.",
+    "enableGroup": "Activer tous les outils du groupe {{group}}",
+    "disableGroup": "Désactiver tous les outils du groupe {{group}}",
+    "groupState": "{{enabled}} outils sur {{total}} activés dans le groupe {{group}}",
+    "groupOwnerOnly_one": "Seul un propriétaire peut activer l’outil qui demande l’autorisation d’un propriétaire.",
+    "groupOwnerOnly_other": "Seul un propriétaire peut activer les {{count}} outils qui demandent l’autorisation d’un propriétaire.",
+    "explicitCaption": "Désactivé jusqu’à ce qu’un propriétaire l’autorise.",
+    "staleGrant": "DeepCRM a modifié cet outil ; autorisez-le à nouveau.",
+    "personalAssistantTools": "Il dispose aussi de chaque outil DeepCRM de chaque équipe dont le CRM est DeepCRM.",
+    "saveFailed_one": "Impossible d’enregistrer {{tools}}. {{reason}} Rien d’autre n’a été enregistré — cliquez à nouveau sur Enregistrer les modifications.",
+    "saveFailed_other": "Impossible d’enregistrer ces {{count}} outils : {{tools}}. {{reason}} Rien d’autre n’a été enregistré — cliquez à nouveau sur Enregistrer les modifications.",
+    "removedTools": "DeepCRM a retiré {{tools}} ; le reste a été enregistré.",
+    "groupOwnerOnly": "Seul un propriétaire peut activer les {{count}} outils qui demandent l’autorisation d’un propriétaire.",
+    "saveFailed": "Impossible d’enregistrer ces {{count}} outils : {{tools}}. {{reason}} Rien d’autre n’a été enregistré — cliquez à nouveau sur Enregistrer les modifications."
   }
 }

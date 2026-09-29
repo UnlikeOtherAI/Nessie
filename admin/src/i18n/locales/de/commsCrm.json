@@ -41,7 +41,9 @@
       "hubSpotTokenInvalid": "Fügen Sie das vollständige HubSpot-Diensttoken ein.",
       "dedicatedScopeRequired": "Bestätigen Sie, dass dieses Token zu einem eigenen Portal für dieses Team gehört.",
       "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es noch einmal."
-    }
+    },
+    "deepCrmReadyAgents": "Agenten nutzen es im Namen der Person, für die sie handeln – die Tools wählen Sie im Tab Zugriff jedes Agenten.",
+    "openAgents": "Agenten öffnen"
   },
   "customers": {
     "title": "Kontakte",

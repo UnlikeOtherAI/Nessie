@@ -23,7 +23,11 @@ import { stableJsonStringify } from '../tool-util.js'
  * the one-on-one claim of a typed answer), the button it resolved with, and
  * the card belonging to the agent this run is.
  */
-export type PreparedCardCall = { cardId: string; call: ProviderToolCall }
+export type PreparedCardCall = {
+  /** The card whose press prepared the call; null for a call the job payload carries. */
+  cardId: string | null
+  call: ProviderToolCall
+}
 
 /** Only the card claimed for this run may bypass model schema activation. */
 export const isClaimedPreparedCall = (
@@ -48,11 +52,39 @@ export const PREPARED_TOOL_CALL_ID_PREFIX = 'prepared_'
 const preparedToolCallId = (cardId: string): string =>
   `${PREPARED_TOOL_CALL_ID_PREFIX}${cardId.replaceAll('-', '')}`
 
+/**
+ * A payload call's id in every provider's tool-call id alphabet: an approval
+ * continuation's `approval:<approvalId>` runs as `approval_<approvalId…>`, so
+ * the next inference can replay the call it answers. Stable per call, like a
+ * card's, so the tool-effect ledger claims it once.
+ */
+export const providerSafeToolCallId = (toolCallId: string): string =>
+  toolCallId.replace(/[^A-Za-z0-9_]/gu, '_').slice(0, 64)
+
+/**
+ * The call a job payload carries (`RunExecuteJobPayload.preparedToolCalls`):
+ * an approval's continuation re-issues exactly the call the person decided on,
+ * before any model turn. The API sets one call per continuation.
+ */
+const payloadPreparedCall = (
+  payload: Pick<RunExecuteJobPayload, 'preparedToolCalls'>,
+): PreparedCardCall | null => {
+  const calls = payload.preparedToolCalls ?? []
+  const [call] = calls
+  if (!call) return null
+  if (calls.length > 1) {
+    console.warn('[worker] a payload carried several prepared calls; the model is asked instead')
+    return null
+  }
+  return { cardId: null, call: { ...call, toolCallId: providerSafeToolCallId(call.toolCallId) } }
+}
+
 export const claimPreparedCardCall = async (
   prisma: Pick<PrismaClient, 'agentCard' | 'run'>,
-  payload: Pick<RunExecuteJobPayload, 'batchMessageIds' | 'messageId'>,
+  payload: Pick<RunExecuteJobPayload, 'batchMessageIds' | 'messageId' | 'preparedToolCalls'>,
   context: { agent: Pick<RunContext['agent'], 'id'>; run: Pick<RunContext['run'], 'id'> },
 ): Promise<PreparedCardCall | null> => {
+  if (payload.preparedToolCalls?.length) return payloadPreparedCall(payload)
   // A run answering several queued messages owes the model all of them.
   if ((payload.batchMessageIds?.length ?? 0) > 1) return null
   const card = await prisma.agentCard.findUnique({
@@ -114,7 +146,11 @@ const continues = async (
 export const preparedLoopInput = (
   prepared: PreparedCardCall | null,
   decide: RunDecisionEvaluator | null,
-): Pick<AgenticLoopInput, 'confirmPrepared' | 'preparedToolCalls'> => prepared
+): Pick<AgenticLoopInput, 'confirmPrepared' | 'preparedToolCalls'> => prepared?.cardId === null
+  // A payload's call is a continuation the model must read the answer of:
+  // it was working when it parked, and only it can finish that work.
+  ? { preparedToolCalls: [prepared.call] }
+  : prepared
   ? {
       preparedToolCalls: [prepared.call],
       confirmPrepared: async (calls, results) => decide !== null && judgePreparedOutcome(decide, calls.map(
@@ -138,7 +174,7 @@ export const recordPreparedCardOutcome = async (
   prepared: PreparedCardCall,
   input: { pendingApproval?: unknown; pendingInput?: unknown; preparedCompleted?: boolean; runId: string },
 ): Promise<void> => {
-  if (input.pendingApproval || input.pendingInput) return
+  if (input.pendingApproval || input.pendingInput || prepared.cardId === null) return
   const execution: PreparedCardExecution = {
     outcome: input.preparedCompleted ? 'succeeded' : 'handed_to_model',
     runId: input.runId,

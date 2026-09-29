@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { AuthorizedActionContextSchema, UoaSessionIdentitySchema } from './access-context.js'
+import { DeepCrmContinuationSchema } from './deepcrm.js'
 import { ExecutorCodingSessionStatusSchema } from './executor-coding-sessions.js'
 import {
   AgentIdSchema,
@@ -9,6 +10,7 @@ import {
   TaskIdSchema,
   ThreadIdSchema,
 } from './ids.js'
+import { ProviderToolCallSchema } from './inference-core.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 import { AgentMentionSchema } from './messaging.js'
 import { DeepWaterNoticeKindSchema } from './deep-water-message-metadata.js'
@@ -48,6 +50,15 @@ export const RunExecuteJobPayloadSchema = z.object({
   parentWorkflowRunId: z.string().uuid().optional(),
   parentWorkflowStepRunId: z.string().uuid().optional(),
   promptOverride: z.string().min(1).optional(),
+  /**
+   * Calls the run executes before it asks the model anything — the shape the
+   * agentic loop takes for a card press. Set by an approval resume whose
+   * continuation must run the exact frozen call (`deepcrm.tool.continue`,
+   * id `approval:<approvalId>`).
+   */
+  preparedToolCalls: z.array(ProviderToolCallSchema).min(1).max(8).optional(),
+  /** The decision a DeepCRM approval continuation re-issues its parked call with. */
+  deepCrmContinuation: DeepCrmContinuationSchema.optional(),
   runId: RunIdSchema,
   taskId: TaskIdSchema,
   threadId: ThreadIdSchema,

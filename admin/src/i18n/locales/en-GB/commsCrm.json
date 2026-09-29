@@ -41,7 +41,9 @@
       "hubSpotTokenInvalid": "Paste the full HubSpot service token.",
       "dedicatedScopeRequired": "Confirm that this token belongs to a dedicated portal for this team.",
       "signInAgain": "Your session has ended. Sign in again, then retry."
-    }
+    },
+    "deepCrmReadyAgents": "Agents use it as the person they act for — choose which tools on each agent's Access tab.",
+    "openAgents": "Open agents"
   },
   "customers": {
     "title": "Contacts",

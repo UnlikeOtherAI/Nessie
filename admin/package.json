@@ -70,6 +70,8 @@
     "test:e2e:research-brief": "node e2e/research-brief/run.mjs",
     "test:e2e:model-tiers": "node e2e/model-tiers/run.mjs",
     "test:e2e:research-brief-real": "node e2e/research-brief/real-stack.mjs",
+    "test:e2e:deepcrm-tools": "node e2e/deepcrm-tools/run.mjs",
+    "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",

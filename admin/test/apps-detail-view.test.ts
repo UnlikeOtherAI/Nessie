@@ -353,3 +353,12 @@ test('a missing app says whether it is still loading before it says it does not 
   assert.equal(appNotFoundMessage(true), 'Loading app…')
   assert.equal(appNotFoundMessage(false), 'This app could not be found.')
 })
+
+test('DeepCRM is turned on by a team’s CRM choice: no Connect and no Accounts, Agents and Manage stay', () => {
+  const deepCrm = detail({ connections: [connection()], name: 'deep-crm', slug: 'deep-crm' })
+  assert.deepEqual(appDetailTabs(deepCrm).map((tab) => tab.id), ['about', 'agents'])
+  assert.deepEqual(
+    appDetailTabIds(appDetailTabs(deepCrm, { administers: true })),
+    ['about', 'agents', 'manage'],
+  )
+})

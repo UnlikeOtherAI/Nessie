@@ -553,6 +553,14 @@ when one changes, the same turn updates it, not this section.
   it is launched.
   Read [`docs/standards/deepwater.md`](docs/standards/deepwater.md)
   before writing code here.
+- **DeepCRM — the team's CRM choice is the switch, the tools are DeepCRM's
+  own, and every call acts for one person.** Agent tools are projected from
+  DeepCRM's `tools/list` with its `_meta` classes, granted per tool or group
+  through the one explicit-grant writer, signed as the person the run carries,
+  and an `input_required` answer is an approval card whose continuation runs
+  as the presser.
+  Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
+  before writing code here.
 - **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.

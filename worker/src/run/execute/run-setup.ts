@@ -10,14 +10,13 @@ import {
   AGENT_CONVERSATION_START_TOOL_ID,
   AGENT_HANDOFF_TOOL_ID,
   CONVERSATION_REFERENCE_TOOL_ID,
-  attributionFromActorContext,
   BUILTIN_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { launchConversationScope } from '../executor-host-output.js'
-import { buildMcpToolset } from '../mcp-toolset.js'
-import { createRunDeepWaterBinder } from '../deepwater-run-binder.js'
+import { buildRunMcpToolset } from './run-setup-mcp.js'
+import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import { loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
 import {
@@ -217,34 +216,10 @@ export const prepareRunExecution = async (
   // output, a coding session's title in the reach facts — is shown there.
   const hostOutput = { launchScope: launchConversationScope(context.channel.id), sink: context.consumedSources }
   const [mcpToolset, executorToolset, todoFacts] = await Promise.all([
-    ticketWorkStanding ? withoutMcpTools() : buildMcpToolset(
-      deps.prisma,
-      context.channel.organizationId,
+    ticketWorkStanding ? withoutMcpTools() : buildRunMcpToolset(deps, context, payload, {
+      deepWaterHandoffGuard: input.deepWaterHandoffGuard,
       toolPolicy,
-      payload.actorContext,
-      {
-        agentId: context.agent.id,
-        agentKind: context.agent.agentKind,
-        channelId: context.channel.id,
-        isPersonalAssistantPresence: isPersonalAssistantPresenceRun({
-          agentKind: context.agent.agentKind,
-          principalUserId: context.run.principalUserId,
-          systemChannelType: context.channel.systemChannelType,
-        }),
-      },
-      attributionFromActorContext(payload.actorContext, {
-        agentId: context.agent.id,
-        agentKind: context.agent.agentKind,
-        runId: context.run.id,
-      }),
-      {
-        consumedSources: context.consumedSources,
-        deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-        deepWaterRunBinder: createRunDeepWaterBinder(deps, context, payload.actorContext),
-        ledgerIdentity: deps.ledgerIdentity,
-        secretResolver: deps.mcpSecrets?.resolver,
-      },
-    ),
+    }),
     prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
@@ -434,6 +409,7 @@ export const prepareRunExecution = async (
         conversation.find((turn) => turn.id === context.oneOnOnePlan?.earlier?.messageId)?.content
           ?? null,
       ),
+      deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset),
       routing: {
         hasDelegate: resolvedToolIds.has('delegate'),
         researchTools: mcpToolset.managedResearchToolNames,

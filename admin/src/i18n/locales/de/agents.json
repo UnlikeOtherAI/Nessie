@@ -818,5 +818,21 @@
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",
+    "enableGroup": "Alle Tools der Gruppe {{group}} aktivieren",
+    "disableGroup": "Alle Tools der Gruppe {{group}} deaktivieren",
+    "groupState": "{{enabled}} von {{total}} Tools der Gruppe {{group}} aktiviert",
+    "groupOwnerOnly_one": "Nur ein Inhaber schaltet das Tool hier, das die Freigabe eines Inhabers braucht.",
+    "groupOwnerOnly_other": "Nur ein Inhaber schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers brauchen.",
+    "explicitCaption": "Aus, bis ein Inhaber es freigibt.",
+    "staleGrant": "DeepCRM hat dieses Tool geändert; geben Sie es erneut frei.",
+    "personalAssistantTools": "Er hat außerdem jedes DeepCRM-Tool jedes Teams, dessen CRM DeepCRM ist.",
+    "saveFailed_one": "{{tools}} konnte nicht gespeichert werden. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
+    "saveFailed_other": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
+    "removedTools": "DeepCRM hat {{tools}} entfernt; der Rest wurde gespeichert.",
+    "groupOwnerOnly": "Nur ein Inhaber schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers brauchen.",
+    "saveFailed": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern."
   }
 }

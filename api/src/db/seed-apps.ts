@@ -9,9 +9,9 @@ import type {
  *
  * The store is a second face on `mcp_catalog_entries`, not a second catalogue
  * (`api/prisma/migrations/20260829090000_mcp_app_store_catalogue`), so this
- * seed **enriches** rows other code already created — the two public
- * connectors from `seed-connectors.ts` and the three first-party products from
- * their own migrations. It never inserts a catalogue row: transport, protocol,
+ * seed **enriches** rows other code already created — the public connectors
+ * from `seed-connectors.ts` (DeepCRM's among them) and the first-party products
+ * from their own migrations. It never inserts a catalogue row: transport, protocol,
  * and auth belong to whoever owns the connector, and a second definition here
  * would be a fork of them. A listing whose row is absent is reported, not
  * invented. `buildme` is deliberately missing from this list — its manifest
@@ -162,6 +162,43 @@ const APP_LISTINGS: AppListing[] = [
     ],
     trustLevel: 'nessie',
     featuredOrder: 3,
+  },
+  {
+    // Created by `seed-connectors.ts` and owned by the `deep-crm` product row
+    // (migration 20260929100000). Not featured: it is switched on by a team's
+    // CRM choice in Clients, not installed from the store.
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003',
+    name: 'deep-crm',
+    productSlug: 'deep-crm',
+    slug: 'deep-crm',
+    displayName: 'DeepCRM',
+    shortDescription:
+      'Lets your agents work in your team\'s customer records — people, companies, deals '
+      + 'and their history — as the person who asked.',
+    longDescription:
+      'DeepCRM is the customer record store a team chooses as its CRM in Clients. Once it '
+      + 'is, agents can look people and companies up, log what happened, move deals along '
+      + 'and keep lists tidy — always as the person they are working for, so they see and '
+      + 'change exactly what that person could.\n\n'
+      + 'Each agent holds only the tools chosen for it, one at a time or a whole group at '
+      + 'once. Anything that deletes or reshapes records stays off until an owner turns it '
+      + 'on, and a change that needs a second pair of eyes comes back to the conversation '
+      + 'to be approved.',
+    websiteUrl: 'https://deepcrm.live',
+    primaryCategory: 'crm_sales',
+    secondaryCategories: [],
+    tags: ['crm', 'customers', 'contacts', 'companies', 'deals', 'pipeline'],
+    aliases: [
+      'crm',
+      'customers',
+      'contacts',
+      'leads',
+      'deals',
+      'sales pipeline',
+      'customer records',
+      'deepcrm',
+    ],
+    trustLevel: 'nessie',
   },
   {
     id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000001',

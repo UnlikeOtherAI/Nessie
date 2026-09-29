@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
+  createDeepCrmMcpIdentityServiceFromEnv,
   createDeepSignalMcpIdentityServiceFromEnv,
   createFileService,
   createLedgerIdentityServiceFromEnv,
@@ -29,6 +30,8 @@ import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
+import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
+import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 
 const config = loadConfig()
 const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
@@ -97,6 +100,13 @@ export const startWorker = async (
   const deepSignalMcpIdentity =
     createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
+  // Built once per process exactly as the API builds it: the delegation cache
+  // lives inside it. Null without the DeepCRM app key or a UOA signer, which
+  // withholds every DeepCRM tool as "not set up on this Nessie".
+  const deepCrm: DeepCrmConnection = {
+    identity: createDeepCrmMcpIdentityServiceFromEnv(process.env),
+    mcpUrl: config.integrations.deepCrmMcpUrl,
+  }
   // A signer, when this deployment has one, signs every Ledger call below.
   // Without one the Ledger API key stands alone and Ledger enforces whatever
   // that token requires — see `loadLedgerIdentitySettings`.
@@ -195,6 +205,7 @@ export const startWorker = async (
     abortSignal: abortController.signal,
     cloudBrowser,
     config,
+    deepCrm,
     deepSignalMcpIdentity,
     encryptionKeyRing,
     fileService,
@@ -229,6 +240,11 @@ export const startWorker = async (
     prisma,
     realtimeTransport,
     runnerLabelPrefix,
+  })
+  // DeepCRM's tool list, re-read as each team's sync identity every six hours;
+  // what changed is announced on the organisation lane and in the owners' bell.
+  const deepCrmToolsSweep = startDeepCrmToolsSweep({
+    connection: deepCrm, pool, prisma, realtime: realtimeTransport,
   })
   const deepWater = startDeepWaterWorker({
     abortSignal: abortController.signal,
@@ -272,6 +288,7 @@ export const startWorker = async (
       subscription.stop()
     }
     sweeps.stop()
+    deepCrmToolsSweep.stop()
     deepWater.stop()
     const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
     if (timedOut) {
