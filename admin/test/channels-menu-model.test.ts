@@ -589,25 +589,88 @@ test('a starred agent is found by its home channel, or by the DM the menu lists'
   assert.equal(row(model, 'starred', 'starred:agent:cto').prewarm, '/channels/dm-cto')
 })
 
-test('a starred agent DM is a room and an agent’s doorway both', () => {
-  const model = build({
+test('a starred agent DM is the row Direct messages draws for it, with its picture and conversations', () => {
+  const calls: Calls = []
+  const starredCto: Partial<ChannelsMenuInput> = {
     ...directMessages,
     currentChannelId: 'dm-cto',
     selectedThreadId: 'thread',
+    starredChannelIds: new Set(['dm-cto']),
+    unreadCountByChannelId: new Map([['dm-cto', 1]]),
     visibleStarredEntries: [
-      { channel: channel('dm-cto', { label: 'CTO', unreadCount: 1 }), type: 'channel' },
+      { channel: channel('dm-cto', { label: 'CTO', type: 'dm' }), type: 'channel' },
       { channel: channel('general'), type: 'channel' },
     ],
-  })
+  }
+  const model = build(starredCto, calls)
+  const listed = row(
+    build({ ...starredCto, starredChannelIds: new Set(), visibleStarredEntries: [] }),
+    'dms',
+    'agent:cto',
+  )
   const dm = row(model, 'starred', 'starred:channel:dm-cto')
   const room = row(model, 'starred', 'starred:channel:general')
 
-  assert.equal(dm.expansion?.mode === 'toggle' && dm.expansion.id, 'agent:cto')
+  // The agent's picture, never a channel's mark.
+  const picture = element(dm.leading)
+  assert.deepEqual(picture.props, element(listed.leading).props)
+  assert.equal(picture.props.agentId, 'cto')
+  assert.equal(dm.label, 'CTO')
+  // Its conversations hang under it, open or closed as wherever else it is listed.
+  assert.deepEqual(dm.expansion, listed.expansion)
+  assert.ok(dm.children && isSidebarBranch(dm.children), 'its conversations load under it')
+  assert.deepEqual(dm.children.params, {
+    agentId: 'cto',
+    agentName: 'CTO',
+    channelId: 'dm-cto',
+    selected: true,
+  })
   assert.equal(dm.selection, 'ancestor')
   assert.equal(dm.unread, 1)
-  assert.deepEqual(dm.leading, { icon: 'channel' })
+  // Its star is the room's, which is what was starred.
+  assert.equal(dm.star?.starred, true)
+  dm.star?.onToggle()
+  dm.onSelect?.({} as never)
+  assert.deepEqual(calls, [['star', 'channel', 'dm-cto'], ['channel', 'dm-cto']])
+  // A room is a room: its mark, and nothing under it.
+  assert.deepEqual(room.leading, { icon: 'channel' })
   assert.equal(room.children, undefined)
   assert.equal(room.expansion, undefined)
+})
+
+test('every starred DM keeps the face Direct messages gives it', () => {
+  const dm = (id: string, extra: Partial<ChannelRecord> = {}) =>
+    ({ channel: channel(id, { type: 'dm', ...extra }), type: 'channel' as const })
+  const model = build({
+    ...directMessages,
+    visibleStarredEntries: [
+      dm('dm-pa', { label: 'Nessie' }),
+      dm('dm-signal', { label: 'DeepSignal' }),
+      dm('dm-group', { isGroupDm: true, label: 'Ada, Grace' }),
+      dm('dm-jakub', { dmUserId: 'jakub' as never, label: 'Jakub' }),
+      dm('dm-quiet', { dmUserId: 'grace' as never, label: 'Grace' }),
+    ],
+  })
+  const listed = build(directMessages)
+  const face = (held: SidebarMenuRow) => {
+    const drawn = element(held.leading)
+    return [drawn.type, drawn.props.label ?? drawn.props.displayName, drawn.props.userId]
+  }
+
+  for (const [starredId, listedId] of [
+    ['starred:channel:dm-pa', 'assistant'],
+    ['starred:channel:dm-signal', 'assistant:deep-signal'],
+    ['starred:channel:dm-group', 'group:dm-group'],
+    ['starred:channel:dm-jakub', 'user:jakub'],
+  ] as const) {
+    const held = row(model, 'starred', starredId)
+    const same = row(listed, 'dms', listedId)
+    assert.deepEqual(face(held), face(same), starredId)
+    assert.equal(held.label, same.label, starredId)
+  }
+  // Somebody whose DM has gone quiet is still drawn as themselves.
+  const quiet = element(row(model, 'starred', 'starred:channel:dm-quiet').leading)
+  assert.deepEqual([quiet.props.userId, quiet.props.displayName], ['grace', 'Grace'])
 })
 
 test('a person’s picture carries their presence only under a finger', () => {

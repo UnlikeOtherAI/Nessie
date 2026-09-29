@@ -13,7 +13,7 @@ Status: `todo` · `design` (proposal round out) · `doing` · `blocked` · `done
 | 3 | No member selector in a 1:1 DM (API + UI) | done | API 403 + UI hidden (header and conversation-info Add people). See conflict note under task 4 |
 | 4 | `+` on Direct Messages opens a compose screen, not "Invite a user" | design | design consult running |
 | 5 | Dialog dismisses when a drag started inside ends on the scrim | done | `useOverlayDismiss` across the legacy `onClick` scrims; dialogs added since use an equivalent `onMouseDown` guard |
-| 6 | Starred section: self-DM star state, agent DM shown as `#`, two rows active | todo | Three defects, one sidebar surface |
+| 6 | Starred section: self-DM star state, agent DM shown as `#`, two rows active | doing | 6b done 2026-09-29 (reported again for a starred CTO: `#` and no conversations); 6a and 6c not re-checked |
 | 7 | Channel tabs: drop Runs, drop Info, composer only on Messages | done | Runs/Info removed; Automations kept; composer gated to Messages |
 | 8 | Deep Water launcher: Light/Standard/Heavy/Custom + language multi-select | done (modes) | Modes/title/question-first shipped; language multi-select waits on task 10 |
 | 9 | **Ledger**: bring MCP `research_start` to parity with DeepWater's REST config | done (unmerged) | `claude/deepwater-mcp-parity` @ `1f6d8f6`, pushed, NOT merged |
@@ -205,6 +205,14 @@ sharing one surface (the starred-row builder in `admin/src/layouts/admin-shell/`
   shows its own icon. The Direct-messages section renders that same agent with
   its avatar, so the correct renderer exists and the starred list is forking it
   instead of reusing it (Rule zero #4).
+  **Done 2026-09-29.** Reported again for a starred CTO, which had also lost
+  its conversations: a private agent's home DM is stored in its team's project,
+  so Starred folded it under that project as a plain channel row. A starred DM
+  is now its own entry, drawn by the row Direct messages draws for it
+  (`directMessageRow` in `channels-menu/rows.tsx`). The same check found that
+  a *private* agent could not be starred from its title at all: its home DM
+  reported the agent's id as the person on the other side, so the star asked
+  for a user favourite and got a 404 (`resolveDmUserId`, fixed alongside).
 - **6c — Two rows highlighted at once.** Opening the agent DM marks both the
   Starred `# Smith` row and the Direct-messages `Smith` row active. Active state
   is computed per-section against different identities (channel id vs agent/dm

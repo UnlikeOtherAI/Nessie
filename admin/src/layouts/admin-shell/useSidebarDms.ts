@@ -26,6 +26,8 @@ type UseSidebarDmsInput = {
    */
   currentChannelId?: string;
   me: MeResponse | null;
+  /** Starred rooms: a starred agent DM resolves whether or not it is started. */
+  starredChannelIds: ReadonlySet<string>;
   /**
    * The read-only system tier (`GET /api/agents?scope=all`). `agents` above
    * deliberately excludes it, so a global agent's home DM would otherwise
@@ -61,6 +63,7 @@ export const useSidebarDms = ({
   chatAssistants,
   currentChannelId,
   me,
+  starredChannelIds,
   systemAgents,
   users,
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
@@ -112,9 +115,18 @@ export const useSidebarDms = ({
         currentChannelId,
         displayAgentName: (agent) => agentDisplayName(agent, agentT),
         pinnedChannelIds: productAssistantChannelIds,
+        starredChannelIds,
         systemAgents,
       }),
-    [agentT, agents, channels, currentChannelId, productAssistantChannelIds, systemAgents],
+    [
+      agentT,
+      agents,
+      channels,
+      currentChannelId,
+      productAssistantChannelIds,
+      starredChannelIds,
+      systemAgents,
+    ],
   );
 
   const sidebarGroupDms = useMemo<SidebarGroupDm[]>(
