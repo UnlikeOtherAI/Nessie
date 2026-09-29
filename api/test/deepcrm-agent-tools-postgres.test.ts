@@ -114,8 +114,11 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
   const assistantBody = assistant.json().data as DeepCrmAgentToolsResponse
   assert.equal(assistantBody.agentKind, 'personal_assistant')
   assert.equal(assistantBody.viewerCanEdit, false)
-  assert.ok([...toolsOf(assistantBody).values()].every((tool) => tool.enabled),
-    'the Personal Assistant holds every DeepCRM tool of its teams')
+  assert.deepEqual(
+    [...toolsOf(assistantBody).values()].filter((tool) => !tool.enabled).map((tool) => tool.name),
+    [],
+    'the Personal Assistant holds every DeepCRM tool of its teams',
+  )
 
   assert.equal((await read(hidden.id)).statusCode, 404, 'an agent the viewer cannot see is not found')
 
