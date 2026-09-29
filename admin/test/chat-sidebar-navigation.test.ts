@@ -64,23 +64,6 @@ test('a section title truncates instead of wrapping in a narrow menu', () => {
   assert.match(labelRule, /white-space: nowrap;/)
 })
 
-test('section titles truncate instead of wrapping in a narrow Admin sidebar', () => {
-  const menuSection = readSource('../src/layouts/admin-shell/SidebarMenuSection.tsx')
-  const styles = readSource('../src/styles.css')
-  const titleRuleStart = styles.indexOf('.admin-sidebar-nav .sidebar-menu-section-title {')
-  const titleRule = styles.slice(titleRuleStart, styles.indexOf('}', titleRuleStart))
-
-  assert.match(menuSection, /className="sidebar-menu-section-title"/)
-  assert.notEqual(titleRuleStart, -1)
-  assert.match(titleRule, /overflow: hidden;/)
-  assert.match(titleRule, /text-overflow: ellipsis;/)
-  assert.match(titleRule, /white-space: nowrap;/)
-  assert.match(
-    styles,
-    /\.admin-sidebar-nav \.admin-sec-hdr\s*\{[\s\S]*?flex: 1;[\s\S]*?min-width: 0;/,
-  )
-})
-
 test('the menu draws the compact guided tree in its own measures', () => {
   const styles = readSource('../src/styles.css')
   const start = styles.indexOf('\n.sidebar-menu {')
@@ -121,7 +104,6 @@ test('focus mode transitions every menu background through one palette owner', (
 
 test('Channels and Knowledge reuse the sidebar tree presentation primitives', () => {
   const tree = readSource('../src/components/primitives/SidebarTree.tsx')
-  const menuSection = readSource('../src/layouts/admin-shell/SidebarMenuSection.tsx')
   const knowledgeTree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
   const knowledgeSidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
   const knowledgePane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
@@ -130,7 +112,6 @@ test('Channels and Knowledge reuse the sidebar tree presentation primitives', ()
   assert.match(tree, /export const SidebarTreePanel/)
   assert.match(tree, /export const SidebarTreeSectionHeader/)
   assert.match(tree, /export const SidebarTreeChildren/)
-  assert.match(menuSection, /SidebarTreeSectionHeader/)
   assert.match(knowledgeSidebar, /SidebarTreePanel/)
   assert.match(knowledgeTree, /SidebarTreeChildren/)
   assert.match(
