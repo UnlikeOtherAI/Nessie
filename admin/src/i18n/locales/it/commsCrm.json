@@ -150,7 +150,8 @@
       "hubspot": "Scheda HubSpot",
       "deepcrm": "Scheda DeepCRM"
     },
-    "viewAll": "Vedi tutti"
+    "viewAll": "Vedi tutti",
+    "answerFailed": "Impossibile salvare la risposta. Riprova."
   },
   "merge": {
     "title": "Unisci contatti",

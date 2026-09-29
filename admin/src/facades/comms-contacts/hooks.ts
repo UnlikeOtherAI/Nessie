@@ -229,6 +229,7 @@ export const useAnswerSuggestion = () => {
         `/api/comms/contact-suggestions/${path(id)}/${to === 'dismissed' ? 'dismiss' : 'reopen'}`,
         to === 'dismissed' ? { dismiss: true } : { reopen: true },
       )),
+    onError: quiet,
     onSettled: refresh,
   })
 }

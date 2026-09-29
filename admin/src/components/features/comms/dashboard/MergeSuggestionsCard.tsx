@@ -1,4 +1,5 @@
 import type { CommsContactSuggestion } from '@nessie/schemas'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -7,6 +8,7 @@ import {
   useContactSuggestions,
   useManagesEndpoint,
 } from '../../../../facades/comms-contacts/hooks'
+import { Notice } from '../../../primitives/Notice'
 import { MergeReviewDialog } from '../contacts/MergeReviewDialog'
 import { SuggestionRow } from '../contacts/SuggestionRow'
 import { DashboardCard, DashboardPager } from './DashboardCard'
@@ -34,6 +36,7 @@ export const MergeSuggestionsCard = ({ onPage, onReview, page, review, teamId }:
   const suggestions = useContactSuggestions({ teamId, status: 'open', page: page - 1, limit: CARD_ROWS })
   const manages = useManagesEndpoint()
   const answer = useAnswerSuggestion()
+  const [answerFailed, setAnswerFailed] = useState(false)
   const data = suggestions.data
   const reviewing = review ? data?.rows.find((row) => row.id === review) : undefined
   const dialog = (
@@ -67,13 +70,19 @@ export const MergeSuggestionsCard = ({ onPage, onReview, page, review, teamId }:
         labelId="comms-dashboard-merge-suggestions"
         title={t('suggestions.cardTitle', { count: data.total })}
       >
+        {answerFailed ? (
+          <Notice className="mt-2" role="alert" tone="danger">{t('suggestions.answerFailed')}</Notice>
+        ) : null}
         <div className="-mx-4 mb-1 mt-2 divide-y divide-[color:var(--sep)]">
           {data.rows.map((suggestion) => (
             <SuggestionRow
               busy={answer.isPending && answer.variables?.id === suggestion.id}
               key={suggestion.id}
               manages={manages}
-              onDismiss={(row) => answer.mutate({ id: row.id, to: 'dismissed' })}
+              onDismiss={(row) => answer.mutate({ id: row.id, to: 'dismissed' }, {
+                onError: () => setAnswerFailed(true),
+                onSuccess: () => setAnswerFailed(false),
+              })}
               onReview={answerRow}
               suggestion={suggestion}
             />

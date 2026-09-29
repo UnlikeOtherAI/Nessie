@@ -76,25 +76,31 @@ export const ContactsTable = ({ empty, loading, rows, teams }: {
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[color:var(--tx3)] sm:hidden">
             {channels(row)}
             <span>{crm(row)}</span>
-            {folded.map((value) => <span className="min-w-0 truncate" key={value}>{value}</span>)}
+            {folded.map((value) => <span className="min-w-0 max-w-full truncate" key={value}>{value}</span>)}
           </div>
         </div>
       </div>
     )
   }
 
+  const truncated = (value: string) => <span className="block truncate" title={value}>{value}</span>
+  // A fixed layout: Name and Email share what the fixed columns leave, and a
+  // long address truncates rather than pushing CRM and Open off the table.
   const columns: Array<DataTableColumn<Row>> = [
     { header: t('contacts.columns.name'), key: 'name', render: nameCell },
-    { header: t('contacts.columns.channels'), key: 'channels', render: channels, secondary: true },
-    { header: t('contacts.columns.lifecycle'), key: 'lifecycle', render: lifecycle, secondary: true },
+    { header: t('contacts.columns.channels'), key: 'channels', render: channels, secondary: true, width: '6rem' },
     {
-      header: t('contacts.columns.email'), key: 'email', secondary: true,
-      render: (row) => <span className="block max-w-[16rem] truncate" title={email(row)}>{email(row)}</span>,
+      header: t('contacts.columns.lifecycle'), key: 'lifecycle', secondary: true, width: '7.5rem',
+      render: (row) => truncated(lifecycle(row)),
     },
-    { header: t('contacts.columns.phone'), key: 'phone', render: phone, secondary: true },
-    { header: t('contacts.columns.crm'), key: 'crm', render: crm, secondary: true },
+    { header: t('contacts.columns.email'), key: 'email', secondary: true, render: (row) => truncated(email(row)) },
     {
-      align: 'right', header: t('contacts.columns.open'), key: 'open',
+      header: t('contacts.columns.phone'), key: 'phone', secondary: true, width: '9.5rem',
+      render: (row) => truncated(phone(row)),
+    },
+    { header: t('contacts.columns.crm'), key: 'crm', render: crm, secondary: true, width: '7rem' },
+    {
+      align: 'right', header: t('contacts.columns.open'), key: 'open', width: '4.5rem',
       render: (row) => row.kind === 'contact' && row.openConversations > 0 ? (
         <Link
           aria-label={t('contacts.openConversations', { count: row.openConversations })}
@@ -113,6 +119,7 @@ export const ContactsTable = ({ empty, loading, rows, teams }: {
       empty={empty}
       expandable={false}
       label={t('contacts.tableLabel')}
+      layout="fixed"
       loading={loading}
       rowKey={rowKey}
       rows={rows}

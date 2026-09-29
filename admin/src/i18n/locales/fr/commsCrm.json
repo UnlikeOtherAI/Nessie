@@ -150,7 +150,8 @@
       "hubspot": "Fiche HubSpot",
       "deepcrm": "Fiche DeepCRM"
     },
-    "viewAll": "Tout voir"
+    "viewAll": "Tout voir",
+    "answerFailed": "Votre réponse n'a pas pu être enregistrée. Réessayez."
   },
   "merge": {
     "title": "Fusionner des contacts",

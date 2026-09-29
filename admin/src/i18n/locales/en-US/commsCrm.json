@@ -150,7 +150,8 @@
       "hubspot": "HubSpot record",
       "deepcrm": "DeepCRM record"
     },
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "answerFailed": "Your answer could not be saved. Try again."
   },
   "merge": {
     "title": "Merge contacts",

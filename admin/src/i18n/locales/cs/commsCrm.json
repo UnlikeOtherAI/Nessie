@@ -152,7 +152,8 @@
       "hubspot": "Záznam v HubSpotu",
       "deepcrm": "Záznam v DeepCRM"
     },
-    "viewAll": "Zobrazit vše"
+    "viewAll": "Zobrazit vše",
+    "answerFailed": "Odpověď se nepodařilo uložit. Zkuste to znovu."
   },
   "merge": {
     "title": "Sloučit kontakty",

@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next'
 
 import {
   useContact,
+  useManagesEndpoint,
   useMergeContacts,
   type CommsContactMergeResult,
 } from '../../../../facades/comms-contacts/hooks'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
+import { standingEndpoint } from './contact-presentation'
 import { EvidenceSummary } from './EvidenceSummary'
 import {
   defaultMergeRecords,
@@ -42,6 +44,7 @@ export const MergeReviewDialog = ({ onClose, onMerged, open, pair, suggestion }:
   const first = useContact(open && pair ? pair.a : null)
   const second = useContact(open && pair ? pair.b : null)
   const merge = useMergeContacts()
+  const manages = useManagesEndpoint()
   const [survivorChoice, setSurvivorChoice] = useState<string | null>(null)
   const [keepRecordOf, setKeepRecordOf] = useState<'survivor' | 'merged'>('survivor')
   const [mergeRecordsChoice, setMergeRecordsChoice] = useState<boolean | null>(null)
@@ -55,6 +58,11 @@ export const MergeReviewDialog = ({ onClose, onMerged, open, pair, suggestion }:
   const mergeRecords = mergeRecordsChoice ?? (conflict ? defaultMergeRecords(conflict) : false)
   const irreversible = conflict === 'hubspot' && mergeRecords
   const gone = first.data?.status === 'merged' || second.data?.status === 'merged'
+  // A merge needs `manager` on every account either contact came through.
+  const canAct = Boolean(a?.canAct && b?.canAct)
+  const blocking = a && b && !canAct ? standingEndpoint([a, b], manages) : null
+  const standing = !a || !b || canAct ? undefined
+    : blocking ? t('contact.standing', { endpoint: blocking }) : t('contact.standingAny')
 
   const close = () => {
     setSurvivorChoice(null)
@@ -180,8 +188,9 @@ export const MergeReviewDialog = ({ onClose, onMerged, open, pair, suggestion }:
         </button>
         <button
           className={`admin-button ${irreversible ? 'admin-button-danger' : 'admin-button-primary'}`}
-          disabled={!survivor || !merged || gone || merge.isPending}
+          disabled={!survivor || !merged || gone || !canAct || merge.isPending}
           onClick={() => void submit()}
+          title={standing}
           type="button"
         >
           {merge.isPending ? t('merge.submitting') : t('merge.submit')}

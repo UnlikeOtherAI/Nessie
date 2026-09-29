@@ -65,34 +65,40 @@ export const ContactRecordSection = ({ contact, onChange, onRetry, onUnlink, sta
   const hubSpotPage = link.key.provider === 'hubspot' && portal
     ? `https://app.hubspot.com/contacts/${encodeURIComponent(portal)}/record/0-1/${encodeURIComponent(link.key.recordId)}`
     : null
+  // One record row whose actions wrap beneath the name when the column is
+  // narrow, rather than squeezing the name out of a phone's row.
   return (
     <RowList label={t('contact.record')}>
-      <Row
-        leading={<CustomerIdentityTile name={link.record.displayName} seed={customerRecordSeed(link.key)} size={30} />}
-        subtitle={[
-          link.record.companyLabel,
-          link.record.lifecycle ? `${t('contact.lifecycle')}: ${link.record.lifecycle}` : null,
-          link.record.ownerLabel ? `${t('contact.owner')}: ${link.record.ownerLabel}` : null,
-          provider,
-        ].filter(Boolean).join(' · ')}
-        title={<span className="font-semibold">{link.record.displayName}</span>}
-        trailing={(
-          <span className="flex flex-wrap items-center justify-end gap-1.5">
-            {hubSpotPage ? (
-              <a
-                className="admin-button admin-button-secondary admin-button-compact"
-                href={hubSpotPage}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {t('contact.openHubSpot')}
-              </a>
-            ) : null}
-            {actionButton(t('contact.change'), onChange)}
-            {actionButton(t('contact.unlink'), onUnlink)}
-          </span>
-        )}
-      />
+      <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
+        <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
+          <CustomerIdentityTile name={link.record.displayName} seed={customerRecordSeed(link.key)} size={30} />
+          <div className="min-w-0">
+            <div className="truncate font-semibold text-[color:var(--tx)]">{link.record.displayName}</div>
+            <div className="truncate text-xs text-[color:var(--tx3)]">
+              {[
+                link.record.companyLabel,
+                link.record.lifecycle ? `${t('contact.lifecycle')}: ${link.record.lifecycle}` : null,
+                link.record.ownerLabel ? `${t('contact.owner')}: ${link.record.ownerLabel}` : null,
+                provider,
+              ].filter(Boolean).join(' · ')}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {hubSpotPage ? (
+            <a
+              className="admin-button admin-button-secondary admin-button-compact"
+              href={hubSpotPage}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {t('contact.openHubSpot')}
+            </a>
+          ) : null}
+          {actionButton(t('contact.change'), onChange)}
+          {actionButton(t('contact.unlink'), onUnlink)}
+        </div>
+      </li>
     </RowList>
   )
 }

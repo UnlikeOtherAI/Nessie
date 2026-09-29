@@ -32,6 +32,7 @@ import {
   useUnlinkContactRecord,
 } from '../../facades/comms-contacts/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useRedirect } from '../../navigation/redirect'
 import { useTabParam } from '../../navigation/useTabParam'
 
@@ -49,6 +50,7 @@ export const CommsContactDetailPage = () => {
   const location = useLocation()
   const redirect = useRedirect()
   const [, setParams] = useSearchParams()
+  const single = useNavigationLayout() === 'single'
   const detail = useContact(contactId)
   const { teams } = useCommsTeams()
   const manages = useManagesEndpoint()
@@ -77,6 +79,9 @@ export const CommsContactDetailPage = () => {
     : blocking ? t('contact.standing', { endpoint: blocking }) : t('contact.standingAny')
   const teamName = teams.length > 1 ? teams.find((team) => team.id === contact?.teamId)?.name : undefined
   const channels = contact ? contactEndpointCount(contact.channels) : 0
+  // A phone's header row is the name's; the face stays on wider layouts.
+  const face = contact && !single
+    ? <CustomerIdentityTile name={contact.label} seed={contact.seed} size={36} /> : undefined
 
   const moveOut = async () => {
     if (!moving) return
@@ -122,8 +127,12 @@ export const CommsContactDetailPage = () => {
             title: standing,
           },
         ] : undefined}
-        leading={contact ? <CustomerIdentityTile name={contact.label} seed={contact.seed} size={36} /> : undefined}
-        subtitle={contact ? [t('contact.reached', { count: channels }), teamName].filter(Boolean).join(' · ') : undefined}
+        leading={face}
+        subtitle={contact ? (
+          <span className="text-xs text-[color:var(--tx3)]">
+            {[t('contact.reached', { count: channels }), teamName].filter(Boolean).join(' · ')}
+          </span>
+        ) : undefined}
         title={contact?.label ?? t('contact.title')}
       />
       <PageBody>
