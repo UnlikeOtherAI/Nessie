@@ -222,7 +222,8 @@
       "planned": "Planifié",
       "active": "En cours",
       "completed": "Terminé"
-    }
+    },
+    "epicNoSprint": "Les epics restent hors des sprints"
   },
   "task": {
     "untitled": "Tâche sans titre",
@@ -318,7 +319,31 @@
     "typeNone": "Aucun type",
     "typeManage": "Gérer les types…",
     "typeChooseBoard": "Choisissez d’abord un tableau",
-    "typeLoadError": "Impossible de charger les types de ce tableau."
+    "typeLoadError": "Impossible de charger les types de ce tableau.",
+    "epic": "Epic",
+    "epicNone": "Aucun epic",
+    "epicNoneFound": "Ce tableau n’a encore aucun epic.",
+    "epicOpen": "Ouvrir l’epic",
+    "epicChildren": "Tickets de cet epic",
+    "epicChildrenProgress": "{{done}} terminés sur {{count}}",
+    "epicChildrenProgress_one": "{{done}} terminé sur {{count}}",
+    "epicChildrenProgress_other": "{{done}} terminés sur {{count}}",
+    "epicChildrenAdd": "Ajouter un ticket",
+    "epicChildrenAddExisting": "Ajouter un ticket existant…",
+    "epicChildrenNoneFree": "Chaque ticket de ce tableau est déjà dans un epic.",
+    "epicChildrenRemove": "Retirer de l’epic",
+    "epicChildrenRemoveNamed": "Retirer « {{title}} » de cet epic",
+    "epicChildrenLoading": "Chargement des tickets…",
+    "epicChildrenLoadError": "Impossible de charger les tickets de cet epic.",
+    "epicChildrenEmpty": "Cet epic n’a encore aucun ticket.",
+    "epicChildrenMore": "Afficher plus de tickets",
+    "epicChildrenError": "Impossible de changer l’epic du ticket.",
+    "typeEpicHolds": "Retirez d’abord ses {{count}} tickets",
+    "typeEpicHolds_one": "Retirez d’abord son {{count}} ticket",
+    "typeEpicHolds_other": "Retirez d’abord ses {{count}} tickets",
+    "typeLeavesEpic": "Il quittera « {{title}} »",
+    "typeLeavesEpicAndSprint": "Il quittera « {{title}} » et son sprint",
+    "typeLeavesSprint": "Il quittera son sprint"
   },
   "comments": {
     "connectionOwner": "le propriétaire de la connexion",
@@ -866,7 +891,9 @@
     "ticketBoardUnavailable": "Le tableau de ce ticket n’est pas encore disponible.",
     "project": "Projet",
     "archivedColumn": "Archives",
-    "switcherLabel": "Tableaux"
+    "switcherLabel": "Tableaux",
+    "list": "Liste",
+    "listHelp": "Tous les tickets dans une seule liste, ceux de chaque epic en dessous de lui"
   },
   "sourceHealth": {
     "notSynced": "pas encore synchronisé",
@@ -981,7 +1008,22 @@
       "research": "Recherche",
       "design": "Conception",
       "release": "Version"
-    }
+    },
+    "holdsTickets": "Contient des tickets",
+    "roleFixed": "La nature d’un type ne peut pas changer. Pour la changer, créez un nouveau type puis supprimez celui-ci.",
+    "roleLegend": "Ce que c’est",
+    "roleStandard": "Ticket standard",
+    "roleEpic": "Epic — peut contenir d’autres tickets",
+    "roleFixedHint": "Ne pourra plus être modifié",
+    "deleteEpicsHold": "{{count}} de ces epics contiennent des tickets : ils ne peuvent devenir qu’un autre type d’epic.",
+    "deleteEpicsHold_one": "{{count}} de ces epics contient des tickets : il ne peut devenir qu’un autre type d’epic.",
+    "deleteEpicsHold_other": "{{count}} de ces epics contiennent des tickets : ils ne peuvent devenir qu’un autre type d’epic.",
+    "deleteNoEpicLeft": "{{count}} de ces epics contiennent des tickets. Retirez d’abord leurs tickets, ou ajoutez un autre type d’epic.",
+    "deleteNoEpicLeft_one": "{{count}} de ces epics contient des tickets. Retirez d’abord ses tickets, ou ajoutez un autre type d’epic.",
+    "deleteNoEpicLeft_other": "{{count}} de ces epics contiennent des tickets. Retirez d’abord leurs tickets, ou ajoutez un autre type d’epic.",
+    "deleteTicketsInEpic": "{{count}} de ces tickets sont dans un epic : ils ne peuvent pas devenir des epics.",
+    "deleteTicketsInEpic_one": "{{count}} de ces tickets est dans un epic : il ne peut pas devenir un epic.",
+    "deleteTicketsInEpic_other": "{{count}} de ces tickets sont dans un epic : ils ne peuvent pas devenir des epics."
   },
   "boardTypeFilter": {
     "label": "Filtrer le tableau par type",
@@ -990,5 +1032,39 @@
     "manage": "Gérer les types…",
     "showAll": "Afficher tous les types",
     "noCards": "Aucune carte de ce type."
+  },
+  "boardList": {
+    "label": "Tickets sous forme de liste",
+    "collapseAll": "Tout replier",
+    "expandAll": "Tout déplier",
+    "collapseNamed": "Replier « {{title}} »",
+    "expandNamed": "Déplier « {{title}} »",
+    "contextRow": "Affiché pour les tickets en dessous",
+    "addToEpic": "Ajouter un ticket à « {{title}} »",
+    "empty": "Ce tableau n’a encore aucun ticket.",
+    "inEpic": "Dans l’epic « {{title}} »",
+    "progressNamed": "{{done}} tickets terminés sur {{count}}",
+    "progressNamed_one": "{{done}} ticket terminé sur {{count}}",
+    "progressNamed_other": "{{done}} tickets terminés sur {{count}}"
+  },
+  "ticketPicker": {
+    "search": "Rechercher des tickets…",
+    "loading": "Chargement des tickets…",
+    "error": "Impossible de charger les tickets.",
+    "closedEpic": "Cet epic est clos : il ne prend plus de nouveaux tickets."
+  },
+  "taskHierarchy": {
+    "parentNotFound": "Cet epic ne peut pas contenir ce ticket : il n’existe peut-être plus, ou vous ne pouvez pas l’ouvrir.",
+    "parentNotEpic": "Ce ticket n’est pas un epic : il ne peut pas contenir de tickets.",
+    "epicCannotHaveParent": "Un epic ne peut pas se trouver dans un autre epic.",
+    "parentOtherBoard": "Cet epic est sur un autre tableau. Un ticket ne peut être que dans un epic de son propre tableau.",
+    "parentClosed": "Cet epic est clos : il ne prend plus de nouveaux tickets.",
+    "epicHasChildren": "Cet epic contient {{count}} tickets : il garde donc un type epic. Retirez d’abord ses tickets.",
+    "epicHasChildren_one": "Cet epic contient {{count}} ticket : il garde donc un type epic. Retirez d’abord son ticket.",
+    "epicHasChildren_other": "Cet epic contient {{count}} tickets : il garde donc un type epic. Retirez d’abord ses tickets.",
+    "epicHasChildrenMoving": "Cet epic contient {{count}} tickets : il reste donc sur son tableau. Déplacez ou retirez d’abord ses tickets.",
+    "epicHasChildrenMoving_one": "Cet epic contient {{count}} ticket : il reste donc sur son tableau. Déplacez ou retirez d’abord son ticket.",
+    "epicHasChildrenMoving_other": "Cet epic contient {{count}} tickets : il reste donc sur son tableau. Déplacez ou retirez d’abord ses tickets.",
+    "epicNotInIteration": "Les epics restent hors des sprints : planifiez plutôt les tickets de l’epic."
   }
 }

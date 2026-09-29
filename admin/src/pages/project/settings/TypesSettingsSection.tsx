@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TaskTypeIcon } from '@nessie/schemas'
+import type { TaskTypeIcon, TaskTypeRole } from '@nessie/schemas'
 
 import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Input } from '../../../components/shared/FormControls'
@@ -47,12 +47,14 @@ export const TypesSettingsSection = ({
   const [newName, setNewName] = useState('')
   const [newColor, setNewColor] = useState<string>(nextLabelColor(0))
   const [newIcon, setNewIcon] = useState<TaskTypeIcon>('task')
+  const [newRole, setNewRole] = useState<TaskTypeRole>('standard')
   const [newError, setNewError] = useState<string | null>(null)
 
   const startAdding = () => {
     setNewName('')
     setNewColor(nextLabelColor(types.length))
     setNewIcon('task')
+    setNewRole('standard')
     setNewError(null)
     setAdding(true)
   }
@@ -62,7 +64,7 @@ export const TypesSettingsSection = ({
     if (!name || create.isPending) return
     setNewError(null)
     create.mutate(
-      { color: newColor, icon: newIcon, name },
+      { color: newColor, icon: newIcon, name, role: newRole },
       {
         onError: (cause) =>
           setNewError(takenTypeFromError(cause)
@@ -161,6 +163,24 @@ export const TypesSettingsSection = ({
               {t('common.cancel')}
             </button>
           </div>
+          <fieldset className="grid gap-1" data-testid="new-type-role">
+            <legend className="text-xs font-medium text-[color:var(--tx2)]">{t('taskTypes.roleLegend')}</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {(['standard', 'epic'] as const).map((role) => (
+                <label className="flex min-h-9 items-center gap-2 text-sm text-[color:var(--tx)]" key={role}>
+                  <input
+                    checked={newRole === role}
+                    name="new-type-role"
+                    onChange={() => setNewRole(role)}
+                    type="radio"
+                    value={role}
+                  />
+                  {role === 'epic' ? t('taskTypes.roleEpic') : t('taskTypes.roleStandard')}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-[color:var(--tx3)]">{t('taskTypes.roleFixedHint')}</p>
+          </fieldset>
           {newError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{newError}</p> : null}
         </div>
       ) : null}

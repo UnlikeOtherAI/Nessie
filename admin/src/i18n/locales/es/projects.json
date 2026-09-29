@@ -222,7 +222,8 @@
       "planned": "Planificado",
       "active": "Activo",
       "completed": "Completado"
-    }
+    },
+    "epicNoSprint": "Las épicas quedan fuera de los sprints"
   },
   "task": {
     "untitled": "Tarea sin título",
@@ -318,7 +319,31 @@
     "typeNone": "Sin tipo",
     "typeManage": "Administrar tipos…",
     "typeChooseBoard": "Elige primero un tablero",
-    "typeLoadError": "No se pudieron cargar los tipos de este tablero."
+    "typeLoadError": "No se pudieron cargar los tipos de este tablero.",
+    "epic": "Épica",
+    "epicNone": "Sin épica",
+    "epicNoneFound": "Este tablero aún no tiene épicas.",
+    "epicOpen": "Abrir épica",
+    "epicChildren": "Tareas de esta épica",
+    "epicChildrenProgress": "{{done}} de {{count}} terminadas",
+    "epicChildrenProgress_one": "{{done}} de {{count}} terminada",
+    "epicChildrenProgress_other": "{{done}} de {{count}} terminadas",
+    "epicChildrenAdd": "Añadir tarea",
+    "epicChildrenAddExisting": "Añadir existente…",
+    "epicChildrenNoneFree": "Todas las tareas de este tablero ya están en una épica.",
+    "epicChildrenRemove": "Quitar de la épica",
+    "epicChildrenRemoveNamed": "Quitar «{{title}}» de esta épica",
+    "epicChildrenLoading": "Cargando tareas…",
+    "epicChildrenLoadError": "No se pudieron cargar las tareas de esta épica.",
+    "epicChildrenEmpty": "Esta épica aún no tiene tareas.",
+    "epicChildrenMore": "Mostrar más tareas",
+    "epicChildrenError": "No se pudo cambiar la épica de la tarea.",
+    "typeEpicHolds": "Quita primero sus {{count}} tareas",
+    "typeEpicHolds_one": "Quita primero su {{count}} tarea",
+    "typeEpicHolds_other": "Quita primero sus {{count}} tareas",
+    "typeLeavesEpic": "Saldrá de «{{title}}»",
+    "typeLeavesEpicAndSprint": "Saldrá de «{{title}}» y de su sprint",
+    "typeLeavesSprint": "Saldrá de su sprint"
   },
   "comments": {
     "connectionOwner": "la persona propietaria de la conexión",
@@ -866,7 +891,9 @@
     "ticketBoardUnavailable": "El tablero de este ticket todavía no está disponible.",
     "project": "Proyecto",
     "archivedColumn": "Archivadas",
-    "switcherLabel": "Tableros"
+    "switcherLabel": "Tableros",
+    "list": "Lista",
+    "listHelp": "Todas las tareas en una sola lista, con las de cada épica debajo de ella"
   },
   "sourceHealth": {
     "notSynced": "aún no sincronizado",
@@ -981,7 +1008,22 @@
       "research": "Investigación",
       "design": "Diseño",
       "release": "Lanzamiento"
-    }
+    },
+    "holdsTickets": "Contiene tareas",
+    "roleFixed": "Lo que es un tipo no se puede cambiar. Para cambiarlo, crea un tipo nuevo y luego elimina este.",
+    "roleLegend": "Qué es",
+    "roleStandard": "Tarea estándar",
+    "roleEpic": "Épica: puede contener otras tareas",
+    "roleFixedHint": "No se podrá cambiar después",
+    "deleteEpicsHold": "{{count}} de estas épicas contienen tareas, así que solo pueden convertirse en otro tipo de épica.",
+    "deleteEpicsHold_one": "{{count}} de estas épicas contiene tareas, así que solo puede convertirse en otro tipo de épica.",
+    "deleteEpicsHold_other": "{{count}} de estas épicas contienen tareas, así que solo pueden convertirse en otro tipo de épica.",
+    "deleteNoEpicLeft": "{{count}} de estas épicas contienen tareas. Quita primero sus tareas o añade otro tipo de épica.",
+    "deleteNoEpicLeft_one": "{{count}} de estas épicas contiene tareas. Quita primero sus tareas o añade otro tipo de épica.",
+    "deleteNoEpicLeft_other": "{{count}} de estas épicas contienen tareas. Quita primero sus tareas o añade otro tipo de épica.",
+    "deleteTicketsInEpic": "{{count}} de estas tareas están en una épica, así que no pueden convertirse en épicas.",
+    "deleteTicketsInEpic_one": "{{count}} de estas tareas está en una épica, así que no puede convertirse en épica.",
+    "deleteTicketsInEpic_other": "{{count}} de estas tareas están en una épica, así que no pueden convertirse en épicas."
   },
   "boardTypeFilter": {
     "label": "Filtrar tablero por tipo",
@@ -990,5 +1032,39 @@
     "manage": "Administrar tipos…",
     "showAll": "Mostrar todos los tipos",
     "noCards": "No hay tarjetas de este tipo."
+  },
+  "boardList": {
+    "label": "Tareas como lista",
+    "collapseAll": "Contraer todo",
+    "expandAll": "Expandir todo",
+    "collapseNamed": "Contraer «{{title}}»",
+    "expandNamed": "Expandir «{{title}}»",
+    "contextRow": "Se muestra por las tareas que tiene debajo",
+    "addToEpic": "Añadir una tarea a «{{title}}»",
+    "empty": "Este tablero aún no tiene tareas.",
+    "inEpic": "En la épica «{{title}}»",
+    "progressNamed": "{{done}} de {{count}} tareas terminadas",
+    "progressNamed_one": "{{done}} de {{count}} tarea terminada",
+    "progressNamed_other": "{{done}} de {{count}} tareas terminadas"
+  },
+  "ticketPicker": {
+    "search": "Buscar tareas…",
+    "loading": "Cargando tareas…",
+    "error": "No se pudieron cargar las tareas.",
+    "closedEpic": "Esta épica está cerrada, así que no acepta tareas nuevas."
+  },
+  "taskHierarchy": {
+    "parentNotFound": "Esa épica no puede contener esta tarea: quizá ya no existe o no puedes abrirla.",
+    "parentNotEpic": "Esa tarea no es una épica, así que no puede contener tareas.",
+    "epicCannotHaveParent": "Una épica no puede estar dentro de otra épica.",
+    "parentOtherBoard": "Esa épica está en otro tablero. Una tarea solo puede estar en una épica de su propio tablero.",
+    "parentClosed": "Esa épica está cerrada, así que no acepta tareas nuevas.",
+    "epicHasChildren": "Esta épica contiene {{count}} tareas, así que conserva un tipo de épica. Quita primero sus tareas.",
+    "epicHasChildren_one": "Esta épica contiene {{count}} tarea, así que conserva un tipo de épica. Quita primero su tarea.",
+    "epicHasChildren_other": "Esta épica contiene {{count}} tareas, así que conserva un tipo de épica. Quita primero sus tareas.",
+    "epicHasChildrenMoving": "Esta épica contiene {{count}} tareas, así que se queda en su tablero. Mueve o quita primero sus tareas.",
+    "epicHasChildrenMoving_one": "Esta épica contiene {{count}} tarea, así que se queda en su tablero. Mueve o quita primero su tarea.",
+    "epicHasChildrenMoving_other": "Esta épica contiene {{count}} tareas, así que se queda en su tablero. Mueve o quita primero sus tareas.",
+    "epicNotInIteration": "Las épicas quedan fuera de los sprints: planifica en su lugar las tareas de la épica."
   }
 }

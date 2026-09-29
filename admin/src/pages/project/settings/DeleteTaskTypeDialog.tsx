@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 
 import { Dialog } from '../../../components/shared/Dialog'
 import { FormField } from '../../../components/shared/FormField'
@@ -28,6 +29,10 @@ type DeleteTaskTypeDialogProps = {
  * for it, because "No type" is a decision too and never a default. A type no
  * ticket carries needs no choice. A refusal from the server lands on the
  * select, the field it is about.
+ *
+ * The epic rules narrow the choice: epics that hold tickets can only become
+ * another kind of epic (H6), so while any do only epic types are offered, and
+ * with none left Delete waits for the remedy the dialog names.
  */
 export const DeleteTaskTypeDialog = ({
   boardId,
@@ -46,6 +51,9 @@ export const DeleteTaskTypeDialog = ({
   const name = taskTypeName(type, t)
   const ticketCount = type.taskCount
   const others = types.filter((candidate) => candidate.id !== type.id)
+  const holding = type.role === 'epic' ? type.epicsHoldingTickets ?? 0 : 0
+  const offered = holding > 0 ? others.filter((candidate) => candidate.role === 'epic') : others
+  const noEpicLeft = holding > 0 && offered.length === 0
 
   useEffect(() => {
     if (!open) return
@@ -53,14 +61,26 @@ export const DeleteTaskTypeDialog = ({
     setError(undefined)
   }, [open, type.id])
 
-  const choiceMade = ticketCount === 0 || replacement !== ''
+  const choiceMade = !noEpicLeft && (ticketCount === 0 || replacement !== '')
+  // The server's own count, worded here: the epic rule the chosen type broke.
+  const refusalOf = (cause: unknown): string | null => {
+    if (!(cause instanceof ApiClientError) || cause.code !== 'TYPE_REPLACEMENT_INVALID') return null
+    const details = (cause.details ?? {}) as { epicsWithChildren?: unknown; ticketsWithParent?: unknown }
+    if (typeof details.ticketsWithParent === 'number') {
+      return t('taskTypes.deleteTicketsInEpic', { count: details.ticketsWithParent })
+    }
+    if (typeof details.epicsWithChildren === 'number') {
+      return t('taskTypes.deleteEpicsHold', { count: details.epicsWithChildren })
+    }
+    return null
+  }
   const confirm = () => {
     if (!choiceMade || remove.isPending) return
     setError(undefined)
     remove.mutate(
       { id: type.id, replacementTypeId: replacement && replacement !== NO_TYPE ? replacement : null },
       {
-        onError: (cause) => setError(formErrorMessage(cause, t('taskTypes.deleteError'))),
+        onError: (cause) => setError(refusalOf(cause) ?? formErrorMessage(cause, t('taskTypes.deleteError'))),
         onSuccess: () => {
           onDeleted()
           onClose()
@@ -80,6 +100,13 @@ export const DeleteTaskTypeDialog = ({
       {ticketCount > 0 ? (
         <div className="grid gap-3" data-testid="delete-type-replacement">
           <p className="text-sm text-[color:var(--tx2)]">{t('taskTypes.deleteBody', { count: ticketCount, name })}</p>
+          {holding > 0 ? (
+            <p className="text-sm text-[color:var(--tx2)]" data-testid="delete-type-epics-hold">
+              {noEpicLeft
+                ? t('taskTypes.deleteNoEpicLeft', { count: holding })
+                : t('taskTypes.deleteEpicsHold', { count: holding })}
+            </p>
+          ) : null}
           <FormField error={error} label={t('taskTypes.replacementLabel')}>
             <Select
               disabled={remove.isPending}
@@ -90,8 +117,8 @@ export const DeleteTaskTypeDialog = ({
               value={replacement}
             >
               <option disabled value="">{t('taskTypes.replacementChoose')}</option>
-              <option value={NO_TYPE}>{t('taskTypes.noType')}</option>
-              {others.map((other) => (
+              {holding === 0 ? <option value={NO_TYPE}>{t('taskTypes.noType')}</option> : null}
+              {offered.map((other) => (
                 <option key={other.id} value={other.id}>{taskTypeName(other, t)}</option>
               ))}
             </Select>
