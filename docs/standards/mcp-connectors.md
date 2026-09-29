@@ -39,8 +39,16 @@ file is the rule**.
   `isMcpRegistryRowExposed` for effective reachability. Agent context offers a
   bounded `tool_catalog` brief and opens paginated guides before loading
   selected exact schemas. Team, project and channel scopes are resolved from
-  the live requester's membership, not the ambient PA system channel; the
-  selected app operation names its scope and credential overrides resolve for
+  the live requester's membership, not the ambient PA system channel. Team
+  reach is UOA's live `/org/me` answer — the one the run's disclosure viewer
+  reads (`loadMcpRunScopeContext` → `resolveLiveEntitlements`), at toolset
+  build and again before every dispatch — never local `TeamMember` rows, which
+  wait for the person's next session rotation: read from them, a schedule
+  running for someone UOA had removed from a team could still call its
+  connector, and the reply was stamped `team:<id>` and withheld from that same
+  person. A UOA refusal or outage reaches no connector at all; channels and
+  projects are Nessie's own member rows. The selected app operation names its
+  scope and credential overrides resolve for
   that selected scope. The requester’s actual team/project/channel membership
   governs use even for owners and admins; management rights do not imply
   credential use. Unattended runs without a live requester use only their

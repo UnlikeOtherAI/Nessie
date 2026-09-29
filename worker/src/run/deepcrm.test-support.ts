@@ -84,7 +84,11 @@ export const fakeDeepCrmDb = (
   const enabledTeams = options.enabledTeams ?? [TEAM]
   const users = options.users ?? { [PERSON]: 'Ondrej', [COLLEAGUE]: 'Jana' }
   db.prisma = {
-    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+      findFirst: async () => ({ id: 'member-1' }),
+    },
     teamMember: { findMany: async () => [{ teamId: TEAM }, { teamId: OTHER_TEAM }] },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
