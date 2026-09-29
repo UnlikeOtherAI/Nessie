@@ -116,16 +116,21 @@ test('an original over 4 MiB, like any other image, is shown through its stored 
   assert.equal(imagesOf(rendered[0])[0]?.mime, 'image/webp')
 })
 
-test('the six-image budget is shared with the messages’ own images, newest first', async () => {
-  const { source } = world({ 1: {}, 2: {}, 3: {} })
-  const transcript = [
-    covered({ content: 'four photos', images: [photo(1), photo(2), photo(3), photo(4)], role: 'user' }),
-    toolTurn(1, 2, 3),
-  ]
-  const rendered = await renderPromptImages(transcript, source, { supportsVision: true })
-  assert.equal(imagesOf(rendered[1]).length, 3, 'the newest turn, the tool images, are all shown')
-  assert.deepEqual(imagesOf(rendered[0]), [photo(1), photo(2), photo(3)], 'the older message keeps what is left')
-  assert.equal(finalizeProvenancedProviderInput(rendered).kind, 'ready', 'a trimmed message keeps its coverage')
+test('the run’s tool images have their own budget; the conversation’s images are never trimmed by them', async () => {
+  const { source } = world({ 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}, 7: {} })
+  const conversation = covered({
+    content: 'six photos',
+    images: [photo(1), photo(2), photo(3), photo(4), photo(5), photo(6)],
+    role: 'user',
+  })
+  const opening = await renderPromptImages([conversation], source, { supportsVision: true })
+  const later = await renderPromptImages([conversation, toolTurn(1, 2, 3, 4, 5, 6, 7)], source, { supportsVision: true })
+  assert.equal(later[0], conversation, 'the conversation turn is the same object, its six pictures untouched')
+  assert.deepEqual(later[0], opening[0], 'byte-identical to the call before the screenshot arrived')
+  assert.equal(imagesOf(later[1]).length, 6, 'the tool turn spends the run’s own six')
+  const lines = (later[1] as { content: string }).content.split('\n')
+  assert.equal(lines[7], '[image 7: screenshot, 13 KB] from executor_mcp_call (not shown: this prompt already carries 6 images)')
+  assert.equal(finalizeProvenancedProviderInput(later).kind, 'ready')
 })
 
 test('when the budget runs out inside a tool turn, the rest are named as not shown', async () => {

@@ -29,8 +29,7 @@ import {
  *
  * A message's own images are read when the run's prompt is built. The images a
  * tool returned are read later, each time a provider input is built
- * (`renderPromptImages`), because the transcript holds only their references;
- * that is also where the two share one budget.
+ * (`renderPromptImages`), because the transcript holds only their references.
  *
  * Bytes come through the one `FileService` chokepoint like every other blob
  * read. Nothing here throws: a missing object or an unreadable image costs the
@@ -45,10 +44,24 @@ const INLINE_IMAGE_MIMES = new Set(['image/gif', 'image/jpeg', 'image/png', 'ima
 // bytes. HEIC/TIFF/SVG take the same route because no provider decodes them.
 const MAX_INLINE_BYTES = 4 * 1024 * 1024
 
-// A window's worth of pictures. Images are re-sent on every iteration of the
-// agentic loop, so this is a standing cost for the whole run, not a one-off.
-// Messages' images and tools' images count against it together.
-const MAX_IMAGES_PER_PROMPT = 6
+/**
+ * A window's worth of pictures, and the one number behind two budgets with
+ * one owner each (docs/plans/2026-09-29-prepared-runs/prompt-layout.md →
+ * "Images: a stable admission contract").
+ *
+ * The **conversation's** images are admitted in conversation order from the
+ * window's first message until the cap is reached, and a later image-bearing
+ * turn beyond it carries its inventory line and no bytes. Admission is decided
+ * from the attachment rows alone, so an image whose bytes cannot be read still
+ * holds its slot: a new image, or a picture that comes and goes in storage,
+ * never rewrites an older turn's bytes — the prefix a provider caches between
+ * runs only grows. The cap moves only when the window does.
+ *
+ * The **run's own** tool images are the transcript's, re-sent on every
+ * iteration, and keep their own cap newest first: a run's latest screenshot is
+ * what it needs to see, and the conversation in front of it stays untouched.
+ */
+export const MAX_IMAGES_PER_PROMPT = 6
 
 export type MessageAttachment = {
   id: string
@@ -164,8 +177,29 @@ const readImage = async (
 }
 
 /**
- * Inline the images from a context window, newest message first so the most
- * recent picture always wins the budget when a thread has more than fits.
+ * The window's images an inline-eligible attachment at a time, in conversation
+ * order, the first `MAX_IMAGES_PER_PROMPT` of them. Decided from the rows, not
+ * from what storage answers, so the set is the same however a read goes.
+ */
+const admitInlineImages = (
+  messageIds: string[],
+  byMessage: Map<string, MessageAttachment[]>,
+): Array<{ attachment: MessageAttachment; messageId: string; source: 'original' | 'thumbnail' }> => {
+  const admitted: Array<{ attachment: MessageAttachment; messageId: string; source: 'original' | 'thumbnail' }> = []
+  for (const messageId of messageIds) {
+    for (const attachment of byMessage.get(messageId) ?? []) {
+      if (admitted.length === MAX_IMAGES_PER_PROMPT) return admitted
+      const source = inlineSourceFor(attachment)
+      if (source) admitted.push({ attachment, messageId, source })
+    }
+  }
+  return admitted
+}
+
+/**
+ * Inline the images from a context window, in conversation order until the
+ * cap is reached, so a message appended to the window never changes what an
+ * earlier turn carries.
  *
  * `messageIds` is in conversation order; the returned map holds only the
  * messages that ended up with usable image bytes.
@@ -177,34 +211,16 @@ export const loadInlineImages = async (
   byMessage: Map<string, MessageAttachment[]>,
 ): Promise<Map<string, ProviderImage[]>> => {
   const images = new Map<string, ProviderImage[]>()
-  let remaining = MAX_IMAGES_PER_PROMPT
-
-  for (const messageId of [...messageIds].reverse()) {
-    if (remaining === 0) {
-      break
-    }
-    for (const attachment of byMessage.get(messageId) ?? []) {
-      if (remaining === 0) {
-        break
-      }
-      const source = inlineSourceFor(attachment)
-      if (!source) {
-        continue
-      }
-      const image = await readImage(files, organizationId, attachment, source)
-      if (!image) {
-        continue
-      }
-      const existing = images.get(messageId)
-      if (existing) {
-        existing.push(image)
-      } else {
-        images.set(messageId, [image])
-      }
-      remaining -= 1
+  for (const { attachment, messageId, source } of admitInlineImages(messageIds, byMessage)) {
+    const image = await readImage(files, organizationId, attachment, source)
+    if (!image) continue
+    const existing = images.get(messageId)
+    if (existing) {
+      existing.push(image)
+    } else {
+      images.set(messageId, [image])
     }
   }
-
   return images
 }
 
@@ -268,15 +284,16 @@ const readToolImage = async (
   return attachment && from ? readImage(source.files, source.organizationId, attachment, from) : null
 }
 
-const withImages = (
+const withoutImages = (
   { images: _images, ...message }: Extract<ProviderMessage, { role: 'user' }>,
-  images: ProviderImage[],
-): ProviderMessage => (images.length > 0 ? { ...message, images } : message)
+): ProviderMessage => message
 
 /**
  * The conversation as one provider call sees it: every tool-images turn read
- * in from its references, and the prompt's six-image budget spent on the tool
- * images and the messages' own images together, newest first.
+ * in from its references, with the run's own `MAX_IMAGES_PER_PROMPT` tool
+ * images spent newest first. The messages' own images were admitted when the
+ * prompt was built and are left exactly as they are, so nothing the run does
+ * rewrites the conversation in front of it.
  *
  * Only the newest `TOOL_IMAGE_TURNS_SHOWN` tool-images turns carry pictures;
  * an older one says it is no longer shown. A model that cannot see images —
@@ -341,12 +358,8 @@ export const renderPromptImages = async (
     const message = messages[index]!
     if (isToolImagesMessage(message)) {
       rendered[index] = deriveProviderInputComponent(message, await renderToolTurn(index), 'tool_images')
-    } else if (message.role === 'user' && message.images?.length) {
-      const kept = options.supportsVision ? message.images.slice(0, remaining) : []
-      remaining -= kept.length
-      if (kept.length < message.images.length) {
-        rendered[index] = retainProviderInputComponent(message, withImages(message, kept))
-      }
+    } else if (message.role === 'user' && message.images?.length && !options.supportsVision) {
+      rendered[index] = retainProviderInputComponent(message, withoutImages(message))
     }
   }
   for (const id of [...cache.keys()]) {
