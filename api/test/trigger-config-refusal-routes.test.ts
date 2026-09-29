@@ -70,7 +70,7 @@ const buildApp = () => {
     isTriggerAccessibleToActor: async () => true,
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerTriggerRoutes>[1])
   return app

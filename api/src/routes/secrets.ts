@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -126,7 +128,7 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!actorContext) return reply
     const secrets = await secretsVisibleToActor({
       actorId: actorContext.actor.actorId,
-      isOwner: actorContext.actor.roles?.includes('owner') ?? false,
+      isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       prisma,
     })
@@ -144,7 +146,7 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!body) return reply
     const scope = await canManageSecretScope({
       actorId: actorContext.actor.actorId,
-      isOwner: actorContext.actor.roles?.includes('owner') ?? false,
+      isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       prisma,
       ...(body.scopeId === undefined ? {} : { scopeId: body.scopeId }),

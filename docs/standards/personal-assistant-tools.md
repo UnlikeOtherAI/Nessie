@@ -12,10 +12,10 @@ file is the rule**.
   are the pattern: `agent_list` and `channel_create` (`provisioning.ts`) and
   `project_list` (`team-structure.ts`) are member-level because their routes
   carry only `requireActorContext`, while `project_create` and `team_create`
-  (also `team-structure.ts`) are organisation-owner because `POST /api/projects`
-  and `POST /api/teams` carry `requireOwner`; binding reproduces all four gates of
+  (also `team-structure.ts`) are organisation-owner-or-admin because `POST /api/projects`
+  and `POST /api/teams` carry `requireOrgAdmin`; binding reproduces all four gates of
   `POST /api/agents/:agentId/bindings` (channel membership, the system-channel
-  refusal, owner, `checkPolicy('agent','bind')`); trigger creation parses the
+  refusal, owner-or-admin, `checkPolicy('agent','bind')`); trigger creation parses the
   route's own `CreateAgentTriggerBodySchema` and refuses a schedule with no UOA
   identity on a signing deployment. Because `api/src/services/*` is unreachable
   from the worker, the shared functions live in **`@nessie/team-admin`**
@@ -24,8 +24,8 @@ file is the rule**.
   a duplicated `canManageChannel` for exactly that reason; on 2026-08-29 the
   predicate and the writes it gates moved to `channel-manage.ts`, which the api
   service re-exports and the PA tool imports. The predicate is now
-  `canModifyChannel` in `resource-authority.ts`, beside `canModifyProject`. An owner-gated tool stays visible
-  to non-owners and refuses in words, following `pa-tools/connectors.ts`. Role
+  `canModifyChannel` in `resource-authority.ts`, beside `canModifyProject`. An administration-gated tool stays visible
+  to members and refuses in words, following `pa-tools/connectors.ts`. Role
   comes from the live `OrganizationMember` row at call time, not from the run's
   enqueue-time `actorContext`. **A tool that takes an id ships with the read
   that resolves it**: in the UI the owner picks the agent from a list, so
@@ -384,7 +384,7 @@ affordances by `admin/src/components/features/agents/agent-edit-authority.ts`.
 Private-agent transfer is deliberately unsupported: the owner-only home DM
 encodes the steward, so an `ownerUserId` change is refused with
 `AGENT_PRIVATE_TRANSFER_UNSUPPORTED` until the agent is published. When a
-private owner is deactivated, the owner-only Members surface receives only the
+private owner is deactivated, the organisation-management Members surface receives only the
 aggregate count from `GET /api/agents/paused-private-count` — never rows or
 names.
 
@@ -433,7 +433,7 @@ them from there:
   `GET /api/triggers`, `/api/triggers/scheduled` and the admin overview list a
   viewer's own PA triggers and nobody else's. Anyone else changing one would
   steer somebody's assistant as them. Managing triggers stays an
-  organisation owner's action, as it is for every agent.
+  organisation owner’s or admin’s action, as it is for every agent.
 - **It posts only into its author's own PA conversation, and holds no
   agent-only type.** A create or a retarget anywhere else is refused
   (`TRIGGER_TARGET_INVALID` on `targetChannelId`), and so is a

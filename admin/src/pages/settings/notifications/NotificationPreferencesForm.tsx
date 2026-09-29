@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PushQuietHours, UserPreferences } from '@nessie/schemas'
-import { useIsOwner, type useUpdatePreferences } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin, type useUpdatePreferences } from '../../../facades/auth/hooks'
 import { requestNotificationPermission } from '../../../facades/notifications/permission'
 import { isReactNativeWebView } from '../../../lib/native-shell'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
@@ -99,7 +99,7 @@ export const NotificationPreferencesForm = ({
   updatePreferences,
 }: NotificationPreferencesFormProps) => {
   const { t } = useTranslation('settings')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const [pushEnabled, setPushEnabled] = useState(() => preferences.pushEnabled ?? true)
   const [pushMessages, setPushMessages] = useState(() => preferences.pushMessages ?? true)
   const [pushShowMessagePreviews, setPushShowMessagePreviews] = useState(
@@ -206,7 +206,7 @@ export const NotificationPreferencesForm = ({
         setPushAssignedWork={setPushAssignedWork}
         setPushBudgetAlerts={setPushBudgetAlerts}
         setPushClientsAttention={setPushClientsAttention}
-        showBudgetAlerts={isOwner}
+        showBudgetAlerts={isOrganizationAdmin}
         setPushTriggerHealth={setPushTriggerHealth}
         setPushEnabled={(next) => {
           setPushEnabled(next)

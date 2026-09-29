@@ -74,7 +74,7 @@
     "mentions": "Mentions",
     "mentionsDescription": "Messages that explicitly @mention you.",
     "budgetAlerts": "Budget alerts",
-    "budgetAlertsDescription": "Operational budget warnings and blocks for organization owners.",
+    "budgetAlertsDescription": "Operational budget warnings and blocks for organization owners and admins.",
     "scheduledFailures": "Scheduled task failures",
     "scheduledFailuresDescription": "A scheduled task that stopped running and needs attention.",
     "clientsAttention": "Clients that need attention",
@@ -520,7 +520,8 @@
     "secretKey": "Secret key",
     "value": "Value",
     "chooseProject": "Choose a project…",
-    "lockCopy": "Overrides every {{scope}} value below it.",
+    "lockLabel": "Prevent overrides",
+    "lockCopy": "When enabled, matching keys at more specific scopes cannot override this key.",
     "scopes": {
       "personal": "Personal",
       "project": "Project",
@@ -574,7 +575,7 @@
     "copyFailed": "Could not copy {{label}}",
     "copiedMessage": "{{label}} copied to clipboard.",
     "useEverywhere": "Use everywhere",
-    "withheldScope": "Saved as your own secret. Only an organization owner can save a {{scopes}} secret.",
+    "withheldScope": "Saved as your own secret. Only an organization owner or admin can save a {{scopes}} secret.",
     "statuses": {
       "active": "Active",
       "expired": "Expired",
@@ -1056,11 +1057,11 @@
     "onlyOrgAdminPolicy": "Only an organization administrator sees or sets this policy.",
     "accessCheckFailed": "Your organization access could not be checked. Try again in a moment.",
     "checkingPolicy": "Checking who may see this policy…",
-    "ownerModels": "Only the organization owner chooses the organization’s models.",
+    "ownerModels": "Only the organization owner or admin chooses the organization’s models.",
     "adminsTeamModels": "Only organization owners and admins narrow a team’s models.",
-    "ownerKeys": "Only the organization owner manages keys.",
+    "ownerKeys": "Only the organization owner or admin manages keys.",
     "adminsConnections": "Only organization owners and admins manage company connections.",
-    "ownerLocalPeople": "Only the organization owner manages the people on this install.",
+    "ownerLocalPeople": "Only the organization owner or admin manages the people on this install.",
     "adminsPeople": "Only organization administrators see everyone in it."
   }
 }

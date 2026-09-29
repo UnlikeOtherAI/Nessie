@@ -162,7 +162,7 @@ const listAddressableAgents = async (
     context.prisma,
     member.userId,
     member.organizationId,
-    member.isOwner,
+    member.isOrganizationAdmin,
   )
   const byId = new Map<string, AddressableAgent>(
     entitled.map((agent) => [agent.id, { id: agent.id, name: agent.name }]),
@@ -484,7 +484,7 @@ export const runAgentConversationStartTool = async (
     if (started.failure.kind === 'no_room') {
       throw new Error(
         `"${target.name}" is not in any channel you can post in, so there is nowhere to `
-        + 'hold a conversation with it. An owner can put it in a channel '
+        + 'hold a conversation with it. An owner or admin can put it in a channel '
         + '(agent_bind_channel), and then this will work.',
       )
     }

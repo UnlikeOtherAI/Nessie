@@ -31,7 +31,7 @@ export const localTeamsLine = (person: Pick<LocalPerson, 'teams'>): string =>
   person.teams.length > 0 ? person.teams.map((team) => team.name).join(', ') : i18n.t('people.noTeam', { ns: 'settings' })
 
 type LocalPersonRowProps = {
-  /** The owner may change roles and access; anyone else sees them, greyed. */
+  /** Owners and admins may change roles and access; other members see them, greyed. */
   canManage: boolean
   isSelf: boolean
   /** The organisation's roster only: an agent record names no team, so a team's roster lists none. */

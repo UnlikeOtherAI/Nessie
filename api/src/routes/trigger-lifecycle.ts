@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 
 import { AgentTriggerRecordSchema, ReauthorizeAgentTriggerBodySchema } from '../contracts/triggers.js'
@@ -27,7 +29,7 @@ export const registerTriggerLifecycleRoutes = (
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     requireUserActor,
     isTriggerAccessibleToActor,
   } = deps
@@ -70,7 +72,7 @@ export const registerTriggerLifecycleRoutes = (
 
     const result = await reauthorizeAgentTrigger(prisma, {
       actorContext,
-      isOwner: actorContext.actor.roles?.includes('owner') ?? false,
+      isOrganizationAdmin: isAdminActor(actorContext),
       ...(body.takeOver === undefined ? {} : { takeOver: body.takeOver }),
       triggerId,
     })
@@ -99,7 +101,7 @@ export const registerTriggerLifecycleRoutes = (
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -144,7 +146,7 @@ export const registerTriggerLifecycleRoutes = (
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

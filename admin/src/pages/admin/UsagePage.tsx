@@ -4,11 +4,11 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { BudgetDialog } from '../../components/features/usage/BudgetDialog'
 import { BudgetsSection } from '../../components/features/usage/BudgetsSection'
 import { LocalUsageSection } from '../../components/features/usage/LocalUsageSection'
-import { OwnerGate } from '../../components/shared/OwnerGate'
+import { OrganizationAdminGate } from '../../components/shared/OrganizationAdminGate'
 import { PageBody } from '../../components/shared/PageBody'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useBudgets } from '../../facades/usage/hooks'
 import type { BudgetStatus } from '../../facades/usage/types'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -28,13 +28,13 @@ export const UsagePage = () => {
   const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   // The reads below stay disabled for anyone the gate refuses.
-  const isOwner = useIsOwner()
-  const budgets = useBudgets(isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const budgets = useBudgets(isOrganizationAdmin)
   const [dialog, setDialog] = useState<BudgetDialogState>({ budget: null, open: false, serial: 0 })
   const openDialog = (budget: BudgetStatus | null) =>
     setDialog((current) => ({ budget, open: true, serial: current.serial + 1 }))
 
-  const actions: PageHeaderAction[] = isOwner
+  const actions: PageHeaderAction[] = isOrganizationAdmin
     ? [{
       icon: faPlus,
       id: 'new-budget',
@@ -50,9 +50,9 @@ export const UsagePage = () => {
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
       <ScreenHeader actions={actions} eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
-      <OwnerGate>
+      <OrganizationAdminGate>
         <PageBody>
-          <LocalUsageSection enabled={isOwner} />
+          <LocalUsageSection enabled={isOrganizationAdmin} />
           <BudgetsSection budgets={budgets} onEdit={openDialog} />
         </PageBody>
         {me ? (
@@ -64,7 +64,7 @@ export const UsagePage = () => {
             serial={dialog.serial}
           />
         ) : null}
-      </OwnerGate>
+      </OrganizationAdminGate>
     </section>
   )
 }

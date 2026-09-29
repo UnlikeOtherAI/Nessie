@@ -40,7 +40,7 @@ const buildApp = () => {
     isWorkflowInstallationAccessibleToActor: async () => true,
     prisma: untouchable,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   }
   registerTriggerRoutes(app, deps as unknown as Parameters<typeof registerTriggerRoutes>[1])

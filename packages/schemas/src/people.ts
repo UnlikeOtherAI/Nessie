@@ -58,7 +58,7 @@ export type LocalPerson = {
 
 /**
  * What the local roster lets the caller do. Every local membership write is the
- * owner's (`requireOwner` on each route), so an administrator reads the same
+ * owner's (`requireOrgAdmin` on each route), so an administrator reads the same
  * roster with these off and the screen says who can.
  */
 export type LocalRosterPermissions = {

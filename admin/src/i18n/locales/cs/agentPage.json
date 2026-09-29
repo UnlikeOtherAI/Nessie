@@ -33,7 +33,7 @@
     "cloudBrowser": "Cloudový prohlížeč",
     "computerGrant": "Na kterých počítačích může fungovat, se volí na kartě Agenti každého počítače.",
     "computersAppsResearch": "Počítače, aplikace a výzkum",
-    "editDescription": "Zapněte nebo vypněte nástroje a připojené aplikace a poté uložte. Cloudový prohlížeč, projekt a další chráněné nástroje musí udělit vlastník organizace.",
+    "editDescription": "Zapněte nebo vypněte nástroje a připojené aplikace a poté uložte. Cloudový prohlížeč, projekt a další chráněné nástroje musí udělit vlastník nebo správce organizace.",
     "emailAddress": "E-mailová adresa",
     "noBrowser": "Tento agent nemá prohlížeč. Vlastník organizace jej zapne pomocí nástrojů prohlížeče v části Nástroje a aplikace.",
     "openApps": "Otevřete Aplikace",
@@ -117,7 +117,7 @@
     "role": "Role",
     "rolePlaceholder": "např. asistent, recenzent, analytik",
     "todosHelp": "Poskytněte tomuto agentovi opakovaně použitelné kontrolní seznamy, se kterými může pracovat. Jejich kroky vidí každý, kdo agenta vidí, takže před nimi držte tajemství.",
-    "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník organizace."
+    "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník nebo správce organizace."
   },
   "create": {
     "back": "Zpět",

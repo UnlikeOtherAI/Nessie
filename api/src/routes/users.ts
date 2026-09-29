@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 
 import { hashPassword } from '../auth/password.js'
@@ -49,7 +51,7 @@ export const registerUserRoutes = (
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     resolveMembershipRole,
     MEMBERSHIP_ROLES,
   } = deps
@@ -58,7 +60,7 @@ export const registerUserRoutes = (
    * The organisation's people directory. Any authenticated member may read it,
    * because every doorway that addresses a person — the DM `+` picker, the
    * sidebar, search, @mentions, project and watcher pickers — is built on it.
-   * The response is shaped by the caller's role: an owner receives the
+   * The response is shaped by the caller's role: an owner or admin receives the
    * management record, everyone else the directory view
    * (`toMemberDirectoryView`), which drops deactivated people and their
    * deactivation timestamp and narrows `channelIds` to channels the viewer
@@ -70,9 +72,9 @@ export const registerUserRoutes = (
       return reply
     }
 
-    const isOwnerActor = actorContext.actor.roles?.includes('owner') === true
+    const isOrganizationAdmin = isAdminActor(actorContext)
     const shapeForActor = (users: UserRecord[]): UserRecord[] =>
-      isOwnerActor ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
+      isOrganizationAdmin ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
 
     const organizationId = actorContext.tenant.organizationId
     const organization = await prisma.organization.findUnique({
@@ -124,7 +126,7 @@ export const registerUserRoutes = (
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -217,7 +219,7 @@ export const registerUserRoutes = (
   app.patch('/api/users/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
@@ -264,7 +266,7 @@ export const registerUserRoutes = (
   app.post('/api/users/:userId/deactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
@@ -306,7 +308,7 @@ export const registerUserRoutes = (
   app.post('/api/users/:userId/reactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply

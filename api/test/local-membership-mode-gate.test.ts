@@ -165,8 +165,8 @@ const buildApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
     listAccessibleProjectIds: async () => [],
     prisma: prismaSpy.client,
     requireActorContext: () => actorContext,
+
     requireOrgAdmin: () => true,
-    requireOwner: () => true,
     // The project member routes take `requireProjectModifier` before the
     // membership-mode gate; open here so the gate is what is measured.
     requireProjectModifier: async () => true,

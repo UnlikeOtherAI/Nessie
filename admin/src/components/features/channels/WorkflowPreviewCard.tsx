@@ -3,7 +3,7 @@ import { WorkflowPreviewMessageMetadataSchema } from '@nessie/schemas'
 import { useState } from 'react'
 
 import { useWorkflowTemplate } from '../../../facades/workflows/hooks'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { Dialog } from '../../shared/Dialog'
 import { WorkflowTemplatePreviewCanvas } from '../workflows/WorkflowTemplatePreviewCanvas'
 
@@ -20,14 +20,14 @@ export const WorkflowPreviewCard = ({
   const { t } = useTranslation('channels')
   const parsed = WorkflowPreviewMessageMetadataSchema.safeParse(metadata)
   const [open, setOpen] = useState(false)
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const template = useWorkflowTemplate(
     parsed.success ? parsed.data.workflowPreview.workflowTemplateId : undefined,
-    isOwner,
+    isOrganizationAdmin,
   )
 
   if (!parsed.success) return null
-  if (!isOwner) {
+  if (!isOrganizationAdmin) {
     return (
       <section
         className="mt-2 max-w-2xl rounded-[var(--radius-lg)] border border-[color:var(--line)] bg-[color:var(--panel-soft)] p-3"

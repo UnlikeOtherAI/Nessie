@@ -1,6 +1,6 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
-  isAdminActor,
   PeopleQuerySchema,
   type AuthorizedActionContext,
   type LocalRosterPermissions,
@@ -68,7 +68,7 @@ const localPermissions = (
   actorContext: AuthorizedActionContext,
   scope: 'organization' | 'team',
 ): LocalRosterPermissions => {
-  const owner = actorContext.actor.roles?.includes('owner') === true
+  const owner = isAdminActor(actorContext)
   return {
     addMember: owner && scope === 'organization',
     addToTeam: owner && scope === 'team',

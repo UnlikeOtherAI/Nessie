@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   buildNativeSourceRef,
@@ -69,7 +70,7 @@ export const canManageKnowledgeSpaceAccess = (
   || (
     actorContext.actor.actorType === 'user'
     && (
-      viewer.organizationRole === 'owner'
+      isAdminRole(viewer.organizationRole)
       || actorContext.actor.actorId === space.createdBy
     )
   )

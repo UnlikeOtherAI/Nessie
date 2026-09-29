@@ -162,7 +162,7 @@ export const runOutcomeJobDiscoverTool = async (
       organizationId: member.organizationId, userId: member.userId,
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     }, args.projectId ? { projectId: args.projectId } : {}),
-    listAgentsForUser(context.prisma, member.userId, member.organizationId, member.isOwner),
+    listAgentsForUser(context.prisma, member.userId, member.organizationId, member.isOrganizationAdmin),
     listOutcomeJobProfileOptions(context.prisma, member.actorContext, args.jobId),
   ])
   for (const agent of agents) sink.add({ scopeType: 'agent', scopeId: agent.id })
@@ -231,7 +231,7 @@ const presentOutcomeJobRevision = async (
   const proposal = knownProposal ?? OutcomeJobSetupProposalSchema.parse(revision.proposal)
   const member = await resolveActingMember(context)
   const visibleAgents = await listAgentsForUser(context.prisma, member.userId,
-    member.organizationId, member.isOwner)
+    member.organizationId, member.isOrganizationAdmin)
   const ids = [...new Set([job.leadAgentId, ...proposal.members.flatMap((member) => [
     member.coordinatorAgentId, member.specialistAgentId,
   ]).filter((value): value is string => Boolean(value))])]

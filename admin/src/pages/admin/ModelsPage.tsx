@@ -5,7 +5,7 @@ import { ModelAvailabilitySettings } from '../../components/features/inference-m
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { useAdminScope } from '../../components/features/settings/useAdminScope'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import { useIsOrganizationAdmin, useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { modelScopeOptions } from './scope-entitlements'
@@ -19,19 +19,17 @@ const CATALOGUE_PAGE_PARAMS = ['cursor', 'direction', 'page'] as const
  * rather than a copy on every team's page. Each scope also carries its policy
  * for AI models on people's own computers.
  *
- * The organisation's catalogue is its owner's; a team's narrowing is any
- * owner's or admin's. So an admin lands on a team, with the organisation shown
- * disabled and why, instead of being refused after the page has loaded.
+ * Organisation owners and admins can choose either the organisation or any
+ * team scope. Both use the same catalogue and test controls.
  */
 export const ModelsPage = () => {
   const { t } = useTranslation('operations')
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const teams = useTeams()
   const options = useMemo(
-    () => (teams.data ? modelScopeOptions({ isOrganizationAdmin, isOwner }, teams.data) : null),
-    [isOrganizationAdmin, isOwner, teams.data],
+    () => (teams.data ? modelScopeOptions({ isOrganizationAdmin }, teams.data) : null),
+    [isOrganizationAdmin, teams.data],
   )
   const { resolution, strip } = useAdminScope({
     ariaLabel: t('adminPages.whoseModels'),
@@ -61,7 +59,7 @@ export const ModelsPage = () => {
       // its messages belong to the list they were made in.
       key={option.value}
       {...(scope.kind === 'team' ? { teamId: scope.teamId } : {})}
-      {...(isOwner
+      {...(isOrganizationAdmin
         ? {}
         : { testUnavailableReason: t('adminPages.modelTestRefusal') })}
     />

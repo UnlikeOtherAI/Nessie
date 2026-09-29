@@ -226,7 +226,7 @@
       "conflictingTokens": "Dieser Sitzungsauszug enthält widersprüchliche Zugriffstoken."
     }
   },
-  "ownerAccessRequired": "Zugriff als Eigentümer erforderlich",
+  "adminAccessRequired": "Zugriff als Eigentümer oder Administrator erforderlich",
   "superAdminAccessRequired": "Zugriff als Instanz-Superadmin erforderlich",
   "required": "Erforderlich",
   "textPreview": {

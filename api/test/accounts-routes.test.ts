@@ -113,14 +113,14 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   const browser = teamAccounts.find((account) => account.id === `browser:${h.ids.browserTeam}`)!
   assert.equal(browser.scope, 'team')
   assert.equal(browser.integration, 'cloud-browser')
-  // Its key is the owner's to change, so an admin is offered no action.
-  assert.deepEqual(browser.actions, [])
+  assert.deepEqual(browser.actions, ['reconnect', 'disconnect'])
 
   const organisation = AccountListResponseSchema.parse(
     (await get(h, '/api/accounts?scope=organisation')).body.data,
   ).accounts
   assert.deepEqual(organisation.map((account) => account.id), [`browser:${h.ids.browserOrganisation}`])
   assert.equal(organisation[0]!.status.remedy, 'replace_key')
+  assert.deepEqual(organisation[0]!.actions, ['reconnect', 'disconnect'])
 
   h.as('owner')
   const owned = AccountListResponseSchema.parse(

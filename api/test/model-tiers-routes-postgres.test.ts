@@ -1,10 +1,10 @@
+import { isAdminActor } from '@nessie/schemas'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify, { type FastifyReply } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import {
-  isAdminActor,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
@@ -178,10 +178,9 @@ const withApp = async (
     ledgerIdentity: null,
     prisma,
     requireActorContext: () => actor,
+
     requireOrgAdmin: (context: AuthorizedActionContext, reply: FastifyReply) =>
-      isAdminActor(context) || refuse(reply, 'Owner or admin access required'),
-    requireOwner: (context: AuthorizedActionContext, reply: FastifyReply) =>
-      context.actor.roles?.includes('owner') || refuse(reply, 'Owner access required'),
+      (context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin') || refuse(reply, 'Owner or admin access required'),
     requireUserActor: (context: AuthorizedActionContext) => context.actor.actorType === 'user',
   } as unknown as RouteDeps
   try {

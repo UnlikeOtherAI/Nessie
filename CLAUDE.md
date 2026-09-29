@@ -546,3 +546,11 @@ existing executor authorization and one default-on local disable switch; see
 [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 
 Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust.
+
+## Organisation administration
+
+Organisation owners and admins have identical product management permissions;
+real ownership, personal privacy, UOA authority, last-owner continuity and
+platform super-admin remain distinct. Read
+[organisation administration](docs/standards/organization-administration.md)
+before changing role gates or their UI and assistant mirrors.

@@ -98,7 +98,7 @@
     "groupExplicit_one": "{{count}} nécessite une autorisation",
     "groupExplicit_other": "{{count}} nécessitent une autorisation",
     "groupExplicit": "{{count}} nécessitent une autorisation",
-    "explicitNote": "Un outil qui nécessite une autorisation reste désactivé pour tous les agents jusqu’à ce qu’un propriétaire de l’organisation l’autorise dans l’onglet Agents autorisés.",
+    "explicitNote": "Un outil qui nécessite une autorisation reste désactivé pour tous les agents jusqu’à ce qu’un propriétaire ou administrateur de l’organisation l’autorise dans l’onglet Agents autorisés.",
     "none": "Les outils de DeepCRM apparaissent ici dès que DeepCRM est le CRM de cette équipe et que ses outils ont été lus.",
     "unread": "Les outils de DeepCRM n’ont pas pu être lus."
   }

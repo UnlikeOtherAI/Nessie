@@ -26,10 +26,10 @@ export type AdminNavItem = {
   label: string;
   /** The mark before the label, by its name in the icon library. */
   leading: SidebarMenuRow['leading'];
-  ownerOnly?: boolean;
+  organizationAdminOnly?: boolean;
   /**
    * The item's own entitlement rule, for the pages whose audience is not
-   * "owner" or "everybody". Replaces `ownerOnly` when present; `ownerOnly` is
+   * "owner" or "everybody". Replaces `organizationAdminOnly` when present; `organizationAdminOnly` is
    * the shorthand for the common case.
    */
   visibleTo?: (viewer: AdminNavViewer) => boolean;
@@ -102,8 +102,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         path: '/admin/people',
         label: 'People',
-        visibleTo: ({ canManageOrganization, isOwner, isUoaSession }) =>
-          isUoaSession || isOwner || canManageOrganization,
+        visibleTo: ({ canManageOrganization, isAdmin, isOwner, isUoaSession }) =>
+          isUoaSession || isOwner || isAdmin || canManageOrganization,
         leading: { icon: 'users' },
       },
       { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, leading: { icon: 'team' } },
@@ -120,12 +120,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ownerOrAdmin,
         leading: { icon: 'connections' },
       },
-      // Writing an organisation key is owner-gated (`canManageSecretScope`
+      // Writing an organisation key requires management access (`canManageSecretScope`
       // refuses every scope above personal to anyone else), so the doorway is.
-      { path: '/admin/keys', label: 'Keys', ownerOnly: true, leading: { icon: 'lock' } },
-      // Local usage and budgets. Owner-only operational telemetry never
+      { path: '/admin/keys', label: 'Keys', organizationAdminOnly: true, leading: { icon: 'lock' } },
+      // Local usage and budgets. Administrative operational telemetry never
       // appears on a member-facing surface (AGENTS.md → Rule zero, check 3).
-      { path: '/admin/usage', label: 'Usage and limits', ownerOnly: true, leading: { icon: 'barChart' } },
+      { path: '/admin/usage', label: 'Usage and limits', organizationAdminOnly: true, leading: { icon: 'barChart' } },
       {
         path: '/admin/billing',
         label: 'Credits and billing',
@@ -133,7 +133,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'credits' },
       },
       {
-        // Not owner-only as a page: the audit log keeps its owner gate inside
+        // The audit log keeps its organisation management gate inside
         // its tab, and organisation administrators reach the programs signed in
         // as people, Allow pairing and revocation, as before.
         path: '/admin/security',
@@ -145,25 +145,25 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    // What an owner or an instance operator reaches for rarely: the raw tool
+    // What an owner, admin or instance operator reaches for rarely: the raw tool
     // registry, the access rule table, the prices local estimates use and the
-    // usage breakdowns behind Usage and limits (the owner's); the instance's
+    // usage breakdowns behind Usage and limits (the organisation's managers); the instance's
     // announcements, its health and its push credentials (the operator's); and
     // the session debug.
     id: 'advanced',
     heading: 'Advanced',
     collapsedByDefault: true,
-    visibleTo: ({ isOwner, isSuperAdmin }) => isOwner || isSuperAdmin,
+    visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
     items: [
-      { path: '/admin/advanced/tools', label: 'Tool registry', ownerOnly: true, leading: { icon: 'tools' } },
+      { path: '/admin/advanced/tools', label: 'Tool registry', organizationAdminOnly: true, leading: { icon: 'tools' } },
       {
         path: '/admin/advanced/access-rules',
         label: 'Access rules',
-        ownerOnly: true,
+        organizationAdminOnly: true,
         leading: { icon: 'accessRules' },
       },
-      { path: '/admin/advanced/pricing', label: 'Model pricing', ownerOnly: true, leading: { icon: 'pricing' } },
-      { path: '/admin/advanced/telemetry', label: 'Telemetry', ownerOnly: true, leading: { icon: 'telemetry' } },
+      { path: '/admin/advanced/pricing', label: 'Model pricing', organizationAdminOnly: true, leading: { icon: 'pricing' } },
+      { path: '/admin/advanced/telemetry', label: 'Telemetry', organizationAdminOnly: true, leading: { icon: 'telemetry' } },
       {
         path: '/admin/advanced/announcements',
         label: 'Announcements',
@@ -187,7 +187,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         path: '/admin/advanced/debug',
         label: 'Session debug',
-        visibleTo: ({ isOwner, isSuperAdmin }) => isOwner || isSuperAdmin,
+        visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
         leading: { icon: 'debug' },
       },
     ],
@@ -231,9 +231,9 @@ export const adminNavItemTranslationKey = (path: string): string | undefined => 
   return key ? `adminNav.adminNavigation.items.${key}` : undefined
 }
 
-/** One gate for every item: its own rule when it has one, else `ownerOnly`. */
+/** One gate for every item: its own rule when it has one, else `organizationAdminOnly`. */
 export const isAdminNavItemVisible = (item: AdminNavItem, viewer: AdminNavViewer): boolean =>
-  item.visibleTo ? item.visibleTo(viewer) : !item.ownerOnly || viewer.isOwner;
+  item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly || ownerOrAdmin(viewer);
 
 export const isAdminNavGroupVisible = (group: AdminNavGroup, viewer: AdminNavViewer): boolean =>
   group.visibleTo

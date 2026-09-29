@@ -121,9 +121,9 @@ const describeTool = (entry: AgentToolCatalogEntry): string =>
 
 const RESTRICTION_LABEL: Record<AgentToolRestriction, string> = {
   built_in_specialist_only: 'reserved for Nessie\'s built-in specialists',
-  explicit_grant: 'owner approval required (the agent page\'s Access tab or an app access surface)',
+  explicit_grant: 'organisation owner or admin approval required (the agent page\'s Access tab or an app access surface)',
   personal_assistant_only: 'Personal Assistant only',
-  turned_off: 'switched off for this organisation (an owner turns it back on in the tool registry)',
+  turned_off: 'switched off for this organisation (an owner or admin turns it back on in the tool registry)',
   machine_operation: 'a computer operation, granted with that computer\'s access (Allow access), never a policy key',
   app_tool_inactive: 'app tool not active yet (awaiting review or switched off)',
 }
@@ -164,7 +164,7 @@ const NO_PROTECTED_ACCESS: GlobalAgentProtectedAccessFacts = {
 /**
  * How to actually use the grant verbs, stated only to a face that holds them.
  * Every line here is a fact the handlers enforce: the owner check in
- * `requireOwnerMember`, the registry-id argument, DeepWater's all-or-nothing
+ * `requireOrganizationAdminMember`, the registry-id argument, DeepWater's all-or-nothing
  * bundle, and the executor carve-out.
  */
 const protectedGrantSection = (
@@ -211,7 +211,7 @@ const protectedGrantSection = (
   bullet(
     'These act as the person asking, so they are refused unless that person is '
     + 'an organisation owner. If the tool refuses, say what it said. Do not '
-    + 'send an owner to the agent page\'s Access tab for work you can do here.',
+    + 'send an owner or admin to the agent page\'s Access tab for work you can do here.',
   ),
   bullet(
     'Executor logical tools are the exception: they are managed from the '

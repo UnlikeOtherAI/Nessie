@@ -98,7 +98,7 @@
     "groupExplicit_one": "{{count}} braucht eine Freigabe",
     "groupExplicit_other": "{{count}} brauchen eine Freigabe",
     "groupExplicit": "{{count}} brauchen eine Freigabe",
-    "explicitNote": "Ein Tool, das eine Freigabe braucht, bleibt für alle Agenten aus, bis ein Organisationsinhaber es im Tab „Agenten mit Zugriff“ freigibt.",
+    "explicitNote": "Ein Tool, das eine Freigabe braucht, bleibt für alle Agenten aus, bis ein Organisationsinhaber oder Administratoren es im Tab „Agenten mit Zugriff“ freigibt.",
     "none": "Die Tools von DeepCRM erscheinen hier, sobald DeepCRM das CRM dieses Teams ist und seine Tools gelesen wurden.",
     "unread": "Die Tools von DeepCRM konnten nicht gelesen werden."
   }
