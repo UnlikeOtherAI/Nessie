@@ -200,8 +200,21 @@ test('DeepCRM\'s answers are read structurally', () => {
   })
   assert.deepEqual(approval, { kind: 'input_required', request: {
     kind: 'approval', message: 'Approve crm_merge_records? Requires an admin.',
-    requestedSchema: { type: 'object' }, requestState: 'sealed',
-  } })
+    requestedSchema: { type: 'object' }, requestState: 'sealed', requiredRole: 'admin',
+  } }, 'a DeepCRM that names no role asks for an admin, the floor both roles satisfy')
+  const roleOf = (params: Record<string, unknown>, key = 'approval') => {
+    const answer = readDeepCrmAnswer({
+      isError: false, content: [], resultType: 'input_required', requestState: 'sealed',
+      inputRequests: { [key]: { method: 'elicitation/create', params: { message: 'Sure?', ...params } } },
+    })
+    return answer.kind === 'input_required' ? answer.request.requiredRole : 'not an input request'
+  }
+  assert.equal(roleOf({ _meta: { 'live.deepcrm/required_role': 'owner' } }), 'owner', 'erasure is an owner\'s')
+  assert.equal(roleOf({ _meta: { 'live.deepcrm/required_role': 'admin' } }), 'admin')
+  assert.equal(roleOf({ _meta: { 'live.deepcrm/required_role': 'steward' } }), 'owner',
+    'a role this build does not know asks for the most')
+  assert.equal(roleOf({ _meta: { 'live.deepcrm/required_role': 'owner' } }, 'confirm'), null,
+    'a confirmation is the person\'s alone')
   assert.equal(readDeepCrmAnswer({ isError: false, content: [], resultType: 'input_required',
     requestState: 'sealed', inputRequests: { payment: { method: 'elicitation/create', params: {} } } }).kind,
   'unsupported_input')

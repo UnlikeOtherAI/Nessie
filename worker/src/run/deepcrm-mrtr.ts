@@ -177,10 +177,10 @@ export const requestDeepCrmDecision = async (
     message: request.message,
     tool: call.tool,
     exposedName: call.exposedName,
-    // DeepCRM does not say which role an approval needs; `admin` is the
-    // floor both roles satisfy, and DeepCRM refuses an admin's continuation
-    // of an owner-only change itself.
-    requiredRole: confirm ? null : 'admin',
+    // The role DeepCRM named on the approval (`owner` for erasure and
+    // suppression removal): the card's "Requires …" line and the resolve
+    // check read it, so an admin is never offered what DeepCRM would refuse.
+    requiredRole: confirm ? null : request.requiredRole ?? 'admin',
     requesterUserId: requester.userId,
     requesterName: requester.name,
     agentName: ctx.run.agentName,
