@@ -98,14 +98,13 @@ export const loadAgentSpecialistGraph = async (
     const contentHash = createHash('sha256').update(JSON.stringify({
       ...snapshot, nodes: snapshot.nodes.map(({ status: _status, ...node }) => node),
     })).digest('hex')
-    const saved = await prisma.agentSpecialistGraphRevision.upsert({
-      where: {
-        organizationId_rootAgentId_contentHash: {
-          organizationId: viewer.actor.organizationId, rootAgentId, contentHash,
-        },
-      },
-      create: { organizationId: viewer.actor.organizationId, rootAgentId, contentHash, snapshot },
-      update: {},
+    const key = { organizationId: viewer.actor.organizationId, rootAgentId, contentHash }
+    // Concurrent loads of one unsaved graph race to insert the same revision.
+    // Prisma's upsert is not atomic against that and the loser fails on the
+    // unique key, so insert-or-nothing and let every caller read the kept row.
+    await prisma.agentSpecialistGraphRevision.createMany({ data: [{ ...key, snapshot }], skipDuplicates: true })
+    const saved = await prisma.agentSpecialistGraphRevision.findUniqueOrThrow({
+      where: { organizationId_rootAgentId_contentHash: key }, select: { id: true },
     })
     revision = saved.id
   }
