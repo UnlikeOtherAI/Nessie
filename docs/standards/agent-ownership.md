@@ -38,10 +38,15 @@ file is the rule**.
   its live owner alone and at member level (`resolvePrivateAgentConversation`,
   after the DM-homed system agents), and its record carries `dmAddressable` so
   the address book offers it to that owner; named with anybody else it is
-  refused in words. The ordinary DM paths bind team-visible agents only: the
-  database refuses every other private binding, and it used to do so after
-  the new room had committed, so a first message to a private agent failed
-  with "Could not start chat." and left an empty room behind. That home's
+  refused in words. A home deleted with its project is refused rather than
+  returned or revived (an archived one still opens), a missing one is
+  re-provisioned once even when two addresses race, and the home binding is
+  never removable (`unbindAgentFromChannel` answers it as absent, which tells
+  an admin nothing about another person's agent). The ordinary DM paths bind
+  team-visible agents only: the database refuses every other private binding,
+  and it used to do so after the new room had committed, so a first message
+  to a private agent failed with "Could not start chat." and left an empty
+  room behind. That home's
   channel record names no person on the other side (`dmUserId` is null,
   `isPrivateAgentHomeDmKey`): its key ends in two ids like two people's DM, and
   reading the agent's id as a person's sent the room's title star to a user
