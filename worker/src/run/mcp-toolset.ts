@@ -24,9 +24,17 @@ import {
   addDeepWaterIdentityHeaders,
   isManagedDeepWaterCatalog,
 } from './deepwater-ledger-transport.js'
+import { isManagedDeepCrmCatalog } from './deepcrm-transport.js'
+import {
+  prepareDeepCrmRun,
+  type DeepCrmEntryFacts,
+  type DeepCrmRunOptions,
+  type DeepCrmToolsetFacts,
+} from './deepcrm-toolset.js'
+import type { DeepCrmRowFreshness } from './deepcrm-continuation.js'
 import {
   createMcpToolNameAllocator,
-  MANAGED_DEEP_WATER_TOOL_NAMES,
+  managedMcpToolNames,
 } from './mcp-tool-names.js'
 import { recordMcpConnectorUsage } from './mcp-usage.js'
 import { recordMcpSourceScope } from './mcp-disclosure.js'
@@ -34,6 +42,7 @@ import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { dispatchTool } from './tool-dispatch.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
+import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
 
 export type McpToolPolicy = Record<string, boolean> | null
@@ -75,6 +84,9 @@ const isManagedDeepWaterRow = (row: RegistryRow): boolean =>
     && isManagedDeepWaterCatalog(row.mcpInstance.catalogEntry),
   )
 
+const isManagedDeepCrmRow = (row: RegistryRow): boolean =>
+  Boolean(row.mcpInstance && isManagedDeepCrmCatalog(row.mcpInstance.catalogEntry))
+
 const extractOriginalToolName = (row: RegistryRow): string | null => {
   const tc = stringRecord(row.transportConfig)
   if (typeof tc.toolName === 'string' && tc.toolName.length > 0) {
@@ -111,6 +123,8 @@ export type McpToolEntry = {
   connectorLabel: string
   scopeType: string
   scopeId: string
+  /** Present on DeepCRM's entries: its group and access class, or a Task follow-up. */
+  deepCrm?: DeepCrmEntryFacts
 }
 
 export type McpToolset = {
@@ -121,12 +135,23 @@ export type McpToolset = {
    * routing block in the system prompt, which names only these.
    */
   managedResearchToolNames: ReadonlySet<string>
-  /** Direct dispatch of a real MCP tool by exposed name (views wrap this). */
+  /** The DeepCRM tools this run holds, for the catalog and the routing block; absent when none. */
+  deepCrm?: DeepCrmToolsetFacts | null
+  /**
+   * Why a run with DeepCRM tools in reach holds none (no person, another
+   * team, not signed in), in the words the model repeats.
+   */
+  deepCrmRefusal?: string | null
+  /**
+   * Direct dispatch of a real MCP tool by exposed name (views wrap this). A
+   * DeepCRM call DeepCRM answers with `input_required` parks the run on an
+   * approval (`pendingApproval`), as the builtin gate does.
+   */
   dispatch: (
     exposedName: string,
     args: Record<string, unknown>,
     toolCallId?: string,
-  ) => Promise<AgenticToolResult>
+  ) => Promise<AgenticToolResult & { pendingApproval?: ToolApprovalSuspension }>
   timeoutErrorFor: (exposedName: string) => Error | null
 }
 
@@ -158,6 +183,8 @@ export const buildMcpToolset = async (
     deepWaterRunBinder?: DeepWaterRunBinder
     ledgerIdentity?: LedgerIdentityService | null
     secretResolver?: SecretResolver
+    /** DeepCRM's caller, the run facts its approvals need, and any continuation this run carries. */
+    deepCrm?: DeepCrmRunOptions
   } = {},
 ): Promise<McpToolset> => {
   const secretResolver = options.secretResolver ?? defaultSecretResolver
@@ -195,25 +222,41 @@ export const buildMcpToolset = async (
   })) as unknown as RegistryRow[]
 
   const runScope = await loadMcpRunScopeContext(prisma, actorContext, runtimeContext)
+  const deepCrm = await prepareDeepCrmRun(prisma, {
+    organizationId, actorContext, agentId: runtimeContext.agentId, attribution,
+    ...(options.consumedSources ? { consumedSources: options.consumedSources } : {}),
+    rows: rows.filter(isManagedDeepCrmRow).flatMap((row) => {
+      const originalToolName = extractOriginalToolName(row)
+      return originalToolName && row.mcpInstanceId && row.mcpInstance
+        ? [{ teamId: row.mcpInstance.scopeId, instanceId: row.mcpInstanceId, originalToolName,
+          metadata: row.metadata }]
+        : []
+    }),
+    ...(options.deepCrm ? { options: options.deepCrm } : {}),
+  })
 
   const entries: McpToolEntry[] = []
   type TransportTarget = {
     registryEntryId: string
     fingerprint: string
     deepWater: boolean
+    /** The DeepCRM team whose row this is; its calls take the DeepCRM dispatch. */
+    deepCrmTeamId: string | null
     originalToolName: string
     instanceId: string
     /** Present only when the returned tool output is bound to one user. */
     userCredentialScopeId: string | null
   }
   const transportByExposedName = new Map<string, TransportTarget>()
-  const managedToolNames = rows.some(isManagedDeepWaterRow)
-    ? MANAGED_DEEP_WATER_TOOL_NAMES
-    : new Set<string>()
-  // Managed DeepWater rows claim the canonical names first, then a fixed key —
-  // Prisma reads unordered, and a reshuffle would re-suffix a colliding tool.
+  const managedToolNames = managedMcpToolNames({
+    deepWater: rows.some(isManagedDeepWaterRow),
+    deepCrmNames: deepCrm.managedNames,
+  })
+  // Managed DeepWater and DeepCRM rows claim the canonical names first, then a
+  // fixed key — Prisma reads unordered, and a reshuffle would re-suffix a
+  // colliding tool.
   const allocationKey = (row: RegistryRow): string =>
-    `${isManagedDeepWaterRow(row) ? 0 : 1}\u0000${row.toolId}\u0000${row.id}`
+    `${isManagedDeepWaterRow(row) || isManagedDeepCrmRow(row) ? 0 : 1}\u0000${row.toolId}\u0000${row.id}`
   const orderedRows = [...rows].sort((left, right) => (allocationKey(left) < allocationKey(right) ? -1 : 1))
   const allocateExposedName = createMcpToolNameAllocator(managedToolNames)
 
@@ -234,6 +277,25 @@ export const buildMcpToolset = async (
         descriptorFingerprint(row, originalToolName),
       )
     ) {
+      continue
+    }
+
+    // DeepCRM's app key is the deployment's, never a person's: no credential
+    // chain. The row is held only when the run has one person to act for.
+    if (isManagedDeepCrmRow(row)) {
+      const facts = deepCrm.admit({ teamId: row.mcpInstance.scopeId, instanceId: row.mcpInstanceId,
+        originalToolName, metadata: row.metadata })
+      if (!facts) continue
+      const exposedName = allocateExposedName(originalToolName, true)
+      deepCrm.hold(originalToolName, exposedName)
+      entries.push({ registryEntryId: row.id, originalToolName, exposedName, description: row.description,
+        inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
+        connectorLabel: row.mcpInstance.catalogEntry.label, scopeType: row.mcpInstance.scopeType,
+        scopeId: row.mcpInstance.scopeId, deepCrm: facts })
+      transportByExposedName.set(exposedName, { registryEntryId: row.id,
+        fingerprint: descriptorFingerprint(row, originalToolName), deepWater: false,
+        deepCrmTeamId: row.mcpInstance.scopeId, originalToolName, instanceId: row.mcpInstanceId,
+        userCredentialScopeId: null })
       continue
     }
 
@@ -302,21 +364,63 @@ export const buildMcpToolset = async (
       registryEntryId: row.id,
       fingerprint: descriptorFingerprint(row, originalToolName),
       deepWater,
+      deepCrmTeamId: null,
       originalToolName,
       instanceId: row.mcpInstanceId,
       userCredentialScopeId,
     })
   }
 
-  const dispatch = async (
-    exposedName: string,
-    args: Record<string, unknown>,
-    toolCallId?: string,
-  ): Promise<AgenticToolResult> => {
+  deepCrm.complete(entries, allocateExposedName)
+
+  /**
+   * The row as it stands now, against the one the run was offered: still the
+   * same tool, and still this agent's to call. An already loaded schema is
+   * never an authorization cache.
+   */
+  const loadFresh = async (expected: { registryEntryId: string; tool: string; fingerprint: string }) => {
+    const [freshRows, freshAgent, freshScope] = await Promise.all([
+      prisma.toolRegistryEntry.findMany({
+        where: { id: expected.registryEntryId, organizationId,
+          handlerKind: 'mcp', enabled: true, status: 'active' },
+        select: registrySelect,
+      }),
+      prisma.agent.findUnique({ where: { id: runtimeContext.agentId },
+        select: { toolPolicy: true } }),
+      loadMcpRunScopeContext(prisma, actorContext, runtimeContext),
+    ])
+    const fresh = (freshRows as unknown as RegistryRow[]).find(
+      (row) => row.id === expected.registryEntryId,
+    )
+    const freshPolicy = freshAgent?.toolPolicy && typeof freshAgent.toolPolicy === 'object'
+      ? freshAgent.toolPolicy as Record<string, boolean> : null
+    const instance = fresh?.mcpInstance
+    const current = Boolean(fresh && instance && freshAgent
+      && extractOriginalToolName(fresh) === expected.tool
+      && descriptorFingerprint(fresh, expected.tool) === expected.fingerprint)
+    const exposed = Boolean(current && fresh && instance && isMcpRegistryRowExposed(freshPolicy, fresh.id,
+      instance, freshScope, fresh.metadata, fresh.grants, runtimeContext.agentId, expected.fingerprint))
+    return { fresh, freshScope, current, exposed }
+  }
+  const deepCrmFreshness = async (
+    expected: { registryEntryId: string; tool: string; fingerprint: string },
+  ): Promise<DeepCrmRowFreshness> => {
+    const { current, exposed } = await loadFresh(expected)
+    return !current ? 'changed' : exposed ? 'current' : 'not_granted'
+  }
+
+  const dispatch: McpToolset['dispatch'] = async (exposedName, args, toolCallId) => {
     const inputSummary = summarizeToolInput(args)
+    const own = await deepCrm.dispatchOwn(exposedName, args, toolCallId, deepCrmFreshness)
+    if (own) return own
     const target = transportByExposedName.get(exposedName)
     if (!target) {
       return { inputSummary, output: `Unknown MCP tool: ${exposedName}`, success: false }
+    }
+    if (target.deepCrmTeamId) {
+      return deepCrm.dispatchRow({ registryEntryId: target.registryEntryId,
+        originalToolName: target.originalToolName, exposedName, fingerprint: target.fingerprint,
+        teamId: target.deepCrmTeamId }, args, toolCallId, deepCrmFreshness)
     }
     const startedAt = Date.now()
     let transportInvoked = false
@@ -332,30 +436,11 @@ export const buildMcpToolset = async (
       if (sourceScope) await recordMcpSourceScope(prisma, options.consumedSources, sourceScope)
     }
     try {
-      // An already loaded schema is never an authorization cache. Registry
-      // status, policy, consent fingerprint and credential are checked again
-      // immediately before the external call.
-      const [freshRows, freshAgent, freshScope] = await Promise.all([
-        prisma.toolRegistryEntry.findMany({
-          where: { id: target.registryEntryId, organizationId,
-            handlerKind: 'mcp', enabled: true, status: 'active' },
-          select: registrySelect,
-        }),
-        prisma.agent.findUnique({ where: { id: runtimeContext.agentId },
-          select: { toolPolicy: true } }),
-        loadMcpRunScopeContext(prisma, actorContext, runtimeContext),
-      ])
-      const fresh = (freshRows as unknown as RegistryRow[]).find(
-        (row) => row.id === target.registryEntryId,
-      )
-      const freshPolicy = freshAgent?.toolPolicy && typeof freshAgent.toolPolicy === 'object'
-        ? freshAgent.toolPolicy as Record<string, boolean> : null
-      if (!fresh || !fresh.mcpInstance || !freshAgent
-        || extractOriginalToolName(fresh) !== target.originalToolName
-        || descriptorFingerprint(fresh, target.originalToolName) !== target.fingerprint
-        || !isMcpRegistryRowExposed(freshPolicy, fresh.id, fresh.mcpInstance,
-          freshScope, fresh.metadata, fresh.grants, runtimeContext.agentId,
-          target.fingerprint)) {
+      // Registry status, policy, consent fingerprint and credential are
+      // checked again immediately before the external call.
+      const { fresh, freshScope, exposed } = await loadFresh({ registryEntryId: target.registryEntryId,
+        tool: target.originalToolName, fingerprint: target.fingerprint })
+      if (!exposed || !fresh?.mcpInstance) {
         return { inputSummary, output: 'This connected operation changed or is no longer authorized. '
           + 'Open its capability guide again.', success: false }
       }
@@ -471,6 +556,8 @@ export const buildMcpToolset = async (
 
   return {
     entries,
+    deepCrm: deepCrm.facts(),
+    deepCrmRefusal: deepCrm.refusalSentence(),
     managedResearchToolNames: new Set(
       [...transportByExposedName.values()].filter((t) => t.deepWater).map((t) => t.originalToolName),
     ),

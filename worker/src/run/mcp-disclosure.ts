@@ -17,6 +17,43 @@ export const recordMcpSourceScope = async (
   sink.add(scope)
 }
 
+/** Where DeepCRM's answers carry records (identity-and-forwarding.md → "Disclosure (D11)"). */
+const DEEP_CRM_RECORD_KEYS = [
+  'record', 'records', 'hits', 'related', 'links', 'entries', 'items', 'candidates', 'duplicates',
+] as const
+const DEEP_CRM_PERSON_VISIBILITIES = new Set(['users', 'private'])
+const DEEP_CRM_WALK_DEPTH = 6
+
+const carriesPersonVisibleRecord = (value: unknown, depth: number): boolean => {
+  if (depth > DEEP_CRM_WALK_DEPTH || !value || typeof value !== 'object') return false
+  if (Array.isArray(value)) return value.some((item) => carriesPersonVisibleRecord(item, depth + 1))
+  const entry = value as Record<string, unknown>
+  if (typeof entry.visibility === 'string' && DEEP_CRM_PERSON_VISIBILITIES.has(entry.visibility)) return true
+  return DEEP_CRM_RECORD_KEYS.some((key) => carriesPersonVisibleRecord(entry[key], depth + 1))
+}
+
+/**
+ * The audience a DeepCRM answer adds beyond the connector's team scope.
+ * DeepCRM redacts per person, so a record it shows only to named people
+ * (`visibility` `users` or `private`) is the acting person's source: the
+ * reply is theirs until a disclosure widens it. A team-visible answer adds
+ * nothing — stamping the person on every answer would withhold every CRM
+ * answer in a team room from everyone but the asker.
+ */
+export const deepCrmResultAudienceScopes = (
+  structured: unknown,
+  personUserId: string,
+): Array<{ scopeType: 'user'; scopeId: string }> =>
+  carriesPersonVisibleRecord(structured, 0) ? [{ scopeType: 'user', scopeId: personUserId }] : []
+
+/**
+ * The `tool_catalog` capabilities whose pages show connector-held material:
+ * connected apps, and DeepCRM, whose pages carry the team's guides and
+ * template registry beside its operations.
+ */
+export const isConnectorGuidePage = (capabilityId: unknown): boolean =>
+  capabilityId === 'connected-apps' || capabilityId === 'deep-crm'
+
 /** A paged service index exposes only the labels and operations on that page. */
 export const recordMcpGuidePageSources = async (
   prisma: PrismaClient,
@@ -25,11 +62,14 @@ export const recordMcpGuidePageSources = async (
   output: string,
 ): Promise<void> => {
   if (!sink) return
-  const page = JSON.parse(output) as { operations?: Array<{ id?: string }> }
+  const page = JSON.parse(output) as { capabilityId?: string; operations?: Array<{ id?: string }> }
   const exposed = new Set((page.operations ?? []).map((item) => item.id))
+  // Every DeepCRM page is the team's: its groups and guides as much as its operations.
+  const deepCrmPage = page.capabilityId === 'deep-crm'
   const scopes = new Map<string, { scopeType: string; scopeId: string }>()
   for (const entry of entries) {
-    if (!exposed.has(entry.exposedName) && !exposed.has(`group:${entry.instanceId}`)) continue
+    if (!(deepCrmPage && entry.deepCrm)
+      && !exposed.has(entry.exposedName) && !exposed.has(`group:${entry.instanceId}`)) continue
     scopes.set(`${entry.scopeType}:${entry.scopeId}`, { scopeType: entry.scopeType,
       scopeId: entry.scopeId })
   }
