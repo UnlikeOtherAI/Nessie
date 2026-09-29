@@ -6,15 +6,15 @@
 -- Every column added to an existing table is nullable or defaulted: the
 -- previous release's Prisma client keeps reading these tables during a
 -- blue-green swap, and the upgrade path applies this on top of real rows.
---
--- Agents on a channel are `event` triggers on `clients.customer_message`
--- (`20260928210000_internal_event_triggers`); no access table.
 
 -- CreateEnum
 CREATE TYPE "CommsMetaConnectionStatus" AS ENUM ('active', 'needs_reauthorization', 'disconnected');
 
 -- CreateEnum
 CREATE TYPE "CommsMetaConnectStatus" AS ENUM ('pending', 'authorized', 'completed', 'failed');
+
+-- CreateEnum
+CREATE TYPE "CommsAgentMode" AS ENUM ('on_request', 'draft', 'auto');
 
 -- CreateTable
 CREATE TABLE "comms_meta_page_connections" (
@@ -69,6 +69,20 @@ CREATE TABLE "comms_meta_connect_sessions" (
     CONSTRAINT "comms_meta_connect_sessions_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "comms_endpoint_agent_access" (
+    "id" UUID NOT NULL,
+    "organization_id" UUID NOT NULL,
+    "endpoint_id" UUID NOT NULL,
+    "agent_id" UUID NOT NULL,
+    "mode" "CommsAgentMode" NOT NULL DEFAULT 'on_request',
+    "granted_by_user_id" UUID NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "comms_endpoint_agent_access_pkey" PRIMARY KEY ("id")
+);
+
 -- AlterTable
 ALTER TABLE "comms_endpoints" ADD COLUMN     "meta_page_connection_id" UUID,
 ADD COLUMN     "room_channel_id" UUID,
@@ -114,6 +128,12 @@ CREATE INDEX "comms_meta_connect_sessions_organization_id_user_id_idx" ON "comms
 CREATE INDEX "comms_meta_connect_sessions_expires_at_idx" ON "comms_meta_connect_sessions"("expires_at");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "comms_endpoint_agent_access_endpoint_id_agent_id_key" ON "comms_endpoint_agent_access"("endpoint_id", "agent_id");
+
+-- CreateIndex
+CREATE INDEX "comms_endpoint_agent_access_organization_id_agent_id_idx" ON "comms_endpoint_agent_access"("organization_id", "agent_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "comms_endpoints_room_channel_id_key" ON "comms_endpoints"("room_channel_id");
 
 -- CreateIndex
@@ -140,6 +160,16 @@ ALTER TABLE "comms_meta_page_credentials" ADD CONSTRAINT "comms_meta_page_creden
 -- AddForeignKey
 ALTER TABLE "comms_meta_connect_sessions" ADD CONSTRAINT "comms_meta_connect_sessions_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- AddForeignKey
+ALTER TABLE "comms_endpoint_agent_access" ADD CONSTRAINT "comms_endpoint_agent_access_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "comms_endpoint_agent_access" ADD CONSTRAINT "comms_endpoint_agent_access_endpoint_id_fkey" FOREIGN KEY ("endpoint_id") REFERENCES "comms_endpoints"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey: the composite agent key carries the organisation, so an
+-- access row cannot name an agent from another tenant.
+ALTER TABLE "comms_endpoint_agent_access" ADD CONSTRAINT "comms_endpoint_agent_access_organization_id_agent_id_fkey" FOREIGN KEY ("organization_id", "agent_id") REFERENCES "agents"("organization_id", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+
 -- AddForeignKey: RESTRICT, as `mailbox_connection_id` is — an endpoint's
 -- credential store cannot vanish from under it.
 ALTER TABLE "comms_endpoints" ADD CONSTRAINT "comms_endpoints_meta_page_connection_id_fkey" FOREIGN KEY ("meta_page_connection_id") REFERENCES "comms_meta_page_connections"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -163,6 +193,12 @@ ALTER TABLE "user_alerts" ADD CONSTRAINT "user_alerts_comms_conversation_id_fkey
 CREATE UNIQUE INDEX "comms_endpoints_meta_single_owner"
   ON "comms_endpoints" ("provider", "external_account_id")
   WHERE "provider" IN ('facebook', 'instagram') AND "status" <> 'disconnected';
+
+-- At most one agent per channel is woken by customers (`draft` or `auto`).
+-- The access writer refuses a second one by name; this is the backstop.
+CREATE UNIQUE INDEX "comms_endpoint_agent_access_one_responder"
+  ON "comms_endpoint_agent_access" ("endpoint_id")
+  WHERE "mode" IN ('draft', 'auto');
 
 -- An endpoint points at one credential store: a mailbox or a Meta Page, never
 -- both.

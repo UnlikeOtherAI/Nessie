@@ -11044,7 +11044,8 @@ model CommsEndpoint {
   metaPageConnectionId String?            @map("meta_page_connection_id") @db.Uuid
   /// The channel's agent activity room, created when its first agent is chosen.
   /// Its agents are `event` triggers on `clients.customer_message` scoped to
-  /// this endpoint (docs/standards/internal-events.md); there is no access table.
+  /// this endpoint (docs/standards/internal-events.md); the access table they
+  /// replaced is dropped by `20260929150000_clients_agent_access_to_triggers`.
   roomChannelId       String?             @unique @map("room_channel_id") @db.Uuid
   /// Advanced by the one conditional update that claims a health transition,
   /// so a `clients_attention` alert is written once per transition.
