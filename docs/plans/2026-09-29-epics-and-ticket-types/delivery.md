@@ -43,6 +43,12 @@ Standing rules for every implementer:
 - `api/src/contracts/tasks-board.ts` — `typeId` on create and update
 - `packages/team-admin/src/project-task-records.ts` — `type` in
   `projectTaskInclude` and the mapper
+- every hand-built `TaskRecord` gains `type: null` in the same commit, so the
+  typecheck gate stays green. `grep -rn "parentTaskId: null"` finds them:
+  `admin/e2e/{task-dialog,overlay-layer,agent-triggers}/fixture.tsx`,
+  `admin/e2e/read-cache/fixtures.mjs`,
+  `admin/e2e/project-usability/rich-assignees.mjs`,
+  `admin/e2e/board-removal/run.mjs` and `api/test/tasks-move.test.ts`
 
 **Wave A1:**
 
@@ -115,6 +121,8 @@ verification in §7.4, and the PR.
 - `packages/schemas/src/ticket-triggers.ts` — `epic_ticket` and its sentence
 - `api/src/contracts/tasks-board.ts` — `parentTaskId`,
   `SearchTasksQuerySchema` filters
+- every stubbed board read gains `epics: []` in the same commit (the fixture
+  suites that answer `GET …/boards/:boardId/tasks`)
 
 **Wave B1:**
 

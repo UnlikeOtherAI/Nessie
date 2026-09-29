@@ -43,13 +43,18 @@ line for line on `task-labels.ts`:
   history.
 - `seedBoardTaskTypes(tx, board, from?)`. It writes the §3.4 seed, or copies
   `from`'s types (name, key, role, colour, icon, position). It is called by
-  every board creator:
-  - `createProjectForUser`, after the nested default-board create at
-    `project-structure.ts:409`;
-  - `seedDefaultBoard` (`board-structure.ts:70`);
-  - `createBoard` (`board-structure.ts:200`), where `copyColumnsFromBoardId`
-    now also copies that board's types, so a board made from another starts
-    with its vocabulary.
+  every board creator, **inside the transaction that creates the board**, so no
+  board is ever committed without its types:
+  - `createProjectForUser`. Its single nested `prisma.project.create`
+    (`project-structure.ts:402-423`) becomes a `$transaction` of that create
+    plus the seed.
+  - `seedDefaultBoard` (`board-structure.ts:70`), which already takes `tx`.
+  - `createBoard` (`board-structure.ts:200`), whose `board.create` joins the
+    seed in a `$transaction`. `copyColumnsFromBoardId` now also copies that
+    board's types, so a board made from another starts with its vocabulary.
+
+  Nested creates are not used for this: `TaskType`'s composite board relation
+  plus its own project relation is the shape `TaskLabel` never nests either.
 
   A test board built with a bare `prisma.board.create` has no types and needs
   none.
