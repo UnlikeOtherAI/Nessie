@@ -1,19 +1,22 @@
 import { realpath } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
 
-import { collectExecutorRuntimeFacts, verifyExecutorRuntime } from './runtime-integrity.js'
+import {
+  collectExecutorRuntimeFacts, type ExecutorNodeExecutableName, verifyExecutorRuntime,
+} from './runtime-integrity.js'
 import { type ExecutorServiceEnvironment } from './service-environment.js'
 
 declare const __NESSIE_EXECUTOR_APPLE_TEAM_ID__: string
 
 const RELEASE_TEAM = typeof __NESSIE_EXECUTOR_APPLE_TEAM_ID__ === 'string' ? __NESSIE_EXECUTOR_APPLE_TEAM_ID__ : ''
 const INSTALL_MESSAGE = 'Install the signed Homebrew CLI before enabling its service.'
+const RUNTIME_NODE: ExecutorNodeExecutableName = 'nessie-executor-runtime'
 
 /** Stable opt paths survive Homebrew upgrades; launchd executes Node directly. */
 export const macServiceRuntimePaths = (launcher: string) => {
   if (!isAbsolute(launcher) || !launcher.endsWith('/bin/nessie-executor')) throw new Error(INSTALL_MESSAGE)
   const runtime = join(dirname(dirname(launcher)), 'libexec/runtime')
-  return { node: join(runtime, 'node'), bundle: join(runtime, 'nessie-executor.cjs') }
+  return { node: join(runtime, RUNTIME_NODE), bundle: join(runtime, 'nessie-executor.cjs') }
 }
 
 export const verifyMacServiceInstallation = async (
@@ -30,7 +33,7 @@ export const verifyMacServiceInstallation = async (
   const installation = dirname(dirname(runtime))
   if (runningNode !== installedNode || runningBundle !== installedBundle
     || installedBundle !== join(runtime, 'nessie-executor.cjs')
-    || installedNode !== join(installation, 'libexec/runtime/node')
+    || installedNode !== join(installation, 'libexec/runtime', RUNTIME_NODE)
     || installedLauncher !== join(installation, 'bin/nessie-executor')) throw new Error(INSTALL_MESSAGE)
   const facts = await collectExecutorRuntimeFacts(runtime, { runningBundlePath: bundle })
   const verdict = verifyExecutorRuntime({ ...facts, platform: 'darwin' })

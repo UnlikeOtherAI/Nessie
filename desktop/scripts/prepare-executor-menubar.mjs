@@ -121,7 +121,7 @@ export const prepareNestedMenuBarApp = () => {
     'Contents/MacOS/Nessie Executor',
     'Contents/Resources/executor-runtime/manifest.json',
     'Contents/Resources/executor-runtime/nessie-executor.cjs',
-    'Contents/Resources/executor-runtime/node',
+    'Contents/Resources/executor-runtime/nessie-executor-runtime',
   ]) {
     if (!existsSync(resolve(staged, required))) {
       fail(`The staged menu bar app is missing ${required}.`)

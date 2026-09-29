@@ -108,13 +108,13 @@ rm -rf "${resources}"
 mkdir -p "$(dirname "${resources}")"
 cp -R "${runtime_directory}" "${resources}"
 
-for required in node nessie-executor.cjs manifest.json NODE_LICENSE; do
+for required in nessie-executor-runtime nessie-executor.cjs manifest.json NODE_LICENSE; do
   if [[ ! -f "${resources}/${required}" ]]; then
     echo "build-app.sh: the packaged runtime is missing ${required}." >&2
     exit 1
   fi
 done
-chmod 0755 "${resources}/node"
+chmod 0755 "${resources}/nessie-executor-runtime"
 
 # The bundle is left exactly as xcodebuild produced it: no code signature is
 # applied here, not even an ad-hoc one. `CODE_SIGNING_ALLOWED=NO` leaves the

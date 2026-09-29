@@ -7,7 +7,7 @@ final class PackagedRuntimeTests: XCTestCase {
     /// the bundle rather than guessed from this host's platform.
     func testResolvesThePreparedRuntimeLayout() throws {
         let runtime = try PackagedRuntime.locate(in: resources) { _ in true }.get()
-        XCTAssertEqual(runtime.nodeURL.lastPathComponent, "node")
+        XCTAssertEqual(runtime.nodeURL.lastPathComponent, "nessie-executor-runtime")
         XCTAssertEqual(runtime.bundleURL.lastPathComponent, "nessie-executor.cjs")
         XCTAssertEqual(runtime.root.lastPathComponent, "executor-runtime")
         XCTAssertTrue(runtime.root.path.hasSuffix("Contents/Resources/executor-runtime"))
@@ -17,7 +17,7 @@ final class PackagedRuntimeTests: XCTestCase {
     /// never fall back to a `node` on the person's PATH: the packaged Node is the
     /// runtime the release pinned and hashed.
     func testAMissingRuntimeIsARefusalWithARemedy() {
-        for exists in [{ (_: String) in false }, { (path: String) in path.hasSuffix("node") }] {
+        for exists in [{ (_: String) in false }, { (path: String) in path.hasSuffix("nessie-executor-runtime") }] {
             guard case let .failure(refusal) = PackagedRuntime.locate(in: resources, fileExists: exists) else {
                 return XCTFail("an incomplete runtime must be refused")
             }

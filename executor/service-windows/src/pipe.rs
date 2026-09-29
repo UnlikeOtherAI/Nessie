@@ -232,7 +232,7 @@ mod tests {
             root.to_path_buf(),
             VerifiedRuntime {
                 native_helper: root.join("nessie-executor-native.exe"),
-                node_executable: root.join("node.exe"),
+                node_executable: root.join("nessie-executor-runtime.exe"),
                 root: root.to_path_buf(),
             },
         ))
