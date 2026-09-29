@@ -144,14 +144,12 @@ const assess = async (
   )
   const ask = (reason: SocialCommentGateReason, extra: Partial<SocialCommentGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
-  if (!await automaticWithStanding(prisma, context, target) && target.channel.label === 'red-proof') {
-    return ask('role_needs_approval')
-  }
+  if (!await automaticWithStanding(prisma, context, target)) return ask('role_needs_approval')
   const { wake } = await socialCommentReachOf(prisma, { actorContext: run.actorContext, agentId: context.agent.id })
   if (!wake?.live || wake.endpointId !== target.channel.endpointId || wake.postId !== target.comment.externalPostId) {
     return ask('not_this_posts_wake')
   }
-  // RED PROOF: if (externalSources.length > 0) return ask('external_disclosure')
+  if (externalSources.length > 0) return ask('external_disclosure')
   if (input.toolName === SOCIAL_COMMENT_REPLY_TOOL_ID) {
     const now = (input.now ?? new Date()).getTime()
     const [lastHour, lastDay] = await Promise.all([
