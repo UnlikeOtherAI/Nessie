@@ -246,3 +246,15 @@ test("an agent's home DM is not listed until it is used", () => {
     [{ dmChannelId: 'dm-agent', id: 'agent-1', agentId: 'agent-1', label: 'Researcher' }],
   )
 })
+
+test("a starred agent's home DM resolves before it is used, so Starred can draw the agent", () => {
+  const home = channel({ id: 'dm-agent', label: 'CTO' })
+  const agents = [agent('agent-1', 'CTO', ['dm-agent'])]
+  const input = { agents, channels: [home], pinnedChannelIds: new Set<string>(), systemAgents: [] }
+
+  assert.deepEqual(
+    resolveAgentDms({ ...input, starredChannelIds: new Set(['dm-agent']) }),
+    [{ dmChannelId: 'dm-agent', id: 'agent-1', agentId: 'agent-1', label: 'CTO' }],
+  )
+  assert.deepEqual(resolveAgentDms({ ...input, starredChannelIds: new Set(['elsewhere']) }), [])
+})
