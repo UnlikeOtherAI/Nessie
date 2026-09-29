@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { AppDetailRecord, DeepCrmToolGroupsResponse } from '@nessie/schemas'
+import type { AppConnectionSummaryRecord, AppDetailRecord, DeepCrmToolGroupsResponse } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 import * as React from 'react'
@@ -13,7 +13,9 @@ import { MemoryRouter } from 'react-router-dom'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { AppCapabilityList } from '../src/components/features/apps/AppCapabilityList.js'
+import { AppAgentsWithAccess } from '../src/components/features/apps/AppAgentsWithAccess.js'
 import { AppManageTab } from '../src/components/features/apps/AppManageTab.js'
+import { appDetailStats } from '../src/components/features/apps/app-detail-view.js'
 import { deepCrmToolGroupsKeyPrefix } from '../src/facades/integrations/deep-crm-hooks.js'
 import { AuthSessionProvider } from '../src/providers/AuthSessionProvider.js'
 
@@ -156,4 +158,34 @@ test('Manage offers DeepCRM no review of new capabilities, and every other app o
     app: app({ slug: 'github', name: 'github', displayName: 'GitHub', managedByIntegration: false }),
   })).body)
   assert.ok(github.includes('Review new capabilities'))
+})
+
+/** The team's managed instance, as the API returns it for the DeepCRM app. */
+const teamInstance: AppConnectionSummaryRecord = {
+  canDisconnect: false,
+  canReconnect: false,
+  canRefreshCapabilities: false,
+  displayName: 'DeepCRM',
+  errorMessage: null,
+  id: '12121212-1212-4212-8212-121212121212',
+  lastConnectedAt: null,
+  scopeId: '33333333-3333-4333-8333-333333333333',
+  scopeType: 'team',
+  status: 'connected',
+}
+
+test('DeepCRM\'s Agents tab is its own list (with Choose tools), never an account\'s grant', () => {
+  const deepCrm = render(createElement(AppAgentsWithAccess, { app: app({ connections: [teamInstance] }) }))
+  assert.ok(deepCrm.querySelector('[data-testid="app-agent-access"]'), 'the app-wide list, where Choose tools lives')
+  assert.equal(deepCrm.querySelector('[data-testid="app-agents-with-access"]'), null)
+  const github = render(createElement(AppAgentsWithAccess, {
+    app: app({ slug: 'github', name: 'github', displayName: 'GitHub', managedByIntegration: false,
+      connections: [{ ...teamInstance, displayName: 'Ada Lovelace', scopeType: 'user' }] }),
+  }))
+  assert.ok(github.querySelector('[data-testid="app-agents-with-access"]'), 'an account keeps its own grant')
+})
+
+test('About counts no account for DeepCRM\'s managed team instance', () => {
+  assert.equal(appDetailStats(app({ connections: [teamInstance] })).some((stat) => stat.label === 'Accounts'), false)
+  assert.ok(appDetailStats(app({ slug: 'github', connections: [teamInstance] })).some((stat) => stat.label === 'Accounts'))
 })

@@ -182,7 +182,9 @@ export const appDetailStats = (app: AppDetailRecord): AppDetailStat[] => {
   if (app.promptCount !== null) {
     stats.push({ label: appText('detail.prompts'), value: String(app.promptCount) })
   }
-  if (app.connections.length > 0) {
+  // DeepCRM's one connection is the team's managed instance, not a person's
+  // account: there is no Accounts tab to count for.
+  if (app.connections.length > 0 && !appIsManagedDeepCrm(app)) {
     stats.push({ label: appText('detail.accountCount'), value: String(app.connections.length) })
   }
   return stats
