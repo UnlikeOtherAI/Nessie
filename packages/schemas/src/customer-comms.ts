@@ -55,6 +55,7 @@ export const commsReplyWindowNone = (): CommsReplyWindow => ({
 /** A conversation no agent answers. */
 export const commsAutomationOff = (): CommsAutomation => ({
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
+  triggerNotice: null, triggerHealthReason: null,
 })
 
 export const CommsEndpointSchema = z.object({
