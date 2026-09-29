@@ -76,7 +76,8 @@ const refusalFor = (entry: InternalEventDefinition): string =>
 /** Why `authorizeToolExecution` refuses a tool on an untrusted event's wake, or null. */
 export const internalEventRunRefusal = (toolName: string, actorContext: ActorLike): string | null => {
   const entry = internalEventEntryOfRun(actorContext)
-  return entry?.trust === 'untrusted' && !internalEventRunHolds(entry, toolName) ? refusalFor(entry) : null
+  // RED PROOF (temporary, reverted by the next commit): the refusal by name is neutralised.
+  return entry && toolName && false ? refusalFor(entry) : null
 }
 
 /** Whether a run is confined: an untrusted event's wake. */
