@@ -86,7 +86,8 @@
     "reminder": "Připomenutí",
     "scheduler": "Plán",
     "session": "Aktualizace programovací relace",
-    "webhook": "Volání webhooku"
+    "webhook": "Volání webhooku",
+    "internal_event": "Interní událost"
   },
   "run": {
     "cancelled": {

@@ -8,6 +8,7 @@ import {
   DocumentTriggerLabelsSchema,
   DocumentTriggerQuietSecondsSchema,
 } from './document-triggers.js'
+import { InternalEventTriggerConfigSchema, internalEventConfigArm, internalEvents } from './internal-events.js'
 import type { AgentTriggerType } from './lifecycle.js'
 import { describeObjectFields } from './schema-prose.js'
 import { TicketAssignOnPickupSchema, TicketChangedStoredConfigSchema } from './ticket-triggers.js'
@@ -84,6 +85,29 @@ export const EventTriggerConfigSchema = z
   })
   .passthrough()
   .describe('Runs when one of the named platform events happens.')
+
+/** The open (legacy) shape: arbitrary names and a flat filter, unchanged, and tried after the catalogue. */
+export const OpenEventTriggerConfigSchema = EventTriggerConfigSchema
+
+/**
+ * An `event` trigger's config: a catalogue event with the settings that event
+ * takes (docs/standards/internal-events.md), else the open shape. The server
+ * tells them apart by `event` (`isInternalEventTriggerConfig`); a catalogue
+ * arm is strict, so the open arm's passthrough never admits its unknown keys.
+ */
+export const AnyEventTriggerConfigSchema = z
+  .union([InternalEventTriggerConfigSchema, OpenEventTriggerConfigSchema])
+  .describe(
+    'Runs when a named internal event happens (a catalogue event, with its own settings), or on one of the '
+    + 'open platform events.',
+  )
+
+/** Why the target channel of an `event` trigger is constrained, said once. */
+export const INTERNAL_EVENT_TARGET_CHANNEL_RULE =
+  'For an open event, the channel the run posts in. For a catalogue event that works in a project channel, a live, '
+  + 'ordinary, public channel of the project that the agent is bound to, because everyone who can read the channel '
+  + 'can open the threads the event opens there; leave it out for an event that opens its threads in a channel of '
+  + 'its own.'
 
 // ─── ticket_changed ─────────────────────────────────────────────────────────
 
@@ -319,7 +343,11 @@ export const AgentTriggerConfigInputSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('scheduled'), config: ScheduledTriggerConfigSchema }),
   z.object({ type: z.literal('interval'), config: IntervalTriggerConfigSchema }),
   z.object({ type: z.literal('webhook'), config: WebhookTriggerConfigSchema }),
-  z.object({ type: z.literal('event'), config: EventTriggerConfigSchema }),
+  z.object({
+    type: z.literal('event'),
+    targetChannelId: uuid.optional().describe(INTERNAL_EVENT_TARGET_CHANNEL_RULE),
+    config: AnyEventTriggerConfigSchema,
+  }),
   z.object({
     type: z.literal('ticket_changed'),
     targetChannelId: uuid.describe(TICKET_TRIGGER_TARGET_CHANNEL_RULE),
@@ -346,19 +374,37 @@ const armFor = (type: UnionType): z.AnyZodObject =>
   AgentTriggerConfigInputSchema.optionsMap.get(type) as z.AnyZodObject
 
 /**
+ * An `event` config's forms: the open shape, then each catalogue event as
+ * `event = "<name>"` with its own fields beneath it — the catalogue as this
+ * process holds it, so a registered fixture reads as a shipped entry does.
+ */
+const describeEventConfigForms = (depth: number): string[] => {
+  const pad = '  '.repeat(depth)
+  return [
+    `${pad}- open events — ${OpenEventTriggerConfigSchema.description ?? ''}`.trimEnd(),
+    ...describeObjectFields(OpenEventTriggerConfigSchema, depth + 1),
+    ...internalEvents().flatMap((entry) => [
+      `${pad}- event = "${entry.name}" — ${entry.description}`,
+      ...describeObjectFields(internalEventConfigArm(entry).omit({ event: true }), depth + 1),
+    ]),
+  ]
+}
+
+/**
  * One trigger type's arm as bullets: what it does (its config's description),
  * then every other field the arm takes, then the config's own fields nested
- * under `config`.
+ * under `config` — or, for a config that is a union of forms, each form.
  */
 export const describeAgentTriggerType = (type: UnionType, depth = 0): string[] => {
   const arm = armFor(type)
-  const config = arm.shape.config as z.AnyZodObject
+  const config = arm.shape.config as z.ZodTypeAny
   const pad = '  '.repeat(depth)
   return [
     `${pad}- ${type} — ${config.description ?? ''}`.trimEnd(),
     ...describeObjectFields(arm.omit({ config: true, type: true }), depth + 1),
-    `${pad}  - config: object`,
-    ...describeObjectFields(config, depth + 2),
+    ...config instanceof z.ZodUnion
+      ? [`${pad}  - config: one of`, ...describeEventConfigForms(depth + 2)]
+      : [`${pad}  - config: object`, ...describeObjectFields(config as z.AnyZodObject, depth + 2)],
   ]
 }
 

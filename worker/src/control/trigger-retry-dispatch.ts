@@ -1,5 +1,5 @@
 import { type PrismaClient } from '@prisma/client'
-import { type AgentTriggerType } from '@nessie/schemas'
+import { INTERNAL_EVENT_DELIVERY_SOURCE, type AgentTriggerType } from '@nessie/schemas'
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { queueTriggerRun } from './trigger-run.js'
@@ -22,6 +22,14 @@ export const reattemptTriggerDelivery = async (
     type: AgentTriggerType
   },
 ): Promise<void> => {
+  // An internal event's delivery is written in its source's transaction and
+  // never left failed: a fire that throws rolls back with the fact, and the
+  // source's own retry fires it again (docs/standards/internal-events.md). So
+  // a failed one is never re-attempted here — this is a guard, not a path.
+  if (input.source === INTERNAL_EVENT_DELIVERY_SOURCE) {
+    await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
+    return
+  }
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     include: {

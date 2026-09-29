@@ -33,6 +33,8 @@ import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { agentsForTriggerType } from './trigger-holders'
 import { groupDocumentRefusals } from './document-trigger-form'
 import { EventTriggerFields } from './EventTriggerFields'
+import { chosenInternalEvent, groupInternalEventRefusals, internalEventChannelRule } from './internal-event-form'
+import { internalEventSubject } from './internal-event-presentation'
 import { IntervalTriggerFields } from './IntervalTriggerFields'
 import { TicketTriggerFields } from './TicketTriggerFields'
 import { groupTicketRefusals } from './ticket-trigger-form'
@@ -147,6 +149,12 @@ export const TriggerEditorDialog = ({
 
   const isTicketTrigger = form.triggerType === 'ticket_changed'
   const isDocumentTrigger = form.triggerType === 'document_changed'
+  // The catalogue is an ordinary agent's (`EventTriggerFields`); where its
+  // chosen event opens threads decides the channel field.
+  const catalogueOffered = form.triggerType === 'event' && form.targetKind === 'agent'
+    && selectedAgent?.agentKind !== 'personal_assistant'
+  const catalogueEvent = catalogueOffered ? chosenInternalEvent(form.internalEvent) : null
+  const eventChannel = catalogueOffered ? internalEventChannelRule(form.internalEvent) : null
   // Editing a ticket trigger whose machine access is live: a change to what it
   // pinned pauses that access, so the editor says so before Save, not after.
   const ticketEdit = mode === 'edit' && trigger?.type === 'ticket_changed' ? trigger : undefined
@@ -154,10 +162,12 @@ export const TriggerEditorDialog = ({
   const accessAuthor = machineAccess.data?.author?.name ?? t('machineAccess.ownerFallback')
   const pausesMachineAccess = ticketEdit !== undefined && machineAccess.data?.state === 'live'
     && ticketEditPausesMachineAccess(ticketEdit, form)
-  const worksInProject = isTicketTrigger || isDocumentTrigger
+  const worksInProject = isTicketTrigger || isDocumentTrigger || eventChannel === 'public_project_channel'
   const agentChannels = useMemo(
-    () => triggerTargetChannels(channels, selectedAgent, form.triggerType),
-    [channels, form.triggerType, selectedAgent],
+    () => triggerTargetChannels(channels, selectedAgent, form.triggerType, {
+      projectWork: eventChannel === 'public_project_channel',
+    }),
+    [channels, eventChannel, form.triggerType, selectedAgent],
   )
   const targetChannel = channels.find((candidate) => candidate.id === form.targetChannelId)
 
@@ -255,7 +265,8 @@ export const TriggerEditorDialog = ({
     setFormError(null)
     setFieldErrors({})
 
-    const result = buildSubmitPayload(form, mode, trigger)
+    // A workflow's or the Personal Assistant's event trigger is always an open one.
+    const result = buildSubmitPayload(catalogueOffered ? form : { ...form, internalEvent: undefined }, mode, trigger)
     if ('error' in result) {
       if (result.field) setFieldErrors({ [result.field]: result.error })
       else setFormError(result.error)
@@ -272,7 +283,7 @@ export const TriggerEditorDialog = ({
           enabled: payload.enabled,
           config: payload.config,
           nextRunAt: payload.nextRunAt ?? undefined,
-          ...(trigger.agentId && form.targetChannelId
+          ...(trigger.agentId && form.targetChannelId && eventChannel !== 'event_owned'
             ? { targetChannelId: form.targetChannelId }
             : {}),
         })
@@ -286,7 +297,9 @@ export const TriggerEditorDialog = ({
           setFormError(t('errors.chooseAgent'))
           return
         }
-        if (!form.targetChannelId) {
+        // An event that opens its threads in a channel of its own is posted without one.
+        const ownChannel = eventChannel === 'event_owned'
+        if (!form.targetChannelId && !ownChannel) {
           setFormError(t('errors.chooseChannel'))
           return
         }
@@ -299,7 +312,7 @@ export const TriggerEditorDialog = ({
           enabled: payload.enabled,
           config: payload.config,
           nextRunAt: payload.nextRunAt,
-          targetChannelId: form.targetChannelId,
+          ...(ownChannel ? {} : { targetChannelId: form.targetChannelId }),
         })
         onSaved(created)
         closeSaved()
@@ -325,7 +338,11 @@ export const TriggerEditorDialog = ({
     } catch (error) {
       if (error instanceof ApiClientError && error.code === 'TRIGGER_CONFIG_REFUSED') {
         // Field by field, where the person has to change it.
-        const refused = isDocumentTrigger ? groupDocumentRefusals(error.details) : groupTicketRefusals(error.details)
+        const refused = isDocumentTrigger
+          ? groupDocumentRefusals(error.details)
+          : catalogueEvent
+            ? groupInternalEventRefusals(error.details, catalogueEvent.name)
+            : groupTicketRefusals(error.details)
         setFieldErrors(refused.fields)
         setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
         return
@@ -376,10 +393,12 @@ export const TriggerEditorDialog = ({
               ? {
                   channelEmptyLabel: t('meta.addAgentToPublicChannel'),
                   channelError: fieldErrors.targetChannelId,
-                  channelHint: isDocumentTrigger
-                    ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
+                  channelHint: catalogueEvent
+                    ? t('meta.internalEventChannelHint', { subject: internalEventSubject(catalogueEvent) })
+                    : isDocumentTrigger ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
               : {})}
+            hideChannel={eventChannel === 'event_owned'}
             agents={eligibleAgents}
             currentTriggerLabel={currentTriggerLabel}
             form={form}
@@ -413,7 +432,14 @@ export const TriggerEditorDialog = ({
           ) : null}
 
           {form.triggerType === 'event' ? (
-            <EventTriggerFields form={form} setForm={setForm} />
+            <EventTriggerFields
+              agentId={form.agentId}
+              catalogue={catalogueOffered}
+              errors={fieldErrors}
+              eventLocked={mode === 'edit'}
+              form={form}
+              setForm={setForm}
+            />
           ) : null}
 
           {isTicketTrigger ? (

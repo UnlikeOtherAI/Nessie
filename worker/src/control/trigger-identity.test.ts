@@ -111,3 +111,18 @@ test('a Personal Assistant trigger of any type fires as its author', () => {
     assert.equal(origin.teamId, TEAM, triggerType)
   }
 })
+
+// An internal event's trigger records whose standing its recheck asks as
+// `installedByUserId` (docs/standards/internal-events.md). That is a person to
+// re-check, never a person to act as: its wake runs as the agent, so neither
+// key reconstructs anybody.
+test('an internal event trigger\'s installer grants its fires nothing', () => {
+  const origin = resolveTriggerExecutionOrigin({
+    agent,
+    channelOrganizationId: ORG,
+    config: { authorUserId: USER, event: 'finance.research_requested', installedByUserId: USER },
+    triggerType: 'event',
+  })
+  assert.equal(origin.userId, null)
+  assert.equal(origin.uoaIdentity, undefined)
+})

@@ -123,7 +123,10 @@
     "launchOriginInvalid": "Falta la identidad de inicio guardada para esta programación o es incoherente, así que se ha detenido.",
     "documentTriggerAccessLost": "El agente ya no puede leer un documento vigilado o su espacio, o el espacio se ha vuelto más restringido que el canal del activador. Restablece el acceso, amplía el espacio o elige otro y reanuda el activador.",
     "documentTriggerConfigInvalid": "La configuración de este activador de documentos ya no es válida, así que no detecta cambios y se ha detenido. Edítalo, vuelve a elegir su espacio y reanúdalo.",
-    "stopped": "Esta programación se ha detenido."
+    "stopped": "Esta programación se ha detenido.",
+    "internalEventAuthorityLost": "La persona que lo configuró ya no gestiona lo que escucha. Vuelve a elegir el agente para reactivarlo.",
+    "internalEventScopeGone": "Lo que escuchaba se desconectó o se eliminó.",
+    "internalEventConfigInvalid": "La configuración de este disparador ya no es válida; edítalo y guárdalo de nuevo."
   },
   "runState": {
     "running": "En curso",
@@ -165,7 +168,19 @@
     "recentDeliveries": "Entregas recientes",
     "noDeliveries": "Todavía no hay entregas.",
     "payload": "Contenido",
-    "webhookDescription": "Otro servicio inicia este activador enviando una solicitud POST a esta dirección con la clave como token bearer."
+    "webhookDescription": "Otro servicio inicia este activador enviando una solicitud POST a esta dirección con la clave como token bearer.",
+    "event": "Evento",
+    "eventDoes": "Qué hace",
+    "listensTo": "Escucha",
+    "wholeOrganisation": "Toda la organización",
+    "threads": "Hilos",
+    "subjectThreads": "Un hilo por cada {{subject}}",
+    "fixedThread": "El hilo propio del canal",
+    "received": "Qué recibe",
+    "untrusted": "Trata lo que recibe como información, nunca como instrucciones",
+    "mode": "Modo",
+    "wakeLimit": "Límite de activaciones",
+    "wakeLimitValue": "Como máximo {{perHour}} activaciones por hora y {{perDay}} por día por asunto ({{subject}})"
   },
   "delivery": {
     "manual": "manual",
@@ -193,7 +208,12 @@
       "cancelled": "cancelada",
       "blocked": "bloqueada"
     },
-    "technicalDetails": "Detalles técnicos"
+    "technicalDetails": "Detalles técnicos",
+    "started": "Despertó al agente en su hilo.",
+    "pended": "Despertó al agente en su hilo; se ejecuta después de la ejecución que ya trabaja allí.",
+    "folded": "Añadido a una activación que ya esperaba.",
+    "wakeLimit": "Despertado demasiadas veces para este asunto ({{subject}}); la próxima activación tras el límite cubre lo que llegó mientras tanto.",
+    "subject": "asunto"
   },
   "fields": {
     "scheduleMode": "Modo de programación",
@@ -235,7 +255,16 @@
     "customTiming": "(un horario personalizado, definido en Avanzado)",
     "eventIntro": "Se inicia cuando ocurre algo en Nessie, como un cambio de estado de una tarea o la finalización de un flujo de trabajo.",
     "onePerLine": "Uno por línea.",
-    "eventFilterHelp": "Opcional: solo inicia con eventos cuyos campos coincidan."
+    "eventFilterHelp": "Opcional: solo inicia con eventos cuyos campos coincidan.",
+    "internalEvent": "Qué ocurre",
+    "internalEventOpen": "Otro evento (avanzado)",
+    "internalEventNoForm": "Este evento todavía no se puede configurar aquí.",
+    "mode": "Modo",
+    "modeSuggest": "Proponer respuestas para aprobar",
+    "modeAutomatic": "Responder automáticamente",
+    "channel": "Canal",
+    "instructions": "Instrucciones",
+    "instructionsHelp": "Se muestran al agente en cada activación."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -252,7 +281,8 @@
     "noWorkflows": "No hay flujos de trabajo instalados",
     "addAgentToPublicChannel": "Añade primero este agente a un canal público del proyecto",
     "documentChannelHint": "Solo se muestran canales públicos del proyecto: el agente revisa cada cambio en un hilo aquí, así que toda persona que pueda leer el canal también debe poder leer los documentos que vigila.",
-    "ticketChannelHint": "Solo se muestran canales públicos del proyecto: cada tarea tiene aquí su propio hilo de trabajo y toda persona que pueda leer una tarea también debe poder abrirla."
+    "ticketChannelHint": "Solo se muestran canales públicos del proyecto: cada tarea tiene aquí su propio hilo de trabajo y toda persona que pueda leer una tarea también debe poder abrirla.",
+    "internalEventChannelHint": "Solo se muestran los canales de proyecto públicos: el agente abre aquí un hilo por cada {{subject}}, y cualquiera que pueda leer el canal puede abrirlo."
   },
   "errors": {
     "nameRequired": "El nombre del activador es obligatorio.",
@@ -874,5 +904,8 @@
       "batchJobs": "Trabajos por lotes",
       "workflows": "Flujos de trabajo"
     }
+  },
+  "refusals": {
+    "notFireable": "Este disparador se ejecuta cuando ocurre su evento; no se puede lanzar a mano."
   }
 }

@@ -123,7 +123,10 @@
     "launchOriginInvalid": "Die gespeicherte Startidentität dieses Zeitplans fehlt oder ist widersprüchlich. Der Zeitplan wurde angehalten.",
     "documentTriggerAccessLost": "Der Agent kann ein überwachtes Dokument oder dessen Bereich nicht mehr lesen, oder der Bereich ist enger als der Kanal des Auslösers. Stelle den Zugriff wieder her, erweitere den Bereich oder wähle einen anderen und setze den Auslöser fort.",
     "documentTriggerConfigInvalid": "Die Konfiguration dieses Dokumentauslösers ist nicht mehr gültig. Er erkennt keine Änderungen und wurde angehalten. Bearbeite ihn, wähle den Bereich erneut und setze ihn fort.",
-    "stopped": "Dieser Zeitplan wurde angehalten."
+    "stopped": "Dieser Zeitplan wurde angehalten.",
+    "internalEventAuthorityLost": "Die Person, die dies eingerichtet hat, verwaltet nicht mehr, worauf es hört. Wählen Sie den Agenten erneut, um es wieder einzuschalten.",
+    "internalEventScopeGone": "Worauf dies hörte, wurde getrennt oder entfernt.",
+    "internalEventConfigInvalid": "Die Einstellungen dieses Triggers sind nicht mehr gültig; bearbeiten Sie ihn und speichern Sie ihn erneut."
   },
   "runState": {
     "running": "Läuft",
@@ -165,7 +168,19 @@
     "recentDeliveries": "Letzte Zustellungen",
     "noDeliveries": "Noch keine Zustellungen.",
     "payload": "Nutzdaten",
-    "webhookDescription": "Ein anderer Dienst startet diesen Trigger mit einer POST-Anfrage an diese Adresse und dem Schlüssel als Bearer-Token."
+    "webhookDescription": "Ein anderer Dienst startet diesen Trigger mit einer POST-Anfrage an diese Adresse und dem Schlüssel als Bearer-Token.",
+    "event": "Ereignis",
+    "eventDoes": "Was es tut",
+    "listensTo": "Hört auf",
+    "wholeOrganisation": "Die ganze Organisation",
+    "threads": "Threads",
+    "subjectThreads": "Ein Thread pro {{subject}}",
+    "fixedThread": "Der eigene Thread des Kanals",
+    "received": "Was es empfängt",
+    "untrusted": "Behandelt Empfangenes als Information, nie als Anweisung",
+    "mode": "Modus",
+    "wakeLimit": "Weckgrenze",
+    "wakeLimitValue": "Höchstens {{perHour}}-mal pro Stunde und {{perDay}}-mal pro Tag geweckt, je Thema ({{subject}})"
   },
   "delivery": {
     "manual": "manuell",
@@ -193,7 +208,12 @@
       "cancelled": "abgebrochen",
       "blocked": "blockiert"
     },
-    "technicalDetails": "Technische Details"
+    "technicalDetails": "Technische Details",
+    "started": "Hat den Agenten in seinem Thread geweckt.",
+    "pended": "Hat den Agenten in seinem Thread geweckt; er läuft nach dem Lauf, der dort bereits arbeitet.",
+    "folded": "Zu einem bereits wartenden Wecken hinzugefügt.",
+    "wakeLimit": "Für dieses Thema ({{subject}}) zu oft geweckt; das nächste Wecken nach Ablauf des Limits umfasst, was inzwischen eingegangen ist.",
+    "subject": "Thema"
   },
   "fields": {
     "scheduleMode": "Zeitplanmodus",
@@ -235,7 +255,16 @@
     "customTiming": "(benutzerdefinierter Zeitpunkt unter Erweitert)",
     "eventIntro": "Startet bei einem Ereignis in Nessie, etwa einer Statusänderung oder dem Abschluss eines Workflows.",
     "onePerLine": "Eine pro Zeile.",
-    "eventFilterHelp": "Optional: Nur Ereignisse mit passenden Feldern starten diesen Trigger."
+    "eventFilterHelp": "Optional: Nur Ereignisse mit passenden Feldern starten diesen Trigger.",
+    "internalEvent": "Was passiert",
+    "internalEventOpen": "Ein anderes Ereignis (erweitert)",
+    "internalEventNoForm": "Dieses Ereignis kann hier noch nicht eingerichtet werden.",
+    "mode": "Modus",
+    "modeSuggest": "Antworten zur Freigabe vorschlagen",
+    "modeAutomatic": "Automatisch antworten",
+    "channel": "Kanal",
+    "instructions": "Anweisungen",
+    "instructionsHelp": "Wird dem Agenten bei jedem Wecken angezeigt."
   },
   "meta": {
     "bindAgentChannel": "Binde diesen Agenten zuerst an einen Kanal",
@@ -252,7 +281,8 @@
     "noWorkflows": "Keine Workflow-Installationen verfügbar",
     "addAgentToPublicChannel": "Füge diesen Agenten zuerst einem öffentlichen Projektkanal hinzu",
     "documentChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Der Agent prüft jede Änderung hier in einem Thread. Deshalb müssen alle, die den Kanal lesen können, auch die überwachten Dokumente lesen können.",
-    "ticketChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Jedes Ticket erhält hier einen eigenen Arbeitsthread, und alle, die ein Ticket lesen können, müssen es auch öffnen können."
+    "ticketChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Jedes Ticket erhält hier einen eigenen Arbeitsthread, und alle, die ein Ticket lesen können, müssen es auch öffnen können.",
+    "internalEventChannelHint": "Nur öffentliche Projektkanäle werden angezeigt: Der Agent öffnet hier für jede(n) {{subject}} einen Thread, und alle, die den Kanal lesen können, können ihn öffnen."
   },
   "errors": {
     "nameRequired": "Der Name des Auslösers ist erforderlich.",
@@ -874,5 +904,8 @@
       "batchJobs": "Stapelaufträge",
       "workflows": "Arbeitsabläufe"
     }
+  },
+  "refusals": {
+    "notFireable": "Dieser Trigger läuft, wenn sein Ereignis eintritt; er kann nicht von Hand ausgelöst werden."
   }
 }

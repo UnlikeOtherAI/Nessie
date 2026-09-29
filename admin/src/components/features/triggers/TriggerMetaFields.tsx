@@ -40,6 +40,8 @@ type TriggerMetaFieldsProps = {
   channelHint?: string
   channelError?: string
   channelEmptyLabel?: string
+  /** An internal event that opens its threads in a channel of its own: there is no channel to choose. */
+  hideChannel?: boolean
   agents: AgentRecord[]
   currentTriggerLabel: string
   form: TriggerFormState
@@ -76,6 +78,7 @@ export const TriggerMetaFields = ({
   channelEmptyLabel,
   channelError,
   channelHint,
+  hideChannel = false,
   agents,
   currentTriggerLabel,
   form,
@@ -210,7 +213,7 @@ export const TriggerMetaFields = ({
       </div>
     ) : null}
 
-    {agentTarget ? (
+    {agentTarget && !hideChannel ? (
       <div className="grid content-start gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-channel">
           {t('meta.channel')}
