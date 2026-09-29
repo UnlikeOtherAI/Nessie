@@ -200,7 +200,7 @@
   "deleteDocumentBody": "Ses versions et commentaires seront supprimés.",
   "openAgentAction": "Ouvrir",
   "openAgentTitle": "Ouvrir l’agent auquel appartiennent ces documents",
-  "knowledgeRoot": "Connaissances",
+  "knowledgeRoot": "Docs",
   "deleteItemTitle": "Supprimer « {{title}} » ?",
   "shareViewDescription": "Lire et télécharger",
   "shareEditDescription": "Modifier également son contenu",
