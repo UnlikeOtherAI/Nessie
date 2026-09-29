@@ -129,9 +129,9 @@ export const resolveWithheldRunToolIds = (input: {
   internalEvent?: InternalEventDefinition | null
   /**
    * Whether the run reaches a channel's public comments — its own in a
-   * comment's wake, or one its person manages (`runHasSocialReach`). Absent
-   * is no reach: the three comment tools are withheld and never enter the
-   * catalog.
+   * comment's wake, or one its person manages (`runHasSocialReach`), which
+   * run setup always asks. `false` withholds the three comment tools, so they
+   * never enter the catalog; every call re-resolves the reach all the same.
    */
   socialReach?: boolean
 }): ReadonlySet<string> => new Set([
@@ -144,6 +144,6 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),
-  ...(input.socialReach ? [] : SOCIAL_TOOL_IDS),
+  ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
 ])
 

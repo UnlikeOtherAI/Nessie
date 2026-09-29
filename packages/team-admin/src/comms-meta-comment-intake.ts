@@ -179,7 +179,9 @@ const applyChange = async (
         where: { ...where, removedAt: null }, data: { text: '', removedAt: at },
       })).count
     case 'hide':
-      return (await tx.commsMetaComment.updateMany({ where: { ...where, hiddenAt: null }, data: { hiddenAt: at } })).count
+      return (await tx.commsMetaComment.updateMany({
+        where: { ...where, hiddenAt: null }, data: { hiddenAt: at },
+      })).count
     case 'unhide':
       return (await tx.commsMetaComment.updateMany({
         where: { ...where, hiddenAt: { not: null } }, data: { hiddenAt: null },
