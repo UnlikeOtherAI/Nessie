@@ -499,7 +499,9 @@ export const DocumentsFinder = ({
   // List view is a split affordance: on `single` a column *is* one folder.
   const listView = view === 'list' && !single && !virtualColumnKey && !agentsDirectoryOpen && levels.length > 0
 
-  // The toolbar spans the window; below `split` the column carries it.
+  // The toolbar spans the window in Columns and List, and the reading pane in
+  // Tree, whose menu column runs the full height beside it. Below `split` the
+  // column carries it.
   const toolbar = single ? null : (
     <ScreenHeader
       actions={actions}
@@ -515,22 +517,22 @@ export const DocumentsFinder = ({
   // read leaves no column to report it — the screen would simply be blank.
   // Say so where the columns would have been, with the Retry beside it.
   const scopeReadFailed = !orgScope && knowledge.spacesLoadFailed
+  const treeView = !scopeReadFailed && view === 'tree' && !single
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
-      {toolbar}
+      {treeView ? null : toolbar}
       <div className="flex min-h-0 flex-1">
         {scopeReadFailed ? (
           <FinderScopeReadState query={pagesQuery} />
-        ) : view === 'tree' && !single ? (
+        ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
             createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
             onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
             onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} pagePath={pagePath} pagesQuery={pagesQuery}
-            root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn}
-            selectedSpaceId={selectedSpaceId}
-            documentPane={documentPane}
+            root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
+            documentPane={documentPane} footer={statusBar} header={toolbar}
             onOpenAgent={openAgentHome}
             virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
@@ -573,7 +575,7 @@ export const DocumentsFinder = ({
           </div>
         )}
       </div>
-      {statusBar}
+      {treeView ? null : statusBar}
       {documentPane && view !== 'tree' ? (
         <div className="absolute inset-0 z-[var(--layer-stack)] bg-[color:var(--main)]">{documentPane}</div>
       ) : null}
