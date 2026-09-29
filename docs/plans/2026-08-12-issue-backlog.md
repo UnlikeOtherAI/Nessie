@@ -209,7 +209,10 @@ sharing one surface (the starred-row builder in `admin/src/layouts/admin-shell/`
   its conversations: a private agent's home DM is stored in its team's project,
   so Starred folded it under that project as a plain channel row. A starred DM
   is now its own entry, drawn by the row Direct messages draws for it
-  (`directMessageRow` in `channels-menu/rows.tsx`).
+  (`directMessageRow` in `channels-menu/rows.tsx`). The same check found that
+  a *private* agent could not be starred from its title at all: its home DM
+  reported the agent's id as the person on the other side, so the star asked
+  for a user favourite and got a 404 (`resolveDmUserId`, fixed alongside).
 - **6c — Two rows highlighted at once.** Opening the agent DM marks both the
   Starred `# Smith` row and the Direct-messages `Smith` row active. Active state
   is computed per-section against different identities (channel id vs agent/dm
