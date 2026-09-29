@@ -22,3 +22,22 @@ test('integration.run.updated carries the product and run id only', () => {
   assert.equal(WsEventSchema.safeParse(event({ productSlug: 'deep-water', runId: 'rs_abc' })).success, false)
   assert.equal(WsEventSchema.safeParse(event({ productSlug: 'Deep Water', runId })).success, false)
 })
+
+/**
+ * `integration.product.updated` (DeepCRM tool-sync.md step 7) rides the
+ * organisation lane, so it carries the product and the team id and nothing
+ * else: which tools changed is read back through the entitled reads.
+ */
+test('integration.product.updated carries the product and team id only', () => {
+  const productEvent = (data: unknown) => ({
+    type: 'event', event: 'integration.product.updated', data, ts: new Date().toISOString(),
+  })
+  assert.equal(WsEventNameSchema.safeParse('integration.product.updated').success, true)
+  const teamId = randomUUID()
+  const parsed = WsEventSchema.parse(productEvent({ productSlug: 'deep-crm', teamId }))
+  assert.deepEqual(parsed.data, { productSlug: 'deep-crm', teamId })
+
+  assert.equal(WsEventSchema.safeParse(productEvent({ productSlug: 'deep-crm', teamId, added: ['crm_unmerge'] })).success, false)
+  assert.equal(WsEventSchema.safeParse(productEvent({ productSlug: 'deep-crm', teamId: 'team-a' })).success, false)
+  assert.equal(WsEventSchema.safeParse(productEvent({ productSlug: 'deep-crm' })).success, false)
+})
