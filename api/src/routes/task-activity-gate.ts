@@ -1,6 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  isTaskHierarchyErrorCode,
+  TASK_HIERARCHY_ERROR_CODES,
+  taskHierarchyRefusalSentence,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
 import type { TaskActor } from '@nessie/team-admin'
 
 import { sendApiError } from '../lib/api.js'
@@ -56,6 +61,12 @@ const MESSAGES: Record<string, [number, string]> = {
   LABEL_NOT_ON_BOARD: [400, 'That label is not on this ticket\'s board.'],
   LABEL_NOT_IN_TASK_SOURCE: [400, 'That label belongs to a different source than this ticket'],
   TYPE_NOT_ON_BOARD: [400, 'That type is not one of this ticket\'s board\'s types.'],
+  // The epic rules (docs/standards/ticket-types-and-epics.md); `field` names the
+  // body key, so the dialog puts the sentence beside it.
+  ...Object.fromEntries(TASK_HIERARCHY_ERROR_CODES.map((code): [string, [number, string]] => [
+    code,
+    [code === 'EPIC_HAS_CHILDREN' ? 409 : 400, taskHierarchyRefusalSentence({ error: code })],
+  ])),
   SOURCE_READ_ONLY: [409, 'That source is read only.'],
   SOURCE_REJECTED: [409, 'The provider refused that change.'],
   ASSIGNEE_NOT_LINKED: [409, 'That assignee is not linked to a provider account.'],
@@ -69,14 +80,25 @@ const MESSAGES: Record<string, [number, string]> = {
  */
 export const sendTaskActivityError = (
   reply: FastifyReply,
-  result: { error: string; detail?: string; labelId?: string; typeId?: string },
+  result: { error: string; detail?: string; labelId?: string; typeId?: string; field?: string; count?: number },
 ): boolean => {
   const known = MESSAGES[result.error]
   if (!known) return false
-  const field = result.error.startsWith('LABEL_')
+  const field = result.field ?? (result.error.startsWith('LABEL_')
     ? 'labelIds'
-    : result.error.startsWith('TYPE_') ? 'typeId' : undefined
-  const details = result.labelId ? { labelId: result.labelId } : result.typeId ? { typeId: result.typeId } : undefined
-  sendApiError(reply, known[0], result.error, result.detail ?? known[1], field, details)
+    : result.error.startsWith('TYPE_') ? 'typeId' : undefined)
+  // A hierarchy refusal names its field in `details` too: the client reads
+  // details, and words the refusal beside that field in its own language.
+  const details = result.labelId
+    ? { labelId: result.labelId }
+    : result.typeId
+      ? { typeId: result.typeId }
+      : isTaskHierarchyErrorCode(result.error)
+        ? { field, ...(result.count === undefined ? {} : { count: result.count }) }
+        : undefined
+  const message = result.error === 'EPIC_HAS_CHILDREN' && result.count !== undefined
+    ? taskHierarchyRefusalSentence({ error: 'EPIC_HAS_CHILDREN', count: result.count }, { moving: field === 'columnId' })
+    : known[1]
+  sendApiError(reply, known[0], result.error, result.detail ?? message, field, details)
   return true
 }

@@ -6068,6 +6068,10 @@ model Task {
   @@index([assigneeAgentId, status])
   @@index([ownerUserId, status])
   @@index([runId])
+  // An epic's tickets, and the SetNull cascade's scan. The link is written
+  // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);
+  // the migration adds `tasks_parent_not_self`, which Prisma cannot express.
+  @@index([parentTaskId])
   @@map("tasks")
 }
 

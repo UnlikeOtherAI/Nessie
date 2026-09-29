@@ -146,6 +146,8 @@ export const TICKET_WORK_NOTICE_SKIP_REASONS = [
   'not_board_editor',
   'limit_starts',
   'trigger_failed',
+  // An epic moved into a start-work column: the mover reads why nothing started.
+  'epic_ticket',
 ] as const satisfies readonly z.infer<typeof TicketTriggerSkipReasonSchema>[]
 
 /** A board card's compact work state: the agent's avatar and a state dot. */

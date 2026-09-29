@@ -1,13 +1,27 @@
 import { z } from 'zod'
-import { BOARD_TASK_LIMIT, TaskLabelIdsSchema, type TaskStatus } from '@nessie/schemas'
-import { findBoard, listBoards, listBoardTaskTypes, publishTaskUpdated } from '@nessie/team-admin'
+import {
+  BOARD_TASK_LIMIT,
+  isTaskHierarchyErrorCode,
+  TaskLabelIdsSchema,
+  taskHierarchyRefusalSentence,
+  type TaskStatus,
+} from '@nessie/schemas'
+import {
+  findBoard,
+  listBoards,
+  listBoardTaskTypes,
+  publishTaskUpdated,
+  type ProjectTaskRecord,
+} from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { listTaskAttachments } from '../../services/task-attachments.js'
 import {
   createHumanTask,
+  describeTaskPlacement,
   listBoardTasksForUser,
   moveTaskToColumn,
+  taskViewerOf,
   updateTask,
 } from '../../services/tasks.js'
 import { requireScope } from '../scopes.js'
@@ -86,15 +100,20 @@ export const describeOrigin = (
  * single generic failure would flatten all three.
  */
 export const describeWriteFailure = (
-  result: { error: string; detail?: string; reason?: string },
+  result: { error: string; detail?: string; reason?: string; field?: string; count?: number },
 ): { error: string; code: string; retryable: boolean } => ({
   code: result.error,
   ...describeFailure(result),
 })
 
 const describeFailure = (
-  result: { error: string; detail?: string; reason?: string },
+  result: { error: string; detail?: string; reason?: string; field?: string; count?: number },
 ): { error: string; retryable: boolean } => {
+  // The epic rules (docs/standards/ticket-types-and-epics.md), in the words the PA's tools use.
+  if (isTaskHierarchyErrorCode(result.error)) {
+    const refusal = { error: result.error, ...(result.count === undefined ? {} : { count: result.count }) }
+    return { error: taskHierarchyRefusalSentence(refusal, { moving: result.field === 'columnId' }), retryable: false }
+  }
   switch (result.error) {
     case 'SOURCE_READ_ONLY':
       return {
@@ -154,7 +173,8 @@ const describeFailure = (
       return { error: 'Type not found in this project (or not on that board).', retryable: false }
     case 'TYPE_REPLACEMENT_INVALID':
       return {
-        error: 'The replacement must be another type of the same board, or null for no type.',
+        error: 'The replacement must be another type of the same board, or null for no type. Epics that hold '
+          + 'tickets can only become another epic type, and tickets in an epic can never become epics.',
         retryable: false,
       }
     case 'BOARD_ARCHIVED':
@@ -207,7 +227,9 @@ export const boardTools = (): McpToolDefinition[] => [
       'Read one board: its columns, its ticket types (in order, each with its '
       + 'typeId and role) and the tasks on it. Each task reports its type, '
       + 'whether it is native to Nessie or mirrored from an external system, '
-      + 'and whether writes through Nessie reach that system.',
+      + 'and whether writes through Nessie reach that system. `epics` lists every '
+      + 'epic among the tasks or holding one of them, with its progress; a task\'s '
+      + 'parentTaskId names one of those epics.',
     inputSchema: {
       boardId: z.string().uuid(),
       projectId: z.string().uuid(),
@@ -223,7 +245,7 @@ export const boardTools = (): McpToolDefinition[] => [
       if (!board) return { error: 'Board not found.' }
 
       // The same viewer-scoped disclosure as the board route and `nessie_task_get`.
-      const { tasks, truncated } = await listBoardTasksForUser(context.prisma, board, {
+      const { tasks, truncated, epics } = await listBoardTasksForUser(context.prisma, board, {
         limit: BOARD_TASK_LIMIT,
       }, {
         organizationId: context.actorContext.tenant.organizationId,
@@ -234,6 +256,7 @@ export const boardTools = (): McpToolDefinition[] => [
         board,
         types: await listBoardTaskTypes(context.prisma, board.id),
         tasks: tasks.map((task) => ({ ...task, origin: describeOrigin(task.externalLink) })),
+        epics,
         truncated,
       }
     },
@@ -242,8 +265,9 @@ export const boardTools = (): McpToolDefinition[] => [
     description:
       'Read one task by id, including where it originates and whether it can '
       + 'be written through Nessie, its labels, its attachments and how many '
-      + 'comments it has (read them with nessie_task_comment_list). `task.detail` '
-      + `is the description. ${MARKDOWN_NOTE}`,
+      + 'comments it has (read them with nessie_task_comment_list). `task.parent` is '
+      + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. '
+      + `\`task.detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: { taskId: z.string().uuid() },
     name: 'nessie_task_get',
     run: async (context, input) => {
@@ -255,9 +279,13 @@ export const boardTools = (): McpToolDefinition[] => [
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id },
       )
+      // The detail route's own projection: where it is, its epic, an epic's progress.
+      const placed = await describeTaskPlacement(
+        context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext),
+      )
       return {
         origin: describeOrigin(task.externalLink),
-        task,
+        task: { ...task, ...placed },
         labels: task.labels ?? [],
         attachments: 'error' in files ? [] : files.attachments,
         commentCount: task.commentCount ?? 0,
@@ -270,7 +298,9 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'creates it in Nessie only; create it in that system instead if it '
       + 'should exist there. `detail` is the description; labelIds come from '
       + 'nessie_label_list, and typeId is a type of the board the task lands '
-      + `on (nessie_task_type_list); omit it for no type. ${MARKDOWN_NOTE}`,
+      + 'on (nessie_task_type_list); omit it for no type. parentTaskId puts it in '
+      + 'an open epic of that board (an epic-role type); an epic is in no epic. '
+      + MARKDOWN_NOTE,
     inputSchema: {
       boardId: z.string().uuid().optional(),
       detail: z.string().optional(),
@@ -281,6 +311,7 @@ export const boardTools = (): McpToolDefinition[] => [
       purpose: z.string().optional(),
       title: z.string().min(1),
       typeId: z.string().uuid().optional(),
+      parentTaskId: z.string().uuid().optional(),
     },
     name: 'nessie_task_create',
     run: async (context, input) => {
@@ -305,6 +336,9 @@ export const boardTools = (): McpToolDefinition[] => [
         ...(input.purpose ? { purpose: input.purpose as string } : {}),
         ...(input.labelIds ? { labelIds: input.labelIds as string[] } : {}),
         ...(input.typeId ? { typeId: input.typeId as string } : {}),
+        ...(input.parentTaskId ? { parentTaskId: input.parentTaskId as string } : {}),
+        // An epic this account cannot reach is no epic at all to it.
+        parentReadable: async (taskId: string) => Boolean(await context.getTask(taskId)),
         ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
       } as Parameters<typeof createHumanTask>[1])
 
@@ -319,7 +353,10 @@ export const boardTools = (): McpToolDefinition[] => [
       + '`labelIds` replaces the whole label set (ids from nessie_label_list; '
       + 'an empty list clears it). `typeId` is a type of the task\'s board '
       + '(nessie_task_type_list), or null for no type; a task\'s type is '
-      + `Nessie's own and never pushed to an external system. \`detail\` is the description. ${MARKDOWN_NOTE}`,
+      + 'Nessie\'s own and never pushed to an external system. `parentTaskId` puts '
+      + 'the task in an epic of its board, or null takes it out; an epic keeps an '
+      + 'epic type while it holds tasks, and a task that becomes an epic leaves its '
+      + `epic and its sprint. \`detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: {
       detail: z.string().optional(),
       dueDate: z.string().datetime().nullable().optional(),
@@ -329,6 +366,7 @@ export const boardTools = (): McpToolDefinition[] => [
       taskId: z.string().uuid(),
       title: z.string().min(1).optional(),
       typeId: z.string().uuid().nullable().optional(),
+      parentTaskId: z.string().uuid().nullable().optional(),
     },
     name: 'nessie_task_update',
     run: async (context, input) => {
@@ -347,6 +385,7 @@ export const boardTools = (): McpToolDefinition[] => [
         ...(input.dueDate !== undefined ? { dueDate: input.dueDate } : {}),
         ...(input.labelIds !== undefined ? { labelIds: input.labelIds } : {}),
         ...(input.typeId !== undefined ? { typeId: input.typeId } : {}),
+        ...(input.parentTaskId !== undefined ? { parentTaskId: input.parentTaskId } : {}),
       }
       if (Object.keys(fields).length === 0) {
         return { error: 'No updatable fields were provided.' }
@@ -359,6 +398,7 @@ export const boardTools = (): McpToolDefinition[] => [
           fields,
           organizationId: context.actorContext.tenant.organizationId,
           taskId: input.taskId as string,
+          parentReadable: async (taskId: string) => Boolean(await context.getTask(taskId)),
           ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
         } as Parameters<typeof updateTask>[1],
         context.encryptionKeyRing,
@@ -378,7 +418,8 @@ export const boardTools = (): McpToolDefinition[] => [
     description:
       'Move a task to another column on its board. On a mirrored task the '
       + 'matching state change is pushed to the external system, or refused if '
-      + 'that source is read-only.',
+      + 'that source is read-only. A column of another board moves the task '
+      + 'there: it leaves its epic, and an epic that still holds tasks cannot move.',
     inputSchema: {
       columnId: z.string().uuid(),
       position: z.number().int().optional(),
@@ -404,7 +445,10 @@ export const boardTools = (): McpToolDefinition[] => [
         context.encryptionKeyRing,
       )
       if ('error' in result) return describeWriteFailure(result)
-      return { task: result }
+      return {
+        task: result,
+        ...(result.leftEpicId ? { note: 'The task left its epic, which stays on its own board.' } : {}),
+      }
     },
   },
 ]

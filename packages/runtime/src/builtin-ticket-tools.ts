@@ -11,6 +11,8 @@ const PROJECT_ID = { type: 'string', description: 'The project’s UUID. An agen
 const LABEL_IDS = { type: 'array', items: { type: 'string' }, description: 'The ticket’s whole label set, as label UUIDs of the ticket’s board from ticket_labels_read; an empty list clears it.' } as const
 // What the ticket is on its board (Bug, Feature, …): a typeId of that board from ticket_board_read.
 const TYPE_ID = { type: 'string', description: 'What the ticket is (Bug, Feature, …): a typeId of the ticket’s board, from ticket_board_read.' } as const
+// The epic a ticket sits in: a ticket of the same board whose type ticket_board_read marks epic.
+const PARENT_TICKET_ID = { type: 'string', description: 'An epic on the same board — a ticket whose type ticket_board_read marks epic; the ticket becomes one of its tickets.' } as const
 // Showing the person the tickets a read found, as the board draws them. The
 // card holds only ids and each reader sees the rows their own access allows.
 const PRESENT = { type: 'boolean', description: 'Also post the tickets this call returns into the conversation as a ticket list the person can page through and open, drawn as the board draws them. Default false — you get the tickets either way; set it when the person should see the tickets themselves rather than your summary of them.' } as const
@@ -31,8 +33,8 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_search', category: 'projects', label: 'Search Tickets', personalAssistantOnly: true,
     summary: 'Search tickets across projects.', safe: true,
-    description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text matches the title, purpose, detail and the provider key of a mirrored ticket (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. Omit every filter but text to search everything you can reach.',
-    parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words to look for. Omit to list by filter alone.' }, projectId: UUID, boardId: UUID, status: { type: 'string', description: 'Optional ticket status.' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
+    description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text matches the title, purpose, detail and the provider key of a mirrored ticket (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. typeId, isEpic and parentTicketId narrow by what a ticket is: a typeId from ticket_board_read (none for untyped), isEpic true for epics or false for every other ticket, and parentTicketId for an epic’s own tickets (none for tickets in no epic). Omit every filter but text to search everything you can reach.',
+    parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words to look for. Omit to list by filter alone.' }, projectId: UUID, boardId: UUID, status: { type: 'string', description: 'Optional ticket status.' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, typeId: { type: 'string', description: 'A typeId from ticket_board_read, or none for tickets with no type.' }, isEpic: { type: 'boolean', description: 'true: epics only; false: every ticket that is not an epic.' }, parentTicketId: { type: 'string', description: 'An epic’s ticketId to list its tickets, or none for tickets in no epic.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
   },
   {
     id: 'ticket_search_remote', category: 'projects', label: 'Search Provider Tickets', personalAssistantOnly: true,
@@ -79,14 +81,14 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_create', category: 'projects', label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Create a ticket in an accessible project.', safe: false,
-    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID }, required: ['title'] },
+    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId puts it in an open epic of that board; an epic itself is in no epic and no sprint. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID, parentTicketId: PARENT_TICKET_ID }, required: ['title'] },
   },
   {
     id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Edit a ticket’s fields.', safe: false,
-    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, typeId: { ...TYPE_ID, type: ['string', 'null'] }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
+    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. parentTicketId puts the ticket in an epic of its board; null takes it out. An epic keeps an epic type while it holds tickets, and a ticket that becomes an epic leaves its epic and its sprint. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, typeId: { ...TYPE_ID, type: ['string', 'null'] }, parentTicketId: { ...PARENT_TICKET_ID, type: ['string', 'null'] }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
   },
   {
     id: 'ticket_labels_read', category: 'projects', label: 'Read Ticket Labels', personalAssistantOnly: true, projectDelegatedOnly: true,
@@ -168,7 +170,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_move', category: 'projects', label: 'Move Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Move a ticket to a board column.', safe: false,
-    description: 'Move or reorder a ticket with a columnId from ticket_board_read. A columnId on another board moves the ticket to that board.',
+    description: 'Move or reorder a ticket with a columnId from ticket_board_read. A columnId on another board moves the ticket to that board: it leaves its epic, and an epic that still holds tickets cannot move.',
     parameters: { type: 'object', properties: { ticketId: UUID, columnId: UUID, position: { type: 'integer', minimum: 0 } }, required: ['ticketId', 'columnId'] },
   },
   {
@@ -180,7 +182,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_iteration_set', category: 'projects', label: 'Set Ticket Iteration', personalAssistantOnly: true,
     summary: 'Add or remove a ticket from a sprint iteration.', safe: false,
-    description: 'Set a ticket’s iteration UUID, or null to move it back to the backlog.',
+    description: 'Set a ticket’s iteration UUID, or null to move it back to the backlog. An epic stays out of sprints: plan its tickets instead.',
     parameters: { type: 'object', properties: { ticketId: UUID, iterationId: { type: ['string', 'null'] } }, required: ['ticketId', 'iterationId'] },
   },
   {

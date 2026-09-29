@@ -241,3 +241,35 @@ export const TicketWorkActivityPayloadSchema = z
   })
   .strict()
 export type TicketWorkActivityPayload = z.infer<typeof TicketWorkActivityPayloadSchema>
+
+/**
+ * Why a ticket left its epic without anybody choosing to take it out: a move
+ * to another board, because an epic and its tickets share one board. Absent
+ * when a person or an agent set or cleared the epic itself.
+ */
+export const PARENT_CHANGED_REASONS = ['moved_board'] as const
+
+/**
+ * `parent_changed`: a ticket joined an epic, left one, or moved from one to
+ * another — `null` is "in no epic". History only, like `type_changed`: no
+ * ticket trigger acts on it, so it is never dispatched
+ * (docs/standards/ticket-types-and-epics.md).
+ */
+export const ParentChangedTaskEventPayloadSchema = z
+  .object({
+    ...authoredEventShape,
+    from: uuid.nullable(),
+    to: uuid.nullable(),
+    reason: z.enum(PARENT_CHANGED_REASONS).optional(),
+  })
+  .superRefine((payload, context) => {
+    requireAuthorMatchingOrigin(payload, context)
+    if (payload.from === payload.to) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['to'],
+        message: 'A parent_changed event changes the epic.',
+      })
+    }
+  })
+export type ParentChangedTaskEventPayload = z.infer<typeof ParentChangedTaskEventPayloadSchema>

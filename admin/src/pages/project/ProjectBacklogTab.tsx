@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isArchivedStatus, statusLabel } from '../../components/features/projects/kanban/kanban-config'
 import { NewTaskButton } from '../../components/features/projects/kanban/NewTaskButton'
@@ -56,8 +56,11 @@ const TaskRow = ({
 }) => {
   const { t } = useTranslation('projects')
   const setIteration = useSetTaskIteration()
+  // An epic is in no sprint (H8): its own points would count its tickets' work twice.
+  const epic = task.type?.role === 'epic'
+  const hintId = useId()
   return (
-    <div className="flex items-center gap-2 rounded-md bg-[color:var(--sb)] px-2 py-1.5">
+    <div className="flex items-center gap-2 rounded-md bg-[color:var(--sb)] px-2 py-1.5" data-backlog-task={task.id}>
       {/* "Is it a bug?" is the question a sprint is planned with. */}
       {task.type ? <TaskTypeMark type={task.type} /> : null}
       <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">
@@ -67,12 +70,16 @@ const TaskRow = ({
         {statusLabel(task.status, t)}
       </Pill>
       <PointsInput task={task} />
+      {epic ? <span className="sr-only" id={hintId}>{t('backlog.epicNoSprint')}</span> : null}
       <select
+        aria-describedby={epic ? hintId : undefined}
         aria-label={t('backlog.moveToSprint')}
         className="admin-input admin-input-compact max-w-[150px]"
+        disabled={epic}
         onChange={(event) =>
           setIteration.mutate({ id: task.id, iterationId: event.target.value || null })
         }
+        title={epic ? t('backlog.epicNoSprint') : undefined}
         value={task.iterationId ?? ''}
       >
         <option value="">{t('backlog.backlog')}</option>

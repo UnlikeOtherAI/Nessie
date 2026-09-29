@@ -526,3 +526,44 @@ runDatabaseTest('a seam that throws is a failed delivery, and the retry poller s
   assert.equal(work.status, 'waiting_machine')
   assert.equal((settled?.payload as { workId?: string }).workId, work.id)
 })
+
+runDatabaseTest('an epic entering a start-work column starts nothing, and its skip says why', async (t) => {
+  const prisma = new PrismaClient()
+  // Backlog is a start-work column too, so a create lands in one.
+  const s = await seed(prisma, { pickup: 'backlog+inProgress' })
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { calls, seam } = recordingSeam()
+  const seen = new Set<string>()
+  const epicType = await prisma.taskType.create({
+    data: {
+      organizationId: s.organizationId, projectId: s.projectId, boardId: s.boardId,
+      name: 'Epic', normalizedName: 'epic', role: 'epic', icon: 'epic', position: 0,
+    },
+  })
+  const created = await createProjectTask(prisma, {
+    actorContext: s.actorContext, organizationId: s.organizationId, createdByUserId: s.editorId,
+    projectId: s.projectId, title: 'Payments revamp', typeId: epicType.id, origin: SESSION,
+  })
+  assert.ok(!('error' in created), JSON.stringify(created))
+  const expectEpicSkip = async (eventType: string) => {
+    await drain(prisma, created.id, seam, seen)
+    const event = await latestEvent(prisma, created.id, eventType)
+    const delivery = await deliveryFor(prisma, s.triggerId, event.id)
+    assert.deepEqual([delivery?.status, delivery?.source, delivery?.errorMessage], ['skipped', 'pickup', 'epic_ticket'])
+    assert.equal((delivery?.payload as { skipReason?: string }).skipReason, 'epic_ticket')
+  }
+  // Created straight into Backlog, then moved on into In progress, by a board editor.
+  await expectEpicSkip('created')
+  const moved = await move(prisma, s, created.id, s.columns.inProgress, SESSION)
+  assert.ok(!('error' in moved), JSON.stringify(moved))
+  await expectEpicSkip('column_entered')
+  assert.deepEqual(calls, [], 'no start reached the work seam')
+  // The origin rule still comes first: out to Review and back in through an
+  // API credential is skipped for the credential, not for the epic.
+  const token = { kind: 'token' as const, keyId: randomUUID() }
+  assert.ok(!('error' in await move(prisma, s, created.id, s.columns.review, token)))
+  assert.ok(!('error' in await move(prisma, s, created.id, s.columns.inProgress, token)))
+  await drain(prisma, created.id, seam, seen)
+  const backIn = await latestEvent(prisma, created.id, 'column_entered')
+  assert.equal((await deliveryFor(prisma, s.triggerId, backIn.id))?.errorMessage, 'token_origin')
+})

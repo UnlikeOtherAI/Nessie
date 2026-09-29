@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { TASK_TYPE_NAME_MAX_CHARS, TaskTypeIconSchema, type TaskTypeRecord } from '@nessie/schemas'
+import { TASK_TYPE_NAME_MAX_CHARS, TaskTypeIconSchema, TaskTypeRoleSchema, type TaskTypeRecord } from '@nessie/schemas'
 import {
   createBoardTaskType,
   deleteBoardTaskType,
@@ -87,7 +87,8 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       "Add a ticket type to a board — boardId's, or the project's default board when it is omitted — "
       + 'after its other types. Names are unique on a board ignoring case and surrounding spaces; if the '
       + "name is taken the board's existing type is returned as `type` beside the error, so use that one. "
-      + 'A new type is a standard ticket type. `icon` is one of the listed marks; `color` is #rrggbb, '
+      + '`role` is what it is, chosen once: `standard` (the default) or `epic`, whose tickets may hold '
+      + 'other tickets of the board. `icon` is one of the listed marks; `color` is #rrggbb, '
       + 'a neutral grey when omitted.',
     inputSchema: {
       boardId: z.string().uuid().optional(),
@@ -95,6 +96,7 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       icon: TaskTypeIconSchema,
       name: TypeNameSchema,
       projectId: z.string().uuid(),
+      role: TaskTypeRoleSchema.optional(),
     },
     name: 'nessie_task_type_create',
     run: async (context, input) => {
@@ -106,6 +108,7 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       const result = await createBoardTaskType(context.prisma, board, {
         name: input.name as string,
         icon: input.icon as z.infer<typeof TaskTypeIconSchema>,
+        ...(input.role ? { role: input.role as z.infer<typeof TaskTypeRoleSchema> } : {}),
         ...(input.color ? { color: input.color as string } : {}),
         createdByUserId: context.actorContext.actor.actorId,
       })

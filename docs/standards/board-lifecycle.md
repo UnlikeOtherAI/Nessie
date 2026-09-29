@@ -13,7 +13,7 @@ tickets hidden by a filter, iteration, render limit, or ticket archive:
   or another external provider.
 - **Archive board:** materialize any default-board ticket ownership, retain the
   board and tickets read-only, pause its sources and disable scoped scheduled
-  work and machine access. Its ticket types are frozen with it. Project
+  work and machine access. Its ticket types and epics are frozen with it. Project
   Settings → Boards → Archived boards is the directory and opens the same board
   renderer in read-only mode.
 - **Move to another board:** explicitly choose another active board in the
@@ -22,7 +22,9 @@ tickets hidden by a filter, iteration, render limit, or ticket archive:
   the old board. A type moves by name and role: one the destination already
   has takes its tickets, any other moves across, suffixed with the old board's
   name only when the destination holds its name under the other role
-  ([ticket types](ticket-types-and-epics.md) → "Moving and removal").
+  ([ticket types](ticket-types-and-epics.md) → "Moving and removal"). The pool
+  moves whole, so every epic keeps its tickets, and a link to an epic outside
+  the pool (one from before epics) is cleared.
 
 A project retains at least one active board. Removing or archiving its default
 requires an explicit replacement; a move uses the chosen destination. Archived
@@ -61,6 +63,8 @@ complete-pool deletion, stale imports, archive immutability, explicit
 destinations, future source imports, and invalid/last-board refusals.
 Existing label and standing-policy suites cover preserved label links and ended
 machine authority; the ticket-type database suite covers the move's types by
-name and role, and an archived board's frozen types. The headless admin test:e2e:board-removal suite covers desktop
+name and role, and an archived board's frozen types; the hierarchy database
+suite covers the move keeping every tree and clearing a stale link, and a
+default-board change keeping a tree on one board. The headless admin test:e2e:board-removal suite covers desktop
 and phone selection, cancelling the second confirmation, all three payloads,
 the archived-board doorway and readable ticket snapshot, and explicit source destinations.
