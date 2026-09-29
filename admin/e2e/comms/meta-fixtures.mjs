@@ -330,8 +330,12 @@ export const createMetaState = () => {
       const known = candidates.find((candidate) => candidate.agentId === agentId)
       const same = respondingAgent?.agentId === agentId
       respondingAgent = respondingAgent && same
-        ? { ...respondingAgent, mode, instructions: instructions === undefined ? respondingAgent.instructions : instructions,
-            state: 'live', healthReason: null, healthDetail: null, installedBy: { userId: metaIds.user, authorized: true } }
+        ? {
+            ...respondingAgent, mode,
+            instructions: instructions === undefined ? respondingAgent.instructions : instructions,
+            state: 'live', healthReason: null, healthDetail: null,
+            installedBy: { userId: metaIds.user, authorized: true },
+          }
         : respondingAgentRecord({ agentId, name: known?.name ?? 'Agent', mode, instructions: instructions ?? null })
       return respondingAgent
     },

@@ -93,7 +93,9 @@ export const clientChannelRoomReaderWhere = (input: {
 }): Prisma.ChannelWhereInput => ({
   systemChannelType: 'client_channel',
   OR: [
-    { commsEndpointRoom: { is: { OR: [{ grants: { some: { userId: input.userId } } }, { monitorUserId: input.userId }] } } },
+    { commsEndpointRoom: { is: {
+      OR: [{ grants: { some: { userId: input.userId } } }, { monitorUserId: input.userId }],
+    } } },
     ...(input.isOrganizationAdmin === true
       ? [{}]
       : input.isOrganizationAdmin === false

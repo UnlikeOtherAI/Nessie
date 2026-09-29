@@ -36,7 +36,9 @@ export const clientsAgentEndpoint = async (
 ) => {
   const endpoint = await client.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
-    select: { id: true, organizationId: true, teamId: true, label: true, provider: true, status: true, roomChannelId: true },
+    select: {
+      id: true, organizationId: true, teamId: true, label: true, provider: true, status: true, roomChannelId: true,
+    },
   })
   if (!endpoint) return { kind: 'missing' as const }
   if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram') || endpoint.status === 'disconnected') {

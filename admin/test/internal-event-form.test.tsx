@@ -112,7 +112,8 @@ test('the picker lists the catalogue by label and keeps Advanced for open events
   const form = eventForm({ internalEvent: { event: FINANCE.name, values: {} } })
   const markup = render(form)
   assert.match(markup, /<select[^>]*id="trigger-internal-event"/)
-  assert.match(markup, /<option value="clients\.customer_message"[^>]*>A customer writes on a Clients channel<\/option>/,
+  assert.match(markup,
+    /<option value="clients\.customer_message"[^>]*>A customer writes on a Clients channel<\/option>/,
     'the shipped Clients event, by its label')
   assert.match(markup, new RegExp(`<option value="${FINANCE.name.replace('.', '\\.')}"`))
   assert.match(markup, /<option value="open">Another event \(advanced\)<\/option><\/select>/, 'Advanced is last')

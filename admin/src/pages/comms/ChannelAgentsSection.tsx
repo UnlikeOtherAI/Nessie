@@ -131,7 +131,8 @@ const ChooseAgent = ({ current, endpointId }: { current: ClientsRespondingAgent 
     if (!agentId) return
     setError('')
     try {
-      await save.mutateAsync({ agentId, mode, instructions: instructions.trim() ? { general: instructions.trim() } : null })
+      const general = instructions.trim()
+      await save.mutateAsync({ agentId, mode, instructions: general ? { general } : null })
     } catch (cause) { setError(refusal(cause)) }
   }
   if (candidates.isLoading) return null

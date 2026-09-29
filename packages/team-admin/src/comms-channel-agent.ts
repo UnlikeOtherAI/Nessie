@@ -147,7 +147,8 @@ export const readClientsRespondingAgent = async (
 const recordChange = (
   tx: Prisma.TransactionClient,
   input: { organizationId: string; endpointId: string; actorUserId: string
-    from: { agentId: string; mode: ClientsResponseMode } | null; to: { agentId: string; mode: ClientsResponseMode } | null },
+    from: { agentId: string; mode: ClientsResponseMode } | null
+    to: { agentId: string; mode: ClientsResponseMode } | null },
 ) => tx.commsActivity.create({ data: {
   organizationId: input.organizationId,
   endpointId: input.endpointId,
@@ -187,7 +188,9 @@ export const setClientsRespondingAgent = async (
     actor: { userId: string; uoaIdentity?: UoaSessionIdentity }
   },
 ): Promise<ClientsRespondingAgent> => {
-  const editor = { userId: input.actor.userId, ...(input.actor.uoaIdentity ? { uoaIdentity: input.actor.uoaIdentity } : {}) }
+  const editor = {
+    userId: input.actor.userId, ...(input.actor.uoaIdentity ? { uoaIdentity: input.actor.uoaIdentity } : {}),
+  }
   const scope = (triggerId: string) => ({ organizationId: input.organizationId, triggerId })
   const config = {
     event: EVENT,
