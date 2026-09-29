@@ -20,7 +20,7 @@
 // stack rather than a slot, so an overlay sits over its page's header and
 // hands the bar back when it closes.
 //
-// Rulebook: docs/plans/2026-09-05-ios-native-navigation-bar.md §5.1.
+// Rulebook: docs/navigation/native-shell.md and @nessie/screen-bar.
 
 import { useSyncExternalStore } from 'react'
 import type { ScreenBar } from '@nessie/screen-bar'
