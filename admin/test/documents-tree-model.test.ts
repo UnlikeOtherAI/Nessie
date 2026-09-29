@@ -38,7 +38,7 @@ const ROOT = {
   agentHomes: [space('home-cto', 'CTO documents', { ownerAgentId: 'cto' }), space('orphan', 'Nobody’s')],
   agentHomesTruncated: false,
   myDocuments: space('mine', 'My Documents'),
-  projects: [{ projectName: 'Delivery', space: space('delivery', 'Delivery documents') }],
+  projects: [{ space: space('delivery', 'Delivery documents', { projectName: 'Delivery' }) }],
   shared: [space('handbook', 'Handbook')],
   sharedWithMeCount: 2,
 } as unknown as KnowledgeRoot
