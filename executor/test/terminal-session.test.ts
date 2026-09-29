@@ -4,12 +4,27 @@ import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { terminalProcessArguments } from '../src/coding-session/terminal-process.js'
+import {
+  deadPaneExitCode,
+  PANE_EXIT_STATUS_WAIT_MS,
+  terminalProcessArguments,
+} from '../src/coding-session/terminal-process.js'
 import { createCodingHarness, OWNER_B, waitUntil } from './coding-session-harness.js'
 
 test('the PTY launcher passes configured arguments literally after tmux end-of-options', () => {
   const args = terminalProcessArguments(['/bin/echo', "a'; touch /tmp/nope; '"])
   assert.deepEqual(args.slice(args.indexOf('--') + 1), ['/usr/bin/env', '--', '/bin/echo', "a'; touch /tmp/nope; '"])
+})
+
+test('a dead pane ends the session only once tmux knows how its program ended', () => {
+  const pane = (dead: string, status = '', signal = '') => ({ dead, status, signal })
+  assert.equal(deadPaneExitCode(pane('0'), 0), undefined)
+  // Its terminal has closed and tmux has not reaped it yet: that is no exit status, least of all 0.
+  assert.equal(deadPaneExitCode(pane('1'), PANE_EXIT_STATUS_WAIT_MS - 1), undefined)
+  assert.equal(deadPaneExitCode(pane('1', '3'), 0), 3)
+  assert.equal(deadPaneExitCode(pane('1', '0'), 0), 0)
+  assert.equal(deadPaneExitCode(pane('1', '', '9'), 0), 1)
+  assert.equal(deadPaneExitCode(pane('1'), PANE_EXIT_STATUS_WAIT_MS), 1)
 })
 
 const terminalHarness = (codingSessions: Record<string, unknown> = {}) => createCodingHarness({
