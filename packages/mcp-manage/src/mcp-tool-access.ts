@@ -1,3 +1,7 @@
+import {
+  resolveLiveEntitlements,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
@@ -36,22 +40,41 @@ export const buildMcpRunScopeContext = (
   projectId: actorContext.tenant.projectId ?? null,
 })
 
-/** The live requester's reachable scopes, independent of the PA system DM. */
+/**
+ * The live requester's reachable scopes, independent of the PA system DM.
+ *
+ * Team reach is UOA's, read live from `/org/me` exactly as the run's
+ * disclosure viewer reads it (`resolveDisclosureViewer`), because the reply a
+ * team connector feeds is stamped `team:<id>` and withheld from anyone that
+ * viewer does not place in the team. Local `TeamMember` rows are reconciled
+ * only when the person's session rotates, so a schedule running for someone
+ * UOA has since removed would otherwise still call the team's connector. A
+ * denial, or UOA being unreachable, reaches nothing. Channels and projects are
+ * Nessie's own and still come from their member rows.
+ */
 export const loadMcpRunScopeContext = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   runtimeContext: Parameters<typeof buildMcpRunScopeContext>[1],
+  entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<McpRunScopeContext> => {
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
   if (!base.effectiveUserId) return { ...base, authorizedOrganization: true,
     accessibleTeamIds: base.teamId ? [base.teamId] : [],
     accessibleProjectIds: base.projectId ? [base.projectId] : [],
     accessibleChannelIds: [base.channelId] }
-  const access = await resolveMcpUserAccess(prisma, actorContext.tenant.organizationId,
-    base.effectiveUserId)
+  const organizationId = actorContext.tenant.organizationId
+  const entitlements = await resolveLiveEntitlements(prisma, {
+    organizationId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    userId: base.effectiveUserId,
+  }, entitlementDeps)
+  if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
+    accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
+  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId)
   return { ...base,
     authorizedOrganization: access.role !== null,
-    accessibleTeamIds: access.teamIds,
+    accessibleTeamIds: entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds,
     accessibleProjectIds: access.projectIds,
     accessibleChannelIds: access.channelIds,
   }
