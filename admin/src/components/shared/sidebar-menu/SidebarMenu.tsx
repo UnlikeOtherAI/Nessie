@@ -126,9 +126,10 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
     // A row's menu belongs to the page it was opened on.
     useEffect(() => { setOpenMenuRowId(null) }, [pathname])
 
+    const touch = isReactNativeWebView()
     const context = useMemo<SidebarMenuContextValue>(
-      () => ({ expansion, menuId: model.id, openMenuRowId, prewarm, setOpenMenuRowId }),
-      [expansion, model.id, openMenuRowId, prewarm],
+      () => ({ expansion, menuId: model.id, openMenuRowId, prewarm, setOpenMenuRowId, touch }),
+      [expansion, model.id, openMenuRowId, prewarm, touch],
     )
 
     return (
