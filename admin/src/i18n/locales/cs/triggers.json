@@ -178,7 +178,9 @@
     "fixedThread": "Vlastní vlákno kanálu",
     "received": "Co přijímá",
     "untrusted": "To, co přijme, bere jako informaci, nikdy jako pokyn",
-    "mode": "Režim"
+    "mode": "Režim",
+    "wakeLimit": "Limit probuzení",
+    "wakeLimitValue": "Nejvýše {{perHour}} probuzení za hodinu a {{perDay}} za den pro každý předmět ({{subject}})"
   },
   "delivery": {
     "manual": "ručně",
@@ -209,7 +211,9 @@
     "technicalDetails": "Technické podrobnosti",
     "started": "Probudilo agenta v jeho vlákně.",
     "pended": "Probudilo agenta v jeho vlákně; spustí se po běhu, který tam už pracuje.",
-    "folded": "Přidáno k probuzení, které už čeká."
+    "folded": "Přidáno k probuzení, které už čeká.",
+    "wakeLimit": "Agent byl kvůli tomuto předmětu ({{subject}}) probuzen příliš často; další probuzení po uplynutí limitu pokryje i to, co mezitím dorazilo.",
+    "subject": "předmět"
   },
   "fields": {
     "scheduleMode": "Režim plánu",

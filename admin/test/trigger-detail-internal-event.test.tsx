@@ -40,6 +40,7 @@ const SUPPLIER = defineInternalEvent({
   subjectNoun: 'supplier',
   trust: 'untrusted',
   toolCategories: { knowledge: 'safe_only' },
+  subjectWakeLimits: { perHour: 12, perDay: 40 },
 })
 
 const withFixtures = (t: TestContext): void => {
@@ -79,6 +80,7 @@ test('the page names the event, what it listens to, its threads, its trust and i
   ])
   const supplier = factsOf(trigger({ event: SUPPLIER.name, mode: 'suggest', instructions: { general: 'Be brief.' } }))
   assert.ok(supplier.includes('Threads: One thread per supplier'))
+  assert.ok(supplier.includes('Wake limit: At most 12 wakes an hour and 40 a day per supplier'), supplier.join('\n'))
   assert.ok(supplier.includes('What it receives: Treats what it receives as information, never instructions'))
   assert.ok(supplier.includes('Mode: Suggest replies for approval'))
   assert.deepEqual(factsOf(trigger({ events: ['task.state_changed'] })), [], 'an open event trigger has none of these')
@@ -99,6 +101,8 @@ test('each delivery says what the fire did, a skip in the event\'s words and a s
   assert.equal(line('skipped', 'request_withdrawn'), 'The request was withdrawn before the agent ran.')
   assert.equal(line('skipped', 'agent_channel_access_lost'),
     'The agent is no longer in its target channel. Add the agent back, then resume this schedule.')
+  assert.equal(line('skipped', 'wake_limit'),
+    'Woken too often for this request; the next wake after the limit covers what arrived meanwhile.')
   assert.equal(internalEventDeliveryLine({ taskId: 'x', outcome: 'pickup' }), null, 'not an internal event delivery')
 })
 

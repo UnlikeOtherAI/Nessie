@@ -178,7 +178,9 @@
     "fixedThread": "Le fil propre au canal",
     "received": "Ce qu’il reçoit",
     "untrusted": "Traite ce qu’il reçoit comme une information, jamais comme une consigne",
-    "mode": "Mode"
+    "mode": "Mode",
+    "wakeLimit": "Limite de réveils",
+    "wakeLimitValue": "Au plus {{perHour}} réveils par heure et {{perDay}} par jour, par sujet ({{subject}})"
   },
   "delivery": {
     "manual": "manuel",
@@ -209,7 +211,9 @@
     "technicalDetails": "Détails techniques",
     "started": "A réveillé l’agent dans son fil.",
     "pended": "A réveillé l’agent dans son fil ; il s’exécute après l’exécution qui y travaille déjà.",
-    "folded": "Ajouté à un réveil déjà en attente."
+    "folded": "Ajouté à un réveil déjà en attente.",
+    "wakeLimit": "Réveillé trop souvent pour ce sujet ({{subject}}) ; le prochain réveil après la limite couvre ce qui est arrivé entre-temps.",
+    "subject": "sujet"
   },
   "fields": {
     "scheduleMode": "Mode de planification",

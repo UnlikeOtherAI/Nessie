@@ -35,6 +35,7 @@ export const useInternalEventFacts = (trigger: AgentTriggerRecord): KeyValueItem
   const entry = internalEventOfTrigger(trigger)
   if (!entry) return [{ label: t('facts.event'), value: String(trigger.config['event']) }]
   const mode = trigger.config['mode']
+  const limits = entry.subjectWakeLimits
   return [
     { label: t('facts.event'), value: internalEventLabel(entry) },
     { label: t('facts.eventDoes'), value: internalEventDescription(entry) },
@@ -45,6 +46,14 @@ export const useInternalEventFacts = (trigger: AgentTriggerRecord): KeyValueItem
         ? t('facts.subjectThreads', { subject: internalEventSubject(entry) })
         : t('facts.fixedThread'),
     },
+    ...(limits
+      ? [{
+          label: t('facts.wakeLimit'),
+          value: t('facts.wakeLimitValue', {
+            perHour: limits.perHour, perDay: limits.perDay, subject: internalEventSubject(entry),
+          }),
+        }]
+      : []),
     ...(entry.trust === 'untrusted' ? [{ label: t('facts.received'), value: t('facts.untrusted') }] : []),
     ...(mode === 'suggest' || mode === 'automatic'
       ? [{ label: t('facts.mode'), value: t(mode === 'suggest' ? 'fields.modeSuggest' : 'fields.modeAutomatic') }]
