@@ -23,6 +23,12 @@ export const AgentModelTeamQuerySchema = z.object({
  *
  * An agent the caller may not see is answered `404 AGENT_NOT_FOUND` — the same
  * as one that does not exist — and resolves to null.
+ *
+ * A system-managed agent, the Personal Assistant included, is seen on the
+ * list's own terms: the agent list shows that read-only tier to every member of
+ * the organisation (`buildAgentEntitlementWhere`, `includeSystemManaged`). The
+ * ownership predicate is about somebody's agent and refuses every one of them,
+ * which left the Personal Assistant's Settings with no model to show.
  */
 export const resolveAgentModelTeam = async (
   deps: Pick<RouteDeps, 'isAgentAccessibleToActor' | 'prisma'>,
@@ -32,14 +38,17 @@ export const resolveAgentModelTeam = async (
 ): Promise<{ teamId: string | null } | null> => {
   if (!agentId) return { teamId: actorContext.tenant.teamId ?? null }
   const agent = await deps.prisma.agent.findFirst({
-    select: { id: true, teamId: true },
+    select: { id: true, systemManaged: true, teamId: true },
     where: {
       deletedAt: null,
       id: agentId,
       organizationId: actorContext.tenant.organizationId,
     },
   })
-  if (!agent || !(await deps.isAgentAccessibleToActor(actorContext, agent.id))) {
+  if (
+    !agent
+    || !(agent.systemManaged || await deps.isAgentAccessibleToActor(actorContext, agent.id))
+  ) {
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return null
   }
