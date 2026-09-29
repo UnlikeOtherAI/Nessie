@@ -5,9 +5,11 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
+import { BoardEpicsProvider } from '../../src/components/features/projects/kanban/board-epics'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import type { BoardColumnView } from '../../src/components/features/projects/kanban/kanban-config'
 import { BoardStartWorkDialog } from '../../src/components/features/ticket-work/BoardStartWorkDialog'
+import { TicketWorkChip } from '../../src/components/features/ticket-work/TicketWorkChip'
 import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
 import { WorkflowInstallationDetail } from '../../src/components/features/workflows/WorkflowInstallationDetail'
@@ -139,10 +141,25 @@ const typeOf = (n: number, name: string, icon: string, color: string, role = 'st
 })
 const tasks = [
   task(1, 'Fix login redirect', DOING, { assigneeAgentId: AGENT_ID, assigneeName: 'CTO', commentCount: 2, type: typeOf(1, 'Bug', 'bug', '#ef4444') }),
-  task(2, 'Refactor billing', DOING, { assigneeAgentId: AGENT_ID, assigneeName: 'CTO', type: typeOf(2, 'Feature', 'feature', '#22c55e') }),
+  // One of the epic's tickets: its card names the epic.
+  task(2, 'Refactor billing', DOING, {
+    assigneeAgentId: AGENT_ID, assigneeName: 'CTO', parentTaskId: '60000000-0000-4000-8000-000000000103',
+    type: typeOf(2, 'Feature', 'feature', '#22c55e'),
+  }),
   task(3, 'Tidy the settings page', REVIEW, { status: 'review', type: typeOf(3, 'Epic', 'epic', '#8b5cf6', 'epic') }),
   task(4, 'Write the release notes', BACKLOG, { status: 'inbox' }),
 ]
+// The board read's epics: the epic's card counts its tickets, a child's card names it.
+const EPIC = tasks[2]!
+const boardEpics = [{
+  archivedAt: null, columnId: REVIEW, id: EPIC.id, progress: { done: 0, total: 1 }, status: EPIC.status,
+  title: EPIC.title, type: EPIC.type,
+}] as never[]
+// Moved into the Reviewer's start-work column, the epic started nothing, and its chip says why.
+const epicWork = {
+  history: [], records: [], viewerCanEditBoard: true,
+  lastSkip: { agentName: 'Reviewer', at: T0, reason: 'epic_ticket', reentry: false, triggerId: REVIEW_TRIGGER },
+}
 const ticketWork = {
   cards: [
     { agentId: AGENT_ID, agentName: 'CTO', stateReason: null, status: 'active', taskId: tasks[0]!.id },
@@ -245,6 +262,7 @@ const get = async (path: string) => {
   if (route === '/api/channels') return channels
   if (route === `/api/projects/${PROJECT}/boards`) return [board]
   if (route === `/api/projects/${PROJECT}/fields`) return []
+  if (route === `/api/tasks/${EPIC.id}/work`) return epicWork
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
   if (route === '/api/triggers') return [ticketTrigger]
@@ -302,6 +320,7 @@ const BoardScenario = () => {
   const [column, setColumn] = useState<BoardColumnView | null>(null)
   return (
     <div className="h-screen p-4">
+      <BoardEpicsProvider epics={boardEpics}>
       <KanbanBoard
         columns={columns}
         onMoveTask={() => {}}
@@ -313,6 +332,13 @@ const BoardScenario = () => {
         ticketWork={ticketWork as never}
         view={params.get('view') === 'lines' ? 'lines' : 'cards'}
       />
+      </BoardEpicsProvider>
+      {/* `&chip=epic`: the epic's own work chip, as its dialog shows it. */}
+      {params.get('chip') === 'epic' ? (
+        <div className="mt-4 max-w-md" data-epic-work-chip>
+          <TicketWorkChip taskId={EPIC.id} />
+        </div>
+      ) : null}
       {column ? (
         <BoardStartWorkDialog boardId={BOARD} column={column} onClose={() => setColumn(null)} projectId={PROJECT} />
       ) : null}
