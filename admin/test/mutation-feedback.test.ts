@@ -74,7 +74,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/workflow-tools/ToolReviewBar.tsx': REASON,
   'components/features/workflows/WorkflowInstallationDetail.tsx': REASON,
   'components/features/workflows/WorkflowRunDetail.tsx': REASON,
-  'components/features/projects/kanban/ArchiveDoneMenu.tsx': REASON,
   'components/features/projects/kanban/TaskDocuments.tsx': REASON,
   'facades/channels/dm-navigation.ts': REASON,
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
