@@ -1,4 +1,5 @@
 import { enqueueQueueJob } from '@nessie/db'
+import { notificationPreview } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -43,7 +44,7 @@ export const enqueueInteractiveReplyPush = async (
       payload: {
         authorName: context.agent.name,
         channelId: context.channel.id,
-        contentSnippet: message.content.slice(0, 140),
+        contentSnippet: notificationPreview(message.content, 140),
         ...(message.contentVisibility ? { contentVisibility: message.contentVisibility } : {}),
         mentionUserIds: [],
         messageId: message.id,

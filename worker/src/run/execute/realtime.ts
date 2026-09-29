@@ -1,4 +1,4 @@
-import { publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
+import { notificationPreview, publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
   parseChannelId,
@@ -159,7 +159,7 @@ export const publishMessageUpdated = async (
     data: {
       ...(input.restricted
         ? { restricted: true as const }
-        : { contentPreview: input.content.slice(0, 200) }),
+        : { contentPreview: notificationPreview(input.content, 200) }),
       editedAt: input.editedAt.toISOString(),
       messageId: input.messageId,
       threadId: parseThreadId(context.run.threadId),

@@ -1,5 +1,5 @@
 import { Prisma, type ChannelSystemType } from '@prisma/client'
-import { deepCrmArgumentsSha256 } from '@nessie/runtime'
+import { deepCrmArgumentsSha256, notificationPreview } from '@nessie/runtime'
 import {
   APPROVAL_ACTIONS,
   parseAgentId,
@@ -132,7 +132,7 @@ const postApproverCopies = async (
         data: {
           agentId: parseAgentId(ctx.agentId),
           channelId: parseChannelId(card.channelId),
-          contentPreview: input.message.slice(0, 200),
+          contentPreview: notificationPreview(input.message, 200),
           messageId: card.messageId,
           role: 'assistant' as const,
           threadId: parseThreadId(card.threadId),
