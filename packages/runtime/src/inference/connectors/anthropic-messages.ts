@@ -24,6 +24,7 @@ import {
 import { toAnthropicPayload } from './kimi-messages.js'
 import { createBaseSnapshot } from './model-capabilities.js'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
+import { pinnedFetch, type SafeFetchOptions } from '../../url-safety.js'
 
 /**
  * One connector for every provider that speaks the Anthropic Messages
@@ -35,7 +36,15 @@ import { isLedgerEndpoint } from '../../ledger-identity.js'
  * The request carries `cache_control` breakpoints whenever it has a prompt
  * cache key (`toAnthropicPayload`), which is what makes a Claude model behind
  * Ledger read its prefix back from the provider's cache.
+ *
+ * Every dial goes through the pinned egress transport (`pinnedFetch`), as the
+ * Ledger decision client's does: the host is vetted and the socket pinned to
+ * the addresses that were vetted. `transport` is the same seam that client
+ * has, for a test to answer the resolution and the wire.
  */
+export type MessagesConnectorOptions = {
+  transport?: SafeFetchOptions
+}
 export type MessagesLane = {
   provider: Extract<ModelProviderName, 'kimi' | 'anthropic-messages'>
   displayName: string
@@ -63,6 +72,7 @@ const nativeToolChoice = (request: ProviderInvocationRequest): Record<string, un
 export const createMessagesConnector = (
   lane: MessagesLane,
   config: ModelProviderConfig,
+  options: MessagesConnectorOptions = {},
 ): ProviderConnector => {
   if (!config.apiKey) {
     throw new Error(lane.missingKeyMessage)
@@ -97,12 +107,12 @@ export const createMessagesConnector = (
     signal?: AbortSignal,
   ): Promise<Response> => {
     const path = ledgerRouted ? '/messages' : '/v1/messages'
-    const response = await fetch(`${baseUrl}${path}`, {
+    const response = await pinnedFetch(`${baseUrl}${path}`, {
       body: JSON.stringify(body),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       signal,
-    })
+    }, options.transport)
 
     if (!response.ok) {
       throw await providerHttpError({
@@ -302,10 +312,11 @@ export const createMessagesConnector = (
  */
 export const createAnthropicMessagesConnector = (
   config: ModelProviderConfig,
+  options: MessagesConnectorOptions = {},
 ): ProviderConnector => createMessagesConnector({
   defaultBaseUrl: 'https://api.anthropic.com',
   displayName: 'Anthropic Messages',
   missingKeyMessage: 'The Anthropic Messages lane has no API key (NESSIE_MODEL_API_KEY)',
   provider: 'anthropic-messages',
   supportsVision: true,
-}, config)
+}, config, options)

@@ -90,7 +90,9 @@ labels afterward.
     `anthropic-messages` lane is the Messages connector
     (`packages/runtime/src/inference/connectors/anthropic-messages.ts`)
     pointed at Ledger's `/v1/:serviceId/messages` — Claude through Ledger —
-    and the Kimi lane is that connector with Kimi's base URL. Whenever the
+    and the Kimi lane is that connector with Kimi's base URL; every dial goes
+    through the pinned egress transport (`pinnedFetch`, as the Ledger decision
+    client's does), never global fetch. Whenever the
     request has a prompt-cache key it carries three `cache_control`
     breakpoints: the anchor's first system block, the end of the conversation
     the run opened with, and the final message. The Chat Completions lanes

@@ -1,5 +1,9 @@
 import type { ModelProviderConfig, ProviderConnector } from '../types.js'
-import { createMessagesConnector, type MessagesLane } from './anthropic-messages.js'
+import {
+  createMessagesConnector,
+  type MessagesConnectorOptions,
+  type MessagesLane,
+} from './anthropic-messages.js'
 import { providerHttpError } from './connector-invocations.js'
 
 const DEFAULT_KIMI_MODEL = 'kimi-for-coding'
@@ -71,6 +75,7 @@ const fetchKimiModelCapability: NonNullable<MessagesLane['discoverCapability']> 
  */
 export const createKimiConnector = (
   config: ModelProviderConfig,
+  options: MessagesConnectorOptions = {},
 ): ProviderConnector => createMessagesConnector({
   defaultBaseUrl: DEFAULT_KIMI_BASE_URL,
   defaultModel: DEFAULT_KIMI_MODEL,
@@ -79,4 +84,4 @@ export const createKimiConnector = (
   missingKeyMessage: 'KIMI_API_KEY is not set',
   provider: 'kimi',
   supportsVision: false,
-}, config)
+}, config, options)

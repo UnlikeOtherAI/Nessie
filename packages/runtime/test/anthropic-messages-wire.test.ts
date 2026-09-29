@@ -14,6 +14,9 @@ import type { ProviderInvocationRequest, ProviderMessage } from '../src/inferenc
 
 const ANCHOR = 'You are a helpful agent.'
 const LEDGER = 'https://ledger.unlikeotherai.com/v1/anthropic'
+// The pinned transport vets the host before it dials; the test answers the
+// resolution so it never touches DNS, and the wire is the stubbed fetch.
+const transport = { resolveHost: async () => ['8.8.8.8'] }
 
 type Block = { type: string; text?: string; cache_control?: unknown; source?: unknown }
 type Captured = {
@@ -79,14 +82,25 @@ const marks = (body: Captured['body']): string[] => [
     : []),
 ]
 
-test('the registry serves the lane, and it posts to Ledger’s messages route as the Ledger bearer', async () => {
+test('the registry serves the lane', async () => {
+  const connector = createConnectorRegistry().getConfigured({
+    apiKey: 'lk_nessie', baseUrl: LEDGER, provider: 'anthropic-messages',
+  })
+  assert.equal(connector.provider, 'anthropic-messages')
+  assert.equal((await connector.getProviderMeta()).displayName, 'Anthropic Messages')
+})
+
+test('the lane posts to Ledger’s messages route as the Ledger bearer, through the pinned transport', async () => {
   await withFetch(
     () => new Response(JSON.stringify({ content: [{ type: 'text', text: 'hello' }], stop_reason: 'end_turn', usage: { input_tokens: 5, output_tokens: 1 } })),
     async (captured) => {
-      const connector = createConnectorRegistry().getConfigured({
-        apiKey: 'lk_nessie', baseUrl: LEDGER, provider: 'anthropic-messages',
-      })
+      const resolved: string[] = []
+      const connector = createAnthropicMessagesConnector(
+        { apiKey: 'lk_nessie', baseUrl: LEDGER },
+        { transport: { resolveHost: async (hostname) => { resolved.push(hostname); return ['8.8.8.8'] } } },
+      )
       const result = await connector.invoke(request({ requestHeaders: { 'X-Nessie-Context': 'signed' } }))
+      assert.deepEqual(resolved, ['ledger.unlikeotherai.com'], 'the host is vetted before the dial')
       assert.equal(result.outputText, 'hello')
       assert.equal(result.invocation.provider, 'anthropic-messages')
       const [call] = captured
@@ -105,7 +119,7 @@ test('with a cache key the request carries the three breakpoints: anchor, conver
   await withFetch(
     () => new Response(JSON.stringify({ content: [], stop_reason: 'end_turn', usage: {} })),
     async (captured) => {
-      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER })
+      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER }, { transport })
       await connector.invoke(request())
       const body = captured[0]!.body
       const marked = marks(body)
@@ -124,7 +138,7 @@ test('without a cache key nothing is marked', async () => {
   await withFetch(
     () => new Response(JSON.stringify({ content: [], stop_reason: 'end_turn', usage: {} })),
     async (captured) => {
-      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER })
+      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER }, { transport })
       await connector.invoke(request({ promptCacheKey: undefined }))
       assert.deepEqual(marks(captured[0]!.body), [])
       assert.equal(typeof captured[0]!.body.system, 'string')
@@ -136,7 +150,7 @@ test('a user turn’s images ride as base64 image blocks after its text', async 
   await withFetch(
     () => new Response(JSON.stringify({ content: [], stop_reason: 'end_turn', usage: {} })),
     async (captured) => {
-      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER })
+      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER }, { transport })
       const capabilities = await connector.getModelCapabilities('claude-sonnet-5')
       assert.equal(capabilities.supportsVision, true)
       await connector.invoke(request({
@@ -166,7 +180,7 @@ test('a streamed answer keeps the cache reads message_start reported after messa
       { type: 'message_stop' },
     ]),
     async (captured) => {
-      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER })
+      const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER }, { transport })
       const stream = connector.stream!(request())
       let next = await stream.next()
       while (!next.done) next = await stream.next()
@@ -187,7 +201,7 @@ test('a direct base URL authenticates with the provider’s own header on its /v
   await withFetch(
     () => new Response(JSON.stringify({ content: [], stop_reason: 'end_turn', usage: {} })),
     async (captured) => {
-      const connector = createAnthropicMessagesConnector({ apiKey: 'sk-ant', baseUrl: 'https://api.anthropic.com' })
+      const connector = createAnthropicMessagesConnector({ apiKey: 'sk-ant', baseUrl: 'https://api.anthropic.com' }, { transport })
       await connector.invoke(request())
       assert.equal(captured[0]?.url, 'https://api.anthropic.com/v1/messages')
       assert.equal(captured[0]?.headers['x-api-key'], 'sk-ant')
@@ -198,6 +212,6 @@ test('a direct base URL authenticates with the provider’s own header on its /v
 
 test('the lane refuses to exist without a key and refuses a request without a model', async () => {
   assert.throws(() => createAnthropicMessagesConnector({ provider: 'anthropic-messages' } as never), /no API key/)
-  const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER })
+  const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER }, { transport })
   await assert.rejects(connector.invoke(request({ model: undefined as never })), /needs a model name/)
 })
