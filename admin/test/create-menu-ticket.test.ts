@@ -89,21 +89,32 @@ test('the native sheet reaches the same handler and hears whether to offer Ticke
 
 test('the ticket dialog asks where the ticket goes before anything that depends on it', () => {
   const dialog = read('components/features/projects/kanban/TaskDialog.tsx')
-  const meta = dialog.indexOf('className="task-dialog-meta"')
-  const destination = dialog.indexOf('<TaskDestinationFields')
-  const priority = dialog.indexOf('<TaskPriorityField')
-  const labels = dialog.indexOf('<TaskLabelsField')
-  assert.ok(meta < destination && destination < priority && priority < labels)
+  // The right column is its own component (TaskDialogMeta), in the dialog's meta slot.
+  const metaColumn = read('components/features/projects/kanban/TaskDialogMeta.tsx')
+  const meta = metaColumn.indexOf('className="task-dialog-meta"')
+  const destination = metaColumn.indexOf('<TaskDestinationFields')
+  const type = metaColumn.indexOf('<TaskTypeField')
+  const priority = metaColumn.indexOf('<TaskPriorityField')
+  const labels = metaColumn.indexOf('<TaskLabelsField')
+  assert.ok(meta < destination && destination < type && type < priority && priority < labels)
   assert.match(dialog, /const pickDestination = !task && !projectId/)
+  assert.match(dialog, /<TaskDialogMeta/)
   // The chosen board is the create's board, and a create waits until it is known.
   assert.match(dialog, /\.\.\.\(fieldsProjectId && homeBoardId \? \{ boardId: homeBoardId \} : \{\}\)/)
   assert.match(dialog, /\(!pickDestination \|\| destination\.ready\)/)
-  // A change of project or board drops the labels that belonged to the old one.
+  // A change of project or board drops the labels and the type that belonged
+  // to the old one: either would be refused on the new board.
   assert.match(
-    dialog,
-    /destination\.selectProject\(nextProjectId\)\n\s+patchDraft\(\{ fieldValues: \{\}, labelIds: \[\] \}\)/,
+    metaColumn,
+    new RegExp(String.raw`destination\.selectProject\(nextProjectId\)\n\s+`
+      + String.raw`patchDraft\(\{ fieldValues: \{\}, labelIds: \[\], typeId: null \}\)`),
   )
-  assert.match(dialog, /destination\.selectBoard\(nextBoardId\)\n\s+patchDraft\(\{ labelIds: \[\] \}\)/)
+  assert.match(
+    metaColumn,
+    /destination\.selectBoard\(nextBoardId\)\n\s+patchDraft\(\{ labelIds: \[\], typeId: null \}\)/,
+  )
+  // Until the Create menu's ticket has a board, its type waits for one.
+  assert.match(metaColumn, /boardId=\{pickDestination \? destination\.boardId : labelsBoardId\}/)
 
   const fields = read('components/features/projects/kanban/TaskDestinationFields.tsx')
   assert.match(fields, /\{boards\.length > 1 \? \(/)

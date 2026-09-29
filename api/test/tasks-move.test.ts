@@ -23,6 +23,7 @@ type TaskFixture = {
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  typeId: string | null
   runId: string | null
   status: TaskStatus
   priority: TaskPriority
@@ -62,6 +63,7 @@ const makeTask = (overrides: Partial<TaskFixture> = {}): TaskFixture => ({
   storyPoints: null,
   agentId: null,
   parentTaskId: null,
+  typeId: null,
   runId: null,
   status: 'inbox',
   priority: 'medium',
@@ -87,6 +89,7 @@ const hydrateTask = (task: TaskFixture) => ({
   assigneeAgent: null,
   owner: null,
   labels: [],
+  type: null,
   _count: { comments: 0 },
 })
 
@@ -152,7 +155,13 @@ const makePrisma = (
     // No agent is working the ticket, so entering a column tears nothing down
     // — after taking the ticket's work lock, which this fake grants at once.
     agentTicketWork: { findMany: async () => [] },
-    $queryRaw: async () => [],
+    // The move locks the ticket's row and reads the board it is on (its home
+    // board is `board.findFirst` above, so it never changes board here); every
+    // other raw read is a lock this fake grants at once.
+    $queryRaw: async (query: TemplateStringsArray | { strings: readonly string[] }) => {
+      const sql = ('raw' in query ? [...query] : [...query.strings]).join('?')
+      return /FROM tasks WHERE id/.test(sql) ? [{ project_id: task.projectId, board_id: task.boardId }] : []
+    },
     taskBoardPlacement: {
       findMany: async () => placements,
       findUnique: async ({ where }: { where: { taskId_boardId: { taskId: string; boardId: string } } }) =>

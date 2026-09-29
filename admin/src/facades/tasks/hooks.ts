@@ -110,6 +110,8 @@ export type CreateTaskInput = {
   assigneeUserId?: string
   assigneeAgentId?: string
   labelIds?: string[]
+  /** A type of the board the ticket lands on; absent is "No type". */
+  typeId?: string
   attachmentIds?: string[]
 }
 
@@ -129,6 +131,8 @@ export type UpdateTaskInput = {
    * the set changed, or a colleague's concurrent label is undone.
    */
   labelIds?: string[]
+  /** A type of the ticket's board, or `null` for "No type". Sent only when it changed. */
+  typeId?: string | null
   /** Uploads to link to the task as attachments. */
   attachmentIds?: string[]
 }

@@ -1,69 +1,38 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import type { AgentVisibility } from '@nessie/schemas'
 import { Notice } from '../../../primitives/Notice'
-import { AssigneePicker, type AssigneeValue, type AssigneeOption } from '../../../shared/AssigneePicker'
-import { RemotePersonPill } from './RemotePersonPill'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Dialog } from '../../../shared/Dialog'
-import { FieldLabel } from '../../../primitives/FieldLabel'
 import { FormField } from '../../../shared/FormField'
-import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
-import { TaskFieldsSection } from './TaskFieldsSection'
-import { useTaskFields } from '../../../../facades/task-fields/hooks'
 import { Input, Textarea } from '../../../shared/FormControls'
-import { useAgents } from '../../../../facades/agents/queries'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useProjectBoards } from '../../../../facades/boards/hooks'
-import { resolveHomeBoardId } from '../../../../facades/boards/resolve-home-board'
+import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
 import {
   type CreateTaskInput,
-  type TaskPriority,
   type TaskRecord,
   type UpdateTaskInput,
   useAssignTask,
   useCreateTask,
   useMoveTask,
-  useTaskAssignees,
   useTransitionTask,
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import { isArchivedStatus } from './kanban-config'
 import { TaskDialogActions } from './TaskDialogActions'
+import { TaskDialogMeta } from './TaskDialogMeta'
 import { TaskAttachmentsSection } from './TaskAttachmentsSection'
 import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
-import { TaskDestinationFields } from './TaskDestinationFields'
 import { TaskDocuments } from './TaskDocuments'
-import { TaskLabelsField } from './TaskLabelsField'
-import { TaskPlacementField } from './TaskPlacementField'
-import { TaskPriorityField } from './TaskPriorityField'
 import { TaskChecklistTab } from './TaskChecklistTab'
+import type { TaskDraft } from './task-dialog-draft'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
 import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
 import { TabBar } from '../../../primitives/TabBar'
-import { TicketWorkChip } from '../../ticket-work/TicketWorkChip'
-
-// One unsent task, kept whole: partial field state is what a person loses when
-// a dialog is dismissed, so it is what the draft has to hold.
-type TaskDraft = {
-  assignee: AssigneeValue
-  columnId: string | null
-  detail: string
-  due: string
-  fieldValues: Record<string, unknown>
-  /** The ticket's labels, replace-set on save. */
-  labelIds: string[]
-  /** Create mode: images uploaded into the description before the ticket exists. */
-  pendingAttachmentIds: string[]
-  priority: TaskPriority
-  purpose: string
-  title: string
-}
 
 type TaskDialogTab = 'details' | 'checklist'
 const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist']
@@ -102,8 +71,6 @@ export const TaskDialog = ({
   const location = useLocation()
   const pickDestination = !task && !projectId
   const destination = useTicketDestination(open && pickDestination)
-  const { data: assignees = [] } = useTaskAssignees()
-  const { data: agents = [] } = useAgents()
   const createTask = useCreateTask()
   const moveTask = useMoveTask()
   const updateTask = useUpdateTask()
@@ -118,7 +85,6 @@ export const TaskDialog = ({
   // ticket's own (null is the default board, as on the server), else the board
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
-  const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
 
   const titleRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -148,6 +114,7 @@ export const TaskDialog = ({
       due: toDateInputValue(task?.dueDate ?? null),
       fieldValues: task?.fieldValues ?? {},
       labelIds: task?.labels.map((label) => label.id) ?? [],
+      typeId: task?.type?.id ?? null,
       pendingAttachmentIds: [],
       priority: task?.priority ?? 'medium',
       purpose: task?.purpose ?? '',
@@ -174,6 +141,8 @@ export const TaskDialog = ({
     // A draft stored before labels existed has no such key; the ticket's own
     // labels stand in, not an empty set that would clear them on save.
     labelIds = baseline.labelIds,
+    // Likewise a draft stored before types existed: the ticket's own type.
+    typeId = baseline.typeId,
     pendingAttachmentIds = [],
     priority,
     purpose,
@@ -183,32 +152,6 @@ export const TaskDialog = ({
   const patchDraft = useCallback(
     (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
     [setDraft],
-  )
-  // The project's boards answer which board a ticket's labels live on.
-  const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
-
-  // Who the provider says is on it, when that is nobody Nessie knows. Hidden as
-  // soon as the draft names somebody, because choosing a colleague is the
-  // answer to it.
-  const remoteAssignee =
-    !assignee && task?.externalLink?.remoteAssigneeDisplay
-      ? {
-          displayName: task.externalLink.remoteAssigneeDisplay,
-          provider: task.externalLink.provider,
-        }
-      : null
-
-  const assigneeOptions = useMemo<AssigneeOption[]>(
-    () => [
-      ...assignees.map((user) => ({ id: user.id, name: user.displayName, kind: 'user' as const })),
-      ...agents.map((agent) => ({
-        agentVisibility: agent.visibility as AgentVisibility,
-        id: agent.id,
-        name: agent.name,
-        kind: 'agent' as const,
-      })),
-    ],
-    [assignees, agents],
   )
 
   // The draft hook seeds the fields (from its stored row, else the baseline)
@@ -240,15 +183,6 @@ export const TaskDialog = ({
   const archived = task ? isArchivedStatus(task.status) : false
   // The server decides; a viewer outside the project reads the ticket only.
   const canEdit = task ? task.viewerCanEdit : true
-  // A label belongs to a board: the ticket's own, or — for a ticket on no
-  // board, and for a create from the backlog — the project's default board,
-  // which is also where such a create lands. Null until the boards load.
-  const labelsBoardId = fieldsProjectId && !boardsQuery.isPlaceholderData
-    ? resolveHomeBoardId(boardsQuery.data, homeBoardId)
-    : null
-  const readOnlySourceName = task?.externalLink?.writeMode === 'read_only'
-    ? PROVIDER_LABEL[task.externalLink.provider]
-    : null
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
   const canSubmit = title.trim().length > 0 && !pending && (!pickDestination || destination.ready)
@@ -276,6 +210,7 @@ export const TaskDialog = ({
             ? { fieldValues: fieldValuesPatch(task.fieldValues ?? {}, fieldValues) }
             : {}),
           ...(sameIds(baseline.labelIds, labelIds) ? {} : { labelIds }),
+          ...(typeId === baseline.typeId ? {} : { typeId }),
         }
         await updateTask.mutateAsync(update)
         const changed =
@@ -303,6 +238,7 @@ export const TaskDialog = ({
           assigneeUserId: assigneeUserId ?? undefined,
           assigneeAgentId: assigneeAgentId ?? undefined,
           ...(labelIds.length > 0 ? { labelIds } : {}),
+          ...(typeId ? { typeId } : {}),
           ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
         }
         onCreated?.(await createTask.mutateAsync(create))
@@ -410,97 +346,23 @@ export const TaskDialog = ({
           </FormField>
         </div>
 
-        <div className="task-dialog-meta">
-          {/* Where the ticket goes decides everything after it: the board's
-              labels and the project's fields. */}
-          {pickDestination ? (
-            <TaskDestinationFields
-              boardId={destination.boardId}
-              boards={destination.boards}
-              boardsFailed={destination.boardsFailed}
-              disabled={pending}
-              onBoardChange={(nextBoardId) => {
-                destination.selectBoard(nextBoardId)
-                patchDraft({ labelIds: [] })
-              }}
-              onProjectChange={(nextProjectId) => {
-                destination.selectProject(nextProjectId)
-                patchDraft({ fieldValues: {}, labelIds: [] })
-              }}
-              projectId={destination.projectId}
-              projects={destination.projects}
-            />
-          ) : null}
-
-          {/* What an agent's work on this ticket is doing, for everyone who reads it. */}
-          {isEdit && task ? <TicketWorkChip taskId={task.id} /> : null}
-
-          <TaskPriorityField onChange={(value) => patchDraft({ priority: value })} value={priority} />
-
-          <div className="grid gap-1.5">
-            <FieldLabel htmlFor="task-assignee">{t('taskDialog.assignee')}</FieldLabel>
-            <AssigneePicker
-              id="task-assignee"
-              onChange={(next) => patchDraft({ assignee: next })}
-              options={assigneeOptions}
-              value={assignee}
-            />
-            {remoteAssignee ? (
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-[color:var(--tx3)]">
-                <RemotePersonPill
-                  displayName={remoteAssignee.displayName}
-                  provider={remoteAssignee.provider}
-                />
-                <span>
-                  {t('taskDialog.remoteAssignee', { provider: PROVIDER_LABEL[remoteAssignee.provider] })}
-                </span>
-              </div>
-            ) : null}
-          </div>
-
-          <FormField label={t('taskDialog.deadline')}>
-            <Input onChange={(event) => patchDraft({ due: event.target.value })} type="date" value={due} />
-          </FormField>
-
-          {isEdit && task && !archived ? (
-            <TaskPlacementField
-              boardId={boardId}
-              columnId={columnId}
-              disabled={pending}
-              onChange={(nextColumnId) => patchDraft({ columnId: nextColumnId })}
-              projectId={fieldsProjectId}
-              task={task}
-              taskColumnId={taskColumnId}
-            />
-          ) : null}
-
-          {fieldsProjectId ? (
-            <TaskLabelsField
-              boardId={labelsBoardId}
-              disabled={!canEdit || pending}
-              onChange={(next) => patchDraft({ labelIds: next })}
-              onLeave={onClose}
-              projectId={fieldsProjectId}
-              readOnlySourceName={readOnlySourceName}
-              taskLabels={task?.labels}
-              value={labelIds}
-            />
-          ) : null}
-
-          <TaskFieldsSection
-            definitions={fieldDefinitions}
-            manageHref={
-              fieldsProjectId
-                ? `/projects/${fieldsProjectId}/settings?section=fields`
-                : undefined
-            }
-            onChange={(fieldId, value) =>
-              patchDraft({ fieldValues: { ...fieldValues, [fieldId]: value } })
-            }
-            people={assignees}
-            values={fieldValues}
-          />
-        </div>
+        <TaskDialogMeta
+          archived={archived}
+          boardId={boardId}
+          canEdit={canEdit}
+          columnId={columnId}
+          destination={destination}
+          draft={{ assignee, due, fieldValues, labelIds, priority, typeId }}
+          fieldsProjectId={fieldsProjectId}
+          homeBoardId={homeBoardId}
+          isEdit={isEdit}
+          onLeave={onClose}
+          patchDraft={patchDraft}
+          pending={pending}
+          pickDestination={pickDestination}
+          task={task}
+          taskColumnId={taskColumnId}
+        />
 
         <div className="task-dialog-body">
           <TaskDescriptionField

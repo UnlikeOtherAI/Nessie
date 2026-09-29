@@ -26,7 +26,11 @@ export const publishTaskActivity = async (
   })
 }
 
-/** A project's labels changed name or colour, so every card repaints. */
+/**
+ * A board's labels or ticket types changed (created, renamed, recoloured,
+ * re-marked, reordered or deleted), so every card repaints. Ids only: no
+ * label or type name ever rides the frame.
+ */
 export const publishProjectBoardUpdated = async (
   transport: Transport,
   input: { organizationId: string; projectId: string },

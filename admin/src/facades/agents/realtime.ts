@@ -260,9 +260,13 @@ export const useAgentRealtime = (input: {
       void queryClient.invalidateQueries({
         queryKey: projectKeys.sources(message.data.projectId),
       })
-      // Label create, rename, recolour and delete publish this too.
+      // Label create, rename, recolour and delete publish this too, and so
+      // does every change to a board's ticket types.
       void queryClient.invalidateQueries({
         queryKey: projectKeys.labels(message.data.projectId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: projectKeys.types(message.data.projectId),
       })
       return
     }

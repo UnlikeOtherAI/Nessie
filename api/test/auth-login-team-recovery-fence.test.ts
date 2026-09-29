@@ -50,6 +50,7 @@ const aliceLink = (organizationId: string, epoch: number | null = 3) => ({
 const WRITE_CALLS = [
   'project.create',
   'board.create',
+  'taskType.createMany',
   'team.create',
   'channel.create',
   'organizationMember.upsert',

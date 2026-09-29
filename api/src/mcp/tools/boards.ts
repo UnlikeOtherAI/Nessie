@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { BOARD_TASK_LIMIT, TaskLabelIdsSchema, type TaskStatus } from '@nessie/schemas'
-import { findBoard, listBoards, publishTaskUpdated } from '@nessie/team-admin'
+import { findBoard, listBoards, listBoardTaskTypes, publishTaskUpdated } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { listTaskAttachments } from '../../services/task-attachments.js'
@@ -143,6 +143,22 @@ const describeFailure = (
       return { error: 'This board already has a label with that name; use it.', retryable: false }
     case 'LABEL_NOT_FOUND':
       return { error: 'Label not found in this project (or not on that board).', retryable: false }
+    case 'TYPE_NOT_ON_BOARD':
+      return {
+        error: "That type is not one of this task's board's types. Read them with nessie_task_type_list.",
+        retryable: false,
+      }
+    case 'TYPE_NAME_TAKEN':
+      return { error: 'This board already has a type with that name; use it.', retryable: false }
+    case 'TYPE_NOT_FOUND':
+      return { error: 'Type not found in this project (or not on that board).', retryable: false }
+    case 'TYPE_REPLACEMENT_INVALID':
+      return {
+        error: 'The replacement must be another type of the same board, or null for no type.',
+        retryable: false,
+      }
+    case 'BOARD_ARCHIVED':
+      return { error: 'That board is archived and read-only.', retryable: false }
     case 'COMMENT_NOT_FOUND':
       return { error: 'Comment not found on this task.', retryable: false }
     case 'COMMENT_NOT_AUTHOR':
@@ -188,7 +204,8 @@ export const boardTools = (): McpToolDefinition[] => [
   },
   {
     description:
-      'Read one board: its columns and the tasks on it. Each task reports '
+      'Read one board: its columns, its ticket types (in order, each with its '
+      + 'typeId and role) and the tasks on it. Each task reports its type, '
       + 'whether it is native to Nessie or mirrored from an external system, '
       + 'and whether writes through Nessie reach that system.',
     inputSchema: {
@@ -215,6 +232,7 @@ export const boardTools = (): McpToolDefinition[] => [
       })
       return {
         board,
+        types: await listBoardTaskTypes(context.prisma, board.id),
         tasks: tasks.map((task) => ({ ...task, origin: describeOrigin(task.externalLink) })),
         truncated,
       }
@@ -251,7 +269,8 @@ export const boardTools = (): McpToolDefinition[] => [
       'Create a task. Creating on a board mirrored from an external system '
       + 'creates it in Nessie only; create it in that system instead if it '
       + 'should exist there. `detail` is the description; labelIds come from '
-      + `nessie_label_list. ${MARKDOWN_NOTE}`,
+      + 'nessie_label_list, and typeId is a type of the board the task lands '
+      + `on (nessie_task_type_list); omit it for no type. ${MARKDOWN_NOTE}`,
     inputSchema: {
       boardId: z.string().uuid().optional(),
       detail: z.string().optional(),
@@ -261,6 +280,7 @@ export const boardTools = (): McpToolDefinition[] => [
       projectId: z.string().uuid(),
       purpose: z.string().optional(),
       title: z.string().min(1),
+      typeId: z.string().uuid().optional(),
     },
     name: 'nessie_task_create',
     run: async (context, input) => {
@@ -284,6 +304,7 @@ export const boardTools = (): McpToolDefinition[] => [
         ...(input.priority ? { priority: input.priority as 'low' } : {}),
         ...(input.purpose ? { purpose: input.purpose as string } : {}),
         ...(input.labelIds ? { labelIds: input.labelIds as string[] } : {}),
+        ...(input.typeId ? { typeId: input.typeId as string } : {}),
         ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
       } as Parameters<typeof createHumanTask>[1])
 
@@ -296,7 +317,9 @@ export const boardTools = (): McpToolDefinition[] => [
       'Update a task\'s fields. On a task mirrored from an external system the '
       + 'change is pushed there, or refused if that source is read-only. '
       + '`labelIds` replaces the whole label set (ids from nessie_label_list; '
-      + `an empty list clears it). \`detail\` is the description. ${MARKDOWN_NOTE}`,
+      + 'an empty list clears it). `typeId` is a type of the task\'s board '
+      + '(nessie_task_type_list), or null for no type; a task\'s type is '
+      + `Nessie's own and never pushed to an external system. \`detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: {
       detail: z.string().optional(),
       dueDate: z.string().datetime().nullable().optional(),
@@ -305,6 +328,7 @@ export const boardTools = (): McpToolDefinition[] => [
       purpose: z.string().optional(),
       taskId: z.string().uuid(),
       title: z.string().min(1).optional(),
+      typeId: z.string().uuid().nullable().optional(),
     },
     name: 'nessie_task_update',
     run: async (context, input) => {
@@ -322,6 +346,7 @@ export const boardTools = (): McpToolDefinition[] => [
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
         ...(input.dueDate !== undefined ? { dueDate: input.dueDate } : {}),
         ...(input.labelIds !== undefined ? { labelIds: input.labelIds } : {}),
+        ...(input.typeId !== undefined ? { typeId: input.typeId } : {}),
       }
       if (Object.keys(fields).length === 0) {
         return { error: 'No updatable fields were provided.' }

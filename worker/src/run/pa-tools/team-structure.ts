@@ -12,6 +12,7 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireOwnerMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
+import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } from './tool-output.js'
 
 /**
@@ -172,7 +173,8 @@ export const runProjectCreateTool = async (
   // second made beside it.
   const [team, boards] = await Promise.all([
     context.prisma.team.findUnique({ where: { id: args.teamId }, select: { id: true, name: true } }),
-    listBoards(context.prisma, { id: project.id, organizationId: member.organizationId }),
+    listBoards(context.prisma, { id: project.id, organizationId: member.organizationId })
+      .then((found) => withBoardTypes(context.prisma, found)),
   ])
   return {
     inputSummary: `name="${args.name}" teamId=${args.teamId}`,
