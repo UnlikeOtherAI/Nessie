@@ -138,7 +138,7 @@ export const SURFACES: Surface[] = [
     intent: {
       state: [
         'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
-        'cursor', 'direction', 'page', 'trail', 'limit', 'review',
+        'cursor', 'direction', 'page', 'trail', 'limit', 'review', 'importId',
       ],
     },
     parent: 'origin',
