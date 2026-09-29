@@ -150,16 +150,25 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   })
 }
 
-const loadAutostart = async () => {
-  byId('autostart').checked = (await invoke('executor_autostart')).enabled
+// An app-wide switch the host keeps: read it with `executor_<name>`, change it
+// with `executor_set_<name>`, and show what the host reports afterwards.
+const appSetting = (id, name, savedText) => {
+  const load = async () => { byId(id).checked = (await invoke(`executor_${name}`)).enabled }
+  byId(id).onchange = () => {
+    const enabled = byId(id).checked
+    setSaveNote('Saving…')
+    attempt(() => autosave.now(id, async () => {
+      try {
+        await invoke(`executor_set_${name}`, { enabled })
+        savedSinceIdle = savedText(enabled)
+      } finally { await load() }
+    }))
+  }
+  return load
 }
-byId('autostart').onchange = () => {
-  const enabled = byId('autostart').checked
-  setSaveNote('Saving…')
-  attempt(() => autosave.now('autostart', async () => {
-    try {
-      await invoke('executor_set_autostart', { enabled })
-      savedSinceIdle = enabled ? 'Nessie Executor opens when you log in' : 'Nessie Executor no longer opens when you log in'
-    } finally { await loadAutostart() }
-  }))
-}
+const loadAutostart = appSetting('autostart', 'autostart', (enabled) => (
+  enabled ? 'Nessie Executor opens when you log in' : 'Nessie Executor no longer opens when you log in'
+))
+const loadAutoRestart = appSetting('auto-restart', 'auto_restart', (enabled) => (
+  enabled ? 'Stopped connections restart on their own' : 'Stopped connections stay stopped until you start them'
+))

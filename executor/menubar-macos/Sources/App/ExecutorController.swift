@@ -25,6 +25,13 @@ final class ExecutorController: ObservableObject {
     /// The daemon already asked to stop. A second SIGTERM could cut its
     /// graceful teardown short, so each daemon is signalled once.
     private var signalledDaemon: Int32?
+    /// A daemon that stopped without being asked to is started again at
+    /// `restartAt`, when `AutoRestart` is on; see `RestartBackoff`.
+    private var restartAt: Date?
+    private var restartDelay: TimeInterval?
+    private var daemonStartedAt = Date.distantPast
+    /// The start in flight is an automatic restart, so a failed one is retried.
+    private var restarting = false
 
     init(isDevelopmentBuild: Bool, stateDirectory: String, refusal: ExecutorRefusal? = nil) {
         self.isDevelopmentBuild = isDevelopmentBuild
@@ -91,10 +98,26 @@ final class ExecutorController: ObservableObject {
     }
 
     private func startIfRequested() {
-        guard startAfterRefresh, model.description != nil, model.daemon == .stopped,
-              !busy, !pairingBlocksStart else { return }
+        guard model.description != nil, model.daemon == .stopped, !busy, !pairingBlocksStart else { return }
+        if let due = restartAt, Date() >= due {
+            restartAt = nil
+            guard wantsDaemon, AutoRestart.isEnabled else { return }
+            restarting = true
+            startDaemon()
+            return
+        }
+        guard startAfterRefresh else { return }
         startAfterRefresh = false
         startDaemon()
+    }
+
+    /// Schedules the next automatic start of a daemon the person still wants
+    /// running. With `AutoRestart` off it stays stopped until they start it.
+    private func scheduleRestart(ran: TimeInterval) {
+        guard wantsDaemon, AutoRestart.isEnabled else { return }
+        let waits = RestartBackoff.waits(previous: restartDelay, ran: ran)
+        restartDelay = waits.next
+        restartAt = Date().addingTimeInterval(waits.wait)
     }
 
     private func apply(
@@ -127,9 +150,12 @@ final class ExecutorController: ObservableObject {
 
     private func currentDaemonState(lease: DaemonLease) -> DaemonState {
         if let daemon, daemon.process.isRunning { return .running }
-        if daemon != nil {
+        if let exited = daemon {
             // The child exited on its own; stop holding a handle to it.
             self.daemon = nil
+            if signalledDaemon != exited.process.processIdentifier {
+                scheduleRestart(ran: Date().timeIntervalSince(daemonStartedAt))
+            }
         }
         if leaseBlocksStart(lease, daemonIsLive: { kill($0, 0) == 0 }) { return .stopping }
         return .stopped
@@ -211,6 +237,10 @@ final class ExecutorController: ObservableObject {
     }
 
     func startDaemon() {
+        // An automatic restart that fails is tried again after a longer wait;
+        // a start the person asked for reports its failure and stops there.
+        let automatic = restarting
+        restarting = false
         guard !busy, !pairingBlocksStart else { return }
         guard let runner else {
             fail(PackagedRuntime.missingRefusal)
@@ -224,6 +254,7 @@ final class ExecutorController: ObservableObject {
         wantsDaemon = true
         if leaseBlocksStart(DaemonLeaseReader.read(in: stateDirectory), daemonIsLive: { kill($0, 0) == 0 }) {
             fail("The prior local daemon is still tearing down. Wait for it to finish before starting again.")
+            if automatic { scheduleRestart(ran: 0) }
             return
         }
         let stateDirectory = self.stateDirectory
@@ -242,6 +273,7 @@ final class ExecutorController: ObservableObject {
                             fallback: "Confirm this executor's fingerprint in Nessie before starting its daemon."
                         ).message
                     } ?? "Confirm this executor's fingerprint in Nessie before starting its daemon.")
+                    if automatic { self?.scheduleRestart(ran: 0) }
                     self?.refresh()
                 }
                 return
@@ -252,9 +284,11 @@ final class ExecutorController: ObservableObject {
                 self.busy = false
                 guard let spawned else {
                     self.fail("Nessie Executor could not start the executor daemon.")
+                    if automatic { self.scheduleRestart(ran: 0) }
                     return
                 }
                 self.daemon = spawned
+                self.daemonStartedAt = Date()
                 // Turned off while it was starting: it is tracked until it exits, so a
                 // stop that waited for this start also waits for the daemon to end.
                 if !self.wantsDaemon { self.signalStop(spawned.process) }
@@ -286,6 +320,8 @@ final class ExecutorController: ObservableObject {
     private func beginStop() -> Process? {
         startAfterRefresh = false
         wantsDaemon = false
+        restartAt = nil
+        restartDelay = nil
         guard let daemon else { return nil }
         signalStop(daemon.process)
         return daemon.process

@@ -31,7 +31,9 @@ connections and a specific executor ID when starting, stopping or replacing one.
    Use the real `claude.exe`, not an npm/PowerShell shim; Windows supplies ConPTY.
 
 The service starts at boot. The tray's **Settings** tab has a launch-at-login
-toggle; quitting it stops the connections it owns. Desktop/user-session
+toggle, and below it **Restart a connection if it stops** (on by default), which
+starts a connection the tray runs again when it exits unasked; quitting the tray
+stops the connections it owns. Desktop/user-session
 executors require that user's login environment. Preserve state in the owning
 supervisor's directory: never copy service keys into Desktop or vice versa.
 The tray refuses to silently duplicate an existing Desktop/CLI pairing.

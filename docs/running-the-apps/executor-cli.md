@@ -125,9 +125,16 @@ service and lingering keep it connected across logout and reboot.
 nessie-executor status
 nessie-executor enable <executor-id>
 nessie-executor disable <executor-id>
+nessie-executor autorestart <executor-id> [on|off]
 ```
 
 `disable` stops the service without deleting its pairing or permissions.
+A service starts its daemon again if it stops without being asked to.
+`autorestart <executor-id> off` turns that off for one team, `on` turns it back
+on, and without a value it says which; `status` shows it too. On macOS the change
+re-registers an enabled agent, which restarts its daemon once. On Windows the
+Nessie Executor app runs CLI teams: use its **Restart a connection if it stops**
+setting.
 For a foreground session, disable its service first, then use
 `nessie-executor daemon --executor <executor-id>`.
 Pairings created with an explicit `--state-dir` use foreground supervision.

@@ -199,6 +199,7 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "executor_choose_folder": return chooseFolder()
         case "executor_copy_code": try copyCode(args)
         case "executor_autostart", "executor_set_autostart": return try autostart(command, args: args)
+        case "executor_auto_restart", "executor_set_auto_restart": return try autoRestart(command, args: args)
         case "executor_hide_status": close?()
         default: return try await invokeConnection(command, args: args)
         }
@@ -234,6 +235,15 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             return NSNull()
         }
         return ["enabled": LaunchAtLogin.isEnabled]
+    }
+
+    private func autoRestart(_ command: String, args: [String: Any]) throws -> Any {
+        if command == "executor_set_auto_restart" {
+            guard let enabled = args["enabled"] as? Bool else { throw ExecutorRefusal("Choose a restart setting.") }
+            AutoRestart.set(enabled)
+            return NSNull()
+        }
+        return ["enabled": AutoRestart.isEnabled]
     }
 
     private func chooseFolder() -> Any {

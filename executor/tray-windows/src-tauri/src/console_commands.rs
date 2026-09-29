@@ -69,6 +69,14 @@ pub fn executor_autostart() -> Result<serde_json::Value, String> {
 pub fn executor_set_autostart(enabled: bool) -> Result<(), String> { autostart::set(enabled) }
 
 #[tauri::command]
+pub fn executor_auto_restart() -> Result<serde_json::Value, String> {
+    Ok(serde_json::json!({ "enabled": crate::restart_setting::enabled()? }))
+}
+
+#[tauri::command]
+pub fn executor_set_auto_restart(enabled: bool) -> Result<(), String> { crate::restart_setting::set(enabled) }
+
+#[tauri::command]
 pub fn executor_copy_code(code: String) -> Result<(), String> {
     if code.len() != 8 || !code.bytes().all(|digit| digit.is_ascii_digit()) { return Err("Invalid pairing code.".into()); }
     #[cfg(windows)]

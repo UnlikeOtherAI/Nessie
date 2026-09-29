@@ -220,8 +220,8 @@ test('status reports paired executors, unit state, and lingering as plain lines'
   assert.deepEqual(output, [
     'state root: /home/person/.local/state/nessie-executor',
     'linger: yes',
-    'executor executor-one: active=active enabled=enabled',
-    'executor executor-two: active=inactive enabled=enabled',
+    'executor executor-one: active=active enabled=enabled autorestart=on',
+    'executor executor-two: active=inactive enabled=enabled autorestart=on',
   ])
 })
 
