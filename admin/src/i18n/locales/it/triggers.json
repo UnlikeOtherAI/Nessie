@@ -264,7 +264,14 @@
     "modeAutomatic": "Rispondere automaticamente",
     "channel": "Canale",
     "instructions": "Istruzioni",
-    "instructionsHelp": "Mostrate all’agente a ogni risveglio."
+    "instructionsHelp": "Mostrate all’agente a ogni risveglio.",
+    "commentChannelPlaceholder": "Scegli una pagina o un account Instagram",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (da ricollegare per consentire i commenti)",
+    "commentChannelNone": "Non è collegata nessuna pagina Facebook né alcun account Instagram a cui puoi assegnare un agente. Collegane uno in Clienti › Canali.",
+    "commentChannelHelp": "L’agente risponde ai nuovi commenti pubblici sui post di questo canale. Chiunque veda un post vede le sue risposte.",
+    "commentModeSuggestHelp": "Una persona approva ogni risposta pubblica e ogni occultamento sulla sua scheda, nel thread del post.",
+    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale."
   },
   "meta": {
     "bindAgentChannel": "Collega prima questo agente a un canale",
@@ -907,5 +914,19 @@
   },
   "refusals": {
     "notFireable": "Questo trigger si attiva quando accade il suo evento; non può essere avviato a mano."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Qualcuno commenta un post",
+        "description": "Sveglia l’agente per ogni nuovo commento pubblico su una pagina Facebook o un account Instagram, nel thread proprio di quel post.",
+        "subject": "post",
+        "skip": {
+          "channel_not_sending": "Questo canale non invia risposte, quindi l’agente non è stato svegliato.",
+          "comment_removed": "Il commento è stato rimosso prima dell’avvio dell’esecuzione, che quindi non ha fatto nulla.",
+          "limit_reached": "L’agente ha già risposto tante volte quante un post consente in questo periodo, quindi non è stato svegliato."
+        }
+      }
+    }
   }
 }

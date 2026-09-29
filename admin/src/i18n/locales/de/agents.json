@@ -773,6 +773,10 @@
         "label": "Klienten",
         "description": "Kundengespräche in den Kanälen lesen und beantworten, zu denen dieser Agent hinzugefügt wurde."
       },
+      "social": {
+        "label": "Öffentliche Kommentare",
+        "description": "Öffentliche Kommentare auf den Facebook-Seiten und Instagram-Konten lesen und beantworten, für die dieser Agent antwortet."
+      },
       "calls": {
         "label": "Anrufe",
         "description": "Besprechungslinks erstellen und einen Kanal anrufen."

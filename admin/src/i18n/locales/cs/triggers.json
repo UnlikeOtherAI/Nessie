@@ -264,7 +264,14 @@
     "modeAutomatic": "Odpovídat automaticky",
     "channel": "Kanál",
     "instructions": "Pokyny",
-    "instructionsHelp": "Agent je uvidí při každém probuzení."
+    "instructionsHelp": "Agent je uvidí při každém probuzení.",
+    "commentChannelPlaceholder": "Vyberte stránku nebo instagramový účet",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (pro komentáře je třeba znovu připojit)",
+    "commentChannelNone": "Není připojena žádná facebooková stránka ani instagramový účet, ke kterému můžete přidat agenta. Připojte ho v části Klienti › Kanály.",
+    "commentChannelHelp": "Agent odpovídá na nové veřejné komentáře u příspěvků tohoto kanálu. Jeho odpovědi uvidí každý, kdo vidí příspěvek.",
+    "commentModeSuggestHelp": "Každou veřejnou odpověď a skrytí schvaluje člověk na kartě ve vlákně příspěvku.",
+    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -907,5 +914,19 @@
   },
   "refusals": {
     "notFireable": "Tento trigger se spouští, když nastane jeho událost; ručně jej spustit nelze."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Někdo okomentuje příspěvek",
+        "description": "Probudí agenta při každém novém veřejném komentáři na jedné facebookové stránce nebo instagramovém účtu, ve vlastním vlákně daného příspěvku.",
+        "subject": "příspěvek",
+        "skip": {
+          "channel_not_sending": "Tento kanál neodesílá odpovědi, proto agent nebyl probuzen.",
+          "comment_removed": "Komentář byl odstraněn dříve, než běh začal, proto agent nic neudělal.",
+          "limit_reached": "Agent už v tomto období odpověděl tolikrát, kolik příspěvek dovoluje, proto nebyl probuzen."
+        }
+      }
+    }
   }
 }

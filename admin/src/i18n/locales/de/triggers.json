@@ -264,7 +264,14 @@
     "modeAutomatic": "Automatisch antworten",
     "channel": "Kanal",
     "instructions": "Anweisungen",
-    "instructionsHelp": "Wird dem Agenten bei jedem Wecken angezeigt."
+    "instructionsHelp": "Wird dem Agenten bei jedem Wecken angezeigt.",
+    "commentChannelPlaceholder": "Seite oder Instagram-Konto wählen",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (für Kommentare neu verbinden)",
+    "commentChannelNone": "Es ist keine Facebook-Seite und kein Instagram-Konto verbunden, dem Sie einen Agenten zuweisen dürfen. Verbinden Sie eines unter Klienten › Kanäle.",
+    "commentChannelHelp": "Der Agent beantwortet neue öffentliche Kommentare zu den Beiträgen dieses Kanals. Wer einen Beitrag sieht, sieht auch die Antworten.",
+    "commentModeSuggestHelp": "Eine Person genehmigt jede öffentliche Antwort und jedes Ausblenden auf der Karte im Thread des Beitrags.",
+    "commentModeAutomaticHelp": "Der Agent antwortet und blendet selbst aus, solange die Person, die ihn eingerichtet hat, den Kanal noch verwaltet."
   },
   "meta": {
     "bindAgentChannel": "Binde diesen Agenten zuerst an einen Kanal",
@@ -907,5 +914,19 @@
   },
   "refusals": {
     "notFireable": "Dieser Trigger läuft, wenn sein Ereignis eintritt; er kann nicht von Hand ausgelöst werden."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Jemand kommentiert einen Beitrag",
+        "description": "Weckt den Agenten bei jedem neuen öffentlichen Kommentar auf einer Facebook-Seite oder einem Instagram-Konto, im eigenen Thread des Beitrags.",
+        "subject": "Beitrag",
+        "skip": {
+          "channel_not_sending": "Dieser Kanal sendet keine Antworten, daher wurde der Agent nicht geweckt.",
+          "comment_removed": "Der Kommentar wurde entfernt, bevor der Lauf begann, daher hat er nichts getan.",
+          "limit_reached": "Der Agent hat in diesem Zeitraum bereits so oft geantwortet, wie ein Beitrag erlaubt, daher wurde er nicht geweckt."
+        }
+      }
+    }
   }
 }

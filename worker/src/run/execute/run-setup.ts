@@ -18,6 +18,7 @@ import { fileServiceFor } from '../file-service.js'
 import { launchConversationScope } from '../executor-host-output.js'
 import { buildMcpToolset } from '../mcp-toolset.js'
 import { createRunDeepWaterBinder } from '../deepwater-run-binder.js'
+import { runHasSocialReach } from '../social-comment-reach.js'
 import { loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
 import {
@@ -126,6 +127,12 @@ export const prepareRunExecution = async (
   // one is confined (`internal-event-run-setup.ts`).
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
   const confined = confinedInternalEventRun(payload.actorContext)
+
+  // No run is offered the public-comment tools without a channel in its
+  // reach: a comment's wake its own, a person's the channels they manage.
+  const socialReach = await runHasSocialReach(deps.prisma, {
+    actorContext: payload.actorContext, agentId: context.agent.id, organizationId: context.channel.organizationId,
+  })
   // Ordinary shared agents may receive project tools only when a real person
   // initiated this project-channel run (or a bounded durable peer request did),
   // the agent remains bound there, and its policy explicitly grants each tool.
@@ -207,6 +214,7 @@ export const prepareRunExecution = async (
         clientsChannels,
         clientsReply,
         internalEvent,
+        socialReach,
       }),
     },
   )

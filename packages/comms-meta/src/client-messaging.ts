@@ -12,7 +12,11 @@ const requireSuccess = (body: unknown): void => {
   if (!isRecord(body) || body.success !== true) throw rejected()
 }
 
-/** Webhook deliveries for this Page: its messages and the echoes of what it sends. */
+/**
+ * Webhook deliveries for this Page: its messages, the echoes of what it sends,
+ * and its `feed`, where public comments arrive. Instagram's comments are an
+ * app-level subscription on the `instagram` object, set in the app.
+ */
 export const subscribePage = async (
   { config, fetchImpl }: MetaCallContext,
   input: { pageId: string; pageToken: string },
@@ -20,7 +24,7 @@ export const subscribePage = async (
   requireSuccess(await graphRequest(fetchImpl, config.graphVersion, {
     method: 'POST',
     path: `/${graphId(input.pageId)}/subscribed_apps`,
-    query: { subscribed_fields: 'messages,message_echoes' },
+    query: { subscribed_fields: 'messages,message_echoes,feed' },
     token: input.pageToken,
   }))
 }
