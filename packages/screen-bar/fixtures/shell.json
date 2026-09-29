@@ -1,0 +1,91 @@
+{
+  "title": "",
+  "subtitle": null,
+  "leading": {
+    "kind": "team",
+    "label": "My team"
+  },
+  "items": [
+    {
+      "id": "recents",
+      "label": "Recent channels",
+      "accessibilityLabel": null,
+      "icon": "history",
+      "priority": 10,
+      "collapse": "auto",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "menu",
+      "entries": [
+        {
+          "kind": "item",
+          "id": "general",
+          "label": "General",
+          "icon": "message",
+          "checked": null,
+          "checkbox": false,
+          "disabled": false,
+          "detail": null,
+          "href": "/channels/general",
+          "external": false
+        },
+        {
+          "kind": "separator",
+          "id": "separator"
+        },
+        {
+          "kind": "note",
+          "id": "note",
+          "label": "Your recent channels"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "label": "Alerts",
+      "accessibilityLabel": null,
+      "icon": "notifications",
+      "priority": 10,
+      "collapse": "auto",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": 3,
+      "kind": "button",
+      "submit": false
+    },
+    {
+      "id": "focus",
+      "label": "Turn focus on",
+      "accessibilityLabel": null,
+      "icon": null,
+      "priority": 10,
+      "collapse": "never",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "focus",
+      "checked": false
+    },
+    {
+      "id": "account",
+      "label": "Account menu",
+      "accessibilityLabel": null,
+      "icon": null,
+      "priority": 10,
+      "collapse": "never",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "account"
+    }
+  ]
+}
