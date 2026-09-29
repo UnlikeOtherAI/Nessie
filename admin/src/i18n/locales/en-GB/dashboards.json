@@ -177,12 +177,6 @@
       "detail": "New people with a verified address aren’t added to their team until it is.",
       "title_few": "{{countLabel}} automatic team access rules need re-authorising"
     },
-    "deepCrm": {
-      "teamTitle": "DeepCRM stopped keeping {{teamName}}’s agent tools up to date",
-      "title_one": "DeepCRM stopped keeping {{countLabel}} team’s agent tools up to date",
-      "title_other": "DeepCRM stopped keeping {{countLabel}} teams’ agent tools up to date",
-      "detail": "The sign-in it was kept up to date with no longer works. Agents keep the tools they have until a team owner or admin syncs it again on the DeepCRM page."
-    },
     "models": {
       "title_one": "{{countLabel}} agent is still using {{modelCountLabel}} disabled model",
       "title_other": "{{countLabel}} agents are still using {{modelCountLabel}} disabled models",

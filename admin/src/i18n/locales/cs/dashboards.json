@@ -180,13 +180,6 @@
       "detail": "Noví lidé s ověřenou adresou se do týmu nepřidají, dokud se pravidlo znovu neověří.",
       "title_few": "{{countLabel}} pravidla automatického přístupu do týmu vyžadují nové ověření"
     },
-    "deepCrm": {
-      "teamTitle": "DeepCRM přestal aktualizovat nástroje agentů týmu {{teamName}}",
-      "title_one": "DeepCRM přestal aktualizovat nástroje agentů {{countLabel}} týmu",
-      "title_few": "DeepCRM přestal aktualizovat nástroje agentů {{countLabel}} týmů",
-      "title_other": "DeepCRM přestal aktualizovat nástroje agentů {{countLabel}} týmů",
-      "detail": "Přihlášení, pod kterým se seznam udržoval aktuální, už nefunguje. Agenti si ponechají nástroje, které mají, dokud ho vlastník nebo správce týmu znovu nesynchronizuje na stránce DeepCRM."
-    },
     "models": {
       "title_one": "{{countLabel}} agent stále používá {{modelCountLabel}} vypnutý model",
       "title_other": "{{countLabel}} agentů stále používá {{modelCountLabel}} vypnutých modelů",
