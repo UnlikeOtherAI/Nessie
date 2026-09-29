@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import {
   AgentSkillsViewSchema,
@@ -52,6 +52,8 @@ export const useSkills = (source: SkillListSource = 'all') => {
 export const useSkill = (skillId: string | undefined) => {
   const apiClient = useApiClient()
   return useQuery<SkillDetail>({
+    // Arriving with content: a skill's page is the same for every reader.
+    placeholderData: keepPreviousData,
     queryKey: skillKeys.detail(skillId),
     queryFn: () => apiClient.get(skillPath(skillId ?? ''), SkillDetailSchema),
     enabled: Boolean(skillId),
@@ -125,6 +127,7 @@ export const useRemoveSkillReference = () => {
 export const useAgentSkills = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   return useQuery<AgentSkillsView>({
+    placeholderData: keepPreviousData,
     queryKey: skillKeys.agent(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId ?? ''}/skills`, AgentSkillsViewSchema),
     enabled: Boolean(agentId),
