@@ -1,7 +1,8 @@
 # Rich client profiles and structures
 
-Status: accepted for build by Astra; preparing the implementation while the
-shared Businesses/fields dependency finishes verification.
+Status: accepted for build by Astra. Independent typed-value validation is
+under construction while the shared Businesses/fields dependency finishes
+verification; dependent provider and UI changes start from its verified tree.
 
 ## Outcome and scope
 
