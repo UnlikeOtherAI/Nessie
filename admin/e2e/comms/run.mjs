@@ -141,8 +141,9 @@ const run = async () => {
     await page.waitForURL((url) => url.pathname === '/comms/inbox')
     await page.getByText('Select a conversation').waitFor()
     // All is the current row and Inbox, the section it sits in, is its parent.
-    await desktopMenu.locator('a.sidebar-child[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
-    await desktopMenu.locator('a.active-parent[href="/comms/inbox?view=all"]').waitFor()
+    await desktopMenu
+      .locator('[data-menu-depth="1"] > a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
+    await desktopMenu.locator('[data-menu-state="ancestor"] > a[href="/comms/inbox?view=all"]').waitFor()
     assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
       'Contacts stayed current after Inbox')
     // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
