@@ -217,7 +217,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   native split shell publish beside it. Team and account keep their canonical
   identity controls. A phone root declares Recent channels, Alerts and
   Account; only Channels also declares Focus. The native split shell keeps
-  Focus in its shared top row. Every hover and focus rule is
+  Focus in its shared top row; the web's shared Focus control uses the `moon`
+  mark. Every hover and focus rule is
   guarded with `:not(:disabled)`: the rules are unlayered, so a bare `:hover`
   beats the `opacity-50` utility marking a disabled action and repaints the
   one cue that it cannot be pressed, exactly as the pointer arrives.

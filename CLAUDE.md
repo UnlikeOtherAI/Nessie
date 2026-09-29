@@ -131,6 +131,12 @@ That standard also covers the instance-level endpoint for separately installed D
   access naming the step that stops, Used in), both scopes of Company
   connections, a company account's page and the ten Integrations pages. The
   rules are in [`docs/standards/accounts.md`](docs/standards/accounts.md).
+- **Unified screen-bar browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:screen-bar` for the shared descriptor,
+  web renderer and simulated iOS/Android dispatch. Run
+  `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:ios-nav-bar` for real
+  channel navigation and native split-layout publication. Both are local
+  headless suites; device renderer proof is recorded separately.
 - **Document-window browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:document-window`. Not in
   CI — it owns its servers through the navigation lifecycle, so give it ports
