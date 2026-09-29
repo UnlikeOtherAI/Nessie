@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TaskRecord } from '@nessie/schemas'
 
 import { iterationKeys } from '../iterations/keys'
@@ -67,6 +67,8 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
     queryKey: taskKeys.ticketSearch(path),
     queryFn: () => apiClient.get<TaskRecord[]>(path),
     enabled: enabled && Boolean(search),
+    // Typing narrows the same board's list: the last answer stays until the next arrives.
+    placeholderData: keepPreviousData,
     staleTime: 15_000,
   })
 }
