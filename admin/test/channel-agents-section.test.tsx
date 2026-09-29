@@ -28,7 +28,7 @@ const MIRA = '70000000-0000-4000-8000-000000000004'
 const TRIGGER = '70000000-0000-4000-8000-000000000005'
 const MANAGER = '70000000-0000-4000-8000-000000000006'
 
-const endpoint = { id: ENDPOINT, label: 'Harbour Books', roomChannelId: ROOM } as CommsEndpoint
+const endpoint = { id: ENDPOINT, label: 'Harbour Books' } as CommsEndpoint
 
 const juno = (overrides: Partial<ClientsRespondingAgent> = {}): ClientsRespondingAgent => ({
   triggerId: TRIGGER, agentId: JUNO, name: 'Juno', visibility: 'team', mode: 'automatic', instructions: null,
@@ -38,12 +38,14 @@ const juno = (overrides: Partial<ClientsRespondingAgent> = {}): ClientsRespondin
 
 const render = (agent: ClientsRespondingAgent | null, candidates = [{ agentId: MIRA, name: 'Mira', visibility: 'team' }]) => {
   const client = new QueryClient()
-  client.setQueryData(customerCommsKeys.endpointAgents(ENDPOINT), { agent, roomChannelId: agent ? ROOM : null })
+  // The room is made with the first agent: before one, neither the record nor the endpoint names it.
+  const roomChannelId = agent ? ROOM : null
+  client.setQueryData(customerCommsKeys.endpointAgents(ENDPOINT), { agent, roomChannelId })
   client.setQueryData(customerCommsKeys.endpointAgentCandidates(ENDPOINT), { agents: candidates })
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <ApiClientProvider client={{} as ApiClient}>
-        <MemoryRouter><ChannelAgentsSection endpoint={endpoint} /></MemoryRouter>
+        <MemoryRouter><ChannelAgentsSection endpoint={{ ...endpoint, roomChannelId }} /></MemoryRouter>
       </ApiClientProvider>
     </QueryClientProvider>,
   )
