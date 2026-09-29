@@ -1,5 +1,5 @@
 import { RotateCw } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -23,6 +23,7 @@ import {
 import { useCommsTeams } from '../../facades/comms/teams'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { useNow } from '../../hooks/useNow'
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -68,11 +69,7 @@ export const CommsDashboardPage = () => {
   const trend = useCommsOverviewTrend(range, TIME_ZONE, teamId)
   const refresh = useRefreshCommsOverview()
   const fetching = useCommsOverviewFetching()
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000)
-    return () => window.clearInterval(timer)
-  }, [])
+  const now = useNow(30_000)
   const updatedAt = Math.max(
     lifecycle.dataUpdatedAt, queue.dataUpdatedAt, team.dataUpdatedAt, trend.dataUpdatedAt,
   )

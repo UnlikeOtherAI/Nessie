@@ -53,8 +53,10 @@ test('an Inbox row is current only when the queue on screen is exactly its queue
   assert.equal(isCommsInboxRowActive(mine, '/comms/inbox', '?view=all'), false)
   assert.equal(isCommsInboxRowActive(mine, '/comms/conversations/c1', '?view=mine'), true,
     'a conversation opened from Mine keeps Mine current')
-  assert.equal(isCommsInboxRowActive(all, '/comms/inbox', '?view=all&state=open'), false,
-    'an Open-only queue is not the All row')
+  assert.equal(isCommsInboxRowActive(all, '/comms/inbox', '?view=all&state=open'), true,
+    'the Inbox opens on the open queue, so an explicit Open is still the All row')
+  assert.equal(isCommsInboxRowActive(all, '/comms/inbox', '?view=all&state=all'), false,
+    'every state is not the queue the All row counts')
   assert.equal(isCommsInboxRowActive({ view: 'all', team: 't1' }, '/comms/inbox', '?view=all&team=t1'), true)
   assert.equal(isCommsInboxRowActive({ view: 'all', team: 't1' }, '/comms/inbox', '?view=all&team=t2'), false)
   assert.equal(isCommsInboxRowActive({ view: 'all', endpoint: 'e1' }, '/comms/inbox', '?endpoint=e1&view=all'), true)
