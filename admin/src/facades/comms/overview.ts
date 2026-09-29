@@ -1,4 +1,10 @@
-import { keepPreviousData, useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useIsFetching,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { useCallback } from 'react'
 import {
   CommsConversationCountsSchema,
@@ -37,15 +43,33 @@ const withTeam = (params: Record<string, string>, teamId: string): string =>
  * previous numbers on screen until the new ones land: counts are the reader's
  * own entitlement either way, never another person's content.
  */
+const commsCountsQuery = (api: ReturnType<typeof useApiClient>, teamId: string) => ({
+  queryKey: customerCommsKeys.counts(teamId),
+  placeholderData: keepPreviousData,
+  refetchInterval: 60_000,
+  queryFn: async (): Promise<CommsConversationCounts> => CommsConversationCountsSchema.parse(
+    await api.get(`/api/comms/conversations/counts?${withTeam({}, teamId)}`),
+  ),
+})
+
 export const useCommsCounts = (teamId = '') => {
   const api = useApiClient()
-  return useQuery<CommsConversationCounts>({
-    queryKey: customerCommsKeys.counts(teamId),
-    placeholderData: keepPreviousData,
-    refetchInterval: 60_000,
-    queryFn: async () => CommsConversationCountsSchema.parse(await api.get(
-      `/api/comms/conversations/counts?${withTeam({}, teamId)}`,
-    )),
+  return useQuery<CommsConversationCounts>(commsCountsQuery(api, teamId))
+}
+
+/**
+ * Each listed team's own open conversations, by team id: one read per team,
+ * under the key `useCommsCounts(teamId)` reads, so a team's number is the
+ * same wherever it is shown. A team whose read has not landed is absent.
+ */
+export const useCommsTeamOpenCounts = (teamIds: readonly string[]): Record<string, number> => {
+  const api = useApiClient()
+  return useQueries({
+    queries: teamIds.map((teamId) => commsCountsQuery(api, teamId)),
+    combine: (results) => Object.fromEntries(results.flatMap((result, index) => {
+      const teamId = teamIds[index]
+      return teamId !== undefined && result.data ? [[teamId, result.data.all]] : []
+    })),
   })
 }
 

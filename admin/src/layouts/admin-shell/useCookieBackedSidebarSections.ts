@@ -1,19 +1,11 @@
 import { useCallback, useState } from 'react'
-import type { ReactNode } from 'react'
+
 import { getCookie, setCookie } from '../../lib/storage'
-import { SidebarTreeSectionHeader } from '../../components/primitives/SidebarTree'
 
-type SidebarMenuSectionProps = {
-  action?: ReactNode
-  children: ReactNode
-  className?: string
-  id: string
-  isCollapsed: boolean
-  onToggle: () => void
-  title: string
-  titleIcon?: ReactNode
-}
-
+/**
+ * Which of a menu's sections the reader folded, one cookie per section, so
+ * the menu a person left is the menu they come back to.
+ */
 export const useCookieBackedSidebarSections = <SectionId extends string>(
   ids: readonly SectionId[],
   cookieName: (id: SectionId) => string,
@@ -40,22 +32,3 @@ export const useCookieBackedSidebarSections = <SectionId extends string>(
 
   return { collapsedSections, toggleSection }
 }
-
-export const SidebarMenuSection = ({
-  action,
-  children,
-  className,
-  id,
-  isCollapsed,
-  onToggle,
-  title,
-  titleIcon,
-}: SidebarMenuSectionProps) => (
-  <div className={className}>
-    <SidebarTreeSectionHeader action={action} collapsed={isCollapsed} controls={id} onToggle={onToggle}>
-      {titleIcon}
-      <span className="sidebar-menu-section-title">{title}</span>
-    </SidebarTreeSectionHeader>
-    {!isCollapsed ? <div id={id}>{children}</div> : null}
-  </div>
-)

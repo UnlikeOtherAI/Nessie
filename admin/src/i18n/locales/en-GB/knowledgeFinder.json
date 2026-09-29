@@ -302,6 +302,8 @@
   "uploadingPercent": "Uploading… {{percent}}%",
   "folderCreateFailed": "Folder could not be created",
   "spaces": "Spaces",
+  "expandRow": "Expand {{name}}",
+  "collapseRow": "Collapse {{name}}",
   "openFolderTicket": "Open the ticket this folder belongs to",
   "storageMayExceed": "This may exceed your storage — {{remaining}} left",
   "move": "Move",

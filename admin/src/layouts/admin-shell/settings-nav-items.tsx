@@ -1,17 +1,6 @@
 import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import type { ReactNode } from 'react';
-import {
-  bellIcon,
-  computerIcon,
-  connectionsIcon,
-  creditsIcon,
-  keyIcon,
-  paletteIcon,
-  personIcon,
-  shieldIcon,
-  statusIcon,
-} from './nav-icons';
+import type { SidebarMenuRow } from '../../components/shared/sidebar-menu';
 
 /** What the Your settings list needs to know about the person reading it. */
 export type SettingsNavViewer = {
@@ -35,7 +24,11 @@ export type SettingsNavItem = {
     | 'keys'
     | 'usage'
     | 'security';
-  icon: ReactNode;
+  /**
+   * The mark before the label, by its name in the icon library. A provider's
+   * own mark says whose something is, so it is a picture and not a name.
+   */
+  leading: SidebarMenuRow['leading'];
   visibleTo?: (viewer: SettingsNavViewer) => boolean;
 };
 
@@ -45,23 +38,23 @@ export type SettingsNavItem = {
  * `/settings` is this list.
  */
 export const SETTINGS_NAV: SettingsNavItem[] = [
-  { path: '/settings/profile', labelKey: 'profile', icon: personIcon },
-  { path: '/settings/notifications', labelKey: 'notifications', icon: bellIcon },
-  { path: '/settings/appearance', labelKey: 'appearance', icon: paletteIcon },
-  { path: '/settings/status', labelKey: 'status', icon: statusIcon },
-  { path: '/settings/google', labelKey: 'google', icon: <FontAwesomeIcon icon={faGoogle} /> },
-  { path: '/settings/accounts', labelKey: 'accounts', icon: connectionsIcon },
-  { path: '/settings/computers', labelKey: 'computers', icon: computerIcon },
-  { path: '/settings/keys', labelKey: 'keys', icon: keyIcon },
+  { path: '/settings/profile', labelKey: 'profile', leading: { icon: 'person' } },
+  { path: '/settings/notifications', labelKey: 'notifications', leading: { icon: 'notifications' } },
+  { path: '/settings/appearance', labelKey: 'appearance', leading: { icon: 'appearance' } },
+  { path: '/settings/status', labelKey: 'status', leading: { icon: 'smile' } },
+  { path: '/settings/google', labelKey: 'google', leading: <FontAwesomeIcon icon={faGoogle} /> },
+  { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
+  { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
+  { path: '/settings/keys', labelKey: 'keys', leading: { icon: 'lock' } },
   {
     // A person's own usage of the billing service's credits. Present only
     // where the billing service is configured and answers for this person.
     path: '/settings/usage',
     labelKey: 'usage',
     visibleTo: ({ billingAvailable }) => billingAvailable,
-    icon: creditsIcon,
+    leading: { icon: 'credits' },
   },
-  { path: '/settings/security', labelKey: 'security', icon: shieldIcon },
+  { path: '/settings/security', labelKey: 'security', leading: { icon: 'security' } },
 ];
 
 export const isSettingsNavItemVisible = (

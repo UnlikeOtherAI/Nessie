@@ -20,22 +20,14 @@ const client = {
 } as unknown as ApiClient
 
 const Menu = ({ menu }: { menu: (typeof MENUS)[number] }) => {
-  // Groups are open unless named closed; rows and folds are closed unless
-  // named open. A press flips whichever it is.
-  const [flipped, setFlipped] = useState<ReadonlySet<string>>(() => new Set())
-  const expansion = useMemo<SidebarMenuExpansionController>(() => {
-    const startsOpen = (id: string) =>
-      (id.startsWith('group:') ? !CLOSED_GROUPS.includes(id) : menu.open.includes(id))
-    return {
-      isExpanded: (id) => startsOpen(id) !== flipped.has(id),
-      toggle: (id) => setFlipped((current) => {
-        const next = new Set(current)
-        if (next.has(id)) next.delete(id)
-        else next.add(id)
-        return next
-      }),
-    }
-  }, [flipped, menu.open])
+  // What the reader has opened or closed; anything else stands as it starts.
+  // Groups start open unless named closed, rows closed unless named open.
+  const [pressed, setPressed] = useState<ReadonlyMap<string, boolean>>(() => new Map())
+  const expansion = useMemo<SidebarMenuExpansionController>(() => ({
+    isExpanded: (id, fallback) => pressed.get(id)
+      ?? (id.startsWith('group:') ? !CLOSED_GROUPS.includes(id) : menu.open.includes(id) || fallback),
+    toggle: (id, expanded) => setPressed((current) => new Map(current).set(id, !expanded)),
+  }), [menu.open, pressed])
   return (
     <div data-menu-column={menu.state} style={{ width: shell ? 390 : 260 }}>
       <SidebarMenu expansion={expansion} model={menu.model(sizes)} />

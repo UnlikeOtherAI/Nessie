@@ -34,7 +34,7 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
     className="sidebar-menu-control"
     data-menu-part="action"
     disabled={action.disabled}
-    onClick={action.onPress}
+    onClick={() => action.onPress()}
     title={action.label}
     type="button"
   >
@@ -59,7 +59,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   const unread = (row.unread ?? 0) > 0
 
   const toggle = () => {
-    if (row.expansion?.mode === 'toggle') expansion.toggle(row.id)
+    if (row.expansion?.mode === 'toggle') expansion.toggle(row.expansion.id ?? row.id, expanded)
     if (row.expansion?.mode === 'controlled') row.expansion.onToggle?.()
   }
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
@@ -70,6 +70,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       <span className="sidebar-menu-label" data-menu-part="label">
         {row.labelNode ?? <span className="truncate">{row.label}</span>}
         {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
+        {row.labelSuffix}
       </span>
       {row.count ? (
         <span className="sidebar-menu-count" data-menu-part="count" title={row.count.label}>
@@ -97,11 +98,11 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
     </>
   )
 
-  // `admin-sb-item` is kept on the pressable as the name browser suites find a
-  // row by; nothing about how the row looks comes from it.
   const pressProps = {
+    ...row.data,
     'aria-current': sidebarAriaCurrent(current),
-    className: 'sidebar-menu-press admin-sb-item',
+    'aria-label': row.ariaLabel,
+    className: 'sidebar-menu-press',
     'data-menu-part': 'link',
     'data-testid': row.testId,
     title: row.title,
@@ -151,7 +152,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
           aria-pressed={row.star.starred}
           className="sidebar-menu-control sidebar-menu-star"
           data-menu-part="star"
-          onClick={row.star.onToggle}
+          onClick={() => row.star?.onToggle()}
           title={row.star.label}
           type="button"
         >

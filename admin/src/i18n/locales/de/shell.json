@@ -76,7 +76,9 @@
     "directMessages": "Direktnachrichten",
     "starred": "Mit Stern markiert",
     "resize": "Seitenleiste vergrößern oder verkleinern",
-    "you": "du"
+    "you": "du",
+    "star": "{{name}} mit Stern markieren",
+    "unstar": "Stern von {{name}} entfernen"
   },
   "create": {
     "title": "Erstellen",
@@ -196,7 +198,6 @@
     "expandChannels": "Kanäle in {{name}} aufklappen",
     "collapseChannels": "Kanäle in {{name}} zuklappen",
     "actionsFor": "Projektaktionen für {{name}}",
-    "addChannelLabel": "Neuen Kanal im Projekt hinzufügen",
     "addChannel": "Kanal zum Projekt hinzufügen",
     "renameIcon": "Name und Symbol ändern",
     "noChannels": "Es gibt noch keine Kanäle.",

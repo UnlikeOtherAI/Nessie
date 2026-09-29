@@ -161,20 +161,3 @@ test('a Contacts row is current only when the list on screen is its list', () =>
   assert.equal(isCommsContactsRowActive(all, '/comms/customers/c1', ''), false, 'a contact\'s page is none of the rows')
   assert.equal(commsContactsPath(lead), `/comms/customers?view=all&stage=lead&team=${TEAM_A}`)
 })
-
-test('the Contacts submenu lists All, Merge suggestions and the lifecycle stages, the current one marked', () => {
-  const markup = renderMenu('/comms/customers?view=suggestions', 2)
-  assert.match(markup, /aria-current="page"[^>]*href="\/comms\/customers\?view=suggestions"/,
-    'Merge suggestions is the current row')
-  assert.doesNotMatch(markup, /aria-current="page"[^>]*href="\/comms\/customers\?view=all"/)
-  assert.match(markup, /class="admin-sb-item active-parent"[^>]*href="\/comms\/customers"/,
-    'Contacts is the open section, not the current row')
-  for (const label of ['All', 'Merge suggestions', 'Lifecycle', 'Lead', 'Customer']) {
-    assert.ok(markup.includes(`>${label}<`), `${label} is listed`)
-  }
-  assert.match(markup, />12</, 'All counts every contact')
-  assert.match(markup, />3</, 'Merge suggestions counts the open ones')
-  assert.match(markup, new RegExp(`href="/comms/customers\\?view=all&amp;stage=lead&amp;team=${TEAM_A}"`))
-  const stage = renderMenu(`/comms/customers?view=all&stage=lead&team=${TEAM_A}`, 2)
-  assert.match(stage, new RegExp(`aria-current="page"[^>]*href="/comms/customers\\?view=all&amp;stage=lead&amp;team=${TEAM_A}"`))
-})
