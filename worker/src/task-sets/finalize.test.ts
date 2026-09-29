@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { assertTaskSetDeliveryDestination } from './delivery.js'
 import { taskSetFinalizationFixture } from './finalization-fixture.js'
 import { finalizeTaskSet } from './finalize.js'
 import { claimTaskSetFinalization, updateTaskSetFinalization } from './finalization-state.js'
@@ -135,6 +137,30 @@ dbTest('revocation, unclassified results, shared export and machine-restricted d
   await finalizeTaskSet(f.deps, f.set.id)
   assert.equal((await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })).reason,
     'TASK_SET_AUTHORIZATION')
+})
+
+dbTest('an owner-only room implies its owner\'s teams, never a private room of theirs', async (t) => {
+  const f = await taskSetFinalizationFixture(t)
+  const set = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
+    receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' },
+  } })
+  const crmTeam = await f.prisma.team.create({ data: { projectId: f.channel.projectId, name: 'CRM' } })
+  await f.prisma.teamMember.create({ data: { teamId: crmTeam.id, userId: f.user.id } })
+  // Another private room the owner reads: theirs to read, but only its members' audience.
+  const board = await f.prisma.channel.create({ data: {
+    organizationId: f.org.id, projectId: f.channel.projectId, teamId: crmTeam.id, label: 'Board',
+    slug: `board-${randomUUID().slice(0, 8)}`, visibility: 'private', members: { create: { userId: f.user.id } },
+  } })
+  const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+  const from = (scopeType: 'channel' | 'team', scopeId: string) => ({
+    basisScopes: [{ scopeId, scopeType }],
+    classified: true as const,
+    disclosureSources: [],
+  })
+  // The owner's own room sits on another team; their CRM team's material is theirs.
+  await assertTaskSetDeliveryDestination(f.prisma, set, actor, from('team', crmTeam.id))
+  await assert.rejects(assertTaskSetDeliveryDestination(f.prisma, set, actor, from('channel', board.id)),
+    (error: unknown) => error instanceof TaskSetBlocked && /receiver_source_access_required/.test(String(error)))
 })
 
 dbTest('receiver source grants are checked at enqueue and again at mailbox dispatch', async (t) => {

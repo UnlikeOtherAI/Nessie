@@ -5,6 +5,7 @@ import {
   partitionByDisclosure,
   resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages,
+  soleReaderOfChannel,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import {
@@ -80,13 +81,15 @@ const mapThreadMessageRecord = (
   // control was an affordance that could only fail. Defaults true for callers
   // that cannot distinguish, which is the pre-existing behaviour.
   readableWithoutGrant = true,
-  // A private-conversation reply is shareable only by its original author.
-  originalAuthorMayShare = true,
+  // A private-conversation reply is shareable only by its original author, and
+  // nothing is shareable in a room whose one reader is this viewer
+  // (`isSoleReader`): there is nobody else to share it with.
+  viewerMayShare = true,
 ): ThreadMessageRecord => ({
   attachmentCount: withheld ? 0 : attachmentCount,
   ...(withheld
     ? { restricted: true as const }
-    : message.basisScopes.length > 0 && readableWithoutGrant && originalAuthorMayShare
+    : message.basisScopes.length > 0 && readableWithoutGrant && viewerMayShare
       // Readable on their own entitlement, and drew on restricted sources — so
       // this reader is the one who can share it. Private material offers no
       // standing rule.
@@ -157,6 +160,27 @@ export const mapMessageRecord = (
   attachmentCount?: number,
 ): ThreadMessageRecord => mapThreadMessageRecord(message, attachmentCount)
 
+/** What `soleReaderOfChannel` needs of a room: at most two members tell. */
+const soleReaderChannelSelect = {
+  id: true,
+  dmKey: true,
+  organizationId: true,
+  systemChannelType: true,
+  members: { select: { userId: true }, take: 2 },
+} satisfies Prisma.ChannelSelect
+
+/**
+ * Whether this viewer is a room's whole audience — their own Personal
+ * Assistant DM, or a global agent's home (`soleReaderOfChannel`). A reply they
+ * read there has reached everyone who can read the room, so the card saying
+ * its sources "aren't available to everyone who can read this channel" would
+ * be false, and its Share button would reach nobody.
+ */
+const isSoleReader = (
+  channel: Prisma.ChannelGetPayload<{ select: typeof soleReaderChannelSelect }> | null | undefined,
+  viewerUserId: string,
+): boolean => (channel ? soleReaderOfChannel(channel) === viewerUserId : false)
+
 /** `mapMessageRecord` for a single row whose attachment count is not yet known. */
 export const mapMessageRecordWithAttachments = async (
   prisma: PrismaClient,
@@ -195,12 +219,17 @@ export const mapMessageRecordWithAttachments = async (
     const hasUnattributedChannelSource = message.basisScopes.some((scope) =>
       scope.scopeType === 'channel')
       && (authors.size === 0 || authors.has(null))
+    const channel = await prisma.channel.findUnique({
+      where: { id: viewer.channelId },
+      select: soleReaderChannelSelect,
+    })
     return mapThreadMessageRecord(
       message,
       count,
       false,
       true,
-      !hasUnattributedChannelSource
+      !isSoleReader(channel, viewer.userId)
+      && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
     )
   }
@@ -345,12 +374,16 @@ export const listThreadMessages = async (
   // Grants are consulted only for the messages the predicate would otherwise
   // withhold, so an unrestricted page costs no extra queries at all.
   const provisional = partitionByDisclosure(page, viewer)
-  const grantChannelId = provisional.withheld.length > 0
+  // The room is read only when a row carries a basis: for the grants of a
+  // withheld row, and to know whether this viewer is its only reader.
+  const threadChannel = page.some((row) => row.basisScopes.length > 0)
     ? (await prisma.thread.findUnique({
       where: { id: threadId },
-      select: { channelId: true },
-    }))?.channelId ?? null
+      select: { channel: { select: soleReaderChannelSelect } },
+    }))?.channel ?? null
     : null
+  const grantChannelId = provisional.withheld.length > 0 ? threadChannel?.id ?? null : null
+  const soleReader = viewer.kind === 'user' && isSoleReader(threadChannel, viewer.userId)
   // One batched resolution for the whole page. Resolving grants row by row cost
   // two round trips per withheld row, in series, on the product's most-executed
   // read; the page-wide form is a fixed two queries plus one per distinct
@@ -396,7 +429,7 @@ export const listThreadMessages = async (
           attachmentCounts.get(row.id) ?? 0,
           withheldIds.has(row.id),
           !grantOnlyIds.has(row.id),
-          viewer.kind !== 'user'
+          viewer.kind !== 'user' || soleReader
             ? false
             : (() => {
               const authors = new Set(row.disclosureSources.map((source) => source.sourceAuthorUserId))
