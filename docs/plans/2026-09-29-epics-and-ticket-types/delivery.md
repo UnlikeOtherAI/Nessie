@@ -207,6 +207,9 @@ and once on the upgrade baseline.
 - **Two real connections.** "Set the parent to E" racing "make E a Bug": one
   wins, and the other gets `PARENT_NOT_EPIC` or `EPIC_HAS_CHILDREN`. The same
   for "attach to E" racing "move E to another board".
+- **Lock order.** A hierarchy save racing an ordinary save of the same ticket
+  (title and priority) both commit, one after the other, with no `40P01`.
+  This pins the row-then-project order (§3.3).
 - **Move.** A child moved to another board is detached, with `parent_changed
   { reason: 'moved_board' }`. An epic holding tickets is refused. A
   null-`boardId` move within the default board keeps the parent.
