@@ -74,6 +74,9 @@ touches a routed area, open the linked file before writing code.**
 When a rule changes, its standards file changes in the same turn. The routing
 sentence changes only if the invariant itself did.
 
+- **Organisation owners and admins have identical product management permissions.**
+  Role gates, personal privacy and external authority follow
+  [organisation administration](docs/standards/organization-administration.md).
 - **Connected-mail chat review and drafts** reuse the viewer-scoped `/mail`
   surface and its approval gate; read
   [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md).
@@ -546,11 +549,3 @@ existing executor authorization and one default-on local disable switch; see
 [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 
 Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust.
-
-## Organisation administration
-
-Organisation owners and admins have identical product management permissions;
-real ownership, personal privacy, UOA authority, last-owner continuity and
-platform super-admin remain distinct. Read
-[organisation administration](docs/standards/organization-administration.md)
-before changing role gates or their UI and assistant mirrors.
