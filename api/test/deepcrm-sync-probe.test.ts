@@ -2,14 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { McpAuthError, McpTransportError, type McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
-import { DEEP_CRM_GUIDE_TEXT_MAX_BYTES } from '@nessie/schemas'
 import { UoaDelegatedIdentityError, type DeepCrmMcpIdentityService } from '@nessie/runtime'
 
 import {
   DeepCrmSyncFailure,
   probeDeepCrmTeam,
-  rewriteDeepCrmToolNames,
-  truncateGuideText,
   type DeepCrmProbeInput,
 } from '../src/services/deepcrm-sync.js'
 
@@ -170,12 +167,3 @@ test('each failure names its remedy', async () => {
   }
 })
 
-test('guide text is capped on a character boundary, and only crm_ tool names are rewritten', () => {
-  const long = 'ž'.repeat(DEEP_CRM_GUIDE_TEXT_MAX_BYTES)
-  const cut = truncateGuideText(long)
-  assert.ok(new TextEncoder().encode(cut).length <= DEEP_CRM_GUIDE_TEXT_MAX_BYTES)
-  assert.ok(cut.endsWith('longer than Nessie keeps.]'))
-  assert.equal(truncateGuideText('short'), 'short')
-  assert.equal(rewriteDeepCrmToolNames('crm_search, mcp_crm_search, crm://help/limits, xcrm_no'),
-    'mcp_crm_search, mcp_crm_search, crm://help/limits, xcrm_no')
-})

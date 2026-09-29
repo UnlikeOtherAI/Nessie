@@ -2,13 +2,14 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmAgentToolsResponseSchema,
+  DeepCrmToolGroupsResponseSchema,
   IntegratedProductResponseSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { syncDeepCrmTeam } from '../../services/deepcrm-activation.js'
-import { loadDeepCrmAgentTools } from '../../services/deepcrm-agent-tools.js'
+import { loadDeepCrmAgentTools, loadDeepCrmToolGroups } from '../../services/deepcrm-agent-tools.js'
 import { withDeepCrmReadiness } from '../../services/deepcrm-readiness.js'
 import {
   DeepCrmSyncFailure,
@@ -26,8 +27,9 @@ import {
 
 /**
  * DeepCRM's own product routes (docs/plans/2026-09-28-deepcrm-agent-tools):
- * Refresh and Sync as me on the app page and in Clients › CRM settings, and
- * the member-safe read the agent's Access tab draws its DeepCRM sections from.
+ * Refresh and Sync as me on the app page and in Clients › CRM settings, the
+ * member-safe read the agent's Access tab draws its DeepCRM sections from, and
+ * the same rows by group for the app page's About tab.
  * The team switch is not here: it is the Clients CRM choice.
  */
 
@@ -94,6 +96,7 @@ export const registerDeepCrmRoutes = (
         connection: deepCrmConnectionFor(deps),
         requestId: request.id,
         probe,
+        realtime: deps.realtimeHub,
       })
     } catch (error) {
       if (error instanceof DeepCrmSyncFailure) return sendSyncFailure(reply, error)
@@ -118,5 +121,20 @@ export const registerDeepCrmRoutes = (
     const tools = await loadDeepCrmAgentTools(prisma, actorContext, query.agentId)
     if (!tools) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return createApiResponse(DeepCrmAgentToolsResponseSchema.parse(tools))
+  })
+
+  // The About tab's groups: the Access tab's rows with no agent, for the session team.
+  app.get('/api/integrations/products/:productSlug/tool-groups', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+    const params = parseInput(ProductSlugParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    if (params.productSlug !== DEEP_CRM_PRODUCT_SLUG) {
+      return sendApiError(reply, 404, 'INTEGRATION_PRODUCT_NOT_FOUND', 'Integration product not found')
+    }
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null
+    const groups = await loadDeepCrmToolGroups(prisma, actorContext, teamId)
+    return createApiResponse(DeepCrmToolGroupsResponseSchema.parse(groups))
   })
 }

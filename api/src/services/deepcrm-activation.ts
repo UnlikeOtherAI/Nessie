@@ -1,8 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  announceDeepCrmToolsSynced,
+  deepCrmToolsNeedingGrant,
   projectDeepCrmTeamTools,
+  publishDeepCrmProductUpdated,
+  recordDeepCrmSyncAttempt,
   runWithProductTransitionLock,
   type DeepCrmProjectionResult,
+  type DeepCrmRealtime,
   type DeepCrmSyncIdentity,
 } from '@nessie/mcp-manage'
 import { DEEP_CRM_PRODUCT_SLUG, type AuditAction, type AuthorizedActionContext } from '@nessie/schemas'
@@ -18,13 +23,12 @@ import type { DeepCrmConnection } from './comms/customer-provider-resolution.js'
 import { canConfigureTeamCrm, deepCrmSessionPerson } from './deepcrm-readiness.js'
 import {
   adoptSyncIdentity,
+  DEEP_CRM_HEALTH_FAILURES,
   DeepCrmSyncFailure,
   ensureDeepCrmTeamInstance,
   findDeepCrmTeamInstance,
   loadDeepCrmProjectionState,
   probeDeepCrmTeam,
-  recordDeepCrmSyncFailure,
-  touchDeepCrmSyncState,
   type DeepCrmFreshList,
   type DeepCrmProbeFn,
 } from './deepcrm-sync.js'
@@ -170,6 +174,8 @@ export type DeepCrmSyncOutcome = {
   /** Null when DeepCRM answered with the etag the projection already had. */
   projection: DeepCrmProjectionResult | null
   toolListEtag: string | null
+  /** The owners' once-per-build notice this sync raised, when it brought tools that wait for a grant. */
+  toolsChangedKey: string | null
 }
 
 /**
@@ -188,6 +194,8 @@ export const syncDeepCrmTeam = async (
     connection: DeepCrmConnection
     requestId: string
     probe?: DeepCrmProbeFn
+    /** Where the content-free refetch goes after commit; absent in a test. */
+    realtime?: DeepCrmRealtime | null
     now?: Date
   },
 ): Promise<DeepCrmSyncOutcome> => {
@@ -231,12 +239,23 @@ export const syncDeepCrmTeam = async (
       ...(stored.projected ? { knownEtag: stored.sync?.toolListEtag ?? null } : {}),
     })
   } catch (error) {
-    if (error instanceof DeepCrmSyncFailure) await recordDeepCrmSyncFailure(prisma, scope, error.reason, now)
+    // Only DeepCRM's own health is recorded: a person's refused sign-in says
+    // nothing about the team's sync. A health that moved is redrawn live.
+    if (error instanceof DeepCrmSyncFailure && DEEP_CRM_HEALTH_FAILURES.has(error.reason)) {
+      const recorded = await recordDeepCrmSyncAttempt(prisma, scope, {
+        now, health: 'unavailable', reason: error.reason, synced: false,
+      })
+      if (recorded?.transitioned) await publishDeepCrmProductUpdated(input.realtime, scope)
+    }
     throw error
   }
   if (list.unchanged) {
-    await touchDeepCrmSyncState(prisma, scope, { now, ...(syncIdentity ? { syncIdentity } : {}) })
-    return { projection: null, toolListEtag: list.toolListEtag }
+    // Only the timestamps move — and the sync identity, when Sync as me adopted one.
+    await recordDeepCrmSyncAttempt(prisma, scope, {
+      now, health: 'ok', reason: null, synced: true, ...(syncIdentity ? { adoptIdentity: syncIdentity } : {}),
+    })
+    await publishDeepCrmProductUpdated(input.realtime, scope)
+    return { projection: null, toolListEtag: list.toolListEtag, toolsChangedKey: null }
   }
   const fresh = list
   const projection = await prisma.$transaction((tx) => projectDeepCrmForTeam(tx, {
@@ -247,5 +266,14 @@ export const syncDeepCrmTeam = async (
     adoptedIdentity: Boolean(syncIdentity),
     ...projectionAuditMetadata(projection),
   })
-  return { projection, toolListEtag: fresh.toolListEtag }
+  // A first projection — the team chose DeepCRM before agents could use it —
+  // adds every tool, and the person who pressed Sync as me is reading the
+  // result; only a change to a list the team already had rings the owners.
+  const announced = await announceDeepCrmToolsSynced({ prisma, realtime: input.realtime ?? null }, {
+    ...scope,
+    toolListEtag: fresh.toolListEtag,
+    toolsNeedingGrant: stored.projected ? deepCrmToolsNeedingGrant(projection, fresh.descriptors) : [],
+    now,
+  })
+  return { projection, toolListEtag: fresh.toolListEtag, toolsChangedKey: announced.alertKey }
 }
