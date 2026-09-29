@@ -31,3 +31,17 @@ test('ordinary prose, human progress and links stay readable', () => {
     'I am checking [the page](https://example.com).', 'Using Message Search.',
   ])
 })
+
+test('a connected app\'s step and a tool catalog step render as the worker wrote them', () => {
+  const lines = [
+    'Looking through tools.',
+    'Opening DeepCRM tools.',
+    'Loading DeepCRM tools.',
+    'Using DeepCRM: Create record.',
+    'Using DeepCRM: record get.',
+    'Using Linear: Create issue.',
+    'Putting tools away.',
+  ]
+  const entries = lines.map((content, index) => ({ id: String(index), kind: 'tool' as const, content }))
+  assert.deepEqual(toThinkingBlocks(entries).map((block) => block.text), lines)
+})

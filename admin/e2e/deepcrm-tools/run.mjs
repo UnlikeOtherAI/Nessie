@@ -19,7 +19,8 @@
 //   pressed, and the Agents tab's Choose tools and where it lands;
 // - 44 Clients › CRM settings under a saved DeepCRM choice;
 // - 45 the approval card for each viewer, decided and pending, and on a phone;
-// - 46 a DeepCRM deploy redrawing the open section from one realtime frame.
+// - 46 a DeepCRM deploy redrawing the open section from one realtime frame;
+// - 47 a DeepCRM run's thought process: each step in words, no arguments.
 //
 // Every state is shot at 1280 and 390 px under e2e/screenshots/deepcrm-tools/
 // with no sideways scroll.
@@ -34,6 +35,7 @@ import {
 } from './steps-access.mjs'
 import { appAgentsTab, appRefreshAndSync, appStates, crmSettings } from './steps-app.mjs'
 import { approvalCards } from './steps-approvals.mjs'
+import { thoughtProcess } from './steps-thought.mjs'
 
 const CASES = [
   ['38 access-owner', accessOwner],
@@ -48,6 +50,7 @@ const CASES = [
   ['44 crm settings', crmSettings],
   ['45 approval cards', approvalCards],
   ['46 tools-changed-live', toolsChangedLive],
+  ['47 thought-process', thoughtProcess],
 ]
 
 await mkdir(SHOTS, { recursive: true })

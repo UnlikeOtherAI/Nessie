@@ -56,6 +56,11 @@ export type McpToolEntry = {
   registryEntryId: string
   originalToolName: string
   exposedName: string
+  /**
+   * The registry row's `label`: the server's own `Tool.title`, or the tool's
+   * name when it has none — what a person reads the call as.
+   */
+  title: string
   description: string
   inputSchema: Record<string, unknown>
   instanceId: string
@@ -205,8 +210,8 @@ export const buildMcpToolset = async (
       if (!facts) continue
       const exposedName = allocateExposedName(originalToolName, true)
       deepCrm.hold(originalToolName, exposedName)
-      entries.push({ registryEntryId: row.id, originalToolName, exposedName, description: row.description,
-        inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
+      entries.push({ registryEntryId: row.id, originalToolName, exposedName, title: row.label,
+        description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
         connectorLabel: row.mcpInstance.catalogEntry.label, scopeType: row.mcpInstance.scopeType,
         scopeId: row.mcpInstance.scopeId, deepCrm: facts })
       transportByExposedName.set(exposedName, { registryEntryId: row.id,
@@ -270,6 +275,7 @@ export const buildMcpToolset = async (
       registryEntryId: row.id,
       originalToolName,
       exposedName,
+      title: row.label,
       description: row.description,
       inputSchema: stringRecord(row.inputSchema),
       instanceId: row.mcpInstanceId,

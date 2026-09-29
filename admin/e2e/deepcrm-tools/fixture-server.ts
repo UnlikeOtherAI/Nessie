@@ -12,6 +12,7 @@ import {
   SUPPORT_INSTANCE, VIEWERS, ago, approvalRecord, everythingHoldings, readinessFor, rowId, salesHoldings,
   supportHoldings, type Holdings, type Viewer,
 } from './fixture-data'
+import { THOUGHT_LOG_PATH, thoughtLog } from './fixture-thought'
 import { DEEP_CRM_GROUPS, type FixtureTool } from './fixture-tools'
 
 /**
@@ -398,6 +399,7 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/personal-assistant') return agentRecordFor(PA)
   if (path === '/api/agent-email/config') return { available: false, reason: 'Not set up here.' }
   if (path === '/api/apps/deep-crm') return deepCrmApp()
+  if (path === THOUGHT_LOG_PATH) return thoughtLog()
   if (path.startsWith('/api/approvals/')) {
     const found = APPROVAL_CASES.find((entry) => path.endsWith(entry.id))
     if (found) {
