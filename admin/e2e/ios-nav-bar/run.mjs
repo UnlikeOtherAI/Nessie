@@ -78,23 +78,24 @@ const main = async () => {
     const webPage = await web.newPage()
     await gotoChannels(webPage.page)
     await gotoPath(webPage.page, `/channels/${seed.channels[0].id}`)
-    await webPage.page.waitForSelector('h1')
+    await webPage.page.waitForSelector('[data-phone-navigation-layer="current"] h1')
     const safari = await webPage.page.evaluate(() => {
-      const heading = document.querySelector('h1')
+      const layer = document.querySelector('[data-phone-navigation-layer="current"]:not([aria-hidden="true"])')
+      const heading = layer?.querySelector('h1')
       return {
         // The screen's own actions, read off the DOM, so the bar is measured
         // against the real thing rather than a number written in a comment.
-        // The marker excludes the header chrome beside them — the overflow
-        // trigger and the account menu are not page actions. A narrow viewport
+        // Read only the current screen: retained roots keep their own controls
+        // mounted beneath it. A narrow viewport
         // may have folded some into the overflow popover, which is not in the
         // DOM until opened, so this is a subset and the assertion below is
         // "every one of these reached the bar", not an equality.
-        actionIds: [...document.querySelectorAll('header [data-page-header-action]')]
+        actionIds: [...(layer?.querySelectorAll('header [data-page-header-action]') ?? [])]
           .map((node) => node.getAttribute('data-page-header-action'))
           .filter((id) => typeof id === 'string' && id.length > 0),
         headingText: heading?.textContent?.trim() ?? '',
         // The web Back doorway the header has always drawn.
-        hasDoorway: Boolean(document.querySelector('header button[aria-label], [aria-label^="Back"]')),
+        hasDoorway: Boolean(layer?.querySelector('header button[aria-label], [aria-label^="Back"]')),
         headingVisible: Boolean(heading && !heading.className.includes('sr-only')),
       }
     })
@@ -171,7 +172,7 @@ const main = async () => {
     await app.page.waitForTimeout(900)
     const detailBar = await lastBar(app.page)
     const detail = await app.page.evaluate(() => {
-      const layer = document.querySelector('[data-phone-navigation-layer="top"]:not([aria-hidden="true"])')
+      const layer = document.querySelector('[data-phone-navigation-layer="current"]:not([aria-hidden="true"])')
       const heading = layer?.querySelector('h1')
       return {
         headingCount: layer?.querySelectorAll('h1').length ?? 0,
