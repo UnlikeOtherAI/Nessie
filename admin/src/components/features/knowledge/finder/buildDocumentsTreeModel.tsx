@@ -52,7 +52,8 @@ export type DocumentsTreeInput = {
   /** The size a picture is drawn at: the leading box's own. */
   picture: number
   retryLabel: string
-  root: KnowledgeRoot | undefined
+  /** Absent until the read of the spaces lands. */
+  root?: KnowledgeRoot
   rootState: ReadState
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
