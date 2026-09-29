@@ -8,13 +8,22 @@ Paths below use two short forms: `kanban/` means
 `admin/src/components/features/projects/kanban/` and `pp/` means
 `admin/src/pages/project/`.
 
-Two files these changes touch are at the `max-lines` ceiling:
-`kanban/TaskDialog.tsx` (575 physical lines) and `kanban/KanbanBoard.tsx`
-(497). Every new control is its own component, and these two files gain only
-the lines that place it. If the placing lines take `TaskDialog.tsx` over, its
-right column moves out to `TaskDialogMeta.tsx` in a commit of its own before
-the feature commit. That is a split along the seam the grid already draws
-(`.task-dialog-meta`).
+Three files these changes touch are near the `max-lines` ceiling. On
+`origin/main` at 2026-09-29 their physical line counts are:
+
+- `kanban/TaskDialog.tsx`: 575
+- `pp/ProjectView.tsx`: 488
+- `kanban/KanbanBoard.tsx`: 482
+
+The lint counts code lines only (blanks and comments skipped), but the
+direction holds: every new control is its own component, and these files gain
+only the lines that place it. If the placing lines take `TaskDialog.tsx` over,
+its right column moves out to `TaskDialogMeta.tsx` in a commit of its own
+before the feature commit. That is a split along the seam the grid already
+draws (`.task-dialog-meta`).
+
+Main moves under this plan; the Done column's archive actions went into the
+Configure menu the same day. So UI places are cited by symbol, not by line.
 
 ### 5.1 One type mark
 
@@ -190,7 +199,8 @@ after `TicketWorkChip`, before Priority.
 
 - `BOARD_VIEWS` becomes `['cards', 'lines', 'list']`, still `?view=` through
   `useTabParam`.
-- The Configure menu (`pp/ProjectView.tsx:263-277`) gains a third item:
+- The Configure menu (`pp/ProjectView.tsx`, the `board-configure` group
+  beside `view-cards` and `view-lines`) gains a third item:
   - *List*, with the `listTree` icon;
   - help text: *Every ticket in one list, with each epic's tickets under it.*
 - *Lines* takes the `rows` drawing so two list-like icons do not sit together.
