@@ -153,7 +153,7 @@ type SidebarMenuGroup = {
   header?: {                    // absent: rows under no header (Threads)
     label: string
     icon?: IconName             // Starred's star
-    collapsible?: boolean       // false: a title — Your settings, Projects
+    collapsible?: boolean       // false: a title — Your settings
     startsCollapsed?: boolean   // how it stands when nothing is remembered
     action?: SidebarMenuAction  // the "+"
   }
@@ -573,8 +573,15 @@ Settled by Ondrej, 2026-09-28:
    chevron. It starts open on Inbox's own routes, and always on a phone; a
    press holds while the reader stays in the section they pressed it in
    (`comms-menu.ts` → `isCommsInboxExpanded`).
-10. The Projects menu's Projects title does not fold. The list is the whole
-    menu, so the title names it and carries the "+"; Starred still folds.
+10. The Projects menu lists the projects under no title, as Clients does its
+    rows. "New project" is a row after "Browse all projects", and below
+    Starred a rule keeps the list from reading as more of it.
+11. A row with nothing under it, in a list whose rows carry a mark, draws its
+    mark in the chevron's column, centred where a sibling's chevron stands:
+    Latest beside My Documents, a project's Overview beside its Boards, a
+    person beside an agent. No row starts after an empty chevron column
+    (`data-lead-in-slot` on the row; `--slot-pad` on the list), and the
+    component fixture measures it.
 
 ## Review record
 
