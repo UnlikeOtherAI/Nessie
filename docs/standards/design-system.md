@@ -104,17 +104,18 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   the component alone decides how a row is drawn. A surface writes no sidebar
   class name and the component has no words of its own. The lengths a row is
   laid out with are custom properties on `.sidebar-menu`; the native shell
-  changes those and not the rules. Channels, Projects, Admin, Your settings
-  and Clients are drawn by it: `layouts/admin-shell/channels-menu`,
-  `projects-menu`, `admin-menu` and `clients-menu` each build their model
-  from what their section knows and answer what is open from where each
-  thing was already remembered. Rows that load when their parent is opened
-  reach the menu through an adapter — an agent's conversations from the
-  conversations' own folder, a project's sections and boards from
+  changes those and not the rules. Every such menu is drawn by it: Channels,
+  Projects, Admin, Your settings and Clients from
+  `layouts/admin-shell/channels-menu`, `projects-menu`, `admin-menu` and
+  `clients-menu`, and the Documents tree from
+  `components/features/knowledge/finder/buildDocumentsTreeModel.tsx`. Each
+  builds its model from what its section knows and answers what is open from
+  where each thing was already remembered. Rows that load when their parent
+  is opened reach the menu through an adapter — an agent's conversations
+  from the conversations' own folder, a project's sections and boards from
   `projects-menu`. The Admin and Your settings tables (`admin-nav-items.tsx`,
   `settings-nav-items.tsx`) name each page's mark in the icon library. The
-  Documents tree is still drawn by its own files until it moves; the
-  measurements, the model and the order are in
+  measurements and the model are in
   [the plan](../plans/2026-09-28-sidebar-menu-component.md).
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside

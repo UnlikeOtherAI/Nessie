@@ -189,6 +189,7 @@ type SidebarMenuRow = {
   menu?: { label: string; items: SidebarMenuAction[] } // the "⋯"
   children?: SidebarMenuChildren | SidebarMenuBranch
   childrenDomId?: string        // an id something outside already finds the children by
+  data?: Record<`data-${string}`, string>  // what something outside finds the row by
   expansion?: SidebarMenuExpansion                     // required with children
   title?: string
   testId?: string
