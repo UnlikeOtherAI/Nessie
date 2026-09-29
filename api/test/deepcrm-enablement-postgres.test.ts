@@ -183,7 +183,7 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
   assert.equal((await sync({ adoptIdentity: true })).statusCode, 403)
   as(actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin', signedIn: false }))
   const unsigned = await sync({ adoptIdentity: true })
-  assert.equal(unsigned.statusCode, 401)
+  assert.equal(unsigned.statusCode, 403, 'a 401 would read as the admin session expiring')
   assert.equal(unsigned.json().error.code, 'DEEPCRM_SIGN_IN_REQUIRED')
 
   // Sync as me repairs the team: instance, projection, the presser as the sync identity.

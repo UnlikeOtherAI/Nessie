@@ -40,7 +40,10 @@ const sendSyncFailure = (reply: FastifyReply, error: DeepCrmSyncFailure): Fastif
     case 'forbidden':
       return sendApiError(reply, 403, 'DEEP_CRM_SYNC_FORBIDDEN', error.message)
     case 'sign_in_required':
-      return sendApiError(reply, 401, 'DEEPCRM_SIGN_IN_REQUIRED', error.message)
+      // 403, never 401: the admin's client reads any 401 as an expired
+      // session — a renewal on every press, and a sign-out when that fails —
+      // while this is a sentence about DeepCRM for a session that is fine.
+      return sendApiError(reply, 403, 'DEEPCRM_SIGN_IN_REQUIRED', error.message)
     case 'not_configured':
     case 'deepcrm_unreachable':
     case 'deployment_fault':
