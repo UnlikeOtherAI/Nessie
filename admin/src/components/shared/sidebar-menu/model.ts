@@ -140,7 +140,11 @@ export type SidebarMenuRow = {
   testId?: string
   title?: string
   to?: string
-  tone?: 'default' | 'quiet'
+  /**
+   * `title`: a top-level page drawn as a section title — uppercase, with no
+   * mark — where the row cannot be opened: Clients' Dashboard and Settings.
+   */
+  tone?: 'default' | 'quiet' | 'title'
   /** After everything else the row says about itself: a draft pill, a spinner. */
   trailing?: ReactNode
   unread?: number

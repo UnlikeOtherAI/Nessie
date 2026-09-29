@@ -2824,6 +2824,19 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
+.sidebar-menu-row[data-tone='title'] {
+  padding-left: 10px;
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.touch-sidebar .sidebar-menu-row[data-tone='title'] {
+  font-size: 14px;
+}
+
 .sidebar-menu-row[data-unread='true'] {
   color: var(--tx);
   font-weight: 700;

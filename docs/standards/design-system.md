@@ -105,8 +105,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   class name and the component has no words of its own. Where a list's rows
   carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
-  one. A menu whose tab already names it (Clients, Projects) carries no
-  title of its own. The lengths a row is
+  one. A row with a mark keeps its chevron at the row's end; a row without one
+  keeps it first. The Projects list carries a non-folding "Projects" title
+  as Channels' does, and Clients' Dashboard and Settings, which cannot be
+  opened, are uppercase titles (`tone: 'title'`) with no mark. The lengths a row is
   laid out with are custom properties on `.sidebar-menu`; the native shell
   changes those and not the rules. Every such menu is drawn by it: Channels,
   Projects, Admin, Your settings and Clients from
