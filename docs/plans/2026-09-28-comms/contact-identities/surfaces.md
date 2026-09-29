@@ -42,7 +42,12 @@ authority, or `needs_team`) decides whether a group shows. All and Merge
 suggestions stay current under the list's own team filter, which narrows them
 rather than naming another row; a stage row also matches its team
 (`isCommsContactsRowActive`, `layouts/admin-shell/comms-menu.ts`). The rows
-draw the registry's `users`, `merge` and `lifecycleStage` marks.
+draw the registry's `users`, `merge` and `lifecycleStage` marks. The rows live
+in the one sidebar menu's model (`buildClientsMenuModel`), and Contacts has
+the chevron Inbox has: its rows start open on its own routes, and always on a
+phone, until the reader presses it (`useClientsMenuExpansion`,
+`isCommsSectionExpanded`). The counts and stages are read only while the rows
+are open.
 
 ## 2. The Contacts list, `/comms/customers`
 

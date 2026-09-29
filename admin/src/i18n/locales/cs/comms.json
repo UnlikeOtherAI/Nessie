@@ -186,7 +186,9 @@
     "stageCount_one": "{{count}} zákazník v této fázi",
     "stageCount_few": "{{count}} zákazníci v této fázi",
     "stageCount_other": "{{count}} zákazníků v této fázi",
-    "stageCount": "{{count}} zákazníků v této fázi"
+    "stageCount": "{{count}} zákazníků v této fázi",
+    "expand": "Rozbalit {{name}}",
+    "collapse": "Sbalit {{name}}"
   },
   "chips": {
     "label": "Aktivní filtry",

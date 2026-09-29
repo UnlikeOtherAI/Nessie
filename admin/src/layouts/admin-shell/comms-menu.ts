@@ -38,6 +38,33 @@ export const commsMenuExpanded = (
   single: boolean,
 ): boolean => single || commsMenuSection(pathname) === section
 
+/** How the reader left Inbox with its chevron, and where they were when they did. */
+export type CommsInboxPress = { expanded: boolean; section: CommsMenuSection | null; single: boolean }
+
+/**
+ * Whether a section's rows are open: as the reader last left them with its
+ * chevron, for as long as they stay in the section they pressed it in, and
+ * otherwise as the route decides. Entering or leaving the section hands the
+ * decision back to the route, so arriving on a list always shows its rows.
+ * Inbox and Contacts are the two rows the reader opens and closes.
+ */
+export const isCommsSectionExpanded = (
+  section: 'contacts' | 'inbox',
+  press: CommsInboxPress | null,
+  pathname: string,
+  single: boolean,
+): boolean =>
+  (press && press.section === commsMenuSection(pathname) && press.single === single
+    ? press.expanded
+    : commsMenuExpanded(section, pathname, single))
+
+/** Whether Inbox is open (`isCommsSectionExpanded`). */
+export const isCommsInboxExpanded = (
+  press: CommsInboxPress | null,
+  pathname: string,
+  single: boolean,
+): boolean => isCommsSectionExpanded('inbox', press, pathname, single)
+
 /**
  * An Inbox row is the current page only when the queue on screen is exactly
  * its queue — the Inbox itself or a conversation opened from it, carrying the

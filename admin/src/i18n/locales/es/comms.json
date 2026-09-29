@@ -182,7 +182,9 @@
     "suggestionCount": "{{count}} sugerencias de fusión abiertas",
     "stageCount_one": "{{count}} cliente en esta etapa",
     "stageCount_other": "{{count}} clientes en esta etapa",
-    "stageCount": "{{count}} clientes en esta etapa"
+    "stageCount": "{{count}} clientes en esta etapa",
+    "expand": "Desplegar {{name}}",
+    "collapse": "Plegar {{name}}"
   },
   "chips": {
     "label": "Filtros activos",

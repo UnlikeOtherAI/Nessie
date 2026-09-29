@@ -97,7 +97,6 @@ Dashboard's doorways share. A "Clients team" is an entitled team that
 owns at least one Clients account; teams with no account are not listed.
 
 ```
-CLIENTS
 ▦  Dashboard                       /comms/dashboard
 ✉  Inbox                      148  /comms/inbox?view=all
       All                     148  /comms/inbox?view=all
@@ -119,6 +118,10 @@ On a phone this same menu is the `/comms` root page, keeping #945's `aside` /
 `touch-sidebar` / `.admin-sidebar-scroll` shell. There, every main section and
 submenu row is visible at once, because the phone has no "active section" until
 something has been opened.
+
+The menu has no title, because the Clients tab above it already names it.
+Inbox has a chevron: the route decides only how it starts, and a press holds
+while the reader stays in that section (`isCommsInboxExpanded`).
 
 - Inbox is active on `/comms/inbox*`, `/comms/conversations/*` and `/mail*`.
   Contacts is active on `/comms/customers*`. Dashboard and Contacts have no

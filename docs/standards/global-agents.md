@@ -561,6 +561,15 @@ read-only run can inspect that reference without receiving a write verb;
 opening a person's private reference records its disclosure source. Callable
 read and write operations remain subject to their own authorization.
 
+When a person continues from New agent into the Designer's DM, the hidden
+handoff carries the inline conversation as well as the unsaved form. The
+Designer resumes the person's stated job even if the form is still blank;
+it does not recite empty fields or model/provider identifiers. The New agent
+intro asks for the work in ordinary language. A form-side model response with
+no visible text reports an error instead of ending as an empty reply. The
+Create mode does not show missing-form-field warnings; Configure shows those
+beside the manual fields.
+
 The callable tool catalogue distinguishes what an ordinary agent can receive
 from operations this run can perform with the requesting person's authority.
 It names every tool the organisation has and never drops one: a builtin
