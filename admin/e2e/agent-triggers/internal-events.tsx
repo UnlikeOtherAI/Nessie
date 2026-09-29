@@ -102,7 +102,9 @@ const eventTrigger = (which: 'finance' | 'supplier', agentId: string, channelId:
   createdAt: T0,
   description: which === 'finance' ? 'Answers the finance team’s research requests.' : 'Answers suppliers’ questions.',
   enabled: true, id: which === 'finance' ? FINANCE_TRIGGER : SUPPLIER_TRIGGER,
-  lastFiredAt: '2026-09-28T11:00:00.000Z', name: which === 'finance' ? 'Finance research' : 'Supplier messages',
+  // Its last delivered fire: a skip does not fire the trigger.
+  lastFiredAt: which === 'finance' ? '2026-09-28T13:00:00.000Z' : '2026-09-28T12:00:00.000Z',
+  name: which === 'finance' ? 'Finance research' : 'Supplier messages',
   status: 'active', targetChannelId: channelId, type: 'event', updatedAt: T0,
 }) as unknown as AgentTriggerRecord
 
