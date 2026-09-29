@@ -140,7 +140,7 @@ test('expired: nobody decided in 23 h or 14 min, DeepCRM changed the tool, or th
 test('each refusal of the resolve route is worded, and anything else is left to the caller', () => {
   const refusal = (code: string, status: number) => new ApiClientError('refused', code, status)
   assert.equal(
-    deepCrmResolveFailure(refusal('DEEPCRM_SIGN_IN_REQUIRED', 401), context()),
+    deepCrmResolveFailure(refusal('DEEPCRM_SIGN_IN_REQUIRED', 403), context()),
     'Sign in with UnlikeOtherAI in Sales to answer this.',
   )
   assert.equal(
