@@ -112,6 +112,19 @@ connector renders them in the shape it speaks:
 the sorted tool names and the anchor, so a load changes the key exactly when
 it changes the prefix.
 
+*Built (N3b), three facts the plan left open:* the loop carries the layout's
+breakpoints as **message identities** (`cacheMarkers`), not indexes, and
+maps them to indexes on every call — so the Designer's catalogue block
+inserted after the anchor, and a compaction that keeps a message in place,
+move nothing, and a message the transcript no longer holds is simply not
+marked; the connectors always mark the last message themselves, so the
+layout's trailing breakpoint is not carried. The **discovered window**
+reaches the loop through `onModelCapabilities`, reported by `executeStage`
+once the first call's route is resolved, and the plan is rebuilt with it
+from the second call on (the table serves the first). The **calibration
+ratio** lives in the loop for the run's own calls until the conversation
+checkpoint (N7) stores it; a crash resume starts again at one.
+
 **Lanes.** The worker gains one lane, `anthropic-messages`: the Messages
 connector pointed at Ledger's `/v1/:serviceId/messages`
 (`ledger/api/src/routes/proxy-gateway-routes.ts:608-609`, the same proxy

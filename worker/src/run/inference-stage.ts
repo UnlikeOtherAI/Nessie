@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
+import { cacheMarkerPlan, promptCacheKey, type RequestShape } from '@deep/agent'
 import {
   buildPromptCacheKey,
   isLedgerEndpoint,
@@ -29,6 +30,7 @@ import {
   resolveRuntimeProvider,
   resolveStageProviderConfig,
   type ResolvedProviderConfig,
+  type RunnableProvider,
   type StageSubscriptionBinding,
 } from './inference-provider.js'
 import type { ProviderRequestHeadersResolver } from './inference-identity.js'
@@ -39,6 +41,22 @@ import { InferenceAbortedError } from './inference-abort.js'
 // hashes (`baseMessages[0]`) must stay the byte-stable system block
 // `buildModelPrompt` puts first — never a message carrying per-run content.
 export { buildPromptCacheKey }
+
+/**
+ * The industry request shape a lane speaks, for deep.agent's marker plan:
+ * block breakpoints on the Messages lanes, a key on the OpenAI-shaped ones.
+ */
+const requestShapeOf = (runtimeProvider: RunnableProvider): RequestShape => {
+  switch (runtimeProvider) {
+    case 'kimi':
+    case 'anthropic-messages':
+      return 'anthropic-messages'
+    case 'codex-subscription':
+      return 'openai-responses'
+    default:
+      return 'openai-chat'
+  }
+}
 
 /**
  * The conversation's last step before this call's provider sees it, once the
@@ -187,6 +205,12 @@ export const executeStage = async (
     /** The main agent loop owns the bounded recovery for a true empty success. */
     allowEmptySuccess?: boolean
     baseMessages: ProviderMessage[]
+    /**
+     * The prompt layout's breakpoints, as indexes into `baseMessages`. Rendered
+     * per request shape by deep.agent's `cacheMarkerPlan`: the Messages lanes
+     * carry them on the request, the OpenAI-shaped lanes carry the key alone.
+     */
+    cacheBreakpoints?: number[]
     emitBufferedOutput?: boolean
     mode: RoutingMode
     modelConfig: ModelConfig
@@ -197,6 +221,12 @@ export const executeStage = async (
     // attempt, so a consumer correlating fragments must reset on this boundary
     // rather than accumulate across the run.
     onInferenceAttempt?: (attempt: { invocationId: string }) => void
+    /**
+     * The model's discovered limits, as its connector reports them once the
+     * call's route is resolved — Kimi's `maxInputTokens`, the Ledger
+     * catalogue's output ceiling. The loop sizes its window from them.
+     */
+    onModelCapabilities?: (capabilities: { maxInputTokens?: number; maxOutputTokens?: number }) => void
     // Synchronous by contract: a document stream must never make the provider
     // read loop wait on Postgres. Consumers enqueue and return.
     onToolCallDelta?: (event: {
@@ -235,11 +265,11 @@ export const executeStage = async (
   const step = resolveStepMetadata(input.mode, input.stage, input.stageIndex)
   const operationType = resolveOperationType(input.stage)
   const messages = buildVisibleStageMessages(input.baseMessages, input.upstream)
-  const promptCacheKey = buildPromptCacheKey(
-    input.stage.model ?? '',
-    input.baseMessages,
-    input.tools,
-  )
+  // The one key a prompt has: deep.agent's, over the model, the sorted tool
+  // names and the anchor `buildModelPrompt` puts first.
+  const toolNames = (input.tools ?? []).map((tool) => tool.toolName)
+  const anchor = input.baseMessages[0]
+  const cacheKey = anchor ? promptCacheKey(input.stage.model ?? '', toolNames, anchor) : undefined
 
   let providerConfig: ResolvedProviderConfig | null = null
   let service: ReturnType<typeof createInferenceService> | null = null
@@ -277,6 +307,21 @@ export const executeStage = async (
     // The Messages protocol requires `max_tokens`; through Ledger that is the
     // catalogue's advertised ceiling, never a Nessie verbosity policy.
     const messagesShape = runtimeProvider === 'kimi' || runtimeProvider === 'anthropic-messages'
+    // Where the markers go is the lane's shape, decided once by deep.agent's
+    // plan over the layout's breakpoints and key: the Messages lanes render
+    // block breakpoints, the OpenAI-shaped lanes carry the key alone.
+    const markers = cacheKey === undefined ? { shape: 'none' as const } : cacheMarkerPlan({
+      cacheBreakpoints: input.cacheBreakpoints ?? [],
+      messages: input.baseMessages,
+      promptCacheKey: () => cacheKey,
+      segments: [],
+    }, providerConfig.model, toolNames, requestShapeOf(runtimeProvider))
+    const cacheMarkers = {
+      ...(cacheKey === undefined ? {} : { promptCacheKey: cacheKey }),
+      ...(markers.shape === 'anthropic-messages' && markers.breakpoints.length > 0
+        ? { cacheBreakpoints: markers.breakpoints }
+        : {}),
+    }
 
     const serviceConfig: ModelProviderConfig = {
       apiKey: providerConfig.apiKey,
@@ -310,6 +355,14 @@ export const executeStage = async (
         ...(requestHeaders ? { requestHeaders } : {}),
       })
     }
+    input.onModelCapabilities?.({
+      ...(capabilities.effectiveSnapshot.maxInputTokens === undefined
+        ? {}
+        : { maxInputTokens: capabilities.effectiveSnapshot.maxInputTokens }),
+      ...((ledgerOutputTokens ?? capabilities.effectiveSnapshot.maxOutputTokens) === undefined
+        ? {}
+        : { maxOutputTokens: ledgerOutputTokens ?? capabilities.effectiveSnapshot.maxOutputTokens }),
+    })
     const maxOutputTokens = resolveStageOutputTokens({
       capabilityMaxOutputTokens: ledgerOutputTokens ?? capabilities.effectiveSnapshot.maxOutputTokens,
       requiresProviderOutputLimit: messagesShape,
@@ -334,7 +387,7 @@ export const executeStage = async (
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         messages: providerMessages,
         model: providerConfig.model,
-        promptCacheKey,
+        ...cacheMarkers,
         responseFormat: input.responseFormat,
         reasoningEffort: input.reasoningEffort,
         requestId,
@@ -386,7 +439,7 @@ export const executeStage = async (
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         messages: providerMessages,
         model: providerConfig.model,
-        promptCacheKey,
+        ...cacheMarkers,
         responseFormat: input.responseFormat,
         reasoningEffort: input.reasoningEffort,
         requestId,

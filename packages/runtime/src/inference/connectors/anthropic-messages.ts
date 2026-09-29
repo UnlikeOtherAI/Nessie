@@ -127,8 +127,11 @@ export const createMessagesConnector = (
   }
 
   const requestBody = (request: ProviderInvocationRequest, model: string, stream: boolean): Record<string, unknown> => {
+    // A key or a breakpoint list says the caller laid the prompt out for the
+    // cache; the layout's breakpoints ride as given.
     const payload = toAnthropicPayload(request.messages, request.tools, {
-      cache: Boolean(request.promptCacheKey),
+      breakpoints: request.cacheBreakpoints,
+      cache: Boolean(request.promptCacheKey) || Boolean(request.cacheBreakpoints?.length),
       vision: lane.supportsVision,
     })
     // Without a stream, thinking is off outright; with one it is off only where

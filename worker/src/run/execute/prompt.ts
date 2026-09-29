@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { layoutPrompt, type PromptLayout, type PromptSegment } from '@deep/agent'
 import type { FileService, ProviderImage, ProviderMessage } from '@nessie/runtime'
 import {
   partitionByDisclosure,
@@ -130,12 +131,43 @@ const toProviderConversationMessage = (
   return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant' }, 'conversation')
 }
 
+/**
+ * The prompt as the model sees it, laid out for a provider's cache
+ * (docs/plans/2026-09-29-prepared-runs/prompt-layout.md → "The prefix"):
+ * the anchor and the conversation are the cross-run prefix, everything that
+ * is this run's alone comes after it, and the delivery fact and the request
+ * close it. deep.agent's `layoutPrompt` places the breakpoints and derives the
+ * key from those segments, so neither is computed twice.
+ */
+export const buildModelPromptLayout = (
+  conversation: StoredConversationMessage[],
+  context: RunContext,
+  prompt: string,
+  memoryContext: string | null,
+  options: PromptOptions = {},
+): PromptLayout => layoutPrompt(buildPromptSegments(conversation, context, prompt, memoryContext, options))
+
+/** The laid-out messages alone, for a caller that carries no markers. */
 export const buildModelPrompt = (
   conversation: StoredConversationMessage[],
   context: RunContext,
   prompt: string,
   memoryContext: string | null,
-  options: {
+  options: PromptOptions = {},
+): ProviderMessage[] => buildModelPromptLayout(conversation, context, prompt, memoryContext, options).messages
+
+/**
+ * The messages whose last block is a cache breakpoint, by identity: the
+ * anchor and the end of the conversation. The layout's last breakpoint is the
+ * final message, which every connector marks on its own as the transcript
+ * grows, so it is not carried.
+ */
+export const promptCacheMarkers = (layout: PromptLayout): ProviderMessage[] =>
+  layout.cacheBreakpoints
+    .filter((index) => index !== layout.messages.length - 1)
+    .map((index) => layout.messages[index]!)
+
+type PromptOptions = {
     /**
      * Untrusted working notes from an earlier incomplete run in this thread,
      * already framed by `buildCheckpointInjection`.
@@ -204,8 +236,15 @@ export const buildModelPrompt = (
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
-  } = {},
-): ProviderMessage[] => {
+}
+
+const buildPromptSegments = (
+  conversation: StoredConversationMessage[],
+  context: RunContext,
+  prompt: string,
+  memoryContext: string | null,
+  options: PromptOptions,
+): PromptSegment[] => {
   const systemParts = [
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
@@ -243,7 +282,7 @@ export const buildModelPrompt = (
       : '',
   ].filter((part) => part.length > 0)
 
-  const messages: ProviderMessage[] = [coverProviderInputComponent(
+  const anchor: ProviderMessage[] = [coverProviderInputComponent(
     { content: systemParts.join('\n\n'), role: 'system' },
     'prompt_system',
   )]
@@ -269,8 +308,10 @@ export const buildModelPrompt = (
   // facts that are about it.
   const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
     ? turns.pop() : undefined
-  messages.push(...turns)
 
+  // Block 6: the run's own — memory, checkpoint notes, the approval fact, the
+  // email conversation, the clock, machine reach, the reply plan.
+  const messages: ProviderMessage[] = []
   if (memoryContext) {
     messages.push(coverProviderInputComponent({
       content: memoryContext,
@@ -332,15 +373,14 @@ export const buildModelPrompt = (
     ))
   }
 
-  // Keep one authoritative delivery fact beside the current request, after
+  // Block 7: one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.
-  messages.push(coverProviderInputComponent({
+  const turn: ProviderMessage[] = [coverProviderInputComponent({
     role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId),
-  }, 'prompt_system'))
-  if (currentTurn) messages.push(currentTurn)
-
+  }, 'prompt_system')]
+  if (currentTurn) turn.push(currentTurn)
   if (shouldAppendPrompt) {
-    messages.push(coverProviderInputComponent(
+    turn.push(coverProviderInputComponent(
       { content: prompt.trim(), role: 'user' },
       'direct_prompt',
     ))
@@ -349,8 +389,14 @@ export const buildModelPrompt = (
   // The API and composer intercept credentials before persistence. This final
   // provider boundary is defence in depth for non-chat injections (email,
   // checkpoints, memory, tool-fed prompts): even a bypassed value is replaced
-  // before any inference provider receives it.
-  return messages.map(redactMessageContent)
+  // before any inference provider receives it. Redacted per segment, so the
+  // laid-out messages are the objects a marker names.
+  return [
+    { id: 'anchor', messages: anchor.map(redactMessageContent), stability: 'prefix' },
+    { id: 'conversation', messages: turns.map(redactMessageContent), stability: 'prefix' },
+    { id: 'run', messages: messages.map(redactMessageContent), stability: 'run' },
+    { id: 'turn', messages: turn.map(redactMessageContent), stability: 'turn' },
+  ]
 }
 
 /**

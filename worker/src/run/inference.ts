@@ -40,9 +40,13 @@ type RunInferenceGraphInput = {
     routingProfileId: string | null
   }
   baseMessages: ProviderMessage[]
+  /** The prompt layout's breakpoints, as indexes into `baseMessages`. */
+  cacheBreakpoints?: number[]
   modelConfig: ModelConfig
   maxOutputTokensOverride?: number
   onInferenceAttempt?: (attempt: { invocationId: string }) => void
+  /** The model's discovered limits, once the call's connector has said. */
+  onModelCapabilities?: (capabilities: { maxInputTokens?: number; maxOutputTokens?: number }) => void
   onToolCallDelta?: (event: {
     id: string
     index: number
@@ -143,9 +147,11 @@ const executeSingleMode = async (
     actorContext: AuthorizedActionContext
     allowEmptySuccess?: boolean
     baseMessages: ProviderMessage[]
+    cacheBreakpoints?: number[]
     modelConfig: ModelConfig
     maxOutputTokensOverride?: number
     onInferenceAttempt?: (attempt: { invocationId: string }) => void
+    onModelCapabilities?: (capabilities: { maxInputTokens?: number; maxOutputTokens?: number }) => void
     onToolCallDelta?: (event: {
       id: string
       index: number
@@ -188,11 +194,13 @@ const executeSingleMode = async (
     actorContext: input.actorContext,
     ...(input.allowEmptySuccess ? { allowEmptySuccess: true } : {}),
     baseMessages: input.baseMessages,
+    ...(input.cacheBreakpoints ? { cacheBreakpoints: input.cacheBreakpoints } : {}),
     emitBufferedOutput: !input.route.streamLive,
     mode: input.route.mode,
     maxOutputTokensOverride: input.maxOutputTokensOverride,
     modelConfig: input.modelConfig,
     onInferenceAttempt: input.onInferenceAttempt,
+    onModelCapabilities: input.onModelCapabilities,
     onToolCallDelta: input.onToolCallDelta,
     onVisibleReasoningDelta: input.onVisibleReasoningDelta,
     onVisibleTextDelta: input.onVisibleTextDelta,
@@ -261,9 +269,11 @@ export const runInferenceGraph = async (
     actorContext: input.actorContext,
     ...(input.allowEmptySuccess ? { allowEmptySuccess: true } : {}),
     baseMessages: input.baseMessages,
+    ...(input.cacheBreakpoints ? { cacheBreakpoints: input.cacheBreakpoints } : {}),
     maxOutputTokensOverride: input.maxOutputTokensOverride,
     modelConfig: input.modelConfig,
     onInferenceAttempt: input.onInferenceAttempt,
+    onModelCapabilities: input.onModelCapabilities,
     onToolCallDelta: input.onToolCallDelta,
     onVisibleReasoningDelta: input.onVisibleReasoningDelta,
     onVisibleTextDelta: input.onVisibleTextDelta,

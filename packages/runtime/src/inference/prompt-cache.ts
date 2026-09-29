@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { promptCacheKey } from '@deep/agent'
 import type { ProviderMessage, ToolSchemaDescriptor } from './types.js'
 
 // Stable cache key from the request's cacheable prefix: model + tool set + the
@@ -8,6 +8,11 @@ import type { ProviderMessage, ToolSchemaDescriptor } from './types.js'
 // in later messages — so the key is identical across runs of the same agent
 // and the provider routes them to the same prompt cache. Derived from content,
 // so it needs no agent/run id threaded in.
+//
+// The hash itself is deep.agent's `promptCacheKey`, the one a laid-out prompt
+// (`layoutPrompt`) hands back, so a run's main calls and its utility calls key
+// the same bytes the same way. Without an anchor there is no key: a prompt
+// that puts nothing stable first has nothing a provider could read back.
 export const buildPromptCacheKey = (
   model: string,
   baseMessages: ProviderMessage[],
@@ -15,9 +20,5 @@ export const buildPromptCacheKey = (
 ): string | undefined => {
   const anchor = baseMessages[0]
   if (!anchor) return undefined
-  const toolNames = (tools ?? []).map((tool) => tool.toolName).sort().join(',')
-  return createHash('sha256')
-    .update(`${model}\u0000${toolNames}\u0000${JSON.stringify(anchor)}`)
-    .digest('hex')
-    .slice(0, 40)
+  return promptCacheKey(model, (tools ?? []).map((tool) => tool.toolName), anchor)
 }

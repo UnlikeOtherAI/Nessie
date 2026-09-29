@@ -63,7 +63,11 @@ export type RunInference = {
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     options?: {
+      /** The layout's breakpoints, as indexes into `messages`; the connector renders them per shape. */
+      cacheBreakpoints?: number[]
       maxOutputTokens?: number
+      /** The model's discovered limits, once its connector has said. */
+      onModelCapabilities?: (capabilities: { maxInputTokens?: number; maxOutputTokens?: number }) => void
       /** Run once the call's model is known; see `PrepareProviderMessages`. */
       prepareMessages?: PrepareProviderMessages
       stream?: boolean
@@ -139,6 +143,11 @@ export const createRunInference = (
     signal?: AbortSignal,
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
+    /** The main loop's cache markers and its ear for the model's discovered limits. */
+    layout?: {
+      cacheBreakpoints?: number[]
+      onModelCapabilities?: (capabilities: { maxInputTokens?: number; maxOutputTokens?: number }) => void
+    },
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
@@ -224,6 +233,8 @@ export const createRunInference = (
           routingProfileId: null,
         },
         baseMessages: messages,
+        ...(layout?.cacheBreakpoints ? { cacheBreakpoints: layout.cacheBreakpoints } : {}),
+        ...(layout?.onModelCapabilities ? { onModelCapabilities: layout.onModelCapabilities } : {}),
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
         modelConfig: runtimeModelConfig,
         subscription: options.subscription
@@ -333,6 +344,11 @@ export const createRunInference = (
         undefined,
         messages, tools, runModel, true, callOptions?.stream !== false,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
+        undefined,
+        {
+          ...(callOptions?.cacheBreakpoints ? { cacheBreakpoints: callOptions.cacheBreakpoints } : {}),
+          ...(callOptions?.onModelCapabilities ? { onModelCapabilities: callOptions.onModelCapabilities } : {}),
+        },
       )
     },
     runUtility: (messages, tools, utilityOptions) =>

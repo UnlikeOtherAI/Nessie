@@ -9,7 +9,7 @@ import {
   runContextCompaction,
   selectCompactionSlice,
 } from './context-compaction.js'
-import { contextWindowForModel, buildContextPlan } from './context-window.js'
+import { buildContextPlan, contextWindowForModel } from '@deep/agent'
 
 const toolGroup = (id: string, size: number): ProviderMessage[] => [
   {
@@ -154,8 +154,11 @@ test('context windows are per model with a conservative default', () => {
   assert.equal(contextWindowForModel(null), 100_000)
 
   const plan = buildContextPlan({ model: 'gpt-5-mini', toolSchemaTokens: 0 })
-  // Trigger at 80% of the (safety-discounted) window, rebuild target at 60%.
-  assert.equal(plan.triggerTokens, Math.floor(plan.availableTokens * 0.8))
-  assert.equal(plan.targetTokens, Math.floor(plan.availableTokens * 0.6))
+  // deep.agent's one arithmetic: trigger at 75% of the transcript's budget,
+  // rebuild target at 50%, and the answer's reserve taken out before it.
+  assert.equal(plan.triggerTokens, Math.floor(plan.availableTokens * 0.75))
+  assert.equal(plan.targetTokens, Math.floor(plan.availableTokens * 0.5))
+  assert.equal(plan.outputReserveTokens, 16_384)
+  assert.equal(plan.availableTokens, Math.floor(400_000 * 0.85) - 16_384)
   assert.ok(plan.availableTokens < 400_000, 'estimator headroom must be reserved')
 })

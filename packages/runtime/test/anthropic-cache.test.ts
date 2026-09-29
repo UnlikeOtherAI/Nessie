@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { layoutPrompt } from '@deep/agent'
+
 import {
   toAnthropicPayload,
   type AnthropicPayloadMessage,
@@ -130,6 +132,9 @@ const cacheMarks = (payload: ReturnType<typeof toAnthropicPayload>): string[] =>
       block.cache_control ? [block.type === 'text' ? block.text : block.type] : [])
     : [])
 
+// The breakpoints are the layout's, named by source-message index: the anchor
+// (0) and the end of the conversation the run opened with. The layout places
+// them (`layoutPrompt` in @deep/agent); the connector only renders them.
 test('with cache, the conversation a run opens with ends on its own breakpoint', () => {
   const payload = toAnthropicPayload(
     [
@@ -141,7 +146,7 @@ test('with cache, the conversation a run opens with ends on its own breakpoint',
       { role: 'user', content: 'second question' },
     ],
     undefined,
-    { cache: true },
+    { breakpoints: [0, 2], cache: true },
   )
 
   assert.deepEqual(systemBlocks(payload.system).map((block) => block.text), [ANCHOR])
@@ -163,7 +168,7 @@ test('the conversation breakpoint survives a following turn of the same role', (
       { role: 'user', content: 'the question now' },
     ],
     undefined,
-    { cache: true },
+    { breakpoints: [0, 1], cache: true },
   )
 
   // One user message on the wire, but the conversation's text is its own
@@ -198,8 +203,8 @@ test('the conversation breakpoint does not move as the run goes on', () => {
     { role: 'system', content: 'Budget notice: wind down and hand over.' },
   ]
 
-  const first = cacheMarks(toAnthropicPayload(opening, undefined, { cache: true }))
-  const second = cacheMarks(toAnthropicPayload(later, undefined, { cache: true }))
+  const first = cacheMarks(toAnthropicPayload(opening, undefined, { breakpoints: [0, 2], cache: true }))
+  const second = cacheMarks(toAnthropicPayload(later, undefined, { breakpoints: [0, 2], cache: true }))
 
   assert.equal(first[0], 'first answer')
   assert.equal(second[0], 'first answer')
@@ -207,8 +212,97 @@ test('the conversation breakpoint does not move as the run goes on', () => {
 })
 
 test('a run with no conversation behind it has no conversation breakpoint', () => {
-  const payload = toAnthropicPayload(messages, undefined, { cache: true })
+  const payload = toAnthropicPayload(messages, undefined, { breakpoints: [0], cache: true })
   assert.deepEqual(cacheMarks(payload), ['hi'])
+})
+
+test('without breakpoints, a cached request still marks the anchor and the last message only', () => {
+  const payload = toAnthropicPayload(
+    [
+      { role: 'system', content: ANCHOR },
+      { role: 'user', content: 'first question' },
+      { role: 'assistant', content: 'first answer' },
+      { role: 'system', content: MEMORY },
+      { role: 'user', content: 'second question' },
+    ],
+    undefined,
+    { cache: true },
+  )
+  assert.deepEqual(systemBlocks(payload.system)[0]?.cache_control, { type: 'ephemeral' })
+  assert.deepEqual(cacheMarks(payload).length, 1, 'no conversation end is guessed from a later system entry')
+})
+
+test('a breakpoint on a later system message marks that system block', () => {
+  const payload = toAnthropicPayload(
+    [
+      { role: 'system', content: ANCHOR },
+      { role: 'system', content: 'The skill this run follows.' },
+      { role: 'user', content: 'hi' },
+    ],
+    undefined,
+    { breakpoints: [0, 1], cache: true },
+  )
+  assert.deepEqual(systemBlocks(payload.system).map((block) => Boolean(block.cache_control)), [true, true])
+})
+
+/**
+ * The provider-byte pin behind the whole layout: two consecutive runs of one
+ * conversation render identical bytes up to and including the last prefix
+ * breakpoint, whatever the run's own block and the turn hold.
+ */
+test('two consecutive runs of a conversation are byte-identical up to the last prefix breakpoint', () => {
+  const layoutOf = (turns: ProviderMessage[], runBlock: string, turn: string) =>
+    layoutPrompt([
+      { id: 'anchor', messages: [{ role: 'system', content: ANCHOR }], stability: 'prefix' },
+      { id: 'conversation', messages: turns, stability: 'prefix' },
+      { id: 'run', messages: [{ role: 'system', content: runBlock }], stability: 'run' },
+      { id: 'turn', messages: [{ role: 'user', content: turn }], stability: 'turn' },
+    ])
+  const opening: ProviderMessage[] = [
+    { role: 'user', content: 'first question' },
+    { role: 'assistant', content: 'first answer' },
+  ]
+  const first = layoutOf(opening, 'Current date and time: 2026-09-29T09:00:00.000Z', 'second question')
+  const second = layoutOf(
+    [...opening, { role: 'user', content: 'second question' }, { role: 'assistant', content: 'second answer' }],
+    'Current date and time: 2026-09-29T10:00:00.000Z\nRecalled memories: the user prefers tea',
+    'third question',
+  )
+  const render = (layout: ReturnType<typeof layoutPrompt>) => toAnthropicPayload(layout.messages, tools, {
+    // The layout's last breakpoint is the last message, which the connector marks itself.
+    breakpoints: layout.cacheBreakpoints.slice(0, -1), cache: true,
+  })
+  const a = render(first)
+  const b = render(second)
+  // The prefix the first run ended on: its anchor and its two conversation turns.
+  const prefixEnd = first.cacheBreakpoints[1]!
+  assert.equal(prefixEnd, 2)
+  // The bytes a provider hashes are the content; a marker is where it looks,
+  // and it walks back to an earlier breakpoint's prefix on its own. So the
+  // content up to the earlier run's breakpoint must be identical, while the
+  // conversation-end marker itself advances with the conversation. A marked
+  // message is a block array where an unmarked one is a string — the same
+  // content on the wire — so both are read in block form, markers aside.
+  const asBlocks = (message: AnthropicPayloadMessage) => ({
+    content: typeof message.content === 'string' ? [{ text: message.content, type: 'text' }] : message.content,
+    role: message.role,
+  })
+  const canonical = (value: unknown): unknown => Array.isArray(value)
+    ? value.map(canonical)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value as Record<string, unknown>)
+        .filter(([key]) => key !== 'cache_control')
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonical(entry)]))
+      : value
+  const content = (payload: ReturnType<typeof toAnthropicPayload>, count: number) =>
+    JSON.stringify(canonical(
+      { messages: payload.messages.slice(0, count).map(asBlocks), system: payload.system, tools: payload.tools },
+    ))
+  assert.equal(content(a, 2), content(b, 2))
+  assert.deepEqual(cacheMarks(a)[0], 'first answer', 'the first run marks the end of its conversation')
+  assert.deepEqual(cacheMarks(b)[0], 'second answer', 'the second run marks the end of its own')
+  assert.equal(first.promptCacheKey('m', ['web_search']), second.promptCacheKey('m', ['web_search']))
 })
 
 test('without cache, a later system entry still joins the text around it', () => {

@@ -22,6 +22,12 @@ export type RunExecutionSetup = {
   liveRequester: boolean
   executorToolset: ExecutorToolset
   initialMessages: ProviderMessage[]
+  /**
+   * The prompt layout's breakpoint messages — the anchor and the end of the
+   * conversation — by identity (`promptCacheMarkers`), so whatever run-job
+   * inserts after the anchor, the loop marks the same messages.
+   */
+  cacheMarkers: ProviderMessage[]
   mcpToolset: McpToolset
   memories: RetrievedMemory[]
   resolvedToolIds: Set<string>

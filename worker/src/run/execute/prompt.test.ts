@@ -6,7 +6,7 @@ import {
   type ProviderMessage,
   type ToolSchemaDescriptor,
 } from '@nessie/runtime'
-import { buildModelPrompt } from './prompt.js'
+import { buildModelPrompt, buildModelPromptLayout, promptCacheMarkers } from './prompt.js'
 import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { RunContext, StoredConversationMessage } from './types.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
@@ -526,6 +526,62 @@ test('an attachment note annotates a turn without altering what the human wrote'
     'have a look\n[attached: spec.pdf (application/pdf, 40 KB, id=att-9)]',
   )
   assert.equal(messages.filter((message) => message.role === 'user').length, 1)
+})
+
+/**
+ * The layout the whole cache rests on (docs/plans/2026-09-29-prepared-runs/
+ * prompt-layout.md → "The prefix"): the anchor and the conversation are the
+ * cross-run prefix, the run's own block follows, the delivery fact and the
+ * request close it, and the breakpoints sit on the anchor, on the end of the
+ * conversation and on the last message.
+ */
+test('the layout is anchor, conversation, the run’s own block, then the turn, with breakpoints on each prefix end', () => {
+  const conversation: StoredConversationMessage[] = [
+    { content: 'first question', role: 'user', authorAgentId: null, authorAgentName: null },
+    { content: 'first answer', role: 'assistant', authorAgentId: ACTING_AGENT_ID, authorAgentName: 'Aria' },
+  ]
+  const layout = buildModelPromptLayout(conversation, makeContext('Aria'), 'second question', 'Recalled: tea', {
+    now: new Date('2026-09-29T09:12:45.678Z'),
+  })
+  assert.deepEqual(layout.segments.map((segment) => [segment.id, segment.stability, segment.end - segment.start]), [
+    ['anchor', 'prefix', 1],
+    ['conversation', 'prefix', 2],
+    ['run', 'run', 2],
+    ['turn', 'turn', 2],
+  ])
+  assert.deepEqual(layout.cacheBreakpoints, [0, 2, 6])
+  const markers = promptCacheMarkers(layout)
+  assert.deepEqual(markers.map((message) => message.content), [layout.messages[0]!.content, 'first answer'])
+  assert.equal(markers[1], layout.messages[2], 'a marker is the laid-out message itself, by identity')
+})
+
+test('two consecutive runs of a conversation open on identical bytes up to the last prefix breakpoint', () => {
+  const opening: StoredConversationMessage[] = [
+    { content: 'first question', role: 'user', authorAgentId: null, authorAgentName: null },
+    { content: 'first answer', role: 'assistant', authorAgentId: ACTING_AGENT_ID, authorAgentName: 'Aria' },
+  ]
+  const first = buildModelPromptLayout(opening, makeContext('Aria'), 'second question', null, {
+    now: new Date('2026-09-29T09:12:45.678Z'),
+  })
+  const second = buildModelPromptLayout(
+    [
+      ...opening,
+      { content: 'second question', role: 'user', authorAgentId: null, authorAgentName: null },
+      { content: 'second answer', role: 'assistant', authorAgentId: ACTING_AGENT_ID, authorAgentName: 'Aria' },
+    ],
+    makeContext('Aria'),
+    'third question',
+    'Recalled memories:\n- the user prefers tea',
+    { checkpointNotes: 'Working notes from an earlier incomplete run', now: new Date('2026-09-29T11:00:00.000Z') },
+  )
+  const prefixEnd = first.cacheBreakpoints[1]!
+  assert.equal(prefixEnd, 2)
+  assert.deepEqual(
+    JSON.stringify(second.messages.slice(0, prefixEnd + 1)),
+    JSON.stringify(first.messages.slice(0, prefixEnd + 1)),
+    'the earlier run’s prefix is a byte-identical prefix of the later run’s',
+  )
+  assert.equal(first.promptCacheKey('m', ['web_search']), second.promptCacheKey('m', ['web_search']))
 })
 
 test('the stable anchor and prompt cache key are identical across runs an hour apart', () => {

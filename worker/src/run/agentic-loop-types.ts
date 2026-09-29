@@ -8,7 +8,14 @@ import type {
 } from '@nessie/runtime'
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 import type { LoopResumeState } from './loop-resume.js'
-import type { ContextPlan } from './context-window.js'
+import type { ContextPlan, ContextThresholds } from '@deep/agent'
+
+/**
+ * The plan the loop runs on: deep.agent's full plan, or — for a caller that
+ * pins its own three numbers — the thresholds alone, which reserve nothing
+ * for the answer.
+ */
+export type RunContextPlan = ContextThresholds & Partial<ContextPlan>
 import type { CompletionReviewOptions, FollowUpDecision } from './follow-up-review.js'
 import type {
   AgentCardSuspension,
@@ -64,9 +71,21 @@ export type AgenticLoopInput = {
     targetTokens: number
   }) => Promise<ProviderMessage[] | null>
   /** Model-window plan; the loop compacts before retained context crowds out output. */
-  contextPlan?: ContextPlan
-  /** Rebuild the plan from the exact descriptor snapshot sent to inference. */
-  contextPlanForTools?: (schemaTokens: number) => ContextPlan
+  contextPlan?: RunContextPlan
+  /**
+   * Rebuild the plan from the exact descriptor snapshot sent to inference,
+   * and from the window the model's connector discovered once a call has
+   * reported one (Kimi's `maxInputTokens`; the table until then).
+   */
+  contextPlanForTools?: (schemaTokens: number, windowTokens?: number) => RunContextPlan
+  /**
+   * The messages whose last block is a cache breakpoint, as the prompt layout
+   * placed them (the anchor, the end of the cross-run prefix). Held by
+   * identity, so a block inserted after the anchor or a compaction that keeps
+   * a message in place does not move the mark; a message the transcript no
+   * longer holds is simply not marked.
+   */
+  cacheMarkers?: ProviderMessage[]
     getToolSnapshot?: () => ToolCatalogSnapshot
     getLocalProgramSources?: () => Array<{ server: string; executorId?: string }>
   /** Tools a batch dispatches one after another; see `executeToolBatch`. */
@@ -83,7 +102,14 @@ export type AgenticLoopInput = {
   runInference: (
     messages: ProviderMessage[],
     captured?: { toolResults: ExecutedToolResult[] },
-    options?: { maxOutputTokens?: number; noTools?: boolean },
+    options?: {
+      /** Indexes into `messages` whose last block is a cache breakpoint (see `cacheMarkers`). */
+      cacheBreakpoints?: number[]
+      maxOutputTokens?: number
+      noTools?: boolean
+      /** The model's discovered limits, once the call's connector has said. */
+      onModelCapabilities?: (capabilities: { maxInputTokens?: number; maxOutputTokens?: number }) => void
+    },
     snapshot?: ToolCatalogSnapshot,
   ) => Promise<InferenceResult>
   toolTimeoutError?: (toolName: string, toolCallId: string) => Error | null

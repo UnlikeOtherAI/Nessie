@@ -11,7 +11,7 @@ import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { WIND_DOWN_FRACTION } from '../loop-budget.js'
 import type { LoopResumeState } from '../loop-resume.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
-import { buildContextPlan } from '../context-window.js'
+import { buildRunContextPlan, readContextAccumulationCap } from '../context-plan.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
@@ -80,6 +80,8 @@ export const runExecutionAgentLoop = async (
     projectOperatorToolIds: ReadonlySet<string>
     liveRequester: boolean
     initialMessages: ProviderMessage[]
+    /** The prompt layout's breakpoint messages, by identity (`buildModelPromptLayout`). */
+    cacheMarkers?: ProviderMessage[]
     catalogGuides?: readonly CatalogGuide[]
     catalogGuideSourceUserId?: string | null
     inference: RunInference
@@ -160,10 +162,13 @@ export const runExecutionAgentLoop = async (
     runId: context.run.id,
   })
 
-  const contextPlan = buildContextPlan({
-    model: context.agent.model,
-    toolSchemaTokens: catalog.snapshot().schemaTokens,
+  // The accumulation cap is a deployment number, read once per run; the plan
+  // is rebuilt per call from the tool set and the window the connector reports.
+  const accumulationCapTokens = readContextAccumulationCap()
+  const contextPlanForTools = (schemaTokens: number, windowTokens?: number) => buildRunContextPlan({
+    accumulationCapTokens, model: context.agent.model, toolSchemaTokens: schemaTokens, windowTokens,
   })
+  const contextPlan = contextPlanForTools(catalog.snapshot().schemaTokens)
 
   const authorizeMainTool = (
     toolName: string,
@@ -425,9 +430,8 @@ export const runExecutionAgentLoop = async (
       }
       : {}),
     contextPlan,
-    contextPlanForTools: (schemaTokens) => buildContextPlan({
-      model: context.agent.model, toolSchemaTokens: schemaTokens,
-    }),
+    contextPlanForTools,
+    ...(input.cacheMarkers ? { cacheMarkers: input.cacheMarkers } : {}),
     getToolSnapshot: () => catalog.snapshot(),
     getLocalProgramSources: () => [...localPrograms.sources],
     ...createRunLoopLifecycle(deps, payload, context, {
@@ -443,7 +447,11 @@ export const runExecutionAgentLoop = async (
       input.inference.runMain(
         messages,
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
-        { prepareMessages },
+        {
+          ...(options?.cacheBreakpoints ? { cacheBreakpoints: options.cacheBreakpoints } : {}),
+          ...(options?.onModelCapabilities ? { onModelCapabilities: options.onModelCapabilities } : {}),
+          prepareMessages,
+        },
       )),
     // Executor tools go in call order, on their command TTL plus a margin, and
     // a timeout is the TTL's own fatal unknown outcome, never a retriable one.

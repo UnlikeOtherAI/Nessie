@@ -43,7 +43,7 @@ import {
   retrieveRelevantHistory,
 } from './history-recall.js'
 import { estimateTokens } from '../context-management.js'
-import { buildModelPrompt, loadConversation } from './prompt.js'
+import { buildModelPromptLayout, loadConversation, promptCacheMarkers } from './prompt.js'
 import { loadOutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { loadExecutorReachFacts } from './executor-reach-facts.js'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
@@ -428,15 +428,7 @@ export const prepareRunExecution = async (
     })
     : null
 
-  return {
-    allowedToolIds,
-    checkpoint,
-    identityToolIds,
-    projectDelegatedToolIds,
-    projectOperatorToolIds,
-    liveRequester,
-    executorToolset,
-    initialMessages: buildModelPrompt(conversation, context, input.prompt, memoryContext, {
+  const promptLayout = buildModelPromptLayout(conversation, context, input.prompt, memoryContext, {
       approvalInstruction,
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
@@ -494,7 +486,20 @@ export const prepareRunExecution = async (
           toolIds: resolvedToolIds,
         }
         : undefined,
-    }),
+    })
+
+  return {
+    allowedToolIds,
+    checkpoint,
+    identityToolIds,
+    projectDelegatedToolIds,
+    projectOperatorToolIds,
+    liveRequester,
+    executorToolset,
+    initialMessages: promptLayout.messages,
+    // The layout's breakpoint messages, by identity, for the loop to mark on
+    // every call however the transcript around them grows or is folded.
+    cacheMarkers: promptCacheMarkers(promptLayout),
     mcpToolset,
     memories,
     resolvedToolIds,

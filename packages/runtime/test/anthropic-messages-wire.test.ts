@@ -115,12 +115,13 @@ test('the lane posts to Ledger’s messages route as the Ledger bearer, through 
   )
 })
 
-test('with a cache key the request carries the three breakpoints: anchor, conversation end, last message', async () => {
+test('with the layout’s breakpoints the request carries all three: anchor, conversation end, last message', async () => {
   await withFetch(
     () => new Response(JSON.stringify({ content: [], stop_reason: 'end_turn', usage: {} })),
     async (captured) => {
       const connector = createAnthropicMessagesConnector({ apiKey: 'lk_nessie', baseUrl: LEDGER }, { transport })
-      await connector.invoke(request())
+      // The layout places them (`layoutPrompt`); the stage hands them over.
+      await connector.invoke(request({ cacheBreakpoints: [0, 2] }))
       const body = captured[0]!.body
       const marked = marks(body)
       assert.equal(marked.length, 3)

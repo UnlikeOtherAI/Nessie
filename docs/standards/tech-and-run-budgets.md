@@ -67,12 +67,24 @@ labels afterward.
     an owner's own price over the model service's published one;
     `cacheReadPerMillion / inputPerMillion`, clamped to [0,1]), else
     `NESSIE_CACHE_READ_WEIGHT` (0.25).
-  - **A run opens with what the run before it opened with.** `buildModelPrompt`
-    puts the stable anchor first, then the conversation, then everything that
-    is this run's alone — recalled memory, checkpoint notes, the clock, machine
-    reach, the reply plan — then the delivery fact and the request. Nothing
-    that changes per run may sit in front of the conversation: recalled memory
-    did, and no conversation ever matched a provider's prompt cache. The
+  - **A run opens with what the run before it opened with.**
+    `buildModelPromptLayout` lays the prompt out as deep.agent segments
+    (`layoutPrompt`): the stable anchor and the conversation are the cross-run
+    `prefix`; everything that is this run's alone — recalled memory,
+    checkpoint notes, the approval fact, the clock, machine reach, the reply
+    plan — is the `run` segment; the delivery fact and the request are the
+    `turn`. Nothing that changes per run may sit in front of the
+    conversation: recalled memory did, and no conversation ever matched a
+    provider's prompt cache. The layout places the cache breakpoints — the
+    anchor, the end of the conversation, the last message — and derives the
+    one key (deep.agent's `promptCacheKey`: the model, the sorted tool names,
+    the anchor); the loop carries the anchor and the conversation-end markers
+    by message identity, so a block inserted after the anchor or a compaction
+    that keeps a message in place moves nothing, and `executeStage` renders
+    them per lane through `cacheMarkerPlan` — block breakpoints on the
+    Messages lanes, the key on the OpenAI-shaped ones. A prefix pin: two
+    consecutive runs of a conversation are byte-identical up to the last
+    prefix breakpoint (`prompt.test.ts`, `anthropic-cache.test.ts`). The
     conversation itself is the newest 20 to 39 messages
     (`conversationWindowSize`, `worker/src/run/execute/conversation-window.ts`):
     its first message moves 20 at a time, so between moves a run's
@@ -83,6 +95,25 @@ labels afterward.
     this pays in a live conversation and in a run's own calls, never in a
     once-a-day schedule. Admin › Usage and limits shows the share of input
     read from the cache.
+  - **The window is three budgets from one arithmetic**, deep.agent's
+    `buildContextPlan` (Nessie's own copy is gone; `worker/src/run/context-plan.ts`
+    only feeds it): `U = floor(W × 0.85)`, the output reserve
+    `R = min(16,384, floor(W × 0.08))`, the input budget `I = U − R`, and
+    `A = I − S` for the transcript once the tool schemas `S` are out; the
+    transcript compacts at `floor(A × 0.75)` and rebuilds to `floor(A × 0.5)`,
+    and the conversation boundary is the same pair under the accumulation cap
+    (`NESSIE_CONTEXT_ACCUMULATION_CAP`, default 200,000, read once per run).
+    `W` is the window a connector discovered for the model (Kimi's
+    `maxInputTokens`, reported through `onModelCapabilities` once the first
+    call resolves its route; the plan is rebuilt with it), else the prefix
+    table, else 100,000. Schemas past three quarters of `I` are a
+    `ContextPlanError`, never floored over. Output admission
+    (`worker/src/run/output-admission.ts`) gives the answer `R + max(0, A −
+    transcript)` and counts `R` there and nowhere else. The chars/4 estimate
+    is calibrated per run: after each main call `measured / estimated`
+    (input + cache reads + cache writes over the bytes sent), clamped to
+    [0.5, 2], scales the next estimate; the conversation checkpoint will carry
+    the ratio across runs.
   - **Lanes and cache markers.** Which wire a run speaks is the pair's
     request shape — a pair Ledger serves on one shape takes it with nothing
     to decide, a pair served both ways is the owner's choice on Admin › AI

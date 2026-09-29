@@ -1,6 +1,6 @@
 import type { ProviderMessage } from '@nessie/runtime'
+import type { ContextPlan, ContextThresholds } from '@deep/agent'
 import { estimateMessagesTokens } from './context-management.js'
-import type { ContextPlan } from './context-window.js'
 
 /** The input/output reservation for one provider call after context assembly. */
 export type OutputAdmission = {
@@ -11,15 +11,24 @@ export type OutputAdmission = {
   requiresCompaction: boolean
 }
 
+/**
+ * The plan the admission reads: the three thresholds, and the answer's
+ * reserve where the plan has one. A caller pinning only the thresholds — the
+ * loop's tests, a sub-agent — reserves nothing, as before.
+ */
+export type AdmissionContextPlan = ContextThresholds & Partial<Pick<ContextPlan, 'outputReserveTokens'>>
+
 export const resolveOutputAdmission = (input: {
-  contextPlan: ContextPlan
+  contextPlan: AdmissionContextPlan
   effectiveTokensUsed: number
   maxOutputTokens?: number
   maxRunTokens?: number
   messages: ProviderMessage[]
   toolSchemaTokens: number
+  /** Scales the chars/4 estimate by what the provider measured; 1 until a call reports. */
+  tokenRatio?: number
 }): OutputAdmission => {
-  const transcriptTokens = estimateMessagesTokens(input.messages)
+  const transcriptTokens = Math.round(estimateMessagesTokens(input.messages) * (input.tokenRatio ?? 1))
   const projectedInputTokens = transcriptTokens + input.toolSchemaTokens
   const remainingRunTokens = typeof input.maxRunTokens === 'number'
     ? Math.max(0, input.maxRunTokens - input.effectiveTokensUsed - projectedInputTokens)
@@ -30,7 +39,12 @@ export const resolveOutputAdmission = (input: {
   const desiredOutputTokens = input.maxOutputTokens === undefined
     ? undefined
     : Math.min(input.maxOutputTokens, remainingRunTokens ?? input.maxOutputTokens)
-  const contextOutputTokens = Math.max(0, input.contextPlan.availableTokens - transcriptTokens)
+  // The answer's room is the reserve the plan took out of the window first,
+  // plus whatever of the transcript's budget the transcript has not used. The
+  // reserve is counted here and nowhere else: `availableTokens` already
+  // excludes it, so subtracting it again would charge the answer twice.
+  const contextOutputTokens = (input.contextPlan.outputReserveTokens ?? 0)
+    + Math.max(0, input.contextPlan.availableTokens - transcriptTokens)
   // A full tool schema can never be compacted. If it alone consumes the
   // remaining run allowance, a utility call would only spend more budget
   // before reaching the same stop. Otherwise, a zero output allowance may be

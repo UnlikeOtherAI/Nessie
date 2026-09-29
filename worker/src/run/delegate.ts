@@ -7,7 +7,7 @@ import type {
 } from '@nessie/runtime'
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
-import { buildContextPlan } from './context-window.js'
+import { buildContextPlan } from '@deep/agent'
 import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import { isConnectorGuidePage } from './mcp-disclosure.js'
