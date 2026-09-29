@@ -5,7 +5,7 @@
 -- PostgreSQL forbids a new enum value being *used* in the transaction that adds
 -- it, and Prisma runs one migration file in a single transaction. The tables,
 -- columns, partial indexes and constraints that reference these values ship in
--- 20260928200100_comms_meta_channels.
+-- 20260929130100_comms_meta_channels.
 --
 -- `clients_attention` is written and read in the same deploy: no push payload
 -- or realtime frame names it, and a replica of the previous build selects bell

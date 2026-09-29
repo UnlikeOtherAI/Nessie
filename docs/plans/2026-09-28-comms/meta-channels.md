@@ -122,7 +122,7 @@ Two migrations, because PostgreSQL forbids using a new enum value in the
 transaction that adds it (`20260902190000_global_agent_channel_type` is the
 precedent).
 
-### `20260928200000_comms_meta_enum_values`
+### `20260929130000_comms_meta_enum_values`
 
 ```sql
 ALTER TYPE "CommsEndpointProvider" ADD VALUE IF NOT EXISTS 'facebook';
@@ -135,7 +135,7 @@ ALTER TYPE "CommsActivityKind" ADD VALUE IF NOT EXISTS 'automation_resumed';
 ALTER TYPE "UserAlertKind" ADD VALUE IF NOT EXISTS 'clients_attention';
 ```
 
-### `20260928200100_comms_meta_channels`
+### `20260929130100_comms_meta_channels`
 
 New enums:
 

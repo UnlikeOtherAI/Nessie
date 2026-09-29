@@ -188,7 +188,7 @@ C§2 has the Prisma diff and the migration SQL; the rules:
 - **Removed:** the `comms_endpoint_agent_access` table, its three foreign
   keys, two indexes and the partial unique `comms_endpoint_agent_access_one_responder`,
   and the `CommsAgentMode` enum — all edited out of
-  `20260928200100_comms_meta_channels`, which exists only on the integration
+  `20260929130100_comms_meta_channels`, which exists only on the integration
   branch (C§2.4). The Prisma model, `CommsEndpoint.agentAccess` and
   `Agent.commsEndpointAccess` go with it. `comms_conversations.automation_paused_reason`
   keeps `person`, `agent` and `limit`; `authority` is no longer written.
@@ -691,7 +691,7 @@ C§4.2–4.3, C§5.3, C§6.2 and C§8.2 are its exact text.
 W4B. Owns: the entry and its hooks; `packages/comms-meta` (the comment
 normalizer, `client-comments.ts`, the permissions, `subscribePage`'s field);
 the comment store's Prisma model and migration (C§2.5, its own migration
-file, `20260928211000_comms_meta_comments`); `comms-meta-comment-intake.ts`;
+file, `20260929141000_comms_meta_comments`); `comms-meta-comment-intake.ts`;
 the `social` category and tools; the comment send path and gate. Its one
 shared edit with W4B is `worker/src/control/comms-meta-webhook.ts`, where
 the handler splits a delivery into message groups and comment groups: W4C
