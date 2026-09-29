@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { verifyReactionFeedback } from './reaction-proof.mjs'
+import { verifyMessageActions } from './message-actions-proof.mjs'
 
 /**
  * Stop, where a person watches a run.
@@ -111,6 +112,7 @@ const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
   await verifyReactionFeedback(browser)
+  await verifyMessageActions(browser)
 
   const { context, errors, page, state } = await openCase(browser, {
     viewport: { height: 900, width: 1100 },

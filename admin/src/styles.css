@@ -5262,6 +5262,15 @@ button.reaction-pill-active:focus-visible {
   transition: background 120ms;
 }
 
+/* Keep the touch toolbar laid out until its inactivity fade finishes. */
+.admin-msg-row[data-actions-open] .admin-msg-actions {
+  transition: opacity var(--duration-base) var(--easing-standard);
+}
+
+.admin-msg-row[data-actions-fading="true"] .admin-msg-actions {
+  opacity: 0;
+}
+
 .admin-msg-action-button:hover,
 .admin-msg-action-button:focus-visible {
   background: var(--overlay);
