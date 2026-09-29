@@ -21,7 +21,8 @@ keeps today's path (`dispatchEventTriggers`, `POST /api/events`) unchanged.
 The machinery, with no production event yet: the catalogue and its
 derivations, the four columns and their indexes, server-side resolution with
 its scope resolvers and install hooks, the fire path with its fire hooks, the
-fold, the generic subject threads, the run's confinement and run-start
+fold, the subject wake limit, the generic subject threads, the run's
+confinement and run-start
 recheck, `event_result_submit`, the health transition in a caller's
 transaction, the routes' refusals and reader, and the admin's event picker
 and trigger page. `INTERNAL_EVENTS` is empty; `clients.customer_message` and
@@ -43,8 +44,9 @@ with the finance example, a test and preview fixture that is never shipped.
   (`{ kind, configKey }` or null for organisation-wide), `threads`
   (`fixed` | `per_subject`) and `subjectNoun`, `trust`, `toolCategories`,
   `targetChannel` (`public_project_channel` | `event_owned`), its typed
-  `config` fields, a `result` schema or null, `oneLivePerScope`, and its
-  `skipReasons` with the sentence each reads as.
+  `config` fields, a `result` schema or null, `oneLivePerScope`, its
+  `skipReasons` with the sentence each reads as, and — required when
+  untrusted — `subjectWakeLimits` (see [Wake limits](#wake-limits)).
 - **Derived, and read at call time** (`internalEvents()`), so a registered
   fixture is an entry like a shipped one: `internalEventByName`,
   `internalEventByPurpose`, `internalEventPurposes()`, the config union
@@ -65,8 +67,10 @@ with the finance example, a test and preview fixture that is never shipped.
   own, `toolCategories` present and real when untrusted, the scope key a
   required id field, **no summary field that could carry free text** (a
   string over 200 characters, an unbounded one or an untyped record) unless
-  `summaryTextFields` says why, a sentence for every skip reason — and across
-  entries, one name and one purpose each.
+  `summaryTextFields` says why, a sentence for every skip reason and none
+  named `wake_limit`, `subjectWakeLimits` on every untrusted entry — whole
+  numbers above 0, the hour's no more than the day's, on a `per_subject`
+  event — and across entries, one name and one purpose each.
 - **Every entry's purpose drains alone** (`purposeDrainsAlone`,
   `packages/db/src/thread-serialization.ts`): a wake runs as the agent on its
   own payload and is never folded into a person's batch.
@@ -118,7 +122,12 @@ with the finance example, a test and preview fixture that is never shipped.
 - **`agent_trigger_subject_threads`** `(trigger_id, subject_key, thread_id)`,
   primary key the pair, thread unique, both keys cascading: the generic
   per-subject mapping.
-- **`agent_trigger_deliveries`** gains `result` and `result_at`, written once.
+- **`agent_trigger_deliveries`** gains `result` and `result_at`, written once,
+  and `subject_key`, set by the fire. **`agent_trigger_deliveries_subject_wake_idx`**
+  on `(trigger_id, subject_key, created_at) WHERE subject_key IS NOT NULL AND
+  (payload->>'outcome') IN ('started', 'pended')` holds only the wakes that
+  cost a run, and serves the wake limit's count; the contracts test holds its
+  list to `INTERNAL_EVENT_COUNTED_WAKE_OUTCOMES`.
 
 ## Install, edit, resume
 
@@ -178,25 +187,30 @@ Per live trigger:
    `internal_event`. No row: this was handled, the answer is `duplicate`,
    nothing else is written. Never Prisma's create: a unique violation inside
    an interactive transaction aborts it, the source's fact with it.
-4. **Recheck** through the entry's hook, else the default. `skip` settles the
+   The row carries the subject's key in `subject_key`.
+4. **Wake limit**, for an event with `subjectWakeLimits`: under the (trigger,
+   subject) lock, one count of the subject's counted wakes; past either limit
+   with no kickoff waiting, the delivery is settled skipped `wake_limit` and
+   nothing else runs — see [Wake limits](#wake-limits).
+5. **Recheck** through the entry's hook, else the default. `skip` settles the
    delivery skipped with one of the entry's `skipReasons`; `pause` records the
    health transition in the caller's transaction
    (`recordTriggerHealthFailureInTransaction`) and settles the delivery
    skipped with the health reason. A stored config that no longer parses
    pauses with `internal_event_config_invalid`, a trigger whose channel is
    gone with `agent_channel_access_lost`.
-5. **Thread**: `fixed` the trigger's own thread; `per_subject` the entry's
+6. **Thread**: `fixed` the trigger's own thread; `per_subject` the entry's
    `subjectThread` hook, else `ensureSubjectThread` over the generic table —
    the agent's conversation in the trigger's channel, opened by nobody,
    titled from the subject's label, metadata `{ internalEvent: { triggerId,
    event, subjectKey } }`, renamed when the label changes.
-6. **Fold or kick off** under the slot lock: a kickoff still pending for this
+7. **Fold or kick off** under the slot lock: a kickoff still pending for this
    trigger and subject (`findPendingInternalEventKickoff`) takes the payload
    into its `internalEventKickoff.events` and is rendered again — outcome
    `folded`; otherwise a `system` kickoff, the actor context (the agent,
    `effectiveUserId` none, the entry's purpose, `internalEventDeliveryId`),
    and `claimThreadRunOrPend` — `started` with a run, or `pended`.
-7. **Settle** the delivery with its envelope (`InternalEventDeliveryPayloadSchema`:
+8. **Settle** the delivery with its envelope (`InternalEventDeliveryPayloadSchema`:
    event, subject key, summary, outcome, skip reason or thread) and the
    trigger's `last_fired_at`.
 
@@ -205,6 +219,44 @@ delivery, kickoff and run — and the source's own at-least-once retry fires it
 again. No internal-event delivery is ever written failed, so the
 delivery-retry poller never re-attempts one (`reattemptTriggerDelivery`
 clears `nextRetryAt` for `source = 'internal_event'`: a guard, not a path).
+
+## Wake limits
+
+A stranger who writes again and again folds into one waiting kickoff while a
+run works, but reply caps bound what the agent sends, not how often it runs,
+and the stream never has to end. So an entry may declare
+`subjectWakeLimits: { perHour, perDay }`, and **every untrusted entry must**:
+at most that many wakes per subject, per trigger, in any hour and any 24
+hours (`worker/src/control/internal-event-wake-limit.ts`).
+
+- **Counted** are the deliveries of this trigger for this `subject_key` whose
+  outcome cost a run — `started` or `pended`
+  (`INTERNAL_EVENT_COUNTED_WAKE_OUTCOMES`) — in one read through
+  `agent_trigger_deliveries_subject_wake_idx`, against `LOCALTIMESTAMP` (what
+  `created_at`'s default stores). A fold, a skip and a duplicate are not
+  counted.
+- **Where**: after the dedupe and before the recheck, so a limited subject
+  costs one count and no hook; under the (trigger, subject) lock
+  (`lockInternalEventSubject`, the one the generic thread takes), held to the
+  source's commit, so two fires for one subject never both pass a limit one of
+  them reaches. For a limited event that lock is taken before the recheck.
+- **At or over either limit**, the delivery is settled skipped with the
+  generic reason `wake_limit` (`INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON`), which
+  every entry has and none may declare, and nothing else is written. It reads
+  "Woken too often for this <subject>; the next wake after the limit covers
+  what arrived meanwhile." (`delivery.wakeLimit`).
+- **A fold is never limited**: it costs no run. A limited fire whose subject
+  has a kickoff waiting goes on through the recheck and folds into it; if a
+  drain took that kickoff meanwhile, the fire finds nothing to fold into
+  under the slot lock and is skipped `wake_limit` after all.
+- **A skipped fire's payload is not carried** to the next wake — the kickoff
+  names only the events it holds. The source's own record (a conversation, a
+  post's comments) is what the next wake reads to cover what arrived
+  meanwhile, so an event that sets a limit gives the agent that record.
+- **The trigger's page** says "At most <n> wakes an hour and <m> a day per
+  <subject>" (`facts.wakeLimitValue`).
+- **The values**: `clients.customer_message` 12 an hour and 40 a day per
+  conversation; `social.page_comment` 12 an hour and 40 a day per post.
 
 ## The kickoff
 
@@ -305,10 +357,11 @@ naming every field. `POST /api/triggers/:id/fire` answers 409
   `event_owned` event shows and posts no channel.
 - **The trigger's page** names the event and what it does, what it listens
   to (`useInternalEventFacts`, per scope kind), "One thread per <subject>",
-  that it treats what it receives as information when untrusted, and its
-  mode where its settings have one; each delivery reads in words
-  (`internalEventDeliveryLine`: the event's skip sentence, the health
-  sentence of a stop, "Woke the agent in its thread.", the pend, the fold).
+  its wake limit, that it treats what it receives as information when
+  untrusted, and its mode where its settings have one; each delivery reads in
+  words (`internalEventDeliveryLine`: the event's skip sentence, the wake
+  limit's, the health sentence of a stop, "Woke the agent in its thread.",
+  the pend, the fold).
   There is no Run now (`canRunTriggerNow`).
 
 ## Fixtures: a test-only catalogue
@@ -341,6 +394,11 @@ with others registers around each of its tests only.
 - **`recordTriggerHealthFailureInTransaction` lives in `@nessie/team-admin`**
   and the worker re-exports it, because `pauseInternalEventTriggersForScope`
   there makes the same transition.
+- **The wake limit's index is partial on the counted outcomes**, not the
+  plain `(trigger_id, subject_key, created_at)` the orchestrator suggested, so
+  a stranger's folds never grow the read; and since a limit is counted per
+  subject and required when untrusted, an untrusted event opens a thread per
+  subject.
 - **A stored delivery or kickoff names its event by the pattern alone**
   (`InternalEventStoredNameSchema`), so a delivery of an event since removed
   still reads.
@@ -371,7 +429,11 @@ with others registers around each of its tests only.
   index with fifty other triggers (`EXPLAIN`); nothing written with no
   trigger or after a throw; one delivery per key; one thread per request and
   another for another; a fold; the actor; a skip and a pause in the caller's
-  transaction. `worker/test/db/internal-event-run.test.ts`: the result once
+  transaction. `worker/test/db/internal-event-wake-limit.test.ts`: the
+  hour's and the day's limit skipping with no hook and nothing written, a fold
+  neither limited nor counted, another subject counted apart, the count one
+  read through its partial index (`EXPLAIN`), and an unlimited event never
+  counted. `worker/test/db/internal-event-run.test.ts`: the result once
   and its handler; the run-start cancel of a withdrawn request and a switched
   off trigger; the re-render. `worker/test/db/trigger-retry-claim.test.ts`:
   never re-attempted.
