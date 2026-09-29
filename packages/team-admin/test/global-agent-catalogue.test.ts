@@ -585,7 +585,7 @@ test('a face holding the grant verbs is told how to use them, not where to send 
   // What must not survive: the blanket denial, and the hand-off that followed
   // from it.
   assert.doesNotMatch(rendered, /not yours to grant/)
-  assert.doesNotMatch(rendered, /granted from the owner surfaces/)
+  assert.doesNotMatch(rendered, /granted from the administration surfaces/)
   assert.doesNotMatch(rendered, /owner approval required/)
 })
 
@@ -601,10 +601,10 @@ test('the browser grant follows the same verb, and the account connection stays 
   )
 })
 
-test('a face without the grant verbs keeps pointing at the owner surfaces', () => {
+test('a face without the grant verbs keeps pointing at the administration surfaces', () => {
   const rendered = block({ catalogue: catalogue({ restricted: [deepWaterEntry] }) })
   assert.match(rendered, /deep_water_run_update — owner approval required/)
-  assert.match(rendered, /granted from the owner surfaces/)
+  assert.match(rendered, /granted from the administration surfaces/)
   assert.match(
     rendered,
     /An owner must explicitly grant the named agent the browser tools/,
@@ -643,7 +643,7 @@ test('every grant verb a blueprint holds is one the catalogue will explain', () 
       }
       assert.match(rendered, new RegExp(toolId))
     }
-    assert.doesNotMatch(rendered, /granted from the owner surfaces/)
+    assert.doesNotMatch(rendered, /granted from the administration surfaces/)
   }
 })
 

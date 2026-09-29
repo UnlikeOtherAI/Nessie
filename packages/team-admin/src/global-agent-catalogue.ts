@@ -266,7 +266,7 @@ const parametersSection = (avatarLineText: string): string[] => [
     + 'over the deployment backstop. Omit for the backstop.',
   ),
   bullet(
-    'todosEnabled — organisation owners only. It authorises trigger-driven '
+    'todosEnabled — organisation owners and admins only. It authorises trigger-driven '
     + 'work, which is a wider blast radius than wording a prompt.',
   ),
   bullet(
@@ -289,7 +289,7 @@ const parametersSection = (avatarLineText: string): string[] => [
     + 'where a channel lives, so "put it in the Sales project" is a set of '
     + 'channel bindings, and a channel added to that project afterwards will '
     + 'not have the agent in it. A binding is refused across teams once the '
-    + 'agent has one. Organisation owners only, and only channels they belong '
+    + 'agent has one. Organisation owners and admins only, and only channels they belong '
     + 'to; system conversations and private agents are refused.',
   ),
   bullet(
@@ -315,7 +315,7 @@ const neverSection = (
     : [bullet(
         'Explicit-grant tools (deep research, DeepWater, browser, mailbox and '
         + 'calendar, and any connector marked as needing a grant) are '
-        + 'server-owned. They are granted from the owner surfaces. Name them '
+        + 'server-owned. They are granted from the administration surfaces. Name them '
         + 'and point there.',
       )]),
   bullet(
