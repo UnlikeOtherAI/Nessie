@@ -29,10 +29,11 @@ export const PANE_EXIT_STATUS_WAIT_MS = 5_000
  * The exit code a dead pane ends the session with, or `undefined` while it
  * lives or tmux does not yet know how its program ended. tmux marks a pane
  * dead the moment its terminal closes and records the ending only once it has
- * reaped the program, a moment later — on a loaded machine a read lands in
- * between. A signal leaves no exit status, so it ends the session with 1, as
- * a Windows terminal does; tmux before 3.3 cannot name the signal, so there a
- * pane dead and silent for `PANE_EXIT_STATUS_WAIT_MS` counts as one.
+ * reaped the program, on its SIGCHLD — and before 3.6 it can lose that signal
+ * outright (see the loop), so an empty status is never an exit 0. A signal
+ * leaves no exit status, so it ends the session with 1, as a Windows terminal
+ * does; tmux before 3.3 cannot name the signal, so there a pane dead and
+ * silent for `PANE_EXIT_STATUS_WAIT_MS` counts as one.
  */
 export const deadPaneExitCode = (
   pane: { dead: string; status: string; signal: string }, deadForMs: number,
@@ -130,6 +131,11 @@ export const runTerminalProcess = async (): Promise<void> => {
         { dead: cursor[3] ?? '', status: cursor[4] ?? '', signal: cursor[5] ?? '' }, Date.now() - (deadSince ?? Date.now()),
       )
       if (exitCode !== undefined) { process.exitCode = exitCode; break }
+      // Dead and not yet reaped. tmux before 3.6 records the pane in utmp through
+      // libutempter as its terminal closes, which sets SIGCHLD to SIG_DFL while its
+      // helper runs; the program's own SIGCHLD landing then is discarded, and tmux
+      // would never reap it. So ask again, as tmux 3.6 does itself (tmux fa5f3cef).
+      if (deadSince !== undefined) server.kill('SIGCHLD')
       await delay(200)
     }
   } finally {
