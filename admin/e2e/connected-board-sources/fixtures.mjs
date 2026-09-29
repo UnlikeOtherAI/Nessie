@@ -136,7 +136,7 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/projects') return json([project])
     if (pathname === `/api/projects/${ids.project}/members`) return json([])
     if (pathname === `/api/projects/${ids.project}/boards`) return json([board, localBoard])
-    if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/tasks` || pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({ tasks: [], truncated: false })
+    if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/tasks` || pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({ tasks: [], truncated: false, epics: [] })
     if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/ticket-work` || pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/ticket-work`) return json(noTicketWork)
     if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/watchers` && method === 'GET') return json([])
     if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/watchers` && method === 'PUT') {

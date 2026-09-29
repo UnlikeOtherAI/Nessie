@@ -266,3 +266,39 @@ test('a comment that answers the agent\'s open question wakes its work even when
     { kind: 'skip', source: 'follow', reason: 'not_board_editor' },
   )
 })
+
+test('an epic moved or created into a start-work column starts nothing, after the origin rule', () => {
+  // A board editor's own move: the epic is under way, not the agent's to do.
+  assert.deepEqual(decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true }), trigger(), null), {
+    kind: 'skip', source: 'pickup', reason: 'epic_ticket',
+  })
+  const pickup = trigger({ pickup: { columnIds: [columns.backlog] } })
+  assert.deepEqual(
+    decideTicketTrigger(event('created', { toColumnId: columns.backlog, ticketIsEpic: true }), pickup, null),
+    { kind: 'skip', source: 'pickup', reason: 'epic_ticket' },
+  )
+  // Between two start-work columns the epic's own reason is the one it reads.
+  assert.deepEqual(
+    decideTicketTrigger(move(columns.doing, { fromColumnId: columns.inProgress, ticketIsEpic: true }), trigger(), null),
+    { kind: 'skip', source: 'pickup', reason: 'epic_ticket' },
+  )
+  // A move its author could not make still reads as theirs.
+  assert.deepEqual(
+    decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true, authorCanEditBoard: false }), trigger(), null),
+    { kind: 'skip', source: 'pickup', reason: 'not_board_editor' },
+  )
+  assert.deepEqual(
+    decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true, origin: origins.agent!, authorCanEditBoard: false }), trigger(), null),
+    { kind: 'skip', source: 'pickup', reason: 'agent_origin' },
+  )
+})
+
+test('an epic that already has live work keeps it: re-entry and follows are unchanged', () => {
+  assert.deepEqual(decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true }), trigger(), work('parked')), {
+    kind: 'reentry', source: 'follow', workId: WORK, wakeReason: 'ticket_moved',
+  })
+  assert.equal(
+    decideTicketTrigger(event('comment_added', { ticketIsEpic: true }), trigger(), work()).kind,
+    'follow',
+  )
+})

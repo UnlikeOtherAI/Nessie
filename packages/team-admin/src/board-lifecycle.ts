@@ -81,6 +81,13 @@ export const removeBoard = async (
       // one and across as the same row when it does not.
       await rehomeBoardLabels(tx, board, target)
       await rehomeBoardTaskTypes(tx, board, target)
+      // Every epic moves with its tickets, so every tree arrives whole. A link
+      // pointing outside the pool — a stale one from before epics — is
+      // dropped, before an archived board's tickets can be edited again.
+      await tx.task.updateMany({
+        where: { AND: [pool, { parentTaskId: { not: null } }, { parentTask: { isNot: pool } }] },
+        data: { parentTaskId: null },
+      })
       await tx.taskBoardPlacement.deleteMany({ where: { task: pool } })
       await tx.task.updateMany({ where: pool, data: { boardId: target.id } })
       await tx.boardSource.updateMany({

@@ -8,7 +8,10 @@ import assert from 'node:assert/strict'
  *   their counts; a new type made with its own mark and colour, a taken name
  *   refused on the form; a rename in place; a move up; a recolour; a delete
  *   whose replacement must be chosen before Delete wakes, and one with no
- *   tickets that needs no choice. Shots 40–41.
+ *   tickets that needs no choice. Shots 40–41. With `&epics=1`: an epic
+ *   type's *Holds tickets* mark, the remedy Delete names while no other epic
+ *   type exists, a new type made an epic on the form, and then only epic types
+ *   offered to replace it. Shots 50–51.
  * - `type-field`: the dialog's Type field on a Bug — the board's types with
  *   their marks and never the other board's, *Manage types…* to this board's
  *   tab, a change posted with Save; the Create menu's ticket offering the
@@ -83,7 +86,7 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       assert.equal(created?.body?.name, 'Spike')
       assert.equal(created?.body?.icon, 'research')
       assert.match(String(created?.body?.color), /^#[0-9a-f]{6}$/)
-      assert.equal('role' in (created?.body ?? {}), false, 'a door makes standard types only')
+      assert.equal(created?.body?.role, 'standard', 'a new type is a standard ticket unless the form says otherwise')
       assert.equal(await typeRow(page, 'Spike').locator('.admin-type-mark').getAttribute('data-type-icon'), 'research')
 
       // Rename in place: Enter saves.
@@ -131,6 +134,51 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await empty.getByTestId('delete-type-confirm').click()
       await empty.waitFor({ state: 'detached' })
       assert.deepEqual((await lastCall(calls, page, 'POST', `/types/${TYPE.epic}/delete`))?.body, { replacementTypeId: null })
+      await page.close()
+    }
+
+    // 50, 51 — what a type is, chosen once when it is made: an epic type's
+    // mark, and deleting an epic type whose epics hold tickets.
+    {
+      const page = await open(context, 'scenario=types&epics=1')
+      await page.getByRole('tab', { name: 'Types', selected: true }).waitFor()
+      await typeRow(page, 'Epic').locator('[data-type-holds-tickets]').waitFor()
+      assert.equal(await typeRow(page, 'Bug').locator('[data-type-holds-tickets]').count(), 0, 'only an epic type')
+      // No other epic type yet: Delete names the remedy and waits.
+      await page.getByRole('button', { name: 'Delete Epic' }).click()
+      const stuck = page.getByRole('dialog', { name: 'Delete “Epic”' })
+      await stuck.getByTestId('delete-type-epics-hold')
+        .getByText('2 of these epics hold tickets. Remove their tickets first, or add another epic type.').waitFor()
+      assert.equal(await stuck.getByTestId('delete-type-confirm').isDisabled(), true)
+      assert.deepEqual(await stuck.locator('select option:not([disabled])').allInnerTexts(), [], 'nothing can replace it')
+      await stuck.getByRole('button', { name: 'Cancel' }).click()
+      await stuck.waitFor({ state: 'detached' })
+
+      // A new type says what it is, once.
+      await page.getByRole('button', { name: 'New type' }).click()
+      const form = page.getByTestId('new-type-form')
+      await form.getByRole('textbox', { name: 'New type name' }).fill('Initiative')
+      await form.getByRole('radio', { name: 'Epic — can hold other tickets' }).check()
+      await settled(page)
+      await page.screenshot({ path: shot(`50-types-epic-role-${width}.png`) })
+      await form.getByRole('button', { name: 'Add' }).click()
+      await typeRow(page, 'Initiative').locator('[data-type-holds-tickets]').waitFor()
+      assert.equal((await lastCall(calls, page, 'POST', `/boards/${BOARD}/types`))?.body?.role, 'epic')
+      const initiative = await page.locator('ul[aria-label="Types"] > li').filter({
+        has: page.locator('.admin-type-mark[aria-label="Initiative"]'),
+      }).getAttribute('data-type-id')
+
+      // Now only an epic type may take Epic's place, and "No type" is no choice.
+      await page.getByRole('button', { name: 'Delete Epic' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Delete “Epic”' })
+      await dialog.getByText('2 of these epics hold tickets, so they can only become another kind of epic.').waitFor()
+      assert.deepEqual(await dialog.locator('select option:not([disabled])').allInnerTexts(), ['Initiative'])
+      await dialog.locator('select').selectOption({ label: 'Initiative' })
+      await settled(page)
+      await page.screenshot({ path: shot(`51-types-delete-epic-${width}.png`) })
+      await dialog.getByTestId('delete-type-confirm').click()
+      await dialog.waitFor({ state: 'detached' })
+      assert.deepEqual((await lastCall(calls, page, 'POST', `/types/${TYPE.epic}/delete`))?.body, { replacementTypeId: initiative })
       await page.close()
     }
 

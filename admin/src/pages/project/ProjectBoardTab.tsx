@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
+import type { EpicSummary } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { KanbanBoard } from '../../components/features/projects/kanban/KanbanBoard'
+import { BoardListView } from '../../components/features/projects/kanban/BoardListView'
+import { BoardEpicsProvider } from '../../components/features/projects/kanban/board-epics'
 import { ALL_ASSIGNEES } from '../../components/features/projects/kanban/board-assignee-filter'
 import { ALL_TYPES } from '../../components/features/projects/kanban/board-type-filter'
 import type { BoardColumnView } from '../../components/features/projects/kanban/kanban-config'
-import type { BoardRecord, BoardTaskRecord } from '../../facades/boards/hooks'
+import type { BoardRecord } from '../../facades/boards/hooks'
 import { useIterations } from '../../facades/iterations/hooks'
 import { useProjects } from '../../facades/projects/hooks'
 import { useMoveTask } from '../../facades/tasks/hooks'
@@ -18,13 +21,18 @@ import { BoardStartWorkDialog } from '../../components/features/ticket-work/Boar
 import { useBoardTicketWork } from '../../facades/ticket-work/hooks'
 import { useBoardChrome } from './useBoardChrome'
 
+/** A board read with no epics yet: one array, so the list's memo holds. */
+const NO_EPICS: EpicSummary[] = []
+
 type ProjectBoardTabProps = {
   board: BoardRecord | null
-  onOpenTask: (task: BoardTaskRecord) => void
+  /** The List view's `+` on an epic; absent where nothing may be added (an archived board). */
+  onAddToEpic?: (epicId: string) => void
+  onOpenTask: (task: { id: string }) => void
   projectId: string
 }
 
-export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTabProps) => {
+export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: ProjectBoardTabProps) => {
   const { t } = useTranslation('projects')
   // The header owns the controls; this owns the board. Both read the same URL
   // and the same query cache through `useBoardChrome`, so there is one answer
@@ -51,6 +59,10 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
   )
 
   const columns: BoardColumnView[] = board?.columns ?? []
+  // The board read's epics: a child's card names one, and the List view draws them.
+  const epics = tasksQuery.data?.epics ?? NO_EPICS
+  // While a filter narrows the board, the List view opens every group.
+  const filterKey = assignee !== ALL_ASSIGNEES || typeFilter !== ALL_TYPES ? `${assignee}|${typeFilter}` : null
 
   const handleMove = (taskId: string, columnId: string, position: number) => {
     moveTask.mutate({ id: taskId, columnId, position })
@@ -107,6 +119,7 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
           </span>
         </div>
       ) : null}
+      <BoardEpicsProvider epics={epics}>
       <div className="min-h-0 flex-1">
         {tasksQuery.isError && !tasksQuery.data ? (
           <QueryState errorLabel={t('board.tasksError')} loadingLabel={t('board.loadingTasks')} query={tasksQuery}>
@@ -148,6 +161,18 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
           >
             {t('board.noColumnsDescription')}
           </EmptyState>
+        ) : view === 'list' ? (
+          <BoardListView
+            board={board}
+            epics={epics}
+            filterKey={filterKey}
+            key={board.id}
+            onAddToEpic={onAddToEpic}
+            onOpenTask={onOpenTask}
+            showArchived={showArchived}
+            tasks={visibleTasks}
+            ticketWork={ticketWork}
+          />
         ) : (
           <KanbanBoard
             columns={columns}
@@ -164,6 +189,7 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
           />
         )}
       </div>
+      </BoardEpicsProvider>
       {startWorkColumn ? (
         <BoardStartWorkDialog
           boardId={board.id}

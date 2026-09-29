@@ -99,6 +99,10 @@ const startTicketWork = async (
   if (!inColumns(await lockTicketColumn(tx, task.id), trigger.config.pickup?.columnIds ?? [])) {
     return { outcome: 'refused', reason: 'left_pickup_column' }
   }
+  // Asked again under the same lock: a ticket made an epic between the
+  // decision and this start still starts nothing.
+  const kind = await tx.task.findUnique({ where: { id: task.id }, select: { type: { select: { role: true } } } })
+  if (kind?.type?.role === 'epic') return { outcome: 'refused', reason: 'epic_ticket' }
   const channelId = await assertTargetChannel(tx, trigger)
   await lockTriggerStarts(tx, trigger.id)
   const live = await tx.agentTicketWork.count({

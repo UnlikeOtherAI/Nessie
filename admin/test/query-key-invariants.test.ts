@@ -36,6 +36,9 @@ const ROOT_EXCEPTIONS: Record<string, string> = {
     'One TaskRecord, not TaskRecord[]. A ticket card shown in a conversation reads its task '
     + "through the ordinary endpoint, and the board's optimistic sweep over [\"tasks\"] rewrites "
     + 'every match as an array — so nesting would hand it a single record to patch.',
+  'taskKeys.presentedAll':
+    'The family root of `presented`, outside ["tasks"] for the same reason: a `task.updated` nudge '
+    + 'refreshes every open dialog through it, an epic\'s among them, whose progress counts the ticket.',
   'taskKeys.documents':
     'Task documents are invalidated by their own mutations (facades/knowledge/task-docs-hooks.ts); '
     + 'no task mutation changes them, and the board sweep over ["tasks"] would misread the shape.',

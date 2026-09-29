@@ -261,7 +261,7 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
   agent's move, a token's move, a source sync, the platform and an agent's
   `ticket_create` into the column start nothing: each writes a `skipped`
   delivery with its reason (`agent_origin`, `token_origin`, `source_origin`,
-  `system_origin`, `not_board_editor`), and
+  `system_origin`, `not_board_editor`; after the origin rule an epic's pickup is `epic_ticket`, asked again under the work lock at the start, and `assignOnPickup` hands an epic to no agent — [ticket types and epics](ticket-types-and-epics.md) → "Ticket work"), and
   `TICKET_TRIGGER_SKIP_SENTENCES` holds the sentence for it. **(from T1)** The
   ticket shows that sentence. Tests pin each of those as starting nothing.
 - **(T1) A follow wake fires for a `session`-origin event by a person who
@@ -845,8 +845,8 @@ causes it**:
   the stored `ticket_changed` config the dispatcher reads
   (`TicketChangedStoredConfigSchema`, the board and pickup columns by id),
   `TICKET_TRIGGER_EVENT_TYPES`, the follow kinds, and the delivery source,
-  outcome and skip reasons. None is a database CHECK, so none is pinned to
-  the migration.
+  outcome and skip reasons (`epic_ticket` among them, with its sentence). None
+  is a database CHECK, so none is pinned to the migration.
 
 ## Tests that hold these rules
 

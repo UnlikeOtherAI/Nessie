@@ -228,6 +228,9 @@ const makePrisma = (
 
   const prisma = {
     task: tx.task,
+    // The move asks the ticket's home board before any write — an epic that
+    // holds tickets stays on its board — and it is this board here.
+    board: tx.board,
     // These tasks are native, so the write-back path finds no link and returns
     // before it reaches a provider. The fake models the query rather than
     // omitting it: an unmodelled delegate is `undefined` at call time, not a

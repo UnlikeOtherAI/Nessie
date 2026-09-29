@@ -223,6 +223,10 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   // re-entry was decided (a quick move back, or queue lag): nothing starts or
   // resumes on a ticket that is no longer where the move put it.
   'left_pickup_column',
+  // The ticket is an epic — its type holds other tickets — so moving it into
+  // a start-work column says the epic is under way, not "agent, do all of
+  // this": nothing starts. Decided again under the work lock at the start.
+  'epic_ticket',
   // A board editor's message in a work thread that wakes nobody: its work
   // has ended, its trigger does not follow thread messages, or is off.
   'work_ended',
@@ -261,6 +265,7 @@ export const TICKET_TRIGGER_SKIP_SENTENCES = {
   limit_starts: 'This trigger already started work on as many tickets today as it allows, so this one did not start. '
     + 'Move the ticket out of and back into a start-work column to try again later.',
   left_pickup_column: 'The ticket had already left the start-work column when this was decided, so work did not start or resume.',
+  epic_ticket: 'This is an epic, so work did not start. Move one of its tickets into the column instead.',
   work_ended: 'This ticket\'s work has ended, so the message woke nobody. '
     + 'Move the ticket into a start-work column to start it again.',
   not_followed: 'This trigger does not read messages in the work thread, so the message woke nobody. '

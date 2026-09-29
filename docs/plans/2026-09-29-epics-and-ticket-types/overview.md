@@ -1,8 +1,10 @@
 # Epics and ticket types
 
-**Date:** 2026-09-29 · **Status:** in delivery — the ticket-types half is
-built (wave A); epics follow (wave B). Reviewed by kimix (§8); §2's questions
-proceed on their defaults.
+**Date:** 2026-09-29 · **Status:** built — ticket types shipped in #1008
+(wave A) and epics in the epics PR (wave B); §9 records where the build
+differs from these chapters. Reviewed by kimix (§8); §2's questions proceed on
+their defaults. The rules are now
+[ticket types and epics](../../standards/ticket-types-and-epics.md).
 
 **Owning surfaces:**
 
@@ -238,3 +240,38 @@ It also confirmed four design properties:
   snapshot restored from the read cache still parse;
 - the Create menu's dialog reads the destination board's types and epics;
 - the work start re-asks, under the work lock, whether the ticket is an epic.
+
+## 9. As built
+
+Epics were built as §3–§7 describe, with these differences. Where they and a
+chapter disagree, the code and the standard win.
+
+- **The lock takes the named epic's row too** (§3.3). Two real connections
+  held at the project row found a deadlock the review's check missed: an
+  attach took the ticket's row and the project, then the link's foreign-key
+  check asked for a share lock on the epic's row — held `FOR UPDATE` by a type
+  change or a move of that epic, which waited on the project (`40P01`). A
+  hierarchy write now locks the ticket's row and the epic's, in id order,
+  before the project (`lockTaskHierarchyRows`, `lockTaskRowsThenProject`); the
+  races and a lock-order test pin it.
+- **A ticket row in *Tickets in this epic* shows its status, not its column**
+  (§5.3). The rows come from the one ticket search, which carries no
+  placement; the column is a tap away in the ticket's dialog.
+- **The Epic field is not drawn on a board with no epic type** (§5.3), as the
+  Type field's options are the board's own.
+- **The type settings read counts `epicsHoldingTickets`** for an epic type, so
+  the delete dialog offers only epic types before anything is sent (§5.2).
+- **The `created` event names the `parentTaskId`** a ticket was made in, and a
+  hierarchy refusal names its field in `details` as well as `field` (§4.5).
+- **Browser suites.** The task-dialog suite's `epic` and `child` scenarios run
+  over their own page (`epics.html`, `epics-run.mjs`), because the dialog
+  fixture sits at the file-length cap; `project-usability/epics.mjs` is a
+  standalone runner (`test:e2e:epics`) with its own server lifecycle, which the
+  manual `ci.mjs` runs after project-usability.
+- **Found on the way.** The ticket dialog created nothing for a caller that
+  passes no `onCreated` — the board's New task, the Backlog's, and an epic's
+  *Add ticket* — because `onCreated?.(await …)` short-circuits its argument
+  (a regression on main since 2026-09-27); the dialog now awaits the create on
+  its own. *Tickets in this epic* squeezed a title to nothing at 390 px; its
+  actions now wrap under the title.
+

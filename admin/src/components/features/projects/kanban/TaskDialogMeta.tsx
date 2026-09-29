@@ -21,6 +21,10 @@ import { TaskLabelsField } from './TaskLabelsField'
 import { TaskPlacementField } from './TaskPlacementField'
 import { TaskPriorityField } from './TaskPriorityField'
 import { TaskTypeField } from './TaskTypeField'
+import { TaskEpicField } from './TaskEpicField'
+import type { TaskDialogHierarchy } from './useTaskDialogHierarchy'
+import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
+import { useBoardTaskTypes } from '../../../../facades/task-types/hooks'
 
 type TaskDialogMetaProps = {
   archived: boolean
@@ -29,11 +33,15 @@ type TaskDialogMetaProps = {
   canEdit: boolean
   columnId: string | null
   destination: ReturnType<typeof useTicketDestination>
-  draft: Pick<TaskDraft, 'assignee' | 'due' | 'fieldValues' | 'labelIds' | 'priority' | 'typeId'>
+  draft: Pick<TaskDraft, 'assignee' | 'due' | 'fieldValues' | 'labelIds' | 'parentTaskId' | 'priority' | 'typeId'>
   /** The project the ticket's fields and labels belong to. */
   fieldsProjectId: string | null
   /** The ticket's home board as the draft sees it; null is the project's default. */
   homeBoardId: string | null
+  /** Where the ticket sits in its board's tree, and what the draft does to that. */
+  hierarchy: TaskDialogHierarchy
+  /** The save's epic-rule refusal, for the field it names. */
+  fieldRefusal: TaskHierarchyRefusal | null
   isEdit: boolean
   /** Closes the dialog as a doorway inside it (*Manage labels…*) is followed. */
   onLeave: () => void
@@ -58,7 +66,9 @@ export const TaskDialogMeta = ({
   columnId,
   destination,
   draft,
+  fieldRefusal,
   fieldsProjectId,
+  hierarchy,
   homeBoardId,
   isEdit,
   onLeave,
@@ -74,7 +84,10 @@ export const TaskDialogMeta = ({
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
   // The project's boards answer which board a ticket's labels live on.
   const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
-  const { assignee, due, fieldValues, labelIds, priority, typeId } = draft
+  const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
+  // A type's role decides the tree: an epic is in no epic (H3).
+  const { data: boardTypes = [] } = useBoardTaskTypes(fieldsProjectId, hierarchy.boardId)
+  const becomesEpic = hierarchy.draftIsEpic && task?.type?.role !== 'epic'
 
   // Who the provider says is on it, when that is nobody Nessie knows. Hidden as
   // soon as the draft names somebody, because choosing a colleague is the
@@ -125,11 +138,11 @@ export const TaskDialogMeta = ({
           // starts them over.
           onBoardChange={(nextBoardId) => {
             destination.selectBoard(nextBoardId)
-            patchDraft({ labelIds: [], typeId: null })
+            patchDraft({ labelIds: [], parentTaskId: null, typeId: null })
           }}
           onProjectChange={(nextProjectId) => {
             destination.selectProject(nextProjectId)
-            patchDraft({ fieldValues: {}, labelIds: [], typeId: null })
+            patchDraft({ fieldValues: {}, labelIds: [], parentTaskId: null, typeId: null })
           }}
           projectId={destination.projectId}
           projects={destination.projects}
@@ -144,10 +157,33 @@ export const TaskDialogMeta = ({
       <TaskTypeField
         boardId={pickDestination ? destination.boardId : labelsBoardId}
         disabled={!canEdit || pending}
-        onChange={(next) => patchDraft({ typeId: next })}
+        // An epic holding tickets keeps an epic type (H6); a ticket that
+        // becomes an epic leaves its epic in the same draft (H3).
+        epicHolds={task?.type?.role === 'epic' ? hierarchy.holds : 0}
+        error={fieldRefusal?.field === 'typeId' ? fieldRefusal.message : undefined}
+        leaving={becomesEpic && task && (task.parentTaskId || task.iterationId)
+          ? { epicTitle: task.parentTaskId ? hierarchy.parent?.title ?? t('task.untitled') : null, sprint: Boolean(task.iterationId) }
+          : null}
+        onChange={(next) => patchDraft({
+          typeId: next,
+          ...(boardTypes.find((type) => type.id === next)?.role === 'epic' ? { parentTaskId: null } : {}),
+        })}
         onLeave={onLeave}
         projectId={fieldsProjectId}
         value={typeId}
+        waitingForBoard={pickDestination && !destination.boardId}
+      />
+
+      {/* The epic it sits in: its home board's epics only (H4). */}
+      <TaskEpicField
+        boardId={hierarchy.boardId}
+        disabled={!canEdit || pending}
+        draftIsEpic={hierarchy.draftIsEpic}
+        error={fieldRefusal?.field === 'parentTaskId' ? fieldRefusal.message : undefined}
+        onChange={(next) => patchDraft({ parentTaskId: next })}
+        projectId={fieldsProjectId}
+        task={task}
+        value={parentTaskId}
         waitingForBoard={pickDestination && !destination.boardId}
       />
 

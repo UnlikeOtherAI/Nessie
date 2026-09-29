@@ -222,7 +222,8 @@
       "planned": "Naplánováno",
       "active": "Aktivní",
       "completed": "Dokončeno"
-    }
+    },
+    "epicNoSprint": "Epicy nepatří do sprintů"
   },
   "task": {
     "untitled": "Úkol bez názvu",
@@ -318,7 +319,33 @@
     "typeNone": "Bez typu",
     "typeManage": "Spravovat typy…",
     "typeChooseBoard": "Nejprve vyberte tabuli",
-    "typeLoadError": "Typy této tabule se nepodařilo načíst."
+    "typeLoadError": "Typy této tabule se nepodařilo načíst.",
+    "epic": "Epic",
+    "epicNone": "Bez epicu",
+    "epicNoneFound": "Tato tabule zatím nemá žádné epicy.",
+    "epicOpen": "Otevřít epic",
+    "epicChildren": "Úkoly v tomto epicu",
+    "epicChildrenProgress": "hotovo {{done}} z {{count}}",
+    "epicChildrenProgress_one": "hotovo {{done}} z {{count}}",
+    "epicChildrenProgress_few": "hotovo {{done}} z {{count}}",
+    "epicChildrenProgress_other": "hotovo {{done}} z {{count}}",
+    "epicChildrenAdd": "Přidat úkol",
+    "epicChildrenAddExisting": "Přidat existující…",
+    "epicChildrenNoneFree": "Každý úkol na této tabuli už je v nějakém epicu.",
+    "epicChildrenRemove": "Odebrat z epicu",
+    "epicChildrenRemoveNamed": "Odebrat „{{title}}“ z tohoto epicu",
+    "epicChildrenLoading": "Načítání úkolů…",
+    "epicChildrenLoadError": "Úkoly tohoto epicu se nepodařilo načíst.",
+    "epicChildrenEmpty": "V tomto epicu zatím nejsou žádné úkoly.",
+    "epicChildrenMore": "Zobrazit další úkoly",
+    "epicChildrenError": "Epic úkolu se nepodařilo změnit.",
+    "typeEpicHolds": "Nejdřív z něj odeberte {{count}} úkolů",
+    "typeEpicHolds_one": "Nejdřív z něj odeberte {{count}} úkol",
+    "typeEpicHolds_few": "Nejdřív z něj odeberte {{count}} úkoly",
+    "typeEpicHolds_other": "Nejdřív z něj odeberte {{count}} úkolů",
+    "typeLeavesEpic": "Opustí „{{title}}“",
+    "typeLeavesEpicAndSprint": "Opustí „{{title}}“ i svůj sprint",
+    "typeLeavesSprint": "Opustí svůj sprint"
   },
   "comments": {
     "connectionOwner": "vlastník připojení",
@@ -866,7 +893,9 @@
     "ticketBoardUnavailable": "Tabule tohoto úkolu zatím není dostupná.",
     "project": "Projekt",
     "archivedColumn": "Archivované",
-    "switcherLabel": "Tabule"
+    "switcherLabel": "Tabule",
+    "list": "Seznam",
+    "listHelp": "Všechny úkoly v jednom seznamu, úkoly každého epicu pod ním"
   },
   "sourceHealth": {
     "notSynced": "dosud nesynchronizováno",
@@ -983,7 +1012,25 @@
       "research": "Výzkum",
       "design": "Návrh",
       "release": "Vydání"
-    }
+    },
+    "holdsTickets": "Obsahuje úkoly",
+    "roleFixed": "Co typ je, nelze změnit. Pro změnu vytvořte nový typ a tento smažte.",
+    "roleLegend": "Co to je",
+    "roleStandard": "Běžný úkol",
+    "roleEpic": "Epic — může obsahovat jiné úkoly",
+    "roleFixedHint": "Později už nelze změnit",
+    "deleteEpicsHold": "{{count}} z těchto epiců obsahuje úkoly, takže se z nich může stát jen jiný druh epicu.",
+    "deleteEpicsHold_one": "{{count}} z těchto epiců obsahuje úkoly, takže se z něj může stát jen jiný druh epicu.",
+    "deleteEpicsHold_few": "{{count}} z těchto epiců obsahují úkoly, takže se z nich může stát jen jiný druh epicu.",
+    "deleteEpicsHold_other": "{{count}} z těchto epiců obsahuje úkoly, takže se z nich může stát jen jiný druh epicu.",
+    "deleteNoEpicLeft": "{{count}} z těchto epiců obsahuje úkoly. Nejdřív z nich úkoly odeberte, nebo přidejte další typ epicu.",
+    "deleteNoEpicLeft_one": "{{count}} z těchto epiců obsahuje úkoly. Nejdřív z něj úkoly odeberte, nebo přidejte další typ epicu.",
+    "deleteNoEpicLeft_few": "{{count}} z těchto epiců obsahují úkoly. Nejdřív z nich úkoly odeberte, nebo přidejte další typ epicu.",
+    "deleteNoEpicLeft_other": "{{count}} z těchto epiců obsahuje úkoly. Nejdřív z nich úkoly odeberte, nebo přidejte další typ epicu.",
+    "deleteTicketsInEpic": "{{count}} z těchto úkolů je v epicu, takže se z nich nemůžou stát epicy.",
+    "deleteTicketsInEpic_one": "{{count}} z těchto úkolů je v epicu, takže se z něj nemůže stát epic.",
+    "deleteTicketsInEpic_few": "{{count}} z těchto úkolů jsou v epicu, takže se z nich nemůžou stát epicy.",
+    "deleteTicketsInEpic_other": "{{count}} z těchto úkolů je v epicu, takže se z nich nemůžou stát epicy."
   },
   "boardTypeFilter": {
     "label": "Filtrovat tabuli podle typu",
@@ -992,5 +1039,42 @@
     "manage": "Spravovat typy…",
     "showAll": "Zobrazit všechny typy",
     "noCards": "Žádné karty tohoto typu."
+  },
+  "boardList": {
+    "label": "Úkoly jako seznam",
+    "collapseAll": "Sbalit vše",
+    "expandAll": "Rozbalit vše",
+    "collapseNamed": "Sbalit „{{title}}“",
+    "expandNamed": "Rozbalit „{{title}}“",
+    "contextRow": "Zobrazeno kvůli úkolům pod ním",
+    "addToEpic": "Přidat úkol do „{{title}}“",
+    "empty": "Na této tabuli zatím nejsou žádné úkoly.",
+    "inEpic": "V epicu „{{title}}“",
+    "progressNamed": "Hotovo {{done}} z {{count}} úkolů",
+    "progressNamed_one": "Hotovo {{done}} z {{count}} úkolu",
+    "progressNamed_few": "Hotovo {{done}} ze {{count}} úkolů",
+    "progressNamed_other": "Hotovo {{done}} z {{count}} úkolů"
+  },
+  "ticketPicker": {
+    "search": "Hledat úkoly…",
+    "loading": "Načítání úkolů…",
+    "error": "Úkoly se nepodařilo načíst.",
+    "closedEpic": "Tento epic je uzavřený, takže nepřijímá nové úkoly."
+  },
+  "taskHierarchy": {
+    "parentNotFound": "Tento epic nemůže obsahovat tento úkol: možná už neexistuje, nebo ho nemůžete otevřít.",
+    "parentNotEpic": "Tento úkol není epic, takže nemůže obsahovat jiné úkoly.",
+    "epicCannotHaveParent": "Epic nemůže být uvnitř jiného epicu.",
+    "parentOtherBoard": "Tento epic je na jiné tabuli. Úkol může být jen v epicu na své vlastní tabuli.",
+    "parentClosed": "Tento epic je uzavřený, takže nepřijímá nové úkoly.",
+    "epicHasChildren": "Tento epic obsahuje {{count}} úkolů, takže si musí ponechat typ epicu. Nejdřív z něj úkoly odeberte.",
+    "epicHasChildren_one": "Tento epic obsahuje {{count}} úkol, takže si musí ponechat typ epicu. Nejdřív z něj úkol odeberte.",
+    "epicHasChildren_few": "Tento epic obsahuje {{count}} úkoly, takže si musí ponechat typ epicu. Nejdřív z něj úkoly odeberte.",
+    "epicHasChildren_other": "Tento epic obsahuje {{count}} úkolů, takže si musí ponechat typ epicu. Nejdřív z něj úkoly odeberte.",
+    "epicHasChildrenMoving": "Tento epic obsahuje {{count}} úkolů, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
+    "epicHasChildrenMoving_one": "Tento epic obsahuje {{count}} úkol, takže zůstává na své tabuli. Nejdřív jeho úkol přesuňte nebo odeberte.",
+    "epicHasChildrenMoving_few": "Tento epic obsahuje {{count}} úkoly, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
+    "epicHasChildrenMoving_other": "Tento epic obsahuje {{count}} úkolů, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
+    "epicNotInIteration": "Epicy nepatří do sprintů: naplánujte místo toho úkoly epicu."
   }
 }
