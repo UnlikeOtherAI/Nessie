@@ -76,7 +76,9 @@
     "directMessages": "Direct messages",
     "starred": "Starred",
     "resize": "Resize sidebar",
-    "you": "you"
+    "you": "you",
+    "star": "Add {{name}} to Starred",
+    "unstar": "Remove {{name}} from Starred"
   },
   "create": {
     "title": "Create",
@@ -196,7 +198,6 @@
     "expandChannels": "Expand channels in {{name}}",
     "collapseChannels": "Collapse channels in {{name}}",
     "actionsFor": "Project actions for {{name}}",
-    "addChannelLabel": "Add a new channel within this project",
     "addChannel": "Add channel to project",
     "renameIcon": "Rename and icon",
     "noChannels": "There are no channels yet.",

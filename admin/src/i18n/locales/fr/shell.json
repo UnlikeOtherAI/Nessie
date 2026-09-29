@@ -76,7 +76,9 @@
     "directMessages": "Messages directs",
     "starred": "Favoris",
     "resize": "Redimensionner la barre latérale",
-    "you": "vous"
+    "you": "vous",
+    "star": "Ajouter {{name}} aux favoris",
+    "unstar": "Retirer {{name}} des favoris"
   },
   "create": {
     "title": "Créer",
@@ -196,7 +198,6 @@
     "expandChannels": "Développer les canaux de {{name}}",
     "collapseChannels": "Réduire les canaux de {{name}}",
     "actionsFor": "Actions du projet {{name}}",
-    "addChannelLabel": "Ajouter un canal au projet",
     "addChannel": "Ajouter un canal au projet",
     "renameIcon": "Modifier le nom et l’icône",
     "noChannels": "Il n’y a pas encore de canaux.",

@@ -76,7 +76,9 @@
     "directMessages": "Mensajes directos",
     "starred": "Destacados",
     "resize": "Cambiar el tamaño de la barra lateral",
-    "you": "tú"
+    "you": "tú",
+    "star": "Añadir {{name}} a Destacados",
+    "unstar": "Quitar {{name}} de Destacados"
   },
   "create": {
     "title": "Crear",
@@ -196,7 +198,6 @@
     "expandChannels": "Expandir los canales de {{name}}",
     "collapseChannels": "Contraer los canales de {{name}}",
     "actionsFor": "Acciones del proyecto {{name}}",
-    "addChannelLabel": "Añadir un canal al proyecto",
     "addChannel": "Añadir canal al proyecto",
     "renameIcon": "Cambiar nombre e icono",
     "noChannels": "Todavía no hay canales.",

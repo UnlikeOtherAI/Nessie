@@ -230,11 +230,9 @@ test('navigating rows prewarm before the click', () => {
   // new navigating list means wiring it here too — an unwarmed row is a screen
   // that lands empty after a 300 ms slide.
   const wiredRows = [
-    'admin/src/layouts/admin-shell/SidebarChannelsSection.tsx',
-    'admin/src/layouts/admin-shell/SidebarProjectsSection.tsx',
-    'admin/src/layouts/admin-shell/SidebarDmSection.tsx',
-    'admin/src/layouts/admin-shell/SidebarPersonRow.tsx',
-    'admin/src/layouts/admin-shell/SidebarStarredSection.tsx',
+    // Every row of the one sidebar menu; which path a Channels row warms is
+    // asserted on its model in channels-menu-model.test.ts.
+    'admin/src/components/shared/sidebar-menu/SidebarMenuRow.tsx',
     'admin/src/components/features/knowledge/finder/FinderRootColumn.tsx',
     'admin/src/components/features/agents/AgentListRow.tsx',
     'admin/src/components/features/executors/ExecutorListRow.tsx',
