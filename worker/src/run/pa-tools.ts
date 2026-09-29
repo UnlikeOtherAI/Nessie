@@ -147,6 +147,7 @@ export {
   runTodoTemplateProposeTool,
 } from './pa-tools/todos.js'
 export { runPersonalAssistantJoinChannelTool } from './pa-tools/presence.js'
+export { runRuleCheckTool } from './pa-tools/rule-check.js'
 export {
   runPeopleSearchTool,
   runUpdatePreferencesTool,

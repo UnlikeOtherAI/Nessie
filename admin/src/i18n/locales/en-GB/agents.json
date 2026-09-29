@@ -733,6 +733,10 @@
     "aiModels": "AI models →",
     "projectDelegatedOnly": "Only available in a person-started run in a project channel where this agent is bound.",
     "toolCategories": {
+      "checks": {
+        "label": "Checks",
+        "description": "Checking a draft, a document, a ticket’s result or a diff against written rules before handing it over."
+      },
       "conversation": {
         "label": "Conversation",
         "description": "Reading, writing and reacting to messages."

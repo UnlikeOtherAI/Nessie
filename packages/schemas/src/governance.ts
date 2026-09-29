@@ -269,6 +269,9 @@ export const AuditActionSchema = z.enum([
   'skill.archived',
   'skill.imported',
   'agent.skills.updated',
+  // A rule check ran: resource kinds and ids, rule sources and counts —
+  // never the text of a rule or a resource. Advisory: nothing acts on it.
+  'rule_check.ran',
   // A human-in-the-loop card (a secret request, a todo confirmation, …)
   // being answered. `resourceId` is the card id; the values a person typed
   // never enter the metadata even through redaction.

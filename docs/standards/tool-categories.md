@@ -55,6 +55,14 @@ file is the rule**.
   document, a duplicate edit is visible to the agent on its next read and
   reversible through `sheet_versions restore`, and these are high-frequency
   writes where a ledger row per call would be paid where it buys least.
+- **`checks` holds `rule_check` and nothing that acts.** A check reads what
+  the agent produced and says, per written rule, whether it breaks or keeps it
+  — advisory, never a gate ([rule-checks.md](rule-checks.md)). It is its own
+  category rather than a corner of `knowledge` or `projects` because the
+  question a person asks is "may it check its work against rules?", one
+  switch, wherever the rules and the resource live. It is not in
+  `EFFECTFUL_TOOL_CATEGORY_IDS`: a check changes nothing, so a repeated one is
+  a wasted call, never a duplicate a person sees.
 - **A managed connector's groups are its tools' own, carried on the wire.**
   DeepCRM puts `_meta["live.deepcrm/group"]` (`{ id, label, order }`) and
   `_meta["live.deepcrm/access"]` on every tool in its `tools/list`; the

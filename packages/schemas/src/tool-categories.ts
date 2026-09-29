@@ -281,6 +281,17 @@ export const TOOL_CATEGORIES = [
     id: 'team',
     label: 'People & team',
   },
+  {
+    description: 'Checking a draft, a document, a ticket’s result or a diff against written rules before handing it over.',
+    discoveryBrief: 'Check what you produced against written rules — acceptance criteria, a page of rules, the room’s rules, a skill’s rules — and read, per rule, whether it breaks or keeps it and where. A verdict informs; it approves nothing.',
+    operatingGuide: [
+      'Give rule_check what you produced (a page, a diff, a ticket, text) and where the rules come from: rules the person gave, the ticket’s Detail and checklist, the room’s rules, a Documents page, a skill.',
+      'Read breaks as broken — fix it or explain why the rule does not apply; read unsure by judging the evidence yourself; never present a verdict as approval or a decision someone else owns.',
+      'For example, finish a draft, check it against the ticket’s acceptance criteria, fix what breaks, check once more, then hand it over naming the rule sources.',
+    ],
+    id: 'checks',
+    label: 'Checks',
+  },
 ] as const
 
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number]

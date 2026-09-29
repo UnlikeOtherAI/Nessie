@@ -733,6 +733,10 @@
     "aiModels": "Modelos de IA →",
     "projectDelegatedOnly": "Solo disponible en una ejecución iniciada por una persona en un canal de proyecto al que esté vinculado este agente.",
     "toolCategories": {
+      "checks": {
+        "label": "Comprobaciones",
+        "description": "Comprobar un borrador, un documento, el resultado de un ticket o un cambio contra reglas escritas antes de entregarlo."
+      },
       "conversation": {
         "label": "Conversación",
         "description": "Leer, escribir y reaccionar a los mensajes."

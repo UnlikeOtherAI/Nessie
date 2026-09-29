@@ -733,6 +733,10 @@
     "aiModels": "Modèles d’IA →",
     "projectDelegatedOnly": "Disponible uniquement lors d’un lancement par une personne dans un canal de projet auquel cet agent est associé.",
     "toolCategories": {
+      "checks": {
+        "label": "Vérifications",
+        "description": "Vérifier un brouillon, un document, le résultat d’un ticket ou une modification par rapport à des règles écrites avant de le remettre."
+      },
       "conversation": {
         "label": "Conversation",
         "description": "Lire, écrire et réagir aux messages."

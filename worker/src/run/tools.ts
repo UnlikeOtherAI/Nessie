@@ -8,6 +8,7 @@ import {
   runCardPostTool,
   runAttachmentListTool,
   runAttachmentReadTool,
+  runRuleCheckTool,
   runAttachmentUploadTool,
   runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
@@ -440,6 +441,8 @@ const executeBuiltinToolUncorrected = async (
           threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
         }),
       )
+    case 'rule_check':
+      return wrapTool(inputSummary, () => runRuleCheckTool(context, args))
     case 'attachment_read':
       return wrapTool(inputSummary, () =>
         runAttachmentReadTool(context, {

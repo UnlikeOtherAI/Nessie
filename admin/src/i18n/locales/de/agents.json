@@ -733,6 +733,10 @@
     "aiModels": "KI-Modelle →",
     "projectDelegatedOnly": "Nur in einem von einer Person gestarteten Lauf in einem Projektkanal verfügbar, dem dieser Agent zugewiesen ist.",
     "toolCategories": {
+      "checks": {
+        "label": "Prüfungen",
+        "description": "Einen Entwurf, ein Dokument, das Ergebnis eines Tickets oder eine Änderung vor der Übergabe an schriftlichen Regeln prüfen."
+      },
       "conversation": {
         "label": "Unterhaltung",
         "description": "Nachrichten lesen, schreiben und beantworten."

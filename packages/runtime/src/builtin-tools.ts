@@ -18,6 +18,7 @@ import {
   ATTACHMENT_UPLOAD_TOOL_DEFINITION,
 } from './builtin-attachment-tools.js'
 import { CARD_TOOL_DEFINITIONS } from './builtin-card-tools.js'
+import { CHECK_TOOL_DEFINITIONS } from './builtin-check-tools.js'
 import { EVENT_RESULT_SUBMIT_TOOL_DEFINITION } from './builtin-internal-event-tools.js'
 import { HANDOFF_TOOL_DEFINITIONS } from './builtin-handoff-tools.js'
 import { CHANNEL_TOOL_DEFINITIONS } from './builtin-channel-tools.js'
@@ -473,6 +474,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ATTACHMENT_READ_TOOL_DEFINITION,
   EVENT_RESULT_SUBMIT_TOOL_DEFINITION,
   ...CARD_TOOL_DEFINITIONS,
+  ...CHECK_TOOL_DEFINITIONS,
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   ...HANDOFF_TOOL_DEFINITIONS,
   ...CHANNEL_TOOL_DEFINITIONS,

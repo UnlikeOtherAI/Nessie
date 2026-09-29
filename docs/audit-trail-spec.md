@@ -179,6 +179,7 @@ type AuditAction =
   | 'skill.archived'
   | 'skill.imported'
   | 'agent.skills.updated'
+  | 'rule_check.ran'
   | 'agent.retired'
   | 'agent.restored'
   | 'agent.deleted'

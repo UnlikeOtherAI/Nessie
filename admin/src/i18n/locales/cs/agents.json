@@ -733,6 +733,10 @@
     "aiModels": "Modely AI →",
     "projectDelegatedOnly": "Dostupné pouze při spuštění člověkem v projektovém kanálu, do kterého je tento agent přidán.",
     "toolCategories": {
+      "checks": {
+        "label": "Kontroly",
+        "description": "Kontrola návrhu, dokumentu, výsledku ticketu nebo změny podle psaných pravidel před předáním."
+      },
       "conversation": {
         "label": "Konverzace",
         "description": "Čtení, psaní a reakce na zprávy."
