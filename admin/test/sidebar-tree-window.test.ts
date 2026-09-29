@@ -76,15 +76,26 @@ test('it is a limit and not a length: two conversations are two rows, from a lim
 
 test('Load more shows ten more, and asks for a page only when those ten reach past the rows loaded', () => {
   // Fifteen shown of fifteen loaded, more on the server: ask.
-  assert.deepEqual(loadMoreStep({ hasNextPage: true, loaded: 15, shown: 15 }), { fetchNextPage: true, target: 25 })
+  assert.deepEqual(loadMoreStep({ hasNextPage: true, limit: 15, loaded: 15 }), { fetchNextPage: true, target: 25 })
   // A quiet list showing three of fifteen loaded: thirteen are already here.
-  assert.deepEqual(loadMoreStep({ hasNextPage: true, loaded: 15, shown: 3 }), { fetchNextPage: false, target: 13 })
+  assert.deepEqual(loadMoreStep({ hasNextPage: true, limit: 3, loaded: 15 }), { fetchNextPage: false, target: 13 })
   // Thirteen of fifteen: the next ten reach past what is loaded.
-  assert.deepEqual(loadMoreStep({ hasNextPage: true, loaded: 15, shown: 13 }), { fetchNextPage: true, target: 23 })
+  assert.deepEqual(loadMoreStep({ hasNextPage: true, limit: 13, loaded: 15 }), { fetchNextPage: true, target: 23 })
   // Nothing more on the server: the rest is already loaded, so there is no request.
-  assert.deepEqual(loadMoreStep({ hasNextPage: false, loaded: 30, shown: 25 }), { fetchNextPage: false, target: 35 })
-  // And it keeps going, ten at a time, for as long as it is pressed.
-  let shown = 15
-  for (let press = 0; press < 5; press += 1) shown = loadMoreStep({ hasNextPage: true, loaded: 15, shown }).target
-  assert.equal(shown, 65)
+  assert.deepEqual(loadMoreStep({ hasNextPage: false, limit: 25, loaded: 30 }), { fetchNextPage: false, target: 35 })
+})
+
+test('Load more counts from the rows on screen, so a page that never arrived is asked for again at ten more', () => {
+  // The first press asked for 25 of 15 loaded and the page failed: the limit
+  // stays at 25 while fifteen rows are on screen. The retry is ten more than
+  // those fifteen, not ten more than the limit.
+  assert.deepEqual(loadMoreStep({ hasNextPage: true, limit: 25, loaded: 15 }), { fetchNextPage: true, target: 25 })
+  // Once it has arrived, the limit is what is on screen again.
+  assert.deepEqual(loadMoreStep({ hasNextPage: true, limit: 25, loaded: 30 }), { fetchNextPage: true, target: 35 })
+})
+
+test('Load more keeps going, ten at a time, for as long as it is pressed', () => {
+  let limit = 15
+  for (let press = 0; press < 5; press += 1) limit = loadMoreStep({ hasNextPage: true, limit, loaded: limit }).target
+  assert.equal(limit, 65)
 })

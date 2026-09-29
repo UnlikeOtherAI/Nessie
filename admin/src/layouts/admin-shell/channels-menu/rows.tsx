@@ -71,7 +71,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
   /**
    * An agent's DM, with its conversations under it when the agent is known
    * and the reader prefers Tree. In Classic the row is plain: the DM lists
-   * its conversations itself.
+   * its conversations itself. The exception is a DM whose page cannot
+   * (`treeInClassic`), where the tree stays.
    */
   const agentRow = (options: {
     agentId: string | null | undefined
@@ -86,6 +87,13 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** Where the row leads when the agent has no DM to warm. */
     prewarm?: string
     star?: SidebarMenuRow['star']
+    /**
+     * The DM's page draws no list of this agent's conversations, so the tree
+     * under its row is the only doorway to them and stays in either style. A
+     * product assistant's DM is such a page: a room cannot place it, so the
+     * page resolves no agent and draws neither the column nor the home.
+     */
+    treeInClassic?: boolean
     trailing?: ReactNode
     unread: number | undefined
   }): SidebarMenuRow => {
@@ -103,7 +111,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: options.star,
       trailing: options.trailing,
       unread: options.unread,
-      ...(agentId && channelId && input.navigationStyle === 'tree' ? {
+      ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
         children: sidebarBranch(SidebarConversationsBranch, {
           agentId, agentName: name, channelId, selected,
         }),
@@ -289,6 +297,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     ),
     name: assistant.label,
     onSelect: () => input.onNavigateChannel(assistant.dmChannelId),
+    treeInClassic: true,
     unread: input.unreadCountByChannelId.get(assistant.dmChannelId) ?? 0,
   })
 

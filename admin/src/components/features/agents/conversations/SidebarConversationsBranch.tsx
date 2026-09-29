@@ -100,8 +100,8 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     if (loadingMore) return
     const step = loadMoreStep({
       hasNextPage: list.query.hasNextPage,
+      limit: list.limit ?? 0,
       loaded: list.loaded,
-      shown: list.limit ?? 0,
     })
     setRevealed(step.target)
     if (step.fetchNextPage) void list.query.fetchNextPage()

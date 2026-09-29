@@ -156,8 +156,11 @@ browser proof is `admin/e2e/agent-conversations/`.
 [the plan](../plans/2026-09-29-navigation-style-preference.md)). In **Tree** an
 agent DM is the parent of its conversations in the left navigation tree; in
 **Classic** its row is a plain row with nothing under it and the DM lists its
-conversations itself, below. Never both: the same list twice is the duplicate
-surface Rule zero refuses. Either way the list is **the DM's own conversations
+conversations itself, as described below. Never both: the same list twice is
+the duplicate surface Rule zero refuses. The one row that keeps its tree in
+Classic is a product assistant's (`treeInClassic`): a room cannot place it, so
+its DM page resolves no agent and draws neither the column nor the home, and
+the tree is the only doorway to its conversations and to a new one. Either way the list is **the DM's own conversations
 and nothing else**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
 `listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
 works in — the second arm of the list rule, a `#random` it posts jokes to or a
@@ -217,10 +220,10 @@ stored on their membership beside `muted`
 pressing the agent's sidebar entry — every layout's, the phone's list
 included — opens the DM's latest conversation instead of its home: the first
 row of the DM's own list, asked for afresh and skipping a ticket's or a
-document's thread (`useAgentDmEntry`, `useLatestAgentConversation`), through
-the page of the list the reader's style draws (`dmConversationsPageSize`: the
-tree's fifteen in Tree, the column's thirty in Classic). With
-nothing said in the DM yet it opens the home. Pressed while already in that
+document's thread (`useAgentDmEntry`, `useLatestAgentConversation`), as one
+page of fifteen under a key of its own (`agentKeys.latestConversation`), so a
+list a reader has paged deep is never re-read page by page for the press to wait
+on. With nothing said in the DM yet it opens the home. Pressed while already in that
 DM, the entry opens the home, which is where the choice is unmade; on a phone,
 Back from the conversation reaches it too. Only the newest press navigates, so
 a slow answer never pulls the reader back from somewhere they went since.

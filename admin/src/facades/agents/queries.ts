@@ -337,29 +337,39 @@ export const useAgentConversations = (
 }
 
 /**
+ * How many rows the latest-conversation read asks for: enough that a run of a
+ * ticket's or a document's work threads at the top does not hide the last
+ * conversation the reader had.
+ */
+const LATEST_CONVERSATION_PAGE_SIZE = 15
+
+/**
  * The latest conversation held in one agent DM, asked for afresh — where the
  * DM's entry lands when its reader chose "Start with the latest conversation".
  *
- * The DM's own list, newest first, read through the same page and key as its
- * sidebar tree (`pageSize`), so the answer brings an open tree up to date too.
- * A ticket's or a document's thread is the agent's work rather than a
- * conversation the reader had, and is passed over. `null` while nothing has
- * been said in the DM: the list leaves empty conversations out.
+ * The DM's own list, newest first, one page of it, under a key of its own
+ * (`agentKeys.latestConversation`): the visible lists are infinite queries a
+ * reader may have paged deep, and refetching one re-reads every page in turn,
+ * which the press would wait for. A ticket's or a document's thread is the
+ * agent's work rather than a conversation the reader had, and is passed over.
+ * `null` while nothing has been said in the DM: the list leaves empty
+ * conversations out.
  */
 export const useLatestAgentConversation = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
-  return useCallback(async (input: { agentId: string; channelId: string; pageSize: number }) => {
-    const pages = await queryClient.fetchInfiniteQuery({
-      ...agentConversationsInfiniteQueryOptions(apiClient, input.agentId, {
-        channelId: input.channelId,
-        pageSize: input.pageSize,
-      }),
+  return useCallback(async (input: { agentId: string; channelId: string }) => {
+    const page = await queryClient.fetchQuery({
+      queryFn: () => apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(
+        input.agentId,
+        undefined,
+        { channelId: input.channelId, pageSize: LATEST_CONVERSATION_PAGE_SIZE },
+      )),
+      queryKey: agentKeys.latestConversation(input.agentId, input.channelId),
       // Whatever is cached may predate the last message sent elsewhere.
       staleTime: 0,
     })
-    return flattenAgentConversationPages(pages)
-      .find((conversation) => !conversation.ticket && !conversation.document) ?? null
+    return page.data.find((conversation) => !conversation.ticket && !conversation.document) ?? null
   }, [apiClient, queryClient])
 }
 
