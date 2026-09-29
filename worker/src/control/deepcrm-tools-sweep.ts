@@ -136,10 +136,6 @@ type TeamToSync = {
   state: DeepCrmSyncState
 }
 
-const enablementKey = (team: Pick<TeamToSync, 'organizationId' | 'teamId'>) => ({
-  organizationId: team.organizationId, teamId: team.teamId, productSlug: DEEP_CRM_PRODUCT_SLUG,
-})
-
 /** Enabled DeepCRM teams whose last attempt is older than the interval and whose sync identity still stands. */
 const dueTeams = async (prisma: PrismaClient, now: Date, intervalMs: number): Promise<TeamToSync[]> => {
   const rows = await prisma.productTeamEnablement.findMany({
