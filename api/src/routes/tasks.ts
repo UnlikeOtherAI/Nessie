@@ -9,7 +9,9 @@ import {
   AssignTaskBodySchema,
   CreateTaskBodySchema,
   MoveTaskBodySchema,
+  SEARCH_TASKS_FILTERS,
   SearchTasksQuerySchema,
+  ticketSearchFiltersOf,
   SetTaskIterationBodySchema,
   TaskIdsFilterSchema,
   TaskRecordSchema,
@@ -205,14 +207,20 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
     const query = parseInput(SearchTasksQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
+    const mode = query.mode ?? 'fulltext'
+    const filters = ticketSearchFiltersOf(query)
+    // Semantic search takes no filters; answering one unfiltered would be a lie.
+    if (mode === 'semantic' && SEARCH_TASKS_FILTERS.some((key) => query[key] !== undefined)) {
+      sendApiError(reply, 400, 'SEARCH_FILTERS_FULLTEXT_ONLY', 'Filters apply to full-text search only', 'query')
+      return reply
+    }
 
     let tasks
     try {
-      const mode = query.mode ?? 'fulltext'
       const queryEmbedding = mode === 'semantic'
         ? await getQueryEmbedding(
             deps.sharedModelClient,
-            query.query,
+            filters.text ?? '',
             attributionFromActorContext(actorContext, {
               systemComponent: 'global-search',
             }),
@@ -221,12 +229,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       tasks = await searchTasksForUser(
         prisma,
         actorContext.tenant.organizationId,
-        {
-          cursor: query.cursor,
-          direction: query.direction,
-          limit: query.limit,
-          text: query.query,
-        },
+        filters,
         await listAccessibleProjectIds(actorContext),
         deps.authSecret,
         actorContext.actor.actorId,

@@ -88,7 +88,7 @@ const installFixture = async ({ board, page, projectId, viewer }) => {
     contentType: 'application/json',
   })
   const tasksRoute = async (route) => route.fulfill({
-    body: JSON.stringify({ data: { tasks: fixture.tasks, truncated: false } }),
+    body: JSON.stringify({ data: { tasks: fixture.tasks, truncated: false, epics: [] } }),
     contentType: 'application/json',
   })
   const avatarsRoute = async (route) => {

@@ -10,7 +10,10 @@ import {
   isProjectTaskTransitionValid,
   listAssignableProjectTaskUsers,
   listBoardTasks,
+  listEpicSummaries,
   listProjectTasks,
+  loadEpicBoard,
+  projectReadableParents,
   searchProjectTasks,
   searchProjectTasksHybrid,
   moveProjectTaskToColumn,
@@ -19,10 +22,12 @@ import {
   setProjectTaskIteration,
   transitionProjectTask,
   updateProjectTask,
+  withBoardEpics,
   type CreateProjectTaskInput,
   type ProjectTaskUpdateFields,
   type ProjectTaskRecord,
   type ProjectTaskVisibility,
+  type TicketReadable,
   type TicketSearchFilters,
 } from '@nessie/team-admin'
 
@@ -32,6 +37,28 @@ import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read
 // shared with the personal assistant in @nessie/team-admin.
 export type TaskVisibility = ProjectTaskVisibility
 export type TaskUpdateFields = ProjectTaskUpdateFields
+
+type TaskViewer = { organizationId: string; userId: string; uoaIdentity: UoaSessionIdentity | undefined }
+
+/**
+ * The viewer rule every task read applies, as the callback the hierarchy
+ * reads ask of each epic and each ticket counted in one — so an epic's
+ * progress, and a child's link to it, never reveal a ticket this viewer could
+ * not open (docs/standards/ticket-types-and-epics.md → "Reads").
+ */
+export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
+  (ticket) => canUserReadRunDerivedRecord(prisma, { ...viewer, runId: ticket.runId })
+
+/**
+ * A task record as this viewer may read it: its `parentTaskId` only when it
+ * names an epic of its own board the viewer can read. Every task response a
+ * route sends goes through it — an id never confirms a ticket exists.
+ */
+export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
+  prisma: PrismaClient,
+  task: T,
+  viewer: TaskViewer,
+): Promise<T> => (await projectReadableParents(prisma, [task], { isReadable: taskReadableBy(prisma, viewer) }))[0] ?? task
 
 export const taskVisibilityWhere = projectTaskVisibilityWhere
 export const listTasks = async (
@@ -43,16 +70,9 @@ export const listTasks = async (
   uoaIdentity: UoaSessionIdentity | undefined,
 ) => {
   const tasks = await listProjectTasks(prisma, organizationId, filters, visibility)
-  const readable = await Promise.all(tasks.map(async (task) => ({
-    readable: await canUserReadRunDerivedRecord(prisma, {
-      organizationId,
-      runId: task.runId,
-      uoaIdentity,
-      userId,
-    }),
-    task,
-  })))
-  return readable.filter(({ readable }) => readable).map(({ task }) => task)
+  const isReadable = taskReadableBy(prisma, { organizationId, uoaIdentity, userId })
+  const readable = await Promise.all(tasks.map(isReadable))
+  return projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
 }
 
 /**
@@ -61,21 +81,27 @@ export const listTasks = async (
  * `listTasks` and `getTask`: a row the viewer may not read is left out, exactly
  * as the task list leaves it out, rather than rendered as a card.
  * `truncated` still describes the board's own pool.
+ *
+ * `epics` is every epic among the cards or holding one of them, as the viewer
+ * may read it — one a scrum board's sprint or the read cap left out included —
+ * and a card's `parentTaskId` names one of those or is null.
  */
 export const listBoardTasksForUser = async (
   prisma: PrismaClient,
   board: Parameters<typeof listBoardTasks>[1],
   options: Parameters<typeof listBoardTasks>[2],
-  viewer: {
-    organizationId: string
-    userId: string
-    uoaIdentity: UoaSessionIdentity | undefined
-  },
+  viewer: TaskViewer,
 ) => {
   const { tasks, truncated } = await listBoardTasks(prisma, board, options)
-  const readable = await Promise.all(tasks.map((task) =>
-    canUserReadRunDerivedRecord(prisma, { ...viewer, runId: task.runId })))
-  return { tasks: tasks.filter((_, index) => readable[index]), truncated }
+  const isReadable = taskReadableBy(prisma, viewer)
+  const readable = await Promise.all(tasks.map(isReadable))
+  const { tasks: cards, epics } = await withBoardEpics(
+    prisma,
+    board,
+    tasks.filter((_, index) => readable[index]),
+    { isReadable },
+  )
+  return { tasks: cards, truncated, epics }
 }
 
 export const getTask = async (
@@ -87,18 +113,16 @@ export const getTask = async (
   uoaIdentity: UoaSessionIdentity | undefined,
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
-  if (!task || !(await canUserReadRunDerivedRecord(prisma, {
-    organizationId,
-    runId: task.runId,
-    uoaIdentity,
-    userId,
-  }))) return null
-  return task
+  const viewer = { organizationId, uoaIdentity, userId }
+  if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
+  return projectTaskForViewer(prisma, task, viewer)
 }
 
 /**
  * The detail projection remains entitlement-gated before its board lookup.
  * The board/column comes from the same resolver used to draw board cards.
+ * It names the epic the ticket is in, and an epic's progress, through the
+ * same epic read the board uses, on the ticket's own board.
  */
 export const getTaskDetail = async (
   prisma: PrismaClient,
@@ -110,9 +134,21 @@ export const getTaskDetail = async (
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity)
   if (!task) return null
+  const boardPlacement = await resolveProjectTaskDetailPlacement(prisma, task)
+  const board = boardPlacement ? await loadEpicBoard(prisma, boardPlacement.boardId) : null
+  const isEpic = task.type?.role === 'epic'
+  const epics = board
+    ? await listEpicSummaries(prisma, board, [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])], {
+        isReadable: taskReadableBy(prisma, { organizationId, uoaIdentity, userId }),
+      })
+    : []
+  const parent = epics.find((epic) => epic.id === task.parentTaskId) ?? null
   return {
     ...task,
-    boardPlacement: await resolveProjectTaskDetailPlacement(prisma, task),
+    parentTaskId: parent ? task.parentTaskId : null,
+    boardPlacement,
+    parent,
+    progress: isEpic ? epics.find((epic) => epic.id === task.id)?.progress ?? null : null,
   }
 }
 
@@ -150,21 +186,26 @@ export const searchTasksForUser = async (
       })
     ),
   }
-  if (searchMode.mode === 'semantic') {
-    return searchProjectTasksHybrid(
-      prisma,
-      {
-        embeddingModel: searchMode.embeddingModel,
-        limit: filters.limit,
-        organizationId,
-        ...(accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
-        query: filters.text ?? '',
-        queryEmbedding: searchMode.queryEmbedding,
-      },
-      { isReadable: options.isReadable },
-    )
-  }
-  return searchProjectTasks(prisma, organizationId, filters, options)
+  const page = searchMode.mode === 'semantic'
+    ? await searchProjectTasksHybrid(
+        prisma,
+        {
+          embeddingModel: searchMode.embeddingModel,
+          limit: filters.limit,
+          organizationId,
+          ...(accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
+          query: filters.text ?? '',
+          queryEmbedding: searchMode.queryEmbedding,
+        },
+        { isReadable: options.isReadable },
+      )
+    : await searchProjectTasks(prisma, organizationId, filters, options)
+  // Once per page: a result's epic is named only when this viewer can read it.
+  const data = await projectReadableParents(prisma, page.data, {
+    isReadable: async (ticket) => (await runIsSearchSafe(prisma, ticket.runId))
+      && taskReadableBy(prisma, { organizationId, uoaIdentity, userId })(ticket),
+  })
+  return { ...page, data }
 }
 export const listAssignableUsers = listAssignableProjectTaskUsers
 export const isValidTransition = isProjectTaskTransitionValid
