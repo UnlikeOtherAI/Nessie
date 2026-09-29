@@ -34,7 +34,13 @@ const TableFrame = ({ children }: { children: React.ReactNode }) => {
 
 const HeaderRow = () => {
   const { t } = useTranslation('skills')
-  const head = 'px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]'
+  // Headers and the narrow cells never wrap: the skill column carries `w-full
+  // max-w-0`, so every other column takes its content's intrinsic width and
+  // the name absorbs the slack.
+  const head = [
+    'whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em]',
+    'text-[color:var(--tx3)]',
+  ].join(' ')
   return (
     <thead>
       <tr className="border-b border-[color:var(--sep)]">
@@ -104,15 +110,15 @@ export const SkillsTable = ({ emptyMessage, isLoading, onOpen, skills }: SkillsT
               <span className="block truncate text-sm font-medium text-[color:var(--tx)]">{skill.name}</span>
               <span className="block truncate text-xs text-[color:var(--tx3)]">{skill.description}</span>
             </td>
-            <td className="hidden w-32 px-3 py-2.5 align-middle sm:table-cell">
+            <td className="hidden whitespace-nowrap px-3 py-2.5 align-middle sm:table-cell">
               <Pill radius="chip" size="sm" uppercase={false}>
                 {skill.kind === 'curated' ? t('kind.curated') : t('kind.custom')}
               </Pill>
             </td>
-            <td className="hidden w-24 px-3 py-2.5 align-middle text-sm text-[color:var(--tx2)] sm:table-cell">
+            <td className="hidden whitespace-nowrap px-3 py-2.5 align-middle text-sm text-[color:var(--tx2)] sm:table-cell">
               {skill.toolIds.length === 0 ? t('table.noTools') : t('table.toolCount', { count: skill.toolIds.length })}
             </td>
-            <td className="w-28 px-3 py-2.5 align-middle text-sm text-[color:var(--tx2)]" data-testid="skill-row-on-for">
+            <td className="whitespace-nowrap px-3 py-2.5 align-middle text-sm text-[color:var(--tx2)]" data-testid="skill-row-on-for">
               {t('table.agentCount', { count: skill.enabledAgentCount })}
             </td>
             <td className="w-9 py-2.5 pl-0 pr-3 text-right align-middle text-[color:var(--tx3)]">

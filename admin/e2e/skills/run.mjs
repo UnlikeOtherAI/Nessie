@@ -54,6 +54,8 @@ const listFull = async (browser, viewport) => {
   await shoot(page, 'list-curated', viewport)
   await page.getByRole('tab', { name: 'Custom' }).click()
   await page.waitForFunction(() => document.querySelectorAll('[data-testid="skill-row"]').length === 2)
+  assert.match(await currentPath(page), /source=custom/)
+  await shoot(page, 'list-custom', viewport)
   await close('list-full')
 }
 
