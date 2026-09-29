@@ -8,19 +8,13 @@ import {
   retainExpandedProjectIds,
   serializeExpandedProjectIds,
 } from '../projects-nav-expansion'
-import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
-
-type ProjectNavSectionId = 'projects'
-
-const PROJECT_NAV_SECTION_IDS: ProjectNavSectionId[] = ['projects']
-
-const projectNavCookieName = (id: ProjectNavSectionId) => `projectsNavCollapsed-${id}`
 
 // Every open/closed state of this menu is remembered, so the tree a person
-// left behind is the tree they come back to: the two section headers through
-// `useCookieBackedSidebarSections` and the shell's `starredCollapsed`, and
-// these two id sets — which projects have their sections open, and which
-// projects have the boards inside their Board section *closed*.
+// left behind is the tree they come back to: Starred's fold through the
+// shell's `starredCollapsed`, and these two id sets — which projects have
+// their sections open, and which projects have the boards inside their Board
+// section *closed*. The Projects title does not fold, so it has nothing to
+// remember.
 //
 // The two default opposite ways round on purpose. A project's sections are
 // closed until asked for, but its boards are open: this list is the only
@@ -54,9 +48,9 @@ type ProjectsMenuExpansionInput = {
 
 /**
  * What is open in the Projects menu, answered from where each thing has
- * always been remembered: Starred in the shell's cookie, Projects in its own,
- * and two id sets — the projects whose sections are open and the projects
- * whose boards are closed.
+ * always been remembered: Starred in the shell's cookie, and two id sets —
+ * the projects whose sections are open and the projects whose boards are
+ * closed.
  */
 export const useProjectsMenuExpansion = ({
   currentProjectId,
@@ -64,10 +58,6 @@ export const useProjectsMenuExpansion = ({
   starredCollapsed,
   toggleStarredCollapsed,
 }: ProjectsMenuExpansionInput) => {
-  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
-    PROJECT_NAV_SECTION_IDS,
-    projectNavCookieName,
-  )
   const [expandedProjectIds, setExpandedProjectIds] = useState(() =>
     parseExpandedProjectIds(getCookie(EXPANDED_PROJECT_IDS_COOKIE)))
   const [collapsedBoardProjectIds, setCollapsedBoardProjectIds] = useState(() =>
@@ -127,7 +117,6 @@ export const useProjectsMenuExpansion = ({
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => {
       if (id === groupExpansionId('starred')) return !starredCollapsed
-      if (id === groupExpansionId('projects')) return !(collapsedSections.projects ?? false)
       if (id.startsWith(PROJECT)) return expandedProjectIds.has(id.slice(PROJECT.length))
       if (id.startsWith(BOARDS)) return !collapsedBoardProjectIds.has(id.slice(BOARDS.length))
       return fallback
@@ -135,8 +124,6 @@ export const useProjectsMenuExpansion = ({
     toggle: (id) => {
       if (id === groupExpansionId('starred')) {
         toggleStarredCollapsed()
-      } else if (id === groupExpansionId('projects')) {
-        toggleSection('projects')
       } else if (id.startsWith(PROJECT)) {
         setExpandedProjectIds((current) => {
           const next = toggled(current, id.slice(PROJECT.length))
@@ -153,12 +140,10 @@ export const useProjectsMenuExpansion = ({
     },
   }), [
     collapsedBoardProjectIds,
-    collapsedSections.projects,
     expandedProjectIds,
     persistCollapsedBoardProjectIds,
     persistExpandedProjectIds,
     starredCollapsed,
-    toggleSection,
     toggleStarredCollapsed,
   ])
 

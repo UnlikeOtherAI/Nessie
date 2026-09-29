@@ -1,11 +1,11 @@
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu'
+import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useCommsCounts, useCommsTeamOpenCounts } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
-import { commsMenuExpanded } from './comms-menu'
+import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 
 /**
  * The Clients menu: what the section knows, handed to the one sidebar menu as
@@ -20,14 +20,15 @@ export const CommsSidebarNav = () => {
   const single = useNavigationLayout() === 'single'
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
+  const { controller, inboxExpanded } = useClientsMenuExpansion(pathname, single)
   // A team's count is read while its row is on screen: under an open Inbox,
   // and only where there is more than one team to tell apart.
-  const teamsListed = commsMenuExpanded('inbox', pathname, single) && teams.length > 1
+  const teamsListed = inboxExpanded && teams.length > 1
   const teamOpenCounts = useCommsTeamOpenCounts(teamsListed ? teams.map((team) => team.id) : [])
 
   return (
     <SidebarMenu
-      expansion={nothingFolds}
+      expansion={controller}
       model={buildClientsMenuModel({
         accounts: endpoints.filter((endpoint) => endpoint.canRead),
         counts: counts.data,

@@ -171,7 +171,9 @@
     "openCount_one": "{{count}} otevřená konverzace",
     "openCount_few": "{{count}} otevřené konverzace",
     "openCount_other": "{{count}} otevřených konverzací",
-    "openCount": "{{count}} otevřených konverzací"
+    "openCount": "{{count}} otevřených konverzací",
+    "expand": "Rozbalit {{name}}",
+    "collapse": "Sbalit {{name}}"
   },
   "chips": {
     "label": "Aktivní filtry",
