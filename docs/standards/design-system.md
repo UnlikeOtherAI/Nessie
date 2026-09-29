@@ -324,6 +324,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   render the pill. Display names are not unique; a surface that lets a person
   choose, grant, invite, assign, or open an agent must not leave two same-named
   identities visually indistinguishable.
+- **Touch message actions expire after five seconds without a button press.**
+  `ChannelMessageRow` owns the timer for the shared chat toolbar, including
+  reply-thread rows. Copy, reaction and other button presses restart the full
+  five seconds, including keyboard activation and buttons in the emoji picker.
+  The toolbar fades for 200ms before dismissal; reduced motion dismisses it
+  immediately. Dismissal also closes its reaction picker. Mouse hover and
+  keyboard focus keep their existing reveal behavior.
 - **One composer, and at rest it is one line.** Every message composer is
   `components/features/channels/ChannelComposer.tsx` (six call sites, the New
   message page's first message among them — so it pastes, attaches and
