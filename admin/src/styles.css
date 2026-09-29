@@ -142,6 +142,7 @@
   );
   --page-header-gap: 8px;
   --page-header-action-font-size: 0.75rem;
+  --page-header-title-font-size: 0.9375rem;
   --page-header-toggle-height: 22px;
   --duration-fast: 120ms;
   --duration-base: 200ms;
