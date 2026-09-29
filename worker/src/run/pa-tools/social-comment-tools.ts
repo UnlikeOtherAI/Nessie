@@ -117,7 +117,9 @@ export const runSocialCommentsListTool = async (
 ): Promise<SocialToolResult> => {
   const args = ListSchema.parse(input)
   const facts = await socialReachFacts(context)
-  const named = args.endpointId ? facts.channels.filter((channel) => channel.endpointId === args.endpointId) : facts.channels
+  const named = args.endpointId
+    ? facts.channels.filter((channel) => channel.endpointId === args.endpointId)
+    : facts.channels
   if (named.length === 0) throw new Error('That is not a channel whose comments you answer.')
   const selected = channelsAllowingComments(named)
   // A comment's wake reads its own post unless it asks for another.
