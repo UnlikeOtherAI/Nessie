@@ -376,9 +376,9 @@ export const ToolPicker = ({
   const [search, setSearch] = useState('')
   // The address a person arrived by (`#agent-tool-…`): the one link-driven
   // opening, read once so a later hash change never reopens a closed section.
-  const [hash] = useState(() => (typeof window === 'undefined'
-    ? ''
-    : decodeURIComponent(window.location.hash.replace(/^#/, ''))))
+  const [hash] = useState(() => decodeURIComponent(
+    (typeof window === 'undefined' ? '' : window.location?.hash ?? '').replace(/^#/, ''),
+  ))
   const revealed = useRef(false)
   const normalizedQuery = search.trim().toLowerCase()
 
