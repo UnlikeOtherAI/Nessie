@@ -231,16 +231,18 @@ test('Contacts holds All, Merge suggestions and one team’s lifecycle stages, e
   })), 'contacts').children)
   const said = (item: SidebarMenuItem) =>
     (item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label)
-  assert.deepEqual(items.map(said), ['All', 'Merge suggestions', '— Lifecycle', 'Lead', 'Customer'])
+  assert.deepEqual(items.map(said), ['All', 'CRM records', 'Merge suggestions', '— Lifecycle', 'Lead', 'Customer'])
   const rows = rowsOf(items)
   assert.deepEqual(rows.map((row) => [row.to, row.leading]), [
     ['/comms/customers?view=all', { icon: 'users' }],
+    ['/comms/customers?view=records', { icon: 'contacts' }],
     ['/comms/customers?view=suggestions', { icon: 'merge' }],
     ['/comms/customers?view=all&stage=lead&team=product', { icon: 'lifecycleStage' }],
     ['/comms/customers?view=all&stage=customer&team=product', { icon: 'lifecycleStage' }],
   ])
   assert.deepEqual(rows.map((row) => row.count), [
     { label: '12 contacts', text: '12' },
+    undefined,
     { label: '3 open merge suggestions', text: '3' },
     { label: '7 customers in this stage', text: '7' },
     undefined,
@@ -250,8 +252,8 @@ test('Contacts holds All, Merge suggestions and one team’s lifecycle stages, e
 test('without one team’s stages there is no Lifecycle group, and no counts until they land', () => {
   const items = listed(named(top(build({ lifecycle: null, pathname: '/comms/customers', search: '' })), 'contacts')
     .children)
-  assert.deepEqual(items.map((item) => item.id), ['contacts:all', 'contacts:suggestions'])
-  assert.deepEqual(rowsOf(items).map((row) => row.count), [undefined, undefined])
+  assert.deepEqual(items.map((item) => item.id), ['contacts:all', 'contacts:records', 'contacts:suggestions'])
+  assert.deepEqual(rowsOf(items).map((row) => row.count), [undefined, undefined, undefined])
 })
 
 test('Contacts starts open on every route, beside Inbox, and its chevron says so', () => {
@@ -280,6 +282,8 @@ test('the list on screen is the current row and Contacts its softer parent; a co
   assert.deepEqual(at('/comms/customers', ''), { contacts: 'ancestor', current: ['contacts:all'] })
   assert.deepEqual(at('/comms/customers', '?view=all&team=billing'),
     { contacts: 'ancestor', current: ['contacts:all'] })
+  assert.deepEqual(at('/comms/customers', '?view=records&team=billing'),
+    { contacts: 'ancestor', current: ['contacts:records'] })
   assert.deepEqual(at('/comms/customers', '?view=suggestions&status=dismissed'),
     { contacts: 'ancestor', current: ['contacts:suggestions'] })
   assert.deepEqual(at('/comms/customers', '?view=all&stage=lead&team=product'),

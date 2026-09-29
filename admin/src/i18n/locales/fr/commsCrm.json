@@ -278,5 +278,28 @@
     "mergedFrom": "Ouvert depuis un contact fusionné dans celui-ci",
     "standing": "Seul un gestionnaire de {{endpoint}} peut fusionner des contacts",
     "standingAny": "Seul un gestionnaire des canaux de ce contact peut fusionner des contacts"
+  },
+  "create": {
+    "title": "Ajouter un client",
+    "team": "Équipe",
+    "chooseTeam": "Choisir une équipe",
+    "name": "Nom",
+    "email": "E-mail (facultatif)",
+    "submit": "Ajouter un client",
+    "pending": "Ajout…",
+    "cancel": "Annuler",
+    "required": "Choisissez une équipe et saisissez un nom.",
+    "failed": "Impossible d’ajouter ce client. Vérifiez le CRM avant de réessayer.",
+    "loadFailed": "Impossible de charger vos équipes CRM.",
+    "noCrm": "Choisissez un CRM pour une équipe avant d’ajouter des clients.",
+    "configure": "Configurer le CRM",
+    "askAdmin": "Demandez au propriétaire ou à un administrateur de l’équipe de configurer le CRM."
+  },
+  "records": {
+    "title": "Fiches CRM",
+    "empty": "Aucune fiche CRM. Ajoutez un client pour commencer.",
+    "loadFailed": "Impossible de charger les fiches CRM.",
+    "unavailable": "Fiches CRM indisponibles pour : {{teams}}.",
+    "chooseTeamToContinue": "Choisissez une équipe pour consulter les pages suivantes de ses fiches CRM."
   }
 }

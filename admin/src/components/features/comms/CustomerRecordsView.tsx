@@ -1,0 +1,51 @@
+import type { CommsContactListRow } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+
+import { useCustomerDirectory } from '../../../facades/comms-crm/hooks'
+import type { CommsTeam } from '../../../facades/comms/teams'
+import { Notice } from '../../primitives/Notice'
+import { EmptyState } from '../../shared/EmptyState'
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { QueryState } from '../../shared/QueryState'
+import { ContactsTable } from './contacts/ContactsTable'
+
+/** The same Contacts table, with live CRM rows rather than channel traffic. */
+export const CustomerRecordsView = ({ canConfigure, query, teamId, teams }: {
+  canConfigure: boolean
+  query: string
+  teamId: string
+  teams: Array<CommsTeam & { externalTeamId: string | null }>
+}) => {
+  const { t } = useTranslation('commsCrm')
+  const list = useCustomerDirectory(teamId, query)
+  const page = list.query.data?.data
+  const unavailable = page?.scopes.filter((scope) => scope.status !== 'ready') ?? []
+  const moreTeams = !teamId && page?.scopes.some((scope) => scope.nextCursor)
+  const rows: CommsContactListRow[] = list.items.map((record) => ({
+    kind: 'record', record,
+    seed: `${record.key.provider}:${record.key.teamId}:${record.key.recordId}`,
+  }))
+
+  return (
+    <QueryState errorLabel={t('records.loadFailed')} loadingLabel={t('loading')} query={list.query}>
+      {() => <div className="grid gap-3">
+        {unavailable.length > 0 ? <Notice tone="warning">
+          {t('records.unavailable', { teams: unavailable.map((scope) =>
+            teams.find((team) => team.id === scope.teamId)?.name ?? t('create.team')).join(', ') })}
+        </Notice> : null}
+        {moreTeams ? <Notice tone="info">{t('records.chooseTeamToContinue')}</Notice> : null}
+        <ContactsTable empty={(
+          <EmptyState action={teams.length === 0 && canConfigure ? (
+            <Link className="admin-button admin-button-secondary" to="/comms/crm-settings">{t('create.configure')}</Link>
+          ) : undefined}
+          >{t(query.trim() ? 'contacts.noMatch' : teams.length === 0 ? 'create.noCrm' : 'records.empty')}</EmptyState>
+        )} loading={false} rows={rows} teams={teams.map((team) => ({
+          id: team.externalTeamId ?? team.id, name: team.name,
+        }))}
+        />
+        {teamId ? <PaginationFooter {...list} hideWhenSinglePage /> : null}
+      </div>}
+    </QueryState>
+  )
+}

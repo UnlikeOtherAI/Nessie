@@ -278,5 +278,28 @@
     "mergedFrom": "Geöffnet über einen Kontakt, der mit diesem zusammengeführt wurde",
     "standing": "Nur wer {{endpoint}} verwaltet, kann Kontakte zusammenführen",
     "standingAny": "Nur wer die Kanäle dieses Kontakts verwaltet, kann Kontakte zusammenführen"
+  },
+  "create": {
+    "title": "Kunden hinzufügen",
+    "team": "Team",
+    "chooseTeam": "Team auswählen",
+    "name": "Name",
+    "email": "E-Mail (optional)",
+    "submit": "Kunden hinzufügen",
+    "pending": "Wird hinzugefügt…",
+    "cancel": "Abbrechen",
+    "required": "Wählen Sie ein Team und geben Sie einen Namen ein.",
+    "failed": "Der Kunde konnte nicht hinzugefügt werden. Prüfen Sie das CRM vor einem weiteren Versuch.",
+    "loadFailed": "Ihre CRM-Teams konnten nicht geladen werden.",
+    "noCrm": "Wählen Sie ein CRM für ein Team, bevor Sie Kunden hinzufügen.",
+    "configure": "CRM einrichten",
+    "askAdmin": "Bitten Sie einen Teaminhaber oder Administrator, das CRM einzurichten."
+  },
+  "records": {
+    "title": "CRM-Einträge",
+    "empty": "Noch keine CRM-Einträge. Fügen Sie einen Kunden hinzu.",
+    "loadFailed": "CRM-Einträge konnten nicht geladen werden.",
+    "unavailable": "CRM-Einträge sind nicht verfügbar für: {{teams}}.",
+    "chooseTeamToContinue": "Wählen Sie ein Team, um weitere Seiten seiner CRM-Einträge anzuzeigen."
   }
 }
