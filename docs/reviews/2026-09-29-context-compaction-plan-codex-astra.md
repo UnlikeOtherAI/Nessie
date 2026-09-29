@@ -223,3 +223,57 @@ Aligned intentions: `Run.activeToolIds`, terminal persistence, structural call-r
 3. **Prove Jev retention quality before whole-message pruning.** Touch `fast-compaction.md`, `delivery.md` and `overview.md`: no whole-item drops from incomplete previews, exact two-question byte packing, one limiter/deadline, coherent fallback guarantees and an independent message-compaction quality gate. Replace the subsecond promise with measured bounds.
 4. **Unify budget arithmetic and provider acceptance.** Touch `target-layout.md` and `delivery.md`: separate total/input/output room, define capped targets, handle oversized schemas/pins, calibrate normalized usage, and make cache targets conditional on a specified supported warm-cache workload, including image behavior.
 5. **Reconcile the three plans' integration contract.** Touch `target-layout.md`, `fast-compaction.md`, `delivery.md`, `../2026-09-29-tool-preloading.md` and `../2026-09-29-jev-checks-and-skills/02-jev-helper.md`: agree sticky scope/generation/restore precedence, atomic shrink ownership, `jevLane`, `concurrency`, paired IDs, probabilities, `choices`, failure semantics and dependency order; verify the installed deep.agent pin.
+
+## Disposition
+
+The three plans this review and its sibling read were consolidated into
+`docs/plans/2026-09-29-prepared-runs/` (chapters named below) and
+`deep.agent/docs/context-caching.md`. Every finding was checked against the
+code before it was acted on. Counts: 54 fixed, 2 adopted, 2 rejected,
+2 deferred.
+
+### Citation check
+
+- C1 "under a second" — **fixed**: `compaction.md` → "Latency and cost" gives the measured shape (≈ 1.2 s p50 at 300 items, linear growth, in the background); no sub-second promise anywhere.
+- C2 "every call after the first hits the cache" — **fixed**: `current-state.md` states eligibility, not hits; measurement is per lane and per gap.
+- C4 premise citations — verified; "compaction is rare" — **fixed** by removal (no frequency claim).
+- C5 deleted messages, ticket-work filter — **fixed**: `conversation-checkpoint.md` → "The key" applies `ticketWorkConversationWhere` to candidates, count, fill and validity; deleted rows are skipped at render.
+- C8 cache transport — **fixed**: Ledger verified to pass bodies through and record provider usage (`provider-usage.ts:58`, `:103-104`) and to expose `/v1/messages`; `prompt-layout.md` adds the `anthropic-messages` lane through it and a key on the codex lane; cache accounting is measured on the ledger rows, per lane.
+- C11 "no other redaction path" — **fixed**: `current-state.md` cites the redaction path (`agent-card-secret-placement.ts:401-410`, sets `editedAt`); the read-then-write race is closed by the source-revision CAS (`conversation-checkpoint.md` → "When it is written").
+- C15 caps — verified; packing — **fixed**: the helper packs against the exported serializer (`decisions.md`).
+- C17 seam and pin — verified; the ownership split is `overview.md` → "Ownership".
+
+### Design flaws
+
+- C6 immutable conversation vs 0.5 target — **fixed**: `compaction.md` → "Two boundaries" states what the in-run compactor may change and the over-target case. Fill counting only rows after the cut — **fixed**: `prompt-layout.md` → "Fill is measured". "Only grows" vs `release` — **fixed**: preloads cannot be released; the model's own release is the stated exception (`prompt-layout.md` → "The tool set").
+- C7 target when the cap binds — **fixed** (`min` formulas); `maxInputTokens` meaning — **fixed** (stated); the `U/4` floor — **fixed** (`ContextPlanError`, no manufactured room); calibration keyed by model, same quantities — **fixed**.
+- C9 snapshot protocol — **fixed**: `source_revision` read before the rows, CAS on publish, monotone `generation` for update and delete; NULL-safe uniqueness — **fixed** (`conversation_key`); `(created_at, id)` cursor — **fixed** throughout.
+- C10 silent 200-row loss — **fixed**: a token-bounded raw window with the count in the state block (`conversation-checkpoint.md` → "Without a valid row"); same-cut ABA — **fixed** (`generation`); the delayed job writing `Run.activeToolIds` — **fixed**: no job writes to a run row; the shrink runs at the seed point when the generation moved.
+- C11 mutations outside the fingerprint — **fixed** by `Message.updated_at @updatedAt` (content, metadata, root, delete, redaction) plus live rendering of names and attachments (a cache miss, not staleness) and live authority (below); the plan states agent renames change bytes.
+- C12 empty basis not a permanent proof — **fixed**, the counterexample verified (`impliedByDestination` includes live bound agents, `disclosure-reply-basis.ts:198`): the row stores the pre-subtraction union and admission re-subtracts the live destination; filtering happens before Jev sees anything; `covered_sources` kept beside `covered_basis`.
+- C13 head-only evidence — **fixed**: Jev drops only what it saw whole or what keeps a fetchable reference (`compaction.md` → "The decision interface"). The open-ended `needed` question — **rejected** as a change: it stays, bounded by the 0.9 bar on a confident no, the whole-item rule and the shadow gate, which is the loss metric the review asks for. Inconsistent ladder — **fixed**: one ladder, a hard postcondition, no above-target rung.
+- C14 keep vs retention — **fixed**: stated honestly; person turns survive the note stage as excerpts; the emergency trim pins only the newest.
+- C15 request count, latency, cost — **fixed**: recomputed at ≈ 18 items per request, one limiter, one deadline; `excerpt` counts code points.
+- C20 output reserve double count — **fixed**: three budgets (`prompt-layout.md`).
+- C22 ticket-work predicate — **fixed**; repeated checkpoints — **fixed** (`compaction.md` step 2: the previous note is the next one's input; kept items re-judged); the pin through emergency trim — **fixed** (the trim pins and stops safely when the pin cannot fit).
+
+### Risks
+
+- C3 the request through every path — **fixed**: a test walks pruning, the note, resume and overflow.
+- C8 lanes — **fixed**: per lane, per gap, cold rows beside; local lanes measured separately.
+- C12 durability and fresh authority — **fixed**: the job re-resolves live authority; a lost CAS is a wasted call with its own attribution.
+- C14 per-chunk timeout — **fixed** (one deadline); counterfactual reported separately — **fixed**; the 400-entry cap — **fixed** (`verdicts` by id, uncapped, no content).
+- C16 Jev fitness — **deferred** to the shadow stage, which is that experiment: 200 compactions per boundary, with a stated exit (`tools-only`) if message-level pruning fails.
+- C18 background accounting — **fixed** (a durable ledger write through the job's attribution); library drift — **fixed** (one copy).
+- C19 rollout evidence — **fixed**: separate gates per boundary, token-sized histories, the release-blocking test list, lane-scoped flags read by the job, flags removed on evidence.
+- C22 image admission — **fixed**: an in-order contract, re-applied only at a boundary.
+
+### Consistency (section 5)
+
+1. terminology and watermark — **fixed**; 2. sticky identity — **fixed** (the conversation key); 3. precedence and half budget — **fixed** (restore whole, seeds in the half); 4. shrink ownership — **fixed** (deep.agent's `shrinkToolSet`, called at the seed point); 5. lane shape — **fixed** (`JevLane`, the job builds one); 6. concurrency — **fixed** (6, one limiter); 7. packing ownership — **fixed** (the helper); 8. both probabilities — **fixed**; 9. oversize and partial failure — **fixed** (per-item `unavailable` kept, whole-pass only with no answer); 10. names — **fixed** (one set); 11. the sibling cost example — **fixed** (removed).
+
+### Answers to the open questions
+
+1. cap — **fixed** as a configurable 200k. 2. canary — **fixed** (baseline per lane on a real provider before N3). 3. human messages — **fixed** as answered. 4. per agent — adopted. 5. in-run findings not carried — **rejected**: the product decision is to carry tool work, implemented under the same lineage rule as messages with stated bounds (`conversation-checkpoint.md` → "Carried tool work"). 6. evidence-gated shadow — adopted.
+
+Deferred beyond C16: the `RunCheckpoint` admission staleness the same counterexample exposes is noted in `conversation-checkpoint.md` and not changed by this plan.

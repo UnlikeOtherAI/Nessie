@@ -209,3 +209,25 @@ Ordered by severity: C15 (byte-cap miscount with silent degradation), C11 (finge
 3. **Reconcile the cap with the target formula.** State explicitly that when `NESSIE_CONTEXT_ACCUMULATION_CAP` binds, trigger = cap and target = cap/2 — the worked table already assumes it and the symbol table contradicts it. Touches `target-layout.md` (The usable window).
 4. **Align the cross-plan symbols before N1/N3.** Settle `maxInFlight` (A) vs `concurrency` default 4 (B), give `shrinkStickyToolSet` one owner (C's plan never defines it), and schedule the edit to C's "A's stepped window boundary" references so C's PR 2 ships the shrink un-wired until N3. Touches `fast-compaction.md` (Needs), `delivery.md` (N3), `docs/plans/2026-09-29-tool-preloading.md:469,684`.
 5. **Tell the truth about latency.** Replace "under a second" with the plan's own p50 ≤ 1.5 s, note linear growth with conversation length, segment cache-read measurement by inter-run gap (TTL), and decide how legacy conversations get their first checkpoint without blocking a user's answer. Touches `overview.md`, `conversation-checkpoint.md` (When it is written), `delivery.md` (Measurement).
+
+## Disposition
+
+The plans were consolidated into `docs/plans/2026-09-29-prepared-runs/`
+and `deep.agent/docs/context-caching.md`. Every finding was checked against
+the code before it was acted on. Counts: 29 fixed, 5 adopted, 2 rejected,
+0 deferred.
+
+- C4 `run-decisions.ts:61-62` miscitation — **fixed** (`:57-73`).
+- C5 deleted rows persisting under accumulation — **fixed**: skipped at render; `Message.updated_at` moves on the delete.
+- C6 "opened at most at 0.5" — **fixed**: `compaction.md` → "Two boundaries" states the over-target case.
+- C8 codex sends no key — **fixed** (`prompt_cache_key` added); Claude via Ledger — **fixed** (the `anthropic-messages` lane through Ledger's `/v1/messages`, verified to pass bodies through); TTL — **fixed** (measurement per inter-run gap, `delivery.md`).
+- C11 GAP 1 metadata — **fixed** (`updated_at @updatedAt`). GAP 2 "lineage frozen at birth" — **rejected** as an invariant: two edit paths add basis rows after birth (`agent-messages.ts:187-207`, `agent-message.ts:391-442`), and the sibling review's counterexample needs no lineage change at all — the destination's bindings move. The row stores the pre-subtraction union and re-subtracts the live destination at admission (`conversation-checkpoint.md` → "Validity"). Agent rename — **fixed** (stated as a byte change, one miss).
+- C7 cap vs target — **fixed** (`min` formulas); the reserve as a layout margin — **fixed** (stated); discovered `maxInputTokens` — **fixed**, with the note that Ledger-routed Kimi skips discovery (`kimi.ts:70`).
+- C15 chunk bytes over the cap and silent degradation — **fixed**: the helper packs against the exported serializer (≈ 18 items per request), a size refusal after packing throws, `unavailable.too_large` is counted in the event; "under a second" — **fixed**.
+- C16 no decision for degeneracy — **fixed**: the shadow gate has an exit (`tools-only`); the two boundaries are gated separately.
+- C17 file caps — **fixed**: new modules (`conversation-checkpoint.ts`, `run-preparation.ts`, `context-pruning.ts`), Nessie's trim and window deleted; Nessie nouns stay out of deep.agent's signatures.
+- C19 run-start latency on legacy conversations — **fixed**: compaction runs only in the background; a run without a valid row opens on a token-bounded raw window with the count in the state block. No plan for shadow failure — **fixed**.
+- C12 the precondition — **fixed** differently: not an invariant to pin but a live check at every admission.
+- C20 mismatch 1 `shrinkStickyToolSet` — **fixed** (deep.agent `shrinkToolSet`, one owner); 2 the hook name — **fixed** (the conversation boundary; the shrink runs at the seed point after a new generation); 3 `maxInFlight` vs `concurrency` — **fixed** (`concurrency`, default 6, one limiter); 4 the helper shape — **fixed** (`JevLane` as specified in `decisions.md`); `too_large` mapped to keep-verbatim — **fixed**; the packing constants — **fixed** (exported, used once).
+- Risks: silent fallback — **fixed**; TTL — **fixed**; the lineage invariant — **fixed** by the live check; legacy latency — **fixed**; shadow failure — **fixed**.
+- Answers: 1 keep 200k — adopted; 2 empirical — adopted; 3 excerpt only — adopted; 4 per agent — adopted; 5 do not carry tool findings — **rejected**: the product decision is to carry tool work with its source stamps, judged first, under the same lineage rule as messages and with stated storage bounds (`conversation-checkpoint.md` → "Carried tool work"); 6 shadow — adopted, ended by a measured count rather than a week.
