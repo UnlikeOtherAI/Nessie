@@ -12,7 +12,7 @@ const LABEL_PALETTE_IDS = [
 
 const swatchStyle = (color: string) => ({ '--label': color }) as CSSProperties
 
-type LabelColorPickerProps = {
+type ColorSwatchPickerProps = {
   disabled?: boolean
   /** Whose colour this is — "Colour of Bug" — for assistive tech. */
   label: string
@@ -22,12 +22,13 @@ type LabelColorPickerProps = {
 }
 
 /**
- * A label's colour: a swatch button opening the twelve palette swatches and a
+ * A board vocabulary colour — a label's or a ticket type's: a swatch button
+ * opening the twelve palette swatches (`LABEL_PALETTE`, the one palette) and a
  * hex box for anything else. The hex is checked by `LabelColorSchema`, the
  * same rule the API applies, so nothing the route would refuse is ever sent.
  * Colours are data painted through `--label`; no class carries one.
  */
-export const LabelColorPicker = ({ disabled = false, label, onChange, value }: LabelColorPickerProps) => {
+export const ColorSwatchPicker = ({ disabled = false, label, onChange, value }: ColorSwatchPickerProps) => {
   const { t } = useTranslation('common')
   const anchorRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)

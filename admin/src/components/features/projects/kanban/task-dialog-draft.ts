@@ -11,6 +11,8 @@ export type TaskDraft = {
   fieldValues: Record<string, unknown>
   /** The ticket's labels, replace-set on save. */
   labelIds: string[]
+  /** What the ticket is on its home board; null is "No type". */
+  typeId: string | null
   /** Create mode: images uploaded into the description before the ticket exists. */
   pendingAttachmentIds: string[]
   priority: TaskPriority
