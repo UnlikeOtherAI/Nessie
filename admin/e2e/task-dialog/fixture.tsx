@@ -172,6 +172,7 @@ const task: TaskRecord = {
   ownerName: null,
   ownerUserId: null,
   parentTaskId: null,
+  type: null,
   priority: 'high',
   projectId: PROJECT,
   purpose: 'Large carts render slowly at checkout.',

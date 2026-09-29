@@ -23,6 +23,7 @@ type TaskFixture = {
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  typeId: string | null
   runId: string | null
   status: TaskStatus
   priority: TaskPriority
@@ -62,6 +63,7 @@ const makeTask = (overrides: Partial<TaskFixture> = {}): TaskFixture => ({
   storyPoints: null,
   agentId: null,
   parentTaskId: null,
+  typeId: null,
   runId: null,
   status: 'inbox',
   priority: 'medium',
@@ -87,6 +89,7 @@ const hydrateTask = (task: TaskFixture) => ({
   assigneeAgent: null,
   owner: null,
   labels: [],
+  type: null,
   _count: { comments: 0 },
 })
 
