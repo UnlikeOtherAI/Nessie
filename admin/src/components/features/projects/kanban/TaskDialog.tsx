@@ -242,8 +242,9 @@ export const TaskDialog = ({
           ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
         }
         // Created first, then announced: an optional call short-circuits its
-        // arguments, so `onCreated?.(await …)` never created anything for a
-        // caller with no `onCreated` — the board's New task and Add ticket.
+        // arguments, so awaiting the create inside `onCreated?.(…)` never
+        // created anything for a caller with no `onCreated` — the board's New
+        // task and Add ticket.
         const created = await createTask.mutateAsync(create)
         onCreated?.(created)
       }
