@@ -257,10 +257,14 @@ checks are met by the card, the strip and this sentence.
   while the column existed under it.
 - **The window is decided once per opening.** Recomputing it on every refetch
   would let a new conversation push the fifteenth out from under the reader.
+  *Superseded as built:* the window follows the list until the first Load more
+  press, then is held; a new conversation only adds to the count.
 - **Load more fetches fifteen and reveals ten.** The step is what the reader
   asked for; the page size is the network's and stays one entry in the cache
   under one key, so `useAgentDmEntry` and `useAgentDmHasConversations` share
-  it.
+  it. *Superseded as built:* the DM entry reads one page under a key of its
+  own (`agentKeys.latestConversation`); the has-conversations read still
+  shares the tree's key.
 - **Classic keeps List.** The preference has two values, but the Finder has
   three views; List is a classic browser view, so a reader who prefers it
   keeps it under Classic through the cookie that already remembered it.
@@ -330,6 +334,9 @@ What differs from the plan above, and what was added to prove it.
     `loaded`), so a page that never arrived is asked for again at ten more,
     not fifteen.
   - The real-stack suite's empty-DM case runs as Classic, whose rule it judges.
+  - A group DM of people and one agent keeps its column or section in Tree
+    (`conversationListStyle`): the menu lists it among the groups, with no
+    agent row to hold a tree, and the page's home had pointed at one.
 - **Proof.** Unit: `sidebar-tree-window.test.ts`, `finder-default-view.test.ts`,
   the Tree and Classic rules in `agent-conversations-column.test.ts` and
   `channels-menu-model.test.ts`, and the API's `preferences-merge.test.ts`.

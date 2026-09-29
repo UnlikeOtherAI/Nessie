@@ -6,6 +6,7 @@ import { dmConversationsPageSize } from '../src/components/features/agents/conve
 import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window'
 import {
   CHANNEL_TABS,
+  conversationListStyle,
   isConversationsColumnShown,
   isConversationsTabAvailable,
 } from '../src/components/features/channels/channel-tabs'
@@ -82,6 +83,22 @@ test('Tree draws neither: the Channels menu lists the conversations, at any widt
     assert.equal(isConversationsColumnShown({ ...dm, columnFits }), false, `column, fits ${String(columnFits)}`)
     assert.equal(isConversationsTabAvailable({ ...dm, columnFits }), false, `tab, fits ${String(columnFits)}`)
   }
+})
+
+test('a group DM keeps its list in the page in either style: its menu row has no tree', () => {
+  for (const navigationStyle of ['classic', 'tree'] as const) {
+    assert.equal(conversationListStyle({ groupDm: true, navigationStyle }), 'classic', navigationStyle)
+  }
+  assert.equal(conversationListStyle({ groupDm: false, navigationStyle: 'tree' }), 'tree')
+  assert.equal(conversationListStyle({ groupDm: false, navigationStyle: 'classic' }), 'classic')
+  // What the page then draws for a group DM that holds a conversation, on a Tree reader's screen.
+  const groupDm = {
+    agentDm: true,
+    hasConversations: true,
+    navigationStyle: conversationListStyle({ groupDm: true, navigationStyle: 'tree' }),
+  } as const
+  assert.equal(isConversationsColumnShown({ ...groupDm, columnFits: true }), true)
+  assert.equal(isConversationsTabAvailable({ ...groupDm, columnFits: false }), true)
 })
 
 test('the DM’s "does it hold a conversation" read is the page the reader’s list reads', () => {

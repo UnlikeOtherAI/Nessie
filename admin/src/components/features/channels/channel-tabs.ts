@@ -142,6 +142,17 @@ export const isConversationsTabAvailable = (input: ConversationsListInput): bool
   && input.columnFits === false
   && input.hasConversations === true
 
+/**
+ * The style that decides where a DM's conversations are listed. A group DM
+ * (people with one agent) is left out of the agent DMs, so its menu row has no
+ * tree to hold them: it keeps its column or section in either style, the way a
+ * product assistant keeps its tree in Classic.
+ */
+export const conversationListStyle = (input: {
+  groupDm: boolean
+  navigationStyle: NavigationStyle
+}): NavigationStyle => (input.groupDm ? 'classic' : input.navigationStyle)
+
 /** The column, where the page has room for it: the tab's counterpart. */
 export const isConversationsColumnShown = (input: ConversationsListInput): boolean =>
   input.navigationStyle === 'classic'

@@ -3,7 +3,7 @@ import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
 import type { NavigationStyle } from '../../lib/navigation-style'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAgentDmHasConversations } from './useAgentDmHasConversations'
-import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
+import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
 
 // Which section of a conversation is showing, in one place.
 //
@@ -87,16 +87,21 @@ export const useChannelTab = ({
     personalAssistantAgent,
   })
   const agentDm = activeChannel?.type === 'dm' && conversationAgent !== null
+  // A group DM has no menu row that could carry a tree, so it lists its own.
+  const listStyle = conversationListStyle({
+    groupDm: activeChannel?.isGroupDm === true,
+    navigationStyle,
+  })
   const hasConversations = useAgentDmHasConversations({
     agentId: agentDm ? conversationAgent.id : null,
     channelId: agentDm ? activeChannel.id : null,
-    navigationStyle,
+    navigationStyle: listStyle,
   })
   const conversationsList = {
     agentDm,
     columnFits: conversationsColumnFits,
     hasConversations,
-    navigationStyle,
+    navigationStyle: listStyle,
   }
   const conversationsTabAvailable = isConversationsTabAvailable(conversationsList)
   // Where the list is a tab it is the first one, and the one the DM's home
@@ -173,7 +178,7 @@ export const useChannelTab = ({
     agentsTabAvailable,
     conversationAgent,
     conversationsColumnShown: isConversationsColumnShown(conversationsList),
-    conversationsInSidebar: navigationStyle === 'tree' && agentDm && hasConversations === true,
+    conversationsInSidebar: listStyle === 'tree' && agentDm && hasConversations === true,
     conversationsTabAvailable,
     triggersTabAvailable,
     setActiveTab,

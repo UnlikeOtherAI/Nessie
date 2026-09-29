@@ -160,7 +160,10 @@ conversations itself, as described below. Never both: the same list twice is
 the duplicate surface Rule zero refuses. The one row that keeps its tree in
 Classic is a product assistant's (`treeInClassic`): a room cannot place it, so
 its DM page resolves no agent and draws neither the column nor the home, and
-the tree is the only doorway to its conversations and to a new one. Either way the list is **the DM's own conversations
+the tree is the only doorway to its conversations and to a new one. The
+converse is a group DM of people and one agent (`conversationListStyle`): the
+menu lists it among the groups, with no agent row that could carry a tree, so
+its page keeps its column or section in Tree too. Either way the list is **the DM's own conversations
 and nothing else**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
 `listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
 works in — the second arm of the list rule, a `#random` it posts jokes to or a
