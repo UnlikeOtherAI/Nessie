@@ -11,6 +11,8 @@ const userId = '00000000-0000-4000-8000-000000000002'
 const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
   bypass: false,
   projectIds: new Set(),
+  teamIds: new Set<string>(),
+  channelIds: new Set<string>(),
   visibleAgentIds: new Set(),
   userId,
   ...overrides,

@@ -99,6 +99,8 @@ const contextFor = (s: Seed, overrides: Partial<McpToolContext> = {}): McpToolCo
     buildViewer: async () => ({
       bypass: true,
       userId: s.userId,
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set<string>(),
     }) as never,
     filterReadablePages: async (_viewer, pages) => [...pages],
@@ -322,6 +324,8 @@ runDatabaseTest('a spreadsheet the credential cannot reach answers the same as o
         buildViewer: async () => ({
           bypass: true,
           userId: s.userId,
+          teamIds: new Set<string>(),
+          channelIds: new Set<string>(),
           visibleAgentIds: new Set<string>(),
         }) as never,
         // The version half of the rule says no.
@@ -423,6 +427,8 @@ runDatabaseTest('a credential reaches a shared spreadsheet exactly as far as the
           uoaMembershipVerified: false,
           userId: grantee.id,
           projectIds: new Set<string>(),
+          teamIds: new Set<string>(),
+          channelIds: new Set<string>(),
           visibleAgentIds: new Set<string>(),
         }) as never,
         filterReadablePages: async (_viewer, pages) => [...pages],

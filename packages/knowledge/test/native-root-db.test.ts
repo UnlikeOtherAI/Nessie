@@ -30,6 +30,8 @@ const memberViewer = (userId: string, projectIds: string[]): SpaceViewer => ({
   uoaMembershipVerified: false,
   userId,
   projectIds: new Set(projectIds),
+  teamIds: new Set<string>(),
+  channelIds: new Set<string>(),
   visibleAgentIds: new Set(),
 })
 

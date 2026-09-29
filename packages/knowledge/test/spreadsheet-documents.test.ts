@@ -155,6 +155,8 @@ dbTest('a spreadsheet survives the Latest listing it used to break', async () =>
       uoaMembershipVerified: false,
       userId: seed.userId,
       projectIds: new Set<string>(),
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set<string>(),
     } as SpaceViewer
 

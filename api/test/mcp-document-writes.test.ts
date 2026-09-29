@@ -81,6 +81,8 @@ const contextFor = (
     buildViewer: async () => ({
       bypass: true,
       userId: s.userId,
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set<string>(),
     }) as never,
     filterReadablePages: async (_viewer, pages) => [...pages],
@@ -240,6 +242,8 @@ runDatabaseTest('a document in a space the viewer cannot write is refused', asyn
           memberSpaceIds: new Set<string>(),
           projectIds: new Set<string>(),
           userId: randomUUID(),
+          teamIds: new Set<string>(),
+          channelIds: new Set<string>(),
           visibleAgentIds: new Set<string>(),
         }) as never,
         filterReadablePages: async (_viewer, pages) => [...pages],

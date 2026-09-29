@@ -14,6 +14,8 @@ const viewer = (organizationRole: string | null) => ({
   projectIds: new Set<string>(),
   uoaMembershipVerified: false,
   userId: 'user-1',
+  teamIds: new Set<string>(),
+  channelIds: new Set<string>(),
   visibleAgentIds: new Set<string>(),
 })
 

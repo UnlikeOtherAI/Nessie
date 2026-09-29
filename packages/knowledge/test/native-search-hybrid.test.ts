@@ -235,6 +235,8 @@ test('searchNativePagesHybrid excludes restricted/other-agent-private chunks for
     bypass: false,
     userId: null,
     projectIds: new Set(),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
     agent: agentScopes(),
   }
@@ -263,6 +265,8 @@ test('searchNativePagesHybrid excludes agent-private chunks entirely for a user 
     bypass: false,
     userId: 'user-1',
     projectIds: new Set(),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
   }
 
@@ -295,6 +299,8 @@ test('searchNativePagesHybrid adds no chunk-privacy predicate for a bypass viewe
       bypass: true,
       userId: null,
       projectIds: new Set(),
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set(),
     },
   })

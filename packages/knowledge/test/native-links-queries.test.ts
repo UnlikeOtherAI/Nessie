@@ -13,6 +13,8 @@ const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
   bypass: false,
   projectIds: new Set(),
   userId,
+  teamIds: new Set<string>(),
+  channelIds: new Set<string>(),
   visibleAgentIds: new Set(),
   ...overrides,
 })
@@ -47,6 +49,8 @@ test('listBacklinks skips the space pre-filter for a bypass viewer', async () =>
       bypass: true,
       userId: null,
       projectIds: new Set(),
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set(),
     },
   })

@@ -289,6 +289,8 @@ test('user access semantics are unchanged: creator, org, project-membership, and
     bypass: false,
     userId,
     projectIds: new Set(),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
     ...overrides,
   })
@@ -321,10 +323,14 @@ test('human read and write access to an agent home follows visible agent ids', (
     bypass: false,
     userId,
     projectIds: new Set(),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set([agentId]),
   }
   const hidden: SpaceViewer = {
     ...visible,
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
   }
 
@@ -339,6 +345,8 @@ test('an agent home never falls through organization or project visibility', () 
     bypass: false,
     userId: 'user-1',
     projectIds: new Set([projectId]),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
   }
 
@@ -358,6 +366,8 @@ test('writeRestricted narrows an agent home to explicit human members', () => {
     bypass: false,
     userId,
     projectIds: new Set(),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set([agentId]),
   }
   const home = space({
@@ -376,6 +386,8 @@ test('bypass viewers keep full read/write access regardless of space facts', () 
     bypass: true,
     userId: null,
     projectIds: new Set(),
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
   }
   const s = space({ visibility: 'private', sensitivityTier: 'restricted' })

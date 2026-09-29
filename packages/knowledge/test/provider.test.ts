@@ -681,6 +681,8 @@ test('native listSpaces paginates backwards with the readable count and an execu
     bypass: true,
     projectIds: new Set<string>(),
     userId: 'user-1',
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set<string>(),
   }
   const result = await provider.listSpaces({
@@ -735,6 +737,8 @@ test('native listSpaces includes a caller\'s own personal space only when explic
       bypass: true,
       projectIds: new Set<string>(),
       userId: 'user-1',
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set<string>(),
     },
   })
@@ -763,6 +767,8 @@ test('native listSpaces keeps personal spaces discoverable to an agent viewer', 
       bypass: true,
       projectIds: new Set<string>(),
       userId: null,
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set<string>(),
     },
   })

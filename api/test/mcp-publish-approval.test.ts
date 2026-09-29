@@ -106,6 +106,8 @@ const contextFor = (prisma: PrismaClient, s: Seed): McpToolContext => ({
     buildViewer: async () => ({
       bypass: true,
       userId: s.userId,
+      teamIds: new Set<string>(),
+      channelIds: new Set<string>(),
       visibleAgentIds: new Set<string>(),
     }) as never,
     filterReadablePages: async (_viewer, pages) => [...pages],
@@ -288,6 +290,8 @@ runDatabaseTest('concurrent asks for one draft converge on a single approval', a
         buildViewer: async () => ({
           bypass: true,
           userId: s.userId,
+          teamIds: new Set<string>(),
+          channelIds: new Set<string>(),
           visibleAgentIds: new Set<string>(),
         }) as never,
         filterReadablePages: async (_viewer, pages) => [...pages],

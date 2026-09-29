@@ -54,6 +54,8 @@ dbTest('shared-space pagination excludes My Docs before counting and keyset sele
     bypass: true,
     projectIds: new Set(),
     userId: user.id,
+    teamIds: new Set<string>(),
+    channelIds: new Set<string>(),
     visibleAgentIds: new Set(),
   }
 
