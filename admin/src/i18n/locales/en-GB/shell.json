@@ -56,7 +56,8 @@
       "backClients": "Back to Clients",
       "backInbox": "Back to Inbox",
       "backContacts": "Back to Contacts",
-      "backCustomers": "Back to Customers"
+      "backCustomers": "Back to Customers",
+      "backBusinesses": "Back to Businesses"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"

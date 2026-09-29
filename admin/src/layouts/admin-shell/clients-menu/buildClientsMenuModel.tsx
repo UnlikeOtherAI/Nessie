@@ -217,6 +217,11 @@ export const buildClientsMenuModel = ({
       items: { items: underContacts, status: 'ready' },
     },
     {
+      id: 'businesses',
+      items: { items: [page('businesses', t.comms('navigation.businesses'), 'organisation',
+        '/comms/businesses', section === 'businesses')], status: 'ready' },
+    },
+    {
       id: 'settings',
       items: {
         items: [

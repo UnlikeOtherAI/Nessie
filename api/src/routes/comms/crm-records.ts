@@ -1,0 +1,113 @@
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import {
+  CrmScopeParamsSchema, CrmRecordParamsSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
+  CrmFieldWriteSchema, CrmFieldArchiveSchema, CrmContinuationSchema, CrmObjectSchema,
+  CrmRecordDetailSchema, CrmDirectorySchema, CrmMutationResultSchema, MAX_PAGE_LIMIT,
+} from '@nessie/schemas'
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
+import { z } from 'zod'
+import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { createCrmRecordService } from '../../services/comms/crm-records/service.js'
+import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
+import type { RouteDeps } from '../types.js'
+import { requireMailMutationRequest } from '../connected-mail.js'
+import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
+
+const ListParams = z.object({ kind: CrmRecordKindSchema }).strict()
+const ListQuery = z.object({ teamId: z.string().uuid().optional(), query: z.string().trim().min(1).max(200).optional(),
+  cursor: z.string().max(2048).optional(),
+    limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25) }).strict()
+const FieldParams = CrmScopeParamsSchema.extend({ fieldKey: z.string().min(1).max(200) })
+const BASE = '/api/comms/crm-records/:kind/:provider/:teamId'
+
+export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDeps,
+  service = createCrmRecordService({ prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing })) => {
+  const actorFor = (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || (mutation && (!deps.requireUserActor(actor, reply) || !requireMailMutationRequest(request,
+      reply, deps)))) {
+      return null
+    }
+    return actor
+  }
+  const answer = async (reply: FastifyReply, action: () => Promise<unknown>) => {
+    try { return createApiResponse(await action()) }
+    catch (error) {
+      if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code)
+      if (sendCustomerProviderError(reply, error)) return reply
+      if (error instanceof z.ZodError) return sendApiError(reply, 502, 'CRM_INVALID_RESPONSE', 'CRM_INVALID_RESPONSE')
+      throw error
+    }
+  }
+  app.get('/api/comms/crm-records/:kind', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = parseInput(ListParams, request.params, reply, 'params')
+    const query = parseInput(ListQuery, request.query, reply, 'query')
+    if (!actor || !params || !query) return reply
+    return answer(reply, async () => CrmDirectorySchema.parse(await service.list(actor, params.kind, query)))
+  })
+  app.get(`${BASE}/schema`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    return answer(reply, async () => CrmObjectSchema.parse(await service.schema(actor, params)))
+  })
+  app.get(`${BASE}/records/:recordId`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    return answer(reply, async () => CrmRecordDetailSchema.parse(await service.get(actor, params, params.recordId)))
+  })
+  app.post(`${BASE}/records`, async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
+    const body = parseInput(CrmRecordWriteSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
+      { ...body, operation: 'create' })))
+  })
+  app.patch(`${BASE}/records/:recordId`, async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
+    const body = parseInput(CrmRecordWriteSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
+      { ...body, operation: 'update', recordId: params.recordId })))
+  })
+  app.post(`${BASE}/fields`, async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
+    const body = parseInput(CrmFieldWriteSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
+      { ...body, operation: 'define' })))
+  })
+  app.put(`${BASE}/fields/:fieldKey`, async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(FieldParams, request.params, reply, 'params')
+    const body = parseInput(CrmFieldWriteSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    if (body.field.key !== params.fieldKey) return sendApiError(reply, 400, 'CRM_FIELD_IMMUTABLE',
+      'CRM_FIELD_IMMUTABLE')
+    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
+      { ...body, operation: 'edit' })))
+  })
+  app.post(`${BASE}/fields/:fieldKey/archive`, async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(FieldParams, request.params, reply, 'params')
+    const body = parseInput(CrmFieldArchiveSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
+      { ...body, operation: 'archive', fieldKey: params.fieldKey })))
+  })
+  app.post(`${BASE}/continue`, async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
+    const body = parseInput(CrmContinuationSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    return answer(reply, async () => CrmMutationResultSchema.parse(await service.confirm(actor, params,
+      body.continuation)))
+  })
+}
