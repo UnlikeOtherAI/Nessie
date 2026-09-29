@@ -105,7 +105,11 @@ test('lists on the Ledger API key alone when no signer is configured', async () 
   assert.deepEqual(models.map((option) => option.model), ['deepseek-v4-flash'])
 })
 
-test('lists only token-authorized chat-completions models from Ledger', async () => {
+// A service model is listed when Ledger serves it on a shape a run can speak —
+// Chat Completions, or Anthropic Messages (Claude on Ledger's own Anthropic
+// service lists `messages` alone) — and carries those shapes. An embeddings
+// model and a Fusion alias are not agent models.
+test('lists token-authorized chat-completions and messages models from Ledger, with their shapes', async () => {
   let requestedUrl: string | undefined
   let authorization: string | null | undefined
   let nessieContext: string | null | undefined
@@ -169,10 +173,18 @@ test('lists only token-authorized chat-completions models from Ledger', async ()
   assert.equal(uoaDelegation, 'signed-uoa-delegation')
   assert.deepEqual(models, [
     {
+      displayName: 'claude-sonnet',
+      model: 'claude-sonnet',
+      provider: 'anthropic',
+      providerDisplayName: 'Anthropic',
+      requestShapes: ['anthropic-messages'],
+    },
+    {
       displayName: 'mistral-large',
       model: 'mistral-large',
       provider: 'mistral',
       providerDisplayName: 'Mistral',
+      requestShapes: ['chat-completions'],
     },
     {
       description: 'Fast chat model.',
@@ -180,6 +192,7 @@ test('lists only token-authorized chat-completions models from Ledger', async ()
       model: 'gpt-5-mini',
       provider: 'openai',
       providerDisplayName: 'OpenAI',
+      requestShapes: ['chat-completions'],
     },
   ])
 })

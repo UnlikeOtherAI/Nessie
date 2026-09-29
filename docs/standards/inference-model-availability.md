@@ -72,6 +72,47 @@ visible and one click from reversible on the page itself, which is better than
 carving out a second flag to mean almost the same thing. Check the page after
 upgrading a deployment that used the control-plane API directly.
 
+## Request shape — how runs reach a pair
+
+A Ledger pair is served on one or both of two wire shapes, which the listing's
+`endpoints` say: `chat/completions` (Ledger's `/v1/:serviceId/chat/completions`)
+and `messages` (its `/v1/:serviceId/messages`, the Anthropic Messages protocol,
+on which a request carries `cache_control` breakpoints and a Claude model
+reads its prefix back from the provider's cache). The catalogue reader lists a
+pair when it serves either and carries the shapes as `requestShapes`
+(`listLedgerAgentModels`); Ledger's own Anthropic service serves Claude as
+Messages alone, so before this rule Claude could not be listed at all.
+
+**One field, decided per pair, by the organisation.** `inference_models.request_shape`
+is the organisation's decision (`InferenceRequestShape`: `chat-completions`,
+`anthropic-messages`; null is none), written by
+`PATCH /api/inference/model-catalog/request-shape` and read by the worker in
+`resolveStageProviderConfig` whatever the row's lifecycle — like `enabled`, it
+is a Models-page decision, not a routing override, and it changes which
+protocol a run speaks to the same Ledger service, never where a run is
+dispatched. The effective shape (`resolveModelRequestShape`) is the decision
+when Ledger serves it, else Chat Completions where Ledger serves that — every
+pair there was — and otherwise **none**: a Messages-only pair nobody has
+decided is listed on the page with the choice to make and is offered to no
+agent until it is made (`isModelPairSelectableAtScope`, and
+`AGENT_MODEL_REQUEST_SHAPE_UNSET` from the write-time validator, so a client
+posting the pair directly is refused too). A decision Ledger does not serve
+is refused (`DEPLOYMENT_MODEL_REQUEST_SHAPE_NOT_SERVED`) rather than sending
+every run of the pair to a route Ledger would refuse. Writing the shape for a
+pair with no row creates the row `enabled: true`, because a pair with no row
+was available and choosing its wire is not a disable.
+
+**Where it is decided and where it is read.** The organisation's catalogue
+row shows the control under the model's name — a select over the shapes
+Ledger serves, with "Choose how to reach it…" and a warning line while a
+Messages-only pair is undecided; a pair served on Chat Completions alone shows
+nothing, because there is nothing to decide. A team's catalogue shows the
+organisation's choice in words and no control: a team narrows availability,
+never the wire. The lanes themselves and what each sends are in
+[tech-and-run-budgets.md](tech-and-run-budgets.md) → "Lanes and cache
+markers"; the Messages lane also needs Ledger to publish `max_output_tokens`
+for the pair, which the run names when it is missing.
+
 ## Disabling is enforced in two places, and both are required
 
 1. **The picker.** `listAgentModelOptionsForUser`
@@ -254,6 +295,7 @@ carrying the provider's own words.
 | Screen | Element | Goes to |
 |---|---|---|
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
+| AI models, organisation scope → a pair Ledger serves as Anthropic Messages | "Reached as" select under the model's name; a warning line while a Messages-only pair is undecided | decides the pair's request shape; the team scope reads it |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
 | AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own |

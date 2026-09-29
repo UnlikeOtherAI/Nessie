@@ -20,8 +20,10 @@ import {
   useDeploymentModelCatalog,
   useSetDeploymentModelsEnabled,
   useSetDeploymentModelEnabled,
+  useSetDeploymentModelRequestShape,
   useTestDeploymentModel,
   type DeploymentModelRecord,
+  type ModelRequestShape,
 } from '../../../facades/inference-models/hooks'
 
 type TestOutcome = { latencyMs: number; message: string; ok: boolean }
@@ -110,6 +112,7 @@ export const ModelAvailabilitySettings = ({
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [bulkAction, setBulkAction] = useState<BulkAction | null>(null)
   const [pendingPair, setPendingPair] = useState<string | null>(null)
+  const [shapePendingPair, setShapePendingPair] = useState<string | null>(null)
   const [testingPair, setTestingPair] = useState<string | null>(null)
   const [testResults, setTestResults] = useState<Record<string, TestOutcome>>({})
   // The row whose agents are open. A dialog over the page, not an address: it
@@ -132,6 +135,7 @@ export const ModelAvailabilitySettings = ({
   const catalog = useDeploymentModelCatalog(true, filters, teamId)
   const setBulkEnabled = useSetDeploymentModelsEnabled(teamId)
   const setEnabled = useSetDeploymentModelEnabled(teamId)
+  const setRequestShape = useSetDeploymentModelRequestShape()
   const testModel = useTestDeploymentModel()
 
   const catalogError = catalog.query.isError
@@ -164,6 +168,20 @@ export const ModelAvailabilitySettings = ({
             formErrorMessage(error, t('models.changeFailed')),
           ),
         onSettled: () => setPendingPair(null),
+      },
+    )
+  }
+
+  const onRequestShapeChange = (model: DeploymentModelRecord, requestShape: ModelRequestShape) => {
+    setActionError(null)
+    setActionMessage(null)
+    setShapePendingPair(pairId(model))
+    setRequestShape.mutate(
+      { model: model.model, provider: model.provider, requestShape },
+      {
+        onError: (error) =>
+          setActionError(formErrorMessage(error, t('models.requestShapeFailed'))),
+        onSettled: () => setShapePendingPair(null),
       },
     )
   }
@@ -311,10 +329,13 @@ export const ModelAvailabilitySettings = ({
           }
           isLoading={catalog.query.isLoading}
           models={catalog.items}
+          // The wire shape is the organisation's decision; a team reads it.
+          {...(teamId ? {} : { onRequestShapeChange })}
           onShowAgents={setAgentsOf}
           onTest={onTest}
           onToggle={onToggle}
           pendingPair={pendingPair}
+          shapePendingPair={shapePendingPair}
           {...(testUnavailableReason ? { testUnavailableReason } : {})}
           testingPair={testingPair}
           testResults={testResults}

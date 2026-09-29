@@ -414,7 +414,9 @@
       "answeredIn": "Respondió en {{latency}} ms",
       "didNotAnswer": "No respondió",
       "agents_few": "{{count}} agentes",
-      "agents_many": "{{count}} agentes"
+      "agents_many": "{{count}} agentes",
+      "requestShape": "Se accede como",
+      "requestShapeLabel": "Cómo se accede a {{model}}"
     },
     "ownComputersChecking": "Comprobando quién puede configurar la IA en sus propios ordenadores…",
     "ownComputersUnavailable": "No se pudo comprobar quién puede configurar la IA en sus propios ordenadores. Inténtalo de nuevo dentro de un momento.",
@@ -450,7 +452,14 @@
     "bulkDisabled_few": "{{count}} modelos deshabilitados en todo el catálogo.",
     "bulkDisabled_many": "{{count}} modelos deshabilitados en todo el catálogo.",
     "matchingModels_few": "{{count}} modelos coincidentes",
-    "matchingModels_many": "{{count}} modelos coincidentes"
+    "matchingModels_many": "{{count}} modelos coincidentes",
+    "requestShapes": {
+      "chatCompletions": "Chat Completions",
+      "anthropicMessages": "Anthropic Messages (caché de prompts)"
+    },
+    "requestShapeChoose": "Elige cómo acceder…",
+    "requestShapeUnset": "No se ofrece a los agentes hasta elegir la forma de la petición.",
+    "requestShapeFailed": "No se pudo guardar la forma de la petición. No se cambió nada."
   },
   "localInference": {
     "policy": {

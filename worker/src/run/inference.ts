@@ -17,6 +17,7 @@ import type {
   RoutingMode,
 } from '@nessie/schemas'
 import {
+  isDeploymentProvider,
   resolveModelName,
   resolveRuntimeProvider,
   type StageSubscriptionBinding,
@@ -113,12 +114,9 @@ export const buildDirectRoute = (
   const providerKey =
     input.provider?.trim() || modelConfig.serviceId || modelConfig.provider
   const runtimeProvider = resolveRuntimeProvider(providerKey)
-  const model =
-    runtimeProvider
-    && runtimeProvider !== 'openai-compatible'
-    && runtimeProvider !== 'codex-subscription'
-      ? resolveModelName(runtimeProvider, input.model ?? modelConfig.modelName)
-      : input.model?.trim() || modelConfig.modelName
+  const model = isDeploymentProvider(runtimeProvider)
+    ? resolveModelName(runtimeProvider, input.model ?? modelConfig.modelName)
+    : input.model?.trim() || modelConfig.modelName
 
   if (!model) {
     throw new Error(`Direct route ${providerKey} is missing a model`)

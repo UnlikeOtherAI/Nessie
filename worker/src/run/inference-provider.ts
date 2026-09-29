@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig, ModelProvider } from '@nessie/config'
 import { isLedgerEndpoint } from '@nessie/runtime'
+import { InferenceRequestShapeSchema, type InferenceRequestShape } from '@nessie/schemas'
 import {
   resolveSubscriptionCredential,
   type SubscriptionSecretStore,
@@ -16,11 +17,14 @@ const DEFAULT_MODEL_BY_PROVIDER: Record<ModelProvider, string> = {
 /**
  * Providers this worker can actually dispatch to. Wider than the deployment
  * `ModelProvider` union: `openai-compatible` carries Ledger's arbitrary service
- * ids, and `codex-subscription` exists only on a personal-subscription lane.
+ * ids, `anthropic-messages` is the Messages protocol on any Ledger service a
+ * pair's request shape puts there, and `codex-subscription` exists only on a
+ * personal-subscription lane.
  */
 export type RunnableProvider =
   | ModelProvider
   | 'openai-compatible'
+  | 'anthropic-messages'
   | 'codex-subscription'
 
 export type ResolvedProviderConfig = {
@@ -29,6 +33,13 @@ export type ResolvedProviderConfig = {
   connectorKind?: 'compiled' | 'openai-compatible'
   model: string
   providerKey: string
+  /**
+   * The organisation's request-shape decision for this pair
+   * (`inference_models.request_shape`, set on Admin › AI models). Read
+   * whatever the row's lifecycle — like `enabled`, it is a Models-page
+   * decision, not a routing override. Absent when no decision was made.
+   */
+  requestShape?: InferenceRequestShape
   /**
    * Set when this call spends a person's own subscription instead of the
    * organization's Ledger credits. Carried through dispatch so the ledger event
@@ -71,6 +82,9 @@ export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | 
   if (normalized === 'codex-subscription') {
     return 'codex-subscription'
   }
+  if (normalized === 'anthropic-messages') {
+    return 'anthropic-messages'
+  }
   return null
 }
 
@@ -78,16 +92,43 @@ export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | 
  * Narrow to the providers the DEPLOYMENT can be configured with — the ones that
  * have a default model and a legacy environment key.
  *
- * `openai-compatible` is excluded because Ledger supplies its model id, and
- * `codex-subscription` because it only ever exists on a personal-subscription
- * lane, which returns above with its own credential and model.
+ * `openai-compatible` and `anthropic-messages` are excluded because Ledger
+ * supplies their model id, and `codex-subscription` because it only ever
+ * exists on a personal-subscription lane, which returns above with its own
+ * credential and model.
  */
-const isDeploymentProvider = (
+export const isDeploymentProvider = (
   provider: RunnableProvider | null,
 ): provider is ModelProvider =>
   provider !== null
   && provider !== 'openai-compatible'
+  && provider !== 'anthropic-messages'
   && provider !== 'codex-subscription'
+
+/**
+ * The organisation's request-shape decision for a pair, by Ledger service id
+ * and model. One indexed read; a pair nobody decided answers nothing, and a
+ * value the schema does not know (a future shape on an older worker) reads as
+ * none rather than as a lane this build cannot speak.
+ */
+const loadRequestShapeDecision = async (
+  prisma: PrismaClient,
+  input: { model: string; organizationId: string; providerKey: string },
+): Promise<InferenceRequestShape | undefined> => {
+  const rows = await prisma.$queryRaw<Array<{ requestShape: string | null }>>(
+    Prisma.sql`
+      SELECT m.request_shape::text AS "requestShape"
+      FROM inference_models m
+      JOIN inference_providers p ON p.id = m.provider_id
+      WHERE p.organization_id = ${input.organizationId}::uuid
+        AND p.provider_key = ${input.providerKey}
+        AND m.model = ${input.model}
+      LIMIT 1
+    `,
+  )
+  const parsed = InferenceRequestShapeSchema.safeParse(rows[0]?.requestShape)
+  return parsed.success ? parsed.data : undefined
+}
 
 export const resolveModelName = (
   provider: ModelProvider,
@@ -268,6 +309,15 @@ export const resolveStageProviderConfig = async (
     throw new Error(`Missing API key for provider ${input.providerKey}`)
   }
 
+  const model = isDeploymentProvider(runtimeProvider)
+    ? resolveModelName(runtimeProvider, input.requestedModel)
+    : input.requestedModel
+  const requestShape = await loadRequestShapeDecision(prisma, {
+    model,
+    organizationId: input.organizationId,
+    providerKey: input.providerKey,
+  })
+
   return {
     apiKey,
     // A deployment-wide base URL is the routing chokepoint (production points
@@ -275,9 +325,8 @@ export const resolveStageProviderConfig = async (
     // so an agent selection cannot bypass metering or signed attribution.
     baseUrl,
     connectorKind,
-    model: isDeploymentProvider(runtimeProvider)
-      ? resolveModelName(runtimeProvider, input.requestedModel)
-      : input.requestedModel,
+    model,
     providerKey: input.providerKey,
+    ...(requestShape ? { requestShape } : {}),
   }
 }

@@ -1,10 +1,18 @@
 import type { ModelConfig } from '@nessie/config'
-import type { AuthorizedActionContext, PaginationDirection, PaginationMeta } from '@nessie/schemas'
-import type { AgentModelOption } from '@nessie/schemas'
+import type {
+  AgentModelOption,
+  AuthorizedActionContext,
+  InferenceRequestShape,
+  PaginationDirection,
+  PaginationMeta,
+} from '@nessie/schemas'
 import {
   listLedgerAgentModels,
+  loadModelRequestShapeDecisions,
   MODEL_PAIR_SEPARATOR,
   modelPairKey,
+  resolveModelRequestShape,
+  type ModelRequestShapeDecisions,
 } from '@nessie/team-admin'
 
 import type {
@@ -123,7 +131,7 @@ const loadAgentPinCounts = async (
   return counts
 }
 
-/** Every local decision for this organisation, keyed by pair. */
+/** Every local availability decision for this organisation, keyed by pair. */
 const loadLocalDecisions = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -137,17 +145,47 @@ const loadLocalDecisions = async (
   )
 }
 
+/**
+ * One Ledger pair as the page reads it: the catalogue's facts with the
+ * organisation's decisions folded in. Shared with the team catalogue, whose
+ * rows differ only in whose availability decision `enabled` is.
+ */
+export const toDeploymentModelRecord = (
+  option: AgentModelOption,
+  facts: {
+    agentCount: number
+    enabled: boolean
+    hasLocalDecision: boolean
+    requestShapes: ModelRequestShapeDecisions
+  },
+): DeploymentModelRecord => ({
+  agentCount: facts.agentCount,
+  ...(option.description ? { description: option.description } : {}),
+  displayName: option.displayName,
+  enabled: facts.enabled,
+  hasLocalDecision: facts.hasLocalDecision,
+  model: option.model,
+  provider: option.provider,
+  providerDisplayName: option.providerDisplayName,
+  requestShape: resolveModelRequestShape(
+    option.requestShapes,
+    facts.requestShapes.get(modelPairKey(option.provider, option.model)),
+  ),
+  requestShapes: [...(option.requestShapes ?? ['chat-completions'])],
+})
+
 export const listDeploymentModelCatalog = async (
   prisma: PrismaClient,
   input: DeploymentModelCatalogInput,
 ): Promise<DeploymentModelCatalogPage> => {
-  const [catalogue, decisions, pins] = await Promise.all([
+  const [catalogue, decisions, requestShapes, pins] = await Promise.all([
     listLedgerAgentModels({
       config: input.config,
       ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
     }),
     loadLocalDecisions(prisma, input.organizationId),
+    loadModelRequestShapeDecisions(prisma, input.organizationId),
     loadAgentPinCounts(prisma, input.organizationId),
   ])
 
@@ -166,16 +204,12 @@ export const listDeploymentModelCatalog = async (
   const data = slice.map((option) => {
     const key = modelPairKey(option.provider, option.model)
     const decision = decisions.get(key)
-    return {
+    return toDeploymentModelRecord(option, {
       agentCount: pins.get(key) ?? 0,
-      ...(option.description ? { description: option.description } : {}),
-      displayName: option.displayName,
       enabled: decision ?? true,
       hasLocalDecision: decision !== undefined,
-      model: option.model,
-      provider: option.provider,
-      providerDisplayName: option.providerDisplayName,
-    }
+      requestShapes,
+    })
   })
 
   const first = slice.at(0)
@@ -195,6 +229,7 @@ export const listDeploymentModelCatalog = async (
 
 export const DEPLOYMENT_MODEL_ERROR_CODES = {
   NOT_IN_CATALOGUE: 'DEPLOYMENT_MODEL_NOT_IN_CATALOGUE',
+  REQUEST_SHAPE_NOT_SERVED: 'DEPLOYMENT_MODEL_REQUEST_SHAPE_NOT_SERVED',
 } as const
 
 export class DeploymentModelError extends Error {
@@ -369,17 +404,88 @@ export const setDeploymentModelEnabled = async (
   const organizationId = actorContext.tenant.organizationId
   await writeDeploymentModelDecisions(prisma, actorContext, [option], input.enabled)
 
-  const pins = await loadAgentPinCounts(prisma, organizationId)
-  return {
+  const [pins, requestShapes] = await Promise.all([
+    loadAgentPinCounts(prisma, organizationId),
+    loadModelRequestShapeDecisions(prisma, organizationId),
+  ])
+  return toDeploymentModelRecord(option, {
     agentCount: pins.get(modelPairKey(option.provider, option.model)) ?? 0,
-    ...(option.description ? { description: option.description } : {}),
-    displayName: option.displayName,
     enabled: input.enabled,
     hasLocalDecision: true,
-    model: option.model,
-    provider: option.provider,
-    providerDisplayName: option.providerDisplayName,
+    requestShapes,
+  })
+}
+
+const REQUEST_SHAPE_COLUMN = {
+  'anthropic-messages': 'anthropic_messages',
+  'chat-completions': 'chat_completions',
+} as const
+
+/**
+ * Decide how runs reach one pair. Refused when Ledger does not serve the pair
+ * on that shape: a decision the wire cannot honour would send every run of
+ * the pair to a route Ledger refuses.
+ *
+ * The row is the same container the availability decision lives on. A pair
+ * with no row yet is available — that is the Ledger default — so the row
+ * created here says so rather than switching the pair off as a side effect.
+ */
+export const setDeploymentModelRequestShape = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  input: DeploymentModelCatalogSource & {
+    model: string
+    provider: string
+    requestShape: InferenceRequestShape
+  },
+): Promise<DeploymentModelRecord> => {
+  const option = await findCatalogueOption(input)
+  if (!(option.requestShapes ?? ['chat-completions']).includes(input.requestShape)) {
+    throw new DeploymentModelError(
+      DEPLOYMENT_MODEL_ERROR_CODES.REQUEST_SHAPE_NOT_SERVED,
+      'Ledger does not serve that model on that request shape.',
+    )
   }
+  const organizationId = actorContext.tenant.organizationId
+  const now = new Date()
+  await prisma.$transaction(async (transaction) => {
+    const tx = transaction as unknown as PrismaClient
+    const provider = await upsertProviderContainer(tx, actorContext, option)
+    await tx.inferenceModel.upsert({
+      create: {
+        capabilitySnapshot: asJsonValue(catalogueSnapshot(option, now.toISOString())),
+        createdByActorId: actorContext.actor.actorId,
+        discoveredAt: now,
+        displayName: option.displayName,
+        enabled: true,
+        lifecycleStatus: 'draft',
+        model: option.model,
+        organizationId,
+        providerId: provider.id,
+        requestShape: REQUEST_SHAPE_COLUMN[input.requestShape],
+        source: 'static',
+        updatedByActorId: actorContext.actor.actorId,
+      },
+      update: {
+        requestShape: REQUEST_SHAPE_COLUMN[input.requestShape],
+        updatedByActorId: actorContext.actor.actorId,
+      },
+      where: { providerId_model: { model: option.model, providerId: provider.id } },
+    })
+  }, { maxWait: 5_000, timeout: 60_000 })
+
+  const [pins, decisions, requestShapes] = await Promise.all([
+    loadAgentPinCounts(prisma, organizationId),
+    loadLocalDecisions(prisma, organizationId),
+    loadModelRequestShapeDecisions(prisma, organizationId),
+  ])
+  const key = modelPairKey(option.provider, option.model)
+  return toDeploymentModelRecord(option, {
+    agentCount: pins.get(key) ?? 0,
+    enabled: decisions.get(key) ?? true,
+    hasLocalDecision: true,
+    requestShapes,
+  })
 }
 
 export const setDeploymentModelsEnabled = async (

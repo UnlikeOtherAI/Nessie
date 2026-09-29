@@ -8,8 +8,11 @@ import {
 } from '@nessie/model-subscriptions'
 import {
   isModelPairDisabled,
+  isModelPairServed,
   loadDisabledModelPairs,
   loadDisabledTeamModelPairs,
+  loadModelRequestShapeDecisions,
+  type ModelPairOffer,
 } from './inference-model-availability.js'
 import {
   assertLedgerAgentModelSelection,
@@ -81,6 +84,7 @@ export const AGENT_MODEL_SELECTION_ERROR_CODES = {
   UNKNOWN_PROVIDER: 'AGENT_MODEL_SUBSCRIPTION_UNKNOWN_PROVIDER',
   DISABLED: 'AGENT_MODEL_DISABLED_FOR_ORGANIZATION',
   TEAM_DISABLED: 'AGENT_MODEL_DISABLED_FOR_TEAM',
+  REQUEST_SHAPE_UNSET: 'AGENT_MODEL_REQUEST_SHAPE_UNSET',
 } as const
 
 /**
@@ -94,6 +98,8 @@ const assertPairEnabled = async (
   prisma: PrismaClient,
   input: {
     model: string
+    /** The pair as Ledger lists it, when the catalogue was asked. */
+    offer: ModelPairOffer | null
     organizationId: string
     previousSelection: AgentModelSelectionInput['previousSelection']
     provider: string
@@ -111,6 +117,16 @@ const assertPairEnabled = async (
       AGENT_MODEL_SELECTION_ERROR_CODES.DISABLED,
       'That model is switched off for this organisation. '
         + 'An organisation owner can turn it back on under Admin › AI models.',
+    )
+  }
+  // A pair Ledger serves only as Anthropic Messages runs on nothing until the
+  // organisation chose that shape; the picker leaves it out for the same
+  // reason, and this is what makes that real at every write path.
+  if (input.offer && !isModelPairServed(await loadModelRequestShapeDecisions(prisma, input.organizationId), input.offer)) {
+    throw new AgentModelSelectionError(
+      AGENT_MODEL_SELECTION_ERROR_CODES.REQUEST_SHAPE_UNSET,
+      'That model needs its request shape chosen before agents can use it. '
+        + 'An organisation owner chooses it under Admin › AI models.',
     )
   }
   if (input.teamId) {
@@ -137,18 +153,19 @@ export const assertAgentModelSelection = async (
   const model = input.model?.trim() || null
 
   if (!looksLikeSubscriptionProviderColumn(provider)) {
-    if (provider !== null || model !== null) {
-      await assertLedgerAgentModelSelection({
+    const offer = provider !== null || model !== null
+      ? await assertLedgerAgentModelSelection({
         config: input.config,
         ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
         model: model ?? undefined,
         provider: provider ?? undefined,
         ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
       })
-    }
+      : null
     if (provider && model) {
       await assertPairEnabled(prisma, {
         model,
+        offer,
         organizationId: input.organizationId,
         previousSelection: input.previousSelection,
         provider,

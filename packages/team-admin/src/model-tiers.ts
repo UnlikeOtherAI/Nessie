@@ -26,7 +26,7 @@ import {
 
 import {
   isModelPairSelectableAtScope,
-  loadScopeDisabledModelPairs,
+  loadScopeModelPairDecisions,
   modelPairKey,
 } from './inference-model-availability.js'
 import {
@@ -124,12 +124,12 @@ export const listModelTierChoices = async (
       : {}),
     requestHeaders: await input.catalogue.requestHeaders(),
   })
-  const [catalogue, disabled] = await Promise.all([
+  const [catalogue, decisions] = await Promise.all([
     readCatalogue(),
-    loadScopeDisabledModelPairs(prisma, input.organizationId, input.teamId),
+    loadScopeModelPairDecisions(prisma, input.organizationId, input.teamId),
   ])
   return catalogue
-    .filter((option) => isModelPairSelectableAtScope(disabled, option.provider, option.model))
+    .filter((option) => isModelPairSelectableAtScope(decisions, option))
     .map((option) => ModelTierChoiceSchema.parse(option))
 }
 

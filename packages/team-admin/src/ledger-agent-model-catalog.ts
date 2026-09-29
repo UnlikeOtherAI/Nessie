@@ -1,6 +1,10 @@
 import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { type AgentModelOption, AgentModelOptionSchema } from '@nessie/schemas'
+import {
+  type AgentModelOption,
+  AgentModelOptionSchema,
+  type InferenceRequestShape,
+} from '@nessie/schemas'
 import {
   attributionFromActorContext,
   type LedgerIdentityService,
@@ -154,6 +158,17 @@ export const ledgerAgentModelCatalogRequestHeaders = async (input: {
   }
 }
 
+/**
+ * The wire shapes a listing entry's endpoints serve, Chat Completions first.
+ * `messages` is Ledger's `/v1/:serviceId/messages`, the Anthropic Messages
+ * protocol (Claude, and any service Ledger serves that way); its streaming
+ * twin `messages.stream` is the same shape with `stream: true`.
+ */
+const requestShapesOf = (endpoints: readonly string[]): InferenceRequestShape[] => [
+  ...(endpoints.includes('chat/completions') ? ['chat-completions' as const] : []),
+  ...(endpoints.includes('messages') ? ['anthropic-messages' as const] : []),
+]
+
 const toAgentModelOptions = (
   payload: z.infer<typeof LedgerModelListSchema>,
 ): AgentModelOption[] => {
@@ -163,12 +178,13 @@ const toAgentModelOptions = (
     const serviceId = trimmed(entry.service?.id)
     const serviceName = trimmed(entry.service?.name)
     const model = trimmed(entry.id)
+    const requestShapes = requestShapesOf(entry.endpoints ?? [])
     if (
       entry.kind !== 'service'
       || !serviceId
       || !serviceName
       || !model
-      || !entry.endpoints?.includes('chat/completions')
+      || requestShapes.length === 0
     ) {
       continue
     }
@@ -181,6 +197,7 @@ const toAgentModelOptions = (
       model,
       provider: serviceId,
       providerDisplayName: serviceName,
+      requestShapes,
     })
     options.set(optionKey(option), option)
   }
@@ -312,11 +329,11 @@ export const assertLedgerAgentModelSelection = async (input: {
   requestHeaders?:
     | Record<string, string>
     | (() => Promise<Record<string, string>>)
-}): Promise<void> => {
+}): Promise<AgentModelOption | null> => {
   const model = trimmed(input.model)
   const provider = trimmed(input.provider)
   if (!model && !provider) {
-    return
+    return null
   }
   if (!model || !provider) {
     throw new LedgerAgentModelCatalogError(
@@ -334,10 +351,12 @@ export const assertLedgerAgentModelSelection = async (input: {
     ledgerPublicUrl: input.ledgerPublicUrl,
     requestHeaders,
   })
-  if (!availableModels.some((option) => option.model === model && option.provider === provider)) {
+  const selected = availableModels.find((option) => option.model === model && option.provider === provider)
+  if (!selected) {
     throw new LedgerAgentModelCatalogError(
       LEDGER_AGENT_MODEL_CATALOG_ERROR_CODES.MODEL_NOT_AVAILABLE,
       'Select a model from the available Ledger models.',
     )
   }
+  return selected
 }

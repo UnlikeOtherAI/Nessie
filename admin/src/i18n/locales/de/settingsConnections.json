@@ -414,7 +414,9 @@
       "answeredIn": "Antwort nach {{latency}} ms",
       "didNotAnswer": "Keine Antwort",
       "agents_few": "{{count}} Agents",
-      "agents_many": "{{count}} Agents"
+      "agents_many": "{{count}} Agents",
+      "requestShape": "Angesprochen über",
+      "requestShapeLabel": "Wie {{model}} angesprochen wird"
     },
     "ownComputersChecking": "Es wird geprüft, wer KI auf eigenen Computern festlegen darf…",
     "ownComputersUnavailable": "Die Berechtigung für KI auf eigenen Computern konnte nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal.",
@@ -450,7 +452,14 @@
     "bulkDisabled_few": "{{count}} Modelle im gesamten Katalog deaktiviert.",
     "bulkDisabled_many": "{{count}} Modelle im gesamten Katalog deaktiviert.",
     "matchingModels_few": "{{count}} passende Modelle",
-    "matchingModels_many": "{{count}} passende Modelle"
+    "matchingModels_many": "{{count}} passende Modelle",
+    "requestShapes": {
+      "chatCompletions": "Chat Completions",
+      "anthropicMessages": "Anthropic Messages (Prompt-Caching)"
+    },
+    "requestShapeChoose": "Ansprache wählen…",
+    "requestShapeUnset": "Wird Agenten erst angeboten, wenn eine Anfrageform gewählt ist.",
+    "requestShapeFailed": "Die Anfrageform konnte nicht gespeichert werden. Es wurde nichts geändert."
   },
   "localInference": {
     "policy": {

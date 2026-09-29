@@ -54,13 +54,29 @@ test('moving an unavailable pair to another level is a change, and is refused', 
 })
 
 test('a pair is selectable only when neither the organisation nor the team switched it off', () => {
-  const disabled = {
+  const decisions = {
     organization: new Set([modelPairKey('anthropic', 'claude-opus')]),
+    requestShapes: new Map(),
     team: new Set([modelPairKey('ledger-openai', 'gpt-5-mini')]),
   }
-  assert.equal(isModelPairSelectableAtScope(disabled, 'anthropic', 'claude-opus'), false)
-  assert.equal(isModelPairSelectableAtScope(disabled, 'ledger-openai', 'gpt-5-mini'), false)
-  assert.equal(isModelPairSelectableAtScope(disabled, 'ledger-openai', 'gpt-5-nano'), true)
+  assert.equal(isModelPairSelectableAtScope(decisions, { model: 'claude-opus', provider: 'anthropic' }), false)
+  assert.equal(isModelPairSelectableAtScope(decisions, { model: 'gpt-5-mini', provider: 'ledger-openai' }), false)
+  assert.equal(isModelPairSelectableAtScope(decisions, { model: 'gpt-5-nano', provider: 'ledger-openai' }), true)
+})
+
+test('a pair Ledger serves only as Anthropic Messages is selectable once the organisation chose that shape', () => {
+  const claude = { model: 'claude-sonnet-5', provider: 'anthropic', requestShapes: ['anthropic-messages' as const] }
+  const undecided = { organization: new Set<string>(), requestShapes: new Map(), team: new Set<string>() }
+  assert.equal(isModelPairSelectableAtScope(undecided, claude), false, 'no shape chosen: offered to nobody')
+  const decided = {
+    ...undecided,
+    requestShapes: new Map([[modelPairKey('anthropic', 'claude-sonnet-5'), 'anthropic-messages' as const]]),
+  }
+  assert.equal(isModelPairSelectableAtScope(decided, claude), true)
+  // A pair served on both shapes needs no decision: Chat Completions is what
+  // every pair took before, and a decision for Messages moves it.
+  const both = { ...claude, requestShapes: ['chat-completions' as const, 'anthropic-messages' as const] }
+  assert.equal(isModelPairSelectableAtScope(undecided, both), true)
 })
 
 const settingRows = (rows: Array<{ locked?: boolean; scope: string; value: unknown }>) => ({

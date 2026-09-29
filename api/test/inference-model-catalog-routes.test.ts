@@ -25,6 +25,13 @@ const catalogueResponse = () => new Response(JSON.stringify({
       service: { id: 'anthropic', name: 'Anthropic' },
       endpoints: ['chat/completions'],
     },
+    // Ledger's own Anthropic service: Messages only, never Chat Completions.
+    {
+      id: 'claude-sonnet-5',
+      kind: 'service',
+      service: { id: 'anthropic', name: 'Anthropic' },
+      endpoints: ['messages', 'messages.stream'],
+    },
   ],
 }), {
   headers: { 'Content-Type': 'application/json' },
@@ -124,8 +131,42 @@ test('the live catalogue filters provider display names and partial model names 
       model: 'gpt-5-mini',
       provider: 'ledger-openai',
       providerDisplayName: 'OpenAI',
+      requestShape: 'chat-completions',
+      requestShapes: ['chat-completions'],
     }])
     assert.equal(body.meta.total, 1)
+  })
+})
+
+test('a pair Ledger serves only as Anthropic Messages is listed with no shape until the owner chooses one', async () => {
+  await withCatalogueRoute(async (app, prisma) => {
+    const listed = await app.inject({ method: 'GET', url: '/api/inference/model-catalog?model=sonnet' })
+    assert.equal(listed.statusCode, 200)
+    const [row] = (listed.json() as { data: Array<Record<string, unknown>> }).data
+    assert.equal(row?.requestShape, null)
+    assert.deepEqual(row?.requestShapes, ['anthropic-messages'])
+
+    const refused = await app.inject({
+      method: 'PATCH',
+      url: '/api/inference/model-catalog/request-shape',
+      payload: { model: 'claude-sonnet-5', provider: 'anthropic', requestShape: 'chat-completions' },
+    })
+    assert.equal(refused.statusCode, 400)
+    assert.equal((refused.json() as { error: { code: string } }).error.code, 'DEPLOYMENT_MODEL_REQUEST_SHAPE_NOT_SERVED')
+    assert.equal(prisma.modelUpserts.length, 0)
+
+    const chosen = await app.inject({
+      method: 'PATCH',
+      url: '/api/inference/model-catalog/request-shape',
+      payload: { model: 'claude-sonnet-5', provider: 'anthropic', requestShape: 'anthropic-messages' },
+    })
+    assert.equal(chosen.statusCode, 200)
+    assert.equal(prisma.modelUpserts.length, 1)
+    const upsert = prisma.modelUpserts[0] as { create: Record<string, unknown>; update: Record<string, unknown> }
+    assert.equal(upsert.create.requestShape, 'anthropic_messages')
+    assert.equal(upsert.create.enabled, true, 'a pair with no row yet stays available; the shape is not a disable')
+    assert.deepEqual(upsert.update, { requestShape: 'anthropic_messages', updatedByActorId: 'owner-1' })
+    assert.deepEqual(prisma.providerCreates.map((row) => row.providerKey), ['anthropic'])
   })
 })
 
@@ -166,8 +207,8 @@ test('the bulk availability route treats omitted filters as the complete live ca
     })
 
     assert.equal(response.statusCode, 200)
-    assert.deepEqual(response.json(), { data: { enabled: true, updatedCount: 3 } })
-    assert.equal(prisma.modelUpserts.length, 3)
+    assert.deepEqual(response.json(), { data: { enabled: true, updatedCount: 4 } })
+    assert.equal(prisma.modelUpserts.length, 4)
     assert.equal(prisma.providerCreates.length, 2)
   })
 })

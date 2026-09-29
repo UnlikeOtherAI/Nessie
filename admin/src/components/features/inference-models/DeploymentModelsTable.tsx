@@ -1,10 +1,11 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { DeploymentModelRecord } from '../../../facades/inference-models/hooks'
+import type { DeploymentModelRecord, ModelRequestShape } from '../../../facades/inference-models/hooks'
 import { Skeleton } from '../../primitives/Skeleton'
 import { Switch } from '../../primitives/Switch'
 import { ExpandableTable } from '../../shared/ExpandableTable'
+import { Select } from '../../shared/FormControls'
 import { modelUsageLabel } from './ModelAgentsDialog'
 
 /**
@@ -15,17 +16,29 @@ import { modelUsageLabel } from './ModelAgentsDialog'
  * make, because switching off a pair three agents are pinned to is a different
  * act from switching off one nobody uses. Test is the second decision — "does
  * this actually answer?" — and its result renders in the row that produced it.
+ *
+ * A pair Ledger also serves as Anthropic Messages carries a third decision
+ * under its name: which wire shape runs speak to it. It appears only where
+ * there is something to decide — a pair served on Chat Completions alone says
+ * nothing — and only the organisation decides it.
  */
 
 export type DeploymentModelsTableProps = {
   emptyMessage: string
   isLoading: boolean
   models: DeploymentModelRecord[]
+  /**
+   * Present at the organisation scope, where the wire shape is decided; a
+   * team reads the organisation's choice.
+   */
+  onRequestShapeChange?: (model: DeploymentModelRecord, requestShape: ModelRequestShape) => void
   /** Opens the agents behind a row's count: every count is a doorway to them. */
   onShowAgents: (model: DeploymentModelRecord) => void
   onTest: (model: DeploymentModelRecord) => void
   onToggle: (model: DeploymentModelRecord, enabled: boolean) => void
   pendingPair: string | null
+  /** The pair whose request shape is being written. */
+  shapePendingPair?: string | null
   /** The last test result, keyed `provider/model`, rendered in its own row. */
   testResults: Record<string, { latencyMs: number; message: string; ok: boolean }>
   /** Present when Test is not this viewer's: the button stays, disabled, saying who can. */
@@ -56,6 +69,60 @@ const headerClass = [
 
 const COLUMN_COUNT = 5
 
+const REQUEST_SHAPE_KEYS: Record<ModelRequestShape, string> = {
+  'anthropic-messages': 'models.requestShapes.anthropicMessages',
+  'chat-completions': 'models.requestShapes.chatCompletions',
+}
+
+/**
+ * How runs reach the pair, under its name. A select where the organisation
+ * decides, the chosen shape in words where a team reads it; a pair with no
+ * shape yet says it is offered to nobody until one is chosen.
+ */
+const RequestShape = ({
+  model,
+  onChange,
+  pending,
+}: {
+  model: DeploymentModelRecord
+  onChange?: ((requestShape: ModelRequestShape) => void) | undefined
+  pending: boolean
+}) => {
+  const { t } = useTranslation('settingsConnections')
+  if (!model.requestShapes.includes('anthropic-messages')) return null
+  const unset = model.requestShape === null
+  return (
+    <div className="mt-1.5 grid gap-1">
+      {onChange ? (
+        <Select
+          aria-label={t('models.table.requestShapeLabel', { model: model.displayName })}
+          className="max-w-xs"
+          disabled={pending}
+          onChange={(event) => {
+            if (event.target.value) onChange(event.target.value as ModelRequestShape)
+          }}
+          size="compact"
+          value={model.requestShape ?? ''}
+        >
+          {unset ? <option value="">{t('models.requestShapeChoose')}</option> : null}
+          {model.requestShapes.map((shape) => (
+            <option key={shape} value={shape}>{t(REQUEST_SHAPE_KEYS[shape])}</option>
+          ))}
+        </Select>
+      ) : (
+        <div className="text-xs text-[color:var(--tx2)]">
+          {t('models.table.requestShape')}
+          {': '}
+          {unset ? t('models.requestShapeChoose') : t(REQUEST_SHAPE_KEYS[model.requestShape ?? 'chat-completions'])}
+        </div>
+      )}
+      {unset ? (
+        <p className="text-xs text-[color:var(--warning-text)]">{t('models.requestShapeUnset')}</p>
+      ) : null}
+    </div>
+  )
+}
+
 const getHeader = (t: (key: string) => string) => (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
@@ -72,10 +139,12 @@ export const DeploymentModelsTable = ({
   emptyMessage,
   isLoading,
   models,
+  onRequestShapeChange,
   onShowAgents,
   onTest,
   onToggle,
   pendingPair,
+  shapePendingPair = null,
   testResults,
   testUnavailableReason,
   testingPair,
@@ -134,6 +203,11 @@ export const DeploymentModelsTable = ({
                 <div className="truncate font-mono text-xs text-[color:var(--tx3)]">
                   {model.model}
                 </div>
+                <RequestShape
+                  model={model}
+                  onChange={onRequestShapeChange ? (shape) => onRequestShapeChange(model, shape) : undefined}
+                  pending={shapePendingPair === id}
+                />
               </td>
               <td className="hidden w-48 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
                 {model.providerDisplayName}

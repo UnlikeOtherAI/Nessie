@@ -256,12 +256,15 @@ export const executeStage = async (
     const requestHeaders =
       await input.requestHeadersForProvider?.(providerConfig)
 
+    // The pair's request shape decides the lane before anything else: a pair
+    // the organisation put on Anthropic Messages speaks that protocol to
+    // Ledger's `/v1/:serviceId/messages` whatever its service id. Otherwise a
+    // compiled adapter, and for Ledger's other arbitrary service ids — every
+    // one of them served on `chat/completions` — the generic OpenAI-compatible
+    // connector.
     const runtimeProvider =
-      resolveRuntimeProvider(providerConfig.providerKey)
-      // Ledger's token-scoped model catalog supplies arbitrary service ids.
-      // Every option we expose to agent configuration is constrained to Ledger
-      // `chat/completions`, so its generic OpenAI-compatible connector is the
-      // correct transport for services without a compiled adapter.
+      (providerConfig.requestShape === 'anthropic-messages' ? 'anthropic-messages' : null)
+      ?? resolveRuntimeProvider(providerConfig.providerKey)
       ?? (
         providerConfig.connectorKind === 'openai-compatible'
         || isLedgerEndpoint(providerConfig.baseUrl)
@@ -271,6 +274,9 @@ export const executeStage = async (
     if (!runtimeProvider) {
       throw new Error(`Provider ${providerConfig.providerKey} is not runnable`)
     }
+    // The Messages protocol requires `max_tokens`; through Ledger that is the
+    // catalogue's advertised ceiling, never a Nessie verbosity policy.
+    const messagesShape = runtimeProvider === 'kimi' || runtimeProvider === 'anthropic-messages'
 
     const serviceConfig: ModelProviderConfig = {
       apiKey: providerConfig.apiKey,
@@ -295,7 +301,7 @@ export const executeStage = async (
     const capabilities = await service.getCapabilities(providerConfig.model)
     let ledgerOutputTokens: number | undefined
     const ledgerBaseUrl = providerConfig.baseUrl
-    if (runtimeProvider === 'kimi' && ledgerBaseUrl && isLedgerEndpoint(ledgerBaseUrl) && providerConfig.model) {
+    if (messagesShape && ledgerBaseUrl && isLedgerEndpoint(ledgerBaseUrl) && providerConfig.model) {
       ledgerOutputTokens = await findLedgerModelOutputTokenCap({
         config: { apiKey: providerConfig.apiKey, baseUrl: ledgerBaseUrl },
         ledgerPublicUrl: new URL(ledgerBaseUrl).origin,
@@ -306,13 +312,17 @@ export const executeStage = async (
     }
     const maxOutputTokens = resolveStageOutputTokens({
       capabilityMaxOutputTokens: ledgerOutputTokens ?? capabilities.effectiveSnapshot.maxOutputTokens,
-      // Kimi's Anthropic-compatible Messages protocol requires max_tokens.
-      // This is its advertised provider ceiling, never a verbosity policy.
-      requiresProviderOutputLimit: runtimeProvider === 'kimi',
+      requiresProviderOutputLimit: messagesShape,
       requestedMaxOutputTokens: input.maxOutputTokensOverride,
     })
-    if (runtimeProvider === 'kimi' && maxOutputTokens === undefined) {
-      throw new Error('Kimi model metadata is temporarily unavailable')
+    if (messagesShape && maxOutputTokens === undefined) {
+      // Kept in the words `error-classification.ts` reads as transient. Through
+      // Ledger the cause is a catalogue entry without `max_output_tokens`, which
+      // the message names so the fix (publish it on the Ledger model) is plain.
+      throw new Error(
+        `${providerConfig.providerKey} model metadata is temporarily unavailable: `
+        + `no max_output_tokens is published for ${providerConfig.model}, and the Messages protocol requires one`,
+      )
     }
     const providerMessages = input.prepareMessages
       ? await input.prepareMessages(messages, { supportsVision: capabilities.effectiveSnapshot.supportsVision })

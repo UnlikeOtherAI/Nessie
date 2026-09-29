@@ -414,7 +414,9 @@
       "answeredIn": "Réponse en {{latency}} ms",
       "didNotAnswer": "Aucune réponse",
       "agents_few": "{{count}} agents",
-      "agents_many": "{{count}} agents"
+      "agents_many": "{{count}} agents",
+      "requestShape": "Appelé via",
+      "requestShapeLabel": "Comment {{model}} est appelé"
     },
     "ownComputersChecking": "Vérification des personnes autorisées à configurer l’IA sur leur propre ordinateur…",
     "ownComputersUnavailable": "Impossible de vérifier qui peut configurer l’IA sur son propre ordinateur. Réessayez dans un instant.",
@@ -450,7 +452,14 @@
     "bulkDisabled_few": "{{count}} modèles désactivés dans tout le catalogue.",
     "bulkDisabled_many": "{{count}} modèles désactivés dans tout le catalogue.",
     "matchingModels_few": "{{count}} modèles correspondants",
-    "matchingModels_many": "{{count}} modèles correspondants"
+    "matchingModels_many": "{{count}} modèles correspondants",
+    "requestShapes": {
+      "chatCompletions": "Chat Completions",
+      "anthropicMessages": "Anthropic Messages (cache de prompt)"
+    },
+    "requestShapeChoose": "Choisir le mode d’appel…",
+    "requestShapeUnset": "Proposé aux agents seulement une fois le format de requête choisi.",
+    "requestShapeFailed": "Impossible d’enregistrer le format de requête. Rien n’a été modifié."
   },
   "localInference": {
     "policy": {

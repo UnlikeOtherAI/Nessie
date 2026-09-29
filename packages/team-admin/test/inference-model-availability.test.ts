@@ -5,11 +5,14 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   isModelPairDisabled,
+  isModelPairServed,
   loadDisabledModelPairs,
   loadDisabledTeamModelPairs,
+  loadModelRequestShapeDecisions,
   loadTeamModelAvailabilityDecisions,
   MODEL_PAIR_SEPARATOR,
   modelPairKey,
+  resolveModelRequestShape,
 } from '../src/inference-model-availability.js'
 
 /**
@@ -59,6 +62,52 @@ test('only an explicitly disabled row is loaded; everything else is available', 
     { enabled: false, organizationId: 'org-1' },
     'the query is scoped to this organisation and to disabled rows only',
   )
+})
+
+test('request-shape decisions are read as an exception list too, in the wire spelling', async () => {
+  const seen: unknown[] = []
+  const prisma = {
+    inferenceModel: {
+      findMany: async (args: unknown) => {
+        seen.push(args)
+        return [
+          { model: 'claude-sonnet-5', provider: { providerKey: 'anthropic' }, requestShape: 'anthropic_messages' },
+          { model: 'gpt-5-mini', provider: { providerKey: 'openai' }, requestShape: 'chat_completions' },
+        ]
+      },
+    },
+  } as unknown as PrismaClient
+
+  const decisions = await loadModelRequestShapeDecisions(prisma, 'org-1')
+
+  assert.deepEqual([...decisions], [
+    [modelPairKey('anthropic', 'claude-sonnet-5'), 'anthropic-messages'],
+    [modelPairKey('openai', 'gpt-5-mini'), 'chat-completions'],
+  ])
+  assert.deepEqual(
+    (seen[0] as { where: unknown }).where,
+    { organizationId: 'org-1', requestShape: { not: null } },
+    'only rows with a decision are read, for this organisation',
+  )
+})
+
+test('the shape a pair runs on is the decision, else Chat Completions where Ledger serves it, else none', () => {
+  // Every pair there was: Chat Completions, decided or not.
+  assert.equal(resolveModelRequestShape(undefined, undefined), 'chat-completions')
+  assert.equal(resolveModelRequestShape(['chat-completions'], undefined), 'chat-completions')
+  // Served both ways: Chat Completions until the organisation moves it.
+  assert.equal(resolveModelRequestShape(['chat-completions', 'anthropic-messages'], undefined), 'chat-completions')
+  assert.equal(resolveModelRequestShape(['chat-completions', 'anthropic-messages'], 'anthropic-messages'), 'anthropic-messages')
+  // Messages only (Claude on Ledger's anthropic service): nothing until chosen.
+  assert.equal(resolveModelRequestShape(['anthropic-messages'], undefined), null)
+  assert.equal(resolveModelRequestShape(['anthropic-messages'], 'anthropic-messages'), 'anthropic-messages')
+  // A decision Ledger no longer serves is not honoured over what it does serve.
+  assert.equal(resolveModelRequestShape(['chat-completions'], 'anthropic-messages'), 'chat-completions')
+  assert.equal(resolveModelRequestShape(['anthropic-messages'], 'chat-completions'), null)
+
+  const decided = new Map([[modelPairKey('anthropic', 'claude-sonnet-5'), 'anthropic-messages' as const]])
+  assert.equal(isModelPairServed(decided, { model: 'claude-sonnet-5', provider: 'anthropic', requestShapes: ['anthropic-messages'] }), true)
+  assert.equal(isModelPairServed(decided, { model: 'claude-haiku-4-5', provider: 'anthropic', requestShapes: ['anthropic-messages'] }), false)
 })
 
 test('a pair with no row at all is available — the list is exceptions, not an allow-list', () => {

@@ -414,7 +414,9 @@
       "answeredIn": "Answered in {{latency}} ms",
       "didNotAnswer": "Did not answer",
       "agents_few": "{{count}} agents",
-      "agents_many": "{{count}} agents"
+      "agents_many": "{{count}} agents",
+      "requestShape": "Reached as",
+      "requestShapeLabel": "How {{model}} is reached"
     },
     "ownComputersChecking": "Checking who may set AI on people’s own computers…",
     "ownComputersUnavailable": "We couldn’t check who may set AI on people’s own computers. Try again in a moment.",
@@ -450,7 +452,14 @@
     "bulkDisabled_few": "Disabled {{count}} models across the full catalogue.",
     "bulkDisabled_many": "Disabled {{count}} models across the full catalogue.",
     "matchingModels_few": "{{count}} matching models",
-    "matchingModels_many": "{{count}} matching models"
+    "matchingModels_many": "{{count}} matching models",
+    "requestShapes": {
+      "chatCompletions": "Chat Completions",
+      "anthropicMessages": "Anthropic Messages (prompt caching)"
+    },
+    "requestShapeChoose": "Choose how to reach it…",
+    "requestShapeUnset": "Not offered to agents until a request shape is chosen.",
+    "requestShapeFailed": "That request shape could not be saved. Nothing was changed."
   },
   "localInference": {
     "policy": {
