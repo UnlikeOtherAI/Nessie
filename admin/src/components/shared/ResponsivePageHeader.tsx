@@ -321,156 +321,160 @@ export const ResponsivePageHeader = ({
             </Popover>
           </div>
         ) : null}
-        <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap" ref={measurementRef}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+            <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap" ref={measurementRef}>
+              {actions.map((action) => (
+                <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
+                  {renderAction(action, true)}
+                </div>
+              ))}
+              <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      )
+    }
+  
+    return (
+      // One block: the fixed-height title row, then whatever the screen renders
+      // beneath it (subtitle, tab row). The border closes the whole block, so a
+      // subtitle is inside the header rather than a second bar under it.
+      <header
+        className="relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]"
+        ref={headerRef}
+      >
+        <div className="flex h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]">
+          <div className="flex min-w-0 flex-1 items-center gap-[var(--page-header-gap)]">
+            {leading || onBack ? (
+              <div className="flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
+                {leading}
+                {onBack ? (
+                  <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
+                ) : null}
+              </div>
+            ) : null}
+            <div className="flex min-w-0 flex-1 items-center gap-4">
+              <div className={teamLeading ? 'sr-only' : titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
+                {eyebrow ? (
+                  <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
+                    {eyebrow}
+                  </div>
+                ) : null}
+                {titleInput ? (
+                  <input
+                    aria-label={titleInput.ariaLabel}
+                    className="w-full border-none bg-transparent text-[15px] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+                    onChange={(event) => titleInput.onChange(event.target.value)}
+                    placeholder={titleInput.placeholder}
+                    value={titleInput.value}
+                  />
+                ) : titleTone === 'section' ? (
+                  <SectionLabel as="h2" className="truncate">
+                    {title}
+                  </SectionLabel>
+                ) : (
+                  <Heading className={teamLeading ? 'sr-only' : 'truncate text-[17px] font-bold text-[color:var(--tx)]'} id={titleId}>
+                    {title}
+                  </Heading>
+                )}
+              </div>
+              {titleAside ? <div className="hidden min-w-0 flex-1 md:block">{titleAside}</div> : null}
+            </div>
+          </div>
+  
+          {actions.length > 0 ? (
+            <div className="flex flex-shrink-0 items-center gap-2">
+              {visibleActions.map((action) => (
+                <div className="relative" key={action.id}>
+                  {renderAction(action)}
+                  {action.kind === 'menu' ? (
+                    <Popover
+                      anchorRef={anchorRefFor(action.id)}
+                      className={menuClassName(action)}
+                      id={`${menuIdPrefix}-${action.id}`}
+                      label={action.label}
+                      onClose={() => closeMenu()}
+                      onKeyDown={handleMenuKeys}
+                      open={openMenu === action.id}
+                      placement="bottom-end"
+                      role="menu"
+                    >
+                      <PageHeaderMenu action={action} onSelect={selectMenuItem} />
+                    </Popover>
+                  ) : null}
+                </div>
+              ))}
+              {overflowActions.length > 0 ? (
+                <div className="relative">
+                  <button
+                    aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
+                    aria-expanded={openMenu === MORE_ACTION_ID}
+                    aria-haspopup="menu"
+                    aria-label={t('header.moreActions')}
+                    className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
+                    onClick={() => toggleMenu(MORE_ACTION_ID)}
+                    ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
+                    title={t('header.moreActions')}
+                    type="button"
+                  >
+                    <Icon name="ellipsis" size="sm" />
+                  </button>
+                  <Popover
+                    anchorRef={anchorRefFor(MORE_ACTION_ID)}
+                    className={menuPanelClassName}
+                    id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
+                    label={t('header.moreActions')}
+                    onClose={() => closeMenu()}
+                    onKeyDown={handleMenuKeys}
+                    open={openMenu === MORE_ACTION_ID}
+                    placement="bottom-end"
+                    role="menu"
+                  >
+                    {overflowActions.map((action, index) => (
+                      <div key={action.id}>
+                        <PageHeaderMenu action={action} onSelect={selectMenuItem} />
+                        {index < overflowActions.length - 1 ? <div className="my-1 border-t border-[color:var(--sep)]" /> : null}
+                      </div>
+                    ))}
+                  </Popover>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+  
+        {titleAside ? (
+          <div className="min-w-0 px-[var(--page-gutter)] pb-2 md:hidden">{titleAside}</div>
+        ) : null}
+        {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
+  
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap"
+          ref={measurementRef}
+        >
+          {/* Mirrors the visible leading lane (leading + Back with the same
+              gap rhythm) so the reserve below is the measured intrinsic
+              width of what actually rendered — including the case where a
+              conditional doorway rendered nothing at all. */}
+          <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
+            {leading}
+            {onBack ? (
+              <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
+            ) : null}
+          </div>
           {actions.map((action) => (
             <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
               {renderAction(action, true)}
             </div>
           ))}
-          <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
-        </div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    // One block: the fixed-height title row, then whatever the screen renders
-    // beneath it (subtitle, tab row). The border closes the whole block, so a
-    // subtitle is inside the header rather than a second bar under it.
-    <header
-      className="relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]"
-      ref={headerRef}
-    >
-      <div className="flex h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]">
-        <div className="flex min-w-0 flex-1 items-center gap-[var(--page-header-gap)]">
-          {leading || onBack ? (
-            <div className="flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
-              {leading}
-              {onBack ? (
-                <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
-              ) : null}
-            </div>
-          ) : null}
-          <div className="flex min-w-0 flex-1 items-center gap-4">
-            <div className={teamLeading ? 'sr-only' : titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
-              {eyebrow ? (
-                <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
-                  {eyebrow}
-                </div>
-              ) : null}
-              {titleInput ? (
-                <input
-                  aria-label={titleInput.ariaLabel}
-                  className="w-full border-none bg-transparent text-[15px] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
-                  onChange={(event) => titleInput.onChange(event.target.value)}
-                  placeholder={titleInput.placeholder}
-                  value={titleInput.value}
-                />
-              ) : titleTone === 'section' ? (
-                <SectionLabel as="h2" className="truncate">
-                  {title}
-                </SectionLabel>
-              ) : (
-                <Heading className={teamLeading ? 'sr-only' : 'truncate text-[17px] font-bold text-[color:var(--tx)]'} id={titleId}>
-                  {title}
-                </Heading>
-              )}
-            </div>
-            {titleAside ? <div className="hidden min-w-0 flex-1 md:block">{titleAside}</div> : null}
+          <div ref={moreMeasureRef}>
+            <button className={actionClassName(moreAction, false)} type="button">
+              <Icon name="ellipsis" size="sm" />
+            </button>
           </div>
-        </div>
-
-        {actions.length > 0 ? (
-          <div className="flex flex-shrink-0 items-center gap-2">
-            {visibleActions.map((action) => (
-              <div className="relative" key={action.id}>
-                {renderAction(action)}
-                {action.kind === 'menu' ? (
-                  <Popover
-                    anchorRef={anchorRefFor(action.id)}
-                    className={menuClassName(action)}
-                    id={`${menuIdPrefix}-${action.id}`}
-                    label={action.label}
-                    onClose={() => closeMenu()}
-                    onKeyDown={handleMenuKeys}
-                    open={openMenu === action.id}
-                    placement="bottom-end"
-                    role="menu"
-                  >
-                    <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                  </Popover>
-                ) : null}
-              </div>
-            ))}
-            {overflowActions.length > 0 ? (
-              <div className="relative">
-                <button
-                  aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
-                  aria-expanded={openMenu === MORE_ACTION_ID}
-                  aria-haspopup="menu"
-                  aria-label={t('header.moreActions')}
-                  className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
-                  onClick={() => toggleMenu(MORE_ACTION_ID)}
-                  ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
-                  title={t('header.moreActions')}
-                  type="button"
-                >
-                  <Icon name="ellipsis" size="sm" />
-                </button>
-                <Popover
-                  anchorRef={anchorRefFor(MORE_ACTION_ID)}
-                  className={menuPanelClassName}
-                  id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
-                  label={t('header.moreActions')}
-                  onClose={() => closeMenu()}
-                  onKeyDown={handleMenuKeys}
-                  open={openMenu === MORE_ACTION_ID}
-                  placement="bottom-end"
-                  role="menu"
-                >
-                  {overflowActions.map((action, index) => (
-                    <div key={action.id}>
-                      <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                      {index < overflowActions.length - 1 ? <div className="my-1 border-t border-[color:var(--sep)]" /> : null}
-                    </div>
-                  ))}
-                </Popover>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-
-      {titleAside ? (
-        <div className="min-w-0 px-[var(--page-gutter)] pb-2 md:hidden">{titleAside}</div>
-      ) : null}
-      {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap"
-        ref={measurementRef}
-      >
-        {/* Mirrors the visible leading lane (leading + Back with the same
-            gap rhythm) so the reserve below is the measured intrinsic
-            width of what actually rendered — including the case where a
-            conditional doorway rendered nothing at all. */}
-        <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
-          {leading}
-          {onBack ? (
-            <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
-          ) : null}
-        </div>
-        {actions.map((action) => (
-          <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
-            {renderAction(action, true)}
-          </div>
-        ))}
-        <div ref={moreMeasureRef}>
-          <button className={actionClassName(moreAction, false)} type="button">
-            <Icon name="ellipsis" size="sm" />
-          </button>
         </div>
       </div>
     </header>
