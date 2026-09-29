@@ -101,17 +101,20 @@ test('resolveDeepCrmPerson: an identity for another UOA organisation or team is 
 const env = (): NodeJS.ProcessEnv =>
   signerEnv({ DEEPSIGNAL_MCP_APP_KEY: undefined, DEEPCRM_MCP_APP_KEY: appKey })
 
-const delegation = (jti: string): string => {
-  const payload = Buffer.from(JSON.stringify({ jti, tv: 7, iat: NOW_SECONDS, exp: NOW_SECONDS + 300 }))
+const delegation = (jti: string, tv = 7): string => {
+  const payload = Buffer.from(JSON.stringify({ jti, tv, iat: NOW_SECONDS, exp: NOW_SECONDS + 300 }))
     .toString('base64url')
   return `header.${payload}.signature`
 }
 
 const service = () => {
   const exchanges: Array<Record<string, unknown>> = []
+  // UOA answers on the credential epoch the subject assertion names.
   const fetchImpl = async (_url: URL, init: RequestInit): Promise<Response> => {
-    exchanges.push(JSON.parse(String(init.body)) as Record<string, unknown>)
-    return Response.json({ access_token: delegation(`delegation-${exchanges.length}`) })
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>
+    exchanges.push(body)
+    const tv = Number(claimsOf(String(body.subject_token)).tv)
+    return Response.json({ access_token: delegation(`delegation-${exchanges.length}`, tv) })
   }
   const identityService = createDeepCrmMcpIdentityServiceFromEnv(env(), { fetchImpl, now: () => NOW_MS })
   assert.ok(identityService)
