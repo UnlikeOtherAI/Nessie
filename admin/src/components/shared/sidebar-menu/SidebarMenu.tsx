@@ -147,7 +147,8 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                 const expansionId = groupExpansionId(group.id)
                 const listId = group.domId ?? `sidebar-menu-${model.id}-${group.id}`
                 const collapsible = Boolean(group.header) && group.header?.collapsible !== false
-                const expanded = !collapsible || expansion.isExpanded(expansionId)
+                const expanded = !collapsible
+                  || expansion.isExpanded(expansionId, group.header?.startsCollapsed !== true)
                 return (
                   <section
                     className="sidebar-menu-group"
@@ -159,7 +160,7 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                       expanded={expanded}
                       group={group}
                       listId={listId}
-                      onToggle={() => expansion.toggle(expansionId)}
+                      onToggle={() => expansion.toggle(expansionId, expanded)}
                     />
                     {expanded ? (
                       <SidebarMenuChildrenView

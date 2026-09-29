@@ -59,7 +59,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   const unread = (row.unread ?? 0) > 0
 
   const toggle = () => {
-    if (row.expansion?.mode === 'toggle') expansion.toggle(row.id)
+    if (row.expansion?.mode === 'toggle') expansion.toggle(row.expansion.id ?? row.id, expanded)
     if (row.expansion?.mode === 'controlled') row.expansion.onToggle?.()
   }
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
@@ -70,6 +70,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       <span className="sidebar-menu-label" data-menu-part="label">
         {row.labelNode ?? <span className="truncate">{row.label}</span>}
         {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
+        {row.labelSuffix}
       </span>
       {row.count ? (
         <span className="sidebar-menu-count" data-menu-part="count" title={row.count.label}>
@@ -101,6 +102,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   // row by; nothing about how the row looks comes from it.
   const pressProps = {
     'aria-current': sidebarAriaCurrent(current),
+    'aria-label': row.ariaLabel,
     className: 'sidebar-menu-press admin-sb-item',
     'data-menu-part': 'link',
     'data-testid': row.testId,
