@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { CHANNEL_STATE_TONE, channelState } from '../../components/features/comms/channel-state'
 import { isMetaProvider } from '../../components/features/comms/provider-names'
-import { ProviderMark } from '../../components/features/comms/ProviderMark'
+import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
@@ -20,7 +20,7 @@ const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status:
   <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
     <div className="flex min-w-0 items-start gap-2">
       <span className="flex h-6 items-center">
-        <ProviderMark provider={endpoint.provider} size={16} />
+        <CommsProviderMark labelled provider={endpoint.provider} size={16} />
       </span>
       <div className="min-w-0">
         <h2 className="text-base font-semibold text-[color:var(--tx)] [overflow-wrap:anywhere]">{endpoint.label}</h2>

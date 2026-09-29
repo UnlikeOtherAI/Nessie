@@ -1,27 +1,31 @@
-import { faInstagram, faWhatsapp } from '@fortawesome/free-brands-svg-icons'
+import { faFacebook, faInstagram, faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { CommsEndpoint } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
+
+import { providerName } from './provider-names'
+
+const BRAND_MARKS = { facebook: faFacebook, instagram: faInstagram, whatsapp: faWhatsapp } as const
 
 /**
- * Which network a Clients account or conversation arrived through. The brand
- * marks are the networks' own (identity, not navigation); email is the
- * outline envelope of the menu glyph family.
+ * Which network a Clients account or conversation arrived through — the only
+ * place a provider becomes a picture. The brand marks are the networks' own
+ * (identity, not navigation); email is the outline envelope of the menu glyph
+ * family. It is decorative beside a printed name; `labelled` names the
+ * network for assistive tech where nothing beside it does.
  */
-export const CommsProviderMark = ({ provider, size = 14 }: {
+export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
+  labelled?: boolean
   provider: CommsEndpoint['provider']
   size?: number
 }) => {
+  const { t } = useTranslation('comms')
   const box = { height: size, width: size }
-  if (provider === 'whatsapp') {
-    return <FontAwesomeIcon aria-hidden="true" className="shrink-0 text-[color:var(--tx3)]" icon={faWhatsapp} style={box} />
-  }
-  if (provider === 'instagram') {
-    return <FontAwesomeIcon aria-hidden="true" className="shrink-0 text-[color:var(--tx3)]" icon={faInstagram} style={box} />
-  }
-  return (
+  const mark = provider === 'email' ? (
     <svg
       aria-hidden="true"
       className="shrink-0 text-[color:var(--tx3)]"
+      data-provider={provider}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -31,5 +35,23 @@ export const CommsProviderMark = ({ provider, size = 14 }: {
       <rect height="14" rx="2" width="18" x="3" y="5" />
       <path d="M4 7l8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  ) : (
+    <FontAwesomeIcon
+      aria-hidden="true"
+      className="shrink-0 text-[color:var(--tx3)]"
+      data-provider={provider}
+      icon={BRAND_MARKS[provider]}
+      style={box}
+    />
+  )
+  if (!labelled) return mark
+  return (
+    <span
+      aria-label={providerName(t, provider)}
+      className="inline-flex shrink-0 items-center justify-center"
+      role="img"
+    >
+      {mark}
+    </span>
   )
 }
