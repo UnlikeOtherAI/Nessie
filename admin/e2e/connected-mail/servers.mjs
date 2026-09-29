@@ -134,11 +134,13 @@ export const startAdmin = async () => {
 // compile: the dependency scan and pre-bundle (when `node_modules/.vite` is
 // cold or stale), then the ~1,400 modules the shell imports before
 // DOMContentLoaded. On the Windows build machine that took 13–20 s beside
-// other work and 137 s held to one core, where the next page on the same
-// server took 31 s. The suites give each navigation 60 s, so the first `goto`
-// timed out before any assertion ran. The navigation harness waits 180 s for
-// Vite to answer; the first page gets the same.
-export const FIRST_PAGE_TIMEOUT_MS = 180_000
+// other work, and 137 s and 260 s with the run held to one and two cores while
+// other worktrees built and tested, where the next page on the same server
+// took 10–31 s. The suites give each navigation 60 s, so the first `goto`
+// timed out before any assertion ran. How long the compile takes depends on
+// what else the machine is doing, so this allowance does not time it: it only
+// ends a server that never finishes, and then names what was still open.
+export const FIRST_PAGE_TIMEOUT_MS = 600_000
 
 /** Load `path` once, so the suite's own navigations meet a compiled app. */
 export const warmAdmin = async (browser, path) => {
