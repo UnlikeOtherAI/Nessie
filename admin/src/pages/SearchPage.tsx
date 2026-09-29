@@ -12,6 +12,7 @@ import {
 import { SearchResultMarker } from '../components/features/search/SearchResultMarker'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { TaskTypeMark } from '../components/shared/TaskTypeMark'
 import { SectionLabel } from '../components/primitives/SectionLabel'
 import {
   GLOBAL_SEARCH_MODES,
@@ -38,8 +39,9 @@ const SearchResultRow = ({ item, query, onClick }: SearchResultRowProps) => {
     <>
       <SearchResultMarker size={32} subject={item.subject} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-[color:var(--tx)]">
-          <HighlightedText query={query} text={item.primary} />
+        <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-[color:var(--tx)]">
+          {item.taskType ? <TaskTypeMark type={item.taskType} /> : null}
+          <span className="min-w-0 truncate"><HighlightedText query={query} text={item.primary} /></span>
         </span>
         {item.secondary ? (
           <span className="block truncate text-xs text-[color:var(--tx3)]">

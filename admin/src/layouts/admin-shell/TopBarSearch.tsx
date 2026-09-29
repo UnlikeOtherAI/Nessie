@@ -9,6 +9,7 @@ import {
   type SearchResultItem,
 } from '../../components/features/search/search-result-items'
 import { SearchResultMarker } from '../../components/features/search/SearchResultMarker'
+import { TaskTypeMark } from '../../components/shared/TaskTypeMark'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import {
   useGlobalSearch,
@@ -218,8 +219,11 @@ export const TopBarSearch = ({
                     >
                       <SearchResultMarker size={28} subject={item.subject} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-[color:var(--tx)]">
-                          <HighlightedText query={results.appliedQuery} text={item.primary} />
+                        <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-[color:var(--tx)]">
+                          {item.taskType ? <TaskTypeMark type={item.taskType} /> : null}
+                          <span className="min-w-0 truncate">
+                            <HighlightedText query={results.appliedQuery} text={item.primary} />
+                          </span>
                         </span>
                         {item.secondary ? (
                           <span className="block truncate text-xs text-[color:var(--tx3)]">

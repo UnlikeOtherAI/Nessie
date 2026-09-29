@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { KanbanBoard } from '../../components/features/projects/kanban/KanbanBoard'
 import { ALL_ASSIGNEES } from '../../components/features/projects/kanban/board-assignee-filter'
+import { ALL_TYPES } from '../../components/features/projects/kanban/board-type-filter'
 import type { BoardColumnView } from '../../components/features/projects/kanban/kanban-config'
 import type { BoardRecord, BoardTaskRecord } from '../../facades/boards/hooks'
 import { useIterations } from '../../facades/iterations/hooks'
@@ -29,7 +30,9 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
   // and the same query cache through `useBoardChrome`, so there is one answer
   // to what is on screen rather than a prop chain through the page.
   const chrome = useBoardChrome(projectId, board?.id)
-  const { setAssignee, showArchived, tasks, tasksQuery, view, visibleTasks } = chrome
+  const {
+    assignee, setAssignee, setTypeFilter, showArchived, tasks, tasksQuery, typeFilter, view, visibleTasks,
+  } = chrome
   const { data: projects = [] } = useProjects()
   const moveTask = useMoveTask()
   // Agents' ticket work on this board: badges, card dots and the column menu.
@@ -114,15 +117,20 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
           // working on anything"; the board is not empty, this view is.
           <EmptyState
             action={
-              <button
-                className="admin-button"
-                onClick={() => setAssignee(ALL_ASSIGNEES)}
-                type="button"
-              >
-                {t('board.showAllAssignees')}
-              </button>
+              <span className="flex flex-wrap justify-center gap-2">
+                {assignee !== ALL_ASSIGNEES ? (
+                  <button className="admin-button" onClick={() => setAssignee(ALL_ASSIGNEES)} type="button">
+                    {t('board.showAllAssignees')}
+                  </button>
+                ) : null}
+                {typeFilter !== ALL_TYPES ? (
+                  <button className="admin-button" onClick={() => setTypeFilter(ALL_TYPES)} type="button">
+                    {t('boardTypeFilter.showAll')}
+                  </button>
+                ) : null}
+              </span>
             }
-            title={t('board.noCardsForAssignee')}
+            title={typeFilter !== ALL_TYPES ? t('boardTypeFilter.noCards') : t('board.noCardsForAssignee')}
           >
           {t('board.filteredEmptyDescription')}
           </EmptyState>

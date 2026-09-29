@@ -28,8 +28,10 @@ import { BoardRemovalSection } from './settings/BoardRemovalSection'
 import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsEditor'
 import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
 import { LabelsSettingsSection } from './settings/LabelsSettingsSection'
+import { TypesSettingsSection } from './settings/TypesSettingsSection'
 
-const TABS = ['general', 'columns', 'watchers', 'labels'] as const
+// Appended, never reordered: every existing `?tab=` link keeps its meaning.
+const TABS = ['general', 'columns', 'watchers', 'labels', 'types'] as const
 
 type SaveState = { message?: string; status: 'error' | 'idle' | 'success' }
 
@@ -209,6 +211,7 @@ export const BoardSettingsPage = () => {
               { label: t('boardSettings.columns'), value: 'columns' },
               { label: t('boardSettings.watchers'), value: 'watchers' },
               { label: t('taskLabels.title'), value: 'labels' },
+              { label: t('taskTypes.title'), value: 'types' },
             ]}
             onChange={selectTab}
             role="tablist"
@@ -277,6 +280,17 @@ export const BoardSettingsPage = () => {
                 withholds the controls from somebody who may not change them. */}
             {tab === 'labels' ? (
               <LabelsSettingsSection
+                boardId={board.id}
+                canAdminister={canAdminister}
+                onSaveError={(message) => setSaveState({ message, status: 'error' })}
+                onSaved={() => setSaveState({ status: 'success' })}
+                projectId={projectId}
+              />
+            ) : null}
+            {/* Every member reads the board's types too; only who may change
+                the board changes them. */}
+            {tab === 'types' ? (
+              <TypesSettingsSection
                 boardId={board.id}
                 canAdminister={canAdminister}
                 onSaveError={(message) => setSaveState({ message, status: 'error' })}

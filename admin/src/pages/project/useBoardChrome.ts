@@ -12,16 +12,23 @@ import {
   type RemoteAssigneeOption,
 } from '../../components/features/projects/kanban/board-assignee-filter'
 import {
+  ALL_TYPES,
+  matchesTypeFilter,
+  parseTypeFilter,
+  type TypeFilter,
+} from '../../components/features/projects/kanban/board-type-filter'
+import {
   BOARD_VIEWS,
   DEFAULT_BOARD_VIEW,
   type BoardView,
 } from '../../components/features/projects/kanban/board-view'
+import { type TaskTypeRecord, useBoardTaskTypes } from '../../facades/task-types/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 
 /**
- * The three choices a person makes *about* a board rather than in it: how its
- * tickets are drawn, whose tickets are shown, and whether the archived ones
- * are shown at all.
+ * The four choices a person makes *about* a board rather than in it: how its
+ * tickets are drawn, whose tickets are shown, which kinds of ticket are
+ * shown, and whether the archived ones are shown at all.
  *
  * They live here because the controls and the board are no longer in the same
  * place on screen — the header's Configure menu and its assignee filter set
@@ -47,12 +54,17 @@ export type BoardChrome = {
   remote: RemoteAssigneeOption[]
   setAssignee: (next: AssigneeFilter) => void
   setShowArchived: (next: boolean) => void
+  setTypeFilter: (next: TypeFilter) => void
   setView: (next: BoardView) => void
   showArchived: boolean
-  /** Every ticket on the board, before the assignee filter. */
+  /** Every ticket on the board, before the assignee and type filters. */
   tasks: BoardTaskRecord[]
   tasksQuery: ReturnType<typeof useBoardTasks>
-  /** What the board draws: `tasks` narrowed to `assignee`. */
+  /** Which kind of ticket is shown: `all`, `none` (untyped) or a type's id. */
+  typeFilter: TypeFilter
+  /** The board's own types, in its order: what the type filter offers. */
+  types: TaskTypeRecord[]
+  /** What the board draws: `tasks` narrowed to `assignee` and `typeFilter`. */
   visibleTasks: BoardTaskRecord[]
   view: BoardView
 }
@@ -62,6 +74,7 @@ export const useBoardChrome = (
   boardId: string | undefined,
 ): BoardChrome => {
   const tasksQuery = useBoardTasks(projectId, boardId)
+  const typesQuery = useBoardTaskTypes(projectId, boardId)
   const { data: assignableUsers = [] } = useTaskAssignees()
   const { me } = useAuthSession()
   const currentUserId = me?.user.id ?? null
@@ -94,6 +107,29 @@ export const useBoardChrome = (
     [entryState, setSearchParams],
   )
 
+  // The same hand-kept rule as the assignee, for the same reason: a type's id
+  // is not a closed set `useTabParam` could check a value against. A value that
+  // names no type of this board reads as `all`.
+  const types = useMemo(() => typesQuery.data ?? [], [typesQuery.data])
+  const typeFilter = parseTypeFilter(
+    searchParams.get('type'),
+    typesQuery.isSuccess ? types.map((type) => type.id) : null,
+  )
+  const setTypeFilter = useCallback(
+    (next: TypeFilter) => {
+      setSearchParams(
+        (current) => {
+          const params = new URLSearchParams(current)
+          if (next === ALL_TYPES) params.delete('type')
+          else params.set('type', next)
+          return params
+        },
+        { replace: true, state: entryState },
+      )
+    },
+    [entryState, setSearchParams],
+  )
+
   const tasks = useMemo(() => tasksQuery.data?.tasks ?? [], [tasksQuery.data])
 
   const filterOptions = useMemo(
@@ -101,8 +137,9 @@ export const useBoardChrome = (
     [tasks, assignableUsers],
   )
   const visibleTasks = useMemo(
-    () => tasks.filter((task) => matchesAssigneeFilter(task, assignee, currentUserId)),
-    [tasks, assignee, currentUserId],
+    () => tasks.filter((task) =>
+      matchesAssigneeFilter(task, assignee, currentUserId) && matchesTypeFilter(task, typeFilter)),
+    [tasks, assignee, currentUserId, typeFilter],
   )
 
   return {
@@ -112,10 +149,13 @@ export const useBoardChrome = (
     remote: filterOptions.remote,
     setAssignee,
     setShowArchived: (next) => setArchived(next ? 'shown' : 'hidden'),
+    setTypeFilter,
     setView,
     showArchived: archived === 'shown',
     tasks,
     tasksQuery,
+    typeFilter,
+    types,
     visibleTasks,
     view,
   }

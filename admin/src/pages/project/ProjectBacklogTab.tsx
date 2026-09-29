@@ -8,6 +8,7 @@ import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { Pill } from '../../components/primitives/Pill'
+import { TaskTypeMark } from '../../components/shared/TaskTypeMark'
 import {
   type Iteration,
   useCreateIteration,
@@ -57,6 +58,8 @@ const TaskRow = ({
   const setIteration = useSetTaskIteration()
   return (
     <div className="flex items-center gap-2 rounded-md bg-[color:var(--sb)] px-2 py-1.5">
+      {/* "Is it a bug?" is the question a sprint is planned with. */}
+      {task.type ? <TaskTypeMark type={task.type} /> : null}
       <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">
         {task.title ?? task.purpose ?? t('task.untitled')}
       </span>

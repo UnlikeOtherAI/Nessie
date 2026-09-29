@@ -114,6 +114,7 @@ export const TaskDialog = ({
       due: toDateInputValue(task?.dueDate ?? null),
       fieldValues: task?.fieldValues ?? {},
       labelIds: task?.labels.map((label) => label.id) ?? [],
+      typeId: task?.type?.id ?? null,
       pendingAttachmentIds: [],
       priority: task?.priority ?? 'medium',
       purpose: task?.purpose ?? '',
@@ -140,6 +141,8 @@ export const TaskDialog = ({
     // A draft stored before labels existed has no such key; the ticket's own
     // labels stand in, not an empty set that would clear them on save.
     labelIds = baseline.labelIds,
+    // Likewise a draft stored before types existed: the ticket's own type.
+    typeId = baseline.typeId,
     pendingAttachmentIds = [],
     priority,
     purpose,
@@ -207,6 +210,7 @@ export const TaskDialog = ({
             ? { fieldValues: fieldValuesPatch(task.fieldValues ?? {}, fieldValues) }
             : {}),
           ...(sameIds(baseline.labelIds, labelIds) ? {} : { labelIds }),
+          ...(typeId === baseline.typeId ? {} : { typeId }),
         }
         await updateTask.mutateAsync(update)
         const changed =
@@ -234,6 +238,7 @@ export const TaskDialog = ({
           assigneeUserId: assigneeUserId ?? undefined,
           assigneeAgentId: assigneeAgentId ?? undefined,
           ...(labelIds.length > 0 ? { labelIds } : {}),
+          ...(typeId ? { typeId } : {}),
           ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
         }
         onCreated?.(await createTask.mutateAsync(create))
@@ -347,7 +352,7 @@ export const TaskDialog = ({
           canEdit={canEdit}
           columnId={columnId}
           destination={destination}
-          draft={{ assignee, due, fieldValues, labelIds, priority }}
+          draft={{ assignee, due, fieldValues, labelIds, priority, typeId }}
           fieldsProjectId={fieldsProjectId}
           homeBoardId={homeBoardId}
           isEdit={isEdit}
