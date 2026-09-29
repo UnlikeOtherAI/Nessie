@@ -17,6 +17,8 @@ import { WsServerMessageSchema } from '@nessie/schemas'
 import {
   INTEGRATION_PRODUCT_UPDATED_EVENT,
   invalidateAfterProductUpdate,
+  productUpdateFromFrame,
+  useDeepCrmProductEvents,
 } from '../src/facades/integrations/deep-crm-events.js'
 import {
   deepCrmAgentToolsKey,
@@ -74,4 +76,30 @@ test('the shell\'s socket parses the frame the API publishes and hands it to the
     'utf8',
   )
   assert.match(source, /message\.event === 'integration\.product\.updated'[\s\S]{0,200}invalidateAfterProductUpdate\(/)
+})
+
+test('the shell\'s event stream carries the same frame to the same handler', () => {
+  const teamId = viewer.teamId
+  const envelope = JSON.stringify({
+    data: { productSlug: 'deep-crm', teamId }, event: INTEGRATION_PRODUCT_UPDATED_EVENT,
+    ts: new Date().toISOString(), type: 'event',
+  })
+  assert.deepEqual(productUpdateFromFrame({ data: envelope, event: INTEGRATION_PRODUCT_UPDATED_EVENT, id: '7' }),
+    { productSlug: 'deep-crm', teamId })
+  assert.equal(productUpdateFromFrame({ data: envelope, event: 'integration.run.updated', id: '8' }), null)
+  const originalError = console.error
+  console.error = () => undefined
+  try {
+    assert.equal(productUpdateFromFrame({ data: '{not json', event: INTEGRATION_PRODUCT_UPDATED_EVENT, id: '9' }), null)
+    assert.equal(productUpdateFromFrame({
+      data: JSON.stringify({ data: { productSlug: 'deep-crm', teamId, tools: ['crm_unmerge'] } }),
+      event: INTEGRATION_PRODUCT_UPDATED_EVENT, id: '10',
+    }), null, 'a frame with content is refused, not trusted')
+  } finally {
+    console.error = originalError
+  }
+  // A zero-argument `use…Events` hook, mounted once in the shell.
+  assert.equal(useDeepCrmProductEvents.length, 0)
+  const shell = readFileSync(fileURLToPath(new URL('../src/layouts/AdminShellLayout.tsx', import.meta.url)), 'utf8')
+  assert.match(shell, /^\s*useDeepCrmProductEvents\(\);$/m)
 })
