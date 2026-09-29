@@ -39,7 +39,6 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
     pathname: '/comms/inbox',
     search: '?view=mine',
-    single: false,
     t: {
       comms: i18n.getFixedT('en-GB', 'comms'),
       savedReplies: i18n.getFixedT('en-GB', 'commsSavedReplies'),
@@ -158,18 +157,20 @@ test('one Clients team lists no Teams group, and no account no Accounts group', 
   assert.deepEqual(items.map((item) => item.id), ['view:all', 'view:mine', 'view:unassigned', 'mailboxes'])
 })
 
-test('Inbox has a chevron, and starts open on its own routes and always on a phone', () => {
+test('Inbox has a chevron, and starts open on every route', () => {
   const expansion = (overrides: Partial<ClientsMenuInput>) => named(top(build(overrides)), 'inbox').expansion
-  const starts = (startsExpanded: boolean) => ({
+  const starts = {
     labels: { collapse: 'Collapse Inbox', expand: 'Expand Inbox' },
     mode: 'toggle',
-    startsExpanded,
-  })
+    startsExpanded: true,
+  }
 
-  assert.deepEqual(expansion({}), starts(true))
-  assert.deepEqual(expansion({ pathname: '/mail/google/a1', search: '' }), starts(true))
-  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), starts(false))
-  assert.deepEqual(expansion({ pathname: '/comms', search: '', single: true }), starts(true))
+  assert.deepEqual(expansion({}), starts)
+  assert.deepEqual(expansion({ pathname: '/mail/google/a1', search: '' }), starts)
+  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), starts)
+  assert.deepEqual(expansion({ pathname: '/comms/customers', search: '' }), starts,
+    'standing in Contacts does not close the Inbox')
+  assert.deepEqual(expansion({ pathname: '/comms', search: '' }), starts)
 })
 
 test('the queue on screen is the current row and Inbox its softer parent', () => {
@@ -253,17 +254,18 @@ test('without one team’s stages there is no Lifecycle group, and no counts unt
   assert.deepEqual(rowsOf(items).map((row) => row.count), [undefined, undefined])
 })
 
-test('Contacts starts open on its own routes, and always on a phone, and its chevron says so', () => {
+test('Contacts starts open on every route, beside Inbox, and its chevron says so', () => {
   const expansion = (overrides: Partial<ClientsMenuInput>) => named(top(build(overrides)), 'contacts').expansion
-  const toggle = (startsExpanded: boolean) => ({
-    labels: { collapse: 'Collapse Contacts', expand: 'Expand Contacts' }, mode: 'toggle', startsExpanded,
-  })
+  const toggle = {
+    labels: { collapse: 'Collapse Contacts', expand: 'Expand Contacts' }, mode: 'toggle', startsExpanded: true,
+  }
 
-  assert.deepEqual(expansion({ pathname: '/comms/customers', search: '' }), toggle(true))
-  assert.deepEqual(expansion({ pathname: '/comms/customers/c1', search: '' }), toggle(true))
-  assert.deepEqual(expansion({ pathname: '/comms/inbox', search: '' }), toggle(false))
-  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), toggle(false))
-  assert.deepEqual(expansion({ pathname: '/comms', search: '', single: true }), toggle(true))
+  assert.deepEqual(expansion({ pathname: '/comms/customers', search: '' }), toggle)
+  assert.deepEqual(expansion({ pathname: '/comms/customers/c1', search: '' }), toggle)
+  assert.deepEqual(expansion({ pathname: '/comms/inbox', search: '' }), toggle,
+    'standing in the Inbox does not close Contacts')
+  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), toggle)
+  assert.deepEqual(expansion({ pathname: '/comms', search: '' }), toggle)
 })
 
 test('the list on screen is the current row and Contacts its softer parent; a contact leaves Contacts current', () => {

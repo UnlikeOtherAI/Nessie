@@ -4,7 +4,6 @@ import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import { useCommsCounts, useCommsOverviewLifecycle, useCommsTeamOpenCounts } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
-import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 
@@ -18,10 +17,9 @@ export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const { t: comms } = useTranslation('comms')
   const { t: savedReplies } = useTranslation('commsSavedReplies')
-  const single = useNavigationLayout() === 'single'
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
-  const { contactsExpanded, controller, inboxExpanded } = useClientsMenuExpansion(pathname, single)
+  const { contactsExpanded, controller, inboxExpanded } = useClientsMenuExpansion()
   // A team's count is read while its row is on screen: under an open Inbox,
   // and only where there is more than one team to tell apart.
   const teamsListed = inboxExpanded && teams.length > 1
@@ -43,7 +41,6 @@ export const CommsSidebarNav = () => {
           ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
         pathname,
         search,
-        single,
         t: { comms, savedReplies },
         teamOpenCounts,
         teams,

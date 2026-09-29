@@ -17,10 +17,8 @@ import { CommsSidebarNav } from '../src/layouts/admin-shell/CommsSidebarNav.js'
 import { commsInboxPath } from '../src/components/features/comms/inbox-criteria.js'
 import {
   commsContactsPath,
-  commsMenuExpanded,
   commsMenuSection,
   isCommsContactsRowActive,
-  isCommsInboxExpanded,
   isCommsInboxRowActive,
 } from '../src/layouts/admin-shell/comms-menu.js'
 
@@ -38,35 +36,6 @@ test('each route belongs to one main section of the Clients menu', () => {
   assert.equal(commsMenuSection('/comms/customers/hubspot/t/r'), 'contacts')
   assert.equal(commsMenuSection('/comms/crm-settings'), 'settings')
   assert.equal(commsMenuSection('/comms'), null)
-})
-
-test('a wide layout opens only the active section; a phone opens every one', () => {
-  assert.equal(commsMenuExpanded('inbox', '/comms/inbox', false), true)
-  assert.equal(commsMenuExpanded('inbox', '/comms/dashboard', false), false)
-  assert.equal(commsMenuExpanded('inbox', '/comms/customers', false), false)
-  assert.equal(commsMenuExpanded('dashboard', '/comms/inbox', false), false)
-  assert.equal(commsMenuExpanded('inbox', '/comms', true), true)
-  assert.equal(commsMenuExpanded('inbox', '/comms/dashboard', true), true)
-})
-
-test('Inbox stays as its chevron left it while the reader stays in that section', () => {
-  const closedInInbox = { expanded: false, section: 'inbox' as const, single: false }
-  const openOnDashboard = { expanded: true, section: 'dashboard' as const, single: false }
-
-  // Nothing pressed: the route decides.
-  assert.equal(isCommsInboxExpanded(null, '/comms/inbox', false), true)
-  assert.equal(isCommsInboxExpanded(null, '/comms/dashboard', false), false)
-  // Closed on a queue, it stays closed on the next queue and in a conversation.
-  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/inbox', false), false)
-  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/conversations/c1', false), false)
-  // Opened on the Dashboard, it stays open there.
-  assert.equal(isCommsInboxExpanded(openOnDashboard, '/comms/dashboard', false), true)
-  // Another section hands the decision back to the route.
-  assert.equal(isCommsInboxExpanded(openOnDashboard, '/comms/customers', false), false)
-  assert.equal(isCommsInboxExpanded(openOnDashboard, '/comms/inbox', false), true)
-  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/dashboard', false), false)
-  // So does a change of layout.
-  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/inbox', true), true)
 })
 
 test('an Inbox row is current only when the queue on screen is exactly its queue', () => {
@@ -158,16 +127,22 @@ test('one Clients team lists no Teams group', () => {
 
 // contact-identities/surfaces.md §1, delivery.md §4 case 15.
 
-test('Contacts opens its submenu only as the active section on a wide layout, and always on a phone', () => {
+test('Contacts is a section of its own, so its routes are not the Inbox\'s', () => {
   assert.equal(commsMenuSection('/comms/customers/c1'), 'contacts')
-  assert.equal(commsMenuExpanded('contacts', '/comms/customers', false), true)
-  assert.equal(commsMenuExpanded('contacts', '/comms/customers/c1', false), true)
-  assert.equal(commsMenuExpanded('contacts', '/comms/customers/hubspot/t/r', false), true)
-  assert.equal(commsMenuExpanded('contacts', '/comms/inbox', false), false)
-  assert.equal(commsMenuExpanded('contacts', '/comms/dashboard', false), false)
-  assert.equal(commsMenuExpanded('inbox', '/comms/customers', false), false,
-    'opening Contacts closes the Inbox submenu')
-  assert.equal(commsMenuExpanded('contacts', '/comms', true), true)
+  assert.equal(commsMenuSection('/comms/customers/hubspot/t/r'), 'contacts')
+})
+
+// Inbox and Contacts are opened and closed each on its own: the route never
+// closes one because the reader is standing in the other.
+
+test('Inbox and Contacts are both open wherever the reader is standing', () => {
+  for (const path of ['/comms', '/comms/dashboard', '/comms/inbox', '/comms/customers', '/comms/saved-replies']) {
+    const markup = renderMenu(path, 2)
+    assert.match(markup, /aria-expanded="true" aria-label="Collapse Inbox"/, `Inbox is open on ${path}`)
+    assert.match(markup, /aria-expanded="true" aria-label="Collapse Contacts"/, `Contacts is open on ${path}`)
+    assert.ok(markup.includes('>Mine<'), `Inbox's rows are listed on ${path}`)
+    assert.ok(markup.includes('>Merge suggestions<'), `Contacts' rows are listed on ${path}`)
+  }
 })
 
 test('a Contacts row is current only when the list on screen is its list', () => {

@@ -23,7 +23,7 @@ The main menu names recurring user jobs. It does not mirror the feature inventor
 | Main | Contacts | Find a customer and their conversations, contacts and open work |
 | Footer | Settings | Set up accounts, routing, agents, business hours and connected apps |
 
-Each main section leads with its line icon, and a wide layout opens only the active section's submenu; a phone's menu page shows every row. There is no AI Agents section, because agents are present everywhere in Nessie. Broadcasts and Reports join the menu when they ship, not before (Rule zero).
+Each main section leads with its line icon, and Inbox and Contacts each open and close their own submenu, both open to start with, on a phone's menu page as on a wide layout. There is no AI Agents section, because agents are present everywhere in Nessie. Broadcasts and Reports join the menu when they ship, not before (Rule zero).
 
 The persistent Clients menu nests All, Mine and Unassigned under Inbox with their open counts, then one row per team when the reader sees more than one Clients team, one row per account with its provider mark, and Mailboxes; deliberately saved views follow when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters, and shows every other narrowing — Open, a team, an assignee — as a removable chip. Following is available for explicit subscriptions when implemented.
 Ownership views and handling-state filters are separate: Needs reply, Waiting on customer, Snoozed, Resolved and Closed for inactivity never masquerade as people or teams.

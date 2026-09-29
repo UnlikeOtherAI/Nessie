@@ -1,8 +1,7 @@
 /**
  * The Clients menu's decisions, kept pure so they can be pinned by tests
  * (docs/plans/2026-09-28-comms/dashboard.md §3): which main section a route
- * belongs to, which sections show their submenu, and whether an Inbox row is
- * the current page.
+ * belongs to, and whether an Inbox or Contacts row is the current page.
  */
 
 import {
@@ -26,44 +25,6 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
     || under(pathname, '/comms/crm-settings')) return 'settings'
   return null
 }
-
-/**
- * Only the active main section opens its submenu on a wide layout. A phone
- * has no active section until something is opened, so its menu page shows
- * every row at once.
- */
-export const commsMenuExpanded = (
-  section: CommsMenuSection,
-  pathname: string,
-  single: boolean,
-): boolean => single || commsMenuSection(pathname) === section
-
-/** How the reader left Inbox with its chevron, and where they were when they did. */
-export type CommsInboxPress = { expanded: boolean; section: CommsMenuSection | null; single: boolean }
-
-/**
- * Whether a section's rows are open: as the reader last left them with its
- * chevron, for as long as they stay in the section they pressed it in, and
- * otherwise as the route decides. Entering or leaving the section hands the
- * decision back to the route, so arriving on a list always shows its rows.
- * Inbox and Contacts are the two rows the reader opens and closes.
- */
-export const isCommsSectionExpanded = (
-  section: 'contacts' | 'inbox',
-  press: CommsInboxPress | null,
-  pathname: string,
-  single: boolean,
-): boolean =>
-  (press && press.section === commsMenuSection(pathname) && press.single === single
-    ? press.expanded
-    : commsMenuExpanded(section, pathname, single))
-
-/** Whether Inbox is open (`isCommsSectionExpanded`). */
-export const isCommsInboxExpanded = (
-  press: CommsInboxPress | null,
-  pathname: string,
-  single: boolean,
-): boolean => isCommsSectionExpanded('inbox', press, pathname, single)
 
 /**
  * An Inbox row is the current page only when the queue on screen is exactly

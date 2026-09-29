@@ -17,7 +17,6 @@ import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import {
   commsContactsPath,
-  commsMenuExpanded,
   commsMenuSection,
   isCommsContactsRowActive,
   isCommsInboxRowActive,
@@ -59,8 +58,6 @@ export type ClientsMenuInput = {
   counts: CommsConversationCounts | undefined
   pathname: string
   search: string
-  /** The single-column layout, where this menu is the Clients tab's page. */
-  single: boolean
   t: { comms: TFunction<'comms'>; savedReplies: TFunction<'commsSavedReplies'> }
   /** Each team's own open conversations; a team whose read has not landed is absent. */
   teamOpenCounts: Readonly<Record<string, number>>
@@ -73,9 +70,8 @@ export type ClientsMenuInput = {
  * pinned to the foot of the menu, where a row is a long way from the rows it
  * belongs with — and under no title, because the tab above already says
  * Clients. Every row carries its mark, the rows under Inbox and Settings
- * included. A wide layout starts Inbox open only on its own routes; on a phone
- * this menu is the Clients tab's page, and every row shows at once. Inbox's
- * chevron opens and closes it either way.
+ * included. Inbox and Contacts both start open, whatever the route, and each
+ * one's chevron opens and closes it without touching the other.
  */
 export const buildClientsMenuModel = ({
   accounts,
@@ -84,7 +80,6 @@ export const buildClientsMenuModel = ({
   lifecycle,
   pathname,
   search,
-  single,
   t,
   teamOpenCounts,
   teams,
@@ -208,15 +203,15 @@ export const buildClientsMenuModel = ({
             ...queue(INBOX_EXPANSION_ID, t.comms('navigation.inbox'), { icon: 'inbox' }, { view: 'all' },
               counts?.all),
             children: { items: underInbox, status: 'ready' },
-            // Open on its own routes, and always on a phone, until the reader
-            // presses the chevron (useClientsMenuExpansion).
+            // Open until the reader presses the chevron, on every route, and
+            // open beside Contacts (useClientsMenuExpansion).
             expansion: {
               labels: {
                 collapse: t.comms('menu.collapse', { name: t.comms('navigation.inbox') }),
                 expand: t.comms('menu.expand', { name: t.comms('navigation.inbox') }),
               },
               mode: 'toggle',
-              startsExpanded: commsMenuExpanded('inbox', pathname, single),
+              startsExpanded: true,
             },
             // While a row beneath it is the page on screen, Inbox is the softer
             // parent and `aria-current` stays with that row.
@@ -225,15 +220,14 @@ export const buildClientsMenuModel = ({
           {
             ...page(CONTACTS_EXPANSION_ID, t.comms('navigation.contacts'), 'contacts', '/comms/customers', false),
             children: { items: underContacts, status: 'ready' },
-            // Open on its own routes, and always on a phone, until the reader
-            // presses the chevron, as Inbox is (useClientsMenuExpansion).
+            // Open until the reader presses the chevron, as Inbox is.
             expansion: {
               labels: {
                 collapse: t.comms('menu.collapse', { name: t.comms('navigation.contacts') }),
                 expand: t.comms('menu.expand', { name: t.comms('navigation.contacts') }),
               },
               mode: 'toggle',
-              startsExpanded: commsMenuExpanded('contacts', pathname, single),
+              startsExpanded: true,
             },
             // A contact's page is none of the lists: Contacts itself is current there.
             selection: section === 'contacts' ? (contactsRowCurrent ? 'ancestor' : 'current') : undefined,
