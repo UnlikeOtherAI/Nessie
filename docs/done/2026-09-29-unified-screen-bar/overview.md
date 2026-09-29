@@ -1,6 +1,8 @@
 # Unified screen bar — one descriptor for every top bar
 
-Status: **plan**, 2026-09-29. Nothing here is built. It succeeds
+Status: **implemented**, 2026-09-29. The design and original inventory below
+record the approved scope; the [verification record](verification.md) records
+the delivered behavior and its validation. It succeeds
 [`2026-09-05-ios-native-navigation-bar.md`](../2026-09-05-ios-native-navigation-bar.md),
 whose iOS-only bar is the seed this generalises, and it changes the native
 shell contract in [`docs/navigation/native-shell.md`](../../navigation/native-shell.md) §10.
