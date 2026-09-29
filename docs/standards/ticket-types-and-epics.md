@@ -158,8 +158,15 @@ epic-role type unlocks — land in a second change, which adds their half here.
   reads its chosen destination board's types, waits with *Choose a board first*
   until it has one, and a change of board or project clears the type from the
   draft, as it clears labels.
-- A type is chosen from `TaskTypeMenu`, one listbox the field and the filter
-  share with different rows (a native select cannot draw a mark).
+- The Type field chooses from `TaskTypeMenu`, a listbox that draws each type's
+  mark (a native select cannot).
+- The board's type filter is a header **menu** (`board-type-filter-action.ts`,
+  `kind: 'menu'`), not a pinned control. Pinning is for a picker a menu row
+  cannot stand in for, such as whose cards with avatars and a search, and a
+  handful of types can be rows. So on a phone it folds into More instead of
+  squeezing the board's name. On a desktop its button names the type the board
+  is narrowed to and is drawn selected while it narrows. Its rows are radios
+  over `?type=`, followed by *Manage types…*.
 
 ## Agents
 
