@@ -287,6 +287,49 @@ export const KanbanCard = ({
   )
 }
 
+const OPENABLE_CLASS = 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]'
+
+/** A read-only card or line opens on a tap, and on Enter or Space when focused. */
+const useOpenableProps = (task: TaskRecord, onOpen: (task: TaskRecord) => void) => {
+  const { t } = useTranslation('projects')
+  return {
+    'aria-label': t('task.openNamed', { name: task.title ?? task.purpose ?? t('task.untitled') }),
+    'data-kanban-card': true,
+    onClick: () => onOpen(task),
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+      event.preventDefault()
+      onOpen(task)
+    },
+    role: 'button',
+    tabIndex: 0,
+  }
+}
+
+/**
+ * A ticket's line that only opens it: no drag handle, because nothing here can
+ * move it. The board's Archived section and a chat ticket list both draw their
+ * rows with it — the same row, not a second drawing of one.
+ */
+export const TaskLineButton = ({ task, onOpen }: Pick<KanbanCardProps, 'task' | 'onOpen'>) => (
+  <div className={`${LINE_CLASS} pr-3 ${OPENABLE_CLASS}`} data-kanban-view="lines" {...useOpenableProps(task, onOpen)}>
+    <KanbanLineContent task={task} />
+  </div>
+)
+
+/** The full card, opened by a tap: the board's Archived section and a ticket shown in chat. */
+export const TaskCardButton = ({
+  archived,
+  task,
+  showProject,
+  projectName,
+  onOpen,
+}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'onOpen'> & { archived?: boolean }) => (
+  <div className={`${CARD_CLASS} ${OPENABLE_CLASS}`} data-kanban-view="cards" {...useOpenableProps(task, onOpen)}>
+    <KanbanCardContent archived={archived} projectName={projectName} showProject={showProject} task={task} />
+  </div>
+)
+
 // Cancelled/failed/archived cards: read-only, not draggable, shown in the
 // Archived section outside any SortableContext.
 export const ArchivedTaskCard = ({
@@ -295,28 +338,8 @@ export const ArchivedTaskCard = ({
   projectName,
   onOpen,
   view = 'cards',
-}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'onOpen' | 'view'>) => {
-  const { t } = useTranslation('projects')
-  return (
-  <div
-    aria-label={t('task.openNamed', { name: task.title ?? task.purpose ?? t('task.untitled') })}
-    className={`${view === 'lines' ? `${LINE_CLASS} pr-3` : CARD_CLASS} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]`}
-    data-kanban-card
-    data-kanban-view={view}
-    onClick={() => onOpen(task)}
-    onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-      event.preventDefault()
-      onOpen(task)
-    }}
-    role="button"
-    tabIndex={0}
-  >
-    {view === 'lines' ? (
-      <KanbanLineContent task={task} />
-    ) : (
-      <KanbanCardContent archived projectName={projectName} showProject={showProject} task={task} />
-    )}
-  </div>
-  )
-}
+}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'onOpen' | 'view'>) => (
+  view === 'lines'
+    ? <TaskLineButton onOpen={onOpen} task={task} />
+    : <TaskCardButton archived onOpen={onOpen} projectName={projectName} showProject={showProject} task={task} />
+)
