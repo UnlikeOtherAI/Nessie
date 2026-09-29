@@ -30,8 +30,10 @@ import {
   runTicketCommentUpdateTool,
   ticketEventAuthorFor,
 } from './ticket-comments.js'
+import { formatBoardTypeLines, ticketTypeLine, withBoardTypes } from './ticket-hierarchy-lines.js'
 import { runTicketLabelCreateTool, runTicketLabelsReadTool } from './ticket-labels.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
+import { throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused } from './ticket-refusals.js'
 import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
@@ -59,28 +61,6 @@ const writeBackFor = (context: BuiltinToolRuntimeContext) =>
         encryptionSecret: context.boardSourceEncryptionSecret,
       })
     : undefined
-
-/** A source refusal, said in words rather than as a code. */
-const throwIfSourceRefused = (outcome: { error?: string; detail?: string }): void => {
-  if (
-    outcome.error === 'SOURCE_READ_ONLY' ||
-    outcome.error === 'SOURCE_REJECTED' ||
-    outcome.error === 'ASSIGNEE_NOT_LINKED' ||
-    outcome.error === 'SOURCE_UNAVAILABLE'
-  ) {
-    throw new Error(outcome.detail ?? 'The source refused that change.')
-  }
-}
-
-/** A label refusal from the shared functions, said so the model can correct it. */
-const throwIfLabelRefused = (outcome: { error?: string }): void => {
-  if (outcome.error === 'LABEL_NOT_ON_BOARD') {
-    throw new Error('That label is not on this ticket\'s board. Read them with ticket_labels_read.')
-  }
-  if (outcome.error === 'LABEL_NOT_IN_TASK_SOURCE') {
-    throw new Error('That label belongs to a different external source than this ticket, so it cannot be set here.')
-  }
-}
 
 // `projectId` is optional wherever a shared agent can be lent the tool: absent
 // means this channel's project (`ticketProjectIdFor`).
@@ -141,6 +121,8 @@ export const runTicketReadTool = async (
     `ticketId=${ticketId}`,
     [
       ticketLine(ticket),
+      // A type is its board's, like a label: ticket_board_read lists that board's.
+      ticketTypeLine(ticket),
       link
         ? `Origin: mirrored from ${link.provider} (${link.externalKey}), `
           + `${link.writeMode === 'read_write' ? 'changes here reach it' : 'read-only here'}`
@@ -168,10 +150,10 @@ export const runTicketBoardReadTool = async (
   const projectId = ticketProjectIdFor(context, BoardInput.parse(input).projectId)
   const member = await resolveTicketMember(context)
   await projectFor(context, member, projectId)
-  const boards = await listBoards(context.prisma, {
+  const boards = await withBoardTypes(context.prisma, await listBoards(context.prisma, {
     id: projectId,
     organizationId: member.organizationId,
-  })
+  }))
   recordProjectRead(context, member, projectId)
   const output = boards.length
     ? boards
@@ -184,6 +166,7 @@ export const runTicketBoardReadTool = async (
               (column) =>
                 `  - ${column.name} (${column.category}) | columnId=${column.id} position=${column.position}`,
             ),
+            ...formatBoardTypeLines(board.types),
           ].join('\n'),
         )
         .join('\n')
@@ -203,6 +186,8 @@ const CreateInput = z.object({
   assigneeUserId: IdSchema.optional(),
   assigneeAgentId: IdSchema.optional(),
   labelIds: TaskLabelIdsSchema.optional(),
+  /** A type of the board the ticket lands on, from ticket_board_read. */
+  typeId: IdSchema.optional(),
 })
 
 export const runTicketCreateTool = async (
@@ -243,6 +228,7 @@ export const runTicketCreateTool = async (
   })
   if ('error' in created) {
     throwIfLabelRefused(created)
+    throwIfTypeRefused(created)
     const message =
       created.error === 'PROJECT_NOT_FOUND' ||
       created.error === 'ITERATION_NOT_FOUND' ||
@@ -268,6 +254,8 @@ const UpdateInput = z.object({
   storyPoints: z.number().int().min(0).nullable().optional(),
   fieldValues: z.record(z.string(), z.unknown()).optional(),
   labelIds: TaskLabelIdsSchema.optional(),
+  /** A type of the ticket's board; null clears it. */
+  typeId: IdSchema.nullable().optional(),
 })
 
 export const runTicketUpdateTool = async (
@@ -314,6 +302,7 @@ export const runTicketUpdateTool = async (
   if ('error' in updated) {
     throwIfSourceRefused(updated)
     throwIfLabelRefused(updated)
+    throwIfTypeRefused(updated)
     // A refused custom field says which one and why, so the model can correct
     // it rather than retry the same value.
     if (updated.error === 'FIELD_UNKNOWN') {

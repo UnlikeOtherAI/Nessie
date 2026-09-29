@@ -9,6 +9,8 @@ const UUID = { type: 'string', description: 'The UUID returned by a resolving to
 // project channel it has joined.
 const PROJECT_ID = { type: 'string', description: 'The project’s UUID. An agent working in its own project channel omits it and gets that channel’s project. The Personal Assistant always names it, from project_list.' } as const
 const LABEL_IDS = { type: 'array', items: { type: 'string' }, description: 'The ticket’s whole label set, as label UUIDs of the ticket’s board from ticket_labels_read; an empty list clears it.' } as const
+// What the ticket is on its board (Bug, Feature, …): a typeId of that board from ticket_board_read.
+const TYPE_ID = { type: 'string', description: 'What the ticket is (Bug, Feature, …): a typeId of the ticket’s board, from ticket_board_read.' } as const
 // Showing the person the tickets a read found, as the board draws them. The
 // card holds only ids and each reader sees the rows their own access allows.
 const PRESENT = { type: 'boolean', description: 'Also post the tickets this call returns into the conversation as a ticket list the person can page through and open, drawn as the board draws them. Default false — you get the tickets either way; set it when the person should see the tickets themselves rather than your summary of them.' } as const
@@ -47,7 +49,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
-    description: `Read a ticket returned by ticket_list: its full detail, current assignment, labels, where it originates, and how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list). ${MARKDOWN}`,
+    description: `Read a ticket returned by ticket_list: its full detail, type, current assignment, labels, where it originates, and how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
@@ -71,20 +73,20 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_board_read', category: 'projects', label: 'Read Ticket Board', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List a project’s boards and their columns.', safe: true,
-    description: 'Read a project’s boards before ticket_create or ticket_move. Each board owns its own tickets and columns; use a returned boardId or columnId, and do not guess UUIDs.',
+    description: 'Read a project’s boards before ticket_create or ticket_move. Each board owns its own tickets, columns and ticket types; use a returned boardId, columnId or typeId, and do not guess UUIDs.',
     parameters: { type: 'object', properties: { projectId: PROJECT_ID }, required: [] },
   },
   {
     id: 'ticket_create', category: 'projects', label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Create a ticket in an accessible project.', safe: false,
-    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS }, required: ['title'] },
+    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID }, required: ['title'] },
   },
   {
     id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Edit a ticket’s fields.', safe: false,
-    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
+    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, typeId: { ...TYPE_ID, type: ['string', 'null'] }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
   },
   {
     id: 'ticket_labels_read', category: 'projects', label: 'Read Ticket Labels', personalAssistantOnly: true, projectDelegatedOnly: true,
