@@ -58,7 +58,8 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
   // mark where a chevron would stand, rather than after an empty one.
-  const leadInSlot = shape.leading && !startDisclosure
+  const title = row.tone === 'title'
+  const leadInSlot = shape.leading && !startDisclosure && !title
   const current = row.selection === 'current'
   const unread = (row.unread ?? 0) > 0
 
@@ -70,7 +71,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
 
   const content = (
     <>
-      {shape.leading ? <Leading leading={row.leading} touch={touch} /> : null}
+      {shape.leading && !title ? <Leading leading={row.leading} touch={touch} /> : null}
       <span className="sidebar-menu-label" data-menu-part="label">
         {row.labelNode ?? <span className="truncate">{row.label}</span>}
         {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
@@ -138,10 +139,10 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       data-menu-item="row"
       data-menu-label={row.hint ? `${row.label} ${row.hint}` : row.label}
       data-menu-state={row.selection}
-      data-tone={row.tone === 'quiet' ? 'quiet' : undefined}
+      data-tone={row.tone === 'quiet' || title ? row.tone : undefined}
       data-unread={unread ? 'true' : undefined}
     >
-      {startDisclosure ? disclosure : shape.slot && !leadInSlot ? (
+      {startDisclosure ? disclosure : shape.slot && !leadInSlot && !title ? (
         <span aria-hidden="true" className="sidebar-menu-disclosure-space" />
       ) : null}
       {row.to !== undefined && !row.disabled ? (
