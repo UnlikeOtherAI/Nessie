@@ -133,8 +133,9 @@ verification in §7.4, and the PR.
   so the pre-check and the locked re-check cannot drift
 - the create, update and move writers — call sites
 - `task-types.ts` — H3/H6 in delete
-- `board-placement.ts` — `epics` in `listBoardTasks`
-- `api/src/services/tasks.ts` — detail `parent` / `progress`
+- `api/src/services/tasks.ts` — `epics` in `listBoardTasksForUser` through
+  `listEpicSummaries` with the `canUserReadRunDerivedRecord` callback; detail
+  `parent` / `progress`
 - `project-task-search.ts` and `api/src/routes/tasks.ts` — filters, optional
   `query`
 - `worker/src/control/ticket-trigger-dispatch.ts`,

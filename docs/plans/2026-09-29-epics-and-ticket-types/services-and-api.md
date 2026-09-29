@@ -89,10 +89,17 @@ line for line on `task-labels.ts`:
   and the locked check cannot drift.
 - `recordHierarchyEvents(tx, …)` writes `type_changed` / `parent_changed` with
   `taskEventAuthorship`.
-- `listEpicSummaries(db, viewer, epicIds, board)` returns `EpicSummary[]`. The
-  progress counts load the children's `{ id, status, runId, … }` and apply
-  **the same row filter the board read applies after its cap**, so a count
-  never reveals a ticket the viewer could not open.
+- `listEpicSummaries(db, board, epicIds, { isReadable })` returns
+  `EpicSummary[]`. It loads the epics and their children's
+  `{ id, status, runId }` and asks `isReadable` of each, so a count never
+  reveals a ticket the viewer could not open.
+  - `isReadable` is a callback, the precedent `searchProjectTasks`' own
+    `options.isReadable` set. The viewer rule itself —
+    `canUserReadRunDerivedRecord` (`api/src/services/run-derived-read.ts`) —
+    lives in the API, and `@nessie/team-admin` must not import it.
+  - `listBoardTasksForUser` (`api/src/services/tasks.ts:65-79`) builds the
+    callback from the rule it already applies to the board's cards after the
+    cap, and passes it in.
 
 ### 4.2 The ticket writers
 
@@ -138,9 +145,16 @@ never orphans a live child in v1.
 
 ### 4.4 Reads
 
-- **Board read.** `listBoardTasks` (`board-placement.ts:218`) returns `epics`
-  beside `tasks`. It collects the ids of the epic-role tickets in `tasks` and
-  the distinct `parentTaskId`s, then calls `listEpicSummaries`.
+- **Board read.** The viewer filter is not in `@nessie/team-admin`. Today
+  `listBoardTasks` (`board-placement.ts:218`) returns the pool, and the API's
+  `listBoardTasksForUser` (`api/src/services/tasks.ts:65-79`) drops the cards
+  `canUserReadRunDerivedRecord` refuses. That wrapper, which the route and
+  `nessie_board_get` both call, now does three things:
+  1. filters the cards as today;
+  2. collects the ids of the epic-role cards left and their distinct
+     `parentTaskId`s;
+  3. calls `listEpicSummaries` with the same rule as its `isReadable`, and
+     returns `epics` beside `tasks`.
   - An epic outside `tasks` still arrives as a summary. Its column is resolved
     on this board, and it passes the viewer's readability filter. That covers
     a scrum board narrowed to the active iteration, the 500-card cap and a
@@ -185,9 +199,13 @@ never orphans a live child in v1.
   also covers `parentTaskId`. Suppose a child is readable and its epic is not
   (a restricted run's ticket, say). Then every read that projects the child —
   board read, detail, search, the tools — returns `parentTaskId: null` for
-  that viewer, and the child sits at the top level of the viewer's tree. The
-  readability `listEpicSummaries` computes is reused for this, not asked a
-  second time.
+  that viewer, and the child sits at the top level of the viewer's tree. Each
+  read does this with the rule it already holds:
+  - the board read nulls every `parentTaskId` whose epic did not come back in
+    `epics`;
+  - `getTask` and `searchTasksForUser` ask the same
+    `canUserReadRunDerivedRecord` of the parent ids on their page, in one pass
+    over the distinct ids.
 
 ### 4.5 History and realtime
 
