@@ -211,6 +211,9 @@ databaseTest('the list derives automation for every row, and its query count doe
       await withRun(working, 'pending')
       const asking = await customerWrites(fixture, CUSTOMER_TEXT[1])
       await withRun(asking, 'waiting_approval')
+      // Warm the counting client first: its first request opens connections
+      // for the page's parallel reads, which is not the page's own cost.
+      await listQueries()
       const small = await listQueries()
       const states = new Map(small.conversations.map((row) => [row.id, row.automation.state]))
       assert.deepEqual([states.get(working), states.get(asking)], ['working', 'awaiting_approval'])
@@ -236,7 +239,10 @@ databaseTest('the list derives automation for every row, and its query count doe
       // Counted with a Prisma query listener, on the same route, two pages apart.
       t.diagnostic(`${small.queries} queries for ${small.conversations.length} rows, `
         + `${large.queries} for ${large.conversations.length}`)
-      assert.equal(large.queries, small.queries)
+      // Never more for a longer page: a query per row would add one per extra
+      // row. The exact count can dip on a warm client, so it is not pinned.
+      assert.ok(large.queries <= small.queries,
+        `${large.queries} queries for ${large.conversations.length} rows, ${small.queries} for ${small.conversations.length}`)
     } finally {
       await counted.$disconnect()
     }
