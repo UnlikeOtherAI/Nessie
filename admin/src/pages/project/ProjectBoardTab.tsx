@@ -142,13 +142,11 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
           </EmptyState>
         ) : (
           <KanbanBoard
-            boardId={board.id}
             columns={columns}
             key={board.id}
             onMoveTask={handleMove}
             onOpenTask={onOpenTask}
             onStartWork={setStartWorkColumn}
-            projectId={projectId}
             projectNameById={projectNameById}
             showArchived={showArchived}
             showProject={false}
