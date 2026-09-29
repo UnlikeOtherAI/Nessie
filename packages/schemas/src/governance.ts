@@ -261,6 +261,14 @@ export const AuditActionSchema = z.enum([
   // Several explicit-grant rows for one agent written at once (a DeepCRM
   // group switch): the rows and each verdict, all or nothing.
   'agent.tool_policy.batch_set',
+  // The skills directory (docs/standards/skills.md): a skill's lifecycle,
+  // with changed field names and counts, never its text; and one agent's
+  // switch for one skill, with who flipped it.
+  'skill.created',
+  'skill.updated',
+  'skill.archived',
+  'skill.imported',
+  'agent.skills.updated',
   // A human-in-the-loop card (a secret request, a todo confirmation, …)
   // being answered. `resourceId` is the card id; the values a person typed
   // never enter the metadata even through redaction.

@@ -47,6 +47,14 @@ enum LocalInferenceAttemptState {
   expired
 }
 
+/// Where a skill comes from: shipped with Nessie as a blueprint in code
+/// (`curated`, one row per organisation keyed by `curatedSlug`, read-only), or
+/// written by someone in the organisation (`custom`).
+enum SkillKind {
+  curated
+  custom
+}
+
 enum AgentKind {
   shared
   personal_assistant
@@ -1605,6 +1613,7 @@ model Organization {
   taskTypes          TaskType[]
   taskComments       TaskComment[]
   taskExternalAssets TaskExternalAsset[]
+  skills             Skill[]
 
   @@unique([id, externalOrgId])
   @@map("organizations")
@@ -3742,6 +3751,7 @@ model Agent {
   boardWatchers               BoardWatcher[]                 @relation("BoardWatcherAgent")
 
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAgentAuthor")
+  skills               AgentSkill[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, systemSlug])
@@ -11751,4 +11761,88 @@ model CommsContactMerge {
   @@index([survivorId, mergedAt])
   @@index([mergedId])
   @@map("comms_contact_merges")
+}
+
+// ── Skills (docs/standards/skills.md) ────────────────────────────────────────
+// A skill is a named way of doing a kind of work: a description the picker
+// reads, Markdown instructions the agent follows as a sealed deep.agent
+// artifact, text reference files it can open, the tools it wants ready and the
+// rules it can be checked against. It runs nothing and grants nothing. One
+// directory per organisation; a row on `agent_skills` means the skill is on
+// for that agent.
+
+model Skill {
+  id                 String           @id @default(uuid()) @db.Uuid
+  organizationId     String           @map("organization_id") @db.Uuid
+  kind               SkillKind        @default(custom)
+  /// The blueprint a curated row instantiates; NULL on a custom skill.
+  curatedSlug        String?          @map("curated_slug")
+  slug               String
+  name               String
+  description        String
+  /// Markdown, the artifact's source. Bounded by `SkillSchema` at the wire.
+  instructions       String
+  /// The sealed deep.agent `SkillArtifact` (v2) built from `instructions`;
+  /// reverified before any run reads it. `artifactHash` is its seal.
+  artifact           Json
+  artifactHash       String           @map("artifact_hash")
+  /// Operation ids or `group:<id>` entries in priority order — a preload
+  /// request, never a grant.
+  toolIds            String[]         @default([]) @map("tool_ids")
+  /// One sentence each: what `rule_check` can check the work against.
+  rules              String[]         @default([])
+  /// +1 on every content change; what a run pins.
+  revision           Int              @default(1)
+  createdByActorType String           @map("created_by_actor_type")
+  createdByActorId   String           @map("created_by_actor_id")
+  archivedAt         DateTime?        @map("archived_at")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  references         SkillReference[]
+  agentSkills        AgentSkill[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, slug])
+  @@unique([organizationId, curatedSlug])
+  @@index([organizationId, archivedAt, name])
+  @@map("skills")
+}
+
+/// A text file beside a skill's `SKILL.md`, opened by the agent on demand;
+/// never prompt text.
+model SkillReference {
+  id          String   @id @default(uuid()) @db.Uuid
+  skillId     String   @map("skill_id") @db.Uuid
+  name        String
+  mimeType    String   @map("mime_type")
+  /// UTF-8 bytes of `body`, so a list can size a file without loading it.
+  bytes       Int
+  contentHash String   @map("content_hash")
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at")
+  skill       Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([skillId, name])
+  @@map("skill_references")
+}
+
+/// A row means the skill is on for the agent; who switched it on, and when.
+/// Both foreign keys carry the organisation, so an agent can only ever be
+/// paired with a skill of its own directory — a cross-organisation row is a
+/// database impossibility, the `AgentSpecialist` pattern.
+model AgentSkill {
+  organizationId     String   @map("organization_id") @db.Uuid
+  agentId            String   @map("agent_id") @db.Uuid
+  skillId            String   @map("skill_id") @db.Uuid
+  enabledByActorType String   @map("enabled_by_actor_type")
+  enabledByActorId   String   @map("enabled_by_actor_id")
+  enabledAt          DateTime @default(now()) @map("enabled_at")
+  agent              Agent    @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade)
+  skill              Skill    @relation(fields: [organizationId, skillId], references: [organizationId, id], onDelete: Cascade)
+
+  @@id([agentId, skillId])
+  @@index([skillId])
+  @@index([organizationId, agentId])
+  @@map("agent_skills")
 }
