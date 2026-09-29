@@ -6,7 +6,9 @@ const json = (route, data) => route.fulfill({
 })
 
 /** Real Contacts/router/overlay against the existing provider HTTP fixture seam. */
-const creationFixture = (createCommsFixtures, { configured = true, canConfigure = true, multiple = false } = {}) => {
+const creationFixture = (createCommsFixtures, {
+  configured = true, canConfigure = true, multiple = false, otherConfigured = false,
+} = {}) => {
   const base = createCommsFixtures()
   const created = []
   const creates = []
@@ -22,7 +24,8 @@ const creationFixture = (createCommsFixtures, { configured = true, canConfigure 
       if (url.pathname === '/api/comms/crm-authorities') return json(route, {
         catalogEntryId: base.ids.endpoint,
         teams: [team(base.ids.team, 'Support'), ...(multiple ? [team(base.ids.otherTeam, 'Sales')] : [])],
-        authorities: configured ? [authority(base.ids.team), ...(multiple ? [authority(base.ids.otherTeam)] : [])] : [],
+        authorities: [...(configured ? [authority(base.ids.team)] : []),
+          ...(multiple && (configured || otherConfigured) ? [authority(base.ids.otherTeam)] : [])],
       })
       if (url.pathname === '/api/comms/customers' && request.method() === 'POST') {
         const body = request.postDataJSON()
@@ -51,18 +54,18 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
   const fixture = creationFixture(createCommsFixtures, { multiple: true })
   const { context, page } = await createPage(browser, fixture, 1440, 900)
   try {
-    await page.goto(`${adminUrl}/comms/customers`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${adminUrl}/comms/customers?team=${fixture.ids.otherTeam}`, { waitUntil: 'domcontentloaded' })
     const add = page.getByRole('button', { name: 'Add client', exact: true })
     await add.waitFor()
     const bounds = await add.boundingBox()
     assert(bounds.x > 1000 && bounds.y < 140, 'Add client is not in the top-right header')
     await add.click()
     let dialog = page.getByRole('dialog', { name: 'Add client' })
-    assert(await dialog.getByLabel(/^Team\s*\*?$/).inputValue() === '', 'Multiple teams silently chose a destination')
-    await dialog.getByLabel(/^Team\s*\*?$/).selectOption(fixture.ids.team)
+    await dialog.getByLabel(/^Name\s*\*?$/).waitFor()
+    assert(await dialog.getByRole('combobox').count() === 0, 'Creation asks for the team already selected in the shell')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('   ')
     await dialog.getByRole('button', { name: 'Add client', exact: true }).click()
-    await dialog.getByRole('alert').getByText('Choose a team and enter a name.').waitFor()
+    await dialog.getByRole('alert').getByText('Enter a name.').waitFor()
     assert(fixture.creates.length === 0, 'Whitespace name caused a CRM create')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Robin Smith')
     await dialog.getByLabel('Email (optional)').fill('invalid-email')
@@ -80,7 +83,7 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     await page.waitForURL('**/comms/customers/hubspot/portal-123/created-17')
     await page.getByRole('heading', { name: 'Robin Smith', exact: true }).waitFor()
     assert(fixture.creates.length === 2, 'One retry caused extra CRM creates')
-    assert(fixture.creates[1].teamId === fixture.ids.team, 'The create lost its chosen team')
+    assert(fixture.creates[1].teamId === fixture.ids.team, 'The create used the directory filter instead of the active team')
     await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'CRM records', exact: true }).click()
     await page.getByRole('heading', { name: 'CRM records', exact: true }).waitFor()
     await page.getByRole('table').getByRole('link', { name: 'Robin Smith', exact: true }).waitFor()
@@ -101,27 +104,35 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     await phone.page.getByRole('button', { name: 'Add client', exact: true }).click()
     const dialog = phone.page.getByRole('dialog', { name: 'Add client' })
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Phone client')
-    assert(await dialog.getByLabel(/^Team\s*\*?$/).inputValue() === phoneFixture.ids.team,
-      'The only CRM was not selected')
+    assert(await dialog.getByRole('combobox').count() === 0, 'Phone creation asks for a redundant team selection')
     const bounds = await dialog.boundingBox()
     assert(bounds.x >= 0 && bounds.x + bounds.width <= 390, 'The phone create dialog overflows')
     await phone.page.screenshot({ path: join(shots, 'client-create-phone.png'), fullPage: true })
     await dialog.getByRole('button', { name: 'Add client', exact: true }).click()
     await phone.page.waitForURL('**/created-17')
     await phone.page.getByRole('heading', { name: 'Phone client', exact: true }).waitFor()
+    assert(phoneFixture.creates[0].teamId === phoneFixture.ids.team, 'Phone creation lost the active team')
   } finally { await phone.context.close() }
 
   for (const canConfigure of [true, false]) {
-    const noCrm = creationFixture(createCommsFixtures, { configured: false, canConfigure })
+    const noCrm = creationFixture(createCommsFixtures, {
+      configured: false, canConfigure, multiple: true, otherConfigured: true,
+    })
     const empty = await createPage(browser, noCrm, 1024, 800)
     try {
       await empty.page.goto(`${adminUrl}/comms/customers`, { waitUntil: 'domcontentloaded' })
       await empty.page.getByRole('button', { name: 'Add client', exact: true }).click()
       const dialog = empty.page.getByRole('dialog', { name: 'Add client' })
-      await dialog.getByText('Choose a CRM for a team before adding clients.').waitFor()
-      if (canConfigure) await dialog.getByRole('link', { name: 'Set up CRM' }).waitFor()
+      await dialog.getByText('Set up a CRM for this team before adding clients.').waitFor()
+      if (canConfigure) {
+        const setup = dialog.getByRole('link', { name: 'Set up CRM' })
+        await setup.waitFor()
+        assert(await setup.getAttribute('href') === `/comms/crm-settings?team=${noCrm.ids.team}`,
+          'CRM setup lost the active team')
+      }
       else await dialog.getByText('Ask a team owner or administrator to set up the CRM.').waitFor()
       assert(await dialog.getByRole('button', { name: 'Add client', exact: true }).count() === 0, 'No-CRM state offered a dead create')
+      assert(noCrm.creates.length === 0, 'No CRM on the active team created in a different team')
     } finally { await empty.context.close() }
   }
 }

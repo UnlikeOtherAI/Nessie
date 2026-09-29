@@ -129,8 +129,10 @@ someone writes to a connected channel." with **Connect a channel** to
   ([dashboard](../dashboard.md) §4 As built).
 
 The Contacts header also exposes **Add client**, a shared dialog for a name,
-optional supported email and an explicit configured CRM team. Successful
-creation opens the live CRM record. **CRM records** in the Contacts submenu
+optional supported email. It creates in the session's active UOA team's CRM
+without a second team picker; choosing another team's directory filter does
+not change creation placement. Successful creation opens the live CRM record.
+**CRM records** in the Contacts submenu
 reuses the same table for live records without channel traffic; it includes
 entitled CRM teams even before a channel is connected. Further pages require
 selecting a team, and unavailable scopes are named. This preserves the

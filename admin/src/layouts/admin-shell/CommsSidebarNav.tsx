@@ -51,7 +51,7 @@ export const CommsSidebarNav = () => {
           teams,
         })}
       />
-      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} teamId={stageTeam} /> : null}
+      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
     </>
   )
 }

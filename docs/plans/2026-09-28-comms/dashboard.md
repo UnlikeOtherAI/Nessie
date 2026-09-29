@@ -80,6 +80,8 @@ are uppercase collapsible section headers, as in Channels: pressing either
 header only opens or closes its own list and never changes the route.
 Contacts has a separate plus button that opens the same `CreateCustomerDialog`
 as the Contacts page's Add client action, over the current screen.
+Both entry points create in the active UOA team's CRM and ask for no team
+selection inside the popup.
 
 ```text
 ▦ Dashboard                         /comms/dashboard
