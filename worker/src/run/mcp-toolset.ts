@@ -409,18 +409,36 @@ export const buildMcpToolset = async (
     return !current ? 'changed' : exposed ? 'current' : 'not_granted'
   }
 
+  /** DeepCRM's own dispatch: an unexpected failure is the model's to read, as for any connector. */
+  const dispatchDeepCrm = async (
+    inputSummary: string,
+    work: () => Promise<Awaited<ReturnType<McpToolset['dispatch']>> | null>,
+  ) => {
+    try {
+      return await work()
+    } catch (error) {
+      if (isFatalToolExecutionError(error)) throw error
+      const message = error instanceof Error ? error.message : String(error)
+      return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
+    }
+  }
+
   const dispatch: McpToolset['dispatch'] = async (exposedName, args, toolCallId) => {
     const inputSummary = summarizeToolInput(args)
-    const own = await deepCrm.dispatchOwn(exposedName, args, toolCallId, deepCrmFreshness)
+    const own = await dispatchDeepCrm(inputSummary,
+      () => deepCrm.dispatchOwn(exposedName, args, toolCallId, deepCrmFreshness))
     if (own) return own
     const target = transportByExposedName.get(exposedName)
     if (!target) {
       return { inputSummary, output: `Unknown MCP tool: ${exposedName}`, success: false }
     }
-    if (target.deepCrmTeamId) {
-      return deepCrm.dispatchRow({ registryEntryId: target.registryEntryId,
-        originalToolName: target.originalToolName, exposedName, fingerprint: target.fingerprint,
-        teamId: target.deepCrmTeamId }, args, toolCallId, deepCrmFreshness)
+    const deepCrmTeamId = target.deepCrmTeamId
+    if (deepCrmTeamId) {
+      const answer = await dispatchDeepCrm(inputSummary, () => deepCrm.dispatchRow({
+        registryEntryId: target.registryEntryId, originalToolName: target.originalToolName, exposedName,
+        fingerprint: target.fingerprint, teamId: deepCrmTeamId,
+      }, args, toolCallId, deepCrmFreshness))
+      return answer ?? { inputSummary, output: `Unknown MCP tool: ${exposedName}`, success: false }
     }
     const startedAt = Date.now()
     let transportInvoked = false
