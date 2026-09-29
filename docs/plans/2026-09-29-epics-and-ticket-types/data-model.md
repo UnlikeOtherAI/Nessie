@@ -121,14 +121,32 @@ epic is never held. H4 is what keeps "one board's work never appears on
 another" (`boardTaskPoolWhere`) true of the tree: a board's tree is drawn
 entirely from that board's own tickets.
 
-**Concurrency.** Every task insert, update and delete already takes
-`SELECT … FROM projects WHERE id = $1 FOR UPDATE` inside the
-`tasks_protect_archived_board` trigger (`20260927120000_board_lifecycle`). A
-write that changes a type or a parent takes that same lock **first**, before it
-reads what it validates, and re-validates under it (§4.1). Two hierarchy writes
-in one project therefore serialise on a lock every task write already takes.
-There is no new lock class and no lock-order change, and no race window remains
-between "the parent is an epic" and "the child now points at it".
+**Concurrency.** Every task `UPDATE` already takes two locks, in this order:
+
+1. the ticket's own row, which the `UPDATE` locks before its `BEFORE` trigger
+   fires;
+2. `SELECT … FROM projects WHERE id = $1 FOR UPDATE`, taken inside the
+   `tasks_protect_archived_board` trigger (`20260927120000_board_lifecycle`).
+
+`lockTicketForWork` also starts from the ticket row (`FOR NO KEY UPDATE`).
+
+A write that changes a type or a parent takes the **same two locks in the same
+order, before it reads what it validates**, and then validates under them
+(§4.1):
+
+- it locks the ticket rows it will write, in id order
+  (`SELECT … FROM tasks … ORDER BY id FOR UPDATE`);
+- then it locks the project row.
+
+Every other task write in the project needs that project row, so under it
+nothing can change a parent's role or board, or give an epic a new ticket. The
+check and the write see one state.
+
+The order matters. Taking the project row *first* would put an ordinary edit
+dialog on the order that inbound sync (`board-source-apply.ts:186`) and
+`removeBoard` use, and would add a deadlock whenever two people save the same
+ticket at once. There is no new lock class, and no race window between "the
+parent is an epic" and "the child now points at it".
 
 ### 3.4 Migrations — `<ts>_task_types/` and `<ts>_task_epics/`
 

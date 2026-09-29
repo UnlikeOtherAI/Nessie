@@ -26,7 +26,8 @@ line for line on `task-labels.ts`:
   `systemNameKey`. A `position` change reorders the board's types in one
   transaction.
 - `deleteBoardTaskType(db, board, typeId, { replacementTypeId })`. In one
-  transaction under the project-row lock:
+  transaction, holding the tickets of that type (locked in id order) and then
+  the project row (§3.3):
   - the replacement must be another type of the same board, or null;
   - when the deleted type is `epic`-role and any of its tickets has children,
     the replacement must be `epic`-role, else `TYPE_REPLACEMENT_INVALID {
@@ -75,9 +76,12 @@ line for line on `task-labels.ts`:
   parent's board, role and openness. It returns a typed error or a plan. It
   runs **before** any provider write-back, the way `planTaskLabels` does, so a
   refusal never follows a write that already reached Jira.
-- `lockAndCheckTaskHierarchy(tx, projectId, plan)`. Takes the project-row lock
-  (§3.3), re-reads what `plan` validated, and throws the same typed error when
-  a concurrent write changed it.
+- `lockAndCheckTaskHierarchy(tx, projectId, plan)`. Locks the rows it will
+  write in id order, then the project row: the order every task `UPDATE`
+  already takes through the trigger (§3.3). It then re-reads what `plan`
+  validated and throws the same typed error when a concurrent write changed it.
+  Both functions run one pure validator over loaded facts, so the pre-check
+  and the locked check cannot drift.
 - `recordHierarchyEvents(tx, …)` writes `type_changed` / `parent_changed` with
   `taskEventAuthorship`.
 - `listEpicSummaries(db, viewer, epicIds, board)` returns `EpicSummary[]`. The
