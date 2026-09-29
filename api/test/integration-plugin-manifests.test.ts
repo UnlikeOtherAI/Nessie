@@ -20,7 +20,11 @@ test('first-party integration manifests cover the sibling products', () => {
   assert.equal(deepCrm?.mcp.catalogTemplate?.authMethod, 'bearer')
   assert.equal(deepCrm?.mcp.catalogTemplate?.transport.urlEnv, 'NESSIE_DEEPCRM_MCP_URL')
   assert.equal(deepCrm?.mcp.catalogTemplate?.transport.statelessMcp, true)
-  assert.equal(deepWater?.mcp.catalogTemplate?.transport.statelessMcp, undefined)
+  assert.equal(
+    getIntegrationPluginManifest('deep-water')?.mcp.catalogTemplate?.transport.statelessMcp,
+    undefined,
+    'no other product opts in to the stateless request metadata',
+  )
   assert.deepEqual(deepCrm?.usage.costFields, [])
 
   const deepWater = getIntegrationPluginManifest('deep-water')
