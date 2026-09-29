@@ -29,7 +29,11 @@ service for live schema, list/search/pagination, read, create, patch, custom
 field creation, label/description/options editing and archive. DeepCRM uses
 its MCP schema and record tools, HubSpot its public object/properties APIs.
 Contacts use the team's configured DeepCRM person object; Businesses use
-DeepCRM company or HubSpot companies without changing the contact mapping.
+the standard DeepCRM `company` object or HubSpot `companies` without changing
+the contact mapping. Read the company schema’s `primary_attribute` for its
+name; refuse with a visible schema-unavailable state if the object or primary
+field is missing. The standard template applied by CRM selection includes
+company (verified in the sibling DeepCRM source). Reads never apply templates.
 HubSpot contacts and companies are distinct object types even when ids match.
 
 Schema-derived controls cover text, number, boolean, date/time, email, phone,
@@ -49,8 +53,9 @@ Custom field keys and types are immutable after creation. Administrators can
 change the display label, description and choices, and archive a custom field
 with explicit confirmation. System and mapped identity attributes cannot be
 archived. All definition writes require the existing live canConfigure CRM
-rule, and provider permissions still apply. Sensitive/hidden fields never
-leak via schema or values; permission changes and failures do not substitute
+rule, and provider permissions still apply. DeepCRM redacted fields never
+leak via values; HubSpot visibility is the team portal token’s visibility,
+with no claim of per-person field redaction; permission changes and failures do not substitute
 a stale record. No app-local custom field store or HubSpot-to-DeepCRM copy.
 
 ## API and authorization
@@ -85,3 +90,45 @@ keys only; never field values or raw upstream errors.
   DATABASE_URL; run focused lint/typecheck and relevant existing Clients evals.
 - Push all commits, open one PR only after the full brief and local UI flows
   pass, merge once required checks are green, then clean up this run's worktrees.
+
+## Review corrections and concrete boundaries
+
+Kimix reviewed the initial plan and requested the following clarifications;
+they are part of the implementation brief.
+
+All routes, menu rows, header actions and dialogs use the existing navigation
+framework (`docs/navigation/overview.md`) and shared design-system components.
+Business routes use local team IDs. The existing contact record route retains
+`externalTeamId ?? teamId`, resolved to an entitled local authority before
+entering the same editor. Keys include object kind so equal HubSpot IDs cannot
+collide. Every mutation carries the authority revision and schema fingerprint;
+recheck them and live entitlement immediately before the external write under
+the existing authority lock. DeepCRM’s current record type and redaction list
+are checked before patching, with its read version required on the update.
+
+A direct-human confirmation is an explicit, inline relay: return the provider’s
+impact text, with an encrypted, purpose-bound continuation containing its opaque
+requestState, exact frozen arguments, human subject, tenant, local team,
+authority revision and kind, expiring in 14 minutes. The shared dialog obtains
+the person’s confirmation. Recheck the scope and call DeepCRM with the same
+frozen arguments, fresh UOA identity and its actual MRTR inputResponses. A
+declined confirmation sends nothing; another challenge remains pending.
+Policy approvals requiring another administrator remain a named approval-required
+refusal with zero writes and no success receipt. No self-approval is synthesized
+and no parallel approval list/run is invented. After permissions or policy are
+resolved in the authoritative CRM, the person can retry. This matches the
+sibling import plan’s explicit refusal contract for policy-gated writes.
+
+HubSpot requires crm.objects.contacts.read/write, crm.objects.companies.read/write
+and crm.schemas.contacts.read/write, crm.schemas.companies.read/write for these
+surfaces. A 403 returns a structured permission refusal and the UI offers the
+existing CRM settings doorway to rotate the same-portal token with those scopes.
+The public properties guide and API references are the contract; no scopes are
+added to a token automatically.
+
+The same-day client creation/import plan overlaps in schema discovery and typed
+creation. This change owns the coherent record/schema provider module and
+transport extractions, with this base landing before import integration. If
+import code lands first, consolidate against its provider boundary before this
+PR; do not retain a second discovery or property-create implementation. Import
+source parsing, staging and receipt lifecycle remain outside this change.
