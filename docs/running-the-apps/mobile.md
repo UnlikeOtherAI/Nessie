@@ -688,3 +688,5 @@ native section strip beside that row. More uses localized iOS action sheets
 and an Android native sheet, including menu notes, disabled choices and state.
 The native width rule and layer-retirement behavior have focused mobile unit
 tests. Metro resolves the shared source through its normal workspace support.
+The floating creation control stays on the Channels menu whose descriptor
+declares the team leading lane; a pushed stage over a root pathname hides it.

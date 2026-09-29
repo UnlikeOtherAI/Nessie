@@ -9,6 +9,7 @@ import {
   isAuthGateRoute,
   NATIVE_PHONE_LANDSCAPE_HORIZONTAL_GUTTER,
   shouldShowNativeScreenBar,
+  shouldShowNativePhoneCreationControl,
 } from './native-shell-layout'
 import { getIphoneTabBarHostHeight, IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
 
@@ -129,4 +130,16 @@ test('split landscape uses its compact band without changing unsafe-edge ownersh
     ipadChromeTop: 0, isIpad: false, nativePhoneHeaderHeight: getNativePhoneHeaderHeight(true),
     platform: 'ios', safeArea: { top: 0, bottom: 21 }, showNativeScreenBar: true, showTabBar: true,
   }), { top: 46, bottom: 0 })
+})
+
+test('floating creation stays on the visible Channels root rather than a stage over that pathname', () => {
+  const root = { bandShowing: true, isTabRoot: true, leading: { kind: 'team' as const, label: 'Team' },
+    section: 'channels' as const, showTabBar: true, split: false, suspended: false }
+  assert.equal(shouldShowNativePhoneCreationControl(root), true)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...root, leading: null }), false)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...root, leading: { kind: 'back', label: 'Channels' } }), false)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...root, suspended: true }), false)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...root, split: true }), false)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...root, showTabBar: false }), false)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...root, section: 'projects' }), false)
 })
