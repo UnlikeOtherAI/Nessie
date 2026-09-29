@@ -143,6 +143,15 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
         clientsAttention: clientsAttentionSummary(alert),
       }
     : {}),
+  // The agent answering a Clients channel stopped: the channel, by its name now.
+  ...(alert.kind === 'trigger_health' && alert.commsEndpointId
+    ? {
+        commsEndpointId: alert.commsEndpointId,
+        clientsChannel: alert.commsEndpoint
+          ? { provider: alert.commsEndpoint.provider, channelLabel: alert.commsEndpoint.label }
+          : null,
+      }
+    : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId,

@@ -161,6 +161,11 @@ export const getAlertLink = (
     // section, where its author sets the machines up.
     return { to: `${triggerUrl(alert.triggerId)}#machine-access` }
   }
+  if (alert.kind === 'trigger_health' && alert.commsEndpointId) {
+    // A Clients channel's agent stopped: its channel's page, where its
+    // managers — who may not own the organisation — choose it again.
+    return { to: `/comms/accounts/${alert.commsEndpointId}` }
+  }
   if (alert.kind === 'trigger_health' && alert.triggerId) {
     // The trigger's own screen, rather than a list the reader has to search.
     return { to: triggerUrl(alert.triggerId) }

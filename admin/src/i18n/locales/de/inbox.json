@@ -89,6 +89,7 @@
       "weekly": "diese Woche",
       "monthly": "diesen Monat",
       "yearly": "dieses Jahr"
-    }
+    },
+    "clientsAgentStopped": "Der Agent, der auf {{channel}} auf {{provider}} antwortet, wurde gestoppt"
   }
 }

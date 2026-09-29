@@ -89,6 +89,7 @@
       "weekly": "esta semana",
       "monthly": "este mes",
       "yearly": "este año"
-    }
+    },
+    "clientsAgentStopped": "Se detuvo el agente que responde en {{channel}} en {{provider}}"
   }
 }

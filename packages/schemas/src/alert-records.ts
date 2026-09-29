@@ -152,10 +152,14 @@ export const UserAlertRecordSchema = z.object({
   // Present only on a `budget_alert` row. Optional so a replica of the
   // previous build, which never sets it, still parses every row it sends.
   budgetAlert: BudgetAlertSummarySchema.nullable().optional(),
-  // Present only on a `clients_attention` row. Optional for the same reason.
+  // Present only on a `clients_attention` row — and `commsEndpointId` on a
+  // `trigger_health` row of a Clients channel's agent. Optional for the same reason.
   commsEndpointId: z.string().uuid().nullable().optional(),
   commsConversationId: z.string().uuid().nullable().optional(),
   clientsAttention: ClientsAttentionSummarySchema.nullable().optional(),
+  // A `trigger_health` row whose trigger answered a Clients channel: the
+  // channel, named as the bell reads it (docs/plans/2026-09-28-comms/event-triggers.md §7).
+  clientsChannel: z.object({ provider: CommsEndpointProviderSchema, channelLabel: z.string() }).nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

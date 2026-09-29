@@ -50,8 +50,16 @@ const describeAlert = (
       : translate('alertRow.invitedTo', { target })
   }
   if (alert.kind === 'trigger_health') {
-    // No actor: nobody did this, a schedule stopped being able to run.
-    return translate('alertRow.triggerStopped')
+    // No actor: nobody did this, a trigger stopped being able to run. The
+    // agent answering a Clients channel is named by its channel, which is
+    // where its managers turn it back on.
+    const channel = alert.clientsChannel
+    return channel
+      ? translate('alertRow.clientsAgentStopped', {
+          channel: channel.channelLabel,
+          provider: translate(`alertRow.clientsProvider.${channel.provider}`),
+        })
+      : translate('alertRow.triggerStopped')
   }
   if (alert.kind === 'trigger_machine_access') {
     // An agent set this trigger up for the reader, who is its author; its

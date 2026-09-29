@@ -96,6 +96,32 @@ test('a Clients alert follows the active locale, with the names left as written'
   }
 })
 
+const TRIGGER_ID = '44444444-4444-4444-8444-444444444444'
+
+/** A `trigger_health` row of the agent answering a Clients channel (event-triggers.md §7). */
+const stopped: UserAlertRecord = {
+  ...clientsAlert(null),
+  kind: 'trigger_health',
+  triggerId: TRIGGER_ID,
+  clientsChannel: { provider: 'facebook', channelLabel: 'Knihkupectví Přístav' },
+}
+
+test('a Clients channel\'s stopped agent is named by its channel and opens the channel\'s page', async () => {
+  try {
+    await i18n.changeLanguage('en-GB')
+    assert.match(line(stopped), />The agent answering Knihkupectví Přístav on Facebook stopped</)
+    assert.deepEqual(getAlertLink(stopped), { to: `/comms/accounts/${ENDPOINT_ID}` },
+      'where its managers turn it back on, not the owner-only Triggers page')
+    await i18n.changeLanguage('cs')
+    assert.match(line(stopped), />Agent, který odpovídá na kanálu Knihkupectví Přístav \(Facebook\), se zastavil</)
+  } finally {
+    await i18n.changeLanguage(previousLanguage)
+  }
+  const other = { ...stopped, commsEndpointId: null, clientsChannel: null }
+  assert.match(line(other), />A scheduled task stopped running</, 'any other trigger reads as before')
+  assert.deepEqual(getAlertLink(other), { to: `/admin/automations/triggers/${TRIGGER_ID}` })
+})
+
 test('a Clients alert opens the place its cause is fixed', () => {
   assert.deepEqual(getAlertLink(reconnect), { to: `/comms/accounts/${ENDPOINT_ID}` })
   assert.deepEqual(getAlertLink(help), { to: `/comms/conversations/${CONVERSATION_ID}` })

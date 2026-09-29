@@ -89,6 +89,7 @@
       "weekly": "tento týden",
       "monthly": "tento měsíc",
       "yearly": "tento rok"
-    }
+    },
+    "clientsAgentStopped": "Agent, který odpovídá na kanálu {{channel}} ({{provider}}), se zastavil"
   }
 }
