@@ -50,7 +50,7 @@ test('file usage summary reports current storage and transfer bytes', async () =
   registerLedgerRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
   } as unknown as Parameters<typeof registerLedgerRoutes>[1])
 
   try {

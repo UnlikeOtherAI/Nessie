@@ -716,8 +716,9 @@ answers is the organisation's binding, as everywhere else in this document:
   its teams being the organisation's non-system ones (`organizationTeamsWhere`,
   the definition `GET /api/teams` also reads). The organisation's roster
   answers a local owner or admin; a team's, the team's own members and the
-  organisation's owners and admins. Every local write stays `requireOwner`,
-  which the page's `permissions` say rather than offer. Adding somebody to a
+  organisation's owners and admins. Every local management write uses `requireOrgAdmin`,
+  matching the page’s `permissions`. Owners and admins have the same product
+  authority; the self-role-change refusal and last-owner lock still apply. Adding somebody to a
   team they are already in (`POST /api/teams/:teamId/members`) is
   `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
   Add to team reads its lists again when it gets one.

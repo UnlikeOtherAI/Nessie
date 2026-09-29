@@ -226,7 +226,7 @@
       "conflictingTokens": "Cet extrait de session contient des jetons d’accès contradictoires."
     }
   },
-  "ownerAccessRequired": "Accès propriétaire requis",
+  "adminAccessRequired": "Accès propriétaire ou administrateur requis",
   "superAdminAccessRequired": "Accès super-administrateur de l’instance requis",
   "required": "Obligatoire",
   "textPreview": {

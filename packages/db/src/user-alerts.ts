@@ -122,7 +122,7 @@ export const visibleUserAlertWhere = (input: {
         {
           user: {
             organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: 'owner' },
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
             },
           },
         },
@@ -141,7 +141,7 @@ export const visibleUserAlertWhere = (input: {
         {
           user: {
             organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: 'owner' },
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
             },
           },
         },
@@ -163,7 +163,7 @@ export const visibleUserAlertWhere = (input: {
         {
           user: {
             organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: 'owner' },
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
             },
           },
         },
@@ -190,7 +190,7 @@ export const visibleUserAlertWhere = (input: {
         {
           user: {
             organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: 'owner' },
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
             },
           },
         },

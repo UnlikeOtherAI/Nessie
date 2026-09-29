@@ -20,7 +20,7 @@ import { describeDeepCrmAccess, isDeepCrmCatalogEntry } from './agent-access-dee
 
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOwnerMember, resolveActingMember } from './access.js'
+import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
 
 /**
  * One registry id, or several at once — "give it the whole Records group" is
@@ -97,7 +97,7 @@ export const runAgentToolAccessSetTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AgentToolAccessSetInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'change protected agent tool access')
+  requireOrganizationAdminMember(member, 'change protected agent tool access')
   const ids = args.toolRegistryEntryIds ?? (args.toolRegistryEntryId ? [args.toolRegistryEntryId] : [])
 
   const requested = await context.prisma.toolRegistryEntry.findMany({
@@ -196,7 +196,7 @@ export const runAgentToolAccessInspectTool = async (
 ): Promise<ToolExecutionResult> => {
   const { agentId } = z.object({ agentId: z.string().uuid() }).parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'inspect protected agent tool access')
+  requireOrganizationAdminMember(member, 'inspect protected agent tool access')
   const agent = await readToolPolicyTarget(context, member, agentId)
 
   const candidates = await context.prisma.toolRegistryEntry.findMany({
@@ -308,7 +308,7 @@ export const runAgentDeepWaterAccessSetTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AgentDeepWaterAccessSetInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'change DeepWater agent access')
+  requireOrganizationAdminMember(member, 'change DeepWater agent access')
   const target = await readToolPolicyTarget(context, member, args.agentId)
   const team = await context.prisma.team.findFirst({
     where: {

@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schemas'
 
@@ -22,7 +24,7 @@ export const checkThoughtAudienceAccess = async (
   // worker with its own resolved scopes.
   if (actorContext.actor.actorType !== 'user') return null
   // An org owner already reaches every scope in their tenant.
-  if (actorContext.actor.roles?.includes('owner')) return null
+  if (isAdminActor(actorContext)) return null
 
   switch (audience.audienceType) {
     case 'user':

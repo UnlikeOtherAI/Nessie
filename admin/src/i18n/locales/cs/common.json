@@ -226,7 +226,7 @@
       "conflictingTokens": "Výpis relace obsahuje navzájem odlišné přístupové tokeny."
     }
   },
-  "ownerAccessRequired": "Vyžaduje se přístup vlastníka",
+  "adminAccessRequired": "Vyžaduje se přístup vlastníka nebo správce",
   "superAdminAccessRequired": "Vyžaduje se přístup správce instance",
   "required": "Povinné",
   "textPreview": {

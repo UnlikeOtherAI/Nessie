@@ -69,7 +69,7 @@ export const UpdateAgentBodySchema = z.object({
   /**
    * Reassign stewardship. `null` returns the agent to the unowned pool.
    *
-   * Gated by the route's existing `requireOwner` — deliberately NOT widened to
+   * Gated by the route's existing `requireOrgAdmin` — deliberately NOT widened to
    * let an agent's own steward transfer it, because this endpoint also mutates
    * the system prompt, tool policy and run limits, and one gate cannot serve
    * both without handing every steward those powers too.

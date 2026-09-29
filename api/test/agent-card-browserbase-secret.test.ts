@@ -70,7 +70,7 @@ const browserbasePrisma = (input: { teamExists?: boolean } = {}) => {
 
 const resolve = async (input: {
   client: BrowserbaseClient
-  isOwner?: boolean
+  isOrganizationAdmin?: boolean
   prisma: unknown
   scope?: Record<string, unknown>
   secrets?: Record<string, string>
@@ -82,7 +82,7 @@ const resolve = async (input: {
       clientFactory: () => input.client,
       storeSecret: async (_tx, value) => input.storeSecret(value),
     },
-    isOwner: input.isOwner ?? false,
+    isOrganizationAdmin: input.isOrganizationAdmin ?? false,
     organizationId: ORGANIZATION_ID,
     secrets: input.secrets ?? { browserbase_api_key: 'bb_secret_that_must_not_escape' },
     spec: input.spec ?? browserbaseSpec(input.scope ?? {}),
@@ -210,7 +210,7 @@ test('a shared Browserbase account mirrors the owner and team scope gates', asyn
 
   const placements = await resolve({
     client: probeClient(),
-    isOwner: true,
+    isOrganizationAdmin: true,
     prisma,
     scope: { scope: 'team', teamId: TEAM_ID },
     storeSecret: async () => 'secret_browserbase_team',

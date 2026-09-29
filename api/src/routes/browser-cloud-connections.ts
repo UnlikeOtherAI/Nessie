@@ -18,7 +18,7 @@ const sendConnectionError = (reply: FastifyReply, error: unknown): boolean => {
 }
 
 export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { encryptionKeyRing, prisma, requireActorContext, requireOwner, requireUserActor } = deps
+  const { encryptionKeyRing, prisma, requireActorContext, requireOrgAdmin, requireUserActor } = deps
   const connectionDeps = {
     prisma,
     storeSecret: (tx: PrismaClient | Prisma.TransactionClient, apiKey: string) => createPgSecretStore(
@@ -68,7 +68,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
 
     // The company and team subscriptions are owner decisions; a personal
     // account is anyone's own business and lands on their own row.
-    if (body.scope !== 'user' && !requireOwner(actorContext, reply)) return reply
+    if (body.scope !== 'user' && !requireOrgAdmin(actorContext, reply)) return reply
 
     if (body.scope === 'team') {
       if (!body.teamId) {
@@ -124,7 +124,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     // Disconnecting a shared account is an owner act; a personal one is only
     // ever its own owner's.
     if (row.scope !== 'user') {
-      if (!requireOwner(actorContext, reply)) return reply
+      if (!requireOrgAdmin(actorContext, reply)) return reply
     } else if (row.userId !== actorContext.actor.actorId) {
       sendApiError(reply, 404, 'CLOUD_BROWSER_NO_CONNECTION', 'That browser connection does not exist.')
       return reply

@@ -7,7 +7,7 @@ import type {
   IntegratedProductResponse,
   IntegrationPluginManifest,
 } from '../../lib/api-client'
-import { useIsOwner } from '../auth/hooks'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { threadKeys } from '../threads/keys'
@@ -23,10 +23,10 @@ import { isExternalAgentChannel } from '../personal-assistant/hooks'
 
 const useIntegrationQueryScope = (): IntegrationQueryScope | null => {
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   return me
     ? {
-        isOwner,
+        isOrganizationAdmin,
         organizationId: me.context.organizationId,
         teamId: me.context.teamId,
         userId: me.user.id,
@@ -137,4 +137,3 @@ export const useSyncExternalAgentChannel = () => {
     },
   })
 }
-

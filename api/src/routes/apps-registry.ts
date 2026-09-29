@@ -23,7 +23,7 @@ import type { RouteDeps } from './types.js'
  * check on every URL-shaped field, and the `safeFetch` egress.
  *
  * `/admin/apps` is a member surface; this is not. A sync writes instance-global
- * catalogue rows that everyone then sees, so both routes are `requireOwner`.
+ * catalogue rows that everyone then sees, so both routes are `requireOrgAdmin`.
  */
 
 /**
@@ -134,7 +134,7 @@ const resolveAfter = <T>(ms: number, value: T): Promise<T> =>
   })
 
 export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, fileService, requireActorContext, requireOwner } = deps
+  const { prisma, fileService, requireActorContext, requireOrgAdmin } = deps
 
   /**
    * Two guards, because neither alone is enough. The in-process handle catches
@@ -160,7 +160,7 @@ export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps
   app.post('/api/admin/mcp-registry/sync', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SyncRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -248,7 +248,7 @@ export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps
   app.get('/api/admin/mcp-registry/sync-status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(SyncStatusQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply

@@ -90,13 +90,13 @@ const makeApp = (input: {
       ...actorContext,
       actor: { ...actorContext.actor, roles: [role] },
     }),
-    requireOwner: (
+    requireOrgAdmin: (
       _context: AuthorizedActionContext,
       reply: FastifyReply,
     ) => {
-      if (role === 'owner') return true
+      if (role === 'owner' || role === 'admin') return true
       void reply.code(403).send({
-        error: { code: 'FORBIDDEN', message: 'Owner access required' },
+        error: { code: 'FORBIDDEN', message: 'Owner or admin access required' },
       })
       return false
     },

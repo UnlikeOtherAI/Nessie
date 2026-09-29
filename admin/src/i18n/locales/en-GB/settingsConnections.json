@@ -776,7 +776,7 @@
       "deep-water": {
         "name": "DeepWater research",
         "about": "Deep research that agrees a brief with you first and returns to its original conversation.",
-        "company": "An owner enables it for each team below, then grants it to agents.",
+        "company": "An owner or admin enables it for each team below, then grants it to agents.",
         "project": "Not offered: research is enabled for an entire team.",
         "you": "Nothing to connect. Ask for research in a conversation once your team has enabled it."
       },

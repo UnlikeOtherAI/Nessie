@@ -293,7 +293,7 @@ test('/api/health carries no rate limit', async () => {
     prisma: {} as never,
     rateLimiter,
     requireActorContext: (() => null) as never,
-    requireOwner: (() => false) as never,
+    requireOrgAdmin: (() => false) as never,
   } as never)
   await app.ready()
 

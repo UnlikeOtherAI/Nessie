@@ -125,7 +125,7 @@ const accountStores = (
   },
 })
 
-const overviewViewer = { isManager: true, isOwner: true, organizationId, userId: '00000000-0000-4000-8000-00000000000a' }
+const overviewViewer = { isManager: true, isOrganizationAdmin: true, organizationId, userId: '00000000-0000-4000-8000-00000000000a' }
 
 test('a team’s cloud browser account needing attention is counted with that team’s shared accounts', async () => {
   const wheres: Record<string, unknown> = {}

@@ -15,7 +15,7 @@ import { knowledgeKeys } from './keys'
  * which decides whether "Tell an agent when this changes…" is offered.
  *
  * One read per listed folder, with the ids of the rows it can badge — never a
- * read per row — behind the space's own read rule rather than the owner-only
+ * read per row — behind the space's own read rule rather than the organisation-management
  * Triggers routes. The answer carries no document text.
  */
 

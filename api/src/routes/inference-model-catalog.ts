@@ -35,7 +35,7 @@ import type { PrismaClient as WidenedPrismaClient } from '../services/inference-
  * Separate from `inference-control-plane.ts` because it answers a different
  * question with a different source. That module administers the organisation's
  * own authored rows; this one reads **Ledger's live catalogue** and folds those
- * rows in. Every route here carries `requireActorContext` + `requireOwner`, the
+ * rows in. Every route here carries `requireActorContext` + `requireOrgAdmin`, the
  * same gate the control plane uses.
  */
 
@@ -47,7 +47,7 @@ export type InferenceModelCatalogRouteHelpers = {
     request: FastifyRequest,
     reply: FastifyReply,
   ) => AuthorizedActionContext | null
-  requireOwner: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
+  requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
 }
 
 /**
@@ -70,7 +70,7 @@ export const registerInferenceModelCatalogRoutes = (
   app: FastifyInstance,
   helpers: InferenceModelCatalogRouteHelpers,
 ): void => {
-  const { config, ledgerIdentity, prisma, requireActorContext, requireOwner } = helpers
+  const { config, ledgerIdentity, prisma, requireActorContext, requireOrgAdmin } = helpers
   const widenedPrisma = prisma as WidenedPrismaClient
 
   const catalogueInput = async (actorContext: AuthorizedActionContext) => ({
@@ -88,7 +88,7 @@ export const registerInferenceModelCatalogRoutes = (
   app.get('/api/inference/model-catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(DeploymentModelCatalogQuerySchema, request.query, reply)
     if (!query) return reply
@@ -115,7 +115,7 @@ export const registerInferenceModelCatalogRoutes = (
   app.patch('/api/inference/model-catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetDeploymentModelEnabledBodySchema, request.body, reply)
     if (!body) return reply
@@ -137,7 +137,7 @@ export const registerInferenceModelCatalogRoutes = (
   app.patch('/api/inference/model-catalog/bulk', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetDeploymentModelsEnabledBodySchema, request.body, reply)
     if (!body) return reply
@@ -159,7 +159,7 @@ export const registerInferenceModelCatalogRoutes = (
   app.post('/api/inference/models/test', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(TestInferenceModelBodySchema, request.body, reply)
     if (!body) return reply

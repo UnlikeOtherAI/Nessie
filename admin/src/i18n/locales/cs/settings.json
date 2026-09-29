@@ -74,7 +74,7 @@
     "mentions": "Zmínky",
     "mentionsDescription": "Zprávy, které vás výslovně zmíní pomocí @.",
     "budgetAlerts": "Upozornění na rozpočet",
-    "budgetAlertsDescription": "Provozní varování a blokace rozpočtu pro vlastníky organizace.",
+    "budgetAlertsDescription": "Provozní varování a blokace rozpočtu pro vlastníky nebo správce organizace.",
     "scheduledFailures": "Selhání naplánovaných úloh",
     "scheduledFailuresDescription": "Naplánovaná úloha přestala běžet a vyžaduje pozornost.",
     "clientsAttention": "Klienti vyžadující pozornost",
@@ -520,7 +520,8 @@
     "secretKey": "Klíč tajemství",
     "value": "Hodnota",
     "chooseProject": "Vyberte projekt…",
-    "lockCopy": "Přepíše všechny hodnoty v nižších rozsazích {{scope}}.",
+    "lockLabel": "Zakázat přepsání",
+    "lockCopy": "Je-li zapnuto, klíče se stejným názvem na konkrétnějších úrovních nemohou tento klíč přepsat.",
     "scopes": {
       "personal": "Osobní",
       "project": "Projekt",
@@ -574,7 +575,7 @@
     "copyFailed": "Nepodařilo se zkopírovat {{label}}",
     "copiedMessage": "Zkopírováno do schránky: {{label}}.",
     "useEverywhere": "Použít všude",
-    "withheldScope": "Uloženo jako vaše vlastní tajemství. Jen vlastník organizace může uložit tajemství pro rozsah {{scopes}}.",
+    "withheldScope": "Uloženo jako vaše vlastní tajemství. Jen vlastník nebo správce organizace může uložit tajemství pro rozsah {{scopes}}.",
     "statuses": {
       "active": "Aktivní",
       "expired": "Expirované",
@@ -1056,11 +1057,11 @@
     "onlyOrgAdminPolicy": "Tyto zásady může zobrazit nebo změnit jen správce organizace.",
     "accessCheckFailed": "Vaše oprávnění v organizaci se nepodařilo ověřit. Zkuste to za chvíli znovu.",
     "checkingPolicy": "Ověřuje se, kdo může tyto zásady zobrazit…",
-    "ownerModels": "Modely organizace vybírá jen její vlastník.",
+    "ownerModels": "Modely organizace vybírá jen její vlastník nebo správce.",
     "adminsTeamModels": "Výběr modelů týmu mohou omezit jen vlastníci a správci organizace.",
-    "ownerKeys": "Klíče spravuje jen vlastník organizace.",
+    "ownerKeys": "Klíče spravuje jen vlastník nebo správce organizace.",
     "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
-    "ownerLocalPeople": "Uživatele v této instalaci spravuje jen vlastník organizace.",
+    "ownerLocalPeople": "Uživatele v této instalaci spravuje jen vlastník nebo správce organizace.",
     "adminsPeople": "Všechny uživatele organizace vidí jen její správci."
   }
 }

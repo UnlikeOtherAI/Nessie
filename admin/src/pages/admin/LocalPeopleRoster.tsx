@@ -11,7 +11,7 @@ import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useAgents, usePausedPrivateAgentCount } from '../../facades/agents/queries'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useLocalRoster, type MemberRosterScope } from '../../facades/users/member-roster'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -40,7 +40,7 @@ type LocalPeopleRosterProps = {
 export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps) => {
   const { t } = useTranslation('operations')
   const { me, token } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const [tab, setTab] = useTabParam('tab', LOCAL_TABS, 'active', { clears: TAB_OWNED_PARAMS })
   const roster = useLocalRoster(scope, tab === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE', true, team?.id)
   const permissions = roster.query.data?.data.permissions
@@ -56,7 +56,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
    * from another team would say they work there.
    */
   const agentsQuery = useAgents({ enabled: scope === 'organization', scope: 'all' })
-  const pausedPrivateAgentCount = usePausedPrivateAgentCount(isOwner && scope === 'organization')
+  const pausedPrivateAgentCount = usePausedPrivateAgentCount(isOrganizationAdmin && scope === 'organization')
   const tree = buildPeopleAgentsTree(
     roster.items.map((person) => ({ displayName: person.displayName, uoaSub: person.userId, userId: person.userId })),
     Array.isArray(agentsQuery.data) ? agentsQuery.data : [],

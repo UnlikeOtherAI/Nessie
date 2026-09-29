@@ -12,7 +12,7 @@ await initializeTestLocalization()
  * `owner-gate.test.ts` one tier up (05-pages-routing.md F6): `OpsHealthPage`
  * used to ask `me?.user.superAdmin ?? false` inline and return its refusal
  * *before* `<ScreenHeader>`, which is exactly the "five states returned
- * before any header" defect class §9 already fixed once for `OwnerGate`.
+ * before any header" defect class §9 already fixed once for `OrganizationAdminGate`.
  */
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {

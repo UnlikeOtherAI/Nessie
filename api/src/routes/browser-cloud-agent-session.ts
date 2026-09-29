@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
@@ -235,14 +236,14 @@ app.post(
         (error.code === "CLOUD_BROWSER_NO_CONNECTION" ||
           error.code === "CLOUD_BROWSER_AUTH_FAILED")
       ) {
-        const owner = actorContext.actor.roles?.includes("owner") ?? false;
+        const isOrganizationAdmin = isAdminActor(actorContext);
         const recovery = existing?.connection.scope === 'user'
           && existing.connection.userId === actorContext.actor.actorId
           ? {
               href: "/settings/accounts?tab=browsers",
               label: "Connect Browserbase",
             }
-          : existing?.connection.scope === 'organization' && owner
+          : existing?.connection.scope === 'organization' && isOrganizationAdmin
             ? {
                 href: "/admin/connections",
                 label: "Reconnect Browserbase",

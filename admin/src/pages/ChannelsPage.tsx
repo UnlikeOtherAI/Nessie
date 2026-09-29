@@ -19,7 +19,7 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
 import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
 import { parseChannelIdFromPath } from '../lib/channel-route'
 import { usePhoneLayout } from '../navigation/mobile-shell'
-import { useIsOwner, useNavigationStyle } from '../facades/auth/hooks'
+import { useIsOrganizationAdmin, useNavigationStyle } from '../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../components/features/channels/channel-participants'
 import { areConversationParticipantsSettled } from '../components/features/channels/channel-tabs'
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
@@ -59,7 +59,7 @@ export const ChannelsPage = () => {
     isPending: agentsPending,
     systemAgentsPending,
   } = useChannelPlaceableAgents()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const { data: allUsers = [] } = useUsers()
 
   const isComposeRoute = location.pathname === '/channels/new'
@@ -168,7 +168,7 @@ export const ChannelsPage = () => {
     boundAgents,
     conversationsColumnFits: conversationsColumn.fits,
     isConversationSurface,
-    isOwner,
+    isOrganizationAdmin,
     isPersonalAssistantConversation,
     navigationStyle,
     threadRoute: Boolean(threadId),

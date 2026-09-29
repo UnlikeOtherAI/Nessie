@@ -74,7 +74,7 @@
     "mentions": "Menzioni",
     "mentionsDescription": "Messaggi che ti menzionano esplicitamente con @.",
     "budgetAlerts": "Avvisi sul budget",
-    "budgetAlertsDescription": "Avvisi e blocchi operativi sul budget per i proprietari dell’organizzazione.",
+    "budgetAlertsDescription": "Avvisi e blocchi operativi sul budget per i proprietari e gli amministratori dell’organizzazione.",
     "scheduledFailures": "Errori delle attività pianificate",
     "scheduledFailuresDescription": "Un’attività pianificata ha smesso di funzionare e richiede attenzione.",
     "clientsAttention": "Clienti che richiedono attenzione",
@@ -520,7 +520,8 @@
     "secretKey": "Chiave del segreto",
     "value": "Valore",
     "chooseProject": "Scegli un progetto…",
-    "lockCopy": "Sostituisce tutti i valori {{scope}} nei livelli inferiori.",
+    "lockLabel": "Impedisci sostituzioni",
+    "lockCopy": "Se attivata, le chiavi con lo stesso nome in ambiti più specifici non possono sostituire questa chiave.",
     "scopes": {
       "personal": "Personale",
       "project": "Progetto",
@@ -574,7 +575,7 @@
     "copyFailed": "Impossibile copiare {{label}}",
     "copiedMessage": "{{label}} copiato negli appunti.",
     "useEverywhere": "Usa ovunque",
-    "withheldScope": "Salvato come segreto personale. Solo un proprietario dell’organizzazione può salvare un segreto {{scopes}}.",
+    "withheldScope": "Salvato come segreto personale. Solo un proprietario o amministratore dell’organizzazione può salvare un segreto {{scopes}}.",
     "statuses": {
       "active": "Attivo",
       "expired": "Scaduto",
@@ -1056,11 +1057,11 @@
     "onlyOrgAdminPolicy": "Solo un amministratore dell’organizzazione può vedere o modificare questa regola.",
     "accessCheckFailed": "Impossibile verificare le tue autorizzazioni nell’organizzazione. Riprova tra poco.",
     "checkingPolicy": "Verifica di chi può vedere questa regola…",
-    "ownerModels": "Solo il proprietario dell’organizzazione sceglie i suoi modelli.",
+    "ownerModels": "Solo il proprietario o amministratore dell’organizzazione sceglie i suoi modelli.",
     "adminsTeamModels": "Solo proprietari e amministratori dell’organizzazione possono limitare i modelli di un team.",
-    "ownerKeys": "Solo il proprietario dell’organizzazione gestisce le chiavi.",
+    "ownerKeys": "Solo il proprietario o amministratore dell’organizzazione gestisce le chiavi.",
     "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
-    "ownerLocalPeople": "Solo il proprietario dell’organizzazione gestisce le persone di questa installazione.",
+    "ownerLocalPeople": "Solo il proprietario o amministratore dell’organizzazione gestisce le persone di questa installazione.",
     "adminsPeople": "Solo gli amministratori dell’organizzazione possono vedere tutti i suoi membri."
   }
 }

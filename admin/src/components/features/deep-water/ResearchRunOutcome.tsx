@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useRetryResearchDelivery } from '../../../facades/deep-water/mutations'
 import { briefActionFailure } from './brief-action-errors'
 import { cancelFailureCopy } from './deep-water-text'
@@ -57,7 +57,7 @@ export const ResearchRunOutcome = ({
   const { t } = useTranslation('deepWater')
   const retry = useRetryResearchDelivery()
   const actionId = useIntentActionId()
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const [retryError, setRetryError] = useState<string | null>(null)
   const ownPersonResearch = run.origin.kind === 'person' && run.requestedByUserId !== null
     && run.requestedByUserId === meUserId
@@ -67,7 +67,7 @@ export const ResearchRunOutcome = ({
     const id = actionId.take({ deliver: run.id })
     retry.mutate({ actionId: id, runId: run.id }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'deliver', viewerIsOwner)
+        const failure = briefActionFailure(error, 'deliver', viewerIsOrganizationAdmin)
         actionId.settle(failure.retrySameAction)
         setRetryError(failure.message)
       },

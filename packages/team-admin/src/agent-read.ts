@@ -70,8 +70,8 @@ export const readAgentRecordForActor = async (
   prisma: PrismaClient,
   input: {
     agentId: string
-    /** The organization owner role, re-read live by the caller. */
-    isOwner: boolean
+    /** Organisation owner or admin standing, re-read live by the caller. */
+    isOrganizationAdmin: boolean
     organizationId: string
     userId: string
   },
@@ -79,7 +79,7 @@ export const readAgentRecordForActor = async (
   const scope: AgentEntitlementScope = {
     // A global agent is reachable to read, and answers config-only below.
     includeSystemManaged: true,
-    includeUnbound: input.isOwner,
+    includeUnbound: input.isOrganizationAdmin,
     organizationId: input.organizationId,
     userId: input.userId,
   }

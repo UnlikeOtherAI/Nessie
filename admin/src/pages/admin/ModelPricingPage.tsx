@@ -6,13 +6,13 @@ import { Notice } from '../../components/primitives/Notice'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/shared/DataTable'
 import { FormError } from '../../components/shared/FormActions'
-import { OwnerGate } from '../../components/shared/OwnerGate'
+import { OrganizationAdminGate } from '../../components/shared/OrganizationAdminGate'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { Row, RowList } from '../../components/shared/RowList'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import {
   useDeletePricingProfile,
@@ -50,8 +50,8 @@ type DialogState = { open: boolean; replacing: PricingProfile | null; serial: nu
  */
 export const ModelPricingPage = () => {
   const { t } = useTranslation('opsBudget')
-  const isOwner = useIsOwner()
-  const profiles = usePricingProfiles(isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const profiles = usePricingProfiles(isOrganizationAdmin)
   const sync = useSyncModelServicePricing()
   const reprice = useRepricePastUsage()
   const remove = useDeletePricingProfile()
@@ -67,7 +67,7 @@ export const ModelPricingPage = () => {
     .sort((left, right) =>
       left.provider.localeCompare(right.provider) || left.modelPattern.localeCompare(right.modelPattern))
 
-  const actions: PageHeaderAction[] = isOwner
+  const actions: PageHeaderAction[] = isOrganizationAdmin
     ? [
       { icon: faPlus, id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
       {
@@ -128,7 +128,7 @@ export const ModelPricingPage = () => {
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={actions} eyebrow={t('pricing.advanced')} title={t('pricing.title')} />
-      <OwnerGate>
+      <OrganizationAdminGate>
         <PageBody>
           {sync.isSuccess ? (
             <Notice role="status" tone="info">
@@ -234,7 +234,7 @@ export const ModelPricingPage = () => {
           pending={remove.isPending}
           title={t('pricing.deleteTitle')}
         />
-      </OwnerGate>
+      </OrganizationAdminGate>
     </section>
   )
 }

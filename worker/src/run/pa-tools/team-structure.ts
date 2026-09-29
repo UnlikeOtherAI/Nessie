@@ -10,7 +10,7 @@ import {
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOwnerMember } from './access.js'
+import { requireOrganizationAdminMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } from './tool-output.js'
@@ -21,7 +21,7 @@ import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } f
  * `project_create` mirrors `POST /api/projects`, which any active member may
  * call: `createProjectForUser` itself refuses a team the person is not in
  * (unless they are an organisation owner or admin). `team_create` mirrors
- * `POST /api/teams`, which is `requireOwner`, so it is an organisation-owner
+ * `POST /api/teams`, which is `requireOrgAdmin`, so it is an organisation-owner
  * action refused in words (naming who can do it) for anybody else rather than
  * hidden. Role comes from the live `OrganizationMember` row at call time, never
  * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/projects`,
@@ -201,7 +201,7 @@ export const runTeamCreateTool = async (
   const args = TeamCreateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context)
 
-  requireOwnerMember(member, 'create a team')
+  requireOrganizationAdminMember(member, 'create a team')
 
   let team
   try {
