@@ -13,8 +13,7 @@
  * Triggers tabs — those genuinely need one subject and are left alone).
  */
 
-import { faComments, faTableColumns } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
 import type { AgentRecord } from '../../../../lib/api-client'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 
@@ -43,14 +42,14 @@ export type ChatTool = {
    */
   available: (agents: readonly AgentRecord[]) => boolean
   /** The web header's glyph on a layout with no rail to draw the mark in. */
-  icon: IconDefinition
+  icon: ScreenBarIcon
 }
 
 export const CHAT_TOOLS: readonly ChatTool[] = [
   {
     available: (agents) => agents.length > 0,
     description: 'child.info.conversationsDetail',
-    icon: faComments,
+    icon: 'conversations',
     id: 'conversations',
     label: 'child.toolRail.conversations',
   },
@@ -62,7 +61,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
     // several agents it is withheld rather than guessed at.
     available: (agents) => agents.length === 1 && agents[0]?.browserEnabled === true,
     description: 'child.info.browserDetail',
-    icon: faTableColumns,
+    icon: 'columns',
     id: 'browser',
     label: 'child.toolRail.browser',
   },
@@ -165,6 +164,7 @@ export const chatToolHeaderActions = ({
   hideConversations = false,
   onOpenTool,
   single,
+  primary = true,
   t = (key) => key,
 }: {
   /** The agents whose tools this room offers (`resolveChatToolAgents`). */
@@ -172,18 +172,11 @@ export const chatToolHeaderActions = ({
   hideConversations?: boolean
   onOpenTool: (tool: ChatToolId) => void
   single: boolean
+  primary?: boolean
   t?: (key: string) => string
 }): PageHeaderAction[] =>
   chatToolDoorway({ hasToolAgents: agents.length > 0, single }) === 'header'
-    ? availableChatTools(agents, hideConversations).map((tool) => ({
-        // The two-pane glyph, in the native bar's one vocabulary: the
-        // conversation on the left and the panel it opens on the right, which
-        // is what pressing it does — the screen arrives from the right over the
-        // conversation (`navigation/motion.ts`, `topAt(1)` =
-        // translate3d(100%, 0, 0)). Both tools open a panel from the right, so
-        // both carry it; the web header draws each tool's own glyph, and
-        // `label` stays the accessible name everywhere.
-        barIcon: 'panel-right' as const,
+    ? availableChatTools(agents, hideConversations).map((tool, index) => ({
         // Icon-only, like every other control in this header. Two labelled
         // pills squeezed the conversation's own title to zero width on a
         // 390px phone — measured, not guessed — and a header that names the
@@ -194,7 +187,8 @@ export const chatToolHeaderActions = ({
         id: `chat-tool-${tool.id}`,
         label: t(tool.label),
         onSelect: () => onOpenTool(tool.id),
-        primary: true,
+        primary: primary && index === 0,
+        collapse: 'never' as const,
         priority: CHAT_TOOL_ACTION_PRIORITY,
         title: t(tool.description),
       }))

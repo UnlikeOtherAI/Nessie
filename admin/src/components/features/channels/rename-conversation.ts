@@ -15,7 +15,7 @@
  * tools' doorway is (`tool-rail/chat-tools.ts`).
  */
 
-import { faPen } from '@fortawesome/free-solid-svg-icons'
+
 import { CONVERSATION_TITLE_MAX_CHARS } from '@nessie/schemas'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 
@@ -76,7 +76,7 @@ export const renameConversationHeaderActions = (
     ? [
         {
           compact: true,
-          icon: faPen,
+          icon: 'pencil',
           id: RENAME_CONVERSATION_ACTION_ID,
           label: t('child.rename.headerAction'),
           onSelect: doorway.onRename,

@@ -261,5 +261,18 @@
     "person": "Personne",
     "privateAgent": "Agent privé",
     "sharedAgent": "Agent partagé"
+  },
+  "screenRoots": {
+    "channels": "Canaux",
+    "comms": "Clients",
+    "admin": "Administration",
+    "settings": "Paramètres",
+    "knowledge": "Documents",
+    "projects": "Projets"
+  },
+  "threadPanel": {
+    "thread": "Fil de discussion",
+    "announcement": "Annonce",
+    "backToChannel": "Retour au canal"
   }
 }

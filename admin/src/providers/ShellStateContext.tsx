@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
-import { UserMenuTrigger } from './UserMenuTrigger'
-import type { ShellActions } from './types'
+import type { PublishedShellItems } from '../navigation/screen-bar'
+import type { ShellActions } from '../lib/shell-actions'
 
 // Three former single-purpose contexts (account-menu visibility, the mobile
 // drawer's open callback, the shell's create/select actions) collapsed into
@@ -11,7 +11,10 @@ import type { ShellActions } from './types'
 export type ShellState = ShellActions & {
   onLogout: () => void
   openDrawer: () => void
-  showHeaderAccountMenu: boolean
+  shellItems: PublishedShellItems
+  rootItemsEnabled: boolean
+  teamLabel: string
+  controls: { team: ReactNode; account: ReactNode }
 }
 
 const ShellStateContext = createContext<ShellState | null>(null)
@@ -29,22 +32,9 @@ export const ShellStateProvider = ({
 // degrade quietly rather than throw.
 export const useShellState = (): ShellState | null => useContext(ShellStateContext)
 
-export const useHeaderAccountMenuVisible = (): boolean =>
-  useShellState()?.showHeaderAccountMenu ?? false
-
 // Returns the mobile-nav controls when rendered inside the admin shell, or
 // null otherwise (so `PhoneNavigationButton` can no-op safely off-shell).
 export const useMobileNav = (): Pick<ShellState, 'openDrawer'> | null => useShellState()
-
-// A mobile shell without the web top bar supplies the desktop rail's canonical
-// account trigger in every shared page header instead.
-export const HeaderAccountMenu = () => {
-  const shellState = useShellState()
-
-  if (!shellState?.showHeaderAccountMenu) return null
-
-  return <UserMenuTrigger onLogout={shellState.onLogout} placement="topbar" />
-}
 
 export const useShellActions = (): ShellActions => {
   const shellState = useContext(ShellStateContext)

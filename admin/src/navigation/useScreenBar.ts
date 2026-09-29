@@ -1,5 +1,5 @@
 import { useEffect, useId } from 'react'
-import { publishScreenBar, unpublishScreenBar, type ScreenBar } from './screen-bar'
+import { publishScreenBar, unpublishScreenBar, setLayerFallback, type PublishedBar } from './screen-bar'
 import { useScreenBarLayerKey } from './ScreenBarLayer'
 
 /**
@@ -20,17 +20,27 @@ import { useScreenBarLayerKey } from './ScreenBarLayer'
  * stage instance that does not own its stage, which must not overwrite the
  * owning instance's bar (docs/navigation/stacks-and-layout.md §6).
  */
-export const useScreenBarPublisher = (bar: ScreenBar, active = true): void => {
-  const layerKey = useScreenBarLayerKey()
+export const useScreenBar = (
+  bar: PublishedBar,
+  options: { active?: boolean; layerKey?: string; fallback?: boolean } = {},
+): void => {
+  const contextKey = useScreenBarLayerKey()
+  const layerKey = options.layerKey ?? contextKey
+  const active = options.active ?? true
+  const fallback = options.fallback ?? false
   const handle = useId()
 
   useEffect(() => {
     if (!layerKey || !active) return
-    publishScreenBar(layerKey, handle, bar)
+    if (fallback) setLayerFallback(layerKey, bar)
+    else publishScreenBar(layerKey, handle, bar)
   })
 
   useEffect(() => {
     if (!layerKey || !active) return undefined
-    return () => unpublishScreenBar(layerKey, handle)
-  }, [active, handle, layerKey])
+    return () => {
+      if (fallback) setLayerFallback(layerKey, null)
+      else unpublishScreenBar(layerKey, handle)
+    }
+  }, [active, fallback, handle, layerKey])
 }

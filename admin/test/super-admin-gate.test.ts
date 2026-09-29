@@ -27,7 +27,7 @@ const { MemoryRouter } = await import('react-router-dom')
 const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
 const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
 const { LocalBackProvider } = await import('../src/navigation/LocalBackContext.js')
-const { ShellStateProvider } = await import('../src/layouts/admin-shell/ShellStateContext.js')
+const { ShellStateProvider } = await import('../src/providers/ShellStateContext.js')
 const { PhoneNavigationProvider } = await import('../src/layouts/admin-shell/PhoneNavigationProvider.js')
 const { SuperAdminGate, isSuperAdminSession } = await import('../src/components/shared/SuperAdminGate.js')
 const { OpsHealthPage } = await import('../src/pages/OpsHealthPage.js')
@@ -93,7 +93,8 @@ const shellStateValue = {
   onLogout: () => {},
   onSelectAgent: () => {},
   openDrawer: () => {},
-  showHeaderAccountMenu: false,
+  controls: { team: null, account: null },
+  shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
 }
 
 const renderOpsHealthPage = (): string => withLocalStorage(() => renderToStaticMarkup(

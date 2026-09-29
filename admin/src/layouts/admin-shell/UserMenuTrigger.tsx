@@ -29,7 +29,6 @@ type UserMenuTriggerProps = {
 type NativePhoneAccountWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieToggleAccountMenu?: () => void
-  __nessieToggleFocusMode?: () => void
 }
 
 // The desktop rail is the canonical account control. Other shells only change
@@ -51,7 +50,7 @@ export const UserMenuTrigger = ({
   const [debugOpen, setDebugOpen] = useState(false)
   const [debugCopied, setDebugCopied] = useState(false)
   const debugDump = useMemo(() => debugOpen ? buildSessionDebugDump(me) : '', [debugOpen, me])
-  const { focusModeEnabled, toggleFocusMode, updating: focusModeUpdating } = useFocusMode()
+  const { focusModeEnabled } = useFocusMode()
   const { language } = useLocalization()
   // Follows a profile-photo change made on the settings page: the relay URL is
   // fixed, so without this the account button keeps the browser-cached image.
@@ -92,14 +91,10 @@ export const UserMenuTrigger = ({
     if (!nativeShellBridge || !isReactNativeWebView()) return undefined
     const target = window as NativePhoneAccountWindow
     target.__nessieToggleAccountMenu = toggle
-    target.__nessieToggleFocusMode = () => {
-      if (!focusModeUpdating) toggleFocusMode()
-    }
     return () => {
       delete target.__nessieToggleAccountMenu
-      delete target.__nessieToggleFocusMode
     }
-  }, [focusModeUpdating, nativeShellBridge, toggle, toggleFocusMode])
+  }, [nativeShellBridge, toggle])
 
   useEffect(() => {
     if (!nativeShellBridge || !isReactNativeWebView() || !me) return

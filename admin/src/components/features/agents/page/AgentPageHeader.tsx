@@ -97,7 +97,7 @@ export const AgentPageHeader = ({
       backLabel={t('header.backToAgents')}
       leading={<AgentAvatarQuickEdit agent={agent} avatarContext={avatarContext} canEdit={canEdit} />}
       onBack={onBack}
-      subtitle={
+      subtitleContent={
         // The identity block the drawer renders too, with its heading withheld
         // because this header owns the screen's single `h1`.
         <AgentIdentityBlock agent={agent} avatar={false} canEditAvatar={canEdit} headingLevel="none">
