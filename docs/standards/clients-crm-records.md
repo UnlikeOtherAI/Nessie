@@ -8,6 +8,8 @@ team, and the creation dialog has no redundant team selector.
 Each record has Fields; Contacts has the same doorway, and a linked contact's
 Edit record action opens the shared editor. The contact group remains only a
 set of channel identities and handling history.
+The navigation registry composes the Clients route family from
+`admin/src/navigation/clients-surfaces.ts`, including each record's Back target.
 
 Definitions and values live exclusively in the chosen provider. Contacts use
 the configured DeepCRM customer object or HubSpot contacts. Businesses use
