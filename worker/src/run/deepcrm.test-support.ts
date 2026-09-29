@@ -136,6 +136,14 @@ export const fakeDeepCrmDb = (
         })),
     },
     connectorUsageEvent: { create: async () => { db.usage += 1; return {} } },
+    // A private connector beside DeepCRM resolves its credential the ordinary way.
+    mcpServerInstance: {
+      findUnique: async ({ where }: { where: { id: string } }) => ({
+        id: where.id, credentialRef: null, scopeId: ORG, scopeType: 'organization',
+        catalogEntry: { authMethod: 'none', authConfig: { method: 'none' } },
+      }),
+    },
+    mcpServerCredentialOverride: { findUnique: async () => null },
     ...options.extra,
   } as unknown as PrismaClient
   return db
