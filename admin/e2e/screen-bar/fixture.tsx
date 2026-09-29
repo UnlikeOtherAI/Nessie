@@ -12,6 +12,7 @@ import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { buildShellItems } from '../../src/layouts/admin-shell/shell-items'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+import { NativeShellFixture } from './NativeShellFixture'
 
 const ROOT = new URLSearchParams(window.location.search).get('fixture') === 'other-root'
   ? 'projects:0:root' : 'channels:0:root'
@@ -55,6 +56,7 @@ const Fixture = () => {
         account: <button onClick={() => shellItems.handlers.account?.()} type="button">Account menu</button> },
       rootItemsEnabled: phoneLayout, teamLabel: 'Example team', shellItems }}>
       <NativePhoneNavigationBridge />
+      <NativeShellFixture items={shellItems} />
       <main data-fixture-path={pathname} className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
         <div style={{ display: root ? undefined : 'none' }}>
           <ScreenBarLayerProvider layerKey={ROOT}>

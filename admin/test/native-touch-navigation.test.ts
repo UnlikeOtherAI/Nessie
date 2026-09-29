@@ -229,8 +229,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   // (where the tile's own mount load is already in flight) and on every
   // return to the foreground, the one moment a picture replaced on another
   // device can be noticed.
-  assert.match(nativeApp, /if \(teamAvatarRevision > 0\) requestNativeAvatarRefresh\(\)/)
-  assert.match(nativeApp, /\}, \[teamAvatarRevision\]\)/)
+  assert.match(nativeApp, /if \(presentation.teamAvatarRevision > 0\) requestNativeAvatarRefresh\(\)/)
+  assert.match(nativeApp, /\}, \[presentation.teamAvatarRevision\]\)/)
   assert.match(
     nativeApp,
     /if \(nativeAppForeground\.current\) \{[\s\S]*?requestNativeAvatarRefresh\(\)/,
