@@ -251,7 +251,7 @@ remembered of it.
 | --- | --- |
 | A project, an agent's conversations, a project's Boards | `toggle` |
 | A Starred project's channels; Clients › Settings' two rows | `open` |
-| Clients › Inbox: starts open on its routes, and always on a phone | `toggle`, the press held for its section |
+| Clients › Inbox and Contacts: both start open, on every route | `toggle`, each press held while the menu is on screen |
 | A Documents space: open only while it is the selected one | `controlled`, with chevron |
 | A Documents folder: the row press opens it and toggles it | `toggle`; its `onSelect` also toggles |
 
@@ -581,10 +581,11 @@ Settled by Ondrej, 2026-09-28:
    Contacts, and the model has no footer.
 9. Clients has no title: the tab above it already says Clients. Its
    Dashboard and Settings, which cannot be opened, are uppercase titles with
-   no mark (`tone: 'title'`). Inbox has a
-   chevron. It starts open on Inbox's own routes, and always on a phone; a
-   press holds while the reader stays in the section they pressed it in
-   (`comms-menu.ts` → `isCommsInboxExpanded`).
+   no mark (`tone: 'title'`). Inbox and Contacts each have a chevron. Both
+   start open on every route, so a reader can have both lists open at once; a
+   press closes only its own and holds while the menu is on screen
+   (`useClientsMenuExpansion`). Until 2026-09-29 only the section the route
+   belonged to was open, and opening Contacts closed Inbox.
 10. The Projects menu lists the projects under a "Projects" title that does
     not fold, as Channels does, so the rows keep Channels' room. "New
     project" is a row after "Browse all projects".

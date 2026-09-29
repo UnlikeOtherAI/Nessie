@@ -140,6 +140,34 @@ test('the tree stands in the Finder’s pane and lists the roots in their four g
   }
 })
 
+test('the Spaces header offers a "+" that makes a space, with spaces listed and with none', () => {
+  const calls: Calls = []
+  const header = (model: SidebarMenuModel) => model.groups.find((held) => held.id === 'spaces')?.header
+
+  for (const shared of [ROOT.shared, []]) {
+    const model = build({
+      onCreateSpace: () => { calls.push(['createSpace']) },
+      root: { ...ROOT, shared } as unknown as KnowledgeRoot,
+    })
+    const action = header(model)?.action
+    assert.deepEqual(
+      action && { icon: action.icon, id: action.id, label: action.label },
+      { icon: 'plus', id: 'new-space', label: 'New space…' },
+      `${shared.length} spaces listed`,
+    )
+    action?.onPress()
+  }
+  assert.deepEqual(calls, [['createSpace'], ['createSpace']])
+
+  // Where the reader cannot make one there is no "+", and no other header has one.
+  const without = build()
+  assert.equal(header(without)?.action, undefined)
+  assert.deepEqual(
+    build({ onCreateSpace: () => undefined }).groups.filter((held) => held.header?.action).map((held) => held.id),
+    ['spaces'],
+  )
+})
+
 test('a row is found by what the Finder’s suites have always found it by', () => {
   const model = build()
   const mine = named(group(model, 'top'), 'space:mine')

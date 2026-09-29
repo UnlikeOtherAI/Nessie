@@ -534,7 +534,7 @@ export const DocumentsFinder = ({
             createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
             onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
             onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
-            onOpenRoot={openRootRow} pagePath={pagePath} pagesQuery={pagesQuery}
+            onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
             documentPane={documentPane} footer={statusBar} header={toolbar}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}

@@ -16,6 +16,7 @@ type FinderTreePaneProps = {
   createFolderColumnKey: string | null
   createFolderPending: boolean
   onCancelFolder: () => void
+  onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onOpenRoot: (row: FinderRootRow) => void
@@ -67,6 +68,7 @@ export const FinderTreePane = ({
   createFolderColumnKey,
   createFolderPending,
   onCancelFolder,
+  onCreateSpace,
   onSubmitFolder,
   onOpenDocument,
   onOpenRoot,
@@ -111,6 +113,7 @@ export const FinderTreePane = ({
             createFolderColumnKey={createFolderColumnKey}
             createFolderPending={createFolderPending}
             onCancelFolder={onCancelFolder}
+            onCreateSpace={onCreateSpace}
             onSubmitFolder={onSubmitFolder}
             onOpenDocument={onOpenDocument}
             onOpenRoot={onOpenRoot}
