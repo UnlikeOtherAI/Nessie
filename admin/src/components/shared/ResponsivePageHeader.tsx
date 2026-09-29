@@ -321,13 +321,15 @@ export const ResponsivePageHeader = ({
             </Popover>
           </div>
         ) : null}
-        <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap" ref={measurementRef}>
-          {actions.map((action) => (
-            <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
-              {renderAction(action, true)}
-            </div>
-          ))}
-          <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap" ref={measurementRef}>
+            {actions.map((action) => (
+              <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
+                {renderAction(action, true)}
+              </div>
+            ))}
+            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
+          </div>
         </div>
         </div>
       </div>
@@ -447,30 +449,32 @@ export const ResponsivePageHeader = ({
       ) : null}
       {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap"
-        ref={measurementRef}
-      >
-        {/* Mirrors the visible leading lane (leading + Back with the same
-            gap rhythm) so the reserve below is the measured intrinsic
-            width of what actually rendered — including the case where a
-            conditional doorway rendered nothing at all. */}
-        <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
-          {leading}
-          {onBack ? (
-            <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
-          ) : null}
-        </div>
-        {actions.map((action) => (
-          <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
-            {renderAction(action, true)}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap"
+          ref={measurementRef}
+        >
+          {/* Mirrors the visible leading lane (leading + Back with the same
+              gap rhythm) so the reserve below is the measured intrinsic
+              width of what actually rendered — including the case where a
+              conditional doorway rendered nothing at all. */}
+          <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
+            {leading}
+            {onBack ? (
+              <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
+            ) : null}
           </div>
-        ))}
-        <div ref={moreMeasureRef}>
-          <button className={actionClassName(moreAction, false)} type="button">
-            <Icon name="ellipsis" size="sm" />
-          </button>
+          {actions.map((action) => (
+            <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
+              {renderAction(action, true)}
+            </div>
+          ))}
+          <div ref={moreMeasureRef}>
+            <button className={actionClassName(moreAction, false)} type="button">
+              <Icon name="ellipsis" size="sm" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
