@@ -153,9 +153,15 @@ const run = async () => {
     await page.waitForTimeout(250)
     await shot(page, 'inbox-from-menu-desktop')
     await page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
-    await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
-    await page.getByRole('button', { name: 'Add mailbox' }).click()
-    await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
+    // A shared mailbox is added from the one Add channel doorway.
+    await page.getByRole('button', { name: 'Add channel' }).click()
+    const addChannel = page.getByRole('dialog', { name: 'Add a channel' })
+    await addChannel.getByRole('button', { name: /Shared mailbox/ }).click()
+    await addChannel.getByRole('combobox', { name: 'Mailbox' }).selectOption(fixture.ids.mailbox)
+    await addChannel.getByRole('button', { name: 'Add mailbox' }).click()
+    await addChannel.waitFor({ state: 'detached' })
+    // Adding a mailbox opens its new channel.
+    await page.waitForURL(`**/comms/accounts/${fixture.ids.mailbox}`)
     try {
       await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
     } catch {

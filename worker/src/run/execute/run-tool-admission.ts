@@ -1,9 +1,13 @@
 import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
+import { TICKET_WORK_PURPOSE, type InternalEventDefinition } from '@nessie/schemas'
+import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
+import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
+/** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
+const SOCIAL_TOOL_IDS = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'social').map((tool) => tool.id)
 const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
 /**
  * The project tools a shared agent may be lent in its project channel. Editing
@@ -93,8 +97,13 @@ export const holdsProjectWriteTools = (
  * Tools this run withholds whatever its policy grants, so the model is never
  * shown a tool it cannot call: `delegate` on a DeepWater launch turn (the
  * handoff guard refuses the call, so result delivery cannot hide inside a
- * sub-agent), and the to-do builtins on an agent whose owner has to-dos off (an
- * owner-configured capability, not a registry grant).
+ * sub-agent), the to-do builtins on an agent whose owner has to-dos off (an
+ * owner-configured capability, not a registry grant), the Clients tools from
+ * an agent with no channel, everything but the Clients tools and knowledge
+ * reads from a customer's wake, and what an internal event's wake may not
+ * hold — `event_result_submit` from every run but a wake of an event that
+ * takes a result, and everything its entry's categories do not name from an
+ * untrusted event's wake (`internal-event-run-setup.ts`).
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.
@@ -108,6 +117,23 @@ export const resolveWithheldRunToolIds = (input: {
   ticketWork?: boolean
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
   ticketWorkStanding?: boolean
+  /**
+   * Whether the agent holds an access row on a connected Clients channel.
+   * Required, so no caller can forget it: without one the four Clients tools
+   * are withheld and never enter the catalog.
+   */
+  clientsChannels: boolean
+  /** A customer's wake (`clients.reply`): only what `clients-reply-setup.ts` allows. */
+  clientsReply?: boolean
+  /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
+  internalEvent?: InternalEventDefinition | null
+  /**
+   * Whether the run reaches a channel's public comments — its own in a
+   * comment's wake, or one its person manages (`runHasSocialReach`), which
+   * run setup always asks. `false` withholds the three comment tools, so they
+   * never enter the catalog; every call re-resolves the reach all the same.
+   */
+  socialReach?: boolean
 }): ReadonlySet<string> => new Set([
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
@@ -115,5 +141,9 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
+  ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
+  ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
+  ...withheldForInternalEvent(input.internalEvent ?? null),
+  ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
 ])
 

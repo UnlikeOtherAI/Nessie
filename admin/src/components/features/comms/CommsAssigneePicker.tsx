@@ -7,6 +7,7 @@ import { useContextMenu } from '../../overlays/useContextMenu'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCommsAssignees, useCommsMutation, type CommsDetail } from '../../../facades/comms/hooks'
+import { agentLineOffersTakeOver } from './CommsAgentLine'
 
 type Conversation = CommsDetail['conversation']
 
@@ -15,6 +16,8 @@ type Conversation = CommsDetail['conversation']
  * (docs/plans/2026-09-28-comms/inbox.md §3). Assign to me comes first for a
  * person who may claim, the eligible people follow for a manager, and
  * Unassigned is last. Someone who can do neither reads the holder as text.
+ * While an agent answers, claiming is the agent line's Take over, which says
+ * that it pauses the agent; the menu does not offer it again as Assign to me.
  */
 export const CommsAssigneePicker = ({ conversation, onError }: {
   conversation: Conversation
@@ -33,6 +36,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
   // Claiming takes only an unassigned conversation; a manager may also take
   // one over from a colleague, which is an assignment.
   const canTakeIt = Boolean(myId) && holder !== myId && canClaim && (holder === null || canAssign)
+    && !agentLineOffersTakeOver(conversation)
   const onAction = (action: () => Promise<unknown>) => {
     onError('')
     action().catch(() => onError(t('reader.actionError')))

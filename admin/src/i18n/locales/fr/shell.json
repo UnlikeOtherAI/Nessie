@@ -55,7 +55,8 @@
       "backYourSettings": "Retour à vos paramètres",
       "backClients": "Retour aux clients",
       "backInbox": "Retour à la boîte de réception",
-      "backContacts": "Retour aux contacts"
+      "backContacts": "Retour aux contacts",
+      "backCustomers": "Retour aux clients"
     },
     "projectsRail": "Projets"
   },

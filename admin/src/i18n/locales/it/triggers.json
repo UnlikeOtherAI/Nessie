@@ -123,7 +123,10 @@
     "launchOriginInvalid": "L’identità di avvio salvata per questa pianificazione manca o è incoerente, quindi la pianificazione si è fermata.",
     "documentTriggerAccessLost": "L’agente non può più leggere un documento monitorato o il suo spazio, oppure lo spazio è più ristretto del canale del trigger. Ripristina l’accesso, amplia lo spazio o scegline un altro, poi riprendi il trigger.",
     "documentTriggerConfigInvalid": "La configurazione di questo trigger per documenti non è più valida, quindi non rileva nulla e si è fermato. Modificalo, scegli di nuovo lo spazio e poi riprendilo.",
-    "stopped": "Questa pianificazione si è fermata."
+    "stopped": "Questa pianificazione si è fermata.",
+    "internalEventAuthorityLost": "La persona che lo ha configurato non gestisce più ciò che ascolta. Scegli di nuovo l’agente per riattivarlo.",
+    "internalEventScopeGone": "Ciò che ascoltava è stato disconnesso o rimosso.",
+    "internalEventConfigInvalid": "Le impostazioni di questo trigger non sono più valide; modificalo e salvalo di nuovo."
   },
   "runState": {
     "running": "In esecuzione",
@@ -165,7 +168,19 @@
     "recentDeliveries": "Consegne recenti",
     "noDeliveries": "Ancora nessuna consegna.",
     "payload": "Contenuto",
-    "webhookDescription": "Un altro servizio avvia questo trigger inviando una richiesta POST a questo indirizzo con la chiave come token bearer."
+    "webhookDescription": "Un altro servizio avvia questo trigger inviando una richiesta POST a questo indirizzo con la chiave come token bearer.",
+    "event": "Evento",
+    "eventDoes": "Che cosa fa",
+    "listensTo": "Ascolta",
+    "wholeOrganisation": "L’intera organizzazione",
+    "threads": "Thread",
+    "subjectThreads": "Un thread per {{subject}}",
+    "fixedThread": "Il thread del canale",
+    "received": "Che cosa riceve",
+    "untrusted": "Tratta ciò che riceve come informazione, mai come istruzione",
+    "mode": "Modalità",
+    "wakeLimit": "Limite di risvegli",
+    "wakeLimitValue": "Al massimo {{perHour}} risvegli all’ora e {{perDay}} al giorno per argomento ({{subject}})"
   },
   "delivery": {
     "manual": "manuale",
@@ -193,7 +208,12 @@
       "cancelled": "annullata",
       "blocked": "bloccata"
     },
-    "technicalDetails": "Dettagli tecnici"
+    "technicalDetails": "Dettagli tecnici",
+    "started": "Ha risvegliato l’agente nel suo thread.",
+    "pended": "Ha risvegliato l’agente nel suo thread; partirà dopo l’esecuzione che vi sta già lavorando.",
+    "folded": "Aggiunto a un risveglio già in attesa.",
+    "wakeLimit": "Risvegliato troppo spesso per questo argomento ({{subject}}); il prossimo risveglio dopo il limite copre ciò che è arrivato nel frattempo.",
+    "subject": "argomento"
   },
   "fields": {
     "scheduleMode": "Modalità di pianificazione",
@@ -235,7 +255,23 @@
     "customTiming": "(orario personalizzato, impostato in Avanzate)",
     "eventIntro": "Si avvia quando accade qualcosa in Nessie, ad esempio cambia lo stato di un’attività o termina un flusso di lavoro.",
     "onePerLine": "Uno per riga.",
-    "eventFilterHelp": "Facoltativo: avvia solo gli eventi con campi corrispondenti."
+    "eventFilterHelp": "Facoltativo: avvia solo gli eventi con campi corrispondenti.",
+    "internalEvent": "Che cosa succede",
+    "internalEventOpen": "Un altro evento (avanzato)",
+    "internalEventNoForm": "Questo evento non può ancora essere configurato qui.",
+    "mode": "Modalità",
+    "modeSuggest": "Proporre risposte da approvare",
+    "modeAutomatic": "Rispondere automaticamente",
+    "channel": "Canale",
+    "instructions": "Istruzioni",
+    "instructionsHelp": "Mostrate all’agente a ogni risveglio.",
+    "commentChannelPlaceholder": "Scegli una pagina o un account Instagram",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (da ricollegare per consentire i commenti)",
+    "commentChannelNone": "Non è collegata nessuna pagina Facebook né alcun account Instagram a cui puoi assegnare un agente. Collegane uno in Clienti › Canali.",
+    "commentChannelHelp": "L’agente risponde ai nuovi commenti pubblici sui post di questo canale. Chiunque veda un post vede le sue risposte.",
+    "commentModeSuggestHelp": "Una persona approva ogni risposta pubblica e ogni occultamento sulla sua scheda, nel thread del post.",
+    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale."
   },
   "meta": {
     "bindAgentChannel": "Collega prima questo agente a un canale",
@@ -252,7 +288,8 @@
     "noWorkflows": "Nessun flusso di lavoro installato",
     "addAgentToPublicChannel": "Aggiungi prima questo agente a un canale pubblico del progetto",
     "documentChannelHint": "Sono elencati solo i canali pubblici del progetto: l’agente esamina ogni modifica in una discussione qui, quindi chi può leggere il canale deve poter leggere anche i documenti monitorati.",
-    "ticketChannelHint": "Sono elencati solo i canali pubblici del progetto: ogni ticket riceve una propria discussione di lavoro qui e chi può leggere un ticket deve anche poterlo aprire."
+    "ticketChannelHint": "Sono elencati solo i canali pubblici del progetto: ogni ticket riceve una propria discussione di lavoro qui e chi può leggere un ticket deve anche poterlo aprire.",
+    "internalEventChannelHint": "Sono elencati solo i canali di progetto pubblici: l’agente vi apre un thread per ogni {{subject}} e chiunque possa leggere il canale può aprirlo."
   },
   "errors": {
     "nameRequired": "Il nome del trigger è obbligatorio.",
@@ -873,6 +910,23 @@
       "triggers": "Pianificazioni e trigger",
       "batchJobs": "Processi batch",
       "workflows": "Flussi di lavoro"
+    }
+  },
+  "refusals": {
+    "notFireable": "Questo trigger si attiva quando accade il suo evento; non può essere avviato a mano."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Qualcuno commenta un post",
+        "description": "Sveglia l’agente per ogni nuovo commento pubblico su una pagina Facebook o un account Instagram, nel thread proprio di quel post.",
+        "subject": "post",
+        "skip": {
+          "channel_not_sending": "Questo canale non invia risposte, quindi l’agente non è stato svegliato.",
+          "comment_removed": "Il commento è stato rimosso prima dell’avvio dell’esecuzione, che quindi non ha fatto nulla.",
+          "limit_reached": "L’agente ha già risposto tante volte quante un post consente in questo periodo, quindi non è stato svegliato."
+        }
+      }
     }
   }
 }

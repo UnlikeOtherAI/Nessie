@@ -2,8 +2,10 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AGENT_REMINDER_PURPOSE,
   AuthorizedActionContextSchema,
+  CLIENTS_REPLY_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,
+  isInternalEventPurpose,
   MAILBOX_DELIVERY_PURPOSE,
   parseAgentId,
   parseChannelId,
@@ -83,7 +85,10 @@ import { enqueueRunExecution } from './queue.js'
 //   re-arms their identity for the reminder;
 // - a DeepWater delivery wake wakes the agent for one research, under the
 //   identity of the person who asked for it, so two wakes (or a wake and
-//   another person's message) are never coalesced into one run.
+//   another person's message) are never coalesced into one run;
+// - a Clients reply wake wakes a channel's agent for a customer's message; it
+//   acts as the agent, so no person's message in the conversation's thread is
+//   ever consumed under its authority (meta-channel-agents.md §6).
 // Each drains alone, with its durable hidden message as the prompt. A mailbox
 // delivery's row also keeps `mailboxMessageId`, and its follow-up run is
 // linked to the plan or workflow step the mail was sent for exactly as a
@@ -101,7 +106,18 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   TICKET_WORK_PURPOSE,
   AGENT_REMINDER_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
+  CLIENTS_REPLY_PURPOSE,
 ])
+
+/**
+ * Whether a pending row of this purpose drains alone: the closed set above,
+ * and every internal event's wake (docs/standards/internal-events.md) — it
+ * runs as the agent with no person behind it, on the payload its kickoff
+ * carries, so it is never folded under another row's identity. The catalogue
+ * is read when the row drains, so an entry registered for this process counts.
+ */
+export const purposeDrainsAlone = (purpose: string | undefined): boolean =>
+  purpose !== undefined && (DRAINS_ALONE_PURPOSES.has(purpose) || isInternalEventPurpose(purpose))
 
 // Statuses that count as "a run is in flight for this (agent, thread)".
 // `waiting_approval` is in-flight: the run resumes after the approval, so new
@@ -310,7 +326,7 @@ export const drainPendingThreadMessages = async (
     }
     const firstAloneIndex = pendings.findIndex((pending) => {
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
-      return Boolean(pending.promptOverride) || (purpose !== undefined && DRAINS_ALONE_PURPOSES.has(purpose))
+      return Boolean(pending.promptOverride) || purposeDrainsAlone(purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that
     // drains alone as its usual batch; drain such a first row alone. Later

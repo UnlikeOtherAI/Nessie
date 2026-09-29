@@ -20,6 +20,7 @@
     "@nessie/board-sources": "workspace:*",
     "@nessie/comms-connect": "workspace:*",
     "@nessie/comms-google": "workspace:*",
+    "@nessie/comms-meta": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",

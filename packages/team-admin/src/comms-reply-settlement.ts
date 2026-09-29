@@ -15,6 +15,8 @@ export const settleCommsReply = async (
     sendActionId?: string | null
     rfcMessageId?: string | null
     providerMessageId?: string | null
+    /** Why a Meta send failed (a `MetaErrorCode`); written with `failed` only. */
+    deliveryErrorCode?: string | null
   },
 ): Promise<void> => {
   const outbound = await tx.commsMessage.findUnique({
@@ -56,7 +58,12 @@ export const settleCommsReply = async (
 
   await tx.commsMessage.update({
     where: { id: outbound.id },
-    data: { deliveryState: input.deliveryState, ...metadata },
+    data: {
+      deliveryState: input.deliveryState,
+      ...metadata,
+      ...(input.deliveryState === 'failed' && input.deliveryErrorCode !== undefined
+        ? { deliveryErrorCode: input.deliveryErrorCode } : {}),
+    },
   })
   if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
 

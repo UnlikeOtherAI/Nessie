@@ -769,6 +769,14 @@
         "label": "Pošta agenta",
         "description": "Odesílání a čtení pošty na vlastní adrese agenta."
       },
+      "clients": {
+        "label": "Klienti",
+        "description": "Čtení a odpovídání na konverzace se zákazníky v kanálech, do kterých byl agent přidán."
+      },
+      "social": {
+        "label": "Veřejné komentáře",
+        "description": "Čtení a odpovídání na veřejné komentáře na facebookových stránkách a instagramových účtech, na které tento agent odpovídá."
+      },
       "calls": {
         "label": "Volání",
         "description": "Vytváření odkazů na schůzky a vyzvánění v kanálu."

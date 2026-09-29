@@ -18,7 +18,6 @@
     "loading": "Caricamento dei canali…",
     "error": "Impossibile caricare i canali.",
     "empty": "Nessun canale condiviso collegato.",
-    "addMailbox": "Aggiungi una casella condivisa",
     "chooseMailbox": "Scegli una casella",
     "enrollConsequence": "Aggiungendo questa casella, la cronologia dei messaggi condivisi diventa visibile ai membri del team. La posta personale resta privata.",
     "enroll": "Aggiungi casella",
@@ -72,7 +71,73 @@
       "read_only": "Sola lettura",
       "disconnected": "Disconnesso"
     },
-    "roleFor": "Ruolo per {{name}}"
+    "roleFor": "Ruolo per {{name}}",
+    "add": {
+      "action": "Aggiungi canale",
+      "title": "Aggiungi un canale",
+      "meta": "Facebook e Instagram",
+      "metaDescription": "Messaggi inviati alla tua Pagina Facebook e al tuo account Instagram",
+      "metaNotConfigured": "Facebook e Instagram non sono ancora configurati su questo server Nessie.",
+      "metaOpening": "Apertura di Facebook…",
+      "metaFailed": "Impossibile raggiungere Facebook. Riprova tra un momento.",
+      "mailbox": "Casella condivisa",
+      "mailboxDescription": "Email da una casella condivisa dal tuo team",
+      "mailboxUnavailable": "Prima collega una casella condivisa nelle connessioni aziendali",
+      "mailboxLabel": "Casella",
+      "mailboxOption": "{{label}} · {{address}}"
+    },
+    "channelState": {
+      "connected": "Connesso",
+      "read_only": "Sola lettura",
+      "needs_reconnecting": "Da ricollegare",
+      "disconnected": "Disconnesso"
+    },
+    "meta": {
+      "needsReconnecting": "Facebook non accetta più l'accesso di Nessie a questo account. I nuovi messaggi non arrivano.",
+      "askAdministrator": "Chiedi a un amministratore di ricollegarlo.",
+      "reconnect": "Ricollega"
+    },
+    "metaHealth": {
+      "title": "Messaggi in arrivo",
+      "status": {
+        "not_synced": "Ricezione non ancora attiva",
+        "healthy": "Ricezione dei messaggi attiva",
+        "catching_up": "Importazione delle conversazioni recenti",
+        "monitor_needs_reauthorization": "Richiede attenzione",
+        "provider_needs_reauthorization": "Da ricollegare",
+        "temporarily_unavailable": "{{provider}} non raggiungibile",
+        "disconnected": "Disconnesso"
+      },
+      "help": {
+        "not_synced": "{{provider}} non ha ancora confermato che invierà a Nessie i messaggi di questo canale.",
+        "catching_up": "Le conversazioni più recenti vengono aggiunte alla posta in arrivo.",
+        "monitor_needs_reauthorization": "Riprova. Se succede ancora, ricollega il canale.",
+        "provider_needs_reauthorization": "I nuovi messaggi torneranno ad arrivare quando il canale sarà ricollegato.",
+        "temporarily_unavailable": "Nessie continua a riprovare da solo. Puoi anche riprovare adesso.",
+        "disconnected": "Nessie non riceve né invia più messaggi per questo canale. Le sue conversazioni restano nella posta in arrivo."
+      },
+      "lastChecked": "Ultimo controllo {{time}}",
+      "retry": "Riprova",
+      "import": "Importa conversazioni recenti",
+      "reconnectFirst": "Ricollega questo canale prima di importarne le conversazioni."
+    },
+    "replies": {
+      "title": "Risposte",
+      "switch": "Invia risposte da Nessie",
+      "window": "Meta consente di rispondere entro 24 ore dall'ultimo messaggio di un cliente.",
+      "humanWindow": "Le persone del tuo team possono rispondere fino a 7 giorni.",
+      "reconnectFirst": "Ricollega questo canale prima di cambiare l'invio delle risposte.",
+      "unavailable": "Le risposte non si possono attivare finché il canale non viene ricollegato.",
+      "enableError": "Impossibile attivare le risposte. Riprova.",
+      "disableError": "Impossibile disattivare le risposte. Riprova.",
+      "disconnected": "Questo canale è stato disconnesso. Ricollegalo per inviare di nuovo le risposte."
+    },
+    "disconnect": {
+      "action": "Disconnetti canale",
+      "title": "Disconnettere {{label}}?",
+      "body": "Nessie smette di ricevere e inviare messaggi per {{label}}. Le conversazioni già nella posta in arrivo restano.",
+      "error": "Impossibile disconnettere il canale. Riprova."
+    }
   },
   "sync": {
     "action": "Sincronizza",
@@ -95,7 +160,8 @@
     "state": "Stato",
     "allStates": "Tutti gli stati",
     "open": "Aperte",
-    "stateButton": "Stato: {{state}}"
+    "stateButton": "Stato: {{state}}",
+    "endpointOption": "{{provider}} · {{label}}"
   },
   "states": {
     "needs_reply": "Richiede risposta",
@@ -113,7 +179,8 @@
     "unknownCustomer": "Cliente sconosciuto",
     "accountUnavailable": "Account non disponibile",
     "selectConversation": "Seleziona una conversazione",
-    "resize": "Ridimensiona l’elenco delle conversazioni"
+    "resize": "Ridimensiona l’elenco delle conversazioni",
+    "agentNeedsHelp": "{{agent}} ha chiesto aiuto"
   },
   "reader": {
     "title": "Conversazione",
@@ -162,13 +229,30 @@
     "copyLink": "Copia link",
     "linkCopied": "Link copiato",
     "assigneeButton": "Assegnatario: {{name}}",
-    "resizeCustomerDetails": "Ridimensiona i dettagli del cliente"
+    "resizeCustomerDetails": "Ridimensiona i dettagli del cliente",
+    "via": "tramite {{provider}} · {{channel}}",
+    "windowClosed": "Meta non consente più di rispondere qui. Potrai rispondere quando il cliente scriverà di nuovo. La bozza resta salvata.",
+    "tooLong": "Questa risposta è troppo lunga per il canale. Accorciala e inviala di nuovo.",
+    "needsReconnecting": "Facebook non accetta più l'accesso di Nessie a questo canale, quindi la risposta non è stata inviata. Ricollega il canale per rispondere.",
+    "recipientUnavailable": "Questa persona al momento non può ricevere messaggi dall'account. Potrebbe averlo bloccato o aver chiuso il proprio account.",
+    "replyUnavailable": "Al momento Nessie non può inviare risposte da questo canale. La bozza resta salvata.",
+    "openChannel": "Apri il canale"
   },
   "messages": {
     "inbound": "Cliente",
     "outbound": "Risposta",
     "note": "Nota interna",
-    "unknownAuthor": "Mittente sconosciuto"
+    "unknownAuthor": "Mittente sconosciuto",
+    "unsent": "L'invio di questo messaggio è stato annullato.",
+    "sentFrom": "Inviato da {{provider}}",
+    "agent": "Agente",
+    "deliveryError": {
+      "NEEDS_REAUTHORIZATION": "Il canale deve essere ricollegato.",
+      "WINDOW_CLOSED": "{{provider}} non consentiva più di rispondere a questa conversazione.",
+      "RECIPIENT_UNAVAILABLE": "Questa persona al momento non può ricevere messaggi dall'account.",
+      "RATE_LIMITED": "{{provider}} stava limitando la velocità di invio di questo account.",
+      "PROVIDER_REJECTED": "{{provider}} ha rifiutato questo messaggio."
+    }
   },
   "menu": {
     "openCount_one": "{{count}} conversazione aperta",
@@ -276,7 +360,12 @@
   "providers": {
     "email": "Email",
     "whatsapp": "WhatsApp",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "customer": {
+      "facebook": "Cliente Facebook",
+      "instagram": "Cliente Instagram"
+    }
   },
   "sort": {
     "label": "Ordina le conversazioni",
@@ -303,6 +392,129 @@
     "replyPlaceholderSlash": "Scrivi una risposta… Digita / per le risposte salvate",
     "savedReplies": "Risposte salvate",
     "noteHint": "Lo vede solo il tuo team",
-    "send": "Invia"
+    "send": "Invia",
+    "windowClosed": "Meta consente di rispondere solo entro 24 ore dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
+    "windowClosedExtended": "Meta consente di rispondere solo entro 7 giorni dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
+    "counter": "{{used}} / {{max}}"
+  },
+  "connect": {
+    "title": "Collega Facebook e Instagram",
+    "back": "Torna ai canali",
+    "loading": "Verifica con Facebook in corso…",
+    "loadError": "Impossibile caricare questo accesso.",
+    "pending": "Completa l'accesso a Facebook, poi torna qui.",
+    "opening": "Apertura del tuo canale…",
+    "tryAgain": "Riprova",
+    "startAgain": "Ricomincia",
+    "outcome": {
+      "denied": "Facebook non ha dato l'autorizzazione a Nessie, quindi non è stato collegato nulla.",
+      "no_pages": "Non abbiamo trovato nessuna Pagina Facebook che gestisci. Chiedi a un amministratore della Pagina di collegarla oppure crea prima una Pagina.",
+      "provider_error": "Impossibile raggiungere Facebook. Non è stato collegato nulla.",
+      "expired": "Ci è voluto troppo tempo, quindi ci siamo fermati per sicurezza. Non è stato collegato nulla.",
+      "not_found": "Questo accesso non è disponibile. Non è stato collegato nulla."
+    },
+    "facebookMessages": "Messaggi di Facebook",
+    "instagramMessages": "Messaggi di Instagram · @{{username}}",
+    "noInstagram": "Nessun account Instagram è collegato a questa Pagina",
+    "unavailable": {
+      "missing_permission": "Facebook non ha concesso l'autorizzazione a leggere i messaggi",
+      "missing_page_task": "Ti serve l'accesso ai messaggi di questa Pagina",
+      "connected_elsewhere": "Già collegato a un altro spazio di lavoro Nessie"
+    },
+    "alreadyHere": "Già collegato: ricollegarlo lo aggiorna",
+    "instagramAccess": "Instagram consegna i messaggi solo se «Consenti l'accesso ai messaggi» è attivo nell'app Instagram, in Controlli dei messaggi.",
+    "team": "Team che risponde",
+    "repliesHelp": "Disattivalo per limitarti a leggere i messaggi per ora. Se un altro strumento risponde per questi account, disattivalo prima lì, così i clienti non ricevono due risposte.",
+    "noTeam": "Devi far parte di un team per poter aggiungere un canale.",
+    "submit_one": "Collega {{count}} canale",
+    "submit_other": "Collega {{count}} canali",
+    "connecting": "Collegamento in corso…",
+    "errors": {
+      "connectedElsewhere": "Uno di questi account è già collegato a un altro spazio di lavoro Nessie. Deselezionalo e riprova.",
+      "sessionNotReady": "Questo accesso non si può più usare. Ricomincia.",
+      "forbidden": "Solo un amministratore può aggiungere canali.",
+      "validation": "Nessie non può usare queste scelte. Controllale e riprova.",
+      "failed": "Non è stato collegato nulla. Riprova.",
+      "accountUnavailable": "Uno degli account selezionati non si può più collegare. Controlla l'elenco e riprova.",
+      "pageNotDiscovered": "Una di queste Pagine non è tra quelle restituite da Facebook. Ricomincia per aggiornare l'elenco.",
+      "nothingSelected": "Seleziona almeno un account da collegare.",
+      "teamForbidden": "Non puoi aggiungere canali a quel team. Scegli un altro team."
+    },
+    "submit": "Collega {{count}} canali"
+  },
+  "agents": {
+    "title": "Agenti",
+    "intro": "Gli agenti rispondono come {{label}}. Chiunque nel team può prendere in carico una conversazione.",
+    "loading": "Caricamento degli agenti…",
+    "error": "Impossibile caricare gli agenti.",
+    "empty": "Nessun agente risponde ancora su questo canale.",
+    "modes": {
+      "on_request": "Aiuta su richiesta",
+      "draft": "Bozze da approvare",
+      "auto": "Risponde automaticamente"
+    },
+    "modeHelp": {
+      "on_request": "Legge e prepara bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia.",
+      "draft": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
+      "auto": "Risponde da solo ai nuovi messaggi. Passa la conversazione quando non può aiutare."
+    },
+    "roleFor": "Ruolo di {{agent}}",
+    "unauthorized": "In pausa: la persona che ha impostato questo ruolo non gestisce più questo canale.",
+    "reauthorize": "Riattiva",
+    "chooseAgent": "Scegli un agente",
+    "newRole": "Ruolo del nuovo agente",
+    "add": "Aggiungi agente",
+    "noCandidates": "Non ci sono altri agenti disponibili.",
+    "createAgent": "Creane uno in Agenti",
+    "candidatesError": "Impossibile caricare gli agenti disponibili.",
+    "responderExists": "{{agent}} risponde già su questo canale. Prima cambiane il ruolo.",
+    "responderExistsUnnamed": "Un altro agente risponde già su questo canale. Prima cambiane il ruolo.",
+    "notEligible": "Questo agente non può rispondere ai clienti.",
+    "accessUnavailable": "Non si possono aggiungere agenti a questo canale.",
+    "changeError": "Impossibile salvare la modifica. Riprova.",
+    "openActivity": "Apri l'attività degli agenti",
+    "anAgent": "L'agente"
+  },
+  "agentLine": {
+    "on": "Risposte automatiche attive · {{agent}}",
+    "onDraft": "{{agent}} prepara risposte da approvare",
+    "working": "{{agent}} sta rispondendo…",
+    "awaitingApproval": "{{agent}} ha preparato una risposta",
+    "pausedByPerson": "Risposte automatiche in pausa",
+    "pausedByAgent": "{{agent}} ha chiesto aiuto: «{{detail}}»",
+    "pausedByAgentNoDetail": "{{agent}} ha chiesto aiuto",
+    "pausedLimit": "Risposte automatiche in pausa: limite di risposte raggiunto",
+    "limitDetail": "Un agente invia al massimo {{perHour}} risposte automatiche all'ora e {{perDay}} al giorno a una stessa conversazione.",
+    "pausedAuthority": "Risposte automatiche in pausa: nessuno che gestisce questo canale le ha autorizzate",
+    "takeOver": "Prendi in carico",
+    "resume": "Riprendi le risposte automatiche",
+    "review": "Rivedi",
+    "openChannel": "Apri il canale",
+    "activity": "Attività dell'agente",
+    "noResponder": "Nessun agente risponde più su questo canale, quindi le risposte automatiche non possono riprendere.",
+    "changed": "La conversazione è cambiata. Controlla l'ultimo messaggio e riprova."
+  },
+  "attachments": {
+    "image": "Foto",
+    "video": "Video",
+    "audio": "Messaggio vocale",
+    "file": "File",
+    "sticker": "Sticker",
+    "share": "Post condiviso",
+    "story_mention": "Menzione nella storia",
+    "story_reply": "Risposta alla storia",
+    "reel": "Reel",
+    "unsupported": "Allegato",
+    "openToView": "Apri {{provider}} per vederli"
+  },
+  "window": {
+    "byToday": "Rispondi entro le {{time}}",
+    "byTomorrow": "Rispondi entro domani alle {{time}}",
+    "byWeekday": "Rispondi entro {{day}} alle {{time}}",
+    "byDate": "Rispondi entro il {{date}} alle {{time}}",
+    "within_one": "Rispondi entro {{count}} minuto",
+    "within_other": "Rispondi entro {{count}} minuti",
+    "personOnly": "Ora può rispondere solo una persona, non gli agenti.",
+    "within": "Rispondi entro {{count}} minuti"
   }
 }

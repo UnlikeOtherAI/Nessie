@@ -1,0 +1,124 @@
+import { useState } from 'react'
+import { faRobot } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
+import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
+import { useCommsMutation } from '../../../facades/comms/hooks'
+
+type Conversation = CommsConversationDetail['conversation']
+
+/** The states in which a person may take the conversation from its agent. */
+const TAKE_OVER_STATES: ReadonlySet<CommsAutomationState> = new Set([
+  'on', 'working', 'paused_by_agent', 'paused_limit',
+])
+const RESUME_STATES: ReadonlySet<CommsAutomationState> = new Set([
+  'paused_by_person', 'paused_by_agent', 'paused_limit',
+])
+
+/** True when the line shows Take over, which is the reader's Claim under this line's name. */
+export const agentLineOffersTakeOver = (conversation: Conversation): boolean =>
+  TAKE_OVER_STATES.has(conversation.automation.state)
+  && conversation.permissions.canClaim && !conversation.assignedUserId
+
+const activityPath = (activity: NonNullable<Conversation['automation']['activity']>): string =>
+  `/channels/${encodeURIComponent(activity.channelId)}/threads/${encodeURIComponent(activity.threadId)}`
+
+const buttonClass = 'admin-button admin-button-secondary admin-button-compact'
+
+/**
+ * One line under the reader's header saying what the channel's agent is doing
+ * with this conversation, and the one or two things a person can do about it.
+ * Absent while no agent answers; never between the last message and the
+ * composer, where it would read as part of the conversation.
+ */
+export const CommsAgentLine = ({ conversation }: { conversation: Conversation }) => {
+  const { t } = useTranslation('comms')
+  const mutation = useCommsMutation(conversation.id)
+  const [error, setError] = useState('')
+  const { activity, agent, canResume, detail, mode, state } = conversation.automation
+  if (state === 'off') return null
+
+  const name = agent?.name ?? t('agents.anAgent')
+  const sentence = (() => {
+    switch (state) {
+      case 'on': return mode === 'draft' ? t('agentLine.onDraft', { agent: name }) : t('agentLine.on', { agent: name })
+      case 'working': return t('agentLine.working', { agent: name })
+      case 'awaiting_approval': return t('agentLine.awaitingApproval', { agent: name })
+      case 'paused_by_person': return t('agentLine.pausedByPerson')
+      case 'paused_by_agent': return detail
+        ? t('agentLine.pausedByAgent', { agent: name, detail })
+        : t('agentLine.pausedByAgentNoDetail', { agent: name })
+      case 'paused_limit': return t('agentLine.pausedLimit')
+      default: return t('agentLine.pausedAuthority')
+    }
+  })()
+  const sentenceTitle = state === 'paused_limit'
+    ? t('agentLine.limitDetail', {
+      perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay,
+      perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
+    })
+    : sentence
+  const takeOver = agentLineOffersTakeOver(conversation)
+  const resume = RESUME_STATES.has(state) && canResume
+  const review = state === 'awaiting_approval' && activity
+
+  const run = async (action: () => Promise<unknown>, refusal: (cause: unknown) => string) => {
+    setError('')
+    try { await action() } catch (cause) { setError(refusal(cause)) }
+  }
+  const resumeRefusal = (cause: unknown) => {
+    if (cause instanceof ApiClientError && cause.code === 'NO_RESPONDER') return t('agentLine.noResponder')
+    if (cause instanceof ApiClientError && cause.status === 409) return t('agentLine.changed')
+    return t('reader.actionError')
+  }
+
+  return (
+    <div className="mt-2 text-xs" data-automation-state={state} data-testid="agent-line">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span
+          className={`flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 ${state === 'paused_by_agent' || state === 'paused_authority'
+            ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx2)]'}`}
+        >
+          <FontAwesomeIcon aria-hidden className="shrink-0 text-[10px]" icon={faRobot} />
+          <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]" title={sentenceTitle}>{sentence}</span>
+        </span>
+        <span className="flex flex-wrap items-center gap-2">
+          {takeOver ? (
+            <button
+              className={buttonClass}
+              disabled={mutation.claim.isPending}
+              onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision), () => t('reader.actionError'))}
+              type="button"
+            >
+              {t('agentLine.takeOver')}
+            </button>
+          ) : null}
+          {resume ? (
+            <button
+              className={buttonClass}
+              disabled={mutation.resume.isPending}
+              onClick={() => void run(() => mutation.resume.mutateAsync(conversation.revision), resumeRefusal)}
+              type="button"
+            >
+              {t('agentLine.resume')}
+            </button>
+          ) : null}
+          {review ? <Link className={buttonClass} to={activityPath(review)}>{t('agentLine.review')}</Link> : null}
+          {state === 'paused_authority' ? (
+            <Link className="text-[color:var(--lnk)] hover:underline" to={`/comms/accounts/${encodeURIComponent(conversation.endpointId)}`}>
+              {t('agentLine.openChannel')}
+            </Link>
+          ) : null}
+          {activity && !review ? (
+            <Link className="text-[color:var(--lnk)] hover:underline" to={activityPath(activity)}>
+              {t('agentLine.activity')}
+            </Link>
+          ) : null}
+        </span>
+      </div>
+      {error ? <p className="mt-1 text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+    </div>
+  )
+}

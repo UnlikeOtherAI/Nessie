@@ -6,6 +6,8 @@ type PushPreferenceCardProps = {
   disabled: boolean
   pushAssignedWork: boolean
   pushBudgetAlerts: boolean
+  pushClientsAttention: boolean
+  setPushClientsAttention: (value: boolean) => void
   pushTriggerHealth: boolean
   setPushTriggerHealth: (value: boolean) => void
   pushEnabled: boolean
@@ -31,6 +33,8 @@ export const PushPreferenceCard = ({
   disabled,
   pushAssignedWork,
   pushBudgetAlerts,
+  pushClientsAttention,
+  setPushClientsAttention,
   pushTriggerHealth,
   setPushTriggerHealth,
   pushEnabled,
@@ -109,6 +113,12 @@ export const PushPreferenceCard = ({
             description: t('notifications.publishedKnowledgeDescription'),
             label: t('notifications.publishedKnowledge'),
             onChange: setPushPublishedKnowledge,
+          },
+          {
+            checked: pushClientsAttention,
+            description: t('notifications.clientsAttentionDescription'),
+            label: t('notifications.clientsAttention'),
+            onChange: setPushClientsAttention,
           },
         ].map((preference) => (
           <div className="flex items-center justify-between gap-4" key={preference.label}>

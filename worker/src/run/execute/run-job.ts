@@ -88,7 +88,7 @@ import {
   assertPersonalAssistantPresenceRunPlacement,
   PersonalAssistantPresencePlacementError,
 } from './personal-assistant-presence-placement.js'
-import { revalidateScheduledTriggerRunAdmission } from './scheduled-trigger-admission.js'
+import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
 
 const cancelRunBeforeExecution = async (
@@ -191,7 +191,7 @@ const runJobUnderFence = async (
     return
   }
 
-  if (await revalidateScheduledTriggerRunAdmission(deps.prisma, context) === 'cancelled') {
+  if (await revalidateQueuedRunAdmission(deps.prisma, context, payload) === 'cancelled') {
     await cancelRunBeforeExecution(deps, context)
     return
   }

@@ -18,7 +18,6 @@
     "loading": "Načítání kanálů…",
     "error": "Kanály se nepodařilo načíst.",
     "empty": "Nejsou připojeny žádné sdílené kanály.",
-    "addMailbox": "Přidat sdílenou schránku",
     "chooseMailbox": "Vyberte schránku",
     "enrollConsequence": "Přidáním této schránky zpřístupníte historii sdílených zpráv členům týmu. Osobní pošta zůstane soukromá.",
     "enroll": "Přidat schránku",
@@ -72,7 +71,73 @@
       "read_only": "Pouze pro čtení",
       "disconnected": "Odpojeno"
     },
-    "roleFor": "Role pro {{name}}"
+    "roleFor": "Role pro {{name}}",
+    "add": {
+      "action": "Přidat kanál",
+      "title": "Přidat kanál",
+      "meta": "Facebook a Instagram",
+      "metaDescription": "Zprávy odeslané na vaši facebookovou stránku a instagramový účet",
+      "metaNotConfigured": "Facebook a Instagram zatím na tomto serveru Nessie nejsou nastavené.",
+      "metaOpening": "Otevírá se Facebook…",
+      "metaFailed": "Facebook se nepodařilo kontaktovat. Zkuste to za chvíli znovu.",
+      "mailbox": "Sdílená schránka",
+      "mailboxDescription": "E-maily ze schránky, kterou sdílí váš tým",
+      "mailboxUnavailable": "Nejprve připojte sdílenou schránku ve firemních propojeních",
+      "mailboxLabel": "Schránka",
+      "mailboxOption": "{{label}} · {{address}}"
+    },
+    "channelState": {
+      "connected": "Připojeno",
+      "read_only": "Pouze pro čtení",
+      "needs_reconnecting": "Je třeba znovu připojit",
+      "disconnected": "Odpojeno"
+    },
+    "meta": {
+      "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto účtu. Nové zprávy nepřicházejí.",
+      "askAdministrator": "Požádejte administrátora, aby ho znovu připojil.",
+      "reconnect": "Znovu připojit"
+    },
+    "metaHealth": {
+      "title": "Příchozí zprávy",
+      "status": {
+        "not_synced": "Zprávy zatím nepřicházejí",
+        "healthy": "Zprávy přicházejí",
+        "catching_up": "Importují se nedávné konverzace",
+        "monitor_needs_reauthorization": "Vyžaduje pozornost",
+        "provider_needs_reauthorization": "Je třeba znovu připojit",
+        "temporarily_unavailable": "{{provider}} se nepodařilo kontaktovat",
+        "disconnected": "Odpojeno"
+      },
+      "help": {
+        "not_synced": "{{provider}} zatím nepotvrdil, že bude zprávy z tohoto kanálu posílat do Nessie.",
+        "catching_up": "Do Doručených se přidávají nejnovější konverzace.",
+        "monitor_needs_reauthorization": "Zkuste to znovu. Pokud se to opakuje, kanál znovu připojte.",
+        "provider_needs_reauthorization": "Nové zprávy začnou znovu přicházet, jakmile kanál znovu připojíte.",
+        "temporarily_unavailable": "Nessie to bude sama zkoušet dál. Můžete to také zkusit hned teď.",
+        "disconnected": "Nessie už pro tento kanál nepřijímá ani neodesílá zprávy. Jeho konverzace zůstávají v Doručených."
+      },
+      "lastChecked": "Naposledy zkontrolováno {{time}}",
+      "retry": "Zkusit znovu",
+      "import": "Importovat nedávné konverzace",
+      "reconnectFirst": "Než budete importovat konverzace tohoto kanálu, připojte ho znovu."
+    },
+    "replies": {
+      "title": "Odpovědi",
+      "switch": "Odesílat odpovědi z Nessie",
+      "window": "Meta umožňuje odpovědět do 24 hodin od poslední zprávy zákazníka.",
+      "humanWindow": "Lidé z vašeho týmu mohou odpovídat až 7 dní.",
+      "reconnectFirst": "Než změníte odesílání odpovědí, kanál znovu připojte.",
+      "unavailable": "Odpovědi nelze zapnout, dokud kanál znovu nepřipojíte.",
+      "enableError": "Odpovědi se nepodařilo zapnout. Zkuste to znovu.",
+      "disableError": "Odpovědi se nepodařilo vypnout. Zkuste to znovu.",
+      "disconnected": "Tento kanál byl odpojen. Aby mohl znovu odesílat odpovědi, připojte ho znovu."
+    },
+    "disconnect": {
+      "action": "Odpojit kanál",
+      "title": "Odpojit {{label}}?",
+      "body": "Nessie přestane pro {{label}} přijímat a odesílat zprávy. Konverzace, které už jsou v Doručených, zůstanou.",
+      "error": "Kanál se nepodařilo odpojit. Zkuste to znovu."
+    }
   },
   "sync": {
     "action": "Synchronizovat",
@@ -95,7 +160,8 @@
     "state": "Stav",
     "allStates": "Všechny stavy",
     "open": "Otevřené",
-    "stateButton": "Stav: {{state}}"
+    "stateButton": "Stav: {{state}}",
+    "endpointOption": "{{provider}} · {{label}}"
   },
   "states": {
     "needs_reply": "Čeká na odpověď",
@@ -113,7 +179,8 @@
     "unknownCustomer": "Neznámý zákazník",
     "accountUnavailable": "Účet není dostupný",
     "selectConversation": "Vyberte konverzaci",
-    "resize": "Změnit šířku seznamu konverzací"
+    "resize": "Změnit šířku seznamu konverzací",
+    "agentNeedsHelp": "{{agent}} žádá o pomoc"
   },
   "reader": {
     "title": "Konverzace",
@@ -162,13 +229,30 @@
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován",
     "assigneeButton": "Přiřazeno: {{name}}",
-    "resizeCustomerDetails": "Změnit šířku podrobností o zákazníkovi"
+    "resizeCustomerDetails": "Změnit šířku podrobností o zákazníkovi",
+    "via": "přes {{provider}} · {{channel}}",
+    "windowClosed": "Meta už na tuto konverzaci odpověď nepovoluje. Odpovědět můžete, až zákazník znovu napíše. Koncept zůstává uložený.",
+    "tooLong": "Odpověď je pro tento kanál příliš dlouhá. Zkraťte ji a odešlete znovu.",
+    "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto kanálu, takže odpověď nebyla odeslána. Aby bylo možné odpovídat, kanál znovu připojte.",
+    "recipientUnavailable": "Tento člověk teď nemůže z tohoto účtu přijímat zprávy. Možná účet zablokoval nebo zrušil svůj vlastní.",
+    "replyUnavailable": "Z tohoto kanálu teď Nessie nemůže odesílat odpovědi. Koncept zůstává uložený.",
+    "openChannel": "Otevřít kanál"
   },
   "messages": {
     "inbound": "Zákazník",
     "outbound": "Odpověď",
     "note": "Interní poznámka",
-    "unknownAuthor": "Neznámý odesílatel"
+    "unknownAuthor": "Neznámý odesílatel",
+    "unsent": "Odeslání této zprávy bylo zrušeno.",
+    "sentFrom": "Odesláno z aplikace {{provider}}",
+    "agent": "Agent",
+    "deliveryError": {
+      "NEEDS_REAUTHORIZATION": "Kanál je třeba znovu připojit.",
+      "WINDOW_CLOSED": "{{provider}} už odpověď na tuto konverzaci nepovolil.",
+      "RECIPIENT_UNAVAILABLE": "Tento člověk teď nemůže z tohoto účtu přijímat zprávy.",
+      "RATE_LIMITED": "{{provider}} omezoval, jak rychle může tento účet posílat zprávy.",
+      "PROVIDER_REJECTED": "{{provider}} tuto zprávu odmítl."
+    }
   },
   "menu": {
     "openCount_one": "{{count}} otevřená konverzace",
@@ -282,7 +366,12 @@
   "providers": {
     "email": "E-mail",
     "whatsapp": "WhatsApp",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "customer": {
+      "facebook": "Zákazník z Facebooku",
+      "instagram": "Zákazník z Instagramu"
+    }
   },
   "sort": {
     "label": "Řazení konverzací",
@@ -309,6 +398,131 @@
     "replyPlaceholderSlash": "Napište odpověď… Napište / pro uložené odpovědi",
     "savedReplies": "Uložené odpovědi",
     "noteHint": "Uvidí to jen váš tým",
-    "send": "Odeslat"
+    "send": "Odeslat",
+    "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
+    "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
+    "counter": "{{used}} / {{max}}"
+  },
+  "connect": {
+    "title": "Připojit Facebook a Instagram",
+    "back": "Zpět na kanály",
+    "loading": "Ověřujeme u Facebooku…",
+    "loadError": "Toto přihlášení se nepodařilo načíst.",
+    "pending": "Dokončete přihlášení k Facebooku a pak se sem vraťte.",
+    "opening": "Otevírá se váš kanál…",
+    "tryAgain": "Zkusit znovu",
+    "startAgain": "Začít znovu",
+    "outcome": {
+      "denied": "Facebook Nessie neudělil oprávnění, takže se nic nepřipojilo.",
+      "no_pages": "Nenašli jsme žádnou facebookovou stránku, kterou spravujete. Požádejte správce stránky, aby ji připojil, nebo nejprve stránku vytvořte.",
+      "provider_error": "Facebook se nepodařilo kontaktovat. Nic se nepřipojilo.",
+      "expired": "Trvalo to příliš dlouho, a tak jsme to z bezpečnostních důvodů ukončili. Nic se nepřipojilo.",
+      "not_found": "Toto přihlášení není k dispozici. Nic se nepřipojilo."
+    },
+    "facebookMessages": "Zprávy z Facebooku",
+    "instagramMessages": "Zprávy z Instagramu · @{{username}}",
+    "noInstagram": "K této stránce není propojený žádný instagramový účet",
+    "unavailable": {
+      "missing_permission": "Facebook neudělil oprávnění ke čtení zpráv",
+      "missing_page_task": "Na této stránce nemáte oprávnění spravovat zprávy",
+      "connected_elsewhere": "Už je připojený k jinému pracovnímu prostoru Nessie"
+    },
+    "alreadyHere": "Už je připojený — opětovné připojení ho obnoví",
+    "instagramAccess": "Instagram doručuje zprávy jen tehdy, když je v aplikaci Instagram v Ovládání zpráv zapnutá možnost „Povolit přístup ke zprávám“.",
+    "team": "Tým, který odpovídá",
+    "repliesHelp": "Vypněte, pokud chcete zprávy zatím jen číst. Pokud za tyto účty odpovídá jiný nástroj, vypněte to nejdřív tam, aby zákazníci nedostávali dvě odpovědi.",
+    "noTeam": "Než budete moci přidat kanál, musíte být členem nějakého týmu.",
+    "submit_one": "Připojit {{count}} kanál",
+    "submit_few": "Připojit {{count}} kanály",
+    "submit_other": "Připojit {{count}} kanálů",
+    "connecting": "Připojuje se…",
+    "errors": {
+      "connectedElsewhere": "Jeden z těchto účtů je už připojený k jinému pracovnímu prostoru Nessie. Zrušte jeho zaškrtnutí a zkuste to znovu.",
+      "sessionNotReady": "Toto přihlášení už nelze použít. Začněte znovu.",
+      "forbidden": "Kanály může přidávat jen administrátor.",
+      "validation": "Nessie tyto volby nemůže použít. Zkontrolujte je a zkuste to znovu.",
+      "failed": "Nic se nepřipojilo. Zkuste to znovu.",
+      "accountUnavailable": "Jeden ze zaškrtnutých účtů už nelze připojit. Zkontrolujte seznam a zkuste to znovu.",
+      "pageNotDiscovered": "Jedna z těchto stránek už není v tom, co Facebook vrátil. Začněte znovu, aby se seznam obnovil.",
+      "nothingSelected": "Zaškrtněte alespoň jeden účet, který chcete připojit.",
+      "teamForbidden": "Do tohoto týmu nemůžete přidávat kanály. Vyberte jiný tým."
+    },
+    "submit": "Připojit {{count}} kanálů"
+  },
+  "agents": {
+    "title": "Agenti",
+    "intro": "Agenti odpovídají jménem {{label}}. Kdokoli z týmu může konverzaci převzít.",
+    "loading": "Načítání agentů…",
+    "error": "Agenty se nepodařilo načíst.",
+    "empty": "Na tomto kanálu zatím neodpovídá žádný agent.",
+    "modes": {
+      "on_request": "Pomáhá na požádání",
+      "draft": "Připravuje koncepty ke schválení",
+      "auto": "Odpovídá automaticky"
+    },
+    "modeHelp": {
+      "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
+      "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
+      "auto": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
+    },
+    "roleFor": "Role pro {{agent}}",
+    "unauthorized": "Pozastaveno: osoba, která tuto roli nastavila, už tento kanál nespravuje.",
+    "reauthorize": "Znovu zapnout",
+    "chooseAgent": "Vyberte agenta",
+    "newRole": "Role nového agenta",
+    "add": "Přidat agenta",
+    "noCandidates": "Žádní další agenti nejsou k dispozici.",
+    "createAgent": "Vytvořte ho v Agentech",
+    "candidatesError": "Agenty, které lze přidat, se nepodařilo načíst.",
+    "responderExists": "{{agent}} už na tomto kanálu odpovídá. Nejdřív změňte jeho roli.",
+    "responderExistsUnnamed": "Na tomto kanálu už odpovídá jiný agent. Nejdřív změňte jeho roli.",
+    "notEligible": "Tento agent nemůže odpovídat zákazníkům.",
+    "accessUnavailable": "Na tento kanál nelze přidat agenty.",
+    "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "openActivity": "Otevřít aktivitu agentů",
+    "anAgent": "Agent"
+  },
+  "agentLine": {
+    "on": "Automatické odpovědi zapnuté · {{agent}}",
+    "onDraft": "{{agent}} připravuje odpovědi ke schválení",
+    "working": "{{agent}} odpovídá…",
+    "awaitingApproval": "{{agent}}: koncept odpovědi čeká na schválení",
+    "pausedByPerson": "Automatické odpovědi pozastaveny",
+    "pausedByAgent": "{{agent}} žádá o pomoc: „{{detail}}“",
+    "pausedByAgentNoDetail": "{{agent}} žádá o pomoc",
+    "pausedLimit": "Automatické odpovědi pozastaveny: dosažen limit odpovědí",
+    "limitDetail": "Agent pošle do jedné konverzace nejvýše {{perHour}} automatických odpovědí za hodinu a {{perDay}} za den.",
+    "pausedAuthority": "Automatické odpovědi pozastaveny: nikdo, kdo tento kanál spravuje, je neschválil",
+    "takeOver": "Převzít",
+    "resume": "Obnovit automatické odpovědi",
+    "review": "Zkontrolovat",
+    "openChannel": "Otevřít kanál",
+    "activity": "Aktivita agenta",
+    "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
+    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
+  },
+  "attachments": {
+    "image": "Fotka",
+    "video": "Video",
+    "audio": "Hlasová zpráva",
+    "file": "Soubor",
+    "sticker": "Nálepka",
+    "share": "Sdílený příspěvek",
+    "story_mention": "Zmínka v příběhu",
+    "story_reply": "Odpověď na příběh",
+    "reel": "Reel",
+    "unsupported": "Příloha",
+    "openToView": "Zobrazíte je v aplikaci {{provider}}"
+  },
+  "window": {
+    "byToday": "Lhůta pro odpověď: dnes {{time}}",
+    "byTomorrow": "Lhůta pro odpověď: zítra {{time}}",
+    "byWeekday": "Lhůta pro odpověď: {{day}} {{time}}",
+    "byDate": "Lhůta pro odpověď: {{date}} {{time}}",
+    "within_one": "Odpovězte do {{count}} minuty",
+    "within_few": "Odpovězte do {{count}} minut",
+    "within_other": "Odpovězte do {{count}} minut",
+    "personOnly": "Odpovědět teď může jen člověk — agenti už ne.",
+    "within": "Odpovězte do {{count}} minut"
   }
 }

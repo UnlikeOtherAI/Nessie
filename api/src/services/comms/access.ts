@@ -181,6 +181,7 @@ export const loadCommsConversationAccess = async (
       streams: { include: { stream: { include: { endpoint: {
         include: {
           mailboxConnection: { select: { status: true } },
+          metaPageConnection: { select: { status: true } },
           grants: { where: { userId: actor.actor.actorId } },
         },
       } } } } },
@@ -194,12 +195,14 @@ export const loadCommsConversationAccess = async (
     link.stream.endpoint.grants[0]?.role ?? null)
   const canHandle = roles.every((role) => role === 'responder' || role === 'manager')
   const canManage = roles.every((role) => role === 'manager')
+  // The same grant and assignee conditions for every provider; what differs is
+  // the store that holds the sender's credential.
   const canReply = canHandle && conversation.assignedUserId === actor.actor.actorId
-    && conversation.streams.some((link) =>
-    link.stream.endpoint.provider === 'email'
-    && link.stream.endpoint.status === 'active'
-    && link.stream.endpoint.mailboxConnection?.status === 'active',
-  )
+    && conversation.streams.some(({ stream: { endpoint } }) => endpoint.status === 'active'
+      && (endpoint.provider === 'email'
+        ? endpoint.mailboxConnection?.status === 'active'
+        : (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
+          && endpoint.metaPageConnection?.status === 'active'))
   const permissions = {
     canRead: true,
     canNote: canHandle,
