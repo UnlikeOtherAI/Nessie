@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import {
   INTERNAL_EVENT_DELIVERY_SOURCE,
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
+  INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON,
   InternalEventDeliveryPayloadSchema,
   internalEventByName,
   internalEventConfigArm,
@@ -31,6 +32,7 @@ import {
   type RecheckOutcome,
 } from './internal-event-hooks.js'
 import { findPendingInternalEventKickoff } from './internal-event-kickoff.js'
+import { subjectWakeAllowance } from './internal-event-wake-limit.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
 
 /**
@@ -39,8 +41,9 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
  * durable, under whatever locks it holds; this takes, after them, the
  * (trigger, subject) lock of a new generic thread and the thread's run slot.
  * One indexed read finds the live triggers; each gets one delivery, deduped
- * on (trigger, `ie:<event>:<dedupeKey>`), a recheck, its thread, and either a
- * new kickoff and a run or its payload folded into a kickoff still waiting.
+ * on (trigger, `ie:<event>:<dedupeKey>`), its subject's wake limit counted
+ * where the event has one, a recheck, its thread, and either a new kickoff and
+ * a run or its payload folded into a kickoff still waiting.
  *
  * It never catches. A throw — from Prisma, a hook or `startAgentRun` —
  * propagates to the source, whose transaction rolls back fact, delivery and
@@ -123,12 +126,15 @@ const triggerRowOf = (
 const insertDelivery = async (tx: Prisma.TransactionClient, triggerId: string, fire: Fire): Promise<string | null> => {
   // A raw insert, not Prisma's create: a unique violation inside an interactive
   // transaction aborts it, and would take the source's fact with it.
-  const envelope = { event: fire.entry.name, subjectKey: fire.input.subject?.key ?? null, summary: fire.summary }
+  const subjectKey = fire.input.subject?.key ?? null
+  const envelope = { event: fire.entry.name, subjectKey, summary: fire.summary }
   const rows = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-    INSERT INTO "agent_trigger_deliveries" ("id", "trigger_id", "dedupe_key", "status", "source", "payload")
+    INSERT INTO "agent_trigger_deliveries"
+      ("id", "trigger_id", "dedupe_key", "status", "source", "payload", "subject_key")
     VALUES (
       ${randomUUID()}::uuid, ${triggerId}::uuid, ${internalEventDeliveryKey(fire.entry.name, fire.input.dedupeKey)},
-      'pending'::"AgentTriggerDeliveryStatus", ${INTERNAL_EVENT_DELIVERY_SOURCE}, ${JSON.stringify(envelope)}::jsonb
+      'pending'::"AgentTriggerDeliveryStatus", ${INTERNAL_EVENT_DELIVERY_SOURCE}, ${JSON.stringify(envelope)}::jsonb,
+      ${subjectKey}
     )
     ON CONFLICT ("trigger_id", "dedupe_key") DO NOTHING
     RETURNING "id"
@@ -162,6 +168,16 @@ const settle = async (
   }
 }
 
+/** The delivery settled as skipped, and what the fire answers for it. */
+const skip = async (
+  tx: Prisma.TransactionClient,
+  input: { deliveryId: string; live: LiveInternalEventTrigger; fire: Fire; reason: string },
+): Promise<Delivered> => {
+  const { deliveryId, fire, live, reason } = input
+  await settle(tx, { deliveryId, triggerId: live.id, fire, outcome: 'skipped', skipReason: reason })
+  return { triggerId: live.id, deliveryId, threadId: null, outcome: 'skipped', skipReason: reason }
+}
+
 const recheckOf = async (
   tx: Prisma.TransactionClient,
   live: LiveInternalEventTrigger,
@@ -178,12 +194,16 @@ const recheckOf = async (
   return { row: built.row, checked }
 }
 
-/** Fold into the kickoff still waiting, or write a new one and claim or pend its run. */
+/**
+ * Fold into the kickoff still waiting, or write a new one and claim or pend
+ * its run — unless the subject is at its wake limit, when only a fold is
+ * allowed and a kickoff a drain took meanwhile leaves nothing to fold into.
+ */
 const wake = async (
   tx: Prisma.TransactionClient,
   input: { row: InternalEventTriggerRow; fire: Fire; place: InternalEventThreadPlace; deliveryId: string
-    facts: Record<string, unknown> },
-): Promise<'started' | 'pended' | 'folded'> => {
+    facts: Record<string, unknown>; foldOnly: boolean },
+): Promise<'started' | 'pended' | 'folded' | 'limited'> => {
   const { deliveryId, facts, fire, place, row } = input
   const hooks = fireHooksFor(fire.entry.name)
   const subject = fire.input.subject
@@ -204,6 +224,7 @@ const wake = async (
     })
     return 'folded'
   }
+  if (input.foldOnly) return 'limited'
   const kickoff = await tx.message.create({
     data: {
       threadId: place.threadId,
@@ -270,6 +291,12 @@ const fireOne = async (
     })
     return { triggerId: live.id, deliveryId: existing?.id ?? '', threadId: null, outcome: 'duplicate' }
   }
+  const limited = (): Promise<Delivered> =>
+    skip(tx, { deliveryId, live, fire, reason: INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON })
+  const allowance = await subjectWakeAllowance(tx, {
+    entry: fire.entry, triggerId: live.id, agentId: live.agentId, subjectKey: fire.input.subject?.key ?? null,
+  })
+  if (allowance === 'limited') return limited()
   const rechecked = await recheckOf(tx, live, fire)
   const paused = 'pause' in rechecked ? rechecked.pause : rechecked.checked.kind === 'pause' ? rechecked.checked : null
   if (paused) {
@@ -277,13 +304,11 @@ const fireOne = async (
       error: { isReauthorizable: false, message: paused.message, reason: paused.reason },
       triggerId: live.id,
     })
-    await settle(tx, { deliveryId, triggerId: live.id, fire, outcome: 'skipped', skipReason: paused.reason })
-    return { triggerId: live.id, deliveryId, threadId: null, outcome: 'skipped', skipReason: paused.reason }
+    return skip(tx, { deliveryId, live, fire, reason: paused.reason })
   }
   if (!('row' in rechecked) || rechecked.checked.kind !== 'ok') {
     const reason = 'row' in rechecked && rechecked.checked.kind === 'skip' ? rechecked.checked.reason : 'unknown'
-    await settle(tx, { deliveryId, triggerId: live.id, fire, outcome: 'skipped', skipReason: reason })
-    return { triggerId: live.id, deliveryId, threadId: null, outcome: 'skipped', skipReason: reason }
+    return skip(tx, { deliveryId, live, fire, reason })
   }
   const { row } = rechecked
   const facts = rechecked.checked.facts
@@ -291,7 +316,8 @@ const fireOne = async (
   const place = fire.entry.threads === 'fixed'
     ? await fixedThreadPlace(tx, row)
     : await hooks.subjectThread(tx, { entry: fire.entry, trigger: row, fire: fire.input, facts })
-  const outcome = await wake(tx, { row, fire, place, deliveryId, facts })
+  const outcome = await wake(tx, { row, fire, place, deliveryId, facts, foldOnly: allowance === 'fold_only' })
+  if (outcome === 'limited') return limited()
   await settle(tx, { deliveryId, triggerId: live.id, fire, outcome, threadId: place.threadId })
   return { triggerId: live.id, deliveryId, threadId: place.threadId, outcome }
 }

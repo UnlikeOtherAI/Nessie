@@ -76,6 +76,32 @@ test('the rules notice an entry that breaks them', () => {
   assert.deepEqual(internalEventCatalogueViolations([FINANCE, other]), ['finance.research: two entries share this purpose'])
 })
 
+test('an untrusted event bounds how often one subject wakes its agent; a trusted one may', () => {
+  const untrusted = { ...FINANCE, trust: 'untrusted' as const, toolCategories: { knowledge: 'safe_only' as const } }
+  assert.deepEqual(internalEventRuleViolations(defineInternalEvent(untrusted)), [
+    'finance.research_requested: an untrusted event declares subjectWakeLimits',
+  ])
+  const limited = defineInternalEvent({ ...untrusted, subjectWakeLimits: { perHour: 12, perDay: 40 } })
+  assert.deepEqual(internalEventRuleViolations(limited), [])
+  const trustedLimited = defineInternalEvent({ ...FINANCE, subjectWakeLimits: { perHour: 2, perDay: 3 } })
+  assert.deepEqual(internalEventRuleViolations(trustedLimited), [])
+  assert.equal(FINANCE.subjectWakeLimits, undefined, 'the trusted finance example needs none')
+  const broken = defineInternalEvent({
+    ...limited,
+    threads: 'fixed',
+    subjectWakeLimits: { perHour: 50, perDay: 1.5 },
+    skipReasons: { ...FINANCE.skipReasons, wake_limit: 'Too many.' },
+  })
+  assert.deepEqual(internalEventRuleViolations(broken), [
+    'finance.research_requested: skip reason wake_limit is the engine\'s own, not an event\'s',
+    'finance.research_requested: subjectWakeLimits needs a thread per subject to count by',
+    'finance.research_requested: subjectWakeLimits.perDay is not a whole number above 0',
+    'finance.research_requested: subjectWakeLimits.perHour is more than perDay',
+  ])
+  const none = defineInternalEvent({ ...limited, subjectWakeLimits: { perHour: 0, perDay: 4 } })
+  assert.match(internalEventRuleViolations(none).join('\n'), /subjectWakeLimits\.perHour is not a whole number above 0/)
+})
+
 test('with the catalogue as shipped, the config arm names only its own entries', () => {
   const shipped = new Set(INTERNAL_EVENTS.map((entry: { name: string }) => entry.name))
   assert.deepEqual(new Set(internalEventNames()), shipped)

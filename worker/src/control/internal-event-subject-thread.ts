@@ -14,6 +14,21 @@ import { CONVERSATION_TITLE_MAX_CHARS, type InternalEventName } from '@nessie/sc
  * source's transaction — which would abort it, fact and all.
  */
 
+/**
+ * The (trigger, subject) lock: taken here, and — for an event with a wake
+ * limit — before the limit is counted, so two fires for one subject neither
+ * both open its thread nor both pass a limit one of them reaches.
+ */
+export const lockInternalEventSubject = async (
+  tx: Prisma.TransactionClient,
+  triggerId: string,
+  subjectKey: string,
+): Promise<void> => {
+  await tx.$executeRaw(
+    Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`ie-subject:${triggerId}:${subjectKey}`}, 0))`,
+  )
+}
+
 const clip = (title: string): string => {
   const trimmed = title.trim().replace(/\s+/g, ' ')
   return trimmed.length <= CONVERSATION_TITLE_MAX_CHARS ? trimmed : `${trimmed.slice(0, CONVERSATION_TITLE_MAX_CHARS - 1)}…`
@@ -30,9 +45,7 @@ export const ensureSubjectThread = async (
     title: string
   },
 ): Promise<{ id: string; reused: boolean }> => {
-  await tx.$executeRaw(
-    Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`ie-subject:${input.triggerId}:${input.subjectKey}`}, 0))`,
-  )
+  await lockInternalEventSubject(tx, input.triggerId, input.subjectKey)
   const title = clip(input.title) || clip(input.subjectKey)
   const mapped = await tx.agentTriggerSubjectThread.findUnique({
     where: { triggerId_subjectKey: { triggerId: input.triggerId, subjectKey: input.subjectKey } },

@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
-import { INTERNAL_EVENT_NAME_PATTERN, type InternalEventDefinition } from './internal-event-definition.js'
+import {
+  INTERNAL_EVENT_NAME_PATTERN,
+  INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON,
+  type InternalEventDefinition,
+} from './internal-event-definition.js'
 import { internalEventConfigArm } from './internal-events.js'
 import { listUndescribedFields } from './schema-prose.js'
 import { TOOL_CATEGORY_IDS } from './tool-categories.js'
@@ -76,6 +80,25 @@ export const internalEventRuleViolations = (entry: InternalEventDefinition): str
   for (const [reason, sentence] of Object.entries(entry.skipReasons)) {
     if (!sentence.trim()) say(`skip reason ${reason} has no sentence`)
   }
+  if (Object.hasOwn(entry.skipReasons, INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON)) {
+    say(`skip reason ${INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON} is the engine's own, not an event's`)
+  }
+  violations.push(...wakeLimitViolations(entry).map((sentence) => `${entry.name}: ${sentence}`))
+  return violations
+}
+
+/** A limit is whole wakes, an hour's no more than a day's, on an event with a subject to count by. */
+const wakeLimitViolations = (entry: InternalEventDefinition): string[] => {
+  const limits = entry.subjectWakeLimits
+  if (!limits) {
+    return entry.trust === 'untrusted' ? ['an untrusted event declares subjectWakeLimits'] : []
+  }
+  const violations: string[] = []
+  if (entry.threads !== 'per_subject') violations.push('subjectWakeLimits needs a thread per subject to count by')
+  for (const [key, value] of Object.entries(limits)) {
+    if (!Number.isInteger(value) || value < 1) violations.push(`subjectWakeLimits.${key} is not a whole number above 0`)
+  }
+  if (limits.perHour > limits.perDay) violations.push('subjectWakeLimits.perHour is more than perDay')
   return violations
 }
 

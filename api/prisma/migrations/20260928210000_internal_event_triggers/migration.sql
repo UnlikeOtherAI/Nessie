@@ -31,7 +31,14 @@ CREATE UNIQUE INDEX "agent_triggers_internal_event_one_live"
 
 ALTER TABLE "agent_trigger_deliveries"
   ADD COLUMN "result" JSONB,
-  ADD COLUMN "result_at" TIMESTAMP(3);
+  ADD COLUMN "result_at" TIMESTAMP(3),
+  ADD COLUMN "subject_key" TEXT;
+
+-- The read a wake limit makes: one subject's wakes that cost a run, in the
+-- last day. Folds, skips and every other trigger's deliveries stay out of it.
+CREATE INDEX "agent_trigger_deliveries_subject_wake_idx"
+  ON "agent_trigger_deliveries" ("trigger_id", "subject_key", "created_at")
+  WHERE "subject_key" IS NOT NULL AND ("payload"->>'outcome') IN ('started', 'pended');
 
 CREATE TABLE "agent_trigger_subject_threads" (
   "trigger_id" UUID NOT NULL,

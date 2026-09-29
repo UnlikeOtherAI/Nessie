@@ -4,7 +4,11 @@ import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { INTERNAL_EVENT_NAME_PATTERN, InternalEventScopeKindSchema } from '@nessie/schemas'
+import {
+  INTERNAL_EVENT_COUNTED_WAKE_OUTCOMES,
+  INTERNAL_EVENT_NAME_PATTERN,
+  InternalEventScopeKindSchema,
+} from '@nessie/schemas'
 
 // The internal-event vocabularies live twice (docs/standards/internal-events.md):
 // as Zod the code parses with, and as CHECKs and partial indexes the database
@@ -82,4 +86,13 @@ test('a fire reads one partial index, and the exclusive one frees the slot of a 
     migrations.some(({ sql }) => /CREATE\s+UNIQUE\s+INDEX\s+"agent_triggers_internal_event_one_live"/.test(sql)),
     'the exclusive index is unique',
   )
+})
+
+test('a wake limit counts exactly the outcomes that cost a run, through a partial index of its own', () => {
+  const index = latest('index', 'agent_trigger_deliveries_subject_wake_idx')
+  assert.match(index, /^ ON "agent_trigger_deliveries" \("trigger_id", "subject_key", "created_at"\)/)
+  const list = index.match(/WHERE "subject_key" IS NOT NULL AND \("payload"->>'outcome'\) IN \(([^)]*)\)/)
+  assert.ok(list, 'the index holds only a subject\'s counted wakes')
+  const outcomes = [...list[1]!.matchAll(/'([^']*)'/g)].map((value) => value[1]!)
+  assert.deepEqual(outcomes, [...INTERNAL_EVENT_COUNTED_WAKE_OUTCOMES])
 })

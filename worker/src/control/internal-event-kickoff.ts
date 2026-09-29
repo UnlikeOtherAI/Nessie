@@ -84,13 +84,21 @@ export type PendingInternalEventKickoff = {
  * context is an internal event's wake and whose message names this trigger
  * and subject. Read under `lockThreadRunSlot`, so a drain has either taken it
  * (the fire pends its own) or has not started (its run reads the folded one).
+ * Without a thread it answers whether the subject has one waiting anywhere —
+ * the wake limit's question, asked before the thread is known — and the
+ * answer is confirmed under the lock when the fire folds.
  */
 export const findPendingInternalEventKickoff = async (
   tx: Prisma.TransactionClient,
-  input: { agentId: string; threadId: string; triggerId: string; subjectKey: string | null; purpose: string },
+  input: { agentId: string; threadId?: string; triggerId: string; subjectKey: string | null; purpose: string },
 ): Promise<PendingInternalEventKickoff | null> => {
   const pendings = await tx.runThreadPendingMessage.findMany({
-    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null, triggerId: input.triggerId },
+    where: {
+      agentId: input.agentId,
+      ...(input.threadId ? { threadId: input.threadId } : {}),
+      principalUserId: null,
+      triggerId: input.triggerId,
+    },
     orderBy: { seq: 'asc' },
     select: { messageId: true, actorContext: true, message: { select: { metadata: true } } },
   })
