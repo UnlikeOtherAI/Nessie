@@ -21,8 +21,10 @@ use tauri::Manager;
 pub(crate) const RUNTIME_FIXED_FILES: [&str; 3] =
     ["nessie-executor.cjs", "manifest.json", "NODE_LICENSE"];
 
-/// The only two names the packaged Node binary may have.
-pub(crate) const NODE_EXECUTABLES: [&str; 2] = ["node", "node.exe"];
+/// The only two names the packaged Node binary may have. Neither is `node`, so
+/// stopping every `node` process on a machine spares the executor.
+pub(crate) const NODE_EXECUTABLES: [&str; 2] =
+    ["nessie-executor-runtime", "nessie-executor-runtime.exe"];
 
 /// The only two names the packaged native helper may have.
 pub(crate) const NATIVE_HELPERS: [&str; 2] =
@@ -91,7 +93,8 @@ struct RuntimeManifest {
 
 /// A verified packaged runtime and the host-shaped file names it declared.
 pub(crate) struct VerifiedRuntime {
-    /// The packaged Node binary's file name — `node` or `node.exe`.
+    /// The packaged Node binary's file name — `nessie-executor-runtime` or
+    /// `nessie-executor-runtime.exe`.
     pub node_executable: String,
     pub root: PathBuf,
 }
@@ -190,7 +193,7 @@ fn require_windows_runtime_pins(
                 .to_owned(),
         ));
     }
-    if manifest.node_executable != "node.exe"
+    if manifest.node_executable != "nessie-executor-runtime.exe"
         || manifest.native_helper.as_deref() != Some("nessie-executor-native.exe")
         || manifest.executor_bundle_sha256 != executor_bundle
         || manifest.native_helper_sha256.as_deref() != Some(native_helper)
@@ -262,7 +265,7 @@ mod tests {
             format: 1,
             native_helper: Some("nessie-executor-native.exe".to_owned()),
             native_helper_sha256: Some(HELPER_DIGEST.to_owned()),
-            node_executable: "node.exe".to_owned(),
+            node_executable: "nessie-executor-runtime.exe".to_owned(),
             node_sha256: NODE_DIGEST.to_owned(),
         }
     }
@@ -279,9 +282,19 @@ mod tests {
     /// manifest from pointing the companion at a binary of its own choosing.
     #[test]
     fn only_the_known_packaged_file_names_are_accepted() {
-        assert_eq!(packaged_name(&NODE_EXECUTABLES, "node").as_deref(), Some("node"));
-        assert_eq!(packaged_name(&NODE_EXECUTABLES, "node.exe").as_deref(), Some("node.exe"));
-        for declared in ["", "Node", "node.bin", "../node", "/usr/bin/node", r"..\node.exe"] {
+        for name in NODE_EXECUTABLES {
+            assert_eq!(packaged_name(&NODE_EXECUTABLES, name).as_deref(), Some(name));
+        }
+        // `node` is the name a blanket kill matches, so it is refused too.
+        for declared in [
+            "",
+            "node",
+            "node.exe",
+            "node.bin",
+            "../nessie-executor-runtime",
+            "/usr/bin/node",
+            r"..\nessie-executor-runtime.exe",
+        ] {
             assert_eq!(
                 packaged_name(&NODE_EXECUTABLES, declared),
                 None,
@@ -329,7 +342,7 @@ mod tests {
     #[test]
     fn windows_pin_requires_the_windows_runtime_shape() {
         let mut manifest = windows_manifest();
-        manifest.node_executable = "node".to_owned();
+        manifest.node_executable = "nessie-executor-runtime".to_owned();
         let failure = require_windows_runtime_pins(&manifest, windows_pins()).unwrap_err();
         assert_eq!(failure.kind, RuntimeFailureKind::Missing);
 

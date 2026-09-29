@@ -1,0 +1,69 @@
+import { z } from 'zod'
+
+import { AgentVisibilitySchema } from './team-records.js'
+
+/**
+ * Agents on a Clients channel (docs/plans/2026-09-28-comms/meta-channel-agents.md).
+ * One access row gives an agent a channel; at most one agent per channel is in
+ * `draft` or `auto`, the role that customers' messages wake.
+ */
+export const CommsAgentModeSchema = z.enum(['on_request', 'draft', 'auto'])
+export type CommsAgentMode = z.infer<typeof CommsAgentModeSchema>
+
+/** The run purpose of a customer's wake. */
+export const CLIENTS_REPLY_PURPOSE = 'clients.reply'
+
+export const COMMS_AGENT_WAKE_TOPIC = 'comms.agent.wake'
+export const CommsAgentWakeJobPayloadSchema = z.object({ conversationId: z.string().uuid() })
+export type CommsAgentWakeJobPayload = z.infer<typeof CommsAgentWakeJobPayloadSchema>
+
+/** Automatic replies one conversation may receive before it pauses for a person. */
+export const CLIENTS_AGENT_REPLY_CAPS = { perConversationPerHour: 8, perConversationPerDay: 30 } as const
+
+export const CommsEndpointAgentSchema = z.object({
+  agentId: z.string().uuid(),
+  name: z.string(),
+  visibility: AgentVisibilitySchema,
+  mode: CommsAgentModeSchema,
+  /** False when the person who set this role no longer manages the channel. */
+  authorized: z.boolean(),
+})
+export type CommsEndpointAgent = z.infer<typeof CommsEndpointAgentSchema>
+
+export const CommsEndpointAgentsSchema = z.object({
+  agents: z.array(CommsEndpointAgentSchema),
+  roomChannelId: z.string().uuid().nullable(),
+})
+export type CommsEndpointAgents = z.infer<typeof CommsEndpointAgentsSchema>
+
+/** Agents the viewer may see that are eligible and not yet on the channel. */
+export const CommsEndpointAgentCandidatesSchema = z.object({
+  agents: z.array(z.object({
+    agentId: z.string().uuid(), name: z.string(), visibility: AgentVisibilitySchema,
+  })),
+})
+export type CommsEndpointAgentCandidates = z.infer<typeof CommsEndpointAgentCandidatesSchema>
+
+export const CommsEndpointAgentInputSchema = z.object({ mode: CommsAgentModeSchema }).strict()
+export type CommsEndpointAgentInput = z.infer<typeof CommsEndpointAgentInputSchema>
+
+export const CommsAutomationStateSchema = z.enum([
+  'off', 'on', 'working', 'awaiting_approval',
+  'paused_by_person', 'paused_by_agent', 'paused_limit', 'paused_authority',
+])
+export type CommsAutomationState = z.infer<typeof CommsAutomationStateSchema>
+
+/** Whether an agent answers a conversation, derived on read. */
+export const CommsAutomationSchema = z.object({
+  state: CommsAutomationStateSchema,
+  agent: z.object({ id: z.string().uuid(), name: z.string() }).nullable(),
+  mode: CommsAgentModeSchema.nullable(),
+  /** The agent's own words when it asked for help. */
+  detail: z.string().nullable(),
+  /** Where the agent's work on this conversation can be read. */
+  activity: z.object({
+    channelId: z.string().uuid(), threadId: z.string().uuid(),
+  }).nullable(),
+  canResume: z.boolean(),
+})
+export type CommsAutomation = z.infer<typeof CommsAutomationSchema>

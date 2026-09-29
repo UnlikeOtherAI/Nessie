@@ -10,7 +10,7 @@ import { ApiClientError } from '@nessie/client-core'
  * "Something went wrong. Try again." toast, which gave them nothing to change.
  */
 
-export const DEEPCRM_MAPPING_FIELDS = ['objectType', 'displayNameAttribute', 'emailAttribute'] as const
+export const DEEPCRM_MAPPING_FIELDS = ['objectType', 'displayNameAttribute', 'emailAttribute', 'phoneAttribute'] as const
 export type DeepCrmMappingField = typeof DEEPCRM_MAPPING_FIELDS[number]
 
 /** The server's own pattern for a DeepCRM object or attribute key. */
@@ -25,6 +25,7 @@ export const DEEPCRM_DEFAULT_MAPPING: Record<DeepCrmMappingField, string> = {
   objectType: 'person',
   displayNameAttribute: 'name',
   emailAttribute: '',
+  phoneAttribute: '',
 }
 
 export type CrmSetupFailure = {

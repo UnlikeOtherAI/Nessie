@@ -168,11 +168,10 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     }]),
     {
       domId: 'projects-nav-projects',
+      // Titled as Channels' Projects is, so its rows keep the same room.
+      header: { collapsible: false, label: t('navigation.projects') },
       id: 'projects',
       items: { items: listed, status: 'ready' },
-      // Under no title of its own, a rule keeps the list from reading as more
-      // of Starred.
-      separated: starredProjects.length > 0,
     },
   ]
 

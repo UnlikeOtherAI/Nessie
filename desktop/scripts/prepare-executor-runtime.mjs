@@ -13,7 +13,7 @@ import { signWindowsArtifacts } from '../../executor/scripts/windows-sign.mjs'
 const desktopDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryDirectory = resolve(desktopDirectory, '..')
 // On Windows owner-only executor state is a DACL that only the native helper
-// can write and verify, so the helper ships beside `node.exe` and is pinned by
+// can write and verify, so the helper ships beside `nessie-executor-runtime.exe` and is pinned by
 // the runtime manifest. POSIX hosts prove privacy with ownership and mode bits
 // and package no helper, exactly as before.
 const windowsNativeHelperPath = async () => {

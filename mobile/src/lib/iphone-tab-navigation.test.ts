@@ -10,7 +10,7 @@ const state: NativeTabNavigationState = {
     { key: 'channels', title: 'Channels' },
     { key: 'comms', title: 'Clients' },
     { key: 'projects', title: 'Projects' },
-    { key: 'knowledge', title: 'Knowledge' },
+    { key: 'knowledge', title: 'Docs' },
     { badge: '2', key: 'admin', title: 'Admin' },
     { badge: '3', key: 'search', role: 'search', title: 'Search' },
   ],

@@ -93,7 +93,12 @@ type BucketRow = { bucket: string; windowStartMs: number; count: number }
  * from `NOW()` rather than from the calling process, precisely so replicas with
  * disagreeing clocks share one row; the fake honours that by reading its own
  * `Date.now()` — which is what `t.mock.timers` drives — and by using the
- * caller's override only when one was bound.
+ * caller's override only when one was bound. Every test that counts hits into
+ * a window therefore enables the Date mock: read from the wall clock, the hits
+ * of one test can straddle a window boundary and the last of them opens a
+ * fresh counter (`global-rate-limit-hook.test.ts` flaked that way in CI on
+ * 2026-09-29). `STORE_NOW_MS` is where a test that never moves the clock
+ * pins it.
  */
 class FakeRateLimitStore {
   readonly rows = new Map<string, BucketRow>()
@@ -161,9 +166,12 @@ const createLimiter = async (store: FakeRateLimitStore) => {
   return new RateLimiter(store.prisma as never, noopLogger)
 }
 
+/** 1 ms before a 60 s window rolls — the worst instant a fixed window has. */
+const STORE_NOW_MS = Date.UTC(2026, 8, 29, 8, 35) - 1
 const RULE: RateLimitRule = { max: 3, windowMs: 60_000 }
 
-test('fixed-window counter trips at max + 1 with a bounded retry-after', async () => {
+test('fixed-window counter trips at max + 1 with a bounded retry-after', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: STORE_NOW_MS })
   const store = new FakeRateLimitStore()
   const limiter = await createLimiter(store)
 
@@ -180,8 +188,8 @@ test('fixed-window counter trips at max + 1 with a bounded retry-after', async (
   assert.equal(tripped.bucket, 'test.bucket')
   assert.equal(tripped.count, 4)
   assert.equal(tripped.limit, 3)
-  assert.ok(tripped.retryAfterSeconds >= 1)
-  assert.ok(tripped.retryAfterSeconds <= 60)
+  // 1 ms before the window rolls: the one second left in it, rounded up.
+  assert.equal(tripped.retryAfterSeconds, 1)
 
   const snapshot = limiter.snapshot()
   assert.equal(snapshot.checks, 4)
@@ -190,7 +198,8 @@ test('fixed-window counter trips at max + 1 with a bounded retry-after', async (
   assert.equal(snapshot.limitedByBucket['test.bucket'], 1)
 })
 
-test('buckets and identities are independent counters', async () => {
+test('buckets and identities are independent counters', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: STORE_NOW_MS })
   const store = new FakeRateLimitStore()
   const limiter = await createLimiter(store)
 
@@ -214,7 +223,8 @@ test('buckets and identities are independent counters', async () => {
   )
 })
 
-test('guard counts IP and account independently and rejects when either trips', async () => {
+test('guard counts IP and account independently and rejects when either trips', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: STORE_NOW_MS })
   const store = new FakeRateLimitStore()
   const limiter = await createLimiter(store)
   const rules = {
@@ -238,7 +248,7 @@ test('guard counts IP and account independently and rejects when either trips', 
   })
   assert.equal(limited.allowed, false)
   if (limited.allowed) return
-  assert.ok(limited.retryAfterSeconds >= 1)
+  assert.equal(limited.retryAfterSeconds, 1)
 
   // A different IP with the SAME account is unaffected (account max is 5,
   // and only three hits have landed on it so far).
@@ -325,7 +335,8 @@ test('lockout audit event fires once per bucket per window — on the transition
   assert.equal(auditWrites.length, 2)
 })
 
-test('IPv6 identities share a /64 bucket; IPv4 stays per-address', async () => {
+test('IPv6 identities share a /64 bucket; IPv4 stays per-address', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: STORE_NOW_MS })
   const store = new FakeRateLimitStore()
   const limiter = await createLimiter(store)
   auditWrites.length = 0

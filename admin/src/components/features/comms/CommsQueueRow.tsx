@@ -1,3 +1,5 @@
+import { faRobot } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -8,11 +10,14 @@ import { UserAvatar } from '../../shared/UserAvatar'
 import { CommsProviderMark } from './CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort, fullDateLabel, queueDateLabel } from './inbox-format'
+import { customerName } from './provider-names'
+import { queueRowOwner } from './queue-row-owner'
 
 /**
  * One Inbox row (docs/plans/2026-09-28-comms/inbox.md §2): who, what they last
  * said and which way, the matter, how long a reply has waited and who holds
- * it. The whole row is one link to the conversation.
+ * it — a person, or the channel's agent answering or asking for help. The
+ * whole row is one link to the conversation.
  */
 export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
   conversation: CommsConversation
@@ -22,7 +27,10 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
 }) => {
   const { t, i18n } = useTranslation('comms')
   const { token } = useAuthSession()
-  const name = conversation.customerLabel || t('queue.unknownCustomer')
+  // A Facebook or Instagram customer Meta could not name is "Facebook
+  // customer", never a Page-scoped id.
+  const name = customerName(t, conversation.provider, conversation.customerLabel)
+  const owner = queueRowOwner(conversation)
   const latest = conversation.latestMessage
   const inbound = latest?.kind === 'inbound'
   const directionLabel = inbound ? t('dashboard.inbox.customerWroteLast') : t('dashboard.inbox.replied')
@@ -36,7 +44,7 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
       to={target}
     >
       <span className="relative mt-0.5 h-9 w-9 shrink-0">
-        <CustomerIdentityTile name={name} seed={conversation.customerLabel} size={36} />
+        <CustomerIdentityTile name={name} seed={conversation.customerSeed} size={36} />
         <span className="comms-provider-badge" title={t(`providers.${conversation.provider}`)}>
           <CommsProviderMark provider={conversation.provider} size={9} />
         </span>
@@ -77,7 +85,18 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
               {formatWaitShort(conversation.oldestNeedsReplyAt, now, i18n.language)}
             </span>
           ) : null}
-          {conversation.assignedUserId ? (
+          {owner.kind === 'agent' || owner.kind === 'agent_needs_help' ? (
+            <span
+              className={`ml-auto flex min-w-0 max-w-[55%] shrink-0 items-center gap-1 text-xs ${
+                owner.kind === 'agent_needs_help' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}
+              data-testid="queue-row-agent"
+            >
+              <FontAwesomeIcon aria-hidden className="shrink-0 text-[11px]" icon={faRobot} />
+              <span className="truncate">
+                {owner.kind === 'agent_needs_help' ? t('queue.agentNeedsHelp', { agent: owner.name }) : owner.name}
+              </span>
+            </span>
+          ) : conversation.assignedUserId ? (
             <span className="ml-auto shrink-0" title={t('reader.assignedTo', { name: conversation.assignedUserLabel ?? '' })}>
               <UserAvatar
                 displayName={conversation.assignedUserLabel ?? ''}

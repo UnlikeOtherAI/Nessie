@@ -17,7 +17,9 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
+import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
 import { machineAccessGet, machineAccessPost, suspendMachineAccess } from './machine-access'
+import { refuseCommentCreate, socialCommentGet } from './social-comments'
 import { installTriggerPageSession, TriggerPageScenario } from './trigger-page'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -45,8 +47,13 @@ import '../../src/styles.css'
  * review badges, and the row menu's "Tell an agent when this changes…";
  * `&owner=0` for a viewer the Triggers routes refuse) and `page` (the real
  * `TriggerDetailPage` of the ticket trigger, for the `&viewer=` of
- * `trigger-page.tsx`; a save through its editor pauses live machine access).
- * The document half's data and stubs are in `documents.tsx`.
+ * `trigger-page.tsx`; a save through its editor pauses live machine access),
+ * `event` (the editor with the finance example registered, so "What happens"
+ * offers it by label), `event-detail` (its trigger's facts and deliveries)
+ * and `event-detail-limited` (an untrusted supplier example's page: its wake
+ * limit, and a message the limit skipped).
+ * The document half's data and stubs are in `documents.tsx`, the internal
+ * event half's in `internal-events.tsx`.
  *
  * The CTO is bound to a public project channel and a protected one; only the
  * public one may carry ticket work. The Review column already starts the
@@ -129,9 +136,9 @@ const task = (n: number, title: string, columnId: string, extra: Record<string, 
   agentId: null, archivedAt: null, assigneeAgentId: null, assigneeName: null, assigneeUserId: null,
   attachmentCount: 0, boardId: BOARD, columnId, commentCount: 0, createdAt: T0, createdByUserId: null, detail: null,
   dueDate: null, externalLink: null, fieldValues: {}, id: `60000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`,
-  iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null, type: null,
+  iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null,
   position: n, priority: 'medium', projectId: PROJECT, purpose: null, runId: null, status: 'in_progress',
-  storyPoints: null, title, updatedAt: T0, viewerCanEdit: true, ...extra,
+  storyPoints: null, title, type: null, updatedAt: T0, viewerCanEdit: true, ...extra,
 })
 // What each ticket is on the board: its mark leads the card and the line. The
 // last is untyped, and draws none.
@@ -255,6 +262,10 @@ const get = async (path: string) => {
   if (access !== undefined) return access
   const documents = documentGet(url, fixture, AGENT_ID)
   if (documents !== undefined) return documents
+  const internalEvent = internalEventGet(url)
+  if (internalEvent !== undefined) return internalEvent
+  const comments = socialCommentGet(url)
+  if (comments !== undefined) return comments
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
@@ -298,6 +309,8 @@ const client = {
     if (!path.endsWith('/triggers')) return { ok: true }
     fixture.posted.push({ body, path })
     refuseDocumentCreate(body as never)
+    refuseFinanceCreate(body as never)
+    refuseCommentCreate(body as never)
     const pickup = (body.config as { pickup?: { columns?: { id: string }[] } } | undefined)?.pickup
     // What `resolveTicketChangedTrigger` answers for the one-pickup-per-column rule.
     const index = pickup?.columns?.findIndex((column) => column.id === REVIEW) ?? -1
@@ -385,6 +398,10 @@ const Scenario = () => {
   }
   if (scenario === 'docs') return <DocsScenario state={fixture} />
   if (scenario === 'document-detail') return <DocumentDetailScenario agents={agents} channels={channels} />
+  if (scenario === 'event-detail') return <InternalEventDetailScenario agents={agents} channels={channels} />
+  if (scenario === 'event-detail-limited') {
+    return <InternalEventDetailScenario agents={agents} channels={channels} which="supplier" />
+  }
   if (scenario === 'detail') {
     return (
       <div className="p-6">
@@ -433,6 +450,11 @@ const router = createMemoryRouter([
 })
 
 await initializeLocalization()
+// The finance example is registered as a feature would register it, after the
+// catalogues its words join are loaded.
+if (scenario === 'event' || scenario === 'event-detail' || scenario === 'event-detail-limited') {
+  registerFinanceFixture({ supplier: scenario === 'event-detail-limited' })
+}
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>

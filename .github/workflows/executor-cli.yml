@@ -203,7 +203,7 @@ jobs:
           cargo test --manifest-path executor/native/Cargo.toml
           cargo build --release --manifest-path executor/native/Cargo.toml
           node executor/packaging/cli/build-macos.mjs
-          NESSIE_EXECUTOR_PACKAGED_CLI=1 dist/executor-cli/macos-payload/runtime/node \
+          NESSIE_EXECUTOR_PACKAGED_CLI=1 dist/executor-cli/macos-payload/runtime/nessie-executor-runtime \
             dist/executor-cli/macos-payload/runtime/nessie-executor.cjs --version
           node executor/packaging/cli/candidate.mjs darwin
       - name: Install and test the signed Homebrew candidate

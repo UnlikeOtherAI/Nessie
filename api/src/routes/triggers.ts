@@ -44,6 +44,26 @@ import {
 const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 /**
+ * The triggers a person cannot fire by hand, and what the refusal says: each
+ * wakes its agent from something that happened, in a thread of its own.
+ */
+const NOT_FIREABLE: Readonly<Partial<Record<string, { code: string; message: string }>>> = {
+  ticket_trigger_not_fireable: {
+    code: 'TICKET_TRIGGER_NOT_FIREABLE',
+    message: 'A ticket trigger starts work when a person who can edit the board moves a ticket into one of its '
+      + 'start-work columns; it cannot be fired by hand.',
+  },
+  document_trigger_not_fireable: {
+    code: 'DOCUMENT_TRIGGER_NOT_FIREABLE',
+    message: 'A document trigger wakes its agent when a watched document is saved; it cannot be fired by hand.',
+  },
+  internal_event_trigger_not_fireable: {
+    code: 'INTERNAL_EVENT_TRIGGER_NOT_FIREABLE',
+    message: 'This trigger runs when its event happens; it cannot be fired by hand.',
+  },
+}
+
+/**
  * A typed trigger's field-level refusal, answered as a 400 that names the
  * first field and carries every refusal, instead of the generic sentence.
  */
@@ -439,23 +459,9 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     })
 
     if (dispatched.kind === 'rejected') {
-      if (dispatched.reason === 'ticket_trigger_not_fireable') {
-        sendApiError(
-          reply,
-          409,
-          'TICKET_TRIGGER_NOT_FIREABLE',
-          'A ticket trigger starts work when a person who can edit the board moves a ticket into one of its '
-          + 'start-work columns; it cannot be fired by hand.',
-        )
-        return reply
-      }
-      if (dispatched.reason === 'document_trigger_not_fireable') {
-        sendApiError(
-          reply,
-          409,
-          'DOCUMENT_TRIGGER_NOT_FIREABLE',
-          'A document trigger wakes its agent when a watched document is saved; it cannot be fired by hand.',
-        )
+      const notFireable = NOT_FIREABLE[dispatched.reason]
+      if (notFireable) {
+        sendApiError(reply, 409, notFireable.code, notFireable.message)
         return reply
       }
       if (dispatched.reason === 'agent_not_bound') {

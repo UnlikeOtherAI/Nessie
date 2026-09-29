@@ -267,6 +267,10 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
         return { id: `board-${boardColumns.length}` }
       },
     },
+    // The new board's ticket types, seeded in the same transaction.
+    taskType: {
+      createMany: async ({ data }: { data: unknown[] }) => ({ count: data.length }),
+    },
     team: {
       findUnique: async ({ where }: { where: { externalTeamId: string } }) => {
         const found = teams.find((t) => t.externalTeamId === where.externalTeamId)

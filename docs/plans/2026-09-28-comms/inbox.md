@@ -96,6 +96,10 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   `state=open` as the default, so the Dashboard's doorways drop it and an
   older `&state=open` link still lands on the same queue and menu row
   (`dashboard.md` §4's View all URLs are superseded by that spelling).
+  **As built (contact identities):** `contact` joins the criteria. A contact's
+  page opens its conversations with `?contact=`, and the chip reads
+  "Contact: {name}", the name read off the rows it narrowed the queue to. The
+  chip list is `FilterChipList`, which Contacts draws its criteria with too.
 - The sync control for a selected account stays, as one compact line under
   the chips.
 
@@ -171,7 +175,9 @@ One row, 56px, with a bottom border:
   open panel.
   **As built:** the button moves between the conversation's address and its
   `/client` address; `CommsPage`'s measured fit, unchanged, decides whether
-  that address draws the panel beside the reader or its own screen.
+  that address draws the panel beside the reader or its own screen. The panel
+  itself is the conversation's contact since the contact-identities admin wave
+  ([surfaces](contact-identities/surfaces.md) §7).
 - **⋯** holds only real actions. In this slice that is **Copy link**; the menu
   is omitted if nothing else qualifies.
 - Action errors show as they do today, as an alert line under the header.

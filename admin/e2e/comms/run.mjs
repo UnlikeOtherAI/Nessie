@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
+import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout } from './inbox-layout.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -128,7 +129,7 @@ const run = async () => {
     await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
-    await page.getByText('No customer linked').first().waitFor()
+    await page.getByText('Not linked to a CRM record').first().waitFor()
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
@@ -152,9 +153,15 @@ const run = async () => {
     await page.waitForTimeout(250)
     await shot(page, 'inbox-from-menu-desktop')
     await page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
-    await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
-    await page.getByRole('button', { name: 'Add mailbox' }).click()
-    await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
+    // A shared mailbox is added from the one Add channel doorway.
+    await page.getByRole('button', { name: 'Add channel' }).click()
+    const addChannel = page.getByRole('dialog', { name: 'Add a channel' })
+    await addChannel.getByRole('button', { name: /Shared mailbox/ }).click()
+    await addChannel.getByRole('combobox', { name: 'Mailbox' }).selectOption(fixture.ids.mailbox)
+    await addChannel.getByRole('button', { name: 'Add mailbox' }).click()
+    await addChannel.waitFor({ state: 'detached' })
+    // Adding a mailbox opens its new channel.
+    await page.waitForURL(`**/comms/accounts/${fixture.ids.mailbox}`)
     try {
       await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
     } catch {
@@ -308,17 +315,18 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.getByRole('link', { name: 'Contacts' }).waitFor()
+    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.getByRole('link', { name: 'Contacts' }).click()
+    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).click()
     await phone.page.waitForURL('**/comms/customers')
     await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
-    await clientsMenu.getByRole('link', { name: /^All\b/ }).click()
+    // Inbox and Contacts each have an All row; this is the Inbox's.
+    await clientsMenu.locator('a[href="/comms/inbox?view=all"]', { hasText: /^All/ }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
@@ -396,7 +404,7 @@ const run = async () => {
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
       await tablet.page.getByRole('button', { name: 'Customer details' }).click()
-      await tablet.page.getByText('No customer linked').first().waitFor()
+      await tablet.page.getByText('Not linked to a CRM record').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
         // A direct nested route starts with no prior measurement. Widening while
@@ -427,13 +435,13 @@ const run = async () => {
       await reply.waitFor()
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
-      await tablet.page.getByRole('button', { name: 'Inbox' }).click()
+      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
-      await tablet.page.getByRole('button', { name: 'Inbox' }).click()
+      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
         await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
@@ -450,8 +458,11 @@ const run = async () => {
     }
 
     // An iPad in Safari, landscape: the queue is a drag-resizable column,
-    // wider than the old fixed 260px, and every Clients menu row and every
-    // conversation row carries its icon.
+    // wider than the old fixed 260px, and every ordinary Clients menu row and
+    // every conversation row carries its icon. A title row (Dashboard, Settings:
+    // `tone: 'title'`) is an uppercase heading with no mark by design — see
+    // docs/standards/design-system.md → "One sidebar menu". The component sets
+    // that tone on the row's own wrapper, never on a list around it.
     const ipadFixture = createCommsFixtures()
     const ipad = await createPage(browser, ipadFixture, 1180, 820)
     const ipadErrors = []
@@ -459,10 +470,15 @@ const run = async () => {
     await ipad.page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
     await ipad.page.getByText('Casey Morgan').first().waitFor()
     const menuRows = await ipad.page.getByRole('navigation', { name: 'Clients' }).locator('a').evaluateAll(
-      (links) => links.map((link) => ({ label: link.textContent?.trim(), icon: Boolean(link.querySelector('svg')) })))
-    const bareRows = menuRows.filter((row) => !row.icon)
-    assert(menuRows.length >= 9 && bareRows.length === 0,
-      `Clients menu rows without an icon: ${JSON.stringify(bareRows)}`)
+      (links) => links.map((link) => ({
+        label: link.textContent?.trim(),
+        title: link.closest('[data-menu-item="row"]')?.getAttribute('data-tone') === 'title',
+        icon: Boolean(link.querySelector('svg')),
+      })))
+    const iconRows = menuRows.filter((row) => !row.title)
+    const bareRows = iconRows.filter((row) => !row.icon)
+    assert(iconRows.length >= 9 && bareRows.length === 0,
+      `Clients menu rows without an icon (${iconRows.length} ordinary of ${menuRows.length}): ${JSON.stringify(bareRows)}`)
     // The customer tile is one svg; the conversation's channel mark is the other.
     const rowIcons = await ipad.page.locator('a[href^="/comms/conversations/"]').evaluateAll(
       (rows) => rows.map((row) => row.querySelectorAll('svg').length))
@@ -532,6 +548,7 @@ const run = async () => {
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()

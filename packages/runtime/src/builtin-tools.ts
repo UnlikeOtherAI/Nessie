@@ -18,6 +18,7 @@ import {
   ATTACHMENT_UPLOAD_TOOL_DEFINITION,
 } from './builtin-attachment-tools.js'
 import { CARD_TOOL_DEFINITIONS } from './builtin-card-tools.js'
+import { EVENT_RESULT_SUBMIT_TOOL_DEFINITION } from './builtin-internal-event-tools.js'
 import { HANDOFF_TOOL_DEFINITIONS } from './builtin-handoff-tools.js'
 import { CHANNEL_TOOL_DEFINITIONS } from './builtin-channel-tools.js'
 import { TEAM_STRUCTURE_TOOL_DEFINITIONS } from './builtin-team-structure-tools.js'
@@ -25,6 +26,8 @@ import { TICKET_BOARD_CREATE_TOOL_DEFINITION, TICKET_TOOL_DEFINITIONS } from './
 import { AGENT_PEER_DELEGATE_TOOL_DEFINITION } from './builtin-peer-delegation-tools.js'
 import { BROWSER_TOOL_DEFINITIONS } from './builtin-browser-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
+import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
+import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
@@ -468,6 +471,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ATTACHMENT_UPLOAD_TOOL_DEFINITION,
   ATTACHMENT_LIST_TOOL_DEFINITION,
   ATTACHMENT_READ_TOOL_DEFINITION,
+  EVENT_RESULT_SUBMIT_TOOL_DEFINITION,
   ...CARD_TOOL_DEFINITIONS,
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   ...HANDOFF_TOOL_DEFINITIONS,
@@ -494,6 +498,8 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...EMAIL_TOOL_DEFINITIONS,
   ...GOOGLE_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
+  ...CLIENTS_TOOL_DEFINITIONS,
+  ...SOCIAL_TOOL_DEFINITIONS,
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,

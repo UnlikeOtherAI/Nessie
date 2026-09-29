@@ -78,7 +78,7 @@
 
     <ComponentGroup Id="PackagedRuntime" Directory="INSTALLFOLDER">
       <Component>
-        <File Id="NodeExe" Source="$(var.StagingDir)\node.exe" KeyPath="yes" />
+        <File Id="NodeExe" Source="$(var.StagingDir)\nessie-executor-runtime.exe" KeyPath="yes" />
       </Component>
       <Component>
         <File Id="ExecutorBundle" Source="$(var.StagingDir)\nessie-executor.cjs" KeyPath="yes" />

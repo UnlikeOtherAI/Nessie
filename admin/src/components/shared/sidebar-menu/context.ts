@@ -29,6 +29,13 @@ export const rowHasDisclosure = (row: SidebarMenuRow): boolean => {
   return row.expansion.mode === 'controlled' && row.expansion.onToggle !== undefined
 }
 
+/**
+ * A row with a picture or a mark keeps its chevron at the row's end; a row
+ * without one keeps it first, where its label would otherwise start.
+ */
+export const rowHasStartDisclosure = (row: SidebarMenuRow): boolean =>
+  rowHasDisclosure(row) && row.leading === undefined
+
 export type SidebarMenuListShape = {
   /** Rows draw a picture or a mark before their label. */
   leading: boolean
@@ -55,6 +62,6 @@ export const listShape = (
   return {
     leading: rows.some((row) => row.leading !== undefined),
     level,
-    slot: (level === 0 && sectioned) || rows.some(rowHasDisclosure),
+    slot: (level === 0 && sectioned) || rows.some(rowHasStartDisclosure),
   }
 }

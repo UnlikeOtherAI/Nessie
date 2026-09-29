@@ -15,6 +15,7 @@ import {
 import { APPROVAL_ACTIONS, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { launchConversationScope } from '../executor-host-output.js'
+import { runHasSocialReach } from '../social-comment-reach.js'
 import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import { loadAgentTodoPromptFacts } from '@nessie/team-admin'
@@ -60,6 +61,12 @@ import {
   prepareTicketWorkRun,
   withoutMcpTools,
 } from './ticket-work-standing-gate.js'
+import {
+  agentHoldsClientsChannel,
+  isClientsReplyRun,
+  runForeignToolsets as runClientsReplyForeignToolsets,
+} from './clients-reply-setup.js'
+import { confinedInternalEventRun, internalEventEntryOfRun, runForeignToolsets } from './internal-event-run-setup.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
@@ -109,6 +116,22 @@ export const prepareRunExecution = async (
   // Bound before any tool is resolved: a standing run is offered less.
   const ticketWork = await prepareTicketWorkRun(deps.prisma, { context, payload })
   const ticketWorkStanding = context.ticketWorkScope?.standing === true
+  // A customer's wake holds only the Clients tools and knowledge reads, and no
+  // agent is offered the Clients tools without a channel (`clients-reply-setup.ts`).
+  const clientsReply = isClientsReplyRun(payload.actorContext)
+  const clientsChannels = await agentHoldsClientsChannel(deps.prisma, {
+    agentId: context.agent.id, organizationId: context.channel.organizationId,
+  })
+  // An internal event's wake holds what its entry allows, and only an untrusted
+  // one is confined (`internal-event-run-setup.ts`).
+  const internalEvent = internalEventEntryOfRun(payload.actorContext)
+  const confined = confinedInternalEventRun(payload.actorContext)
+
+  // No run is offered the public-comment tools without a channel in its
+  // reach: a comment's wake its own, a person's the channels they manage.
+  const socialReach = await runHasSocialReach(deps.prisma, {
+    actorContext: payload.actorContext, agentId: context.agent.id, organizationId: context.channel.organizationId,
+  })
   // Ordinary shared agents may receive project tools only when a real person
   // initiated this project-channel run (or a bounded durable peer request did),
   // the agent remains bound there, and its policy explicitly grants each tool.
@@ -187,6 +210,10 @@ export const prepareRunExecution = async (
         todosEnabled: agentRecord?.todosEnabled ?? false,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
+        clientsChannels,
+        clientsReply,
+        internalEvent,
+        socialReach,
       }),
     },
   )
@@ -215,12 +242,19 @@ export const prepareRunExecution = async (
   // conversation the launch opened. What the machine answers — a program's
   // output, a coding session's title in the reach facts — is shown there.
   const hostOutput = { launchScope: launchConversationScope(context.channel.id), sink: context.consumedSources }
-  const [mcpToolset, executorToolset, todoFacts] = await Promise.all([
-    ticketWorkStanding ? withoutMcpTools() : buildRunMcpToolset(deps, context, payload, {
-      deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-      toolPolicy,
+  // A customer's wake keeps its own confinement until it is fired as a
+  // catalogue event; any other run is confined by its internal event, if any.
+  const foreignToolsets: typeof runForeignToolsets = clientsReply
+    ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build)
+    : runForeignToolsets
+  const [{ mcpToolset, executorToolset }, todoFacts] = await Promise.all([
+    foreignToolsets(payload.actorContext, {
+      mcp: async () => ticketWorkStanding ? withoutMcpTools() : buildRunMcpToolset(deps, context, payload, {
+        deepWaterHandoffGuard: input.deepWaterHandoffGuard,
+        toolPolicy,
+      }),
+      executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     }),
-    prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
           agentId: context.agent.id,
@@ -301,7 +335,10 @@ export const prepareRunExecution = async (
   // exactly the messages that filter keeps out (`ticketWorkRecallSkipped`).
   // Each delegated assignment has its own brief and thread. Automatically
   // recalling another assignment or the specialist's private DM defeats that isolation.
+  // A customer's wake, and any untrusted event's wake, recalls nothing either:
+  // what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
+    && !clientsReply && !confined
   const memories = recall
     ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,

@@ -123,7 +123,10 @@
     "launchOriginInvalid": "This schedule’s saved launch identity is missing or inconsistent, so it has stopped running.",
     "documentTriggerAccessLost": "The agent can no longer read a document this trigger watches, or its space, or the space became narrower than the trigger’s channel, so it has stopped. Give the agent access again, or widen the space or pick another, then resume it.",
     "documentTriggerConfigInvalid": "This document trigger’s configuration no longer parses, so it matches nothing and has stopped. Edit it and choose its space again, then resume it.",
-    "stopped": "This schedule has stopped running."
+    "stopped": "This schedule has stopped running.",
+    "internalEventAuthorityLost": "The person who set this up no longer manages what it listens to. Choose the agent again to turn it back on.",
+    "internalEventScopeGone": "What this listened to was disconnected or removed.",
+    "internalEventConfigInvalid": "This trigger’s settings no longer parse; edit it and save it again."
   },
   "runState": {
     "running": "Running",
@@ -165,7 +168,19 @@
     "recentDeliveries": "Recent deliveries",
     "noDeliveries": "No deliveries yet.",
     "payload": "Payload",
-    "webhookDescription": "Another service starts this trigger by sending a POST request to this address, with the key as a bearer token."
+    "webhookDescription": "Another service starts this trigger by sending a POST request to this address, with the key as a bearer token.",
+    "event": "Event",
+    "eventDoes": "What it does",
+    "listensTo": "Listens to",
+    "wholeOrganisation": "The whole organization",
+    "threads": "Threads",
+    "subjectThreads": "One thread per {{subject}}",
+    "fixedThread": "The channel’s own thread",
+    "received": "What it receives",
+    "untrusted": "Treats what it receives as information, never instructions",
+    "mode": "Mode",
+    "wakeLimit": "Wake limit",
+    "wakeLimitValue": "At most {{perHour}} wakes an hour and {{perDay}} a day per {{subject}}"
   },
   "delivery": {
     "manual": "manual",
@@ -193,7 +208,12 @@
       "cancelled": "canceled",
       "blocked": "blocked"
     },
-    "technicalDetails": "Technical details"
+    "technicalDetails": "Technical details",
+    "started": "Woke the agent in its thread.",
+    "pended": "Woke the agent in its thread; it runs after the run already working there.",
+    "folded": "Added to a wake already waiting.",
+    "wakeLimit": "Woken too often for this {{subject}}; the next wake after the limit covers what arrived meanwhile.",
+    "subject": "subject"
   },
   "fields": {
     "scheduleMode": "Schedule mode",
@@ -235,7 +255,23 @@
     "customTiming": "(a custom timing, set under Advanced)",
     "eventIntro": "Starts when something happens in Nessie, such as a task changing state or a workflow finishing.",
     "onePerLine": "One per line.",
-    "eventFilterHelp": "Optional: only events whose fields match this start it."
+    "eventFilterHelp": "Optional: only events whose fields match this start it.",
+    "internalEvent": "What happens",
+    "internalEventOpen": "Another event (advanced)",
+    "internalEventNoForm": "This event cannot be set up here yet.",
+    "mode": "Mode",
+    "modeSuggest": "Suggest replies for approval",
+    "modeAutomatic": "Reply automatically",
+    "channel": "Channel",
+    "instructions": "Instructions",
+    "instructionsHelp": "Shown to the agent in every wake.",
+    "commentChannelPlaceholder": "Choose a Page or Instagram account",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (reconnect to allow comments)",
+    "commentChannelNone": "No Facebook Page or Instagram account you may put an agent on is connected. Connect one in Clients › Channels.",
+    "commentChannelHelp": "The agent answers new public comments on this channel’s posts. Everyone who can see a post sees its replies.",
+    "commentModeSuggestHelp": "A person approves every public reply and hide on its card in the post’s thread.",
+    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -252,7 +288,8 @@
     "noWorkflows": "No workflow installations available",
     "addAgentToPublicChannel": "Add this agent to a public project channel first",
     "documentChannelHint": "Only public project channels are listed: the agent reviews each change in a thread here, so everyone who can read the channel has to be able to read the documents it watches.",
-    "ticketChannelHint": "Only public project channels are listed: every ticket gets its own work thread here, and everyone who can read a ticket has to be able to open it."
+    "ticketChannelHint": "Only public project channels are listed: every ticket gets its own work thread here, and everyone who can read a ticket has to be able to open it.",
+    "internalEventChannelHint": "Only public project channels are listed: the agent opens a thread here for every {{subject}}, and everyone who can read the channel can open it."
   },
   "errors": {
     "nameRequired": "Trigger name is required.",
@@ -874,6 +911,23 @@
       "triggers": "Schedules and triggers",
       "batchJobs": "Batch jobs",
       "workflows": "Workflows"
+    }
+  },
+  "refusals": {
+    "notFireable": "This trigger runs when its event happens; it cannot be fired by hand."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Someone comments on a post",
+        "description": "Wakes the agent for every new public comment on one Facebook Page or Instagram account, in that post’s own thread.",
+        "subject": "post",
+        "skip": {
+          "channel_not_sending": "This channel is not sending replies, so the agent was not woken.",
+          "comment_removed": "The comment was removed before the run started, so it did nothing.",
+          "limit_reached": "The agent already replied as often as a post allows in this window, so it was not woken."
+        }
+      }
     }
   }
 }

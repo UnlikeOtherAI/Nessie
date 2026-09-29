@@ -27,7 +27,7 @@ test('Mac services isolate team state and quote launch arguments as XML, never a
   assert.match(one.plist, /Person &amp; Team/)
   assert.match(one.plist, /<key>PATH<\/key>/)
   assert.match(one.plist, /<key>ProgramArguments<\/key><array>/)
-  assert.match(one.plist, /<string>\/opt\/homebrew\/opt\/nessie-executor\/libexec\/runtime\/node<\/string>/)
+  assert.ok(one.plist.includes('<string>/opt/homebrew/opt/nessie-executor/libexec/runtime/nessie-executor-runtime</string>'))
   assert.doesNotMatch(one.plist, /<string>\/opt\/homebrew\/opt\/nessie-executor\/bin\/nessie-executor<\/string>/)
   assert.match(one.plist, /<key>NODE_OPTIONS<\/key><string><\/string>/)
   assert.throws(() => macServicePlan({ executorId: '../escape' }, env))

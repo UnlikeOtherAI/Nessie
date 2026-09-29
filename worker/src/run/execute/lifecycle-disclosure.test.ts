@@ -21,7 +21,8 @@ const coreDocumentAdmissionDelegates = {
 // Every delegate `loadRunContext` touches needs a stub in these fakes, and the
 // client is cast — a model one omits is `undefined` at call time rather than a
 // type error. `emailConversation` arrived with hosted mailboxes and took this
-// suite down with a bare TypeError until it was modelled here too.
+// suite down with a bare TypeError until it was modelled here too, and so did
+// `commsConversation`, which a Clients channel's agent thread resolves.
 test('loadRunContext resolves channel bindings once', async () => {
   const bindingQueries: unknown[] = []
   const prisma = {
@@ -32,6 +33,7 @@ test('loadRunContext resolves channel bindings once', async () => {
       },
     },
     emailConversation: { findUnique: async () => null },
+    commsConversation: { findUnique: async () => ({ id: 'comms-conversation-1' }) },
     ...coreDocumentAdmissionDelegates,
     run: {
       update: async () => ({}),
@@ -73,6 +75,7 @@ test('loadRunContext resolves channel bindings once', async () => {
   )
 
   assert.deepEqual(context?.boundAgentIds, ['agent-1', 'agent-2'])
+  assert.equal(context?.commsConversationId, 'comms-conversation-1', 'a Clients agent thread knows its conversation')
   assert.deepEqual(bindingQueries, [{
     select: { agentId: true },
     where: { channelId: 'channel-1' },
@@ -89,6 +92,7 @@ test('loadRunContext carries the mailbox when the thread is an email conversatio
     emailConversation: {
       findUnique: async () => ({ id: 'conversation-1', mailboxId: 'mailbox-1' }),
     },
+    commsConversation: { findUnique: async () => null },
     ...coreDocumentAdmissionDelegates,
     run: {
       update: async () => ({}),
@@ -137,6 +141,7 @@ test('an ordinary thread carries no mailbox, so nothing extra is implied', async
   const prisma = {
     agentBinding: { findMany: async () => [] },
     emailConversation: { findUnique: async () => null },
+    commsConversation: { findUnique: async () => null },
     ...coreDocumentAdmissionDelegates,
     run: {
       update: async () => ({}),
@@ -179,4 +184,5 @@ test('an ordinary thread carries no mailbox, so nothing extra is implied', async
 
   assert.equal(context?.emailMailboxId, null)
   assert.equal(context?.emailConversationId, null)
+  assert.equal(context?.commsConversationId, null)
 })

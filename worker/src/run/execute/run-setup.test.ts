@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, EVENT_RESULT_SUBMIT_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 
 import { resolveAgentTools } from '../tool-policy.js'
 import {
@@ -28,18 +28,23 @@ test('specialist project work retains only its own granted project tools and ori
   assert.equal(resolveProjectDelegatedToolIds(true, null).size, 0)
 })
 
-test('an ordinary turn of a to-do agent withholds nothing', () => {
-  assert.deepEqual([...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true })], [])
+// `event_result_submit` belongs to an internal event's wake alone
+// (`internal-event-run-setup.ts`), so every other run withholds it.
+test('an ordinary turn of a to-do agent withholds nothing but the event result tool', () => {
+  assert.deepEqual(
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
+    [EVENT_RESULT_SUBMIT_TOOL_ID],
+  )
 })
 
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ isHandoffTurn: true, todosEnabled: true })],
-    ['delegate'],
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: true })],
+    ['delegate', EVENT_RESULT_SUBMIT_TOOL_ID],
   )
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: false })].sort(),
-    [...TODO_IDS].sort(),
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: false })].sort(),
+    [...TODO_IDS, EVENT_RESULT_SUBMIT_TOOL_ID].sort(),
   )
 })
 
@@ -54,7 +59,7 @@ const resolve = (withheldToolIds: ReadonlySet<string>, policy: Record<string, bo
   )
 
 test('a withheld tool is absent from catalog admission', () => {
-  const withheld = resolveWithheldRunToolIds({ isHandoffTurn: true, todosEnabled: false })
+  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: false })
   const policy = Object.fromEntries(['delegate', ...TODO_IDS, 'send_message'].map((id) => [id, true]))
   const resolved = resolve(withheld, policy)
 
@@ -65,7 +70,7 @@ test('a withheld tool is absent from catalog admission', () => {
 })
 
 test('a bounded Designer can return an inert job proposal without setup writes', () => {
-  const withheld = resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true,
+  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
     outcomeDesign: true })
   assert.equal(withheld.has('outcome_job_propose'), false)
   assert.equal(withheld.has('agent_create'), true)

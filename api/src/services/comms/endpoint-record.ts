@@ -1,0 +1,77 @@
+import type { Prisma } from '@prisma/client'
+import type { CommsEndpoint } from '@nessie/schemas'
+import { connectionAllowsComments } from '@nessie/team-admin'
+
+/** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
+export const commsEndpointRecordInclude = (viewerUserId: string) => ({
+  mailboxConnection: { select: { status: true } },
+  metaPageConnection: { select: { status: true, lastVerifiedAt: true, grantedScopes: true } },
+  grants: { where: { userId: viewerUserId } },
+}) satisfies Prisma.CommsEndpointInclude
+
+/** An endpoint as `GET /api/comms/endpoints` reads it: `grants` is the viewer's own, at most one. */
+export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
+  include: {
+    mailboxConnection: { select: { status: true } }
+    metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
+    grants: true
+  }
+}>
+
+/**
+ * One endpoint as one viewer sees it. Pure, so that every provider's record is
+ * built in this one place.
+ *
+ * An email endpoint's sender is its mailbox connection; a Facebook or
+ * Instagram endpoint's is its Page connection. Only a Meta endpoint can be
+ * disconnected here or given agents: an email channel's lifecycle belongs to
+ * its shared mailbox.
+ */
+export const commsEndpointRecord = (
+  endpoint: CommsEndpointRecordRow,
+  viewer: { isAdmin: boolean },
+): CommsEndpoint => {
+  const role = endpoint.grants[0]?.role ?? null
+  const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
+  const senderActive = meta
+    ? endpoint.metaPageConnection?.status === 'active'
+    : endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active'
+  const manages = role === 'manager' && viewer.isAdmin
+  return {
+    id: endpoint.id,
+    label: endpoint.label,
+    address: endpoint.address,
+    provider: endpoint.provider,
+    teamId: endpoint.teamId,
+    mailboxConnectionId: endpoint.mailboxConnectionId,
+    status: endpoint.status,
+    canRead: true,
+    canReply: endpoint.status === 'active'
+      && senderActive
+      && (role === 'responder' || role === 'manager'),
+    canSync: senderActive && manages,
+    canManage: manages,
+    historyComplete: endpoint.historyCompleteAt !== null,
+    historyTruncated: endpoint.historyTruncated,
+    activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
+    health: endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
+      : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
+        : senderActive ? 'healthy' : 'unavailable',
+    syncHealthCode: endpoint.syncHealthCode,
+    lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
+    lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
+    repliesEnabled: endpoint.status === 'active',
+    canDisconnect: meta && manages,
+    canManageAgents: meta && manages && endpoint.status !== 'disconnected',
+    connection: meta && endpoint.metaPageConnection
+      ? {
+        status: endpoint.metaPageConnection.status,
+        lastVerifiedAt: endpoint.metaPageConnection.lastVerifiedAt?.toISOString() ?? null,
+      }
+      : null,
+    roomChannelId: endpoint.roomChannelId,
+    commentsAllowed: (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
+      && endpoint.metaPageConnection !== null
+      && connectionAllowsComments(endpoint.metaPageConnection, endpoint.provider),
+  }
+}

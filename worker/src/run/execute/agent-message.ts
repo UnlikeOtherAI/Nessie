@@ -82,7 +82,7 @@ type ReplyDestinationContext = Pick<
   | 'boundAgentIds'
   | 'channel'
   | 'consumedSources'
-  | 'emailMailboxId'
+  | 'emailConversationId'
   | 'soleReaderScopes'
   | 'soleReaderUserId'
 >
@@ -102,16 +102,53 @@ export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
     context.consumedSources.list(),
     destinationFor(context),
     context.boundAgentIds,
-    // When the destination IS a mailbox's operations room, that mailbox's own
-    // correspondence is not privileged here.
-    context.emailMailboxId ?? null,
+    // When the destination IS a conversation's operations thread, that one
+    // conversation is not privileged here — the rest of its mailbox still is.
+    context.emailConversationId ?? null,
   )
+
+const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
+
+/**
+ * How the run's reply stands in its own room, where a post shared into that
+ * room is the room's to read (docs/standards/disclosure-boundaries.md → "A post
+ * shared into a room is the room's").
+ *
+ * When everything that restricts the reply there entered only through turns
+ * shared into this room, one person who shared all of it — and who is the only
+ * author of any private conversation behind it — shares the reply too:
+ * `sharedBy` names them and `restriction` is empty. The reply is still stamped
+ * with its whole basis (`runReplyBasis`), so it stays withheld everywhere else
+ * and out of search, exactly like the post it was built on. Anything read
+ * directly — the locked document itself, a new private source — leaves the
+ * whole basis restricting, and sharing it takes a new approval.
+ */
+export const roomShareOf = (
+  context: ReplyDestinationContext,
+): { restriction: BasisScope[]; sharedBy: string | null } => {
+  const basis = runReplyBasis(context)
+  if (basis.length === 0) return { restriction: [], sharedBy: null }
+  const sharers = new Map(context.consumedSources.roomSharedScopes()
+    .map((entry) => [scopeKey(entry.scope), entry.sharedBy] as const))
+  if (!basis.every((scope) => sharers.has(scopeKey(scope)))) return { restriction: basis, sharedBy: null }
+  const authors = new Set(context.consumedSources.privateConversationSources()
+    .map((source) => source.sourceAuthorUserId))
+  const sharerLists = basis.map((scope) => sharers.get(scopeKey(scope)) ?? [])
+  const candidates = [...new Set(sharerLists.flat())]
+    .filter((userId) => sharerLists.every((list) => list.includes(userId)))
+    .filter((userId) => [...authors].every((author) => author === userId))
+    .sort()
+  const sharedBy = candidates[0] ?? null
+  return sharedBy ? { restriction: [], sharedBy } : { restriction: basis, sharedBy: null }
+}
+
+/** What restricts the run's reply in its own room (`roomShareOf`). */
+export const runReplyRestriction = (context: ReplyDestinationContext): BasisScope[] =>
+  roomShareOf(context).restriction
 
 export const runReplyIsRestricted = (context: RunContext): boolean =>
   Boolean(context.run.delegationInvocationId || context.run.delegationAwaitingResults)
-  || runReplyBasis(context).length > 0
-
-const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
+  || runReplyRestriction(context).length > 0
 
 /**
  * What consuming these scopes would add to this run's reply basis: the
@@ -131,12 +168,15 @@ export const addedReplyRestriction = (
   context: ReplyDestinationContext,
   scopes: readonly BasisScope[],
 ): BasisScope[] => {
-  const held = new Set(runReplyBasis(context).map(scopeKey))
+  // What already restricts the reply in its room. A post shared into the room
+  // is not held against it, so recall bringing in more of that post's source
+  // counts as adding a restriction and is not recalled.
+  const held = new Set(runReplyRestriction(context).map(scopeKey))
   return computeReplyBasis(
     scopes,
     destinationFor(context),
     context.boundAgentIds,
-    context.emailMailboxId ?? null,
+    context.emailConversationId ?? null,
   ).filter((scope) => !held.has(scopeKey(scope)))
 }
 
@@ -171,8 +211,35 @@ export type StampedMessage = {
   threadId: string
   content: string
   role: MessageRole
-  /** The basis actually written. Empty means the message is unrestricted. */
+  /**
+   * What restricts the message in the room it was written to. Usually the
+   * basis written; empty when the write also shared it into that room
+   * (`roomShareOf`). Empty means everyone who reads the room reads it, so
+   * realtime and push may carry its text there.
+   */
   basis: BasisScope[]
+}
+
+/**
+ * Share a new reply built only on posts shared into this room into the room
+ * too, in the write's own transaction, so no reader ever sees it withheld
+ * first. The grant is re-checked on every read like one made from the card: it
+ * lapses when its granter can no longer read the reply's sources, and an edit
+ * closes it (the content-change trigger) like any other share.
+ */
+const shareIntoRoom = async (
+  tx: Tx,
+  input: { channelId: string; messageId: string; organizationId: string; sharedBy: string },
+): Promise<void> => {
+  await tx.disclosureGrant.create({
+    data: {
+      audienceId: input.channelId,
+      audienceKind: 'channel',
+      grantedByUserId: input.sharedBy,
+      messageId: input.messageId,
+      organizationId: input.organizationId,
+    },
+  })
 }
 
 const insertBasisScopes = async (
@@ -269,6 +336,9 @@ export const createAgentMessage = async (
   draft: AgentMessageDraft,
 ): Promise<StampedMessage> => {
   const basis = draft.basis ?? runReplyBasis(context)
+  // Only a reply into the run's own room can be the room's; a post handed its
+  // own basis lands somewhere else.
+  const sharedBy = draft.basis === undefined && basis.length > 0 ? roomShareOf(context).sharedBy : null
 
   return inTransaction(tx, async (inner) => {
     const message = await inner.message.create({
@@ -305,8 +375,16 @@ export const createAgentMessage = async (
       organizationId: context.channel.organizationId,
       runId: context.run.id,
     })
+    if (sharedBy) {
+      await shareIntoRoom(inner, {
+        channelId: context.channel.id,
+        messageId: message.id,
+        organizationId: context.channel.organizationId,
+        sharedBy,
+      })
+    }
 
-    return { ...message, basis: [...basis] }
+    return { ...message, basis: sharedBy ? [] : [...basis] }
   })
 }
 

@@ -73,9 +73,23 @@ export async function resolve(specifier, context, nextResolve) {
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
 // --- Fake rate-limit store ---------------------------------------------------
+
+/**
+ * What the fake store's `NOW()` answers: 1 ms before a 10-minute window — the
+ * length every login rule below uses — rolls, frozen for the life of every
+ * test. The fake used to read the wall clock, which let the requests of one
+ * test straddle a window boundary and the last of them open a fresh counter
+ * (`global-rate-limit-hook.test.ts` flaked that way in CI on 2026-09-29).
+ * Frozen, every request of a test lands in one window, and Retry-After is
+ * exactly the one second left in it.
+ */
+const STORE_NOW_MS = Date.UTC(2026, 8, 29, 8, 40) - 1
+
 class FakeRateLimitStore {
   readonly rows = new Map<string, number>()
   failAll = false
+  /** The database's clock. Frozen: the statement floors the window from it. */
+  readonly nowMs = STORE_NOW_MS
 
   readonly prisma = {
     $queryRaw: async (
@@ -90,7 +104,7 @@ class FakeRateLimitStore {
       // Positional args: clock override (null → the store's own clock, because
       // the statement floors the window from the DATABASE's NOW()), windowMs,
       // id, bucket, keyHash.
-      const nowMs = (values[0] as number | null) ?? Date.now()
+      const nowMs = (values[0] as number | null) ?? this.nowMs
       const windowStartMs = Math.floor(nowMs / Number(values[1])) * Number(values[1])
       const key = `${String(values[3])}|${String(values[4])}|${windowStartMs}`
       const count = (this.rows.get(key) ?? 0) + 1
@@ -178,8 +192,8 @@ test('login limit trips: 429 + Retry-After once the per-IP counter exceeds max',
   assert.equal(second.statusCode, 401)
   assert.equal(third.statusCode, 429)
   assert.equal(third.json().error.code, 'RATE_LIMITED')
-  const retryAfter = Number(third.headers['retry-after'])
-  assert.ok(Number.isFinite(retryAfter) && retryAfter >= 1)
+  // The clock stands 1 ms before the window rolls: one second is left in it.
+  assert.equal(third.headers['retry-after'], '1')
 
   await app.close()
 })

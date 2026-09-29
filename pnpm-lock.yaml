@@ -262,6 +262,9 @@ importers:
       '@nessie/comms-connect':
         specifier: workspace:*
         version: link:../packages/comms-connect
+      '@nessie/comms-meta':
+        specifier: workspace:*
+        version: link:../packages/comms-meta
       '@nessie/comms-providers':
         specifier: workspace:*
         version: link:../packages/comms-providers
@@ -720,6 +723,19 @@ importers:
         specifier: ^20.19.24
         version: 20.19.39
 
+  packages/comms-meta:
+    dependencies:
+      '@nessie/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
+
   packages/comms-microsoft:
     dependencies:
       '@nessie/comms-connect':
@@ -1126,6 +1142,9 @@ importers:
       '@nessie/comms-google':
         specifier: workspace:*
         version: link:../comms-google
+      '@nessie/comms-meta':
+        specifier: workspace:*
+        version: link:../comms-meta
       '@nessie/config':
         specifier: workspace:*
         version: link:../config
@@ -1245,6 +1264,9 @@ importers:
       '@nessie/comms-google':
         specifier: workspace:*
         version: link:../packages/comms-google
+      '@nessie/comms-meta':
+        specifier: workspace:*
+        version: link:../packages/comms-meta
       '@nessie/comms-providers':
         specifier: workspace:*
         version: link:../packages/comms-providers

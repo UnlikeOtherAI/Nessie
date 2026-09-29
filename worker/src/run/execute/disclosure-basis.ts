@@ -63,6 +63,40 @@ export type ConsumedSourceSink = {
   addHostOutputScope: (scope: BasisScope) => void
   /** The launch-conversation scopes host program output stamped, de-duplicated. */
   hostOutputScopes: () => BasisScope[]
+  /**
+   * Records that organisation-wide material entered the run — another public
+   * room, a connector the whole organisation reaches. Kept out of `list()`,
+   * so it is never persisted and never restricts anything: every reader and
+   * destination inside the organisation already holds `organization:{id}`,
+   * and as a stored basis row it would only make the readers that treat any
+   * row as a restriction — message and ticket search, person-less ticket
+   * readers — fail closed, and a dashboard that accepts any one organisation
+   * row fail open. It is read by the one gate whose audience is outside the
+   * organisation, `sourcesBeyondOutsideRecipient`.
+   * Record through `recordOrganizationWideRead`, which exempts the run's room.
+   */
+  addOrganizationWideRead: (organizationId: string) => void
+  /** `organization:{id}` for each organisation-wide read, de-duplicated. */
+  organizationWideReads: () => BasisScope[]
+  /**
+   * Records a transcript turn shared into this run's own room
+   * (`resolveRoomSharedMessages`), and who shared it. Its lineage enters the
+   * sink like any other read — so a hand-off, a message to another room or a
+   * document written from it carries all of it — and is also kept apart,
+   * because in the room it was shared into it is the room's to read
+   * (`roomShareOf`, `agent-message.ts`). Admitted with the window, before
+   * anything streams.
+   */
+  addRoomSharedTurn: (
+    lineage: { basisScopes: readonly BasisScope[]; disclosureSources: readonly PrivateConversationSource[] },
+    sharedByUserId: string,
+  ) => void
+  /**
+   * The scopes that entered only through turns shared into the run's room,
+   * each with who shared it. A scope any other read also brought in is not
+   * listed: reading the source again is not reading what was shared.
+   */
+  roomSharedScopes: () => Array<{ scope: BasisScope; sharedBy: readonly string[] }>
 }
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
@@ -71,14 +105,35 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   const seen = new Map<string, BasisScope>()
   const privateConversationSources = new Map<string, PrivateConversationSource>()
   const hostOutput = new Map<string, BasisScope>()
+  const organizationWide = new Set<string>()
+  // Scopes some read other than a room-shared turn brought in, and who shared
+  // each scope a room-shared turn brought in.
+  const direct = new Set<string>()
+  const roomShared = new Map<string, Set<string>>()
 
-  const add = (scope: BasisScope): void => {
+  const record = (scope: BasisScope, sharedBy: string | null): void => {
     if (!scope.scopeType || !scope.scopeId) {
       return
     }
     const key = scopeKey(scope)
     if (!seen.has(key)) {
       seen.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
+    }
+    if (sharedBy === null) {
+      direct.add(key)
+      return
+    }
+    const sharers = roomShared.get(key) ?? new Set<string>()
+    sharers.add(sharedBy)
+    roomShared.set(key, sharers)
+  }
+  const add = (scope: BasisScope): void => record(scope, null)
+  const recordPrivateSource = (source: PrivateConversationSource, sharedBy: string | null): void => {
+    if (!source.sourceChannelId) return
+    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy)
+    const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
+    if (!privateConversationSources.has(key)) {
+      privateConversationSources.set(key, source)
     }
   }
 
@@ -92,14 +147,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     list: () => [...seen.values()],
     size: () => seen.size,
     privateConversationSources: () => [...privateConversationSources.values()],
-    addPrivateConversationSource: (source) => {
-      if (!source.sourceChannelId) return
-      add({ scopeId: source.sourceChannelId, scopeType: 'channel' })
-      const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
-      if (!privateConversationSources.has(key)) {
-        privateConversationSources.set(key, source)
-      }
-    },
+    addPrivateConversationSource: (source) => recordPrivateSource(source, null),
     addHostOutputScope: (scope) => {
       if (!scope.scopeType || !scope.scopeId) return
       add(scope)
@@ -107,7 +155,46 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       if (!hostOutput.has(key)) hostOutput.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
     },
     hostOutputScopes: () => [...hostOutput.values()],
+    addOrganizationWideRead: (organizationId) => {
+      if (organizationId) organizationWide.add(organizationId)
+    },
+    organizationWideReads: () =>
+      [...organizationWide].map((scopeId) => ({ scopeId, scopeType: 'organization' })),
+    addRoomSharedTurn: (lineage, sharedByUserId) => {
+      for (const scope of lineage.basisScopes) record(scope, sharedByUserId)
+      for (const source of lineage.disclosureSources) recordPrivateSource(source, sharedByUserId)
+    },
+    roomSharedScopes: () => [...roomShared.entries()]
+      .filter(([key]) => !direct.has(key))
+      .flatMap(([key, sharers]) => {
+        const scope = seen.get(key)
+        return scope ? [{ scope, sharedBy: [...sharers] }] : []
+      }),
   }
+}
+
+/**
+ * Record organisation-wide material a run read: a public room's messages,
+ * names or files, a recalled passage from one, or a connector installed for
+ * the whole organisation or on one of its public rooms.
+ *
+ * It used to record nothing, because nothing inside the organisation is
+ * restricted by it — which left the external send gates blind, and an
+ * `auto_reply` mailbox could mail a public room's history out unasked. It is
+ * not a channel scope: viewer channel scopes come from `ChannelMember` rows
+ * alone, so that would withhold replies from everyone who reads the room
+ * without having joined it. Nor is it in `list()` (`addOrganizationWideRead`).
+ *
+ * The room the run answers in is exempt. Its transcript is every run's own
+ * context, its replies and the external send gates both imply it, and a hosted
+ * mailbox answers in its own public room — recording it would park every reply.
+ */
+export const recordOrganizationWideRead = (
+  sink: ConsumedSourceSink | undefined,
+  room: { id: string; organizationId: string },
+  sourceChannelId: string | null = null,
+): void => {
+  if (sink && sourceChannelId !== room.id) sink.addOrganizationWideRead(room.organizationId)
 }
 
 /**
@@ -117,6 +204,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
  */
 export {
   computeReplyBasis,
+  emailConversationScope,
   emailMailboxScope,
   subtractImpliedScopes,
 } from '@nessie/runtime'
@@ -133,14 +221,20 @@ export {
  * correspondence being answered, the room the run answers in (its memories of
  * earlier conversations carry that room's scope) and the agent itself, whose
  * own documents enter every run it makes. Without any one of the three every
- * send would stop.
+ * send would stop. `correspondence` is null when the send answers none — a new
+ * hosted-mail conversation goes to people party to nothing the run read.
+ *
+ * It reads the sink itself, organisation-wide reads included: another public
+ * room or an organisation connector restricts nothing in the room, so it is
+ * kept out of the basis (`addOrganizationWideRead`), but the recipient is
+ * outside the organisation too.
  */
 export const sourcesBeyondOutsideRecipient = (
-  consumed: readonly BasisScope[],
-  own: { agentId: string; channelId: string; correspondence: BasisScope },
+  sink: Pick<ConsumedSourceSink, 'list' | 'organizationWideReads'>,
+  own: { agentId: string; channelId: string; correspondence: BasisScope | null },
 ): BasisScope[] =>
-  subtractImpliedScopes(consumed, [
-    own.correspondence,
+  subtractImpliedScopes([...sink.list(), ...sink.organizationWideReads()], [
+    ...(own.correspondence ? [own.correspondence] : []),
     { scopeId: own.channelId, scopeType: 'channel' },
     { scopeId: own.agentId, scopeType: 'agent' },
   ])

@@ -1,6 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
-import type { AgentTriggerRecord, AgentTriggerStatus, UoaSessionIdentity } from '@nessie/schemas'
+import {
+  isInternalEventTriggerConfig,
+  type AgentTriggerRecord,
+  type AgentTriggerStatus,
+  type UoaSessionIdentity,
+} from '@nessie/schemas'
+import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import {
@@ -26,6 +32,10 @@ import {
 } from './personal-assistant-triggers.js'
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string }
+
+/** Why an open event trigger's config may not name a catalogue event. */
+export const OPEN_EVENT_STAYS_OPEN =
+  'this trigger listens to open events; create another trigger for a catalogue event'
 /** Every trigger is tenant-scoped through its agent (including bound global
  * agents) or its workflow installation; never look up a caller id bare. */
 export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTriggerWhereInput => ({
@@ -233,13 +243,20 @@ export const updateAgentTrigger = async (
     where: agentTriggerScopeWhere(scope),
     select: {
       agent: { select: { agentKind: true } },
-      agentId: true, config: true, enabled: true, id: true, targetChannelId: true, targetThreadId: true, type: true,
+      agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
+      targetThreadId: true, type: true,
     },
   })
   if (!existing) return null
   if (existing.type === 'ticket_changed') return updateTicketChangedTrigger(prisma, existing, input, options)
   if (existing.type === 'document_changed') {
     return updateDocumentChangedTrigger(prisma, existing, input, options.editor ?? null)
+  }
+  // A catalogue event's trigger resolves again (docs/standards/internal-events.md);
+  // an open one never becomes one — that is another trigger.
+  if (existing.eventName) return updateInternalEventTrigger(prisma, existing, input, options.editor ?? null)
+  if (existing.type === 'event' && input.config !== undefined && isInternalEventTriggerConfig(input.config)) {
+    throw new TriggerConfigRefusalError([{ path: 'event', reason: OPEN_EVENT_STAYS_OPEN }])
   }
   const agentId = existing.agentId
   const targetChanged = input.targetChannelId !== undefined || input.targetThreadId !== undefined

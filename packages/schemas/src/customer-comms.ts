@@ -1,6 +1,19 @@
 import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
+import { CommsEndpointProviderSchema } from './comms-provider.js'
+import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
+
+export { CommsEndpointProviderSchema, type CommsEndpointProvider } from './comms-provider.js'
+
+/*
+ * Blue-green rule for this file: a field added to a record that already exists
+ * carries a Zod default. During a swap the new admin reads responses from a
+ * replica one deploy behind, and a required field that replica does not send
+ * would break the Inbox for the length of the swap. The default is for that
+ * reader only — every route builder supplies the real value, and a test per
+ * route asserts it (docs/plans/2026-09-28-comms/meta-channels-contracts.md).
+ */
 
 export const CommsConversationStateSchema = z.enum([
   'needs_reply', 'waiting_on_customer', 'snoozed', 'resolved',
@@ -8,11 +21,47 @@ export const CommsConversationStateSchema = z.enum([
 ])
 export type CommsConversationState = z.infer<typeof CommsConversationStateSchema>
 
+/** What arrived beside a message's text — a label, never the bytes. */
+export const CommsAttachmentKindSchema = z.enum([
+  'image', 'video', 'audio', 'file', 'sticker', 'share', 'story_mention',
+  'story_reply', 'reel', 'unsupported',
+])
+export type CommsAttachmentKind = z.infer<typeof CommsAttachmentKindSchema>
+
+/** One entry of a message's attachments, and of `comms_messages.attachment_summary`. */
+export const CommsMessageAttachmentSchema = z.object({ kind: CommsAttachmentKindSchema })
+export type CommsMessageAttachment = z.infer<typeof CommsMessageAttachmentSchema>
+
+export const CommsReplyWindowSchema = z.object({
+  /** `none`: the provider has no window (email). */
+  state: z.enum(['open', 'closed', 'none']),
+  closesAt: z.string().datetime().nullable(),
+  /** True when the time left is the 7-day window only a person may use. */
+  extended: z.boolean(),
+})
+export type CommsReplyWindow = z.infer<typeof CommsReplyWindowSchema>
+
+export const CommsReplyLimitSchema = z.object({
+  unit: z.enum(['characters', 'utf8_bytes']),
+  max: z.number().int().positive(),
+})
+export type CommsReplyLimit = z.infer<typeof CommsReplyLimitSchema>
+
+/** A provider with no reply window: email, and every record from before windows. */
+export const commsReplyWindowNone = (): CommsReplyWindow => ({
+  state: 'none', closesAt: null, extended: false,
+})
+
+/** A conversation no agent answers. */
+export const commsAutomationOff = (): CommsAutomation => ({
+  state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
+})
+
 export const CommsEndpointSchema = z.object({
   id: z.string().uuid(),
   label: z.string(),
   address: z.string(),
-  provider: z.enum(['email', 'whatsapp', 'instagram']),
+  provider: CommsEndpointProviderSchema,
   teamId: z.string().uuid(),
   mailboxConnectionId: z.string().uuid().nullable(),
   status: z.enum(['active', 'read_only', 'disconnected']),
@@ -30,6 +79,25 @@ export const CommsEndpointSchema = z.object({
   ]),
   lastSyncAttemptAt: z.string().datetime().nullable(),
   lastSyncedAt: z.string().datetime().nullable(),
+  /** `status === 'active'`. */
+  repliesEnabled: z.boolean().default(false),
+  /** A Meta endpoint the viewer manages. */
+  canDisconnect: z.boolean().default(false),
+  /** The same, while the endpoint is not disconnected. */
+  canManageAgents: z.boolean().default(false),
+  /** The Meta Page connection's state; null for email. */
+  connection: z.object({
+    status: z.enum(['active', 'needs_reauthorization', 'disconnected']),
+    lastVerifiedAt: z.string().datetime().nullable(),
+  }).nullable().default(null),
+  /** The channel's agent activity room, once an agent was added. */
+  roomChannelId: z.string().uuid().nullable().default(null),
+  /**
+   * A Meta endpoint whose connection was granted the permissions public
+   * comments need; false for email and for a channel connected without them,
+   * which reconnects to allow them.
+   */
+  commentsAllowed: z.boolean().default(false),
 })
 export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
 
@@ -88,8 +156,12 @@ export const CommsConversationSummarySchema = z.object({
   oldestNeedsReplyAt: z.string().datetime().nullable(),
   resolutionOutcome: z.string().nullable(),
   revision: z.number().int().positive(),
+  automation: CommsAutomationSchema.default(commsAutomationOff),
 })
 export type CommsConversationSummary = z.infer<typeof CommsConversationSummarySchema>
+
+export const CommsMessageAuthorKindSchema = z.enum(['customer', 'person', 'agent', 'provider'])
+export type CommsMessageAuthorKind = z.infer<typeof CommsMessageAuthorKindSchema>
 
 export const CommsMessageSchema = z.object({
   id: z.string().uuid(),
@@ -102,6 +174,12 @@ export const CommsMessageSchema = z.object({
   authorUserId: z.string().uuid().nullable(),
   deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
   replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
+  /** `provider`: a message the account sent outside Nessie. */
+  authorKind: CommsMessageAuthorKindSchema.nullable().default(null),
+  attachments: z.array(CommsMessageAttachmentSchema).default([]),
+  deletedByCustomer: z.boolean().default(false),
+  /** A `MetaErrorCode` for a failed send. */
+  deliveryErrorCode: z.string().nullable().default(null),
 })
 export type CommsMessage = z.infer<typeof CommsMessageSchema>
 
@@ -121,6 +199,12 @@ export const CommsConversationDetailSchema = z.object({
       subject: z.string().nullable(),
       customerAddress: z.string(),
       identityId: z.string().uuid().nullable(),
+      provider: CommsEndpointProviderSchema.default('email'),
+      /** The customer's name at the provider, when it is known. */
+      customerDisplayName: z.string().nullable().default(null),
+      replyWindow: CommsReplyWindowSchema.default(commsReplyWindowNone),
+      /** Null for email. */
+      replyLimit: CommsReplyLimitSchema.nullable().default(null),
     })),
     /** The conversation's contact; null when its stream reached no identity. */
     contact: CommsContactSummarySchema.nullable(),

@@ -89,6 +89,11 @@ export const commsConversationWhere = (
       { streams: { some: { stream: { customerAddress: {
         contains: criteria.search, mode: 'insensitive',
       } } } } },
+      // A Facebook or Instagram customer is found by name: their address is a
+      // Page-scoped id nobody types.
+      { streams: { some: { stream: { customerDisplayName: {
+        contains: criteria.search, mode: 'insensitive',
+      } } } } },
       // The channel identity's own strings: its key, the name it reported and
       // an Instagram username (contact-identities/surfaces.md §7).
       { streams: { some: { stream: { identity: { OR: [

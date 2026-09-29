@@ -347,7 +347,10 @@ export const buildMcpToolset = async (
           scopeType: 'user',
         })
       }
-      if (sourceScope) await recordMcpSourceScope(prisma, options.consumedSources, sourceScope)
+      if (sourceScope) {
+        await recordMcpSourceScope(prisma, options.consumedSources, sourceScope,
+          { id: runtimeContext.channelId, organizationId })
+      }
     }
     try {
       // Registry status, policy, consent fingerprint and credential are

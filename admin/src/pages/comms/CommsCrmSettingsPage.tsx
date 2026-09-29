@@ -54,6 +54,8 @@ export const CommsCrmSettingsPage = () => {
       ?? current?.displayNameAttribute ?? DEEPCRM_DEFAULT_MAPPING.displayNameAttribute,
     emailAttribute: mappingEdits.emailAttribute
       ?? current?.emailAttribute ?? DEEPCRM_DEFAULT_MAPPING.emailAttribute,
+    phoneAttribute: mappingEdits.phoneAttribute
+      ?? current?.phoneAttribute ?? DEEPCRM_DEFAULT_MAPPING.phoneAttribute,
   }
 
   const clearMessages = () => {
@@ -82,6 +84,7 @@ export const CommsCrmSettingsPage = () => {
     try {
       if (provider === 'deepcrm') {
         const emailAttribute = mapping.emailAttribute.trim()
+        const phoneAttribute = mapping.phoneAttribute.trim()
         await select.mutateAsync({
           teamId,
           body: {
@@ -89,6 +92,7 @@ export const CommsCrmSettingsPage = () => {
             objectType: mapping.objectType.trim(),
             displayNameAttribute: mapping.displayNameAttribute.trim(),
             ...(emailAttribute ? { emailAttribute } : {}),
+            ...(phoneAttribute ? { phoneAttribute } : {}),
           },
         })
         setMappingEdits({})
@@ -175,6 +179,7 @@ export const CommsCrmSettingsPage = () => {
                   {mappingField('objectType', true)}
                   {mappingField('displayNameAttribute', true)}
                   {mappingField('emailAttribute', false)}
+                  {mappingField('phoneAttribute', false)}
                   {!deepCrmAvailable ? (
                     <p className="text-sm text-[var(--danger-text)]">{t('settings.errors.deepCrmNotInstalled')}</p>
                   ) : current?.provider === 'deepcrm' ? (

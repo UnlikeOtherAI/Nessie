@@ -10,7 +10,7 @@
  * Windows binaries this package adds.
  */
 export const INSTALLED_FILES = [
-  'node.exe',
+  'nessie-executor-runtime.exe',
   'nessie-executor.cjs',
   'manifest.json',
   'NODE_LICENSE',

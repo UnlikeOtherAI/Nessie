@@ -113,11 +113,13 @@ jobs:
         run: node scripts/ci-scope.mjs
 
       # Also the release components' inputs and build numbers, which decide
-      # what the Windows edge channel rebuilds after a merge.
+      # what the Windows edge channel rebuilds after a merge, and the root
+      # scripts' Turbo step run through cmd.exe, which the edge build's lint
+      # gate depends on.
       - name: Test Windows-native scope
         run: >-
           node --test scripts/ci-scope.test.mjs scripts/windows-native-ci.test.mjs
-          scripts/release-components.test.mjs
+          scripts/release-components.test.mjs scripts/turbo-scoped.test.mjs
 
       # Keep source verification separate from release signing. Pull requests
       # receive no signing secrets. The installers below are temporary unsigned

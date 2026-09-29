@@ -373,6 +373,7 @@ export const handlePushDispatch = async (
           kind: 'channel',
           rootMessageId: payload.rootMessageId ?? null,
           threadId: payload.threadId,
+          ...(payload.interactiveReply ? { watchedFromFeed: true } : {}),
         },
         now: deps.now ?? (() => new Date()),
       })

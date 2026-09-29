@@ -19,6 +19,7 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
+import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
  * went stale, or we were slow), and its outcome belongs to that executor. The
@@ -461,15 +462,15 @@ export const loadRunContext = async (
 
   // One indexed lookup, cached on the context. The live stream gate calls the
   // disclosure predicate for every delta and must never perform IO itself.
-  const [boundAgents, emailConversation, members] = await Promise.all([
+  const [boundAgents, emailConversation, members, commsConversationId] = await Promise.all([
     prisma.agentBinding.findMany({
       where: { channelId: run.thread.channel.id },
       select: { agentId: true },
     }),
     // Cached with the context for the same reason as the bindings: the live
     // disclosure gate consults it per delta and must not perform IO. Non-null
-    // only when this thread IS an email conversation's operations room, which
-    // is what makes reading that correspondence unprivileged here.
+    // only when this thread IS an email conversation's operations thread, which
+    // is what makes reading that one conversation unprivileged here.
     prisma.emailConversation.findUnique({
       where: { threadId: run.thread.id },
       select: { id: true, mailboxId: true },
@@ -482,6 +483,7 @@ export const loadRunContext = async (
         take: 2,
       })
       : Promise.resolve([]),
+    loadCommsConversationIdForThread(prisma, run.thread.id),
   ])
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
@@ -500,6 +502,7 @@ export const loadRunContext = async (
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
+    commsConversationId,
     soleReaderScopes,
     soleReaderUserId,
     channel: run.thread.channel,

@@ -105,8 +105,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   class name and the component has no words of its own. Where a list's rows
   carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
-  one. A menu whose tab already names it (Clients, Projects) carries no
-  title of its own. The lengths a row is
+  one. A row with a mark keeps its chevron at the row's end; a row without one
+  keeps it first. The Projects list carries a non-folding "Projects" title
+  as Channels' does, and Clients' Dashboard and Settings, which cannot be
+  opened, are uppercase titles (`tone: 'title'`) with no mark. The lengths a row is
   laid out with are custom properties on `.sidebar-menu`; the native shell
   changes those and not the rules. Every such menu is drawn by it: Channels,
   Projects, Admin, Your settings and Clients from
@@ -327,7 +329,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   expansion rules; its mode tabs and sender line are the frame's first row,
   the frame takes the `note` tone while it writes an internal note, and its
   text-labelled Send button retains its full width on coarse-pointer tablets
-  while icon-only send controls keep the 34px frame.
+  while icon-only send controls keep the 34px frame. That Send is as wide as
+  its word in the reader's language and the mode ("Notiz hinzufügen"), so its
+  clearance is measured, not fixed: `useSendSlotWidth` publishes the slot as
+  `--compose-send-width` and the clearance adds Send's inset and a gap. A
+  textarea paints its placeholder through its own padding, so the one-line
+  hint's ellipsis is set on both the editor (Chromium) and its `::placeholder`
+  (WebKit); the Clients browser suite walks all seven locales at 320, 390 and
+  1280 px to hold it.
   The opened editor must sit above Send before a draft screenshot is accepted.
   The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the

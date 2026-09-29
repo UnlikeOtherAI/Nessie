@@ -22,19 +22,23 @@ import {
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
 import { documentDeliveryLine } from './document-trigger-presentation'
+import { useInternalEventFacts } from './internal-event-facts'
+import { internalEventDeliveryLine } from './internal-event-presentation'
 import { MachineAccessSection } from './MachineAccessSection'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
 import { ticketDeliveryLine } from '../ticket-work/ticket-work-presentation'
 
 /**
- * What a ticket or document delivery decided and why, in words, and which
- * kind it is; null for every other trigger's payload.
+ * What a ticket, document or internal event delivery decided and why, in
+ * words, and which kind it is; null for every other trigger's payload.
  */
-const deliveryLine = (payload: unknown): { kind: 'ticket' | 'document'; text: string } | null => {
+const deliveryLine = (payload: unknown): { kind: 'ticket' | 'document' | 'internal-event'; text: string } | null => {
   const ticket = ticketDeliveryLine(payload)
   if (ticket) return { kind: 'ticket', text: ticket }
   const document = documentDeliveryLine(payload)
-  return document ? { kind: 'document', text: document } : null
+  if (document) return { kind: 'document', text: document }
+  const internalEvent = internalEventDeliveryLine(payload)
+  return internalEvent ? { kind: 'internal-event', text: internalEvent } : null
 }
 
 /**
@@ -61,8 +65,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
   const ticketFacts = useTicketTriggerFacts(trigger, registry)
   const documentFacts = useDocumentTriggerFacts(trigger)
-  // A ticket or document trigger's facts say when it acts; it has no schedule.
+  const internalEventFacts = useInternalEventFacts(trigger)
+  // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
+    || internalEventFacts.length > 0
 
   return (
     // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
@@ -98,6 +104,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
             : []),
           ...ticketFacts,
           ...documentFacts,
+          ...internalEventFacts,
         ]}
       />
 

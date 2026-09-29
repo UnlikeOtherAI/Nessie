@@ -99,6 +99,11 @@ export const dispatchAgentTrigger = async (
   if (trigger.type === 'document_changed') {
     return { kind: 'rejected', reason: 'document_trigger_not_fireable' }
   }
+  // An internal event's trigger runs when its event happens, in the thread its
+  // event opens, on the payload its source fires (docs/standards/internal-events.md).
+  if (trigger.eventName) {
+    return { kind: 'rejected', reason: 'internal_event_trigger_not_fireable' }
+  }
 
   if (trigger.workflowInstallationId) {
     return dispatchWorkflowTrigger(prisma, {

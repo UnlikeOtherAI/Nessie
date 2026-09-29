@@ -115,6 +115,11 @@ const KEEP_PREVIOUS_EXEMPT = [
   // an action before the destination's own entitlement read has completed.
   'src/facades/comms/hooks.ts',
   'src/facades/comms/management.ts',
+  // A channel's agents are its managers' read, and a connect attempt is its
+  // starter's alone: replaying another channel's roster or another attempt's
+  // Pages would show accounts and agents before this one's entitlement read.
+  'src/facades/comms/agents.ts',
+  'src/facades/comms/meta.ts',
   'src/facades/comms-crm/hooks.ts',
   // Reply spaces are entitlement-scoped to one team. Replaying a prior team's
   // Knowledge space names after a team switch would disclose private content.
@@ -155,6 +160,13 @@ const KEEP_PREVIOUS_EXEMPT = [
   // projections. A prior root/revision/job must not supply names or edit
   // controls while the new graph's disclosure and ownership are resolving.
   'src/facades/specialist-teams/hooks.ts',
+  // A contact's page, its conversation's customer panel and the merge review
+  // each act on the contact they show: a merge posts that contact's id and
+  // revision. Replaying the previous contact under a new id would offer another
+  // person's identities, record and merge as this one's, so a contact shows its
+  // skeleton until its own read arrives. Its lists and counts keep their
+  // previous data.
+  'src/facades/comms-contacts/hooks.ts',
 ]
 
 test('every per-id facade query keeps its previous data', () => {

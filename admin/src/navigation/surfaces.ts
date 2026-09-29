@@ -105,9 +105,9 @@ export const SURFACES: Surface[] = [
 
   // ── Clients ──────────────────────────────────────────────────────────────
   {
+    // A CRM record no contact is linked to, opened from a lifecycle stage.
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
-    intent: { state: ['conversationId'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
@@ -117,8 +117,30 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    // One contact: its section tab, and the merge review, Merge into… picker
+    // and record link it opens over itself (contact-identities/surfaces.md §5).
+    depth: 2,
+    identityOf: (match) => `comms-contact:${match[1]}`,
+    intent: { state: ['section', 'review', 'link'] },
+    keyScope: () => 'comms-contact',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    pattern: /^\/comms\/customers\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Contacts: its view, the suggestions' status, a lifecycle stage and its
+    // team, an account, search, sort, the shared pager's cursor walk and page
+    // size, and a suggestion under review.
     depth: 1,
-    intent: { state: ['conversationId', 'cursor', 'query', 'teamId'] },
+    intent: {
+      state: [
+        'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
+        'cursor', 'direction', 'page', 'trail', 'limit', 'review',
+      ],
+    },
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/customers$/,
@@ -145,7 +167,7 @@ export const SURFACES: Surface[] = [
   {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
     keyScope: () => 'comms-client',
     parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
     pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
@@ -153,6 +175,19 @@ export const SURFACES: Surface[] = [
     section: 'comms',
     splitInline: true,
     type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    // Connecting Facebook & Instagram returns here from Facebook's sign-in.
+    // The attempt's id stays in the address so a reload finds it; this row
+    // must precede `/comms/accounts/:id`, which would otherwise match it.
+    depth: 2,
+    intent: { state: ['session'] },
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/connect$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'flow',
     fillsViewport: true,
   },
   {
@@ -184,7 +219,7 @@ export const SURFACES: Surface[] = [
     // which live in its URL — and to the Inbox on a cold link.
     depth: 2,
     identityOf: (match) => `comms-conversation:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
     keyScope: () => 'comms-conversation',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_INBOX }),
@@ -199,7 +234,7 @@ export const SURFACES: Surface[] = [
     // The Clients home: queue, team and trend cards over one team selection.
     depth: 1,
     intent: {
-      state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage'],
+      state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage', 'suggestionPage', 'review'],
     },
     parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/dashboard$/,
@@ -209,7 +244,7 @@ export const SURFACES: Surface[] = [
   },
   {
     depth: 1,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/inbox$/,
     root: COMMS_ROOT,

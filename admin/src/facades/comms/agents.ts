@@ -1,0 +1,77 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  CommsAgentModeSchema,
+  CommsEndpointAgentCandidatesSchema,
+  CommsEndpointAgentsSchema,
+  type CommsAgentMode,
+} from '@nessie/schemas'
+import { z } from 'zod'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { customerCommsKeys } from './keys'
+
+/*
+ * Which agents answer a Facebook or Instagram channel, and in which role
+ * (docs/plans/2026-09-28-comms/meta-channel-agents.md §2). The channel's
+ * manager reads and writes these; the section renders each refusal under the
+ * row that caused it, so the mutations carry their own `onError`.
+ */
+
+const agentsPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/agents`
+
+const SetAgentResponseSchema = z.object({ agentId: z.string().uuid(), mode: CommsAgentModeSchema })
+const RemovedSchema = z.object({ removed: z.literal(true) })
+
+export const useCommsEndpointAgents = (id: string, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled,
+    queryKey: customerCommsKeys.endpointAgents(id),
+    queryFn: async () => CommsEndpointAgentsSchema.parse(await api.get(agentsPath(id))),
+  })
+}
+
+export const useCommsEndpointAgentCandidates = (id: string, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled,
+    queryKey: customerCommsKeys.endpointAgentCandidates(id),
+    queryFn: async () => CommsEndpointAgentCandidatesSchema.parse(await api.get(
+      `/api/comms/endpoints/${encodeURIComponent(id)}/agent-candidates`,
+    )),
+  })
+}
+
+const useRefreshEndpointAgents = (id: string) => {
+  const client = useQueryClient()
+  return async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: customerCommsKeys.endpointAgents(id) }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.endpointAgentCandidates(id) }),
+      // The first agent creates the channel's activity room.
+      client.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
+    ])
+  }
+}
+
+export const useSetCommsEndpointAgent = (id: string) => {
+  const api = useApiClient()
+  const refresh = useRefreshEndpointAgents(id)
+  return useMutation({
+    mutationFn: async ({ agentId, mode }: { agentId: string; mode: CommsAgentMode }) =>
+      SetAgentResponseSchema.parse(await api.put(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, { mode })),
+    onSuccess: refresh,
+    onError: refresh,
+  })
+}
+
+export const useRemoveCommsEndpointAgent = (id: string) => {
+  const api = useApiClient()
+  const refresh = useRefreshEndpointAgents(id)
+  return useMutation({
+    mutationFn: async (agentId: string) => RemovedSchema.parse(
+      await api.delete(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, { remove: true }),
+    ),
+    onSuccess: refresh,
+    onError: refresh,
+  })
+}

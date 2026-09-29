@@ -22,6 +22,7 @@ import type { RouteDeps } from '../types.js'
 import {
   buildAuthorizeUrl,
   buildCommsCallbackUrl,
+  commsAdminBaseUrl,
   generateOAuthNonce,
   generateOAuthStateToken,
   generatePkcePair,
@@ -95,12 +96,7 @@ export const registerCommsOAuthRoutes = (
 ): void => {
   const { config, prisma, requireActorContext, encryptionKeyRing } = deps
 
-  const adminBaseUrl = (): string => {
-    const configured =
-      process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
-    if (configured) return configured.replace(/\/$/, '')
-    return config.mode === 'local' ? 'http://localhost:5455' : ''
-  }
+  const adminBaseUrl = (): string => commsAdminBaseUrl(config)
 
   const redirectToConnections = (
     reply: FastifyReply,

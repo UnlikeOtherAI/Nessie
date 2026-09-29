@@ -113,14 +113,21 @@ export const contactRecordLinkView = (
   }
 }
 
+type IdentityWithEndpoints = IdentityRow & { streams: Array<{ endpoint: { id: string; label: string } }> }
+
 const identityRows = async (prisma: PrismaClient, contactIds: string[]) => {
   const rows = contactIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
     where: { contactId: { in: contactIds } },
+    include: { streams: { select: { endpoint: { select: { id: true, label: true } } } } },
   })
-  const byContact = new Map<string, IdentityRow[]>()
+  const byContact = new Map<string, IdentityWithEndpoints[]>()
   for (const row of rows) byContact.set(row.contactId, [...(byContact.get(row.contactId) ?? []), row])
   return byContact
 }
+
+/** The distinct endpoints an identity's streams arrived through. */
+const identityEndpoints = (row: IdentityWithEndpoints): Array<{ id: string; label: string }> =>
+  [...new Map(row.streams.map(({ endpoint }) => [endpoint.id, endpoint])).values()]
 
 /** Display names only, for the Inbox and Dashboard rows. */
 export const loadContactLabels = async (
@@ -154,7 +161,7 @@ export const loadContactIdentities = async (
     senderKey: row.senderKey,
     senderLabel: row.senderLabel,
     handle: row.handle,
-    endpoints: [...new Map(row.streams.map(({ endpoint }) => [endpoint.id, endpoint])).values()],
+    endpoints: identityEndpoints(row),
     firstSeenAt: row.firstSeenAt.toISOString(),
     lastSeenAt: row.lastSeenAt.toISOString(),
   }))
@@ -202,6 +209,9 @@ export const loadContactSummaries = async (
       label: record?.displayName ?? contactLocalLabel(rows),
       seed: contact.id,
       providers,
+      channels: rows.map((row) => ({
+        provider: row.provider, senderKey: row.senderKey, handle: row.handle, endpoints: identityEndpoints(row),
+      })),
       identityCount: rows.length,
       recordLink: linked ? contactRecordLinkView(linked, users) : null,
       lifecycle: record?.lifecycle ?? null,

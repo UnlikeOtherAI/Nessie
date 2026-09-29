@@ -1,5 +1,6 @@
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
+import type { MetaGraphClient } from '@nessie/comms-meta'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
 import type { CaptureConfig } from '@nessie/memory'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
@@ -140,6 +141,12 @@ export type BuiltinToolRuntimeContext = {
    * ticket then moves locally only, exactly as it did before sources existed.
    */
   boardSourceEncryptionSecret?: EncryptionKeyRingInput
+  /**
+   * The Graph client `clients_reply` sends through. Absent in production,
+   * where the tool reads the deployment's Meta app at the call; a test hands
+   * in a recording client, or null for a deployment without Meta.
+   */
+  commsMetaClient?: MetaGraphClient | null
   ledgerIdentity: LedgerIdentityService | null
   // MCP credential plumbing for the connector management tools: the store
   // encrypts user-provided secrets into Postgres, the resolver resolves any
