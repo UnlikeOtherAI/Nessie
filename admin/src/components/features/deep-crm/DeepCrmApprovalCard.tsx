@@ -11,6 +11,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useActorNames } from '../../shared/ActorName'
 import {
   deepCrmApprovalStanding,
+  deepCrmResolveFailure,
   deepCrmResolvedCopy,
   deepCrmStandingReason,
   deepCrmWhoMayPress,
@@ -37,7 +38,7 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
   const { t } = useTranslation('deepCrm')
   const { i18n } = useTranslation()
   const { me } = useAuthSession()
-  const { readiness } = useDeepCrmReadiness()
+  const { readiness, retry: readStandingAgain } = useDeepCrmReadiness()
   const resolve = useResolveDeepCrmApproval()
   const resolveActor = useActorNames()
   const titleId = useId()
@@ -93,7 +94,15 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
     setError(null)
     resolve.mutate(
       { id: approval.id, note: confirm ? '' : note, resolution },
-      { onError: (failure) => setError(formErrorMessage(failure, t('approval.resolveFailed'))) },
+      {
+        onError: (failure) => {
+          const refused = deepCrmResolveFailure(failure, context)
+          // The standing the card read has moved on; read it again so the
+          // buttons stop offering what the route just refused.
+          if (refused) readStandingAgain()
+          setError(refused ?? formErrorMessage(failure, t('approval.resolveFailed')))
+        },
+      },
     )
   }
 

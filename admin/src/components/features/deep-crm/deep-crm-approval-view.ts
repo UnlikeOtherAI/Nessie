@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import type { DeepCrmApprovalContext, DeepCrmReadiness } from '@nessie/schemas'
 import { deepCrmText } from './deep-crm-readiness-copy'
 
@@ -78,6 +79,30 @@ export const deepCrmStandingReason = (
   }
 }
 
+/**
+ * The resolve route's own refusals, in the card's words. The card reads the
+ * viewer's standing before offering a press, so one of these means that
+ * standing moved (a sign-in lapsed, a role changed in UnlikeOtherAI) between
+ * the read and the press. Null for any other failure, which the caller words.
+ */
+export const deepCrmResolveFailure = (
+  error: unknown,
+  context: DeepCrmApprovalContext,
+): string | null => {
+  if (!(error instanceof ApiClientError)) return null
+  switch (error.code) {
+    case 'DEEPCRM_SIGN_IN_REQUIRED':
+      return deepCrmText('approval.signIn', { team: context.teamName })
+    case 'DEEPCRM_APPROVER_MUST_DIFFER':
+      return deepCrmText('approval.youAsked')
+    case 'DEEPCRM_APPROVER_ROLE_REQUIRED':
+    case 'APPROVER_REQUIRED':
+      return deepCrmWhoMayPress(context)
+    default:
+      return null
+  }
+}
+
 export type DeepCrmResolvedRecord = {
   createdAt: string
   expiresAt: string
@@ -86,7 +111,7 @@ export type DeepCrmResolvedRecord = {
   status: string
 }
 
-/** "23 h", "14 min": how long the request waited before it expired. */
+/** "23 hours", "14 minutes": how long the request waited before it expired. */
 const waited = (record: DeepCrmResolvedRecord): string => {
   const minutes = Math.round((Date.parse(record.expiresAt) - Date.parse(record.createdAt)) / 60_000)
   if (!Number.isFinite(minutes) || minutes <= 0) return deepCrmText('approval.waitedUnknown')
