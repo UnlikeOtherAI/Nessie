@@ -55,7 +55,7 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
  * `process.platform`, so the Windows layout is exercised on Linux CI and the
  * POSIX layout on a Windows build machine.
  */
-test('the Windows layout ships node.exe and the licence installed beside it', async () => {
+test('the Windows layout ships nessie-executor-runtime.exe and the licence installed beside it', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-prepare-windows-'))
   try {
     // A Windows Node install: `node.exe` and `LICENSE` in the same directory.
@@ -77,10 +77,10 @@ test('the Windows layout ships node.exe and the licence installed beside it', as
       platform: 'win32',
     })
 
-    assert.equal(prepared.nodePath, join(prepared.runtimeDirectory, 'node.exe'))
+    assert.equal(prepared.nodePath, join(prepared.runtimeDirectory, 'nessie-executor-runtime.exe'))
     const manifest = JSON.parse(await readFile(prepared.manifestPath, 'utf8')) as Record<string, unknown>
     assert.equal(manifest.format, 1)
-    assert.equal(manifest.nodeExecutable, 'node.exe')
+    assert.equal(manifest.nodeExecutable, 'nessie-executor-runtime.exe')
     assert.equal(manifest.nodeSha256, await digest(prepared.nodePath))
     assert.equal(manifest.nativeHelper, 'nessie-executor-native.exe')
     assert.equal(
@@ -114,9 +114,9 @@ test('the POSIX layout reads the licence one directory above the Node binary', a
       platform: 'linux',
     })
 
-    assert.equal(prepared.nodePath, join(prepared.runtimeDirectory, 'node'))
+    assert.equal(prepared.nodePath, join(prepared.runtimeDirectory, 'nessie-executor-runtime'))
     const manifest = JSON.parse(await readFile(prepared.manifestPath, 'utf8')) as Record<string, unknown>
-    assert.equal(manifest.nodeExecutable, 'node')
+    assert.equal(manifest.nodeExecutable, 'nessie-executor-runtime')
     if (process.platform !== 'win32') {
       assert.equal((await lstat(prepared.nodePath)).mode & 0o111, 0o111)
     }

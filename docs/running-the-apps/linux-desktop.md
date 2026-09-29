@@ -183,4 +183,4 @@ directory to forget the pairing, and remove the executor in Nessie.
 | No notifications | The session's `org.freedesktop.Notifications` service must be running; launch the app from a terminal once and read the D-Bus error. |
 | Executor shows "workspace only" | `ls -l /dev/kvm` and `id` show whether you are in the `kvm` group; log out and back in after adding yourself. |
 | `enable` or `serve` refuses the runtime | It says which file failed. `stat -c '%U %a' /usr/lib/nessie-executor/*` must show `root` and no group or world write bit; reinstall from the apt repository. A user-writable copy never gets executor controls. |
-| Executor controls missing in the desktop app | The app was not installed from the package: `stat /usr/lib/Nessie/executor-runtime/node` must show root ownership. |
+| Executor controls missing in the desktop app | The app was not installed from the package: `stat /usr/lib/Nessie/executor-runtime/nessie-executor-runtime` must show root ownership. |

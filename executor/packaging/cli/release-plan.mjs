@@ -37,7 +37,7 @@ export const homebrewFormula = (version, sha256) => {
       unset NODE_OPTIONS NODE_PATH
       export NESSIE_EXECUTOR_PACKAGED_CLI=1
       export NESSIE_EXECUTOR_LAUNCHER="#{opt_bin}/nessie-executor"
-      exec "#{opt_libexec}/runtime/node" "#{opt_libexec}/runtime/nessie-executor.cjs" "$@"
+      exec "#{opt_libexec}/runtime/nessie-executor-runtime" "#{opt_libexec}/runtime/nessie-executor.cjs" "$@"
     SH
     (bin/"nessie-executor").chmod 0755
   end

@@ -147,7 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           for path in \
-            /usr/lib/nessie-executor/node \
+            /usr/lib/nessie-executor/nessie-executor-runtime \
             /usr/lib/nessie-executor/nessie-executor.cjs \
             /usr/lib/nessie-executor/manifest.json \
             /usr/lib/nessie-executor/NODE_LICENSE \

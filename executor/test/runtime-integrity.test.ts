@@ -30,21 +30,21 @@ const rootOwnedEntry = (overrides: Partial<ExecutorRuntimeEntryFacts> = {}): Exe
 const manifestText = (overrides: Record<string, unknown> = {}): string => JSON.stringify({
   executorBundleSha256: sha256(BUNDLE_BYTES),
   format: 1,
-  nodeExecutable: 'node',
+  nodeExecutable: 'nessie-executor-runtime',
   nodeSha256: sha256(NODE_BYTES),
   nodeVersion: '22.22.2',
   ...overrides,
 })
 
 const packagedFacts = (overrides: Partial<ExecutorRuntimeFacts> = {}): ExecutorRuntimeFacts => ({
-  digests: { 'nessie-executor.cjs': sha256(BUNDLE_BYTES), node: sha256(NODE_BYTES) },
+  digests: { 'nessie-executor.cjs': sha256(BUNDLE_BYTES), 'nessie-executor-runtime': sha256(NODE_BYTES) },
   directory: rootOwnedEntry({ isDirectory: true, isFile: false, mode: 0o40755 }),
   directoryRealPath: '/usr/lib/nessie-executor',
   files: {
     NODE_LICENSE: rootOwnedEntry(),
     'nessie-executor.cjs': rootOwnedEntry(),
     'manifest.json': rootOwnedEntry(),
-    node: rootOwnedEntry({ mode: 0o100755 }),
+    'nessie-executor-runtime': rootOwnedEntry({ mode: 0o100755 }),
   },
   manifestText: manifestText(),
   platform: 'linux',
@@ -65,9 +65,9 @@ test('a runtime whose files are owned by an ordinary user is refused on Linux', 
   const facts = packagedFacts()
   const reason = refusal({
     ...facts,
-    files: { ...facts.files, node: rootOwnedEntry({ mode: 0o100755, uid: 1000 }) },
+    files: { ...facts.files, 'nessie-executor-runtime': rootOwnedEntry({ mode: 0o100755, uid: 1000 }) },
   })
-  assert.equal(reason, 'node is not owned by root')
+  assert.equal(reason, 'nessie-executor-runtime is not owned by root')
 })
 
 test('a group-writable runtime directory is refused even when root owns it', () => {
@@ -103,7 +103,7 @@ test('ownership is a Linux rule; other hosts keep their own trust root', () => {
   assert.deepEqual(
     verifyExecutorRuntime({
       ...facts,
-      files: { ...facts.files, node: rootOwnedEntry({ mode: 0o100755, uid: 501 }) },
+      files: { ...facts.files, 'nessie-executor-runtime': rootOwnedEntry({ mode: 0o100755, uid: 501 }) },
       platform: 'darwin',
     }),
     { ok: true },
@@ -125,9 +125,9 @@ test('a missing runtime directory, a missing file, and a symlinked file are each
   assert.equal(
     refusal({
       ...facts,
-      files: { ...facts.files, node: rootOwnedEntry({ isSymbolicLink: true, mode: 0o120777 }) },
+      files: { ...facts.files, 'nessie-executor-runtime': rootOwnedEntry({ isSymbolicLink: true, mode: 0o120777 }) },
     }),
-    'node is not an ordinary file',
+    'nessie-executor-runtime is not an ordinary file',
   )
   assert.equal(
     refusal({ ...facts, directory: rootOwnedEntry({ isDirectory: true, isSymbolicLink: true }) }),
@@ -137,11 +137,11 @@ test('a missing runtime directory, a missing file, and a symlinked file are each
 
 test('an altered binary, an altered bundle, and an unsupported manifest are refused', () => {
   assert.equal(
-    refusal(packagedFacts({ digests: { 'nessie-executor.cjs': sha256(BUNDLE_BYTES), node: sha256('tampered') } })),
+    refusal(packagedFacts({ digests: { 'nessie-executor.cjs': sha256(BUNDLE_BYTES), 'nessie-executor-runtime': sha256('tampered') } })),
     'the packaged Node binary does not match the runtime manifest',
   )
   assert.equal(
-    refusal(packagedFacts({ digests: { 'nessie-executor.cjs': sha256('tampered'), node: sha256(NODE_BYTES) } })),
+    refusal(packagedFacts({ digests: { 'nessie-executor.cjs': sha256('tampered'), 'nessie-executor-runtime': sha256(NODE_BYTES) } })),
     'the packaged executor bundle does not match the runtime manifest',
   )
   assert.equal(
@@ -164,30 +164,34 @@ test('an altered binary, an altered bundle, and an unsupported manifest are refu
 
 test('the Node file name comes from the manifest, never from the verifying host', () => {
   // A Windows package inspected on any host must verify as itself, so the
-  // POSIX-named binary is absent here and `node.exe` carries the bytes.
+  // POSIX-named binary is absent here and `nessie-executor-runtime.exe` carries the bytes.
   const posix = packagedFacts()
-  const windowsFiles = { ...posix.files, 'node.exe': rootOwnedEntry({ mode: 0o100755 }) }
-  delete windowsFiles.node
+  const windowsFiles = { ...posix.files, 'nessie-executor-runtime.exe': rootOwnedEntry({ mode: 0o100755 }) }
+  delete windowsFiles['nessie-executor-runtime']
   const windows = {
     ...posix,
-    digests: { 'nessie-executor.cjs': sha256(BUNDLE_BYTES), 'node.exe': sha256(NODE_BYTES) },
+    digests: { 'nessie-executor.cjs': sha256(BUNDLE_BYTES), 'nessie-executor-runtime.exe': sha256(NODE_BYTES) },
     files: windowsFiles,
-    manifestText: manifestText({ nodeExecutable: 'node.exe' }),
+    manifestText: manifestText({ nodeExecutable: 'nessie-executor-runtime.exe' }),
     platform: 'win32' as NodeJS.Platform,
   }
   assert.deepEqual(verifyExecutorRuntime(windows), { ok: true })
 
   // The same package read as if it were POSIX-shaped: the manifest, not the
-  // host, decides, so a `node.exe` package whose binary is missing is refused
+  // host, decides, so a `nessie-executor-runtime.exe` package whose binary is missing is refused
   // by name rather than silently verifying some other file.
   assert.equal(
     refusal({ ...windows, files: posix.files }),
-    'node.exe is missing from the packaged runtime',
+    'nessie-executor-runtime.exe is missing from the packaged runtime',
   )
 })
 
 test('a manifest that names no supported Node executable is refused', () => {
-  for (const nodeExecutable of [undefined, '', 'node.bin', '../node', 'NODE', 'node.exe ']) {
+  // `node` is what a blanket kill matches, so a runtime may not be called that.
+  for (const nodeExecutable of [
+    undefined, '', 'node', 'node.exe', 'node.bin', '../nessie-executor-runtime', 'NESSIE-EXECUTOR-RUNTIME',
+    'nessie-executor-runtime.exe ',
+  ]) {
     assert.equal(
       refusal(packagedFacts({ manifestText: manifestText({ nodeExecutable }) })),
       'the packaged runtime manifest names no supported Node executable',
@@ -249,8 +253,8 @@ test('a bundle executed from outside the verified runtime directory is refused',
 test('the filesystem adapter reports real digests, symlinks, and missing files', { skip: WINDOWS_SYMLINK_SKIP }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-runtime-'))
   try {
-    await writeFile(join(directory, 'node'), NODE_BYTES)
-    await chmod(join(directory, 'node'), 0o755)
+    await writeFile(join(directory, 'nessie-executor-runtime'), NODE_BYTES)
+    await chmod(join(directory, 'nessie-executor-runtime'), 0o755)
     await writeFile(join(directory, 'nessie-executor.cjs'), BUNDLE_BYTES)
     await writeFile(join(directory, 'NODE_LICENSE'), 'license')
     await writeFile(join(directory, 'manifest.json'), manifestText())
@@ -258,20 +262,20 @@ test('the filesystem adapter reports real digests, symlinks, and missing files',
     const facts = await collectExecutorRuntimeFacts(directory, {
       runningBundlePath: join(directory, 'nessie-executor.cjs'),
     })
-    assert.equal(facts.digests.node, sha256(NODE_BYTES))
+    assert.equal(facts.digests['nessie-executor-runtime'], sha256(NODE_BYTES))
     assert.equal(facts.digests['nessie-executor.cjs'], sha256(BUNDLE_BYTES))
-    assert.equal(facts.files.node?.isFile, true)
+    assert.equal(facts.files['nessie-executor-runtime']?.isFile, true)
     // The location and ownership rules are Linux-only, and a temporary
     // directory is neither root-owned nor under /usr/lib.
     assert.deepEqual(verifyExecutorRuntime({ ...facts, platform: 'darwin' }), { ok: true })
 
-    await unlink(join(directory, 'node'))
-    await symlink('/bin/sh', join(directory, 'node'))
+    await unlink(join(directory, 'nessie-executor-runtime'))
+    await symlink('/bin/sh', join(directory, 'nessie-executor-runtime'))
     const relinked = await collectExecutorRuntimeFacts(directory)
-    assert.equal(relinked.files.node?.isSymbolicLink, true)
+    assert.equal(relinked.files['nessie-executor-runtime']?.isSymbolicLink, true)
     assert.equal(
       refusal({ ...relinked, platform: 'darwin' }),
-      'node is not an ordinary file',
+      'nessie-executor-runtime is not an ordinary file',
     )
 
     await unlink(join(directory, 'NODE_LICENSE'))

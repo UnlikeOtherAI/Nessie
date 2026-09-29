@@ -155,7 +155,7 @@ policy still decides which work it can perform.
 
 The CLI the app runs is inside the app, at
 `/Applications/Nessie Executor.app/Contents/Resources/executor-runtime/`, next
-to the pinned `node` that runs it, the Node licence, and a `manifest.json`
+to the pinned Node that runs it (`nessie-executor-runtime`), the Node licence, and a `manifest.json`
 holding a SHA-256 for each of them. The daemon verifies itself against that
 manifest before it serves, so replacing the JavaScript inside an installed app
 stops it rather than changing what it does. It is the same layout the desktop
