@@ -8,7 +8,10 @@
     "dashboard": "Übersicht",
     "contacts": "Kontakte",
     "teams": "Teams",
-    "accounts": "Konten"
+    "accounts": "Konten",
+    "contactsAll": "Alle",
+    "mergeSuggestions": "Zusammenführungsvorschläge",
+    "lifecycle": "Lebenszyklus"
   },
   "accounts": {
     "title": "Kanäle",
@@ -170,7 +173,16 @@
   "menu": {
     "openCount_one": "{{count}} offene Konversation",
     "openCount_other": "{{count}} offene Konversationen",
-    "openCount": "{{count}} offene Konversationen"
+    "openCount": "{{count}} offene Konversationen",
+    "contactCount_one": "{{count}} Kontakt",
+    "contactCount_other": "{{count}} Kontakte",
+    "contactCount": "{{count}} Kontakte",
+    "suggestionCount_one": "{{count}} offener Zusammenführungsvorschlag",
+    "suggestionCount_other": "{{count}} offene Zusammenführungsvorschläge",
+    "suggestionCount": "{{count}} offene Zusammenführungsvorschläge",
+    "stageCount_one": "{{count}} Kunde in dieser Phase",
+    "stageCount_other": "{{count}} Kunden in dieser Phase",
+    "stageCount": "{{count}} Kunden in dieser Phase"
   },
   "chips": {
     "label": "Aktive Filter",
@@ -181,7 +193,9 @@
     "assigneeUnknown": "Einer Person zugewiesen",
     "account": "Konto {{name}}",
     "accountUnknown": "Ein Konto",
-    "search": "Suche: {{query}}"
+    "search": "Suche: {{query}}",
+    "contact": "Kontakt: {{name}}",
+    "contactUnknown": "Ein Kontakt"
   },
   "dashboard": {
     "title": "Übersicht",

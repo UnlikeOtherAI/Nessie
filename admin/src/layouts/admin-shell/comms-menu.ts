@@ -53,3 +53,29 @@ export const isCommsInboxRowActive = (
   const target = commsInboxCriteria(commsInboxPath(row).split('?')[1] ?? '')
   return COMMS_INBOX_CRITERIA.every((key) => (current[key] ?? '') === (target[key] ?? ''))
 }
+
+/** What a Contacts submenu row opens: All, Merge suggestions, or one team's lifecycle stage. */
+export type CommsContactsRow = { view: 'all' | 'suggestions'; stage?: string; team?: string }
+
+export const commsContactsPath = (row: CommsContactsRow): string => {
+  const params = new URLSearchParams({ view: row.view })
+  if (row.stage) params.set('stage', row.stage)
+  if (row.team) params.set('team', row.team)
+  return `/comms/customers?${params.toString()}`
+}
+
+/**
+ * A Contacts row is the current page when the list on screen is its list: the
+ * same view and stage, and — for a stage, which belongs to one team's CRM —
+ * the same team. All and Merge suggestions stay current under the list's own
+ * team filter, which narrows them rather than naming another row. A contact's
+ * page is none of them; the Contacts row itself is current there.
+ */
+export const isCommsContactsRowActive = (row: CommsContactsRow, pathname: string, search: string): boolean => {
+  if (pathname !== '/comms/customers') return false
+  const params = new URLSearchParams(search)
+  const view = params.get('view') === 'suggestions' ? 'suggestions' : 'all'
+  const stage = view === 'all' ? params.get('stage') ?? '' : ''
+  if (view !== row.view || stage !== (row.stage ?? '')) return false
+  return !row.stage || (params.get('team') ?? '') === (row.team ?? '')
+}

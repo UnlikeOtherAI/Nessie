@@ -1,12 +1,13 @@
-import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { CommsEndpoint, CommsOverviewTeamMember } from '@nessie/schemas'
 import type { CommsTeam } from '../../../facades/comms/teams'
-import { Pill } from '../../primitives/Pill'
+import { FilterChipList } from './FilterChipList'
 import { COMMS_INBOX_ALL_STATES, type CommsInboxCriteria, type CommsInboxCriterion } from './inbox-criteria'
 
 type ChipSources = {
+  /** The filtered contact's name, read off the rows it narrowed the queue to. */
+  contactLabel?: string
   endpoints: CommsEndpoint[]
   members: CommsOverviewTeamMember[]
   teams: CommsTeam[]
@@ -44,25 +45,16 @@ export const CommsInboxChips = ({ criteria, onRemove, sources }: {
     const label = sources.endpoints.find((endpoint) => endpoint.id === criteria.endpoint)?.label
     chips.push({ key: 'endpoint', label: label ? t('chips.account', { name: label }) : t('chips.accountUnknown') })
   }
+  if (criteria.contact) {
+    chips.push({ key: 'contact', label: sources.contactLabel
+      ? t('chips.contact', { name: sources.contactLabel }) : t('chips.contactUnknown') })
+  }
   if (criteria.search) chips.push({ key: 'search', label: t('chips.search', { query: criteria.search }) })
-  if (chips.length === 0) return null
   return (
-    <ul aria-label={t('chips.label')} className="flex shrink-0 flex-wrap gap-1.5 border-b border-[color:var(--sep)] px-3 py-2">
-      {chips.map((chip) => (
-        <li key={chip.key}>
-          <Pill className="inline-flex max-w-full items-center gap-1" tone="outline" uppercase={false}>
-            <span className="truncate">{chip.label}</span>
-            <button
-              aria-label={t('chips.remove', { label: chip.label })}
-              className="-mr-1 flex h-4 w-4 items-center justify-center rounded-full hover:bg-[color:var(--overlay)]"
-              onClick={() => onRemove(chip.key)}
-              type="button"
-            >
-              <X aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
-            </button>
-          </Pill>
-        </li>
-      ))}
-    </ul>
+    <FilterChipList
+      chips={chips}
+      className="shrink-0 border-b border-[color:var(--sep)] px-3 py-2"
+      onRemove={onRemove}
+    />
   )
 }

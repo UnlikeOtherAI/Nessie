@@ -16,7 +16,6 @@ import {
   storedColumnWidth,
   THREE_COLUMN_MIN,
 } from '../components/features/comms/inbox-columns'
-import { useCommsConversation } from '../facades/comms/hooks'
 import { getStoredJson, setStoredJson } from '../lib/storage'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
@@ -42,7 +41,6 @@ export const CommsPage = () => {
   const [contextWidth, setContextWidth] = useState(() =>
     storedColumnWidth(getStoredJson(CUSTOMER_CONTEXT_WIDTH_KEY), CUSTOMER_CONTEXT_WIDTH.fallback))
   const customerContextOpen = Boolean(id && pathname.endsWith('/client'))
-  const contextDetail = useCommsConversation(customerContextOpen ? id : undefined)
   const adjacentReader = layout === 'split' && columnFit.fits === true
   const inlineCustomerContext = adjacentReader && (columnFit.width ?? 0) >= THREE_COLUMN_MIN
   const widths = inboxColumnWidths({
@@ -61,10 +59,7 @@ export const CommsPage = () => {
           title={t('reader.customerDetails')}
         />
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <CustomerContextPanel
-            canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
-            conversationId={id}
-          />
+          <CustomerContextPanel conversationId={id} />
         </div>
       </div>
     )
@@ -107,10 +102,7 @@ export const CommsPage = () => {
               >
                 {t('reader.closeCustomerDetails')}
               </Link>
-              <CustomerContextPanel
-                canLink={contextDetail.data?.conversation.permissions.canAssign ?? false}
-                conversationId={id}
-              />
+              <CustomerContextPanel conversationId={id} />
             </div>
             {widths.context === null ? null : (
               <ColumnEdgeResizer
