@@ -11,6 +11,7 @@ import { resolveOperatorAwareMember } from './project-operator.js'
 import { PROJECT_OPERATOR_TOOL_RUNNERS } from './project-operator-tools.js'
 import { runProjectCreateTool, runProjectListTool, runTeamCreateTool } from './team-structure.js'
 import { recordProjectRead } from './ticket-context.js'
+import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import {
   formatAgentMarkdownLink,
   formatBoardStructureLines,
@@ -146,7 +147,10 @@ export const runProjectStructureReadTool = async (
     throw new Error('Project not found, or you are not in it. Resolve it with project_list.')
   }
   const agent = await readAgent(context, member, args.agentId)
-  const boards = await listBoards(context.prisma, { id: project.id, organizationId: member.organizationId })
+  const boards = await withBoardTypes(
+    context.prisma,
+    await listBoards(context.prisma, { id: project.id, organizationId: member.organizationId }),
+  )
   recordProjectRead(context, member, project.id)
   const boardLines = boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id }))
   const channels = await channelLines(context, member, project.id, agent)
