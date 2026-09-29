@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -74,6 +73,7 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
   }
 
   const shape = listShape(state.items, { level, sectioned })
+  const more = state.more
   return (
     <div
       className="sidebar-menu-list"
@@ -83,29 +83,38 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
       id={id}
     >
       {state.items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
-      {state.more ? (
+      {more ? (
         <div
           className="sidebar-menu-row"
+          data-disabled={more.busy ? 'true' : undefined}
           data-lead-in-slot={shape.leading ? 'true' : undefined}
           data-menu-depth={level}
           data-menu-item="row"
-          data-menu-label={state.more.label}
+          data-menu-label={more.label}
           data-tone="quiet"
         >
           {shape.slot && !shape.leading
             ? <span aria-hidden="true" className="sidebar-menu-disclosure-space" />
             : null}
-          <Link
+          {/* aria-disabled and not disabled: a button that disables itself
+              under the reader's finger drops focus, and a keyboard reader
+              pressing Load more again would find it gone. */}
+          <button
+            aria-disabled={more.busy || undefined}
+            aria-label={more.ariaLabel}
             className="sidebar-menu-press"
             data-menu-part="link"
-            data-testid={state.more.testId}
-            to={state.more.to}
+            data-testid={more.testId}
+            onClick={() => {
+              if (!more.busy) more.onPress()
+            }}
+            type="button"
           >
             {shape.leading ? <span className="sidebar-menu-lead" /> : null}
             <span className="sidebar-menu-label" data-menu-part="label">
-              <span className="truncate">{state.more.label}</span>
+              <span className="truncate">{more.label}</span>
             </span>
-          </Link>
+          </button>
         </div>
       ) : null}
     </div>

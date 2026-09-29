@@ -114,6 +114,16 @@
     "default": "Par défaut",
     "editOrganisationTheme": "Modifier le thème de votre organisation →",
     "setupOrganisationTheme": "Créer un thème aux couleurs de votre organisation →",
+    "navigationStyle": {
+      "title": "Style de navigation",
+      "description": "Définit où s’affichent les conversations avec un agent et vos documents. Votre choix est enregistré dans votre compte.",
+      "classic": "Classique",
+      "tree": "Arborescence",
+      "classicHint": "Les conversations avec un agent s’affichent dans une colonne à côté du chat, et les documents s’ouvrent en colonnes ou en liste.",
+      "treeHint": "Les conversations s’affichent sous chaque agent dans le menu de gauche, et les documents s’ouvrent sous forme d’arborescence. Le chat n’a pas de colonne de conversations.",
+      "saved": "Enregistré.",
+      "saveFailed": "Impossible d’enregistrer ce choix. Réessayez."
+    },
     "theme": {
       "title": "Thème",
       "description": "Choisissez la palette de couleurs de l’administration pour votre compte.",

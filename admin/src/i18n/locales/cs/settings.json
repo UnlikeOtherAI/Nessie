@@ -114,6 +114,16 @@
     "default": "Výchozí",
     "editOrganisationTheme": "Upravit motiv organizace →",
     "setupOrganisationTheme": "Nastavit barvy motivu organizace →",
+    "navigationStyle": {
+      "title": "Styl navigace",
+      "description": "Kde se zobrazují konverzace s agentem a vaše dokumenty. Volba se uloží do vašeho účtu.",
+      "classic": "Klasický",
+      "tree": "Strom",
+      "classicHint": "Konverzace s agentem se zobrazují ve sloupci vedle chatu a dokumenty se otevírají ve sloupcích nebo v seznamu.",
+      "treeHint": "Konverzace se zobrazují pod jednotlivými agenty v nabídce vlevo a dokumenty se otevírají jako strom. Chat nemá sloupec s konverzacemi.",
+      "saved": "Uloženo.",
+      "saveFailed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu."
+    },
     "theme": {
       "title": "Motiv",
       "description": "Vyberte barevnou paletu administrace pro svůj účet.",

@@ -192,7 +192,7 @@ for (const [event, tab] of [['teams', 'teams'], ['settings', 'settings'], ['reac
 listen('tray://pair', () => attempt(openPairDialog))
 window.addEventListener('DOMContentLoaded', () => {
   attempt(async () => {
-    for (const load of [refresh, restorePairing, loadAutostart]) {
+    for (const load of [refresh, restorePairing, loadAutostart, loadAutoRestart]) {
       try { await load() } catch (error) { reportError(error) }
     }
   })

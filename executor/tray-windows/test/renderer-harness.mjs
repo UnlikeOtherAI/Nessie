@@ -25,6 +25,7 @@ try {
       window.folders = {}
       window.existingSessions = {}
       window.enabled = false
+      window.autoRestart = true
       window.chosen = ['/Users/person/Notes']
       const invoke = async (command, args = {}) => {
         window.calls.push({ command, args })
@@ -91,6 +92,8 @@ try {
         }
         if (command === 'executor_autostart') return { enabled: window.enabled }
         if (command === 'executor_set_autostart') window.enabled = args.enabled
+        if (command === 'executor_auto_restart') return { enabled: window.autoRestart }
+        if (command === 'executor_set_auto_restart') window.autoRestart = args.enabled
         return null
       }
       if (host === 'windows') window.__TAURI__ = { core: { invoke }, event: { listen: async () => undefined } }
@@ -266,7 +269,19 @@ try {
     await page.getByRole('tab', { name: 'Settings' }).click()
     await page.locator('#autostart').check()
     await page.waitForFunction(() => window.enabled)
+    // Restarting a stopped connection sits below the login switch, on until turned off.
+    const settings = await page.locator('#tab-settings input[type=checkbox]').evaluateAll((inputs) => inputs.map((input) => input.id))
+    assert.deepEqual(settings, ['autostart', 'auto-restart'])
+    assert.equal(await page.getByLabel('Restart a connection if it stops').isChecked(), true)
     await page.screenshot({ path: join(output, `${host}-settings.png`), fullPage: true })
+    await page.getByLabel('Restart a connection if it stops').uncheck()
+    await page.waitForFunction(() => window.autoRestart === false)
+    await page.waitForFunction(() => window.calls.at(-1)?.command === 'executor_notify')
+    assert.deepEqual((await lastCall(page, 'executor_notify')).args,
+      { title: 'Settings saved', body: 'Stopped connections stay stopped until you start them' })
+    assert.equal(await page.getByLabel('Restart a connection if it stops').isChecked(), false)
+    await page.getByLabel('Restart a connection if it stops').check()
+    await page.waitForFunction(() => window.autoRestart === true)
 
     // One switch turns every team off; removing a team signs it off.
     await page.locator('#running-switch').click()

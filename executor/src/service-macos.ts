@@ -6,9 +6,11 @@ import {
   type ExecutorServiceEnvironment,
 } from './service-environment.js'
 import { macServiceRuntimePaths, verifyMacServiceInstallation } from './service-macos-installation.js'
+import { serviceAutoRestartEnabled } from './service-restart.js'
 
 type MacServiceEnvironment = ExecutorServiceEnvironment & { launcher: string; searchPath: string; uid: number }
-type ServiceOptions = { executorId: string; stateDir?: string }
+/** `keepAlive` is the team's restart setting (`service-restart.ts`); absent means on. */
+type ServiceOptions = { executorId: string; keepAlive?: boolean; stateDir?: string }
 
 export const createMacServiceEnvironment = (): MacServiceEnvironment => {
   const environment = createExecutorServiceEnvironment()
@@ -41,7 +43,7 @@ export const macServicePlan = (options: ServiceOptions, environment: MacServiceE
 <plist version="1.0"><dict>
 <key>Label</key><string>${label}</string>
 <key>ProgramArguments</key><array>${strings}</array>
-<key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+<key>RunAtLoad</key><true/><key>KeepAlive</key><${options.keepAlive === false ? 'false' : 'true'}/>
 <key>ThrottleInterval</key><integer>5</integer>
 <key>EnvironmentVariables</key><dict>
 <key>NESSIE_EXECUTOR_SUPERVISOR</key><string>service</string>
@@ -74,9 +76,10 @@ export const enableMacExecutorService = async (
   options: ServiceOptions,
   environment: MacServiceEnvironment = createMacServiceEnvironment(),
 ): Promise<void> => {
-  const plan = macServicePlan(options, environment)
-  await environment.loadPairedState(plan.stateDir)
+  const { stateDir } = macServicePlan(options, environment)
+  await environment.loadPairedState(stateDir)
   await environment.verifyPackagedRuntime()
+  const plan = macServicePlan({ ...options, keepAlive: await serviceAutoRestartEnabled(stateDir) }, environment)
   await checkPlist(plan.path, environment.uid)
   await mkdir(dirname(plan.path), { recursive: true, mode: 0o700 })
   await mkdir(dirname(plan.log), { recursive: true, mode: 0o700 })
@@ -125,7 +128,8 @@ export const runMacServiceCli = async (args: string[]): Promise<boolean> => {
     for (const executorId of id ? [id] : paired) {
       const label = `works.nessie.executor.${executorId}`
       const status = await environment.run('/bin/launchctl', ['print', `gui/${environment.uid}/${label}`])
-      environment.write(`executor ${executorId}: ${status.code === 0 ? 'loaded' : 'stopped'}`)
+      const restart = await serviceAutoRestartEnabled(join(root, executorId)) ? 'on' : 'off'
+      environment.write(`executor ${executorId}: ${status.code === 0 ? 'loaded' : 'stopped'} autorestart=${restart}`)
     }
   } else {
     if (!id) throw new Error('Choose an executor id from nessie-executor teams.')

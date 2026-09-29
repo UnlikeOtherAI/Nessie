@@ -31,7 +31,7 @@ export const ids = {
   general: uuid(20), designReview: uuid(21), leadership: uuid(22), findings: uuid(23),
   announcements: uuid(24), exec: uuid(25), watercooler: uuid(26),
   paDm: uuid(30), ctoDm: uuid(31), designerDm: uuid(32), jakubDm: uuid(33), selfDm: uuid(34),
-  groupDm: uuid(35),
+  groupDm: uuid(35), agentGroupDm: uuid(36),
   pa: uuid(40), cto: uuid(41), designer: uuid(42),
   deliveryBoard: uuid(50), sprintBoard: uuid(51), websiteBoard: uuid(52), researchBoard: uuid(53),
   myDocuments: uuid(60), deliveryDocuments: uuid(61), researchDocuments: uuid(62),
@@ -113,12 +113,22 @@ const personalAssistant = agent(ids.pa, 'Personal Assistant', 'Your assistant', 
   agentKind: 'personal_assistant',
 })
 
+// The Channels menu's Tree window ("what was said in the last two days, three
+// rows at least, fifteen at most") is measured from the real clock, so the
+// fixture's conversations are dated from it too: the first six are from the last
+// hours and the rest from weeks ago. That is what makes the menu open with six
+// rows and offer Load more, rather than every conversation being recent.
+const RECENT_CONVERSATIONS = 6
+const conversationActivity = (index) => new Date(index < RECENT_CONVERSATIONS
+  ? Date.parse(recently) - index * 60_000
+  : Date.now() - (10 + index) * 86_400_000).toISOString()
+
 const conversation = (agentId, channelId, label, index, extra = {}) => ({
   id: conversationId(agentId, index), agentId, title: `Conversation ${index + 1}`,
   titleIsDefault: false, isGeneral: false,
   channel: { id: channelId, label, type: 'dm', systemChannelType: null, projectName: null },
   startedByUserId: ids.user,
-  lastActivityAt: new Date(Date.parse(recently) - index * 60_000).toISOString(),
+  lastActivityAt: conversationActivity(index),
   lastMessagePreview: `Preview ${index + 1}`, unreadCount: 0, activeRun: null, lastRunOutcome: null,
   ticket: null, document: null, createdAt: at, ...extra,
 })
@@ -126,6 +136,10 @@ const conversation = (agentId, channelId, label, index, extra = {}) => ({
 const CTO_TITLES = [
   'March invoice review', 'Release checklist for the mobile app', 'Hiring plan',
   'Database migration', 'Incident follow-up', 'Roadmap', 'Vendor shortlist',
+  'Security audit follow-up', 'Team offsite plan', 'Cloud cost review', 'Onboarding checklist',
+  'Vendor contract renewal', 'API rate limits', 'Postmortem draft', 'Quarterly goals',
+  'Support backlog triage', 'Accessibility review', 'Mobile release notes', 'Data retention policy',
+  'Interview scorecard',
 ]
 const conversations = {
   [ids.cto]: CTO_TITLES.map((title, index) =>
@@ -274,20 +288,55 @@ const commsTeam = (id, name) => ({
 
 const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevCursor: null } })
 
-export const createSidebarMenuFixtures = () => {
+/**
+ * `navigationStyle`: where the reader wants an agent's conversations — `tree`
+ * lists them under its row in the menu, `classic` in the DM's own column, and
+ * `null` is a reader who has never chosen. The reader's preferences answer
+ * `/api/auth/me` and change when `PATCH /api/auth/me/preferences` says so, as
+ * the account's would. `groupDmWithAgent` adds a group DM of people and the
+ * Designer alone, holding three conversations: the one DM the menu has no
+ * agent row for, so no tree.
+ */
+export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigationStyle = 'tree' } = {}) => {
   const calls = []
+  const conversationQueries = []
+  const patches = []
+  let failNextPatch = false
+  let patchDelayMs = 0
+  let delayedAnswerLanded = null
   const unanswered = new Set()
+  const preferences = {
+    ...me.user.preferences,
+    ...(navigationStyle ? { navigationStyle } : {}),
+  }
+  const currentMe = () => ({ ...me, user: { ...me.user, preferences: { ...preferences } } })
+  const groupTitles = ['Pricing question', 'Launch notes', 'Copy review']
+  const channelList = groupDmWithAgent
+    ? [...channels, dm(ids.agentGroupDm, 36, 'Jakub Rafaj and Designer', { isGroupDm: true })]
+    : channels
+  const agentList = groupDmWithAgent
+    ? agents.map((held) => (held.id === ids.designer
+      ? { ...held, channelIds: [...held.channelIds, ids.agentGroupDm] }
+      : held))
+    : agents
+  const conversationList = groupDmWithAgent
+    ? {
+      ...conversations,
+      [ids.designer]: groupTitles.map((title, index) =>
+        conversation(ids.designer, ids.agentGroupDm, 'Jakub Rafaj and Designer', index, { title })),
+    }
+    : conversations
 
   const answer = (path, url) => {
-    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return me
+    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return currentMe()
     if (path === '/api/auth/providers' || path === '/api/presence') return []
     if (path === '/api/auth/accounts') return { accounts: [] }
     if (path === '/api/organizations/current') return null
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channels
+    if (path === '/api/channels') return channelList
     if (path === '/api/users') return users
-    if (path === '/api/agents' || path === '/api/agents/all') return agents
+    if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
     }
@@ -385,6 +434,30 @@ export const createSidebarMenuFixtures = () => {
     const url = new URL(request.url())
     const path = url.pathname
     calls.push(`${request.method()} ${path}`)
+    if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
+      const body = request.postDataJSON() ?? {}
+      patches.push(body)
+      if (failNextPatch) {
+        failNextPatch = false
+        return route.fulfill({
+          json: { error: { code: 'INTERNAL_ERROR', message: 'The account could not be saved' } },
+          status: 500,
+        })
+      }
+      Object.assign(preferences, body)
+      // The answer is the account as this write left it, however late it lands.
+      const answered = currentMe()
+      const landed = delayedAnswerLanded
+      if (patchDelayMs > 0) {
+        const wait = patchDelayMs
+        patchDelayMs = 0
+        delayedAnswerLanded = null
+        await new Promise((done) => { setTimeout(done, wait) })
+      }
+      await route.fulfill({ json: { data: answered } })
+      landed?.()
+      return undefined
+    }
     if (path.endsWith('/stream')) {
       return route.fulfill({ body: '', contentType: 'text/event-stream' })
     }
@@ -392,15 +465,16 @@ export const createSidebarMenuFixtures = () => {
 
     const listed = /^\/api\/agents\/([^/]+)\/conversations$/u.exec(path)
     if (listed) {
+      conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
-      const rows = (conversations[listed[1]] ?? [])
+      // The cursor is where the next page starts, so Load more reaches every row.
+      const offset = Number(url.searchParams.get('cursor') ?? 0)
+      const rows = (conversationList[listed[1]] ?? [])
         .filter((row) => row.channel.id === url.searchParams.get('channelId'))
+      const more = rows.length > offset + limit
       return route.fulfill({ json: {
-        data: rows.slice(0, limit),
-        meta: {
-          hasMore: rows.length > limit, nextCursor: rows.length > limit ? 'next' : null,
-          prevCursor: null,
-        },
+        data: rows.slice(offset, offset + limit),
+        meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
       } })
     }
     if (path.endsWith('/messages')) return route.fulfill({ json: paged([]) })
@@ -422,5 +496,22 @@ export const createSidebarMenuFixtures = () => {
     return route.fulfill({ json: { data: [] } })
   }
 
-  return { calls, respond, unanswered: () => [...unanswered].sort() }
+  return {
+    calls,
+    conversationQueries,
+    /**
+     * The next preferences write answers after this long: the first of two in
+     * flight. Resolves once that late answer has been sent.
+     */
+    delayNextPatch: (ms) => {
+      patchDelayMs = ms
+      return new Promise((done) => { delayedAnswerLanded = done })
+    },
+    /** The next preferences write is refused. */
+    failNextPatch: () => { failNextPatch = true },
+    patches,
+    preferences: () => ({ ...preferences }),
+    respond,
+    unanswered: () => [...unanswered].sort(),
+  }
 }

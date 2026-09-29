@@ -25,7 +25,7 @@ import {
 } from '../services/channels.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { ChannelDecisionPolicyError, ChannelTeamAccessError } from '@nessie/team-admin'
-import { resolveSystemAgentConversation } from '../services/system-agent-conversations.js'
+import { resolveHomeAgentConversation } from '../services/private-agent-conversations.js'
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
 import { registerChannelMemberRoutes } from './channel-members.js'
 import { registerGlobalAgentRoutes } from './global-agents.js'
@@ -417,15 +417,17 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    // Addressing a DM-homed system agent — the Personal Assistant, a global
-    // agent such as the Agent Designer — opens this person's own home DM with
-    // it rather than binding it into a new conversation, which the binding
-    // chokepoint refuses by design. Member-level for that reason: it is not
-    // placement, it is the conversation they already have.
+    // Addressing an agent that already has a home DM with this person — the
+    // Personal Assistant, a global agent such as the Agent Designer, or their
+    // own private agent — opens that home rather than binding the agent into a
+    // new conversation, which the binding chokepoint (and, for a private
+    // agent, the database) refuses by design. Member-level for that reason: it
+    // is not placement, it is the conversation they already have.
     const outcome = agentIds.length > 0 && actorContext.actor.actorType === 'user'
-      ? await resolveSystemAgentConversation(prisma, {
+      ? await resolveHomeAgentConversation(prisma, {
         agentIds,
         organizationId: actorContext.tenant.organizationId,
+        teamId,
         userId: actorContext.actor.actorId,
         userIds,
       })

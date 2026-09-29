@@ -10,6 +10,12 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
 let api
 let admin
 let browser
+// The view strip saves the account's navigation style, and this suite signs in
+// as the database's own dev-login user, so the views it picks below would
+// preset the Documents view of every suite that runs after it. It puts the
+// style back as it found it. The API cannot unset a preference, so an account
+// that had never chosen is left on Classic, which is what it resolves to.
+let restoreNavigationStyle = null
 try {
   api = await startApi({ reuseExisting: false })
   let seed
@@ -19,6 +25,12 @@ try {
     console.error(api.output().slice(-4000).replaceAll(/token=[^\s"']+/gu, 'token=[redacted]'))
     throw error
   }
+  const startingStyle = (await call('/api/auth/me', { token: seed.token })).user.preferences?.navigationStyle
+  restoreNavigationStyle = () => call('/api/auth/me/preferences', {
+    body: { navigationStyle: startingStyle ?? 'classic' },
+    method: 'PATCH',
+    token: seed.token,
+  })
   const initialRoot = await call('/api/knowledge-base/root', { token: seed.token })
   if (initialRoot.agentHomes.length === 0) await seedKnowledgeAgent(seed)
   admin = await startAdmin({ reuseExisting: false })
@@ -364,6 +376,9 @@ try {
   console.log(`Knowledge document UX passed at ${API_URL} and ${ADMIN_URL}`)
 } finally {
   await browser?.close()
+  await restoreNavigationStyle?.().catch((error) => {
+    console.error(`could not put the navigation style back: ${error.message}`)
+  })
   await stopProcess(admin)
   await stopProcess(api)
 }
