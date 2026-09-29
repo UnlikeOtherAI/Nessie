@@ -11,7 +11,8 @@
     "accounts": "Konten",
     "contactsAll": "Alle",
     "mergeSuggestions": "Zusammenführungsvorschläge",
-    "lifecycle": "Lebenszyklus"
+    "lifecycle": "Lebenszyklus",
+    "crmRecords": "CRM-Einträge"
   },
   "accounts": {
     "title": "Kanäle",
