@@ -818,5 +818,21 @@
         "description": "Cercare nell’elenco del team e modificare le preferenze."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Record dei clienti in DeepCRM, per conto della persona per cui agisce questo agente. Attiva un intero gruppo o un singolo strumento; ogni strumento è quello di DeepCRM.",
+    "enableGroup": "Attiva tutti gli strumenti del gruppo {{group}}",
+    "disableGroup": "Disattiva tutti gli strumenti del gruppo {{group}}",
+    "groupState": "{{enabled}} strumenti su {{total}} attivi nel gruppo {{group}}",
+    "groupOwnerOnly_one": "Solo un proprietario può attivare lo strumento che richiede l’autorizzazione di un proprietario.",
+    "groupOwnerOnly_other": "Solo un proprietario può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario.",
+    "explicitCaption": "Disattivato finché un proprietario non lo autorizza.",
+    "staleGrant": "DeepCRM ha modificato questo strumento; autorizzalo di nuovo.",
+    "personalAssistantTools": "Ha anche ogni strumento DeepCRM di ogni team il cui CRM è DeepCRM.",
+    "saveFailed_one": "Impossibile salvare {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche.",
+    "saveFailed_other": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche.",
+    "removedTools": "DeepCRM ha rimosso {{tools}}; il resto è stato salvato.",
+    "groupOwnerOnly": "Solo un proprietario può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario.",
+    "saveFailed": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche."
   }
 }

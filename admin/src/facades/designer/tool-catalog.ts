@@ -1,11 +1,15 @@
 import { useMemo } from 'react'
 import {
+  DEEP_CRM_PRODUCT_SLUG,
   TOOL_CATEGORIES,
   findToolCategory,
   isSharedAgentToolEligible,
   mcpToolPolicyDefault,
+  type DeepCrmAgentToolsResponse,
+  type DeepCrmToolAccess,
 } from '@nessie/schemas'
 import type { ToolDescriptor } from '../../lib/api-client'
+import { useDeepCrmAgentTools } from '../integrations/deep-crm-hooks'
 import { useMcpToolRegistry, type McpToolRegistryRecord } from '../tool-grants/hooks'
 import { useTools } from '../tools/hooks'
 
@@ -51,12 +55,43 @@ export type DesignerToolOption = {
   protectedExplicit?: boolean
   /** Registry row required by that protected writer. */
   registryEntryId?: string
+  /**
+   * What the model calls, shown in `<code>` beside the label — a builtin's key,
+   * a DeepCRM tool's projected name (`mcp_crm_record_get`), which is what a
+   * person reads in a run's tool log.
+   */
+  code?: string
+  /** The viewer may see this row but not switch it (an explicit DeepCRM tool for a non-owner). */
+  locked?: boolean
+  /** A DeepCRM row: the server's verdict for this agent, and where it comes from. */
+  deepCrm?: DeepCrmToolFacts
+}
+
+export type DeepCrmToolFacts = {
+  access: DeepCrmToolAccess
+  /** The worker's own verdict for this agent, as the agent-tools read sent it. */
+  enabled: boolean
+  /** An explicit grant exists but DeepCRM changed the tool since; drawn off until granted again. */
+  stale: boolean
+  instanceId: string
+  teamId: string
 }
 
 export type DesignerToolGroup = {
   /** One line on what belongs here, so a closed section still explains itself. */
   description?: string
+  /** An `agents` catalogue key for the description, for a section no category names. */
+  descriptionKey?: string
+  /** A stable DOM id: the section's panel, and the anchor a link can open it by. */
+  id?: string
   name: string
+  /**
+   * Level-2 groups drawn inside this section, each with its own header, count
+   * and switch; `tools` still lists every row, for the section's count.
+   */
+  subgroups?: DesignerToolGroup[]
+  /** The group's header carries a switch that moves every row the viewer may move. */
+  switchable?: boolean
   translationKey?: string
   tools: DesignerToolOption[]
 }
@@ -143,11 +178,16 @@ export const isDesignerCatalogBuiltin = (
 ): boolean => isAgentToolAccessBuiltin(tool)
   && (!tool.requiresExplicitGrant || (includeProtectedExplicit && registryEntryId !== undefined))
 
-/** The same scope-aware projection used by the hook and its access tests. */
+/**
+ * The same scope-aware projection used by the hook and its access tests.
+ * DeepCRM rows are not Connected apps: they are drawn as their own section per
+ * team, from the member-safe agent-tools read (`deepCrmToolSections`).
+ */
 export const designerConnectorOptions = (
   tools: readonly McpToolRegistryRecord[],
 ): DesignerToolOption[] => tools.filter((tool) => !tool.builtin && tool.enabled
   && tool.status === 'active'
+  && tool.managedProductSlug !== DEEP_CRM_PRODUCT_SLUG
   && !mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant },
     tool.scopeKey).allowMode).map((tool) => ({
   key: tool.id,
@@ -316,3 +356,119 @@ export const completeToolSelection = (
   for (const key of optionKeys) next[key] = selected.has(key)
   return next
 }
+
+// ─── DeepCRM ────────────────────────────────────────────────────────────────
+
+/** The product's name: a section title, never translated. */
+const DEEP_CRM_NAME = 'DeepCRM'
+
+/**
+ * The DeepCRM tools an agent may hold, as picker sections: one per team whose
+ * CRM is DeepCRM, each holding DeepCRM's own groups in DeepCRM's order, and the
+ * tools of each group in the order DeepCRM lists them. Nothing here names a
+ * group or a tool — both come from DeepCRM's `_meta` on the wire
+ * (docs/standards/tool-categories.md: a tool declares where it belongs).
+ *
+ * A row's default is the server's verdict for this agent, so the page and the
+ * worker never disagree — a stale explicit grant reads off although the
+ * agent's policy still names it. An explicit row is locked for a viewer who is
+ * not an organisation owner: members switch standard rows only.
+ */
+export const deepCrmToolSections = (
+  response: DeepCrmAgentToolsResponse | undefined,
+): { groups: DesignerToolGroup[]; options: DesignerToolOption[] } => {
+  if (!response || response.teams.length === 0) return { groups: [], options: [] }
+  const options: DesignerToolOption[] = []
+  const groups = response.teams.map((team): DesignerToolGroup => {
+    const title = response.teams.length === 1 ? DEEP_CRM_NAME : `${DEEP_CRM_NAME} · ${team.teamName}`
+    const sectionId = `deep-crm-${team.teamId}`
+    const subgroups = [...team.groups]
+      .sort((a, b) => a.order - b.order)
+      .map((group): DesignerToolGroup => ({
+        id: `${sectionId}-${group.id}`,
+        name: group.label,
+        switchable: true,
+        tools: group.tools.map((tool) => ({
+          allowMode: tool.access === 'explicit',
+          code: tool.exposedName,
+          deepCrm: {
+            access: tool.access,
+            enabled: tool.enabled,
+            instanceId: team.instanceId,
+            stale: tool.stale,
+            teamId: team.teamId,
+          },
+          defaultEnabled: tool.enabled,
+          description: tool.description,
+          group: title,
+          key: tool.registryEntryId,
+          kind: 'mcp' as const,
+          label: tool.name,
+          locked: tool.access === 'explicit' && !response.viewerCanGrant,
+          registryEntryId: tool.registryEntryId,
+        })),
+      }))
+    const tools = subgroups.flatMap((group) => group.tools)
+    options.push(...tools)
+    return {
+      descriptionKey: 'deepCrm.sectionDescription',
+      id: sectionId,
+      name: title,
+      subgroups,
+      tools,
+    }
+  })
+  return { groups, options }
+}
+
+/**
+ * Where the DeepCRM sections go: after the last builtin category and before
+ * Connected apps (or Other), so a person reads the builtins, then DeepCRM, then
+ * every other app.
+ */
+export const withDeepCrmSections = (
+  groups: readonly DesignerToolGroup[],
+  sections: readonly DesignerToolGroup[],
+): DesignerToolGroup[] => {
+  if (sections.length === 0) return [...groups]
+  const at = groups.findIndex((group) =>
+    group.name === CONNECTOR_GROUP || group.name === UNCATEGORISED_GROUP)
+  return at < 0
+    ? [...groups, ...sections]
+    : [...groups.slice(0, at), ...sections, ...groups.slice(at)]
+}
+
+/**
+ * The state a picker draws DeepCRM rows in: this session's edits over the
+ * server's verdicts. The agent's policy is never read for these rows — a stale
+ * grant is still `true` there, and it is off.
+ */
+export const deepCrmToolState = (
+  options: readonly DesignerToolOption[],
+  edits: Record<string, boolean> = {},
+): Record<string, boolean> =>
+  Object.fromEntries(options.map((option) => [option.key, edits[option.key] ?? option.defaultEnabled]))
+
+/** The agent's DeepCRM sections from the member-safe agent-tools read, and its query state. */
+export const useDeepCrmToolSections = (agentId: string | null, enabled = true) => {
+  const query = useDeepCrmAgentTools(agentId, enabled)
+  const sections = useMemo(() => deepCrmToolSections(query.data), [query.data])
+  return {
+    ...sections,
+    isError: query.isError,
+    isLoading: query.isLoading,
+    refetch: () => void query.refetch(),
+    response: query.data ?? null,
+  }
+}
+
+/** Two reads the picker waits on as one: its `query` prop. */
+export const combineToolCatalogQueries = (
+  ...queries: readonly DesignerToolCatalogQuery[]
+): DesignerToolCatalogQuery => ({
+  isError: queries.some((query) => query.isError),
+  isLoading: queries.some((query) => query.isLoading),
+  refetch: () => {
+    for (const query of queries) query.refetch()
+  },
+})
