@@ -13,7 +13,8 @@ import test from 'node:test'
  *  - the check runs at `onRequest`, so a rejected request is never body-parsed.
  *
  * The store is faked, the limiter under test is the real `RateLimiter`, and
- * the hook under test is the real `registerGlobalAuthHook`.
+ * the hook under test is the real `registerGlobalAuthHook`. The fake is also
+ * the database's clock, and that clock stands still — see `STORE_NOW_MS`.
  */
 
 // The counter statement itself is NOT stubbed: `rate-limit-window.ts` in
@@ -77,9 +78,22 @@ export async function resolve(specifier, context, nextResolve) {
 `
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
+/**
+ * What the fake store's `NOW()` answers: 1 ms before a 60 s window rolls,
+ * frozen for the life of every test. The fake used to read the wall clock,
+ * and on 2026-09-29 at 08:35:00.000Z (CI run 36543161177, "Test api 1/3") a
+ * test's third request opened a fresh window and was allowed — 200 where 429
+ * was asserted. A frozen clock puts every request of a test in one window
+ * whatever the wall clock does, and the worst instant it can stand at makes
+ * Retry-After exactly the one second left in that window.
+ */
+const STORE_NOW_MS = Date.UTC(2026, 8, 29, 8, 35) - 1
+
 class FakeRateLimitStore {
   readonly rows = new Map<string, number>()
   readonly buckets: string[] = []
+  /** The database's clock. Frozen: the statement floors the window from it. */
+  readonly nowMs = STORE_NOW_MS
 
   readonly prisma = {
     $queryRaw: async (
@@ -90,7 +104,7 @@ class FakeRateLimitStore {
       // Positional args: clock override (null → the store's own clock, because
       // the statement floors the window from the DATABASE's NOW()), windowMs,
       // id, bucket, keyHash.
-      const nowMs = (values[0] as number | null) ?? Date.now()
+      const nowMs = (values[0] as number | null) ?? this.nowMs
       const windowStartMs = Math.floor(nowMs / Number(values[1])) * Number(values[1])
       const bucket = String(values[3])
       this.buckets.push(bucket)
@@ -176,7 +190,9 @@ test('a public route nobody named a bucket for is still limited, on the floor bu
   const limited = await post(app, '/api/comms/webhooks/unknown-provider')
   assert.equal(limited.statusCode, 429)
   assert.equal(limited.json().error.code, 'RATE_LIMITED')
-  assert.ok(Number(limited.headers['retry-after']) >= 1)
+  // The clock stands 1 ms before the window rolls, so the second left in it
+  // is exactly the Retry-After.
+  assert.equal(limited.headers['retry-after'], '1')
   assert.deepEqual([...new Set(store.buckets)], ['api.public.ip'])
 
   await app.close()
