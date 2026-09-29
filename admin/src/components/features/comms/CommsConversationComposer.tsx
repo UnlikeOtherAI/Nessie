@@ -5,7 +5,7 @@ import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
-import { ComposerShell } from '../../shared/ComposerShell'
+import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
 import { CommsComposerSender } from './CommsComposerSender'
@@ -56,6 +56,7 @@ export const CommsConversationComposer = ({
   const editor = useRef<HTMLTextAreaElement | null>(null)
   const pickerButton = useRef<HTMLButtonElement | null>(null)
   const pickerKeys = useRef<SavedReplyKeyboard | null>(null)
+  const [sendSlot, sendWidth] = useSendSlotWidth()
   const [picker, setPicker] = useState<'slash' | 'button' | null>(null)
   const [slash, setSlash] = useState<{ token: SlashToken; rect: PopoverAnchorRect } | null>(null)
   const [dismissedSlash, setDismissedSlash] = useState<number | null>(null)
@@ -237,7 +238,7 @@ export const CommsConversationComposer = ({
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
       <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim()) || picker !== null}
-        onSubmit={(event) => void submit(event)} tone={activeMode === 'note' ? 'note' : undefined}>
+        onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
           {canNote && canReply ? (
             <div className="shrink-0"><TabBar
@@ -309,7 +310,7 @@ export const CommsConversationComposer = ({
             </>
           ) : <span className="comms-compose-hint">{t('composer.noteHint')}</span>}
         </div>
-        <div className="admin-compose-send-slot">
+        <div className="admin-compose-send-slot" ref={sendSlot}>
           <button className="admin-compose-send comms-compose-send" disabled={sendDisabled} type="submit">
             {activeMode === 'reply' ? t('composer.send') : t('reader.addNote')}
           </button>

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
+import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout } from './inbox-layout.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -533,6 +534,7 @@ const run = async () => {
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
