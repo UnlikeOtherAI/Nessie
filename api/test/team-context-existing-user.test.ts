@@ -185,6 +185,10 @@ const makeFake = (seed: {
       count: async () => (record('board.count'), 0),
       create: async () => (record('board.create'), { id: 'board-1' }),
     },
+    // The new board's ticket types, seeded in the same transaction.
+    taskType: {
+      createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
+    },
     channel: {
       findFirst: async () => (record('channel.findFirst'), state.channels[0] ?? null),
       create: async ({ data }: { data: Row }) => {
@@ -374,6 +378,8 @@ test('a cross-org recovery materializes the TARGET org and claims ITS link', asy
   // and the org's default policies were seeded.
   assert.equal(context.orgRole, 'owner')
   assert.equal(state.calls.includes('policyRule.createMany'), true)
+  // Its project's first board carries its ticket types from the start.
+  assert.equal(state.calls.includes('taskType.createMany'), true)
 })
 
 test('recovery fails closed for a missing principal with zero membership writes', async () => {
