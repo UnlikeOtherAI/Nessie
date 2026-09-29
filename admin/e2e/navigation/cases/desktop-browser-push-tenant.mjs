@@ -132,6 +132,7 @@ export const desktopBrowserPushTenant = {
     // same person. Logout then clears those retained enrollments before a
     // different account is allowed to use the endpoint.
     registrations = [ENDPOINT]
+    await page.setViewportSize({ height: 844, width: 1280 })
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('button', { name: 'Sign out' }).click()
     await page.waitForURL('**/login')

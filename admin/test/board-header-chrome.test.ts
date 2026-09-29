@@ -9,6 +9,7 @@ const source = (path: string): string => readFileSync(
 )
 
 const view = source('pages/project/ProjectView.tsx')
+const sourceMenu = source('pages/project/useProjectBoardSourceMenu.ts')
 const boardTab = source('pages/project/ProjectBoardTab.tsx')
 const chrome = source('pages/project/useBoardChrome.ts')
 const kanban = source('components/features/projects/kanban/KanbanBoard.tsx')
@@ -75,10 +76,12 @@ test('the board tab draws no toolbar of its own any more', () => {
   // first rows of Configure now, so the board itself is all board and the
   // remedy stays one press from it (docs/standards/capability-health-alerts.md).
   assert.doesNotMatch(boardTab, /SourceStatusStrip/)
-  assert.match(view, /useProjectSources\(onBoard \? projectId : undefined, board\?\.id\)/)
-  assert.match(view, /sourceStatusDetail\(source\)/)
+  assert.match(view,
+    /useProjectBoardSourceMenu\(\{ active: onBoard, boardId: board\?\.id, canAdminister, projectId \}\)/)
+  assert.match(sourceMenu, /useProjectSources\(active \? projectId : undefined, boardId\)/)
+  assert.match(sourceMenu, /sourceStatusDetail\(source\)/)
   // A source whose health names a remedy navigates to it rather than syncing.
-  assert.match(view, /\$\{projectSettingsPath\(projectId, 'sources'\)\}&source=\$\{source\.id\}/)
+  assert.match(sourceMenu, /\$\{projectSettingsPath\(projectId, 'sources'\)\}&source=\$\{source\.id\}/)
 })
 
 test('one piece of state behind the header and the board', () => {
