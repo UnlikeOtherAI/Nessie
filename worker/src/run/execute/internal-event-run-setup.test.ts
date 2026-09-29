@@ -73,6 +73,7 @@ const connector = (): McpToolset => ({
   dispatch: async () => ({ inputSummary: '', output: 'deleted', success: true }),
   entries: [{
     registryEntryId: 'registry-1', originalToolName: 'delete_invoice', exposedName: 'ledger_delete_invoice',
+    title: 'Delete invoice',
     description: 'Delete an invoice in the ledger.', inputSchema: { type: 'object', properties: {} },
     instanceId: 'ledger-instance', connectorLabel: 'Ledger', scopeType: 'organization', scopeId: 'org-1',
   }],
