@@ -922,15 +922,22 @@ source privacy, failure behavior and verification.
 
 ## The agent DM's own column (2026-09-27)
 
+**Since 2026-09-29 this is the Classic style.** A reader who prefers Tree gets
+the list under the agent's row in the Channels menu instead, and the page
+draws neither the column nor the section; the sidebar's **Show more** that led
+here is gone, replaced by an in-place **Load more**
+([the navigation style plan](2026-09-29-navigation-style-preference.md)).
+Everything below describes Classic.
+
 An agent DM lists every conversation held in it beside the one on screen, so a
 long history can be searched and paged without leaving the DM. Like the
 sidebar's children it is the DM's own room (`channelId`), never the rooms the
-agent merely works in ([reply-threads.md](../standards/reply-threads.md)), and
-it is where the sidebar's **Show more** leads; the session home points at it
-rather than listing the same rows again. Neither place draws anything until
-the DM holds a conversation (`useAgentDmHasConversations`, reading the column's
-own first page): a DM nobody has talked in shows its home alone, and that home
-asks for the first conversation rather than pointing at an empty list. It is
+agent merely works in ([reply-threads.md](../standards/reply-threads.md)); the
+session home points at it rather than listing the same rows again. Neither
+place draws anything until the DM holds a conversation
+(`useAgentDmHasConversations`, reading the column's own first page): a DM
+nobody has talked in shows its home alone, and that home asks for the first
+conversation rather than pointing at an empty list. It is
 one component, `AgentConversationBrowser`
 (`admin/src/components/features/agents/conversations/`), in two places:
 
@@ -968,7 +975,7 @@ browser case measures every built-in theme and holds the plane 1–10 % off the
 page, toward the text. The list reads
 `agentKeys.roomConversations(agentId, channelId, 30, search)`, a child of the
 agent's list key: every invalidation of the list reaches it, and its page size
-is its own, so paging it never lengthens the sidebar tree's five. While a
+is its own, so paging it never lengthens the sidebar tree's list. While a
 search is answered the same room's rows stay up; another room's never do. The
 read cache keeps an unsearched room list on disk and never a searched one.
 

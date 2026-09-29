@@ -202,7 +202,8 @@ type SidebarMenuRow = {
 
 type SidebarMenuChildren =
   | { status: 'ready'; items: SidebarMenuItem[];
-      more?: { label: string; to: string; testId?: string } }
+      more?: { label: string; onPress: () => void; busy?: boolean;
+               ariaLabel?: string; testId?: string } }
   | { status: 'loading'; label: string }
   | { status: 'error'; message: string; retryLabel: string; onRetry: () => void }
 ```
@@ -210,6 +211,14 @@ type SidebarMenuChildren =
 An empty list is a `ready` list holding one `note`. The same `note` says
 that a list was cut short, or that starting a conversation failed, beside
 rows that still work.
+
+`more` is the rest of a list cut short, one press away. It was a link to the
+page that listed everything; since the Channels menu's conversations became
+Tree's own list (2026-09-29, the
+[navigation style plan](2026-09-29-navigation-style-preference.md)) it is a
+press that loads more of the same list in place — "Load more" — drawn as a
+button in the same row and press classes, with `aria-disabled` while `busy`
+so a keyboard reader keeps focus on it. Nothing links to "the rest" any more.
 
 Identity (`leading`) may be a node because avatars are components with their
 own loading. The component owns the box it sits in, so a label starts at the
@@ -293,8 +302,9 @@ calls `children(state)`. It draws nothing itself.
   exists.
 
 The existing reads stay as they are. An agent's conversations are an
-infinite query, which `useQueries` cannot run; the sidebar reads pages of
-five and the DM's column pages of thirty, under different cache keys.
+infinite query, which `useQueries` cannot run; the sidebar (in Tree) reads
+pages of fifteen and the DM's column (in Classic) pages of thirty, under
+different cache keys.
 
 A value on a row that loads by itself (a Clients team's open count) is
 resolved in the surface's model hook with `useQueries`.
