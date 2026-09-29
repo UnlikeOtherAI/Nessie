@@ -30,7 +30,8 @@ export const deepCrmIntegrationPluginManifest = {
       label: 'DeepCRM',
       protocol: 'http',
       authMethod: 'bearer',
-      transport: { transport: 'http', urlEnv: 'NESSIE_DEEPCRM_MCP_URL' },
+      // A stateless MCP 2026-07-28 server: its connections carry the request metadata.
+      transport: { transport: 'http', urlEnv: 'NESSIE_DEEPCRM_MCP_URL', statelessMcp: true },
       auth: { method: 'bearer' },
     },
     toolBundleRef: null,

@@ -82,8 +82,15 @@ test('DeepCRM is a managed bearer entry, never a per-user OAuth connection, and 
     assert.equal(write.authMethod, 'bearer')
     assert.deepEqual(write.authConfig, { method: 'bearer' })
     assert.equal(write.locked, false)
-    assert.deepEqual(write.defaultTransportConfig, { transport: 'http', url: 'https://api.deepcrm.live/mcp' })
+    // DeepCRM is a stateless 2026-07-28 server: every connection built from
+    // this entry carries the request metadata it requires.
+    assert.deepEqual(write.defaultTransportConfig, {
+      transport: 'http', url: 'https://api.deepcrm.live/mcp', statelessMcp: true,
+    })
   }
+  // No other entry opts in: their connectors get the plain client.
+  const context7 = upserts.find((entry) => entry.create.name === 'context7')
+  assert.deepEqual(context7?.create.defaultTransportConfig, { transport: 'http', url: 'https://mcp.context7.com/mcp' })
   // A fresh database ran the product migration before this entry existed.
   assert.deepEqual(productLinks, [{
     where: { slug: 'deep-crm', mcpCatalogEntryId: null },
@@ -98,7 +105,7 @@ test('a configured DeepCRM endpoint replaces the catalog URL and leaves the team
   await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
   const deepCrm = upserts.find((entry) => entry.where.id === DEEPCRM_CATALOG_ID)
   assert.deepEqual(deepCrm?.update.defaultTransportConfig, {
-    transport: 'http', url: 'https://crm.example.com/mcp',
+    transport: 'http', url: 'https://crm.example.com/mcp', statelessMcp: true,
   })
   assert.deepEqual(instanceWrites, [])
 })

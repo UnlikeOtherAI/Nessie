@@ -19,6 +19,7 @@ import {
   DeepCrmToolGroupSchema,
 } from '../deepcrm.js'
 import { IntegratedProductResponseSchema } from '../integrations.js'
+import { McpTransportConfigSchema } from '../mcp.js'
 import { RunExecuteJobPayloadSchema } from '../jobs.js'
 import { SetAgentToolPolicyEntriesRequestSchema } from '../tools.js'
 
@@ -180,4 +181,15 @@ test('a batch policy write names 1 to 100 distinct rows', () => {
   const duplicate = SetAgentToolPolicyEntriesRequestSchema.safeParse({ entries: [entry(1), entry(1, false)] })
   assert.equal(duplicate.success, false)
   assert.deepEqual(duplicate.error?.issues[0]?.path, ['entries', 1, 'toolRegistryEntryId'])
+})
+
+test('the stateless opt-in is an HTTP transport field, absent unless set', () => {
+  const url = 'https://api.deepcrm.live/mcp'
+  assert.deepEqual(McpTransportConfigSchema.parse({ transport: 'http', url, statelessMcp: true }), {
+    transport: 'http', url, statelessMcp: true,
+  })
+  assert.equal('statelessMcp' in McpTransportConfigSchema.parse({ transport: 'http', url }), false)
+  assert.equal(McpTransportConfigSchema.safeParse({ transport: 'http', url, statelessMcp: 'yes' }).success, false)
+  // The legacy SSE transport never speaks the stateless protocol.
+  assert.equal('statelessMcp' in McpTransportConfigSchema.parse({ transport: 'sse', url, statelessMcp: true }), false)
 })
