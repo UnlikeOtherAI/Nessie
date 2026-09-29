@@ -31,6 +31,7 @@ import {
   ticketEventAuthorFor,
 } from './ticket-comments.js'
 import { runTicketLabelCreateTool, runTicketLabelsReadTool } from './ticket-labels.js'
+import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
 import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
@@ -83,7 +84,11 @@ const throwIfLabelRefused = (outcome: { error?: string }): void => {
 
 // `projectId` is optional wherever a shared agent can be lent the tool: absent
 // means this channel's project (`ticketProjectIdFor`).
-const ListInput = z.object({ projectId: IdSchema.optional(), status: TicketStatusSchema.optional() })
+const ListInput = z.object({
+  projectId: IdSchema.optional(),
+  status: TicketStatusSchema.optional(),
+  present: z.boolean().optional(),
+})
 
 export const runTicketListTool = async (
   context: BuiltinToolRuntimeContext,
@@ -108,7 +113,16 @@ export const runTicketListTool = async (
   const output = visibleTickets.length
     ? `Tickets (${visibleTickets.length})\n${visibleTickets.map(ticketLine).join('\n')}`
     : 'No tickets in this project.'
-  return result('ticket_list', `projectId=${args.projectId}`, output)
+  // Presenting is a second, visible act: the model reads the same list either
+  // way, and a card appears only because it asked for one.
+  const presented = args.present && visibleTickets.length
+    ? await postTicketListCard(context, visibleTickets)
+    : null
+  return result(
+    'ticket_list',
+    `projectId=${args.projectId}${presented ? ' (presented)' : ''}`,
+    presented ? `${output}${presentedTicketListNote(presented.shown)}` : output,
+  )
 }
 
 const ReadInput = z.object({ ticketId: IdSchema })

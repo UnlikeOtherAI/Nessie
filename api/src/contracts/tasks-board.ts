@@ -96,6 +96,17 @@ export const SearchTasksQuerySchema = z.object({
   mode: z.enum(['fulltext', 'semantic']).optional(),
 }).merge(PaginationParamsSchema)
 
+/**
+ * `GET /api/tasks?ids=` — exactly these tickets, comma-separated, as the viewer
+ * may read them. A chat ticket list reads back one page of its pointer this
+ * way; a ticket the viewer may not read is left out, never refused as a whole.
+ */
+export const TASK_IDS_FILTER_MAX = 50
+export const TaskIdsFilterSchema = z
+  .string()
+  .transform((value) => value.split(',').filter((id) => id.length > 0))
+  .pipe(z.string().uuid().array().min(1).max(TASK_IDS_FILTER_MAX))
+
 export const TransitionTaskBodySchema = z.object({
   status: TaskStatusSchema,
 })
