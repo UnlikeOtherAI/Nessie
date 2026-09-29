@@ -110,6 +110,22 @@ test('in a person\'s own assistant DM, another person\'s material still restrict
   ])
 })
 
+test('in a person\'s own assistant DM, their teams\' material keeps the reply open', () => {
+  // A DeepCRM answer stamps the connector's team; the DM sits on the system
+  // Personal Assistant team, so only the owner's own teams make it implied.
+  const sink = createConsumedSourceSink()
+  sink.add({ scopeId: 'crm-team', scopeType: 'team' })
+  const inOwnDm = { ...contextWith(sink, [], 'user-owner'), soleReaderTeamIds: ['crm-team'] } as RunContext
+
+  assert.equal(runReplyIsRestricted(inOwnDm), false)
+  // A team the owner is not in still cuts the stream.
+  sink.add({ scopeId: 'foreign-team', scopeType: 'team' })
+  assert.deepEqual(runReplyBasis(inOwnDm), [{ scopeId: 'foreign-team', scopeType: 'team' }])
+  // Without a sole reader, one person's teams imply nothing.
+  const shared = { ...contextWith(sink), soleReaderTeamIds: ['crm-team', 'foreign-team'] } as RunContext
+  assert.equal(runReplyIsRestricted(shared), true)
+})
+
 test('runReplyIsRestricted remains synchronous for per-delta calls', () => {
   const result = runReplyIsRestricted(contextWith(createConsumedSourceSink()))
 
