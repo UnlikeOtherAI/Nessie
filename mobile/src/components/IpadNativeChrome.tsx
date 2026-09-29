@@ -6,7 +6,7 @@ import { IpadNativeTabBar } from './IpadNativeTabBar'
 import { IpadNativeTeamSwitcher } from './IpadNativeTeamSwitcher'
 import { IpadNativeChromeSurface } from './IpadNativeChromeSurface'
 import { NativeScreenBarRow } from './NativeScreenBarRow'
-import { nativeTabletBarSlotBudget } from '../lib/native-screen-bar'
+import { nativeTabletBarRowWidth, nativeTabletBarSlotBudget } from '../lib/native-screen-bar'
 import {
   getIpadTopChromeLayout, getIpadTeamMenuAnchorLeft, IPAD_NATIVE_CHROME_GAP,
   type IpadNativeChromeTheme, type IpadTopChromeMode,
@@ -39,17 +39,17 @@ export const IpadNativeChrome = ({
 }: Props): React.JSX.Element => {
   const [measuredControls, setMeasuredControls] = useState<Partial<Record<IpadTopChromeMode, number>>>({})
   const layout = getIpadTopChromeLayout({
-    compactControlsWidth: measuredControls.compact ?? 360 + 3 * 44 + IPAD_NATIVE_CHROME_GAP,
-    fullControlsWidth: measuredControls.full ?? 360 + (bar?.items.length ?? 0) * 44 + IPAD_NATIVE_CHROME_GAP,
+    compactControlsWidth: measuredControls.compact ?? 360 + nativeTabletBarRowWidth(bar?.items ?? [], 'compact') + IPAD_NATIVE_CHROME_GAP,
+    fullControlsWidth: measuredControls.full ?? 360 + nativeTabletBarRowWidth(bar?.items ?? [], 'full') + IPAD_NATIVE_CHROME_GAP,
     hasTeam: bar?.leading?.kind === 'team',
-    iconControlsWidth: measuredControls.icons ?? 180 + 3 * 44 + IPAD_NATIVE_CHROME_GAP,
+    iconControlsWidth: measuredControls.icons ?? 190 + nativeTabletBarRowWidth(bar?.items ?? [], 'icons') + IPAD_NATIVE_CHROME_GAP,
     insetLeft, insetRight, leadingReservedWidth, screenWidth: windowWidth, trailingReservedWidth: 0,
   })
   const onControlsLayout = useCallback((event: LayoutChangeEvent): void => {
     const width = Math.round(event.nativeEvent.layout.width)
     setMeasuredControls((current) => current[layout.mode] === width ? current : { ...current, [layout.mode]: width })
   }, [layout.mode])
-  const itemRowWidth = (layout.mode === 'full' ? bar?.items.length ?? 0 : 3) * 44 + 8
+  const itemRowWidth = nativeTabletBarRowWidth(bar?.items ?? [], layout.mode)
   const teamLeft = insetLeft + leadingReservedWidth + IPAD_NATIVE_CHROME_GAP
   return (
     <>
