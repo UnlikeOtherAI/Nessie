@@ -490,7 +490,21 @@ snapshot: bounded capability briefs, paginated guides, and only the exact
 operations the model selected. Builtins, connected apps and local computers
 use the same list/open/load/release gateway. A guide comes from the operation's
 authoritative definition and grants no access; the per-call route and approval
-gates still decide execution. The model chooses structured capability and
+gates still decide execution.
+
+`load` (`packages/runtime/src/tool-catalog.ts`) takes exact `operationIds` — at
+most 20 a call — and needs no `list` or `open` first when the model already
+knows them (a routing block may name them, as DeepCRM's does). With a `groupId`
+and no `operationIds` it loads that whole group, inside `capabilityId` when the
+call names one, provided the group fits the schema budget; a group that does
+not fit is refused exactly like an over-budget selection (`reason:
+'schema_budget'`, the group's operation ids as `choices`), so the model picks
+from them. Named `operationIds` win over a `groupId`. A `load` with neither
+fails with a sentence saying to name `operationIds` or a `groupId`, and an
+unknown group with the same sentence `open` gives. A successful load returns
+the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
+model's arguments — is what records a connected app's source scope for
+disclosure. The model chooses structured capability and
 operation IDs, without code reading the user's wording. A Personal Assistant
 discovers agent creation and redesign as a specialist-assisted capability and
 uses `agent_handoff` to the Agent Designer; the Designer's protected verbs do
