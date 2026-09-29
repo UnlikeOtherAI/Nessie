@@ -1,7 +1,5 @@
-import type { IconDefinition } from '@fortawesome/free-solid-svg-icons'
-import type { LucideIcon } from 'lucide-react'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
 import type { ReactNode } from 'react'
-import type { ScreenBarIconName } from '../../navigation/screen-bar'
 
 type PageHeaderMenuItemBase = {
   checked?: boolean
@@ -16,9 +14,7 @@ type PageHeaderMenuItemBase = {
   // The row stays one press; the detail is read, not pressed.
   detail?: string
   disabled?: boolean
-  icon?: IconDefinition
-  /** Optional outlined web glyph for menus that match the Channels icon style. */
-  outlineIcon?: LucideIcon
+  icon?: ScreenBarIcon
   id: string
   label: string
   title?: string
@@ -57,24 +53,17 @@ export type PageHeaderMenuItem =
   | PageHeaderMenuSeparatorItem
 
 type PageHeaderActionBase = {
-  /**
-   * The glyph the *native* bar should draw for this action, from its closed
-   * set. Separate from `icon`: that one is FontAwesome for the web header,
-   * and the native bar draws Material glyphs from a vocabulary it owns.
-   */
-  barIcon?: ScreenBarIconName
   compact?: boolean
   disabled?: boolean
   /** Keeps a stateful label from changing the action row's measured width. */
   fixedWidth?: string
   form?: string
-  icon?: IconDefinition
-  outlineIcon?: LucideIcon
+  icon?: ScreenBarIcon
   id: string
   label: string
   // Never collapses into More. For a control that carries the screen's own
   // state rather than firing an action — a menu row could not stand in for it.
-  pinned?: boolean
+  collapse?: 'auto' | 'never'
   primary?: boolean
   priority: number
   pressed?: boolean
@@ -119,7 +108,7 @@ export type PageHeaderToggleAction = PageHeaderActionBase & {
 // renders menu items, and this action has none.
 export type PageHeaderCustomAction = PageHeaderActionBase & {
   kind: 'custom'
-  pinned: true
+  collapse: 'never'
   render: (measuring: boolean) => ReactNode
 }
 

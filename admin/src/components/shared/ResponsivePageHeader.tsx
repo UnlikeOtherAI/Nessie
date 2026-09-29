@@ -1,24 +1,22 @@
-import { faChevronDown, faEllipsis } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import type { ScreenBarItem } from '@nessie/screen-bar'
+import { Icon } from '../primitives/icons'
+import type { ScreenBarHandlers } from '../../navigation/screen-bar'
+import type { HeaderPresentation, HeaderRenderItem } from './page-header-render-types'
+import { FocusModeButton } from './FocusModeButton'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '../overlays/Popover'
 import { PageHeaderMenu } from './PageHeaderMenu'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { Switch } from '../primitives/Switch'
-import {
-  HeaderAccountMenu,
-  useHeaderAccountMenuVisible,
-} from '../../layouts/admin-shell/ShellStateContext'
+import { useShellState } from '../../providers/ShellStateContext'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import {
   MORE_ACTION_ID,
   useResponsivePageHeaderOverflow,
 } from './useResponsivePageHeaderOverflow'
 import type {
-  PageHeaderAction,
-  PageHeaderButtonAction,
-  PageHeaderToggleAction,
+  PageHeaderCustomAction,
 } from './page-header-action-types'
 
 export type {
@@ -36,7 +34,11 @@ export type {
 } from './page-header-action-types'
 
 export type ResponsivePageHeaderProps = {
-  actions?: PageHeaderAction[]
+  items: ScreenBarItem[]
+  handlers: ScreenBarHandlers
+  customActions?: PageHeaderCustomAction[]
+  presentation?: Record<string, HeaderPresentation>
+  teamLeading?: boolean
   actionBar?: boolean
   actionBarLabel?: string
   // Rendered inside the header block, under the title row: `ScreenHeader`'s
@@ -61,29 +63,18 @@ export type ResponsivePageHeaderProps = {
   titleTone?: 'page' | 'section'
 }
 
-const moreAction: PageHeaderButtonAction = {
-  compact: true,
-  id: MORE_ACTION_ID,
-  label: 'More',
-  onSelect: () => undefined,
-  priority: 0,
-}
+const moreAction = { compact: true, id: MORE_ACTION_ID, label: 'More', primary: false,
+  selected: false, disabled: false, tone: null }
 
 const menuPanelClassName = [
   'min-w-52 rounded-lg border border-[color:var(--sep)]',
   'bg-[color:var(--main)] p-1 shadow-lg',
 ].join(' ')
-const menuClassName = (action: PageHeaderAction): string => action.kind === 'menu' && action.menuStyle === 'sidebar'
+const menuClassName = (action: HeaderRenderItem): string => action.kind === 'menu' && action.menuStyle === 'sidebar'
   ? 'w-[220px] rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-1.5 shadow-lg'
   : menuPanelClassName
 
-const actionIcon = (action: PageHeaderAction) => {
-  if (action.outlineIcon) {
-    const OutlineIcon = action.outlineIcon
-    return <OutlineIcon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-  }
-  return action.icon ? <FontAwesomeIcon className="h-3 w-3" fixedWidth icon={action.icon} /> : null
-}
+const actionIcon = (action: HeaderRenderItem) => action.icon ? <Icon filled={action.selected && action.icon === 'star'} name={action.icon} size="sm" /> : null
 
 // The action's role, not its colours. Which fill a role wears — and what a
 // theme does to it — belongs to `.admin-page-action*` in `styles.css`, where
@@ -92,7 +83,7 @@ const actionIcon = (action: PageHeaderAction) => {
 // as colours at this call site, a hover rule in the stylesheet had nothing to
 // attach to, which is how the header's hover became a no-op the moment the
 // resting state gained a fill of its own.
-const actionClassName = (action: PageHeaderAction, open: boolean): string => {
+const actionClassName = (action: HeaderRenderItem | typeof moreAction, open: boolean): string => {
   const role = action.primary
     ? 'admin-page-action-primary'
     : action.selected
@@ -117,20 +108,24 @@ const actionClassName = (action: PageHeaderAction, open: boolean): string => {
 // A toggle is read, not clicked: it keeps the action row's height and type
 // scale but drops the button box, so it reads as a labelled switch rather than
 // one more control competing with the page's real actions.
-const toggleClassName = (action: PageHeaderToggleAction): string => [
+const toggleClassName = (action: HeaderRenderItem): string => [
   'admin-page-toggle inline-flex h-[var(--page-header-toggle-height)] items-center gap-2 px-1 text-xs font-medium',
   'whitespace-nowrap text-[color:var(--tx2)]',
   action.disabled ? 'cursor-not-allowed opacity-50' : '',
 ].join(' ')
 
-const actionStyle = (action: PageHeaderAction): CSSProperties | undefined =>
+const actionStyle = (action: HeaderRenderItem): CSSProperties | undefined =>
   action.fixedWidth ? { width: action.fixedWidth, flexShrink: 0 } : undefined
 
 // A shared header for dense admin surfaces. It measures the actual controls at
 // runtime, so the same action declarations remain usable in a wide team,
 // a narrow project tab, and a tablet WebView without brittle viewport rules.
 export const ResponsivePageHeader = ({
-  actions = [],
+  items = [],
+  handlers = {},
+  customActions = [],
+  presentation = {},
+  teamLeading = false,
   actionBar = false,
   actionBarLabel = 'Page actions',
   below,
@@ -145,7 +140,10 @@ export const ResponsivePageHeader = ({
   titleTone = 'page',
 }: ResponsivePageHeaderProps) => {
   const { t } = useTranslation('common')
-  const showHeaderAccountMenu = useHeaderAccountMenuVisible() && !actionBar
+  const shell = useShellState()
+  const actions: HeaderRenderItem[] = [...items, ...customActions]
+    .map((item) => ({ ...item, ...presentation[item.id] }))
+    .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
   const {
     actionMeasureRefs,
     anchorRefFor,
@@ -166,23 +164,31 @@ export const ResponsivePageHeader = ({
     actions,
     minimumLeadingWidth: actionBar ? 0 : undefined,
     onBack,
-    showHeaderAccountMenu,
+    handlers,
   })
-  const renderAction = (action: PageHeaderAction, measuring = false): ReactNode => {
+  const renderAction = (action: HeaderRenderItem, measuring = false): ReactNode => {
     if (action.kind === 'link') {
       return (
         <a
-          aria-label={action.compact ? action.label : undefined}
+          aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
           className={actionClassName(action, false)}
           data-page-header-action={action.id}
           href={action.href}
-          rel={action.rel}
+          rel={action.external ? 'noopener' : undefined}
           style={actionStyle(action)}
-          target={action.target}
-          title={action.title ?? action.label}
+          target={action.external ? '_blank' : undefined}
+          aria-disabled={action.disabled}
+          onClick={(event) => {
+            if (action.disabled || (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)) {
+              event.preventDefault()
+              if (!measuring) selectMenuItem(action.id)
+            }
+          }}
+          title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}
         >
           {actionIcon(action)}
           {action.compact ? null : <span>{action.label}</span>}
+          {'badge' in action && action.badge !== null && action.badge > 0 ? <span className="text-[10px] font-bold">{action.badge}</span> : null}
         </a>
       )
     }
@@ -195,7 +201,7 @@ export const ResponsivePageHeader = ({
     }
     if (action.kind === 'toggle') {
       return (
-        <span className={toggleClassName(action)} style={actionStyle(action)} title={action.title ?? action.label}>
+        <span className={toggleClassName(action)} style={actionStyle(action)} title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}>
           <span>{action.label}</span>
           {/* The switch's name stays the label whichever way it is thrown —
               `aria-checked` is what says on or off, so a name that flipped
@@ -205,13 +211,20 @@ export const ResponsivePageHeader = ({
             checked={action.checked}
             disabled={action.disabled}
             label={action.label}
-            onChange={measuring ? () => undefined : action.onChange}
+            onChange={measuring ? () => undefined : () => selectMenuItem(action.id)}
           />
         </span>
       )
     }
+    if (action.kind === 'account') return (
+      <span aria-disabled={action.disabled} className={action.disabled ? 'pointer-events-none opacity-50' : undefined}
+        data-page-header-action={action.id} inert={action.disabled}
+        ref={(element) => { if (!measuring) actionMeasureRefs.current[action.id] = element }}>
+        {measuring ? null : shell?.controls.account}
+      </span>
+    )
+    if (action.kind === 'focus') return <FocusModeButton checked={action.checked} disabled={action.disabled} label={action.label} onClick={measuring ? undefined : () => selectMenuItem(action.id)} />
     const isMenu = action.kind === 'menu'
-    const buttonAction = isMenu ? null : action
     const isOpen = !measuring && openMenu === action.id
     const menuId = `${menuIdPrefix}-${action.id}`
     return (
@@ -219,8 +232,8 @@ export const ResponsivePageHeader = ({
         aria-controls={isMenu ? menuId : undefined}
         aria-expanded={isMenu ? isOpen : undefined}
         aria-haspopup={isMenu ? 'menu' : undefined}
-        aria-label={action.compact ? action.label : undefined}
-        aria-pressed={isMenu ? undefined : action.pressed}
+        aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
+        aria-pressed={isMenu ? undefined : action.selected}
         className={actionClassName(action, isOpen)}
         // The screen's own actions, marked so a test can tell them from the
         // header chrome beside them — the overflow trigger and the account
@@ -228,25 +241,25 @@ export const ResponsivePageHeader = ({
         // dropped.
         data-page-header-action={action.id}
         disabled={action.disabled}
-        form={action.form}
         onClick={
           measuring
             ? undefined
             : isMenu
               ? () => toggleMenu(action.id)
-              : action.onSelect
+              : () => selectMenuItem(action.id)
         }
         ref={(element) => {
           if (!measuring) triggerRefs.current[action.id] = element
         }}
         style={actionStyle(action)}
-        title={action.title ?? action.label}
-        type={buttonAction?.submit ? 'submit' : 'button'}
+        title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}
+        type="button"
       >
         {actionIcon(action)}
         {action.compact ? null : <span>{action.label}</span>}
+          {'badge' in action && action.badge !== null && action.badge > 0 ? <span className="text-[10px] font-bold">{action.badge}</span> : null}
         {isMenu && !action.compact ? (
-          <FontAwesomeIcon className="h-2.5 w-2.5" icon={faChevronDown} />
+          <Icon name="chevronDown" size="xs" />
         ) : null}
       </button>
     )
@@ -293,7 +306,7 @@ export const ResponsivePageHeader = ({
               ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
               title={t('header.moreActions')}
               type="button"
-            ><FontAwesomeIcon className="h-3 w-3" icon={faEllipsis} /></button>
+            ><Icon name="ellipsis" size="sm" /></button>
             <Popover
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
               className={menuPanelClassName}
@@ -314,13 +327,15 @@ export const ResponsivePageHeader = ({
             </Popover>
           </div>
         ) : null}
-        <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap" ref={measurementRef}>
-          {actions.map((action) => (
-            <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
-              {renderAction(action, true)}
-            </div>
-          ))}
-          <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><FontAwesomeIcon className="h-3 w-3" icon={faEllipsis} /></button></div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap" ref={measurementRef}>
+            {actions.map((action) => (
+              <div key={action.id} ref={(element) => { if (action.kind !== 'account') actionMeasureRefs.current[action.id] = element }}>
+                {renderAction(action, true)}
+              </div>
+            ))}
+            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
+          </div>
         </div>
         </div>
       </div>
@@ -346,7 +361,7 @@ export const ResponsivePageHeader = ({
             </div>
           ) : null}
           <div className="flex min-w-0 flex-1 items-center gap-4">
-            <div className={titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
+            <div className={teamLeading ? 'sr-only' : titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
               {eyebrow ? (
                 <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
                   {eyebrow}
@@ -355,7 +370,7 @@ export const ResponsivePageHeader = ({
               {titleInput ? (
                 <input
                   aria-label={titleInput.ariaLabel}
-                  className="w-full border-none bg-transparent text-[15px] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+                  className="w-full border-none bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
                   onChange={(event) => titleInput.onChange(event.target.value)}
                   placeholder={titleInput.placeholder}
                   value={titleInput.value}
@@ -365,7 +380,8 @@ export const ResponsivePageHeader = ({
                   {title}
                 </SectionLabel>
               ) : (
-                <Heading className="truncate text-[17px] font-bold text-[color:var(--tx)]" id={titleId}>
+                <Heading className={teamLeading ? 'sr-only'
+                  : 'truncate text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]'} id={titleId}>
                   {title}
                 </Heading>
               )}
@@ -374,7 +390,7 @@ export const ResponsivePageHeader = ({
           </div>
         </div>
 
-        {actions.length > 0 || showHeaderAccountMenu ? (
+        {actions.length > 0 ? (
           <div className="flex flex-shrink-0 items-center gap-2">
             {visibleActions.map((action) => (
               <div className="relative" key={action.id}>
@@ -409,7 +425,7 @@ export const ResponsivePageHeader = ({
                   title={t('header.moreActions')}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faEllipsis} />
+                  <Icon name="ellipsis" size="sm" />
                 </button>
                 <Popover
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}
@@ -431,7 +447,6 @@ export const ResponsivePageHeader = ({
                 </Popover>
               </div>
             ) : null}
-            <HeaderAccountMenu />
           </div>
         ) : null}
       </div>
@@ -441,30 +456,32 @@ export const ResponsivePageHeader = ({
       ) : null}
       {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap"
-        ref={measurementRef}
-      >
-        {/* Mirrors the visible leading lane (leading + Back with the same
-            gap rhythm) so the reserve below is the measured intrinsic
-            width of what actually rendered — including the case where a
-            conditional doorway rendered nothing at all. */}
-        <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
-          {leading}
-          {onBack ? (
-            <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
-          ) : null}
-        </div>
-        {actions.map((action) => (
-          <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
-            {renderAction(action, true)}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap"
+          ref={measurementRef}
+        >
+          {/* Mirrors the visible leading lane (leading + Back with the same
+              gap rhythm) so the reserve below is the measured intrinsic
+              width of what actually rendered — including the case where a
+              conditional doorway rendered nothing at all. */}
+          <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
+            {leading}
+            {onBack ? (
+              <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
+            ) : null}
           </div>
-        ))}
-        <div ref={moreMeasureRef}>
-          <button className={actionClassName(moreAction, false)} type="button">
-            <FontAwesomeIcon className="h-3 w-3" icon={faEllipsis} />
-          </button>
+          {actions.map((action) => (
+            <div key={action.id} ref={(element) => { if (action.kind !== 'account') actionMeasureRefs.current[action.id] = element }}>
+              {renderAction(action, true)}
+            </div>
+          ))}
+          <div ref={moreMeasureRef}>
+            <button className={actionClassName(moreAction, false)} type="button">
+              <Icon name="ellipsis" size="sm" />
+            </button>
+          </div>
         </div>
       </div>
     </header>

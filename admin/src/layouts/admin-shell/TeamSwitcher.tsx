@@ -24,8 +24,6 @@ import { useTransientMenu } from './TransientMenuContext'
 type NativeTeamWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieToggleTeamMenu?: (left?: unknown) => void
-  /** LEGACY_NATIVE_SHELL: pre-rename installed builds. Drop once none remain. */
-  __nessieToggleWorkspaceMenu?: (left?: unknown) => void
 }
 
 /**
@@ -169,14 +167,8 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       toggleMenu()
     }
     target.__nessieToggleTeamMenu = toggle
-    // The app injects this call by name, and an installed build older than the
-    // workspace->team rename still injects the old one. The admin is loaded
-    // into that build remotely, so without the alias its team button silently
-    // does nothing until the user updates the app. See LEGACY_NATIVE_SHELL.
-    target.__nessieToggleWorkspaceMenu = toggle
     return () => {
       delete target.__nessieToggleTeamMenu
-      delete target.__nessieToggleWorkspaceMenu
     }
   }, [toggleMenu, variant])
 
@@ -193,12 +185,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       teamAvatarUrl: avatarImageUrl,
       teamAvatarRevision: avatarRevision,
     }))
-    // Same reason, in the other direction: an older build recognises only the
-    // old message type and field, and drops anything else, so it would stop
-    // updating its identity bar the moment this deploy lands.
-    bridge?.postMessage(
-      JSON.stringify({ name, type: 'nessie:workspace', workspaceAvatarUrl: avatarImageUrl }),
-    )
+
   }, [active?.avatarImageUrl, active?.label, avatarRevision, variant])
 
   // The switcher is the rail's single team identity control, including

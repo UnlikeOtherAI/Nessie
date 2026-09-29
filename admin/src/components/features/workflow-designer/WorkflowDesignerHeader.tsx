@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { faPlay } from '@fortawesome/free-solid-svg-icons'
+
 import { DEFAULT_WORKFLOW_NAME } from '../../../lib/workflow-designer/constants'
 import type { WorkflowTestRunState } from './useWorkflowTestRun'
 import { ScreenHeader } from '../../shared/ScreenHeader'
@@ -66,7 +66,7 @@ export const WorkflowDesignerHeader = ({
     },
     {
       disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow,
-      icon: faPlay,
+      icon: 'play',
       id: 'test-run',
       label: ['running','starting'].includes(testRunState) ? t(testRunState) : t('testRun'),
       onSelect: onTestRun,

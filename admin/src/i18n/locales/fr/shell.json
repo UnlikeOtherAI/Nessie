@@ -58,7 +58,8 @@
       "backContacts": "Retour aux contacts",
       "backCustomers": "Retour aux clients"
     },
-    "projectsRail": "Projets"
+    "projectsRail": "Projets",
+    "helpAndFeedback": "Aide et commentaires"
   },
   "focus": {
     "turnOff": "Désactiver le mode concentration",

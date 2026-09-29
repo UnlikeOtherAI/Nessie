@@ -4,7 +4,7 @@ export type PageHeaderActionLayout = {
   // the screen's own state rather than firing an action, and would lose its
   // meaning as a menu row (the board's assignee filter names who the board is
   // narrowed to). `primary` holds the same position for the opposite reason.
-  pinned?: boolean
+  collapse?: 'auto' | 'never'
   primary?: boolean
   priority: number
   width: number
@@ -41,7 +41,7 @@ export const partitionPageHeaderActions = (
 
   while (actionRowWidth(visible, gap, moreWidth, overflow.size > 0) > availableWidth) {
     const next = visible
-      .filter((action) => !action.primary && !action.pinned)
+      .filter((action) => !action.primary && action.collapse !== 'never')
       .sort((left, right) => left.priority - right.priority)[0]
     if (!next) break
     overflow.add(next.id)

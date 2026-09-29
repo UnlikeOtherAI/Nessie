@@ -1,3 +1,4 @@
+import { pageHeaderRenderProps } from '../src/components/shared/screen-bar-actions'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -86,7 +87,7 @@ test('an agent-owned space renders a working Open doorway in its column header',
   assert.equal(doorway.label, 'Open')
 
   const markup = renderToStaticMarkup(
-    createElement(ResponsivePageHeader, { actions: [doorway], title: space.name }),
+    createElement(ResponsivePageHeader, { ...pageHeaderRenderProps([doorway], () => undefined), title: space.name }),
   )
   assert.match(markup, />Open</)
 

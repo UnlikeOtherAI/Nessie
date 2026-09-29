@@ -1,3 +1,4 @@
+import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar'
 import {
   isNativeShellPresentationMessage,
   nativeAttentionTotal,
@@ -14,11 +15,9 @@ import { isVoiceCallControlMessage, isVoiceCallStartMessage } from './native-voi
 import {
   isAuthGateRoute,
   type LastKnownScreen,
-  type NativeScreenBar,
   type NativeScreenBarTransition,
 } from './native-shell-layout'
 import {
-  isScreenBarMessage,
   isScreenMessage,
   isScreenTransitionMessage,
 } from './native-shell-message'
@@ -54,7 +53,7 @@ type Input = {
   setCurrentPath: (path: string) => void
   setIndex: (value: number | ((current: number) => number)) => void
   setLastKnownScreen: (screen: LastKnownScreen) => void
-  setScreenBar: (bar: NativeScreenBar | null) => void
+  setScreenBar: (message: ScreenBarMessage) => void
   startScreenBarTransition: (transition: NativeScreenBarTransition) => void
   triggerHaptic: (kind: HapticKind) => void
 }
@@ -70,14 +69,9 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     })
     return
   }
-  if (isScreenBarMessage(message)) {
-    input.setScreenBar({
-      actions: message.actions,
-      back: message.back ? { label: message.back.label } : null,
-      hasDescriptor: message.hasDescriptor,
-      layerKey: message.layerKey ?? null,
-      title: message.title,
-    })
+  if (message.type === 'nessie:screen-bar') {
+    const parsed = parseScreenBarMessage(message)
+    if (parsed) input.setScreenBar(parsed)
     return
   }
   if (isScreenMessage(message)) {

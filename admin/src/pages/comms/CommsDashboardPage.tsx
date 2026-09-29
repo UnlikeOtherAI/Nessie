@@ -1,26 +1,16 @@
-import { RotateCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
 import { ConversationsCard } from '../../components/features/comms/dashboard/ConversationsCard'
-import {
-  readDashboardRange, readDashboardTab, readMemberStatus, readPage, timeZoneOffsetLabel,
-} from '../../components/features/comms/dashboard/dashboard-format'
+import { readDashboardRange, readDashboardTab, readMemberStatus, readPage, timeZoneOffsetLabel } from '../../components/features/comms/dashboard/dashboard-format'
 import { InboxCard } from '../../components/features/comms/dashboard/InboxCard'
 import { LifecycleSection } from '../../components/features/comms/dashboard/LifecycleSection'
 import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/MergeSuggestionsCard'
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import {
-  useCommsOverviewFetching,
-  useCommsOverviewLifecycle,
-  useCommsOverviewQueue,
-  useCommsOverviewTeam,
-  useCommsOverviewTrend,
-  useRefreshCommsOverview,
-} from '../../facades/comms/overview'
+import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -108,17 +98,17 @@ export const CommsDashboardPage = () => {
     id: 'refresh',
     label: fetching ? t('dashboard.refreshing') : t('dashboard.refresh'),
     onSelect: () => void refresh(),
-    outlineIcon: RotateCw,
-    pinned: true,
+    icon: 'refresh',
+    collapse: 'never',
     priority: 30,
   }
   const actions: PageHeaderAction[] = single ? [refreshAction] : [
     ...(teams.length > 1 ? [{
-      id: 'team', kind: 'custom' as const, label: t('dashboard.teamLabel'), pinned: true as const,
+      id: 'team', kind: 'custom' as const, label: t('dashboard.teamLabel'), collapse: 'never' as const,
       priority: 10, render: teamSelect,
     }] : []),
     {
-      id: 'updated', kind: 'custom', label: t('dashboard.updatedLabel'), pinned: true, priority: 20,
+      id: 'updated', kind: 'custom', label: t('dashboard.updatedLabel'), collapse: 'never', priority: 20,
       render: () => <UpdatedLines now={now} updatedAt={updatedAt} />,
     },
     refreshAction,
@@ -128,7 +118,7 @@ export const CommsDashboardPage = () => {
     <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
       <ScreenHeader
         actions={actions}
-        subtitle={single ? (
+        subtitleContent={single ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <UpdatedLines now={now} updatedAt={updatedAt} />
             {teamSelect(false)}
