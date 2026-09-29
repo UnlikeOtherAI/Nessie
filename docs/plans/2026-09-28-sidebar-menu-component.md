@@ -112,47 +112,52 @@ needs navigation's prewarm and the overlay family's `Popover`.
 
 | File | Holds |
 | --- | --- |
-| `model.ts` | the types below |
+| `model.ts` | what a surface hands the menu |
+| `context.ts` | what the rows of one menu share, and the room a list keeps before its labels |
 | `SidebarMenu.tsx` | frame, scroller, groups, headers |
-| `SidebarMenuList.tsx` | one list of items: slot and leading reservation, guide line, notes, fields |
-| `SidebarMenuRow.tsx` | the row shell and its controls |
-| `SidebarMenuBranch.tsx` | a row's children in each state, and the adapter host |
+| `SidebarMenuList.tsx` | a list in each of its states, folds, and the adapter host |
+| `SidebarMenuRow.tsx` | the row and its controls |
 | `SidebarRowMenu.tsx` | the "⋯" on `Popover` |
 
-Each stays well under the 500-line cap. The stylesheet gets one
-`.sidebar-menu` block with nothing scoped by ancestor.
+The stylesheet has one `.sidebar-menu` block with nothing scoped by an
+ancestor outside the menu.
 
 A surface builds a model and renders
 `<SidebarMenu model={…} expansion={…} />`. No surface writes a sidebar class
-name.
+name, and the component has no words of its own: every label it reads out —
+a chevron's, a star's, a menu's — comes in the model, from the surface's own
+catalogue.
 
 ### The model
+
+`model.ts` is the authority. In outline:
 
 ```ts
 type SidebarMenuModel = {
   id: 'channels' | 'projects' | 'admin' | 'settings' | 'clients' | 'documents'
-  label: string                       // names the <nav>
-  frame: 'aside' | 'pane'             // pane: the Documents tree, inside its Finder pane
-  scrollKey?: string                  // remembered scroll position (Channels)
+  label: string                 // names the <nav>
+  frame: 'aside' | 'pane'       // pane: the Documents tree, inside its Finder pane
+  scrollKey?: string            // remembered scroll position (Channels)
   groups: SidebarMenuGroup[]
 }
 
 type SidebarMenuGroup = {
   id: string
-  separated?: boolean                 // a rule above it: Admin's Full refresh
-  header?: {                          // absent: rows with no header (Threads)
+  domId?: string                // where something outside already finds the list by id
+  separated?: boolean           // a rule above it: Admin's Full refresh
+  header?: {                    // absent: rows under no header (Threads)
     label: string
-    icon?: IconName                   // Starred's star
-    collapsible?: boolean             // false: a title — Your settings, Clients
-    action?: SidebarMenuAction        // the "+"
+    icon?: IconName             // Starred's star
+    collapsible?: boolean       // false: a title — Your settings, Clients
+    action?: SidebarMenuAction  // the "+"
   }
   items: SidebarMenuChildren
 }
 
 type SidebarMenuItem =
   | SidebarMenuRow
-  | SidebarMenuFold
-  | { kind: 'heading'; id: string; label: string }   // Clients: Teams, Accounts
+  | SidebarMenuFold                                   // Tickets, Documents under an agent
+  | { kind: 'heading'; id: string; label: string }    // Clients: Teams, Accounts
   | { kind: 'note'; id: string; text: string; tone: 'quiet' | 'error' }
   | { kind: 'field'; id: string; render: () => ReactNode }  // Documents: new folder
 
@@ -160,48 +165,28 @@ type SidebarMenuRow = {
   kind: 'row'
   id: string
   label: string
-  labelNode?: ReactNode    // in the label's place: group DM participants,
-                           // a name with its status emoji, a middle-truncated file name
-  hint?: string            // "you"
-  title?: string           // tooltip
-  testId?: string
-  leading?: ReactNode | IconName
-  // Exactly one of these. `to` draws a link, `onSelect` a button.
-  to?: string
+  labelNode?: ReactNode         // a name that shortens itself, or carries a mark
+  hint?: string                 // "you"
+  leading?: ReactNode | { icon: IconName }
+  to?: string                   // exactly one of `to` (a link) …
   replace?: boolean
-  onSelect?: (event: MouseEvent) => void
-  prewarm?: string         // the path to warm on pointer down and focus
-  disabled?: boolean
+  onSelect?: (event) => void    // … and `onSelect` (a button)
+  prewarm?: string
   selection?: 'current' | 'ancestor'
+  emphasis?: 'strong'           // a thing that holds others: a project, a folder
   tone?: 'default' | 'quiet'
+  disabled?: boolean
   unread?: number
   count?: { text: string; label: string }
   badge?: { count: number; label?: string; testId?: string }
-  trailing?: ReactNode     // draft pill, spinner
+  trailing?: ReactNode          // draft pill, spinner
   star?: { starred: boolean; label: string; onToggle: () => void }
   actions?: SidebarMenuAction[]                        // inline: new board
   menu?: { label: string; items: SidebarMenuAction[] } // the "⋯"
   children?: SidebarMenuChildren | SidebarMenuBranch
   expansion?: SidebarMenuExpansion                     // required with children
-}
-
-/** A nested header that only opens and closes: Tickets, Documents. */
-type SidebarMenuFold = {
-  kind: 'fold'
-  id: string
-  label: string
-  count?: { text: string; label: string }   // "3+"
+  title?: string
   testId?: string
-  children: SidebarMenuChildren
-}
-
-type SidebarMenuAction = {
-  id: string
-  label: string
-  icon: IconName
-  onPress: () => void
-  tone?: 'default' | 'danger'
-  disabled?: boolean
 }
 
 type SidebarMenuChildren =
@@ -217,6 +202,9 @@ rows that still work.
 Identity (`leading`) may be a node because avatars are components with their
 own loading. The component owns the box it sits in, so a label starts at the
 same place whatever is drawn there.
+
+A row with anything unread is drawn bold with its count, Threads included,
+which the Channels menu draws at its ordinary weight today.
 
 ### What opens, and who decides
 
@@ -340,7 +328,7 @@ larger value is taken: 14px type over 13px, a 30px header over 29px.
 | Section "+" | 22 × 22, r6, 14px glyph | 28 × 28, r8 |
 | Row, first level | 32px, 14px, r8 | 38px |
 | Row, nested | 30px, 14px, r8; one that has children 32px | 38px |
-| Leading box | 20 × 20 | 22 × 22 |
+| Leading box | 20 × 20; an icon is 16px centred in it | 22 × 22; an icon is 20px |
 | Disclosure button | 22 × 22, r5, `--overlay-weak` on hover and press, 10px chevron | 32 × 32 |
 | Guide line | 1px `--sep`, under the chevron's centre; 2px between rows | same |
 | Selected, ancestor | `--sb-active` at 20%, at 10% | same |
@@ -546,9 +534,8 @@ Settled by Ondrej, 2026-09-28:
    has it: in the one slot every first-level row shares. It therefore lines
    up with a project's chevron.
 6. The leading box is Documents' 20px, which also suits touch. Pictures fill
-   it; an icon is 16px centred in it, as in Documents. The icon's size is one
-   value in the component's stylesheet, so step 2's screenshots can settle
-   whether icons should grow too.
+   it; an icon is 16px centred in it, as in Documents. In the native shell
+   the box is 22px and an icon is 20px, because a finger is what presses it.
 7. Lucide is the library's one drawing source, provided every mark the menus
    draw today has a place in it. A mark lucide lacks keeps its present
    drawing, registered under a name. Step 1 delivers a sheet showing each
