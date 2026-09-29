@@ -328,7 +328,7 @@ larger value is taken: 14px type over 13px, a 30px header over 29px.
 | Section "+" | 22 × 22, r6, 14px glyph | 28 × 28, r8 |
 | Row, first level | 32px, 14px, r8 | 38px |
 | Row, nested | 30px, 14px, r8; one that has children 32px | 38px |
-| Leading box | 20 × 20 | 22 × 22 |
+| Leading box | 20 × 20; an icon is 16px centred in it | 22 × 22; an icon is 20px |
 | Disclosure button | 22 × 22, r5, `--overlay-weak` on hover and press, 10px chevron | 32 × 32 |
 | Guide line | 1px `--sep`, under the chevron's centre; 2px between rows | same |
 | Selected, ancestor | `--sb-active` at 20%, at 10% | same |
@@ -534,9 +534,8 @@ Settled by Ondrej, 2026-09-28:
    has it: in the one slot every first-level row shares. It therefore lines
    up with a project's chevron.
 6. The leading box is Documents' 20px, which also suits touch. Pictures fill
-   it; an icon is 16px centred in it, as in Documents. The icon's size is one
-   value in the component's stylesheet, so step 2's screenshots can settle
-   whether icons should grow too.
+   it; an icon is 16px centred in it, as in Documents. In the native shell
+   the box is 22px and an icon is 20px, because a finger is what presses it.
 7. Lucide is the library's one drawing source, provided every mark the menus
    draw today has a place in it. A mark lucide lacks keeps its present
    drawing, registered under a name. Step 1 delivers a sheet showing each
