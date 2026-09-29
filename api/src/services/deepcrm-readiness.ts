@@ -53,7 +53,7 @@ export const deepCrmTeamRole = (
   const mapped = mapUoaMemberRole(actor.actionContext.uoaTeamRoles?.[externalTeamId ?? ''])
   if (mapped === 'owner') return 'owner'
   if (isAdminActor(actor)) return 'admin'
-  return mapped === 'owner' || mapped === 'admin' || mapped === 'member' ? mapped : null
+  return mapped === 'admin' || mapped === 'member' ? mapped : null
 }
 
 /**
