@@ -76,14 +76,21 @@ reads say who made the change and how the call was authenticated.
 - **`priority_changed { from, to }`** is written when `updateProjectTask`
   changes the priority, and not when it is set to what it already was.
 - **`created` names where the ticket landed** (`boardId`, `columnId`, its home
-  board's placement when it was written, and the `typeId` it was given), and a
-  ticket a board source creates now writes one too, as the source's.
+  board's placement when it was written, and the `typeId` and `parentTaskId`
+  it was given), and a ticket a board source creates now writes one too, as the
+  source's.
 - **A ticket's type writes history, never work.** `type_changed { from, to }`
   (type ids, null for no type) is written when `updateProjectTask` changes the
   type, and not when it is set to what it already was; `type_rehomed
   { fromBoardId, toBoardId, from, to }` when a move to another board re-points
   it. Neither is in `TICKET_TRIGGER_EVENT_TYPES`
   ([ticket types](ticket-types-and-epics.md)).
+- **So does a ticket's epic.** `parent_changed { from, to, reason? }` (epic
+  ids, null for no epic) is written by every change of a ticket's epic and
+  never for a non-change; `reason: 'moved_board'` marks a ticket that left its
+  epic because it moved to another board. It is history only, not in
+  `TICKET_TRIGGER_EVENT_TYPES` ([ticket types and epics](ticket-types-and-epics.md)
+  → "The hierarchy").
 - **The event and its dispatch job are one transaction.** `recordTaskEvent`
   (`task-event-dispatch.ts`) writes the event and, for the types a ticket
   trigger acts on (`TICKET_TRIGGER_EVENT_TYPES`: `created`, `column_entered`,
@@ -332,8 +339,8 @@ reads say who made the change and how the call was authenticated.
 
 | Surface | Tools | Reaches |
 |---|---|---|
-| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds` and `typeId` on `nessie_task_create`/`nessie_task_update`, `types` on `nessie_board_get` | `boards_read` / `boards_write` |
-| Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds` and `typeId` on `ticket_create`/`ticket_update`; each board read names the board's types | `personalAssistantOnly` |
+| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds`, `typeId` and `parentTaskId` on `nessie_task_create`/`nessie_task_update`, `types` and `epics` on `nessie_board_get`, `parent` and `progress` on `nessie_task_get` | `boards_read` / `boards_write` |
+| Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds`, `typeId` and `parentTicketId` on `ticket_create`/`ticket_update`; `typeId`, `isEpic` and `parentTicketId` on `ticket_search`; `ticket_read` names a ticket's epic or an epic's tickets; each board read names the board's types | `personalAssistantOnly` |
 | Peer subset (`PEER_PROJECT_TOOL_IDS`, `worker/src/run/execute/run-setup.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`, `ticket_comment_add`, `ticket_attachment_list`, `ticket_attachment_add` | a shared agent in a project channel, per explicit grant |
 
 - **Each tool calls the same `@nessie/team-admin` function the route calls**,
@@ -343,7 +350,7 @@ reads say who made the change and how the call was authenticated.
   type administration, are deliberately MCP-only among agents: they are board
   administration, which the Personal Assistant leaves to the settings page. A
   peer (and a `ticket.work` run, through `ticket_update`) sets a ticket's
-  type through the ticket tools it already holds.
+  type and epic through the ticket tools it already holds.
 - Worker reads stamp the project on the consumed-source basis
   (`recordProjectRead`) and worker writes pass `assertProjectWriteDestination`,
   as the other ticket tools do ([global agents](../global-agents.md) → "Project

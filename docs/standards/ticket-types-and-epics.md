@@ -6,16 +6,23 @@ and the alternatives it rejected are in
 [docs/plans/2026-09-29-epics-and-ticket-types/overview.md](../plans/2026-09-29-epics-and-ticket-types/overview.md);
 where that plan and the code differ, the code and this file win.
 
-This file currently states **ticket types**. Epics — the hierarchy an
-epic-role type unlocks — land in a second change, which adds their half here.
+A type is its board's; an epic is a ticket whose type holds tickets of the same
+board, one level deep; and one writer keeps the tree true.
 
 ## Table of Contents
 
 - [A type is its board's](#a-type-is-its-boards)
 - [A ticket's type is its home board's](#a-tickets-type-is-its-home-boards)
+- [The hierarchy](#the-hierarchy)
+- [The lock](#the-lock)
 - [Administering a board's types](#administering-a-boards-types)
 - [Moving and removal](#moving-and-removal)
-- [Where a person meets types](#where-a-person-meets-types)
+- [Reads](#reads)
+- [Where a person meets types and epics](#where-a-person-meets-types-and-epics)
+- [The ticket dialog](#the-ticket-dialog)
+- [The List view](#the-list-view)
+- [Cards and lines](#cards-and-lines)
+- [Ticket work](#ticket-work)
 - [Agents](#agents)
 - [Verification](#verification)
 
@@ -40,12 +47,12 @@ epic-role type unlocks — land in a second change, which adds their half here.
   the admin translates it (`taskTypes.system.*`, `taskTypeName`) — the
   `Board.systemNameKey` precedent. Any rename clears it for good; a suffixed
   name (below) never carries one.
-- **`role` is `standard` or `epic`, and it never changes.** The update body has
-  no `role` key, so a change is refused as an unknown key, the precedent of a
-  custom field's `type`. Every type a door makes today is `standard`: the create
-  body has no `role` either, and only the seeded Epic carries the epic role
-  until the hierarchy ships. Nothing yet acts on the role except the move and
-  removal equivalence below.
+- **`role` is `standard` or `epic`, chosen once, when the type is made.** The
+  create body takes `role` (absent is `standard`); the update body has no
+  `role` key, so a change is refused as an unknown key — the precedent of a
+  custom field's `type`. Board → Settings → Types asks it on a new type
+  (*Standard ticket*, or *Epic — can hold other tickets; can't be changed
+  later*) and marks an epic type's row *Holds tickets*.
 - **A type's look is data from closed vocabularies.** Its colour is a
   lower-case `#rrggbb` from the label palette's rule (`LabelColorSchema`), and
   its mark is one of the twelve meanings in `TASK_TYPE_ICONS` — meanings, not
@@ -89,6 +96,78 @@ epic-role type unlocks — land in a second change, which adds their half here.
   custom field until provider types are mapped (a later phase), so a Jira
   ticket can show both.
 
+## The hierarchy
+
+- **An epic is an ordinary ticket whose type has the `epic` role**, and it
+  holds tickets of its own board through `Task.parentTaskId`, one level deep.
+  There is no separate epic entity: an epic has its own column, status,
+  assignee and history, set by people; its progress is derived, its status is
+  not. A mirrored ticket's epic is Nessie's own, like its type: sync never
+  writes `parentTaskId`.
+- **The rules**, each refused with its code and the body key it is about:
+
+  | Rule | Refusal | Field |
+  |---|---|---|
+  | H1 — a ticket is never its own parent | the `tasks_parent_not_self` CHECK — the storage layer's one hierarchy rule | — |
+  | H2 — a parent is an epic | `PARENT_NOT_EPIC` | `parentTaskId` |
+  | H3 — an epic is in no epic | `EPIC_CANNOT_HAVE_PARENT` | `parentTaskId`, or `typeId` for a ticket becoming an epic |
+  | H4 — an epic and its tickets share a home board | `PARENT_OTHER_BOARD` | `parentTaskId` |
+  | H5 — a new epic is open (not archived, failed or cancelled) | `PARENT_CLOSED` | `parentTaskId` |
+  | H6 — a ticket that holds tickets keeps an epic type | `EPIC_HAS_CHILDREN`, with `count` (409) | `typeId`, or `columnId` for a move |
+  | H7 — a type and an epic need a board, and the caller may read the epic | `TYPE_NOT_ON_BOARD` / `PARENT_NOT_FOUND` | `typeId` / `parentTaskId` |
+  | H8 — an epic is in no sprint | `EPIC_NOT_IN_ITERATION` | `iterationId` |
+
+  - **An id never confirms a ticket exists.** An epic the caller may not read
+    — through the same gate its door reads tickets with (`parentReadable`) — a
+    garbage id and an id of nothing are all `PARENT_NOT_FOUND`.
+  - **A ticket becoming an epic leaves its epic in the same write** (one patch
+    of `typeId` and `parentTaskId: null` passes; `typeId` alone is refused on
+    `typeId`), **and leaves its sprint** — not refused, cleared, because the
+    dialog has no sprint field a refusal could send a person to. A create or a
+    sprint change of an epic is refused `EPIC_NOT_IN_ITERATION`.
+- **One writer.** `packages/team-admin/src/task-hierarchy.ts` decides H2–H8
+  with one pure judge over loaded facts (`judgeTaskHierarchy`), asked twice:
+  unlocked (`planTaskHierarchy`, before any provider write-back, as
+  `planTaskLabels` runs) and again under the locks (`lockAndCheckTaskHierarchy`,
+  below), so the two cannot drift. The create, the update, the sprint setter
+  (`setProjectTaskIteration`), the move (`detachForBoardMove`), a type's delete
+  and removal's move all go through it.
+- **Wire.** A route answers each refusal with its code, its sentence
+  (`taskHierarchyRefusalSentence`), `field`, and `details: { field, count? }`
+  (`sendTaskActivityError`): 409 for `EPIC_HAS_CHILDREN`, 400 for the rest.
+  The admin words each code itself (`taskHierarchy.*`), beside the field the
+  server named; the worker's tools and MCP answer the sentence.
+- **History.** `parent_changed { from, to, reason? }` with `by` and `origin`
+  (`ParentChangedTaskEventPayloadSchema`; `null` is "in no epic"), written by
+  every change of epic and never for a non-change. `reason: 'moved_board'`
+  marks a ticket that left its epic because it moved board, which nobody chose
+  on its own. It is history only — not in `TICKET_TRIGGER_EVENT_TYPES` — and the
+  `created` event names the `parentTaskId` a ticket was made in.
+- **The links from before epics.** `20260929170000_task_epics` cleared every
+  spawn-era `parent_task_id` except on archived boards, whose snapshot no write
+  may touch; those are inert (every read projects a link only to a readable
+  epic of the child's own board) and removal's move clears them.
+
+## The lock
+
+- **Rows, then the project.** A hierarchy write locks the ticket's row and the
+  row of the epic it names, `FOR UPDATE` in id order (`lockTaskRows`), then its
+  project's row (`lockTaskRowsThenProject`) — the order every task `UPDATE`
+  already takes through `tasks_protect_archived_board`. Every other task write
+  in the project needs that project row, so under it no epic's role or board
+  can change and no epic can gain a ticket: the judge and the write see one
+  state.
+- **Why the epic's row too.** The link's foreign-key check takes a share lock
+  on the epic's row after the write holds the project. A type change or a move
+  of that epic holds its row `FOR UPDATE` and waits on the project, so without
+  the epic's row in the first lock the two wait on each other: `40P01`. With it,
+  they queue on the row and the loser is refused by the locked re-check
+  (`EPIC_HAS_CHILDREN`, `PARENT_NOT_EPIC`, `PARENT_OTHER_BOARD`).
+- **Id order across a whole write.** The update takes the hierarchy's rows
+  (`lockTaskHierarchyRows`) before the type change's own row lock, so every row
+  a write locks is taken in id order; the sprint setter and the move lock their
+  ticket's row, then the project.
+
 ## Administering a board's types
 
 - **Routes** (`api/src/routes/task-types.ts`):
@@ -100,7 +179,9 @@ epic-role type unlocks — land in a second change, which adds their half here.
   edit behind `requireTaskAccess`.
 - **Refusals** (`sendTaskTypeError`): `TYPE_NAME_TAKEN` 409 on `name`, carrying
   the board's own type in `details.type`; `TYPE_NOT_FOUND` 404;
-  `TYPE_REPLACEMENT_INVALID` 400 on `replacementTypeId`; `BOARD_ARCHIVED` 409.
+  `TYPE_REPLACEMENT_INVALID` 400 on `replacementTypeId` (with
+  `epicsWithChildren` or `ticketsWithParent` in `details` when the tree refused
+  it); `BOARD_ARCHIVED` 409.
 - **A rename** clears `systemNameKey`; a colour is stored lower-case; a
   `position` moves the type among its board's types and renumbers the rest in
   one transaction.
@@ -113,6 +194,13 @@ epic-role type unlocks — land in a second change, which adds their half here.
   No ticket gets a `type_changed`, the way deleting a label writes no history.
   It is `POST …/delete` rather than a `DELETE` with a body, the shape board
   removal took.
+- **The tree survives a delete.** An epic type whose epics hold tickets may be
+  replaced only by another epic type (H6, `epicsWithChildren`); a type whose
+  tickets sit in an epic may not be replaced by an epic type (H3,
+  `ticketsWithParent`); tickets that become epics by the replacement leave
+  their sprints (H8). The settings read counts an epic type's
+  `epicsHoldingTickets`, so the delete dialog offers only epic types — or,
+  with none left, names the remedy — before anything is sent.
 - **An archived board's types are frozen**: the functions answer
   `BOARD_ARCHIVED`, and the `task_types_protect_archive` trigger
   (`protect_archived_board_structure`, the one columns, labels and watchers
@@ -140,26 +228,152 @@ epic-role type unlocks — land in a second change, which adds their half here.
   belongs to the board moves. On a real change `rehomeTaskType` runs beside
   `rehomeTaskLabels` and writes one `type_rehomed { fromBoardId, toBoardId,
   from, to }`.
+- **Nothing of the tree leaves with a ticket.** On a real board change
+  `detachForBoardMove` takes a ticket out of its epic (`parent_changed` with
+  `moved_board`), and the move answers `leftEpicId` so a tool can say so. An
+  epic that still holds tickets stays on its board: `EPIC_HAS_CHILDREN` on
+  `columnId`, refused before any provider write-back and again under the locks.
+- **A default-board change keeps a tree whole.** `updateBoard` promoting
+  another default materialises every `boardId: null` ticket to the old default
+  under the project lock, so an epic and its tickets stay on one board (H4),
+  and a move between two of the old board's columns keeps type and epic.
 - **Removal's `move` carries the pool's types** (`rehomeBoardTaskTypes`, beside
   `rehomeBoardLabels`): a type with an equivalent on the target has its tickets
   re-pointed and is deleted; any other moves across as the same row (its id
-  survives), suffixed only on a role clash. `delete` removes the types with the
-  board; `archive` freezes them ([board lifecycle](board-lifecycle.md)).
+  survives), suffixed only on a role clash. The pool moves whole, so every tree
+  in it does, and a `parentTaskId` that points outside the moved pool (a link
+  from before epics) is cleared. `delete` removes the types with the board;
+  `archive` freezes them and their trees
+  ([board lifecycle](board-lifecycle.md)).
 
-## Where a person meets types
+## Reads
+
+`packages/team-admin/src/task-hierarchy-reads.ts` is the only reader that joins
+an epic's tickets. Readability is always the caller's callback — the API's
+`canUserReadRunDerivedRecord` (`taskReadableBy`), the worker tools' member gate
+— the precedent `searchProjectTasks`' own `isReadable` set.
+
+- **A link names only a readable epic of the ticket's own board.** Every read
+  — the board read, a ticket's detail, a search page, `GET /api/tasks`, a
+  tool's answer — projects `parentTaskId` only when it names a readable
+  epic-role ticket of the child's own home board (`projectReadableParents`,
+  `withBoardEpics`); anything else reads as null and the child sits at the top
+  of that reader's tree.
+- **The board read's `epics`** (`BoardTasksResponse.epics`, `EpicSummary`):
+  every epic among the cards and every epic a card is in — one a scrum sprint
+  or the read cap left out included — each with its column on this board and
+  `progress { total, done }`. `total` leaves out cancelled tickets, `done`
+  counts status `done` (an archived done ticket included), and both count only
+  tickets the reader may read. Two reads for the epics, one for their tickets
+  and one for their pins, bounded by the ids the page names.
+- **A ticket's detail** (`GET /api/tasks/:id`, `nessie_task_get`,
+  `describeTaskPlacement`) adds `parent` — its epic's summary — and, for an
+  epic, `progress`, through the same epic read on the ticket's own board.
+- **The one ticket search.** `GET /api/tasks/search` takes `boardId`, `typeId`
+  (or `none`), `isEpic`, `parentTaskId` (or `none`) and `includeArchived`, as
+  `ticket_search` does. Filters alone are a query; `query` is needed only
+  without one. An epic's tickets list only when the caller may read the epic
+  (`canListEpicTickets`), otherwise the page is empty. Filters are full-text
+  only: a semantic request with one is refused `SEARCH_FILTERS_FULLTEXT_ONLY`,
+  and the global search box's own request is unchanged.
+
+## Where a person meets types and epics
 
 | Capability | Home | Doorways |
 |---|---|---|
-| A board's types | Board → Settings → **Types** (`?tab=types`, appended to the tabs) | The Type field's *Manage types…*; the type filter's *Manage types…*; Configure → *Board settings…* |
-| A ticket's type | The ticket dialog's **Type** field (at the head of its right column, after an agent's work chip; part of the draft and its Save) | The mark on every card and line — so on chat ticket lists, which reuse the line — the Backlog row and search results; the board's type filter |
+| A board's types | Board → Settings → **Types** (`?tab=types`, appended to the tabs); what a type is — a standard ticket or an epic — chosen when it is made | The Type field's *Manage types…*; the type filter's *Manage types…*; Configure → *Board settings…* |
+| A ticket's type | The ticket dialog's **Type** field (at the head of its right column, after an agent's work chip; part of the draft and its Save) | The mark on every card, line and list row — so on chat ticket lists, which reuse the line — the Backlog row and search results; the board's type filter |
 | Tickets of one type | The board's **type filter** (`?type=`: `all` is the absent value, `none` is untyped, else a type id of this board; kept by hand like `?assignee=`, applied in `visibleTasks` for every view) | Drawn only when the board has a type; its filtered-empty state offers *Show all types* |
+| A ticket's epic | The ticket dialog's **Epic** field (after Type; part of the draft and its Save) | The epic chip on its card; its place in the List view |
+| An epic's tickets | The epic's dialog, **Tickets in this epic**, and the **List** view | Configure → *List*; a child's Epic field → *Open epic*; the epic chip on a child's card; an epic card's *3/7* |
+| Building an epic | *Add ticket* / *Add existing…* in the epic's dialog | The `+` on an epic's row in the List |
 
-- The Type field offers only the home board's types. The Create menu's ticket
-  reads its chosen destination board's types, waits with *Choose a board first*
-  until it has one, and a change of board or project clears the type from the
-  draft, as it clears labels.
+- The Type and Epic fields offer only the home board's types and epics. The
+  Create menu's ticket reads its chosen destination board's, waits with
+  *Choose a board first* until it has one, and a change of board or project
+  clears type, epic and labels from the draft.
 - A type is chosen from `TaskTypeMenu`, one listbox the field and the filter
-  share with different rows (a native select cannot draw a mark).
+  share with different rows (a native select cannot draw a mark); a ticket —
+  an epic for the Epic field, a free ticket for *Add existing…* — from
+  `TicketSearchPicker`, over the one ticket search.
+
+## The ticket dialog
+
+- **Epic field** (`TaskEpicField`): the home board's epics through the one
+  search, open ones first; a failed, cancelled or archived one shown but not
+  offered (H5); and *No epic*. The current epic is a chip with its mark and
+  title, plus *Open epic*, which pushes the epic's `?task=` so Back returns to
+  the ticket. It is not drawn for an epic (or a draft whose type is an epic's),
+  nor on a board with no epic type.
+- **Type field and the tree.** An epic that holds tickets offers only epic
+  types, the rest disabled with *Remove its N tickets first* (H6). A ticket in
+  an epic whose draft type becomes an epic's leaves its epic in the draft
+  (H3), and its sprint, and the hint says so (*It will leave "…"*).
+- **Tickets in this epic** (`TaskEpicChildrenSection`, an epic only): in the
+  left column between Documents and Attachments, a section in the column's
+  rhythm, not a bordered box. Its heading carries the progress (*Tickets in
+  this epic · 3 of 7 done*); each row — mark, title, status, assignee — opens
+  that ticket; 25 rows a page with *Show more tickets*, archived tickets
+  included. *Add ticket* steps this dialog to a new ticket with the epic preset
+  (its own draft key, `new-in:<epicId>`, so a plain *New task* never reopens
+  it) and back when it is made; *Add existing…* offers the board's tickets in
+  no epic; *Remove from epic* on each row. Each action writes that ticket at
+  once — the epic's own draft is untouched — and a refusal shows on its row.
+- **A create of an epic drops the board's active sprint** (H8) that the
+  header's *New task* passes on a scrum board.
+- **Every refusal is worded beside its field** (`taskHierarchyRefusal`), from
+  the code and the field the route named — never the code itself.
+- `task.updated` refreshes every open dialog's detail read, so an open epic's
+  progress follows its tickets.
+
+## The List view
+
+- **Configure → *List*** (`?view=list`, `BoardListView`): every ticket of the
+  board in one list, each epic's tickets indented under it — the one view
+  where the tree reads, because on the columns an epic's tickets sit in other
+  columns than the epic. Nested lists, one surface: depth is an indent and a
+  `--sep` guide line, never a nested frame. A row opens its ticket; there is no
+  drag.
+- **Order** (`buildBoardListTree`): within a level, the board's column order,
+  then the board read's own order; a context row sorts after its column's own
+  rows; archived rows, shown with *Show archived*, come last in their level
+  with their status in place of a column.
+- **Context rows.** An epic the read left out (a scrum sprint, the read cap),
+  or one a filter does not match but whose tickets it does, is drawn muted
+  from the read's `epics` and described as *Shown for the tickets under it*.
+- **Folds** are per board and per device (`nessie.board.<boardId>.collapsed-
+  epics`, `useCollapsedEpics`; every storage access guarded, so a store that
+  throws leaves every epic open). A filter opens every group for the moment,
+  and clearing it restores what was remembered. *Collapse all* / *Expand all*
+  head the list.
+- **The `+`** on an open epic's row opens the create dialog with that epic
+  preset; under a fine pointer it shows on hover or focus, under a finger
+  always.
+- **Geometry.** Under a coarse pointer rows and targets are 44 px; a list
+  narrower than 40rem (a container query) keeps the mark, the title and the
+  column and leaves the rest to the dialog. Tab walks an epic's row chevron →
+  row → `+`.
+
+## Cards and lines
+
+- A child's card names its epic (`EpicChip`: the epic's mark and title, display
+  only — a control inside the card's own button would nest one interactive
+  element in another), and an epic's card counts its tickets (`3/7`,
+  `EpicProgressCount`, *3 of 7 tickets done* for a screen reader). Both come
+  from the board read's `epics` through `BoardEpicsProvider`; outside a board —
+  a chat ticket list — there are none, and nothing is drawn.
+
+## Ticket work
+
+- **An epic starts no work** ([ticket work](ticket-work.md) → "Only a board
+  editor's own move starts work"): moving one into a start-work column says the
+  epic is under way, not "agent, do all of this". `decidePickup` skips it
+  `epic_ticket` right after the origin rule, `startTicketWork` asks again under
+  the ticket's work lock (a ticket made an epic after its pickup was decided),
+  and `resolvePickupAssignment*` hands an epic to no agent on a move, a
+  transition or a create. The skip is on the delivery and on the work chip:
+  *This is an epic, so work did not start. Move one of its tickets into the
+  column instead.*
 
 ## Agents
 
@@ -168,17 +382,28 @@ The three agent surfaces call the same functions with the same refusals
 function").
 
 - **Personal Assistant and peer builtins**: `typeId` on `ticket_create` and
-  `ticket_update` (null clears). `ticket_read` says `Type: Bug (typeId=…)`;
-  every `ticketLine` leads with the type (`[Bug] Login fails`); and every board
-  read — `ticket_board_read`, `project_structure_read`, `project_create`,
-  `ticket_board_create` — names each board's types with their ids
-  (`ticket-hierarchy-lines.ts`, `formatBoardStructureLines`). The refusal
-  sentences live in `ticket-refusals.ts`. No new tool ids: peer and
-  `ticket.work` runs reach `typeId` through the tools they already hold.
-- **MCP**: `typeId` on `nessie_task_create` and `nessie_task_update`, `types` on
-  `nessie_board_get`, and `nessie_task_type_{list,create,update,delete}`
-  (`boards_read` for the list, `boards_write` for the rest), each publishing
-  `board.updated` as the routes do; `_delete` requires `replacementTypeId`.
+  `ticket_update` (null clears), and `parentTicketId` beside it (null takes the
+  ticket out of its epic). `ticket_read` says `Type: Bug (typeId=…)` and
+  `Epic: … (ticketId=…)`, or for an epic its progress and first 20 tickets, then
+  where `ticket_search` lists the rest; `ticket_search` takes `typeId`, `isEpic`
+  and `parentTicketId` (each with `none`); `ticket_move` says when a ticket left
+  its epic; `ticket_iteration_set` refuses an epic. Every `ticketLine` leads
+  with the type (`[Bug] Login fails`), and every board read —
+  `ticket_board_read`, `project_structure_read`, `project_create`,
+  `ticket_board_create` — names each board's types with their ids, an epic type
+  marked `epic` (`ticket-hierarchy-lines.ts`, `formatBoardStructureLines`). The
+  refusal sentences live in `ticket-refusals.ts`. No new tool ids: peer and
+  `ticket.work` runs reach `typeId` and `parentTicketId` through the tools they
+  already hold.
+- **MCP**: `typeId` and `parentTaskId` on `nessie_task_create` and
+  `nessie_task_update`; `types` and `epics` on `nessie_board_get`; `parent` and
+  `progress` on `nessie_task_get`; a note on `nessie_task_move` when the task
+  left its epic; and `nessie_task_type_{list,create,update,delete}`
+  (`boards_read` for the list, `boards_write` for the rest; `_create` takes
+  `role`), each publishing `board.updated` as the routes do; `_delete` requires
+  `replacementTypeId`.
+- **The epic an agent names is asked through the gate its tool reads tickets
+  with**: one it may not read is `PARENT_NOT_FOUND`.
 - **Type administration is MCP-only among agents**, as label administration
   is: it is board administration, which the Personal Assistant leaves to the
   settings page.
@@ -186,18 +411,49 @@ function").
 ## Verification
 
 - `packages/team-admin/test/task-types-db.test.ts`: uniqueness, rename and
-  reorder, the role kept out of both bodies, every creator's seed and the copy,
-  the archived refusal and trigger, delete with a replacement (one audit row,
-  no history), `TYPE_NOT_ON_BOARD` for another board's type and a projectless
-  ticket, the move by name and role (created when missing, suffixed on a role
-  clash, a default-board move re-homing nothing) and removal's `move`. The move
-  and removal tests fail with the re-home calls removed.
+  reorder, the role chosen on create and kept out of updates, every creator's
+  seed and the copy, the archived refusal and trigger, delete with a
+  replacement (one audit row, no history), `TYPE_NOT_ON_BOARD` for another
+  board's type and a projectless ticket, the move by name and role (created
+  when missing, suffixed on a role clash, a default-board move re-homing
+  nothing) and removal's `move`.
+- `packages/team-admin/test/task-hierarchy-db.test.ts`: H1–H8 each with its
+  code and field, the one patch that makes a ticket an epic and clears its
+  epic, a sprint's ticket made an epic leaving the sprint, the move's detach
+  and refusal and the default board's keep, a default-board change keeping a
+  tree whole, removal's move clearing a stale link, and a type delete's H3/H6
+  refusals.
+- `packages/team-admin/test/task-hierarchy-races-db.test.ts`: two real
+  connections held at the project row until both wait — an attach racing its
+  epic becoming a Bug, and an attach racing its epic's move, in both orders —
+  and a hierarchy save beside an ordinary save of the same ticket committing
+  with no `40P01` (inverting the lock order fails it).
+- `packages/team-admin/test/task-hierarchy-reads-db.test.ts`: the board read's
+  epics and progress, context summaries for a sprint and the cap, an
+  unreadable epic or ticket, `projectReadableParents`, and the search filters.
 - `packages/team-admin/test/board-source-apply.test.ts`: sync leaves `typeId`
   alone.
-- `api/test/task-types-routes.test.ts` (the gates, refusals and repaint),
-  `api/test/mcp-task-types.test.ts`, `worker/test/pa-tools-ticket-types.test.ts`
-  and `admin/test/task-types.test.ts` (the icon table, the mark, the filter and
-  a settings row's states).
-- Browser, headless: `pnpm --filter @nessie/admin test:e2e:task-dialog`
-  (scenarios `types` and `type-field`, shots 40–44 at 1280 and 390 px) and
-  `test:e2e:agent-triggers` (the marks on the board's cards and lines).
+- `api/test/task-epics-migration.test.ts`, `api/test/task-epics-routes.test.ts`
+  (the refusals on their fields, detail and move, the link projected only to a
+  reader of the epic on the board read, the detail and the search, the search
+  filters and `SEARCH_FILTERS_FULLTEXT_ONLY`), `api/test/mcp-task-epics.test.ts`,
+  `api/test/task-types-routes.test.ts`, `api/test/mcp-task-types.test.ts`.
+- `worker/test/db/ticket-trigger-dispatch.test.ts` (the `epic_ticket` skip,
+  after the origin rule), `worker/test/db/ticket-work-epics.test.ts` (no
+  pickup assignment for an epic; the start's re-check),
+  `worker/test/ticket-trigger-decision.test.ts`,
+  `worker/test/pa-tools-ticket-epics.test.ts` and
+  `worker/test/pa-tools-ticket-types.test.ts`.
+- `packages/schemas/src/__tests__/task-hierarchy.test.ts` and
+  `task-events.test.ts` (`parent_changed`); `admin/test/board-list-tree.test.ts`,
+  `admin/test/epic-list-storage-and-refusals.test.tsx` and
+  `admin/test/task-types.test.ts`.
+- Browser, headless:
+  - `pnpm --filter @nessie/admin test:e2e:task-dialog` — scenarios `types` and
+    `type-field` (shots 40–44) and `epic` and `child` (shots 45–49), at 1280
+    and 390 px;
+  - `test:e2e:board-list` — the List view at 1280 and 390 px;
+  - `test:e2e:agent-triggers` — the marks on the board's cards and lines, the
+    epic chip, an epic's progress and its `epic_ticket` work chip;
+  - `DATABASE_URL=… test:e2e:epics` (`admin/e2e/project-usability/epics.mjs`) —
+    the real stack, on its own ports.

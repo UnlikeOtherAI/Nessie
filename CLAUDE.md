@@ -275,8 +275,38 @@ That standard also covers the instance-level endpoint for separately installed D
   dialog's Type field offering only its board's types, *Manage types…* to that
   board's tab, a change posted with Save, and the Create menu's ticket reading
   its chosen board's types — starting over on a new board — or waiting for one.
-  The rules are in
+  The `epic` and `child` scenarios (`epics-run.mjs` over their own page,
+  `epics.html`; shots 45–49) pin an epic's *Tickets in this epic* between
+  Documents and Attachments with its progress, 25 rows then *Show more
+  tickets*, *Add existing…* narrowed by text, *Remove from epic* and *Add
+  ticket* stepping to a new ticket with the epic preset and back; and a
+  ticket's Epic field after Type with the board's epics open first, *Open epic*
+  pushing the epic's dialog and Back popping to the ticket, and a refusal worded
+  beside the field. The rules are in
   [`docs/standards/ticket-types-and-epics.md`](docs/standards/ticket-types-and-epics.md).
+- **Board List view coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:board-list`. A pure fixture suite
+  (`NESSIE_BOARD_LIST_E2E_FIXTURE`) over the real `ProjectBoardTab` →
+  `BoardListView`, at 1280 and 390 px, which the manual lifecycle runs after
+  the task-dialog one: each epic's tickets under it in the board's column
+  order, a ticket whose epic the read's cap left out under a muted context row,
+  a fold remembered across a reload, *Collapse all*, a type filter opening every
+  group with the epics that hold matches as context rows, archived rows last in
+  their level, a scrum sprint's epics as context, the `+` on an epic opening
+  the create dialog with that epic preset, 44 px targets under a finger and Tab
+  walking chevron → row → `+`. The rules are in
+  [`docs/standards/ticket-types-and-epics.md`](docs/standards/ticket-types-and-epics.md)
+  → "The List view".
+- **Epics real-stack coverage:** run
+  `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:epics`
+  (`admin/e2e/project-usability/epics.mjs`), on ports of its own
+  (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`); it starts the API and admin
+  when none answer there and adopts them otherwise. An epic made through New
+  task and two tickets made from its dialog, Configure → *List* drawing the
+  tree, a fold surviving a reload, the type filter narrowing, an API move of a
+  ticket to another board taking it out of its epic with its type carried by
+  name, and removal's move keeping a tree whole. The manual lifecycle runs it
+  after project-usability.
 - **Tool screenshot coverage:** run
   `pnpm --filter @nessie/admin test:e2e:tool-screenshots`. A pure fixture suite
   (`NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE`) run manually: a
@@ -381,7 +411,10 @@ That standard also covers the instance-level endpoint for separately installed D
   create posts (its quiet wake on, off and set, and the hours to wait for an
   offline machine), the board's "Moving here starts work" badge at the head of a
   track still aligned with its neighbours, each ticket's type mark on its card
-  and its line, card dots and the column menu on
+  and its line, the epic chip on an epic's ticket and the epic's own progress,
+  with `&chip=epic` the epic's work chip saying why moving it into a
+  start-work column started nothing (`epic_ticket`), card dots and the column
+  menu on
   every column but Done that opens the editor prefilled with its type fixed,
   and a ticket trigger's page
   with its named facts and deliveries in words (a run the standing-policy
