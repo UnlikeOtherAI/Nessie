@@ -130,8 +130,11 @@ disclosure gates: `working` while the program runs, then `closed` (exit 0) or
 program a signal ended, which has none. On macOS and Linux the session ends
 only once tmux has reaped the program: tmux marks a pane dead the moment its
 terminal closes, before it knows the exit status, and a loaded machine read
-that moment as exit 0 (`deadPaneExitCode` in
-`executor/src/coding-session/terminal-process.ts`).
+that moment as exit 0. tmux before 3.6 (Ubuntu 24.04 ships 3.4) can also lose
+the program's SIGCHLD to libutempter, which resets it while its utmp helper
+runs, and then never reaps it; the terminal helper sends its own tmux server
+another SIGCHLD until it has, as tmux 3.6 does itself (`deadPaneExitCode` and
+its loop in `executor/src/coding-session/terminal-process.ts`).
 `terminal_session_write({sessionId, data})` sends exact text without adding a
 newline; `{sessionId, key}` presses one named key. Supply exactly one of `data`
 or `key`. Send text and the key in separate calls so interactive applications
