@@ -104,11 +104,10 @@ test('Starred is listed above Projects, and only when a project is starred', () 
   assert.deepEqual(model.groups.map((held) => held.id), ['starred', 'projects'])
   assert.deepEqual(model.groups.map((held) => held.domId), ['projects-nav-starred', 'projects-nav-projects'])
   assert.deepEqual(group(model, 'starred').header, { icon: 'star', label: 'Starred' })
-  // The projects are listed under no title: the tab above already says
-  // Projects. Below Starred, a rule keeps them from reading as more of it.
-  assert.equal(group(model, 'projects').header, undefined)
-  assert.equal(group(model, 'projects').separated, true)
-  assert.equal(group(build(), 'projects').separated, false)
+  // The projects are listed under a title that does not fold, as Channels'
+  // Projects is, so their rows keep the room Channels' rows keep.
+  assert.deepEqual(group(model, 'projects').header, { collapsible: false, label: 'Projects' })
+  assert.equal(group(model, 'projects').separated, undefined)
   assert.equal(model.id, 'projects')
   assert.equal(model.frame, 'aside')
 })
