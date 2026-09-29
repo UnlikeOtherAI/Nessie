@@ -124,6 +124,7 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeTaskDialogFixture ? {
             taskDialog: resolve(__dirname, 'e2e/task-dialog/index.html'),
+            taskDialogEpics: resolve(__dirname, 'e2e/task-dialog/epics.html'),
           } : {}),
           ...(includeOverlayLayerFixture ? {
             overlayLayer: resolve(__dirname, 'e2e/overlay-layer/index.html'),

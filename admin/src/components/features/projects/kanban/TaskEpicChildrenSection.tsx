@@ -112,30 +112,34 @@ export const TaskEpicChildrenSection = ({
         <ul className="grid divide-y divide-[color:var(--sep)]">
           {children.tickets.map((ticket) => (
             <li className="grid gap-1 py-1" data-task-epic-ticket={ticket.id} key={ticket.id}>
-              <div className="flex min-w-0 items-center gap-2">
+              {/* The title keeps at least 12rem: in a narrow column the assignee
+                  and Remove wrap under it rather than squeezing it to nothing. */}
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 <Link
-                  className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-1 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]"
+                  className="flex min-h-9 min-w-0 flex-[1_1_12rem] items-center gap-2 rounded-md px-1 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]"
                   {...ticketLink(ticket.id)}
                 >
                   {ticket.type ? <TaskTypeMark type={ticket.type} /> : null}
                   <span className="min-w-0 flex-1 truncate">{ticket.title ?? ticket.purpose ?? t('task.untitled')}</span>
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">{statusLabel(ticket.status, t)}</span>
                 </Link>
-                <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
-                {canEdit ? (
-                  <button
-                    aria-label={t('taskDialog.epicChildrenRemoveNamed', {
-                      title: ticket.title ?? ticket.purpose ?? t('task.untitled'),
-                    })}
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    data-task-epic-remove
-                    disabled={setEpic.isPending}
-                    onClick={() => write(ticket.id, null)}
-                    type="button"
-                  >
-                    {t('taskDialog.epicChildrenRemove')}
-                  </button>
-                ) : null}
+                <span className="ml-auto flex shrink-0 items-center gap-2">
+                  <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
+                  {canEdit ? (
+                    <button
+                      aria-label={t('taskDialog.epicChildrenRemoveNamed', {
+                        title: ticket.title ?? ticket.purpose ?? t('task.untitled'),
+                      })}
+                      className="admin-button admin-button-secondary admin-button-compact"
+                      data-task-epic-remove
+                      disabled={setEpic.isPending}
+                      onClick={() => write(ticket.id, null)}
+                      type="button"
+                    >
+                      {t('taskDialog.epicChildrenRemove')}
+                    </button>
+                  ) : null}
+                </span>
               </div>
               {refusal?.ticketId === ticket.id ? (
                 <p className="text-xs text-[color:var(--danger-text)]" role="alert">{refusal.message}</p>
