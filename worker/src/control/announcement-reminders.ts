@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { publishMessageEnvelope, resolveLiveEntitlementDecision,
+import { notificationPreview, publishMessageEnvelope, resolveLiveEntitlementDecision,
   type MessageEnvelopePublisher } from '@nessie/runtime'
 import { isAdminRole, parseChannelId,
   type AnnouncementReminderJobPayload } from '@nessie/schemas'
@@ -190,7 +190,7 @@ export const handleAnnouncementReminders = async (
           topic: 'push.dispatch', idempotencyKey: `push:${dmMessage.id}`,
           payload: { messageId: dmMessage.id, authorUserId: payload.senderUserId,
             recipientUserIds: [recipientUserId], channelId: dm.id, threadId,
-            organizationId: payload.organizationId, contentSnippet: content,
+            organizationId: payload.organizationId, contentSnippet: notificationPreview(content, 140),
             mentionUserIds: [],
           },
         })

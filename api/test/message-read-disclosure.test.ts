@@ -5,6 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 import {
+  listThreadMessages,
   mapMessageRecordWithAttachments,
   messageInclude,
 } from '../src/services/message-read-model.js'
@@ -143,6 +144,75 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
     undefined,
     'a grant recipient must not be offered a share the server then refuses',
   )
+})
+
+runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+
+  const s = await seed(prisma, suffix)
+  // The Personal Assistant DM sits on its own system team, so a team
+  // connector's answer (DeepCRM) stamped before the sole reader's teams were
+  // implied still carries that team.
+  const paTeam = await prisma.team.create({
+    data: { name: `pa-${suffix}`, projectId: s.projectId, systemManaged: true },
+  })
+  const paDm = await prisma.channel.create({
+    data: {
+      dmKey: `pa:${s.organizationId}:${s.insiderId}`,
+      label: 'Personal Assistant',
+      members: { create: { userId: s.insiderId } },
+      organizationId: s.organizationId,
+      projectId: s.projectId,
+      systemChannelType: 'personal_assistant',
+      teamId: paTeam.id,
+      type: 'dm',
+      visibility: 'private',
+    },
+  })
+  const paThread = await prisma.thread.create({ data: { channelId: paDm.id, title: 'main' } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.insiderId } })
+  const message = await prisma.message.create({
+    data: {
+      agentId: s.agentId,
+      content: 'Our workspace has 6 object types.',
+      role: 'assistant',
+      threadId: paThread.id,
+    },
+  })
+  await prisma.messageBasisScope.create({
+    data: { messageId: message.id, organizationId: s.organizationId, scopeId: s.teamId, scopeType: 'team' },
+  })
+  await prisma.messageDisclosureSource.create({
+    data: {
+      messageId: message.id,
+      organizationId: s.organizationId,
+      sourceAuthorUserId: s.insiderId,
+      sourceChannelId: paDm.id,
+    },
+  })
+
+  const row = await prisma.message.findFirstOrThrow({ where: { id: message.id }, include: messageInclude })
+  const single = await mapMessageRecordWithAttachments(prisma, row, {
+    channelId: paDm.id,
+    organizationId: s.organizationId,
+    userId: s.insiderId,
+  })
+  assert.equal(single.content, 'Our workspace has 6 object types.')
+  assert.equal(single.restrictedSources, undefined, 'there is nobody else in the room to share it with')
+
+  const page = await listThreadMessages(prisma, paThread.id, {
+    organizationId: s.organizationId,
+    viewerUserId: s.insiderId,
+  })
+  assert.equal(page.data[0]?.content, 'Our workspace has 6 object types.')
+  assert.equal(page.data[0]?.restrictedSources, undefined)
+  assert.equal(page.data[0]?.restricted, undefined)
 })
 
 runDatabaseTest('a private-channel author can share one reply but cannot create a standing rule', async (t) => {

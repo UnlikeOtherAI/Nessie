@@ -7,6 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { useCanEditAgent } from '../../src/components/features/agents/agent-edit-authority'
 import { AgentAccessTab } from '../../src/components/features/agents/page/AgentAccessTab'
 import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
+import { ThoughtProcessDialog } from '../../src/components/features/channels/ThoughtProcessDialog'
 import { agentKeys } from '../../src/facades/agents/keys'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
@@ -18,6 +19,7 @@ import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AGENT, APPROVAL_CASES, OUTREACH_AGENT, PA } from './fixture-data'
 import { client, installSession } from './fixture-server'
+import { THOUGHT_LINES, THOUGHT_RUN, THOUGHT_THREAD } from './fixture-thought'
 import '../../src/styles.css'
 
 /**
@@ -36,6 +38,7 @@ import '../../src/styles.css'
  * - `app` — `/admin/apps/deep-crm`, `&tab=about|agents`.
  * - `crm-settings` — Clients › CRM settings with DeepCRM saved for Sales.
  * - `approvals` — every DeepCRM approval card, pending and decided.
+ * - `thought` — the thought-process dialog of a finished DeepCRM run (case 47).
  *
  * `&viewer=` is who is signed in (`fixture-data.ts` → `VIEWERS`) and `&state=`
  * the team's DeepCRM verdict on the products list.
@@ -104,6 +107,19 @@ const ApprovalsScenario = () => (
   </div>
 )
 
+/** The dialog as a thinking bubble opens it, over the run's full log (`fixture-thought.ts`). */
+const ThoughtScenario = () => (
+  <ThoughtProcessDialog
+    agent={{ id: AGENT, name: 'Sales Assistant', role: 'Sales' }}
+    agentName="Sales Assistant"
+    entry={{ agentId: AGENT, content: '', rootMessageId: null, runId: THOUGHT_RUN, thinking: THOUGHT_LINES }}
+    onClose={() => undefined}
+    streaming={false}
+    threadId={THOUGHT_THREAD}
+    token="deepcrm-tools-e2e"
+  />
+)
+
 const framed = (body: ReactNode) => (
   <LocalBackProvider>
     <ToastProvider>
@@ -118,6 +134,7 @@ const entry = (() => {
     case 'app': return `/admin/apps/deep-crm?tab=${params.get('tab') ?? 'about'}`
     case 'crm-settings': return '/comms/crm-settings'
     case 'approvals': return '/channels/sales'
+    case 'thought': return '/channels/sales/thought'
     default: return `/admin/agents/${agentId}?tab=access`
   }
 })()
@@ -126,6 +143,7 @@ const router = createMemoryRouter([
   { element: framed(<div className="h-screen"><AppDetailPage /></div>), path: '/admin/apps/:slug' },
   { element: framed(<div className="h-screen"><CommsCrmSettingsPage /></div>), path: '/comms/crm-settings' },
   { element: framed(<ApprovalsScenario />), path: '/channels/sales' },
+  { element: framed(<ThoughtScenario />), path: '/channels/sales/thought' },
   { element: framed(<AccessScenario />), path: '/admin/agents/:agentId' },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },

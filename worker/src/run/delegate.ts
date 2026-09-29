@@ -71,6 +71,12 @@ export type DelegateExecuteContext = {
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
   recordMcpLoadedSources?: (operationIds: unknown) => Promise<void>
+  /**
+   * Each call the sub-agent starts, for the parent run's thought process —
+   * which says what the step does, never its arguments. Its reasoning stays
+   * silent.
+   */
+  onToolStep?: (toolName: string, args: Record<string, unknown>) => Promise<void>
 }
 
 export type DelegateResult = AgenticToolResult & {
@@ -142,7 +148,7 @@ export const runDelegate = async (
     checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
-      onToolCallStart: async () => undefined,
+      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
       onToolCallEnd: async () => undefined,
       onTextDelta: async () => undefined,
       onBudgetExhausted: async () => undefined,
@@ -150,14 +156,12 @@ export const runDelegate = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       signal.throwIfAborted()
       if (toolName === TOOL_CATALOG_NAME) {
-        const result = ctx.catalog.execute(toolArgs)
+        const { loaded, ...result } = ctx.catalog.execute(toolArgs)
         if (result.success && toolArgs.action === 'open'
           && isConnectorGuidePage(toolArgs.capabilityId)) {
           await ctx.recordMcpGuidePage?.(result.output)
         }
-        if (result.success && toolArgs.action === 'load') {
-          await ctx.recordMcpLoadedSources?.(toolArgs.operationIds)
-        }
+        if (loaded) await ctx.recordMcpLoadedSources?.(loaded)
         return { inputSummary: summarizeToolInput(toolArgs), ...result }
       }
       if (toolName !== TOOL_CATALOG_NAME
