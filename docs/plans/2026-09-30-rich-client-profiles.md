@@ -1,6 +1,6 @@
 # Rich client profiles and structures
 
-Status: proposed for Astra review before implementation.
+Status: revised after Astra's first review; awaiting the follow-up verdict.
 
 ## Outcome and scope
 
@@ -26,7 +26,12 @@ The user requested a separate Sol PR for other redundant team selectors.
 
 The selected CRM remains the sole durable authority for customer businesses,
 people, places, their data, custom schemas and relationships. Nessie reads and
-writes it as the actual current human. No customer profile, field definition,
+writes it with the current human's Nessie entitlement. DeepCRM also enforces
+that human's delegated provider permissions. HubSpot enforces the configured
+team connection token's permissions; it does not receive the human's identity
+and does not establish per-human HubSpot record ACLs or redaction. An install
+that requires those ACLs cannot use that connection path for the affected data.
+No customer profile, field definition,
 field value or relationship graph is copied into a Nessie database.
 
 A customer business is a CRM record, distinct from the UOA organisation that
@@ -54,15 +59,20 @@ values or a second copy of the definitions.
 | Location | One model for venue, office, shop, warehouse or a team-defined kind; its own name, addresses, contact methods, time zone, opening hours, description and custom fields. A location is not a new UOA team. |
 | Business structure | Explicit parent/subsidiary links between business records; separate relationship types for partners, brands and other relationships. Never derive parentage from similar names or domains. |
 | Business locations | Explicit ownership/operation links; a location can have a parent location when the physical structure needs it. Location moves retain provider history. |
-| People and places | Many-to-many affiliations to businesses and locations. A person can work across several venues and businesses without duplicate person records. Roles, title, start/end dates and a primary affiliation belong to the affiliation, not one global job-title field. |
+| People and places | Provider-native affiliation records on both providers. A person can work across several venues and businesses without duplicate person records, including concurrent roles and repeated periods at one place. Each affiliation owns its role, title, start/end dates and optional preferred designation. |
 | Financial facts | Decimal amount and currency, reporting period/year, observed date, source and whether reported or estimated. Current turnover is editable; repeated period observations remain distinct CRM facts. Never combine currencies or present a missing value as zero. |
 | Custom information | Typed fields, multiple values and related custom records, using the authoritative live schema. Unknown or derived types retain their values and show a precise read-only state. |
 
 The standard DeepCRM `person_works_at` relation is many-to-one. Do not change
 its cardinality or discard existing employment links to satisfy this model.
-Add a separate many-to-many affiliation model and include existing links in
-the related-record view. Where the provider cannot store affiliation edge
-data, use a provider-native affiliation record linked to the person and place.
+Add a separate affiliation object linked to its person and business or
+location. DeepCRM's existing `crm_link` returns a repeated active link without
+updating its edge metadata; editable affiliations therefore use records on
+both providers. Ending an affiliation updates its end date and retains the
+record; rejoining creates a distinct period. Several roles between the same
+endpoints are allowed. Preferred is a contextual designation, with no new
+uniqueness guarantee or global rewrite. Existing employment links remain
+separately labelled and their metadata read-only; no silent migration occurs.
 
 Hierarchy views must tolerate cycles, missing parents and restricted records
 already present upstream. A bounded graph renderer names only visible records
@@ -76,10 +86,19 @@ Extend the shared `CrmField` metadata and `CrmFieldControl` rather than parsing
 labels or guessing types. Provider metadata carries type, constraints,
 requiredness, default, choices, groups, editability and relationship targets.
 The same controls serve create and edit. Custom definitions remain in the CRM.
+Provider transports retain original typed values. In particular, remove the
+dependency's shape-based name flattening: normalize only the exact live field
+type, and keep a display label separate from raw personal-name or JSON data.
+Money bypasses the HubSpot adapter's `Number(value)` conversion. Decimal
+strings retain the provider's precision and bounds; DeepCRM currency accepts
+at most four fractional digits. Reject excess precision instead of rounding.
+Never infer currency from a symbol, locale or an unrelated account default.
 
 - Structured address: address lines, locality, region, postal code, ISO
   country and optional coordinates. Preserve partial international addresses;
-  do not require a UK/US shape or invent coordinates.
+  do not require a UK/US shape or invent coordinates. Label repeated entries as
+  registered, billing, delivery, other/custom, using native related address
+  records when a provider's field cannot preserve those labels.
 - Money: decimal input and an explicit supported currency. Preserve precision
   and currency metadata and send the provider's typed shape.
 - Personal name: preserve its structured parts and full-name representation.
@@ -92,7 +111,11 @@ The same controls serve create and edit. Custom definitions remain in the CRM.
 - Social and web links: typed URLs with optional provider/network labels and
   multiple values. No scraping, automatic enrichment or account credentials.
 - Custom JSON: a structured form only when the provider supplies a supported
-  bounded JSON Schema. Unsupported schemas stay read-only; people can model
+  bounded JSON Schema. Support object properties, string/number/integer/boolean
+  scalars, nullability, required, enum and bounded arrays; maximum depth four,
+  100 properties, 50 array items and 64 KiB per value. References, composition,
+  pattern properties and unsupported constraints make the field read-only;
+  no remote references are resolved. Unsupported schemas stay read-only; people can model
   richer repeatable data as related custom objects instead of editing raw JSON.
 
 Use provider display groups in the shared form. Name and required fields are
@@ -100,6 +123,9 @@ immediately reachable; optional groups expand in place, and existing populated
 details are visible on the record. Avoid an empty wall of every possible field.
 Clear, unchanged and empty-list values retain distinct meanings. Patch only
 changed writable keys and preserve unseen, restricted and unsupported data.
+Changing one composite member preserves its untouched members. A partially
+redacted or incompatible composite is read-only until it can be round-tripped
+safely. Unrelated JSON keys such as `full` never cause name conversion.
 
 ## Provider capability and setup
 
@@ -131,6 +157,12 @@ write; it never stores a substitute customer model in Nessie or quietly moves
 that team to DeepCRM. Basic contact/business fields remain usable. Provider
 limits are explicit in the model proposal and capability result, not implied
 parity. Association IDs come from live metadata, never translated label text.
+Capabilities distinguish unconfigured, unauthorized, unavailable and
+unsupported. A 403 is a permission refusal, not a subscription conclusion.
+Record read/create/update, schema/object definition, association metadata and
+association write are separate operations. Existing mapped objects remain
+usable when creating another object is unavailable. The server validates each
+operation even if its unsupported control is absent from the browser.
 
 Field administration gains the supported composite/reference controls and
 their configuration, keeping immutable keys/types immutable. Reuse the
@@ -160,6 +192,83 @@ All routes, overlays and Back use the navigation framework. All controls,
 section headers and layouts reuse the design system and all seven locales.
 
 ## Implementation and verification
+
+### Concrete contracts from Astra's review
+
+**Scoped objects.** Extend the shared record reference with provider, local
+team, authority ID/revision, live object ID and record ID. Semantic roles
+person/business/location/affiliation/address/financial observation map to live
+objects, while allowed custom objects use the same service and editor. Resolve
+every object against the selected authority's live authorized schema. Existing
+contact/business routes remain doorways into that service. A generic
+`/comms/records/:provider/:teamId/:objectId/:recordId` route and object directory
+make custom related records reachable without a hardcoded kind for each one.
+All React/query keys, references, receipts and continuations use the canonical
+scope. Reauthorize a provider merge redirect before following it; hidden,
+archived, deleted or incompatible targets give the appropriate unavailable or
+repair state without a hidden label/ID. Never invent a replacement mapping.
+
+**Graph operations.** Legal parent and physical parent are many-to-one from
+child to parent. Owned-by and operated-by are separate many-to-many relations;
+ownership, operation, partnership and physical containment are not conflated.
+Add, replace parent, end affiliation and unlink are separate commands. Parent
+replacement previews the displaced visible parent and requires explicit
+replacement; hidden effects are refused without details. Ended affiliation
+records retain their history. Unlink removes only the named typed relation,
+not a person, place or business. Both endpoints are checked again on a
+confirmation. Parent traversal is bounded by depth 20, 500 nodes and 20 pages;
+an incomplete traversal refuses a new parent mutation whose safety cannot be
+established. Render existing cycles as bounded links with truncation, not a
+fabricated tree root. Retry mutations by provider idempotency or re-read exact
+relation identity after an ambiguous timeout. Never unlink/relink as an atomic
+metadata edit or claim a globally atomic cycle check.
+
+**Hours.** Store an explicitly mapped schedule, with IANA zone and local
+weekday/minute intervals `[start, end)`, end-day offset zero or one, and dated
+exceptions. Unknown, closed and 24-hour are distinct; an absent schedule is
+unknown. Overnight intervals belong to their starting local date; normalize
+across the week to reject overlaps, including Sunday-to-Monday. An exception
+replaces every regular interval segment on its complete local date, including
+the tail of a previous overnight interval. A closure cuts that tail. Reject
+overlapping/contradictory exceptions and invalid calendar dates. Changing the
+zone keeps wall times. Bound intervals and exceptions and render the original
+schedule; this feature does not require an open-now calculation. The control
+is chosen by explicit model mapping/schema, never a label heuristic.
+
+**Financial observations.** Each provider-native observation has an entity,
+metric, decimal amount/currency, period start/end, observed date, source and
+reported/estimated status. Turnover and revenue may be separate metrics. Apply
+the provider/model's declared bounds; zero and absent differ. Several sources
+for the same period may coexist. Editing current turnover opens the particular
+selected observation and names its period/source; no latest-written heuristic,
+overwrite of another year, mixed-currency sum or consolidated-total inference.
+
+**Setup recovery.** A versioned proposal binds human, authority, model version,
+source fingerprints, exact provider IDs/proposed keys, compatibility hashes
+and ordered dependencies. A product-owned setup journal stores structural
+references, step status and receipts, with no customer data or cached upstream
+definitions. Frozen schema-write intent stays in the existing encrypted,
+actor-bound confirmation continuation; it is not a runtime schema authority.
+Serialize setup per authority. Before each step and after a timeout, read the
+upstream definition and compare exact identity, type, cardinality and config.
+Skip only verified compatible completed steps. Conflict, revoked permission,
+expired continuation or unsupported capability stops in the setup surface;
+expiry requires a fresh review of current schema. No rollback deletes objects
+that may now hold records. Completion means every required definition and
+mapping has been re-read successfully; partial results remain partial.
+
+**Reachability and state.** Add object/schema administration to the existing
+Fields surface and related-record creation/directory doors for custom objects.
+Global creation uses the active team. An explicitly named parent-context
+creation uses that reauthorized parent's scope and names the parent, without
+another team picker. Empty, loading, denied, unavailable and partial setup
+states are distinct. Draft forms and in-flight mutations are fenced by account,
+team, authority/revision, object and record; switches clear old private data
+and cannot submit it into the new scope. Unsaved navigation uses the existing
+framework. Configuration errors stay in setup; ordinary users see its relevant
+administrator doorway. Keep supported values readable when editing is denied.
+
+### Build order
 
 1. Integrate the Businesses/field foundation after its own tests and PR land.
    Audit the final `CrmObject`, `CrmField`, `CrmRecord`, `CrmMutationResult` and
@@ -193,3 +302,11 @@ section headers and layouts reuse the design system and all seven locales.
 Before implementation, Astra must review request completeness, authority,
 provider capability differences, data semantics, reachable surfaces and the
 verification matrix. Record corrections here and resolve blockers first.
+
+The follow-up review must check these amendments against
+[Astra's report](2026-09-30-rich-client-profiles-astra-review.md). Its minimum
+acceptance additions are binding: lossless names/composites and unrelated JSON,
+concurrent/repeated affiliations, authority/object ID isolation, parent
+replacement and traversal exhaustion, overnight/date/DST schedule cases,
+decimal precision and distinct periods, setup timeout/concurrency/revocation,
+and reachable custom objects across responsive layouts and identity switches.
