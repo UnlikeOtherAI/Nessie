@@ -1,4 +1,3 @@
-import { DEFAULT_TOOLBAR_STATE, type ToolbarState } from './native-toolbar-state'
 import { statusBarStyleForScheme } from '../lib/status-bar'
 import { DEFAULT_BG, parseRgb } from '../lib/webview-inject'
 import {
@@ -64,7 +63,6 @@ export type NativeShellPresentation = {
   phoneTextMuted: string
   statusBarStyle: 'dark' | 'light'
   strongAccent: string
-  toolbarState: ToolbarState
   teamAvatarUrl: string | null
   /** Bumped by the admin after a team avatar upload, whose URL does not change. */
   teamAvatarRevision: number
@@ -95,7 +93,6 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   phoneTextMuted: '#74665b',
   statusBarStyle: 'light',
   strongAccent: '#5b21b6',
-  toolbarState: DEFAULT_TOOLBAR_STATE,
   teamAvatarUrl: null,
   teamAvatarRevision: 0,
   teamName: null,
@@ -128,10 +125,8 @@ export const isNativeShellPresentationMessage = (message: NativeShellMessage): b
   || message.type === 'nessie:attention'
   || message.type === 'nessie:creation-options'
   || message.type === 'nessie:list-column'
-  || message.type === 'nessie:toolbar-state'
   || message.type === 'nessie:team'
-  // LEGACY_NATIVE_SHELL: an admin bundle predating the workspace->team rename.
-  || message.type === 'nessie:workspace'
+
 
 export const reduceNativeShellPresentation = (
   current: NativeShellPresentation,
@@ -197,30 +192,11 @@ export const reduceNativeShellPresentation = (
         : { left: message.left, right: message.right, section: message.section },
     }
   }
-  if (message.type === 'nessie:toolbar-state') {
+  if (message.type === 'nessie:team') {
     return {
       ...current,
-      toolbarState: {
-        canBack: Boolean(message.canBack),
-        canForward: Boolean(message.canForward),
-        recentOpen: Boolean(message.recentOpen),
-        // Absent from an admin that predates it, and malformed values read
-        // as none rather than a badge nobody can explain.
-        unreadAlerts: badgeCount(message.unreadAlerts),
-      },
-    }
-  }
-  // The legacy type carries the same pair under the old field name. A current
-  // admin sends both, so whichever arrives second writes the same values.
-  if (message.type === 'nessie:team' || message.type === 'nessie:workspace') {
-    return {
-      ...current,
-      teamAvatarUrl: optionalText(message.teamAvatarUrl ?? message.workspaceAvatarUrl),
-      // Only the current message carries the revision; the legacy one that
-      // follows it must not reset the counter and trigger a second reload.
-      teamAvatarRevision: message.type === 'nessie:team'
-        ? badgeCount(message.teamAvatarRevision)
-        : current.teamAvatarRevision,
+      teamAvatarUrl: optionalText(message.teamAvatarUrl),
+      teamAvatarRevision: badgeCount(message.teamAvatarRevision),
       teamName: optionalText(message.name),
     }
   }

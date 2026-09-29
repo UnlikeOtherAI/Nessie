@@ -1,3 +1,4 @@
+import { pageHeaderRenderProps } from '../src/components/shared/screen-bar-actions'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -105,7 +106,7 @@ test('a header narrower than its actions still collapses the low-priority ones i
   ]
 
   try {
-    act(() => root.render(h(ResponsivePageHeader, { actions, title: 'Test screen' })))
+    act(() => root.render(h(ResponsivePageHeader, { ...pageHeaderRenderProps(actions, () => undefined), title: 'Test screen' })))
 
     // The header itself measures via `clientWidth`, which jsdom always
     // answers 0 for — narrow it explicitly to the width this test reasons
@@ -119,10 +120,10 @@ test('a header narrower than its actions still collapses the low-priority ones i
     // Cross-check against the pure partition function this hook delegates
     // to, with the same inputs the hook computed: leadingReserve is the
     // 152px floor (no leading/onBack rendered), so available width is
-    // 260 - 152 = 108.
+    // 260 - 152 - 32 = 76.
     const expected = partitionPageHeaderActions(
       actions.map((action) => ({ id: action.id, priority: action.priority, width: ACTION_WIDTH })),
-      108,
+      76,
       MORE_WIDTH,
     )
     assert.ok(expected.overflowIds.length > 0, 'test setup should force an overflow')

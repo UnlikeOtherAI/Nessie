@@ -1,21 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { faDownload, faShieldHalved } from '@fortawesome/free-solid-svg-icons'
+
 
 import { AuditEventList } from '../components/features/audit/AuditEventList'
 import { AuditFilters } from '../components/features/audit/AuditFilters'
 import { AuditVerificationResult } from '../components/features/audit/AuditVerificationResult'
-import {
-  AUDIT_OUTCOME_FILTERS,
-  AUDIT_PAGE_PARAMS,
-  auditQueryParams,
-  hasAuditFilters,
-  readAuditFilters,
-  withAuditFilter,
-  withAuditWhere,
-  withoutAuditFilters,
-} from '../components/features/audit/audit-filters'
+import { AUDIT_OUTCOME_FILTERS, AUDIT_PAGE_PARAMS, auditQueryParams, hasAuditFilters, readAuditFilters, withAuditFilter, withAuditWhere, withoutAuditFilters } from '../components/features/audit/audit-filters'
 import { FormError } from '../components/shared/FormActions'
 import { PageBody, Section } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -90,7 +81,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
           {
             compact: compactActions,
             disabled: verification.isFetching,
-            icon: faShieldHalved,
+            icon: 'security',
             id: 'verify-audit',
             label: verification.isFetching ? t('audit.verifying') : t('audit.verifyIntegrity'),
             onSelect: verify,
@@ -99,7 +90,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
           {
             compact: compactActions,
             disabled: exporting,
-            icon: faDownload,
+            icon: 'download',
             id: 'export-audit',
             label: exporting ? t('audit.exporting') : t('audit.export'),
             onSelect: () => void exportTrail(),

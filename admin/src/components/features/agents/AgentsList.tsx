@@ -1,4 +1,4 @@
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -15,11 +15,7 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
 import { AgentsTable } from './AgentsTable'
-import {
-  AGENT_LIST_TABS,
-  agentListTab,
-  type AgentListTab,
-} from './agents-list-tabs'
+import { AGENT_LIST_TABS, agentListTab, type AgentListTab } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { conversationPath } from './conversations/AgentConversationList'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
@@ -124,14 +120,14 @@ export const AgentsList = () => {
           has one header rather than a hero plus the route's own bar. */}
       <ScreenHeader
         actions={[{
-          icon: faPlus,
+          icon: 'plus',
           id: 'new-agent',
           label: t('list.newAgent'),
           onSelect: () => void navigate('/admin/agents/new'),
           primary: true,
           priority: 100,
         }]}
-        subtitle={
+        subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
             {tabCopy(activeTab).description}
           </p>

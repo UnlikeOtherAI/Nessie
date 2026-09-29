@@ -105,7 +105,7 @@ test('inner knowledge surfaces render or publish the stage Back from one action'
 
   const pane = readSource('../src/components/features/knowledge/KnowledgePane.tsx')
   assert.match(pane, /onBack\?: \(\) => void/)
-  assert.match(pane, /leading=\{isStage \? <PhoneNavigationButton \/> : undefined\}/)
+  assert.match(pane, /<ScreenHeader role=\"panel\" active=\{isStage\}/)
 
   for (const path of [
     '../src/components/features/knowledge/PagePreview.tsx',
