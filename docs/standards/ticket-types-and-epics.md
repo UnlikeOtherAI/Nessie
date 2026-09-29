@@ -292,10 +292,17 @@ an epic's tickets. Readability is always the caller's callback — the API's
   Create menu's ticket reads its chosen destination board's, waits with
   *Choose a board first* until it has one, and a change of board or project
   clears type, epic and labels from the draft.
-- A type is chosen from `TaskTypeMenu`, one listbox the field and the filter
-  share with different rows (a native select cannot draw a mark); a ticket —
-  an epic for the Epic field, a free ticket for *Add existing…* — from
-  `TicketSearchPicker`, over the one ticket search.
+- The Type field chooses from `TaskTypeMenu`, a listbox that draws each type's
+  mark (a native select cannot); a ticket — an epic for the Epic field, a free
+  ticket for *Add existing…* — is chosen from `TicketSearchPicker`, over the
+  one ticket search.
+- The board's type filter is a header **menu** (`board-type-filter-action.ts`,
+  `kind: 'menu'`), not a pinned control. Pinning is for a picker a menu row
+  cannot stand in for, such as whose cards with avatars and a search, and a
+  handful of types can be rows. So on a phone it folds into More instead of
+  squeezing the board's name. On a desktop its button names the type the board
+  is narrowed to and is drawn selected while it narrows. Its rows are radios
+  over `?type=`, followed by *Manage types…*.
 
 ## The ticket dialog
 

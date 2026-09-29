@@ -15,13 +15,13 @@ import type {
 import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
-import { BoardTypeFilter } from '../../components/features/projects/kanban/BoardTypeFilter'
 import {
   isSourceSyncing,
   useProjectSources,
   useSourceAction,
 } from '../../facades/board-sources/hooks'
 import { SOURCE_HEALTH, sourceStatusDetail } from '../../facades/board-sources/health'
+import { boardTypeFilterAction } from './board-type-filter-action'
 import { useBoardChrome } from './useBoardChrome'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
@@ -266,24 +266,18 @@ export const ProjectView = () => {
   // itself, so the only thing under the header's rule is the board.
   const boardActions = (openMembers: () => void): PageHeaderAction[] => [
     // Which kind of ticket is on screen — "show me the bugs" — beside whose.
-    // Drawn only when the board has a type to filter by.
+    // Drawn only when the board has a type to filter by; a menu, so it folds
+    // into More on a phone rather than squeezing the board's name.
     ...(chrome.types.length > 0
-      ? [{
-          id: 'board-type',
-          kind: 'custom',
-          label: t('boardTypeFilter.label'),
-          pinned: true,
-          priority: 85,
-          render: () => (
-            <BoardTypeFilter
-              compact={singleColumn}
-              manageHref={board ? `/projects/${projectId}/boards/${board.id}/settings?tab=types` : null}
-              onChange={chrome.setTypeFilter}
-              types={chrome.types}
-              value={chrome.typeFilter}
-            />
-          ),
-        } satisfies PageHeaderAction]
+      ? [boardTypeFilterAction({
+          onChange: chrome.setTypeFilter,
+          onManage: board
+            ? () => void navigate(`/projects/${projectId}/boards/${board.id}/settings?tab=types`)
+            : null,
+          t,
+          types: chrome.types,
+          value: chrome.typeFilter,
+        })]
       : []),
     {
       id: 'board-assignee',

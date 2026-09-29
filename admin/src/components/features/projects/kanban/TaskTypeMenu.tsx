@@ -18,17 +18,14 @@ export type TaskTypeMenuOption = {
 }
 
 type TaskTypeMenuProps = {
-  /** The control's name: "Type", "Filter by type". */
+  /** The control's name: "Type". */
   ariaLabel: string
-  /** Header use: one square mark, the name moved to the accessible description. */
-  compact?: boolean
   disabled?: boolean
   id?: string
   /** The last row: the board's Types tab (*Manage types…*). */
   manage?: { href: string; label: string; onFollow?: () => void } | null
   onChange: (value: string) => void
   options: readonly TaskTypeMenuOption[]
-  triggerClassName?: string
   value: string
 }
 
@@ -49,22 +46,20 @@ const OptionMark = ({ option }: { option: TaskTypeMenuOption }) =>
     )
 
 /**
- * A short list of a board's ticket types, each drawn with its mark — the one
- * control the ticket dialog's Type field and the board's type filter share,
- * given different rows. A native `<select>` cannot draw a mark in its
+ * A short list of a board's ticket types, each drawn with its mark — the
+ * ticket dialog's Type field. A native `<select>` cannot draw a mark in its
  * options, and the mark is how a type is told apart, so this is a listbox in
  * the shared popover: arrow keys, Home and End move, Enter or Space picks,
- * Escape closes back to the trigger.
+ * Escape closes back to the trigger. The board's type filter is a header menu
+ * instead (`board-type-filter-action.ts`), so that it folds into More.
  */
 export const TaskTypeMenu = ({
   ariaLabel,
-  compact = false,
   disabled = false,
   id,
   manage,
   onChange,
   options,
-  triggerClassName,
   value,
 }: TaskTypeMenuProps) => {
   const [open, setOpen] = useState(false)
@@ -120,11 +115,7 @@ export const TaskTypeMenu = ({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={ariaLabel}
-        className={[
-          'admin-input flex items-center text-left disabled:cursor-not-allowed disabled:opacity-60',
-          compact ? 'w-[var(--page-header-action-height)] justify-center p-0' : 'w-full gap-2',
-          triggerClassName ?? '',
-        ].join(' ')}
+        className="admin-input flex w-full items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60"
         data-task-type-menu
         disabled={disabled}
         id={id}
@@ -139,10 +130,10 @@ export const TaskTypeMenu = ({
         type="button"
       >
         {selected ? <OptionMark option={selected} /> : null}
-        <span className={compact ? 'sr-only' : 'min-w-0 flex-1 truncate'} id={selectedTextId}>
+        <span className="min-w-0 flex-1 truncate" id={selectedTextId}>
           {selected?.label}
         </span>
-        {compact ? null : <Icon className="text-[color:var(--tx3)]" name="chevronDown" size="xs" />}
+        <Icon className="text-[color:var(--tx3)]" name="chevronDown" size="xs" />
       </button>
       <Popover
         anchorRef={triggerRef}
