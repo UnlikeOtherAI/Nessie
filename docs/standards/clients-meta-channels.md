@@ -211,6 +211,10 @@ spending the session.
   Cancel stay in a fixed bar under the scrolling choices. The completion body
   is exactly the ticked accounts, the team and whether replies are on;
   `ACCOUNT_CONNECTED_ELSEWHERE` unticks the named accounts in place.
+- **The Clients menu** lists each account under Inbox › Accounts with its
+  network's mark (`CommsProviderMark`, `labelled`). A Page's Facebook and
+  Instagram accounts share its name, so the mark is what tells them apart, on
+  screen and to a screen reader.
 - **The reader** says "via Facebook · <channel>", labels attachments by kind,
   shows unsent messages, messages sent from Facebook or Instagram, an agent's
   replies with their pill, and a failed reply with its reason. Its agent line
