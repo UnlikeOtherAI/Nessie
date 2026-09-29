@@ -161,6 +161,85 @@ test('delivers when another reply conversation is open in the same thread contai
   assert.deepEqual(apnsCalls.map((target) => target.token), ['tok-iphone'])
 })
 
+// A reply the agent puts in a reply thread under the requester's message is
+// visibly arriving on the conversation's main feed (the summary bar under that
+// message), so a client on the feed is watching the requester's own turn.
+const interactiveThreadReply = (over: Record<string, unknown> = {}) => payload({
+  authorUserId: undefined,
+  interactiveReply: true,
+  recipientUserIds: ['asking-user'],
+  rootMessageId: 'root-1',
+  ...over,
+})
+
+const viewer = (rootMessageId: string | null, threadId = 'thread-1') => ({
+  channelId: 'channel-1',
+  kind: 'channel' as const,
+  rootMessageId,
+  threadId,
+  userId: 'asking-user',
+})
+
+const askingUserState = (surfaceViewers: FakeState['surfaceViewers']): FakeState => ({
+  channel: { label: 'General' },
+  creds: [apnsCred()],
+  deleted: [],
+  members: [member('asking-user')],
+  secrets: [apnsSecret()],
+  surfaceViewers,
+  tokens: [{ id: 'iphone', userId: 'asking-user', token: 'tok-iphone', platform: 'ios' }],
+})
+
+const pushedTokens = async (state: FakeState, job: ReturnType<typeof payload>): Promise<string[]> => {
+  const { senders, apnsCalls } = recordingSenders()
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    job,
+  )
+  return apnsCalls.map((target) => target.token)
+}
+
+test('an agent reply in a reply thread is quiet while the requester watches the conversation feed', async () => {
+  assert.deepEqual(
+    await pushedTokens(askingUserState([viewer(null)]), interactiveThreadReply()),
+    [],
+  )
+})
+
+test('an agent reply in a reply thread is quiet while the requester has that thread open', async () => {
+  assert.deepEqual(
+    await pushedTokens(askingUserState([viewer('root-1')]), interactiveThreadReply()),
+    [],
+  )
+})
+
+test('an agent reply in a reply thread still rings when the requester has another reply thread open', async () => {
+  assert.deepEqual(
+    await pushedTokens(askingUserState([viewer('root-2')]), interactiveThreadReply()),
+    ['tok-iphone'],
+  )
+})
+
+test('an agent reply in a reply thread still rings when the requester is on another conversation', async () => {
+  assert.deepEqual(
+    await pushedTokens(askingUserState([viewer(null, 'thread-2')]), interactiveThreadReply()),
+    ['tok-iphone'],
+  )
+})
+
+test('an agent reply in a reply thread rings a requester who is not on the channel at all', async () => {
+  assert.deepEqual(await pushedTokens(askingUserState([]), interactiveThreadReply()), ['tok-iphone'])
+})
+
+test('a person’s own thread reply is not quieted by the feed being open', async () => {
+  const state = askingUserState([viewer(null)])
+  state.members = [member('asking-user'), member('colleague')]
+  assert.deepEqual(
+    await pushedTokens(state, payload({ authorUserId: 'colleague', rootMessageId: 'root-1' })),
+    ['tok-iphone'],
+  )
+})
+
 test('sends an interactive agent reply to its explicit requester', async () => {
   const state: FakeState = {
     channel: { label: 'General' },
