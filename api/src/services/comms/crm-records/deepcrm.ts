@@ -148,24 +148,25 @@ export const createDeepCrmRecordProvider = (input: {
       if (field.type === 'textarea') throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
       return mutate('crm_attribute_define', definition(field))
     },
-    async updateField(field) {
+    async updateField(field, optionsChanged = true) {
       assertDefinition(field)
       const current = await schema()
       const existing = current.attributes.find((attribute) => attribute.slug === field.key)
       if (!existing) throw new CrmRecordError(404, 'CRM_FIELD_NOT_FOUND')
       const config = { ...existing.config }
-      if (field.type === 'select') {
+      if (field.type === 'select' && optionsChanged) {
         const options = Options.parse(config.options ?? [])
         config.options = [
           ...options.map((option) => ({ ...option,
             label: field.options.find((item) => item.value === option.id)?.label ?? option.label,
-            archived: !field.options.some((item) => item.value === option.id) || option.archived === true })),
+            archived: option.archived === true })),
           ...field.options.filter((option) => !options.some((item) => item.id === option.value))
-            .map((option) => ({ id: option.value, label: option.label })),
+            .map((option, index) => ({ id: option.value, label: option.label,
+              ...(existing.type === 'status' ? { category: 'neutral', position: options.length + index } : {}) })),
         ]
       }
       return mutate('crm_attribute_update', { object_type: input.objectType, attribute: field.key,
-        name: field.label, description: field.description, config })
+        name: field.label, description: field.description, ...(optionsChanged ? { config } : {}) })
     },
     async archiveField(key) { return mutate('crm_attribute_archive', { object_type: input.objectType,
       attribute: key }) },

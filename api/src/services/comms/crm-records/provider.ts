@@ -22,7 +22,7 @@ export type CrmRecordProvider = {
   create(values: Record<string, unknown>): Promise<CrmProviderMutation>
   update(id: string, values: Record<string, unknown>, version: string | null): Promise<CrmProviderMutation>
   defineField(field: CrmFieldDefinition): Promise<CrmProviderMutation>
-  updateField(field: CrmFieldDefinition): Promise<CrmProviderMutation>
+  updateField(field: CrmFieldDefinition, optionsChanged?: boolean): Promise<CrmProviderMutation>
   archiveField(key: string): Promise<CrmProviderMutation>
   continue?(tool: string, args: Record<string, unknown>,
     continuation: McpToolCallContinuation): Promise<CrmProviderMutation>

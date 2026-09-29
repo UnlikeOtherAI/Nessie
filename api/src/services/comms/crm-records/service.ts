@@ -152,7 +152,8 @@ export const createCrmRecordService = (deps: {
               if (input.field.type !== existing.type || input.field.multiple !== existing.multiple) {
                 throw new CrmRecordError(400, 'CRM_FIELD_IMMUTABLE')
               }
-              result = await provider.updateField(input.field)
+              result = await provider.updateField(input.field,
+                JSON.stringify(input.field.options) !== JSON.stringify(existing.options))
             } else result = await provider.archiveField(fieldKey)
           }
           keys = [fieldKey]
