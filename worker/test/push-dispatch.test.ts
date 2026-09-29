@@ -258,8 +258,9 @@ test('excludes the author and notifies only active organization members', async 
     deleted: [],
   }
   const prisma = makeFakePrisma(state)
-  prisma.channelMember.findMany = (async (args: { where: unknown }) => {
-    appliedWhere = args.where
+  prisma.channelMember.findMany = (async (args: { where: { channelId?: string } }) => {
+    // The badge also reads the recipient's own rooms; this pins the recipients query.
+    if (args.where.channelId) appliedWhere = args.where
     return state.members
   }) as typeof prisma.channelMember.findMany
   const { senders, apnsCalls } = recordingSenders()
