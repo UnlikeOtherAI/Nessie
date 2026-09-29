@@ -11,6 +11,7 @@ export const COMMS_CUSTOMER_IMPORT_LIMITS = {
   cellCharacters: 4000,
   sampleRows: 5,
   sampleCharacters: 20000,
+  modelInputCharacters: 40000,
   pageSize: 5,
   parserTimeoutMs: 10000,
   stagingHours: 24,
@@ -21,6 +22,7 @@ export const CommsCustomerImportPropertySchema = z.object({
   label: z.string().min(1).max(200),
   type: z.enum(['text', 'personal_name', 'email', 'phone', 'number', 'date', 'datetime', 'boolean', 'enum', 'unsupported']),
   providerType: z.string().min(1).max(100),
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   writable: z.boolean(),
   required: z.boolean(),
   hasDefault: z.boolean(),
@@ -76,6 +78,7 @@ export const CommsCustomerImportSourceSchema = z.object({
 export const CommsCustomerImportSourcesSchema = z.object({
   sources: z.array(z.object({ pageId: z.string().uuid(), versionId: z.string().uuid(),
     title: z.string(), filename: z.string(), savedAt: z.string(), native: z.boolean() })),
+  nextCursor: z.string().uuid().nullable().default(null),
 }).strict()
 
 export const CommsCustomerImportRowSchema = z.object({
