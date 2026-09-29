@@ -10,6 +10,7 @@ import { serveExecutor } from './daemon-server.js'
 import { describeExecutor } from './describe.js'
 import { runDistributionCli } from './distribution-cli.js'
 import { runMacServiceCli } from './service-macos.js'
+import { runServiceRestartCli } from './service-restart-cli.js'
 import { runPairingCodeCli } from './pairing-code-cli.js'
 import { runLocalSettingsCli } from './local-settings-cli.js'
 import { serveDeepTestSourceAdapter } from './deeptest-source-adapter.js'
@@ -185,6 +186,7 @@ const usage = (): never => {
     + '--extension-origin <chrome-extension://release-id/> --caller-origin <chrome-extension://release-id/>\n'
     + '       nessie-executor enable <executorId> [--state-dir <owner-only-path>] [--yes]\n'
     + '       nessie-executor disable <executorId>\n'
+    + '       nessie-executor autorestart <executorId> [on|off]\n'
     + '       nessie-executor status [<executorId>] [--state-root <owner-only-path>]',
   )
 }
@@ -450,6 +452,7 @@ export const parseCommand = (args: string[]): ParsedCommand => {
 
 export const run = async (args: string[]): Promise<void> => {
   if (runDistributionCli(args) || await runMacServiceCli(args)) return
+  if (await runServiceRestartCli(args)) return
   if (await runBuiltinMcpCli(args)) return
   if (await runLocalInferenceCli(args)) return
   if (await runPairingCodeCli(args)) return
