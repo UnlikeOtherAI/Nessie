@@ -41,7 +41,9 @@
       "hubSpotTokenInvalid": "Incolla il token di servizio HubSpot completo.",
       "dedicatedScopeRequired": "Conferma che questo token appartiene a un portale dedicato a questo team.",
       "signInAgain": "La sessione è scaduta. Accedi di nuovo e riprova."
-    }
+    },
+    "deepCrmReadyAgents": "Gli agenti lo usano per conto della persona per cui agiscono: scegli gli strumenti nella scheda Accesso di ogni agente.",
+    "openAgents": "Apri gli agenti"
   },
   "customers": {
     "title": "Contatti",

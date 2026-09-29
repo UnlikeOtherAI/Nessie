@@ -41,7 +41,9 @@
       "hubSpotTokenInvalid": "Vložte celý servisní token HubSpot.",
       "dedicatedScopeRequired": "Potvrďte, že token patří vyhrazenému portálu tohoto týmu.",
       "signInAgain": "Vaše relace skončila. Přihlaste se znovu a zkuste to ještě jednou."
-    }
+    },
+    "deepCrmReadyAgents": "Agenti ho používají jménem osoby, za kterou jednají — nástroje vyberete na kartě Přístup u každého agenta.",
+    "openAgents": "Otevřít agenty"
   },
   "customers": {
     "title": "Kontakty",

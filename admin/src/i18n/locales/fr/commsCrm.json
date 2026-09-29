@@ -41,7 +41,9 @@
       "hubSpotTokenInvalid": "Collez le jeton de service HubSpot complet.",
       "dedicatedScopeRequired": "Confirmez que ce jeton appartient à un portail dédié à cette équipe.",
       "signInAgain": "Votre session a expiré. Reconnectez-vous, puis réessayez."
-    }
+    },
+    "deepCrmReadyAgents": "Les agents l’utilisent au nom de la personne pour laquelle ils agissent — choisissez les outils dans l’onglet Accès de chaque agent.",
+    "openAgents": "Ouvrir les agents"
   },
   "customers": {
     "title": "Contacts",
