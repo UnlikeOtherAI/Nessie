@@ -1,0 +1,219 @@
+import assert from 'node:assert/strict'
+
+import { withSweepLock } from '@nessie/db'
+import { McpTimeoutError } from '@nessie/mcp-client'
+import { createPgPool, UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError } from '@nessie/runtime'
+import { DeepCrmSyncStateSchema } from '@nessie/schemas'
+
+import {
+  DEEP_CRM_TOOLS_SWEEP_LOCK,
+  runDeepCrmToolsSweep,
+  type DeepCrmSweepNotifier,
+  type DeepCrmSweepTeamOutcome,
+} from '../../src/control/deepcrm-tools-sweep.js'
+import type { DeepCrmProbe } from '../../src/control/deepcrm-tools-probe.js'
+import { recordingIdentity } from '../../src/run/deepcrm.test-support.js'
+import { MCP_URL, RECORDS, seedDeepCrmTeam, tool, TOOLS, type DeepCrmSeed } from './deepcrm-fixture.js'
+import { runDatabaseTest } from './support.js'
+
+/**
+ * Wave 2B verification case 31 (docs/plans/2026-09-28-deepcrm-agent-tools/tool-sync.md
+ * → "When Nessie picks up a change"): the six-hourly sweep re-reads DeepCRM's
+ * list as the team's sync identity, touches only timestamps when the build
+ * etag held, re-projects when it moved, keeps the projection when DeepCRM is
+ * unreachable, and stops loudly — once per revision — when UOA no longer
+ * verifies the sync identity. One replica per tick.
+ */
+
+const HOUR = 60 * 60 * 1000
+const SEEDED_AT = new Date('2026-09-29T00:00:00.000Z')
+const later = (hours: number) => new Date(SEEDED_AT.getTime() + hours * HOUR)
+
+const stateOf = async (seed: DeepCrmSeed) => DeepCrmSyncStateSchema.parse((await seed.prisma.productTeamEnablement
+  .findUniqueOrThrow({
+    where: { organizationId_teamId_productSlug: {
+      organizationId: seed.organizationId, teamId: seed.teamId, productSlug: 'deep-crm',
+    } },
+  })).metadata).sync
+
+const ours = (seed: DeepCrmSeed, teams: DeepCrmSweepTeamOutcome[]) =>
+  teams.find((outcome) => outcome.teamId === seed.teamId)
+
+/** The owners' notices, as the seam the alerts and the realtime refetch will plug into receives them. */
+const notices: Array<{ kind: 'tools' | 'reauth'; teamId: string; alertKey: string | null }> = []
+const recordingNotifier: DeepCrmSweepNotifier = {
+  toolsSynced: async (event) => { notices.push({ kind: 'tools', teamId: event.teamId, alertKey: event.alertKey }) },
+  needsReauthorization: async (event) => {
+    notices.push({ kind: 'reauth', teamId: event.teamId, alertKey: event.alertKey })
+  },
+}
+const noticesFor = (seed: DeepCrmSeed) => notices.filter((notice) => notice.teamId === seed.teamId)
+
+const sweep = async (
+  seed: DeepCrmSeed,
+  input: { at: Date; probe: DeepCrmProbe; refuse?: Error },
+) => {
+  const pool = createPgPool(process.env.DATABASE_URL!, { max: 2 })
+  try {
+    const signer = recordingIdentity(input.refuse ? { refuse: input.refuse } : {})
+    const result = await runDeepCrmToolsSweep({
+      prisma: seed.prisma, pool, connection: { identity: signer.identity, mcpUrl: MCP_URL },
+      probe: input.probe, now: () => input.at, notify: recordingNotifier,
+    })
+    return { result, signer, outcome: result.ran ? ours(seed, result.teams) : undefined }
+  } finally {
+    await pool.end()
+  }
+}
+
+const probeAnswering = (answer: Awaited<ReturnType<DeepCrmProbe>> | Error) => {
+  const calls: Array<{ knownEtag: string | null }> = []
+  const probe: DeepCrmProbe = async (input) => {
+    calls.push({ knownEtag: input.knownEtag })
+    if (answer instanceof Error) throw answer
+    return input.knownEtag === answer.etag && answer.guides !== null ? { ...answer, guides: null } : answer
+  }
+  return { calls, probe }
+}
+
+runDatabaseTest('an unchanged etag moves the timestamps and nothing else; a team inside its interval is not read', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  try {
+    const before = await seed.prisma.toolRegistryEntry.findMany({ where: { mcpInstanceId: seed.instanceId } })
+    const inside = probeAnswering({ descriptors: TOOLS, etag: 'build-1', guides: [] })
+    assert.equal((await sweep(seed, { at: later(1), probe: inside.probe })).outcome, undefined)
+
+    const unchanged = probeAnswering({ descriptors: TOOLS, etag: 'build-1', guides: [] })
+    const { outcome, signer } = await sweep(seed, { at: later(7), probe: unchanged.probe })
+    assert.deepEqual(outcome, { teamId: seed.teamId, outcome: 'unchanged' })
+    assert.deepEqual(unchanged.calls, [{ knownEtag: 'build-1' }])
+    const listed = signer.calls.find((call) => call.kind === 'list')?.call
+    assert.equal(listed?.actor, 'human', 'the sweep signs as the sync identity, a person with no agent')
+    assert.deepEqual(listed?.identity, { subject: `uoa-${seed.personId}`, tokenVersion: 3 })
+    const state = await stateOf(seed)
+    assert.equal(state.lastAttemptAt, later(7).toISOString())
+    assert.equal(state.lastSyncedAt, later(7).toISOString())
+    assert.equal(state.healthRevision, 0)
+    const after = await seed.prisma.toolRegistryEntry.findMany({ where: { mcpInstanceId: seed.instanceId } })
+    assert.deepEqual(after.map((row) => row.updatedAt), before.map((row) => row.updatedAt))
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+runDatabaseTest('a moved etag re-projects and names the explicit tools that wait for an owner, once per etag', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  try {
+    const next = [...TOOLS, tool('crm_unmerge', RECORDS, 'explicit'), tool('crm_record_history', RECORDS, 'standard')]
+    const guides = [{ id: 'filtering', title: 'Filtering grammar', text: 'Use mcp_crm_records_query.', etag: null }]
+    const moved = probeAnswering({ descriptors: next, etag: 'build-2', guides })
+    const { outcome } = await sweep(seed, { at: later(7), probe: moved.probe })
+    assert.equal(outcome?.outcome, 'synced')
+    assert.ok(outcome?.outcome === 'synced')
+    assert.deepEqual(outcome.result.added.sort(), ['crm_record_history', 'crm_unmerge'])
+    assert.equal(outcome.toolsChangedKey, `deep-crm-tools-changed:${seed.teamId}:build-2`)
+    const state = await stateOf(seed)
+    assert.equal(state.toolListEtag, 'build-2')
+    assert.deepEqual(state.guides.map((guide) => guide.id), ['filtering'])
+    assert.equal(await seed.prisma.toolRegistryEntry.count({ where: { mcpInstanceId: seed.instanceId } }), 7)
+    const audit = await seed.prisma.auditLog.findFirst({
+      where: { organizationId: seed.organizationId, action: 'integration.deepcrm.tools_synced' },
+    })
+    assert.equal(audit?.actorType, 'system')
+
+    const again = probeAnswering({ descriptors: next, etag: 'build-2', guides })
+    assert.deepEqual((await sweep(seed, { at: later(14), probe: again.probe })).outcome,
+      { teamId: seed.teamId, outcome: 'unchanged' })
+    assert.deepEqual(noticesFor(seed), [
+      { kind: 'tools', teamId: seed.teamId, alertKey: `deep-crm-tools-changed:${seed.teamId}:build-2` },
+    ], 'one notice for the etag transition, none for the unchanged tick')
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+runDatabaseTest('DeepCRM unreachable keeps the projection and alerts nobody', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  try {
+    const down = probeAnswering(new McpTimeoutError('tools/list timed out', 20_000))
+    const { outcome } = await sweep(seed, { at: later(7), probe: down.probe })
+    assert.deepEqual(outcome, { teamId: seed.teamId, outcome: 'unavailable', reason: 'deepcrm_unreachable' })
+    const state = await stateOf(seed)
+    assert.equal(state.health, 'unavailable')
+    assert.equal(state.healthReason, 'deepcrm_unreachable')
+    assert.equal(state.toolListEtag, 'build-1')
+    assert.equal(state.lastSyncedAt, SEEDED_AT.toISOString())
+    assert.equal(await seed.prisma.toolRegistryEntry.count({ where: { mcpInstanceId: seed.instanceId } }), 5)
+    assert.deepEqual(noticesFor(seed), [], 'an unreachable DeepCRM tells nobody')
+    const malformed = probeAnswering({ descriptors: [], etag: 'build-9', guides: [] })
+    assert.deepEqual((await sweep(seed, { at: later(14), probe: malformed.probe })).outcome,
+      { teamId: seed.teamId, outcome: 'unavailable', reason: 'malformed_list' })
+    assert.equal(await seed.prisma.toolRegistryEntry.count({ where: { mcpInstanceId: seed.instanceId } }), 5)
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+runDatabaseTest('UOA refusing the sync identity needs reauthorization once, and the team waits for Sync as me', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  try {
+    const refuse = new UoaDelegatedIdentityError('UOA_TOKEN_EXCHANGE_FAILED', 'UOA refused the subject', {
+      kind: 'refused', status: 403, code: UOA_SUBJECT_FORBIDDEN_CODE,
+    })
+    const reads = probeAnswering({ descriptors: TOOLS, etag: 'build-1', guides: [] })
+    const { outcome } = await sweep(seed, { at: later(7), probe: reads.probe, refuse })
+    assert.deepEqual(outcome, {
+      teamId: seed.teamId, outcome: 'needs_reauthorization', healthKey: `deep-crm-sync:${seed.teamId}:1`,
+    })
+    assert.equal(reads.calls.length, 0, 'nothing reached DeepCRM')
+    const state = await stateOf(seed)
+    assert.equal(state.health, 'needs_reauthorization')
+    assert.equal(state.healthReason, 'uoa_refused')
+    assert.equal(state.healthRevision, 1)
+    assert.equal(await seed.prisma.toolRegistryEntry.count({ where: { mcpInstanceId: seed.instanceId } }), 5)
+    assert.equal((await sweep(seed, { at: later(20), probe: reads.probe, refuse })).outcome, undefined,
+      'the team is skipped until a person presses Sync as me')
+    assert.deepEqual(noticesFor(seed), [
+      { kind: 'reauth', teamId: seed.teamId, alertKey: `deep-crm-sync:${seed.teamId}:1` },
+    ], 'one notice per health revision')
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+runDatabaseTest('a second replica skips the tick while one holds the sweep lock', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  const peer = createPgPool(process.env.DATABASE_URL!, { max: 2 })
+  try {
+    let release: () => void = () => undefined
+    const held = new Promise<void>((resolve) => { release = resolve })
+    let entered: () => void = () => undefined
+    const holding = new Promise<void>((resolve) => { entered = resolve })
+    const holder = withSweepLock(peer, DEEP_CRM_TOOLS_SWEEP_LOCK, async () => {
+      entered()
+      await held
+    })
+    await holding
+    const skipped = await sweep(seed, { at: later(7), probe: probeAnswering({ descriptors: TOOLS, etag: 'build-1',
+      guides: [] }).probe })
+    assert.deepEqual(skipped.result, { ran: false, reason: 'locked_elsewhere' })
+    release()
+    await holder
+  } finally {
+    await peer.end()
+    await seed.cleanup()
+  }
+})
+
+runDatabaseTest('a Nessie without a DeepCRM caller does not sweep', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  const pool = createPgPool(process.env.DATABASE_URL!, { max: 1 })
+  try {
+    assert.deepEqual(await runDeepCrmToolsSweep({
+      prisma: seed.prisma, pool, connection: { identity: null, mcpUrl: MCP_URL },
+    }), { ran: false, reason: 'not_configured' })
+  } finally {
+    await pool.end()
+    await seed.cleanup()
+  }
+})
