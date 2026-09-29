@@ -31,6 +31,7 @@
     "@aws-sdk/client-s3": "^3.1124.0",
     "@aws-sdk/lib-storage": "^3.1124.0",
     "@aws-sdk/s3-request-presigner": "^3.1124.0",
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#e98efea3aa34220521f402f38b7768de60ca9eb6&path:packages/agent",
     "@hyzyla/pdfium": "^2.1.13",
     "@nessie/db": "workspace:*",
     "@nessie/schemas": "workspace:*",
