@@ -76,8 +76,14 @@ reads say who made the change and how the call was authenticated.
 - **`priority_changed { from, to }`** is written when `updateProjectTask`
   changes the priority, and not when it is set to what it already was.
 - **`created` names where the ticket landed** (`boardId`, `columnId`, its home
-  board's placement when it was written), and a ticket a board source creates
-  now writes one too, as the source's.
+  board's placement when it was written, and the `typeId` it was given), and a
+  ticket a board source creates now writes one too, as the source's.
+- **A ticket's type writes history, never work.** `type_changed { from, to }`
+  (type ids, null for no type) is written when `updateProjectTask` changes the
+  type, and not when it is set to what it already was; `type_rehomed
+  { fromBoardId, toBoardId, from, to }` when a move to another board re-points
+  it. Neither is in `TICKET_TRIGGER_EVENT_TYPES`
+  ([ticket types](ticket-types-and-epics.md)).
 - **The event and its dispatch job are one transaction.** `recordTaskEvent`
   (`task-event-dispatch.ts`) writes the event and, for the types a ticket
   trigger acts on (`TICKET_TRIGGER_EVENT_TYPES`: `created`, `column_entered`,
@@ -313,28 +319,31 @@ reads say who made the change and how the call was authenticated.
   comment and attachment change — routes, MCP tools, worker builtins — and once
   per sync job that touched comments or files. `task.updated` from the task
   routes. `board.updated { projectId }` (`publishProjectBoardUpdated`) when a
-  label is created, renamed, recoloured or deleted, because cards repaint.
+  label or a ticket type is created, renamed, recoloured or deleted — and a
+  type re-marked or reordered — because cards repaint.
 - All three are ids only, on the organisation scope, inside the unchanged
   envelope: the client's refetch is the entitlement check, and a replica or
   client that predates a name ignores it — the
   [inert-notification rule](horizontal-scaling/storage-and-realtime.md). Never
-  put a comment body, filename or label name in the payload. A projectless task
+  put a comment body, filename, label name or type name in the payload. A projectless task
   publishes no `task.activity`.
 
 ## The three agent surfaces mirror one function
 
 | Surface | Tools | Reaches |
 |---|---|---|
-| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `labelIds` on `nessie_task_create`/`nessie_task_update` | `boards_read` / `boards_write` |
-| Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds` on `ticket_create`/`ticket_update` | `personalAssistantOnly` |
+| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds` and `typeId` on `nessie_task_create`/`nessie_task_update`, `types` on `nessie_board_get` | `boards_read` / `boards_write` |
+| Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds` and `typeId` on `ticket_create`/`ticket_update`; each board read names the board's types | `personalAssistantOnly` |
 | Peer subset (`PEER_PROJECT_TOOL_IDS`, `worker/src/run/execute/run-setup.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`, `ticket_comment_add`, `ticket_attachment_list`, `ticket_attachment_add` | a shared agent in a project channel, per explicit grant |
 
 - **Each tool calls the same `@nessie/team-admin` function the route calls**,
   with a `TaskActor` built the way the route builds one, and publishes the same
   event. Adding a capability to one surface without the others, or giving a
-  tool its own query, is a defect. Label rename, recolour and delete are
-  deliberately MCP-only among agents: they are board administration, which the
-  Personal Assistant leaves to the settings page.
+  tool its own query, is a defect. Label rename, recolour and delete, and all
+  type administration, are deliberately MCP-only among agents: they are board
+  administration, which the Personal Assistant leaves to the settings page. A
+  peer (and a `ticket.work` run, through `ticket_update`) sets a ticket's
+  type through the ticket tools it already holds.
 - Worker reads stamp the project on the consumed-source basis
   (`recordProjectRead`) and worker writes pass `assertProjectWriteDestination`,
   as the other ticket tools do ([global agents](../global-agents.md) → "Project

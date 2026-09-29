@@ -873,7 +873,7 @@
     "syncFailedNamed": "Could not sync {{name}}",
     "cards": "Cards",
     "lines": "Lines",
-    "linesHelp": "One line per card: title and priority only",
+    "linesHelp": "One line per card: type, title and priority",
     "showArchived": "Show archived",
     "showArchivedHelp": "Add a last column for canceled and failed work",
     "members": "Members ({{count}})",
