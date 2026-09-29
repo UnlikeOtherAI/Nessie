@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildOwnedAgentWhere } from '@nessie/db'
 import {
   channelTeamInclude,
@@ -11,6 +11,32 @@ import {
   resolveSystemAgentConversation,
   type SystemAgentConversationOutcome,
 } from './system-agent-conversations.js'
+
+/**
+ * Creation provisions a private agent's home atomically, but nothing backfilled
+ * one for a private agent older than homes. This re-provisions it through the
+ * one provisioner — in a transaction, because the home's owner-only member
+ * check is deferred to commit — rather than refuse an agent its owner can see.
+ *
+ * Two first addresses at once (a double tap on a mention, a delegation waking
+ * the agent) both miss the caller's read, and the provisioner's upsert is a
+ * read-then-insert, so the loser meets the winner's key. The winner's home is
+ * the home.
+ */
+const provisionHome = async (
+  prisma: PrismaClient,
+  dmKey: string,
+  home: Parameters<typeof ensurePrivateAgentHome>[1],
+): Promise<string> => {
+  try {
+    return await prisma.$transaction((tx) => ensurePrivateAgentHome(tx, home))
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+      throw error
+    }
+    return (await prisma.channel.findUniqueOrThrow({ where: { dmKey }, select: { id: true } })).id
+  }
+}
 
 /**
  * Addressing your own private agent from "New message".
@@ -54,6 +80,8 @@ export const resolvePrivateAgentConversation = async (
       systemManaged: false,
       visibility: 'private',
     },
+    // Oldest first, so naming two of them always refuses in the same name.
+    orderBy: { createdAt: 'asc' },
     select: { id: true, name: true, teamId: true },
   })
   if (!agent) {
@@ -73,19 +101,22 @@ export const resolvePrivateAgentConversation = async (
     ownerUserId: input.userId,
   })
   const existing = await prisma.channel.findUnique({ where: { dmKey }, include: channelTeamInclude })
-  // Creation provisions the home atomically, but nothing backfilled one for a
-  // private agent older than homes. Re-provision through the one provisioner —
-  // in a transaction, because the home's owner-only member check is deferred
-  // to commit — rather than refuse an agent its owner can see.
+  // A deleted home is not a conversation: deleting its project soft-deletes it
+  // with every other room there, a send into it cannot find its thread, and
+  // nothing here may revive what a deletion took away. `none` hands the caller
+  // to the ordinary path's refusal instead of a room that cannot be written in.
+  if (existing?.deletedAt) {
+    return { kind: 'none' }
+  }
   const channel = existing ?? await prisma.channel.findUniqueOrThrow({
     where: {
-      id: await prisma.$transaction((tx) => ensurePrivateAgentHome(tx, {
+      id: await provisionHome(prisma, dmKey, {
         agentId: agent.id,
         label: agent.name,
         organizationId: input.organizationId,
         ownerUserId: input.userId,
         teamId: agent.teamId ?? input.teamId,
-      })),
+      }),
     },
     include: channelTeamInclude,
   })

@@ -7,6 +7,7 @@ import {
   createAgentRecord,
   listAgentsForUser,
   privateAgentHomeDmKey,
+  unbindAgentFromChannel,
 } from '@nessie/team-admin'
 
 import {
@@ -258,6 +259,134 @@ dbTest('a private agent without a home gets one through the provisioner', async 
     assert.equal(outcome.channel.id, home.id)
     assert.deepEqual(home.members.map((member) => member.userId), [ownerUserId])
     assert.deepEqual(home.agentBindings.map((binding) => binding.agentId), [agentId])
+  } finally {
+    await teardown(context)
+  }
+})
+
+dbTest('a spawned child and a second private agent never resolve to a home', async () => {
+  const context = await seed('private-agent-address-child')
+  const { agentId, organizationId, ownerUserId, prisma, teamId } = context
+
+  try {
+    // A spawn_subtask child inherits owner and visibility but is no agent its
+    // owner addresses: the stewardship arm (`parentAgentId: null`) leaves it out.
+    const child = await prisma.agent.create({
+      data: {
+        name: 'Pirate child',
+        organizationId,
+        ownerUserId,
+        parentAgentId: agentId,
+        role: 'subtask',
+        teamId,
+        visibility: 'private',
+      },
+      select: { id: true },
+    })
+    const before = await prisma.channel.count({ where: { organizationId } })
+    assert.deepEqual(
+      await resolveHomeAgentConversation(prisma, {
+        agentIds: [child.id], organizationId, teamId, userId: ownerUserId, userIds: [],
+      }),
+      { kind: 'none' },
+    )
+    const listed = await listAgentsForUser(prisma, ownerUserId, organizationId, true, true)
+    assert.equal(listed.some((agent) => agent.id === child.id), false)
+
+    // Two of the owner's private agents cannot share a home; the refusal names
+    // the older one, every time.
+    const second = await createAgentRecord(prisma, {
+      name: 'Parrot',
+      organizationId,
+      ownerUserId,
+      role: 'lookout',
+      teamId,
+      visibility: 'private',
+    })
+    for (const agentIds of [[agentId, second.id], [second.id, agentId]]) {
+      assert.deepEqual(
+        await resolveHomeAgentConversation(prisma, {
+          agentIds, organizationId, teamId, userId: ownerUserId, userIds: [],
+        }),
+        { agentName: 'Pirate', kind: 'exclusive' },
+      )
+    }
+    // The second agent's own home is the one it was created with.
+    assert.equal(await prisma.channel.count({ where: { organizationId } }), before + 1)
+  } finally {
+    await teardown(context)
+  }
+})
+
+dbTest('an archived home still opens, a deleted one does not', async () => {
+  const context = await seed('private-agent-address-archived')
+  const { agentId, homeChannelId, organizationId, ownerUserId, prisma, teamId } = context
+  const address = () => resolveHomeAgentConversation(prisma, {
+    agentIds: [agentId], organizationId, teamId, userId: ownerUserId, userIds: [],
+  })
+
+  try {
+    // Archived is still a room its owner can write in; nothing refuses a send.
+    await prisma.channel.update({ where: { id: homeChannelId }, data: { archivedAt: new Date() } })
+    const archived = await address()
+    assert.ok(archived.kind === 'channel')
+    assert.equal(archived.channel.id, homeChannelId)
+
+    // Deleted — what deleting its project does — is not, and is not revived.
+    await prisma.channel.update({ where: { id: homeChannelId }, data: { deletedAt: new Date() } })
+    const before = await prisma.channel.count({ where: { organizationId } })
+    assert.deepEqual(await address(), { kind: 'none' })
+    const home = await prisma.channel.findUniqueOrThrow({
+      where: { id: homeChannelId },
+      select: { deletedAt: true },
+    })
+    assert.ok(home.deletedAt, 'the deleted home stays deleted')
+    assert.equal(await prisma.channel.count({ where: { organizationId } }), before)
+  } finally {
+    await teardown(context)
+  }
+})
+
+dbTest('two first addresses at once re-provision one home, and neither fails', async () => {
+  const context = await seed('private-agent-address-race')
+  const { agentId, homeChannelId, organizationId, ownerUserId, prisma, teamId } = context
+
+  try {
+    await prisma.channel.delete({ where: { id: homeChannelId } })
+    const address = () => resolveHomeAgentConversation(prisma, {
+      agentIds: [agentId], organizationId, teamId, userId: ownerUserId, userIds: [],
+    })
+
+    const [first, second] = await Promise.all([address(), address()])
+    assert.ok(first.kind === 'channel' && second.kind === 'channel')
+    assert.equal(first.channel.id, second.channel.id)
+    assert.equal(
+      await prisma.channel.count({
+        where: { dmKey: privateAgentHomeDmKey({ agentId, organizationId, ownerUserId }) },
+      }),
+      1,
+    )
+  } finally {
+    await teardown(context)
+  }
+})
+
+dbTest('a private agent is never unbound from its home', async () => {
+  const context = await seed('private-agent-unbind')
+  const { agentId, homeChannelId, organizationId, ownerUserId, prisma } = context
+
+  try {
+    await unbindAgentFromChannel(prisma, {
+      agentId,
+      channelId: homeChannelId,
+      organizationId,
+      userId: ownerUserId,
+    })
+    assert.equal(
+      await prisma.agentBinding.count({ where: { agentId, channelId: homeChannelId } }),
+      1,
+      'an unbound home is a room its owner writes in that the agent never answers',
+    )
   } finally {
     await teardown(context)
   }

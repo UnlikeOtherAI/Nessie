@@ -220,6 +220,12 @@ export const unbindAgentFromChannel = async (
       id: input.agentId,
       organizationId: input.organizationId,
       agentKind: { not: 'personal_assistant' },
+      // A private agent's one binding is its owner-only home, provisioned with
+      // it and the only conversation it may have; unbinding it would leave a
+      // home its owner writes in that the agent never answers. So it is never
+      // removable — answered as a binding that is not there, which tells an
+      // admin nothing about somebody else's private agent.
+      visibility: 'team',
       bindings: {
         some: {
           channelId: input.channelId,
