@@ -79,6 +79,7 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
     userId: me?.user.id ?? null,
   })
   const reason = deepCrmStandingReason(standing, context)
+  const who = deepCrmWhoMayPress(context)
   const canPress = standing === 'may_press' && !resolve.isPending
   const resolver = approval.resolverId ? resolveActor('user', approval.resolverId) : null
   const resolved = active
@@ -124,8 +125,16 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
       </p>
       {active ? (
         <>
-          <p className="mt-2 text-xs text-[color:var(--tx2)]" id={reasonId}>
-            {reason ?? deepCrmWhoMayPress(context)}
+          {/* Who may decide is always said; a viewer who cannot press also
+              gets their own reason, which is what the buttons describe. */}
+          {reason && reason !== who ? (
+            <p className="mt-2 text-xs text-[color:var(--tx2)]">{who}</p>
+          ) : null}
+          <p
+            className={`${reason && reason !== who ? 'mt-0.5' : 'mt-2'} text-xs text-[color:var(--tx2)]`}
+            id={reasonId}
+          >
+            {reason ?? who}
           </p>
           {!confirm && standing === 'may_press' ? (
             <div className="mt-2 grid gap-1">
