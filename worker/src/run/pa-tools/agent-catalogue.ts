@@ -79,7 +79,8 @@ const loadDeepCrmCatalogueRows = async (context: BuiltinToolRuntimeContext, orga
 }
 
 const describeDeepCrmGroups = (rows: Awaited<ReturnType<typeof loadDeepCrmCatalogueRows>>): string[] => {
-  const groups = new Map<string, { teamName: string; label: string; order: number; standard: number; explicit: number }>()
+  type Group = { teamName: string; label: string; order: number; standard: number; explicit: number }
+  const groups = new Map<string, Group>()
   for (const row of rows) {
     const group = row.toolClass.group ?? { id: 'other', label: 'Other', order: 999 }
     const key = `${row.teamName}\u0000${group.id}`

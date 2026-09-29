@@ -129,7 +129,9 @@ const expireForChangedTool = async (ctx: DeepCrmCallContext, continuation: Loade
       where: { id: continuation.approvalId, status: { in: ['approved', 'rejected'] } },
       data: { status: 'expired', resolutionNote: 'tool_changed' },
     })
-    if (updated.count === 1) await updateApprovalCardsStatus(tx, { approvalId: continuation.approvalId, status: 'expired' })
+    if (updated.count === 1) {
+      await updateApprovalCardsStatus(tx, { approvalId: continuation.approvalId, status: 'expired' })
+    }
     return updated.count === 1
   })
   if (!expired || !ctx.realtime) return
