@@ -18,16 +18,24 @@ const sendButton = (page) => page.locator('button.admin-compose-send')
 
 export const walkInbox = async (h) => {
   const { page } = h
-  await h.goto('/comms')
+  // Clients opens on its Dashboard; the Inbox is its own address.
+  await h.goto('/comms/inbox')
   await page.getByText('Dana Whitfield').first().waitFor()
   await page.getByText('Facebook customer').first().waitFor()
   await page.getByText('Juno asked for help').first().waitFor()
   assert(await page.getByTestId('queue-row-agent').count() >= 3, 'the agent slot is missing from agent-answered rows')
   assert(await page.locator('a[href^="/comms/conversations/"] [data-provider="instagram"]').count() >= 2,
     'the Instagram mark is missing from its rows')
-  const filter = page.getByRole('combobox', { name: 'Account' })
-  assert((await filter.locator('option').allTextContents()).includes('Facebook · Harbour Books'),
-    'the account filter does not name the provider')
+  // The Clients menu's accounts are the Inbox's account filter: a Page's two
+  // accounts share its name, so each row's mark names its network.
+  if (h.viewport === 'desktop') {
+    for (const network of ['Facebook', 'Instagram']) {
+      assert(await page.getByRole('link', { name: new RegExp(`^${network}\\s*Harbour Books`) }).count() === 1,
+        `the ${network} account's menu row does not name its network`)
+    }
+    assert(await page.getByRole('navigation', { name: 'Clients' }).locator('[data-provider="facebook"]').count() === 1,
+      'the Facebook account has no Facebook mark in the menu')
+  }
   await h.shot('inbox', 'providers')
 }
 

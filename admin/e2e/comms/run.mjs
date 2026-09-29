@@ -433,13 +433,15 @@ const run = async () => {
       await reply.waitFor()
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
-      await tablet.page.getByRole('button', { name: 'Inbox' }).click()
+      // Exact: the sidebar's Inbox row also has a "Collapse Inbox" disclosure.
+      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
-      await tablet.page.getByRole('button', { name: 'Inbox' }).click()
+      // Exact: the sidebar's Inbox row also has a "Collapse Inbox" disclosure.
+      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
         await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
