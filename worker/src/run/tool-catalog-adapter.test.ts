@@ -69,7 +69,7 @@ test('every builtin has one complete capability membership and guide', () => {
 test('connected-app capability opens a service index before its operation group', () => {
   const catalog = createRunToolCatalog({ builtins: [], executorDescriptors: [],
     mcpToolset: { entries: [{ exposedName: 'mcp:example:read', originalToolName: 'read',
-      connectorLabel: 'Example', description: 'Read an example', inputSchema: { type: 'object' },
+      title: 'read', connectorLabel: 'Example', description: 'Read an example', inputSchema: { type: 'object' },
       scopeType: 'organization', scopeId: 'org-1', instanceId: 'instance-1' }] } as never })
   const index = JSON.parse(catalog.execute({ action: 'open',
     capabilityId: 'connected-apps' }).output) as { operations: Array<{ id: string }> }
@@ -105,7 +105,7 @@ test('a temporary context selects across builtin, connector and local operations
   const catalog = createRunToolCatalog({
     builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id === 'web_search'),
     mcpToolset: { entries: [{ exposedName: 'mcp:example:read', originalToolName: 'read',
-      connectorLabel: 'Example', description: 'Read an example', inputSchema: { type: 'object' },
+      title: 'read', connectorLabel: 'Example', description: 'Read an example', inputSchema: { type: 'object' },
       scopeType: 'organization', scopeId: 'org-1' }] } as never,
     executorDescriptors: [{ toolName: 'executor_browser_open', description: 'Open local browser',
       inputSchema: { type: 'object' } }],

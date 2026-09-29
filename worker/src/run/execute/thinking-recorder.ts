@@ -2,16 +2,20 @@ import type { PrismaClient, RunThinkingChunkKind } from '@prisma/client'
 import { parseRunId, type ThinkingStatus } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS, type PgRealtimeTransport } from '@nessie/runtime'
 
-// Flush thresholds for coalescing visible reasoning. Provider reasoning arrives
-// token-by-token; writing a row + an SSE event per token would be pure spam, so
-// deltas are buffered until either enough text has accumulated or the buffer has
-// been waiting long enough for the bubble to look live.
-/** Tool arguments remain in ToolCall; the conversation gets an action label. */
+/**
+ * Tool arguments remain in ToolCall; the conversation gets an action label. A
+ * builtin reads as its label; a run that knows more — its connectors and its
+ * tool catalog (`tool-progress.ts`) — hands the line to `appendToolLine`.
+ */
 export const describeToolProgress = (toolName: string): string => {
   const label = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === toolName)?.label
   return label ? `Using ${label}.` : 'Working with a connected app.'
 }
 
+// Flush thresholds for coalescing visible reasoning. Provider reasoning arrives
+// token-by-token; writing a row + an SSE event per token would be pure spam, so
+// deltas are buffered until either enough text has accumulated or the buffer has
+// been waiting long enough for the bubble to look live.
 export const REASONING_FLUSH_BYTES = 2048
 export const REASONING_FLUSH_MS = 250
 
@@ -23,9 +27,10 @@ export type ThinkingRecorder = {
   /**
    * Flush pending reasoning, then record one tool line immediately. `callId`
    * is the provider's id for the call, under which `linkToolCall` finds the
-   * line again once the call has ended.
+   * line again once the call has ended. `line` is what the call does, in
+   * words and without its arguments; without one, `describeToolProgress`.
    */
-  appendToolLine: (toolName: string, callId?: string) => Promise<void>
+  appendToolLine: (toolName: string, callId?: string, line?: string) => Promise<void>
   /**
    * Name the `ToolCall` the call recorded as `callId` became on its tool line
    * (`run_thinking_chunks.tool_call_id`), which is how the thought log finds
@@ -166,13 +171,13 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
       }
       scheduleFlush()
     },
-    appendToolLine: async (toolName, callId) => {
+    appendToolLine: async (toolName, callId, line) => {
       if (closed) return
-      const line = describeToolProgress(toolName)
+      const content = line || describeToolProgress(toolName)
       await enqueue(async () => {
         // Reasoning that led to this call belongs before it in the log.
         await flushReasoning()
-        const chunkId = await write('tool', line, toolName)
+        const chunkId = await write('tool', content, toolName)
         if (callId === undefined) return
         callLines.set(callId, callLines.has(callId) ? null : chunkId)
       })

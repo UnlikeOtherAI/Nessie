@@ -22,9 +22,10 @@ run, and the continuation signed as the approver (cases 25–26).
 
 ## Fixture suite — `pnpm --filter @nessie/admin test:e2e:deepcrm-tools`
 
-Cases 38–46. A pure fixture suite: the real `AgentAccessTab` (with
+Cases 38–47. A pure fixture suite: the real `AgentAccessTab` (with
 `ToolPicker` and the Save path), the real `AppDetailPage`, the real
-`CommsCrmSettingsPage` and the real `ApprovalGate` over a stubbed
+`CommsCrmSettingsPage`, the real `ApprovalGate` and the real
+`ThoughtProcessDialog` over a stubbed
 `ApiClient` (`admin/e2e/deepcrm-tools/fixture-server.ts`). The tool list is
 DeepCRM's own 75 tools in eight groups (`fixture-tools.ts`, taken from
 DeepCRM's registrations). The stub computes each agent's `enabled` from its
@@ -35,7 +36,8 @@ a component that starts asking for something new is noticed. It answers the
 About tab's `tool-groups` read too. `/api/auth/me` and the realtime stream
 (`/api/events/stream`) are answered in the page.
 
-`?scenario=` picks the screen (`access`, `app`, `crm-settings`, `approvals`),
+`?scenario=` picks the screen (`access`, `app`, `crm-settings`, `approvals`,
+`thought`),
 `&viewer=` who is signed in (`owner`, `admin`, `member`, `requester`,
 `signed-out`), `&agent=` whose Access tab (`shared`, `outreach` — owned by
 someone else — or `pa`), `&teams=` 0, 1 or 2 teams with DeepCRM, and
@@ -83,7 +85,13 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   — the set `AdminShellLayout` mounts, `useDeepCrmProductEvents` among them —
   and the case fails naming how many it found. In production the same frame
   also arrives on the activity socket's organisation subscription
-  (`facades/agents/realtime.ts`), which calls the same invalidation.
+  (`facades/agents/realtime.ts`), which calls the same invalidation;
+- **47** a DeepCRM run's thought process (`fixture-thought.ts`, the full log
+  answered at `GET /api/threads/:threadId/runs/:runId/thinking`): the tool
+  lines read *Loading DeepCRM tools.*, *Using DeepCRM: Read workspace model.*
+  and *Using DeepCRM: Create record.* — the worker's words, drawn as they are —
+  with no *Working with a connected app.* line and no id, brace or argument
+  anywhere in the log.
 
 It starts its own admin (dev server, or `NAV_E2E_ADMIN_MODE=preview` over a
 build made with `NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE=1`, which adds the fixture to

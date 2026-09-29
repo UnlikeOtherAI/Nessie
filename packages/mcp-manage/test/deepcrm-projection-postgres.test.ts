@@ -273,6 +273,40 @@ withSeed('a re-projection adds, changes, reclassifies both ways, removes, re-pin
   assert.equal(sync.healthRevision, 0)
 })
 
+withSeed('DeepCRM\'s tool titles become the rows\' labels, and every later sync keeps them', async (s) => {
+  await project(s, V1, { syncIdentity: s.identity })
+  const untitled = await rowsByName(s)
+  const deleteId = untitled.get('crm_record_delete')?.id ?? ''
+  assert.equal(untitled.get('crm_record_delete')?.label, 'crm_record_delete', 'no title: the name is the label')
+  await setAgentToolPoliciesForRegistryEntries(s.prisma, {
+    agentId: s.ids.agentA, actorUserId: s.ids.person, organizationId: s.ids.organization,
+    entries: [{ toolRegistryEntryId: deleteId, enabled: true }],
+  })
+
+  // DeepCRM starts sending `Tool.title` ("Create record", …) on its next build.
+  const titled = V1.map((descriptor) => ({ ...descriptor, title: `Title of ${descriptor.name}` }))
+  const retitled = await project(s, titled)
+  assert.deepEqual(retitled.changed, V1.map((descriptor) => descriptor.name), 'a new title is a changed descriptor')
+  assert.deepEqual([retitled.added, retitled.removed, retitled.reclassified], [[], [], []])
+  const rows = await rowsByName(s)
+  for (const descriptor of V1) assert.equal(rows.get(descriptor.name)?.label, `Title of ${descriptor.name}`)
+
+  // A title is not part of what a person grants: the grant stays current.
+  const deleteRow = rows.get('crm_record_delete')
+  assert.ok(deleteRow)
+  const current = fingerprintMcpToolDescriptor({
+    annotations: {}, description: 'crm_record_delete v1', inputSchema: deleteRow.inputSchema,
+    name: 'crm_record_delete', outputSchema: deleteRow.outputSchema,
+  })
+  const grants = await grantsOn(s, deleteId)
+  assert.ok(grants.some((grant) => grant.agentId === s.ids.agentA && isCurrentAllowedMcpToolGrant(grant, current)))
+
+  const again = await project(s, titled)
+  assert.deepEqual(again.changed, [], 'the same title again is no change')
+  assert.equal((await rowsByName(s)).get('crm_record_delete')?.label, 'Title of crm_record_delete',
+    'the next sync keeps DeepCRM\'s title as the label')
+})
+
 withSeed('a broken list or a name too long refuses without writing', async (s) => {
   await project(s, V1, { syncIdentity: s.identity })
   const snapshot = async () => ({
