@@ -112,6 +112,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
     abortSignal,
     cloudBrowser,
     config,
+    deepCrm,
     deepSignalMcpIdentity,
     encryptionKeyRing,
     fileService,
@@ -162,6 +163,7 @@ subscribe(
       {
         cloudBrowser,
         decisionClient,
+        deepCrm,
         deepSignalMcpIdentity,
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
@@ -194,6 +196,7 @@ subscribe(
       {
         cloudBrowser,
         decisionClient,
+        deepCrm,
         deepSignalMcpIdentity,
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,

@@ -14,7 +14,7 @@ import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
-import { recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
+import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
@@ -311,7 +311,7 @@ export const runExecutionAgentLoop = async (
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const result = catalog.execute(args)
-      if (result.success && args.action === 'open' && args.capabilityId === 'connected-apps') {
+      if (result.success && args.action === 'open' && isConnectorGuidePage(args.capabilityId)) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output)
       }

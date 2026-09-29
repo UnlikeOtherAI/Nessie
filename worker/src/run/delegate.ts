@@ -10,6 +10,7 @@ import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
+import { isConnectorGuidePage } from './mcp-disclosure.js'
 import type { McpToolset } from './mcp-toolset.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -151,7 +152,7 @@ export const runDelegate = async (
       if (toolName === TOOL_CATALOG_NAME) {
         const result = ctx.catalog.execute(toolArgs)
         if (result.success && toolArgs.action === 'open'
-          && toolArgs.capabilityId === 'connected-apps') {
+          && isConnectorGuidePage(toolArgs.capabilityId)) {
           await ctx.recordMcpGuidePage?.(result.output)
         }
         if (result.success && toolArgs.action === 'load') {
