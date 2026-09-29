@@ -1,6 +1,7 @@
 import {
   HISTORY_LOOKUP_TOOL_ID,
   MESSAGE_HISTORY_TOOL_ID,
+  seedToolCatalog,
   TOOL_CATALOG_NAME,
   ToolCatalog,
   type BuiltinToolDefinition,
@@ -47,6 +48,8 @@ export type HistoryLookupContext = {
   channelId: string
   /** The read tools this run resolved; a tool the run may not call is never offered. */
   definitions: readonly BuiltinToolDefinition[]
+  /** Seed the two operations before the first call (the default); false with the run's preload flag off. */
+  preloadTools?: boolean
   executeBuiltinTool: (
     toolName: string,
     args: Record<string, unknown>,
@@ -113,6 +116,9 @@ export const runHistoryLookup = async (
       (definition) => definition.id === operation.descriptor.toolName,
     )!),
   })))
+  // Two operations: the whole catalog is active from the first iteration, so
+  // the sub-agent never spends a round on the gateway (docs/standards/run-preparation.md).
+  if (ctx.preloadTools !== false) seedToolCatalog(catalog, [])
 
   const initialMessages: ProviderMessage[] = [
     coverProviderInputComponent(

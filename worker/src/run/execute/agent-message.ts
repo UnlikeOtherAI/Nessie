@@ -66,7 +66,7 @@ const inTransaction = async <T>(tx: Tx, work: (inner: Tx) => Promise<T>): Promis
  * assistant read of theirs — their mail, their calendar, their teams' material
  * such as DeepCRM — restricts nothing.
  */
-const destinationFor = (
+export const destinationFor = (
   context: Pick<RunContext, 'channel' | 'soleReaderScopes' | 'soleReaderUserId'>,
 ) => ({
   channelId: context.channel.id,

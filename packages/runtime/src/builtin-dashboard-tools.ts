@@ -22,6 +22,7 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'dashboard_list',
     category: 'dashboards',
+    opening: true,
     summary: 'List dashboards you can access and their IDs.',
     label: 'List Dashboards',
     description:
@@ -357,6 +358,7 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'dashboard_read',
     category: 'dashboards',
+    opening: true,
     summary: 'Read dashboard widgets, current data, and freshness.',
     label: 'Read A Dashboard',
     description:

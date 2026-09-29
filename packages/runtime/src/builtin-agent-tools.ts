@@ -40,6 +40,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'agent_list',
     category: 'agents',
+    opening: true,
     summary: 'List reachable agents and their channel bindings.',
     label: 'List Agents',
     personalAssistantOnly: true,
@@ -157,6 +158,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'agent_read',
     category: 'agents',
+    opening: true,
     summary: 'Read one agent’s full configuration.',
     label: 'Read Agent',
     personalAssistantOnly: true,

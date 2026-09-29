@@ -180,7 +180,8 @@ export const StreamThinkingToolEventSchema = z.object({
   chunkId: NonEmptyStringSchema.optional(),
 })
 export type StreamThinkingToolEvent = z.infer<typeof StreamThinkingToolEventSchema>
-export const ThinkingStatusSchema = z.enum(['checking_completion', 'continuing'])
+/** `prepared`: the run's tools were seeded before its first call (docs/standards/run-preparation.md). */
+export const ThinkingStatusSchema = z.enum(['checking_completion', 'continuing', 'prepared'])
 export type ThinkingStatus = z.infer<typeof ThinkingStatusSchema>
 export const StreamThinkingStatusEventSchema = StreamThinkingToolEventSchema.extend({ content: ThinkingStatusSchema })
 export type StreamThinkingStatusEvent = z.infer<typeof StreamThinkingStatusEventSchema>

@@ -486,9 +486,11 @@ change browser scope or model billing.
 ## Integration setup on demand
 
 Every inference boundary carries the same execution-scoped `tool_catalog`
-snapshot: bounded capability briefs, paginated guides, and only the exact
-operations the model selected. Builtins, connected apps and local computers
-use the same list/open/load/release gateway. A guide comes from the operation's
+snapshot: bounded capability briefs, paginated guides, and only the
+operations the model selected or the run seeded before its first call, each
+recorded with its source ([run-preparation.md](run-preparation.md)).
+Builtins, connected apps and local computers use the same
+list/open/load/release gateway. A guide comes from the operation's
 authoritative definition and grants no access; the per-call route and approval
 gates still decide execution. The model chooses structured capability and
 operation IDs, without code reading the user's wording. A Personal Assistant

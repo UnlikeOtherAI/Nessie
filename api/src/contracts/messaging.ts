@@ -7,6 +7,7 @@ import {
   MessageRoleSchema,
   OrganizationIdSchema,
   RunIdSchema,
+  RunPreparationSchema,
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
@@ -204,6 +205,9 @@ export const RunThinkingLogSchema = z.object({
   entries: RunThinkingEntrySchema.array(),
   // True when older entries were elided from the head of the log.
   truncated: z.boolean(),
+  // What run preparation decided before the first model call, which the
+  // `prepared` status line is drawn from; null for a run that recorded none.
+  preparation: RunPreparationSchema.nullable(),
 })
 export type RunThinkingLog = z.infer<typeof RunThinkingLogSchema>
 

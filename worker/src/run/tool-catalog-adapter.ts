@@ -25,11 +25,22 @@ export const builtinCatalogOperations = (
     capabilityBrief: category.discoveryBrief,
     descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
     summary: tool.summary,
+    ...(tool.opening ? { opening: true } : {}),
   }
 })
 
 /** The `deep-crm` capability (docs/plans/2026-09-28-deepcrm-agent-tools/identity-and-forwarding.md). */
 export const DEEP_CRM_CAPABILITY_ID = 'deep-crm'
+
+/**
+ * DeepCRM's opening set, by DeepCRM's own tool names: the workspace model, the
+ * reads that find ids, the writes that use them. Seeded when a run holds
+ * DeepCRM (docs/standards/run-preparation.md) and named by the routing block.
+ */
+export const DEEP_CRM_CORE_TOOLS = [
+  'crm_schema_get', 'crm_records_query', 'crm_search', 'crm_record_get',
+  'crm_record_create', 'crm_record_update', 'crm_record_assert',
+] as const
 
 const DEEP_CRM_OTHER_GROUP = { id: 'other', label: 'Other', order: 999 }
 
@@ -66,6 +77,7 @@ const deepCrmCatalogOperations = (toolset: McpToolset): CatalogOperation[] => {
   const lastOrder = Math.max(8, ...entries.flatMap((entry) =>
     entry.deepCrm?.group && entry.deepCrm.group.order < 999 ? [entry.deepCrm.group.order] : []))
   const tasksGroup = { id: 'tasks', label: 'Long-running work', order: lastOrder + 1 }
+  const core = new Set<string>(DEEP_CRM_CORE_TOOLS)
   return entries.map((entry) => {
     const group = entry.deepCrm?.role === 'task' ? tasksGroup : entry.deepCrm?.group ?? DEEP_CRM_OTHER_GROUP
     return {
@@ -80,6 +92,7 @@ const deepCrmCatalogOperations = (toolset: McpToolset): CatalogOperation[] => {
       summary: `${group.label}: ${entry.description || entry.originalToolName}`,
       groupId: deepCrmGroupId(group),
       groupLabel: group.label,
+      ...(core.has(entry.originalToolName) ? { opening: true } : {}),
     }
   })
 }

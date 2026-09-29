@@ -261,8 +261,10 @@
   "thinking": {
     "status": {
       "checking_completion": "Ich prüfe, ob die Antwort vollständig ist…",
-      "continuing": "Ich setze die angeforderte Arbeit fort…"
+      "continuing": "Ich setze die angeforderte Arbeit fort…",
+      "prepared": "Die Werkzeuge für diese Antwort sind vorbereitet."
     },
+    "prepared": "Vorbereitet: Werkzeuge für {{capabilities}} bereit.",
     "loading": "Denkt nach…",
     "viewProcess": "Gedankenprozess von {{name}} anzeigen"
   },

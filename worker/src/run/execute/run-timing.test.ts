@@ -77,6 +77,10 @@ test('recordRunTimingEvent writes a run.timing task event on completion', async 
       inferenceCount: 3,
       toolMs: 3300,
       toolCount: 4,
+      catalogRounds: 1,
+      preloadedCount: 5,
+      preloadedUsedCount: 2,
+      firstUsefulToolMs: 4100,
     },
   })
 
@@ -109,6 +113,10 @@ test('recordRunTimingEvent also fires on the failure path', async () => {
       inferenceCount: 1,
       toolMs: 0,
       toolCount: 0,
+      catalogRounds: 0,
+      preloadedCount: 0,
+      preloadedUsedCount: 0,
+      firstUsefulToolMs: null,
     },
   })
 

@@ -70,16 +70,39 @@ const images = [
 
 const chunk = (id, kind, content, extra = {}) => ({ content, createdAt: T0, id, kind, ...extra })
 
+// What run preparation recorded before the first call: the seeded tools by
+// source, and the capabilities they belong to, which the `prepared` line names
+// (docs/standards/run-preparation.md).
+const preparation = {
+  context: { source: 'raw' },
+  jev: { choices: [], ms: 12, outcome: 'skipped', reason: 'structural' },
+  skill: null,
+  tokenRatio: null,
+  tools: {
+    bySource: { history: ['message_search'], sticky: ['ticket_read', 'ticket_comment_add'] },
+    capabilities: [
+      { id: 'projects', label: 'Projects & tickets' },
+      { id: 'conversation', label: 'Conversation' },
+    ],
+    dropped: [],
+    revision: '1c3f5a7b:9d2e4f60',
+    seeded: ['ticket_read', 'ticket_comment_add', 'message_search'],
+    shrunk: [],
+  },
+}
+
 // The full thought log. Until the screenshot call has returned, its line has
 // no images; once it has, the line carries both and the next thought follows.
 const thinkingLog = (returned) => ({
   entries: [
+    chunk('0', 'status', 'prepared'),
     chunk('1', 'reasoning', 'I will open the pricing page in Kelpie and look at how it renders.'),
     chunk('2', 'tool', 'executor_mcp_call: {"server":"kelpie","tool":"navigate","url":"https://example.com"}'),
     chunk('3', 'reasoning', 'The page loaded. A screenshot will show whether the hero fits.'),
     chunk('4', 'tool', 'executor_mcp_call: server=kelpie, tool=screenshot', returned ? { attachments: images } : {}),
     ...(returned ? [chunk('5', 'reasoning', 'The hero fits; the pricing table wraps at this width.')] : []),
   ],
+  preparation,
   run: { agentId: AGENT_ID, id: RUN_ID, rootMessageId: null, status: 'running' },
   truncated: false,
 })
@@ -235,6 +258,12 @@ const thoughtSurface = async (browser, contextOptions) => {
   assert.doesNotMatch(await dialog.innerText(), /\{"server"|executor_mcp_call|url=https/)
   await page.waitForTimeout(300)
   assert.equal(state.logReads, 1, 'the dialog reads the full log when it opens')
+  // The one quiet line preparation leaves, drawn from the record the full log
+  // carries: the seeded capabilities by name, first in the record, never in chat.
+  const preparedText = 'Prepared: Projects & tickets and Conversation tools ready.'
+  await dialog.getByText(preparedText).waitFor()
+  assert.equal(await dialog.locator('p').first().innerText(), preparedText, 'first in the record')
+  assert.doesNotMatch(await dialog.innerText(), /ticket_read|message_search|sticky/, 'ids stay in the record')
   assert.equal(await dialog.getByTestId('tool-screenshot').count(), 0, 'a call still running shows nothing')
 
   // The call returned (its images are kept), and the model's next thought

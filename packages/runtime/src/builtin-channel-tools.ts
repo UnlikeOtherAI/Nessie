@@ -11,6 +11,7 @@ export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'channel_find',
     category: 'channels',
+    opening: true,
     summary: 'Resolve a channel name or scoped slug to its ID.',
     label: 'Find Channel',
     description:
@@ -37,6 +38,7 @@ export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'channel_list',
     category: 'channels',
+    opening: true,
     summary: 'List visible organization channels and their details.',
     label: 'List Channels',
     description:

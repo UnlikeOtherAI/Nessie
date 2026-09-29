@@ -23,13 +23,13 @@ const MARKDOWN = 'Ticket descriptions (detail) and comments are Markdown. To sho
  */
 export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
-    id: 'ticket_list', category: 'projects', label: 'List Tickets', personalAssistantOnly: true, projectDelegatedOnly: true,
+    id: 'ticket_list', category: 'projects', opening: true, label: 'List Tickets', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List tickets in one project.', safe: true,
     description: 'List tickets in one project: this channel’s project when projectId is omitted.',
     parameters: { type: 'object', properties: { projectId: PROJECT_ID, status: { type: 'string', description: 'Optional ticket status.' }, present: PRESENT }, required: [] },
   },
   {
-    id: 'ticket_search', category: 'projects', label: 'Search Tickets', personalAssistantOnly: true,
+    id: 'ticket_search', category: 'projects', opening: true, label: 'Search Tickets', personalAssistantOnly: true,
     summary: 'Search tickets across projects.', safe: true,
     description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text matches the title, purpose, detail and the provider key of a mirrored ticket (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. Omit every filter but text to search everything you can reach.',
     parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words to look for. Omit to list by filter alone.' }, projectId: UUID, boardId: UUID, status: { type: 'string', description: 'Optional ticket status.' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
@@ -47,7 +47,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: { type: 'object', properties: { projectId: UUID }, required: [] },
   },
   {
-    id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
+    id: 'ticket_read', category: 'projects', opening: true, label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
     description: `Read a ticket returned by ticket_list: its full detail, type, current assignment, labels, where it originates, and how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
@@ -77,13 +77,13 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: { type: 'object', properties: { projectId: PROJECT_ID }, required: [] },
   },
   {
-    id: 'ticket_create', category: 'projects', label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
+    id: 'ticket_create', category: 'projects', opening: true, label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Create a ticket in an accessible project.', safe: false,
     description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. ${MARKDOWN}`,
     parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID }, required: ['title'] },
   },
   {
-    id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
+    id: 'ticket_update', category: 'projects', opening: true, label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Edit a ticket’s fields.', safe: false,
     description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, typeId: { ...TYPE_ID, type: ['string', 'null'] }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
@@ -107,7 +107,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: { type: 'object', properties: { ticketId: UUID, cursor: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, required: ['ticketId'] },
   },
   {
-    id: 'ticket_comment_add', category: 'projects', label: 'Comment on Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
+    id: 'ticket_comment_add', category: 'projects', opening: true, label: 'Comment on Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Add a comment to a ticket.', safe: false,
     description: `Add a comment to a ticket. On a ticket mirrored from an external system with read & write access it is posted there too; otherwise it stays in Nessie and the result says so. ${MARKDOWN}`,
     parameters: {

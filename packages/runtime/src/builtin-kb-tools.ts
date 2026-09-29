@@ -8,6 +8,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const KB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_search',
   category: 'knowledge',
+  opening: true,
   summary: 'Search accessible knowledge pages by semantic and keyword matching.',
   label: 'KB Search',
   description:
@@ -44,6 +45,7 @@ export const KB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_page_read',
   category: 'knowledge',
+  opening: true,
   summary: 'Read one exact knowledge-page version, with bounded continuation.',
   label: 'KB Page Read',
   description:
@@ -98,6 +100,7 @@ export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const KB_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_list',
   category: 'knowledge',
+  opening: true,
   summary: 'List knowledge spaces, page trees, or task documents you can access.',
   label: 'KB List',
   description:

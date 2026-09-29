@@ -57,7 +57,7 @@ export const TASK_SET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       limit: z.number().int().min(1).max(20).optional() }).strict(),
   },
   {
-    id: 'task_set_list', category: 'workflows', label: 'List Task Sets', safe: true,
+    id: 'task_set_list', category: 'workflows', opening: true, label: 'List Task Sets', safe: true,
     summary: 'Find the requesting person’s persistent task sets.',
     description: 'List accessible task sets and their durable progress. Follow the returned pagination cursor. '
       + 'Return the workload link when the person needs to inspect it.',

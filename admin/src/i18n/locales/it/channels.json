@@ -261,8 +261,10 @@
   "thinking": {
     "status": {
       "checking_completion": "Verifico che la risposta sia completa…",
-      "continuing": "Proseguo con il lavoro richiesto…"
+      "continuing": "Proseguo con il lavoro richiesto…",
+      "prepared": "Strumenti pronti per questa risposta."
     },
+    "prepared": "Preparato: strumenti {{capabilities}} pronti.",
     "loading": "Ragionamento…",
     "viewProcess": "Visualizza il ragionamento di {{name}}"
   },

@@ -1,7 +1,7 @@
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 
 import type { DeepCrmToolsetFacts } from '../deepcrm-toolset.js'
-import { DEEP_CRM_CAPABILITY_ID } from '../tool-catalog-adapter.js'
+import { DEEP_CRM_CAPABILITY_ID, DEEP_CRM_CORE_TOOLS } from '../tool-catalog-adapter.js'
 
 // DeepCRM routing (docs/plans/2026-09-28-deepcrm-agent-tools/identity-and-forwarding.md
 // → "The routing block"). Decided from structural facts only — which DeepCRM
@@ -15,15 +15,6 @@ export type DeepCrmRoutingFacts =
   | { refusal: string }
 
 const READ_TOOLS = ['crm_record_get', 'crm_records_query', 'crm_search'] as const
-
-/**
- * The operations most DeepCRM work starts with, in the order the model needs
- * them: the workspace model, the reads that find ids, the writes that use them.
- */
-const CORE_TOOLS = [
-  'crm_schema_get', 'crm_records_query', 'crm_search', 'crm_record_get',
-  'crm_record_create', 'crm_record_update', 'crm_record_assert',
-] as const
 
 export const deepCrmRoutingFacts = (toolset: {
   deepCrm?: DeepCrmToolsetFacts | null
@@ -40,11 +31,15 @@ export const buildDeepCrmRoutingBlock = (facts: DeepCrmRoutingFacts | null | und
     'DeepCRM:',
     `- You act in DeepCRM as ${held.personName} (${held.teamName}); DeepCRM applies their role and what they may see.`,
   ]
-  // Straight to the call: every list/open round trip before it is a model turn.
-  const core = CORE_TOOLS.flatMap((tool) => name(tool) ?? [])
+  // Straight to the call: every list/open round trip before it is a model
+  // turn. The core set is seeded before the first call when the run's
+  // preparation could; the sentence holds either way, since the model can see
+  // which of them its tools already hold.
+  const core = DEEP_CRM_CORE_TOOLS.flatMap((tool) => name(tool) ?? [])
   if (core.length > 0) {
-    lines.push(`- Load DeepCRM operations directly: ${TOOL_CATALOG_NAME} with action "load", capabilityId`
-      + ` "${DEEP_CRM_CAPABILITY_ID}" and operationIds naming the ones you will call (${core.join(', ')});`
+    lines.push(`- DeepCRM's core operations (${core.join(', ')}) are usually already among your tools.`
+      + ` Load any that are not directly: ${TOOL_CATALOG_NAME} with action "load", capabilityId`
+      + ` "${DEEP_CRM_CAPABILITY_ID}" and operationIds naming the ones you will call;`
       + ` do not list or open first. Open ${DEEP_CRM_CAPABILITY_ID} only to find a tool not named here.`)
   }
   const schemaGet = name('crm_schema_get')

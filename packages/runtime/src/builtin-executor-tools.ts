@@ -11,6 +11,7 @@ const UUID = { type: 'string', format: 'uuid' }
 export const EXECUTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_list',
   category: 'executors',
+  opening: true,
   summary: 'List paired executors available to the requesting user.',
   label: 'Executor List',
   description:

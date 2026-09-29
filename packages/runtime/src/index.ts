@@ -15,6 +15,7 @@ export * from './builtin-integration-tools.js'
 export * from './builtin-tools.js'
 export * from './builtin-internal-event-tools.js'
 export * from './tool-catalog.js'
+export * from './tool-seed.js'
 export {
   CAPABILITY_GRANT_DEFINITIONS,
   PROJECT_OPERATOR_CAPABILITY_DEFINITION,

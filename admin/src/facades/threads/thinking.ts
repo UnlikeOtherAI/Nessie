@@ -2,7 +2,7 @@
 // pure merge, dedupe and tail-extraction helpers used by the thread stream hook
 // and the channel feed. Deliberately React-free so it is unit-testable.
 
-import type { ToolCallAttachment } from '@nessie/schemas'
+import type { RunPreparation, ToolCallAttachment } from '@nessie/schemas'
 import { readableThinking, readableToolProgress } from './thinking-presentation'
 
 export type ThinkingEntryKind = 'reasoning' | 'tool' | 'status'
@@ -66,7 +66,19 @@ export type RunThinkingLog = {
     status: string
   }
   truncated: boolean
+  // What run preparation decided before the first model call; the `prepared`
+  // status line is drawn from it (docs/standards/run-preparation.md). Absent
+  // or null for a run that recorded none.
+  preparation?: RunPreparation | null
 }
+
+/**
+ * The capabilities the run's seeded tools belong to, by name, for the one
+ * quiet line: "Prepared: Projects & tickets and Conversation tools ready".
+ * Empty when nothing was seeded, in which case no line is drawn.
+ */
+export const preparedCapabilityLabels = (preparation: RunPreparation | null | undefined): string[] =>
+  preparation?.tools.seeded.length ? preparation.tools.capabilities.map((capability) => capability.label) : []
 
 // A coalesced unit of thought: consecutive reasoning flushes read as one
 // passage, each tool call as its own line.

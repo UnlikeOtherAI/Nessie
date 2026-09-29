@@ -13,6 +13,15 @@ export type BuiltinToolDefinition = {
    * A new tool now has to say where it lives, or it does not compile.
    */
   category: ToolCategoryId
+  /**
+   * One of its capability's opening set: the operations most work in the
+   * capability starts with, seeded before the first model call when the
+   * capability is picked for a run (docs/standards/run-preparation.md).
+   * Declared beside `category` so there is one mechanism for every
+   * capability, DeepCRM's core set included; a capability with no opening
+   * operations preloads nothing and the model opens it as before.
+   */
+  opening?: true
   parameters: {
     type: 'object'
     properties: Record<string, unknown>

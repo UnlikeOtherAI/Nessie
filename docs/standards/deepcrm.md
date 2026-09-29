@@ -299,11 +299,14 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   `crm://templates` and the prompts, `crm_` rewritten to `mcp_crm_`). A
   `connected-apps` page never lists a DeepCRM row. The routing block
   (`execute/deepcrm-routing.ts`) names only tools the run holds. It sends the
-  model straight to the call: `tool_catalog` `load` with capabilityId
-  `deep-crm` and the operation ids it needs, no `list` or `open` first, naming
-  the held core ids — the schema read (`crm_schema_get`), the reads
-  (`crm_records_query`, `crm_search`, `crm_record_get`) and the writes
-  (`crm_record_create`, `crm_record_update`, `crm_record_assert`) — and, when
+  model straight to the call: the held core ids — the schema read
+  (`crm_schema_get`), the reads (`crm_records_query`, `crm_search`,
+  `crm_record_get`) and the writes (`crm_record_create`, `crm_record_update`,
+  `crm_record_assert`) — are DeepCRM's opening set (`DEEP_CRM_CORE_TOOLS`),
+  seeded before the first model call where the team connector's scope adds
+  nothing to the reply ([run-preparation.md](run-preparation.md)), and the
+  block says they are usually already among the model's tools, to `load` any
+  that are not with capabilityId `deep-crm`, no `list` or `open` first — and, when
   it holds the schema read, says to read an object type's detail
   (`crm_schema_get` with `object_type`) before the first write to it, because
   each attribute there carries an `example` value to copy. A run that holds

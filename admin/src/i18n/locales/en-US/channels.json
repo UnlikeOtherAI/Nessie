@@ -261,8 +261,10 @@
   "thinking": {
     "status": {
       "checking_completion": "Checking the answer is complete…",
-      "continuing": "Continuing the requested work…"
+      "continuing": "Continuing the requested work…",
+      "prepared": "Prepared the tools for this reply."
     },
+    "prepared": "Prepared: {{capabilities}} tools ready.",
     "loading": "Thinking…",
     "viewProcess": "View {{name}}’s thought process"
   },

@@ -136,6 +136,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'team_search',
     category: 'team',
+    opening: true,
     summary: 'Search accessible team conversations, threads, and messages.',
     label: 'Team Search',
     description:
@@ -183,6 +184,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'people_search',
     category: 'team',
+    opening: true,
     summary: 'Find organization people by display name or email address.',
     label: 'People Search',
     description:
@@ -206,6 +208,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'send_message',
     category: 'conversation',
+    opening: true,
     summary: 'Send a message as the current user.',
     label: 'Send Message',
     description:
@@ -364,6 +367,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'message_search',
     category: 'conversation',
+    opening: true,
     summary: 'Search accessible channel messages, optionally within one channel.',
     label: 'Message Search',
     description:

@@ -46,6 +46,7 @@ import { recordRunTimingEvent, summarizeRunTiming } from './run-timing.js'
 import { isInteractiveRun } from './continuation.js'
 import { createRunInference } from './run-inference.js'
 import { prepareRunExecution, runArmToolIds } from './run-setup.js'
+import { readToolPreloadMode, startRunPreparation, type RunToolSetOutcome } from './run-preparation.js'
 import { WIND_DOWN_INSTRUCTION } from './run-stop.js'
 import { resolveUtilityModel } from './utility-model.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
@@ -233,7 +234,7 @@ const runJobUnderFence = async (
   // returns before claiming, which is exactly the set of paths with no claim to
   // keep alive.
   let heartbeat: { stop: () => void } | null = null
-  let loopResult: LoopResult | null = null
+  let loopResult: (LoopResult & { toolSet: RunToolSetOutcome }) | null = null
   let terminalOutcome: 'completed' | 'failed' | 'cancelled' | null = null
   // Caller-owned invocation accumulator. The agent loop pushes every inference
   // invocation here live, so a run that throws mid-loop (crash/abort) still
@@ -485,6 +486,12 @@ const runJobUnderFence = async (
       status: 'thinking',
     })
 
+    // Run preparation starts here, beside setup's own reads, and is awaited
+    // once at the loop's seed point. The flag is read once per run.
+    const preparation = startRunPreparation(deps.prisma, context, {
+      mode: readToolPreloadMode(),
+      resumed: resumeState !== null,
+    })
     const setup = await prepareRunExecution(deps, payload, context, {
       deepWaterHandoffGuard,
       isHandoffTurn: handoffLocator !== null,
@@ -588,6 +595,7 @@ const runJobUnderFence = async (
       invocationSink: invocations,
       deepWaterHandoffGuard,
       mcpToolset: setup.mcpToolset,
+      preparation,
       resolvedToolIds: setup.resolvedToolIds,
       selectedOperationIds: setup.selectedOperationIds,
       thinkingRecorder,
@@ -715,6 +723,7 @@ const runJobUnderFence = async (
             invocations: loopResult?.invocations ?? [],
             toolCount: loopResult?.toolCallsUsed ?? 0,
             toolMs: loopResult?.toolMs ?? 0,
+            toolSet: loopResult?.toolSet ?? null,
           }),
           taskId: context.task.id,
         })

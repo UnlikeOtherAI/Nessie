@@ -29,6 +29,7 @@ export const ATTACHMENT_UPLOAD_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const ATTACHMENT_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'attachment_list',
   category: 'files',
+  opening: true,
   summary: 'List accessible message attachments in a thread or channel.',
   label: 'List Attachments',
   description:
@@ -48,6 +49,7 @@ export const ATTACHMENT_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const ATTACHMENT_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'attachment_read',
   category: 'files',
+  opening: true,
   summary: 'Read attachment metadata and small text-file content.',
   label: 'Read Attachment',
   description:

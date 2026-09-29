@@ -261,8 +261,10 @@
   "thinking": {
     "status": {
       "checking_completion": "Kontroluji, zda je odpověď úplná…",
-      "continuing": "Pokračuji v požadované práci…"
+      "continuing": "Pokračuji v požadované práci…",
+      "prepared": "Nástroje pro tuto odpověď jsou připravené."
     },
+    "prepared": "Připraveno: nástroje {{capabilities}} jsou k dispozici.",
     "loading": "Přemýšlí…",
     "viewProcess": "Zobrazit myšlenkový postup agenta {{name}}"
   },

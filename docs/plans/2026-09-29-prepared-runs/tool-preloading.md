@@ -212,3 +212,31 @@ refusals.
 - Cache key: two runs seeded from the same sticky set produce the same
   `promptCacheKey`; a Jev pick that adds a capability changes it exactly
   once, before the first call.
+
+## Settled by the build (N4)
+
+Where the code disagreed with this chapter, the code won and
+[docs/standards/run-preparation.md](../../standards/run-preparation.md) says
+what is:
+
+- **The whole-small-catalog rule lives inside `seedToolCatalog`**, so every
+  caller — the main loop, a `delegate` child, `history_lookup`, a Task Set
+  item — gets it by calling the one API; no caller decides it.
+- **The disclosure check is a seed option** (`admit`), asked of every id
+  from every source, the whole small catalog included, and a refused id is
+  recorded once under the first source that asked. Deciding it per request
+  in the worker let the whole-catalog request bypass it.
+- **Drop reasons are `budget | unknown | disclosure`.** There is no
+  `revision` drop across runs: a sticky or history id whose descriptor
+  changed is still the same operation, and the model reads its schema fresh
+  on every run; only a crash resume mid-transcript needs the revision check
+  `restoreRunCatalog` keeps.
+- **The receipt carries the seeded `capabilities` by id and label**, so the
+  quiet line names them without a second lookup.
+- **History anchors on `Run.triggerId` only.** A ticket's work has no run
+  column to anchor on today; its anchor joins when one exists.
+- **The prompt's one line naming the preloaded capabilities** waits for the
+  layout (N3): the run block is prompt.ts's, and the model sees the schemas
+  it holds in any case.
+- **The default is `structural`**, `off` the escape hatch: a flag whose
+  default is off would ship nothing to measure.

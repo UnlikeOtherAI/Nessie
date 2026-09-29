@@ -256,6 +256,13 @@ when one changes, the same turn updates it, not this section.
   run's lane, which is null off Ledger and on a subscription or local run.
   Read [`docs/standards/jev-decisions.md`](docs/standards/jev-decisions.md)
   before asking Jev anything.
+- **A run's tool set is fixed before its first call and sticky across the
+  conversation.** Run preparation seeds it from structural facts under half
+  the catalog budget, pins what it seeded, writes the run's final set on its
+  row for the next run, and keeps one record; a preload is visibility, never
+  a grant, and never one a connector's scope would not already allow.
+  Read [`docs/standards/run-preparation.md`](docs/standards/run-preparation.md)
+  before changing what a run holds at its first call.
 - **A recurring watch keeps one rolling status message.** A sweep that finds
   nothing edits the watch's own status line in place instead of adding a
   message, so ninety-six quiet sweeps a day stay one line.

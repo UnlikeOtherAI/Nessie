@@ -5,6 +5,13 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+- **A tool declares whether its capability starts with it.**
+  `BuiltinToolDefinition.opening: true`, beside `category`, puts the tool in
+  its capability's opening set — the operations most work in the capability
+  starts with, seeded before a run's first model call when the capability is
+  picked ([run-preparation.md](run-preparation.md)). DeepCRM's core set is
+  declared the same way in the catalog adapter; there is no second mechanism,
+  and a capability with no opening operations is opened by the model as before.
 - **A tool declares where it belongs; no surface guesses.**
   `BuiltinToolDefinition.category` is **required** and its vocabulary is
   `TOOL_CATEGORIES` in `@nessie/schemas` — one ordered list of

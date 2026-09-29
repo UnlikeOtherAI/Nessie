@@ -45,6 +45,7 @@ import {
 } from './prepared-card-call.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
+import type { RunPreparationHandle, RunToolSetOutcome } from './run-preparation.js'
 
 export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
@@ -92,6 +93,12 @@ export const runExecutionAgentLoop = async (
     mcpToolset: McpToolset
     /** Called when the run reacts, so the terminal path knows it already spoke. */
     onReacted?: () => void
+    /**
+     * Run preparation, started beside setup and settled once here, at the
+     * seed point (docs/standards/run-preparation.md). Absent for a caller
+     * that seeds nothing.
+     */
+    preparation?: RunPreparationHandle | null
     resolvedToolIds: Set<string>
     selectedOperationIds: ReadonlySet<string> | null
     // Durable thought log + coalesced live thinking events for the main agent.
@@ -103,7 +110,7 @@ export const runExecutionAgentLoop = async (
     // silent checkpoint + auto-continue path instead of a chat handover).
     windDownInstruction: string | null
   },
-): Promise<LoopResult> => {
+): Promise<LoopResult & { toolSet: RunToolSetOutcome }> => {
   // Run setup may have admitted memory, checkpoint or transcript material after
   // the initial plan record was created. Make that complete basis durable before
   // this loop can write a thought, a tool record, or any model-derived state.
@@ -121,6 +128,21 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  // A resumed pending card call keeps its durable claim even when the loop
+  // does not inject a second prepared batch.
+  const prepared = await claimPreparedCardCall(deps.prisma, payload, context)
+  // The seed point: the last moment before the first model call. A crash
+  // restore above wins over any pick — the seed is a no-op on a restored set
+  // — and the line is drawn only when something was seeded.
+  const preparation = input.preparation
+    ? await input.preparation.settle({
+      catalog, mcpToolset: input.mcpToolset, preparedToolName: prepared?.call.toolName ?? null,
+    })
+    : null
+  if (preparation?.seeded) await input.thinkingRecorder.appendStatus('prepared')
+  // How the tools were used, for `run.timing`: the gateway's rounds, the
+  // first useful call, and which preloaded operations were called at all.
+  const toolUse = { catalogRounds: 0, firstUsefulToolAt: null as Date | null, used: new Set<string>() }
   const describeTool = createToolProgressDescriber({ catalog, mcpEntries: input.mcpToolset.entries })
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
@@ -292,6 +314,7 @@ export const runExecutionAgentLoop = async (
     invocationSink: input.invocationSink,
     mcpToolset: input.mcpToolset,
     selectedOperationIds: input.selectedOperationIds,
+    preload: { enabled: input.preparation?.mode !== 'off', parentActiveIds: () => catalog.snapshot().activeIds },
     recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
       context.consumedSources, input.mcpToolset.entries, output, context.channel),
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
@@ -311,6 +334,11 @@ export const runExecutionAgentLoop = async (
     signal?: AbortSignal,
   ) => {
     signal?.throwIfAborted()
+    if (toolName === TOOL_CATALOG_NAME) toolUse.catalogRounds += 1
+    else {
+      toolUse.firstUsefulToolAt ??= new Date()
+      if (catalog.isPinned(toolName)) toolUse.used.add(toolName)
+    }
     if (toolName === TOOL_CATALOG_NAME) {
       if (args.action === 'open' && args.capabilityId === 'local-computers'
         && typeof args.server === 'string') {
@@ -380,9 +408,6 @@ export const runExecutionAgentLoop = async (
     const bare = name.slice(separator + 1)
     return isOfferedToolName(bare) ? bare : name
   }
-  // A resumed pending card call keeps its durable claim even when the loop
-  // does not inject a second prepared batch.
-  const prepared = await claimPreparedCardCall(deps.prisma, payload, context)
   const mainDispatch = createCatalogDispatch({ authorize: authorizeMainTool, catalog,
     canonical: localPrograms.canonical, dispatchArgs: localPrograms.dispatchArgs,
     executeAuthorized: executeAuthorizedTool, normalizeToolName,
@@ -466,5 +491,14 @@ export const runExecutionAgentLoop = async (
   if (prepared) await recordPreparedCardOutcome(deps.prisma, prepared, { ...loopResult, runId: context.run.id })
   // Main-loop, delegate and compaction invocations were all accumulated into
   // the shared sink, which backs loopResult.invocations — nothing to append.
-  return loopResult
+  return {
+    ...loopResult,
+    toolSet: {
+      activeToolIds: catalog.snapshot().activeIds,
+      catalogRounds: toolUse.catalogRounds,
+      firstUsefulToolAt: toolUse.firstUsefulToolAt,
+      preloadedCount: preparation?.record.tools.seeded.length ?? 0,
+      preloadedUsedCount: toolUse.used.size,
+    },
+  }
 }

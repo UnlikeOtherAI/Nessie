@@ -4256,6 +4256,10 @@ model Run {
   // rebuild a deleted snapshot from whichever version happens to be current.
   coreDocumentsAdmittedAt             DateTime?                       @map("core_documents_admitted_at")
   coreDocumentCount                   Int                             @default(0) @map("core_document_count")
+  // The run's final active tool set, written on the completed transition: the
+  // sticky set the next run in the same conversation key restores whole
+  // (docs/standards/run-preparation.md). Empty for a run that never finished.
+  activeToolIds                       String[]                        @default([]) @map("active_tool_ids")
   modelSubscription                   ModelSubscription?              @relation(fields: [modelSubscriptionId], references: [id], onDelete: SetNull)
   agent                               Agent                           @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread                              Thread                          @relation(fields: [threadId], references: [id], onDelete: Cascade)
@@ -4302,6 +4306,7 @@ model Run {
   continuationForAppConnectionRequest AgentAppConnectionRequest?      @relation("AgentAppConnectionRequestContinuationRun")
   originAgentHandoffRequests          AgentHandoffRequest[]
   coreDocumentSnapshots               RunCoreDocumentSnapshot[]
+  preparation                         RunPreparation?
 
   postedAgentCards     AgentCard[] @relation("AgentCardPostingRun")
   waitingAgentCard     AgentCard?  @relation("AgentCardWaitRun")
@@ -7652,6 +7657,22 @@ model PersonalAgentCoreOverlay {
   @@unique([agentId, userId, role])
   @@index([organizationId, userId])
   @@map("personal_agent_core_overlays")
+}
+
+// What run preparation decided before the run's first model call: the tool
+// seed with each id's source and every drop, and what Jev was asked
+// (`RunPreparationSchema`, docs/standards/run-preparation.md). One row per
+// run, written with the seed; a resume or a redelivered job reads it and asks
+// nothing again. The run's outcome is `Run.activeToolIds`, not this row.
+model RunPreparation {
+  id        String   @id @default(uuid()) @db.Uuid
+  runId     String   @unique @map("run_id") @db.Uuid
+  record    Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@map("run_preparations")
 }
 
 // Admission pins exact published revisions. A continuation may use this same

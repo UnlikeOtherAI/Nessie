@@ -38,6 +38,8 @@ const surface = new URLSearchParams(location.search).get('surface') ?? 'thought'
 const cto: AgentIdentity = { id: AGENT_ID, name: 'CTO', role: 'Chief technology officer' }
 
 const liveThinking: ThinkingEntry[] = [
+  // The one quiet line run preparation leaves, before the first model call.
+  { content: 'prepared', id: '0', kind: 'status' },
   { content: 'I will open the pricing page in Kelpie and look at how it renders.', id: '1', kind: 'reasoning' },
   { content: 'executor_mcp_call: {"server":"kelpie","tool":"navigate","url":"https://example.com"}', id: '2', kind: 'tool' },
   { content: 'The page loaded. A screenshot will show whether the hero fits.', id: '3', kind: 'reasoning' },

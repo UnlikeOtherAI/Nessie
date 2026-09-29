@@ -25,6 +25,12 @@ export const completeRunExecution = async (
   context: RunContext,
   planContext: RunPlanContext,
   input: {
+    /**
+     * The run's final active tool set: the sticky set the next run restores
+     * (docs/standards/run-preparation.md). Absent on a completion that had
+     * no loop of its own, which leaves the row's set as it is.
+     */
+    activeToolIds?: string[]
     invocations: InvocationRecord[]
     iterations: number
     memories: RetrievedMemory[]
@@ -55,6 +61,7 @@ export const completeRunExecution = async (
   await commitSuccessfulRun(
     deps.prisma,
     {
+      ...(input.activeToolIds ? { activeToolIds: input.activeToolIds } : {}),
       agentId: context.agent.id,
       completedAt,
       runId: context.run.id,

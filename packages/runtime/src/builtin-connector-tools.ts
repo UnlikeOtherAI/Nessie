@@ -22,6 +22,7 @@ export const CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION =
 export const CONNECTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'connector_list',
   category: 'apps',
+  opening: true,
   summary: 'List reachable MCP connector installs and their setup state.',
   label: 'Connector List',
   description:

@@ -5,6 +5,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'schedule_task',
   category: 'scheduling',
+  opening: true,
   summary: 'Schedule this agent to run a task once or repeatedly.',
   label: 'Schedule Task',
   description:
@@ -85,6 +86,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'list_scheduled_tasks',
   category: 'scheduling',
+  opening: true,
   summary: 'List scheduled tasks created for the current user.',
   label: 'List Scheduled Tasks',
   description:

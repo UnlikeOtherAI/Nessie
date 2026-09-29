@@ -143,9 +143,9 @@ test('the routing block names the person and team and only the tools the run hol
   assert.match(full, /^DeepCRM:\n- You act in DeepCRM as Ondrej \(Sales\)/)
   assert.match(full, /Read the workspace model first \(mcp_crm_schema_get\)/)
   assert.match(full, /Ids come from reads \(mcp_crm_record_get, mcp_crm_search\)/)
-  assert.ok(full.includes('- Load DeepCRM operations directly: tool_catalog with action "load", capabilityId'
-    + ' "deep-crm" and operationIds naming the ones you will call (mcp_crm_schema_get, mcp_crm_search,'
-    + ' mcp_crm_record_get); do not list or open first.'), full)
+  assert.ok(full.includes('- DeepCRM\'s core operations (mcp_crm_schema_get, mcp_crm_search, mcp_crm_record_get)'
+    + ' are usually already among your tools. Load any that are not directly: tool_catalog with action "load",'
+    + ' capabilityId "deep-crm" and operationIds naming the ones you will call; do not list or open first.'), full)
   assert.ok(full.includes('- Before the first write to an object type, read its detail (mcp_crm_schema_get with'
     + ' object_type): each attribute carries an example value to copy.'), full)
   assert.doesNotMatch(full, /mcp_crm_records_query/, 'a tool the run does not hold is never named')
@@ -158,7 +158,7 @@ test('the routing block names the person and team and only the tools the run hol
   assert.ok(standardOnly)
   assert.doesNotMatch(standardOnly, /approval was requested/, 'no approval line without an explicit tool')
   assert.doesNotMatch(standardOnly, /mcp_crm_schema_get/)
-  assert.match(standardOnly, /operationIds naming the ones you will call \(mcp_crm_search, mcp_crm_record_get\)/)
+  assert.match(standardOnly, /core operations \(mcp_crm_search, mcp_crm_record_get\) are usually already/)
   assert.doesNotMatch(standardOnly, /object_type/, 'no schema detail advice without the schema read')
 
   const writer = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor([
@@ -172,7 +172,7 @@ test('the routing block names the person and team and only the tools the run hol
   const noCore = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(
     ROWS.filter((row) => row.name === 'crm_suppression_check'),
   )))
-  assert.doesNotMatch(noCore ?? '', /Load DeepCRM operations directly/, 'nothing to name, no shortcut')
+  assert.doesNotMatch(noCore ?? '', /core operations/, 'nothing to name, no shortcut')
 
   assert.equal(buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor([]))), null,
     'no DeepCRM tools in reach, no block')

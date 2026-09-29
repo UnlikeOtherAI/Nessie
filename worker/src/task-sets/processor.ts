@@ -1,9 +1,10 @@
 import type { TaskSet, TaskSetAttempt, TaskSetItem } from '@prisma/client'
 import { isDeepStrictEqual } from 'node:util'
 import {
-  ToolCatalog, TOOL_CATALOG_NAME,
+  seedToolCatalog, ToolCatalog, TOOL_CATALOG_NAME,
   type ProviderMessage, type ToolSchemaDescriptor, type InferenceResult,
 } from '@nessie/runtime'
+import { readToolPreloadMode } from '../run/execute/run-preparation.js'
 import {
   AuthorizedActionContextSchema, TaskSetDisclosureSchema, TaskSetProcessorSchema, TaskSetOutputSchema,
   type TaskSetDisclosure,
@@ -186,6 +187,9 @@ export const processTaskSetItem = async (
     capabilityBrief: 'Search the public web and fetch pages through the selected local processor.',
     descriptor, summary: descriptor.description || descriptor.toolName,
   })))
+  // A two-operation catalog: seeded whole, so an item searches on its first
+  // iteration with no `tool_catalog` round (docs/standards/run-preparation.md).
+  if (readToolPreloadMode() !== 'off') seedToolCatalog(catalog, [])
   const inference = createRunInference(deps, { actorContext }, context, {
     budgetModelOverride: null,
     local: local.kind === 'local' ? { binding: local.binding, runFence: fence } : null,

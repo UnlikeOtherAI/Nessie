@@ -41,7 +41,8 @@ export const handleRunLoopOutcome = async (
     handoffLocator: DeepWaterHandoffRunLocator | null
     inference: RunInference
     invocations: InvocationRecord[]
-    loopResult: LoopResult
+    /** With the run's final tool set, when the loop reports one: written on the row at completion. */
+    loopResult: LoopResult & { toolSet?: { activeToolIds: string[] } }
     planContext: RunPlanContext
     prompt: string
     reacted: boolean
@@ -212,6 +213,7 @@ export const handleRunLoopOutcome = async (
   const concludedQuietly = !reactionWasTheAnswer && concludesQuietly(payload, responseText)
 
   await completeRunExecution(deps, payload, context, input.planContext, {
+    activeToolIds: input.loopResult.toolSet?.activeToolIds ?? [],
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,

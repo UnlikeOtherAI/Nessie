@@ -43,7 +43,7 @@ const verifySuccessfulCommit = async (
 
 export const commitSuccessfulRun = async (
   prisma: PrismaClient,
-  input: { agentId: string; completedAt: Date; runId: string; taskId: string },
+  input: { activeToolIds?: string[]; agentId: string; completedAt: Date; runId: string; taskId: string },
   writeAnswerAndFollowup: (tx: Prisma.TransactionClient) => Promise<void>,
 ): Promise<void> => {
   const token = currentExecutorToken(input.runId)
@@ -53,8 +53,11 @@ export const commitSuccessfulRun = async (
     await prisma.$transaction(async (tx) => {
       await writeAnswerAndFollowup(tx)
 
+      // The run's outcome, in the fenced terminal write: its final tool set
+      // is what the next run in this conversation restores.
       const { count } = await tx.run.updateMany({
         data: {
+          ...(input.activeToolIds ? { activeToolIds: input.activeToolIds } : {}),
           finishedAt: input.completedAt,
           status: 'completed',
         },

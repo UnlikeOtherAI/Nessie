@@ -160,3 +160,21 @@ ignores a skill that does not fit and never calls a tool it does not need.
   (`engagement-decisions.test.ts:13-14`).
 - The `prepared` line screenshotted headless at 1280 and 390 px on this
   worktree's admin port before the PR is called done.
+
+## Settled by the build (N4)
+
+- **The handle starts in `executeRunJob`**, right before `prepareRunExecution`,
+  not inside it: the reads run beside setup all the same, and setup's own
+  file stays untouched for the layout work that follows.
+- **`jev.outcome` has a fourth value, `skipped`**, with `reason` `off` or
+  `structural`, for a run that asked nothing; `context` is `{ source: 'raw' }`
+  with `leftOut` optional until the window is token-bounded.
+- **The receipt carries `capabilities`** (id and label) so the quiet line
+  names them from the record alone; the record is returned beside the thought
+  log (`RunThinkingLog.preparation`) rather than by a read model of its own.
+- **`Run.activeToolIds` is written in the fenced completed transition**
+  (`commitSuccessfulRun`), not beside the `run.timing` event: a run that never
+  completed writes none, and the sticky read asks only completed runs.
+- **The thought-process dialog renders the line client-side** from the
+  record's capability labels through `Intl.ListFormat`; the status chunk
+  itself is the plain word `prepared`.

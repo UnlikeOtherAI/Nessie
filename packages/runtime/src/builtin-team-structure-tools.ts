@@ -26,6 +26,7 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'project_list',
     category: 'projects',
+    opening: true,
     summary: 'List the projects you can reach and the teams inside them.',
     label: 'List Projects',
     personalAssistantOnly: true,

@@ -1,5 +1,6 @@
 import {
   HISTORY_LOOKUP_TOOL_ID,
+  seedToolCatalog,
   type BuiltinToolDefinition,
   type InvocationRecord,
 } from '@nessie/runtime'
@@ -31,6 +32,13 @@ export const createInlineWorkerExecutor = (input: {
   invocationSink: InvocationRecord[]
   mcpToolset: McpToolset
   selectedOperationIds: ReadonlySet<string> | null
+  /**
+   * Tool preloading for the workers (docs/standards/run-preparation.md): a
+   * `delegate` child inherits its parent's active set, intersected with its
+   * own catalog, and `history_lookup`'s two operations are active from the
+   * start. Off with the run's flag.
+   */
+  preload: { enabled: boolean; parentActiveIds: () => readonly string[] }
   recordMcpGuidePage?: DelegateExecuteContext['recordMcpGuidePage']
   recordMcpLoadedSources?: DelegateExecuteContext['recordMcpLoadedSources']
   onToolStep?: DelegateExecuteContext['onToolStep']
@@ -38,6 +46,18 @@ export const createInlineWorkerExecutor = (input: {
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
   const mcpNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
+  const childCatalog = () => {
+    const catalog = createRunToolCatalog({
+      builtins: definitions,
+      mcpToolset: input.mcpToolset,
+      executorDescriptors: [],
+      selectedOperationIds: input.selectedOperationIds,
+    })
+    // The parent's active set, as far as the child's own catalog holds it; an
+    // id the child may not hold is an `unknown` drop, never an admission.
+    if (input.preload.enabled) seedToolCatalog(catalog, [{ ids: input.preload.parentActiveIds(), source: 'parent' }])
+    return catalog
+  }
   return async (
     name: string, args: Record<string, unknown>, signal?: AbortSignal,
   ): Promise<AgenticToolResult | null> => {
@@ -55,17 +75,13 @@ export const createInlineWorkerExecutor = (input: {
           ? args['channelId'].trim() : input.channelId,
         definitions: input.definitions,
         executeBuiltinTool: (tool, values, id, actor) => input.builtin.execute(tool, values, actor, id),
+        preloadTools: input.preload.enabled,
         runInference: input.inference.runUtility,
       })
       : await runDelegate(args, {
         signal,
         wrapToolCall: input.wrapToolCall,
-        catalog: createRunToolCatalog({
-          builtins: definitions,
-          mcpToolset: input.mcpToolset,
-          executorDescriptors: [],
-          selectedOperationIds: input.selectedOperationIds,
-        }),
+        catalog: childCatalog(),
         mcpToolset: input.mcpToolset,
         recordMcpGuidePage: input.recordMcpGuidePage,
         recordMcpLoadedSources: input.recordMcpLoadedSources,

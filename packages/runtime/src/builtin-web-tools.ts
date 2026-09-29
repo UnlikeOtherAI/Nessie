@@ -3,6 +3,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const WEB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'web_search',
   category: 'web',
+  opening: true,
   summary: 'Search the public web for current results and answer snippets.',
   label: 'Web Search',
   description:
@@ -48,6 +49,7 @@ export const WEB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const WEB_FETCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'web_fetch',
   category: 'web',
+  opening: true,
   summary: 'Extract readable text from a public web page URL.',
   label: 'Web Fetch',
   description: 'Fetch and read a public URL. Returns the text content.',

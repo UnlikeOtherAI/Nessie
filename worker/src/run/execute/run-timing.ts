@@ -22,6 +22,14 @@ export type RunTimingSummary = {
   // work, not a wall-clock span.
   toolMs: number
   toolCount: number
+  // How the run's tool set served it (docs/standards/run-preparation.md →
+  // Measurement): model-issued `tool_catalog` calls, how many operations
+  // preparation seeded and how many of those the run then called, and claim →
+  // the first call of anything but the gateway (null when there was none).
+  catalogRounds: number
+  preloadedCount: number
+  preloadedUsedCount: number
+  firstUsefulToolMs: number | null
 }
 
 export const summarizeRunTiming = (input: {
@@ -31,11 +39,18 @@ export const summarizeRunTiming = (input: {
   invocations: InvocationRecord[]
   toolMs: number
   toolCount: number
+  toolSet?: {
+    catalogRounds: number
+    preloadedCount: number
+    preloadedUsedCount: number
+    firstUsefulToolAt: Date | null
+  } | null
 }): RunTimingSummary => {
   const inferenceMs = input.invocations.reduce(
     (sum, inv) => sum + Math.max(0, inv.latencyMs ?? 0),
     0,
   )
+  const firstUsefulToolAt = input.toolSet?.firstUsefulToolAt ?? null
   return {
     queueWaitMs: Math.max(0, input.claimedAt.getTime() - input.enqueuedAt.getTime()),
     totalMs: Math.max(0, input.finishedAt.getTime() - input.claimedAt.getTime()),
@@ -43,6 +58,11 @@ export const summarizeRunTiming = (input: {
     inferenceCount: input.invocations.length,
     toolMs: Math.max(0, Math.round(input.toolMs)),
     toolCount: input.toolCount,
+    catalogRounds: input.toolSet?.catalogRounds ?? 0,
+    preloadedCount: input.toolSet?.preloadedCount ?? 0,
+    preloadedUsedCount: input.toolSet?.preloadedUsedCount ?? 0,
+    firstUsefulToolMs: firstUsefulToolAt
+      ? Math.max(0, firstUsefulToolAt.getTime() - input.claimedAt.getTime()) : null,
   }
 }
 

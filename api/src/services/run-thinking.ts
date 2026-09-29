@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schemas'
+import { parseAgentId, parseRunId, RunPreparationSchema, type UoaSessionIdentity } from '@nessie/schemas'
 
 import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../contracts/messaging.js'
 import { canUserReadRunBasis } from './run-disclosure.js'
@@ -66,11 +66,16 @@ export const loadRunThinkingLog = async (
 ): Promise<RunThinkingLog | null> => {
   const run = await prisma.run.findFirst({
     where: { id: input.runId, threadId: input.threadId },
-    select: { id: true, agentId: true, status: true, replyRootMessageId: true },
+    select: {
+      id: true, agentId: true, status: true, replyRootMessageId: true,
+      preparation: { select: { record: true } },
+    },
   })
   if (!run) return null
 
   const { rows, truncated } = await loadTail(prisma, run.id, RUN_THINKING_LOG_LIMIT)
+  // The record is read as written; a row a later build cannot parse draws the plain status line.
+  const preparation = run.preparation ? RunPreparationSchema.safeParse(run.preparation.record) : null
   const attachments = await loadToolCallAttachments(
     prisma,
     rows.flatMap((row) => (row.kind === 'tool' && row.toolCallId ? [{ id: row.toolCallId, runId: run.id }] : [])),
@@ -89,6 +94,7 @@ export const loadRunThinkingLog = async (
     },
     entries,
     truncated,
+    preparation: preparation?.success ? preparation.data : null,
   }
 }
 

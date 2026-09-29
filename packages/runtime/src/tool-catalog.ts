@@ -9,7 +9,12 @@ export type CatalogOperation = {
   summary: string
   groupId?: string
   groupLabel?: string
+  /** One of the capability's opening set, in the order given (`BuiltinToolDefinition.opening`). */
+  opening?: boolean
 }
+
+/** What a set of descriptors costs against the catalog budget. */
+export type CatalogSize = { bytes: number; tokens: number }
 
 /** Discoverable reference data needed to select a capability, never callable authority. */
 export type CatalogGuide = {
@@ -46,6 +51,8 @@ const RESULT_BUDGET_BYTES = 8_000
 const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
   + 'or a groupId to load that whole group.'
 const UNKNOWN_GROUP = 'Unknown or unavailable operation group. Open the capability first.'
+/** Rule 1 of the sticky set: a preload never costs a second miss (docs/standards/run-preparation.md). */
+const PINNED_RELEASE_REFUSED = 'preloaded for this run; release what you loaded yourself'
 const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
@@ -108,6 +115,8 @@ export class ToolCatalog {
   private readonly guides: Map<string, CatalogGuide>
   private readonly gateway: ToolSchemaDescriptor
   private readonly active = new Set<string>()
+  /** Ids the run's seed admitted: released only at a conversation boundary, never by the model. */
+  private readonly pinned = new Set<string>()
   private availabilityRevision: string
 
   constructor(
@@ -163,6 +172,41 @@ export class ToolCatalog {
 
   hasOperation(id: string): boolean { return this.operations.has(id) }
   isActive(id: string): boolean { return this.active.has(id) }
+  isPinned(id: string): boolean { return this.pinned.has(id) }
+
+  /** The budget every load is held to. */
+  budget(): CatalogSize { return { bytes: this.budgetBytes, tokens: this.budgetTokens } }
+
+  /** What the gateway plus these operations' schemas would cost; an unknown id costs nothing. */
+  sizeOf(ids: readonly string[]): CatalogSize {
+    const descriptors = [this.gateway, ...ids.flatMap((id) => this.operations.get(id)?.descriptor ?? [])]
+    return { bytes: size(descriptors), tokens: descriptors.reduce((sum, item) => sum + tokens(item), 0) }
+  }
+
+  /** Every operation this catalog holds, in registration order. */
+  operationIds(): string[] { return [...this.operations.keys()] }
+
+  /** A capability's opening set, in the order its definitions declare it. */
+  openingSet(capabilityId: string): string[] {
+    return (this.capabilities.get(capabilityId) ?? [])
+      .filter((operation) => operation.opening)
+      .map((operation) => operation.descriptor.toolName)
+  }
+
+  /**
+   * Seed the run's active set before its first call: the ids replace whatever
+   * was active and are pinned for the run. The caller sized them
+   * (`seedToolCatalog`); a seed is never refused here.
+   */
+  seed(ids: readonly string[]): void {
+    this.active.clear()
+    this.pinned.clear()
+    for (const id of ids) {
+      if (!this.operations.has(id)) continue
+      this.active.add(id)
+      this.pinned.add(id)
+    }
+  }
 
   /** A capability's label, as a progress line may show it; null for an id this catalog lacks. */
   capabilityLabel(capabilityId: string): string | null {
@@ -212,15 +256,23 @@ export class ToolCatalog {
       operations: [...this.operations.values()], guides: [...this.guides.values()] })
   }
 
-  /** A resume rechecks availability by constructing a fresh catalog first. */
+  /**
+   * A resume rechecks availability by constructing a fresh catalog first. A
+   * restored set is pinned like a seed: the model releases only what it
+   * loaded itself.
+   */
   restore(ids: readonly string[]): void {
     this.active.clear()
+    this.pinned.clear()
     for (const id of ids) {
       if (!this.operations.has(id)) continue
       const next = [...this.active, id].map((name) => this.operations.get(name)!.descriptor)
       if (size([this.gateway, ...next]) <= this.budgetBytes
         && [this.gateway, ...next].reduce((sum, item) => sum + tokens(item), 0)
-          <= this.budgetTokens) this.active.add(id)
+          <= this.budgetTokens) {
+        this.active.add(id)
+        this.pinned.add(id)
+      }
     }
   }
 
@@ -319,6 +371,11 @@ export class ToolCatalog {
           omittedCount: unknown.length - shown.length }), success: false }
       }
       if (action === 'release') {
+        const pinned = ids.filter((id) => this.pinned.has(id))
+        if (pinned.length) {
+          return { output: JSON.stringify({ refused: pinned, reason: PINNED_RELEASE_REFUSED,
+            activeIds: this.snapshot().activeIds }), success: false }
+        }
         for (const id of ids) this.active.delete(id)
         const state = this.snapshot()
         const receipt = { released: ids, activeIds: state.activeIds, revision: state.revision }
@@ -333,7 +390,7 @@ export class ToolCatalog {
   }
 
   /** A group's operations, inside `capabilityId` when the call named one. */
-  private groupOperationIds(groupId: string, capabilityId: unknown): string[] {
+  groupOperationIds(groupId: string, capabilityId?: unknown): string[] {
     const scope = typeof capabilityId === 'string'
       ? this.capabilities.get(capabilityId) ?? [] : [...this.operations.values()]
     return scope.filter((operation) => operation.groupId === groupId)
@@ -349,13 +406,17 @@ export class ToolCatalog {
     if (requiredBytes > this.budgetBytes || requiredTokens > this.budgetTokens) {
       const choices = ids.map((id) => ({ id,
         bytes: size(this.operations.get(id)!.descriptor) }))
+      // The pinned ids are named so the model knows what it cannot release.
+      const state = this.snapshot()
+      const preloadedIds = state.activeIds.filter((id) => this.pinned.has(id))
       const refusal = { reason: 'schema_budget', requiredBytes,
         requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
-        activeIds: this.snapshot().activeIds,
-        choices, advice: 'Release unneeded operations or load a smaller selection.' }
+        activeIds: state.activeIds, ...(preloadedIds.length ? { preloadedIds } : {}),
+        choices, advice: 'Release unneeded operations you loaded yourself, or load a smaller selection.' }
       const compact = { reason: refusal.reason, requiredBytes, requiredTokens,
         budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
-        activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }
+        activeCount: this.active.size, preloadedCount: preloadedIds.length,
+        choiceCount: ids.length, advice: refusal.advice }
       return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
         ? refusal : compact), success: false }
     }

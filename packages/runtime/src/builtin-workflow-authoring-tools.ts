@@ -27,6 +27,7 @@ export const WORKFLOW_AUTHORING_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'workflow_list',
     category: 'workflows',
+    opening: true,
     summary: 'List workflows available to administer.',
     label: 'List Workflows',
     description:

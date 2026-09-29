@@ -13,6 +13,7 @@ import { useRunThinkingLog } from '../../../facades/threads/hooks'
 import {
   countSettledToolLines,
   mergeThinkingEntries,
+  preparedCapabilityLabels,
   toThinkingBlocks,
   toThinkingEntries,
   type PendingStreamMessage,
@@ -166,7 +167,13 @@ export const ThoughtProcessDialog = ({
                   {t('child.thoughtProcess.truncated')}
                 </p>
               ) : null}
-              <ThoughtProcessBody blocks={blocks} onOpenScreenshot={openAttachment} token={token} emptyLabel={t('child.thoughtProcess.noThought')} />
+              <ThoughtProcessBody
+                blocks={blocks}
+                emptyLabel={t('child.thoughtProcess.noThought')}
+                onOpenScreenshot={openAttachment}
+                preparedCapabilities={preparedCapabilityLabels(logQuery.data?.preparation)}
+                token={token}
+              />
             </div>
 
             <footer className="flex flex-shrink-0 items-center gap-2 border-t border-[var(--sep)] px-5 py-3 text-xs text-[color:var(--tx3)]">
@@ -194,19 +201,31 @@ export const ThoughtProcessDialog = ({
 const ThoughtProcessBody = ({
   blocks,
   onOpenScreenshot,
+  preparedCapabilities,
   token,
   emptyLabel,
 }: {
   blocks: ReturnType<typeof toThinkingBlocks>
   onOpenScreenshot: (attachment: ViewableAttachment) => void
+  // The capabilities preparation seeded, from the run's record: the `prepared`
+  // status line names them; without the record it says only that tools were prepared.
+  preparedCapabilities: string[]
   token: string | null
   emptyLabel: string
 }): ReactNode => {
-  const { t } = useTranslation('channels')
+  const { t, i18n } = useTranslation('channels')
   if (blocks.length === 0) {
     return (
       <p className="text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
     )
+  }
+  const statusText = (status: string): string => {
+    if (status === 'prepared' && preparedCapabilities.length > 0) {
+      const capabilities = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
+        .format(preparedCapabilities)
+      return t('thinking.prepared', { capabilities })
+    }
+    return t(`thinking.status.${status}`, { defaultValue: t('thinking.loading') })
   }
 
   return (
@@ -237,7 +256,7 @@ const ThoughtProcessBody = ({
             className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[color:var(--tx2)]"
             key={block.key}
           >
-            {block.kind === 'status' ? t(`thinking.status.${block.text}`, { defaultValue: t('thinking.loading') }) : block.text}
+            {block.kind === 'status' ? statusText(block.text) : block.text}
           </p>
         ),
       )}

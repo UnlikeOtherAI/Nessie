@@ -39,6 +39,7 @@ const range = {
 export const SHEET_DESCRIBE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'sheet_describe',
   category: 'spreadsheets',
+  opening: true,
   summary: 'Describe a spreadsheet: its sheets, used ranges, filters and versions.',
   label: 'Sheet Describe',
   description:
@@ -52,6 +53,7 @@ export const SHEET_DESCRIBE_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const SHEET_READ_RANGE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'sheet_read_range',
   category: 'spreadsheets',
+  opening: true,
   summary: 'Read a rectangle of cells as values, raw contents or formulas.',
   label: 'Sheet Read Range',
   description:
@@ -90,6 +92,7 @@ export const SHEET_READ_RANGE_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const SHEET_FIND_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'sheet_find',
   category: 'spreadsheets',
+  opening: true,
   summary: 'Find cells matching a query across a workbook, sheet or range.',
   label: 'Sheet Find',
   description:
