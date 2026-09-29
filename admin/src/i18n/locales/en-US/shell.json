@@ -58,7 +58,8 @@
       "backContacts": "Back to Contacts",
       "backCustomers": "Back to Customers"
     },
-    "projectsRail": "Projects"
+    "projectsRail": "Projects",
+    "helpAndFeedback": "Help and feedback"
   },
   "focus": {
     "turnOff": "Turn off focus mode",

@@ -31,7 +31,7 @@ Files:
 | `src/schema.ts` | the JSON Schema as a `const` object, `$id` `screen-bar.json` — the `$id: …_SCHEMA_PATH` convention of `packages/billing-statement-protocol/src/credits-schema.ts:31` |
 | `src/fixtures.ts` | one descriptor per kind and per host situation (the Channels root, another root, detail, stage, panel, shell row) |
 | `schema/screen-bar.json`, `fixtures/*.json` | generated from `src/` by `scripts/generate-artifacts.mjs --check`, exactly as `packages/billing-statement-protocol/scripts/generate-artifacts.mjs` does; `build` runs `--check`, `generate` runs `--write` |
-| `tests/` | `ajv` (already a dev dependency in `api` and the billing protocol) validates every fixture against the schema **and** asserts `parseScreenBar` accepts exactly what the schema accepts on the fixture set plus a table of malformed variants — so the parser and the schema cannot drift apart |
+| `tests/` | `ajv` (already a dev dependency in `api` and the billing protocol) validates every fixture against the schema **and** checks structural conformance against `parseScreenBar` on the fixture set plus a table of malformed variants — so the parser and the schema cannot drift apart |
 
 Why a JSON Schema at all, when both renderers are TypeScript: it is the
 "JSON that defines what is in the bar" Ondrej asked for as a document, it is

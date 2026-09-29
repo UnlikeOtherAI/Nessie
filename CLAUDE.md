@@ -20,6 +20,10 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
+The dictator Mac already has Android's SDK and Android Studio's bundled Java;
+use [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator)
+before installing either or treating `/usr/bin/java` failure as a missing runtime.
+
 The hosted admin's Sentry destination is supplied at image build time from the
 `NESSIE_SENTRY_DSN` Actions secret. Follow [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics)
 before changing that path.

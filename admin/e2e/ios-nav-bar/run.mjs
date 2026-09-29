@@ -1,26 +1,7 @@
 #!/usr/bin/env node
-// Verification for the iOS native navigation bar
-// (docs/plans/2026-09-05-ios-native-navigation-bar.md §13).
-//
-// The native bar itself is React Native and cannot be driven from a browser.
-// What *can* be driven — and is where every decision actually lives — is the
-// admin running inside the iOS shell: the shell is identified by two globals
-// (`ReactNativeWebView` and `__nessieNativeShell`), so injecting them makes
-// the page take the exact code path the iPhone app takes, and stubbing
-// `postMessage` captures the bridge traffic the native bar renders from.
-//
-// Two things are proved here:
-//
-//   1. **Mobile Safari is untouched.** The same phone viewport without the
-//      shell globals keeps the header the web has always drawn. This is the
-//      acceptance test for the "iOS only" constraint.
-//   2. **Inside the shell** the web header is gone, the `h1` the settle
-//      focuses survives, and `nessie:screen-bar` carries the screen's own
-//      title and Back — including through an edge swipe back to a root.
-//   3. **A root that owns actions keeps them.** The band draws a root as the
-//      team and account lanes, which have no lane for an action, so the Docs
-//      root draws its own toolbar; a space beneath it hands the toolbar back
-//      to the bar.
+// Real database journeys for the shared phone descriptor and tablet shell row.
+// Headless browser contexts exercise the real admin with native shell probes;
+// native builds separately prove the React Native renderer.
 import { mkdir, rm } from 'node:fs/promises'
 import { connect } from 'node:net'
 import { fileURLToPath } from 'node:url'
@@ -46,10 +27,10 @@ const reachable = (url) => new Promise((resolve) => {
 // The two globals the shell injects, plus a recorder in place of the native
 // message channel. Installed before any script runs, because the admin reads
 // them during its first render.
-const installShell = (page) => page.addInitScript(() => {
+const installShell = (page, platform = 'ios') => page.addInitScript((nativePlatform) => {
   window.__nessieScreenBarMessages = []
   window.__nessieScreenTransitions = []
-  window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
+  window.__nessieNativeShell = { formFactor: 'phone', platform: nativePlatform }
   window.ReactNativeWebView = {
     postMessage: (raw) => {
       try {
@@ -59,11 +40,11 @@ const installShell = (page) => page.addInitScript(() => {
       } catch { /* not ours */ }
     },
   }
-})
+}, platform)
 
 const lastBar = (page) => page.evaluate(() => {
   const messages = window.__nessieScreenBarMessages ?? []
-  return messages[messages.length - 1] ?? null
+  return messages.findLast((message) => message.layerKey !== 'shell') ?? null
 })
 
 const transitions = (page) => page.evaluate(() => window.__nessieScreenTransitions ?? [])
@@ -190,9 +171,10 @@ const main = async () => {
     await app.page.waitForTimeout(900)
     const detailBar = await lastBar(app.page)
     const detail = await app.page.evaluate(() => {
-      const heading = document.querySelector('h1')
+      const layer = document.querySelector('[data-phone-navigation-layer="top"]:not([aria-hidden="true"])')
+      const heading = layer?.querySelector('h1')
       return {
-        headingCount: document.querySelectorAll('h1').length,
+        headingCount: layer?.querySelectorAll('h1').length ?? 0,
         headingText: heading?.textContent?.trim() ?? '',
         srOnly: Boolean(heading?.className.includes('sr-only')),
       }
@@ -205,7 +187,7 @@ const main = async () => {
     )
     check(
       'the settle still finds exactly one h1 with the screen title',
-      detail.headingCount === 1 && detail.headingText.length > 0,
+      detail.headingCount === 1 && detail.headingText === detailBar?.bar?.title,
       JSON.stringify(detail),
     )
     check(
@@ -329,6 +311,46 @@ const main = async () => {
     )
     if (docs.errors.length > 0) console.log(`      page errors: ${docs.errors.slice(0, 3).join(' | ')}`)
     await docs.close()
+
+    // Both phone platforms rotate into the descriptor-driven tablet shell row.
+    for (const platform of ['ios', 'android']) {
+      const rotating = await shell.newPage()
+      await installShell(rotating.page, platform)
+      await gotoChannels(rotating.page)
+      await rotating.page.waitForFunction(() => window.__nessieScreenBarMessages
+        ?.findLast((message) => message.layerKey !== 'shell')?.bar?.leading?.kind === 'team')
+      const phone = await lastBar(rotating.page)
+      check(`${platform} Channels phone root carries the four shell controls`,
+        ['recents', 'alerts', 'focus', 'account'].every((id) => phone.bar.items.some((item) => item.id === id)))
+      await gotoPath(rotating.page, `/channels/${seed.channels[0].id}`)
+      await rotating.page.setViewportSize({ width: 840, height: 1180 })
+      await rotating.page.waitForFunction(() => window.__nessieScreenBarMessages
+        ?.findLast((message) => message.layerKey === 'shell')?.bar?.items?.some((item) => item.id === 'search'))
+      const tablet = await rotating.page.evaluate(() => window.__nessieScreenBarMessages
+        .findLast((message) => message.layerKey === 'shell'))
+      check(`${platform} split publishes history, search, help, Alerts, Focus and account under shell`,
+        tablet.bar.leading?.kind === 'team'
+          && JSON.stringify(tablet.bar.items.map((item) => item.id)) === JSON.stringify([
+            'back', 'forward', 'recents', 'search', 'help', 'alerts', 'focus', 'account',
+          ]), JSON.stringify(tablet))
+      check(`${platform} split keeps the conversation web header`,
+        await rotating.page.locator('header h1').count() > 0)
+      await rotating.page.evaluate(() => window.__nessieScreenBarAction('shell', 'search'))
+      await rotating.page.getByRole('dialog', { name: 'Search', exact: true }).waitFor()
+      check(`${platform} shell Search reaches its existing overlay`, true)
+      await rotating.page.keyboard.press('Escape')
+      await rotating.page.screenshot({ path: `${SHOTS}${platform}-tablet-shell.png` })
+      await rotating.page.setViewportSize({ width: 390, height: 844 })
+      await rotating.page.waitForFunction(() => {
+        const messages = window.__nessieScreenBarMessages
+        return messages?.findLast((message) => message.layerKey === 'shell')?.bar === null
+          && typeof messages.findLast((message) => message.layerKey !== 'shell')?.layerKey === 'string'
+      })
+      check(`${platform} return to single retires shell and publishes a live screen bar`, true)
+      check(`${platform} rotation produces no page errors`, rotating.errors.length === 0,
+        JSON.stringify(rotating.errors))
+      await rotating.close()
+    }
 
     if (app.errors.length > 0) console.log(`      page errors: ${app.errors.slice(0, 3).join(' | ')}`)
     await app.close()

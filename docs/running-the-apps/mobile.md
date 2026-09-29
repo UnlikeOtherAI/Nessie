@@ -290,6 +290,30 @@ Treat the deployment as complete only after verifying all of the following:
    or the Expo development launcher is not visual confirmation of the deployed
    app.
 
+### Existing Android toolchain on dictator
+
+The Mac's existing Android installation was verified on 2026-09-29 by a
+successful Gradle `app:assembleDebug` build. The SDK lives at
+`$HOME/Library/Android/sdk`, and Android Studio bundles Java at
+`/Applications/Android Studio.app/Contents/jbr/Contents/Home`.
+The bundled runtime is usable even when `/usr/bin/java` reports that no Java
+runtime is registered with macOS. Discover and use these paths before
+installing another SDK or JDK:
+
+```sh
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+java -version
+adb version
+emulator -list-avds
+```
+
+Use the existing SDK and a suitable existing emulator. Ubuntu's usual SDK
+location remains `/home/umac/Android/Sdk`; follow the LAN host-selection rules
+and report the host that actually built the APK. Release signing still follows
+[the Android signing standard](../standards/build-and-release.md#android-signing).
+
 ### Simulators & emulators (headless verification)
 
 ```sh

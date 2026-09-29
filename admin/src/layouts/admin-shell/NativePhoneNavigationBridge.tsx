@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import { useLocation } from 'react-router-dom'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { useNativeScreenBar, useNativeShellInfo, usePhoneLayout } from '../../navigation/mobile-shell'
 import {
   onScreenTransition,
   sameScreenBar,
+  screenBarFor,
   performScreenBarAction,
   performScreenBarBack,
   useCurrentScreenBar,
@@ -47,6 +49,8 @@ export const NativePhoneNavigationBridge = () => {
   const nativeScreenBar = useNativeScreenBar()
   const nativeShellInfo = useNativeShellInfo()
   const { bar, layerKey } = useCurrentScreenBar()
+  // The store revision includes the independent tablet shell publisher.
+  const shellBar = screenBarFor(SHELL_LAYER_KEY)?.bar ?? null
   // The resolver's answer for the current location: an owner, a route
   // parent, or nothing. Re-read whenever the route or the registry changes.
   const hasBack = navigation?.hasBack() ?? false
@@ -110,6 +114,15 @@ export const NativePhoneNavigationBridge = () => {
       }),
     )
   }, [bar, layerKey, nativeScreenBar])
+
+  const postedShellBar = useRef<ScreenBar | null>(null)
+  useEffect(() => {
+    if (!isReactNativeWebView() || sameScreenBar(postedShellBar.current, shellBar)) return
+    postedShellBar.current = shellBar
+    ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
+      JSON.stringify({ type: 'nessie:screen-bar', layerKey: SHELL_LAYER_KEY, bar: shellBar }),
+    )
+  }, [shellBar])
 
   // `nessie:screen-transition` — the bar runs the stack's motion beside it.
   // Announced from the viewport's layout effect as the transition starts,

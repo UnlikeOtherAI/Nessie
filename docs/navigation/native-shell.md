@@ -107,25 +107,13 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   current screen during the drag, so announcing a parent-to-detail transition
   would flash a header for a screen the person never returned to.
 
-- **The web draws no header there.** `ScreenHeader` renders no visible bar on
-  the iOS phone shell, keeps its `h1` as `sr-only` (the settle focuses it and
-  the live region reads it by `querySelector('h1')`, so removing the element
-  would break the announcement silently), and keeps its subtitle/tabs row.
-  Seven components draw screen-level chrome outside `ScreenHeader`; each
-  publishes through `useNativeBarHeader` and hides its own header the same way.
-  `admin/test/screen-header.test.ts` gates the doorway and page-header
-  components across all of `admin/src` so an eighth cannot appear unnoticed.
-  **A tab root that carries actions is the exception.** The band draws a root
-  as the team and account lanes, and neither has a place for a title or an
-  action, so the bar can take such a header over only if it has something to
-  show for it. `ScreenHeader` keeps drawing a root's header — title and
-  actions, with no drawer doorway beside the native tab bar — when the
-  registry says the screen is a tab root (`isPhoneTabRoot`) and it has
-  actions: the Docs root's New and Sort. It still publishes its bar, or the
-  band would be bare instead of showing the team and account. The test is the
-  registry's, never the published Back: an open menu owns Back, so deciding
-  from it swapped the header away under the tap that opened the menu. A root
-  without actions (Search) and every screen with a Back are unchanged.
+- **One publisher and one web renderer.** `ScreenHeader` owns both screen
+  and panel bars. Native phones on `single` hide its visible row but keep the
+  accessible heading. Plain subtitle data travels; rich `subtitleContent`,
+  custom controls and tabs stay in the page. Phone browsers render the root's
+  team and items through the same component, and native `split` layouts keep
+  each column's web header. The source gates in `screen-header.test.ts` prevent
+  another direct publisher or hand-rolled screen header.
 
 - **`nessie:list-column { left, right, section }` — where the pinned list
   column stands.** Posted by `ResizableSidebar` (through
@@ -390,7 +378,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   blue. Inactive sections continue to use the chrome's muted foreground.
 
   `bg` is the colour *around* the WebView, and what that means depends on the
-  form factor. An iPhone gets the chrome's `--main`, because `NativePhoneHeader`
+  form factor. An iPhone gets the chrome's `--main`, because `NativeScreenBar`
   paints the whole top strip itself and the backdrop only shows through as
   overscroll; focus mode there hands over the work surface, so the frame keeps
   matching the page. **An iPad is the exception: its backdrop *is* its top bar.**

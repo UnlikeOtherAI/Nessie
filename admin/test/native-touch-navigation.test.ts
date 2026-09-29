@@ -140,10 +140,10 @@ test('the native phone home chrome delegates team, history, account, and Channel
   const accountPopover = readSource('../src/layouts/admin-shell/UserMenuPopover.tsx')
   const creation = readSource('../src/layouts/admin-shell/NativeCreationBridge.tsx')
   const nativeShell = readSource('../src/lib/native-shell.ts')
-  const phoneChrome = readSource('../../mobile/src/components/NativePhoneConversationMenuChrome.tsx')
   const creationMenu = readSource('../../mobile/src/components/NativeCreationMenu.tsx')
   const phoneCreationOptions = readSource('../../mobile/src/lib/native-creation-menu.ts')
-  const phoneHeader = readSource('../../mobile/src/components/NativePhoneHeader.tsx')
+  const phoneHeader = readSource('../../mobile/src/components/NativeScreenBarRow.tsx')
+  const phoneBand = readSource('../../mobile/src/components/NativeScreenBar.tsx')
   const phoneNavigationProvider = readSource('../src/layouts/admin-shell/PhoneNavigationProvider.tsx')
   const ipadTeam = readSource('../../mobile/src/components/IpadNativeTeamSwitcher.tsx')
   const nativeTeamAvatar = readSource('../../mobile/src/components/NativeTeamAvatar.tsx')
@@ -161,10 +161,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   const surfaces = readSource('../src/navigation/surfaces.ts')
   assert.ok(surfaces.includes(String.raw`/^\/search$/`))
   assert.match(shell, /<TeamSwitcher variant="native-bridge" \/>/)
-  assert.match(shell, /<NativeIPadToolbarBridge \/>/)
   assert.match(shell, /<UserMenuTrigger\s+nativeShellBridge/)
   assert.match(account, /__nessieToggleAccountMenu/)
-  assert.match(account, /__nessieToggleFocusMode/)
   assert.match(accountPopover, /to="\/feedback"/)
   assert.match(accountPopover, /t\('overhaul\.sendFeedback'\)/)
   assert.match(accountPopover, /to="\/settings"/)
@@ -173,44 +171,29 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(account, /userPresence: selfPresence\?\.state \?\? 'offline'/)
   assert.match(account, /userFocusMode: focusModeEnabled/)
   assert.match(account, /language,/)
-  assert.match(phoneHeader, /accountFocusModeEnabled/)
   assert.match(phoneHeader, /NativeFocusModeButton/)
-  assert.match(nativeApp, /onToggleFocusMode=\{nativeActions\.toggleFocusMode\}/)
   assert.match(nativeShell, /requestNativeFullRefresh/)
   assert.match(nativeShell, /type: 'nessie:full-refresh'/)
   assert.match(creation, /onCreateProject\(\)/)
   assert.match(creation, /onCreateChannel\(\)/)
   assert.match(creation, /onCreateMessage\(\)/)
   assert.match(creation, /onCreateAgent\(\)/)
-  // The band and its contents are two decisions on iOS: the band is constant
-  // so the WebView frame cannot move with navigation, while the team and
-  // account lanes still belong to a tab root.
-  assert.match(nativeApp, /shouldShowNativePhoneNavBar\(/)
-  assert.match(nativeApp, /shouldShowNativePhoneRootLanes\(/)
+  // Both phone platforms keep one band; the descriptor owns its controls.
   assert.match(nativeApp, /supportsLargeDisplayRotation\(/)
   assert.match(nativeApp, /displayCanRotate && isLandscape\(/)
   assert.match(nativeApp, /large-phone-landscape/)
   assert.match(
     nativeApp,
-    /showNativePhoneCreationActions = showNativePhoneRootLanes/,
+    /showNativePhoneCreationActions = shouldShowNativePhoneCreationControl\(/,
   )
   assert.match(nativeApp, /landscape=\{largePhoneLandscape\}/)
   assert.match(phoneNavigationProvider, /useNativeLargePhoneLandscapeApp/)
   assert.match(phoneNavigationProvider, /returnedToPortrait/)
   assert.match(phoneNavigationProvider, /getPhoneTabRootPath\(location\.pathname\)/)
-  assert.match(nativeApp, /creationAccentColor=\{strongAccent\}/)
-  assert.match(nativeApp, /showCreationActions=\{showNativePhoneCreationActions\}/)
   assert.match(creationMenu, /const AnimatedPressable = Animated\.createAnimatedComponent\(Pressable\)/)
   assert.match(creationMenu, /Animated\.timing\(progress,/)
   assert.match(creationMenu, /styles\.morphingMessageAction/)
   assert.match(creationMenu, /copy\.creation\.openMenu/)
-  assert.match(phoneHeader, /accessibilityLabel=\{copy\.toolbar\.back\}/)
-  assert.match(phoneHeader, /accessibilityLabel=\{copy\.toolbar\.forward\}/)
-  assert.match(phoneHeader, /onToolbarAction\('history'\)/)
-  assert.match(phoneHeader, /landscape \? \(/)
-  assert.match(phoneHeader, /getNativePhoneHeaderHeight\(landscape\)/)
-  assert.match(phoneHeader, /paddingHorizontal: NATIVE_PHONE_LANDSCAPE_HORIZONTAL_GUTTER/)
-  assert.doesNotMatch(phoneChrome, /openSearchOverlay/)
   assert.match(creationMenu, /messageActionSlot/)
   assert.doesNotMatch(creationMenu, /Start a new channel, project, or direct message/)
   assert.match(creationMenu, /createDescription: \{ fontSize: 10, lineHeight: 13 \}/)
@@ -224,31 +207,21 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /Message/)
   // One control, two lanes: the phone hands it the screen, the iPad its
   // pinned channels column.
-  assert.match(phoneChrome, /<NativeCreationMenu/)
   assert.match(nativeApp, /<NativeCreationMenu/)
   assert.match(phoneCreationOptions, /action: 'project'/)
   assert.match(phoneCreationOptions, /action: 'channel'/)
   assert.match(phoneCreationOptions, /action: 'agent'/)
   assert.match(phoneCreationOptions, /action: 'ticket'/)
   assert.match(creation, /onCreateTicket\?\.\(\)/)
-  // The avatar is read once and posted on both the team message and the
-  // legacy workspace one, so the source shape is a local, not an inline read.
+  // Team identity and revisions travel through one canonical message.
   assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)
   assert.match(
     teamSwitcher,
     /type: 'nessie:team',\s+teamAvatarUrl: avatarImageUrl,\s+teamAvatarRevision: avatarRevision,/,
   )
-  // LEGACY_NATIVE_SHELL: installed builds recognise only this message, so it
-  // keeps its field untouched — the raw URL, and never a revision.
   assert.doesNotMatch(teamSwitcher, /nessie:workspace|__nessieToggleWorkspaceMenu/)
-  // Installed builds still speak the old message, so the reducer accepts either field.
-  assert.match(
-    nativePresentation,
-    /teamAvatarUrl: optionalText\(message\.teamAvatarUrl \?\? message\.workspaceAvatarUrl\)/,
-  )
-  // …and the legacy message that follows must not reset the revision the
-  // current one just delivered, or it would trigger a second reload.
-  assert.match(nativePresentation, /teamAvatarRevision: message\.type === 'nessie:team'/)
+  assert.match(nativePresentation, /teamAvatarUrl: optionalText\(message\.teamAvatarUrl\)/)
+  assert.match(nativePresentation, /teamAvatarRevision: badgeCount\(message\.teamAvatarRevision\)/)
   // The revision is the only upload signal the native chrome gets — the URL
   // never changes — so the shell reloads on every bump past the initial 0
   // (where the tile's own mount load is already in flight) and on every
@@ -267,12 +240,14 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeAvatarSource, /if \(response\.status === 304 && previous\) return previous\.source/)
   assert.match(nativeApp, /teamAvatarUrl=\{nativeTeamAvatarUrl\}/)
   assert.match(phoneHeader, /<NativeTeamAvatar/)
-  assert.ok(
-    phoneHeader.indexOf('accessibilityLabel={`${copy.account.switchTeam}')
-      < phoneHeader.indexOf('<NativePhoneToolbarControls')
-      && phoneHeader.indexOf('<NativePhoneToolbarControls')
-        < phoneHeader.lastIndexOf('accessibilityLabel={copy.account.menu}'),
-  )
+  assert.match(phoneHeader, /accessibilityLabel=\{bar.leading.label\}/)
+  assert.match(phoneHeader, /onAction\(layerKey, 'team'/)
+  assert.match(phoneHeader, /onAction\(layerKey, item.id\)/)
+  assert.match(phoneHeader, /<IpadNativeAccountButton/)
+  assert.match(phoneBand, /getNativePhoneHeaderHeight\(landscape\)/)
+  assert.match(shell, /useScreenBar\(shellBar,/)
+  assert.match(shell, /active: navigationLayout === 'split' && nativeShell, layerKey: SHELL_LAYER_KEY/)
+  assert.doesNotMatch(shell, /NativeIPadToolbarBridge/)
   assert.match(ipadTeam, /<NativeTeamAvatar/)
   assert.match(nativeTeamAvatar, /const useAvatarImageSource/)
   assert.match(nativeTeamAvatar, /<SvgXml height=\{size\} width=\{size\} xml=\{source\.xml\} \/>/)
