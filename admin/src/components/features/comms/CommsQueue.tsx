@@ -29,7 +29,7 @@ import { CommsQueueRow } from './CommsQueueRow'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
- * the URL — view, state, account, team, assignee and search — so a count
+ * the URL — view, state, account, team, assignee, contact and search — so a count
  * anywhere in Clients opens exactly the rows it counted, with every narrowing
  * on screen; its order is this browser's remembered preference. `resize` is
  * present when the page measured that a reader fits beside the queue: the
@@ -90,6 +90,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         criteria={criteria}
         onRemove={(criterion) => setFilter(criterion, '')}
         sources={{
+          contactLabel: rows.find((row) => row.contactId === criteria.contact)?.customerLabel,
           endpoints: endpoints.data?.endpoints ?? [],
           members: roster.data?.members ?? [],
           teams,

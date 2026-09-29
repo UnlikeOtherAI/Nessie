@@ -214,10 +214,19 @@ export const createCodingHarness = async (options: {
     dir, root, configPath, stateDir, recordDir, outputs, manager, server, call, agents,
     restartBridge: () => manager.stopAll(),
     release: (name) => writeFile(join(recordDir, `release-${name}`), ''),
-    waitForStatus: (sessionId, accept, owner = OWNER_A, timeoutMs = 30_000) => waitUntil(async () => {
-      const answer = await call('session_status', { sessionId }, { owner })
-      return answer.ok && accept(answer.body) ? answer.body : undefined
-    }, timeoutMs, `session ${sessionId} to reach the expected status`),
+    waitForStatus: async (sessionId, accept, owner = OWNER_A, timeoutMs = 30_000) => {
+      // What the session last said, so a timeout names the status it stayed in.
+      let last: unknown
+      try {
+        return await waitUntil(async () => {
+          const answer = await call('session_status', { sessionId }, { owner })
+          last = answer.body
+          return answer.ok && accept(answer.body) ? answer.body : undefined
+        }, timeoutMs, `session ${sessionId} to reach the expected status`)
+      } catch (error) {
+        throw new Error(`${(error as Error).message} It last read ${JSON.stringify(last)}.`, { cause: error })
+      }
+    },
     cleanup: async () => {
       await call('session_close_all', { reason: 'test_cleanup' }, { daemon: true, owner: '' }).catch(() => undefined)
       const sessions = join(stateDir, 'sessions')

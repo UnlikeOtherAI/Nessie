@@ -57,8 +57,10 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition }: {
     )
   }
   const inbound = first.kind === 'inbound'
-  const customerSeed = conversation.streams.find((stream) => stream.id === first.streamId)?.customerAddress
-    ?? conversation.customerLabel
+  // A stream that reached a contact wears that contact's face, as the row and
+  // the header do; one without an identity keeps its address's.
+  const stream = conversation.streams.find((item) => item.id === first.streamId)
+  const customerSeed = !stream || stream.identityId ? conversation.customerSeed : stream.customerAddress
   return (
     <div
       className={`flex items-end gap-2 ${inbound ? '' : 'flex-row-reverse'}`}

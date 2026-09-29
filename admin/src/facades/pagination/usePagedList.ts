@@ -82,6 +82,11 @@ type UsePagedListOptions<TData, TItem> = {
    * lists. Defaults to unprefixed, which is what a page with one list wants.
    */
   paramPrefix?: string
+  /**
+   * Re-reads the page on an interval while it is mounted, for a list other
+   * people change under the reader (the Clients lists poll as the Inbox does).
+   */
+  refetchInterval?: number
   /** Identifies the record a prefixed cursor belongs to, when one screen switches records. */
   scope?: string
   /** Path without a query string, e.g. `/api/audit`. */
@@ -135,6 +140,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
   meta: selectMeta,
   params = {},
   paramPrefix = '',
+  refetchInterval,
   scope,
   path,
   queryKey,
@@ -164,6 +170,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
     enabled,
     queryFn: () => api.getPage<TData>(`${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema),
     queryKey: paginationKeys.page(queryKey, paramsKey, cursor, direction, limit),
+    ...(refetchInterval ? { refetchInterval } : {}),
   })
 
   const meta = query.data

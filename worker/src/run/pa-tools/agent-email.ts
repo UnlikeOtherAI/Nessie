@@ -2,7 +2,7 @@ import { normalizeAddress } from '@nessie/agent-mail'
 import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
 
 import { enqueueQueueJob } from '../../queue.js'
-import { emailMailboxScope } from '../execute/disclosure-basis.js'
+import { emailConversationScope, emailMailboxScope } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   loadAgentMailboxForRun,
@@ -13,12 +13,14 @@ import {
 /**
  * The agent's own mailbox, as tools.
  *
- * Every read here stamps `email:{mailboxId}` on the run's consumed-source sink
- * in the same call that puts the content in the model's context — the read-side
- * obligation, not the reply's. That scope is implied by the mailbox's own
- * operations thread, so answering the conversation you were woken by is
- * unrestricted; consuming anything *else* privileged is what the send gate
- * later notices.
+ * Every read here stamps the run's consumed-source sink in the same call that
+ * puts the content in the model's context — the read-side obligation, not the
+ * reply's. A conversation stamps `email_conversation:{conversationId}` and the
+ * listing, which names every correspondent, stamps `email:{mailboxId}`. Only
+ * the conversation a run is answering is implied, by its own operations thread
+ * and by a reply to it, so answering the mail you were woken by is
+ * unrestricted; reading another correspondent's is what the send gate later
+ * notices.
  */
 
 const requireMailbox = async (
@@ -57,7 +59,8 @@ export const runEmailListTool = async (
     where: { mailboxId: mailbox.id },
   })
 
-  // The listing itself is mailbox content entering the context.
+  // The listing itself is mailbox content entering the context: every
+  // correspondent's address and subject, so no one conversation implies it.
   context.consumedSources?.add(emailMailboxScope(mailbox.id))
 
   if (conversations.length === 0) {
@@ -130,7 +133,9 @@ export const runEmailReadTool = async (
     where: { conversationId: conversation.id },
   })
 
-  context.consumedSources?.add(emailMailboxScope(mailbox.id))
+  // This conversation's own scope, never the mailbox's: a run answering
+  // another correspondent must not be able to mail this one out unasked.
+  context.consumedSources?.add(emailConversationScope(conversation.id))
 
   const rendered = messages
     .map((message) => {

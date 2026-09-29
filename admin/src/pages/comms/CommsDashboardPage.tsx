@@ -9,6 +9,7 @@ import {
 } from '../../components/features/comms/dashboard/dashboard-format'
 import { InboxCard } from '../../components/features/comms/dashboard/InboxCard'
 import { LifecycleSection } from '../../components/features/comms/dashboard/LifecycleSection'
+import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/MergeSuggestionsCard'
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -44,8 +45,9 @@ const UpdatedLines = ({ now, updatedAt }: { now: number; updatedAt: number }) =>
 
 /**
  * The Clients home (docs/plans/2026-09-28-comms/dashboard.md §4): lifecycle
- * stages, the open queue beside the people working it, and how many
- * conversations opened and closed. Every choice on it lives in the URL.
+ * stages, the merge suggestions waiting for an answer, the open queue beside
+ * the people working it, and how many conversations opened and closed. Every
+ * choice on it lives in the URL.
  */
 export const CommsDashboardPage = () => {
   const { t } = useTranslation('comms')
@@ -63,6 +65,7 @@ export const CommsDashboardPage = () => {
   const inboxPage = readPage(params.get('inboxPage'))
   const memberStatus = readMemberStatus(params.get('memberStatus'))
   const memberPage = readPage(params.get('memberPage'))
+  const suggestionPage = readPage(params.get('suggestionPage'))
   const lifecycle = useCommsOverviewLifecycle(teamId)
   const queue = useCommsOverviewQueue(tab, inboxPage, teamId)
   const team = useCommsOverviewTeam(teamId || memberTeamId)
@@ -90,7 +93,9 @@ export const CommsDashboardPage = () => {
       aria-hidden={measuring || undefined}
       aria-label={t('dashboard.teamLabel')}
       className="admin-input admin-page-custom-action w-auto"
-      onChange={(event) => update({ team: event.target.value, inboxPage: null, memberTeam: null, memberPage: null })}
+      onChange={(event) => update({
+        team: event.target.value, inboxPage: null, memberTeam: null, memberPage: null, suggestionPage: null,
+      })}
       tabIndex={measuring ? -1 : undefined}
       value={teamId}
     >
@@ -138,9 +143,16 @@ export const CommsDashboardPage = () => {
           <LifecycleSection
             canConfigureCrm={canConfigureCrm}
             lifecycle={lifecycle}
-            onTeam={(next) => update({ team: next, inboxPage: null, memberPage: null })}
+            onTeam={(next) => update({ team: next, inboxPage: null, memberPage: null, suggestionPage: null })}
             single={single}
             teams={teams}
+          />
+          <MergeSuggestionsCard
+            onPage={(page) => update({ suggestionPage: page })}
+            onReview={(id) => update({ review: id })}
+            page={suggestionPage}
+            review={params.get('review')}
+            teamId={teamId}
           />
           <div className="grid gap-4 @min-[760px]:grid-cols-2">
             <InboxCard

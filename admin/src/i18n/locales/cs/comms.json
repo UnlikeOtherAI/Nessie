@@ -8,7 +8,10 @@
     "dashboard": "Přehled",
     "contacts": "Kontakty",
     "teams": "Týmy",
-    "accounts": "Účty"
+    "accounts": "Účty",
+    "contactsAll": "Všechny",
+    "mergeSuggestions": "Návrhy sloučení",
+    "lifecycle": "Životní cyklus"
   },
   "accounts": {
     "title": "Kanály",
@@ -256,6 +259,18 @@
     "openCount_few": "{{count}} otevřené konverzace",
     "openCount_other": "{{count}} otevřených konverzací",
     "openCount": "{{count}} otevřených konverzací",
+    "contactCount_one": "{{count}} kontakt",
+    "contactCount_few": "{{count}} kontakty",
+    "contactCount_other": "{{count}} kontaktů",
+    "contactCount": "{{count}} kontaktů",
+    "suggestionCount_one": "{{count}} otevřený návrh sloučení",
+    "suggestionCount_few": "{{count}} otevřené návrhy sloučení",
+    "suggestionCount_other": "{{count}} otevřených návrhů sloučení",
+    "suggestionCount": "{{count}} otevřených návrhů sloučení",
+    "stageCount_one": "{{count}} zákazník v této fázi",
+    "stageCount_few": "{{count}} zákazníci v této fázi",
+    "stageCount_other": "{{count}} zákazníků v této fázi",
+    "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
     "collapse": "Sbalit {{name}}"
   },
@@ -268,7 +283,9 @@
     "assigneeUnknown": "Přiřazeno jedné osobě",
     "account": "Účet {{name}}",
     "accountUnknown": "Jeden účet",
-    "search": "Hledání: {{query}}"
+    "search": "Hledání: {{query}}",
+    "contact": "Kontakt: {{name}}",
+    "contactUnknown": "Jeden kontakt"
   },
   "dashboard": {
     "title": "Přehled",

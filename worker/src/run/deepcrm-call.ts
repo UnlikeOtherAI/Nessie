@@ -153,10 +153,11 @@ const logFault = (failure: DeepCrmCallFailure): DeepCrmCallFailure => {
  * person's own scope when DeepCRM returned a record only named people see.
  */
 export const recordDeepCrmSources = async (
-  ctx: Pick<DeepCrmCallContext, 'prisma' | 'consumedSources' | 'team'>,
+  ctx: Pick<DeepCrmCallContext, 'prisma' | 'consumedSources' | 'organizationId' | 'run' | 'team'>,
   structured: unknown,
   personUserId: string,
 ): Promise<void> => {
-  await recordMcpSourceScope(ctx.prisma, ctx.consumedSources, { scopeType: 'team', scopeId: ctx.team.teamId })
+  await recordMcpSourceScope(ctx.prisma, ctx.consumedSources, { scopeType: 'team', scopeId: ctx.team.teamId },
+    { id: ctx.run.channel.id, organizationId: ctx.organizationId })
   for (const scope of deepCrmResultAudienceScopes(structured, personUserId)) ctx.consumedSources?.add(scope)
 }

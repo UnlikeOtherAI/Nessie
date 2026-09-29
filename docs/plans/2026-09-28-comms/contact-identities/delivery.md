@@ -98,6 +98,25 @@ Done means: the four gates green, the totality lint green, screenshots of
 every screen in §4 case 19 attached to the PR at 1280 and 390 px in light and
 dark, taken headlessly against this worktree's admin port.
 
+**As built:** wave 2 also edited, outside the list above and only as far as
+the change needed: `packages/schemas/src/comms-contacts.ts` and
+`api/src/services/comms/contacts/read.ts` (the summary's `channels`, and the
+suggestion list's page sizes — api.md §1 As built), `packages/schemas/src/comms-customers.ts`
+(the retired link shapes, as wave 1 left them to this wave), the Inbox's own
+components since the Inbox rework moved them out of `CommsPage.tsx`
+(`CommsQueue`, `CommsQueueRow`, `CommsReader`, `CommsMessageGroup`,
+`CommsInboxChips`, `inbox-criteria.ts`, and the shared `FilterChipList`),
+`components/features/comms/dashboard/LifecycleSection.tsx` (the stage tiles
+open their stage, as [dashboard](../dashboard.md) §4 asked of this work),
+`facades/comms/overview.ts` (the lifecycle read can wait), `facades/comms-crm/setup-errors.ts`
+(the phone attribute), `facades/pagination/usePagedList.ts` (an optional
+poll), `components/primitives/icons/registry.ts` (the `merge` and
+`lifecycleStage` marks), `router-lazy-pages.ts`, `admin/test/skeleton.test.ts`
+(the contact read may not replay another contact), and `admin/e2e/comms/`
+(the Inbox fixture's contact, the customer panel's copy, the phone menu's two
+All rows, and the revoked-access case now walking the record page and the
+Contacts list).
+
 ## 3. Wave 3 — browser suite and documentation
 
 Owns:

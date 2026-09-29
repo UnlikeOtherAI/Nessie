@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ListQuerySchema, PaginationMetaSchema } from './api.js'
+import { ListQuerySchema, MAX_PAGE_LIMIT, PaginationMetaSchema } from './api.js'
 import { CommsCustomerKeySchema, CommsCustomerSummarySchema } from './comms-customers.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
 
@@ -29,6 +29,20 @@ export const CommsContactIdentitySchema = z.object({
 export type CommsContactIdentity = z.infer<typeof CommsContactIdentitySchema>
 
 export const CommsRecordLinkSourceSchema = z.enum(['manual', 'suggestion', 'merge', 'migrated'])
+
+/**
+ * One identity as a list shows it: the channel, the key and the accounts it
+ * came through — enough to name a contact's channels, the newest identity on
+ * a suggestion side and the account a viewer would need to manage to act,
+ * without the detail read (surfaces.md §2, §4).
+ */
+export const CommsContactChannelSchema = z.object({
+  provider: CommsContactProviderSchema,
+  senderKey: z.string(),
+  handle: z.string().nullable(),
+  endpoints: z.array(z.object({ id: z.string().uuid(), label: z.string() }).strict()),
+}).strict()
+export type CommsContactChannel = z.infer<typeof CommsContactChannelSchema>
 
 export const CommsContactRecordLinkSchema = z.discriminatedUnion('status', [
   z.object({
@@ -59,6 +73,8 @@ export const CommsContactSummarySchema = z.object({
   seed: z.string(),
   /** Distinct providers, newest first. */
   providers: z.array(CommsContactProviderSchema),
+  /** Every identity, newest first, as the list and a suggestion side show it. */
+  channels: z.array(CommsContactChannelSchema),
   identityCount: z.number().int().positive(),
   recordLink: CommsContactRecordLinkSchema.nullable(),
   lifecycle: z.string().nullable(),
@@ -210,8 +226,8 @@ export const CommsContactSuggestionListQuerySchema = z.object({
   teamId: z.string().uuid().optional(),
   status: z.enum(['open', 'dismissed']).default('open'),
   page: z.coerce.number().int().min(1).default(1),
-  // The Dashboard card asks for five.
-  limit: z.coerce.number().int().min(1).max(25).default(25),
+  // The Dashboard card asks for five; the Suggestions view offers the shared page sizes.
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25),
 }).strict()
 
 export const CommsContactSuggestionListResponseSchema = z.object({

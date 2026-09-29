@@ -8,7 +8,10 @@
     "dashboard": "Tableau de bord",
     "contacts": "Contacts",
     "teams": "Équipes",
-    "accounts": "Comptes"
+    "accounts": "Comptes",
+    "contactsAll": "Tous",
+    "mergeSuggestions": "Suggestions de fusion",
+    "lifecycle": "Cycle de vie"
   },
   "accounts": {
     "title": "Canaux",
@@ -255,6 +258,15 @@
     "openCount_one": "{{count}} conversation ouverte",
     "openCount_other": "{{count}} conversations ouvertes",
     "openCount": "{{count}} conversations ouvertes",
+    "contactCount_one": "{{count}} contact",
+    "contactCount_other": "{{count}} contacts",
+    "contactCount": "{{count}} contacts",
+    "suggestionCount_one": "{{count}} suggestion de fusion ouverte",
+    "suggestionCount_other": "{{count}} suggestions de fusion ouvertes",
+    "suggestionCount": "{{count}} suggestions de fusion ouvertes",
+    "stageCount_one": "{{count}} client à cette étape",
+    "stageCount_other": "{{count}} clients à cette étape",
+    "stageCount": "{{count}} clients à cette étape",
     "expand": "Développer {{name}}",
     "collapse": "Réduire {{name}}"
   },
@@ -267,7 +279,9 @@
     "assigneeUnknown": "Attribuée à une personne",
     "account": "Compte {{name}}",
     "accountUnknown": "Un compte",
-    "search": "Recherche : {{query}}"
+    "search": "Recherche : {{query}}",
+    "contact": "Contact : {{name}}",
+    "contactUnknown": "Un contact"
   },
   "dashboard": {
     "title": "Tableau de bord",

@@ -128,7 +128,7 @@ const run = async () => {
     await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
-    await page.getByText('No customer linked').first().waitFor()
+    await page.getByText('Not linked to a CRM record').first().waitFor()
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
@@ -152,15 +152,9 @@ const run = async () => {
     await page.waitForTimeout(250)
     await shot(page, 'inbox-from-menu-desktop')
     await page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
-    // A shared mailbox is added from the one Add channel doorway.
-    await page.getByRole('button', { name: 'Add channel' }).click()
-    const addChannel = page.getByRole('dialog', { name: 'Add a channel' })
-    await addChannel.getByRole('button', { name: /Shared mailbox/ }).click()
-    await addChannel.getByRole('combobox', { name: 'Mailbox' }).selectOption(fixture.ids.mailbox)
-    await addChannel.getByRole('button', { name: 'Add mailbox' }).click()
-    await addChannel.waitFor({ state: 'detached' })
-    // Adding a mailbox opens its new channel.
-    await page.waitForURL(`**/comms/accounts/${fixture.ids.mailbox}`)
+    await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
+    await page.getByRole('button', { name: 'Add mailbox' }).click()
+    await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
     try {
       await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
     } catch {
@@ -314,17 +308,18 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.getByRole('link', { name: 'Contacts' }).waitFor()
+    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.getByRole('link', { name: 'Contacts' }).click()
+    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).click()
     await phone.page.waitForURL('**/comms/customers')
     await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
-    await clientsMenu.getByRole('link', { name: /^All\b/ }).click()
+    // Inbox and Contacts each have an All row; this is the Inbox's.
+    await clientsMenu.locator('a[href="/comms/inbox?view=all"]', { hasText: /^All/ }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
@@ -402,7 +397,7 @@ const run = async () => {
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
       await tablet.page.getByRole('button', { name: 'Customer details' }).click()
-      await tablet.page.getByText('No customer linked').first().waitFor()
+      await tablet.page.getByText('Not linked to a CRM record').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
         // A direct nested route starts with no prior measurement. Widening while
@@ -433,14 +428,12 @@ const run = async () => {
       await reply.waitFor()
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
-      // Exact: the sidebar's Inbox row also has a "Collapse Inbox" disclosure.
       await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
-      // Exact: the sidebar's Inbox row also has a "Collapse Inbox" disclosure.
       await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
