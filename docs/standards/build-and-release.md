@@ -79,6 +79,15 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Its root typecheck passes `--concurrency=2` through `TURBO_SCOPE` so parallel
   TypeScript workers do not exhaust runner memory; keep the full package scope
   and the main CI gate.
+- Root `lint`, `typecheck`, `build` and `test` run Turbo through
+  `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;
+  `--affected` or nothing from `scripts/ci-scope.mjs`) to Turbo's arguments.
+  Root scripts never rely on the shell to expand a variable: pnpm runs them
+  through cmd.exe on Windows, which passes `$NAME` on literally. When they ended
+  in `turbo run <task> $TURBO_SCOPE`, Turbo read the text as a second task name,
+  and the Windows edge build failed its lint gate on every merge from
+  2026-09-27, publishing nothing. `scripts/turbo-scoped.test.mjs` runs each
+  root script's Turbo step through the host shell in the Windows Native check.
 
 ## Migrations are immutable
 

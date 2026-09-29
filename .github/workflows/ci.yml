@@ -381,9 +381,11 @@ jobs:
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
-      - name: Test deployment gate policy
+      - name: Test deployment gate policy and root Turbo scope
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
-        run: node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
+        run: >-
+          node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
+          scripts/turbo-scoped.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
       # being called installable, and its agreement with the release workflow.
