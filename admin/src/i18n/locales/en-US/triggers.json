@@ -552,6 +552,7 @@
         "limit_wakes": "The ticket used all its allowed wakes, so work stopped. Move it out of and back into a start-work column to continue.",
         "limit_starts": "This trigger already started as many tickets today as allowed. Move the ticket out of and back into a start-work column to try later.",
         "left_pickup_column": "The ticket had left the start-work column, so work did not start or resume.",
+        "epic_ticket": "This is an epic, so work did not start. Move one of its tickets into the column instead.",
         "work_ended": "This ticket’s work ended, so the message woke nobody. Move it into a start-work column to start again.",
         "not_followed": "This trigger does not read work-thread messages, so the message woke nobody. Comment on the ticket instead.",
         "trigger_disabled": "This ticket’s trigger is off, so the message woke nobody.",

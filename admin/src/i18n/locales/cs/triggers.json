@@ -552,6 +552,7 @@
         "limit_wakes": "Úkol vyčerpal povolený počet probuzení, práce se zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
         "limit_starts": "Spouštěč už dnes zahájil maximální počet úkolů. Zkuste to znovu později přesunem mimo počáteční sloupec a zpět.",
         "left_pickup_column": "Úkol už opustil počáteční sloupec, práce se proto nezahájila ani neobnovila.",
+        "epic_ticket": "Toto je epic, práce se proto nezahájila. Přesuňte do sloupce raději některý z jeho úkolů.",
         "work_ended": "Práce na úkolu skončila, zpráva proto nikoho neprobudila. Pro nový začátek přesuňte úkol do počátečního sloupce.",
         "not_followed": "Spouštěč nečte zprávy ve vlákně práce, proto zpráva nikoho neprobudila. Místo toho přidejte komentář k úkolu.",
         "trigger_disabled": "Spouštěč úkolu je vypnutý, zpráva proto nikoho neprobudila.",
