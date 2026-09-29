@@ -251,13 +251,13 @@ app.post(
             : !existing && (agent.visibility === 'private'
               || (resumeScope !== null && resumeScope.principalUserId !== null))
               ? { href: '/settings/accounts?tab=browsers', label: 'Connect Browserbase' }
-            : !existing && owner
+            : !existing && isOrganizationAdmin
               ? { href: '/admin/connections', label: 'Connect Browserbase' }
             : null;
         sendApiError(reply, 409, error.code, error.message, undefined, {
           recovery: recovery ?? {
             message:
-              "Ask an organisation owner to connect or reconnect Browserbase.",
+              "Ask an organisation owner or admin to connect or reconnect Browserbase.",
           },
         });
         return reply;
