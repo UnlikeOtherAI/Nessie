@@ -86,14 +86,13 @@
   "search": {
     "label": "Search",
     "placeholder": "Search conversations",
-    "action": "Search"
+    "close": "Close search"
   },
   "filters": {
     "state": "State",
-    "endpoint": "Account",
     "allStates": "All states",
-    "allAccounts": "All accounts",
-    "open": "Open"
+    "open": "Open",
+    "stateButton": "State: {{state}}"
   },
   "states": {
     "needs_reply": "Needs reply",
@@ -117,8 +116,6 @@
     "title": "Conversation",
     "error": "Conversation could not be loaded.",
     "loading": "Loading conversation…",
-    "claim": "Claim",
-    "fromTo": "From {{from}} · To {{to}}",
     "closeCustomerDetails": "Close customer details",
     "customerDetails": "Customer details",
     "assignee": "Assigned to",
@@ -130,7 +127,6 @@
     "historyLoading": "Loading earlier messages…",
     "historyError": "Earlier messages could not be loaded. Try again.",
     "internalNote": "Internal note",
-    "notePrivate": "Visible to your team only",
     "notePlaceholder": "Write a note for your team",
     "addNote": "Add note",
     "composerMode": "Message type",
@@ -138,14 +134,12 @@
     "replyAccount": "Reply account",
     "replyPlaceholder": "Write a reply to the customer",
     "noReplyTarget": "No customer message to reply to",
-    "sendReply": "Send reply",
     "replySent": "Reply sent.",
     "replyChanged": "The conversation changed. Review the latest message before sending again.",
     "replyError": "Reply could not be sent. Your draft is saved.",
     "deliveryUnknown": "Delivery is unconfirmed. Check the message before trying again.",
     "threadingUnavailable": "This message cannot be replied to from Nessie. Check the account's mail history.",
     "noReplyNeeded": "No reply needed",
-    "restoreReplyNeeded": "Restore reply needed",
     "checkDelivery": "Check delivery",
     "retryFailed": "Edit and try again",
     "delivery": {
@@ -156,6 +150,15 @@
       "failed": "Send failed"
     },
     "resolve": "Resolve",
+    "assignToMe": "Assign to me",
+    "assignedTo": "Assigned to {{name}}",
+    "replyFirst": "Reply to the customer or mark their message as not needing a reply first.",
+    "stateMenu": "Change state",
+    "waitingFor": "waiting {{wait}}",
+    "more": "More actions",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "assigneeButton": "Assignee: {{name}}",
     "resizeCustomerDetails": "Resize customer details"
   },
   "messages": {
@@ -163,13 +166,6 @@
     "outbound": "Reply",
     "note": "Internal note",
     "unknownAuthor": "Unknown sender"
-  },
-  "delivery": {
-    "pending": "Pending",
-    "dispatching": "Sending",
-    "sent": "Sent",
-    "delivery_unknown": "Delivery unconfirmed",
-    "failed": "Failed"
   },
   "menu": {
     "openCount_one": "{{count}} open conversation",
@@ -260,5 +256,37 @@
       "error": "Conversation totals could not be loaded.",
       "range": "Last {{count}} days"
     }
+  },
+  "providers": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "sort": {
+    "label": "Sort conversations",
+    "button": "Sort: {{order}}",
+    "waiting": "Waiting longest",
+    "newest": "Newest",
+    "oldest": "Oldest"
+  },
+  "timeline": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "deliveryUnknown": "Delivery unknown",
+    "notSent": "Not sent",
+    "needsReply": "Needs a reply",
+    "copyText": "Copy text",
+    "messageActions": "Message actions",
+    "noteLabel": "Internal note · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "From {{from}} → {{to}}",
+    "chooseStream": "Reply from: {{current}}",
+    "replyPlaceholderSlash": "Write a reply… Type / for saved replies",
+    "savedReplies": "Saved replies",
+    "noteHint": "Only your team sees this",
+    "send": "Send"
   }
 }

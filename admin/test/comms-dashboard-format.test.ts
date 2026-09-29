@@ -69,7 +69,7 @@ test('pages are five rows and a page past the end shows the last one', () => {
 })
 
 test('each Inbox tab opens exactly its open queue, inside the chosen team', () => {
-  assert.equal(inboxQueuePath('open', ''), '/comms/inbox?view=all&state=open')
-  assert.equal(inboxQueuePath('assigned', ''), '/comms/inbox?view=assigned&state=open')
-  assert.equal(inboxQueuePath('unassigned', 't1'), '/comms/inbox?view=unassigned&state=open&team=t1')
+  assert.equal(inboxQueuePath('open', ''), '/comms/inbox?view=all')
+  assert.equal(inboxQueuePath('assigned', ''), '/comms/inbox?view=assigned')
+  assert.equal(inboxQueuePath('unassigned', 't1'), '/comms/inbox?view=unassigned&team=t1')
 })

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BookmarkPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCreateSavedReply, useTeamReplySpaces } from '../../../facades/comms-saved-replies/hooks'
@@ -39,8 +40,10 @@ export const SaveAsReply = ({ teamId, body, disabled }: SaveAsReplyProps) => {
   }
 
   return <>
-    <button className="admin-button admin-button-secondary justify-self-start" disabled={disabled || !body.trim() || !teamId}
-      onClick={() => { setDraftBody(body); setOpen(true) }} type="button">{t('save.open')}</button>
+    <button aria-label={t('save.open')} className="comms-icon-button" disabled={disabled || !body.trim() || !teamId}
+      onClick={() => { setDraftBody(body); setOpen(true) }} title={t('save.open')} type="button">
+      <BookmarkPlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+    </button>
     <Dialog onClose={() => setOpen(false)} open={open} title={t('save.title')}>
       <div className="grid gap-4">
         <p className="text-sm text-[var(--tx2)]">{t('save.review')}</p>

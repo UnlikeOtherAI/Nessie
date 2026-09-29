@@ -124,6 +124,7 @@ Do not merge unrelated matters by matching subject wording or by assuming one ac
 | Agent working indicator | See a currently running action, with a link to its visible activity |
 
 Default priority is the oldest outstanding customer reply obligation within the chosen queue; expose sort changes explicitly.
+The Inbox ([layout](inbox.md)) opens on open conversations and lists one row per conversation: the customer, the latest customer or staff message with its direction, the matter, the reply wait and the holder. Its order is one sort control — Waiting longest, Newest or Oldest — remembered per browser and starting on Waiting longest; its state, account, team, assignee and search narrowings stay in the URL, each shown as a removable chip.
 Only display a response deadline when an actual service target or promised follow-up supplies it. Never manufacture an SLA to decorate the list.
 Reply-needed count opens that exact filtered queue. A count without a usable destination is removed.
 Use **New message** for deliberate outbound contact; keep recipient and account selection explicit, including unlinked contacts and provider limits.
@@ -152,6 +153,7 @@ Claim, assign and handoff are explicit actions; merely opening a conversation ne
 The timeline separates external messages, internal notes, assignment/state events and agent activity visually and semantically.
 Staff can inspect original timestamps, delivery status and attachments without exposing technical identifiers as the default UI.
 Reply and Internal note are an unmistakable shared composer mode switch; notes never enter the outbound queue.
+The Inbox draws the conversation as one header row (holder, Resolve and the transitions the API allows, customer details), a timeline of bubbles — the customer's on the left, the team's on the right, internal notes as a tinted card — and one reply card whose tabs are Reply and Internal note, tinted in note mode, naming the sending account and recipient, with `/` for saved replies ([layout](inbox.md)).
 The Reply composer names the recipient, outbound account/number and any provider restriction before Send.
 Channel switching is deliberate and preserves which identity will send; it does not silently reroute failed messages.
 Email replies retain subject, recipient and structural threading controls appropriate to email.

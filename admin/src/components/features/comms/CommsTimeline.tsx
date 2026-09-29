@@ -2,12 +2,15 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
+import { CommsMessageGroup } from './CommsMessageGroup'
+import { buildTimeline, timelineDayLabel } from './timeline-groups'
 
-const messageDateLabel = (value: string): string =>
-  new Intl.DateTimeFormat(undefined, {
-    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-  }).format(new Date(value))
-
+/**
+ * The conversation's messages, oldest first, as day-separated author runs
+ * (docs/plans/2026-09-28-comms/inbox.md §4). It opens at the bottom, follows
+ * new messages only while the reader is at the bottom, and keeps the reader's
+ * place when earlier history loads above.
+ */
 export const CommsTimeline = ({
   conversation,
   latestMessages,
@@ -17,7 +20,7 @@ export const CommsTimeline = ({
   latestMessages: CommsMessage[]
   nextMessagesCursor?: string
 }) => {
-  const { t } = useTranslation('comms')
+  const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
   const mutation = useCommsMutation(conversation.id)
   const scroller = useRef<HTMLDivElement | null>(null)
@@ -34,6 +37,7 @@ export const CommsTimeline = ({
     return [...byId.values()].sort((left, right) =>
       left.occurredAt.localeCompare(right.occurredAt) || left.id.localeCompare(right.id))
   }, [history.data, latestMessages])
+  const items = useMemo(() => buildTimeline(messages), [messages])
   useLayoutEffect(() => {
     const element = scroller.current
     if (!element) return
@@ -51,6 +55,17 @@ export const CommsTimeline = ({
     }
     if (nearBottom.current) element.scrollTop = element.scrollHeight
   }, [conversation.id, messages])
+  // The reply card grows as it opens and as a draft gets longer, which
+  // shortens the timeline from below: a reader at the bottom stays there.
+  useLayoutEffect(() => {
+    const element = scroller.current
+    if (!element || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => {
+      if (nearBottom.current) element.scrollTop = element.scrollHeight
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
     if (scroller.current) previousHeight.current = scroller.current.scrollHeight
@@ -73,9 +88,12 @@ export const CommsTimeline = ({
       })
     } catch { setError(t('reader.actionError')) }
   }
+  const now = new Date()
   return (
+    // Positioned, so a visually hidden label deep in the history scrolls and
+    // clips with it instead of stretching the page beneath the reader.
     <div
-      className="min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
+      className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
       onScroll={(event) => {
         const element = event.currentTarget
         nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72
@@ -101,43 +119,21 @@ export const CommsTimeline = ({
       ) : null}
       {messages.length === 0 ? (
         <p className="text-sm text-[color:var(--tx3)]">{t('reader.noMessages')}</p>
-      ) : messages.map((message) => (
-        <div
-          className={`flex ${message.kind === 'outbound'
-            ? 'justify-end' : message.kind === 'note' ? 'justify-center' : 'justify-start'}`}
-          key={message.id}
-        >
-          <article className={`min-w-0 max-w-[82%] rounded-xl px-3 py-2 ${message.kind === 'note'
-            ? 'border border-dashed border-[color:var(--sep)] bg-[color:var(--sb)]'
-            : message.kind === 'outbound' ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--panel)]'}`}>
-            <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--tx3)]">
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {message.authorLabel ?? t('messages.unknownAuthor')}
-                {message.kind === 'note' ? ` · ${t('messages.note')}` : ''}
-              </span>
-              <time dateTime={message.occurredAt}>
-                {messageDateLabel(message.occurredAt)}
-              </time>
-            </div>
-            <p className="break-words whitespace-pre-wrap text-sm text-[color:var(--tx)]">{message.body}</p>
-            {message.deliveryState ? (
-              <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`delivery.${message.deliveryState}`)}</div>
-            ) : null}
-            {conversation.permissions.canUpdateState && message.kind === 'inbound'
-              && (message.replyDisposition === 'needs_reply'
-                || message.replyDisposition === 'no_reply_needed') ? (
-                <button
-                  className="mt-2 text-xs font-semibold text-[color:var(--accent)] underline"
-                  disabled={mutation.disposition.isPending}
-                  onClick={() => void disposition(message)}
-                  type="button"
-                >
-                  {message.replyDisposition === 'no_reply_needed'
-                    ? t('reader.restoreReplyNeeded') : t('reader.noReplyNeeded')}
-                </button>
-            ) : null}
-          </article>
+      ) : items.map((item) => item.kind === 'day' ? (
+        <div className="comms-day-separator" key={item.key}>
+          <span>
+            {timelineDayLabel(item.day, {
+              now, locale: i18n.language, today: t('timeline.today'), yesterday: t('timeline.yesterday'),
+            })}
+          </span>
         </div>
+      ) : (
+        <CommsMessageGroup
+          conversation={conversation}
+          key={item.key}
+          messages={item.messages}
+          onDisposition={(message) => void disposition(message)}
+        />
       ))}
     </div>
   )

@@ -19,6 +19,9 @@ macos/**/xcshareddata/
 !web/public/**/*.png
 tmp/
 coverage/
+# Labelled captures of the sidebar menus: pictures, outlines and comparison
+# reports, written by admin/e2e/sidebar-menus and compared on the same machine.
+e2e/screenshots/sidebar-menus/
 *.tsbuildinfo
 .nessie/
 simulation/state/

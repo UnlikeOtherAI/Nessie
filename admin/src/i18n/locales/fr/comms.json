@@ -86,14 +86,13 @@
   "search": {
     "label": "Rechercher",
     "placeholder": "Rechercher des conversations",
-    "action": "Rechercher"
+    "close": "Fermer la recherche"
   },
   "filters": {
     "state": "État",
-    "endpoint": "Compte",
     "allStates": "Tous les états",
-    "allAccounts": "Tous les comptes",
-    "open": "Ouvertes"
+    "open": "Ouvertes",
+    "stateButton": "État : {{state}}"
   },
   "states": {
     "needs_reply": "Réponse nécessaire",
@@ -117,8 +116,6 @@
     "title": "Conversation",
     "error": "Impossible de charger la conversation.",
     "loading": "Chargement de la conversation…",
-    "claim": "Prendre en charge",
-    "fromTo": "De {{from}} · À {{to}}",
     "closeCustomerDetails": "Fermer les informations client",
     "customerDetails": "Informations client",
     "assignee": "Attribué à",
@@ -130,7 +127,6 @@
     "historyLoading": "Chargement des messages précédents…",
     "historyError": "Impossible de charger les messages précédents. Réessayez.",
     "internalNote": "Note interne",
-    "notePrivate": "Visible uniquement par votre équipe",
     "notePlaceholder": "Rédiger une note pour l’équipe",
     "addNote": "Ajouter la note",
     "composerMode": "Type de message",
@@ -138,14 +134,12 @@
     "replyAccount": "Compte de réponse",
     "replyPlaceholder": "Écrire une réponse au client",
     "noReplyTarget": "Aucun message client auquel répondre",
-    "sendReply": "Envoyer la réponse",
     "replySent": "Réponse envoyée.",
     "replyChanged": "La conversation a changé. Vérifiez le dernier message avant de renvoyer.",
     "replyError": "La réponse n'a pas pu être envoyée. Votre brouillon est enregistré.",
     "deliveryUnknown": "La livraison n'est pas confirmée. Vérifiez le message avant de réessayer.",
     "threadingUnavailable": "Impossible de répondre à ce message depuis Nessie. Vérifiez l'historique du compte de messagerie.",
     "noReplyNeeded": "Aucune réponse nécessaire",
-    "restoreReplyNeeded": "Rétablir la réponse nécessaire",
     "checkDelivery": "Vérifier la livraison",
     "retryFailed": "Modifier et réessayer",
     "delivery": {
@@ -156,6 +150,15 @@
       "failed": "Échec de l'envoi"
     },
     "resolve": "Résoudre",
+    "assignToMe": "M'attribuer",
+    "assignedTo": "Attribuée à {{name}}",
+    "replyFirst": "Répondez d'abord au client ou indiquez que son message ne nécessite pas de réponse.",
+    "stateMenu": "Changer l'état",
+    "waitingFor": "en attente depuis {{wait}}",
+    "more": "Plus d'actions",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "assigneeButton": "Attribution : {{name}}",
     "resizeCustomerDetails": "Redimensionner les détails du client"
   },
   "messages": {
@@ -163,13 +166,6 @@
     "outbound": "Réponse",
     "note": "Note interne",
     "unknownAuthor": "Expéditeur inconnu"
-  },
-  "delivery": {
-    "pending": "En attente",
-    "dispatching": "Envoi en cours",
-    "sent": "Envoyé",
-    "delivery_unknown": "Livraison non confirmée",
-    "failed": "Échec"
   },
   "menu": {
     "openCount_one": "{{count}} conversation ouverte",
@@ -260,5 +256,37 @@
       "error": "Impossible de charger les totaux des conversations.",
       "range": "{{count}} derniers jours"
     }
+  },
+  "providers": {
+    "email": "E-mail",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "sort": {
+    "label": "Trier les conversations",
+    "button": "Tri : {{order}}",
+    "waiting": "Attente la plus longue",
+    "newest": "Plus récentes",
+    "oldest": "Plus anciennes"
+  },
+  "timeline": {
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "showMore": "Afficher plus",
+    "showLess": "Afficher moins",
+    "deliveryUnknown": "Livraison inconnue",
+    "notSent": "Non envoyé",
+    "needsReply": "Nécessite une réponse",
+    "copyText": "Copier le texte",
+    "messageActions": "Actions du message",
+    "noteLabel": "Note interne · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "De {{from}} → {{to}}",
+    "chooseStream": "Répondre depuis : {{current}}",
+    "replyPlaceholderSlash": "Écrivez une réponse… Tapez / pour les réponses enregistrées",
+    "savedReplies": "Réponses enregistrées",
+    "noteHint": "Seule votre équipe le voit",
+    "send": "Envoyer"
   }
 }
