@@ -7,7 +7,7 @@ import type { TaskLabelRecord } from '@nessie/schemas'
 import { LabelPill } from '../../../components/primitives/LabelPill'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Input } from '../../../components/shared/FormControls'
-import { LabelColorPicker } from '../../../components/shared/LabelColorPicker'
+import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { PROVIDER_LABEL } from '../../../facades/board-sources/hooks'
@@ -131,7 +131,7 @@ const LabelRow = ({ boardId, canAdminister, label, onSaveError, onSaved, project
           {ticketCount(label.taskCount, t) ? (
             <span className="text-xs text-[color:var(--tx3)]">{ticketCount(label.taskCount, t)}</span>
           ) : null}
-          <LabelColorPicker
+          <ColorSwatchPicker
             disabled={!canAdminister}
             label={t('labelSettings.colourOf', { name: label.name })}
             onChange={(color) =>
@@ -271,7 +271,7 @@ export const LabelsSettingsSection = ({
               size="compact"
               value={newName}
             />
-            <LabelColorPicker label={t('labelSettings.newLabelColour')} onChange={setNewColor} value={newColor} />
+            <ColorSwatchPicker label={t('labelSettings.newLabelColour')} onChange={setNewColor} value={newColor} />
             <button
               className="admin-button admin-button-primary admin-button-compact"
               disabled={!newName.trim() || create.isPending}

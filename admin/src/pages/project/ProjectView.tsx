@@ -15,6 +15,7 @@ import type {
 import { type BoardTaskRecord, useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
+import { BoardTypeFilter } from '../../components/features/projects/kanban/BoardTypeFilter'
 import {
   isSourceSyncing,
   useProjectSources,
@@ -262,6 +263,26 @@ export const ProjectView = () => {
   // Archived drawer — is either here or, for Archived, a column of the board
   // itself, so the only thing under the header's rule is the board.
   const boardActions = (openMembers: () => void): PageHeaderAction[] => [
+    // Which kind of ticket is on screen — "show me the bugs" — beside whose.
+    // Drawn only when the board has a type to filter by.
+    ...(chrome.types.length > 0
+      ? [{
+          id: 'board-type',
+          kind: 'custom',
+          label: t('boardTypeFilter.label'),
+          pinned: true,
+          priority: 85,
+          render: () => (
+            <BoardTypeFilter
+              compact={singleColumn}
+              manageHref={board ? `/projects/${projectId}/boards/${board.id}/settings?tab=types` : null}
+              onChange={chrome.setTypeFilter}
+              types={chrome.types}
+              value={chrome.typeFilter}
+            />
+          ),
+        } satisfies PageHeaderAction]
+      : []),
     {
       id: 'board-assignee',
       kind: 'custom',

@@ -20,6 +20,7 @@ import { TaskFieldsSection } from './TaskFieldsSection'
 import { TaskLabelsField } from './TaskLabelsField'
 import { TaskPlacementField } from './TaskPlacementField'
 import { TaskPriorityField } from './TaskPriorityField'
+import { TaskTypeField } from './TaskTypeField'
 
 type TaskDialogMetaProps = {
   archived: boolean
@@ -28,7 +29,7 @@ type TaskDialogMetaProps = {
   canEdit: boolean
   columnId: string | null
   destination: ReturnType<typeof useTicketDestination>
-  draft: Pick<TaskDraft, 'assignee' | 'due' | 'fieldValues' | 'labelIds' | 'priority'>
+  draft: Pick<TaskDraft, 'assignee' | 'due' | 'fieldValues' | 'labelIds' | 'priority' | 'typeId'>
   /** The project the ticket's fields and labels belong to. */
   fieldsProjectId: string | null
   /** The ticket's home board as the draft sees it; null is the project's default. */
@@ -73,7 +74,7 @@ export const TaskDialogMeta = ({
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
   // The project's boards answer which board a ticket's labels live on.
   const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
-  const { assignee, due, fieldValues, labelIds, priority } = draft
+  const { assignee, due, fieldValues, labelIds, priority, typeId } = draft
 
   // Who the provider says is on it, when that is nobody Nessie knows. Hidden as
   // soon as the draft names somebody, because choosing a colleague is the
@@ -99,9 +100,9 @@ export const TaskDialogMeta = ({
     [assignees, agents],
   )
 
-  // A label belongs to a board: the ticket's own, or — for a ticket on no
-  // board, and for a create from the backlog — the project's default board,
-  // which is also where such a create lands. Null until the boards load.
+  // A label and a type belong to a board: the ticket's own, or — for a ticket
+  // on no board, and for a create from the backlog — the project's default
+  // board, which is also where such a create lands. Null until the boards load.
   const labelsBoardId = fieldsProjectId && !boardsQuery.isPlaceholderData
     ? resolveHomeBoardId(boardsQuery.data, homeBoardId)
     : null
@@ -119,13 +120,16 @@ export const TaskDialogMeta = ({
           boards={destination.boards}
           boardsFailed={destination.boardsFailed}
           disabled={pending}
+          // Another board's labels and type would be refused there
+          // (LABEL_NOT_ON_BOARD, TYPE_NOT_ON_BOARD), so a new destination
+          // starts them over.
           onBoardChange={(nextBoardId) => {
             destination.selectBoard(nextBoardId)
-            patchDraft({ labelIds: [] })
+            patchDraft({ labelIds: [], typeId: null })
           }}
           onProjectChange={(nextProjectId) => {
             destination.selectProject(nextProjectId)
-            patchDraft({ fieldValues: {}, labelIds: [] })
+            patchDraft({ fieldValues: {}, labelIds: [], typeId: null })
           }}
           projectId={destination.projectId}
           projects={destination.projects}
@@ -134,6 +138,18 @@ export const TaskDialogMeta = ({
 
       {/* What an agent's work on this ticket is doing, for everyone who reads it. */}
       {isEdit && task ? <TicketWorkChip taskId={task.id} /> : null}
+
+      {/* What the ticket is on its home board: that board's types only. The
+          Create menu's ticket has no board until one is chosen, and waits. */}
+      <TaskTypeField
+        boardId={pickDestination ? destination.boardId : labelsBoardId}
+        disabled={!canEdit || pending}
+        onChange={(next) => patchDraft({ typeId: next })}
+        onLeave={onLeave}
+        projectId={fieldsProjectId}
+        value={typeId}
+        waitingForBoard={pickDestination && !destination.boardId}
+      />
 
       <TaskPriorityField onChange={(value) => patchDraft({ priority: value })} value={priority} />
 
