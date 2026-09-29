@@ -18,6 +18,13 @@ const source = (path: string): string => readFileSync(
 const projects = (ids: string[]): ProjectRecord[] => ids.map((id) => ({ id } as ProjectRecord))
 
 const sidebar = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
+const expansion = source('layouts/admin-shell/projects-menu/useProjectsMenuExpansion.ts')
+const sectionItems = source('layouts/admin-shell/projects-menu/project-section-items.tsx')
+
+// What the menu holds for a given project and its boards — the rows, where
+// each leads, which is current — is asserted on the model in
+// projects-menu-model.test.ts. What is here is where it is remembered and how
+// it is wired.
 
 test('expanded project state accepts only serialized project ids', () => {
   assert.deepEqual([...parseExpandedProjectIds('["p-a", 7, "p-a", null]')], ['p-a'])
@@ -37,16 +44,19 @@ test('every open/closed state of the Projects menu is written to a store that ou
   // Two id sets of its own — which projects have their sections open, and which
   // have the boards inside Board *closed* — plus the two section headers, which
   // go through the shared cookie-backed helper and the shell's starredCollapsed.
-  assert.match(sidebar, /EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'/)
-  assert.match(sidebar, /COLLAPSED_BOARD_PROJECT_IDS_COOKIE = 'projectsNavCollapsedBoardIds'/)
-  assert.match(sidebar, /useCookieBackedSidebarSections\(/)
+  assert.match(expansion, /EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'/)
+  assert.match(expansion, /COLLAPSED_BOARD_PROJECT_IDS_COOKIE = 'projectsNavCollapsedBoardIds'/)
+  assert.match(expansion, /projectNavCookieName = \(id: ProjectNavSectionId\) => `projectsNavCollapsed-\$\{id\}`/)
+  assert.match(expansion, /useCookieBackedSidebarSections\(/)
   for (const cookie of ['EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE']) {
-    assert.match(sidebar, new RegExp(`getCookie\\(${cookie}\\)`), `${cookie} is read at mount`)
-    assert.match(sidebar, new RegExp(`setCookie\\(\\s*${cookie}`), `${cookie} is written on change`)
+    assert.match(expansion, new RegExp(`getCookie\\(${cookie}\\)`), `${cookie} is read at mount`)
+    assert.match(expansion, new RegExp(`setCookie\\(\\s*${cookie}`), `${cookie} is written on change`)
   }
   // Both sets are pruned against the live project list, so neither store grows
   // without bound as projects come and go.
-  assert.equal((sidebar.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 2)
+  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 2)
+  // The menu asks the store; it keeps nothing of its own about what is open.
+  assert.match(sidebar, /<SidebarMenu expansion=\{controller\} model=\{model\} \/>/)
 })
 
 // On every layout that pins this sidebar the project header carries no board
@@ -54,32 +64,25 @@ test('every open/closed state of the Projects menu is written to a store that ou
 // default: it has to be open unless the reader closed it (AGENTS.md → "Rule
 // zero"). The single column, which has no pinned sidebar, keeps the strip.
 test('the boards under Board are open until the reader closes them', () => {
-  assert.match(sidebar, /boardsExpanded=\{!collapsedBoardProjectIds\.has\(project\.id\)\}/)
+  assert.match(
+    expansion,
+    /if \(id\.startsWith\(BOARDS\)\) return !collapsedBoardProjectIds\.has\(id\.slice\(BOARDS\.length\)\)/,
+  )
+  assert.match(sectionItems, /id: boardsExpansionId\(projectId\),[\s\S]{0,260}startsExpanded: true/)
 })
 
 test('expanded project sections and boards share the theme-aware tree guide', () => {
-  const projectRow = source('layouts/admin-shell/ProjectRow.tsx')
-  const sectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
   const styles = source('styles.css')
 
-  assert.match(projectRow, /<SidebarTreeChildren className="sidebar-project-children sidebar-project-section-tree"/)
-  assert.match(sectionRows, /<SidebarTreeChildren className="sidebar-project-children sidebar-project-board-tree"/)
-  assert.match(projectRow, /from '\.\.\/\.\.\/components\/primitives\/SidebarTree'/)
-  assert.match(sectionRows, /from '\.\.\/\.\.\/components\/primitives\/SidebarTree'/)
-  const leadingDisclosure = [
-    '<SidebarTreeLeading>',
-    '[\\s\\S]*?className="admin-sidebar-more sidebar-project-disclosure flex-shrink-0"',
-    '[\\s\\S]*?</SidebarTreeLeading>[\\s\\S]*?<Link',
-  ].join('')
-  assert.match(projectRow, new RegExp(leadingDisclosure))
-  assert.match(sectionRows, new RegExp(leadingDisclosure))
-  const projectTree = styles.slice(styles.indexOf('\n.sidebar-project-children {'))
-  assert.ok(projectTree.includes('margin-left: 24px;'))
-  assert.ok(projectTree.includes('padding-left: 7px;'))
-  assert.ok(projectTree.includes('border-left: 1px solid var(--sep);'))
-  assert.ok(projectTree.includes('padding: 0 8px;'))
-  assert.ok(styles.includes('.sidebar-project-children > .admin-sb-item:is(.sidebar-child, .sidebar-grandchild)'))
-  assert.ok(styles.includes('.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-grandchild'))
+  // Every list under a row is drawn by the one sidebar menu, behind the one
+  // guide line, in the separator colour of whichever theme is on.
+  assert.match(
+    source('components/shared/sidebar-menu/SidebarMenuList.tsx'),
+    /<div className="sidebar-menu-children" data-parent-slot=/,
+  )
+  const guide = styles.slice(styles.indexOf('\n.sidebar-menu-children {'))
+  assert.ok(guide.slice(0, guide.indexOf('}')).includes('border-left: 1px solid var(--sep);'))
+  assert.ok(guide.slice(0, guide.indexOf('}')).includes('padding-left: 7px;'))
 })
 
 test('the header board strip is the single column’s doorway and nowhere else', () => {
@@ -90,36 +93,27 @@ test('the header board strip is the single column’s doorway and nowhere else',
 })
 
 test('the Board section lists the project boards and creates one through a dialog', () => {
-  // The per-project section/board rows moved to ProjectSectionRows.tsx,
-  // rendered by ProjectsSidebarNav.tsx via ProjectRow.tsx (06-F5); the dialog
-  // itself moved to ProjectsNavDialogs.tsx, mirroring SidebarDialogs.tsx.
-  const sectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
+  const branch = source('layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx')
   const dialogs = source('layouts/admin-shell/ProjectsNavDialogs.tsx')
-
-  // The boards are rows under Board, one indent deeper than a section.
-  assert.match(sectionRows, /admin-sb-item sidebar-grandchild group/)
-  assert.match(source('styles.css'), /\.admin-sb-item\.sidebar-grandchild\s*\{\s*padding-left: 44px;/)
-  assert.match(source('styles.css'), /\.touch-sidebar \.admin-sb-item\.sidebar-grandchild/)
 
   // Board management owns the parent Boards row, while a child board row opens
   // actual work. The default drops `?board=`, as `useTabParam` does.
-  assert.match(sectionRows, /const workingBoardPath = `\/projects\/\$\{projectId\}\/board`/)
-  assert.match(sectionRows, /board\.isDefault\s*\?\s*workingBoardPath/)
-  assert.match(sectionRows, /\$\{workingBoardPath\}\?board=\$\{encodeURIComponent\(board\.id\)\}/)
+  assert.match(sectionItems, /const workingBoardPath = `\/projects\/\$\{projectId\}\/board`/)
+  assert.match(sectionItems, /board\.isDefault\s*\?\s*workingBoardPath/)
+  assert.match(sectionItems, /\$\{workingBoardPath\}\?board=\$\{encodeURIComponent\(board\.id\)\}/)
 
   // Its own disclosure, remembered separately from the project's sections.
-  assert.match(
-    sectionRows,
-    /aria-label=\{boardsExpanded \? t\('projectSections\.collapseBoards'\) : t\('projectSections\.expandBoards'\)\}/,
-  )
-  assert.match(sectionRows, /onToggleBoardsExpanded\(projectId\)/)
-  assert.match(sectionRows, /showBoardSelection/, 'settings paths do not highlight a working board')
+  assert.match(sectionItems, /collapse: t\.shell\('projectSections\.collapseBoards'\)/)
+  assert.match(sectionItems, /expand: t\.shell\('projectSections\.expandBoards'\)/)
+  assert.match(sectionItems, /showBoardSelection/, 'settings paths do not highlight a working board')
 
   // The "+" is a pop-up, not a trip to Settings, and it is offered only to
   // somebody whose click the server would not refuse.
-  assert.match(sectionRows, /aria-label=\{t\('projectSections\.newBoard'\)\}/)
-  assert.match(sectionRows, /canModifyProject \? \(/)
-  assert.match(sectionRows, /useCanModifyProject\(projectId\)/)
+  assert.match(sectionItems, /label: t\.shell\('projectSections\.newBoard'\)/)
+  assert.match(sectionItems, /actions: canModifyProject/)
+  assert.match(branch, /useCanModifyProject\(params\.projectId\)/)
+  // The boards are read for an open project and no other.
+  assert.match(branch, /useProjectBoards\(params\.projectId\)/)
   assert.match(dialogs, /<BoardCreateDialog/)
 })
 
@@ -141,17 +135,13 @@ test('sidebar creation opens the board list and lands on the new board settings'
 })
 
 test('a project with no boards says so the way every other empty section does', () => {
-  // One component for every empty sidebar section, so the sentence lands on the
-  // row grid rather than in a box of its own — and one level deeper here,
-  // where the board rows it stands in for would be. The board rows themselves
-  // live in ProjectSectionRows.tsx since 06-F5, so the note stands beside them.
-  const sectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
+  // One kind of item for every empty list, so the sentence lands where the
+  // board rows it stands in for would be.
   assert.match(
-    sectionRows,
-    /<SidebarEmptyNote indent="grandchild">\{t\('projectSections\.emptyBoards'\)\}<\/SidebarEmptyNote>/,
+    sectionItems,
+    /\{ id: 'empty', kind: 'note', text: t\.shell\('projectSections\.emptyBoards'\), tone: 'quiet' \}/,
   )
   assert.equal(catalogText('shell', 'projectSections.emptyBoards'), 'There are no boards yet.')
-  assert.match(sectionRows, /from '\.\/SidebarEmptyNote'/)
 })
 
 test('every project section row carries a glyph, and Board is plural', () => {
@@ -167,12 +157,14 @@ test('every project section row carries a glyph, and Board is plural', () => {
   }
   assert.match(sections, /withCount\('Boards', assignedWorkCount\)/)
   assert.doesNotMatch(sections, /withCount\('Board', /)
-  // Those rows live in ProjectSectionRows.tsx, which owns them since 06-F5.
-  const sectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
-  assert.match(sectionRows, /rowIcon\(section\.icon\)/)
+  // The menu names each section's mark from the one icon library, and has a
+  // name for every section there is.
+  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+    assert.match(sectionItems, new RegExp(`\\n  ${id}: '[a-zA-Z]+',`), `${id} has no mark in the menu`)
+  }
   // A board carries its own glyph rather than the section's, because a board
   // can be given an emoji; `BOARD_ICON` is what it falls back to.
-  assert.match(sectionRows, /<BoardIcon/)
+  assert.match(sectionItems, /<BoardIcon/)
   assert.match(
     source('components/features/projects/kanban/BoardIcon.tsx'),
     /<BOARD_ICON[^>]*strokeWidth=\{1\.8\}/,
@@ -182,10 +174,7 @@ test('every project section row carries a glyph, and Board is plural', () => {
 test('a board wears its own icon everywhere it is listed, and is given one where it is made', () => {
   // One component decides the glyph, so the sidebar row, the settings list and
   // the dialog that made the board cannot disagree about what it looks like.
-  assert.match(
-    source('layouts/admin-shell/ProjectSectionRows.tsx'),
-    /<BoardIcon[\s\S]{0,120}iconEmoji=\{board\.iconEmoji\}/,
-  )
+  assert.match(sectionItems, /<BoardIcon iconEmoji=\{board\.iconEmoji\} \/>/)
   assert.match(
     source('pages/project/BoardSettingsPage.tsx'),
     /<BoardIconField[\s\S]{0,200}iconEmoji=\{board\.iconEmoji\}/,

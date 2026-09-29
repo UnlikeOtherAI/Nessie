@@ -23,9 +23,12 @@ test('the directory has a route of its own, not a project id', () => {
 })
 
 test('the Projects sidebar offers the directory to everyone who sees the list', () => {
-  const sidebar = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
-  assert.match(sidebar, /to="\/projects\/directory"/)
-  assert.match(sidebar, /t\('projects\.browseAll'\)/)
+  // Listed whether or not the reader has a project of their own
+  // (projects-menu-model.test.ts).
+  const menu = source('layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx')
+  assert.match(menu, /PROJECT_DIRECTORY_PATH = '\/projects\/directory'/)
+  assert.match(menu, /to: PROJECT_DIRECTORY_PATH/)
+  assert.match(menu, /t\('projects\.browseAll'\)/)
 })
 
 test('the directory page carries no modify control', () => {

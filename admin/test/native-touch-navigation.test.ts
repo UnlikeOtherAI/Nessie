@@ -26,12 +26,11 @@ const readCssBlock = (source: string, marker: string): string => {
 }
 
 test('every native touch sidebar uses Slack-scale density while desktop remains compact', () => {
-  // The Channels menu is drawn by the one sidebar menu, whose frame carries
-  // the same class for every surface drawn by it.
+  // The Channels and Projects menus are drawn by the one sidebar menu, whose
+  // frame carries the same class for every surface drawn by it.
   const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
   assert.match(menu, /isReactNativeWebView\(\) \? 'touch-sidebar' : ''/)
   const sidebars = [
-    readSource('../src/layouts/admin-shell/ProjectsSidebarNav.tsx'),
     // Knowledge has no secondary sidebar: its section's first column is the
     // Documents Finder's root, whose rows are 44px targets by construction.
     readSource('../src/layouts/admin-shell/AdminSidebarNav.tsx'),
@@ -132,21 +131,11 @@ test('project action menus render in the document overlay layer instead of the c
   // leaves the page tree through the overlay portal.
   const rowMenu = readSource('../src/components/shared/sidebar-menu/SidebarRowMenu.tsx')
   const popover = readSource('../src/components/overlays/Popover.tsx')
-  // The Projects sidebar's row (and its menu) live in ProjectRow.tsx now;
-  // ProjectsSidebarNav.tsx is the orchestrator (06-F5).
-  const projectRow = readSource('../src/layouts/admin-shell/ProjectRow.tsx')
-  const rowMenuHook = readSource('../src/layouts/admin-shell/useSidebarRowMenu.ts')
 
   assert.match(rowMenu, /from '\.\.\/\.\.\/overlays\/Popover'/)
   assert.match(rowMenu, /<Popover\s+anchorRef=\{triggerRef\}/)
   assert.doesNotMatch(rowMenu, /createPortal\(|getBoundingClientRect/)
   assert.match(popover, /<OverlayPortal/)
-  assert.match(projectRow, /createPortal\(/)
-  assert.match(projectRow, /document\.body/)
-  assert.match(projectRow, /from '\.\/useSidebarRowMenu'/)
-  assert.match(rowMenuHook, /window\.addEventListener\('scroll', onClose, true\)/)
-  assert.match(rowMenuHook, /window\.addEventListener\('resize', onClose\)/)
-  assert.match(rowMenuHook, /document\.addEventListener\('keydown', onKeyDown\)/)
 })
 
 test('avatar tiles are rounded squares and touch navigation uses sidebar-coloured presence cutouts', () => {

@@ -1,0 +1,175 @@
+import type { TFunction } from 'i18next'
+
+import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import {
+  sidebarBranch,
+  type SidebarMenuGroup,
+  type SidebarMenuItem,
+  type SidebarMenuModel,
+  type SidebarMenuRow,
+} from '../../../components/shared/sidebar-menu'
+import type { ProjectRecord } from '../../../lib/api-client'
+import type { ProjectListId } from './project-section-items'
+import { ProjectSectionsBranch } from './ProjectSectionsBranch'
+import { projectExpansionId } from './useProjectsMenuExpansion'
+
+export const PROJECT_DIRECTORY_PATH = '/projects/directory'
+
+export type ProjectsMenuInput = {
+  /** The raw `?board=` value, or the board a board-settings path names. */
+  activeBoardParam: string | null
+  /** Work waiting on the reader, by project, shown against Boards. */
+  assignedWorkByProjectId: Record<string, number>
+  collapsedBoardProjectIds: ReadonlySet<string>
+  currentProjectId: string | undefined
+  currentSectionId: string
+  expandedProjectIds: ReadonlySet<string>
+  /** Knowledge waiting on the reader, by project, shown against Docs. */
+  knowledgeByProjectId: Record<string, number>
+  onCreateBoard: (projectId: string) => void
+  onCreateProject: () => void
+  /** `inside`: the project is the one on screen, so Settings is a tab of it. */
+  onOpenProjectSettings: (projectId: string, inside: boolean) => void
+  onToggleStar: (type: 'project', id: string) => void
+  pathname: string
+  /** The size a picture is drawn at: the leading box's own. */
+  picture: number
+  /** Where a project's row leads: its board on a phone, its overview elsewhere. */
+  projectPath: (projectId: string) => string
+  projects: readonly ProjectRecord[]
+  showBoardSelection: boolean
+  starredProjectIds: ReadonlySet<string>
+  t: TFunction<'shell'>
+  token: string | null
+}
+
+/**
+ * What the Projects menu holds: Starred, when a project is starred, then
+ * Projects with the directory as its last row.
+ *
+ * Starring promotes a project out of the list rather than copying it: the
+ * Channels menu lifts a starred channel or project the same way, and one
+ * project drawn twice reads as two projects.
+ */
+export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuModel => {
+  const { currentProjectId, currentSectionId, pathname, picture, projects, starredProjectIds, t, token } = input
+
+  const projectRow = (project: ProjectRecord, listId: ProjectListId): SidebarMenuRow => {
+    const active = currentProjectId === project.id
+    const expanded = input.expandedProjectIds.has(project.id)
+    const starred = starredProjectIds.has(project.id)
+    const to = input.projectPath(project.id)
+    return {
+      children: sidebarBranch(ProjectSectionsBranch, {
+        activeBoardParam: input.activeBoardParam,
+        assignedWorkCount: input.assignedWorkByProjectId[project.id] ?? 0,
+        boardsExpanded: !input.collapsedBoardProjectIds.has(project.id),
+        currentProjectId,
+        currentSectionId,
+        knowledgeCount: input.knowledgeByProjectId[project.id] ?? 0,
+        listId,
+        onCreateBoard: input.onCreateBoard,
+        projectId: project.id,
+        showBoardSelection: input.showBoardSelection,
+      }),
+      childrenDomId: `projects-nav-${listId}-${project.id}-sections`,
+      emphasis: 'strong',
+      expansion: {
+        id: projectExpansionId(project.id),
+        labels: {
+          collapse: t('projects.collapseSections', { name: project.name }),
+          expand: t('projects.expandSections', { name: project.name }),
+        },
+        mode: 'toggle',
+        startsExpanded: false,
+      },
+      id: `${listId}:${project.id}`,
+      kind: 'row',
+      label: project.name,
+      leading: (
+        <ProjectAvatar
+          avatarAttachmentId={project.avatarAttachmentId}
+          avatarEmoji={project.avatarEmoji}
+          size={picture}
+          token={token}
+        />
+      ),
+      // One row opens the project's Settings — where its name, picture,
+      // visibility and Delete live — rather than an edit dialog and a
+      // destructive row one slip from opening the project.
+      menu: {
+        items: [{
+          icon: 'settings',
+          id: 'settings',
+          label: t('overhaul.projectSettings'),
+          onPress: () => input.onOpenProjectSettings(project.id, active),
+        }],
+        label: t('projects.actionsFor', { name: project.name }),
+      },
+      prewarm: to,
+      // While one of its sections is on screen under it, the project is the
+      // softer parent; on its overview, or closed, it is the row itself.
+      selection: active
+        ? (expanded && currentSectionId !== 'overview' ? 'ancestor' : 'current')
+        : undefined,
+      star: {
+        label: t(starred ? 'sidebar.unstar' : 'sidebar.star', { name: project.name }),
+        onToggle: () => input.onToggleStar('project', project.id),
+        starred,
+      },
+      to,
+    }
+  }
+
+  const starredProjects = projects.filter((project) => starredProjectIds.has(project.id))
+  const unstarredProjects = projects.filter((project) => !starredProjectIds.has(project.id))
+
+  const listed: SidebarMenuItem[] = [
+    ...(projects.length === 0
+      ? [{ id: 'empty', kind: 'note' as const, text: t('projects.empty'), tone: 'quiet' as const }]
+      // Empty when every project is starred — they are all in Starred above,
+      // so there is nothing left to say here.
+      : unstarredProjects.map((project) => projectRow(project, 'projects'))),
+    // The list above is only the projects this person can open. The directory
+    // is where they find the rest — each one's name, description and members
+    // — and so whom to ask to be added.
+    {
+      id: 'directory',
+      kind: 'row',
+      label: t('projects.browseAll'),
+      selection: pathname === PROJECT_DIRECTORY_PATH ? 'current' : undefined,
+      to: PROJECT_DIRECTORY_PATH,
+      tone: 'quiet',
+    },
+  ]
+
+  const groups: SidebarMenuGroup[] = [
+    ...(starredProjects.length === 0 ? [] : [{
+      domId: 'projects-nav-starred',
+      header: { icon: 'star' as const, label: t('sidebar.starred') },
+      id: 'starred',
+      items: {
+        items: starredProjects.map((project) => projectRow(project, 'starred')),
+        status: 'ready' as const,
+      },
+    }]),
+    {
+      domId: 'projects-nav-projects',
+      header: {
+        // Any member may create a project (in a team they belong to), so the
+        // doorway is offered to everyone the list is shown to.
+        action: {
+          icon: 'plus',
+          id: 'new-project',
+          label: t('projects.newProject'),
+          onPress: input.onCreateProject,
+        },
+        label: t('navigation.projects'),
+      },
+      id: 'projects',
+      items: { items: listed, status: 'ready' },
+    },
+  ]
+
+  return { frame: 'aside', groups, id: 'projects', label: t('navigation.projects') }
+}
