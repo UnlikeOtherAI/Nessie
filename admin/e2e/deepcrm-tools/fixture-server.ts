@@ -2,6 +2,7 @@ import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
   AppDetailRecordSchema,
   DeepCrmAgentToolsResponseSchema,
+  DeepCrmToolGroupsResponseSchema,
   type AppDetailRecord,
   type DeepCrmAgentToolsResponse,
 } from '@nessie/schemas'
@@ -279,6 +280,32 @@ const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((
   version: '1',
 }))
 
+/**
+ * The About tab's groups for the session team (Sales): DeepCRM's groups with
+ * their counts, no agent. Null until the team's tools have been read — not
+ * this team's CRM, or chosen but never synced.
+ */
+const toolGroups = () => {
+  if (['not_selected', 'not_synced'].includes(store.readiness)) return { team: null }
+  const sales = teams[0]!
+  const groups = sales.groups.map((group, index) => ({
+    counts: {
+      explicit: group.rows.filter((row) => row.access === 'explicit').length,
+      tools: group.rows.length,
+    },
+    id: group.id, label: group.label, order: index + 1,
+  }))
+  return {
+    team: {
+      counts: {
+        explicit: groups.reduce((sum, group) => sum + group.counts.explicit, 0),
+        tools: groups.reduce((sum, group) => sum + group.counts.tools, 0),
+      },
+      groups, lastSyncedAt: ago(5), teamId: sales.teamId, teamName: sales.teamName,
+    },
+  }
+}
+
 // ─── The runner's hooks ─────────────────────────────────────────────────────
 
 const calls: FixtureCall[] = []
@@ -350,6 +377,7 @@ const read = (rawPath: string): unknown => {
       teamCount === 0 ? { ...agentTools(agentId), teams: [] } : agentTools(agentId),
     )
   }
+  if (path === '/api/integrations/products/deep-crm/tool-groups') return DeepCrmToolGroupsResponseSchema.parse(toolGroups())
   if (path === '/api/tools') {
     return [
       ['web_search', 'Web search', 'Search the web.', 'web'],
@@ -439,7 +467,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
         { reason: 'deepcrm_unreachable' })
     }
     if (outcome === 'sign-in') {
-      throw new ApiClientError('Sign in with UnlikeOtherAI.', 'DEEPCRM_SIGN_IN_REQUIRED', 401)
+      throw new ApiClientError('Sign in with UnlikeOtherAI.', 'DEEPCRM_SIGN_IN_REQUIRED', 403)
     }
     store.readiness = 'ready'
     return { crm: readinessFor('ready', viewer), name: 'DeepCRM', slug: 'deep-crm' }

@@ -14,19 +14,17 @@
 // - 48 the app page over real rows: not the team's CRM, chosen but not set up
 //   on this Nessie (and the sync route refusing `DEEP_CRM_UNAVAILABLE`), then
 //   — the API restarted with a DeepCRM app key and a UOA signer — ready, needs
-//   re-authorising, unreachable and not synced, and Refresh refused 401
-//   for a session without a UOA sign-in;
+//   re-authorising, unreachable and not synced, and Refresh refused in words
+//   for a session without a UOA sign-in (403 `DEEPCRM_SIGN_IN_REQUIRED`);
 // - 49 an approval parked by the worker's own dispatch and suspension, with
 //   DeepCRM's answer injected at `DeepCrmRunOptions.callTool` (`worker.mjs`),
-//   posted in the room, and the real resolve route refusing a press from a
-//   session DeepCRM could not sign as.
+//   posted in the room as DeepCRM's card, and the real resolve route refusing
+//   a press from a session DeepCRM could not sign as.
 //
 // What it cannot do: press Approve and watch the continuation run. That needs
 // a session carrying a UOA sign-in, which only UOA mints, and a continuation
 // signed through UOA to DeepCRM — the production proof's job (T47, cases
-// 51–55 in docs/testing/deepcrm-agent-tools.md). Two assertions need admin or
-// worker changes this branch does not carry and run last, named; the run says
-// which, and `DEEPCRM_TOOLS_SKIP_PENDING=1` leaves them out.
+// 51–55 in docs/testing/deepcrm-agent-tools.md).
 //
 // It owns its servers and never adopts one already listening: run it on ports
 // of its own (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`) with a migrated
@@ -57,8 +55,6 @@ const { PgRealtimeTransport } = await fromRepo('packages/runtime/dist/index.js')
 const SHOTS = resolve(REPO_ROOT, 'e2e', 'screenshots', 'deepcrm-tools-real')
 const DESKTOP = { locale: 'en-GB', viewport: { height: 800, width: 1280 } }
 const PHONE = { hasTouch: true, isMobile: true, locale: 'en-GB', viewport: { height: 844, width: 390 } }
-const skipPending = process.env.DEEPCRM_TOOLS_SKIP_PENDING === '1'
-const pending = []
 
 // A Nessie without DeepCRM or UOA first: whatever the shell holds, this API
 // has no DeepCRM app key and no UOA signer. The second boot adds both.
@@ -67,7 +63,7 @@ const SIGNER_ENV = ['DEEPCRM_MCP_APP_KEY', 'UOA_BASE_URL', 'UOA_CLIENT_SECRET', 
 for (const name of SIGNER_ENV) delete process.env[name]
 // The embedded worker's six-hourly sweep would sign as the sync identity over the network; keep it asleep.
 process.env.NESSIE_DEEPCRM_TOOLS_SYNC_INTERVAL_MS = String(30 * 24 * 60 * 60 * 1000)
-// The admin runs on this run's own port, which local mode's built-in origins do not name; a 401's
+// The admin runs on this run's own port, which local mode's built-in origins do not name; the
 // session renewal (`/api/auth/refresh`) is refused from an origin the API does not know.
 process.env.NESSIE_ADMIN_ORIGIN = ADMIN_URL
 
@@ -94,8 +90,7 @@ const crmOf = async (token) => (await read('/api/integrations/products', token))
 
 /**
  * The owner's browser: signed in the way a person is (the dev sign-in sets
- * the refresh cookie) and switched into the team, so a 401 renews the session
- * and retries exactly as it does for a real person before its refusal shows.
+ * the refresh cookie) and switched into the team, as a person's session is.
  */
 const signInBrowser = async (browser, scope) => {
   const context = await browser.newContext(DESKTOP)
@@ -158,18 +153,6 @@ const eventually = async (check, timeoutMs = 15_000) => {
       if (Date.now() > until) throw error
       await new Promise((done) => { setTimeout(done, 250) })
     }
-  }
-}
-
-/** A pending assertion: recorded rather than thrown, so the run names every one still waiting. */
-const expectPending = async (name, check) => {
-  if (skipPending) return
-  try {
-    await check()
-    console.log(`ok  pending ${name} now passes`)
-  } catch (error) {
-    pending.push(`${name}: ${error instanceof Error ? error.message : String(error)}`)
-    console.error(`FAIL pending ${name}`)
   }
 }
 
@@ -361,7 +344,7 @@ try {
   const press = await request(`/api/approvals/${parked.approvalId}/resolve`, {
     body: { resolution: 'approved' }, method: 'POST', token: seed.token,
   })
-  assert.equal(press.status, 401)
+  assert.equal(press.status, 403)
   assert.equal(press.body.error.code, 'DEEPCRM_SIGN_IN_REQUIRED')
   assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: parked.approvalId } })).status,
     'pending')
@@ -379,18 +362,17 @@ try {
     throw error
   }
   await gate.scrollIntoViewIfNeeded()
+  // The card is DeepCRM's: the run's card carries the row's own action, and
+  // this session, with no UOA sign-in, is told why it cannot answer.
+  assert.equal(card.metadata.approvalGate.action, 'deepcrm.tool.continue', 'the card carries the row’s action')
+  const deepCrmCard = gate.locator('[data-deep-crm-kind="approval"]')
+  await eventually(async () => assert.equal(await deepCrmCard.count(), 1, 'DeepCRM’s rows on the card'))
+  await gate.getByText('Approve deleting Anna Novak (rec_e2e_1)? Requires admin.', { exact: true }).waitFor()
+  await gate.getByText(`Sales Assistant · asked by Ondrej · in DeepCRM for ${teamName}`, { exact: true }).waitFor()
+  await gate.getByText(`Sign in with UnlikeOtherAI in ${teamName} to answer this.`, { exact: true }).waitFor()
+  assert.equal(await gate.getByTestId('deep-crm-approval-approve').isDisabled(), true)
   await page.screenshot({ path: resolve(SHOTS, '49-approval-card-1280.png') })
-  console.log('ok  49 the worker parked on DeepCRM’s approval; the card is in the room; the press is refused 401')
-
-  // Pending (wave 2D): the worker's suspension stamps its card `tool.invoke`,
-  // so the admin draws the generic card rather than DeepCRM's.
-  await expectPending('49 the card is DeepCRM’s', async () => {
-    assert.equal(card.metadata.approvalGate.action, 'deepcrm.tool.continue', 'the card carries the row’s action')
-    const deepCrmCard = gate.locator('[data-deep-crm-kind="approval"]')
-    await eventually(async () => assert.equal(await deepCrmCard.count(), 1, 'DeepCRM’s rows on the card'))
-    await gate.getByText(`Sign in with UnlikeOtherAI in ${teamName} to answer this.`, { exact: true }).waitFor()
-    assert.equal(await gate.getByTestId('deep-crm-approval-approve').isDisabled(), true)
-  })
+  console.log('ok  49 the worker parked on DeepCRM’s approval; DeepCRM’s card is in the room; the press is refused')
   await close('approval card')
   await realtime.close()
 
@@ -432,14 +414,14 @@ try {
     const controls = await heroLine(page, state)
     assert.match(await controls.locator('p').first().innerText(), line, `${state}: the line`)
     if (state === 'ready') {
-      // Refresh signs as the presser. This session has no UOA sign-in, so the route refuses it and
-      // names the remedy. (Only asked of the route here: in the browser a 401 first renews the
-      // session, which a local session in a UOA-linked team cannot do — a state production never
-      // reaches, since switching into such a team takes a UOA sign-in. The fixture suite shows the
-      // refusal's words on the page.)
+      // Refresh signs as the presser: this session has no UOA sign-in, so the route refuses it, the
+      // page says so, and the projection is as it was.
       const direct = await request('/api/integrations/products/deep-crm/sync', { body: {}, method: 'POST', token })
-      assert.deepEqual([direct.status, direct.body.error?.code], [401, 'DEEPCRM_SIGN_IN_REQUIRED'],
+      assert.deepEqual([direct.status, direct.body.error?.code], [403, 'DEEPCRM_SIGN_IN_REQUIRED'],
         `the sync route: ${JSON.stringify(direct.body).slice(0, 300)}`)
+      await controls.getByRole('button', { name: 'Refresh tools' }).click()
+      await page.getByTestId('deep-crm-team-controls')
+        .getByText('Sign in with UnlikeOtherAI in this team, then try again.', { exact: true }).waitFor()
       assert.equal((await crmOf(token)).state, 'ready', 'a refused Refresh leaves the projection as it was')
     }
     await snap(page, `48-app-${state.replaceAll('_', '-')}-1280.png`)
@@ -447,7 +429,7 @@ try {
   }
   await setSyncState(prisma, scope, { restore: initial })
   assert.equal(teamName.length > 0, true)
-  console.log('ok  48 second boot: ready, needs re-authorising, unreachable, not synced; Refresh refused 401')
+  console.log('ok  48 second boot: ready, needs re-authorising, unreachable, not synced; Refresh refused in words')
 
 } finally {
   await browser.close()
@@ -456,5 +438,4 @@ try {
   await prisma.$disconnect()
   await pool.end()
 }
-if (pending.length > 0) throw new Error(`still pending a worker or admin change:\n- ${pending.join('\n- ')}`)
 console.log(`DeepCRM real-stack check passed; screenshots: ${SHOTS}`)

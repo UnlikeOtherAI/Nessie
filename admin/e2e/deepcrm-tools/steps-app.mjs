@@ -35,6 +35,27 @@ const assertFullWidthButton = async (page, viewport) => {
   assert.ok(button.y > line.y, 'the button sits under the line')
 }
 
+/**
+ * About: DeepCRM's own groups in its order with their counts, read from the
+ * tool-groups route; nothing to list until the team's tools have been read.
+ * The team's managed instance is not anybody's account, so About counts none.
+ */
+const assertAbout = async (page, state) => {
+  const about = page.getByTestId('app-capabilities')
+  await about.waitFor()
+  if (state === 'not_selected' || state === 'not_synced') {
+    await about.getByText('DeepCRM\'s tools are listed here once it is this team\'s CRM and its tools have been read.',
+      { exact: true }).waitFor()
+    return
+  }
+  const groups = about.locator('[data-deep-crm-group]')
+  await groups.first().waitFor()
+  assert.deepEqual(await groups.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-deep-crm-group'))),
+    ['schema', 'records', 'links', 'lists-views', 'activity', 'search-quality', 'compliance', 'io'])
+  assert.match(await groups.first().innerText(), /Schema\s+18 tools · 16 need a grant/u)
+  assert.equal(await page.getByText('Accounts', { exact: true }).count(), 0, 'no account is counted')
+}
+
 const EXPECTED = {
   ready: {
     owner: { buttons: ['Refresh tools'], line: /^On for Sales 75 tools in 8 groups · synced .+$/u,
@@ -87,6 +108,7 @@ export const appStates = async (browser, viewport) => {
       assert.equal(await controls(page).getByRole('switch').count(), 0, `${label}: no toggle`)
       assert.equal(await page.getByTestId('app-detail-cta').count(), 0, `${label}: no Connect`)
       await assertFullWidthButton(page, viewport)
+      await assertAbout(page, state)
       await shoot(page, `app-${state.replaceAll('_', '-')}-${viewer}`, viewport)
       await close(label)
     }
@@ -134,32 +156,28 @@ export const appRefreshAndSync = async (browser, viewport) => {
   }
 }
 
-/**
- * 43: the Agents tab — one row per agent with Choose tools, which opens that
- * agent's DeepCRM section. Pending: `AppAgentsWithAccess` sends an app with a
- * connection to `AllowAgents`, and the team's managed instance is DeepCRM's
- * one connection, so `AppAgentAccessList`'s DeepCRM rows are never drawn on
- * the real page (see the wave report).
- */
+/** 43: the Agents tab — one row per agent with Choose tools, which opens that agent's DeepCRM section. */
 export const appAgentsTab = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=app&state=ready&viewer=owner&tab=agents')
   await controls(page).waitFor()
   const choose = page.getByTestId('app-agent-choose-tools')
-  try {
-    await choose.first().waitFor({ timeout: 15_000 })
-  } catch {
-    // What the page draws instead, kept as evidence for the report.
-    await shoot(page, 'app-agents-tab-pending', viewport)
-    await page.context().close()
-    throw new Error('case 43 (Agents tab): no "Choose tools" row — the DeepCRM app page draws AllowAgents for '
-      + 'its managed connection instead of AppAgentAccessList')
-  }
+  await choose.first().waitFor()
   assert.deepEqual(await choose.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))), [
     `/admin/agents/${AGENT}?tab=access#agent-tool-deep-crm`,
     `/admin/agents/${PA}?tab=access#agent-tool-deep-crm`,
   ])
   assert.deepEqual(await choose.allInnerTexts(), ['Choose tools', 'Choose tools'])
   await shoot(page, 'app-agents-tab', viewport)
+  // Choose tools pushes the agent's Access tab at its DeepCRM anchor (which
+  // opens the section on arrival: `accessArrival`).
+  await choose.first().click()
+  await page.waitForFunction((agent) => {
+    const location = window.__deepCrmRouter?.state.location
+    return location?.pathname === `/admin/agents/${agent}` && location.search === '?tab=access'
+      && location.hash === '#agent-tool-deep-crm'
+  }, AGENT)
+  await page.locator('[id^="agent-tool-deep-crm-"]').first().waitFor()
+  await shoot(page, 'app-agents-choose-tools-landed', viewport, { fullPage: false })
   await close('app agents tab')
 }
 

@@ -21,7 +21,9 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 - **Group and access class come from the tool's `_meta`, and nothing else.**
   `_meta["live.deepcrm/group"]` is `{ id, label, order }` and
   `_meta["live.deepcrm/access"]` is `standard` or `explicit`
-  (`deepCrmToolClass`, `packages/mcp-manage/src/deepcrm-tool-class.ts`). A
+  (`deepCrmToolClass` in `packages/mcp-manage/src/deepcrm-tool-class.ts` reads
+  a descriptor; `deepCrmToolClassFromMetadata` in `@nessie/schemas` reads the
+  class back off a stored row, for the API, the worker and the admin alike). A
   missing or unreadable access class is `explicit` — a tool DeepCRM forgot to
   classify waits for a grant and can never arrive on by default. A missing or
   malformed group is `null`, drawn as *Other* (order 999). Nessie never infers
@@ -60,7 +62,18 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
     `lastSyncedAt`, `lastAttemptAt`, `health`, `healthReason`,
     `healthRevision`, counts, and DeepCRM's guides) and returns what changed.
   The audit entry, the realtime refetch and the owners' alert are the caller's,
-  after commit, from that result.
+  after commit, from that result (below).
+- **One read of DeepCRM for every caller.** The list, the guides and the health
+  bookkeeping live once in `@nessie/mcp-manage`, called by the API's save and
+  sync route and the worker's sweep alike: `readDeepCrmTools`
+  (`deepcrm-sync-read.ts` — `tools/list` with its build etag, and an unchanged
+  etag as `unchanged`; `crm://help/filtering`, `crm://help/limits`,
+  `crm://templates` and the prompts as guides, each cut to 32 KiB with a marker
+  line and prompt text's `crm_` names rewritten to `mcp_crm_`; a guide that
+  could not be read keeps its stored copy), `recordDeepCrmSyncAttempt`
+  (`deepcrm-sync-state.ts` — a sync that did not re-project: the timestamps,
+  the health and its reason, `healthRevision` bumped on a transition) and the
+  announcements (`deepcrm-announce.ts`).
 - **Projected names are `mcp_crm_<rest>`.** The toolset's allocator reserves
   the managed DeepCRM names (and DeepWater's) against private connectors, so a
   private connector that also names `crm_record_get` is suffixed, never the
@@ -109,7 +122,8 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   team context and a team whose CRM is DeepCRM (`409 DEEP_CRM_NOT_TEAM_CRM`), a
   caller who may configure it (`403 DEEP_CRM_SYNC_FORBIDDEN`), this Nessie's
   DeepCRM caller (`503 DEEP_CRM_UNAVAILABLE`, `details.reason: 'not_configured'`)
-  and a UOA sign-in for the team (`401 DEEPCRM_SIGN_IN_REQUIRED`); an
+  and a UOA sign-in for the team (`403 DEEPCRM_SIGN_IN_REQUIRED` — never 401,
+  which the admin's client reads as an expired session); an
   unreachable DeepCRM or a malformed list is `503 DEEP_CRM_UNAVAILABLE` with its
   reason and leaves the projection untouched. A team with no projection yet
   always adopts the caller.
@@ -132,19 +146,46 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
     `deployment_fault`, logged (an operator's problem, counted on Overview);
   - a malformed list → `unavailable`, reason `malformed_list`.
 - **Health follows [capability health alerts](capability-health-alerts.md).**
-  Every transition bumps `healthRevision`. The sweep hands each outcome to its
-  `DeepCrmSweepNotifier` after commit with its exactly-once key: one alert per
-  owner keyed `deep-crm-sync:<teamId>:<healthRevision>` when the sync identity
-  stops verifying, and one keyed `deep-crm-tools-changed:<teamId>:<etag>` when a
-  sync added or reclassified an explicit tool — nothing is granted silently;
-  the owner is told once. Both open `/admin/apps/deep-crm`. Admin › Overview
-  counts teams in `needs_reauthorization`.
-- **Every change to a team's DeepCRM redraws what is open.** After the
-  authority save, a sync and a sweep projection, the team's lane carries a
-  content-free `integration.product.updated { productSlug: 'deep-crm', teamId }`
-  (inert to the previous release's fan-out, `scopes: []`); the admin refetches
-  the agent-tools read and the products list, so an open Access tab or app page
-  shows a new tool and loses a retired one without a reload.
+  Every health transition bumps `healthRevision`. The sweep hands each outcome
+  to its `DeepCrmSweepNotifier` after commit — `toolsSynced` with the tools that
+  now wait for a grant (`deepCrmToolsNeedingGrant`: added as explicit, or moved
+  `standard → explicit`), `needsReauthorization` with the revision it bumped to,
+  and `healthChanged` for any other transition (DeepCRM became unreachable, or
+  answered again). The default notifier and the API's sync route call the same
+  `deepcrm-announce.ts` functions. Two bell kinds, one row per active
+  **organisation owner**, exactly once through the existing
+  `user_alerts (user_id, event_key)` uniqueness, bell rows only (no push):
+  - `deep_crm_tools_changed`, keyed `deep-crm-tools-changed:<teamId>:<etag>`
+    (the sync's time when DeepCRM sent no etag) — once per DeepCRM build that
+    brought tools waiting for a grant; it opens
+    `/admin/apps/deep-crm?tab=agents`. The first projection of a team — the
+    Clients save, or the first Sync as me — tells nobody: the person who set it
+    up is looking at the result. Nothing is granted silently.
+  - `deep_crm_sync_health`, keyed `deep-crm-sync:<teamId>:<healthRevision>` —
+    once per transition into `needs_reauthorization`; it opens
+    `/admin/apps/deep-crm`, where Sync as me is.
+  Both point at the team's enablement and are revalidated on read
+  (`visibleUserAlertWhere`): they surface only while the recipient is still an
+  owner and the team is still on DeepCRM, and the sync-health row stops
+  surfacing the moment someone presses Sync as me. `unavailable` rings nobody:
+  agents keep the tools they have and the app page says when DeepCRM was last
+  reached. Admin › Overview counts teams in `needs_reauthorization`
+  (`deep_crm_sync_needs_reauthorization`), opening the app page.
+- **Every change to a team's DeepCRM redraws what is open.** The authority save
+  (on and off), every sync-route outcome (a projection, an unchanged list, a
+  health that moved) and every sweep projection or health transition publish
+  `integration.product.updated { productSlug: 'deep-crm', teamId }`
+  (`publishDeepCrmProductUpdated`) in the ordinary realtime envelope on the
+  **organisation** lane — there is no team lane, and the payload names only the
+  team: every refetch it causes is the viewer-scoped read, which is the
+  permission check. The admin handles it twice over — the activity socket's
+  organisation subscription (`facades/agents/realtime.ts`) and the shell's
+  event stream (`useDeepCrmProductEvents`, `facades/integrations/deep-crm-events.ts`,
+  mounted once in `AdminShellLayout`) — both invalidating the same DeepCRM
+  reads (`DEEP_CRM_DEPENDENT_KEY_PREFIXES`: the products list, the agent-tools
+  read, the tool groups and the tool registry), so an open
+  Access tab or app page shows a new tool and loses a retired one without a
+  reload. Reading it twice costs one refetch, never a wrong screen.
 
 ## Grants: per tool or per group, through the one writer
 
@@ -186,11 +227,22 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   team, how many DeepCRM tools the agent holds and whom it acts for when the
   viewer asks it; without DeepCRM they name the switch (owners and admins get
   the Clients link, members are told who can). The app page's hero offers
-  Refresh tools / Sync as me, the Clients page carries the same line under a
-  saved DeepCRM choice, and the Designer grants a whole group in one
-  `agent_tool_access_set` with `toolRegistryEntryIds[]` (a standard row is
-  refused as `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED`; the Designer switches those
-  through the agent update it already holds).
+  Refresh tools / Sync as me; its About tab lists DeepCRM's groups in DeepCRM's
+  order with how many tools each holds and how many wait for a grant, from
+  `GET /api/integrations/products/deep-crm/tool-groups` (the session team's
+  rows with no agent; `team: null` until its tools have been read), and counts
+  no account — the team's managed instance is nobody's account. Its Agents tab
+  is the app-wide list, one partial-aware switch per agent over the team
+  instance's explicit rows (owners), each with **Choose tools** →
+  `/admin/agents/<id>?tab=access#agent-tool-deep-crm`. The Clients page carries
+  the same line under a saved DeepCRM choice. The Designer grants a whole group
+  in one `agent_tool_access_set` naming exactly one of `toolRegistryEntryId` or
+  `toolRegistryEntryIds` (1–100, all or none; a standard row is refused as
+  `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` — the Designer switches those through the
+  agent update it already holds). The Designer's catalogue block and the
+  Personal Assistant's `agent_tool_catalog` list DeepCRM by team and group with
+  each group's standard and explicit counts, never seventy-five rows among the
+  connectors (`packages/team-admin/src/deepcrm-catalogue.ts`).
 
 ## One person per call
 
@@ -258,7 +310,11 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   once per `(run, tool call)` and matched on tool and argument hash, so a
   redelivered job finds its request. `context.deepCrm` is what the card reads
   (DeepCRM's message, the tool, the requester, the agent, the team, the
-  arguments summary, the required role); `resumeState.deepCrm` is server-only
+  arguments summary, and `requiredRole` — for an approval, DeepCRM's own
+  `params._meta["live.deepcrm/required_role"]`: `owner` for erasure and
+  suppression removal, `admin` when a DeepCRM older than the key sent none, and
+  `owner` for a value Nessie does not know, so an unknown requirement is never
+  under-enforced; `null` for a confirmation); `resumeState.deepCrm` is server-only
   (the frozen arguments, the row and its fingerprint, the elicitation key and
   schema, DeepCRM's `requestState` verbatim, the UOA org and team). A
   confirmation is pinned to the person (`requiredApproverUserId`) and expires in
@@ -266,11 +322,13 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   The team's owners and admins other than the requester are told. The model
   never sees `requestState`, and a sub-agent's call opens no request.
 - **The run parks** with the approval sentence as its last tool result, exactly
-  as the builtin gate parks, and its card in the conversation carries the
-  row's action, so the admin draws the DeepCRM card.
+  as the builtin gate parks. The suspension reads the request row's own action,
+  so the card in the conversation and `approval.needed` both carry
+  `deepcrm.tool.continue`, and `ApprovalGate` draws DeepCRM's card when either
+  the card's action or the row's is DeepCRM's.
 - **Who may press is decided at resolve**, from the presser's live standing
   (`deepCrmApproverRefusal`, `api/src/services/deepcrm-readiness.ts`): a UOA
-  sign-in for the request's UOA org (`401 DEEPCRM_SIGN_IN_REQUIRED`); a
+  sign-in for the request's UOA org (`403 DEEPCRM_SIGN_IN_REQUIRED`); a
   confirmation only by its person (`403 APPROVER_REQUIRED`); an approval never
   by its requester (`403 DEEPCRM_APPROVER_MUST_DIFFER`) and only by a role that
   satisfies the required one — an owner satisfies admin, an admin never owner
@@ -296,9 +354,10 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 
 | Concern | Code |
 |---|---|
-| Classes, projection, locks, batch writer | `packages/mcp-manage/src/deepcrm-*.ts`, `product-transition-lock.ts`, `agent-tool-policy-registry.ts` |
+| Classes, projection, locks, batch writer | `packages/schemas/src/deepcrm.ts`, `packages/mcp-manage/src/deepcrm-tool-class.ts`, `deepcrm-projection.ts`, `product-transition-lock.ts`, `agent-tool-policy-registry.ts` |
+| Reading DeepCRM, sync state, announcements | `packages/mcp-manage/src/deepcrm-sync-read.ts`, `deepcrm-sync-state.ts`, `deepcrm-announce.ts` |
 | Person and signing | `packages/runtime/src/deepcrm-mcp-identity.ts` |
 | Enable, disable, sync, readiness, agent-tools read | `api/src/services/deepcrm-*.ts`, `api/src/routes/integrations/deep-crm.ts`, `api/src/routes/comms/customer-authorities.ts` |
 | Approval predicate and effect | `api/src/services/approvals.ts`, `approval-resume.ts`, `deepcrm-readiness.ts` |
 | Toolset, dispatch, approvals, catalog, routing, sweep | `worker/src/run/deepcrm-*.ts`, `worker/src/run/tool-catalog-adapter.ts`, `worker/src/run/execute/deepcrm-routing.ts`, `worker/src/control/deepcrm-tools-*.ts` |
-| Picker, app page, Clients line, approval card | `admin/src/components/features/agents/designer/ToolPicker.tsx`, `admin/src/components/features/deep-crm/`, `admin/src/facades/integrations/deep-crm-hooks.ts` |
+| Picker, app page, Clients line, approval card, live redraw | `admin/src/components/features/agents/designer/ToolPicker.tsx`, `admin/src/components/features/deep-crm/`, `admin/src/facades/integrations/deep-crm-hooks.ts`, `deep-crm-events.ts` |

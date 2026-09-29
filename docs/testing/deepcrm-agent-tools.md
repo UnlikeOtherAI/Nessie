@@ -31,8 +31,9 @@ DeepCRM's registrations). The stub computes each agent's `enabled` from its
 policy and grants as the worker does, answers the batch and single grant
 writers and the agent PUT, and records every write in order on
 `window.__deepCrmTools.calls`; any read it does not answer fails the step, so
-a component that starts asking for something new is noticed. `/api/auth/me`
-and the realtime stream (`/api/events/stream`) are answered in the page.
+a component that starts asking for something new is noticed. It answers the
+About tab's `tool-groups` read too. `/api/auth/me` and the realtime stream
+(`/api/events/stream`) are answered in the page.
 
 `?scenario=` picks the screen (`access`, `app`, `crm-settings`, `approvals`),
 `&viewer=` who is signed in (`owner`, `admin`, `member`, `requester`,
@@ -62,30 +63,27 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   whoever may not (`ready`, `not_selected` ×2, `not_synced`,
   `needs_reauthorization`, `unavailable` not configured and unreachable), no
   toggle and no Connect, the button full width under the line on a phone;
-  Refresh in flight, refused as unreachable and as not signed in; Sync as me
-  in flight and the fresh `ready` line after it;
+  About listing DeepCRM's eight groups in order with their counts (or saying
+  there is nothing yet) and counting no account; Refresh in flight, refused as
+  unreachable and as not signed in (403); Sync as me in flight and the fresh
+  `ready` line after it; the Agents tab's row per agent with **Choose tools**,
+  which pushes that agent's Access tab at `#agent-tool-deep-crm`;
 - **44** Clients › CRM settings under a saved DeepCRM choice (`ready`,
   `not_synced` with Sync as me) and the line after a save;
 - **45** every approval card: may press, the person who asked, a member,
   signed out, the owner-only erase, the confirmation (Confirm / Don't, no
   note), every decided line (approved, rejected with its note, expired after
   23 hours, `tool_changed`, `team_off`, confirmed, declined), a press sent
-  with its note, and the buttons stacked full width at 390.
-
-Two cases need admin changes that are not on the branch that added the suite;
-they run last and are reported by name, and `DEEPCRM_TOOLS_SKIP_PENDING=1`
-leaves them out:
-
-- **43, the Agents tab's Choose tools.** `AppAgentsWithAccess` sends an app
-  with a connection to `AllowAgents`, and the team's managed instance is
-  DeepCRM's connection, so `AppAgentAccessList`'s per-agent *Choose tools*
-  row is never drawn on the real page (`app-agents-tab-pending-*.png` shows
-  what is).
-- **46, a live redraw.** An `integration.product.updated` frame on the stream
-  must redraw the open section with DeepCRM's new tool and without its retired
-  one. The fixture mounts every `use…Events` hook the integrations facades
-  export — the set the shell mounts — so the case passes once the admin handles
-  the event, with no change here.
+  with its note, and the buttons stacked full width at 390;
+- **46** a live redraw: DeepCRM ships a build (Records gains
+  `crm_record_compare` and loses `crm_record_at`) and one
+  `integration.product.updated` frame on the shell's event stream redraws the
+  open section, with no reload and no poll. The fixture has no shell, so it
+  mounts every zero-argument `use…Events` hook the integrations facades export
+  — the set `AdminShellLayout` mounts, `useDeepCrmProductEvents` among them —
+  and the case fails naming how many it found. In production the same frame
+  also arrives on the activity socket's organisation subscription
+  (`facades/agents/realtime.ts`), which calls the same invalidation.
 
 It starts its own admin (dev server, or `NAV_E2E_ADMIN_MODE=preview` over a
 build made with `NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE=1`, which adds the fixture to
@@ -126,10 +124,9 @@ sync identity, exactly as `enableDeepCrmForTeam` does after its probe.
   hosts, and the enablement's sync state is moved to `ready`,
   `needs_reauthorization`, `unavailable` (unreachable) and `not_synced` in
   turn, each read back from the products list and shot. Refresh from this
-  session is refused `401 DEEPCRM_SIGN_IN_REQUIRED` at the route and leaves the
-  projection `ready`. (The refusal's words on the page are the fixture
-  suite's: in the browser a 401 first renews the session, which a local
-  session in a UOA-linked team cannot — a state production does not reach.)
+  session, which has no UOA sign-in, is refused `403 DEEPCRM_SIGN_IN_REQUIRED`
+  at the route and on the page (*Sign in with UnlikeOtherAI in this team, then
+  try again.*), and the projection stays `ready`.
 - **49** An approval parked by the worker's own code. The worker's run
   functions run in the check's process (`worker.mjs`) with DeepCRM answered at
   **`DeepCrmRunOptions.callTool`** and the signer at
@@ -140,12 +137,14 @@ sync identity, exactly as `enableDeepCrmForTeam` does after its probe.
   original name, the frozen arguments, the stateless transport), that it was
   signed as the person with the agent's provenance, the
   `deepcrm.tool.continue` row (context, frozen resume state, DeepCRM's
-  `requestState` verbatim, 23 hours), the run `waiting_approval`, and the card
-  message in the room. The real resolve route refuses the owner's press
-  `401 DEEPCRM_SIGN_IN_REQUIRED`, the row stays pending and no continuation is
-  queued. Pending, reported by name: the card drawn as **DeepCRM's** card
-  (the worker's suspension still stamps its card `tool.invoke`, so the admin
-  draws the generic one — `49-approval-card-1280.png`).
+  `requestState` verbatim, 23 hours, `requiredRole` `admin` as DeepCRM sent no
+  role), the run `waiting_approval`, and the card message in the room carrying
+  `deepcrm.tool.continue`. The real resolve route refuses the owner's press
+  `403 DEEPCRM_SIGN_IN_REQUIRED`, the row stays pending and no continuation is
+  queued; in the room the owner sees **DeepCRM's** card — DeepCRM's message,
+  *Sales Assistant · asked by Ondrej · in DeepCRM for <team>*, Approve
+  disabled with *Sign in with UnlikeOtherAI in <team> to answer this.*
+  (`49-approval-card-1280.png`).
 - **50** What it cannot do: press Approve and watch the continuation. That
   needs a session carrying a UOA sign-in and a continuation signed through UOA
   to DeepCRM; the worker's DB suite covers the continuation with the seam, and
