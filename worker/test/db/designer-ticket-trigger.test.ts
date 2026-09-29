@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runAgentTriggerUpdateTool } from '../../src/run/pa-tools/agent-lifecycle.js'
 import { runAgentTriggerCreateTool } from '../../src/run/pa-tools/provisioning.js'
 import { runProjectStructureReadTool } from '../../src/run/pa-tools/provisioning-structure.js'
@@ -153,7 +154,7 @@ const buildContext = (prisma: PrismaClient, s: Seed, actingUserId: string): Buil
     agentId: s.designerAgentId,
     agentKind: 'shared',
     channel: { id: s.homeChannelId, organizationId: s.organizationId, systemChannelType: 'system_agent' },
-    consumedSources: new Set(),
+    consumedSources: createConsumedSourceSink(),
     ledgerIdentity: null,
     prisma,
     realtimeTransport: { publishWs: async () => {} } as unknown as BuiltinToolRuntimeContext['realtimeTransport'],

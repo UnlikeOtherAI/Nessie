@@ -160,6 +160,13 @@ const KEEP_PREVIOUS_EXEMPT = [
   // projections. A prior root/revision/job must not supply names or edit
   // controls while the new graph's disclosure and ownership are resolving.
   'src/facades/specialist-teams/hooks.ts',
+  // A contact's page, its conversation's customer panel and the merge review
+  // each act on the contact they show: a merge posts that contact's id and
+  // revision. Replaying the previous contact under a new id would offer another
+  // person's identities, record and merge as this one's, so a contact shows its
+  // skeleton until its own read arrives. Its lists and counts keep their
+  // previous data.
+  'src/facades/comms-contacts/hooks.ts',
 ]
 
 test('every per-id facade query keeps its previous data', () => {

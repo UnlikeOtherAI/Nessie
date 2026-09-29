@@ -1,36 +1,122 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
+import { useContact, useManagesEndpoint } from '../../../facades/comms-contacts/hooks'
+import { useCommsConversation } from '../../../facades/comms/hooks'
 import { QueryState } from '../../shared/QueryState'
-import { useCustomerLinks } from '../../../facades/comms-crm/hooks'
-import { customerRecordSeed } from './customer-avatar'
+import { ContactDialogs } from './contacts/ContactDialogs'
+import { ContactNotices } from './contacts/ContactNotices'
+import { standingEndpoint } from './contacts/contact-presentation'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 
-export const CustomerContextPanel = ({
-  conversationId,
-  canLink,
-}: { conversationId: string; canLink: boolean }) => {
-  const { t } = useTranslation('commsCrm')
-  const links = useCustomerLinks(conversationId)
-  const chooser = `/comms/customers?conversationId=${encodeURIComponent(conversationId)}`
-  return <section className="grid gap-3" aria-label={t('context.title')}>
-    <div className="flex items-center justify-between gap-2">
-      <h2 className="text-sm font-semibold text-[var(--tx)]">{t('context.title')}</h2>
-      {canLink ? <Link className="text-sm" to={chooser}>{t('context.link')}</Link> : null}
-    </div>
-    <QueryState query={links} loadingLabel={t('loading')} errorLabel={t('context.unavailable')}>
-      {() => links.data?.links.length ? <div className="grid gap-2">
-        {links.data.links.map((row) => row.status === 'ready'
-          ? <Link className="admin-card flex items-center gap-2 p-3" key={row.id}
-            to={`/comms/customers/${row.customer.key.provider}/${encodeURIComponent(row.customer.key.teamId)}/${encodeURIComponent(row.customer.key.recordId)}?conversationId=${encodeURIComponent(conversationId)}`}>
-            <CustomerIdentityTile name={row.customer.displayName} seed={customerRecordSeed(row.customer.key)} />
-            <span className="min-w-0">
-              <span className="font-medium text-[var(--tx)]">{row.customer.displayName}</span>
-              {row.customer.companyLabel ? <span className="ml-2 text-sm text-[var(--tx2)]">{row.customer.companyLabel}</span> : null}
-            </span>
-          </Link>
-          : <p className="text-sm text-[var(--tx2)]" key={row.id}>{t('context.restricted')}</p>)}
-      </div> : <p className="text-sm text-[var(--tx2)]">{t('context.empty')}</p>}
-    </QueryState>
-  </section>
+const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot' } as const
+
+/**
+ * Who the conversation is with (contact-identities/surfaces.md §7): the
+ * conversation's contact and the doorway to it, the other channels the same
+ * person reached us on, their CRM record or the way to link one, and the
+ * contact's open suggestions — "this may be the same person as …" asked at the
+ * moment someone is reading them. A stream that reached no identity has no
+ * contact and offers nothing to act on.
+ */
+export const CustomerContextPanel = ({ conversationId }: { conversationId: string }) => {
+  const { t, i18n } = useTranslation('commsCrm')
+  const { t: tComms } = useTranslation('comms')
+  const navigate = useNavigate()
+  const [, setParams] = useSearchParams()
+  const conversation = useCommsConversation(conversationId)
+  const summary = conversation.data?.conversation.contact ?? null
+  const detail = useContact(summary?.id ?? null)
+  const manages = useManagesEndpoint()
+  const contact = detail.data?.status === 'ready' ? detail.data.contact : null
+  const open = (values: Record<string, string>) => setParams((previous) => {
+    const next = new URLSearchParams(previous)
+    for (const [key, value] of Object.entries(values)) next.set(key, value)
+    return next
+  }, { replace: true })
+  const provider = conversation.data?.conversation.provider
+  const others = (summary?.providers ?? []).filter((item) => item !== provider)
+  const alsoOn = others.length
+    ? new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
+      .format(others.map((item) => tComms(`providers.${item}`)))
+    : null
+  const link = summary?.recordLink ?? null
+  const canAct = contact?.canAct ?? false
+  const blocking = contact ? standingEndpoint([contact], manages) : null
+  const standing = canAct ? undefined : blocking ? t('contact.standing', { endpoint: blocking }) : t('contact.standingAny')
+
+  return (
+    <section aria-label={t('context.title')} className="grid gap-3">
+      <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('context.title')}</h2>
+      <QueryState errorLabel={t('context.unavailable')} loadingLabel={t('context.loading')} query={conversation}>
+        {() => !summary ? (
+          <p className="text-sm text-[color:var(--tx2)]">{t('context.unknownSender')}</p>
+        ) : (
+          <div className="grid gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <CustomerIdentityTile name={summary.label} seed={summary.seed} size={36} />
+              <div className="min-w-0">
+                <Link
+                  className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"
+                  to={`/comms/customers/${encodeURIComponent(summary.id)}`}
+                >
+                  {summary.label}
+                </Link>
+                {alsoOn ? (
+                  <div className="truncate text-xs text-[color:var(--tx3)]">{t('context.alsoOn', { channels: alsoOn })}</div>
+                ) : null}
+              </div>
+            </div>
+            <Link
+              className="justify-self-start text-sm text-[color:var(--lnk)] hover:underline"
+              to={`/comms/customers/${encodeURIComponent(summary.id)}`}
+            >
+              {t('context.open')}
+            </Link>
+            <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3 text-sm">
+              <div className="text-xs font-semibold uppercase text-[color:var(--tx3)]">{t('contact.record')}</div>
+              {link?.status === 'ready' ? (
+                <div className="grid gap-0.5">
+                  <span className="font-medium text-[color:var(--tx)]">{link.record.displayName}</span>
+                  <span className="text-xs text-[color:var(--tx3)]">
+                    {[link.record.companyLabel, link.record.lifecycle, t(PROVIDER_KEYS[link.key.provider])]
+                      .filter(Boolean).join(' · ')}
+                  </span>
+                </div>
+              ) : link ? (
+                <span className="text-[color:var(--tx2)]">
+                  {link.status === 'restricted' ? t('contact.restricted')
+                    : t('contact.unavailable', { provider: t(PROVIDER_KEYS[link.key.provider]) })}
+                </span>
+              ) : (
+                <>
+                  <span className="text-[color:var(--tx2)]">{t('contact.notLinked')}</span>
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact justify-self-start"
+                    disabled={!canAct}
+                    onClick={() => open({ link: '1' })}
+                    title={standing}
+                    type="button"
+                  >
+                    {t('contact.link')}
+                  </button>
+                </>
+              )}
+            </div>
+            {contact ? (
+              <ContactNotices
+                contact={contact}
+                merges={false}
+                onReview={(suggestion) => open(suggestion.kind === 'merge' ? { review: suggestion.id } : { link: '1' })}
+              />
+            ) : null}
+          </div>
+        )}
+      </QueryState>
+      <ContactDialogs
+        contact={contact}
+        onMerged={(result) => void navigate(`/comms/customers/${encodeURIComponent(result.survivorId)}`)}
+      />
+    </section>
+  )
 }

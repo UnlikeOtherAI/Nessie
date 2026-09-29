@@ -65,16 +65,21 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
     const first = await start('First terminal')
     const second = await start('Second terminal')
     assert.notEqual(first, second)
-    const running = async (sessionId: string) => {
-      try { await harness.waitForStatus(sessionId, (body) => body.status === 'working') }
+    // Every wait below says, when it runs out, what the session's own files say.
+    const dump = async (sessionId: string) => {
+      for (const file of ['session.json', 'host.log', 'agent-stderr.log', 'terminal.json']) {
+        console.error(file, await readFile(join(harness.stateDir, 'sessions', sessionId, file), 'utf8').catch(() => 'unavailable'))
+      }
+    }
+    const reaches = async (sessionId: string, status: string) => {
+      try { return await harness.waitForStatus(sessionId, (body) => body.status === status) }
       catch (error) {
-        const files = ['session.json', 'host.log', 'agent-stderr.log']
-        for (const file of files) console.error(file, await readFile(join(harness.stateDir, 'sessions', sessionId, file), 'utf8').catch(() => 'unavailable'))
+        await dump(sessionId)
         throw error
       }
     }
-    await running(first)
-    await running(second)
+    await reaches(first, 'working')
+    await reaches(second, 'working')
     // A PTY exists before its shell finishes terminal initialization, which may flush input.
     for (const sessionId of [first, second]) await waitUntil(async () => {
       const captured = await readFile(join(harness.stateDir, 'sessions', sessionId, 'terminal.json'), 'utf8').catch(() => '')
@@ -98,9 +103,7 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
         }, 30_000, marker)
       } catch (error) {
         console.error('Last test-shell screen', last)
-        for (const file of ['session.json', 'host.log', 'agent-stderr.log', 'terminal.json']) {
-          console.error(file, await readFile(join(harness.stateDir, 'sessions', sessionId, file), 'utf8').catch(() => 'unavailable'))
-        }
+        await dump(sessionId)
         throw error
       }
     }
@@ -111,11 +114,11 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
     await write(first, 'echo AFTER_RECONNECT\r')
     await readContaining(first, 'AFTER_RECONNECT')
     assert.equal((await harness.call('session_close', { sessionId: first })).ok, true)
-    await harness.waitForStatus(first, (body) => body.status === 'closed')
+    await reaches(first, 'closed')
     await write(second, 'echo STILL_ALIVE\r')
     await readContaining(second, 'STILL_ALIVE')
     await write(second, 'exit 3\r')
-    const ended = await harness.waitForStatus(second, (body) => body.status === 'failed')
+    const ended = await reaches(second, 'failed')
     const read = await harness.call('terminal_read', { sessionId: second })
     assert.equal(read.body.exitCode, 3, JSON.stringify(read.body))
     assert.equal(ended.reason, 'terminal_process_ended')

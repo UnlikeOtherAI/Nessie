@@ -292,9 +292,9 @@ export const runExecutionAgentLoop = async (
     mcpToolset: input.mcpToolset,
     selectedOperationIds: input.selectedOperationIds,
     recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
-      context.consumedSources, input.mcpToolset.entries, output),
+      context.consumedSources, input.mcpToolset.entries, output, context.channel),
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
-      context.consumedSources, input.mcpToolset.entries, operationIds),
+      context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
     onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
     wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
@@ -327,7 +327,7 @@ export const runExecutionAgentLoop = async (
       const { loaded, ...result } = catalog.execute(args)
       if (result.success && args.action === 'open' && isConnectorGuidePage(args.capabilityId)) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
-          input.mcpToolset.entries, result.output)
+          input.mcpToolset.entries, result.output, context.channel)
       }
       if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
         && input.catalogGuideSourceUserId) {
@@ -335,7 +335,8 @@ export const runExecutionAgentLoop = async (
       }
       // What the catalog loaded, a whole group included — not what the model named.
       if (loaded) {
-        await recordMcpLoadedSources(deps.prisma, context.consumedSources, input.mcpToolset.entries, loaded)
+        await recordMcpLoadedSources(deps.prisma, context.consumedSources, input.mcpToolset.entries, loaded,
+          context.channel)
       }
       return { inputSummary: summarizeToolInput(args), ...result }
     }
