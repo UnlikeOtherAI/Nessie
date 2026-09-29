@@ -9,6 +9,8 @@ import type { TaskTypeRecord, TaskTypeSummary } from '@nessie/schemas'
  * must never be offered on this ticket. Writes behave as the routes do:
  * a taken name is `409 TYPE_NAME_TAKEN` with the board's own type, a reorder
  * renumbers, and a delete moves its tickets to the chosen replacement.
+ * With `&epics=1` the Epic type's epics hold tickets, so only another epic
+ * type may replace it; a create keeps the role it was given.
  */
 
 const BOARD = '10000000-0000-4000-8000-000000000003'
@@ -33,10 +35,13 @@ const record = (
   ...extra,
 })
 
+const epicsHold = new URLSearchParams(location.search).get('epics') === '1'
 let types: TaskTypeRecord[] = [
   record(1, 'Bug', 'bug', '#ef4444', { systemNameKey: 'bug', taskCount: 12 }),
   record(2, 'Feature', 'feature', '#22c55e', { systemNameKey: 'feature', taskCount: 5 }),
-  record(3, 'Epic', 'epic', '#8b5cf6', { role: 'epic', systemNameKey: 'epic' }),
+  record(3, 'Epic', 'epic', '#8b5cf6', {
+    role: 'epic', systemNameKey: 'epic', ...(epicsHold ? { epicsHoldingTickets: 2, taskCount: 3 } : {}),
+  }),
   record(4, 'Chore', 'chore', '#a16207'),
 ]
 const otherBoardTypes: TaskTypeRecord[] = [
@@ -66,6 +71,7 @@ export const taskTypeFixture = {
       const created = record(types.length + 5, name.trim(), body?.icon as TaskTypeRecord['icon'], String(body?.color ?? '#6b7280'), {
         id: `a0000000-0000-4000-8000-0000000001${String(types.length).padStart(2, '0')}`,
         position: types.length,
+        ...(body?.role === 'epic' ? { epicsHoldingTickets: 0, role: 'epic' as const } : {}),
       })
       types = [...types, created]
       return created
