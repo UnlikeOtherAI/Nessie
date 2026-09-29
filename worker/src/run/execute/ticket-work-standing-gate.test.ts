@@ -127,14 +127,14 @@ test('after host output a ticket write names only its own ticket, and the remind
 
 test('a standing run is offered no web, browser or delegate tool, and no connector at all', () => {
   const withheld = resolveWithheldRunToolIds({
-    clientsChannels: true,
+    clientsReach: true,
     isHandoffTurn: false, ticketWork: true, ticketWorkStanding: true, todosEnabled: true,
   })
   for (const toolName of ['http_fetch', 'web_fetch', 'web_search', 'browser_open', 'delegate', 'spawn_subtask']) {
     assert.ok(withheld.has(toolName), toolName)
   }
   assert.equal(resolveWithheldRunToolIds({
-    clientsChannels: true, isHandoffTurn: false, ticketWork: true, todosEnabled: true,
+    clientsReach: true, isHandoffTurn: false, ticketWork: true, todosEnabled: true,
   }).has('http_fetch'),
     false, 'a ticket run with no machine keeps them')
   assert.deepEqual(withoutMcpTools().entries, [])

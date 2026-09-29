@@ -61,11 +61,7 @@ import {
   prepareTicketWorkRun,
   withoutMcpTools,
 } from './ticket-work-standing-gate.js'
-import {
-  agentHoldsClientsChannel,
-  isClientsReplyRun,
-  runForeignToolsets as runClientsReplyForeignToolsets,
-} from './clients-reply-setup.js'
+import { runReachesClients } from '../clients-reach.js'
 import { confinedInternalEventRun, internalEventEntryOfRun, runForeignToolsets } from './internal-event-run-setup.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
@@ -116,14 +112,16 @@ export const prepareRunExecution = async (
   // Bound before any tool is resolved: a standing run is offered less.
   const ticketWork = await prepareTicketWorkRun(deps.prisma, { context, payload })
   const ticketWorkStanding = context.ticketWorkScope?.standing === true
-  // A customer's wake holds only the Clients tools and knowledge reads, and no
-  // agent is offered the Clients tools without a channel (`clients-reply-setup.ts`).
-  const clientsReply = isClientsReplyRun(payload.actorContext)
-  const clientsChannels = await agentHoldsClientsChannel(deps.prisma, {
-    agentId: context.agent.id, organizationId: context.channel.organizationId,
+  // No run is offered the Clients tools without a Clients channel in its
+  // reach: a customer's wake its own, a person's their grants (`clients-reach.ts`).
+  const clientsReach = await runReachesClients(deps.prisma, {
+    actorContext: payload.actorContext,
+    agentId: context.agent.id,
+    commsConversationId: context.commsConversationId ?? null,
+    organizationId: context.channel.organizationId,
   })
   // An internal event's wake holds what its entry allows, and only an untrusted
-  // one is confined (`internal-event-run-setup.ts`).
+  // one is confined (`internal-event-run-setup.ts`) — a customer's wake too.
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
   const confined = confinedInternalEventRun(payload.actorContext)
   // Ordinary shared agents may receive project tools only when a real person
@@ -204,8 +202,7 @@ export const prepareRunExecution = async (
         todosEnabled: agentRecord?.todosEnabled ?? false,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
-        clientsChannels,
-        clientsReply,
+        clientsReach,
         internalEvent,
       }),
     },
@@ -235,13 +232,8 @@ export const prepareRunExecution = async (
   // conversation the launch opened. What the machine answers — a program's
   // output, a coding session's title in the reach facts — is shown there.
   const hostOutput = { launchScope: launchConversationScope(context.channel.id), sink: context.consumedSources }
-  // A customer's wake keeps its own confinement until it is fired as a
-  // catalogue event; any other run is confined by its internal event, if any.
-  const foreignToolsets: typeof runForeignToolsets = clientsReply
-    ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build)
-    : runForeignToolsets
   const [{ mcpToolset, executorToolset }, todoFacts] = await Promise.all([
-    foreignToolsets(payload.actorContext, {
+    runForeignToolsets(payload.actorContext, {
       mcp: async () => ticketWorkStanding ? withoutMcpTools() : buildMcpToolset(
         deps.prisma,
         context.channel.organizationId,
@@ -352,10 +344,10 @@ export const prepareRunExecution = async (
   // exactly the messages that filter keeps out (`ticketWorkRecallSkipped`).
   // Each delegated assignment has its own brief and thread. Automatically
   // recalling another assignment or the specialist's private DM defeats that isolation.
-  // A customer's wake, and any untrusted event's wake, recalls nothing either:
-  // what it answers from is what it reads through the tools it is allowed.
+  // An untrusted event's wake — a customer's among them — recalls nothing
+  // either: what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
-    && !clientsReply && !confined
+    && !confined
   const memories = recall
     ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,

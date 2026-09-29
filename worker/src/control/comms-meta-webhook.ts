@@ -13,7 +13,7 @@ import {
   openCommsMetaPageToken,
 } from '@nessie/team-admin'
 
-import { queueClientsReplyRun } from './clients-reply-run.js'
+import { fireClientsCustomerMessage } from './clients-customer-message-fire.js'
 
 /** What every Clients Meta job needs; `client` is null when Meta is not configured. */
 export type CommsMetaJobDeps = {
@@ -68,9 +68,9 @@ export const processCommsMetaWebhookJob = async (
       events: group,
       mode: 'live',
       // In the transaction that stored the customer's message: the message and
-      // its wake commit together (docs/plans/2026-09-28-comms/meta-channel-agents.md §6).
+      // its wake commit together (docs/plans/2026-09-28-comms/event-triggers.md §7).
       onEligibleInbound: async (tx, arrival) => {
-        await queueClientsReplyRun(tx, arrival)
+        await fireClientsCustomerMessage(tx, arrival)
       },
       lookupCustomer: async (customerId) => {
         pageToken ??= await openCommsMetaPageToken(prisma, { connectionId }, {

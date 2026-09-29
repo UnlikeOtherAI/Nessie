@@ -1,4 +1,5 @@
 import { createMetaGraphClient, readMetaAppConfig, type MetaGraphClient } from '@nessie/comms-meta'
+import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
   CLIENTS_REPLY_PURPOSE,
@@ -7,18 +8,17 @@ import {
 import {
   COMMS_HANDOVER_REASON_MAX,
   CommsMetaReplyError,
-  commsAgentRoleAuthorized,
+  commsAgentAuthorStillSends,
   commsReplyLimit,
-  findAgentChannelRole,
   handOverCommsConversation,
   pauseCommsConversationAutomation,
   sendCommsMetaReply,
-  type AgentClientChannel,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { hashJsonValue } from '../tool-util.js'
 import {
   agentClientChannels,
   agentConversation,
@@ -33,9 +33,10 @@ import { clientsReplySendKey, decodeClientsReplyToken } from './clients-reply-to
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
- * §4). What they refuse, they refuse in sentences the model can act on; what
- * decides every refusal is structural — an access row, a token, a revision, a
- * count — and never what a message says.
+ * §4, event-triggers.md §7). What they refuse, they refuse in sentences the
+ * model can act on; what decides every refusal is structural — the run's
+ * reach, a trigger, a token, a revision, a count — and never what a message
+ * says.
  */
 
 const ListSchema = z.object({
@@ -88,12 +89,12 @@ export const runClientsListTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ListSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const { channels, reach } = await agentClientChannels(context)
   const selected = args.endpointId
     ? channels.filter((channel) => channel.endpointId === args.endpointId)
     : channels
-  if (selected.length === 0) throw new Error('That is not a Clients channel you were added to.')
-  stampClientsRead(context, selected)
+  if (selected.length === 0) throw new Error('That is not a Clients channel within your reach.')
+  stampClientsRead(context, selected, reach)
   return {
     outputPreview: await renderClientsList(context, selected, {
       ...(args.state ? { state: args.state } : {}),
@@ -108,27 +109,38 @@ export const runClientsReadTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ReadSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const { channels, reach } = await agentClientChannels(context)
   const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context))
   // Before a byte of the conversation is read: a throw after this point still
   // leaves the run knowing it consumed the channel's team.
-  stampClientsRead(context, [target.channel])
+  stampClientsRead(context, [target.channel], reach)
   return {
     outputPreview: await renderClientsConversation(context, target, { limit: args.limit ?? 30, now: new Date() }),
   }
 }
 
-/** The role still stands: the row is there, and whoever set it still manages the channel. */
-const roleStillAuthorized = async (
+/**
+ * The person who approved this very call, or null: the run's approval, when
+ * it is a `clients_reply` approved with exactly these arguments. A send the
+ * gate let through unapproved stands on the channel's trigger instead.
+ */
+const approvedBy = async (
   context: BuiltinToolRuntimeContext,
-  channel: AgentClientChannel,
-): Promise<boolean> => {
-  const role = await findAgentChannelRole(context.prisma, { endpointId: channel.endpointId, agentId: context.agentId })
-  return role !== null && commsAgentRoleAuthorized(context.prisma, {
-    endpointId: channel.endpointId,
-    grantedByUserId: role.grantorUserId,
-    organizationId: context.channel.organizationId,
+  args: Record<string, unknown>,
+): Promise<string | null> => {
+  const approvalId = context.actorContext.approval?.approvalId
+  if (!approvalId) return null
+  const approval = await context.prisma.approvalRequest.findFirst({
+    where: {
+      id: approvalId,
+      organizationId: context.channel.organizationId,
+      status: 'approved',
+      toolName: CLIENTS_REPLY_TOOL_ID,
+      argsHash: hashJsonValue(args),
+    },
+    select: { resolverId: true },
   })
+  return approval?.resolverId ?? null
 }
 
 /** The token still names the conversation as it is now: revision, fence and newest customer message. */
@@ -189,7 +201,7 @@ export const runClientsReplyTool = async (
   const args = ReplySchema.parse(input)
   const token = decodeClientsReplyToken(args.replyToken)
   if (!token) throw new Error(CLIENTS_TOKEN_INVALID)
-  const channels = await agentClientChannels(context)
+  const { channels } = await agentClientChannels(context)
   const target = await agentConversation(context, channels, token.c)
   if (!target.conversation.streams.some(({ stream }) => stream.id === token.s)) throw new Error(CLIENTS_NOT_FOUND)
   if (!context.toolCallId) throw new Error(CLIENTS_NOT_SENT)
@@ -202,6 +214,7 @@ export const runClientsReplyTool = async (
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
   const client = metaClientFor(context)
   if (!client) throw new Error('Facebook and Instagram are not configured on this deployment, so nothing can be sent.')
+  const author = { kind: 'agent' as const, agentId: context.agentId, approvedByUserId: await approvedBy(context, input) }
   try {
     const sent = await sendCommsMetaReply(context.prisma, {
       organizationId: context.channel.organizationId,
@@ -212,8 +225,15 @@ export const runClientsReplyTool = async (
       expectedRevision: token.r,
       expectedSendFenceRevision: token.f,
       inReplyToMessageId: token.m,
-      author: { kind: 'agent', agentId: context.agentId },
-      authorize: () => roleStillAuthorized(context, target.channel),
+      author,
+      // Asked again right before Meta is called: the channel's trigger and its
+      // installer for an unapproved send, the approver's grant for an approved one.
+      authorize: () => commsAgentAuthorStillSends(context.prisma, {
+        endpointId: target.channel.endpointId,
+        organizationId: context.channel.organizationId,
+        agentId: context.agentId,
+        approvedByUserId: author.approvedByUserId,
+      }),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
         perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
@@ -250,7 +270,7 @@ export const runClientsHandoverTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = HandoverSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const { channels } = await agentClientChannels(context)
   const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context))
   const outcome = await handOverCommsConversation(context.prisma, {
     organizationId: context.channel.organizationId,

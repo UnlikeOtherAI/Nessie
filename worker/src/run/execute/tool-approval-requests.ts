@@ -114,20 +114,26 @@ const stringList = (value: unknown): string[] =>
 
 /**
  * A Clients reply's card names the channel and says it is a reply to a
- * customer — never the customer's name or the draft's text, which a viewer who
- * may read the conversation resolves at read time from the frozen invocation.
+ * customer. In the channel's own activity room — whose audience is exactly the
+ * people who may read the conversation — it also names the customer and
+ * carries the draft (`clientsCustomer`, `clientsDraft`, which the send gate
+ * sets only there); anywhere else it carries neither.
  */
 export const clientsReplyCardContext = (input: CreateToolApprovalRequestInput) => {
   const extra = input.contextExtra ?? {}
   const channel = typeof extra.clientsChannel === 'string' ? extra.clientsChannel : 'a Clients channel'
+  const customer = typeof extra.clientsCustomer === 'string' ? extra.clientsCustomer : null
   return {
     audience: 'The customer will receive it',
     boundaryReason: input.boundaryReason ?? null,
     externalDisclosureSources: stringList(extra.externalDisclosureSources),
-    headline: `Send a reply to a customer on ${channel}`,
+    // The name is the customer's own text: quoted, so it reads as a name.
+    headline: customer ? `Reply to “${customer}” on ${channel}` : `Send a reply to a customer on ${channel}`,
     toolName: input.toolName,
     ...(typeof extra.commsConversationId === 'string' ? { commsConversationId: extra.commsConversationId } : {}),
     ...(typeof extra.commsEndpointId === 'string' ? { commsEndpointId: extra.commsEndpointId } : {}),
+    ...(customer ? { clientsCustomer: customer } : {}),
+    ...(typeof extra.clientsDraft === 'string' ? { clientsDraft: extra.clientsDraft } : {}),
   }
 }
 

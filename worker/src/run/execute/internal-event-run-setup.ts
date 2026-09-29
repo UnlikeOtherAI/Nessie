@@ -52,10 +52,14 @@ export const internalEventRunOf = (
   return entry && deliveryId ? { entry, deliveryId } : null
 }
 
-/** Whether a run of this entry may hold a tool of this name. */
+/**
+ * Whether a run of this entry may hold a tool of this name. A tool the entry
+ * excludes by name (`excludedTools`) is never held, whatever its category.
+ */
 export const internalEventRunHolds = (entry: InternalEventDefinition, toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME) return true
   if (toolName === EVENT_RESULT_SUBMIT_TOOL_ID) return entry.result !== null
+  if (entry.excludedTools?.includes(toolName)) return false
   if (entry.trust === 'trusted') return true
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false

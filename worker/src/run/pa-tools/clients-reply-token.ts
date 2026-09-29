@@ -7,7 +7,7 @@ import { z } from 'zod'
  * (docs/plans/2026-09-28-comms/meta-channel-agents.md §4 "The reply token").
  * The token is base64url JSON of the conversation, its stream, the newest
  * customer message, and the revision and send fence at the read. It is not a
- * secret and carries no authority: `clients_reply` re-resolves the access row
+ * secret and carries no authority: `clients_reply` re-resolves the run's reach
  * and re-checks every value against the database. It exists so the answer
  * survives a resumed run and an approval wait with no state kept in the worker.
  */

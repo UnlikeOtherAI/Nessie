@@ -7,21 +7,23 @@ import {
   AuthorizedActionContextSchema,
   CLIENTS_REPLY_PURPOSE,
   COMMS_ATTENTION_ALERT_TOPIC,
+  InternalEventDeliveryPayloadSchema,
 } from '@nessie/schemas'
 import { importCommsMetaEvents } from '@nessie/team-admin'
 
-import { queueClientsReplyRun, wakeClientsConversation } from '../../src/control/clients-reply-run.js'
-import { rerenderClientsReplyKickoff } from '../../src/control/clients-reply-kickoff.js'
-import { revalidateClientsReplyRunAdmission } from '../../src/run/execute/clients-reply-admission.js'
-import type { RunContext } from '../../src/run/execute/types.js'
-import { CUSTOMER_TEXT, withClients, type ClientsFixture } from './clients-fixture.js'
+import { fireClientsCustomerMessage, wakeClientsConversation } from '../../src/control/clients-customer-message-fire.js'
+import { rerenderInternalEventKickoff } from '../../src/control/internal-event-wake.js'
+import { revalidateInternalEventRunAdmission } from '../../src/run/execute/internal-event-run-setup.js'
+import { CUSTOMER_TEXT, wakeOutcomeOf, withClients, type ClientsFixture } from './clients-fixture.js'
 import { graphId } from './comms-meta-fixture.js'
 
 /*
- * A customer's message wakes the channel's agent
- * (docs/plans/2026-09-28-comms/meta-channel-agents.md §6): the conditions and
- * their skip reasons, the pause and alert two of them leave, the wake
- * committing with the message, folding, and the run's last-moment admission.
+ * A customer's message fires `clients.customer_message` and wakes the
+ * channel's responding agent (docs/plans/2026-09-28-comms/event-triggers.md
+ * §7): no trigger writes nothing, every recheck condition skips with its own
+ * reason, lost authority stops the trigger instead of pausing the
+ * conversation, the wake commits with the message, a waiting kickoff folds,
+ * a subject's wake limit holds, and the run's last-moment admission.
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -45,10 +47,20 @@ const alertsFor = (prisma: PrismaClient, conversationId: string) => prisma.queue
   select: { idempotencyKey: true, payload: true },
 })
 
-databaseTest('an auto channel\'s customer message wakes its agent, as the agent, in the conversation\'s thread', async () => {
+const deliveriesOf = (prisma: PrismaClient, triggerId: string) => prisma.agentTriggerDelivery.findMany({
+  where: { triggerId },
+  orderBy: { createdAt: 'asc' },
+  select: { id: true, status: true, errorMessage: true, payload: true, subjectKey: true },
+})
+
+const finishRuns = (fixture: ClientsFixture) => fixture.prisma.run.updateMany({
+  where: { agentId: fixture.agentId }, data: { status: 'completed' },
+})
+
+databaseTest('an automatic channel\'s customer message wakes its agent, as the agent, in the conversation\'s thread', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
+    const installed = await fixture.install('automatic')
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.czech)
     const conversation = await conversationOf(prisma, conversationId)
     assert.ok(conversation.agentThreadId, 'the wake opened the conversation\'s thread')
@@ -68,110 +80,162 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
       'asks for a person, call clients_handover with a short reason.',
     ].join('\n'))
     assert.ok(!kickoff!.content.includes('Babičku'), 'the kickoff never carries the customer\'s words')
-    assert.deepEqual(kickoff!.metadata, { clientsKickoff: { conversationId } })
+    const metadata = kickoff!.metadata as { internalEventKickoff: { triggerId: string; subjectKey: string; event: string } }
+    assert.deepEqual(
+      [metadata.internalEventKickoff.triggerId, metadata.internalEventKickoff.event, metadata.internalEventKickoff.subjectKey],
+      [installed.triggerId, 'clients.customer_message', conversationId],
+    )
 
     const run = await prisma.run.findFirstOrThrow({ where: { threadId: conversation.agentThreadId } })
-    assert.deepEqual([run.agentId, run.triggerMessageId, run.status], [fixture.agentId, kickoff!.id, 'pending'])
+    assert.deepEqual([run.agentId, run.triggerMessageId, run.status, run.triggerId],
+      [fixture.agentId, kickoff!.id, 'pending', installed.triggerId])
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', idempotencyKey: `run:${run.id}` } })
     const actor = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
     assert.equal(actor.actor.actorType, 'agent')
     assert.equal(actor.actor.actorId, fixture.agentId)
     assert.equal(actor.actionContext.purpose, CLIENTS_REPLY_PURPOSE)
     assert.equal(actor.actionContext.effectiveUserId, undefined, 'no person stands behind a stranger\'s message')
+    assert.ok(actor.actionContext.internalEventDeliveryId)
     assert.equal((job.payload as { interactive?: boolean }).interactive, undefined)
+
+    const [delivery] = await deliveriesOf(prisma, installed.triggerId)
+    const envelope = InternalEventDeliveryPayloadSchema.parse(delivery!.payload)
+    assert.deepEqual([delivery!.status, envelope.outcome, delivery!.subjectKey], ['delivered', 'started', conversationId])
+    assert.equal(JSON.stringify(delivery!.payload).includes('Babičku'), false, 'the delivery holds metadata only')
   })
 })
 
-databaseTest('a drafting channel\'s kickoff says a person approves, rebuilt from the role when the run starts', async () => {
+databaseTest('a suggesting channel\'s kickoff says a person approves, rebuilt from the trigger when the run starts', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
+    await fixture.install('automatic')
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.slang)
     const { agentThreadId } = await conversationOf(prisma, conversationId)
     const [kickoff] = await kickoffsIn(prisma, agentThreadId!)
-    await fixture.grant('draft')
-    const content = await rerenderClientsReplyKickoff(prisma, {
+    await fixture.install('suggest', { instructions: { general: 'Odpovídej česky a stručně.' } })
+    const content = await rerenderInternalEventKickoff(prisma, {
       messageId: kickoff!.id, metadata: kickoff!.metadata, agentId: fixture.agentId, threadId: agentThreadId!,
     })
-    assert.ok(content?.endsWith('A person approves your reply before it is sent.'))
+    assert.ok(content?.includes('A person approves your reply before it is sent.'))
+    assert.ok(content?.endsWith('Instructions from the people who look after this channel:\nOdpovídej česky a stručně.'))
     assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: kickoff!.id } })).content, content)
-    assert.equal(await rerenderClientsReplyKickoff(prisma, {
+    assert.equal(await rerenderInternalEventKickoff(prisma, {
       messageId: kickoff!.id, metadata: { note: 'a person\'s message' }, agentId: fixture.agentId, threadId: agentThreadId!,
     }), null, 'any other message runs on its own words')
   })
 })
 
-databaseTest('every condition of the wake skips with its own reason, and wakes nobody', async () => {
+databaseTest('with no trigger nothing is written; every recheck condition skips with its own reason and wakes nobody', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.misspelled)
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'no_responder' })
-    await fixture.grant('on_request')
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'no_responder' },
-      'helping when asked is not answering')
-    await fixture.grant('auto')
+    assert.deepEqual(await fixture.wake(conversationId), { kind: 'no_trigger' })
+    assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: fixture.agentId } } }), 0)
+    const installed = await fixture.install('automatic')
+    await fixture.stop()
+    assert.deepEqual(await fixture.wake(conversationId), { kind: 'no_trigger' }, 'a stopped agent answers nothing')
+    await fixture.install('automatic')
 
+    const skipped = async (reason: string) => {
+      const outcome = await fixture.wake(conversationId)
+      assert.equal(outcome.kind, 'skipped', JSON.stringify(outcome))
+      assert.equal(outcome.kind === 'skipped' ? outcome.reason : null, reason)
+    }
     await prisma.commsConversation.update({ where: { id: conversationId }, data: { assignedUserId: fixture.memberId } })
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'person_owns' })
+    await skipped('person_owns')
     await prisma.commsConversation.update({
       where: { id: conversationId }, data: { assignedUserId: null, automationPausedAt: new Date(), automationPausedReason: 'person' },
     })
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'paused' })
+    await skipped('paused')
     await prisma.commsConversation.update({
       where: { id: conversationId }, data: { automationPausedAt: null, automationPausedReason: null },
     })
 
     await prisma.commsEndpoint.update({ where: { id: fixture.facebookEndpointId }, data: { status: 'read_only' } })
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'channel_not_sending' })
+    await skipped('channel_not_sending')
     await prisma.commsEndpoint.update({ where: { id: fixture.facebookEndpointId }, data: { status: 'active' } })
     await prisma.commsMetaPageConnection.update({ where: { id: fixture.connectionId }, data: { status: 'needs_reauthorization' } })
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'channel_not_sending' })
+    await skipped('channel_not_sending')
     await prisma.commsMetaPageConnection.update({ where: { id: fixture.connectionId }, data: { status: 'active' } })
 
     await prisma.commsConversation.update({ where: { id: conversationId }, data: { state: 'needs_routing' } })
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'needs_routing' })
+    await skipped('needs_routing')
     await prisma.commsConversation.update({ where: { id: conversationId }, data: { state: 'needs_reply' } })
 
     assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId } }), 0)
     assert.equal(await prisma.commsConversation.count({ where: { id: conversationId, agentThreadId: { not: null } } }), 0)
     assert.equal((await alertsFor(prisma, conversationId)).length, 0, 'none of these tells anybody')
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'started' })
+    const skips = (await deliveriesOf(prisma, installed.triggerId)).filter((row) => row.status === 'skipped')
+    assert.deepEqual(skips.map((row) => row.errorMessage),
+      ['person_owns', 'paused', 'channel_not_sending', 'channel_not_sending', 'needs_routing'])
+    assert.equal((await fixture.wake(conversationId)).kind, 'started')
   })
 })
 
-databaseTest('a role whose grantor lost the channel pauses the conversation and tells a person once', async () => {
+databaseTest('an installer who lost the channel stops the trigger once, tells its managers, and leaves the conversation', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
-    await prisma.commsEndpointGrant.update({
-      where: { endpointId_userId: { endpointId: fixture.facebookEndpointId, userId: fixture.memberId } },
-      data: { role: 'responder' },
-    })
-    const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.injection)
-    assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId } }), 0)
-    const conversation = await conversationOf(prisma, conversationId)
-    assert.equal(conversation.automationPausedReason, 'authority')
-    assert.ok(conversation.automationPausedAt)
-    const activity = await prisma.commsActivity.findFirstOrThrow({
-      where: { conversationId, kind: 'automation_paused' },
-      select: { actorAgentId: true, actorUserId: true, detail: true },
-    })
-    assert.deepEqual(activity, { actorAgentId: fixture.agentId, actorUserId: null, detail: { reason: 'authority' } })
-    const alerts = await alertsFor(prisma, conversationId)
-    assert.deepEqual(alerts, [{
-      idempotencyKey: `clients-attention:conversation:${conversationId}:${conversation.revision}`,
-      payload: { reason: 'auto_replies_paused', conversationId, revision: conversation.revision, agentId: fixture.agentId },
-    }])
-    // Paused now: the next message is simply not woken, and tells nobody again.
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'paused' })
-    assert.equal((await alertsFor(prisma, conversationId)).length, 1)
+    // Zoe manages the channel too; Dana chose the agent, then lost both her
+    // grant and her organisation role.
+    const zoe = await prisma.user.create({ data: { email: `zoe-${randomUUID()}@example.test`, displayName: 'Zoe Manager' } })
+    try {
+      await prisma.organizationMember.create({ data: { organizationId: fixture.organizationId, userId: zoe.id, role: 'member' } })
+      await prisma.commsEndpointGrant.create({
+        data: { endpointId: fixture.facebookEndpointId, userId: zoe.id, role: 'manager', grantedByUserId: fixture.memberId },
+      })
+      const installed = await fixture.install('automatic')
+      await prisma.commsEndpointGrant.update({
+        where: { endpointId_userId: { endpointId: fixture.facebookEndpointId, userId: fixture.memberId } },
+        data: { role: 'responder' },
+      })
+      await prisma.organizationMember.update({
+        where: { organizationId_userId: { organizationId: fixture.organizationId, userId: fixture.memberId } },
+        data: { role: 'member' },
+      })
+      const { conversationId, customerId } = await fixture.customerWrites(CUSTOMER_TEXT.injection)
+      assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId } }), 0, 'nothing woke')
+      const trigger = await fixture.triggerOf()
+      assert.deepEqual([trigger?.enabled, trigger?.status, trigger?.healthReason, trigger?.healthRevision],
+        [false, 'error', 'internal_event_authority_lost', 1])
+      const [skip] = await deliveriesOf(prisma, installed.triggerId)
+      assert.deepEqual([skip!.status, skip!.errorMessage], ['skipped', 'internal_event_authority_lost'])
+      const conversation = await conversationOf(prisma, conversationId)
+      assert.equal(conversation.automationPausedAt, null, 'the conversation is left as it was')
+      assert.equal((await alertsFor(prisma, conversationId)).length, 0, 'no clients_attention for authority')
+      const healthJobs = await prisma.queueJob.findMany({
+        where: { topic: 'trigger.health-alert', idempotencyKey: { contains: installed.triggerId } },
+        select: { payload: true },
+      })
+      assert.equal(healthJobs.length, 1, 'one transition, one alert job')
+
+      // The next message finds no live trigger: nothing is written, nobody told again.
+      await fixture.customerWrites(CUSTOMER_TEXT.slang, customerId)
+      assert.equal((await deliveriesOf(prisma, installed.triggerId)).length, 1)
+      assert.equal(await prisma.queueJob.count({
+        where: { topic: 'trigger.health-alert', idempotencyKey: { contains: installed.triggerId } },
+      }), 1)
+
+      const { handleTriggerHealthAlert } = await import('../../src/control/trigger-health-dispatch.js')
+      await handleTriggerHealthAlert({ prisma, encryptionKeyRing: { activeVersion: 'ci-test', keys: { 'ci-test': 'x' } } },
+        healthJobs[0]!.payload as never)
+      const alerts = await prisma.userAlert.findMany({
+        where: { triggerId: installed.triggerId }, select: { userId: true, kind: true, commsEndpointId: true },
+      })
+      assert.deepEqual(alerts, [{ userId: zoe.id, kind: 'trigger_health', commsEndpointId: fixture.facebookEndpointId }],
+        'told: the channel\'s live manager, with the channel on the row')
+    } finally {
+      await prisma.userAlert.deleteMany({ where: { userId: zoe.id } })
+      await prisma.commsEndpointGrant.deleteMany({ where: { userId: zoe.id } })
+      await prisma.organizationMember.deleteMany({ where: { userId: zoe.id } })
+      await prisma.user.delete({ where: { id: zoe.id } })
+    }
   })
 })
 
 databaseTest('a conversation at its reply limit pauses and tells a person instead of waking', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
+    await fixture.install('automatic')
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.czech)
     const stream = await prisma.commsConversationStream.findFirstOrThrow({ where: { conversationId } })
     await prisma.commsMessage.createMany({ data: Array.from({ length: 8 }, (_, index) => ({
@@ -179,18 +243,40 @@ databaseTest('a conversation at its reply limit pauses and tells a person instea
       authorAgentId: fixture.agentId, occurredAt: new Date(), deliveryState: 'sent' as const,
       createdAt: new Date(Date.now() - 10 * 60_000),
     })) })
-    await prisma.run.updateMany({ where: { agentId: fixture.agentId }, data: { status: 'completed' } })
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'skipped', reason: 'limit_reached' })
+    await finishRuns(fixture)
+    const outcome = await fixture.wake(conversationId)
+    assert.deepEqual([outcome.kind, outcome.kind === 'skipped' ? outcome.reason : null], ['skipped', 'limit_reached'])
     const conversation = await conversationOf(prisma, conversationId)
     assert.equal(conversation.automationPausedReason, 'limit')
     assert.equal((await alertsFor(prisma, conversationId)).length, 1)
   })
 })
 
+databaseTest('a conversation\'s thirteenth wake in an hour is skipped by the subject\'s wake limit', async () => {
+  await withClients(async (fixture) => {
+    const { prisma } = fixture
+    const installed = await fixture.install('automatic')
+    const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.czech)
+    // Ten more wakes that each cost a run, as the partial index counts them.
+    await prisma.agentTriggerDelivery.createMany({ data: Array.from({ length: 10 }, () => ({
+      triggerId: installed.triggerId, dedupeKey: `ie:clients.customer_message:earlier:${randomUUID()}`,
+      status: 'delivered' as const, source: 'internal_event', subjectKey: conversationId,
+      payload: { event: 'clients.customer_message', subjectKey: conversationId, outcome: 'started',
+        summary: { conversationId, endpointId: fixture.facebookEndpointId, messageId: randomUUID() }, threadId: randomUUID() },
+    })) })
+    await finishRuns(fixture)
+    assert.equal((await fixture.wake(conversationId)).kind, 'started', 'the twelfth wake runs')
+    await finishRuns(fixture)
+    const thirteenth = await fixture.wake(conversationId)
+    assert.deepEqual([thirteenth.kind, thirteenth.kind === 'skipped' ? thirteenth.reason : null], ['skipped', 'wake_limit'])
+    assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId } }), 2, 'the thirteenth started no run')
+  })
+})
+
 databaseTest('the message and its wake commit together: a wake that throws rolls the message back', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
+    const installed = await fixture.install('automatic')
     const customerId = graphId()
     await assert.rejects(importCommsMetaEvents(prisma, {
       endpointId: fixture.facebookEndpointId,
@@ -200,12 +286,13 @@ databaseTest('the message and its wake commit together: a wake that throws rolls
       }],
       mode: 'live',
       onEligibleInbound: async (tx, arrival) => {
-        assert.equal((await queueClientsReplyRun(tx, arrival)).kind, 'started')
+        assert.equal(wakeOutcomeOf(await fireClientsCustomerMessage(tx, arrival)).kind, 'started')
         throw new Error('the worker died mid-wake')
       },
     }), /the worker died mid-wake/)
     assert.equal(await prisma.commsStream.count({ where: { externalStreamId: customerId } }), 0, 'no message')
     assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId } }), 0, 'no run')
+    assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: installed.triggerId } }), 0, 'no delivery')
     assert.equal(await prisma.thread.count({ where: { channel: { organizationId: fixture.organizationId,
       systemChannelType: 'client_channel' }, agentId: fixture.agentId } }), 0, 'no thread')
   })
@@ -214,7 +301,7 @@ databaseTest('the message and its wake commit together: a wake that throws rolls
 databaseTest('a second message while the run works pends one kickoff, and a third folds into it', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
+    await fixture.install('automatic')
     const { conversationId, customerId } = await fixture.customerWrites(CUSTOMER_TEXT.czech)
     const { agentThreadId } = await conversationOf(prisma, conversationId)
     await fixture.customerWrites(CUSTOMER_TEXT.misspelled, customerId)
@@ -223,18 +310,26 @@ databaseTest('a second message while the run works pends one kickoff, and a thir
     const pending = await prisma.runThreadPendingMessage.findMany({ where: { threadId: agentThreadId! } })
     assert.equal(pending.length, 1, 'one pending kickoff for the next run')
     assert.equal(AuthorizedActionContextSchema.parse(pending[0]!.actorContext).actionContext.purpose, CLIENTS_REPLY_PURPOSE)
-    assert.equal((await kickoffsIn(prisma, agentThreadId!)).length, 2, 'the third wake added nothing')
-    assert.deepEqual(await fixture.wake(conversationId), { kind: 'folded' })
+    const kickoffs = await kickoffsIn(prisma, agentThreadId!)
+    assert.equal(kickoffs.length, 2, 'the third wake added no message')
+    const folded = kickoffs[1]!.metadata as { internalEventKickoff: { events: unknown[] } }
+    assert.equal(folded.internalEventKickoff.events.length, 2, 'the waiting kickoff holds both')
+    assert.equal((await fixture.wake(conversationId)).kind, 'folded')
   })
 })
 
-databaseTest('Resume auto replies\' wake starts a run when a customer is owed an answer, and nothing otherwise', async () => {
+databaseTest('Resume auto replies\' wake starts a run when a customer is owed an answer, even after a skipped arrival', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
-    const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.slang)
-    await prisma.run.updateMany({ where: { agentId: fixture.agentId }, data: { status: 'completed' } })
-    assert.deepEqual(await wakeClientsConversation(prisma, { conversationId }), { kind: 'started' })
+    await fixture.install('automatic')
+    const { conversationId, customerId } = await fixture.customerWrites(CUSTOMER_TEXT.slang)
+    await finishRuns(fixture)
+    // A person held it when the next message arrived: that arrival was skipped.
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: { assignedUserId: fixture.memberId } })
+    await fixture.customerWrites(CUSTOMER_TEXT.misspelled, customerId)
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: { assignedUserId: null, revision: { increment: 1 } } })
+    const resumed = await wakeClientsConversation(prisma, { conversationId })
+    assert.equal(resumed ? wakeOutcomeOf(resumed).kind : null, 'started', 'not a duplicate of the skipped arrival')
     await prisma.commsMessage.updateMany({ where: { conversationId, kind: 'inbound' }, data: { repliedAt: new Date() } })
     assert.equal(await wakeClientsConversation(prisma, { conversationId }), null)
   })
@@ -243,14 +338,16 @@ databaseTest('Resume auto replies\' wake starts a run when a customer is owed an
 databaseTest('a run woken for a conversation that needs nothing any more ends before the model is asked', async () => {
   await withClients(async (fixture: ClientsFixture) => {
     const { prisma } = fixture
-    await fixture.grant('auto')
+    const installed = await fixture.install('automatic')
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.czech)
-    const context = { agent: { id: fixture.agentId }, commsConversationId: conversationId } as unknown as RunContext
-    const wake = { actorContext: { actionContext: { purpose: CLIENTS_REPLY_PURPOSE } } } as never
-    const admission = () => revalidateClientsReplyRunAdmission(prisma, context, wake)
+    const run = await prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })
+    const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', idempotencyKey: `run:${run.id}` } })
+    const actorContext = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
+    const context = { agent: { id: fixture.agentId }, run: { threadId: run.threadId } }
+    const admission = () => revalidateInternalEventRunAdmission(prisma, context, {
+      actorContext, messageId: run.triggerMessageId!,
+    })
     assert.equal(await admission(), 'admitted')
-    assert.equal(await revalidateClientsReplyRunAdmission(prisma, context,
-      { actorContext: { actionContext: { purpose: 'agent.reminder' } } } as never), 'admitted', 'not a wake: not mine')
 
     await prisma.commsConversation.update({ where: { id: conversationId }, data: { assignedUserId: fixture.memberId } })
     assert.equal(await admission(), 'cancelled', 'a person took it')
@@ -259,10 +356,12 @@ databaseTest('a run woken for a conversation that needs nothing any more ends be
     })
     assert.equal(await admission(), 'cancelled', 'paused')
     await prisma.commsConversation.update({ where: { id: conversationId }, data: { automationPausedAt: null } })
-    await fixture.grant('on_request')
-    assert.equal(await admission(), 'cancelled', 'no longer the channel\'s responder')
-    await fixture.grant('auto')
+    await fixture.stop()
+    assert.equal(await admission(), 'cancelled', 'no longer the channel\'s responding agent')
+    await fixture.install('automatic')
     await prisma.commsMessage.updateMany({ where: { conversationId, kind: 'inbound' }, data: { repliedAt: new Date() } })
     assert.equal(await admission(), 'cancelled', 'every message is answered')
+    const [delivery] = await deliveriesOf(prisma, installed.triggerId)
+    assert.equal(delivery!.errorMessage, 'no_longer_owed', 'the delivery says why the run did nothing')
   })
 })

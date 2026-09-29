@@ -13,7 +13,6 @@ import { judgeSendBoundary } from './send-boundary-judge.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
-import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -213,25 +212,18 @@ export const authorizeToolExecution = async (
     }
   }
 
-  // Three confinements refuse by name, whatever view offered the tool: a
-  // standing ticket run's, a customer's wake's (`clients-reply-setup.ts`), and
-  // an untrusted internal event's wake's (`internal-event-run-setup.ts`).
+  // Two confinements refuse by name, whatever view offered the tool: a
+  // standing ticket run's, and an untrusted internal event's wake's — a
+  // customer's among them (`internal-event-run-setup.ts`).
   const standingRefusal = ticketWorkStandingRefusal({
     args, context, executorToolNames: auth.executorToolNames, toolName,
   })
-  const clientsRefusal = standingRefusal ? null : clientsReplyRunRefusal(toolName, baseActorContext)
-  const eventRefusal = (standingRefusal ?? clientsRefusal) === null
-    ? internalEventRunRefusal(toolName, baseActorContext)
-    : null
-  const confinedRefusal = standingRefusal ?? clientsRefusal ?? eventRefusal
+  const eventRefusal = standingRefusal === null ? internalEventRunRefusal(toolName, baseActorContext) : null
+  const confinedRefusal = standingRefusal ?? eventRefusal
   if (confinedRefusal) {
-    const reason = standingRefusal
-      ? 'ticket_work_standing' as const
-      : clientsRefusal ? 'clients_reply_confined' as const : 'internal_event_confined' as const
+    const reason = standingRefusal ? 'ticket_work_standing' as const : 'internal_event_confined' as const
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
-      source: standingRefusal
-        ? 'ticket_work_standing_gate'
-        : clientsRefusal ? 'clients_reply_gate' : 'internal_event_gate',
+      source: standingRefusal ? 'ticket_work_standing_gate' : 'internal_event_gate',
     }, reason)
     return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
   }

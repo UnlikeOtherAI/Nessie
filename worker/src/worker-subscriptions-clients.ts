@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { wakeClientsConversation } from './control/clients-reply-run.js'
+import { wakeClientsConversation } from './control/clients-customer-message-fire.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'

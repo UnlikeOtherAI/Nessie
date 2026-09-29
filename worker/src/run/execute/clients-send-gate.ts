@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
+import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE, type ClientsResponseMode } from '@nessie/schemas'
+import { commsAgentRoleAuthorized, listAgentClientChannels, type ClientsReach } from '@nessie/team-admin'
 
+import { clientsReach } from '../clients-reach.js'
 import { decodeClientsReplyToken } from '../pa-tools/clients-reply-token.js'
 import { liveApproverOrNull } from './approver.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
@@ -10,14 +11,15 @@ import type { RunContext } from './types.js'
 
 /**
  * Whether a proposed `clients_reply` needs a person before it reaches a
- * customer (docs/plans/2026-09-28-comms/meta-channel-agents.md §5). The
+ * customer (docs/plans/2026-09-28-comms/event-triggers.md §7). The
  * requirement is structural, stated here rather than in `PolicyRule` rows,
  * because the policy evaluator defaults to allow and seeds no rule for it.
  *
  * Approval is not required only when all four hold, checked in this order:
  *
- *  1. the agent's role on the channel is `auto`, and whoever set it still
- *     manages the channel and is an active member;
+ *  1. the agent's live trigger on the channel is in `automatic` mode, and
+ *     whoever installed it still manages the channel (or is an organisation
+ *     owner or admin) and is an active member;
  *  2. the run is a customer's wake (`clients.reply`) of the very conversation
  *     the reply token names;
  *  3. the run consumed nothing beyond what its activity room implies — the
@@ -41,7 +43,7 @@ export type ClientsSendGateDecision = {
 const HOUR_MS = 60 * 60 * 1000
 const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
 
-/** Why the person is being asked, in their words. Never the customer's name or the draft. */
+/** Why the person is being asked, in their words. */
 export const clientsGateReason = (decision: ClientsSendGateDecision): string => {
   switch (decision.reason) {
     case 'role_needs_approval':
@@ -64,36 +66,56 @@ export const clientsGateReason = (decision: ClientsSendGateDecision): string => 
 export type ClientsSendTarget = {
   conversationId: string
   assignedUserId: string | null
+  /** The customer's name at the provider: customer-controlled text. */
+  customerLabel: string
   endpoint: {
     id: string; organizationId: string; teamId: string; label: string; provider: string
     monitorUserId: string | null; roomChannelId: string | null
   }
-  access: { mode: string; grantedByUserId: string }
+  /** The agent's live trigger on the channel; null when it answers a person there. */
+  access: { mode: ClientsResponseMode; installedByUserId: string } | null
 }
 
-/** The conversation the token names, on a channel this agent was added to; null otherwise. */
+/**
+ * The conversation the token names, when every stream of it is on a channel
+ * the run reaches — its wake's, or its person's — with the agent's own
+ * trigger there if it has one; null otherwise, and the tool refuses it.
+ */
 const loadTarget = async (
   prisma: PrismaClient,
   context: RunContext,
   conversationId: string,
+  reach: ClientsReach | null,
 ): Promise<ClientsSendTarget | null> => {
+  const channels = await listAgentClientChannels(prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id, reach,
+  })
+  const byEndpoint = new Map(channels.map((channel) => [channel.endpointId, channel]))
   const conversation = await prisma.commsConversation.findFirst({
     where: { id: conversationId, organizationId: context.channel.organizationId },
     select: {
       id: true, assignedUserId: true,
-      streams: { orderBy: { streamId: 'asc' }, take: 1, select: { stream: { select: { endpoint: { select: {
-        id: true, organizationId: true, teamId: true, label: true, provider: true,
-        monitorUserId: true, roomChannelId: true,
-      } } } } } },
+      streams: {
+        orderBy: { streamId: 'asc' },
+        select: { stream: { select: { endpointId: true, customerDisplayName: true } } },
+      },
     },
   })
-  const endpoint = conversation?.streams[0]?.stream.endpoint
-  if (!conversation || !endpoint) return null
-  const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
-  return role
-    ? { conversationId: conversation.id, assignedUserId: conversation.assignedUserId, endpoint,
-      access: { mode: role.mode, grantedByUserId: role.grantorUserId } }
-    : null
+  const first = conversation?.streams[0]?.stream
+  const channel = first ? byEndpoint.get(first.endpointId) : undefined
+  if (!conversation || !first || !channel
+    || conversation.streams.some(({ stream }) => !byEndpoint.has(stream.endpointId))) return null
+  return {
+    conversationId: conversation.id,
+    assignedUserId: conversation.assignedUserId,
+    customerLabel: first.customerDisplayName ?? `${PROVIDER_NAMES[channel.provider] ?? channel.provider} customer`,
+    endpoint: {
+      id: channel.endpointId, organizationId: channel.organizationId, teamId: channel.teamId,
+      label: channel.label, provider: channel.provider,
+      monitorUserId: channel.monitorUserId, roomChannelId: channel.roomChannelId,
+    },
+    access: channel.role ? { mode: channel.role.mode, installedByUserId: channel.role.installedByUserId } : null,
+  }
 }
 
 /** What the activity room already implies: its organisation, project, team, channel and agents. */
@@ -124,15 +146,23 @@ const agentRepliesSince = (prisma: PrismaClient, conversationId: string, since: 
     where: { conversationId, kind: 'outbound', authorAgentId: { not: null }, createdAt: { gt: since } },
   })
 
+/** The run a reply is proposed in: its purpose, and the person behind it, if any. */
+type GateRun = { purpose: string | null | undefined; requesterUserId: string | null }
+
 const assess = async (
   prisma: PrismaClient,
   context: RunContext,
-  input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
+  input: { args: Record<string, unknown>; run: GateRun; now?: Date },
 ): Promise<{ decision: ClientsSendGateDecision; target: ClientsSendTarget | null }> => {
   const token = decodeClientsReplyToken(input.args.replyToken)
-  // A token this worker did not write, or a conversation off the agent's
+  const reach = await clientsReach(prisma, {
+    purpose: input.run.purpose,
+    effectiveUserId: input.run.requesterUserId,
+    commsConversationId: context.commsConversationId ?? null,
+  })
+  // A token this worker did not write, or a conversation off the run's
   // channels: the tool refuses it, so there is nothing to approve.
-  const target = token ? await loadTarget(prisma, context, token.c) : null
+  const target = token ? await loadTarget(prisma, context, token.c, reach) : null
   if (!token || !target) return { decision: { externalSources: [], reason: null, required: false }, target }
   const externalSources = subtractImpliedScopes(
     context.consumedSources.list(),
@@ -140,13 +170,13 @@ const assess = async (
   )
   const ask = (reason: NonNullable<ClientsSendGateDecision['reason']>, extra: Partial<ClientsSendGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
-  const authorized = target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
+  const authorized = target.access?.mode === 'automatic' && await commsAgentRoleAuthorized(prisma, {
     endpointId: target.endpoint.id,
-    grantedByUserId: target.access.grantedByUserId,
+    grantedByUserId: target.access.installedByUserId,
     organizationId: target.endpoint.organizationId,
   })
   if (!authorized) return ask('role_needs_approval')
-  if (input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
+  if (input.run.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')
@@ -167,8 +197,17 @@ const assess = async (
 export const evaluateClientsSendGate = async (
   prisma: PrismaClient,
   context: RunContext,
-  input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
-): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input)).decision
+  input: {
+    args: Record<string, unknown>
+    purpose: string | null | undefined
+    requesterUserId?: string | null
+    now?: Date
+  },
+): Promise<ClientsSendGateDecision> => (await assess(prisma, context, {
+  args: input.args,
+  run: { purpose: input.purpose, requesterUserId: input.requesterUserId ?? null },
+  ...(input.now ? { now: input.now } : {}),
+})).decision
 
 /**
  * Who is asked, the first of these who is live: the conversation's assignee;
@@ -217,23 +256,28 @@ export const clientsReplyApprover = async (
 export const buildClientsReplyApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
-  run: { purpose: string | null | undefined; requesterUserId: string | null },
+  run: GateRun,
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== CLIENTS_REPLY_TOOL_ID) return null
-    const { decision, target } = await assess(prisma, context, { args: input.args, purpose: run.purpose })
+    const { decision, target } = await assess(prisma, context, { args: input.args, run })
     if (!decision.required || !target) return { escalate: false }
+    // The card lands in this run's room. In the channel's own activity room —
+    // whose audience is exactly the people who may read the conversation — it
+    // carries the customer's name and the draft; anywhere else neither, and
+    // the conversation is read where it lives.
+    const inActivityRoom = target.endpoint.roomChannelId !== null
+      && context.channel.id === target.endpoint.roomChannelId
+    const draft = typeof input.args.text === 'string' ? input.args.text : null
     return {
       escalate: true,
       reason: clientsGateReason(decision),
-      // The conversation and the scopes that forced the ask — never the
-      // customer's name or the draft, which is read at read time by a viewer
-      // who may read the conversation.
       contextExtra: {
         commsConversationId: target.conversationId,
         commsEndpointId: target.endpoint.id,
         clientsChannel: `${target.endpoint.label} on ${PROVIDER_NAMES[target.endpoint.provider] ?? target.endpoint.provider}`,
         externalDisclosureSources: decision.externalSources.map((scope) => `${scope.scopeType}:${scope.scopeId}`),
+        ...(inActivityRoom ? { clientsCustomer: target.customerLabel, ...(draft ? { clientsDraft: draft } : {}) } : {}),
       },
       requiredApproverUserId: await clientsReplyApprover(prisma, { target, requesterUserId: run.requesterUserId }),
     }

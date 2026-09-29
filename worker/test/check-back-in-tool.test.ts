@@ -42,7 +42,7 @@ test('a shared agent may call it with no policy, and a ticket.work run is neithe
     authorizeToolCall('check_back_in', enabled, [...BUILTIN_TOOL_DEFINITIONS], null, null, 'shared'),
     { allowed: true },
   )
-  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true })
+  const withheld = resolveWithheldRunToolIds({ clientsReach: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true })
   assert.equal(withheld.has('check_back_in'), false)
   const ticketWork = { actionContext: { purpose: TICKET_WORK_PURPOSE, requestId: randomUUID() } }
   assert.equal(ticketWorkToolRefusal('check_back_in', ticketWork), null)

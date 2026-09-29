@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import {
+  CLIENTS_CUSTOMER_MESSAGE_EVENT,
   internalEventFixtureHooks,
   type InternalEventDefinition,
   type InternalEventKickoffEvent,
@@ -7,6 +8,7 @@ import {
   type InternalEventScopeKind,
 } from '@nessie/schemas'
 
+import { clientsCustomerMessageFireHooks } from './clients-customer-message-event.js'
 import { renderInternalEventKickoff } from './internal-event-kickoff.js'
 import { ensureSubjectThread } from './internal-event-subject-thread.js'
 import { assertTargetChannel } from './ticket-work.js'
@@ -177,11 +179,12 @@ export const DEFAULT_FIRE_HOOKS: Required<Omit<InternalEventFireHooks, 'onResult
 }
 
 /**
- * The events whose fire differs from the default, by name. Empty until an
- * event needs it: the Clients binding adds its recheck, thread, kickoff and
- * purpose here, and an event that keeps the default adds nothing.
+ * The events whose fire differs from the default, by name; an event that
+ * keeps the default adds nothing.
  */
-export const INTERNAL_EVENT_FIRE_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventFireHooks>>> = {}
+export const INTERNAL_EVENT_FIRE_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventFireHooks>>> = {
+  [CLIENTS_CUSTOMER_MESSAGE_EVENT.name]: clientsCustomerMessageFireHooks,
+}
 
 /**
  * The event's fire hooks, each falling back to its default. A fixture a test

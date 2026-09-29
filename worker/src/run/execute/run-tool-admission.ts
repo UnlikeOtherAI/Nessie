@@ -1,12 +1,13 @@
-import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_TOOL_IDS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { TICKET_WORK_PURPOSE, type InternalEventDefinition } from '@nessie/schemas'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
-import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
 const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
+/** The four Clients tools, withheld from a run that reaches no Clients channel. */
+const CLIENTS_TOOL_ID_SET: ReadonlySet<string> = new Set(CLIENTS_TOOL_IDS)
 /**
  * The project tools a shared agent may be lent in its project channel. Editing
  * or deleting a comment and removing a file stay off it: a shared agent may
@@ -97,11 +98,11 @@ export const holdsProjectWriteTools = (
  * handoff guard refuses the call, so result delivery cannot hide inside a
  * sub-agent), the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant), the Clients tools from
- * an agent with no channel, everything but the Clients tools and knowledge
- * reads from a customer's wake, and what an internal event's wake may not
- * hold — `event_result_submit` from every run but a wake of an event that
- * takes a result, and everything its entry's categories do not name from an
- * untrusted event's wake (`internal-event-run-setup.ts`).
+ * a run that reaches no Clients channel (`hasClientsReach`), and what an
+ * internal event's wake may not hold — `event_result_submit` from every run
+ * but a wake of an event that takes a result, and everything its entry's
+ * categories do not name, or names as excluded, from an untrusted event's
+ * wake (`internal-event-run-setup.ts`) — a customer's wake among them.
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.
@@ -116,13 +117,12 @@ export const resolveWithheldRunToolIds = (input: {
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
   ticketWorkStanding?: boolean
   /**
-   * Whether the agent holds an access row on a connected Clients channel.
+   * Whether the run reaches a connected Clients channel — its own in a
+   * customer's wake, or one its person holds a grant on (`hasClientsReach`).
    * Required, so no caller can forget it: without one the four Clients tools
    * are withheld and never enter the catalog.
    */
-  clientsChannels: boolean
-  /** A customer's wake (`clients.reply`): only what `clients-reply-setup.ts` allows. */
-  clientsReply?: boolean
+  clientsReach: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
 }): ReadonlySet<string> => new Set([
@@ -132,8 +132,7 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
-  ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
-  ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
+  ...(input.clientsReach ? [] : CLIENTS_TOOL_ID_SET),
   ...withheldForInternalEvent(input.internalEvent ?? null),
 ])
 

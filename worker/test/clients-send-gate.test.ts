@@ -15,9 +15,10 @@ import type { RunContext } from '../src/run/execute/types.js'
 import { encodeClientsReplyToken } from '../src/run/pa-tools/clients-reply-token.js'
 
 /*
- * The send gate (docs/plans/2026-09-28-comms/meta-channel-agents.md §5): a
- * reply goes out without a person only when all four conditions hold. Each
- * test below breaks exactly one; the first proves the all-clear.
+ * The send gate (docs/plans/2026-09-28-comms/event-triggers.md §7): a reply
+ * goes out without a person only when all four conditions hold, the mode read
+ * from the channel's live `clients.customer_message` trigger. Each test below
+ * breaks exactly one; the first proves the all-clear.
  */
 
 const ORG = '00000000-0000-4000-8000-000000000001'
@@ -30,15 +31,20 @@ const CONVERSATION = '00000000-0000-4000-8000-000000000007'
 const OTHER_CONVERSATION = '00000000-0000-4000-8000-000000000008'
 const STREAM = '00000000-0000-4000-8000-000000000009'
 const MESSAGE = '00000000-0000-4000-8000-00000000000a'
-const GRANTOR = '00000000-0000-4000-8000-00000000000b'
+const INSTALLER = '00000000-0000-4000-8000-00000000000b'
 const ASSIGNEE = '00000000-0000-4000-8000-00000000000c'
 const REQUESTER = '00000000-0000-4000-8000-00000000000d'
 const MONITOR = '00000000-0000-4000-8000-00000000000e'
 const MANAGER = '00000000-0000-4000-8000-00000000000f'
+const TRIGGER = '00000000-0000-4000-8000-000000000010'
+const DM = '00000000-0000-4000-8000-000000000011'
 
 type Fake = {
-  mode?: 'on_request' | 'draft' | 'auto'
+  /** The agent's live trigger's mode on the channel; null for none (it answers a person there). */
+  mode?: 'suggest' | 'automatic' | null
   grants?: Record<string, 'manager' | 'responder'>
+  /** Organisation roles; anyone not named is a member. */
+  roles?: Record<string, 'owner' | 'admin' | 'member'>
   live?: readonly string[]
   lastHour?: number
   lastDay?: number
@@ -51,21 +57,35 @@ type Fake = {
  * forgets is undefined at call time rather than a type error.
  */
 const makePrisma = (fake: Fake = {}): PrismaClient => {
-  const grants = fake.grants ?? { [GRANTOR]: 'manager' }
-  const live = new Set(fake.live ?? [GRANTOR, ASSIGNEE, REQUESTER, MONITOR, MANAGER])
+  const grants = fake.grants ?? { [INSTALLER]: 'manager' }
+  const live = new Set(fake.live ?? [INSTALLER, ASSIGNEE, REQUESTER, MONITOR, MANAGER])
+  const mode = fake.mode === undefined ? 'automatic' : fake.mode
+  const endpoint = {
+    id: ENDPOINT, organizationId: ORG, teamId: TEAM, label: 'Harbour Books', provider: 'facebook', status: 'active',
+    monitorUserId: fake.monitorUserId === undefined ? MONITOR : fake.monitorUserId, roomChannelId: ROOM,
+  }
+  type EndpointWhere = { id?: string; grants?: { some: { userId: string } } }
   return {
+    commsConversationStream: {
+      findFirst: async () => ({ stream: { endpointId: ENDPOINT } }),
+    },
+    commsEndpoint: {
+      // A wake reaches its own channel; a person the channels they hold a grant on.
+      findMany: async ({ where }: { where: EndpointWhere }) =>
+        where.id === ENDPOINT || (where.grants && grants[where.grants.some.userId]) ? [endpoint] : [],
+    },
+    agentTrigger: {
+      findMany: async () => mode
+        ? [{ id: TRIGGER, agentId: AGENT, scopeRef: ENDPOINT, config: { event: 'clients.customer_message',
+            endpointId: ENDPOINT, mode, installedByUserId: INSTALLER } }]
+        : [],
+    },
     commsConversation: {
       findFirst: async () => ({
         id: CONVERSATION,
         assignedUserId: fake.assignedUserId ?? null,
-        streams: [{ stream: { endpoint: {
-          id: ENDPOINT, organizationId: ORG, teamId: TEAM, label: 'Harbour Books', provider: 'facebook',
-          monitorUserId: fake.monitorUserId === undefined ? MONITOR : fake.monitorUserId, roomChannelId: ROOM,
-        } } }],
+        streams: [{ stream: { endpointId: ENDPOINT, customerDisplayName: 'Jana Nováková' } }],
       }),
-    },
-    commsEndpointAgentAccess: {
-      findUnique: async () => ({ mode: fake.mode ?? 'auto', grantedByUserId: GRANTOR }),
     },
     channel: {
       findUnique: async () => ({ id: ROOM, projectId: PROJECT, teamId: TEAM, agentBindings: [{ agentId: AGENT }] }),
@@ -80,6 +100,8 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
     },
     organizationMember: {
       count: async ({ where }: { where: { userId: string } }) => (live.has(where.userId) ? 1 : 0),
+      findFirst: async ({ where }: { where: { userId: string } }) =>
+        live.has(where.userId) ? { role: fake.roles?.[where.userId] ?? 'member' } : null,
     },
     commsMessage: {
       count: async ({ where }: { where: { createdAt: { gt: Date } } }) =>
@@ -111,10 +133,11 @@ const args = (conversationId = CONVERSATION) => ({
 })
 
 const evaluate = (prisma: PrismaClient, context = makeContext(), input: {
-  purpose?: string; conversationId?: string } = {}) =>
+  purpose?: string; conversationId?: string; requesterUserId?: string | null } = {}) =>
   evaluateClientsSendGate(prisma, context, {
     args: args(input.conversationId),
     purpose: 'purpose' in input ? input.purpose : CLIENTS_REPLY_PURPOSE,
+    requesterUserId: input.requesterUserId ?? null,
   })
 
 test('all four conditions hold: the reply goes out without a person', async () => {
@@ -128,22 +151,27 @@ test('all four conditions hold: the reply goes out without a person', async () =
   assert.equal(await hook({ toolName: 'mailbox_send', args: {} }), null, 'every other tool is not its to decide')
 })
 
-test('a role that is not auto forces approval', async () => {
-  for (const mode of ['draft', 'on_request'] as const) {
-    const decision = await evaluate(makePrisma({ mode }))
-    assert.deepEqual([decision.required, decision.reason], [true, 'role_needs_approval'], mode)
-  }
+test('a trigger that only suggests, or none at all, forces approval', async () => {
+  const suggest = await evaluate(makePrisma({ mode: 'suggest' }))
+  assert.deepEqual([suggest.required, suggest.reason], [true, 'role_needs_approval'])
+  // Juno helps a person on a channel it does not answer: no trigger of its own there.
+  const helping = await evaluate(makePrisma({ mode: null, grants: { [REQUESTER]: 'responder' } }), makeContext(),
+    { purpose: undefined, requesterUserId: REQUESTER })
+  assert.deepEqual([helping.required, helping.reason], [true, 'role_needs_approval'])
 })
 
-test('an auto role whose grantor no longer manages the channel forces approval', async () => {
-  const demoted = await evaluate(makePrisma({ grants: { [GRANTOR]: 'responder' } }))
+test('an automatic trigger whose installer no longer stands forces approval; an owner or admin stands', async () => {
+  const demoted = await evaluate(makePrisma({ grants: { [INSTALLER]: 'responder' } }))
   assert.deepEqual([demoted.required, demoted.reason], [true, 'role_needs_approval'])
   const departed = await evaluate(makePrisma({ live: [ASSIGNEE, MONITOR] }))
   assert.deepEqual([departed.required, departed.reason], [true, 'role_needs_approval'])
+  const admin = await evaluate(makePrisma({ grants: {}, roles: { [INSTALLER]: 'admin' } }))
+  assert.deepEqual([admin.required, admin.reason], [false, null], 'an organisation admin may choose the agent')
 })
 
 test('a run that is not this conversation\'s wake forces approval', async () => {
-  const personAsked = await evaluate(makePrisma(), makeContext(), { purpose: undefined })
+  const personAsked = await evaluate(makePrisma({ grants: { [INSTALLER]: 'manager', [REQUESTER]: 'responder' } }),
+    makeContext(), { purpose: undefined, requesterUserId: REQUESTER })
   assert.deepEqual([personAsked.required, personAsked.reason], [true, 'not_this_conversations_wake'])
   const otherConversation = await evaluate(makePrisma(), makeContext(), { conversationId: OTHER_CONVERSATION })
   assert.deepEqual([otherConversation.required, otherConversation.reason], [true, 'not_this_conversations_wake'])
@@ -170,28 +198,28 @@ test('a conversation at either reply limit forces approval, and says which', asy
 
 test('the approver is the first who is live: assignee, requester with a grant, monitor, then a manager', async () => {
   const approverOf = async (fake: Fake, requesterUserId: string | null) => {
-    const hook = buildClientsReplyApprovalHook(makePrisma({ mode: 'draft', ...fake }), makeContext(), {
+    const hook = buildClientsReplyApprovalHook(makePrisma({ mode: 'suggest', ...fake }), makeContext(), {
       purpose: CLIENTS_REPLY_PURPOSE, requesterUserId,
     })
     const result = await hook({ toolName: 'clients_reply', args: args() })
     assert.ok(result && result.escalate)
     return result.requiredApproverUserId
   }
-  const grants = { [GRANTOR]: 'manager', [REQUESTER]: 'responder', [MANAGER]: 'manager' } as const
+  const grants = { [INSTALLER]: 'manager', [REQUESTER]: 'responder', [MANAGER]: 'manager' } as const
   assert.equal(await approverOf({ grants, assignedUserId: ASSIGNEE }, REQUESTER), ASSIGNEE)
-  assert.equal(await approverOf({ grants, assignedUserId: ASSIGNEE, live: [GRANTOR, REQUESTER, MONITOR, MANAGER] },
+  assert.equal(await approverOf({ grants, assignedUserId: ASSIGNEE, live: [INSTALLER, REQUESTER, MONITOR, MANAGER] },
     REQUESTER), REQUESTER)
-  assert.equal(await approverOf({ grants: { [GRANTOR]: 'manager' }, assignedUserId: null }, REQUESTER), MONITOR,
+  assert.equal(await approverOf({ grants: { [INSTALLER]: 'manager' }, assignedUserId: null }, REQUESTER), MONITOR,
     'a requester without a grant on the channel is not asked')
   assert.equal(await approverOf({ grants: { [MANAGER]: 'manager' }, live: [MANAGER], assignedUserId: null }, null),
     MANAGER, 'no live monitor: a live manager')
   assert.equal(await approverOf({ grants: {}, live: [], assignedUserId: null }, null), null)
 })
 
-test('the card names the channel and the reason, never the customer or the draft', async () => {
+test('in the activity room the card names the customer and carries the draft; anywhere else neither', async () => {
   const context = makeContext()
   context.consumedSources.add({ scopeType: 'user', scopeId: REQUESTER })
-  const hook = buildClientsReplyApprovalHook(makePrisma({ mode: 'draft' }), context, {
+  const hook = buildClientsReplyApprovalHook(makePrisma({ mode: 'suggest' }), context, {
     purpose: CLIENTS_REPLY_PURPOSE, requesterUserId: null,
   })
   const result = await hook({ toolName: 'clients_reply', args: args() })
@@ -202,17 +230,33 @@ test('the card names the channel and the reason, never the customer or the draft
     commsEndpointId: ENDPOINT,
     clientsChannel: 'Harbour Books on Facebook',
     externalDisclosureSources: [`user:${REQUESTER}`],
+    clientsCustomer: 'Jana Nováková',
+    clientsDraft: TEXT,
   })
   const card = clientsReplyCardContext({
     actorContext: {} as never, args: args(), context, interactive: false, messageId: 'message-1',
     toolCallId: 'call-1', toolName: 'clients_reply', boundaryReason: result.reason,
     ...(result.contextExtra ? { contextExtra: result.contextExtra } : {}),
   })
-  assert.equal(card.headline, 'Send a reply to a customer on Harbour Books on Facebook')
-  assert.equal(card.commsConversationId, CONVERSATION)
-  const serialized = JSON.stringify({ card, contextExtra: result.contextExtra })
-  for (const secret of [TEXT, 'Babičku', 'Jana Nováková', args().replyToken]) {
-    assert.ok(!serialized.includes(secret), `the card carries no ${secret.slice(0, 12)}`)
+  assert.equal(card.headline, 'Reply to “Jana Nováková” on Harbour Books on Facebook')
+  assert.deepEqual([card.commsConversationId, card.clientsCustomer, card.clientsDraft], [CONVERSATION, 'Jana Nováková', TEXT])
+  assert.ok(!JSON.stringify(card).includes(args().replyToken), 'never the token')
+
+  // A person asked the agent in their own conversation: the card lands there,
+  // whose audience is not the channel's, so it carries neither.
+  const elsewhere = makeContext({ channel: { id: DM, organizationId: ORG, projectId: PROJECT, teamId: TEAM } } as never)
+  const asked = await buildClientsReplyApprovalHook(makePrisma({ grants: { [INSTALLER]: 'manager', [REQUESTER]: 'responder' } }),
+    elsewhere, { purpose: undefined, requesterUserId: REQUESTER })({ toolName: 'clients_reply', args: args() })
+  assert.ok(asked && asked.escalate)
+  const serialized = JSON.stringify({
+    extra: asked.contextExtra,
+    card: clientsReplyCardContext({
+      actorContext: {} as never, args: args(), context: elsewhere, interactive: false, messageId: 'message-2',
+      toolCallId: 'call-2', toolName: 'clients_reply', ...(asked.contextExtra ? { contextExtra: asked.contextExtra } : {}),
+    }),
+  })
+  for (const secret of [TEXT, 'Babičku', 'Jana Nováková']) {
+    assert.ok(!serialized.includes(secret), `outside the room the card carries no ${secret.slice(0, 12)}`)
   }
 })
 
