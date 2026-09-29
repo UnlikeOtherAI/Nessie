@@ -23,6 +23,12 @@ agent a manager added answers them too.
   Login — an Instagram account with no Page — is not built.
 - **Attachments are labels**, never bytes: "Photo", "Voice message". Nessie
   sends text only.
+- **No contact identity yet.** Meta intake does not create a
+  `CommsContactIdentity`, so a Meta stream's `identityId` is null and its
+  conversation has no contact. The Inbox names the customer by
+  `CommsStream.customerDisplayName`, never the Page-scoped id; the identity
+  key shapes are reserved in
+  [the contact identity model](../plans/2026-09-28-comms/contact-identities/identity-model.md) §1.
 
 ## Credentials
 
