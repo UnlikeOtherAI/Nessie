@@ -382,7 +382,6 @@
     "savedReplies": "Uložené odpovědi",
     "noteHint": "Uvidí to jen váš tým",
     "send": "Odeslat",
-    "replyingAs": "Odpovídáte jako {{channel}} ({{provider}}) · komu: {{customer}}",
     "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "counter": "{{used}} / {{max}}"
