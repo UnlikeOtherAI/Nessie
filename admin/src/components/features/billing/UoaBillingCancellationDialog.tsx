@@ -92,11 +92,11 @@ export const UoaBillingCancellationDialog = ({
 
   return (
     <OverlayPortal>
-      // Not the shared `Dialog`: a `max-w-2xl` `admin-card` on `--main` with its
-      // own `data-testid` panel hook — a different panel family from the shell's
-      // `.create-channel-panel`. `useOverlay` still gives it the Back
-      // registration, focus trap, drag-safe scrim and layer every other overlay
-      // gets (docs/navigation/overview.md §7).
+      {/* Not the shared `Dialog`: a `max-w-2xl` `admin-card` on `--main` with its
+         own `data-testid` panel hook — a different panel family from the shell's
+         `.create-channel-panel`. `useOverlay` still gives it the Back
+         registration, focus trap, drag-safe scrim and layer every other overlay
+         gets (docs/navigation/overview.md §7). */}
       <div
         {...overlay.scrimProps}
         className={[
