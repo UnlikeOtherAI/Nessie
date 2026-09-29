@@ -64,9 +64,14 @@ do not silently call this a full deliverable while required documents are absent
 
 A board's ticket types are part of the board, like its columns and labels: the
 recipient projection carries each ticket's `type`, and types need no per-type
-allowlist in `BoardSharePublication`. What else that projection carries once
-epics land is in
-[epics and ticket types §6.7](../2026-09-29-epics-and-ticket-types/agents-and-integrations.md).
+allowlist in `BoardSharePublication`. Epics are too: an epic and its tickets
+always share a board (H4), so a shared board's tree is whole and never points
+outside the share. The wiring PR's recipient projection carries `type`,
+`parentTaskId`, `epics` and `progress`; `epics` are computed over the shared
+board's own pool, and when the recipient cannot read part of it, `progress`
+counts only what the recipient can read — the rule every read already keeps
+([epics and ticket types §6.7](../2026-09-29-epics-and-ticket-types/agents-and-integrations.md),
+[ticket types and epics](../../standards/ticket-types-and-epics.md) → "Reads").
 
 **Exit:** real source and recipient browser contexts use all doorways, see only
 shared resources, and lose reads on revoke/removal; direct hostile HTTP/MCP calls

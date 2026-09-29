@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import type { EpicSummary } from '@nessie/schemas'
+
+import {
+  buildBoardListTree,
+  epicIdsWithTickets,
+  type BoardListNode,
+  type BoardListTicket,
+} from '../src/components/features/projects/kanban/board-list-tree.js'
+
+/**
+ * The List view's tree (docs/standards/ticket-types-and-epics.md → "The List
+ * view"): the board's own order, each epic's tickets under it, context rows
+ * for an epic the rows do not hold, archived rows last, and collapse. The
+ * drawing — chevrons, indent, the phone layout — is `e2e/board-list`'s.
+ */
+
+const TODO = 'c0000000-0000-4000-8000-000000000001'
+const DOING = 'c0000000-0000-4000-8000-000000000002'
+const DONE = 'c0000000-0000-4000-8000-000000000003'
+const columns = [
+  { id: DOING, position: 1 },
+  { id: TODO, position: 0 },
+  { id: DONE, position: 2 },
+]
+
+type Ticket = BoardListTicket & { title: string }
+
+const EPIC = { role: 'epic' }
+const BUG = { role: 'standard' }
+
+const ticket = (id: string, over: Partial<Ticket> = {}): Ticket => ({
+  id,
+  title: id,
+  columnId: TODO,
+  parentTaskId: null,
+  archivedAt: null,
+  type: null,
+  ...over,
+})
+
+const summary = (id: string, over: Partial<EpicSummary> = {}): EpicSummary => ({
+  id: id as EpicSummary['id'],
+  title: `epic ${id}`,
+  type: {
+    id: 'e0000000-0000-4000-8000-000000000001',
+    name: 'Epic',
+    systemNameKey: 'epic',
+    role: 'epic',
+    color: '#8b5cf6',
+    icon: 'epic',
+  },
+  status: 'in_progress',
+  archivedAt: null,
+  columnId: DOING,
+  progress: { total: 2, done: 1 },
+  ...over,
+})
+
+/** The tree as `id(children…)` strings, context rows marked `~`, archived `!`. */
+const shape = (nodes: BoardListNode<Ticket>[]): string[] => nodes.map((entry) => {
+  const mark = `${entry.row.kind === 'context' ? '~' : ''}${entry.archived ? '!' : ''}${entry.id}`
+  return entry.children.length ? `${mark}(${shape(entry.children).join(' ')})` : mark
+})
+
+const build = (tasks: Ticket[], epics: EpicSummary[] = [], options: {
+  showArchived?: boolean
+  collapsed?: string[]
+} = {}) => buildBoardListTree({
+  tasks,
+  epics,
+  columns,
+  showArchived: options.showArchived ?? false,
+  collapsed: new Set(options.collapsed ?? []),
+})
+
+test('rows follow the columns\' positions, then the board read\'s order within a column', () => {
+  const tree = build([
+    ticket('d1', { columnId: DONE }),
+    ticket('p1', { columnId: DOING }),
+    ticket('t1'),
+    ticket('p2', { columnId: DOING }),
+    ticket('t2'),
+  ])
+  assert.deepEqual(shape(tree.nodes), ['t1', 't2', 'p1', 'p2', 'd1'])
+  assert.equal(tree.hasEpicWithTickets, false)
+})
+
+test('an epic\'s tickets are gathered under it in board order, whatever their columns', () => {
+  const tree = build([
+    ticket('child-done', { columnId: DONE, parentTaskId: 'epic' }),
+    ticket('loose', { columnId: DOING }),
+    ticket('epic', { columnId: DOING, type: EPIC }),
+    ticket('child-todo', { parentTaskId: 'epic', type: BUG }),
+    ticket('child-doing', { columnId: DOING, parentTaskId: 'epic' }),
+  ], [summary('epic')])
+  assert.deepEqual(shape(tree.nodes), ['loose', 'epic(child-todo child-doing child-done)'])
+  const epic = tree.nodes.find((entry) => entry.id === 'epic')
+  assert.equal(epic?.epic?.progress.total, 2, 'an epic row carries its summary')
+  assert.equal(epic?.expanded, true, 'every epic starts expanded')
+  assert.equal(tree.hasEpicWithTickets, true)
+  assert.deepEqual(epicIdsWithTickets(tree), ['epic'])
+})
+
+test('an epic the rows do not hold is drawn for its tickets, from the read\'s epics', () => {
+  // A scrum board's sprint holds the ticket but not its epic.
+  const tree = build([
+    ticket('sprint-ticket', { columnId: DOING, parentTaskId: 'out-of-sprint' }),
+    ticket('other', { columnId: DONE }),
+  ], [summary('out-of-sprint', { columnId: TODO })])
+  assert.deepEqual(shape(tree.nodes), ['~out-of-sprint(sprint-ticket)', 'other'])
+  const context = tree.nodes[0]
+  assert.equal(context?.row.kind, 'context')
+  assert.equal(context?.epic?.title, 'epic out-of-sprint')
+})
+
+test('a context epic sorts by its column, after the rows of that column', () => {
+  const tree = build([
+    ticket('todo-row'),
+    ticket('child', { columnId: DONE, parentTaskId: 'context' }),
+  ], [summary('context', { columnId: TODO })])
+  assert.deepEqual(shape(tree.nodes), ['todo-row', '~context(child)'])
+})
+
+test('a link the read did not resolve leaves the ticket at the top level', () => {
+  const tree = build([ticket('orphan', { parentTaskId: 'unknown-epic' })])
+  assert.deepEqual(shape(tree.nodes), ['orphan'])
+})
+
+test('a filter shows every match; an epic that does not match but holds matches is a context row', () => {
+  // The assignee filter kept one ticket of the epic and dropped the epic itself.
+  const all = [
+    ticket('epic', { columnId: DOING, type: EPIC }),
+    ticket('mine', { parentTaskId: 'epic' }),
+    ticket('theirs', { parentTaskId: 'epic' }),
+  ]
+  const matches = all.filter((task) => task.id === 'mine')
+  const tree = build(matches, [summary('epic')], { collapsed: [] })
+  assert.deepEqual(shape(tree.nodes), ['~epic(mine)'])
+  assert.equal(tree.nodes[0]?.expanded, true, 'expanded while filtering')
+})
+
+test('archived rows appear only with Show archived, last within their level', () => {
+  const tasks = [
+    ticket('gone', { archivedAt: '2026-09-28T10:00:00.000Z', columnId: null }),
+    ticket('epic', { columnId: DOING, type: EPIC }),
+    ticket('child-archived', { archivedAt: '2026-09-28T10:00:00.000Z', columnId: null, parentTaskId: 'epic' }),
+    ticket('child', { columnId: DONE, parentTaskId: 'epic' }),
+    ticket('live'),
+  ]
+  assert.deepEqual(shape(build(tasks, [summary('epic')]).nodes), ['live', 'epic(child)'])
+  assert.deepEqual(
+    shape(build(tasks, [summary('epic')], { showArchived: true }).nodes),
+    ['live', 'epic(child !child-archived)', '!gone'],
+  )
+})
+
+test('an archived epic still heads its live tickets, muted, as a context row', () => {
+  const tasks = [
+    ticket('epic', { archivedAt: '2026-09-28T10:00:00.000Z', columnId: null, type: EPIC }),
+    ticket('child', { parentTaskId: 'epic' }),
+  ]
+  const tree = build(tasks, [summary('epic', { archivedAt: '2026-09-28T10:00:00.000Z', columnId: null })])
+  assert.deepEqual(shape(tree.nodes), ['~!epic(child)'])
+  // With archived shown, the epic is a row of its own again.
+  assert.deepEqual(shape(build(tasks, [summary('epic')], { showArchived: true }).nodes), ['!epic(child)'])
+})
+
+test('a collapsed epic keeps its tickets in the tree but says they are folded', () => {
+  const tree = build([
+    ticket('epic', { type: EPIC }),
+    ticket('child', { parentTaskId: 'epic' }),
+    ticket('other-epic', { columnId: DOING, type: EPIC }),
+  ], [summary('epic'), summary('other-epic')], { collapsed: ['epic'] })
+  assert.equal(tree.nodes.find((entry) => entry.id === 'epic')?.expanded, false)
+  assert.equal(tree.nodes.find((entry) => entry.id === 'other-epic')?.expanded, true)
+  assert.deepEqual(epicIdsWithTickets(tree), ['epic'], 'an epic without tickets has nothing to fold')
+})
+
+test('an epic is never drawn under another epic', () => {
+  // A stale link on an epic cannot nest it: an epic sits at the top level.
+  const tree = build([
+    ticket('epic-a', { type: EPIC }),
+    ticket('epic-b', { parentTaskId: 'epic-a', type: EPIC }),
+  ], [summary('epic-a'), summary('epic-b')])
+  assert.deepEqual(shape(tree.nodes), ['epic-a', 'epic-b'])
+})

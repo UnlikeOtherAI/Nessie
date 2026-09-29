@@ -10,6 +10,7 @@ import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 
 import { boardTaskPoolWhere } from './board-placement.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
+import { isUuid } from './task-access.js'
 
 /**
  * Searching the ticket pool — the read behind the assistant's `ticket_search`.
@@ -42,6 +43,16 @@ export type TicketSearchFilters = {
   unmappedAssignee?: string
   /** Nobody at all: no colleague, no agent, and no provider person either. */
   unassigned?: boolean
+  /** One of the board's types, or `'none'` for tickets with no type. */
+  typeId?: string | 'none'
+  /** Epics only (`true`), or every ticket that is not an epic (`false`). */
+  isEpic?: boolean
+  /**
+   * The tickets of one epic, or `'none'` for tickets in no epic. An epic the
+   * caller may not read — or no epic at all — has no tickets to list, so an
+   * id never confirms a ticket exists.
+   */
+  parentTaskId?: string | 'none'
   includeArchived?: boolean
   /** Opaque updated-at keyset cursor for a person-facing result page. */
   cursor?: string
@@ -119,15 +130,58 @@ const cursorFilterKey = (filters: TicketSearchFilters, projectIds: string[] | un
     assigneeUserId: filters.assigneeUserId ?? null,
     boardId: filters.boardId ?? null,
     includeArchived: Boolean(filters.includeArchived),
+    isEpic: filters.isEpic ?? null,
     limit: Math.min(filters.limit ?? TICKET_SEARCH_LIMIT, TICKET_SEARCH_MAX_LIMIT),
+    parentTaskId: filters.parentTaskId ?? null,
     priority: filters.priority ?? null,
     projectId: filters.projectId ?? null,
     projectIds: projectIds ? [...new Set(projectIds)].sort() : null,
     status: filters.status ?? null,
     text: filters.text?.trim() ?? null,
+    typeId: filters.typeId ?? null,
     unmappedAssignee: filters.unmappedAssignee?.trim() ?? null,
     unassigned: Boolean(filters.unassigned),
   })).digest('base64url')
+
+/**
+ * The hierarchy filters as a `where` fragment (docs/standards/ticket-types-and-epics.md):
+ * an epic's own tickets, tickets in no epic, epics or everything else, and a
+ * type or none.
+ */
+const hierarchyWhere = (filters: TicketSearchFilters): Prisma.TaskWhereInput[] => [
+  ...(filters.typeId === 'none' ? [{ typeId: null }] : filters.typeId ? [{ typeId: filters.typeId }] : []),
+  ...(filters.isEpic === true ? [{ type: { is: { role: 'epic' as const } } }] : []),
+  ...(filters.isEpic === false ? [{ OR: [{ typeId: null }, { type: { is: { role: 'standard' as const } } }] }] : []),
+  ...(filters.parentTaskId === 'none'
+    ? [{ parentTaskId: null }]
+    : filters.parentTaskId ? [{ parentTaskId: filters.parentTaskId }] : []),
+]
+
+const EMPTY_PAGE: ProjectTaskSearchPage = { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
+
+/**
+ * Whether the epic an epic's-tickets search names is one the caller may read:
+ * an epic-role ticket of an entitled project that passes the caller's own
+ * disclosure decision. Anything else lists nothing.
+ */
+const canListEpicTickets = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  epicId: string,
+  options: SearchProjectTasksOptions,
+): Promise<boolean> => {
+  if (!isUuid(epicId)) return false
+  const epic = await prisma.task.findFirst({
+    where: {
+      id: epicId,
+      organizationId,
+      projectId: options.projectIds ? { in: options.projectIds } : { not: null },
+      type: { is: { role: 'epic' } },
+    },
+    include: projectTaskInclude,
+  })
+  return epic ? options.isReadable(mapProjectTask(epic)) : false
+}
 
 const parseCursor = (value: unknown): TicketSearchCursor | null => {
   if (!value || typeof value !== 'object') return null
@@ -163,18 +217,19 @@ export const searchProjectTasks = async (
   filters: TicketSearchFilters,
   options: SearchProjectTasksOptions,
 ): Promise<ProjectTaskSearchPage> => {
-  if (options.projectIds?.length === 0) {
-    return { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
-  }
+  if (options.projectIds?.length === 0) return EMPTY_PAGE
+  if (
+    filters.parentTaskId
+    && filters.parentTaskId !== 'none'
+    && !(await canListEpicTickets(prisma, organizationId, filters.parentTaskId, options))
+  ) return EMPTY_PAGE
   const board = filters.boardId
     ? await prisma.board.findFirst({
         where: { id: filters.boardId, organizationId },
         select: { id: true, isDefault: true, projectId: true },
       })
     : null
-  if (filters.boardId && !board) {
-    return { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
-  }
+  if (filters.boardId && !board) return EMPTY_PAGE
 
   const text = filters.text?.trim()
   const unmapped = filters.unmappedAssignee?.trim()
@@ -253,6 +308,7 @@ export const searchProjectTasks = async (
           ...(options.projectIds ? [{ projectId: { in: options.projectIds } }] : []),
           ...(text ? [textWhere(text)] : []),
           ...(unmapped ? [unmappedWhere(unmapped)] : []),
+          ...hierarchyWhere(filters),
           ...(cursorWhere ? [cursorWhere] : []),
         ],
       },

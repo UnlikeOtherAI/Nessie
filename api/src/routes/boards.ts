@@ -7,6 +7,7 @@ import {
   RemoveBoardBodySchema,
   BoardColumnRecordSchema,
   BoardRecordSchema,
+  BoardTasksResponseSchema,
   CreateBoardBodySchema,
   CreateBoardColumnBodySchema,
   UpdateBoardBodySchema,
@@ -25,7 +26,6 @@ import {
   updateBoardColumn,
 } from '@nessie/team-admin'
 
-import { BoardTaskRecordSchema } from '../contracts/tasks-board.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listBoardTasksForUser } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
@@ -211,7 +211,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       })
       iterationId = active?.id ?? null
     }
-    const { tasks, truncated } = await listBoardTasksForUser(prisma, board, {
+    const read = await listBoardTasksForUser(prisma, board, {
       limit: BOARD_TASK_LIMIT,
       iterationId,
     }, {
@@ -219,10 +219,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })
-    return createApiResponse({
-      tasks: BoardTaskRecordSchema.array().parse(tasks),
-      truncated,
-    })
+    return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
 
   app.post('/api/projects/:projectId/boards/:boardId/columns', async (request, reply) => {

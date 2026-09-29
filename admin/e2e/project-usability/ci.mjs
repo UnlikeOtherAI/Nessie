@@ -55,6 +55,7 @@ const main = async () => {
       'visibility-affordances',
     )
     await runBrowserSuite(resolve(here, '../task-dialog/run.mjs'), 'task-dialog')
+    await runBrowserSuite(resolve(here, '../board-list/run.mjs'), 'board-list')
     await runBrowserSuite(resolve(here, '../overlay-layer/run.mjs'), 'overlay-layer')
     await runBrowserSuite(resolve(here, '../agent-triggers/run.mjs'), 'agent-triggers')
     await runBrowserSuite(resolve(here, '../research-brief/run.mjs'), 'research-brief')
@@ -63,6 +64,7 @@ const main = async () => {
     await runBrowserSuite(resolve(here, '../member-management/run.mjs'), 'member-management')
     await runBrowserSuite(resolve(here, 'project-team-channel.mjs'), 'project-team-channel')
     await runBrowserSuite(resolve(here, 'run.mjs'), 'project-usability')
+    await runBrowserSuite(resolve(here, 'epics.mjs'), 'epics')
     await runBrowserSuite(resolve(here, '../ticket-search/run.mjs'), 'ticket-search')
     await runBrowserSuite(resolve(here, '../connected-board-sources/run.mjs'), 'connected-board-sources')
   } finally {

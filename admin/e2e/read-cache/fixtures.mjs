@@ -131,7 +131,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     if (path === `/api/projects/${ids.project}/boards`) return json([board])
     if (path.endsWith('/tasks') && path.includes('/boards/')) {
       if (denied) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access removed' } } })
-      return json({ tasks: [{ ...task, title: revision ? 'Updated delivery ticket' : task.title }], truncated: false })
+      return json({ tasks: [{ ...task, title: revision ? 'Updated delivery ticket' : task.title }], truncated: false, epics: [] })
     }
     if (path.endsWith('/ticket-work')) return json({ cards: [], pickups: [], viewerCanCreateTriggers: false })
     if (path.endsWith('/messages')) {

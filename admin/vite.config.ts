@@ -56,6 +56,7 @@ export default defineConfig(({ command, mode }) => {
     env.NESSIE_VISIBILITY_AFFORDANCES_E2E_FIXTURE === '1'
   const includeTaskSetsFixture = env.NESSIE_TASK_SETS_E2E_FIXTURE === '1'
   const includeTaskDialogFixture = env.NESSIE_TASK_DIALOG_E2E_FIXTURE === '1'
+  const includeBoardListFixture = env.NESSIE_BOARD_LIST_E2E_FIXTURE === '1'
   const includeOverlayLayerFixture = env.NESSIE_OVERLAY_LAYER_E2E_FIXTURE === '1'
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
@@ -80,6 +81,7 @@ export default defineConfig(({ command, mode }) => {
     || includeVisibilityAffordancesFixture
     || includeTaskSetsFixture
     || includeTaskDialogFixture
+    || includeBoardListFixture
     || includeOverlayLayerFixture
     || includeToolScreenshotsFixture
     || includeResearchBriefFixture
@@ -124,6 +126,10 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeTaskDialogFixture ? {
             taskDialog: resolve(__dirname, 'e2e/task-dialog/index.html'),
+            taskDialogEpics: resolve(__dirname, 'e2e/task-dialog/epics.html'),
+          } : {}),
+          ...(includeBoardListFixture ? {
+            boardList: resolve(__dirname, 'e2e/board-list/index.html'),
           } : {}),
           ...(includeOverlayLayerFixture ? {
             overlayLayer: resolve(__dirname, 'e2e/overlay-layer/index.html'),

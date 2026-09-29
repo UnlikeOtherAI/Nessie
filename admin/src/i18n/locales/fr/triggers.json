@@ -589,6 +589,7 @@
         "limit_wakes": "Le ticket a épuisé ses réveils autorisés ; le travail s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le.",
         "limit_starts": "Ce déclencheur a déjà démarré le nombre maximal de tickets aujourd’hui. Réessayez plus tard en sortant le ticket d’une colonne de démarrage puis en l’y remettant.",
         "left_pickup_column": "Le ticket avait déjà quitté la colonne de démarrage ; le travail n’a pas commencé ou repris.",
+        "epic_ticket": "Ceci est un epic, le travail n’a donc pas commencé. Déplacez plutôt l’un de ses tickets dans la colonne.",
         "work_ended": "Le travail de ce ticket est terminé ; le message n’a réveillé personne. Déplacez-le dans une colonne de démarrage pour recommencer.",
         "not_followed": "Ce déclencheur ne lit pas les messages du fil de travail. Commentez plutôt le ticket.",
         "trigger_disabled": "Le déclencheur de ce ticket est désactivé ; le message n’a réveillé personne.",

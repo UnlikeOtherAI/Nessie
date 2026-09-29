@@ -1,8 +1,10 @@
 # Epics and ticket types
 
-**Date:** 2026-09-29 · **Status:** in delivery — the ticket-types half is
-built (wave A); epics follow (wave B). Reviewed by kimix (§8); §2's questions
-proceed on their defaults.
+**Date:** 2026-09-29 · **Status:** built. Ticket types shipped in #1008
+(wave A, with #1009 on a phone) and epics in #1019 (wave B); §9 records where
+the build differs from these chapters. Phase C (§6.6) is still to design. Reviewed by kimix (§8); §2's questions proceed on
+their defaults. The rules are now
+[ticket types and epics](../../standards/ticket-types-and-epics.md).
 
 **Owning surfaces:**
 
@@ -238,3 +240,61 @@ It also confirmed four design properties:
   snapshot restored from the read cache still parse;
 - the Create menu's dialog reads the destination board's types and epics;
 - the work start re-asks, under the work lock, whether the ticket is an epic.
+
+## 9. As built
+
+Both waves were built as §3–§7 describe, with these differences. Where they
+and a chapter disagree, the code and the standard win.
+
+Ticket types (#1008, #1009):
+
+- **The board's type filter is a header menu, not a listbox** (§5.6, #1009).
+  As a pinned control beside the assignee filter, it squeezed the board's
+  name on a 390 px phone to "M…". It is now a `kind: 'menu'` header action
+  (`board-type-filter-action.ts`):
+  - on a desktop, a button naming what the board is narrowed to, drawn
+    selected while it narrows;
+  - on a phone, folded into More.
+
+  `TaskTypeMenu` now serves only the dialog's Type field.
+- **A board change is decided on the resolved home board, under the ticket's
+  row lock** (`lockTaskHomeBoard`, §4.2). Writing a default-board ticket's
+  board id is kept separate from moving it between boards.
+- **Delete waits for a chosen replacement, *No type* included** (§5.2). A
+  type with no tickets needs none.
+- **Smaller changes.** `LabelColorPicker` became `ColorSwatchPicker`, and the
+  label and type routes share `board-route-gate.ts`. The enums keep Prisma's
+  names (`TaskTypeRole`, `TaskTypeSystemKey`), and the type record carries
+  `boardId`.
+
+Epics (#1019):
+
+- **The lock takes the named epic's row too** (§3.3). Two real connections
+  held at the project row found a deadlock the review's check missed: an
+  attach took the ticket's row and the project, then the link's foreign-key
+  check asked for a share lock on the epic's row — held `FOR UPDATE` by a type
+  change or a move of that epic, which waited on the project (`40P01`). A
+  hierarchy write now locks the ticket's row and the epic's, in id order,
+  before the project (`lockTaskHierarchyRows`, `lockTaskRowsThenProject`); the
+  races and a lock-order test pin it.
+- **A ticket row in *Tickets in this epic* shows its status, not its column**
+  (§5.3). The rows come from the one ticket search, which carries no
+  placement; the column is a tap away in the ticket's dialog.
+- **The Epic field is not drawn on a board with no epic type** (§5.3), as the
+  Type field's options are the board's own.
+- **The type settings read counts `epicsHoldingTickets`** for an epic type, so
+  the delete dialog offers only epic types before anything is sent (§5.2).
+- **The `created` event names the `parentTaskId`** a ticket was made in, and a
+  hierarchy refusal names its field in `details` as well as `field` (§4.5).
+- **Browser suites.** The task-dialog suite's `epic` and `child` scenarios run
+  over their own page (`epics.html`, `epics-run.mjs`), because the dialog
+  fixture sits at the file-length cap; `project-usability/epics.mjs` is a
+  standalone runner (`test:e2e:epics`) with its own server lifecycle, which the
+  manual `ci.mjs` runs after project-usability.
+- **Found on the way.** The ticket dialog created nothing for a caller that
+  passes no `onCreated` — the board's New task, the Backlog's, and an epic's
+  *Add ticket* — because `onCreated?.(await …)` short-circuits its argument
+  (a regression on main since 2026-09-27); the dialog now awaits the create on
+  its own. The same commits landed on main first, as #1013. *Tickets in this epic* squeezed a title to nothing at 390 px; its
+  actions now wrap under the title.
+

@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict'
+
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+
+/**
+ * Epics in the ticket-dialog suite (docs/standards/ticket-types-and-epics.md
+ * → "The ticket dialog"), at 1280 and 390 px, over `epics-fixture.tsx`:
+ *
+ * - `epic`: an epic's *Tickets in this epic* between Documents and
+ *   Attachments, with its progress in the heading and no Epic field of its
+ *   own; 25 tickets, then *Show more tickets*; *Add existing…* offering the
+ *   board's tickets in no epic, narrowed by text, and writing the one picked
+ *   at once; *Remove from epic*; and *Add ticket*, which steps the dialog to
+ *   a new ticket with the epic preset and back to the epic when it is made.
+ *   Shots 45–47.
+ * - `child`: one of its tickets — the Epic field after Type naming its epic,
+ *   the board's epics open first with a cancelled one shown but not offered,
+ *   *Open epic* pushing the epic's own dialog and Back popping to the ticket,
+ *   and a refusal worded beside the field. Shots 48–49.
+ */
+
+const EPIC = 'e0000000-0000-4000-8000-000000000001'
+const SEARCH_EPIC = 'e0000000-0000-4000-8000-000000000002'
+const MOVED_EPIC = 'e0000000-0000-4000-8000-000000000003'
+const CLOSED_EPIC = 'e0000000-0000-4000-8000-000000000004'
+const CHILD = 'e1000000-0000-4000-8000-000000000001'
+const FREE = 'e2000000-0000-4000-8000-000000000001'
+
+const open = async (context, scenario) => {
+  const page = await context.newPage()
+  await page.goto(`${ADMIN_URL}/e2e/task-dialog/epics.html?scenario=${scenario}`)
+  await page.locator('[data-ready="true"]').waitFor()
+  return page
+}
+
+const box = async (locator) => {
+  const found = await locator.boundingBox()
+  assert.ok(found, 'element is laid out')
+  return found
+}
+
+/** Wait for the fixture to record a write, and say what it did record when none came. */
+const waitForWrite = async (page, method, path) => {
+  for (let tries = 0; tries < 50; tries += 1) {
+    const found = (await page.evaluate(() => window.epicsFixture.calls))
+      .filter((call) => call.method === method && call.path === path).at(-1)
+    if (found) return found
+    await page.waitForTimeout(100)
+  }
+  const writes = (await page.evaluate(() => window.epicsFixture.calls)).filter((call) => call.method !== 'GET')
+  throw new Error(`no ${method} ${path}; the fixture saw ${JSON.stringify(writes)}`)
+}
+
+const optionTexts = (list) => list.getByRole('option').evaluateAll((options) => options.map((option) => ({
+  disabled: option.disabled,
+  title: option.querySelector('.truncate')?.textContent?.trim(),
+})))
+
+const epicProofs = async ({ context, settled, shot, width }) => {
+  const page = await open(context, 'epic')
+  const dialog = page.getByRole('dialog', { name: 'Task details' })
+  await dialog.waitFor()
+  const section = dialog.locator('[data-task-epic-children]')
+  await section.getByText('Tickets in this epic · 12 of 30 done').waitFor()
+  assert.equal(await dialog.locator('[data-task-epic-field]').count(), 0, 'an epic is in no epic: no Epic field')
+
+  // Between Documents and Attachments, in the description's column.
+  const documents = await box(dialog.getByTestId('task-documents'))
+  const own = await box(section)
+  const attachments = await box(dialog.getByTestId('task-attachments'))
+  assert.ok(Math.abs(own.x - documents.x) < 2, 'the section is in the left column, with Documents')
+  assert.ok(own.y >= documents.y + documents.height - 1, 'after Documents')
+  assert.ok(attachments.y >= own.y + own.height - 1, 'before Attachments')
+
+  const rows = section.locator('[data-task-epic-ticket]')
+  await rows.nth(24).waitFor()
+  assert.equal(await rows.count(), 25, 'one page of 25')
+  await section.getByRole('button', { name: 'Show more tickets' }).click()
+  await rows.nth(29).waitFor()
+  assert.equal(await rows.count(), 30)
+  assert.equal(await section.getByRole('button', { name: 'Show more tickets' }).count(), 0, 'no page after the last')
+  // A ticket row opens that ticket, and says where it is.
+  const first = section.locator(`[data-task-epic-ticket="${CHILD}"]`)
+  assert.equal(await first.getByRole('link').getAttribute('href'), `/projects/10000000-0000-4000-8000-000000000002/board?task=${CHILD}`)
+  assert.match(await first.innerText(), /Card form\s+Done/)
+  // The heading at the top of the dialog's scroll, so the shot shows it with the first rows.
+  await section.evaluate((node) => node.scrollIntoView({ block: 'start' }))
+  await settled(page)
+  await page.screenshot({ path: shot(`45-epic-tickets-${width}.png`) })
+
+  // Add existing…: the board's tickets in no epic, narrowed by text, written at once.
+  await section.getByRole('button', { name: 'Add existing…' }).click()
+  const picker = page.getByRole('listbox', { name: 'Add existing…' })
+  await picker.locator(`[data-ticket-option="${FREE}"]`).waitFor()
+  assert.deepEqual((await optionTexts(picker)).map((option) => option.title).sort(), ['Receipts email', 'Refund flow'])
+  await page.getByRole('textbox', { name: 'Search tickets…' }).fill('refund')
+  await picker.getByRole('option', { name: /Receipts email/ }).waitFor({ state: 'detached' })
+  await settled(page)
+  await page.screenshot({ path: shot(`46-epic-add-existing-${width}.png`) })
+  await picker.locator(`[data-ticket-option="${FREE}"]`).click()
+  assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/tasks/${FREE}`)).body, { parentTaskId: EPIC })
+  await section.locator(`[data-task-epic-ticket="${FREE}"]`).waitFor()
+  await section.getByText('Tickets in this epic · 12 of 31 done').waitFor()
+
+  // Remove from epic: that ticket, at once; the epic's own draft is untouched.
+  await section.getByRole('button', { name: 'Remove “Card form” from this epic' }).click()
+  assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/tasks/${CHILD}`)).body, { parentTaskId: null })
+  await first.waitFor({ state: 'detached' })
+  await section.getByText('Tickets in this epic · 11 of 30 done').waitFor()
+  assert.equal(
+    (await page.evaluate(() => window.epicsFixture.calls)).filter((call) => call.method === 'PATCH' && call.path.endsWith(EPIC)).length,
+    0,
+    'nothing was written to the epic itself',
+  )
+
+  // Add ticket: this dialog steps to a new ticket of the epic, and back when it is made.
+  await section.getByRole('button', { name: 'Add ticket' }).click()
+  const create = page.getByRole('dialog', { name: 'New task' })
+  await create.waitFor()
+  await create.locator('[data-task-epic-field] [data-task-epic-value]').getByText('Payments revamp').waitFor()
+  await create.getByRole('textbox', { name: 'Title' }).fill('Refund receipts')
+  await settled(page)
+  await page.screenshot({ path: shot(`47-epic-add-ticket-${width}.png`) })
+  await create.getByRole('button', { name: 'Create task' }).click()
+  const created = await waitForWrite(page, 'POST', '/api/tasks')
+  assert.equal(created.body.parentTaskId, EPIC, 'the new ticket is created in the epic')
+  await dialog.locator('[data-task-epic-children]').getByText('Refund receipts').waitFor()
+  await section.getByText('Tickets in this epic · 11 of 31 done').waitFor()
+  await page.close()
+}
+
+const childProofs = async ({ context, settled, shot, width }) => {
+  const page = await open(context, 'child')
+  const dialog = page.getByRole('dialog', { name: 'Task details' })
+  const field = dialog.locator('[data-task-epic-field]')
+  await field.locator('[data-task-epic-value]').getByText('Payments revamp').waitFor()
+  await field.locator('.admin-type-mark[aria-label="Epic"]').waitFor()
+  const type = await box(dialog.getByRole('button', { name: 'Type' }))
+  assert.ok((await box(field)).y > type.y, 'Epic follows Type')
+  await settled(page)
+  await dialog.screenshot({ path: shot(`48-child-epic-field-${width}.png`) })
+
+  // The board's epics, open ones first; a cancelled one is shown but not offered.
+  await field.getByRole('button', { name: 'Epic' }).click()
+  const list = page.getByRole('listbox', { name: 'Epic' })
+  await list.locator(`[data-ticket-option="${SEARCH_EPIC}"]`).waitFor()
+  assert.deepEqual(await optionTexts(list), [
+    { disabled: false, title: 'Payments revamp' },
+    { disabled: false, title: 'Search revamp' },
+    { disabled: false, title: 'Onboarding revamp' },
+    { disabled: true, title: 'Old checkout' },
+    { disabled: false, title: 'No epic' },
+  ])
+  assert.equal(await list.locator(`[data-ticket-option="${CLOSED_EPIC}"]`).getAttribute('title'),
+    'This epic is closed, so it takes no new tickets.')
+  await page.keyboard.press('Escape')
+  await list.waitFor({ state: 'detached' })
+
+  // Open epic pushes the epic's own dialog; Back pops to the ticket.
+  await field.getByRole('link', { name: 'Open epic' }).click()
+  await page.waitForFunction((epic) => window.epicsFixture.address().includes(epic), EPIC)
+  await page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-children]').waitFor()
+  await page.evaluate(() => window.epicsFixture.back())
+  await page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-field]').waitFor()
+  assert.ok((await page.evaluate(() => window.epicsFixture.address())).includes(CHILD), 'Back returned to the ticket')
+
+  // An epic that moved board meanwhile: the save is refused, beside the field.
+  const again = page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-field]')
+  await again.getByRole('button', { name: 'Epic' }).click()
+  await page.getByRole('listbox', { name: 'Epic' }).locator(`[data-ticket-option="${MOVED_EPIC}"]`).click()
+  await again.locator('[data-task-epic-value]').getByText('Onboarding revamp').waitFor()
+  await page.getByRole('dialog', { name: 'Task details' }).getByRole('button', { name: 'Save changes' }).click()
+  const saved = await waitForWrite(page, 'PATCH', `/api/tasks/${CHILD}`)
+  assert.equal(saved.body.parentTaskId, MOVED_EPIC, 'Save posts the chosen epic')
+  assert.ok(!('typeId' in saved.body) && !('labelIds' in saved.body), 'and no type or labels it did not change')
+  await again.getByRole('alert')
+    .getByText('That epic is on another board. A ticket can only be in an epic on its own board.').waitFor()
+  await again.scrollIntoViewIfNeeded()
+  await settled(page)
+  await page.screenshot({ path: shot(`49-child-epic-refused-${width}.png`) })
+  await page.close()
+}
+
+export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
+  for (const [width, height] of [[1280, 1000], [390, 844]]) {
+    const context = await browser.newContext({ hasTouch: width < 768, viewport: { height, width } })
+    await routeBytes(context)
+    await epicProofs({ context, settled, shot, width })
+    await childProofs({ context, settled, shot, width })
+    await context.close()
+  }
+}
