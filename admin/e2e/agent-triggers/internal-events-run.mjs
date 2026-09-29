@@ -44,8 +44,9 @@ export const internalEventForm = async (browser, { name, options }) => {
   const channel = dialog.locator('#clients-customer-message-channel')
   await channel.waitFor()
   await dialog.getByText('Harbour Books · Facebook').waitFor({ state: 'attached' })
-  assert.deepEqual(await optionTexts(channel), ['Choose a channel', 'Harbour Books · Facebook'],
-    `${name}: a channel the viewer only answers on is not offered`)
+  assert.deepEqual(await optionTexts(channel),
+    ['Choose a channel', 'Harbour Books · Facebook', 'Harbour Books IG · Instagram'],
+    `${name}: a channel the viewer only answers on (Harbour Books Café) is not offered`)
   assert.equal(await dialog.locator('#clients-customer-message-mode').inputValue(), 'suggest',
     `${name}: an automatic reply is a choice a person makes`)
   assert.equal(await dialog.locator('#trigger-channel').count(), 0, `${name}: its threads open in the channel's own room`)

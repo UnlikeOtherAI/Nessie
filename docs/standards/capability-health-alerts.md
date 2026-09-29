@@ -51,7 +51,11 @@ restated there:
   trigger, so a read-then-write would have raced. `trigger.health-alert`
   writes a durable `UserAlert` for the organisation's active **owners** — the
   set who can both reach the owner-gated Triggers page and repair the schedule
-  — and pushes under its own `pushTriggerHealth` preference with a generic
+  — unless the trigger's internal event names its own recipients
+  (`healthRecipients`): a Clients channel's customer-message or comment agent
+  alerts the channel's live managers, else the organisation's owners and
+  admins, with the channel's page as the link and the channel named in the
+  bell (`commsEndpointId`, `clientsChannel`) — and pushes under its own `pushTriggerHealth` preference with a generic
   body (the cause stays behind the deep link, so a lock-screen notification
   cannot carry a provider error). The alert is revalidated on read
   (`visibleUserAlertWhere`), so it stops surfacing once the trigger is healthy.
@@ -85,9 +89,12 @@ restated there:
   `clients_attention` `UserAlert` per recipient
   (`worker/src/control/comms-attention-alerts.ts`): a channel entering
   `provider_needs_reauthorization` goes to its managers, keyed
-  `clients-attention:endpoint:<id>:<healthRevision>`; an agent's handover or a
-  customer's automatic replies pausing goes to the channel's monitor, else its
-  managers, keyed `clients-attention:conversation:<id>:<revision>`. The row is
+  `clients-attention:endpoint:<id>:<healthRevision>`; an agent's handover, or
+  a conversation's automatic replies pausing at the reply limit, goes to the
+  channel's monitor, else its managers, keyed
+  `clients-attention:conversation:<id>:<revision>`. A person's own pause
+  alerts nobody, and an agent losing its installer's authority is the
+  trigger's `trigger_health` alert above, not this one. The row is
   shown while the recipient holds a grant on the channel, the channel is
   connected and the cause still stands, so a reconnect or a resume clears it
   without a delete. Its push is generic ("A Clients channel needs

@@ -29,6 +29,9 @@ agent a manager added answers them too.
   `CommsStream.customerDisplayName`, never the Page-scoped id; the identity
   key shapes are reserved in
   [the contact identity model](../plans/2026-09-28-comms/contact-identities/identity-model.md) §1.
+  Contact records already type their provider with the one Clients vocabulary
+  (`CommsEndpointProviderSchema`, `packages/schemas/src/comms-provider.ts`), so
+  a Facebook identity needs no schema change when intake starts creating one.
 
 ## Credentials
 
@@ -124,31 +127,78 @@ spending the session.
 - **Tools.** `clients_list`, `clients_read`, `clients_reply` and
   `clients_handover` (category `clients`, `sharedAgentOnly`). A reply an agent
   drafts outside a customer's own wake waits for a person's approval.
-- **Who answers.** A channel's manager adds shared agents on the channel's
-  page with a role — Helps when asked, Drafts for approval, Replies
-  automatically — and at most one agent drafts or replies on a channel. Each
-  channel has an activity room (a `client_channel` system channel) where its
-  agent's threads live. The record this is kept in moves onto the
-  `clients.customer_message` internal event
-  ([internal-events.md](internal-events.md); the plan is
-  [event-triggers.md](../plans/2026-09-28-comms/event-triggers.md) §7).
-- **A customer's wake** is queued inside the intake transaction that stored
-  the message, acts as the agent with no effective user, drains alone
+- **The responding agent is an `event` trigger** on `clients.customer_message`
+  ([internal-events.md](internal-events.md); the design is
+  [event-triggers.md](../plans/2026-09-28-comms/event-triggers.md) §7): one
+  endpoint, a mode — `suggest` (a person approves each reply) or `automatic` —
+  and optional standing instructions. At most one live trigger answers a
+  channel: the install checks under lock, and the partial unique index
+  `agent_triggers_internal_event_one_live` backs it. Choosing another agent on
+  the channel's page pauses the old one's trigger in the same write.
+- **Who may put it there.** The install hook needs a person who is an active
+  member holding the endpoint's `manager` grant or an organisation owner or
+  admin, on a Facebook or Instagram endpoint that is not disconnected, and a
+  team agent that is not system-managed, archived or external. Two doorways
+  call it: the channel page's Agents section (`GET/PUT/DELETE
+  /api/comms/endpoints/:id/agent`, an organisation admin with the channel's
+  manager grant, as every Clients channel route) and the Triggers editor
+  (owners). The channel page's set and stop write `agent_access_changed`
+  activity and advance the conversations' send fences.
+- **The activity room** is the endpoint's `client_channel` system channel,
+  created on the first install; the agent is bound to it on install and on
+  every fire, and unbound only when the channel is disconnected, which also
+  pauses its triggers. Its readers are whoever holds a grant on the endpoint,
+  its monitor, and organisation owners and admins
+  (`clientChannelRoomReaderWhere`, one arm of the accessible-channel read);
+  there are no membership rows, and a reader who is not a member cannot post.
+- **A customer's message fires the event** inside the intake transaction that
+  stored it (live messages only; one fire per stored batch per stream, with the
+  latest inbound message as the dedupe key). Resume auto replies fires it again
+  under intake's locks with the conversation's revision in the key. The
+  subject is the conversation and the wake's thread is its `agentThreadId` in
+  the activity room; 12 wakes an hour and 40 a day per conversation.
+- **At fire and at run start** the entry rechecks, in order: a person owns the
+  conversation (`person_owns`), its automation is paused (`paused`), the
+  channel cannot send (`channel_not_sending`), it needs routing
+  (`needs_routing`), the installer's standing (lost, the trigger stops with a
+  `trigger_health` alert to the channel's managers, else the organisation's
+  owners and admins, and the conversation is left alone), and the reply limits
+  (reached, the conversation pauses for `limit` and `limit_reached` is
+  recorded). Run start writes nothing and adds `no_longer_owed` when every
+  message was answered first.
+- **A customer's wake** acts as the agent with no effective user, drains alone
   (`clients.reply` in `DRAINS_ALONE_PURPOSES`), recalls nothing, and holds only
-  the Clients tools and knowledge reads. It is skipped while a person owns the
-  conversation, its automation is paused, the channel cannot send, the
-  conversation needs routing, or the reply limits are reached.
+  what the untrusted entry names — the `clients` tools and safe knowledge
+  reads, never `document_read`. Everything else is refused with
+  `internal_event_confined`; there is no second, Clients-only confinement.
+- **An agent a person asks anywhere** (no mode of its own) reaches the channels
+  that person holds a responder or manager grant on (`hasClientsReach`); its
+  `clients_reply` always waits for approval, and the approver must still hold
+  a grant when it sends.
 - **Every agent send passes the gate**: the conversation's revision and send
-  fence as the agent read them, nobody having taken it over, the role's
-  grantor still managing the channel, the reply window, and the limits — 8
-  replies an hour and 30 a day per conversation, counted inside
-  `claimCommsReply` so two runs cannot both take the last one.
+  fence as the agent read them, nobody having taken it over, the installer
+  still managing the channel, the reply window, and the limits — 8 replies an
+  hour and 30 a day per conversation, counted inside `claimCommsReply` so two
+  runs cannot both take the last one.
+- **The approval card** of a `clients_reply` in the activity room carries the
+  customer and the draft: "Reply to “<customer>” on <channel> on <network>",
+  the draft quoted as the reply, and who receives it. It goes to the
+  conversation's assignee, else the requester if they hold a grant, else the
+  monitor, else the first live manager.
 - **Take over** is the claim: it assigns the person and pauses automation, and
   a reply the agent was about to send is refused. **Resume auto replies**
-  hands the conversation back and wakes the agent if a customer message is
-  still owed. A handover, a limit or lost authority pauses the conversation
-  and writes one `clients_attention` alert
-  ([capability-health-alerts.md](capability-health-alerts.md)).
+  hands the conversation back and fires the event if a customer message is
+  still owed. A handover writes an `agent_needs_help` `clients_attention`
+  alert and a reply-limit pause an `auto_replies_paused` one
+  ([capability-health-alerts.md](capability-health-alerts.md)); a person's own
+  pause alerts nobody.
+- **The channel page's Agents section** shows the one responding agent, its
+  mode and instructions, and whether it is answering, stopped by a person or
+  stopped by its health, with Turn back on (which saves the same settings and
+  re-stamps the installer), Open trigger for a reader the trigger admits, and
+  Stop. The reader's agent line reads `trigger_paused` — "Auto replies
+  stopped: <reason>" with Open channel — when no agent is live because the
+  trigger's health stopped it.
 
 ## Public comments
 

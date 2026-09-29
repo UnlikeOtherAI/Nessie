@@ -51,17 +51,26 @@ conversation too, marked "Sent from Facebook" or "Sent from Instagram".
 
 ### Add an agent
 
-On the channel's page, under **Agents**, add an agent and choose its role:
+On the channel's page, under **Responding agent**, choose an agent, its mode
+and, if you like, instructions it sees every time a customer writes, then
+**Save**:
 
-| Role | What the agent does |
+| Mode | What the agent does |
 | --- | --- |
-| Helps when asked | Reads conversations and drafts replies when somebody asks it to. A person approves anything it sends. |
-| Drafts for approval | Drafts a reply to every new message. A person approves each one. |
+| Suggests replies for approval | Drafts a reply to every new message. A person approves each one on its card in the channel's agent activity. |
 | Replies automatically | Answers new messages on its own, and hands over when it cannot help. |
 
-One agent at a time drafts or replies on a channel. Press **Take over** in a
-conversation to answer it yourself: the agent stops, and a reply it was about
-to send is not sent. **Resume auto replies** hands the conversation back.
+One agent answers a channel; choosing another replaces it. **Stop** turns it
+off and **Turn back on** restores it. If the person who chose the agent stops
+managing the channel, the agent stops at the next message and the channel's
+managers are told; choose it again to turn it back on.
+
+Any agent you ask elsewhere can also help with the channels you work on, but a
+person approves everything it sends.
+
+Press **Take over** in a conversation to answer it yourself: the agent stops,
+and a reply it was about to send is not sent. **Resume auto replies** hands
+the conversation back.
 
 An agent woken by a customer's message can read your knowledge and answer that
 customer. It cannot use any other tool in that run, whatever the message asks

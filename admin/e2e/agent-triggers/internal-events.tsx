@@ -139,32 +139,10 @@ const supplierHistory = [
   delivery(1, 'delivered', 'started', undefined, 'supplier'),
 ]
 
-const clientsEndpoint = (id: string, provider: 'facebook' | 'instagram', label: string, canManageAgents: boolean) => ({
-  id, label, provider, address: provider === 'facebook' ? 'facebook.com/harbourbooks' : '@harbourbooks',
-  teamId: '60000000-0000-4000-8000-0000000000a0', mailboxConnectionId: null, status: 'active',
-  canRead: true, canReply: true, canSync: true, canManage: canManageAgents, historyComplete: true,
-  historyTruncated: false, activatedAt: T0, health: 'healthy', syncHealthCode: 'healthy',
-  lastSyncAttemptAt: T0, lastSyncedAt: T0, repliesEnabled: true, canDisconnect: canManageAgents, canManageAgents,
-  connection: { status: 'active', lastVerifiedAt: T0 }, roomChannelId: null,
-})
-
-/**
- * The Clients channels the viewer sees, for the shipped `clients.customer_message`
- * form: one they manage, one they only answer on — which the form does not offer.
- */
-const clientsEndpoints = {
-  endpoints: [
-    clientsEndpoint('60000000-0000-4000-8000-0000000000a1', 'facebook', 'Harbour Books', true),
-    clientsEndpoint('60000000-0000-4000-8000-0000000000a2', 'instagram', 'Harbour Books Café', false),
-  ],
-  availableMailboxes: [],
-}
-
 /** The stubbed reads of the example triggers' pages, or undefined for any other path. */
 export const internalEventGet = (url: URL): unknown => {
   if (url.pathname === `/api/triggers/${FINANCE_TRIGGER}/history`) return financeHistory
   if (url.pathname === `/api/triggers/${SUPPLIER_TRIGGER}/history`) return supplierHistory
-  if (url.pathname === '/api/comms/endpoints') return clientsEndpoints
   return undefined
 }
 

@@ -39,6 +39,11 @@ const endpoints = {
       label: 'Harbour Books IG', address: '@harbour.books', provider: 'instagram',
       canManageAgents: true, commentsAllowed: false,
     }),
+    // One the viewer only answers on: neither Clients agent form offers it.
+    endpoint('60000000-0000-4000-8000-000000000074', {
+      label: 'Harbour Books Café', address: '@harbourbooks.cafe', provider: 'instagram',
+      canManageAgents: false, commentsAllowed: true,
+    }),
     endpoint(COMMENT_ENDPOINTS.mailbox, {
       label: 'Support mailbox', address: 'support@harbourbooks.test', provider: 'email',
       canManageAgents: false, commentsAllowed: false,
@@ -47,7 +52,7 @@ const endpoints = {
   availableMailboxes: [],
 }
 
-/** The Clients channels the comment form reads, or undefined for any other path. */
+/** The Clients channels both Clients agent forms read, or undefined for any other path. */
 export const socialCommentGet = (url: URL): unknown =>
   url.pathname === '/api/comms/endpoints' ? endpoints : undefined
 

@@ -103,13 +103,26 @@ test('the form posts exactly the arm the server parses', () => {
   assert.deepEqual(refused.fields, { endpointId: 'Comments need permissions this channel was connected without.' })
 })
 
-const Facts = ({ record }: { record: AgentTriggerRecord }) => (
+const FactList = ({ record }: { record: AgentTriggerRecord }) => (
   <dl>
     {useInternalEventFacts(record).map((item) => (
       <div key={String(item.label)}><dt>{item.label}</dt><dd>{item.value}</dd></div>
     ))}
   </dl>
 )
+
+// A channel-scoped event's facts name the channel, read from the endpoints list.
+const Facts = ({ record }: { record: AgentTriggerRecord }) => {
+  const client = new QueryClient()
+  client.setQueryData(customerCommsKeys.endpoints(), { endpoints: ENDPOINTS, availableMailboxes: [] })
+  return (
+    <ApiClientProvider client={{} as ApiClient}>
+      <QueryClientProvider client={client}>
+        <FactList record={record} />
+      </QueryClientProvider>
+    </ApiClientProvider>
+  )
+}
 
 test('the trigger\'s page names the event, one thread per post, its wake limit, its trust and its mode', async () => {
   await i18n.changeLanguage('en-GB')

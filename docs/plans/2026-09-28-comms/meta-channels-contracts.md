@@ -11,6 +11,12 @@ All in `@nessie/schemas`. `customer-comms.ts` is extended; the agent shapes are
 in a new `customer-comms-agents.ts`, the connect shapes in a new
 `customer-comms-meta.ts`. Every name below is exported from the package index.
 
+The agent access shapes this contract first named were replaced by the
+channel's responding-agent record over its `clients.customer_message`
+trigger (`ClientsRespondingAgent*`,
+[event-triggers-contracts.md](event-triggers-contracts.md) C§6.2); the
+provider vocabulary lives in `comms-provider.ts`.
+
 ```ts
 // customer-comms.ts
 export const CommsEndpointProviderSchema = z.enum(['email', 'whatsapp', 'instagram', 'facebook'])

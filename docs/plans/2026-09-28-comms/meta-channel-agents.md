@@ -5,6 +5,15 @@ Status: build contract, 28 September 2026. Second half of
 [contracts](meta-channels-contracts.md). Section references without a file
 name point into this chapter.
 
+**Superseded in part (29 September 2026).** §2 (the per-channel access row
+and its three roles), §6 (the `clients.reply` wake), §7 (who is told) and §8
+(the channel page's Agents section) were rebuilt on the
+`clients.customer_message` internal event: see
+[event-triggers.md](event-triggers.md) §7 and the standard,
+[clients-meta-channels.md](../../standards/clients-meta-channels.md) →
+"Agents". `CommsEndpointAgentAccess` and `CommsAgentMode` no longer exist;
+"Helps when asked" is not a mode but any agent a person asks.
+
 Before this change no agent could reach Clients at all: no tool read a
 conversation, and nothing woke an agent when a customer wrote. This chapter
 adds both, for Facebook and Instagram channels, modelled on the two things
