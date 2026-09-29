@@ -119,17 +119,20 @@ const Branch = ({ branch, id, level }: { branch: SidebarMenuBranch; id: string; 
   )
 }
 
-const rowIsExpanded = (row: SidebarMenuRow, isExpanded: (id: string) => boolean): boolean => {
+const rowIsExpanded = (
+  row: SidebarMenuRow,
+  isExpanded: (id: string, fallback: boolean) => boolean,
+): boolean => {
   if (!row.children || !row.expansion) return false
   if (row.expansion.mode === 'open') return true
   if (row.expansion.mode === 'controlled') return row.expansion.expanded
-  return isExpanded(row.id)
+  return isExpanded(row.expansion.id ?? row.id, row.expansion.startsExpanded ?? false)
 }
 
 const Row = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape }) => {
   const { expansion, menuId } = useSidebarMenu()
   const expanded = rowIsExpanded(row, expansion.isExpanded)
-  const childrenId = domId(menuId, `${row.id}-children`)
+  const childrenId = row.childrenDomId ?? domId(menuId, `${row.id}-children`)
   return (
     <div className="sidebar-menu-node">
       <SidebarMenuRowShell childrenId={childrenId} expanded={expanded} row={row} shape={shape} />
@@ -153,7 +156,7 @@ const Row = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape 
 
 const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListShape }) => {
   const { expansion, menuId } = useSidebarMenu()
-  const open = expansion.isExpanded(fold.id)
+  const open = expansion.isExpanded(fold.id, fold.startsOpen ?? false)
   const childrenId = domId(menuId, `${fold.id}-children`)
   return (
     <div className="sidebar-menu-node" data-testid={fold.testId}>
@@ -165,7 +168,7 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
         data-menu-expanded={String(open)}
         data-menu-item="fold"
         data-menu-label={fold.label}
-        onClick={() => expansion.toggle(fold.id)}
+        onClick={() => expansion.toggle(fold.id, open)}
         type="button"
       >
         <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
@@ -206,7 +209,12 @@ const Item = ({ item, shape }: { item: SidebarMenuItem; shape: SidebarMenuListSh
     case 'note':
       return (
         <Note level={shape.level} role={item.tone === 'error' ? 'alert' : undefined} tone={item.tone}>
-          {item.text}
+          <span className="min-w-0 flex-1">{item.text}</span>
+          {item.action ? (
+            <button className="sidebar-menu-retry" onClick={item.action.onPress} type="button">
+              {item.action.label}
+            </button>
+          ) : null}
         </Note>
       )
     case 'field':

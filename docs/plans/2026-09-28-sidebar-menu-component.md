@@ -149,6 +149,7 @@ type SidebarMenuGroup = {
     label: string
     icon?: IconName             // Starred's star
     collapsible?: boolean       // false: a title — Your settings, Clients
+    startsCollapsed?: boolean   // how it stands when nothing is remembered
     action?: SidebarMenuAction  // the "+"
   }
   items: SidebarMenuChildren
@@ -158,15 +159,18 @@ type SidebarMenuItem =
   | SidebarMenuRow
   | SidebarMenuFold                                   // Tickets, Documents under an agent
   | { kind: 'heading'; id: string; label: string }    // Clients: Teams, Accounts
-  | { kind: 'note'; id: string; text: string; tone: 'quiet' | 'error' }
+  | { kind: 'note'; id: string; text: string; tone: 'quiet' | 'error';
+      action?: { label: string; onPress: () => void } }   // try again
   | { kind: 'field'; id: string; render: () => ReactNode }  // Documents: new folder
 
 type SidebarMenuRow = {
   kind: 'row'
   id: string
   label: string
+  ariaLabel?: string            // where the label alone does not say: "New conversation with CTO"
   labelNode?: ReactNode         // a name that shortens itself, or carries a mark
   hint?: string                 // "you"
+  labelSuffix?: ReactNode       // after the name, in its line: a status emoji
   leading?: ReactNode | { icon: IconName }
   to?: string                   // exactly one of `to` (a link) …
   replace?: boolean
@@ -184,13 +188,15 @@ type SidebarMenuRow = {
   actions?: SidebarMenuAction[]                        // inline: new board
   menu?: { label: string; items: SidebarMenuAction[] } // the "⋯"
   children?: SidebarMenuChildren | SidebarMenuBranch
+  childrenDomId?: string        // an id something outside already finds the children by
   expansion?: SidebarMenuExpansion                     // required with children
   title?: string
   testId?: string
 }
 
 type SidebarMenuChildren =
-  | { status: 'ready'; items: SidebarMenuItem[]; more?: { label: string; to: string } }
+  | { status: 'ready'; items: SidebarMenuItem[];
+      more?: { label: string; to: string; testId?: string } }
   | { status: 'loading'; label: string }
   | { status: 'error'; message: string; retryLabel: string; onRetry: () => void }
 ```
@@ -211,12 +217,20 @@ which the Channels menu draws at its ordinary weight today.
 Having children does not mean having a chevron.
 
 ```ts
+type Labels = { expand: string; collapse: string }   // what the chevron is called
+
 type SidebarMenuExpansion =
-  | { mode: 'toggle' }     // chevron button; the reader decides
+  | { mode: 'toggle'; labels: Labels; id?: string; startsExpanded?: boolean }
+                           // chevron button; the reader decides
   | { mode: 'open' }       // always shown, no chevron
-  | { mode: 'controlled'; expanded: boolean; onToggle?: () => void }
+  | { mode: 'controlled'; expanded: boolean; labels?: Labels; onToggle?: () => void }
                            // the surface decides; a chevron only with onToggle
 ```
+
+`id` names what is remembered where that is not the row: an agent's
+conversations are open or closed wherever the agent is listed, in Starred or
+in Direct messages. `startsExpanded` is how the row stands when nothing is
+remembered of it.
 
 | Today | Mode |
 | --- | --- |
@@ -231,8 +245,10 @@ and hands the component a controller:
 
 ```ts
 type SidebarMenuExpansionController = {
-  isExpanded: (id: string) => boolean   // rows, folds, and group headers
-  toggle: (id: string) => void
+  // rows, folds, and group headers; `fallback` is how the thing starts
+  isExpanded: (id: string, fallback: boolean) => boolean
+  // `expanded` is how it stands at the press
+  toggle: (id: string, expanded: boolean) => void
 }
 ```
 
