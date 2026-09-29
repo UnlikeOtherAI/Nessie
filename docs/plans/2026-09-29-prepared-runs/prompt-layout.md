@@ -113,15 +113,24 @@ the sorted tool names and the anchor, so a load changes the key exactly when
 it changes the prefix.
 
 **Lanes.** The worker gains one lane, `anthropic-messages`: the Messages
-connector pointed at Ledger's `/v1/purpose/:id/messages`
-(`ledger/api/src/routes/purpose-gateway-routes.ts:355`). A Claude model
-behind Ledger is routed through it, so its request carries `cache_control`
-and Ledger records `cache_read_input_tokens`
-(`provider-usage.ts:103-104`). The Kimi lane is that connector with Kimi's
-base URL. `openai-compatible` stays for every model that speaks Chat
-Completions. Which lane a model takes is the model profile's `requestShape`,
-set with the route on the Models page — one field, no per-model special case
-in code.
+connector pointed at Ledger's `/v1/:serviceId/messages`
+(`ledger/api/src/routes/proxy-gateway-routes.ts:608-609`, the same proxy
+route Kimi via Ledger takes; built N3a). A Claude model behind Ledger is
+routed through it, so its request carries `cache_control` and Ledger records
+`cache_read_input_tokens` (`provider-usage.ts:103-104`). The Kimi lane is
+that connector with Kimi's base URL. `openai-compatible` stays for every
+model that speaks Chat Completions. Which lane a model takes is the pair's
+`requestShape` (`inference_models.request_shape`), set on the Models page —
+one field, no per-model special case in code
+([inference-model-availability.md → Request shape](../../standards/inference-model-availability.md#request-shape--how-runs-reach-a-pair)).
+
+*Changed by the build:* the plan named the Purpose route
+(`/v1/purpose/:id/messages`). A Purpose API pins its own model chain and
+ignores the caller's `model`, and needs a per-deployment grant, so a per-pair
+choice on the Models page could not address one; Ledger's proxy route honours
+the pair, records the same usage, and is what Nessie already speaks. Ledger's
+own Anthropic service lists Claude as `messages` only, so before this lane
+Claude through Ledger was not merely uncached but unlisted.
 
 ## Images: a stable admission contract
 
@@ -133,8 +142,16 @@ removes an older one. The cap is re-applied only at a conversation boundary,
 where the compactor prefers newer images: an image-bearing turn beyond the cap
 counted from the tail backwards is excerpted, and an excerpt carries no image.
 Tool images in the transcript keep today's newest-first rule within block 8
-(`message-attachments.ts:304-349`), which is the run's own. The fill counts
-admitted images only.
+(`message-attachments.ts` → `renderPromptImages`), which is the run's own.
+The fill counts admitted images only.
+
+*Built (N3a), two facts the plan left open:* admission is decided from the
+attachment rows, not from what storage answers, so an image whose bytes cannot
+be read keeps its slot and a picture that comes and goes never moves a later
+turn's admission; and the run's tool images have a cap of their own (the same
+six), because one shared budget spent newest first would let a screenshot
+trim the conversation in front of it — the rewrite this contract exists to
+prevent. Until N7 the "cut" is the stepped window's first message.
 
 ## The tool set
 
