@@ -262,7 +262,8 @@ const thoughtSurface = async (browser, contextOptions) => {
   // carries: the seeded capabilities by name, first in the record, never in chat.
   const preparedText = 'Prepared: Projects & tickets and Conversation tools ready.'
   await dialog.getByText(preparedText).waitFor()
-  assert.equal(await dialog.locator('p').first().innerText(), preparedText, 'first in the record')
+  assert.equal(await dialog.getByTestId('thought-process-log').locator('p').first().innerText(), preparedText,
+    'first in the record')
   assert.doesNotMatch(await dialog.innerText(), /ticket_read|message_search|sticky/, 'ids stay in the record')
   assert.equal(await dialog.getByTestId('tool-screenshot').count(), 0, 'a call still running shows nothing')
 
