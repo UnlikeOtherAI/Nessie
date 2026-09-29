@@ -22,6 +22,7 @@ import {
   registerInternalEventFixture,
   unregisterInternalEventFixture,
 } from '../internal-events.js'
+import { CLIENTS_CUSTOMER_MESSAGE_EVENT as CLIENTS } from '../internal-events/clients-customer-message.js'
 import { FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE } from '../internal-events/finance-research-requested.js'
 import { AgentTriggerConfigInputSchema, AnyEventTriggerConfigSchema, describeAgentTriggerType } from '../trigger-configs.js'
 
@@ -34,6 +35,10 @@ const REQUEST = '3f1c2a4d-5e6f-4a70-8b81-92a3b4c5d6e7'
 const DELIVERY = '4a2d3b5e-6f70-4b81-9c92-a3b4c5d6e7f8'
 const TRIGGER = '5b3e4c6f-7081-4c92-8da3-b4c5d6e7f809'
 const INSTRUCTIONS = { instructions: { general: 'Research the question and cite every source.' } }
+/** The fields an arm requires beyond its instructions, so a valid config differs only by the stray key. */
+const ARM_FIELDS: Record<string, Record<string, unknown>> = {
+  [CLIENTS.name]: { endpointId: REQUEST, mode: 'automatic' },
+}
 
 test('every shipped entry follows the catalogue\'s rules, and so does the finance fixture', () => {
   assert.deepEqual(internalEventCatalogueViolations([...INTERNAL_EVENTS, FINANCE]), [])
@@ -147,8 +152,14 @@ test('the config union parses a catalogue arm strictly and refuses an unknown ev
   }
   // Every arm refuses a key it does not declare, and its own fields' shapes.
   for (const entry of internalEvents()) {
-    assert.deepEqual(refusedPaths({ event: entry.name, ...INSTRUCTIONS, surprise: true }), ['unrecognized_keys:'])
+    const own = ARM_FIELDS[entry.name] ?? {}
+    assert.deepEqual(refusedPaths({ event: entry.name, ...INSTRUCTIONS, ...own, surprise: true }), ['unrecognized_keys:'])
   }
+  // The shipped Clients arm: its channel and mode are required, and W3A's role names are gone.
+  const clients = { event: CLIENTS.name, endpointId: REQUEST, mode: 'suggest' }
+  assert.deepEqual(InternalEventTriggerConfigSchema.parse(clients), clients)
+  assert.deepEqual(refusedPaths({ event: CLIENTS.name }), ['invalid_type:endpointId', 'invalid_type:mode'])
+  assert.deepEqual(refusedPaths({ ...clients, mode: 'auto' }), ['invalid_enum_value:mode'])
   assert.deepEqual(refusedPaths({ event: FINANCE.name }), ['invalid_type:instructions'])
   assert.deepEqual(refusedPaths({ event: FINANCE.name, instructions: { general: '  ' } }), ['too_small:instructions.general'])
   assert.deepEqual(refusedPaths({ event: 'finance.unknown_event', ...INSTRUCTIONS }), ['invalid_union_discriminator:event'])

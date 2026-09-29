@@ -126,6 +126,7 @@ test('an old-shaped conversation summary reads as an email conversation no agent
   assert.equal(parsed.provider, 'email')
   assert.deepEqual(parsed.automation, {
     state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
+    triggerNotice: null, triggerHealthReason: null,
   })
 })
 
@@ -143,7 +144,7 @@ test('a summary carries an agent that asked for help', () => {
     automation: {
       state: 'paused_by_agent',
       agent: { id: ids.agent, name: 'Juno' },
-      mode: 'auto',
+      mode: 'automatic',
       detail: 'Customer wants a refund for order 1182',
       activity: { channelId: ids.room, threadId: ids.thread },
       canResume: true,
@@ -151,6 +152,24 @@ test('a summary carries an agent that asked for help', () => {
   }] }).conversations[0]!
   assert.equal(parsed.automation.state, 'paused_by_agent')
   assert.equal(parsed.automation.activity?.threadId, ids.thread)
+  // A replica one deploy behind sends no trigger notice; it reads as none.
+  assert.equal(parsed.automation.triggerNotice, null)
+})
+
+test('a summary carries a trigger its health stopped, and W3A\'s role and pause names are gone', () => {
+  const stopped = {
+    state: 'trigger_paused', agent: { id: ids.agent, name: 'Juno' }, mode: 'automatic', detail: null,
+    activity: null, canResume: false,
+    triggerNotice: 'The person who chose this agent no longer manages this channel.',
+    triggerHealthReason: 'internal_event_authority_lost',
+  }
+  const parse = (automation: Record<string, unknown>) =>
+    CommsConversationListResponseSchema.safeParse({ conversations: [{ ...oldSummary, automation }] })
+  const parsed = parse(stopped)
+  assert.equal(parsed.success && parsed.data.conversations[0]!.automation.triggerHealthReason,
+    'internal_event_authority_lost')
+  assert.equal(parse({ ...stopped, mode: 'auto' }).success, false)
+  assert.equal(parse({ ...stopped, state: 'paused_authority' }).success, false)
 })
 
 test('a summary refuses an automation state outside the vocabulary', () => {
