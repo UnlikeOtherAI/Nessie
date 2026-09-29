@@ -848,7 +848,7 @@
     "syncFailedNamed": "No se pudo sincronizar {{name}}",
     "cards": "Tarjetas",
     "lines": "Líneas",
-    "linesHelp": "Una línea por tarjeta: solo título y prioridad",
+    "linesHelp": "Una línea por tarjeta: tipo, título y prioridad",
     "showArchived": "Mostrar archivadas",
     "showArchivedHelp": "Añadir una última columna para el trabajo cancelado o fallido",
     "members": "Miembros: {{count}}",
