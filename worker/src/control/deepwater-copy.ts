@@ -46,11 +46,11 @@ export const completedKickoff = (input: {
   if (input.reportKind === 'summary') {
     return `The DeepWater research you started here has finished (${sources}), but its full report `
       + `could not be written; the research summary is saved in Documents: ${where}. Read it with `
-      + 'kb_read, then tell the person who asked that they have the summary, not the full report. '
+      + 'kb_page_read, then tell the person who asked that they have the summary, not the full report. '
       + 'Do not start the same research again unless they ask.'
   }
   return `The DeepWater research you started here has finished (${sources}). The `
-    + `${reportWord(input.reportKind)} is saved in Documents: ${where}. Read it with kb_read before `
+    + `${reportWord(input.reportKind)} is saved in Documents: ${where}. Read it with kb_page_read before `
     + 'relying on it, then carry on and answer the person who asked, here. Do not start the same '
     + 'research again.'
 }

@@ -11,6 +11,7 @@
     "talkWith": "Hablar con {{name}}",
     "description": "Elige una conversación a la izquierda o inicia una nueva. Cada conversación conserva su propio contexto.",
     "descriptionTab": "Elige una conversación en la pestaña Conversaciones o inicia una nueva. Cada conversación conserva su propio contexto.",
+    "descriptionSidebar": "Elige una conversación bajo {{name}} en el menú o inicia una nueva. Cada conversación conserva su propio contexto.",
     "descriptionFirst": "Inicia una conversación para empezar. Cada conversación conserva su propio contexto.",
     "tryAsking": "Prueba a preguntar",
     "startWithLatest": "Empezar con la última conversación",
@@ -34,7 +35,8 @@
     "startFailed": "No se pudo iniciar una conversación.",
     "collapse": "Contraer conversaciones con {{name}}",
     "expand": "Expandir conversaciones con {{name}}",
-    "newWith": "Nueva conversación con {{name}}"
+    "newWith": "Nueva conversación con {{name}}",
+    "loadMoreWith": "Cargar más conversaciones con {{name}}"
   },
   "room": {
     "personalAssistant": "Asistente personal",
@@ -70,7 +72,8 @@
     "documents": "Documentos",
     "loading": "Cargando…",
     "showOlder": "Mostrar anteriores",
-    "showMore": "Mostrar más"
+    "showMore": "Mostrar más",
+    "loadMore": "Cargar más"
   },
   "card": {
     "hidden": "Una conversación que no puedes ver.",

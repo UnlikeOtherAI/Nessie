@@ -11,6 +11,7 @@
     "talkWith": "Mit {{name}} sprechen",
     "description": "Wähle links eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
     "descriptionTab": "Wähle unter „Unterhaltungen“ eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
+    "descriptionSidebar": "Wähle im Menü unter {{name}} eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
     "descriptionFirst": "Beginne eine Unterhaltung, um loszulegen. Jede Unterhaltung behält ihren eigenen Kontext.",
     "tryAsking": "Frag zum Beispiel",
     "startWithLatest": "Mit der letzten Unterhaltung beginnen",
@@ -34,7 +35,8 @@
     "startFailed": "Unterhaltung konnte nicht gestartet werden.",
     "collapse": "Unterhaltungen mit {{name}} einklappen",
     "expand": "Unterhaltungen mit {{name}} ausklappen",
-    "newWith": "Neue Unterhaltung mit {{name}}"
+    "newWith": "Neue Unterhaltung mit {{name}}",
+    "loadMoreWith": "Weitere Unterhaltungen mit {{name}} laden"
   },
   "room": {
     "personalAssistant": "Persönlicher Assistent",
@@ -70,7 +72,8 @@
     "documents": "Dokumente",
     "loading": "Wird geladen…",
     "showOlder": "Ältere anzeigen",
-    "showMore": "Mehr anzeigen"
+    "showMore": "Mehr anzeigen",
+    "loadMore": "Mehr laden"
   },
   "card": {
     "hidden": "Eine Unterhaltung, auf die du keinen Zugriff hast.",

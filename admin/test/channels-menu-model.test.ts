@@ -65,6 +65,8 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     onOpenPersonalAssistant: record('personalAssistant'),
     onOpenProjectSettings: record('projectSettings'),
     onToggleStar: record('star'),
+    // Tree: an agent's conversations hang under its row. Classic is asserted on its own.
+    navigationStyle: 'tree',
     pathname: '/channels/elsewhere',
     personalAssistantAgent: null,
     personalAssistantBootstrapping: false,
@@ -511,6 +513,33 @@ test('an agent’s conversations hang under its row, remembered by agent', () =>
   const external = row(model, 'dms', 'agent:external')
   assert.equal(external.children, undefined)
   assert.equal(external.expansion, undefined)
+})
+
+test('in Classic an agent’s row is plain, because the DM lists its conversations itself', () => {
+  const model = build({ ...directMessages, currentChannelId: 'dm-cto', navigationStyle: 'classic' })
+  const cto = row(model, 'dms', 'agent:cto')
+
+  assert.equal(cto.children, undefined)
+  assert.equal(cto.expansion, undefined)
+  assert.equal(cto.childrenDomId, undefined)
+  // It is still the row that opens the DM, and it is still the current one.
+  assert.equal(cto.selection, 'current')
+  // The Personal Assistant's DM lists its conversations itself, too.
+  const personal = row(model, 'dms', 'assistant')
+  assert.equal(personal.children, undefined)
+  assert.equal(personal.expansion, undefined)
+})
+
+test('in Classic a product assistant keeps its tree, because its DM page has no list of its own', () => {
+  // A product assistant is one a room cannot place, so its DM page resolves no
+  // agent and draws neither the column nor the home: the tree under its row is
+  // the only way to its conversations, and to a new one, in either style.
+  for (const navigationStyle of ['classic', 'tree'] as const) {
+    const signal = row(build({ ...directMessages, navigationStyle }), 'dms', 'assistant:deep-signal')
+    assert.ok(signal.children && isSidebarBranch(signal.children), `it has its conversations (${navigationStyle})`)
+    assert.equal(signal.expansion?.mode, 'toggle', navigationStyle)
+    assert.equal(signal.childrenDomId, 'sidebar-agent-sessions-signal', navigationStyle)
+  }
 })
 
 test('a room holding conversations is the current row until one of them is', () => {

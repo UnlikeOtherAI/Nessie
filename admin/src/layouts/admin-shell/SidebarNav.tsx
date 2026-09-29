@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu } from '../../components/shared/sidebar-menu';
+import { useNavigationStyle } from '../../facades/auth/hooks';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
@@ -83,6 +84,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { t: conversations } = useTranslation('agentConversations');
   const { pathname } = useLocation();
   const { token } = useAuthSession();
+  const navigationStyle = useNavigationStyle();
   const getPresence = usePresenceLookup();
   const {
     channelsCollapsed,
@@ -134,6 +136,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
     ...shown,
     collapsedProjectIds,
     getPresence,
+    navigationStyle,
     pathname,
     // A picture fills the box the menu keeps for it: 20px, 22px under a finger.
     picture: nativeTouchShell ? 22 : 20,

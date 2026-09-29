@@ -3,9 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useLatestAgentConversation } from '../../facades/agents/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
-import {
-  SIDEBAR_CONVERSATION_LIMIT,
-} from '../../components/features/agents/conversations/SidebarConversationsBranch'
 
 /**
  * Where pressing a channel's sidebar entry lands, on every layout — the
@@ -47,7 +44,7 @@ export const useAgentDmEntry = (input: {
     const land = (to: string) => {
       if (pressRef.current === press) void navigate(to)
     }
-    latestConversation({ agentId, channelId, pageSize: SIDEBAR_CONVERSATION_LIMIT }).then(
+    latestConversation({ agentId, channelId }).then(
       (latest) => land(latest ? conversationPath(latest) : home),
       // The list could not be read: the home is still the DM.
       () => land(home),

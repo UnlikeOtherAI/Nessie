@@ -31,10 +31,17 @@ const KNOWLEDGE_INTENT: SurfaceIntent = {
 }
 ```
 
-- `?view=tree|columns|list` — the view strip (`useTabParam('view', FINDER_VIEWS, cookieDefault)`),
+- `?view=tree|columns|list` — the view strip (`useTabParam('view', FINDER_VIEWS, defaultView)`),
   written with `replace`. Old values `column` → `columns` and `full` → `list`;
-  `tree` is now a first-class guided hierarchy view; the cookie
-  `knowledgeViewMode` is rewritten with the new vocabulary on first change.
+  `tree` is now a first-class guided hierarchy view. The fallback
+  (`resolveFinderDefaultView`, read once per mount by `useFinderDefaultView`)
+  is the reader's **navigation style**: Tree opens Tree, and Classic opens the
+  classic view the cookie `knowledgeViewMode` last held (Columns or List),
+  else Columns — on the Documents section and on a project's Docs tab alike.
+  Someone who has never chosen a style keeps the cookie's view, Tree included.
+  The strip writes the style back (Tree → Tree, Columns or List → Classic) and
+  the cookie keeps only the classic view, so choosing Tree forgets neither
+  ([2026-09-29-navigation-style-preference.md](../2026-09-29-navigation-style-preference.md)).
 - `?sort=` — one of the ten sort keys (§6), `useTabParam('sort', FINDER_SORTS, cookieDefault)`.
 - `?folder=<pageId>` — the deepest open folder. Read with `useSearchParams`,
   written with `replace` on every browse, deleted at a root. On load the

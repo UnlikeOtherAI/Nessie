@@ -124,6 +124,25 @@ export const isDmAddressableSystemAgent = (agent: {
 }
 
 /**
+ * Whether addressing this agent opens a home DM it already has, which is what
+ * `AgentRecord.dmAddressable` tells every address book: a DM-homed system
+ * agent, or a top-level private agent, whose owner-only home was provisioned
+ * with it. Only its live owner can see a private agent, and only its owner
+ * resolves it (`resolvePrivateAgentConversation` in the API), so the picker and
+ * the route give the same answer without either one naming the viewer. A
+ * spawned child inherits `private` but never had a home, so it is not one.
+ */
+export const isDmAddressableAgent = (agent: {
+  agentKind: string
+  parentAgentId: string | null
+  systemManaged: boolean
+  systemSlug?: string | null
+  visibility: 'private' | 'team'
+}): boolean =>
+  isDmAddressableSystemAgent(agent)
+  || (!agent.systemManaged && agent.visibility === 'private' && agent.parentAgentId === null)
+
+/**
  * A stored `ownerUserId` names a membership row that exists — the composite
  * foreign key guarantees that much — but not one that is still entitled:
  * deactivated memberships are retained deliberately for audit history. So the
@@ -286,7 +305,7 @@ export const mapAgentRecord = (agent: {
     systemManaged: agent.systemManaged,
     systemSlug: agent.systemSlug ?? null,
     // Present only when true, so an ordinary agent's payload is unchanged.
-    ...(isDmAddressableSystemAgent(agent) ? { dmAddressable: true } : {}),
+    ...(isDmAddressableAgent(agent) ? { dmAddressable: true } : {}),
     visibility: agent.visibility,
     ...(agent.homeChannelId ? { homeChannelId: parseChannelId(agent.homeChannelId) } : {}),
     surfacePolicy: agent.surfacePolicy,

@@ -1,4 +1,5 @@
 import type { AgentRecord } from '../../../lib/api-client'
+import type { NavigationStyle } from '../../../lib/navigation-style'
 import { holdsTriggers } from '../triggers/trigger-holders'
 
 /**
@@ -115,18 +116,46 @@ export const areConversationParticipantsSettled = (input: {
   && !input.systemAgentsPending
   && !(input.isPersonalAssistantConversation && input.personalAssistantPending)
 
-// An agent DM lists its conversations beside the one on screen when the page
-// has room for a column (`useConversationsColumnFit`). Where it has not — a
-// phone, a tablet held upright, a narrowed window — the same list is the DM's
-// first section, on its home and inside every conversation alike: narrowing
-// the window must never take the list away. Neither is drawn before the DM
-// holds a conversation (`useAgentDmHasConversations`): an empty list is not a
-// section.
+// In Classic an agent DM lists its conversations beside the one on screen when
+// the page has room for a column (`useConversationsColumnFit`). Where it has
+// not — a phone, a tablet held upright, a narrowed window — the same list is
+// the DM's first section, on its home and inside every conversation alike:
+// narrowing the window must never take the list away. Neither is drawn before
+// the DM holds a conversation (`useAgentDmHasConversations`): an empty list is
+// not a section.
+//
+// In Tree the page has neither: the conversations are the agent's rows in the
+// Channels menu, and drawing them here as well would be the same list twice.
 //
 // `columnFits` and `hasConversations` are null until known, and "not known"
 // is not "no": the tab is decided only once both have an answer.
-export const isConversationsTabAvailable = (input: {
+type ConversationsListInput = {
   agentDm: boolean
   columnFits: boolean | null
   hasConversations: boolean | null
-}): boolean => input.agentDm && input.columnFits === false && input.hasConversations === true
+  navigationStyle: NavigationStyle
+}
+
+export const isConversationsTabAvailable = (input: ConversationsListInput): boolean =>
+  input.navigationStyle === 'classic'
+  && input.agentDm
+  && input.columnFits === false
+  && input.hasConversations === true
+
+/**
+ * The style that decides where a DM's conversations are listed. A group DM
+ * (people with one agent) is left out of the agent DMs, so its menu row has no
+ * tree to hold them: it keeps its column or section in either style, the way a
+ * product assistant keeps its tree in Classic.
+ */
+export const conversationListStyle = (input: {
+  groupDm: boolean
+  navigationStyle: NavigationStyle
+}): NavigationStyle => (input.groupDm ? 'classic' : input.navigationStyle)
+
+/** The column, where the page has room for it: the tab's counterpart. */
+export const isConversationsColumnShown = (input: ConversationsListInput): boolean =>
+  input.navigationStyle === 'classic'
+  && input.agentDm
+  && input.columnFits === true
+  && input.hasConversations === true

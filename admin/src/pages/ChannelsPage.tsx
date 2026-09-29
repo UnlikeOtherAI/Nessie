@@ -19,7 +19,7 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
 import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
 import { parseChannelIdFromPath } from '../lib/channel-route'
 import { usePhoneLayout } from '../navigation/mobile-shell'
-import { useIsOwner } from '../facades/auth/hooks'
+import { useIsOwner, useNavigationStyle } from '../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../components/features/channels/channel-participants'
 import { areConversationParticipantsSettled } from '../components/features/channels/channel-tabs'
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
@@ -147,14 +147,17 @@ export const ChannelsPage = () => {
     activeChannel?.type === 'dm' || isPersonalAssistantConversation
   const personalAssistantAgent =
     personalAssistantState?.agent ?? boundAgents[0] ?? null
-  // An agent DM lists its conversations as a column when the page has room
-  // beside the conversation, and as its first tab when it has not.
+  // In Classic an agent DM lists its conversations as a column when the page
+  // has room beside the conversation, and as its first tab when it has not; in
+  // Tree the Channels menu lists them and the page draws neither.
   const conversationsColumn = useConversationsColumnFit()
+  const navigationStyle = useNavigationStyle()
   const {
     agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
     conversationsColumnShown,
+    conversationsInSidebar,
     conversationsTabAvailable,
     triggersTabAvailable,
     setActiveTab,
@@ -167,6 +170,7 @@ export const ChannelsPage = () => {
     isConversationSurface,
     isOwner,
     isPersonalAssistantConversation,
+    navigationStyle,
     threadRoute: Boolean(threadId),
     participantsSettled: areConversationParticipantsSettled({
       agentsPending,
@@ -186,7 +190,7 @@ export const ChannelsPage = () => {
     conversationAgent,
     conversationsAt: conversationsColumnShown
       ? 'column'
-      : conversationsTabAvailable ? 'tab' : 'none',
+      : conversationsTabAvailable ? 'tab' : conversationsInSidebar ? 'sidebar' : 'none',
     threadRoute: Boolean(threadId),
   })
   const {

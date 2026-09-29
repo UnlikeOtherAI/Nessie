@@ -14,6 +14,10 @@ import { ALPHA_QUESTION, BETA_QUESTION, RENAMED_TITLE } from './fixture.mjs'
  * history longer than one page — last in the suite, after every case that
  * counts rows — and proves "Show more" reaches it and a search reaches rows no
  * page has loaded.
+ *
+ * The column and the section are Classic's: `run.mjs` switches the account to
+ * Classic for this and back to Tree after it, since a reader who prefers Tree
+ * has neither.
  */
 
 /** Every built-in palette (`THEME_IDS` less `organization` and `system`). */
