@@ -169,7 +169,8 @@ const readGuides = async (manager: McpClientManager, id: McpConnectionId): Promi
     try {
       const read = await manager.readResource(id, help.uri, { timeoutMs: GUIDE_TIMEOUT_MS })
       const text = read.contents.map((content) => content.text).filter((part) => typeof part === 'string').join('\n')
-      const parsed = text ? guide({ id: help.id, title: help.title, text, etag: stringMeta(read.meta, DEEP_CRM_TOOL_LIST_ETAG_META_KEY) }) : null
+      const etag = stringMeta(read.meta, DEEP_CRM_TOOL_LIST_ETAG_META_KEY)
+      const parsed = text ? guide({ id: help.id, title: help.title, text, etag }) : null
       if (parsed) guides.push(parsed)
     } catch {
       // Kept from the last sync that could read it.
@@ -242,7 +243,8 @@ export const probeDeepCrmTeam: DeepCrmProbeFn = async (input) => {
       const toolListEtag = stringMeta(list.meta, DEEP_CRM_TOOL_LIST_ETAG_META_KEY)
       if (toolListEtag !== null && toolListEtag === input.knownEtag) return { unchanged: true, toolListEtag }
       assertDeepCrmToolList(list.tools)
-      return { unchanged: false, toolListEtag, descriptors: list.tools, guides: await readGuides(manager, connectionId) }
+      const guides = await readGuides(manager, connectionId)
+      return { unchanged: false, toolListEtag, descriptors: list.tools, guides }
     })
   } catch (error) {
     throw classifyProbeFailure(error)
@@ -344,7 +346,9 @@ const writeSyncState = (tx: Prisma.TransactionClient, scope: TeamScope, sync: Sy
   tx.productTeamEnablement.update({
     where: enablementKey(scope),
     data: {
-      metadata: DeepCrmSyncStateSchema.parse({ authority: 'comms_crm_authority', sync }) as unknown as Prisma.InputJsonValue,
+      metadata: DeepCrmSyncStateSchema.parse({
+        authority: 'comms_crm_authority', sync,
+      }) as unknown as Prisma.InputJsonValue,
     },
   })
 
