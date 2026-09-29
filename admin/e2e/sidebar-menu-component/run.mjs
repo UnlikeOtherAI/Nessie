@@ -27,14 +27,15 @@ const output = labelDirectory('preview')
 const round = (value) => Math.round(value * 10) / 10
 
 // What the plan promises, in pixels. `column` is the menu's own left edge.
-// `firstLabel` follows a chevron and its picture; `leafLabel` follows a
-// picture drawn in the chevron's own column, by a row with nothing under it.
+// A row with a picture or a mark keeps its chevron at the row's end
+// (`chevronInset` from the row's right edge), so every first-level row starts
+// its label at `firstLabel` whether or not it opens.
 const EXPECTED = {
   desktop: {
-    chevron: 22, chevronCentre: 27, first: 32, firstLabel: 72, leafLabel: 46, nested: 30, nestedLabel: 70,
+    chevron: 22, chevronInset: 6, first: 32, firstLabel: 46, nested: 30, nestedLabel: 70,
     picture: 20, plainLabel: 14,
   },
-  'phone-shell': { chevron: 32, first: 38, nested: 38, picture: 22 },
+  'phone-shell': { chevron: 32, chevronInset: 6, first: 38, nested: 38, picture: 22 },
 }
 
 const measure = (page, state) => page.locator(`[data-menu-column="${state}"]`).evaluate((column) => {
@@ -98,28 +99,29 @@ const assertChannels = async (page, viewport) => {
   close(rows.CTO.chevron.centre, rows.Delivery.chevron.centre, "an agent's chevron beside a project's")
   close(rows.Delivery.picture.width, want.picture, 'a picture')
   close(rows.CTO.picture.left, rows.Delivery.picture.left, "an agent's picture beside a project's")
-  // A row with nothing under it draws its mark where a sibling's chevron stands.
-  const chevronCentre = rows.Delivery.chevron.centre
-  close(rows['Alex Example you'].picture.centre, chevronCentre, "a person's picture in the chevron's place")
-  close(rows.Announcements.picture.centre, chevronCentre, "a channel's mark in the chevron's place")
+  // Every first-level row draws its mark in one column, whether or not it opens.
+  const markCentre = rows.Delivery.picture.centre
+  close(rows['Alex Example you'].picture.centre, markCentre, "a person's picture beside a project's")
+  close(rows.Announcements.picture.centre, markCentre, "a channel's mark beside a project's")
   assert.equal(
     await page.locator('[data-menu-column="channels-project-channel"] .sidebar-menu-disclosure-space').count(),
     0,
     'a row whose list carries marks leaves no empty chevron before its own',
   )
-  assert.ok(
-    rows.Delivery.picture.left - (rows.Delivery.chevron.left + rows.Delivery.chevron.width) >= 6,
-    'the chevron button stands clear of the picture',
-  )
+  // The chevron of a row with a mark stands after its label, at the row's end.
+  for (const name of ['Delivery', 'CTO']) {
+    const { chevron, label, row } = rows[name]
+    assert.ok(chevron.left >= label.left + label.width, `${name}'s chevron stands after its label`)
+    close(row.left + row.width - (chevron.left + chevron.width), want.chevronInset, `${name}'s chevron from the row's end`)
+  }
   for (const label of Object.keys(rows)) assert.equal(rows[label].type, '14px', `${label} is set in 14px`)
   assert.equal(rows['Design review'].current, true, 'the current row says so')
   assert.equal(rows.Delivery.current, false, 'a row above the current one does not')
 
   if (viewport === 'desktop') {
-    close(rows.Delivery.chevron.centre, want.chevronCentre, "the chevron's centre")
     close(rows.Delivery.label.left, want.firstLabel, 'a first-level label')
-    close(rows.Announcements.label.left, want.leafLabel, 'a first-level label with no chevron')
-    close(rows['Alex Example you'].label.left, want.leafLabel, "a Direct message's label")
+    close(rows.Announcements.label.left, want.firstLabel, 'a first-level label with no chevron')
+    close(rows['Alex Example you'].label.left, want.firstLabel, "a Direct message's label")
     close(rows['Design review'].label.left, want.nestedLabel, 'a nested label')
     close(rows.Threads.label.left, want.plainLabel, 'a row under no header')
   }
@@ -128,13 +130,15 @@ const assertChannels = async (page, viewport) => {
 const assertKeyboard = async (page) => {
   const menu = page.locator('[data-menu-column="channels-project-channel"]')
   const row = menu.locator('[data-menu-item="row"][data-menu-label="Delivery"]')
-  await row.locator('[data-menu-part="disclosure"]').focus()
+  // A row with a mark keeps its chevron at the row's end, so it is the last
+  // control Tab reaches.
+  await row.locator('[data-menu-part="link"]').focus()
   const reached = []
   for (let step = 0; step < 4; step += 1) {
     reached.push(await page.evaluate(() => document.activeElement?.getAttribute('data-menu-part')))
     await page.keyboard.press('Tab')
   }
-  assert.deepEqual(reached, ['disclosure', 'link', 'star', 'menu'], 'Tab walks a row\'s controls in order')
+  assert.deepEqual(reached, ['link', 'star', 'menu', 'disclosure'], 'Tab walks a row\'s controls in order')
 
   await row.locator('[data-menu-part="disclosure"]').press('Enter')
   await menu.getByText('General', { exact: true }).waitFor({ state: 'detached' })
@@ -149,6 +153,78 @@ const assertKeyboard = async (page) => {
   await panel.waitFor({ state: 'detached' })
   await page.keyboard.press('Escape')
   await page.getByRole('menu').waitFor({ state: 'detached' })
+}
+
+// A list under a chevron opens and closes by its height, frame by frame, and
+// settles unclipped where it started.
+const assertCollapse = async (page) => {
+  const scope = '[data-menu-column="channels-project-channel"] [data-menu-label="Delivery"]'
+  const listState = () => page.evaluate((selector) => {
+    const list = document.querySelector(selector)?.closest('.sidebar-menu-node')
+      ?.querySelector(':scope > .sidebar-menu-collapse')
+    return list && {
+      height: list.getBoundingClientRect().height,
+      inert: list.inert,
+      overflow: getComputedStyle(list.firstElementChild).overflow,
+      phase: list.dataset.phase,
+      rows: list.querySelectorAll('[data-menu-item="row"]').length,
+    }
+  }, scope)
+  const sampleWhile = async (press) => {
+    await page.evaluate((selector) => {
+      window.__collapseSamples = []
+      window.__collapseSampling = true
+      const tick = () => {
+        const list = document.querySelector(selector)?.closest('.sidebar-menu-node')
+          ?.querySelector(':scope > .sidebar-menu-collapse')
+        window.__collapseSamples.push(list
+          ? {
+            height: list.getBoundingClientRect().height,
+            inert: list.inert,
+            overflow: getComputedStyle(list.firstElementChild).overflow,
+            rows: list.querySelectorAll('[data-menu-item="row"]').length,
+          }
+          : null)
+        if (window.__collapseSampling) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    }, scope)
+    await press()
+    await page.waitForTimeout(700)
+    return page.evaluate(() => {
+      window.__collapseSampling = false
+      return window.__collapseSamples
+    })
+  }
+
+  const toggle = page.locator(scope).locator('[data-menu-part="disclosure"]')
+  const rest = await listState()
+  assert.equal(rest.phase, 'open', 'an open list is at rest')
+  assert.equal(rest.overflow, 'visible', 'a list at rest is not clipped, so a focus ring is not cut off')
+
+  const closing = await sampleWhile(() => toggle.click())
+  const falling = closing.filter((sample) => sample && sample.height > 1 && sample.height < rest.height - 1)
+  assert.ok(falling.length >= 3, `closing passes through heights between open and shut (${falling.length} frames)`)
+  assert.ok(falling.every((sample) => sample.inert && sample.overflow === 'hidden' && sample.rows > 0),
+    'a list on its way out is inert, clipped, and still holds its rows')
+  assert.equal(closing.at(-1), null, 'a closed list is gone')
+
+  const opening = await sampleWhile(() => toggle.click())
+  const rising = opening.filter((sample) => sample && sample.height > 1 && sample.height < rest.height - 1)
+  assert.ok(rising.length >= 3, `opening passes through heights between shut and open (${rising.length} frames)`)
+  const settled = await listState()
+  assert.equal(settled.phase, 'open')
+  assert.equal(settled.overflow, 'visible')
+  assert.ok(Math.abs(settled.height - rest.height) <= 1, 'an opened list comes back to its own height')
+
+  // Two quick presses must not leave it half shut.
+  await toggle.click()
+  await toggle.click()
+  await page.waitForTimeout(500)
+  const again = await listState()
+  assert.equal(again.phase, 'open', 'two quick presses leave the list open')
+  assert.ok(Math.abs(again.height - rest.height) <= 1, 'and at its own height')
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
 }
 
 const assertBranches = async (page) => {
@@ -209,6 +285,7 @@ try {
     await assertChannels(page, viewport)
     if (!shell) {
       await assertKeyboard(page)
+      await assertCollapse(page)
       await assertBranches(page)
     }
     captures.push(...await capture(page, viewport))
