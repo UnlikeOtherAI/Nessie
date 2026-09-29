@@ -214,7 +214,11 @@ its Lifecycle view passes the provider's own cursor through and reports a
 `total` only when the provider counts. `GET /api/comms/contacts/search` answers
 `{ contacts }`, and `retry-crm` answers `{ crm }`. The suggestions count in
 `/counts` is the list's own total, so a withheld link claim is never counted
-there either.
+there either. A conversation's contact comes from the identity of its first
+stream by stream id — the stream `commsConversationSummary`
+(`api/src/services/comms/conversation-summary.ts`) names the customer and the
+network by — so the Inbox row's `provider`, `latestMessage`, `contactId`,
+`customerSeed` and label always describe the same stream.
 
 ## 3. Errors
 

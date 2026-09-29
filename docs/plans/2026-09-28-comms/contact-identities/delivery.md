@@ -63,8 +63,10 @@ the change needed: the schemas package index (exports),
 attribute), `api/src/routes/customer-comms-endpoints.ts` (a manual sync's
 origin, embedding model and HubSpot evidence), `api/src/routes/comms/overview.ts`
 (the Dashboard queue's contact names), `api/src/db/reconcile-cli.ts` (the
-post-migrate pass), `worker/scripts/contact-judge-eval.mjs` (the manual run)
-and, for the new required conversation fields, `admin/e2e/comms/fixtures.mjs`.
+post-migrate pass), `worker/scripts/contact-judge-eval.mjs` (the manual run),
+`api/src/services/comms/conversation-summary.ts` (the Inbox slice's summary
+builder, which now also takes the first stream's contact) and, for the new
+required conversation fields, `admin/e2e/comms/fixtures.mjs`.
 
 ## 2. Wave 2 — admin
 
