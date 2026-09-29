@@ -41,11 +41,11 @@ export const CrmFieldDefinitionDialog = ({ schema, field, onClose }: {
       <CrmMutationFeedback action={action} />
       {invalid ? <Notice role="alert" tone="danger">{t('fields.invalid')}</Notice> : null}
       <fieldset className="grid gap-4" disabled={frozen}>
-      <FormField label={t('fields.label')} required><Input maxLength={200} onChange={(event) => setLabel(event.target.value)} required value={label} /></FormField>
+      <FormField label={t('fields.label')} required><Input maxLength={schema.provider === 'deepcrm' ? 120 : 200} onChange={(event) => setLabel(event.target.value)} required value={label} /></FormField>
       <FormField help={t('fields.keyHelp')} label={t('fields.key')} required>
         <Input disabled={Boolean(field)} maxLength={63} onChange={(event) => setKey(event.target.value)} pattern="[a-z][a-z0-9_]+" required value={key} />
       </FormField>
-      <FormField label={t('fields.description')}><Textarea maxLength={2000} onChange={(event) => setDescription(event.target.value)} rows={2} value={description} /></FormField>
+      <FormField label={t('fields.description')}><Textarea maxLength={schema.provider === 'deepcrm' ? 500 : 2000} onChange={(event) => setDescription(event.target.value)} rows={2} value={description} /></FormField>
       <FormField label={t('fields.type')}><Select disabled={Boolean(field)} onChange={(event) => {
         setType(event.target.value as (typeof TYPES)[number]); setMultiple(false)
       }} value={type}>
@@ -61,13 +61,15 @@ export const CrmFieldDefinitionDialog = ({ schema, field, onClose }: {
         {options.map((option, index) => <div className="grid gap-2 sm:grid-cols-2" key={index}>
           <FormField label={t('fields.optionKey', { number: index + 1 })} required>
             <Input disabled={Boolean(field?.options.some((item) => item.value === option.value))}
+              maxLength={schema.provider === 'deepcrm' ? 63 : 200}
+              pattern={schema.provider === 'deepcrm' ? '[a-z][a-z0-9_]{1,62}' : undefined}
               onChange={(event) => setOptions(options.map((item, position) => position === index ? { ...item,
                 value: event.target.value } : item))}
               required value={option.value}
             />
           </FormField>
           <FormField label={t('fields.optionLabel', { number: index + 1 })} required>
-            <Input onChange={(event) => setOptions(options.map((item,
+            <Input maxLength={schema.provider === 'deepcrm' ? 120 : 200} onChange={(event) => setOptions(options.map((item,
               position) => position === index ? { ...item, label: event.target.value } : item))}
               required value={option.label}
             />
