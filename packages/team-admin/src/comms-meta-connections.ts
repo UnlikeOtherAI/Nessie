@@ -6,8 +6,9 @@ import {
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
-import { removeCommsEndpointAgents } from './comms-endpoint-agents.js'
+import { unbindCommsRoomAgents } from './comms-endpoint-room.js'
 import { CommsMetaConnectionError } from './comms-meta-connect.js'
+import { pauseInternalEventTriggersForScope } from './internal-event-scope.js'
 import { lockCommsMetaConnection } from './comms-meta-health.js'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 
@@ -112,8 +113,15 @@ export const disconnectCommsMetaEndpoint = async (
     if (endpoint.metaPageConnection) await lockCommsMetaConnection(tx, endpoint.metaPageConnection.id)
     if (endpoint.status !== 'disconnected') {
       await tx.commsEndpoint.update({ where: { id: endpoint.id }, data: { status: 'disconnected' } })
-      // Its agents leave with it: their access rows and their place in the room.
-      await removeCommsEndpointAgents(tx, { endpointId: endpoint.id, roomChannelId: endpoint.roomChannelId })
+      // Its agents leave with it: every trigger on it stops, once, with the
+      // reason and its alert — never deleted — and they leave the room.
+      await pauseInternalEventTriggersForScope(tx, {
+        kind: 'comms_endpoint',
+        ref: endpoint.id,
+        reason: 'internal_event_scope_gone',
+        message: 'This channel was disconnected, so its agent stopped. Reconnect the channel and choose the agent again.',
+      })
+      await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId })
       await advanceCommsEndpointFences(tx, endpoint.id)
       await tx.commsActivity.create({ data: {
         organizationId: input.organizationId,

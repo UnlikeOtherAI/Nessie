@@ -56,13 +56,15 @@ export const internalEventOneLiveRefusal = async (
  * test hands in a resolution of its own to reach the index with the check
  * out of the way.
  */
+type InternalEventCommit<T> = {
+  resolve: (tx: Prisma.TransactionClient) => Promise<InternalEventResolution>
+  write: (tx: Prisma.TransactionClient, resolution: InternalEventResolution) => Promise<T>
+  excludeTriggerId?: string
+}
+
 export const commitInternalEventTrigger = async <T>(
   prisma: PrismaClient,
-  input: {
-    resolve: (tx: Prisma.TransactionClient) => Promise<InternalEventResolution>
-    write: (tx: Prisma.TransactionClient, resolution: InternalEventResolution) => Promise<T>
-    excludeTriggerId?: string
-  },
+  input: InternalEventCommit<T>,
 ): Promise<T> => {
   const claim: { resolution: InternalEventResolution | null } = { resolution: null }
   try {
@@ -80,6 +82,19 @@ export const commitInternalEventTrigger = async <T>(
     throw error
   }
 }
+
+/**
+ * Resolve and write in the caller's transaction when it hands one in — a
+ * caller that writes more than the trigger in the same commit, which then
+ * answers the index's refusal itself — else in a transaction of its own.
+ */
+const resolveAndWrite = async <T>(
+  prisma: PrismaClient,
+  transaction: Prisma.TransactionClient | undefined,
+  input: InternalEventCommit<T>,
+): Promise<T> => transaction
+  ? input.write(transaction, await input.resolve(transaction))
+  : commitInternalEventTrigger(prisma, input)
 
 /** The columns an internal-event trigger's resolution writes. */
 const resolvedColumns = (resolution: InternalEventResolution) => ({
@@ -111,10 +126,12 @@ export const createInternalEventTrigger = async (
       targetChannelId?: string
       targetThreadId?: string
     }
+    /** The caller's transaction, which then answers the one-live index's refusal itself. */
+    transaction?: Prisma.TransactionClient
   },
 ): Promise<AgentTriggerRecord> => {
   const enabled = input.input.enabled ?? true
-  const trigger = await commitInternalEventTrigger(prisma, {
+  const trigger = await resolveAndWrite(prisma, input.transaction, {
     resolve: (tx) => resolveInternalEventTrigger(tx, {
       agent: input.agent,
       author: input.author,
@@ -173,10 +190,13 @@ export const updateInternalEventTrigger = async (
     targetThreadId?: string | null
   },
   editor: InternalEventAuthor | null,
+  /** The caller's transaction, which then answers the one-live index's refusal itself. */
+  transaction?: Prisma.TransactionClient,
 ): Promise<AgentTriggerRecord | null> => {
   const agentId = existing.agentId
   if (!agentId) return null
-  const agent = await prisma.agent.findUnique({
+  const client = transaction ?? prisma
+  const agent = await client.agent.findUnique({
     where: { id: agentId },
     select: { id: true, name: true, organizationId: true },
   })
@@ -186,16 +206,24 @@ export const updateInternalEventTrigger = async (
   const enabled = status === 'paused' ? false : input.enabled
   const reresolve = enabled === true || input.config !== undefined || input.nextRunAt !== undefined
     || input.targetChannelId !== undefined || input.targetThreadId !== undefined
-  const meta = { description: input.description, enabled, name: input.name, status }
+  const meta = {
+    description: input.description,
+    enabled,
+    name: input.name,
+    status,
+    // Switched back on, and resolved again as a create is: whatever stopped
+    // it no longer holds, so its health reason goes with the stop.
+    ...(enabled === true && (status ?? 'active') === 'active' ? { healthDetail: null, healthReason: null } : {}),
+  }
   if (!reresolve) {
-    const renamed = await prisma.agentTrigger.update({ where: { id: existing.id }, data: meta })
+    const renamed = await client.agentTrigger.update({ where: { id: existing.id }, data: meta })
     return mapTriggerRecord(renamed, TRIGGER_ADMIN_AUDIENCE)
   }
   const config = mergeInternalEventConfigPatch(
     internalEventConfigAsInput(existing.config),
     stripServerOwnedTriggerConfig(input.config),
   )
-  const updated = await commitInternalEventTrigger(prisma, {
+  const updated = await resolveAndWrite(prisma, transaction, {
     excludeTriggerId: existing.id,
     resolve: (tx) => resolveInternalEventTrigger(tx, {
       agent: { id: agent.id, name: agent.name, organizationId },

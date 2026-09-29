@@ -1,9 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-/** Who a Clients reply is sent as: a person, or an agent acting on its own. */
+/**
+ * Who a Clients reply is sent as: a person, or an agent — on its own in a
+ * customer's wake (`approvedByUserId` null), or with the approval of the
+ * person who approved this very send.
+ */
 export type CommsReplyAuthor =
   | { kind: 'person'; userId: string }
-  | { kind: 'agent'; agentId: string }
+  | { kind: 'agent'; agentId: string; approvedByUserId: string | null }
 
 export type CommsReplyClaimInput = {
   organizationId: string

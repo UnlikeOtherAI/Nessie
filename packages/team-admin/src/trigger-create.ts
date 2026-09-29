@@ -94,6 +94,13 @@ export const createAgentTrigger = async (
     /** The author's live UOA identity, for the checks that ask what the author may read. */
     authorUoaIdentity?: UoaSessionIdentity
     launchOrigin?: ScheduledTriggerLaunchOrigin
+    /**
+     * A catalogue event's trigger written in the caller's transaction — a
+     * doorway that writes more in the same commit (`setClientsRespondingAgent`),
+     * which then answers the one-live index's refusal itself. No other type
+     * takes one.
+     */
+    transaction?: Prisma.TransactionClient
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
@@ -171,8 +178,10 @@ export const createAgentTrigger = async (
       authorship,
       clientConfig,
       input,
+      ...(trusted.transaction ? { transaction: trusted.transaction } : {}),
     })
   }
+  if (trusted.transaction) throw new Error('Only a catalogue event\'s trigger is written in a caller\'s transaction.')
   if (input.type === 'ticket_changed') {
     if (!agent.organizationId) return null
     return createTicketChangedTrigger(prisma, {

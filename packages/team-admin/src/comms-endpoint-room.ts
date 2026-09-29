@@ -75,6 +75,39 @@ export const ensureCommsEndpointRoom = async (
   return room
 }
 
+/**
+ * Who may read a `client_channel` activity room without being in it
+ * (docs/plans/2026-09-28-comms/event-triggers.md §12, "Decided"): a person
+ * holding a live grant on the endpoint whose room it is — `manager`,
+ * `responder`, or its monitor — and an organisation owner or admin. The room
+ * has no members; the grants are the one record, so nothing drifts. Reading
+ * is all this admits: posting in the room stays the agent's and its approval
+ * cards' (`clientChannelRoomPostRefusal`).
+ *
+ * `isOrganizationAdmin` is the request's own verified role where the caller
+ * has one; without it the local membership row answers.
+ */
+export const clientChannelRoomReaderWhere = (input: {
+  userId: string
+  isOrganizationAdmin?: boolean
+}): Prisma.ChannelWhereInput => ({
+  systemChannelType: 'client_channel',
+  OR: [
+    { commsEndpointRoom: { is: { OR: [{ grants: { some: { userId: input.userId } } }, { monitorUserId: input.userId }] } } },
+    ...(input.isOrganizationAdmin === true
+      ? [{}]
+      : input.isOrganizationAdmin === false
+        ? []
+        : [{ organization: { members: { some: {
+            userId: input.userId, deactivatedAt: null, role: { in: ['owner' as const, 'admin' as const] },
+          } } } }]),
+  ],
+})
+
+/** What a person reading a `client_channel` room without being in it is told when they try to post there. */
+export const CLIENT_CHANNEL_ROOM_READ_ONLY =
+  'This room shows what the channel\'s agent did. Answer the customer in Clients, or approve the agent\'s draft here.'
+
 /** One binding per agent with access; adding it twice is a no-op. */
 export const bindCommsRoomAgent = async (tx: Tx, input: { channelId: string; agentId: string }): Promise<void> => {
   const existing = await tx.agentBinding.findFirst({

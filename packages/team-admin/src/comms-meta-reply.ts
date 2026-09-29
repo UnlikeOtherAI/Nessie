@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { MetaGraphError, type MetaErrorCode, type MetaGraphClient, type MetaProvider } from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
-import { findAgentChannelRole } from './comms-channel-responder.js'
+import { commsAgentAuthorStillSends } from './comms-channel-responder.js'
 import { claimCommsReply, type CommsReplyAuthor } from './comms-reply-admission.js'
 import { claimCommsEndpointHealth } from './comms-meta-health.js'
 import { openCommsMetaPageToken } from './comms-meta-connections.js'
@@ -120,7 +120,12 @@ const authorStillSends = async (
   }
   // A person always wins: an assigned or paused conversation accepts no agent send.
   if (conversation.assignedUserId !== null || conversation.automationPausedAt !== null) return false
-  return await findAgentChannelRole(tx, { endpointId, agentId: input.author.agentId }) !== null
+  return commsAgentAuthorStillSends(tx, {
+    endpointId,
+    organizationId: input.organizationId,
+    agentId: input.author.agentId,
+    approvedByUserId: input.author.approvedByUserId,
+  })
 }
 
 type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAgent: boolean }

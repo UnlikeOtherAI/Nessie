@@ -13,12 +13,9 @@ import { z } from 'zod'
 
 import { pauseInternalEventTriggersForScope } from '../src/internal-event-scope.js'
 import type { InternalEventInstallHooks } from '../src/internal-event-install-hooks.js'
-import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
+import { INTERNAL_EVENT_NEEDS_A_PERSON, TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
-import {
-  INTERNAL_EVENT_NEEDS_A_PERSON,
-  internalEventTriggerResumeRefusal,
-} from '../src/trigger-internal-event-config.js'
+import { internalEventTriggerResumeRefusal } from '../src/trigger-internal-event-config.js'
 import { commitInternalEventTrigger } from '../src/trigger-internal-event-write.js'
 import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
 

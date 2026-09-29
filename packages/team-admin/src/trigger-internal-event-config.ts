@@ -68,9 +68,6 @@ export type InternalEventResolution = {
   targetThreadId: string | null
 }
 
-export const INTERNAL_EVENT_NEEDS_A_PERSON =
-  'this event\'s trigger is set up, changed and resumed by a person who may act on what it names'
-
 const INTERNAL_EVENT_CHANNEL_WORDING = {
   missing: 'this event opens its threads in a channel: name a public channel of a project the agent is bound to',
   subject: 'an internal event trigger',

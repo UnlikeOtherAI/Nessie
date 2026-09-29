@@ -1,6 +1,12 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { internalEventFixtureHooks, type AuthorizedActionContext, type InternalEventName } from '@nessie/schemas'
+import {
+  CLIENTS_CUSTOMER_MESSAGE_EVENT,
+  internalEventFixtureHooks,
+  type AuthorizedActionContext,
+  type InternalEventName,
+} from '@nessie/schemas'
 
+import { clientsCustomerMessageInstallHooks } from './comms-channel-agent-hooks.js'
 import type { TriggerConfigRefusal } from './trigger-config-refusal.js'
 
 /**
@@ -39,11 +45,12 @@ export type InternalEventInstallHooks = {
 }
 
 /**
- * The events whose install differs from the default, by name. Empty until an
- * event needs it: the Clients binding adds its installer here, and an event
- * that keeps the default adds nothing.
+ * The events whose install differs from the default, by name; an event that
+ * keeps the default adds nothing.
  */
-export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {}
+export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {
+  [CLIENTS_CUSTOMER_MESSAGE_EVENT.name]: clientsCustomerMessageInstallHooks,
+}
 
 /**
  * The event's own install hooks, or none (every default). A fixture a test

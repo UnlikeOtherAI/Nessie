@@ -26,6 +26,7 @@ import {
   redactExplicitToolPolicyProvenance,
 } from '@nessie/runtime'
 
+import { clientChannelRoomReaderWhere } from './comms-endpoint-room.js'
 import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
 
 const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
@@ -47,6 +48,9 @@ export const buildAccessibleChannelWhere = (
           // visibility is public. Only ordinary channels are browsable.
           { type: 'standard', systemChannelType: null, visibility: 'public' },
           { members: { some: { userId: visibility.userId } } },
+          // The one system room read without membership: a Clients channel's
+          // agent activity room, by the channel's people (its grants).
+          clientChannelRoomReaderWhere({ userId: visibility.userId }),
         ],
       }),
 })

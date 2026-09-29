@@ -300,7 +300,14 @@ export * from './comms-meta-health.js'
 export * from './comms-meta-intake.js'
 export * from './comms-meta-reply.js'
 export * from './comms-channel-responder.js'
-export * from './comms-endpoint-agents.js'
+export * from './comms-channel-agent.js'
+export {
+  CLIENTS_AGENT_NOT_AUTHORIZED,
+  CLIENTS_AGENT_NOT_ELIGIBLE,
+  CLIENTS_AGENT_UNAVAILABLE,
+  clientsAgentEligible,
+  clientsAgentEndpoint,
+} from './comms-channel-agent-hooks.js'
 export * from './comms-endpoint-room.js'
 export * from './comms-automation-pause.js'
 export * from './task-set-documents.js'

@@ -83,9 +83,15 @@ export type AgentTriggerUpdateResult = AgentTriggerRecord & { machineAccess?: St
 /**
  * Who is saving: the actor, for the machine-access transitions an edit can
  * cause, and the editor, for the checks that ask what that person may read (a
- * document trigger's space).
+ * document trigger's space). `transaction` writes a catalogue event's trigger
+ * in the caller's transaction (`setClientsRespondingAgent`); no other type
+ * takes one.
  */
-export type AgentTriggerWriteOptions = { actor?: StandingPolicyActor; editor?: AgentTriggerEditor }
+export type AgentTriggerWriteOptions = {
+  actor?: StandingPolicyActor
+  editor?: AgentTriggerEditor
+  transaction?: Prisma.TransactionClient
+}
 
 type AgentTriggerUpdateInput = {
   config?: Record<string, unknown>
@@ -239,7 +245,7 @@ export const updateAgentTrigger = async (
   input: AgentTriggerUpdateInput,
   options: AgentTriggerWriteOptions = {},
 ): Promise<AgentTriggerUpdateResult | null> => {
-  const existing = await prisma.agentTrigger.findFirst({
+  const existing = await (options.transaction ?? prisma).agentTrigger.findFirst({
     where: agentTriggerScopeWhere(scope),
     select: {
       agent: { select: { agentKind: true } },
@@ -248,6 +254,10 @@ export const updateAgentTrigger = async (
     },
   })
   if (!existing) return null
+  if (options.transaction) {
+    if (!existing.eventName) throw new Error('Only a catalogue event\'s trigger is written in a caller\'s transaction.')
+    return updateInternalEventTrigger(prisma, existing, input, options.editor ?? null, options.transaction)
+  }
   if (existing.type === 'ticket_changed') return updateTicketChangedTrigger(prisma, existing, input, options)
   if (existing.type === 'document_changed') {
     return updateDocumentChangedTrigger(prisma, existing, input, options.editor ?? null)

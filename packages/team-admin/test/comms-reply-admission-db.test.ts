@@ -54,7 +54,7 @@ databaseTest('an agent at its reply limit is refused, counting only agent replie
       data: Array.from({ length: 5 }, () => outbound({ authorUserId: fixture.memberId })),
     })
     const limits = { perHour: 2, perDay: 30 }
-    const agentAuthor = { kind: 'agent' as const, agentId: agent.id }
+    const agentAuthor = { kind: 'agent' as const, agentId: agent.id, approvedByUserId: null }
     const first = claimInput(fixture, target, { author: agentAuthor, limits })
     assert.equal(await claimCommsReply(fixture.prisma, first), 'claimed')
     await fixture.prisma.commsStream.update({

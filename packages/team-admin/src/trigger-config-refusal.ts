@@ -12,6 +12,15 @@ export type TriggerConfigRefusal = {
 }
 
 /**
+ * An internal event whose install hook asks a person refuses a create, edit
+ * or resume with nobody behind it, on `config`, in these words. Here, beside
+ * the refusal shape, so an install hook reaches it without importing the
+ * resolver that reads its hook table.
+ */
+export const INTERNAL_EVENT_NEEDS_A_PERSON =
+  'this event\'s trigger is set up, changed and resumed by a person who may act on what it names'
+
+/**
  * A typed trigger's configuration was refused, field by field.
  *
  * `createAgentTrigger` and `updateAgentTrigger` throw it for the types on the

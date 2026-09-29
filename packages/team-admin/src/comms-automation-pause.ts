@@ -8,14 +8,15 @@ import {
 /*
  * Automatic replies to one Clients conversation stop, and a person is told
  * (docs/plans/2026-09-28-comms/meta-channel-agents.md §4 "Handing over", §6).
- * Three causes pause for an agent: it handed the conversation over (`agent`),
- * it reached a reply limit (`limit`), or the person who set its role no longer
- * manages the channel (`authority`). A person's take-over pauses through the
- * claim and assignment routes instead. Nothing here resumes: only a person
- * pressing Resume auto replies does.
+ * Two causes pause for an agent: it handed the conversation over (`agent`),
+ * or it reached a reply limit (`limit`). A person's take-over pauses through
+ * the claim and assignment routes instead, and an installer who no longer
+ * manages the channel stops the trigger rather than any conversation
+ * (event-triggers.md §7). Nothing here resumes: only a person pressing Resume
+ * auto replies does.
  */
 
-export type CommsAgentPauseReason = 'agent' | 'limit' | 'authority'
+export type CommsAgentPauseReason = 'agent' | 'limit'
 
 /** At most 500 characters, as the column's contract says. */
 export const COMMS_HANDOVER_REASON_MAX = 500

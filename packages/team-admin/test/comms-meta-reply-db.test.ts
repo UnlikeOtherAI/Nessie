@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { MetaGraphError, type MetaProvider } from '@nessie/comms-meta'
 
+import { setClientsRespondingAgent } from '../src/comms-channel-agent.js'
 import { claimCommsEndpointHealth } from '../src/comms-meta-health.js'
 import { importCommsMetaEvents } from '../src/comms-meta-intake.js'
 import { CommsMetaReplyError, sendCommsMetaReply, type CommsMetaReplyInput } from '../src/comms-meta-reply.js'
@@ -106,7 +107,7 @@ databaseTest('the window refuses an agent and an untagged person past 24 hours, 
     const target = await openConversation(fixture, { ageMs: 24 * HOUR + 1000, text: 'pls answr asap!!' })
     const meta = fakeMetaClient()
     await assert.rejects(sendCommsMetaReply(fixture.prisma, replyInput(fixture, target, {
-      author: { kind: 'agent', agentId: agent.id },
+      author: { kind: 'agent', agentId: agent.id, approvedByUserId: null },
     }), replyDeps(meta.client, true)), refusal('REPLY_WINDOW_CLOSED'))
     await assert.rejects(sendCommsMetaReply(fixture.prisma, replyInput(fixture, target), replyDeps(meta.client)),
       refusal('REPLY_WINDOW_CLOSED'))
@@ -297,15 +298,18 @@ databaseTest('a takeover between the claim and the call refuses the send', async
 
 databaseTest('an agent may not send into a conversation a person owns', async () => {
   await withMetaChannel(async (fixture) => {
-    const agent = await fixture.prisma.agent.create({ data: { name: 'Juno', organizationId: fixture.organizationId } })
-    await fixture.prisma.commsEndpointAgentAccess.create({ data: {
-      organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId,
-      agentId: agent.id, mode: 'auto', grantedByUserId: fixture.memberId,
-    } })
+    const agent = await fixture.prisma.agent.create({
+      data: { name: 'Juno', organizationId: fixture.organizationId, ownerUserId: fixture.memberId, visibility: 'team' },
+    })
+    // Juno answers the channel automatically: its live `clients.customer_message` trigger.
+    await setClientsRespondingAgent(fixture.prisma, {
+      organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId, agentId: agent.id,
+      mode: 'automatic', actor: { userId: fixture.memberId },
+    })
     const target = await openConversation(fixture)
     const meta = fakeMetaClient()
     await assert.rejects(sendCommsMetaReply(fixture.prisma, replyInput(fixture, target, {
-      author: { kind: 'agent', agentId: agent.id },
+      author: { kind: 'agent', agentId: agent.id, approvedByUserId: null },
     }), replyDeps(meta.client)), refusal('REPLY_UNAVAILABLE'))
     assert.equal(meta.callsTo('sendText').length, 0)
 
@@ -314,7 +318,7 @@ databaseTest('an agent may not send into a conversation a person owns', async ()
       where: { id: free.conversation.id }, data: { assignedUserId: null, automationPausedAt: null },
     })
     const sent = await sendCommsMetaReply(fixture.prisma, replyInput(fixture, { ...free, conversation }, {
-      author: { kind: 'agent', agentId: agent.id }, body: 'Yes, until 6 pm.',
+      author: { kind: 'agent', agentId: agent.id, approvedByUserId: null }, body: 'Yes, until 6 pm.',
     }), replyDeps(meta.client, true))
     assert.equal(sent.deliveryState, 'sent')
     assert.equal((meta.callsTo('sendText')[0]!.input as { humanAgent: boolean }).humanAgent, false)
