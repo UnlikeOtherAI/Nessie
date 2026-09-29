@@ -36,6 +36,12 @@ export type DocumentsTreeInput = {
   onCancelFolder: () => void
   /** Closes the open space by hand, or opens the one named. */
   onCloseSpace: (spaceId: string) => void
+  /**
+   * Opens the new-space dialog, which the Spaces header offers as its "+"
+   * whether or not any space is listed. Absent where the reader cannot make
+   * one, and the header carries no "+".
+   */
+  onCreateSpace?: () => void
   onOpenAgent: (space: KnowledgeRootSpace) => void
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onOpenRoot: (row: FinderRootRow) => void
@@ -184,7 +190,8 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
 /**
  * What the Documents tree holds: Latest, Shared with me and My Documents,
  * then the projects' spaces, the agents' and the shared ones, with the
- * selected space's folders and documents under it.
+ * selected space's folders and documents under it. The shared spaces' header
+ * carries the "+" that makes a new one, listed or not.
  */
 export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuModel => {
   const { activeRootRowId, openSpaceId, picture, root, selectedSpaceId, t, token } = input
@@ -357,7 +364,12 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
     },
     {
       domId: 'finder-spaces',
-      header: { label: t('spaces') },
+      header: {
+        ...(input.onCreateSpace
+          ? { action: { icon: 'plus', id: 'new-space', label: t('newSpace'), onPress: input.onCreateSpace } as const }
+          : {}),
+        label: t('spaces'),
+      },
       id: 'spaces',
       items: {
         items: (root.shared ?? []).map((shared) => space(

@@ -108,9 +108,18 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   one. A row with a mark keeps its chevron at the row's end; a row without one
   keeps it first. The Projects list carries a non-folding "Projects" title
   as Channels' does, and Clients' Dashboard and Settings, which cannot be
-  opened, are uppercase titles (`tone: 'title'`) with no mark. The lengths a row is
-  laid out with are custom properties on `.sidebar-menu`; the native shell
-  changes those and not the rules. Every such menu is drawn by it: Channels,
+  opened, are uppercase titles (`tone: 'title'`) with no mark. Whatever hangs
+  under a chevron — a row's children, a fold's, a section's rows — opens and
+  closes by its height, through the one `SidebarMenuCollapse`
+  (`--menu-collapse`, 180ms, none under `prefers-reduced-motion`): the height is
+  the grid row going between `0fr` and `1fr`, so rows that arrive while it opens
+  are followed, a list leaving is kept mounted, inert and clipped until it is
+  gone and is drawn from what it held when it was last open, and a list at rest
+  is not clipped. A surface never animates a list itself. Two lists under two
+  chevrons are independent: the Clients menu starts Inbox and Contacts both
+  open, and the route never closes one because the reader stands in the other.
+  The lengths a row is laid out with are custom properties on `.sidebar-menu`;
+  the native shell changes those and not the rules. Every such menu is drawn by it: Channels,
   Projects, Admin, Your settings and Clients from
   `layouts/admin-shell/channels-menu`, `projects-menu`, `admin-menu` and
   `clients-menu`, and the Documents tree from

@@ -16,6 +16,7 @@ type FinderTreeSidebarProps = {
   createFolderColumnKey: string | null
   createFolderPending: boolean
   onCancelFolder: () => void
+  onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onOpenRoot: (row: FinderRootRow) => void
