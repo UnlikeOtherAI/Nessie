@@ -8,14 +8,16 @@
     "dashboard": "Dashboard",
     "contacts": "Contacts",
     "teams": "Teams",
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "contactsAll": "All",
+    "mergeSuggestions": "Merge suggestions",
+    "lifecycle": "Lifecycle"
   },
   "accounts": {
     "title": "Channels",
     "loading": "Loading channels…",
     "error": "Channels could not be loaded.",
     "empty": "No shared channels are connected.",
-    "addMailbox": "Add a shared mailbox",
     "chooseMailbox": "Choose a mailbox",
     "enrollConsequence": "Adding this mailbox makes its shared message history visible to team members. Personal mail stays private.",
     "enroll": "Add mailbox",
@@ -69,7 +71,73 @@
       "read_only": "Read only",
       "disconnected": "Disconnected"
     },
-    "roleFor": "Role for {{name}}"
+    "roleFor": "Role for {{name}}",
+    "add": {
+      "action": "Add channel",
+      "title": "Add a channel",
+      "meta": "Facebook & Instagram",
+      "metaDescription": "Messages sent to your Facebook Page and Instagram account",
+      "metaNotConfigured": "Facebook & Instagram isn't set up on this Nessie server yet.",
+      "metaOpening": "Opening Facebook…",
+      "metaFailed": "Facebook couldn't be reached. Try again in a moment.",
+      "mailbox": "Shared mailbox",
+      "mailboxDescription": "Email from a mailbox your team shares",
+      "mailboxUnavailable": "Connect a shared mailbox in Company connections first",
+      "mailboxLabel": "Mailbox",
+      "mailboxOption": "{{label}} · {{address}}"
+    },
+    "channelState": {
+      "connected": "Connected",
+      "read_only": "Read only",
+      "needs_reconnecting": "Needs reconnecting",
+      "disconnected": "Disconnected"
+    },
+    "meta": {
+      "needsReconnecting": "Facebook stopped accepting Nessie's access to this account. New messages aren't arriving.",
+      "askAdministrator": "Ask an administrator to reconnect it.",
+      "reconnect": "Reconnect"
+    },
+    "metaHealth": {
+      "title": "Incoming messages",
+      "status": {
+        "not_synced": "Not receiving messages yet",
+        "healthy": "Receiving messages",
+        "catching_up": "Importing recent conversations",
+        "monitor_needs_reauthorization": "Needs attention",
+        "provider_needs_reauthorization": "Needs reconnecting",
+        "temporarily_unavailable": "{{provider}} couldn't be reached",
+        "disconnected": "Disconnected"
+      },
+      "help": {
+        "not_synced": "{{provider}} hasn't confirmed that it will send this channel's messages to Nessie.",
+        "catching_up": "The most recent conversations are being added to the Inbox.",
+        "monitor_needs_reauthorization": "Try again. If it keeps happening, reconnect the channel.",
+        "provider_needs_reauthorization": "New messages arrive again once the channel is reconnected.",
+        "temporarily_unavailable": "Nessie keeps trying on its own. You can also try again now.",
+        "disconnected": "Nessie no longer receives or sends messages for this channel. Its conversations stay in the Inbox."
+      },
+      "lastChecked": "Last checked {{time}}",
+      "retry": "Try again",
+      "import": "Import recent conversations",
+      "reconnectFirst": "Reconnect this channel before importing its conversations."
+    },
+    "replies": {
+      "title": "Replies",
+      "switch": "Send replies from Nessie",
+      "window": "Meta allows a reply for 24 hours after a customer's last message.",
+      "humanWindow": "People on your team can reply for up to 7 days.",
+      "reconnectFirst": "Reconnect this channel before changing whether it sends replies.",
+      "unavailable": "Replies can't be turned on until the channel is reconnected.",
+      "enableError": "Replies couldn't be turned on. Try again.",
+      "disableError": "Replies couldn't be turned off. Try again.",
+      "disconnected": "This channel was disconnected. Reconnect it to send replies again."
+    },
+    "disconnect": {
+      "action": "Disconnect channel",
+      "title": "Disconnect {{label}}?",
+      "body": "Nessie stops receiving and sending messages for {{label}}. Conversations already in the Inbox stay.",
+      "error": "The channel couldn't be disconnected. Try again."
+    }
   },
   "sync": {
     "action": "Sync",
@@ -92,7 +160,8 @@
     "state": "State",
     "allStates": "All states",
     "open": "Open",
-    "stateButton": "State: {{state}}"
+    "stateButton": "State: {{state}}",
+    "endpointOption": "{{provider}} · {{label}}"
   },
   "states": {
     "needs_reply": "Needs reply",
@@ -110,7 +179,8 @@
     "unknownCustomer": "Unknown customer",
     "accountUnavailable": "Account unavailable",
     "selectConversation": "Select a conversation",
-    "resize": "Resize the conversation list"
+    "resize": "Resize the conversation list",
+    "agentNeedsHelp": "{{agent}} asked for help"
   },
   "reader": {
     "title": "Conversation",
@@ -159,18 +229,44 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "assigneeButton": "Assignee: {{name}}",
-    "resizeCustomerDetails": "Resize customer details"
+    "resizeCustomerDetails": "Resize customer details",
+    "via": "via {{provider}} · {{channel}}",
+    "windowClosed": "Meta no longer allows a reply here. You can answer when the customer writes again. Your draft is kept.",
+    "tooLong": "This reply is too long for the channel. Shorten it and send again.",
+    "needsReconnecting": "Facebook stopped accepting Nessie's access to this channel, so the reply wasn't sent. Reconnect the channel to reply.",
+    "recipientUnavailable": "This person can't receive messages from the account right now. They may have blocked it or closed their account.",
+    "replyUnavailable": "Nessie can't send replies from this channel right now. Your draft is kept.",
+    "openChannel": "Open channel"
   },
   "messages": {
     "inbound": "Customer",
     "outbound": "Reply",
     "note": "Internal note",
-    "unknownAuthor": "Unknown sender"
+    "unknownAuthor": "Unknown sender",
+    "unsent": "This message was unsent.",
+    "sentFrom": "Sent from {{provider}}",
+    "agent": "Agent",
+    "deliveryError": {
+      "NEEDS_REAUTHORIZATION": "The channel needs reconnecting.",
+      "WINDOW_CLOSED": "{{provider}} no longer allowed a reply to this conversation.",
+      "RECIPIENT_UNAVAILABLE": "This person can't receive messages from the account right now.",
+      "RATE_LIMITED": "{{provider}} was limiting how fast this account could send.",
+      "PROVIDER_REJECTED": "{{provider}} refused this message."
+    }
   },
   "menu": {
     "openCount_one": "{{count}} open conversation",
     "openCount_other": "{{count}} open conversations",
     "openCount": "{{count}} open conversations",
+    "contactCount_one": "{{count}} contact",
+    "contactCount_other": "{{count}} contacts",
+    "contactCount": "{{count}} contacts",
+    "suggestionCount_one": "{{count}} open merge suggestion",
+    "suggestionCount_other": "{{count}} open merge suggestions",
+    "suggestionCount": "{{count}} open merge suggestions",
+    "stageCount_one": "{{count}} customer in this stage",
+    "stageCount_other": "{{count}} customers in this stage",
+    "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
     "collapse": "Collapse {{name}}"
   },
@@ -183,7 +279,9 @@
     "assigneeUnknown": "Assigned to one person",
     "account": "Account {{name}}",
     "accountUnknown": "One account",
-    "search": "Search: {{query}}"
+    "search": "Search: {{query}}",
+    "contact": "Contact: {{name}}",
+    "contactUnknown": "One contact"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -262,7 +360,12 @@
   "providers": {
     "email": "Email",
     "whatsapp": "WhatsApp",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "customer": {
+      "facebook": "Facebook customer",
+      "instagram": "Instagram customer"
+    }
   },
   "sort": {
     "label": "Sort conversations",
@@ -289,6 +392,129 @@
     "replyPlaceholderSlash": "Write a reply… Type / for saved replies",
     "savedReplies": "Saved replies",
     "noteHint": "Only your team sees this",
-    "send": "Send"
+    "send": "Send",
+    "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
+    "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
+    "counter": "{{used}} / {{max}}"
+  },
+  "connect": {
+    "title": "Connect Facebook & Instagram",
+    "back": "Back to Channels",
+    "loading": "Checking with Facebook…",
+    "loadError": "This sign-in couldn't be loaded.",
+    "pending": "Finish signing in with Facebook, then come back here.",
+    "opening": "Opening your channel…",
+    "tryAgain": "Try again",
+    "startAgain": "Start again",
+    "outcome": {
+      "denied": "Facebook didn't give Nessie permission, so nothing was connected.",
+      "no_pages": "We couldn't find a Facebook Page you manage. Ask a Page admin to connect it, or create a Page first.",
+      "provider_error": "Facebook couldn't be reached. Nothing was connected.",
+      "expired": "This took too long, so we stopped for safety. Nothing was connected.",
+      "not_found": "This sign-in isn't available. Nothing was connected."
+    },
+    "facebookMessages": "Facebook messages",
+    "instagramMessages": "Instagram messages · @{{username}}",
+    "noInstagram": "No Instagram account is linked to this Page",
+    "unavailable": {
+      "missing_permission": "Facebook didn't grant permission to read messages",
+      "missing_page_task": "You need the Messaging task on this Page",
+      "connected_elsewhere": "Already connected to another Nessie workspace"
+    },
+    "alreadyHere": "Already connected — reconnecting refreshes it",
+    "instagramAccess": "Instagram only delivers messages when “Allow access to messages” is on in the Instagram app, under Message controls.",
+    "team": "Team that answers",
+    "repliesHelp": "Turn this off to only read messages for now. If another tool answers for these accounts, switch it off there first so customers don't get two replies.",
+    "noTeam": "You need to belong to a team before you can add a channel.",
+    "submit_one": "Connect {{count}} channel",
+    "submit_other": "Connect {{count}} channels",
+    "connecting": "Connecting…",
+    "errors": {
+      "connectedElsewhere": "One of these accounts is already connected to another Nessie workspace. Untick it and try again.",
+      "sessionNotReady": "This sign-in can't be used any more. Start again.",
+      "forbidden": "Only an administrator can add channels.",
+      "validation": "Nessie couldn't use these choices. Check them and try again.",
+      "failed": "Nothing was connected. Try again.",
+      "accountUnavailable": "One of the ticked accounts can't be connected any more. Check the list and try again.",
+      "pageNotDiscovered": "One of these Pages isn't in what Facebook returned. Start again to refresh the list.",
+      "nothingSelected": "Tick at least one account to connect.",
+      "teamForbidden": "You can't add channels to that team. Choose another team."
+    },
+    "submit": "Connect {{count}} channels"
+  },
+  "agents": {
+    "title": "Agents",
+    "intro": "Agents answer as {{label}}. Anyone on the team can take a conversation over.",
+    "loading": "Loading agents…",
+    "error": "Agents couldn't be loaded.",
+    "empty": "No agents answer this channel yet.",
+    "modes": {
+      "on_request": "Helps when asked",
+      "draft": "Drafts for approval",
+      "auto": "Replies automatically"
+    },
+    "modeHelp": {
+      "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
+      "draft": "Drafts a reply to every new message. A person approves each one.",
+      "auto": "Answers new messages on its own. It hands over when it can't help."
+    },
+    "roleFor": "Role for {{agent}}",
+    "unauthorized": "Paused: the person who set this role no longer manages this channel.",
+    "reauthorize": "Turn back on",
+    "chooseAgent": "Choose an agent",
+    "newRole": "Role for the new agent",
+    "add": "Add agent",
+    "noCandidates": "No other agents are available.",
+    "createAgent": "Create one in Agents",
+    "candidatesError": "Agents that could be added couldn't be loaded.",
+    "responderExists": "{{agent}} already answers this channel. Change its role first.",
+    "responderExistsUnnamed": "Another agent already answers this channel. Change its role first.",
+    "notEligible": "This agent can't answer customers.",
+    "accessUnavailable": "Agents can't be added to this channel.",
+    "changeError": "That change couldn't be saved. Try again.",
+    "openActivity": "Open agent activity",
+    "anAgent": "The agent"
+  },
+  "agentLine": {
+    "on": "Auto replies on · {{agent}}",
+    "onDraft": "{{agent}} drafts replies for approval",
+    "working": "{{agent}} is replying…",
+    "awaitingApproval": "{{agent}} drafted a reply",
+    "pausedByPerson": "Auto replies paused",
+    "pausedByAgent": "{{agent}} asked for help: “{{detail}}”",
+    "pausedByAgentNoDetail": "{{agent}} asked for help",
+    "pausedLimit": "Auto replies paused: reply limit reached",
+    "limitDetail": "An agent sends at most {{perHour}} automatic replies an hour and {{perDay}} a day to one conversation.",
+    "pausedAuthority": "Auto replies paused: nobody who manages this channel has authorized them",
+    "takeOver": "Take over",
+    "resume": "Resume auto replies",
+    "review": "Review",
+    "openChannel": "Open channel",
+    "activity": "Agent activity",
+    "noResponder": "No agent answers this channel any more, so auto replies can't resume.",
+    "changed": "The conversation changed. Check the latest message and try again."
+  },
+  "attachments": {
+    "image": "Photo",
+    "video": "Video",
+    "audio": "Voice message",
+    "file": "File",
+    "sticker": "Sticker",
+    "share": "Shared post",
+    "story_mention": "Story mention",
+    "story_reply": "Story reply",
+    "reel": "Reel",
+    "unsupported": "Attachment",
+    "openToView": "Open {{provider}} to view"
+  },
+  "window": {
+    "byToday": "Reply by {{time}}",
+    "byTomorrow": "Reply by {{time}} tomorrow",
+    "byWeekday": "Reply by {{day}} {{time}}",
+    "byDate": "Reply by {{date}}, {{time}}",
+    "within_one": "Reply within {{count}} minute",
+    "within_other": "Reply within {{count}} minutes",
+    "personOnly": "Only a person can reply now — agents can't.",
+    "within": "Reply within {{count}} minutes"
   }
 }

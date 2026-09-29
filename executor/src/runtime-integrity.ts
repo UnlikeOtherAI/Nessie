@@ -37,9 +37,11 @@ export const EXECUTOR_RUNTIME_FIXED_FILES = [
 /**
  * The only two names the packaged Node binary may have. Which one a package
  * carries is stated by its manifest, never guessed from the reading host: a
- * Windows package inspected on a build machine must verify as itself.
+ * Windows package inspected on a build machine must verify as itself. Neither
+ * is `node`, so stopping every `node` process on a machine spares the executor
+ * (`executor/scripts/prepare-runtime.mjs`).
  */
-export const EXECUTOR_NODE_EXECUTABLES = ['node', 'node.exe'] as const
+export const EXECUTOR_NODE_EXECUTABLES = ['nessie-executor-runtime', 'nessie-executor-runtime.exe'] as const
 
 /** The only two names the packaged native helper may have. */
 export const EXECUTOR_NATIVE_HELPERS = [

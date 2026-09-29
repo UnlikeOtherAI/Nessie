@@ -96,13 +96,13 @@ export const ThoughtProcessDialog = ({
   return (
     <>
       <OverlayPortal>
-        // Not the shared `Dialog`: a fixed-header + independently-scrolling log +
-        // fixed-footer flex column at `max-w-3xl` with a `text-base` heading —
-        // none of the shell's four panel geometries express that split, and a
-        // scrim that stops Escape from also closing the reply panel underneath.
-        // `useOverlay` still gives it the Back registration, focus trap,
-        // drag-safe scrim and layer every other overlay gets
-        // (docs/navigation/overview.md §7).
+        {/* Not the shared `Dialog`: a fixed-header + independently-scrolling log +
+           fixed-footer flex column at `max-w-3xl` with a `text-base` heading —
+           none of the shell's four panel geometries express that split, and a
+           scrim that stops Escape from also closing the reply panel underneath.
+           `useOverlay` still gives it the Back registration, focus trap,
+           drag-safe scrim and layer every other overlay gets
+           (docs/navigation/overview.md §7). */}
         <div
           {...overlay.scrimProps}
           className="fixed inset-0 flex items-center justify-center bg-[var(--scrim-strong)] p-4 backdrop-blur-sm"

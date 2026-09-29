@@ -80,6 +80,30 @@ test('PATCH /api/auth/me/preferences merges the push slice without dropping appe
   await app.close()
 })
 
+test('PATCH /api/auth/me/preferences keeps the Clients attention switch off across an unrelated save', async () => {
+  const { app, state } = makeApp({ theme: 'nebula' })
+
+  const off = await app.inject({
+    method: 'PATCH',
+    url: '/api/auth/me/preferences',
+    payload: { pushClientsAttention: false },
+  })
+  assert.equal(off.statusCode, 200)
+  assert.deepEqual(state.stored, { theme: 'nebula', pushClientsAttention: false })
+
+  // A save that does not name the switch must not re-enable it: the body is
+  // parsed with the preferences schema, so a Zod default there would write
+  // `true` back on every save of any other setting.
+  const unrelated = await app.inject({
+    method: 'PATCH',
+    url: '/api/auth/me/preferences',
+    payload: { theme: 'forest' },
+  })
+  assert.equal(unrelated.statusCode, 200)
+  assert.deepEqual(state.stored, { theme: 'forest', pushClientsAttention: false })
+  await app.close()
+})
+
 test('PATCH /api/auth/me/preferences clears a key when sent as null', async () => {
   const { app, state } = makeApp({
     theme: 'forest',

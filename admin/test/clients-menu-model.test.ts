@@ -73,12 +73,14 @@ test('Clients is Dashboard, Inbox, Contacts and Settings, one after another, und
   assert.equal(model.label, 'Clients')
   assert.equal(model.groups.length, 1, 'nothing is pinned to the foot of the menu')
   assert.equal(model.groups[0]?.header, undefined)
+  // Dashboard and Settings cannot be opened, so they are titles: no mark.
   assert.deepEqual(top(model).map((row) => [row.label, row.to, row.leading]), [
-    ['Dashboard', '/comms/dashboard', { icon: 'dashboard' }],
+    ['Dashboard', '/comms/dashboard', undefined],
     ['Inbox', '/comms/inbox?view=all', { icon: 'inbox' }],
     ['Contacts', '/comms/customers', { icon: 'contacts' }],
-    ['Settings', '/comms/accounts', { icon: 'settings' }],
+    ['Settings', '/comms/accounts', undefined],
   ])
+  assert.deepEqual(top(model).map((row) => row.tone), ['title', undefined, undefined, 'title'])
 })
 
 test('Inbox holds the three views, the teams, the accounts and Mailboxes', () => {
@@ -118,6 +120,21 @@ test('every row under Inbox carries its mark; a network’s own is a picture', (
   assert.equal(network.type, CommsProviderMark)
   assert.equal(network.props.provider, 'whatsapp')
   assert.deepEqual(named(rows, 'mailboxes').leading, { icon: 'mailboxes' })
+})
+
+test('a Page’s Facebook and Instagram accounts share its name, so each mark names its network', () => {
+  const rows = rowsOf(listed(named(top(build({ accounts: [
+    { id: 'page-facebook', label: 'Harbour Books', provider: 'facebook' },
+    { id: 'page-instagram', label: 'Harbour Books', provider: 'instagram' },
+  ] })), 'inbox').children))
+
+  for (const [id, provider] of [['account:page-facebook', 'facebook'], ['account:page-instagram', 'instagram']]) {
+    const mark = named(rows, id).leading
+    assert.ok(React.isValidElement<{ labelled?: boolean; provider: string }>(mark), `${id} carries a picture`)
+    assert.equal(mark.type, CommsProviderMark)
+    assert.equal(mark.props.provider, provider)
+    assert.equal(mark.props.labelled, true, `${id} names its network for a screen reader`)
+  }
 })
 
 test('a queue says how many conversations are open, and nothing when none are', () => {
@@ -198,4 +215,74 @@ test('Settings always shows its two rows, each current on its own page', () => {
     under('/comms/crm-settings').map((row) => row.selection),
     [undefined, 'current'],
   )
+})
+
+// Contacts' own lists (contact-identities/surfaces.md §1; delivery.md §4 case 15).
+
+const LIFECYCLE = {
+  stages: [{ count: 7, key: 'lead', label: 'Lead' }, { count: 0, key: 'customer', label: 'Customer' }],
+  teamId: 'product',
+}
+
+test('Contacts holds All, Merge suggestions and one team’s lifecycle stages, each counted above zero', () => {
+  const items = listed(named(top(build({
+    contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE, pathname: '/comms/customers', search: '',
+  })), 'contacts').children)
+  const said = (item: SidebarMenuItem) =>
+    (item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label)
+  assert.deepEqual(items.map(said), ['All', 'Merge suggestions', '— Lifecycle', 'Lead', 'Customer'])
+  const rows = rowsOf(items)
+  assert.deepEqual(rows.map((row) => [row.to, row.leading]), [
+    ['/comms/customers?view=all', { icon: 'users' }],
+    ['/comms/customers?view=suggestions', { icon: 'merge' }],
+    ['/comms/customers?view=all&stage=lead&team=product', { icon: 'lifecycleStage' }],
+    ['/comms/customers?view=all&stage=customer&team=product', { icon: 'lifecycleStage' }],
+  ])
+  assert.deepEqual(rows.map((row) => row.count), [
+    { label: '12 contacts', text: '12' },
+    { label: '3 open merge suggestions', text: '3' },
+    { label: '7 customers in this stage', text: '7' },
+    undefined,
+  ])
+})
+
+test('without one team’s stages there is no Lifecycle group, and no counts until they land', () => {
+  const items = listed(named(top(build({ lifecycle: null, pathname: '/comms/customers', search: '' })), 'contacts')
+    .children)
+  assert.deepEqual(items.map((item) => item.id), ['contacts:all', 'contacts:suggestions'])
+  assert.deepEqual(rowsOf(items).map((row) => row.count), [undefined, undefined])
+})
+
+test('Contacts starts open on its own routes, and always on a phone, and its chevron says so', () => {
+  const expansion = (overrides: Partial<ClientsMenuInput>) => named(top(build(overrides)), 'contacts').expansion
+  const toggle = (startsExpanded: boolean) => ({
+    labels: { collapse: 'Collapse Contacts', expand: 'Expand Contacts' }, mode: 'toggle', startsExpanded,
+  })
+
+  assert.deepEqual(expansion({ pathname: '/comms/customers', search: '' }), toggle(true))
+  assert.deepEqual(expansion({ pathname: '/comms/customers/c1', search: '' }), toggle(true))
+  assert.deepEqual(expansion({ pathname: '/comms/inbox', search: '' }), toggle(false))
+  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), toggle(false))
+  assert.deepEqual(expansion({ pathname: '/comms', search: '', single: true }), toggle(true))
+})
+
+test('the list on screen is the current row and Contacts its softer parent; a contact leaves Contacts current', () => {
+  const at = (pathname: string, search: string) => {
+    const contacts = named(top(build({ lifecycle: LIFECYCLE, pathname, search })), 'contacts')
+    return {
+      contacts: contacts.selection,
+      current: rowsOf(listed(contacts.children)).filter((row) => row.selection === 'current').map((row) => row.id),
+    }
+  }
+
+  assert.deepEqual(at('/comms/customers', ''), { contacts: 'ancestor', current: ['contacts:all'] })
+  assert.deepEqual(at('/comms/customers', '?view=all&team=billing'),
+    { contacts: 'ancestor', current: ['contacts:all'] })
+  assert.deepEqual(at('/comms/customers', '?view=suggestions&status=dismissed'),
+    { contacts: 'ancestor', current: ['contacts:suggestions'] })
+  assert.deepEqual(at('/comms/customers', '?view=all&stage=lead&team=product'),
+    { contacts: 'ancestor', current: ['stage:lead'] })
+  assert.deepEqual(at('/comms/customers', '?view=all&stage=lead&team=billing'), { contacts: 'current', current: [] })
+  assert.deepEqual(at('/comms/customers/c1', ''), { contacts: 'current', current: [] })
+  assert.deepEqual(at('/comms/inbox', '?view=all'), { contacts: undefined, current: [] })
 })

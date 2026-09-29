@@ -138,14 +138,14 @@ test('a ticket.work run is lent only its agent-capable ticket tools, and only th
 })
 
 test('a ticket.work run withholds and refuses the tools that act for a person', () => {
-  const withheld = resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true, ticketWork: true })
+  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true })
   for (const id of [
     'schedule_task', 'mailbox_search', 'mailbox_send', 'gmail_search', 'calendar_event_create', 'email_send', 'card_post',
   ]) {
     assert.ok(withheld.has(id), id)
   }
-  assert.equal(resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true }).has('schedule_task'), false)
-  assert.equal(resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true }).has('card_post'), false)
+  assert.equal(resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true }).has('schedule_task'), false)
+  assert.equal(resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true }).has('card_post'), false)
   const ticketWork = { actionContext: { purpose: TICKET_WORK_PURPOSE, requestId: randomUUID() } }
   assert.match(ticketWorkToolRefusal('schedule_task', ticketWork) ?? '', /needs a person behind the run/)
   assert.match(ticketWorkToolRefusal('card_post', ticketWork) ?? '', /Comment on the ticket/)

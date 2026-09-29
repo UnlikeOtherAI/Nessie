@@ -165,6 +165,7 @@ const DELIVERY_SOURCE: Record<string, string> = {
   document: 'Document change',
   event: 'System event',
   follow: 'Ticket update',
+  internal_event: 'Internal event',
   machine: 'Its computer came back online',
   manual: 'Run now',
   pickup: 'Ticket moved to start work',

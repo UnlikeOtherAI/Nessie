@@ -5,6 +5,7 @@ import type { CommsConversationDetail, CommsEndpoint } from '@nessie/schemas'
 
 import { ContextMenu } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
+import { customerName, isMetaProvider } from './provider-names'
 
 type Stream = CommsConversationDetail['conversation']['streams'][number]
 
@@ -29,7 +30,11 @@ export const CommsComposerSender = ({ displayStream, endpoints, locked, onChoose
   if (!displayStream) return null
   const account = (stream: Stream) => endpoints.find((endpoint) => endpoint.id === stream.endpointId)?.label
     ?? t('queue.accountUnavailable')
-  const line = t('composer.fromTo', { from: account(displayStream), to: displayStream.customerAddress })
+  // A Facebook or Instagram customer's address is a Page-scoped id: say their name.
+  const recipient = (stream: Stream) => isMetaProvider(stream.provider)
+    ? customerName(t, stream.provider, stream.customerDisplayName)
+    : stream.customerAddress
+  const line = t('composer.fromTo', { from: account(displayStream), to: recipient(displayStream) })
   if (streams.length < 2) {
     return <span className="comms-sender-line" title={line}>{line}</span>
   }
@@ -53,7 +58,7 @@ export const CommsComposerSender = ({ displayStream, endpoints, locked, onChoose
         anchor={menu.anchor}
         items={streams.map((stream) => ({
           kind: 'radio', id: stream.id, checked: stream.id === selectedStream?.id,
-          label: `${t('composer.fromTo', { from: account(stream), to: stream.customerAddress })} · ${stream.subject ?? topic}`,
+          label: `${t('composer.fromTo', { from: account(stream), to: recipient(stream) })} · ${stream.subject ?? topic}`,
           onSelect: () => onChoose(stream.id),
         }))}
         label={t('reader.replyAccount')}

@@ -140,6 +140,22 @@ export const codingSessionsServerConfigPath = (server: ExecutorLocalMcpServer): 
 )
 
 /**
+ * The servers with the built-in bridge launched by `runtime`. A stored bridge
+ * names the runtime that configured it, and an update, a renamed runtime or a
+ * moved app leaves that path pointing at nothing; the bridge is this executor's
+ * own entry, so it always starts on the runtime that is serving. Its reviewed
+ * configuration file and digest are kept as they are.
+ */
+export const withBridgeOnRuntime = (
+  servers: readonly ExecutorLocalMcpServer[], runtime: ExecutorRuntime = currentRuntime(),
+): ExecutorLocalMcpServer[] => servers.map((server) => {
+  const configPath = codingSessionsServerConfigPath(server)
+  return configPath === undefined
+    ? server
+    : codingSessionsServer(configPath, server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]!, runtime)
+})
+
+/**
  * Refuses a root that overlaps a workspace folder, the executor state
  * directory, the bridge state directory or the configuration file, comparing
  * canonical paths the way the host's filesystem compares names. Every root

@@ -206,7 +206,7 @@ test('opening a DeepCRM page stamps the team scope, guides included', async () =
   const sink = createConsumedSourceSink()
   await recordMcpGuidePageSources({} as never, sink, mcpToolset.entries, JSON.stringify({
     capabilityId: DEEP_CRM_CAPABILITY_ID, operations: [{ id: 'guide:filtering' }],
-  }))
+  }), { id: CHANNEL, organizationId: ORG })
   assert.deepEqual(sink.list(), [{ scopeType: 'team', scopeId: TEAM }])
 })
 

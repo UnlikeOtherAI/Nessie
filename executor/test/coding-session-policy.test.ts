@@ -15,6 +15,7 @@ import {
   codingSessionsStateIsConsistent,
   isBuiltinCodingSessionsServer,
   planCodingSessions,
+  withBridgeOnRuntime,
   type ExecutorRuntime,
 } from '../src/coding-sessions-policy.js'
 import { parseConfigurationInput } from '../src/configuration-input.js'
@@ -112,6 +113,38 @@ test('configure generates the bridge entry itself and states its power facts', a
     // The bridge loading that file computes exactly the digest the daemon will pass it.
     await writeFile(configPath, JSON.stringify(written[0]!.value))
     assert.equal((await loadCodingSessionsConfig(configPath)).digest, plan.facts!.configDigest)
+  } finally {
+    await rm(s.dir, { recursive: true, force: true })
+  }
+})
+
+test('a stored bridge starts on the serving runtime, keeping its reviewed file and digest', async () => {
+  const s = await scratch()
+  try {
+    const plan = await planCodingSessions({
+      requested: request(s.root), runtime, writeConfig: writes().writeConfig,
+      current: {}, mcpServers: [{ name: 'kelpie', command: ['kelpie', 'mcp'] }],
+      stateDir: s.stateDir, workspaceFolders: [],
+    })
+    // An update renamed the runtime and moved it: the stored `/opt/nessie/node` is gone.
+    const runtimeDirectory = '/Applications/Nessie Executor.app/Contents/Resources/executor-runtime'
+    const serving: ExecutorRuntime = {
+      entry: `${runtimeDirectory}/nessie-executor.cjs`,
+      execArgv: [],
+      execPath: `${runtimeDirectory}/nessie-executor-runtime`,
+      packaged: true,
+    }
+    const [kelpie, bridge] = withBridgeOnRuntime(plan.servers, serving)
+    assert.deepEqual(kelpie, plan.servers[0])
+    assert.deepEqual(bridge!.command, [
+      serving.execPath, serving.entry, 'serve-coding-session-mcp', '--config', codingSessionsConfigPath(s.stateDir),
+    ])
+    assert.equal(bridge!.cwd, runtimeDirectory)
+    assert.equal(bridge!.env?.[CODING_SESSIONS_CONFIG_DIGEST_ENV], plan.facts!.configDigest)
+    assert.equal(codingSessionsStateIsConsistent(plan.facts, [kelpie!, bridge!]), true)
+    // Only the executor's own bridge is rebuilt; a program merely named coding-sessions is left alone.
+    const imposter = { name: EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, command: ['/tmp/other', 'serve'] }
+    assert.deepEqual(withBridgeOnRuntime([imposter], serving), [imposter])
   } finally {
     await rm(s.dir, { recursive: true, force: true })
   }

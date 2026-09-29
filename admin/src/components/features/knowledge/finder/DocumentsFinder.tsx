@@ -366,7 +366,7 @@ export const DocumentsFinder = ({
       refuseProps={uploads.refuseProps}
       resize={resizeFor('root')}
       title={single && !virtualKind
-        ? finderText('knowledgeRoot', 'Knowledge') : finderText('browse', 'Browse')}
+        ? finderText('knowledgeRoot', 'Docs') : finderText('browse', 'Browse')}
       root={rootQuery.data}
     />
   )
@@ -414,11 +414,14 @@ export const DocumentsFinder = ({
       : levels.map((level, index) => (
         <ColumnBrowserColumn
           actions={(() => {
-            // Column 0 outside org scope carries the whole toolbar on
-            // `single`; the agent documents column additionally carries its
-            // `Open` doorway on every layout. One list, never two doorways.
+            // On `single` the first column is the screen and carries the whole
+            // toolbar: a project's or an agent's Docs tab has no root column
+            // above it, and in org scope a space is a screen of its own, so
+            // the root column's New and Sort are out of sight beneath it. The
+            // agent documents column additionally carries its `Open` doorway
+            // on every layout. One list, never two doorways.
             const columnActions = [
-              ...(single && !orgScope && index === 0 ? actions : []),
+              ...(single && index === 0 ? actions : []),
               ...(index === 0 && agentOpenAction ? [agentOpenAction] : []),
             ]
             return columnActions.length > 0 ? columnActions : undefined

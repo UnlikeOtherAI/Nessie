@@ -200,7 +200,7 @@ mod tests {
             root.to_owned(),
             VerifiedRuntime {
                 root: root.to_owned(),
-                node_executable: root.join("node.exe"),
+                node_executable: root.join("nessie-executor-runtime.exe"),
                 native_helper: root.join("nessie-executor-native.exe"),
             },
         )

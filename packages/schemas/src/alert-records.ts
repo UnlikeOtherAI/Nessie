@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { CommsEndpointProviderSchema } from './customer-comms.js'
 import { TimestampSchema } from './schema-primitives.js'
 
 /**
@@ -58,6 +59,12 @@ export const UserAlertKindSchema = z.enum([
   // as the push was. Written in the deploy that adds it for the reason above:
   // no realtime frame carries it, only the owner's next bell read.
   'budget_alert',
+  // A Clients channel needs reconnecting, an agent asked for help with a
+  // customer, or automatic replies were paused. Written and read in the same
+  // deploy: no push payload or realtime frame names it, and a replica of the
+  // previous build selects bell rows only through its own visibility
+  // predicate, which has no arm for it, so it never reads one.
+  'clients_attention',
   // DeepCRM added tools, or moved a tool to explicit, that wait for an owner's
   // grant: once per DeepCRM build (`deep-crm-tools-changed:<team>:<etag>`), to
   // the organisation's owners. Written in the deploy that adds it for the
@@ -86,6 +93,21 @@ export const BudgetAlertSummarySchema = z.object({
   period: z.enum(['weekly', 'monthly', 'yearly']),
 })
 export type BudgetAlertSummary = z.infer<typeof BudgetAlertSummarySchema>
+
+/**
+ * What a `clients_attention` row says. Read when the bell is, so a renamed
+ * channel or customer reads by its current name.
+ */
+export const ClientsAttentionSummarySchema = z.object({
+  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused']),
+  provider: CommsEndpointProviderSchema,
+  channelLabel: z.string(),
+  /** Null for a channel alert. */
+  customerLabel: z.string().nullable(),
+  /** The agent that asked for help or was paused; null for a channel alert. */
+  agentName: z.string().nullable(),
+})
+export type ClientsAttentionSummary = z.infer<typeof ClientsAttentionSummarySchema>
 
 export const TeamInvitationAlertMetadataSchema = z.object({
   inviteId: z.string().min(1),
@@ -140,6 +162,10 @@ export const UserAlertRecordSchema = z.object({
   // Present only on a `budget_alert` row. Optional so a replica of the
   // previous build, which never sets it, still parses every row it sends.
   budgetAlert: BudgetAlertSummarySchema.nullable().optional(),
+  // Present only on a `clients_attention` row. Optional for the same reason.
+  commsEndpointId: z.string().uuid().nullable().optional(),
+  commsConversationId: z.string().uuid().nullable().optional(),
+  clientsAttention: ClientsAttentionSummarySchema.nullable().optional(),
   // The team a DeepCRM alert is about, by its current name. Present only on
   // the two DeepCRM kinds; optional so the previous build's rows still parse.
   deepCrmTeamName: z.string().nullable().optional(),

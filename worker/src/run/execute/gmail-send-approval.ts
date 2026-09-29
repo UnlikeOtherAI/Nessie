@@ -50,7 +50,7 @@ export class GmailApprovalResumeError extends Error {
 }
 
 const externalDisclosureSources = (context: RunContext, userId: string): string[] =>
-  sourcesBeyondOutsideRecipient(context.consumedSources.list(), {
+  sourcesBeyondOutsideRecipient(context.consumedSources, {
     agentId: context.agent.id,
     channelId: context.channel.id,
     correspondence: { scopeId: userId, scopeType: 'user' },

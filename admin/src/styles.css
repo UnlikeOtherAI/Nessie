@@ -2705,6 +2705,10 @@ html[data-desktop-platform='linux'] #root {
   white-space: nowrap;
 }
 
+.sidebar-menu-header-icon ~ .sidebar-menu-chevron {
+  margin-left: auto;
+}
+
 .sidebar-menu-header-icon[data-icon='star'] {
   color: var(--warning-text);
 }
@@ -2820,6 +2824,19 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
+.sidebar-menu-row[data-tone='title'] {
+  padding-left: 10px;
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.touch-sidebar .sidebar-menu-row[data-tone='title'] {
+  font-size: 14px;
+}
+
 .sidebar-menu-row[data-unread='true'] {
   color: var(--tx);
   font-weight: 700;
@@ -2892,6 +2909,11 @@ html[data-desktop-platform='linux'] #root {
   height: var(--menu-disclosure);
   flex: 0 0 var(--menu-disclosure);
   margin-right: var(--menu-clear);
+}
+
+.sidebar-menu-press ~ .sidebar-menu-disclosure {
+  margin-right: 0;
+  margin-left: var(--menu-clear);
 }
 
 .sidebar-menu-disclosure {
@@ -6889,6 +6911,13 @@ button.reaction-pill-active:focus-visible {
   white-space: nowrap;
 }
 
+/* Send here is a word, and "Notiz hinzufügen" is half as wide again as
+   "Senden": the clearance follows the slot the composer measures
+   (`--compose-send-width`), plus Send's 12px inset and a 12px gap. */
+.admin-compose.comms-compose {
+  --compose-send-clearance: calc(var(--compose-send-width, 72px) + 24px);
+}
+
 .admin-compose .comms-compose-editor {
   line-height: 20px;
   padding: calc((var(--compose-line) - 20px) / 2) 16px;
@@ -6899,8 +6928,17 @@ button.reaction-pill-active:focus-visible {
   padding-right: var(--compose-send-clearance);
 }
 
-/* The hint stays one line, so the card at rest is one line wherever it is. */
+/* The hint stays one line, so the card at rest is one line wherever it is.
+   A textarea paints its placeholder through its own padding, so the hint
+   clips itself too: Chromium takes its ellipsis from the textarea, WebKit
+   from ::placeholder, and with either alone a long hint ran under Send. */
 .admin-compose .comms-compose-editor:placeholder-shown {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-compose .comms-compose-editor::placeholder {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

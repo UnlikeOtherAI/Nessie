@@ -181,7 +181,11 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   filtered options, which is how a switched-off level stops being offered, and
   every other surface only needs the name. It answers for the team
   `GET /api/agents/models` answers for (`resolveAgentModelTeam`): the agent's
-  own when editing one, else the session's.
+  own when editing one, else the session's. A named agent must be one the
+  caller may see, else `404 AGENT_NOT_FOUND`; a system-managed agent (the
+  Personal Assistant) is seen on the agent list's terms, by any member of the
+  organisation, because its read-only Settings still names its model from this
+  read. Every other agent keeps the ownership check.
 - **One `ScopedSetting` key, one dedicated route.** `inference.modelTiers`
   (`MODEL_TIERS_SETTING_KEY`) cascades organisation → team with no personal
   level ([scoped-settings.md](scoped-settings.md)). A team with no row uses the

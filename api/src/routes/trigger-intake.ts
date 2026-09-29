@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { verifyHmacSignature } from '@nessie/runtime'
 import {
+  isInternalEventName,
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   type TriggerEventDispatchJobPayload,
   type TriggerWebhookDispatchJobPayload,
@@ -214,6 +215,18 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
 
     const body = parseInput(PublishEventBodySchema, request.body, reply)
     if (!body) {
+      return reply
+    }
+
+    // A catalogue name is fired by its source alone, inside the transaction
+    // that made its fact durable (docs/standards/internal-events.md); an
+    // owner's publish of one would wake nothing that listens to it, or
+    // describe a fact that never happened.
+    if (isInternalEventName(body.eventType)) {
+      sendApiError(
+        reply, 400, 'EVENT_NAME_RESERVED',
+        `${body.eventType} is an internal event that only its source fires.`, 'eventType',
+      )
       return reply
     }
 

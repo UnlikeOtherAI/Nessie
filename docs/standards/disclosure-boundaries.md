@@ -27,7 +27,11 @@ claims, machine permissions and the explicit mailbox provenance discriminator.
   when the channel is **not public**, because viewer channel scopes come from
   `ChannelMember` rows alone and stamping a public channel withholds the reply
   from people entitled to read the source (host program output, whose source
-  is not the room's history, is the one exception — see "Detail"); and make
+  is not the room's history, is the one exception — see "Detail"); record
+  another public room, or a connector the whole organisation reaches, as
+  organisation-wide material, apart from the basis, rather than as nothing,
+  because an email recipient is outside the organisation and the external send
+  gates see only the sink (see "Organisation-wide reads"); and make
   search **fail closed**
   (exclude anything carrying a basis) rather than withhold, because a snippet
   list has nowhere to render a placeholder. On the read side every path asks the
@@ -56,7 +60,8 @@ Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Disclosure boundaries 
 Provenance, not redaction: every read that enters a run's context feeds the
 `ConsumedSourceSink` in the same change. The rule and its corollaries (empty
 basis fails open, shared `scopeForVisibility`, channel scopes only for
-non-public channels, search fails closed, every read path asks one predicate,
+non-public channels, organisation-wide reads recorded apart, search fails
+closed, every read path asks one predicate,
 live lanes cut by `runReplyIsRestricted`, containment = recall only, assembled
 context never restricts a reply): stated above.
 Facts not restated there:
@@ -163,15 +168,21 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory recall, every
-  knowledge-base read, the conversation searches, attachment reads, every
+- Sink writers today: the transcript window (transitive), memory and history
+  recall, every knowledge-base read, the conversation searches, attachment
+  reads, every connector's metadata and output, every
   executor `mcp.*` result, an admitted checkpoint — and a checkpoint on resume
   is a read path too — and every DeepWater read of a research this team opened
   (`research_scope_get`, `research_scope_reply`, `research_status`,
   `research_report`), which first requires that its requester still reaches
   everything the research was built from and then adds that whole basis and its
   private-conversation authors ([deepwater.md](deepwater.md) → "Agents and
-  briefs").
+  briefs"). Hosted agent mail reads stamp two types beyond the basis
+  vocabulary above: reading a conversation `email_conversation:<id>`, the
+  mailbox listing `email:<mailboxId>`. No viewer holds either, so outside the
+  operations thread of the one conversation it read, a reply built from mail
+  is withheld from every reader unless shared
+  ([agent-email.md](agent-email.md)).
 - **Host program output is the launch conversation's.** A local program an
   executor fronts (`mcp.tools` / `mcp.call`) answers from the person's own
   machine — a signed-in browser profile, private repositories — so it is not
@@ -199,7 +210,7 @@ Facts not restated there:
   retain their separate private-conversation write gate. Output provenance and
   restrictions on publishing that output elsewhere remain in force.
   The channel is stamped **even when it is public**, the one exception to the
-  public-channel skip above: that room's history is the organisation's to
+  public-channel rule above: that room's history is the organisation's to
   read, but the program's output was consented to that room alone.
   - A reply into the same conversation is unaffected: the destination
     implies its own channel.
@@ -268,6 +279,55 @@ Facts not restated there:
   attachments' names and bodies, the conversation searches (whose channel
   matches also carry a thread title), and the decision policy and agent
   participants `channel_list` returns for one `channelId`.
+- **Organisation-wide reads are recorded apart, for the one audience outside
+  the organisation.** A public room is readable by everyone in the
+  organisation and a connector installed for it (`organization`, or the
+  org-bound `system` scope) reaches every run in it, so neither restricts
+  anything inside the organisation, and both used to record nothing. That left
+  the external send gates, which measure a run's sources against a recipient
+  outside Nessie (`sourcesBeyondOutsideRecipient`,
+  [agent-email.md](agent-email.md)), blind to them: an `auto_reply` mailbox
+  could mail another public room's history or an organisation connector's
+  answer out unasked. Each such read now goes through
+  `recordOrganizationWideRead` (`worker/src/run/execute/disclosure-basis.ts`)
+  into the sink's own lane, `organizationWideReads()`, as
+  `organization:{id}`: `recordMessageChannelRead` for every message tool,
+  attachment read and directory read that returns a public room; a
+  history-recall passage from another public room; and `recordMcpSourceScope`
+  for an organisation or system connector's guide page, loaded schema and
+  output, and for a connector installed on another public room. The external
+  send gates read the lane beside `list()`; nothing else reads it.
+  - **A lane, not `organization:{id}` in `list()`.** Every person and agent
+    viewer holds that scope and every in-organisation destination implies it,
+    so as a basis it restricts nobody entitled — but `list()` is persisted, and
+    some readers of a stored basis treat any row as a restriction or accept
+    any single matching row. Peer and subtask delegation write the raw list
+    into the child run's `RunBasisScope` and hidden trigger, after which
+    person-less ticket readers and ticket search refuse that run's tickets and
+    an approval-resume notice copied from it drops out of message search; and
+    a dashboard static source's embed check (`dashboard-embeds.ts`) accepts a
+    basis when any one row is the organisation, so `[organization,
+    channel:private]` passes as organisation-wide. An organisation knowledge
+    space or organisation-audience memory already puts `organization:{id}` in
+    `list()` with those effects; recording every public-room read the same way
+    would make them routine.
+  - **The room the run answers in is exempt.** Its transcript is every run's
+    own context, its replies imply it, and the external send gates imply it
+    too; a hosted mailbox answers in its own backing room, which is stored
+    public, so recording it would park every reply for approval. The
+    transcript (`conversationTurnLineage`) reads only that room and is
+    unchanged, as is author lineage, which a public room never carries.
+  - **The trade-off, accepted: it does not leave the run.** The lane is not
+    persisted, so a checkpoint continuation, a delegated or handed-off run, a
+    document version and a post in the run's own room carry no trace of it; a
+    later run that reads another public room or an organisation connector
+    records it afresh. A checkpoint and a post in the room drop team and
+    project material the same way, because both are stamped relative to the
+    room.
+  Pinned by `worker/src/run/pa-tools/message-search-basis.test.ts`,
+  `worker/src/run/mcp-disclosure.test.ts` and
+  `worker/src/run/execute/history-recall.test.ts`, and at the send gate by
+  `worker/test/email-send-gate.test.ts`.
 - **Recall under a project write is narrower than containment.** Containment
   admits the destination's team and channel audiences, which a reply may carry
   but the project write gate (`assertProjectWriteDestination`,
@@ -426,6 +486,47 @@ Facts not restated there:
   metadata. A later page always re-evaluates live membership, grants and grant
   expiry; a revoked grant therefore withholds the row on that request rather
   than trusting a prior page.
+- **A post shared into a room is the room's.** When a person with access to a
+  source asks an agent to take something out of it and share it with a room —
+  through the reply card's **Share this reply**, or the explicit request
+  `send_message` judges — that one post is shared into that room for good:
+  a message grant has no expiry unless its caller asks for one
+  (`grantMessageDisclosure`). It still ends when its text changes (the
+  content-change trigger) or when its granter can no longer read its sources
+  (re-checked on every read). From then on the post is room material:
+  - An agent answering a person in that room reads it as the room does.
+    `loadConversation` asks `resolveRoomSharedMessages` which turns in the
+    window are shared into the run's room (a live `channel` grant to it, whose
+    granter still satisfies the whole basis under the author rule) and admits
+    them for any viewer who reads the room — before, a teammate's run saw only
+    a placeholder for the post everyone could read. A run no person is live in
+    (`readsRoomHistoryAsRoom`) still withholds them, so a scheduled post never
+    carries a shared post's source out of the room, into search or memory.
+  - Their lineage enters the sink through `addRoomSharedTurn`, kept apart from
+    what the run read directly. `roomShareOf` (`agent-message.ts`) then decides
+    the reply: when everything that restricts it entered only through posts
+    shared into this room, and one person shared all of it and is the only
+    author of any private source behind it, the reply is stamped with its
+    whole basis and shared into the room by that person in the same write
+    (`shareIntoRoom`) — so it streams live, reads like its post, and stays
+    withheld everywhere else and out of search. The live text and tool lanes
+    follow that decision; the thought log and a document stream stay on the
+    whole basis, because a share into the room lifts neither record.
+  - The source stays shut. A scope any direct read brings in — the locked
+    document, the private conversation itself, a recalled memory — is not
+    room-shared, the reply is restricted as before, and sharing more takes a
+    new approval. Recall treats room-shared scopes as not held, so it never
+    pulls more of the source into the reply. A reader who cannot open the
+    source cannot have an agent open it for them: every read runs as its
+    requester.
+  - An edit closes the share like any other; a follow-up whose sources were
+    shared by different people, or that also carries another author's private
+    words, is not shared automatically. In a private room several people have
+    spoken in, a reply already carries each of them as a source, so it cannot
+    be shared one reply at a time either — unchanged by this rule.
+  A post already shared into its room offers no share card
+  (`message-read-model.ts`). Pinned by `worker/test/db/room-shared-post.test.ts`
+  and `worker/src/run/execute/stream-disclosure-gate.test.ts`.
 - A manual share publishes the content-free `message.disclosure.changed` event
   to the destination channel scopes. Open readers refetch the reply through
   the current predicate; granting it never puts its text on the realtime wire.

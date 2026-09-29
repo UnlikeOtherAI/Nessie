@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
-import { runReplyBasis, runReplyIsRestricted } from './agent-message.js'
+import { roomShareOf, runReplyBasis, runReplyIsRestricted } from './agent-message.js'
 import type { RunContext } from './types.js'
 
 // The gate reads disclosure and delegation fields; the rest of a RunContext
@@ -138,6 +138,48 @@ test('a sole reader\'s private rooms still restrict their own DM', () => {
   sink.add(room)
   const inOwnDm = { ...contextWith(sink, [], 'user-owner'), soleReaderScopes: [room] } as RunContext
   assert.deepEqual(runReplyBasis(inOwnDm), [room])
+})
+
+test('a post shared into this room keeps the room\'s reply open; reading its source does not', () => {
+  // The shared post was built from a private room with its sharer.
+  const privateRoom = { scopeId: 'ceo-room', scopeType: 'channel' }
+  const lineage = {
+    basisScopes: [privateRoom],
+    disclosureSources: [{ sourceAuthorUserId: 'user-sharer', sourceChannelId: 'ceo-room' }],
+  }
+  const sink = createConsumedSourceSink()
+  sink.addRoomSharedTurn(lineage, 'user-sharer')
+  const context = contextWith(sink)
+
+  // The reply is still stamped with its source, and shared into the room by its sharer.
+  assert.deepEqual(runReplyBasis(context), [privateRoom])
+  assert.deepEqual(roomShareOf(context), { restriction: [], sharedBy: 'user-sharer' })
+  assert.equal(runReplyIsRestricted(context), false)
+
+  // Reading the private room itself is not reading what was shared, and it
+  // never re-opens once closed.
+  sink.addPrivateConversationSource({ sourceAuthorUserId: 'user-sharer', sourceChannelId: 'ceo-room' })
+  assert.equal(runReplyIsRestricted(context), true)
+  sink.addRoomSharedTurn(lineage, 'user-sharer')
+  assert.equal(runReplyIsRestricted(context), true)
+})
+
+test('a room share needs one person who shared all of it and wrote all of its private source', () => {
+  const lineage = (room: string, author: string) => ({
+    basisScopes: [{ scopeId: room, scopeType: 'channel' }],
+    disclosureSources: [{ sourceAuthorUserId: author, sourceChannelId: room }],
+  })
+  const twoSharers = createConsumedSourceSink()
+  twoSharers.addRoomSharedTurn(lineage('room-a', 'user-a'), 'user-a')
+  twoSharers.addRoomSharedTurn(lineage('room-b', 'user-b'), 'user-b')
+  assert.equal(roomShareOf(contextWith(twoSharers)).sharedBy, null)
+  assert.equal(runReplyIsRestricted(contextWith(twoSharers)), true)
+
+  // A scope another person also shared is covered by whoever shared all of it.
+  const overlap = createConsumedSourceSink()
+  overlap.addRoomSharedTurn({ basisScopes: [{ scopeId: 'team-x', scopeType: 'team' }], disclosureSources: [] }, 'user-b')
+  overlap.addRoomSharedTurn({ basisScopes: [{ scopeId: 'team-x', scopeType: 'team' }], disclosureSources: [] }, 'user-a')
+  assert.equal(roomShareOf(contextWith(overlap)).sharedBy, 'user-a')
 })
 
 test('runReplyIsRestricted remains synchronous for per-delta calls', () => {

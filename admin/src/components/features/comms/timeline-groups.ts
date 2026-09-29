@@ -22,10 +22,14 @@ export const timelineDay = (iso: string, timeZone?: string): string => {
   return `${part('year')}-${part('month')}-${part('day')}`
 }
 
-/** Who a message is from, for grouping: the customer's stream, or the staff member. */
+/**
+ * Who a message is from, for grouping: the customer's stream, or the staff
+ * member — and what kind of author, so an agent's reply and one sent from
+ * Meta's own apps never join a person's run.
+ */
 const authorKey = (message: CommsMessage): string => message.kind === 'inbound'
   ? `inbound:${message.streamId ?? ''}:${message.authorLabel ?? ''}`
-  : `${message.kind}:${message.authorUserId ?? message.authorLabel ?? ''}`
+  : `${message.kind}:${message.authorKind ?? ''}:${message.authorUserId ?? message.authorLabel ?? ''}`
 
 export const buildTimeline = (messages: readonly CommsMessage[], timeZone?: string): TimelineItem[] => {
   const items: TimelineItem[] = []

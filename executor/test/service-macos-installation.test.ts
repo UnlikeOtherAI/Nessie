@@ -21,17 +21,18 @@ test('Homebrew service binds the running bundle to its installation and verifies
       await symlink(cellar, join(root, 'opt/nessie-executor'))
       const launcher = join(root, 'opt/nessie-executor/bin/nessie-executor')
       await writeFile(launcher, '#!/bin/sh')
+      const node = 'nessie-executor-runtime'
       const hashes: Record<string, string> = {}
-      for (const name of ['node', 'nessie-executor.cjs', 'nessie-executor-native', 'NODE_LICENSE']) {
+      for (const name of [node, 'nessie-executor.cjs', 'nessie-executor-native', 'NODE_LICENSE']) {
         await writeFile(join(runtime, name), name)
         hashes[name] = createHash('sha256').update(name).digest('hex')
       }
       await writeFile(join(runtime, 'manifest.json'), JSON.stringify({
-        format: 1, nodeVersion: '22.23.3', nodeExecutable: 'node', nodeSha256: hashes.node,
+        format: 1, nodeVersion: '22.23.3', nodeExecutable: node, nodeSha256: hashes[node],
         executorBundleSha256: hashes['nessie-executor.cjs'],
         nativeHelper: 'nessie-executor-native', nativeHelperSha256: hashes['nessie-executor-native'],
       }))
-      const options = { node: join(runtime, 'node'), bundle: join(runtime, 'nessie-executor.cjs'), team: 'ABCDEFGHIJ' }
+      const options = { node: join(runtime, node), bundle: join(runtime, 'nessie-executor.cjs'), team: 'ABCDEFGHIJ' }
       const verified: string[] = []
       const run = async (file: string, args: string[]) => {
         assert.equal(file, '/usr/bin/codesign')

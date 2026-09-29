@@ -1,11 +1,18 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, CircleAlert, Clock, Ellipsis, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { CommsMessage } from '@nessie/schemas'
+import type { CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
 
+import { Pill } from '../../primitives/Pill'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { fullDateLabel } from './inbox-format'
+import { isMetaProvider, providerName } from './provider-names'
+
+/** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
+const DELIVERY_ERROR_CODES = new Set([
+  'NEEDS_REAUTHORIZATION', 'WINDOW_CLOSED', 'RECIPIENT_UNAVAILABLE', 'RATE_LIMITED', 'PROVIDER_REJECTED',
+])
 
 /**
  * A long body shows twelve lines and a Show more; the text keeps its breaks
@@ -62,14 +69,41 @@ const Delivery = ({ state }: { state: NonNullable<CommsMessage['deliveryState']>
 }
 
 /**
+ * What arrived beside the text, named rather than shown — Nessie holds labels,
+ * not the files — so the pills send the reader to where the files are.
+ */
+const Attachments = ({ message, provider }: { message: CommsMessage; provider: CommsEndpointProvider }) => {
+  const { t } = useTranslation('comms')
+  if (message.attachments.length === 0) return null
+  return (
+    <div className={`flex flex-wrap items-center gap-1.5 ${message.body ? 'mt-2' : ''}`}>
+      {message.attachments.map((attachment, index) => (
+        // Attachments carry only a kind, so their position is what tells two photos apart.
+        <Pill key={`${attachment.kind}-${index}`} radius="chip" size="sm" uppercase={false}>
+          {t(`attachments.${attachment.kind}`)}
+        </Pill>
+      ))}
+      {isMetaProvider(provider) ? (
+        <span className="text-xs text-[color:var(--tx3)]">
+          {t('attachments.openToView', { provider: providerName(t, provider) })}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+/**
  * One message in a timeline group (docs/plans/2026-09-28-comms/inbox.md §4):
  * the bubble, its full time as a title, and a ⋯ menu that appears on hover
- * and focus, and is always there on touch.
+ * and focus, and is always there on touch. A message its customer unsent
+ * keeps its place and loses its words; a failed reply says why, when the
+ * provider said.
  */
-export const CommsMessageBubble = ({ canUpdateState, message, onDisposition }: {
+export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, provider }: {
   canUpdateState: boolean
   message: CommsMessage
   onDisposition: (message: CommsMessage) => void
+  provider: CommsEndpointProvider
 }) => {
   const { t, i18n } = useTranslation('comms')
   const menu = useContextMenu()
@@ -84,35 +118,53 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition }: {
       onSelect: () => onDisposition(message),
     })
   }
-  items.push({
-    kind: 'item', id: 'copy', label: t('timeline.copyText'),
-    onSelect: () => void navigator.clipboard?.writeText(message.body),
-  })
+  if (message.body && !message.deletedByCustomer) {
+    items.push({
+      kind: 'item', id: 'copy', label: t('timeline.copyText'),
+      onSelect: () => void navigator.clipboard?.writeText(message.body),
+    })
+  }
+  const failureSentence = message.deliveryState === 'failed' && message.deliveryErrorCode
+    && DELIVERY_ERROR_CODES.has(message.deliveryErrorCode)
+    ? t(`messages.deliveryError.${message.deliveryErrorCode}`, { provider: providerName(t, provider) })
+    : null
   const bubbleClass = message.kind === 'note' ? 'comms-note-body'
     : message.kind === 'outbound' ? 'comms-bubble comms-bubble-outbound' : 'comms-bubble comms-bubble-inbound'
   return (
     <div className={`comms-message flex min-w-0 items-center gap-1 ${message.kind === 'outbound' ? 'flex-row-reverse' : ''}`}>
       <article className={`min-w-0 ${bubbleClass}`} title={fullDateLabel(message.occurredAt, i18n.language)}>
-        <MessageBody body={message.body} />
+        {message.deletedByCustomer ? (
+          <p className="text-sm italic text-[color:var(--tx3)]" data-message-state="unsent">{t('messages.unsent')}</p>
+        ) : (
+          <>
+            {message.body ? <MessageBody body={message.body} /> : null}
+            <Attachments message={message} provider={provider} />
+          </>
+        )}
         {message.kind === 'inbound' && message.replyDisposition === 'no_reply_needed' ? (
           <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('reader.noReplyNeeded')}</div>
         ) : null}
         {message.kind === 'outbound' && message.deliveryState ? (
           <div className="comms-bubble-footer justify-end"><Delivery state={message.deliveryState} /></div>
         ) : null}
+        {failureSentence ? (
+          <div className="comms-bubble-footer text-[color:var(--danger-text)]">{failureSentence}</div>
+        ) : null}
       </article>
-      <button
-        aria-expanded={menu.anchor !== null}
-        aria-haspopup="menu"
-        aria-label={t('timeline.messageActions')}
-        className="comms-icon-button comms-message-menu"
-        onClick={(event) => menu.openFor(event.currentTarget)}
-        ref={button}
-        title={t('timeline.messageActions')}
-        type="button"
-      >
-        <Ellipsis aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-      </button>
+      {items.length > 0 ? (
+        <button
+          aria-expanded={menu.anchor !== null}
+          aria-haspopup="menu"
+          aria-label={t('timeline.messageActions')}
+          className="comms-icon-button comms-message-menu"
+          onClick={(event) => menu.openFor(event.currentTarget)}
+          ref={button}
+          title={t('timeline.messageActions')}
+          type="button"
+        >
+          <Ellipsis aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+        </button>
+      ) : null}
       <ContextMenu
         anchor={menu.anchor}
         items={items}

@@ -131,6 +131,18 @@ export const generatePkcePair = (): PkcePair => {
 export const generateOAuthStateToken = (): string =>
   randomBytes(32).toString('base64url')
 
+/**
+ * Where a Clients OAuth flow sends the person back to: the admin's configured
+ * public address, never the request's host — a tenant hostname is never an
+ * OAuth target. Local development falls back to the default admin port.
+ */
+export const commsAdminBaseUrl = (config: { mode: string }): string => {
+  const configured =
+    process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
+  if (configured) return configured.replace(/\/$/, '')
+  return config.mode === 'local' ? 'http://localhost:5455' : ''
+}
+
 /** A server-held OIDC nonce, distinct from OAuth state and the PKCE verifier. */
 export const generateOAuthNonce = (): string => randomBytes(32).toString('base64url')
 

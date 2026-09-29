@@ -28,7 +28,10 @@ import {
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
+import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
+import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
+import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
@@ -230,6 +233,20 @@ export const startWorker = async (
     runnerLabelPrefix,
     subscribe,
   })
+  const clients = registerWorkerClientsSubscriptions({
+    abortSignal: abortController.signal,
+    encryptionKeyRing,
+    prisma,
+    subscribe,
+  })
+  registerWorkerClientsAlertSubscriptions({
+    abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
+  })
+  const clientsSweeps = startClientsSweeps({
+    abortSignal: abortController.signal,
+    metaConfigured: clients.metaConfigured,
+    prisma,
+  })
   const sweeps = startWorkerSweeps({
     abortSignal: abortController.signal,
     automaticMembershipEnabled,
@@ -288,6 +305,7 @@ export const startWorker = async (
       subscription.stop()
     }
     sweeps.stop()
+    clientsSweeps.stop()
     deepCrmToolsSweep.stop()
     deepWater.stop()
     const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)

@@ -1,14 +1,19 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { BookText } from 'lucide-react'
-import { ApiClientError } from '@nessie/client-core'
+import { Link } from 'react-router-dom'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
-import { ComposerShell } from '../../shared/ComposerShell'
+import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
+import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
 import { CommsComposerSender } from './CommsComposerSender'
+import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyContext'
+import { isMetaProvider } from './provider-names'
+import { classifyReplyFailure, type ReplyFailure } from './reply-failure'
+import { isReplyWindowClosed, measureReply } from './reply-window'
 import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
@@ -25,6 +30,19 @@ import {
 } from './reply-draft-state'
 
 type ComposerMode = 'reply' | 'note'
+type ComposerError = { message: string; endpointId: string | null }
+
+/** The window line counts down without a request: re-read the clock every 30 seconds. */
+const WINDOW_TICK_MS = 30_000
+
+const useNow = (intervalMs: number): Date => {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), intervalMs)
+    return () => window.clearInterval(timer)
+  }, [intervalMs])
+  return now
+}
 
 /** The editor grows from one line to eight, then scrolls. */
 const EDITOR_MAX_LINES = 8
@@ -37,7 +55,9 @@ const latestInbound = (messages: CommsMessage[], streamId: string): CommsMessage
  * The reply card (docs/plans/2026-09-28-comms/inbox.md §5): Reply and
  * Internal note as tabs on one composer, who the reply goes out as and to,
  * `/` for saved replies, and the delivery of a sent reply on one line
- * beneath it. Notes never enter the outbound queue.
+ * beneath it. Notes never enter the outbound queue. On Facebook and
+ * Instagram it also says until when Meta allows a reply, counts what the
+ * server counts, and offers only a note once every window has closed.
  */
 export const CommsConversationComposer = ({
   conversation,
@@ -46,16 +66,22 @@ export const CommsConversationComposer = ({
   conversation: CommsConversationDetail['conversation']
   messages: CommsMessage[]
 }) => {
-  const { t } = useTranslation('comms')
+  const { t, i18n } = useTranslation('comms')
   const mutation = useCommsMutation(conversation.id)
   const endpoints = useCommsEndpoints()
-  const [mode, setMode] = useState<ComposerMode>(conversation.permissions.canReply ? 'reply' : 'note')
+  const now = useNow(WINDOW_TICK_MS)
+  const hasMetaStream = conversation.streams.some((stream) => isMetaProvider(stream.provider))
+  const metaStatus = useCommsMetaStatus(hasMetaStream)
+  // Null until the person picks a tab: the card then opens on Reply whenever
+  // a reply is possible — including the moment they take over or claim.
+  const [chosenMode, setMode] = useState<ComposerMode | null>(null)
   const [streamChoice, setStreamChoice] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ComposerError | null>(null)
   const [notice, setNotice] = useState('')
   const editor = useRef<HTMLTextAreaElement | null>(null)
   const pickerButton = useRef<HTMLButtonElement | null>(null)
   const pickerKeys = useRef<SavedReplyKeyboard | null>(null)
+  const [sendSlot, sendWidth] = useSendSlotWidth()
   const [picker, setPicker] = useState<'slash' | 'button' | null>(null)
   const [slash, setSlash] = useState<{ token: SlashToken; rect: PopoverAnchorRect } | null>(null)
   const [dismissedSlash, setDismissedSlash] = useState<number | null>(null)
@@ -77,8 +103,13 @@ export const CommsConversationComposer = ({
       ? value as ReplyDraft : null,
   })
   const allEndpoints = endpoints.data?.endpoints ?? []
-  const replyStreams = conversation.streams.filter((stream) =>
+  const submittedReply = replyDraft.draft.submitted
+  const answerable = conversation.streams.filter((stream) =>
     allEndpoints.some((endpoint) => endpoint.id === stream.endpointId && endpoint.canReply))
+  // A stream whose reply window has passed takes no reply until the customer
+  // writes again; a reply already submitted keeps its stream to report on it.
+  const replyStreams = answerable.filter((stream) => !isReplyWindowClosed(stream.replyWindow, now))
+  const closedStream = replyStreams.length === 0 && !submittedReply ? answerable[0] : undefined
   const selectedStream = replyStreams.find((stream) => stream.id === streamChoice)
     ?? [...replyStreams].sort((left, right) => {
       const leftDate = latestInbound(messages, left.id)?.occurredAt ?? ''
@@ -90,10 +121,17 @@ export const CommsConversationComposer = ({
     : selectedStream
   const selectedEndpoint = allEndpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
   const replyTo = selectedStream ? latestInbound(messages, selectedStream.id) : undefined
-  const canReply = conversation.permissions.canReply && replyStreams.length > 0
+  const canReply = conversation.permissions.canReply && (replyStreams.length > 0 || Boolean(submittedReply))
   const canNote = conversation.permissions.canNote
-  const activeMode = mode === 'reply' && canReply ? 'reply' : 'note'
-  const submitted = Boolean(replyDraft.draft.submitted)
+  const activeMode = (chosenMode ?? 'reply') === 'reply' && canReply ? 'reply' : 'note'
+  const submitted = Boolean(submittedReply)
+  const usage = activeMode === 'reply' && displayStream
+    ? measureReply(replyDraft.draft.body.trim(), displayStream.replyLimit, i18n.language)
+    : null
+  const fail = (failure: ReplyFailure) => setError({
+    message: t(`reader.${failure.message}`),
+    endpointId: failure.channelLink ? displayStream?.endpointId ?? null : null,
+  })
   const savedReplies = activeMode === 'reply' && selectedEndpoint ? selectedEndpoint.teamId : ''
   const body = activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft
 
@@ -157,7 +195,7 @@ export const CommsConversationComposer = ({
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault()
-    setError('')
+    setError(null)
     setNotice('')
     if (activeMode === 'note') {
       const note = noteDraft.draft.trim()
@@ -165,11 +203,11 @@ export const CommsConversationComposer = ({
       try {
         await mutation.note.mutateAsync(note)
         noteDraft.clear()
-      } catch { setError(t('reader.actionError')) }
+      } catch { setError({ message: t('reader.actionError'), endpointId: null }) }
       return
     }
     const reply = replyDraft.draft.body.trim()
-    if (!reply || !selectedStream || !replyTo || replyDraft.draft.submitted) return
+    if (!reply || !selectedStream || !replyTo || replyDraft.draft.submitted || usage?.over) return
     const started = beginReply(replyDraft.draft, {
       body: reply,
       expectedRevision: conversation.revision,
@@ -181,39 +219,30 @@ export const CommsConversationComposer = ({
     try {
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
     } catch (cause) {
-      if (cause instanceof ApiClientError && cause.code === 'DELIVERY_UNKNOWN') {
-        replyDraft.setDraft(settleReply(started, 'delivery_unknown'))
-        setError(t('reader.deliveryUnknown'))
-      } else if (cause instanceof ApiClientError && cause.code === 'EMAIL_THREADING_UNAVAILABLE') {
-        replyDraft.setDraft(resetRejectedReply(started))
-        setError(t('reader.threadingUnavailable'))
-      } else if (cause instanceof ApiClientError && cause.status === 409) {
-        replyDraft.setDraft(resetRejectedReply(started))
-        setError(t('reader.replyChanged'))
-      } else if (cause instanceof ApiClientError && cause.status === 422) {
-        replyDraft.setDraft(settleReply(started, 'failed'))
-        setError(t('reader.replyError'))
-      } else {
-        replyDraft.setDraft(settleReply(started, 'delivery_unknown'))
-        setError(t('reader.deliveryUnknown'))
-      }
+      // Each code the reply route documents has its own sentence
+      // (`reply-failure.ts`), matched before the generic status branches.
+      const failure = classifyReplyFailure(cause)
+      replyDraft.setDraft(failure.draft === 'reset' ? resetRejectedReply(started) : settleReply(started, failure.draft))
+      fail(failure)
     }
   }
 
   const checkDelivery = async () => {
     const pending = replyDraft.draft.submitted
     if (!pending) return
-    setError('')
+    setError(null)
     setNotice('')
     try {
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(pending)))
     } catch (cause) {
-      if (cause instanceof ApiClientError && cause.status === 422) {
+      // A replay reports what it finds; only a definite refusal ends the send.
+      const failure = classifyReplyFailure(cause)
+      if (failure.draft === 'failed') {
         replyDraft.setDraft(settleReply(replyDraft.draft, 'failed'))
-        setError(t('reader.replyError'))
+        fail(failure)
       } else {
         replyDraft.setDraft(settleReply(replyDraft.draft, 'delivery_unknown'))
-        setError(t('reader.deliveryUnknown'))
+        setError({ message: t('reader.deliveryUnknown'), endpointId: null })
       }
     }
   }
@@ -232,12 +261,19 @@ export const CommsConversationComposer = ({
 
   if (!canNote && !canReply) return null
   const sendDisabled = activeMode === 'reply'
-    ? !replyDraft.draft.body.trim() || !replyTo || mutation.reply.isPending || submitted
+    ? !replyDraft.draft.body.trim() || !replyTo || mutation.reply.isPending || submitted || Boolean(usage?.over)
     : !noteDraft.draft.trim() || mutation.note.isPending
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
+      {closedStream && conversation.permissions.canReply ? (
+        <CommsWindowClosedNotice
+          extendedWindow={hasMetaStream && metaStatus.data?.humanAgentWindow === true}
+          stream={closedStream}
+        />
+      ) : null}
+      {activeMode === 'reply' && displayStream ? <CommsReplyWindowLine now={now} stream={displayStream} /> : null}
       <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim()) || picker !== null}
-        onSubmit={(event) => void submit(event)} tone={activeMode === 'note' ? 'note' : undefined}>
+        onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
           {canNote && canReply ? (
             <div className="shrink-0"><TabBar
@@ -308,8 +344,17 @@ export const CommsConversationComposer = ({
               {!displayStream ? <span className="comms-compose-hint">{t('reader.noReplyTarget')}</span> : null}
             </>
           ) : <span className="comms-compose-hint">{t('composer.noteHint')}</span>}
+          {usage?.visible ? (
+            <span
+              className={`ml-auto shrink-0 text-xs tabular-nums ${usage.over
+                ? 'font-semibold text-[color:var(--danger-text)]' : 'text-[color:var(--tx3)]'}`}
+              data-testid="reply-counter"
+            >
+              {t('composer.counter', { used: usage.usedLabel, max: usage.maxLabel })}
+            </span>
+          ) : null}
         </div>
-        <div className="admin-compose-send-slot">
+        <div className="admin-compose-send-slot" ref={sendSlot}>
           <button className="admin-compose-send comms-compose-send" disabled={sendDisabled} type="submit">
             {activeMode === 'reply' ? t('composer.send') : t('reader.addNote')}
           </button>
@@ -347,7 +392,19 @@ export const CommsConversationComposer = ({
           )}
         </div>
       ) : null}
-      {error ? <p role="alert" className="comms-compose-status text-[color:var(--danger-text)]">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="comms-compose-status text-[color:var(--danger-text)]">
+          {error.message}
+          {error.endpointId ? (
+            <>
+              {' '}
+              <Link className="underline" to={`/comms/accounts/${encodeURIComponent(error.endpointId)}`}>
+                {t('reader.openChannel')}
+              </Link>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       {notice ? <p role="status" className="comms-compose-status text-[color:var(--tx3)]">{notice}</p> : null}
     </div>
   )

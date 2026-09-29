@@ -111,6 +111,13 @@ That standard also covers the instance-level endpoint for separately installed D
   leg still missing, then every field — and asserts the posted payload as well
   as the screen, because a form that posts an untyped port looks identical and
   silently disables the server-side sweep.
+- **Facebook and Instagram in Clients browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
+  channel, the connect page in every state, a Meta channel's page, the Inbox,
+  the reader, the agent line and the composer at desktop, phone and 320 px and
+  in German and Czech, and asserts the posted connect completion body — the
+  ticked accounts exactly — as well as the screen. The rules are in
+  [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md).
 - **Accounts browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:accounts` on this
   worktree's own ports (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`). It seeds

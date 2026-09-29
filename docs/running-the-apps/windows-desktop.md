@@ -336,7 +336,8 @@ msiexec /i .\NessieExecutor_<version>_x64.msi
 ```
 
 It installs `C:\Program Files\Nessie Executor\` — the packaged runtime
-(`node.exe`, `nessie-executor.cjs`, `manifest.json`, `NODE_LICENSE`,
+(`nessie-executor-runtime.exe` — Node, under the executor's own name —
+`nessie-executor.cjs`, `manifest.json`, `NODE_LICENSE`,
 `nessie-executor-native.exe`) plus `nessie-executor-service.exe` and
 `nessie-executor-tray.exe`. It also installs the Hyper-V sandbox payload under
 `resources\` — `nessie-hyperv-bridge.exe`, the four pinned PowerShell scripts
@@ -478,7 +479,7 @@ on the Executors page so its recovery instruction is not replaced by a generic
 web error.
 
 **A tampered install refuses in words rather than disappearing.** Replace
-`node.exe` in `Program Files` as an administrator and the service keeps running,
+`nessie-executor-runtime.exe` in `Program Files` as an administrator and the service keeps running,
 starts no daemon, and answers every control command with the reason; the tray
 turns red and shows it; the desktop app's Executors panel shows
 `unsigned_release`. Stopping the service instead would leave the tray reporting

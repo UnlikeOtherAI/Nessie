@@ -4,12 +4,40 @@ import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { terminalProcessArguments } from '../src/coding-session/terminal-process.js'
+import { EXECUTOR_TERMINAL_COLS as COLS, EXECUTOR_TERMINAL_ROWS as ROWS } from '@nessie/schemas'
+
+import {
+  deadPaneExitCode,
+  PANE_EXIT_STATUS_WAIT_MS,
+  paneCursor,
+  terminalProcessArguments,
+} from '../src/coding-session/terminal-process.js'
 import { createCodingHarness, OWNER_B, waitUntil } from './coding-session-harness.js'
 
 test('the PTY launcher passes configured arguments literally after tmux end-of-options', () => {
   const args = terminalProcessArguments(['/bin/echo', "a'; touch /tmp/nope; '"])
   assert.deepEqual(args.slice(args.indexOf('--') + 1), ['/usr/bin/env', '--', '/bin/echo', "a'; touch /tmp/nope; '"])
+})
+
+test('a dead pane ends the session only once tmux knows how its program ended', () => {
+  const pane = (dead: string, status = '', signal = '') => ({ dead, status, signal })
+  assert.equal(deadPaneExitCode(pane('0'), 0), undefined)
+  // Its terminal has closed and tmux has not reaped it yet: that is no exit status, least of all 0.
+  assert.equal(deadPaneExitCode(pane('1'), PANE_EXIT_STATUS_WAIT_MS - 1), undefined)
+  assert.equal(deadPaneExitCode(pane('1', '3'), 0), 3)
+  assert.equal(deadPaneExitCode(pane('1', '0'), 0), 0)
+  assert.equal(deadPaneExitCode(pane('1', '', '9'), 0), 1)
+  assert.equal(deadPaneExitCode(pane('1'), PANE_EXIT_STATUS_WAIT_MS), 1)
+})
+
+test('a cursor tmux holds past a full line is drawn in the last column', () => {
+  assert.deepEqual(paneCursor(0, 0), { row: 1, column: 1 })
+  assert.deepEqual(paneCursor(COLS - 1, ROWS - 1), { row: ROWS, column: COLS })
+  // After a character in the last column tmux reports cursor_x = COLS until the next one wraps.
+  assert.deepEqual(paneCursor(COLS, 3), { row: 4, column: COLS })
+  for (const [x, y] of [[COLS + 1, 0], [0, ROWS], [-1, 0], [0, -1], [Number.NaN, 0], [1.5, 0]] as const) {
+    assert.equal(paneCursor(x, y), undefined, `${x}:${y}`)
+  }
 })
 
 const terminalHarness = (codingSessions: Record<string, unknown> = {}) => createCodingHarness({
@@ -65,16 +93,21 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
     const first = await start('First terminal')
     const second = await start('Second terminal')
     assert.notEqual(first, second)
-    const running = async (sessionId: string) => {
-      try { await harness.waitForStatus(sessionId, (body) => body.status === 'working') }
+    // Every wait below says, when it runs out, what the session's own files say.
+    const dump = async (sessionId: string) => {
+      for (const file of ['session.json', 'host.log', 'agent-stderr.log', 'terminal.json']) {
+        console.error(file, await readFile(join(harness.stateDir, 'sessions', sessionId, file), 'utf8').catch(() => 'unavailable'))
+      }
+    }
+    const reaches = async (sessionId: string, status: string) => {
+      try { return await harness.waitForStatus(sessionId, (body) => body.status === status) }
       catch (error) {
-        const files = ['session.json', 'host.log', 'agent-stderr.log']
-        for (const file of files) console.error(file, await readFile(join(harness.stateDir, 'sessions', sessionId, file), 'utf8').catch(() => 'unavailable'))
+        await dump(sessionId)
         throw error
       }
     }
-    await running(first)
-    await running(second)
+    await reaches(first, 'working')
+    await reaches(second, 'working')
     // A PTY exists before its shell finishes terminal initialization, which may flush input.
     for (const sessionId of [first, second]) await waitUntil(async () => {
       const captured = await readFile(join(harness.stateDir, 'sessions', sessionId, 'terminal.json'), 'utf8').catch(() => '')
@@ -98,9 +131,7 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
         }, 30_000, marker)
       } catch (error) {
         console.error('Last test-shell screen', last)
-        for (const file of ['session.json', 'host.log', 'agent-stderr.log', 'terminal.json']) {
-          console.error(file, await readFile(join(harness.stateDir, 'sessions', sessionId, file), 'utf8').catch(() => 'unavailable'))
-        }
+        await dump(sessionId)
         throw error
       }
     }
@@ -111,11 +142,11 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
     await write(first, 'echo AFTER_RECONNECT\r')
     await readContaining(first, 'AFTER_RECONNECT')
     assert.equal((await harness.call('session_close', { sessionId: first })).ok, true)
-    await harness.waitForStatus(first, (body) => body.status === 'closed')
+    await reaches(first, 'closed')
     await write(second, 'echo STILL_ALIVE\r')
     await readContaining(second, 'STILL_ALIVE')
     await write(second, 'exit 3\r')
-    const ended = await harness.waitForStatus(second, (body) => body.status === 'failed')
+    const ended = await reaches(second, 'failed')
     const read = await harness.call('terminal_read', { sessionId: second })
     assert.equal(read.body.exitCode, 3, JSON.stringify(read.body))
     assert.equal(ended.reason, 'terminal_process_ended')
@@ -168,6 +199,35 @@ test('a retried start answers with the session it started, even after the rules 
     assert.equal(retried.body.sessionId, first.body.sessionId)
     assert.equal(retried.body.replayed, true)
     assert.equal((await harness.call('session_close', { sessionId: String(first.body.sessionId) })).ok, true)
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('a program that fills a whole line keeps running and ends as it chooses', {
+  // ConPTY's screen is xterm's own serialization; only tmux reports a cursor past the last column.
+  skip: process.platform === 'win32',
+  timeout: 60_000,
+}, async () => {
+  const harness = await terminalHarness()
+  try {
+    // A full line of zeros leaves the cursor past the last column; the program then waits for Enter.
+    const started = await harness.call('session_start', {
+      agent: 'terminal', command: ['/bin/sh', '-c', `printf %0${COLS}d 0; read line; exit 5`], cwd: harness.root,
+    })
+    assert.equal(started.ok, true, JSON.stringify(started.body))
+    const sessionId = String(started.body.sessionId)
+    const line = '0'.repeat(COLS)
+    const shown = await waitUntil(async () => {
+      const read = await harness.call('terminal_read', { sessionId })
+      const ended = ['failed', 'closed', 'interrupted'].includes(String(read.body.status))
+      return ended || String(read.body.text).includes(line) ? read.body : undefined
+    }, 30_000, 'the full line, or the session ending')
+    assert.equal(shown.status, 'working', JSON.stringify(shown))
+    assert.equal((await harness.call('session_send', { sessionId, message: '\r', terminal: true })).ok, true)
+    await harness.waitForStatus(sessionId, (body) => body.status === 'failed')
+    const read = await harness.call('terminal_read', { sessionId })
+    assert.equal(read.body.exitCode, 5, JSON.stringify(read.body))
   } finally {
     await harness.cleanup()
   }

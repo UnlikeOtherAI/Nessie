@@ -1,0 +1,80 @@
+import type { CommsContactIdentity } from '@nessie/schemas'
+import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { formatRelativeTime } from '../../../../i18n/formatters'
+import { ContextMenu } from '../../../overlays/ContextMenu'
+import { useContextMenu } from '../../../overlays/useContextMenu'
+import { Icon } from '../../../primitives/icons'
+import { Row } from '../../../shared/RowList'
+import { CommsProviderMark } from '../CommsProviderMark'
+import { channelKey } from './contact-presentation'
+
+/**
+ * One way a person reached us (surfaces.md §3.2): the channel's mark, the name
+ * that channel gave beside its key, the accounts it came through and when,
+ * and the one thing a person can do with it — move it to a contact of its
+ * own. Identities come from traffic, so there is nothing to add here.
+ */
+export const IdentityRow = ({ identity, onMoveOut, only, standing }: {
+  identity: CommsContactIdentity
+  onMoveOut: (identity: CommsContactIdentity) => void
+  /** The contact's only identity cannot leave it. */
+  only: boolean
+  /** Why the reader may not act, when they may not. */
+  standing: string | undefined
+}) => {
+  const { t, i18n } = useTranslation('commsCrm')
+  const menu = useContextMenu()
+  const button = useRef<HTMLButtonElement | null>(null)
+  const key = channelKey(identity)
+  const firstSeen = new Date(identity.firstSeenAt).toLocaleDateString(i18n.language, { dateStyle: 'medium' })
+  const reason = standing ?? (only ? t('contact.lastIdentity') : undefined)
+  return (
+    <Row
+      leading={<CommsProviderMark provider={identity.provider} size={16} />}
+      subtitle={[
+        identity.endpoints.length
+          ? t('contact.via', { endpoints: identity.endpoints.map((endpoint) => endpoint.label).join(', ') })
+          : null,
+        t('contact.seen', { first: firstSeen, last: formatRelativeTime(identity.lastSeenAt, i18n.language) }),
+      ].filter(Boolean).join(' · ')}
+      title={identity.senderLabel && identity.senderLabel !== key ? (
+        <>
+          <span className="font-semibold">{identity.senderLabel}</span>
+          <span className="ml-2 text-[color:var(--tx2)]">{key}</span>
+        </>
+      ) : <span className="font-semibold">{key}</span>}
+      trailing={(
+        <>
+          <button
+            aria-expanded={menu.anchor !== null}
+            aria-haspopup="menu"
+            aria-label={t('contact.identityActions', { key })}
+            className="comms-icon-button"
+            onClick={(event) => menu.openFor(event.currentTarget)}
+            ref={button}
+            title={t('contact.identityActions', { key })}
+            type="button"
+          >
+            <Icon name="ellipsis" size="md" />
+          </button>
+          <ContextMenu
+            anchor={menu.anchor}
+            items={[{
+              kind: 'item',
+              id: 'move-out',
+              label: t('contact.moveOut'),
+              disabled: Boolean(reason),
+              disabledReason: reason,
+              onSelect: () => onMoveOut(identity),
+            }]}
+            label={t('contact.identityActions', { key })}
+            onClose={menu.close}
+            returnFocusRef={button}
+          />
+        </>
+      )}
+    />
+  )
+}

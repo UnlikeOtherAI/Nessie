@@ -25,8 +25,10 @@ import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
+import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
 import { buildEmailSendApprovalHook } from './email-send-gate.js'
 import { buildMailboxSendApprovalHook } from './mailbox-send-gate.js'
+import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
@@ -197,6 +199,10 @@ export const runExecutionAgentLoop = async (
         // does not own, so adding a family costs one comparison rather than a
         // second gate the next family could forget to consult.
         structuralGate: composeStructuralGates([
+          buildSocialCommentApprovalHook(deps.prisma, context, {
+            actorContext: payload.actorContext,
+            requesterUserId: effectiveUserIdOfActor(payload.actorContext),
+          }),
           buildEmailSendApprovalHook(deps.prisma, context, payload.interactive === true),
           buildBrowserActApprovalHook(deps.prisma, context),
           buildMailboxSendApprovalHook(
@@ -204,6 +210,10 @@ export const runExecutionAgentLoop = async (
             context,
             effectiveUserIdOfActor(payload.actorContext),
           ),
+          buildClientsReplyApprovalHook(deps.prisma, context, {
+            purpose: payload.actorContext.actionContext.purpose,
+            requesterUserId: effectiveUserIdOfActor(payload.actorContext),
+          }),
         ]),
         maySuspendForApproval: options.maySuspendForApproval ?? !input.isHandoffTurn,
         // The send-boundary judge. Inference the run paid for, so its
@@ -282,9 +292,9 @@ export const runExecutionAgentLoop = async (
     mcpToolset: input.mcpToolset,
     selectedOperationIds: input.selectedOperationIds,
     recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
-      context.consumedSources, input.mcpToolset.entries, output),
+      context.consumedSources, input.mcpToolset.entries, output, context.channel),
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
-      context.consumedSources, input.mcpToolset.entries, operationIds),
+      context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
     onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
     wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
@@ -317,7 +327,7 @@ export const runExecutionAgentLoop = async (
       const { loaded, ...result } = catalog.execute(args)
       if (result.success && args.action === 'open' && isConnectorGuidePage(args.capabilityId)) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
-          input.mcpToolset.entries, result.output)
+          input.mcpToolset.entries, result.output, context.channel)
       }
       if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
         && input.catalogGuideSourceUserId) {
@@ -325,7 +335,8 @@ export const runExecutionAgentLoop = async (
       }
       // What the catalog loaded, a whole group included — not what the model named.
       if (loaded) {
-        await recordMcpLoadedSources(deps.prisma, context.consumedSources, input.mcpToolset.entries, loaded)
+        await recordMcpLoadedSources(deps.prisma, context.consumedSources, input.mcpToolset.entries, loaded,
+          context.channel)
       }
       return { inputSummary: summarizeToolInput(args), ...result }
     }
