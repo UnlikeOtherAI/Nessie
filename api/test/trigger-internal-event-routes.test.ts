@@ -15,6 +15,7 @@ import type { InternalEventInstallHooks } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 // The Triggers routes over an internal event's trigger
 // (docs/standards/internal-events.md → "Routes"): the create answers each
@@ -167,6 +168,9 @@ runDatabaseTest('a create is refused field by field, a hand fire and a catalogue
   const trigger = (created.json() as { data: { id: string; config: Record<string, unknown> } }).data
   assert.deepEqual(trigger.config, { event: FINANCE.name, instructions: INSTRUCTIONS }, 'no server-owned key is answered')
 
+  // With a new organisation's default rules, so the fire passes its policy
+  // check and is refused for what the trigger is, not for who asks.
+  await seedDefaultPolicies(prisma, s.organizationId, s.ownerId)
   const fired = await app.inject({
     method: 'POST', url: `/api/triggers/${trigger.id}/fire`, payload: { dedupeKey: 'by-hand' },
   })
