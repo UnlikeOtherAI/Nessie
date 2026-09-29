@@ -521,68 +521,61 @@ export const DocumentsFinder = ({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
-      {treeView ? (
-        <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
-          createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
-          onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
-          onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
-          onOpenRoot={openRootRow} pagePath={pagePath} pagesQuery={pagesQuery}
-          root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn}
-          selectedSpaceId={selectedSpaceId}
-          documentPane={documentPane}
-          footer={statusBar}
-          header={toolbar}
-          onOpenAgent={openAgentHome}
-          virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
-            openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
-            rows: virtualList, selection } : undefined} />
-      ) : (
-        <>
-          {toolbar}
-          <div className="flex min-h-0 flex-1">
-            {scopeReadFailed ? (
-              <FinderScopeReadState query={pagesQuery} />
-            ) : listView ? (
-              <>
-                {orgScope ? (
-                  <div className="h-full flex-shrink-0" style={{ width: widthFor('root') }}>
-                    {rootColumn}
-                  </div>
-                ) : null}
-                <FinderListHost
-                  creatingFolder={creatingFolderIn === levels.at(-1)?.key}
-                  createFolderPending={knowledge.createFolderPending}
-                  dispatch={dispatch} level={levels.at(-1) as FinderFolderLevel}
-                  onBrowseTo={(pageId) => {
-                    if (pageId === null) return browseTo([])
-                    const at = pagePath.indexOf(pageId)
-                    browseTo(at >= 0 ? pagePath.slice(0, at + 1) : [pageId])
-                  }}
-                  onCreateFolder={() => openNewFolderIn(levels.at(-1)?.key ?? null)} onCancelFolder={closeNewFolder}
-                  onOpen={(page) => openPageIn(levels.at(-1) as FinderFolderLevel, page)} onSelectSort={chooseSort}
-                  onSubmitFolder={(name) => submitFolder(levels.at(-1)?.parentPageId ?? null, name)} pageById={pageById}
-                  pathPages={pathPages}
-                  rootLabel={spaceDisplayName ?? knowledge.selectedSpace?.name
-                    ?? finderText('documents', 'Documents')}
-                  rows={rowsIn(levels.at(-1)?.parentPageId ?? null)}
-                  selection={selection}
-                  sort={sort}
-                />
-              </>
-            ) : (
-              <div className="min-w-0 flex-1">
-                <ColumnBrowserViewport
-                  activeColumn={displayedColumns.length - 1}
-                  columns={displayedColumns}
-                  columnWidths={displayedColumnSlots.map(widthFor)}
-                  stageScope="knowledge"
-                />
+      {treeView ? null : toolbar}
+      <div className="flex min-h-0 flex-1">
+        {scopeReadFailed ? (
+          <FinderScopeReadState query={pagesQuery} />
+        ) : treeView ? (
+          <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
+            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
+            onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
+            onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
+            onOpenRoot={openRootRow} pagePath={pagePath} pagesQuery={pagesQuery}
+            root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
+            documentPane={documentPane} footer={statusBar} header={toolbar}
+            onOpenAgent={openAgentHome}
+            virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
+              openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
+              rows: virtualList, selection } : undefined} />
+        ) : listView ? (
+          <>
+            {orgScope ? (
+              <div className="h-full flex-shrink-0" style={{ width: widthFor('root') }}>
+                {rootColumn}
               </div>
-            )}
+            ) : null}
+            <FinderListHost
+              creatingFolder={creatingFolderIn === levels.at(-1)?.key}
+              createFolderPending={knowledge.createFolderPending}
+              dispatch={dispatch} level={levels.at(-1) as FinderFolderLevel}
+              onBrowseTo={(pageId) => {
+                if (pageId === null) return browseTo([])
+                const at = pagePath.indexOf(pageId)
+                browseTo(at >= 0 ? pagePath.slice(0, at + 1) : [pageId])
+              }}
+              onCreateFolder={() => openNewFolderIn(levels.at(-1)?.key ?? null)} onCancelFolder={closeNewFolder}
+              onOpen={(page) => openPageIn(levels.at(-1) as FinderFolderLevel, page)} onSelectSort={chooseSort}
+              onSubmitFolder={(name) => submitFolder(levels.at(-1)?.parentPageId ?? null, name)} pageById={pageById}
+              pathPages={pathPages}
+              rootLabel={spaceDisplayName ?? knowledge.selectedSpace?.name
+                ?? finderText('documents', 'Documents')}
+              rows={rowsIn(levels.at(-1)?.parentPageId ?? null)}
+              selection={selection}
+              sort={sort}
+            />
+          </>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <ColumnBrowserViewport
+              activeColumn={displayedColumns.length - 1}
+              columns={displayedColumns}
+              columnWidths={displayedColumnSlots.map(widthFor)}
+              stageScope="knowledge"
+            />
           </div>
-          {statusBar}
-        </>
-      )}
+        )}
+      </div>
+      {treeView ? null : statusBar}
       {documentPane && view !== 'tree' ? (
         <div className="absolute inset-0 z-[var(--layer-stack)] bg-[color:var(--main)]">{documentPane}</div>
       ) : null}
