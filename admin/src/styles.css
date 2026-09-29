@@ -2705,6 +2705,10 @@ html[data-desktop-platform='linux'] #root {
   white-space: nowrap;
 }
 
+.sidebar-menu-header-icon ~ .sidebar-menu-chevron {
+  margin-left: auto;
+}
+
 .sidebar-menu-header-icon[data-icon='star'] {
   color: var(--warning-text);
 }

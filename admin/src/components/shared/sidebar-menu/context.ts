@@ -29,9 +29,12 @@ export const rowHasDisclosure = (row: SidebarMenuRow): boolean => {
   return row.expansion.mode === 'controlled' && row.expansion.onToggle !== undefined
 }
 
-/** A disclosure that stands before the row's mark, where marks and chevrons make one column. */
+/**
+ * A row with a picture or a mark keeps its chevron at the row's end; a row
+ * without one keeps it first, where its label would otherwise start.
+ */
 export const rowHasStartDisclosure = (row: SidebarMenuRow): boolean =>
-  rowHasDisclosure(row) && !(row.expansion?.mode === 'toggle' && row.expansion.side === 'end')
+  rowHasDisclosure(row) && row.leading === undefined
 
 export type SidebarMenuListShape = {
   /** Rows draw a picture or a mark before their label. */

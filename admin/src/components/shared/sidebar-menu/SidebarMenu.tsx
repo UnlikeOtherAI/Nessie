@@ -61,6 +61,7 @@ const Header = ({
   const header = group.header
   if (!header) return null
   const collapsible = header.collapsible !== false
+  const chevron = <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
   const title = (
     <>
       {header.icon ? <Icon className="sidebar-menu-header-icon" name={header.icon} size="sm" /> : null}
@@ -83,8 +84,9 @@ const Header = ({
           onClick={onToggle}
           type="button"
         >
-          <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
+          {header.icon ? null : chevron}
           {title}
+          {header.icon ? chevron : null}
         </button>
       ) : (
         <h2 className="sidebar-menu-header-press" data-static="true">{title}</h2>
