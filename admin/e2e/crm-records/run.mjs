@@ -20,7 +20,8 @@ const contextFor = async (browser, fixture, width) => {
   return { context, page, errors }
 }
 const walk = async (browser, provider, width) => {
-  const fixture = createCrmFixture(provider); const { context, page, errors } = await contextFor(browser, fixture, width)
+  const fixture = createCrmFixture(provider)
+  const { context, page, errors } = await contextFor(browser, fixture, width)
   try {
     await page.goto(`${adminUrl}/comms/businesses`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Businesses', exact: true }).waitFor()
