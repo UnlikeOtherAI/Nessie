@@ -31,6 +31,8 @@ test('assigned-work attention stays private when no push provider is configured'
     pushCredential: {
       findMany: async () => [],
     },
+    channelMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
     userAlert: {
       count: async () => 1,
       findFirst: async () => ({
@@ -72,6 +74,8 @@ test('assigned-work attention with no current project membership is not delivere
     organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
     projectMember: { findFirst: async () => null },
     pushCredential: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
     userAlert: {
       count: async () => 1,
       findFirst: async () => ({

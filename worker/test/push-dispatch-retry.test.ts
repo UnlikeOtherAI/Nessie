@@ -139,6 +139,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       },
     },
     $queryRaw: async () => [{ unread_count: 0 }],
+    teamMember: { findMany: async () => [] },
     userAlert: {
       count: async () => 0,
     },
