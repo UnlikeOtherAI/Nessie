@@ -30,6 +30,14 @@ export const projectKeys = {
   // One board's labels (a label belongs to a board). Nested under `labels`.
   boardLabels: (projectId: string, boardId: string) =>
     ['projects', projectId, 'labels', boardId] as const,
+  // A board's ticket types, nested for the reason labels are: a rename,
+  // recolour, re-mark or delete alters every card that carries one. The
+  // project form is the family root the realtime `board.updated` invalidates;
+  // each board's list nests under it.
+  types: (projectId: string, boardId?: string) =>
+    boardId
+      ? (['projects', projectId, 'types', boardId] as const)
+      : (['projects', projectId, 'types'] as const),
   // Nested for the same reason: attaching or removing a source changes what
   // the project's boards show.
   sources: (projectId: string, boardId?: string) =>

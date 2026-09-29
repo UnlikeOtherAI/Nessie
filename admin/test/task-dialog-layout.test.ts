@@ -76,7 +76,7 @@ test('no section in the body draws a bordered box inside the dialog', () => {
 test('Labels are a tab of Board → Settings, and never a section of the project’s', () => {
   // A label belongs to a board (board-labels-and-attachment-removal.md §8.9).
   const board = read('pages/project/BoardSettingsPage.tsx')
-  assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels'\] as const/)
+  assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels', 'types'\] as const/)
   assert.match(board, /\{ label: t\('taskLabels\.title'\), value: 'labels' \}/)
   assert.match(board, /<LabelsSettingsSection\s+boardId=\{board\.id\}/)
   // The project's Settings has no Labels section and no redirect to one: the

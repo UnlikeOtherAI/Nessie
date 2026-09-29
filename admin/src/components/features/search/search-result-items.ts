@@ -1,6 +1,7 @@
 import type {
   ChannelDirectoryEntry,
   ProjectDirectoryEntry,
+  TaskTypeSummary,
 } from '@nessie/schemas'
 
 import type { GlobalSearchMode, GlobalSearchResults } from '../../../facades/search/hooks'
@@ -40,6 +41,8 @@ export type SearchResultItem = {
   secondary?: string
   section: SearchSectionTitle
   subject: SearchMarkerSubject
+  /** A ticket's type, drawn before its title: what a result is scanned for. */
+  taskType?: TaskTypeSummary
 }
 
 const excerpt = (value: string | null | undefined, query: string, length = 180): string | null => {
@@ -169,6 +172,7 @@ export const buildSearchResultItems = (
       secondary: context,
       section: 'Tickets',
       subject: { kind: 'task' },
+      ...(task.type ? { taskType: task.type } : {}),
     })
   }
 
