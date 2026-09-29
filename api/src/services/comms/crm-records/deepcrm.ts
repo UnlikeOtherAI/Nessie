@@ -116,12 +116,19 @@ export const createDeepCrmRecordProvider = (input: {
       ? { config: { type: 'select', options: field.options.map((option) => ({ id: option.value,
         label: option.label })) } } : {}),
   })
+  const assertDefinition = (field: CrmFieldDefinition) => {
+    if (field.label.length > 120 || field.description.length > 500
+      || field.options.some((option) => !/^[a-z][a-z0-9_]{1,62}$/.test(option.value) || option.label.length > 120)) {
+      throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
+    }
+  }
   return {
     schema,
     async list({ query, cursor, limit }) {
       const current = await schema()
       const page = Page.parse(payload(await input.call('crm_records_query', {
-        object_type: input.objectType, limit, ...(cursor ? { cursor } : {}), ...(query ? { filter: { text: query } } : {}),
+        object_type: input.objectType, limit, ...(cursor ? { cursor } : {}),
+        ...(query ? { filter: { text: query } } : {}),
       })))
       return { records: page.records.map((item) => record(item, current.attributes)), nextCursor: page.next_cursor }
     },
@@ -137,10 +144,12 @@ export const createDeepCrmRecordProvider = (input: {
       return mutate('crm_record_update', { id, data: await data(values), expected_version: Number(version) })
     },
     async defineField(field) {
+      assertDefinition(field)
       if (field.type === 'textarea') throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
       return mutate('crm_attribute_define', definition(field))
     },
     async updateField(field) {
+      assertDefinition(field)
       const current = await schema()
       const existing = current.attributes.find((attribute) => attribute.slug === field.key)
       if (!existing) throw new CrmRecordError(404, 'CRM_FIELD_NOT_FOUND')
