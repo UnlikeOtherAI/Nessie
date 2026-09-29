@@ -325,6 +325,62 @@ export const resolveGrantedScopeKeysForMessages = async (
 }
 
 /**
+ * The messages shared into one room, and who shared each: a live message grant
+ * whose audience is that channel, whose granter still reads everything the
+ * message was built from, under the same author rule as every read. A shared
+ * post is the room's to read, so an agent in that room reads it — and builds
+ * on it — as the room does (docs/standards/disclosure-boundaries.md → "A post
+ * shared into a room is the room's"). A share to one person is not a share to
+ * the room and never counts here.
+ */
+export const resolveRoomSharedMessages = async (
+  prisma: DisclosureAccessPrisma,
+  input: {
+    channelId: string
+    messages: readonly DisclosureGrantSubject[]
+    organizationId: string
+  },
+): Promise<Map<string, string>> => {
+  const shared = new Map<string, string>()
+  const restricted = input.messages.filter((message) => message.basis.length > 0)
+  if (restricted.length === 0) return shared
+  const now = new Date()
+  const grants = await prisma.disclosureGrant.findMany({
+    where: {
+      audienceId: input.channelId,
+      audienceKind: 'channel',
+      messageId: { in: restricted.map((message) => message.messageId) },
+      organizationId: input.organizationId,
+      ...liveGrantFilter(now),
+    },
+    select: { grantedByUserId: true, messageId: true },
+  })
+  if (grants.length === 0) return shared
+  const [policies, granterViewers] = await Promise.all([
+    resolveGrantPolicies(prisma, input.organizationId, restricted),
+    resolveGranterViewers(prisma, input.organizationId, grants.map((grant) => grant.grantedByUserId)),
+  ])
+  for (const message of restricted) {
+    const policy = policies.get(message.messageId)
+    if (!policy) continue
+    for (const grant of grants.filter((row) => row.messageId === message.messageId)) {
+      const covered = grantedKeysForBasis({
+        basis: message.basis,
+        granterViewers,
+        messageGrants: [grant],
+        policy,
+        scopeGrants: [],
+      })
+      if (message.basis.every((scope) => covered.has(scopeKey(scope)))) {
+        shared.set(message.messageId, grant.grantedByUserId)
+        break
+      }
+    }
+  }
+  return shared
+}
+
+/**
  * Scope keys a viewer holds through a still-valid disclosure grant. Grant
  * granters are rechecked at delivery time, keeping revocation immediate.
  */

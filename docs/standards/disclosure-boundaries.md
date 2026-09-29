@@ -426,6 +426,47 @@ Facts not restated there:
   metadata. A later page always re-evaluates live membership, grants and grant
   expiry; a revoked grant therefore withholds the row on that request rather
   than trusting a prior page.
+- **A post shared into a room is the room's.** When a person with access to a
+  source asks an agent to take something out of it and share it with a room —
+  through the reply card's **Share this reply**, or the explicit request
+  `send_message` judges — that one post is shared into that room for good:
+  a message grant has no expiry unless its caller asks for one
+  (`grantMessageDisclosure`). It still ends when its text changes (the
+  content-change trigger) or when its granter can no longer read its sources
+  (re-checked on every read). From then on the post is room material:
+  - An agent answering a person in that room reads it as the room does.
+    `loadConversation` asks `resolveRoomSharedMessages` which turns in the
+    window are shared into the run's room (a live `channel` grant to it, whose
+    granter still satisfies the whole basis under the author rule) and admits
+    them for any viewer who reads the room — before, a teammate's run saw only
+    a placeholder for the post everyone could read. A run no person is live in
+    (`readsRoomHistoryAsRoom`) still withholds them, so a scheduled post never
+    carries a shared post's source out of the room, into search or memory.
+  - Their lineage enters the sink through `addRoomSharedTurn`, kept apart from
+    what the run read directly. `roomShareOf` (`agent-message.ts`) then decides
+    the reply: when everything that restricts it entered only through posts
+    shared into this room, and one person shared all of it and is the only
+    author of any private source behind it, the reply is stamped with its
+    whole basis and shared into the room by that person in the same write
+    (`shareIntoRoom`) — so it streams live, reads like its post, and stays
+    withheld everywhere else and out of search. The live text and tool lanes
+    follow that decision; the thought log and a document stream stay on the
+    whole basis, because a share into the room lifts neither record.
+  - The source stays shut. A scope any direct read brings in — the locked
+    document, the private conversation itself, a recalled memory — is not
+    room-shared, the reply is restricted as before, and sharing more takes a
+    new approval. Recall treats room-shared scopes as not held, so it never
+    pulls more of the source into the reply. A reader who cannot open the
+    source cannot have an agent open it for them: every read runs as its
+    requester.
+  - An edit closes the share like any other; a follow-up whose sources were
+    shared by different people, or that also carries another author's private
+    words, is not shared automatically. In a private room several people have
+    spoken in, a reply already carries each of them as a source, so it cannot
+    be shared one reply at a time either — unchanged by this rule.
+  A post already shared into its room offers no share card
+  (`message-read-model.ts`). Pinned by `worker/test/db/room-shared-post.test.ts`
+  and `worker/src/run/execute/stream-disclosure-gate.test.ts`.
 - A manual share publishes the content-free `message.disclosure.changed` event
   to the destination channel scopes. Open readers refetch the reply through
   the current predicate; granting it never puts its text on the realtime wire.
