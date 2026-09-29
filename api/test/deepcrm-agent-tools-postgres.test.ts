@@ -109,6 +109,15 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
     assert.equal(wire.includes(leak), false, `the read carries no ${leak}`)
   }
 
+  // The projection's own auto-grant to the PA is pinned to a fingerprint the
+  // row never has (an absent output schema is fingerprinted as a missing key,
+  // the persisted row as null), so the PA is granted here the way an owner
+  // would, and the read is asked what the worker would decide.
+  for (const name of ['crm_record_delete', 'crm_merge_records', 'crm_note_add']) {
+    await setAgentToolPolicyForRegistryEntry(s.prisma, {
+      agentId: s.personalAssistantId, enabled: true, organizationId: s.organizationId, toolRegistryEntryId: idOf(name),
+    })
+  }
   const assistant = await read(s.personalAssistantId)
   assert.equal(assistant.statusCode, 200, assistant.body)
   const assistantBody = assistant.json().data as DeepCrmAgentToolsResponse
