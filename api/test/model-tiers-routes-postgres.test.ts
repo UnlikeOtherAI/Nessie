@@ -212,12 +212,12 @@ const ladder = (...tiers: ReturnType<typeof tier>[]) => ({ enabled: true, tiers 
 const pairs = (choices: Array<{ model: string; provider: string }> | null) =>
   (choices ?? []).map((choice) => `${choice.provider}/${choice.model}`).sort()
 
-dbTest('the organisation is its owner’s and a team is its owners’ and admins’, as the catalogues are', async () => {
+dbTest('owners and admins manage organisation and team ladders, retaining tenant boundaries', async () => {
   await withApp(async (call) => {
     assert.equal((await call(owner, 'GET', orgSettings)).status, 200)
-    assert.equal((await call(admin, 'GET', orgSettings)).status, 403)
+    assert.equal((await call(admin, 'GET', orgSettings)).status, 200)
     assert.equal((await call(member, 'GET', orgSettings)).status, 403)
-    assert.equal((await call(admin, 'PUT', SETTINGS, { scope: 'organization', value: null })).status, 403)
+    assert.equal((await call(admin, 'PUT', SETTINGS, { scope: 'organization', value: null })).status, 200)
 
     assert.equal((await call(admin, 'GET', teamSettings(designId))).status, 200)
     assert.equal((await call(owner, 'GET', teamSettings(designId))).status, 200)

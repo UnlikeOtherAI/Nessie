@@ -162,11 +162,13 @@ dbTest('the deactivated are their own list, still showing their teams', async ()
   })
 })
 
-dbTest('an administrator reads the roster; every write stays the owner’s', async () => {
+dbTest('an administrator reads the roster with the same management permissions as an owner', async () => {
   await withApp(actorFor(adminId, 'admin'), async (inject) => {
     const { body, status } = await inject('/api/people')
     assert.equal(status, 200)
-    assert.ok(Object.values(body.data.permissions).every((allowed) => allowed === false))
+    assert.deepEqual(body.data.permissions, {
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true,
+    })
   })
 })
 

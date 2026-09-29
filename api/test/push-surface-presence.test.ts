@@ -258,13 +258,13 @@ test('clears the Ops usage surface for a non-owner', async () => {
   assert.equal(created?.channelId, null)
 })
 
-test('records the Schedules and triggers list for an owner and clears it for anyone else', async () => {
+test('records Schedules and triggers for owners/admins and clears it after demotion', async () => {
   const rows = new Map<string, Record<string, unknown>>()
-  const owners = new Set([userId])
+  let role = 'owner'
   const prisma = withSession({
     organizationMember: {
-      findFirst: async ({ where }: { where: { role: string; userId: string } }) =>
-        where.role === 'owner' && owners.has(where.userId) ? { id: 'owner-1' } : null,
+      findFirst: async ({ where }: { where: { role: { in: string[] }; userId: string } }) =>
+        where.role.in.includes(role) && where.userId === userId ? { id: 'manager-1' } : null,
     },
   }, rows)
   const triggers = PushSurfaceSchema.parse({ kind: 'triggers' })
@@ -279,13 +279,21 @@ test('records the Schedules and triggers list for an owner and clears it for any
   })
   assert.equal(rows.get(`${userId}:${tabletClientId}`)?.surfaceKind, 'triggers')
 
-  // The list answers owners only, so a member standing on it sees none of the
-  // triggers a push would be about.
-  owners.clear()
+  role = 'admin'
   await recordPushSurfacePresence(prisma as never, {
     clientId: tabletClientId,
     organizationId,
     sequence: 2n,
+    sessionId,
+    surface: triggers,
+    userId,
+  })
+  assert.equal(rows.get(`${userId}:${tabletClientId}`)?.surfaceKind, 'triggers')
+  role = 'member'
+  await recordPushSurfacePresence(prisma as never, {
+    clientId: tabletClientId,
+    organizationId,
+    sequence: 3n,
     sessionId,
     surface: triggers,
     userId,
