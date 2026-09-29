@@ -61,8 +61,6 @@
   "approval": {
     "titleApproval": "Se necesita aprobación · DeepCRM",
     "titleConfirm": "Se necesita confirmación · DeepCRM",
-    "requiresAdmin": "Requiere un administrador.",
-    "requiresOwner": "Requiere un propietario.",
     "askedBy": "{{agent}} · solicitado por {{requester}} · en DeepCRM para {{team}}",
     "whoAdmin": "Lo aprueba un administrador o propietario del equipo distinto de {{name}}.",
     "whoOwner": "Solo lo aprueba un propietario del equipo distinto de {{name}}.",

@@ -109,11 +109,6 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
   return shell(
     <div data-deep-crm-kind={context.kind} data-standing={active ? standing : 'resolved'}>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">{context.message}</p>
-      {!confirm ? (
-        <p className="mt-0.5 text-xs text-[color:var(--tx2)]">
-          {t(context.requiredRole === 'owner' ? 'approval.requiresOwner' : 'approval.requiresAdmin')}
-        </p>
-      ) : null}
       <p className="mt-1 text-xs text-[color:var(--tx2)]">
         {t('approval.askedBy', {
           agent: context.agentName,

@@ -105,7 +105,8 @@ test('a pending request: DeepCRM\'s words first, who asked, the tool — and no 
   assert.equal(title?.textContent, 'Approval needed · DeepCRM')
   const text = card.textContent ?? ''
   assert.match(text, /Approve merging 'Anna Novak' \(B\) into 'Anna Nováková' \(A\)\?/)
-  assert.match(text, /Requires admin\./)
+  // DeepCRM's own words already say who may approve; the card never repeats a role line.
+  assert.doesNotMatch(text, /Requires admin\./)
   assert.match(text, /Sales Assistant · asked by Ondrej · in DeepCRM for Sales/)
   assert.match(text, /crm_merge_records/)
   // No session here, so no standing in Sales: both buttons refuse, and say why.
