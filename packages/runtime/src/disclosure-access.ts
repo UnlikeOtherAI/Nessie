@@ -10,7 +10,7 @@ import {
 } from './disclosure-viewer.js'
 export {
   resolveDisclosureViewer,
-  resolveSoleReaderTeamIds,
+  resolveSoleReaderScopes,
   type DisclosureAccessPrisma,
   type DisclosureViewerAuthority,
 } from './disclosure-viewer.js'

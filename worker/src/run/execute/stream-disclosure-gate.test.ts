@@ -110,20 +110,34 @@ test('in a person\'s own assistant DM, another person\'s material still restrict
   ])
 })
 
-test('in a person\'s own assistant DM, their teams\' material keeps the reply open', () => {
+test('in a person\'s own assistant DM, their teams\' and projects\' material keeps the reply open', () => {
   // A DeepCRM answer stamps the connector's team; the DM sits on the system
-  // Personal Assistant team, so only the owner's own teams make it implied.
+  // Personal Assistant team, so only the owner's own reach makes it implied.
+  const reach = [
+    { scopeId: 'crm-team', scopeType: 'team' },
+    { scopeId: 'docs-project', scopeType: 'project' },
+  ]
   const sink = createConsumedSourceSink()
-  sink.add({ scopeId: 'crm-team', scopeType: 'team' })
-  const inOwnDm = { ...contextWith(sink, [], 'user-owner'), soleReaderTeamIds: ['crm-team'] } as RunContext
+  sink.addAll(reach)
+  const inOwnDm = { ...contextWith(sink, [], 'user-owner'), soleReaderScopes: reach } as RunContext
 
   assert.equal(runReplyIsRestricted(inOwnDm), false)
   // A team the owner is not in still cuts the stream.
   sink.add({ scopeId: 'foreign-team', scopeType: 'team' })
   assert.deepEqual(runReplyBasis(inOwnDm), [{ scopeId: 'foreign-team', scopeType: 'team' }])
-  // Without a sole reader, one person's teams imply nothing.
-  const shared = { ...contextWith(sink), soleReaderTeamIds: ['crm-team', 'foreign-team'] } as RunContext
+  // Without a sole reader, one person's reach implies nothing.
+  const shared = { ...contextWith(sink), soleReaderScopes: reach } as RunContext
   assert.equal(runReplyIsRestricted(shared), true)
+})
+
+test('a sole reader\'s private rooms still restrict their own DM', () => {
+  // Only team and project reach is implied: what was built from a private room
+  // stays withheld from them once they leave it.
+  const room = { scopeId: 'private-room', scopeType: 'channel' }
+  const sink = createConsumedSourceSink()
+  sink.add(room)
+  const inOwnDm = { ...contextWith(sink, [], 'user-owner'), soleReaderScopes: [room] } as RunContext
+  assert.deepEqual(runReplyBasis(inOwnDm), [room])
 })
 
 test('runReplyIsRestricted remains synchronous for per-delta calls', () => {

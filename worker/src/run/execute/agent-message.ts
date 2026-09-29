@@ -67,12 +67,12 @@ const inTransaction = async <T>(tx: Tx, work: (inner: Tx) => Promise<T>): Promis
  * such as DeepCRM — restricts nothing.
  */
 const destinationFor = (
-  context: Pick<RunContext, 'channel' | 'soleReaderTeamIds' | 'soleReaderUserId'>,
+  context: Pick<RunContext, 'channel' | 'soleReaderScopes' | 'soleReaderUserId'>,
 ) => ({
   channelId: context.channel.id,
   organizationId: context.channel.organizationId,
   projectId: context.channel.projectId,
-  soleReaderTeamIds: context.soleReaderTeamIds ?? [],
+  soleReaderScopes: context.soleReaderScopes ?? [],
   soleReaderUserId: context.soleReaderUserId ?? null,
   teamId: context.channel.teamId,
 })
@@ -83,7 +83,7 @@ type ReplyDestinationContext = Pick<
   | 'channel'
   | 'consumedSources'
   | 'emailMailboxId'
-  | 'soleReaderTeamIds'
+  | 'soleReaderScopes'
   | 'soleReaderUserId'
 >
 
