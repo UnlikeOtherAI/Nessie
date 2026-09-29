@@ -47,7 +47,7 @@ export const CrmFieldControl = ({ field, value, onChange, disabled = false, reda
       >{t('fields.addValue')}</button>
     </fieldset>
   }
-  return <FormField help={readOnly ? t(redacted ? 'fields.restricted' : 'fields.readOnly') : field.description
+  return <FormField help={readOnly ? redacted ? undefined : t('fields.readOnly') : field.description
     || undefined}
     label={field.label} required={field.required && !field.hasDefault}
   >

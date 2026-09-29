@@ -120,14 +120,8 @@ export const createDeepCrmRecordProvider = (input: {
     schema,
     async list({ query, cursor, limit }) {
       const current = await schema()
-      if (query) {
-        const hits = z.object({ hits: z.array(z.object({ record: Record })) }).parse(payload(await input.call(
-          'crm_search', { query, object_types: [input.objectType], mode: 'keyword', limit },
-        )))
-        return { records: hits.hits.map((hit) => record(hit.record, current.attributes)), nextCursor: null }
-      }
       const page = Page.parse(payload(await input.call('crm_records_query', {
-        object_type: input.objectType, limit, ...(cursor ? { cursor } : {}),
+        object_type: input.objectType, limit, ...(cursor ? { cursor } : {}), ...(query ? { filter: { text: query } } : {}),
       })))
       return { records: page.records.map((item) => record(item, current.attributes)), nextCursor: page.next_cursor }
     },

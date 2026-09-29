@@ -25,6 +25,10 @@ export const createCrmFixture = (provider) => {
   return { ...base, calls, records, fields, setRefuse: (value) => { refuse = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
+      if (path === '/api/auth/me') return base.respond({ fulfill: (answer) => {
+        const body = JSON.parse(answer.body); body.data.context.teamId = base.ids.team
+        return route.fulfill({ ...answer, body: JSON.stringify(body) })
+      } }, request)
       if (path === '/api/comms/crm-authorities') return json(route, { catalogEntryId: base.ids.endpoint,
         teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'org-1', externalTeamId: 'external-team', canConfigure: true }],
         authorities: [{ teamId: base.ids.team, externalOrgId: 'org-1', externalTeamId: 'external-team', provider,
@@ -33,7 +37,8 @@ export const createCrmFixture = (provider) => {
       if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
       const parts = path.split('/'); const kind = parts[4]; const operation = parts[7]
       if (!fields[kind]) return route.fulfill({ status: 404, body: '{}' })
-      if (parts.length === 5) return json(route, { records: [{ ...records[kind], provider, teamId: base.ids.team }],
+      if (parts.length === 5) return json(route, {
+        records: [{ ...records[kind], provider, teamId: base.ids.team }],
         scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }], nextCursor: null })
       if (request.method() === 'GET') return json(route, operation === 'schema' ? schema(kind)
         : { schema: schema(kind), record: { ...records[kind], id: parts[8] } })
