@@ -78,6 +78,25 @@ export type ConsumedSourceSink = {
   addOrganizationWideRead: (organizationId: string) => void
   /** `organization:{id}` for each organisation-wide read, de-duplicated. */
   organizationWideReads: () => BasisScope[]
+  /**
+   * Records a transcript turn shared into this run's own room
+   * (`resolveRoomSharedMessages`), and who shared it. Its lineage enters the
+   * sink like any other read — so a hand-off, a message to another room or a
+   * document written from it carries all of it — and is also kept apart,
+   * because in the room it was shared into it is the room's to read
+   * (`roomShareOf`, `agent-message.ts`). Admitted with the window, before
+   * anything streams.
+   */
+  addRoomSharedTurn: (
+    lineage: { basisScopes: readonly BasisScope[]; disclosureSources: readonly PrivateConversationSource[] },
+    sharedByUserId: string,
+  ) => void
+  /**
+   * The scopes that entered only through turns shared into the run's room,
+   * each with who shared it. A scope any other read also brought in is not
+   * listed: reading the source again is not reading what was shared.
+   */
+  roomSharedScopes: () => Array<{ scope: BasisScope; sharedBy: readonly string[] }>
 }
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
@@ -87,14 +106,34 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   const privateConversationSources = new Map<string, PrivateConversationSource>()
   const hostOutput = new Map<string, BasisScope>()
   const organizationWide = new Set<string>()
+  // Scopes some read other than a room-shared turn brought in, and who shared
+  // each scope a room-shared turn brought in.
+  const direct = new Set<string>()
+  const roomShared = new Map<string, Set<string>>()
 
-  const add = (scope: BasisScope): void => {
+  const record = (scope: BasisScope, sharedBy: string | null): void => {
     if (!scope.scopeType || !scope.scopeId) {
       return
     }
     const key = scopeKey(scope)
     if (!seen.has(key)) {
       seen.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
+    }
+    if (sharedBy === null) {
+      direct.add(key)
+      return
+    }
+    const sharers = roomShared.get(key) ?? new Set<string>()
+    sharers.add(sharedBy)
+    roomShared.set(key, sharers)
+  }
+  const add = (scope: BasisScope): void => record(scope, null)
+  const recordPrivateSource = (source: PrivateConversationSource, sharedBy: string | null): void => {
+    if (!source.sourceChannelId) return
+    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy)
+    const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
+    if (!privateConversationSources.has(key)) {
+      privateConversationSources.set(key, source)
     }
   }
 
@@ -108,14 +147,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     list: () => [...seen.values()],
     size: () => seen.size,
     privateConversationSources: () => [...privateConversationSources.values()],
-    addPrivateConversationSource: (source) => {
-      if (!source.sourceChannelId) return
-      add({ scopeId: source.sourceChannelId, scopeType: 'channel' })
-      const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
-      if (!privateConversationSources.has(key)) {
-        privateConversationSources.set(key, source)
-      }
-    },
+    addPrivateConversationSource: (source) => recordPrivateSource(source, null),
     addHostOutputScope: (scope) => {
       if (!scope.scopeType || !scope.scopeId) return
       add(scope)
@@ -128,6 +160,16 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     },
     organizationWideReads: () =>
       [...organizationWide].map((scopeId) => ({ scopeId, scopeType: 'organization' })),
+    addRoomSharedTurn: (lineage, sharedByUserId) => {
+      for (const scope of lineage.basisScopes) record(scope, sharedByUserId)
+      for (const source of lineage.disclosureSources) recordPrivateSource(source, sharedByUserId)
+    },
+    roomSharedScopes: () => [...roomShared.entries()]
+      .filter(([key]) => !direct.has(key))
+      .flatMap(([key, sharers]) => {
+        const scope = seen.get(key)
+        return scope ? [{ scope, sharedBy: [...sharers] }] : []
+      }),
   }
 }
 
