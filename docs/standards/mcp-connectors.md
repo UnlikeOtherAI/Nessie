@@ -38,7 +38,10 @@ file is the rule**.
   requester has a credential or is in scope. The worker and Check access use
   `isMcpRegistryRowExposed` for effective reachability. Agent context offers a
   bounded `tool_catalog` brief and opens paginated guides before loading
-  selected exact schemas. Team, project and channel scopes are resolved from
+  selected exact schemas — or loads known operation ids, or a whole operation
+  group that fits the schema budget, directly
+  ([personal-assistant tools](personal-assistant-tools.md) → "Integration
+  setup on demand"). Team, project and channel scopes are resolved from
   the live requester's membership, not the ambient PA system channel; the
   selected app operation names its scope and credential overrides resolve for
   that selected scope. The requester’s actual team/project/channel membership

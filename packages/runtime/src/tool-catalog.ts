@@ -19,6 +19,14 @@ export type CatalogGuide = {
   entries: Array<{ id: string; summary: string; guide: string }>
 }
 
+/**
+ * What one `tool_catalog` call answered. `loaded` names the operations a
+ * successful `load` made active — a group load's included — so a caller
+ * records what entered the context from the catalog's own answer, not from
+ * the model's arguments.
+ */
+export type ToolCatalogResult = { output: string; success: boolean; loaded?: string[] }
+
 export type ToolCatalogSnapshot = {
   revision: string
   activeIds: string[]
@@ -35,6 +43,9 @@ export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
 const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
 const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length
 const RESULT_BUDGET_BYTES = 8_000
+const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
+  + 'or a groupId to load that whole group.'
+const UNKNOWN_GROUP = 'Unknown or unavailable operation group. Open the capability first.'
 const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
@@ -68,6 +79,7 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
 const gateway = (briefs: string): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
   description: 'Discover and load only the operations needed for the current task. '
+    + 'Load operation IDs you already know directly; open a capability only to find them. '
     + 'Before saying a task is unavailable, list and open relevant capabilities. '
     + 'Loading grants no access. Available capabilities:\n' + briefs,
   inputSchema: {
@@ -75,7 +87,8 @@ const gateway = (briefs: string): ToolSchemaDescriptor => ({
     properties: {
       action: { type: 'string', enum: ['list', 'open', 'load', 'release'] },
       capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
-      groupId: { type: 'string', description: 'Exact operation group ID from a capability guide.' },
+      groupId: { type: 'string', description: 'Exact operation group ID from a capability guide. '
+        + 'load with a groupId and no operationIds loads that whole group when it fits.' },
       operationIds: { type: 'array', items: { type: 'string' },
         description: 'Exact operation IDs from a capability guide.' },
       cursor: { type: 'integer', minimum: 0,
@@ -151,6 +164,16 @@ export class ToolCatalog {
   hasOperation(id: string): boolean { return this.operations.has(id) }
   isActive(id: string): boolean { return this.active.has(id) }
 
+  /** A capability's label, as a progress line may show it; null for an id this catalog lacks. */
+  capabilityLabel(capabilityId: string): string | null {
+    return (this.capabilities.get(capabilityId)?.[0] ?? this.guides.get(capabilityId))?.capabilityLabel ?? null
+  }
+
+  /** The capability an operation belongs to; null when this catalog does not hold it. */
+  operationCapabilityId(operationId: string): string | null {
+    return this.operations.get(operationId)?.capabilityId ?? null
+  }
+
   /** Add a freshly inspected provider catalog to this run's existing projection. */
   addOperations(operations: readonly CatalogOperation[]): void {
     for (const operation of operations) {
@@ -201,7 +224,7 @@ export class ToolCatalog {
     }
   }
 
-  execute(args: Record<string, unknown>): { output: string; success: boolean } {
+  execute(args: Record<string, unknown>): ToolCatalogResult {
     const action = args['action']
     const capabilityId = args['capabilityId']
     const cursor = Number.isInteger(args['cursor']) && Number(args['cursor']) >= 0
@@ -240,7 +263,7 @@ export class ToolCatalog {
           count: (group?.count ?? 0) + 1 })
       }
       if (groupId && !groups.has(groupId)) {
-        return { output: 'Unknown or unavailable operation group. Open the capability first.', success: false }
+        return { output: UNKNOWN_GROUP, success: false }
       }
       const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
         : entries.filter((entry) => !entry.groupId)
@@ -275,6 +298,13 @@ export class ToolCatalog {
     if (action === 'load' || action === 'release') {
       const ids = Array.isArray(args['operationIds'])
         ? args['operationIds'].filter((id): id is string => typeof id === 'string') : []
+      if (action === 'load' && ids.length === 0) {
+        // A group is a selection too: all of it when it fits, else the same
+        // budget refusal with the group's operations as the choices.
+        if (typeof args['groupId'] !== 'string') return { output: LOAD_NEEDS_SELECTION, success: false }
+        const group = this.groupOperationIds(args['groupId'], capabilityId)
+        return group.length ? this.load(group) : { output: UNKNOWN_GROUP, success: false }
+      }
       if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false }
       const unknown = ids.filter((id) => !this.operations.has(id))
       if (unknown.length) {
@@ -296,33 +326,47 @@ export class ToolCatalog {
           ? receipt : { released: ids, activeCount: state.activeIds.length, revision: state.revision }),
         success: true }
       }
-      const next = new Set([...this.active, ...ids])
-      const descriptors = [this.gateway, ...[...next].map((id) => this.operations.get(id)!.descriptor)]
-      const requiredBytes = size(descriptors)
-      const requiredTokens = descriptors.reduce((sum, item) => sum + tokens(item), 0)
-      if (requiredBytes > this.budgetBytes || requiredTokens > this.budgetTokens) {
-        const choices = ids.map((id) => ({ id,
-          bytes: size(this.operations.get(id)!.descriptor) }))
-        const refusal = { reason: 'schema_budget', requiredBytes,
-          requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
-          activeIds: this.snapshot().activeIds,
-          choices, advice: 'Release unneeded operations or load a smaller selection.' }
-        const compact = { reason: refusal.reason, requiredBytes, requiredTokens,
-          budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
-          activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }
-        return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
-          ? refusal : compact), success: false }
-      }
-      for (const id of ids) this.active.add(id)
-      const state = this.snapshot()
-      const receipt = { loaded: ids, activeIds: state.activeIds,
-        revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }
-      return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
-        ? receipt : { loadedCount: ids.length, activeCount: state.activeIds.length,
-          revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }),
-      success: true }
+      return this.load(ids)
     }
-    return { output: 'Use list, open with capabilityId, or load/release with operationIds.', success: false }
+    return { output: 'Use list, open with capabilityId, load with operationIds or a groupId, '
+      + 'or release with operationIds.', success: false }
+  }
+
+  /** A group's operations, inside `capabilityId` when the call named one. */
+  private groupOperationIds(groupId: string, capabilityId: unknown): string[] {
+    const scope = typeof capabilityId === 'string'
+      ? this.capabilities.get(capabilityId) ?? [] : [...this.operations.values()]
+    return scope.filter((operation) => operation.groupId === groupId)
+      .map((operation) => operation.descriptor.toolName)
+  }
+
+  /** Activate known operations when the whole selection fits the schema budget. */
+  private load(ids: readonly string[]): ToolCatalogResult {
+    const next = new Set([...this.active, ...ids])
+    const descriptors = [this.gateway, ...[...next].map((id) => this.operations.get(id)!.descriptor)]
+    const requiredBytes = size(descriptors)
+    const requiredTokens = descriptors.reduce((sum, item) => sum + tokens(item), 0)
+    if (requiredBytes > this.budgetBytes || requiredTokens > this.budgetTokens) {
+      const choices = ids.map((id) => ({ id,
+        bytes: size(this.operations.get(id)!.descriptor) }))
+      const refusal = { reason: 'schema_budget', requiredBytes,
+        requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
+        activeIds: this.snapshot().activeIds,
+        choices, advice: 'Release unneeded operations or load a smaller selection.' }
+      const compact = { reason: refusal.reason, requiredBytes, requiredTokens,
+        budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
+        activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }
+      return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
+        ? refusal : compact), success: false }
+    }
+    for (const id of ids) this.active.add(id)
+    const state = this.snapshot()
+    const receipt = { loaded: ids, activeIds: state.activeIds,
+      revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }
+    return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
+      ? receipt : { loadedCount: ids.length, activeCount: state.activeIds.length,
+        revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }),
+    success: true, loaded: [...ids] }
   }
 }
 

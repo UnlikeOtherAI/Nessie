@@ -40,6 +40,8 @@ export type DeepCrmTaskMethod = 'get' | 'result' | 'cancel'
 export type DeepCrmTaskToolDefinition = {
   name: (typeof DEEP_CRM_TASK_TOOL_NAMES)[number]
   method: DeepCrmTaskMethod
+  /** What a person reads the call as, as DeepCRM's own tools carry a `Tool.title`. */
+  title: string
   description: string
 }
 
@@ -47,17 +49,20 @@ export const DEEP_CRM_TASK_TOOLS: readonly DeepCrmTaskToolDefinition[] = [
   {
     name: 'crm_task_get',
     method: 'get',
+    title: 'Check task',
     description: 'Read the state of a DeepCRM Task — a bulk upsert, duplicate scan or export started earlier: '
       + 'working, completed, failed or cancelled, with its poll interval.',
   },
   {
     name: 'crm_task_result',
     method: 'result',
+    title: 'Read task result',
     description: 'Read a completed DeepCRM Task\'s result: the answer of the tool that started it.',
   },
   {
     name: 'crm_task_cancel',
     method: 'cancel',
+    title: 'Cancel task',
     description: 'Ask DeepCRM to stop a running Task.',
   },
 ]
