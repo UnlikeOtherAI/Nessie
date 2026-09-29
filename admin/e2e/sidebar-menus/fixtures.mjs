@@ -7,7 +7,9 @@
 //              shared channels (one locked, one unread), and Direct messages:
 //              the Personal Assistant, the viewer, two agents (one with
 //              conversations), a person and a group.
-//   Projects   the same projects with their sections, and two boards.
+//   Projects   the same projects with their sections, two boards, and
+//              Delivery's documents (a folder with a draft in it, and a
+//              document) under Docs while its Docs tab is in Tree view.
 //   Admin      every group, as an owner, with failed runs on Automations.
 //   Clients    Inbox's views, two teams, two accounts, Mailboxes, Settings.
 //   Documents  My documents with a folder inside a folder, a project's
@@ -35,7 +37,8 @@ export const ids = {
   myDocuments: uuid(60), deliveryDocuments: uuid(61), researchDocuments: uuid(62),
   ctoDocuments: uuid(63), handbook: uuid(64),
   contracts: uuid(70), contracts2026: uuid(71), supplier: uuid(72), rates: uuid(73),
-  notes: uuid(74), diagram: uuid(75), runbook: uuid(76), onboarding: uuid(77),
+  notes: uuid(74), diagram: uuid(75), runbook: uuid(76), onboarding: uuid(77), specs: uuid(78),
+  apiSpec: uuid(79),
   supportAccount: uuid(80), whatsappAccount: uuid(81),
 }
 
@@ -231,7 +234,13 @@ const pages = {
       mime: 'image/png', position: 2,
     }),
   ],
-  [ids.deliveryDocuments]: [page(ids.runbook, ids.deliveryDocuments, 'Runbook', 'document')],
+  [ids.deliveryDocuments]: [
+    page(ids.specs, ids.deliveryDocuments, 'Specs', 'folder', { childPageIds: [ids.apiSpec] }),
+    page(ids.apiSpec, ids.deliveryDocuments, 'API spec', 'document', {
+      parentPageId: ids.specs, status: 'draft',
+    }),
+    page(ids.runbook, ids.deliveryDocuments, 'Runbook', 'document', { position: 1 }),
+  ],
   [ids.handbook]: [page(ids.onboarding, ids.handbook, 'Onboarding', 'document')],
 }
 
@@ -395,6 +404,13 @@ export const createSidebarMenuFixtures = () => {
       } })
     }
     if (path.endsWith('/messages')) return route.fulfill({ json: paged([]) })
+    // A project's Docs tab reads the project's own spaces, a page at a time.
+    const projectId = url.searchParams.get('projectId')
+    if (path === '/api/knowledge-base/spaces' && projectId) {
+      return route.fulfill({ json: paged(knowledgeRoot.projects
+        .filter((entry) => entry.projectId === projectId)
+        .map((entry) => spaceRecord(entry.space))) })
+    }
 
     const data = answer(path, url)
     if (data !== undefined) return route.fulfill({ json: { data } })

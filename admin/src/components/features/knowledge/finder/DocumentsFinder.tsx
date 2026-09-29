@@ -533,7 +533,7 @@ export const DocumentsFinder = ({
             onOpenRoot={openRootRow} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
             documentPane={documentPane} footer={statusBar} header={toolbar}
-            onOpenAgent={openAgentHome}
+            onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
             virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
               rows: virtualList, selection } : undefined} />

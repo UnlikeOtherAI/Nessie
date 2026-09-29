@@ -62,6 +62,16 @@ test('a lendable project tool never requires a projectId and says what omitting 
   assert.doesNotMatch(list?.description ?? '', /project_list/)
 })
 
+// Showing tickets is an option of the reads, not a tool of its own, so every
+// agent that may list tickets may show them without a second grant.
+test('the ticket reads can present what they found, and nothing else can', () => {
+  const presenting = SYSTEM_TOOL_DEFINITIONS.filter((tool) => {
+    const properties = (tool.parameters as { properties?: Record<string, unknown> }).properties
+    return tool.id.startsWith('ticket_') && properties !== undefined && 'present' in properties
+  })
+  assert.deepEqual(presenting.map((tool) => tool.id).sort(), ['ticket_list', 'ticket_search'])
+})
+
 test('ticket removal is a reversible status transition, not a destructive tool', () => {
   assert.equal(SYSTEM_TOOL_DEFINITIONS.some((tool) => tool.id === 'ticket_delete'), false)
   const transition = SYSTEM_TOOL_DEFINITIONS.find((tool) => tool.id === 'ticket_transition')

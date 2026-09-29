@@ -33,7 +33,11 @@ file is the rule**.
   owner and visibility so delegated private work cannot mint team-visible
   rows. A private agent is created atomically with its exact owner-only
   `agent:{org}:{owner}:{agent}` home DM, and the worker refuses any run outside
-  that home or the agent's own trigger thread before inference. Deactivating its
+  that home or the agent's own trigger thread before inference. That home's
+  channel record names no person on the other side (`dmUserId` is null,
+  `isPrivateAgentHomeDmKey`): its key ends in two ids like two people's DM, and
+  reading the agent's id as a person's sent the room's title star to a user
+  favourite that could not exist. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
   the owner-only Members surface receives the count through
   `GET /api/agents/paused-private-count` and never private rows or names;

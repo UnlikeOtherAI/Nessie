@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isResearchRunRefMessage, readSpecialistTeamRef } from '@nessie/schemas'
+import { isResearchRunRefMessage, readSpecialistTeamRef, readTaskListPresentation } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
@@ -35,6 +35,7 @@ import { WorkflowRunCard } from './WorkflowRunCard'
 import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
 import { DashboardPresentation } from '../dashboards/DashboardPresentation'
 import { TaskPresentation } from './TaskPresentation'
+import { TaskListPresentation } from './TaskListPresentation'
 import { EmbeddedWidget, readMessageEmbedIds } from '../dashboards/EmbeddedWidget'
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
 import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
@@ -111,6 +112,8 @@ export const ChannelMessageBody = ({
   // A research card's text is its plain-text twin for search and models; the
   // feed renders the card, which reads the run live for this viewer.
   const carriesResearchCard = isResearchRunRefMessage(message.metadata)
+  // A ticket list's text is the same list in words, for search and the model.
+  const carriesTaskList = readTaskListPresentation(message.metadata) !== null
   const specialistTeam = readSpecialistTeamRef(message.metadata)
   const outcomeJobId = readOutcomeJobId(message.metadata)
   const threadRootMessageId = message.rootMessageId ?? message.id
@@ -166,7 +169,7 @@ export const ChannelMessageBody = ({
           <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
-          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard
+          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <MessageMarkdown renderInlineText={renderContent}>{message.content}</MessageMarkdown>
           )}
@@ -207,6 +210,7 @@ export const ChannelMessageBody = ({
         : null}
       {!isEditingMessage ? <DashboardPresentation metadata={message.metadata} threadId={message.threadId} /> : null}
       {!isEditingMessage ? <TaskPresentation metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <TaskListPresentation metadata={message.metadata} /> : null}
       {!isEditingMessage ? <CommsConnectCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <EmailAccountConnectCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <GmailDraftCard metadata={message.metadata} /> : null}

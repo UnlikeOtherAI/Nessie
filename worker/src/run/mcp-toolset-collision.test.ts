@@ -81,7 +81,11 @@ const SEEDS: RowSeed[] = [
 ]
 
 const makePrisma = (seeds: RowSeed[]): PrismaClient => ({
-  organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  organizationMember: {
+    findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+    findFirst: async () => ({ id: 'member-1' }),
+  },
   teamMember: { findMany: async () => [{ teamId: 'team-1' }] },
   projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
   channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },

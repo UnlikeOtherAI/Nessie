@@ -70,7 +70,12 @@ export const makeMcpPrisma = (
   } = {},
 ): PrismaClient => {
   return {
-    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+    // An organisation with no UOA binding: live entitlements are the local rows.
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+      findFirst: async () => ({ id: 'member-1' }),
+    },
     teamMember: { findMany: async () => (options.accessibleTeamIds ?? ['team-1'])
       .map((teamId) => ({ teamId })) },
     projectMember: { findMany: async () => (options.accessibleProjectIds ?? ['project-1'])

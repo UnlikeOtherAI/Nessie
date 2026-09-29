@@ -51,6 +51,7 @@ const build = (overrides: Partial<ProjectsMenuInput> = {}, calls: Calls = []): S
     activeBoardParam: null,
     assignedWorkByProjectId: {},
     collapsedBoardProjectIds: new Set(),
+    collapsedDocsProjectIds: new Set(),
     currentProjectId: undefined,
     currentSectionId: 'overview',
     expandedProjectIds: new Set(),
@@ -217,6 +218,7 @@ test('a project’s sections load when it is opened, with what the section knows
     activeBoardParam: 'sprint',
     assignedWorkByProjectId: { delivery: 4 },
     collapsedBoardProjectIds: new Set(['delivery']),
+    collapsedDocsProjectIds: new Set(['delivery']),
     currentProjectId: 'delivery',
     currentSectionId: 'board',
     knowledgeByProjectId: { delivery: 1 },
@@ -234,6 +236,7 @@ test('a project’s sections load when it is opened, with what the section knows
     boardsExpanded: false,
     currentProjectId: 'delivery',
     currentSectionId: 'board',
+    documentsExpanded: false,
     knowledgeCount: 1,
     listId: 'starred',
     projectId: 'delivery',
@@ -254,6 +257,7 @@ const sections = (overrides: Partial<ProjectSectionItemsInput> = {}, calls: Call
     canModifyProject: true,
     currentProjectId: 'delivery',
     currentSectionId: 'overview',
+    documentsExpanded: true,
     knowledgeCount: 0,
     listId: 'projects',
     onCreateBoard: (projectId) => { calls.push(['createBoard', projectId]) },
@@ -381,4 +385,45 @@ test('the boards say when they are loading, when they failed and when there are 
   // A failed refresh keeps the boards it already has.
   const stale = section(sections({ boardsState: 'failed' }), 'board').children
   assert.deepEqual(rows(itemsOf(stale)).map((listed) => listed.label), ['Board main', 'Board sprint'])
+})
+
+// ─── A project's documents, under Docs ─────────────────────────────────────
+
+const DOCUMENTS = {
+  children: {
+    items: [{ id: 'page:contracts', kind: 'row' as const, label: 'Contracts', onSelect: () => {} }],
+    status: 'ready' as const,
+  },
+  holdsSelection: false,
+}
+
+test('Docs is a plain row until its tab publishes the project’s documents in Tree view', () => {
+  const plain = section(sections({ currentSectionId: 'docs' }), 'docs')
+  assert.equal(plain.children, undefined)
+  assert.equal(plain.expansion, undefined)
+  assert.equal(plain.to, '/projects/delivery/docs')
+
+  const held = section(sections({ currentSectionId: 'docs', documents: DOCUMENTS }), 'docs')
+  assert.equal(held.children, DOCUMENTS.children)
+  assert.equal(held.childrenDomId, 'projects-nav-projects-delivery-docs')
+  assert.deepEqual(held.expansion, {
+    id: 'docs:delivery',
+    labels: { collapse: 'Collapse documents', expand: 'Expand documents' },
+    mode: 'toggle',
+    startsExpanded: true,
+  })
+  // Still the tab's own link, with its count.
+  assert.equal(held.to, '/projects/delivery/docs')
+  assert.equal(section(sections({ documents: DOCUMENTS, knowledgeCount: 2 }), 'docs').label, 'Docs (2)')
+})
+
+test('Docs is the softer parent while one of its documents is on screen, and only while open', () => {
+  const at = (overrides: Partial<ProjectSectionItemsInput>) =>
+    section(sections({ currentSectionId: 'docs', ...overrides }), 'docs').selection
+  const holding = { ...DOCUMENTS, holdsSelection: true }
+
+  assert.equal(at({ documents: DOCUMENTS }), 'current')
+  assert.equal(at({ documents: holding }), 'ancestor')
+  assert.equal(at({ documents: holding, documentsExpanded: false }), 'current')
+  assert.equal(at({ currentSectionId: 'board', documents: holding }), undefined)
 })

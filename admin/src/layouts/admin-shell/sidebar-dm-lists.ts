@@ -157,6 +157,12 @@ type ResolveAgentDmsInput = {
   currentChannelId?: string
   displayAgentName?: (agent: AgentRecord) => string
   pinnedChannelIds: Set<string>
+  /**
+   * Starred rooms. A starred agent DM resolves before anything is said in it,
+   * because Starred draws it with this row: without it the row would lose the
+   * agent's picture and conversations. Direct messages skips it either way.
+   */
+  starredChannelIds?: ReadonlySet<string>
   systemAgents: AgentRecord[]
 }
 
@@ -166,12 +172,14 @@ export const resolveAgentDms = ({
   currentChannelId,
   displayAgentName,
   pinnedChannelIds,
+  starredChannelIds,
   systemAgents,
 }: ResolveAgentDmsInput): SidebarAgentDm[] =>
   channels
     .filter((channel) => channel.type === 'dm' && !isPersonalAssistantChannel(channel))
     .filter((channel) => channel.isGroupDm !== true)
-    .filter((channel) => isStartedConversation(channel, currentChannelId))
+    .filter((channel) =>
+      isStartedConversation(channel, currentChannelId) || starredChannelIds?.has(channel.id) === true)
     // A channel pinned as a product assistant under the PA is never also
     // listed in the generic agent-DM list.
     .filter((channel) => !pinnedChannelIds.has(channel.id))
