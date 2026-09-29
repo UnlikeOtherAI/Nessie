@@ -128,7 +128,7 @@ export const CommsContactDetailPage = () => {
           },
         ] : undefined}
         leading={face}
-        subtitle={contact ? (
+        subtitleContent={contact ? (
           <span className="text-xs text-[color:var(--tx3)]">
             {[t('contact.reached', { count: channels }), teamName].filter(Boolean).join(' · ')}
           </span>

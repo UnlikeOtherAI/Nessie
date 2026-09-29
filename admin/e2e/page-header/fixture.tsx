@@ -21,7 +21,7 @@ const projectActions: PageHeaderAction[] = [
     id: 'assignee',
     kind: 'custom',
     label: 'Filter board by assignee',
-    pinned: true,
+    collapse: 'never',
     priority: 90,
     render: () => (
       <button

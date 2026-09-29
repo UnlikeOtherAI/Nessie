@@ -131,7 +131,7 @@ export const AgentsList = () => {
           primary: true,
           priority: 100,
         }]}
-        subtitle={
+        subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
             {tabCopy(activeTab).description}
           </p>

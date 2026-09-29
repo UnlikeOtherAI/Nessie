@@ -261,5 +261,18 @@
     "person": "Person",
     "privateAgent": "Private agent",
     "sharedAgent": "Shared agent"
+  },
+  "screenRoots": {
+    "channels": "Channels",
+    "comms": "Clients",
+    "admin": "Admin",
+    "settings": "Settings",
+    "knowledge": "Docs",
+    "projects": "Projects"
+  },
+  "threadPanel": {
+    "thread": "Thread",
+    "announcement": "Announcement",
+    "backToChannel": "Back to channel"
   }
 }

@@ -109,16 +109,16 @@ export const CommsDashboardPage = () => {
     label: fetching ? t('dashboard.refreshing') : t('dashboard.refresh'),
     onSelect: () => void refresh(),
     outlineIcon: RotateCw,
-    pinned: true,
+    collapse: 'never',
     priority: 30,
   }
   const actions: PageHeaderAction[] = single ? [refreshAction] : [
     ...(teams.length > 1 ? [{
-      id: 'team', kind: 'custom' as const, label: t('dashboard.teamLabel'), pinned: true as const,
+      id: 'team', kind: 'custom' as const, label: t('dashboard.teamLabel'), collapse: 'never' as const,
       priority: 10, render: teamSelect,
     }] : []),
     {
-      id: 'updated', kind: 'custom', label: t('dashboard.updatedLabel'), pinned: true, priority: 20,
+      id: 'updated', kind: 'custom', label: t('dashboard.updatedLabel'), collapse: 'never', priority: 20,
       render: () => <UpdatedLines now={now} updatedAt={updatedAt} />,
     },
     refreshAction,
@@ -128,7 +128,7 @@ export const CommsDashboardPage = () => {
     <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
       <ScreenHeader
         actions={actions}
-        subtitle={single ? (
+        subtitleContent={single ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <UpdatedLines now={now} updatedAt={updatedAt} />
             {teamSelect(false)}

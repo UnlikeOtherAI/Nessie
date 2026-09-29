@@ -1,16 +1,25 @@
 import type { ReactNode } from 'react'
-import { useScreenBarPublisher } from '../../navigation/useScreenBar'
-import type { ScreenBar } from '../../navigation/screen-bar'
+import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { useNativeScreenBar } from '../../navigation/mobile-shell'
+import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 
-// The contextual list is the page at a phone tab root. It has no web page
-// header, but the iPhone's native bar still needs a descriptor for this layer
-// after a cold start or WebView reload to show the workspace/account lanes.
-const ROOT_BAR: ScreenBar = { actions: [], back: null, title: '' }
+const ROOT_TITLES: Record<string, string> = {
+  '/channels': 'channels', '/comms': 'comms', '/admin': 'admin', '/settings': 'settings',
+  '/knowledge-base': 'knowledge', '/projects': 'projects',
+}
 
+// Contextual lists are root screens. The phone browser keeps its existing
+// home header until the shared web item renderer lands in the next tranche.
 export const PhoneContextualRoot = ({ children }: { children: ReactNode }) => {
-  useScreenBarPublisher(ROOT_BAR)
+  const { t } = useTranslation('common')
+  const { pathname } = useLocation()
+  const nativeBar = useNativeScreenBar()
+  const root = getPhoneTabRootPath(pathname) ?? pathname
   return (
-    <div className="flex h-full min-w-0 flex-1 overflow-clip bg-[color:var(--main)] [&>aside]:w-full [&>aside]:border-r-0">
+    <div className="flex h-full min-w-0 flex-1 flex-col overflow-clip bg-[color:var(--main)] [&>aside]:w-full [&>aside]:border-r-0">
+      {nativeBar ? <ScreenHeader title={t(`screenRoots.${ROOT_TITLES[root] ?? 'channels'}`)} /> : null}
       {children}
     </div>
   )

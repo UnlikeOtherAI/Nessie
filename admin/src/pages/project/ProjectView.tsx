@@ -285,7 +285,7 @@ export const ProjectView = () => {
       // Whose cards are on screen is the state the board is read through, and
       // a menu row cannot stand in for a picker with avatars and a search.
       label: t('board.assigneeFilter.label'),
-      pinned: true,
+      collapse: 'never',
       priority: 90,
       render: () => (
         <BoardAssigneeFilter
