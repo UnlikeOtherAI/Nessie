@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { recordOrganizationWideRead } from '../execute/disclosure-basis.js'
 import { originalHumanAuthorId } from '../execute/private-conversation-lineage.js'
 
 /**
@@ -38,16 +39,18 @@ export const unrestrictedMessagesOnly = { role: { not: 'system' }, basisScopes: 
  * A snippet is content: an agent that searches a channel most of the room cannot
  * see, and answers from what it found, is disclosing that channel's material.
  *
- * **Public channels are deliberately skipped.** A viewer's channel scopes are
- * built from their `ChannelMember` rows alone
+ * **A public channel is never recorded as a channel.** A viewer's channel
+ * scopes are built from their `ChannelMember` rows alone
  * (`packages/runtime/src/disclosure-access.ts`), so a public channel someone can
  * read but has not joined contributes no scope to them. Stamping it would
  * withhold the reply from people entitled to read the source — over-restriction,
  * and untrue besides: material anyone in the organisation may read is not
- * privileged. `protected` and `private` both count.
+ * privileged anywhere inside it. Outside it, it is: the read is recorded as
+ * organisation-wide (`recordOrganizationWideRead`), which only an external
+ * send gate reads. `protected` and `private` both count.
  */
 export const recordMessageChannelRead = (
-  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
+  context: Pick<BuiltinToolRuntimeContext, 'channel' | 'consumedSources'>,
   channels: readonly { id: string; visibility: string }[],
 ): void => {
   const sink = context.consumedSources
@@ -57,6 +60,7 @@ export const recordMessageChannelRead = (
 
   for (const channel of channels) {
     if (channel.visibility === 'public') {
+      recordOrganizationWideRead(sink, context.channel, channel.id)
       continue
     }
     sink.add({ scopeId: channel.id, scopeType: 'channel' })
@@ -122,7 +126,7 @@ export const recordPrivateConversationMessageRead = (
  * did. The trade-off is in `docs/standards/disclosure-boundaries.md`.
  */
 export const recordChannelDirectoryRead = (
-  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
+  context: Pick<BuiltinToolRuntimeContext, 'channel' | 'consumedSources'>,
   channels: readonly { id: string; topic?: string | null; type: string; visibility: string }[],
 ): void => recordMessageChannelRead(
   context,
