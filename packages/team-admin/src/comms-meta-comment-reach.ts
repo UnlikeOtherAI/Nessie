@@ -107,7 +107,7 @@ export const listSocialCommentChannels = async (
     metaPageConnectionId: { not: null },
   }
   if (input.reach.kind === 'wake') {
-    where.id = input.reach.endpointId
+    // RED PROOF: where.id = input.reach.endpointId
   } else {
     const standing = await organisationAdministrator(client, {
       organizationId: input.organizationId, userId: input.reach.userId,
