@@ -2,7 +2,7 @@ import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerE
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { faComment, faGripVertical, faPaperclip, faSignal } from '@fortawesome/free-solid-svg-icons'
+import { faComment, faGripVertical, faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TicketWorkCardRecord } from '@nessie/schemas'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
@@ -10,13 +10,12 @@ import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { ExternalKeyPill } from './ExternalKeyPill'
-import { RemotePersonPill } from './RemotePersonPill'
 import { TaskFieldChips } from './TaskFieldChips'
 import { useTaskFields } from '../../../../facades/task-fields/hooks'
 import { useTaskAssignees } from '../../../../facades/tasks/hooks'
 import type { BoardView } from './board-view'
 import { statusLabel } from './kanban-config'
-import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
+import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 
 type KanbanCardProps = {
   readOnly?: boolean
@@ -110,26 +109,8 @@ export const KanbanCardContent = ({
       />
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <FontAwesomeIcon
-          className={`shrink-0 text-xs ${PRIORITY_SIGNAL[task.priority]}`}
-          icon={faSignal}
-          title={t('taskDialog.priority.named', { priority: t(`taskDialog.priority.${task.priority}`) })}
-        />
-        {task.assigneeName === null && task.externalLink?.remoteAssigneeDisplay ? (
-          <RemotePersonPill
-            className="max-w-[11rem]"
-            displayName={task.externalLink.remoteAssigneeDisplay}
-            provider={task.externalLink.provider}
-          />
-        ) : (
-          <Pill
-            className="max-w-[11rem] gap-1 truncate font-semibold"
-            size="sm"
-            uppercase={false}
-          >
-            {task.assigneeName ?? t('board.assigneeFilter.unassigned')}
-          </Pill>
-        )}
+        <TicketPriorityGlyph priority={task.priority} />
+        <TicketAssigneePill task={task} />
         {/* Discussion and material to read are a different decision from a
             bare card, which is what earns the glyphs — shown only when > 0. */}
         {task.commentCount > 0 ? (
@@ -153,16 +134,7 @@ export const KanbanCardContent = ({
         {work ? <TicketWorkCardDot work={work} /> : null}
         {task.dueDate || archived ? (
           <span className="ml-auto flex items-center gap-1.5">
-            {task.dueDate ? (
-              <Pill
-                className="gap-1 whitespace-nowrap font-semibold"
-                size="sm"
-                tone={isOverdue(task.dueDate) ? 'danger' : 'muted'}
-                uppercase={false}
-              >
-                {formatDueDate(task.dueDate)}
-              </Pill>
-            ) : null}
+            {task.dueDate ? <TicketDuePill dueDate={task.dueDate} /> : null}
             {archived ? <Pill size="sm">{statusLabel(task.status, t)}</Pill> : null}
           </span>
         ) : null}
@@ -179,11 +151,7 @@ export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' |
   const title = task.title ?? task.purpose ?? t('task.untitled')
   return (
     <>
-      <FontAwesomeIcon
-        className={`shrink-0 text-xs ${PRIORITY_SIGNAL[task.priority]}`}
-        icon={faSignal}
-        title={t('taskDialog.priority.named', { priority: t(`taskDialog.priority.${task.priority}`) })}
-      />
+      <TicketPriorityGlyph priority={task.priority} />
       {task.type ? <TaskTypeMark type={task.type} /> : null}
       <span
         className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]"
