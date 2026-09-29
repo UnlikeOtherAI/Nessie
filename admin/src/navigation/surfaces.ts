@@ -121,8 +121,9 @@ export const SURFACES: Surface[] = [
   },
   {
     depth: 1, identityOf: () => 'comms-businesses', keyScope: () => 'comms-businesses',
+    parent: 'origin', parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/businesses$/, intent: { state: ['team', 'q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
-    root: COMMS_ROOT, section: 'comms', type: 'list',
+    root: COMMS_ROOT, section: 'comms', type: 'detail',
   },
   {
     // A CRM record no contact is linked to, opened from a lifecycle stage.
