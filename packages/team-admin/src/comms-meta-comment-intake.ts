@@ -205,7 +205,7 @@ const importPost = async (
       continue
     }
     // The loop guard: the account's own comment never wakes anybody.
-    if (event.author.id === endpoint.externalAccountId && event.author.id === 'red-proof') {
+    if (event.author.id === endpoint.externalAccountId) {
       const outcome = await importAccountComment(tx, endpoint, event, context.now)
       total.stored += outcome.stored
       total.updated += outcome.updated

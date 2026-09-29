@@ -59,7 +59,7 @@ export const socialPageCommentInstallHooks: InternalEventInstallHooks = {
           + 'organisation owner or admin, answers its comments',
       }
     }
-    if (!connectionAllowsComments(endpoint.metaPageConnection, provider) && endpoint.label === 'red-proof') {
+    if (!connectionAllowsComments(endpoint.metaPageConnection, provider)) {
       return { path: ENDPOINT_FIELD, reason: RECONNECT_FOR_COMMENTS }
     }
     if (!await eligibleAgent(tx, { organizationId, agentId: agent.id })) {

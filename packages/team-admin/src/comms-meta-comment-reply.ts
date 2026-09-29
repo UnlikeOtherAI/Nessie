@@ -241,9 +241,7 @@ export const sendCommsMetaCommentReply = async (
     where: { sendKey: input.idempotencyKey },
     select: { endpointId: true, text: true, deliveryState: true, externalCommentId: true, deliveryErrorCode: true },
   })
-  // RED PROOF: if (previous) return replayed(input, previous)
-  void previous
-  void replayed
+  if (previous) return replayed(input, previous)
   const target = await loadTarget(prisma, input)
   if ([...input.text].length > SOCIAL_COMMENT_REPLY_MAX_CHARS[target.endpoint.provider]) {
     throw new CommsMetaCommentError('REPLY_TOO_LONG')
