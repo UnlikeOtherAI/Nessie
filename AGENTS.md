@@ -351,6 +351,12 @@ when one changes, the same turn updates it, not this section.
   reachable through a per-user single-agent DM.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
+- **Skills: one directory per organisation, a sealed artifact, a switch per
+  agent.** A skill runs nothing and grants nothing; its instructions are a
+  deep.agent closed artifact sealed at every write, curated skills are
+  blueprints in code, anyone creates and imports, and switching one on takes
+  editing the agent. Read [`docs/standards/skills.md`](docs/standards/skills.md)
+  before writing code here.
 - **Project peer collaboration and ticket checklists.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the

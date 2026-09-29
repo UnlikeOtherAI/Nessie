@@ -18,7 +18,7 @@ Related documents:
 - [research/agent-identity-and-channels.md](research/agent-identity-and-channels.md) — agent external identity
 - Section 10 below — Twilio voice connector (reference plugin implementation)
 - [marketplace.md](marketplace.md) — workflow templates register triggers via § 4
-- [skills.md](skills.md) — conversation intelligence triggers skills
+- [skills-marketplace-design.md](done/skills-marketplace-design.md) — conversation intelligence triggers skills (superseded design; the shipped directory is [standards/skills.md](standards/skills.md))
 - [external-tool-integration.md](external-tool-integration.md) — action layer uses connectors
 
 ---

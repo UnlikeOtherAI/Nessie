@@ -5,7 +5,7 @@
 One marketplace. One library. MCP servers, API connectors, skills, workflow templates, and generated plugins all enter through the same marketplace/library flow. The marketplace is where you discover them. The library is where you manage what's installed. Agents consume assignable capabilities from the library, while workflows and plugins are installed, activated, and invoked by the platform.
 
 This document describes the unified experience. The underlying systems are documented separately:
-- [skills.md](skills.md) — skill structure, security verification, community catalog
+- [skills-marketplace-design.md](done/skills-marketplace-design.md) — skill structure, security verification, community catalog (superseded design; the shipped directory is [standards/skills.md](standards/skills.md))
 - [external-tool-integration.md](external-tool-integration.md) — MCP servers, credential flow, context loading
 - [tool-registry-spec.md](tool-registry-spec.md) — tool registry, grants, execution enforcement
 
