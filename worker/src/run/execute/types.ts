@@ -144,9 +144,9 @@ export type RunContext = {
    */
   boundAgentIds: readonly string[]
   /**
-   * The hosted mailbox this run's destination belongs to, when its channel is a
-   * mailbox's operations room. Loaded once with the run context because the
-   * disclosure gate consults it per streamed delta and must stay synchronous.
+   * The hosted mailbox whose operations thread this run is in, beside
+   * `emailConversationId`. It binds the conversation context loader to the
+   * run's own agent; it implies nothing on its own.
    */
   emailMailboxId?: string | null
   /**
@@ -156,7 +156,13 @@ export type RunContext = {
    * mailbox above, for the same per-delta reason.
    */
   soleReaderUserId?: string | null
-  /** The email conversation this run is answering, when it was woken by mail. */
+  /**
+   * The email conversation this run is answering, when its thread is that
+   * conversation's operations thread. Its scope is the only mail the reply and
+   * a send answering it treat as implied; loaded once with the run context
+   * because the disclosure gate consults it per streamed delta and must stay
+   * synchronous.
+   */
   emailConversationId?: string | null
   /**
    * Scoped sources this run has consumed, accumulated as they arrive (memories

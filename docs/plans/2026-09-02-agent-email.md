@@ -570,6 +570,12 @@ somewhere). So:
   `email:{mailboxId}`, which the backing thread's destination **implies** —
   so a run that read only the conversation it is answering is clean and can
   reply under any policy. A test pins this non-deadlock property.
+  *Superseded 2026-09-29:* a mailbox-wide scope let a run woken by one
+  correspondent mail another's conversation to them unasked. A conversation
+  read now stamps `email_conversation:{conversationId}`, implied only by that
+  conversation's own thread and a reply into it; the listing keeps
+  `email:{mailboxId}`, implied nowhere. See
+  [the standard](../standards/agent-email.md).
 - `email_send` inspects the run's full consumed-source set directly: if the
   run consumed **any** privileged source beyond its own mailbox scope and
   the thread it runs in (a private KB space, another channel's messages,

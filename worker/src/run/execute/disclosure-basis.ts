@@ -116,7 +116,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
  */
 export {
   computeReplyBasis,
-  EMAIL_SCOPE_TYPE,
+  emailConversationScope,
   emailMailboxScope,
   subtractImpliedScopes,
 } from '@nessie/runtime'

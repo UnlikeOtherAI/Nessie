@@ -22,10 +22,23 @@ file is the rule**.
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
   a policy-only gate would be absent wherever nobody configured one. That gate
   additionally forces an approval, naming the sources, whenever a run consumed
-  anything beyond its own mailbox and thread; `email:{mailboxId}` is the scope
-  that makes "answered from this correspondence" distinguishable, and it must
-  stay implied by the mailbox's own thread or every reply deadlocks (four tests
-  pin this). A send is `queued` → conditional `sending` → `sent`, with an
+  anything beyond the conversation it is replying in and the room it runs in.
+  **A conversation is its own audience**: reading one stamps
+  `email_conversation:{conversationId}`, and only the listing, which names
+  every correspondent, stamps the mailbox-wide `email:{mailboxId}`. That
+  conversation's own operations thread, and a reply into it, imply its scope
+  or every reply deadlocks — and nothing else in the mailbox: a new
+  conversation implies none, and the thread implies no other conversation,
+  because the next run answering it reads the run reports back as history and
+  an unstamped one would carry another correspondent's mail into a send with
+  no provenance left. One mailbox-wide scope for every read once made each
+  conversation look like the one being answered, so a run woken by one
+  correspondent could mail that correspondent another's conversation under
+  `auto_reply` (`worker/test/email-send-gate.test.ts` pins both halves through
+  the real readers). No agent path reads an email attachment yet (`email_read`
+  renders text bodies; `email_send` takes no attachments); the first to do so
+  stamps its message's conversation scope. A send is `queued` → conditional
+  `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker
   died so it cannot sit in `sending` forever. That claim stops one ROW being
@@ -54,8 +67,8 @@ store**, not `Message` rows; each mailbox owns one backing channel
 (`ChannelSystemType.agent_email`) with one `Thread` per `EmailConversation` —
 the *operations room* for run reports and approval gates, while
 `/admin/agents/:agentId/mailbox` is the mail itself. Invariants:
-above; plan and build detail (the
-`email:{mailboxId}` disclosure scope and its non-deadlock property, the
+above (the plan's single `email:{mailboxId}` read scope is superseded by the
+per-conversation scope stated there); plan and build detail (the
 `forceApproval` send gate, the rendered-draft approval route, attachment
 linking):
 [docs/plans/2026-09-02-agent-email.md](../plans/2026-09-02-agent-email.md);
