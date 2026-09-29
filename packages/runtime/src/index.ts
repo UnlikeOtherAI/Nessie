@@ -26,8 +26,8 @@ export {
   choice as decisionChoice,
   confidentChoice,
   evaluatedChoices,
-  excerpt as decisionExcerpt,
 } from './decision-questions.js'
+export * from './jev.js'
 export * from './channel-decisions.js'
 export * from './one-on-one-decisions.js'
 export * from './engagement-decisions.js'

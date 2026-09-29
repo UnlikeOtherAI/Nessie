@@ -207,13 +207,14 @@ export const decideAgentEngagement = async (
     return []
   }
 
-  if (input.decisionClient) {
-    const judged = await judgeChannelEngagement(input.decisionClient, {
+  // Jev's lane is this installation's client under this call's attribution;
+  // without either there is no lane, and the generative call below answers.
+  if (input.decisionClient && input.usage) {
+    const judged = await judgeChannelEngagement({ client: input.decisionClient, usage: input.usage }, {
       agents: input.agents,
       content: input.content,
       followingAgentIds: input.followingAgentIds ?? [],
       recentMessages: input.recentMessages,
-      usage: input.usage,
     })
     if (judged) return judged
   }

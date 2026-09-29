@@ -1,8 +1,8 @@
+import { excerpt, type ChoiceQuestion } from '@deep/agent'
+
 import { replyPlacementQuestion } from './reply-placement.js'
-import type { DecisionModelClient, DecisionQuestion } from './decision-model.js'
-import { choice, confidentChoice, excerpt, reactionFor, reactionQuestion } from './decision-questions.js'
-import { isCreditsExhaustedError } from './inference/types.js'
-import type { LedgerAttribution } from './ledger.js'
+import { choice, confidentChoice, reactionFor, reactionQuestion } from './decision-questions.js'
+import { askAll, createJevDecider, type JevLane } from './jev.js'
 import type { OrchestratorAgent, OrchestratorDecision } from './orchestrator.js'
 
 /**
@@ -27,7 +27,7 @@ const ENGAGEMENT_TIMEOUT_MS = 4_000
 
 const candidateId = (agent: OrchestratorAgent): string => agent.engagementId ?? agent.id
 
-const questionsFor = (agents: readonly OrchestratorAgent[]): Record<string, DecisionQuestion> => ({
+const questionsFor = (agents: readonly OrchestratorAgent[]): Record<string, ChoiceQuestion> => ({
   engagement: choice('Does the latest human message need a response from one of the agents in this room?', {
     reply: 'Yes, a written answer: it asks an agent something, asks for work an agent does, asks a '
       + 'question an agent here is placed to answer, or continues a conversation an agent is already part of.',
@@ -51,21 +51,21 @@ const questionsFor = (agents: readonly OrchestratorAgent[]): Record<string, Deci
 })
 
 export const judgeChannelEngagement = async (
-  client: DecisionModelClient,
+  lane: JevLane,
   input: {
     agents: readonly OrchestratorAgent[]
     content: string
     recentMessages: ReadonlyArray<{ role: string; content: string; agentName?: string }>
     followingAgentIds: readonly string[]
-    usage?: LedgerAttribution
   },
 ): Promise<OrchestratorDecision[] | null> => {
-  if (!input.usage || input.agents.length === 0) return null
+  if (input.agents.length === 0) return null
   const questions = questionsFor(input.agents)
   const following = new Set(input.followingAgentIds)
-  let answers
-  try {
-    answers = await client.evaluate({
+  // Out of credits propagates: it is out of credits for the generative orchestrator too.
+  const asked = await askAll(
+    createJevDecider(lane, { component: 'orchestrator', timeoutMs: ENGAGEMENT_TIMEOUT_MS }),
+    {
       state: {
         room: 'A channel shared by people and agents. Agents answer direct questions in their own '
           + 'working channels and stay engaged in threads they have joined, but never intrude on a '
@@ -82,16 +82,11 @@ export const judgeChannelEngagement = async (
         })),
       },
       questions,
-      timeoutMs: ENGAGEMENT_TIMEOUT_MS,
-      usage: input.usage,
-    })
-  } catch (error) {
-    // Out of credits is out of credits for the generative orchestrator too.
-    if (isCreditsExhaustedError(error)) throw error
-    return null
-  }
+    },
+  )
+  if (asked.outcome === 'unavailable') return null
   const pick = (id: string): string | undefined =>
-    confidentChoice(answers, id, ENGAGEMENT_MINIMUM_PROBABILITY)
+    confidentChoice(asked.answers, id, ENGAGEMENT_MINIMUM_PROBABILITY)
   const engagement = pick('engagement')
   if (engagement === 'none') return []
   if (engagement !== 'reply' && engagement !== 'acknowledge') return null

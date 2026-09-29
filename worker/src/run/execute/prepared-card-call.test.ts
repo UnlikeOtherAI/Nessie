@@ -156,7 +156,9 @@ test('an approval continuation\'s payload call runs first, under a provider-safe
   assert.match(prepared!.call.toolCallId, /^[A-Za-z0-9_]{1,64}$/)
   assert.equal(row.preparedExecution, null, 'a payload call claims no card')
 
-  const loop = preparedLoopInput(prepared, async () => ({ done: true }) as never)
+  // Even with a lane, the continuation's answer goes to the model, never to Jev.
+  const lane = { client: { evaluate: async () => ({}) }, usage: { actorId: 'u', organizationId: 'o' } }
+  const loop = preparedLoopInput(prepared, lane)
   assert.deepEqual(loop, { preparedToolCalls: [prepared!.call] })
   assert.equal('confirmPrepared' in loop, false, 'the continuation always hands its answer to the model')
   await recordPreparedCardOutcome(prisma, prepared!, { preparedCompleted: true, runId: RUN_ID })

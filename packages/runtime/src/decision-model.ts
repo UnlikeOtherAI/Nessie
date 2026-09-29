@@ -20,7 +20,11 @@ export type DecisionAnswer = {
   probabilities: Record<string, number>
 }
 
-/** A decision model evaluates a finite vocabulary; it cannot generate prose. */
+/**
+ * A decision model evaluates a finite vocabulary; it cannot generate prose.
+ * Callers reach it through `createJevDecider` (`jev.ts`), never directly:
+ * the decider packs against the caps below and stamps the component.
+ */
 export interface DecisionModelClient {
   evaluate(input: {
     state: Record<string, unknown>
@@ -32,6 +36,8 @@ export interface DecisionModelClient {
      * than one whose configured work does.
      */
     timeoutMs?: number
+    /** The decision helper's deadline; an abort ends the request like a timeout. */
+    signal?: AbortSignal
   }): Promise<Record<string, DecisionAnswer>>
 }
 
@@ -49,33 +55,51 @@ export class DecisionInputLimitError extends Error {
 
 // UTF-8 JSON bytes conservatively bound text tokens, with room for provider
 // framing below Jev's 32k state-plus-question and 64k aggregate token limits.
-const MAX_QUESTION_BYTES = 24_000
-const MAX_REQUEST_BYTES = 48_000
-const MAX_CHOICE_OPTIONS = 255
+// Exported so the decision helper's packer sizes requests against the same
+// caps the serializer enforces, and `DecisionInputLimitError` never reaches a
+// caller that packed first.
+export const MAX_QUESTION_BYTES = 24_000
+export const MAX_REQUEST_BYTES = 48_000
+export const MAX_CHOICE_OPTIONS = 255
 const DEFAULT_EVALUATION_TIMEOUT_MS = 10_000
 
 /** The Ledger service that routes Jev's evaluation protocol. */
 export const JEV_LEDGER_SERVICE = 'vercel'
 
-const serializeDecisionRequest = (
-  model: string,
+/** The one decision model; part of every request body, so part of every measurement. */
+export const JEV_MODEL = 'typesafe-ai/jev'
+
+/**
+ * The exact bytes a request would send: the whole body, and each question
+ * alone with the state, as the caps count them. Never throws — the packer
+ * reads these against the caps, and the serializer below refuses over them.
+ */
+export const measureDecisionRequest = (
+  state: Record<string, unknown>,
+  questions: Record<string, DecisionQuestion>,
+): { requestBytes: number; questionBytes: Record<string, number> } => ({
+  questionBytes: Object.fromEntries(Object.entries(questions).map(([id, question]) =>
+    [id, Buffer.byteLength(JSON.stringify({ model: JEV_MODEL, state, questions: { [id]: question } }), 'utf8')])),
+  requestBytes: Buffer.byteLength(JSON.stringify({ model: JEV_MODEL, state, questions }), 'utf8'),
+})
+
+export const serializeDecisionRequest = (
   state: Record<string, unknown>,
   questions: Record<string, DecisionQuestion>,
 ): string => {
+  const measured = measureDecisionRequest(state, questions)
   for (const [id, question] of Object.entries(questions)) {
     if (Object.keys(question.criteria).length > MAX_CHOICE_OPTIONS) {
       throw new DecisionInputLimitError('choice_options', id)
     }
-    const single = JSON.stringify({ model, state, questions: { [id]: question } })
-    if (Buffer.byteLength(single, 'utf8') > MAX_QUESTION_BYTES) {
+    if (measured.questionBytes[id]! > MAX_QUESTION_BYTES) {
       throw new DecisionInputLimitError('question_bytes', id)
     }
   }
-  const body = JSON.stringify({ model, state, questions })
-  if (Buffer.byteLength(body, 'utf8') > MAX_REQUEST_BYTES) {
+  if (measured.requestBytes > MAX_REQUEST_BYTES) {
     throw new DecisionInputLimitError('request_bytes')
   }
-  return body
+  return JSON.stringify({ model: JEV_MODEL, state, questions })
 }
 
 const ProbabilitySchema = z.number().finite().min(0).max(1)
@@ -109,12 +133,15 @@ export const createLedgerDecisionClient = (options: {
   const baseUrl = resolveLedgerServiceBaseUrl(options.baseUrl, JEV_LEDGER_SERVICE)!
   return {
     async evaluate(input) {
-      const model = 'typesafe-ai/jev'
-      const body = serializeDecisionRequest(model, input.state, input.questions)
-      const attribution = completeLedgerAttribution(input.usage, 'channel-decisions')
+      const model = JEV_MODEL
+      const body = serializeDecisionRequest(input.state, input.questions)
+      // No default component: the decider stamps the caller's, and a request
+      // without one is a programming error the attribution refuses.
+      const attribution = completeLedgerAttribution(input.usage)
       const signedHeaders = await options.requestHeaders?.(attribution)
       const startedAt = Date.now()
       const requestId = randomUUID()
+      const timeout = AbortSignal.timeout(input.timeoutMs ?? DEFAULT_EVALUATION_TIMEOUT_MS)
       const response = await pinnedFetch(`${baseUrl}/evaluate`, {
         method: 'POST',
         headers: {
@@ -123,7 +150,7 @@ export const createLedgerDecisionClient = (options: {
           ...signedHeaders,
         },
         body,
-        signal: AbortSignal.timeout(input.timeoutMs ?? DEFAULT_EVALUATION_TIMEOUT_MS),
+        signal: input.signal ? AbortSignal.any([input.signal, timeout]) : timeout,
       }, options.transport)
       if (!response.ok) {
         throw await providerHttpError({

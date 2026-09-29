@@ -141,6 +141,7 @@ export const runExecutionAgentLoop = async (
     resolvedBuiltinToolIds: input.resolvedToolIds,
     context,
     deps,
+    jevLane: input.inference.jevLane,
     payload,
   })
   // A coding-session wait watches for the worker's drain between its reads,
@@ -409,7 +410,7 @@ export const runExecutionAgentLoop = async (
 
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({
-    ...preparedLoopInput(prepared, input.inference.decide),
+    ...preparedLoopInput(prepared, input.inference.jevLane),
     budget: input.budget,
     cacheReadWeight: input.cacheReadWeight,
     ...(input.drainSignal ? { drainSignal: input.drainSignal } : {}),

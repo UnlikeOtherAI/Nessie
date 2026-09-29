@@ -83,8 +83,7 @@ export const executeRunMemoryConsolidationJob = async (
   const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
-    deps.captureConfig.decisionClient,
-    parsed.origin,
+    deps.captureConfig.decisionClient ? { client: deps.captureConfig.decisionClient, usage: parsed.origin } : null,
     deps.candidateExtractor ?? createMemoryCandidateExtractor(
       { ledgerIdentity: deps.ledgerIdentity, prisma: deps.prisma },
       { origin: parsed.origin },

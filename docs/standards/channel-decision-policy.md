@@ -24,7 +24,9 @@ once called was never enabled, and Ledger has removed it. The worker
 reuses the installation's Ledger URL, credential, signed identity and usage
 sink. Installations using a direct provider endpoint must configure Ledger
 before enabling the policy. The classifier remains separate from the agent's
-generative model and the utility model used by other subsystems.
+generative model and the utility model used by other subsystems. The
+request itself goes through the one decision helper, stamped
+`channel-decisions` ([jev-decisions.md](jev-decisions.md)).
 
 Jev also judges every human turn in a one-on-one room — one person and one
 agent — with no policy at all: whether the agent writes a reply, does the work
@@ -57,8 +59,9 @@ Instructions never grant a tool or bypass its existing approval rules.
 Each choice must meet the policy's minimum selected-option probability.
 Below it, automatic effects are skipped; explicit structured mentions and
 structurally addressed conversations remain answerable. Model errors do not
-fall back to a generative classifier. A notice explains missing evaluation
-access, exhausted credits, or oversized inputs. Agent-authored messages never
+fall back to a generative classifier: an unavailable evaluation is
+`JevUnavailableError`, and a notice explains missing evaluation access,
+exhausted credits, or oversized inputs by its reason. Agent-authored messages never
 trigger another policy evaluation. Disabled or absent policies keep the room's
 default engagement ("Rooms without a policy", below), and system DMs keep their structural addressing (a
 one-on-one room's reply shape and place are Jev's, as above).
@@ -71,7 +74,10 @@ Agent descriptions and the last five context turns use bounded excerpts.
 The latest message and saved policy instructions are not silently shortened.
 Serialized UTF-8 requests are capped at 24 KB per state/question and 48 KB
 total, conservatively below Jev's token limits; a Choice has at most 255
-options. Unknown choices and malformed probability distributions are refused.
+options. The helper's packer measures against those caps before sending, so
+a policy whose questions do not fit one request goes out as two, and only a
+question too large alone is refused. Unknown choices and malformed
+probability distributions are refused.
 The normal signed Ledger attribution and both input/output usage counters
 are recorded; free output pricing does not mean output usage is discarded.
 
@@ -178,7 +184,8 @@ than one person in it — still asks who should answer each human message.
 Structural answers come first and are never classified: a composer @mention,
 an `@Name` in the text, an @mention of people only (no agent answers), a
 system DM's own agent, and a conversation thread's own agent. Past those, an
-installation that reaches Ledger asks Jev once
+installation that reaches Ledger asks Jev once, through the helper under
+the orchestrator's own attribution
 (`judgeChannelEngagement`, `packages/runtime/src/engagement-decisions.ts`):
 whether an agent should reply, only react, or stay out; which agent (asked
 only when the room has more than one, with agents already in the thread

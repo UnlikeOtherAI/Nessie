@@ -3,6 +3,7 @@ import test from 'node:test'
 import { DEFAULT_CHANNEL_DECISION_POLICY, type ChannelDecisionChoice, type ChannelDecisionPolicy } from '@nessie/schemas'
 import { decideChannelActions, POLICY_WORK_QUIET_MARK } from '../src/channel-decisions.js'
 import type { DecisionModelClient } from '../src/decision-model.js'
+import type { JevLane } from '../src/jev.js'
 
 const agent = {
   id: '11111111-1111-4111-8111-111111111111', name: 'Archivist',
@@ -25,9 +26,11 @@ const policy: ChannelDecisionPolicy = {
   }],
 }
 const input = (content: string) => ({
-  policy, agents: [agent], content, recentMessages: [], followingAgentIds: [],
-  triggerIsHuman: true, usage: { organizationId: 'org', actorId: 'user', actorType: 'user' as const },
+  policy, agents: [agent], content, recentMessages: [], followingAgentIds: [], triggerIsHuman: true,
 })
+const usage = { organizationId: 'org', actorId: 'user', actorType: 'user' as const }
+/** The policy's lane over a stubbed Ledger client. */
+const jev = (client: DecisionModelClient): JevLane => ({ client, usage })
 const model = (picks: Record<string, string>, probability = 1): DecisionModelClient => ({
   evaluate: async ({ questions }) => Object.fromEntries(Object.entries(questions).map(([id, question]) => {
     const options = Object.keys(question.criteria)
@@ -53,9 +56,9 @@ const QUIET_END = 'This is background work. Complete the configured work. When n
 
 for (const content of ['Platí, použijeme PostgreSQL. Díky!', 'yep lets do it, thx', 'sí, decisión tomada']) {
   test(`acknowledgement and enum-selected background work coexist: ${content}`, async () => {
-    const decisions = await decideChannelActions(model({
+    const decisions = await decideChannelActions(jev(model({
       engagement: 'acknowledge', agent: agent.id, reaction: 'r0', custom_decision: 'confirmed',
-    }), input(content))
+    })), input(content))
     assert.equal(decisions.length, 2)
     assert.deepEqual(decisions[0], { action: 'acknowledge', agentId: agent.id, emoji: '👍' })
     const run = decisions[1]!
@@ -70,9 +73,9 @@ for (const content of ['Platí, použijeme PostgreSQL. Díky!', 'yep lets do it,
 }
 
 test('background work is told to end with the bare mark, never a tool it does not have', async () => {
-  const decisions = await decideChannelActions(model({
+  const decisions = await decideChannelActions(jev(model({
     engagement: 'no_action', agent: 'none', custom_decision: 'confirmed',
-  }), input('Platí, jdeme na PostgreSQL.'))
+  })), input('Platí, jdeme na PostgreSQL.'))
   assert.equal(decisions.length, 1)
   const work = decisions[0]!
   if (work.action !== 'reply') throw new Error('Expected background work')
@@ -91,13 +94,13 @@ test('custom options are a multi-valued enum and all questions share one request
     assert.ok(request.questions.engagement && request.questions.depth && request.questions.reaction)
     return model({ engagement: 'no_action', custom_decision: 'unrelated' }).evaluate(request)
   } }
-  assert.deepEqual(await decideChannelActions(client, input('Maybe we could switch storage?')), [])
+  assert.deepEqual(await decideChannelActions(jev(client), input('Maybe we could switch storage?')), [])
   assert.equal(calls, 1)
 })
 
 test('uncertain policy choices start no automatic work but keep explicit addressing', async () => {
   let choices: ChannelDecisionChoice[] = []
-  const decisions = await decideChannelActions(model({ custom_decision: 'confirmed' }, 0.2), {
+  const decisions = await decideChannelActions(jev(model({ custom_decision: 'confirmed' }, 0.2)), {
     ...input('Archivist, explain our decision'),
     agentMentions: [{ agentId: agent.id }],
     onEvaluated: (result) => { choices = result },
@@ -121,7 +124,7 @@ test('a confident reply request with an uncertain recipient records its abstenti
     answers.agent = { type: 'choice', choice: agent.id, probabilities: { [agent.id]: 0.55, none: 0.45 } }
     return answers
   } }
-  const decisions = await decideChannelActions(client, {
+  const decisions = await decideChannelActions(jev(client), {
     ...input('¿alguien puede explicar esto?'), onEvaluated: (result) => { choices = result },
   })
   assert.deepEqual(decisions, [])
@@ -132,21 +135,21 @@ test('a confident reply request with an uncertain recipient records its abstenti
 })
 
 test('a follow-up cannot name an unavailable agent or another principal', async () => {
-  const decisions = await decideChannelActions(model({
+  const decisions = await decideChannelActions(jev(model({
     engagement: 'no_action', custom_decision: 'confirmed',
-  }), { ...input('Agreed.'), agents: [{ ...agent, principalUserId: 'another-owner' }] })
+  })), { ...input('Agreed.'), agents: [{ ...agent, principalUserId: 'another-owner' }] })
   assert.deepEqual(decisions, [])
 })
 
 test('agent-authored messages never evaluate or trigger recursive work', async () => {
   const client: DecisionModelClient = { evaluate: async () => { throw new Error('Must not evaluate') } }
-  assert.deepEqual(await decideChannelActions(client, { ...input('I updated the log.'), triggerIsHuman: false }), [])
+  assert.deepEqual(await decideChannelActions(jev(client), { ...input('I updated the log.'), triggerIsHuman: false }), [])
 })
 
 test('reply depth is prompt guidance and policy work stays separate from a conversational reply', async () => {
-  const decisions = await decideChannelActions(model({
+  const decisions = await decideChannelActions(jev(model({
     engagement: 'reply', agent: agent.id, depth: 'detailed', custom_decision: 'confirmed', placement: 'thread',
-  }), input('Explain the decision thoroughly and record it.'))
+  })), input('Explain the decision thoroughly and record it.'))
   assert.equal(decisions.length, 2)
   const run = decisions[0]!
   if (run.action !== 'reply') throw new Error('Expected reply')

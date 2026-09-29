@@ -16,7 +16,7 @@ const request = {
   },
   usage: {
     organizationId: 'org', actorId: 'user', actorType: 'user' as const,
-    userId: 'user', teamId: 'team', requestId: 'message-123',
+    userId: 'user', teamId: 'team', requestId: 'message-123', systemComponent: 'channel-decisions',
   },
 }
 const response = () => ({

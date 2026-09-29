@@ -1,10 +1,10 @@
+import { excerpt, type ChoiceAnswer, type ChoiceQuestion } from '@deep/agent'
 import type { ChannelDecisionChoice } from '@nessie/schemas'
 
-import type { DecisionAnswer, DecisionModelClient, DecisionQuestion } from './decision-model.js'
 import {
-  choice, confidentChoice, DECISION_REACTIONS, evaluatedChoices, excerpt, reactionFor, reactionQuestion,
+  choice, confidentChoice, DECISION_REACTIONS, evaluatedChoices, reactionFor, reactionQuestion,
 } from './decision-questions.js'
-import type { LedgerAttribution } from './ledger.js'
+import { askAll, createJevDecider, JevUnavailableError, type JevLane } from './jev.js'
 
 /**
  * One person and one agent: every message is addressed to the agent, so there
@@ -72,7 +72,7 @@ const earlierKey = (index: number): string => `m${index + 1}`
 // Prefixed so a button keyed "none" can never be mistaken for the refusal.
 const offerKey = (key: string): string => `b_${key}`
 
-const offerQuestions = (offer: OneOnOneOffer): Record<string, DecisionQuestion> => ({
+const offerQuestions = (offer: OneOnOneOffer): Record<string, ChoiceQuestion> => ({
   offer_answer: choice(
     'The agent’s last message offered these choices as buttons. Does the latest message choose one of them?',
     {
@@ -87,7 +87,7 @@ const offerQuestions = (offer: OneOnOneOffer): Record<string, DecisionQuestion> 
   }),
 })
 
-const questionsFor = (earlier: readonly OneOnOneEarlierMessage[]): Record<string, DecisionQuestion> => ({
+const questionsFor = (earlier: readonly OneOnOneEarlierMessage[]): Record<string, ChoiceQuestion> => ({
   response: choice('How should the agent respond to the latest message?', {
     reply: 'With a written answer: the person asks something, wants information, '
       + 'or wants to read what the agent did.',
@@ -122,14 +122,18 @@ const questionsFor = (earlier: readonly OneOnOneEarlierMessage[]): Record<string
     : {}),
 })
 
-const confident = (answers: Record<string, DecisionAnswer>, id: string): string | undefined =>
+const confident = (answers: Record<string, ChoiceAnswer>, id: string): string | undefined =>
   confidentChoice(answers, id, ONE_ON_ONE_MINIMUM_PROBABILITY)
 
 const isReference = (value: string | undefined): value is OneOnOneReference =>
   value === 'mention' || value === 'link' || value === 'thread'
 
+/**
+ * An unavailable evaluation is `JevUnavailableError`: the worker answers in
+ * the main chat, as the room always has, and says nothing about it.
+ */
 export const judgeOneOnOneTurn = async (
-  client: DecisionModelClient,
+  lane: JevLane,
   input: {
     agent: { name: string; role: string; systemPrompt: string | null }
     /** The latest message, with any attachment inventory already appended. */
@@ -143,7 +147,6 @@ export const judgeOneOnOneTurn = async (
     /** An open card of prepared buttons the latest message may be answering. */
     offer?: OneOnOneOffer
     timeoutMs?: number
-    usage: LedgerAttribution
   },
 ): Promise<{
   choices: ChannelDecisionChoice[]
@@ -155,7 +158,11 @@ export const judgeOneOnOneTurn = async (
     ...questionsFor(input.earlierMessages),
     ...(input.offer?.options.length ? offerQuestions(input.offer) : {}),
   }
-  const answers = await client.evaluate({
+  const decider = createJevDecider(lane, {
+    component: 'one-on-one-replies',
+    ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
+  })
+  const asked = await askAll(decider, {
     state: {
       chat: 'A one-on-one chat between one person and their agent. '
         + 'Every message the person writes is addressed to the agent.',
@@ -168,9 +175,9 @@ export const judgeOneOnOneTurn = async (
       })),
     },
     questions,
-    ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
-    usage: input.usage,
   })
+  if (asked.outcome === 'unavailable') throw new JevUnavailableError(asked.reason)
+  const answers = asked.answers
   const choices = evaluatedChoices(questions, answers, ONE_ON_ONE_MINIMUM_PROBABILITY)
   const offered = input.offer?.options.find((option) =>
     offerKey(option.key) === confidentChoice(answers, 'offer_answer', OFFER_ANSWER_MINIMUM_PROBABILITY))

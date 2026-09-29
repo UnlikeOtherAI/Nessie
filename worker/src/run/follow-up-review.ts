@@ -4,8 +4,8 @@ import {
   type PersonTurnPredicate,
   type InferenceResult,
   type InvocationRecord,
+  type JevLane,
   type ProviderMessage,
-  type RunDecisionEvaluator,
 } from '@nessie/runtime'
 import { z } from 'zod'
 import { redactDetectedSecrets } from '@nessie/schemas'
@@ -67,7 +67,7 @@ export const FOLLOW_UP_LIMIT_MESSAGE =
 
 /**
  * Semantic judgement belongs to the model, never to matching phrases in the
- * reply. Jev (`decide`) answers first: when it is sure the answer finishes
+ * reply. Jev (`jevLane`) answers first: when it is sure the answer finishes
  * the turn, the generative review is not asked. Only the generative review
  * can send a run back to work, because its written reason is what the
  * continuing turn is told.
@@ -79,11 +79,11 @@ export const reviewFollowUp = async (
   messages: ProviderMessage[],
   outputText: string,
   invocationSink: InvocationRecord[],
-  decide?: RunDecisionEvaluator | null,
+  jevLane?: JevLane,
   options?: CompletionReviewOptions,
 ): Promise<FollowUpDecision> => {
   if (options?.malformedOutput === undefined
-    && decide && await judgeAnswerComplete(decide, messages, outputText, isPersonTurn, options?.replyPlacement)) {
+    && jevLane && await judgeAnswerComplete(jevLane, messages, outputText, isPersonTurn, options?.replyPlacement)) {
     return { needsFollowUp: false, reason: 'Jev judged the answer complete.', invocations: [] }
   }
   const evidence = messages.filter(isReviewEvidence)
