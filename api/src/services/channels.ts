@@ -18,6 +18,7 @@ import {
   channelTeamInclude,
   ChannelSlugConflictError,
   ChannelValidationError,
+  clientChannelRoomReaderWhere,
   createChannelForUser,
   deleteChannel,
   ensureDefaultThread,
@@ -62,8 +63,14 @@ export const listChannelsForUser = async (
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
     OR: [
-      { visibility: 'public' },
+      // A Clients channel's activity room is stored public but is its
+      // channel's people's alone: listed only by the arm below.
+      { visibility: 'public', OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
       { members: { some: { userId } } },
+      clientChannelRoomReaderWhere({
+        userId,
+        ...(viewer.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: viewer.isOrganizationAdmin }),
+      }),
     ],
   }
   if (teamId) {

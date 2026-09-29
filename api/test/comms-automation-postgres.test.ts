@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { COMMS_AGENT_WAKE_TOPIC } from '@nessie/schemas'
-import { importCommsMetaEvents, setCommsEndpointAgentAccess } from '@nessie/team-admin'
+import { importCommsMetaEvents, setClientsRespondingAgent, stopClientsRespondingAgent } from '@nessie/team-admin'
 
 import { registerCustomerCommsAutomationRoutes } from '../src/routes/customer-comms-automation.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
@@ -12,7 +12,7 @@ import { graphId, metaApp, metaRouteDeps, mutation, withMetaFixture, type MetaFi
 
 /*
  * Take over, hand back, and what the Inbox says about an agent
- * (docs/plans/2026-09-28-comms/meta-channel-agents.md §2, §6): the claim marks a
+ * (docs/plans/2026-09-28-comms/meta-channel-agents.md §6, event-triggers.md §7): the claim marks a
  * person's pause, Resume auto replies hands the conversation back and wakes the
  * agent only when a customer is owed an answer, and `automation` is derived
  * for a page of conversations in a fixed number of queries.
@@ -44,9 +44,9 @@ const withJuno = (run: (fixture: MetaFixture, agentId: string) => Promise<void>)
       select: { id: true },
     })
     try {
-      await setCommsEndpointAgentAccess(fixture.prisma, {
+      await setClientsRespondingAgent(fixture.prisma, {
         organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId,
-        agentId: agent.id, mode: 'auto', actorUserId: fixture.memberId,
+        agentId: agent.id, mode: 'automatic', actor: { userId: fixture.memberId },
       })
       await run(fixture, agent.id)
     } finally {
@@ -57,7 +57,7 @@ const withJuno = (run: (fixture: MetaFixture, agentId: string) => Promise<void>)
         await fixture.prisma.queueJob.deleteMany({ where: { idempotencyKey: { contains: id } } })
       }
       await fixture.prisma.run.deleteMany({ where: { agentId: agent.id } })
-      await fixture.prisma.commsEndpointAgentAccess.deleteMany({ where: { organizationId: fixture.organizationId } })
+      await fixture.prisma.agentTrigger.deleteMany({ where: { agentId: agent.id } })
       await fixture.prisma.agentBinding.deleteMany({ where: { agentId: agent.id } })
       await fixture.prisma.agent.delete({ where: { id: agent.id } })
     }
@@ -155,9 +155,9 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
         { expectedRevision: revision }))
       assert.deepEqual([hidden.statusCode, hidden.json().error.code], [404, 'NOT_FOUND'], 'no grant, no conversation')
 
-      await setCommsEndpointAgentAccess(prisma, {
-        organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId,
-        agentId, mode: 'on_request', actorUserId: fixture.memberId,
+      // Juno stopped: nobody answers the channel.
+      await stopClientsRespondingAgent(prisma, {
+        organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId, actor: { userId: fixture.memberId },
       })
       const { revision: fenced } = await current(prisma, conversationId)
       const nobody = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
@@ -165,9 +165,9 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
       assert.deepEqual([nobody.statusCode, nobody.json().error.code], [409, 'NO_RESPONDER'])
       assert.equal((await current(prisma, conversationId)).assignedUserId, fixture.memberId, 'nothing changed')
 
-      await setCommsEndpointAgentAccess(prisma, {
+      await setClientsRespondingAgent(prisma, {
         organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId,
-        agentId, mode: 'auto', actorUserId: fixture.memberId,
+        agentId, mode: 'automatic', actor: { userId: fixture.memberId },
       })
       const { revision: again } = await current(prisma, conversationId)
       const resumed = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
@@ -231,12 +231,26 @@ databaseTest('the list derives automation for every row, and its query count doe
       const large = await listQueries()
       const all = new Map(large.conversations.map((row) => [row.id, row.automation.state]))
       assert.deepEqual([handed, limited, authority, quiet].map((id) => all.get(id)),
-        ['paused_by_agent', 'paused_limit', 'paused_authority', 'on'])
+        ['paused_by_agent', 'paused_limit', 'paused_by_person', 'on'], 'an older build\'s authority pause is a person\'s')
       assert.equal(large.conversations.length, small.conversations.length + 4)
       // Counted with a Prisma query listener, on the same route, two pages apart.
       t.diagnostic(`${small.queries} queries for ${small.conversations.length} rows, `
         + `${large.queries} for ${large.conversations.length}`)
       assert.equal(large.queries, small.queries)
+
+      // Juno's installer lost the channel: the trigger stopped, and every row says so.
+      await prisma.agentTrigger.updateMany({
+        where: { agentId, eventName: 'clients.customer_message' },
+        data: { enabled: false, status: 'error', healthReason: 'internal_event_authority_lost',
+          healthDetail: 'The person who chose this agent no longer manages this channel.' },
+      })
+      const stopped = await listQueries()
+      const rows = stopped.conversations as Array<{ id: string; automation: { state: string; agent: { name: string } | null
+        triggerHealthReason: string | null } }>
+      assert.deepEqual([...new Set(rows.map((row) => row.automation.state))], ['trigger_paused'])
+      assert.deepEqual([rows[0]?.automation.agent?.name, rows[0]?.automation.triggerHealthReason],
+        ['Juno', 'internal_event_authority_lost'])
+      assert.equal(stopped.queries, small.queries, 'still the same number of queries')
     } finally {
       await counted.$disconnect()
     }

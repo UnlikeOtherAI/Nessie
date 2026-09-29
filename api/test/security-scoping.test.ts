@@ -10,7 +10,7 @@ const otherOrganizationId = '00000000-0000-4000-8000-000000000010'
 const channelId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
 
-test('channel visibility filter allows public standard rooms and explicit memberships', () => {
+test('channel visibility filter allows public standard rooms, explicit memberships and a Clients room\'s people', () => {
   assert.deepEqual(
     buildAccessibleChannelWhere({ organizationId, userId }),
     {
@@ -20,6 +20,15 @@ test('channel visibility filter allows public standard rooms and explicit member
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId } } },
+        // A Clients channel's activity room: its grants and monitor, and an
+        // organisation owner or admin — no membership rows.
+        {
+          systemChannelType: 'client_channel',
+          OR: [
+            { commsEndpointRoom: { is: { OR: [{ grants: { some: { userId } } }, { monitorUserId: userId }] } } },
+            { organization: { members: { some: { userId, deactivatedAt: null, role: { in: ['owner', 'admin'] } } } } },
+          ],
+        },
       ],
     },
   )

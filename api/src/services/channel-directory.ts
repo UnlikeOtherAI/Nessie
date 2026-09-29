@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 import {
   channelTeamInclude,
+  clientChannelRoomReaderWhere,
   isGroupDm,
   mapChannelRecord,
 } from '@nessie/team-admin'
@@ -186,9 +187,18 @@ export const readChannelForViewer = async (
   // A direct message or a system surface: participation is the only key, and a
   // non-participant is told the room does not exist rather than that it is
   // closed. An organisation admin gets no exception here — a DM is not an
-  // organisational resource to manage.
+  // organisational resource to manage. The one exception is a Clients
+  // channel's activity room, read — never posted in — by its channel's people
+  // and the organisation's owners and admins, with no membership rows.
   if (!isDirectoryVisibleChannel(channel)) {
-    return viewerIsMember ? await full() : null
+    if (viewerIsMember) return await full()
+    const clientRoomReader = channel.systemChannelType === 'client_channel' && await prisma.channel.count({
+      where: {
+        id: channel.id,
+        ...clientChannelRoomReaderWhere({ userId: viewer.userId, isOrganizationAdmin: viewer.isOrganizationAdmin }),
+      },
+    }) > 0
+    return clientRoomReader ? await full() : null
   }
 
   // A member reads their own room; an owner/admin reads any standard room as

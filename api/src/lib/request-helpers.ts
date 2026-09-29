@@ -18,6 +18,7 @@ import { PersonalAssistantStateResponseSchema } from '../contracts/agents.js'
 import { ThreadRecordSchema } from '../contracts/messaging.js'
 import {
   canModifyProject,
+  clientChannelRoomReaderWhere,
   ensureDefaultThread,
   getChannelIfMember as getChannelIfMemberShared,
   isAgentAccessibleToActor as isAgentAccessibleToActorShared,
@@ -341,6 +342,14 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         type: channel.type,
         visibility: channel.visibility,
       }
+    }
+    // A Clients channel's activity room: read by its channel's people, with
+    // no membership rows (`clientChannelRoomReaderWhere`, the same arm as
+    // `buildAccessibleChannelWhere`'s).
+    if (channel.systemChannelType === 'client_channel' && await prisma.channel.count({
+      where: { id: channelId, ...clientChannelRoomReaderWhere({ userId }) },
+    }) > 0) {
+      return { systemChannelType: channel.systemChannelType, type: channel.type, visibility: channel.visibility }
     }
     return null
   }

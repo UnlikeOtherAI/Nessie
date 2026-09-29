@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 import {
   canPostInTicketWorkThread,
+  CLIENT_CHANNEL_ROOM_READ_ONLY,
   findTicketWorkThread,
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
@@ -82,6 +83,15 @@ export const registerCreateThreadMessageRoute = (
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+      return reply
+    }
+
+    // A Clients channel's activity room is read by its channel's people, who
+    // are not in it: posting there stays the agent's and its approval cards'.
+    if (thread.channel.systemChannelType === 'client_channel' && await prisma.channelMember.count({
+      where: { channelId: thread.channel.id, userId: actorContext.actor.actorId },
+    }) === 0) {
+      sendApiError(reply, 403, 'CLIENT_CHANNEL_ROOM_READ_ONLY', CLIENT_CHANNEL_ROOM_READ_ONLY)
       return reply
     }
 
