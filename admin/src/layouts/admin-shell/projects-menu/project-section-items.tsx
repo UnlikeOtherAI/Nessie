@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 
+import type { ProjectDocumentsMenu } from '../../../components/features/knowledge/finder/project-documents-menu'
 import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
 import { BoardIcon } from '../../../components/features/projects/kanban/BoardIcon'
 import type { IconName } from '../../../components/primitives/icons'
@@ -10,7 +11,7 @@ import type {
 } from '../../../components/shared/sidebar-menu'
 import type { BoardRecord } from '../../../facades/boards/hooks'
 import { projectSections, type ProjectSectionId } from '../../../navigation/project-sections'
-import { boardsExpansionId } from './useProjectsMenuExpansion'
+import { boardsExpansionId, docsExpansionId } from './useProjectsMenuExpansion'
 
 /** Which list a row belongs to, so Starred and Projects can show one project twice. */
 export type ProjectListId = 'starred' | 'projects'
@@ -52,6 +53,13 @@ export type ProjectSectionItemsInput = {
   canModifyProject: boolean
   currentProjectId: string | undefined
   currentSectionId: string
+  /**
+   * The project's documents, while its Docs tab shows them in Tree view: the
+   * tab then draws no tree of its own, and they are rows under Docs.
+   */
+  documents?: Pick<ProjectDocumentsMenu, 'children' | 'holdsSelection'>
+  /** The documents under Docs are on screen. */
+  documentsExpanded: boolean
   knowledgeCount: number
   listId: ProjectListId
   onCreateBoard: (projectId: string) => void
@@ -67,10 +75,10 @@ export type ProjectSectionItemsInput = {
  * in the list when any board of the project runs sprints, which is why the
  * list is built from the boards.
  *
- * Board is the one section that holds a list. Its boards are tabs of the one
- * board screen, so they are rows under it rather than routes of their own —
- * and while one of them is selected, Board itself stays visible as the softer
- * parent.
+ * Board holds a list: its boards are tabs of the one board screen, so they
+ * are rows under it rather than routes of their own — and while one of them is
+ * selected, Board itself stays visible as the softer parent. Docs holds the
+ * project's documents the same way, while its tab is in Tree view.
  */
 export const projectSectionItems = ({
   activeBoardParam,
@@ -81,6 +89,8 @@ export const projectSectionItems = ({
   canModifyProject,
   currentProjectId,
   currentSectionId,
+  documents,
+  documentsExpanded,
   knowledgeCount,
   listId,
   onCreateBoard,
@@ -167,6 +177,26 @@ export const projectSectionItems = ({
         replace: isCurrentProject,
         selection: isActive ? 'current' : undefined,
         to: section.to,
+      }
+      if (section.id === 'docs' && documents) {
+        return {
+          ...row,
+          children: documents.children,
+          childrenDomId: `projects-nav-${listId}-${projectId}-docs`,
+          expansion: {
+            id: docsExpansionId(projectId),
+            labels: {
+              collapse: t.shell('projectSections.collapseDocs'),
+              expand: t.shell('projectSections.expandDocs'),
+            },
+            mode: 'toggle',
+            startsExpanded: true,
+          },
+          // A document of it on screen makes Docs the softer parent.
+          selection: isActive
+            ? (documentsExpanded && documents.holdsSelection ? 'ancestor' : 'current')
+            : undefined,
+        }
       }
       if (section.id !== 'board') return row
 

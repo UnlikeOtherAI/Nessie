@@ -237,6 +237,16 @@ the reading pane and the status strip stack to its right
 and the strip across the whole Finder; spanning the tree as well, they box it
 in between two bars and it stops reading as the section's menu.
 
+A project's Docs tab in Tree view draws no tree at all: the section already
+has a menu with a Docs row for the project. `FinderTreePane` mounts
+`ProjectDocumentsMenuPublisher` in the tree's place, which publishes the
+project's folders and documents (`project-documents-menu.ts`), and the
+Projects menu draws them under Docs with the tree's own rows. The reading
+pane, with its header and status strip, takes the page's whole width. One
+space lists its folders and documents straight under Docs; several list the
+spaces, the selected one open. What is open among the folders stays with the
+tab; whether Docs itself is open is remembered by the menu, beside Boards.
+
 The tree sidebar's trailing divider can be dragged or resized with arrow keys.
 Its width starts at 280 px, stays between 240 and 720 px, and persists in
 `nessie.admin.knowledgeTreeWidth` separately from the column browser widths.
