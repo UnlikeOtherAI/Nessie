@@ -222,6 +222,10 @@ fact. Read this before treating any section above as a description of the code.
   GitHub prefixes its hex; Trello's named colours map to Trello's own palette,
   and a colour-only label is named after its colour; Jira labels have no colour
   and no per-project list, so Jira describes `labels: []`.
+- **Jira's issue type stays a *Type* custom field** (`issuetype`, a `select`)
+  beside Nessie's own board-owned ticket types until provider types are mapped
+  ([epics and ticket types](../2026-09-29-epics-and-ticket-types/agents-and-integrations.md)
+  §6.6, Phase C); sync never writes a ticket's own type.
 - **Webhook subscriptions grew.** Linear registers `resourceTypes: ['Issue',
   'Comment', 'IssueLabel']`, a GitHub repository hook `['issues',
   'issue_comment', 'label']`, and a Jira webhook adds `comment_created`,
