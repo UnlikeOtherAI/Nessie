@@ -5,7 +5,13 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { createCodingBridge, type CodingBridgeCallMeta } from './bridge.js'
 import { codingBridgeTools, CodingBridgeError } from './bridge-tools.js'
 import { loadCodingSessionsConfig } from './config.js'
-import { CODING_SESSION_COMMAND_META, CODING_SESSION_DAEMON_CONTROL_META, CODING_SESSION_OWNER_META } from './meta-keys.js'
+import { parseLocalCommandPolicy, type LocalCommandPolicy } from '../command-policy.js'
+import {
+  CODING_SESSION_COMMAND_META,
+  CODING_SESSION_COMMAND_RULES_META,
+  CODING_SESSION_DAEMON_CONTROL_META,
+  CODING_SESSION_OWNER_META,
+} from './meta-keys.js'
 import type { PathRewriter } from './path-rewrite.js'
 
 /**
@@ -13,23 +19,31 @@ import type { PathRewriter } from './path-rewrite.js'
  * coding-sessions bridge as an MCP stdio server, on the official SDK like
  * `serve-ollama-search-mcp`.
  *
- * The daemon passes the model's `arguments` untouched and sets three reserved
+ * The daemon passes the model's `arguments` untouched and sets reserved
  * `_meta` keys the model cannot reach, on calls to this built-in bridge only:
  * the owner key, the executor command id (which makes a replayed call a no-op),
- * and the daemon-control marker that only the daemon's own teardown calls
- * carry. Every answer is rewritten once more on its way out, string by string,
- * so no host path survives even in text the bridge itself composed.
+ * the daemon-control marker that only the daemon's own teardown calls carry,
+ * and this computer's command rules, which decide what a terminal may start.
+ * Every answer is rewritten once more on its way out, string by string, so no
+ * host path survives even in text the bridge itself composed.
  */
 export { CODING_SESSION_COMMAND_META, CODING_SESSION_DAEMON_CONTROL_META, CODING_SESSION_OWNER_META }
+
+/** Rules that do not parse are no rules, and a terminal start without rules is refused. */
+const commandRulesOf = (value: unknown): LocalCommandPolicy | undefined => {
+  try { return value === undefined ? undefined : parseLocalCommandPolicy(value) } catch { return undefined }
+}
 
 export const codingBridgeCallMeta = (meta: unknown): CodingBridgeCallMeta => {
   const fields = meta && typeof meta === 'object' ? meta as Record<string, unknown> : {}
   const owner = fields[CODING_SESSION_OWNER_META]
   const command = fields[CODING_SESSION_COMMAND_META]
+  const commandRules = commandRulesOf(fields[CODING_SESSION_COMMAND_RULES_META])
   return {
     ...(typeof owner === 'string' ? { ownerKey: owner } : {}),
     ...(typeof command === 'string' ? { commandId: command } : {}),
     daemonControl: fields[CODING_SESSION_DAEMON_CONTROL_META] === true,
+    ...(commandRules ? { commandRules } : {}),
   }
 }
 

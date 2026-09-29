@@ -32,17 +32,17 @@ const rethrowCallLinkError = (error: CallLinkError): never => {
   const code = String(error.code)
   if (code === 'GOOGLE_NOT_CONNECTED') {
     throw new Error(
-      'Connect Google at /settings/accounts, then ask me to create the Meet link again.',
+      'Connect your Google account at /settings/google, then ask me to create the Meet link again.',
     )
   }
   if (code === 'MEET_SCOPE_MISSING') {
     throw new Error(
-      'Reconnect Google at /settings/accounts and grant the Meet space scope, then ask again.',
+      'I need permission to create Google Meet links. Open /settings/google to grant it, then ask me again.',
     )
   }
   if (code === 'GOOGLE_REAUTH_REQUIRED') {
     throw new Error(
-      'Reconnect Google at /settings/accounts, then ask me to create the Meet link again.',
+      'Your Google connection needs reauthorizing. Open /settings/google and reconnect, then ask me again.',
     )
   }
   // Microsoft Teams is not connected yet in this deployment. Keep this typed

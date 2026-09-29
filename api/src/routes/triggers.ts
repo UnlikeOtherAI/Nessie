@@ -28,6 +28,7 @@ import type { RouteDeps } from './types.js'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   captureScheduledLaunchOrigin,
+  personalAssistantTriggerCreateRefusal,
   TriggerConfigRefusalError,
   unreleasedTriggerTypeRefusal,
 } from '@nessie/team-admin'
@@ -58,10 +59,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     requireActorContext,
     requireOwner,
     requireUserActor,
-    isAgentAccessibleToActor,
     isTriggerAccessibleToActor,
     isTriggerTargetWritableByActor,
     parseHeaderValue,
+    resolveAgentTriggerHolder,
   } = deps
 
   /** An owner, or a ticket trigger's author who can still edit its board (`trigger-readable.ts`). */
@@ -78,12 +79,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { agentId } = request.params as { agentId: string }
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
+    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
+    if (!holder) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
 
-    const triggers = await listSharedAgentTriggers(prisma, agentId)
+    const triggers = await listSharedAgentTriggers(prisma, agentId, holder)
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
 
@@ -102,12 +104,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { agentId } = request.params as { agentId: string }
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
+    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
+    if (!holder) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
 
-    const activity = await listAgentTriggerActivity(prisma, agentId)
+    const activity = await listAgentTriggerActivity(prisma, agentId, holder)
     return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(activity))
   })
 
@@ -122,7 +125,8 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { agentId } = request.params as { agentId: string }
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
+    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
+    if (!holder) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
@@ -138,8 +142,25 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    // The Personal Assistant's triggers are its author's own: a type that
+    // needs no project channel, posting into their own PA conversation.
+    const personalRefusal = holder.authorUserId === null ? null : await personalAssistantTriggerCreateRefusal(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      targetChannelId: body.targetChannelId,
+      targetThreadId: body.targetThreadId,
+      type: body.type,
+      userId: holder.authorUserId,
+    })
+    if (personalRefusal) {
+      sendApiError(reply, 400, personalRefusal.code, personalRefusal.message, personalRefusal.field)
+      return reply
+    }
+
+    // A schedule's fires act as its creator, and so does every fire of a
+    // Personal Assistant trigger: the assistant acts for its person.
     const isScheduled = body.type === 'scheduled' || body.type === 'interval'
-    if (isScheduled && !requireUserActor(actorContext, reply)) {
+    const carriesLaunchOrigin = isScheduled || holder.authorUserId !== null
+    if (carriesLaunchOrigin && !requireUserActor(actorContext, reply)) {
       return reply
     }
 
@@ -147,7 +168,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // identity exactly as creation does — a second copy would be free to drift,
     // and drift here means schedules that authenticate differently depending on
     // which door they came through.
-    const captured = isScheduled
+    const captured = carriesLaunchOrigin
       ? captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured })
       : null
     if (captured?.kind === 'no_team') {
@@ -155,7 +176,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         reply,
         400,
         'TRIGGER_LAUNCH_ORIGIN_REQUIRED',
-        'Scheduled triggers require an authenticated user with an active team.',
+        'Scheduled and Personal Assistant triggers require an authenticated user with an active team.',
       )
       return reply
     }
@@ -167,7 +188,8 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         reply,
         400,
         'TRIGGER_UOA_IDENTITY_REQUIRED',
-        'Scheduled triggers require an UnlikeOtherAI SSO session. Sign in through SSO and create the schedule again.',
+        'Scheduled and Personal Assistant triggers require an UnlikeOtherAI SSO session. '
+          + 'Sign in through SSO and create the trigger again.',
       )
       return reply
     }

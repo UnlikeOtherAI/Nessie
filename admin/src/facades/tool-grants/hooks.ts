@@ -61,6 +61,8 @@ export type McpToolRegistryRecord = {
   managedProductSlug: string | null
   policyKey: string
   requiresExplicitGrant: boolean
+  /** A builtin the Personal Assistant always holds: its row is on and not switchable. */
+  heldByPersonalAssistant?: boolean
   createdAt: string
   updatedAt: string
   grants: ToolGrantRecord[]

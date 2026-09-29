@@ -1,0 +1,18 @@
+{
+  "title": "Respuestas guardadas", "intro": "Guarda las respuestas reutilizables en Conocimiento del equipo. Revisa los borradores allí antes de usarlos en el editor.",
+  "loading": "Cargando respuestas guardadas…", "loadFailed": "No se pudieron cargar las respuestas guardadas.",
+  "team": "Equipo", "noTeams": "No hay ningún equipo disponible.", "space": "Espacio de Conocimiento",
+  "spacesTitle": "Fuentes de respuestas", "spacesHelp": "Elige el espacio de Conocimiento del equipo que contiene estas respuestas.",
+  "noSpaces": "Este equipo no tiene un espacio de Conocimiento para respuestas.", "noWritableSpaces": "Necesitas un espacio de Conocimiento del equipo con permiso de escritura.",
+  "openKnowledge": "Abrir en Conocimiento", "newSpace": "Nombre del espacio nuevo", "createSpace": "Crear espacio del equipo",
+  "spaceCreated": "Espacio del equipo creado.", "spaceCreateFailed": "No se pudo crear el espacio del equipo.",
+  "newReplyAction": "Nueva respuesta", "importAction": "Importar", "importSummary": "Elige una exportación JSON para este espacio de Conocimiento. Las respuestas importadas quedan como borradores.", "importFormat": "Formato de exportación",
+  "newReply": "Título de la nueva respuesta", "createReply": "Crear borrador de respuesta", "replyCreateFailed": "No se pudo crear el borrador de respuesta.",
+  "search": "Buscar respuestas", "empty": "No se encontraron respuestas guardadas.", "published": "Publicado", "draft": "Borrador",
+  "more": "Cargar más", "manage": "Gestionar respuestas guardadas", "cancel": "Cancelar", "saveFailed": "No se pudo guardar el borrador de respuesta.",
+  "picker": { "open": "Respuestas guardadas", "empty": "No se encontraron respuestas publicadas.", "unavailable": "Esta respuesta ya no está disponible. Actualiza la lista y elige otra." },
+  "save": { "open": "Guardar como respuesta", "title": "Guardar borrador de respuesta", "name": "Título de la respuesta", "body": "Respuesta", "draft": "Guardar borrador", "review": "Revisa y edita la respuesta para el espacio de Conocimiento de este equipo. Quita los datos del cliente antes de guardar. Solo las respuestas publicadas aparecen en el editor." },
+  "importTitle": "Importar exportación de origen", "importHelp": "Elige una exportación JSON con sourceId, title, body y topic por respuesta. Se conservan los campos opcionales HTTPS sourceUrl, author, sourceVersion e importedAt. Los ID existentes crean nuevas versiones de borrador. Nada se publica automáticamente.",
+  "importDone": "Importación terminada: {{created}} creadas, {{updated}} actualizadas, {{unchanged}} sin cambios.",
+  "importFailed": "No se pudo importar la exportación. Revisa el formato y los permisos y vuelve a intentarlo; los ID existentes se concilian."
+}

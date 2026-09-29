@@ -46,6 +46,15 @@ export type BuiltinToolDefinition = {
    */
   identityDelegatedOnly?: boolean
   /**
+   * Only an ordinary shared agent can use it: its handler refuses every other
+   * kind of agent by construction (a bounded request to a peer bound to the
+   * same project channel). It is the one declaration that keeps a tool out of
+   * the Personal Assistant's otherwise complete toolset
+   * (`isPersonalAssistantToolEligible` in `@nessie/schemas`), so the PA is
+   * never offered, or shown as holding, a tool that can only refuse it.
+   */
+  sharedAgentOnly?: boolean
+  /**
    * Allows an explicitly granted shared agent to use this user-authorized
    * project tool only from a live project conversation or its bounded durable
    * peer delegation. The worker re-reads the requester and project entitlement
@@ -79,7 +88,9 @@ export type BuiltinToolDefinition = {
    * (`toolPolicy[id] === true`). Unlike the ordinary builtin default (enabled
    * unless the policy sets `false`), an absent/inherited verdict does NOT expose
    * the tool. Use for powerful integration builtins (e.g. `deep_water_run_update`)
-   * that must be granted deliberately, PA or shared agent alike.
+   * that must be granted deliberately to an ordinary agent. The Personal
+   * Assistant needs no allow: it holds every builtin it is eligible for
+   * (`isPersonalAssistantToolEligible`).
    */
   requiresExplicitGrant?: boolean
   /**

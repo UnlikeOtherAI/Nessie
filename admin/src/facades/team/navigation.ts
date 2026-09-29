@@ -2,12 +2,13 @@ import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { fetchTeamHostUrl, useTenantHost } from './tenant-host'
+import { createApiClient } from '../../lib/api-client'
 import {
   isNativeShell,
   resolveTeamSwitchDestination,
   TEAM_LANDING_PATH,
 } from '../../lib/tenant-navigation'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
  * Land in the team the session has just been switched onto.
@@ -31,7 +32,10 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * shared policy directly with `currentHostServesApp: false`.
  */
 export const useTeamSwitchNavigation = (): ((teamId: string) => Promise<void>) => {
-  const apiClient = useApiClient()
+  // The address is read with the bearer the switch just produced, not the one
+  // this render was given: after a switch to another signed-in account, the
+  // previous account's bearer cannot look up the new account's team.
+  const { readCurrentToken } = useAuthSession()
   const navigate = useNavigate()
   // Which hostname this is. A tenant host serves the app, but only for its own
   // team, so a switch to any other team has to leave it.
@@ -45,7 +49,7 @@ export const useTeamSwitchNavigation = (): ((teamId: string) => Promise<void>) =
       currentHost: window.location.host,
       currentHostIsTenant: Boolean(tenantHost?.kind),
       currentHostServesApp: true,
-      fetchTeamUrl: () => fetchTeamHostUrl(apiClient, teamId),
+      fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), teamId),
       inNativeShell: isNativeShell(),
     })
     if (destination.kind === 'document') {
@@ -53,5 +57,5 @@ export const useTeamSwitchNavigation = (): ((teamId: string) => Promise<void>) =
       return
     }
     void navigate(TEAM_LANDING_PATH, { replace: true })
-  }, [apiClient, navigate, tenantHost])
+  }, [navigate, readCurrentToken, tenantHost])
 }

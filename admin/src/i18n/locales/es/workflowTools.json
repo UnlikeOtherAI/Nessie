@@ -67,6 +67,7 @@
     "revokeError": "No se pudo revocar el permiso",
     "createError": "No se pudo conceder el permiso",
     "managedTitle": "Gestionado por un permiso activo de Deep Water. Revoca primero las herramientas de investigación dependientes.",
+    "personalAssistantAlwaysHeld": "El asistente personal siempre tiene todas las herramientas integradas.",
     "noEditableAgents": "Aún no hay agentes editables.",
     "noAgents": "Aún no hay agentes; crea uno para concederle esta herramienta.",
     "explicitCount": "Permiso explícito para {{granted}} de {{total}} agentes",

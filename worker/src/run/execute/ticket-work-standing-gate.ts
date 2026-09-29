@@ -2,9 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
-import { BUILTIN_TOOL_SPEC_NAME } from '../builtin-toolset-deferred.js'
+import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { launchConversationScope } from '../executor-host-output.js'
-import { buildInlineView } from '../mcp-toolset-deferred.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { bindTicketWorkMachine, loadTicketWorkRunFacts, type TicketWorkRunFacts } from './ticket-work-setup.js'
@@ -34,7 +33,7 @@ export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new S
   'http_fetch', 'web_fetch', 'web_search',
   'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request',
   'dashboard_source_probe',
-  'delegate', 'spawn_subtask', 'agent_peer_delegate',
+  'delegate', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
 ])
 
 export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its owner\'s machine, so it cannot reach '
@@ -82,11 +81,9 @@ export const withoutMcpTools = (): McpToolset => {
     inputSummary: summarizeToolInput(args), output: TICKET_WORK_STANDING_REFUSAL, success: false,
   })
   return {
-    createView: () => buildInlineView([], dispatch),
     dispatch,
     entries: [],
     managedResearchToolNames: new Set(),
-    mode: 'inline',
     timeoutErrorFor: () => null,
   }
 }
@@ -112,7 +109,7 @@ export const ticketWorkStandingRefusal = (input: {
   }
   if (!scope.standing) return null
   if (TICKET_WORK_STANDING_WITHHELD_TOOL_IDS.has(toolName)) return TICKET_WORK_STANDING_REFUSAL
-  const known = BUILTIN_IDS.has(toolName) || toolName === BUILTIN_TOOL_SPEC_NAME
+  const known = BUILTIN_IDS.has(toolName) || toolName === TOOL_CATALOG_NAME
     || (input.executorToolNames?.has(toolName) ?? false)
   return known ? null : TICKET_WORK_STANDING_REFUSAL
 }

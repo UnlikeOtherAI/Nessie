@@ -1,0 +1,43 @@
+import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu'
+import { useCommsCounts, useCommsTeamOpenCounts } from '../../facades/comms/overview'
+import { useCommsTeams } from '../../facades/comms/teams'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
+import { commsMenuExpanded } from './comms-menu'
+
+/**
+ * The Clients menu: what the section knows, handed to the one sidebar menu as
+ * a model. On a phone this menu is the Clients tab's page, and its scroller
+ * is the one the native shells clear their tab bar and compose button below,
+ * as they do the Channels list, so its last rows stay reachable.
+ */
+export const CommsSidebarNav = () => {
+  const { pathname, search } = useLocation()
+  const { t: comms } = useTranslation('comms')
+  const { t: savedReplies } = useTranslation('commsSavedReplies')
+  const single = useNavigationLayout() === 'single'
+  const counts = useCommsCounts()
+  const { endpoints, teams } = useCommsTeams()
+  // A team's count is read while its row is on screen: under an open Inbox,
+  // and only where there is more than one team to tell apart.
+  const teamsListed = commsMenuExpanded('inbox', pathname, single) && teams.length > 1
+  const teamOpenCounts = useCommsTeamOpenCounts(teamsListed ? teams.map((team) => team.id) : [])
+
+  return (
+    <SidebarMenu
+      expansion={nothingFolds}
+      model={buildClientsMenuModel({
+        accounts: endpoints.filter((endpoint) => endpoint.canRead),
+        counts: counts.data,
+        pathname,
+        search,
+        single,
+        t: { comms, savedReplies },
+        teamOpenCounts,
+        teams,
+      })}
+    />
+  )
+}

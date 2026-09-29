@@ -57,7 +57,10 @@ test('a colleague with no conversation is in the directory but not in Direct mes
     ['user-me', 'user-them'],
   )
   assert.equal(directory[1]?.dmChannelId, 'dm-1')
-  assert.deepEqual(resolvePeopleWithConversations(directory, channels, undefined, NOW), [])
+  assert.deepEqual(
+    resolvePeopleWithConversations(directory, channels, undefined, NOW).map((person) => person.id),
+    ['user-me'],
+  )
 })
 
 test('a colleague appears once their DM holds a message', () => {
@@ -68,21 +71,24 @@ test('a colleague appears once their DM holds a message', () => {
 
   assert.deepEqual(
     resolvePeopleWithConversations(directory, channels, undefined, NOW).map((person) => person.id),
-    ['user-them'],
+    ['user-me', 'user-them'],
   )
 })
 
 test('and drops off once it has been quiet for the whole window', () => {
   const quiet = [channel({ id: 'dm-1', dmUserId: 'user-them', lastMessageAt: daysAgo(15) })]
   const directory = resolvePeopleDirectory(me, [colleague], quiet)
-  assert.deepEqual(resolvePeopleWithConversations(directory, quiet, undefined, NOW), [])
+  assert.deepEqual(
+    resolvePeopleWithConversations(directory, quiet, undefined, NOW).map((person) => person.id),
+    ['user-me'],
+  )
 
   // The way back is a message, not a setting: the same channel, listed again
   // the moment it carries something newer.
   const spokenTo = [{ ...quiet[0]!, lastMessageAt: daysAgo(0) }]
   assert.deepEqual(
     resolvePeopleWithConversations(directory, spokenTo, undefined, NOW).map((person) => person.id),
-    ['user-them'],
+    ['user-me', 'user-them'],
   )
 })
 
@@ -92,8 +98,40 @@ test('the conversation being viewed stays listed before its first message', () =
 
   assert.deepEqual(
     resolvePeopleWithConversations(directory, channels, 'dm-1', NOW).map((person) => person.id),
-    ['user-them'],
+    ['user-me', 'user-them'],
   )
+})
+
+test("the viewer's own DM is always listed first, before it exists and after it goes quiet", () => {
+  const aardvark = { ...colleague, id: 'user-aardvark', displayName: 'Aardvark' } as UserRecord
+  const busy = [channel({ id: 'dm-2', dmUserId: 'user-aardvark', lastMessageAt: daysAgo(0) })]
+
+  // Not provisioned yet: the row is there with no channel, and opening it
+  // creates one.
+  const unprovisioned = resolvePeopleWithConversations(
+    resolvePeopleDirectory(me, [aardvark], busy),
+    busy,
+    undefined,
+    NOW,
+  )
+  assert.deepEqual(unprovisioned.map((person) => person.id), ['user-me', 'user-aardvark'])
+  assert.equal(unprovisioned[0]?.isViewer, true)
+  assert.equal(unprovisioned[0]?.dmChannelId, undefined)
+  assert.equal(unprovisioned[1]?.isViewer, undefined)
+
+  // Quiet far past the window: still listed, still first.
+  const withSelf = [
+    ...busy,
+    channel({ id: 'dm-self', dmUserId: 'user-me', lastMessageAt: daysAgo(90) }),
+  ]
+  const listed = resolvePeopleWithConversations(
+    resolvePeopleDirectory(me, [aardvark], withSelf),
+    withSelf,
+    undefined,
+    NOW,
+  )
+  assert.deepEqual(listed.map((person) => person.id), ['user-me', 'user-aardvark'])
+  assert.equal(listed[0]?.dmChannelId, 'dm-self')
 })
 
 test('the window is a fortnight, counted from the last message', () => {

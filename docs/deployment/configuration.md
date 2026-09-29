@@ -11,6 +11,8 @@ production settings:
 | Setting | Where | Value |
 |---------|-------|-------|
 | Mode | `NESSIE_MODE` | `selfHosted` (disables dev login, requires CORS allowlist) |
+| DeepCRM MCP endpoint | `NESSIE_DEEPCRM_MCP_URL` | Optional instance-level endpoint for a separately installed DeepCRM service; defaults to `https://api.deepcrm.live/mcp`. Set before `seed:connectors` to a credential-free HTTPS URL ending in `/mcp`, with no query or fragment. The MCP SSRF guard also requires a public address, so local/LAN-only installations are not yet supported. Clients reaches it with each reader's own UOA sign-in, so a URL change needs no reconnection. This is a trusted operator setting, never a request field. |
+| DeepCRM app key | `DEEPCRM_MCP_APP_KEY` | Optional. The `dck_` key that DeepCRM's operator issued to this Nessie (`scripts/generate-app-key.mjs nessie`, registered in DeepCRM's `DEEPCRM_APPS` with this instance's JWKS URL, issuer and UOA domain). With it and the UOA signer settings, Clients reaches DeepCRM as each signed-in person, with nothing to connect. UOA also needs a confidential-delegation mapping from this instance's UOA domain and product `nessie` to the DeepCRM origin with scope `ai.invoke`. Without the key, Clients says DeepCRM is not set up. A malformed key, or one reused from another secret, stops startup. |
 | DB URL | `DATABASE_URL` / `NESSIE_DB_URL` | `postgresql://nessie:***@nessie-postgres:5432/nessie` |
 | DB pool size | `NESSIE_DB_POOL_MAX`, `NESSIE_DB_POOL_MIN` | optional; per-process Postgres pool bounds, default `10` / `2`. One API replica opens `poolMax` Prisma connections + `poolMax` on the shared `pg.Pool` (realtime fan-out, memory capture and thought search all use that one pool) + 1 dedicated LISTEN client — `poolMax * 2 + 1`, i.e. 21 by default. Multiply by replica count and keep the total under Postgres `max_connections`; lower `poolMax` before adding replicas rather than after exhausting connections. |
 | API bind port | `NESSIE_API_PORT`, `PORT` | `NESSIE_API_PORT` wins and is what production pins (the API container's internal `5554`). `PORT` is a lower-precedence fallback for runtimes that choose the port for you (Cloud Run, Heroku, Fly) and inject nothing else; unset, both fall back to `5454`. |
@@ -45,7 +47,6 @@ production settings:
 | Run auto-continuations | `NESSIE_RUN_AUTO_CONTINUATIONS` | optional; how many times a non-interactive (trigger/schedule/workflow) run auto-continues from its checkpoint after a cap stop (default `2`) |
 | Delegate cap | `NESSIE_MAX_DELEGATES_PER_RUN` | optional; max `delegate` sub-agent calls per run (default `16`) |
 | Utility model | `NESSIE_UTILITY_MODEL` | optional; model id used for context compaction + delegate sub-agents when it resolves through the run's own org provider (falls back to the run's model) |
-| Builtin inline tool limit | `NESSIE_BUILTIN_INLINE_TOOL_LIMIT` | optional non-negative integer (default `20`). Allowed builtin sets at or below the limit keep every full descriptor byte-identical to the original form. Larger sets keep the fixed hot tools fully specified — plus, up to 24,000 characters of descriptors, the project tools the run was lent and the tools the agent's policy sets `true` — and expose curated, real-name stubs plus the non-mutating `tool_spec` schema lookup for the rest. |
 | Disclosure containment | `NESSIE_DISCLOSURE_CONTAINMENT` | optional; **on by default**. A shared or autonomous run recalls only memories and past conversations the destination channel's own scope chain implies (organization → project → team → channel), so nothing cross-scope enters the run. Set to `off` / `false` / `0` to disable — do **not**, until the full disclosure boundary ships. The personal assistant is exempt (it acts as its owner, in a DM whose only human is that owner). See [plans/2026-08-11-disclosure-boundaries-build.md](../plans/2026-08-11-disclosure-boundaries-build.md) |
 | Web Push public key | `NESSIE_WEBPUSH_PUBLIC_KEY` | optional; VAPID public key served to browsers. Enables browser web push when set with the two below. See [web-push.md](../web-push.md) |
 | Web Push private key | `NESSIE_WEBPUSH_PRIVATE_KEY` | optional; VAPID private key that signs push JWTs (secret) |
@@ -166,9 +167,10 @@ embedder keeps its own signal handling.
 
 Each deployment registers its **own** Google Cloud OAuth client, so the
 verification burden is yours, not Nessie's. Which scopes a connection may ask
-for is declared in `packages/schemas/src/google-capabilities.ts`; the
-Permissions section of `/settings/accounts` renders that catalog and lets a
-person grant one capability at a time without reconnecting.
+for is declared in `packages/schemas/src/google-capabilities.ts`; Personal →
+Google (`/settings/google`) renders that catalog, connects an account with all
+or only the selected permissions, and its account page's Permissions section
+grants one capability at a time without reconnecting.
 
 Google sorts the relevant scopes into tiers, and the tier decides the review:
 

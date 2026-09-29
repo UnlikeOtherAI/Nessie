@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict'
+import { PrismaClient } from '@prisma/client'
+import { cancelAgentDelegations } from '@nessie/team-admin'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
+import { admitDelegationRun } from '../../src/run/delegation/admission.js'
+import { delegationBudgetState } from '../../src/run/delegation/budget.js'
+import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
+import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
+import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../../src/run/tool-policy.js'
+import { assertPersonalAssistantPresenceRunPlacement } from '../../src/run/execute/personal-assistant-presence-placement.js'
+import { specialistFixture } from './specialist-fixture.js'
+import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
+
+runDatabaseTest('specialists preserve models, private source lineage, dependency order and one durable fan-in', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    const librarian = await f.addSpecialist('Librarian')
+    const planner = await f.addSpecialist('Planner')
+    f.context.consumedSources!.add({ scopeType: 'channel', scopeId: f.team.channelId })
+    f.context.consumedSources!.addPrivateConversationSource({
+      sourceChannelId: f.team.channelId, sourceAuthorUserId: f.team.ownerId,
+    })
+    const research = await f.delegate(librarian.id)
+    const plan = await f.delegate(planner.id, f.context, [research.id])
+    await Promise.all([sweepAgentDelegations(prisma), sweepAgentDelegations(prisma)])
+    assert.equal(await prisma.run.count({ where: { delegationInvocationId: research.id } }), 1)
+    assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: plan.id } })).targetRunId, null)
+    const researcher = await f.childContext(research)
+    assert.notEqual(researcher.run.threadId, f.team.threadId)
+    assert.notEqual(researcher.channel.id, f.team.channelId)
+    assert.equal(researcher.actorContext.actor.actorId, f.team.ownerId)
+    assert.equal(researcher.actorContext.actionContext.effectiveUserId, f.team.ownerId)
+    assert.equal(researcher.run.interactive, false)
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: librarian.id } })).model, 'economical-specialist')
+    const brief = await prisma.message.findUniqueOrThrow({
+      where: { id: researcher.run.messageId }, include: { basisScopes: true, disclosureSources: true },
+    })
+    assert.equal(brief.basisScopes[0]?.scopeId, f.team.channelId)
+    assert.equal(brief.disclosureSources[0]?.sourceAuthorUserId, f.team.ownerId)
+    researcher.consumedSources!.addAll(brief.basisScopes)
+    researcher.consumedSources!.addPrivateConversationSource(brief.disclosureSources[0]!)
+    await f.complete(researcher, 'Evidence from the private source.')
+    await f.complete(f.context, 'Waiting for evidence and plan.')
+    await sweepAgentDelegations(prisma)
+    await sweepAgentDelegations(prisma)
+    const planning = await f.childContext(plan)
+    const planningBrief = await prisma.message.findUniqueOrThrow({ where: { id: planning.run.messageId } })
+    assert.match(planningBrief.content, /Evidence from the private source/)
+    planning.consumedSources!.addAll(brief.basisScopes)
+    await f.complete(planning, 'The integrated plan.')
+    await Promise.all([sweepAgentDelegations(prisma), sweepAgentDelegations(prisma)])
+    await sweepAgentDelegations(prisma)
+    const returns = await prisma.run.findMany({ where: { continuationOfRunId: f.team.runId } })
+    assert.equal(returns.length, 1)
+    const returned = await prisma.message.findUniqueOrThrow({
+      where: { id: returns[0]!.triggerMessageId! }, include: { basisScopes: true, disclosureSources: true },
+    })
+    assert.match(returned.content, /The integrated plan/)
+    assert(returned.basisScopes.some((scope) => scope.scopeId === f.team.channelId))
+    assert(returned.disclosureSources.some((source) => source.sourceAuthorUserId === f.team.ownerId))
+    assert.equal(await prisma.agentDelegation.count({ where: { rootRunId: f.team.runId, deliveredAt: null } }), 0)
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})
+
+runDatabaseTest('a private named specialist can branch temporary work and cancellation stops the whole job', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    const target = await f.addSpecialist('Discovery')
+    const assignment = await f.delegate(target.id)
+    await sweepAgentDelegations(prisma)
+    const specialist = await f.childContext(assignment)
+    await runSpawnSubtaskTool(specialist, { role: 'researcher', task: 'Verify this branch.' })
+    await sweepAgentDelegations(prisma)
+    const temporary = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: specialist.run.id } })
+    assert.equal(temporary.kind, 'temporary')
+    assert.equal(temporary.depth, 2)
+    assert.equal(temporary.requestingUserId, f.team.ownerId)
+    const temporaryRun = await prisma.run.findUniqueOrThrow({
+      where: { id: temporary.targetRunId! }, include: { thread: { include: { channel: true } } },
+    })
+    assert.equal(temporaryRun.thread.channel.type, 'dm')
+    assert.equal(temporaryRun.thread.channel.visibility, 'private')
+    assert(temporaryRun.thread.channel.dmKey?.endsWith(`:${temporary.targetAgentId}`))
+    await f.complete(f.context, 'Waiting.')
+    await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
+      organizationId: f.team.organizationId, cancelledByUserId: f.team.ownerId, runId: f.team.runId,
+    }))
+    assert.equal(await admitDelegationRun(prisma, temporaryRun.id), false)
+    assert.equal(await prisma.agentDelegation.count({
+      where: { rootRunId: f.team.runId, status: { not: 'cancelled' } },
+    }), 0)
+    await sweepAgentDelegations(prisma)
+    assert.equal(await prisma.run.count({ where: { continuationOfRunId: f.team.runId } }), 0)
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})
+
+runDatabaseTest('an independently bound specialist keeps project scope and can create a project ticket', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    const target = await f.addSpecialist('Project manager', f.team.agentId, true)
+    await prisma.agentBinding.create({ data: { agentId: target.id, channelId: f.team.channelId } })
+    const assignment = await f.delegate(target.id)
+    await sweepAgentDelegations(prisma)
+    const specialist = await f.childContext(assignment)
+    assert.equal(specialist.channel.id, f.team.channelId)
+    assert.notEqual(specialist.run.threadId, f.team.threadId)
+    await runTicketCreateTool(specialist, { title: 'Delegated project plan', detail: 'Write the implementation plan.' })
+    assert.equal(await prisma.task.count({ where: { projectId: f.team.projectId, title: 'Delegated project plan' } }), 1)
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})
+
+runDatabaseTest('revoked relationships and exhausted aggregate budgets refuse queued descendants', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    const target = await f.addSpecialist('Researcher')
+    const assignment = await f.delegate(target.id)
+    await prisma.agentSpecialist.update({ where: { id: assignment.relationshipId! }, data: { enabled: false } })
+    await sweepAgentDelegations(prisma)
+    const cancelled = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
+    assert.equal(cancelled.status, 'cancelled')
+    assert.equal(cancelled.targetRunId, null)
+    await prisma.agentDelegation.update({
+      where: { id: assignment.id }, data: { rootAgentLimits: { maxToolCalls: 1 } },
+    })
+    await prisma.toolCall.create({ data: {
+      runId: f.team.runId, agentId: f.team.agentId, toolName: 'test', inputSummary: 'test', startedAt: new Date(),
+    } })
+    assert.match((await delegationBudgetState(prisma, f.team.runId)).reason ?? '', /shared tool-call limit/)
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})
+
+runDatabaseTest('temporary PA presence descendants retain reduced private reach and live placement', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  try {
+    await prisma.agent.update({ where: { id: f.team.agentId }, data: {
+      agentKind: 'personal_assistant', ownerUserId: null, systemManaged: true, visibility: 'team',
+      delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only',
+    } })
+    await prisma.run.update({ where: { id: f.team.runId }, data: { principalUserId: f.team.ownerId } })
+    await prisma.agentBinding.create({ data: {
+      agentId: f.team.agentId, channelId: f.team.channelId, principalUserId: f.team.ownerId,
+    } })
+    await runSpawnSubtaskTool(f.context, { task: 'Work within this shared room.' })
+    await sweepAgentDelegations(prisma)
+    const first = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: f.team.runId } })
+    const child = await f.childContext(first)
+    assert.equal(child.runContext!.run.principalUserId, f.team.ownerId)
+    assert.equal(child.channel.id, f.team.channelId)
+    const childAgent = await prisma.agent.findUniqueOrThrow({ where: { id: child.agentId } })
+    child.runContext!.agent.parentAgentId = childAgent.parentAgentId
+    const reduced = isPersonalAssistantPresenceRun({
+      agentKind: 'shared', principalUserId: child.runContext!.run.principalUserId,
+      systemChannelType: child.channel.systemChannelType,
+    })
+    assert.equal(reduced, true)
+    const tools = resolveAgentTools(new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id)),
+      BUILTIN_TOOL_DEFINITIONS, null, childAgent.parentAgentId, 'shared', { isPersonalAssistantPresence: reduced })
+    assert.equal(tools.allowedIds.has('message_history'), false)
+    assert.equal(tools.allowedIds.has('kb_search'), false)
+    assert.equal(tools.allowedIds.has('spawn_subtask'), true)
+    await assertPersonalAssistantPresenceRunPlacement(prisma, child.runContext!)
+    await runSpawnSubtaskTool(child, { task: 'Check this subtask within the same reduced scope.' })
+    await sweepAgentDelegations(prisma)
+    const second = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: child.run.id } })
+    const grandchild = await f.childContext(second)
+    assert.equal(grandchild.runContext!.run.principalUserId, f.team.ownerId)
+    assert.equal(grandchild.channel.id, f.team.channelId)
+    await prisma.agentBinding.deleteMany({ where: {
+      agentId: f.team.agentId, channelId: f.team.channelId, principalUserId: f.team.ownerId,
+    } })
+    assert.equal(await admitDelegationRun(prisma, grandchild.run.id), false)
+  } finally { await f.cleanup(); await prisma.$disconnect() }
+})

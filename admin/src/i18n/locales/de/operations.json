@@ -163,6 +163,8 @@
       "loadFailed": "Die Nutzung konnte nicht geladen werden.",
       "loading": "Nutzung wird geladen…",
       "totalDescription": "{{tokens}} Tokens, geschätzte Kosten: {{amount}} {{period}}.",
+      "fromCache": "Aus dem Cache",
+      "cacheDescription": "{{share}} dessen, was die Modelle gelesen haben, kam aus dem Cache des Modelldienstes: {{tokens}} Tokens.",
       "unpricedNotice": "Für {{count}} Tokens ist kein Preis bekannt; sie sind nicht in der Schätzung enthalten.",
       "setPrice": "Preis unter Modellpreise festlegen",
       "empty": "{{period}} wurde noch nichts verwendet."

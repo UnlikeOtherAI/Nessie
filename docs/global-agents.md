@@ -85,6 +85,10 @@ offered and denied. `loadGlobalAgentCatalogueBlock` reads that same resolved
 toolset and picks the `read_only` closing instruction, which tells it to work
 the design out in the room and say where it gets built. `agent_handoff` is
 withheld from any `systemSlug` agent (loop bound), so it hands over in words.
+The admin draws the same line: the home DM's Agent section carries the
+`SystemAgentBanner` saying the agent works there with the reader's
+permissions, and a room it is merely placed in does not
+(`docs/navigation/page-types-and-motion.md`).
 
 **Nothing else in the run path keyed on "system agent" needed widening.**
 Memory containment and scope resolution (`execute/memory.ts`), realtime scope

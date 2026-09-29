@@ -3,12 +3,14 @@ import test from 'node:test'
 
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  ToolCatalog,
   type InferenceResult,
   type ProviderMessage,
   type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 
 import { runDelegate } from './delegate.js'
+import { INLINE_WORKER_DENIED_TOOL_IDS } from './inline-worker-policy.js'
 import { parseOrganizationId } from '@nessie/schemas'
 
 import type { ToolAuthorizationDecision } from './execute/tool-authorization.js'
@@ -26,14 +28,13 @@ const enabledBuiltinIds = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id
 const advertisedToolNames = (
   toolPolicy: Record<string, boolean> | null,
   agentKind: 'personal_assistant' | 'shared',
-): string[] =>
-  resolveAgentTools(
+): string[] => [...resolveAgentTools(
     enabledBuiltinIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
     null,
     agentKind,
-  ).descriptors.map((descriptor) => descriptor.toolName)
+  ).allowedIds]
 
 test('delegate is advertised to a personal assistant and to a shared agent', () => {
   assert.ok(advertisedToolNames(null, 'personal_assistant').includes('delegate'))
@@ -50,10 +51,12 @@ test('delegate is an ordinary builtin, not an explicit-grant tool', () => {
 })
 
 test('a toolPolicy deny removes delegate like any other builtin', () => {
-  const names = advertisedToolNames({ delegate: false }, 'personal_assistant')
+  const names = advertisedToolNames({ delegate: false }, 'shared')
   assert.ok(!names.includes('delegate'))
   // Unrelated builtins are untouched by the deny.
   assert.ok(names.includes('web_search'))
+  // The Personal Assistant holds every builtin whatever its policy says.
+  assert.ok(advertisedToolNames({ delegate: false }, 'personal_assistant').includes('delegate'))
 })
 
 const webSearchDescriptor: ToolSchemaDescriptor = {
@@ -72,9 +75,15 @@ const emptyMcpView = () => ({
 
 const emptyMcpToolset = (): McpToolset =>
   ({
-    createView: emptyMcpView,
+    entries: [],
+    dispatch: emptyMcpView().dispatch,
     timeoutErrorFor: () => null,
   }) as unknown as McpToolset
+
+const childCatalog = () => new ToolCatalog([{
+  capabilityId: 'web', capabilityLabel: 'Web', capabilityBrief: 'Search web pages.',
+  descriptor: webSearchDescriptor, summary: 'Search the web.',
+}])
 
 const allowAll: () => Promise<ToolAuthorizationDecision> = async () => ({
   decision: 'allow',
@@ -100,11 +109,18 @@ const inferenceResult = (
 test('a delegate sub-agent is never shown the delegate tool itself', async () => {
   const advertised: string[][] = []
   const prompts: ProviderMessage[][] = []
+  const catalog = new ToolCatalog([{
+    capabilityId: 'web', capabilityLabel: 'Web', capabilityBrief: 'Search web pages.',
+    descriptor: webSearchDescriptor, summary: 'Search the web.',
+  }, ...[...INLINE_WORKER_DENIED_TOOL_IDS].map((toolName) => ({
+    capabilityId: 'agents', capabilityLabel: 'Agents', capabilityBrief: 'Agent work.',
+    descriptor: { ...webSearchDescriptor, toolName }, summary: `Use ${toolName}.`,
+  }))])
   const result = await runDelegate(
     { task: 'Find the current pricing page.' },
     {
       mcpToolset: emptyMcpToolset(),
-      mcpView: emptyMcpView(),
+      catalog,
       runInference: async (
         messages: ProviderMessage[],
         tools: ToolSchemaDescriptor[],
@@ -119,14 +135,15 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
       },
       // The caller (execute/agent-loop.ts) filters `delegate` out of the
       // sub-agent's builtins; the sub-agent advertises exactly what it is given.
-      builtinDescriptors: [webSearchDescriptor],
+      builtinNames: new Set(['web_search']),
     },
   )
 
   assert.equal(result.success, true)
+  assert.ok([...INLINE_WORKER_DENIED_TOOL_IDS].every((name) => !catalog.hasOperation(name)))
   assert.ok(advertised.length > 0)
   for (const names of advertised) {
-    assert.deepEqual(names, ['web_search'])
+    assert.deepEqual(names, ['tool_catalog'])
   }
   assert.match(
     String(prompts[0]?.find((message) => message.role === 'system')?.content),
@@ -140,7 +157,7 @@ test('a sub-agent that calls delegate anyway is refused, not recursed', async ()
     { task: 'Research competitors.', hint: 'web search' },
     {
       mcpToolset: emptyMcpToolset(),
-      mcpView: emptyMcpView(),
+      catalog: childCatalog(),
       runInference: async () => {
         turn += 1
         return turn === 1
@@ -155,11 +172,65 @@ test('a sub-agent that calls delegate anyway is refused, not recursed', async ()
       executeBuiltinTool: async () => {
         throw new Error('not called')
       },
-      builtinDescriptors: [webSearchDescriptor],
+      builtinNames: new Set(['web_search']),
     },
   )
 
   assert.equal(result.success, true)
   assert.equal(result.output, 'Done.')
   assert.equal(turn, 2)
+})
+
+test('parent cancellation reaches the utility provider and prevents its returned tool calls', async () => {
+  const controller = new AbortController()
+  let dispatched = 0
+  const result = await runDelegate({ task: 'Inspect the documentation.' }, {
+    signal: controller.signal,
+    mcpToolset: emptyMcpToolset(),
+    catalog: childCatalog(),
+    authorizeSubAgentTool: allowAll,
+    builtinNames: new Set(['web_search']),
+    executeBuiltinTool: async () => {
+      dispatched += 1
+      return { inputSummary: '', output: '', success: true }
+    },
+    runInference: async (_messages, _tools, captured) => {
+      assert.ok(captured?.signal)
+      controller.abort()
+      return inferenceResult({ toolCalls: [{ toolCallId: 'late-call', toolName: 'web_search', arguments: {} }] })
+    },
+  })
+  assert.equal(result.success, false)
+  assert.equal(dispatched, 0)
+})
+
+test('inline budget accounting wraps a selected builtin before dispatch', async () => {
+  let dispatched = 0
+  let metered = 0
+  let turn = 0
+  const result = await runDelegate({ task: 'Read the evidence.' }, {
+    mcpToolset: emptyMcpToolset(),
+    catalog: childCatalog(),
+    authorizeSubAgentTool: allowAll,
+    builtinNames: new Set(['web_search']),
+    executeBuiltinTool: async () => {
+      dispatched += 1
+      return { inputSummary: '', output: 'Unexpected dispatch', success: true }
+    },
+    wrapToolCall: async () => {
+      metered += 1
+      throw new Error('The supervising job reached its shared tool-call limit.')
+    },
+    runInference: async () => {
+      turn += 1
+      if (turn === 1) return inferenceResult({ toolCalls: [{ toolCallId: 'load', toolName: 'tool_catalog',
+        arguments: { action: 'load', operationIds: ['web_search'] } }] })
+      if (turn === 2) return inferenceResult({ toolCalls: [{ toolCallId: 'budget-call', toolName: 'web_search',
+        arguments: {} }] })
+      return inferenceResult({ outputText: 'The job budget prevented this read.' })
+    },
+  })
+  assert.equal(metered, 1)
+  assert.equal(dispatched, 0)
+  assert.equal(result.toolCallsUsed, 2)
 })

@@ -9,6 +9,7 @@ import websocket from '@fastify/websocket'
 import Fastify from 'fastify'
 import {
   createFileService,
+  createDeepCrmMcpIdentityServiceFromEnv,
   createDeepSignalMcpIdentityServiceFromEnv,
   createLedgerDecisionClient,
   createLedgerIdentityServiceFromEnv,
@@ -17,6 +18,7 @@ import {
   isLedgerEndpoint,
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
+import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
 import { createLifecycleState, installApiShutdownHandlers } from './lifecycle.js'
@@ -291,6 +293,7 @@ export const buildApp = async (
   })
 
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
+  registerAccountSlotGuard(app)
 
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),
@@ -304,6 +307,7 @@ export const buildApp = async (
   const deepSignalMcpIdentity =
     createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
+  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
 
   // Wire the Individual Communications Connector adapters into the shared
   // registry so the OAuth callback (`connect`) and disconnect paths resolve.
@@ -338,6 +342,7 @@ export const buildApp = async (
     thoughtService,
     ledgerIdentity,
     deepSignalMcpIdentity,
+    deepCrmMcpIdentity,
     fileService,
     mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
       refPrefix: 'secret_mcp_',

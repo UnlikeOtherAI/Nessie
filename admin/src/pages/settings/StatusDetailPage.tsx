@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
@@ -12,17 +13,15 @@ import {
 } from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
-import { Card } from '../../components/shared/Card'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
-import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { Pill } from '../../components/primitives/Pill'
-import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { StatusEmojiPicker } from './statuses/StatusEmojiPicker'
 import { StatusScheduleForm } from './statuses/StatusScheduleForm'
+import { groupStatusSchedules } from './statuses/status-presentation'
 
 /**
  * One status: what it is called and the schedules that turn it on.
@@ -40,6 +39,7 @@ import { StatusScheduleForm } from './statuses/StatusScheduleForm'
 export const StatusDetailPage = () => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { statusId } = useParams<{ statusId?: string }>()
   const statuses = useStatuses()
   const statusRows = useMemo(() => statuses.data ?? [], [statuses.data])
@@ -53,6 +53,7 @@ export const StatusDetailPage = () => {
 
   const [label, setLabel] = useState('')
   const [emoji, setEmoji] = useState('')
+  const [clearAfterMinutes, setClearAfterMinutes] = useState<number | null>(null)
   const [saveError, setSaveError] = useState<string | undefined>(undefined)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
@@ -62,13 +63,14 @@ export const StatusDetailPage = () => {
   useEffect(() => {
     setLabel(status?.label ?? '')
     setEmoji(status?.emoji ?? '')
+    setClearAfterMinutes(status?.clearAfterMinutes ?? null)
     setSaveError(undefined)
     setConfirmingDelete(false)
     // The fields are read at this render, never depended on — see above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status?.id])
 
-  const backToList = () => void navigate('/settings/status')
+  const backToList = () => void navigate(settingsPath('/settings/status'))
 
   if (!status) {
     // The header is rendered here too: loading, failure and not-found are
@@ -95,6 +97,7 @@ export const StatusDetailPage = () => {
     setSaveError(undefined)
     try {
       await updateStatus.mutateAsync({
+        clearAfterMinutes,
         emoji: emoji.trim() || null,
         label: label.trim(),
         statusId: status.id,
@@ -108,7 +111,7 @@ export const StatusDetailPage = () => {
   const remove = async () => {
     setConfirmingDelete(false)
     await deleteStatus.mutateAsync(status.id)
-    void navigate('/settings/status', { replace: true })
+    void navigate(settingsPath('/settings/status'), { replace: true })
   }
 
   const actions: PageHeaderAction[] = [
@@ -142,36 +145,28 @@ export const StatusDetailPage = () => {
             {status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
           </Pill>
           <p className="text-sm text-[color:var(--tx3)]">
-            {t('statuses.scheduleCount', { count: status.schedules.length })}
+            {t('statuses.scheduleCount', { count: groupStatusSchedules(status.schedules).length })}
           </p>
         </div>
       }
       title={status.label}
     >
-      <div className="grid max-w-3xl gap-4">
-        <Card as="section">
-          <form className="grid gap-4" onSubmit={save}>
-            <SectionLabel>{t('statuses.statusDetail')}</SectionLabel>
-            <div className="grid gap-3 md:grid-cols-[90px_minmax(0,1fr)]">
-              <FormField label={t('statuses.icon')}>
-                <StatusEmojiPicker label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
-              </FormField>
-              <FormField label={t('statuses.label')}>
-                <Input
-                  onChange={(event) => setLabel(event.target.value)}
-                  placeholder={t('statuses.statusLabelPlaceholder')}
-                  value={label}
-                />
-              </FormField>
-            </div>
-            <FormError>{saveError}</FormError>
-            <FormActions>
-              <button className="admin-button admin-button-primary" type="submit">
-                {t('statuses.saveStatus')}
-              </button>
-            </FormActions>
-          </form>
-        </Card>
+      <div className="grid max-w-4xl gap-7">
+        <form className="grid gap-5" onSubmit={save}>
+          <div className="grid gap-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:items-center">
+            <StatusEmojiPicker className="h-[72px] w-[88px] justify-center [&>span:first-child]:text-4xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
+            <Input className="h-[72px] rounded-2xl px-5 text-2xl font-semibold" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]">
+            <label htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
+            <select className="admin-input h-11 min-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
+              <option value="">{t('statuses.clearNever')}</option>
+              {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
+            </select>
+          </div>
+          <FormError>{saveError}</FormError>
+          <FormActions><button className="admin-button admin-button-primary" type="submit">{t('statuses.saveStatus')}</button></FormActions>
+        </form>
 
         <StatusScheduleForm
           createSchedule={createSchedule}

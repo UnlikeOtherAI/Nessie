@@ -73,6 +73,9 @@ Do not abstract prematurely:
 - [Authentication](authentication.md) — auth modes, bootstrap, session/JWT
   contract, refresh families, UOA renewal/team switching, profile mirror,
   rosters and invitations, middleware.
+- [Multiple signed-in accounts](multiple-accounts.md) — one refresh-cookie slot
+  per sign-in, the accounts list, switching, adding an account with the
+  provider's account chooser, and signing out of one of several.
 - [Local deployment and baselines](local-deployment.md) — local/docker
   startup, launcher, persistence, recommended self-hosted baselines.
 

@@ -5,6 +5,7 @@ import { OverlayLayerProvider } from '../../navigation/overlay-layer'
 import { ScreenBarLayerProvider } from '../../navigation/ScreenBarLayer'
 import { usePullToRefresh } from '../../navigation/pull-to-refresh'
 import { matchSurface } from '../../navigation/surfaces'
+import { phoneTabRootHasContextualList } from '../../navigation/phone-navigation'
 import type { PhoneNavigationDirection } from '../../navigation/phone-navigation'
 import type { PhoneNavigationStackEntry } from './phone-navigation-stack'
 
@@ -95,16 +96,26 @@ const offersRefresh = (pathname: string): boolean => {
 const pageClassName = (pathname: string): string =>
   matchSurface(pathname)?.surface.fillsViewport
     ? 'phone-navigation-page phone-navigation-page--fill'
-    : 'phone-navigation-page'
+    : phoneTabRootHasContextualList(pathname)
+      ? 'phone-navigation-page phone-navigation-page--contextual'
+      : 'phone-navigation-page'
 
 const RoutedScreen = ({ payload, pathname }: { payload: ScreenPayload; pathname: string }) => {
-  const scrollerRef = useRef<HTMLDivElement | null>(null)
+  const scrollerRef = useRef<HTMLElement | null>(null)
   const indicatorRef = useRef<HTMLDivElement | null>(null)
+  const setPageScroller = useCallback((node: HTMLDivElement | null) => {
+    // A contextual root's sidebar owns vertical scroll and pull-to-refresh.
+    // A pull inside a scrolled list must not refresh the page as though it
+    // were still at the top.
+    scrollerRef.current = phoneTabRootHasContextualList(pathname)
+      ? node?.querySelector<HTMLElement>('[data-phone-root-scroll]') ?? null
+      : node
+  }, [pathname])
   usePullToRefresh({ enabled: offersRefresh(pathname), indicatorRef, onRefresh: refreshVisiblePage, scrollerRef })
   return (
     <UNSAFE_LocationContext.Provider value={payload.locationContext}>
       <div aria-hidden className="phone-navigation-refresh" data-phone-navigation-refresh ref={indicatorRef} />
-      <div className={pageClassName(pathname)} data-phone-navigation-page ref={scrollerRef}>
+      <div className={pageClassName(pathname)} data-phone-navigation-page ref={setPageScroller}>
         {payload.screen}
       </div>
     </UNSAFE_LocationContext.Provider>

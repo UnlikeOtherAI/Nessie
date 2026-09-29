@@ -1,4 +1,4 @@
-import type { LoadedCodingSessionsConfig } from './config.js'
+import { offeredCodingAgents, type LoadedCodingSessionsConfig } from './config.js'
 import { CODING_SESSION_ID_PATTERN } from './types.js'
 
 /**
@@ -27,7 +27,7 @@ export const GITHUB_PULL_REQUEST_URL = new RegExp(
 export const PULL_REQUEST_URL_MAX = 200
 
 export const codingBridgeTools = (loaded: LoadedCodingSessionsConfig) => {
-  const agents = Object.keys(loaded.config.agents)
+  const agents = offeredCodingAgents(loaded.config)
   const roots = loaded.config.roots.map((root) => root.name)
   const session = (description: string, name: string) => ({
     name, description,
@@ -54,15 +54,21 @@ export const codingBridgeTools = (loaded: LoadedCodingSessionsConfig) => {
     },
     {
       name: 'session_start',
-      description: 'Start a coding agent on this machine with a task in one of its folders. Returns at once; '
-        + 'poll session_status to follow it.',
+      description: 'Start a coding agent on this machine with a task (root and prompt) in one of its folders, or a '
+        + 'terminal running a command this computer\'s command rules permit (command, and cwd or the home folder). '
+        + 'Returns at once; poll session_status to follow it.',
       inputSchema: {
-        type: 'object' as const, additionalProperties: false, required: ['agent', 'root', 'prompt'],
+        type: 'object' as const, additionalProperties: false, required: ['agent'],
         properties: {
           agent: { type: 'string', enum: agents },
           root: { type: 'string', enum: roots },
           path: { type: 'string', maxLength: 1_000, description: 'A folder inside the root; the root itself when absent.' },
           prompt: { type: 'string', maxLength: 32_000 },
+          command: {
+            type: 'array', minItems: 1, maxItems: 65, items: { type: 'string', maxLength: 4_096 },
+            description: 'terminal only: the program, then each argument. Nothing is parsed by a shell.',
+          },
+          cwd: { type: 'string', maxLength: 4_096, description: 'terminal only: an absolute folder.' },
           title: { type: 'string', maxLength: 120 },
         },
       },

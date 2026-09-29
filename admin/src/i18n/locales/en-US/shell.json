@@ -9,6 +9,7 @@
     "signIn": "Sign in"
   },
   "navigation": {
+    "comms": "Clients",
     "channels": "Channels",
     "projects": "Projects",
     "knowledge": "Knowledge",
@@ -51,7 +52,10 @@
       "backStatus": "Back to Status",
       "backTeams": "Back to Teams",
       "backToolRegistry": "Back to Tool registry",
-      "backYourSettings": "Back to Your settings"
+      "backYourSettings": "Back to Your settings",
+      "backClients": "Back to Clients",
+      "backInbox": "Back to Inbox",
+      "backContacts": "Back to Contacts"
     },
     "projectsRail": "Projects"
   },
@@ -71,12 +75,17 @@
     "startNewChat": "Start new chat",
     "directMessages": "Direct messages",
     "starred": "Starred",
-    "resize": "Resize sidebar"
+    "resize": "Resize sidebar",
+    "you": "you",
+    "star": "Add {{name}} to Starred",
+    "unstar": "Remove {{name}} from Starred"
   },
   "create": {
     "title": "Create",
     "message": "Message",
     "messageDescription": "Start a new direct message",
+    "ticket": "Ticket",
+    "ticketDescription": "Add a ticket to a project board",
     "channel": "Channel",
     "channelDescription": "Start a group conversation",
     "project": "Project",
@@ -137,7 +146,8 @@
       "groups": {
         "agents": "Agents",
         "organisation": "Organization",
-        "advanced": "Advanced"
+        "advanced": "Advanced",
+        "personal": "Personal"
       },
       "items": {
         "agents": "Agents",
@@ -188,7 +198,6 @@
     "expandChannels": "Expand channels in {{name}}",
     "collapseChannels": "Collapse channels in {{name}}",
     "actionsFor": "Project actions for {{name}}",
-    "addChannelLabel": "Add a new channel within this project",
     "addChannel": "Add channel to project",
     "renameIcon": "Rename and icon",
     "noChannels": "There are no channels yet.",
@@ -295,6 +304,14 @@
     "description": "The page you were looking for does not exist or has moved.",
     "backToChannels": "Back to channels"
   },
+  "routeError": {
+    "updatedTitle": "Nessie has been updated",
+    "updatingDescription": "Opening the latest version…",
+    "updatedDescription": "This screen is part of a newer version of Nessie. Reload to open it.",
+    "title": "Something went wrong",
+    "description": "This screen couldn't be shown. Reload to try again.",
+    "reload": "Reload"
+  },
   "overhaul": {
     "projectSettings": "Project settings",
     "yourSettings": "Your settings",
@@ -307,7 +324,11 @@
       "computers": "Your computers",
       "keys": "Saved keys",
       "usage": "Usage",
-      "security": "Security"
+      "security": "Security",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} is no longer signed in on this device. Add it again from the account menu."
   }
 }

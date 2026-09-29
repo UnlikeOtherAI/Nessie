@@ -74,7 +74,8 @@ const SessionRow = ({ executorId, canClose, closing, onClose, pending, readAt, s
         {session.reason ? <span className="text-[color:var(--tx3)]">{sessionReasonWords(session.reason)}</span> : null}
       </div>
       <p className="text-[color:var(--tx3)]">
-        {EXECUTOR_CODING_AGENT_LABELS[session.agent]} in {session.root}
+        {/* A terminal runs in any folder; its reported root names no reviewed folder. */}
+        {EXECUTOR_CODING_AGENT_LABELS[session.agent]}{session.agent === 'terminal' ? null : ` in ${session.root}`}
         {' · '}{session.origin === 'external' ? 'existing native session' : `driven by ${session.ownerAgentName ?? 'an agent you cannot see'}`}
         {' · '}updated <span title={session.updatedAt}>{executorObservedAge(session.updatedAt, readAt)}</span>
       </p>

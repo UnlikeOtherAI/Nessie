@@ -9,11 +9,12 @@ export const MAIL_PRESENT_TOOL_ID = 'mail_present'
 export const MAIL_PRESENT_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'email-calendar',
   description:
-    'Open the connected Mail review surface for an account, one thread, or a '
-    + 'compose flow, and leave an Open mail doorway in this conversation. This '
-    + 'does not read email, create a draft, or send anything.',
+    'Show connected emails as persistent expandable cards in this chat. Use mode thread for one email, '
+    + 'or mode account with threadIds for a fixed mailbox-style list of up to ten selected conversations. '
+    + 'Use this when presenting email search results instead of writing a prose list. '
+    + 'Without threadIds, account opens Mail; compose opens its editor. No email is sent or copied into chat.',
   id: MAIL_PRESENT_TOOL_ID,
-  label: 'Open Mail',
+  label: 'Show emails',
   parameters: {
     properties: {
       source: { enum: ['gmail', 'mailbox'], type: 'string' },

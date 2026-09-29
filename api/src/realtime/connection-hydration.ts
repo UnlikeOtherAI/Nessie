@@ -35,6 +35,7 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
   'stream.start',
   'stream.reasoning',
   'stream.thinking.tool',
+  'stream.thinking.status',
   'stream.delta',
   'stream.document.delta',
 ])

@@ -2,14 +2,15 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
-import { runReplyIsRestricted } from './agent-message.js'
+import { runReplyBasis, runReplyIsRestricted } from './agent-message.js'
 import type { RunContext } from './types.js'
 
-// The gate reads exactly four fields off the context; the rest of a RunContext
+// The gate reads disclosure and delegation fields; the rest of a RunContext
 // is irrelevant to it, so the fixture states only what the predicate consults.
 const contextWith = (
   consumedSources: RunContext['consumedSources'],
   boundAgentIds: readonly string[] = [],
+  soleReaderUserId: string | null = null,
 ): RunContext =>
   ({
     boundAgentIds,
@@ -20,6 +21,8 @@ const contextWith = (
       teamId: 'team-1',
     },
     consumedSources,
+    run: {},
+    soleReaderUserId,
   }) as unknown as RunContext
 
 test('a run that has consumed nothing is unrestricted, so it streams', () => {
@@ -82,8 +85,42 @@ test('reading an unbound agent\'s documents cuts the stream', () => {
   assert.equal(runReplyIsRestricted(contextWith(sink, ['agent-2'])), true)
 })
 
+test('in a person\'s own assistant DM, reading their mail keeps the reply open', () => {
+  // A Gmail or connected-mailbox read stamps its owner's user scope. In that
+  // owner's Personal Assistant DM they are the whole audience, so the reply is
+  // neither withheld from anyone nor cut off mid-stream.
+  const sink = createConsumedSourceSink()
+  sink.add({ scopeId: 'user-owner', scopeType: 'user' })
+
+  assert.equal(runReplyBasis(contextWith(sink, [], 'user-owner')).length, 0)
+  assert.equal(runReplyIsRestricted(contextWith(sink, [], 'user-owner')), false)
+  // The same read answered anywhere without a sole reader stays restricted.
+  assert.equal(runReplyIsRestricted(contextWith(sink)), true)
+})
+
+test('in a person\'s own assistant DM, another person\'s material still restricts', () => {
+  const sink = createConsumedSourceSink()
+  sink.addAll([
+    { scopeId: 'user-owner', scopeType: 'user' },
+    { scopeId: 'user-9', scopeType: 'user' },
+  ])
+
+  assert.deepEqual(runReplyBasis(contextWith(sink, [], 'user-owner')), [
+    { scopeId: 'user-9', scopeType: 'user' },
+  ])
+})
+
 test('runReplyIsRestricted remains synchronous for per-delta calls', () => {
   const result = runReplyIsRestricted(contextWith(createConsumedSourceSink()))
 
   assert.equal(typeof result, 'boolean')
+})
+
+test('delegated results and awaiting coordinators do not stream premature answers', () => {
+  const context = contextWith(createConsumedSourceSink())
+  context.run.delegationInvocationId = 'assignment-1'
+  assert.equal(runReplyIsRestricted(context), true)
+  context.run.delegationInvocationId = null
+  context.run.delegationAwaitingResults = true
+  assert.equal(runReplyIsRestricted(context), true)
 })

@@ -17,7 +17,7 @@ type Written = { content: string; kind: string }
 type Published = { event: string; data: Record<string, unknown> }
 type Linked = { chunkId: bigint; runId: string; toolCallId: string }
 
-const makeHarness = (options: { failWrites?: boolean } = {}) => {
+const makeHarness = (options: { failWrites?: boolean; isRestricted?: () => boolean } = {}) => {
   const written: Written[] = []
   const published: Published[] = []
   const linked: Linked[] = []
@@ -55,6 +55,7 @@ const makeHarness = (options: { failWrites?: boolean } = {}) => {
 
   const recorder = createThinkingRecorder({
     prisma,
+    isRestricted: options.isRestricted,
     realtimeTransport,
     runId: RUN_ID,
     threadId: THREAD_ID,
@@ -239,4 +240,29 @@ test('a provider call id two calls in flight share links neither line', async ()
   await recorder.appendToolLine('kelpie_screenshot', 'call_0')
   await recorder.linkToolCall('call_0', 'tool-call-3')
   assert.deepEqual(linked, [{ chunkId: 3n, runId: RUN_ID, toolCallId: 'tool-call-3' }])
+})
+
+test('completion status flushes old reasoning before the durable status and later work', async () => {
+  const { recorder, written, published } = makeHarness()
+  await recorder.appendReasoning('The joke is ready.')
+  await recorder.appendStatus('checking_completion')
+  assert.deepEqual(written, [
+    { kind: 'reasoning', content: 'The joke is ready.' },
+    { kind: 'status', content: 'checking_completion' },
+  ])
+  assert.equal(published.at(-1)?.event, 'stream.thinking.status')
+  assert.equal(published.at(-1)?.data.chunkId, '2')
+  await recorder.appendReasoning('I still need to save the requested record.')
+  await recorder.close()
+  assert.equal(written.at(-1)?.kind, 'reasoning')
+  await recorder.appendStatus('continuing')
+  assert.equal(written.length, 3)
+})
+
+test('restricted activity is durable but never broadcast into the room', async () => {
+  const { recorder, written, published } = makeHarness({ isRestricted: () => true })
+  await recorder.appendStatus('checking_completion')
+  await recorder.close()
+  assert.deepEqual(written, [{ kind: 'status', content: 'checking_completion' }])
+  assert.deepEqual(published, [])
 })

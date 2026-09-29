@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 import { ensureBuiltinToolRegistered, listAgentToolPolicyTargets } from '@nessie/team-admin'
 import {
+  agentHoldsExplicitBuiltin,
   DEEP_WATER_RUN_UPDATE_TOOL_ID,
   deepWaterBundleMarkerKey,
 } from '@nessie/runtime'
@@ -228,8 +229,10 @@ const summarizeTarget = (
   access: DeepWaterPolicyKeys,
   teamId: string,
 ): DeepWaterAgentAccessTarget => {
+  // The builtin updater is held by the Personal Assistant whatever its policy
+  // says; the projected tools (registry ids) still need their allow.
   const grantedToolCount = access.policyKeys.filter(
-    (policyKey) => target.toolPolicy[policyKey] === true,
+    (policyKey) => agentHoldsExplicitBuiltin(target, policyKey),
   ).length
   return DeepWaterAgentAccessTargetSchema.parse({
     agentId: target.id,

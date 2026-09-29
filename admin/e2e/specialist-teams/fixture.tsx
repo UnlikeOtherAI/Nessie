@@ -1,0 +1,203 @@
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import type { AgentSpecialistGraph, AgentSpecialistNode, OutcomeJobRecord } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { AgentSubAgentsTab } from '../../src/components/features/agents/page/AgentSubAgentsTab'
+import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
+import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
+import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
+import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
+import { ModelAvailabilitySettings } from '../../src/components/features/inference-models/ModelAvailabilitySettings'
+import { operatingCard, respondToOperatingCard } from './operating-proposal'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import i18n, { initializeLocalization } from '../../src/i18n/i18n'
+import '../../src/styles.css'
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const node = (n: number, name: string, role: string): AgentSpecialistNode => ({
+  agentId: id(n), name, role, model: n === 2 ? 'economical-research-model' : 'planning-model',
+  provider: 'configured-provider', status: 'idle', canEdit: true,
+})
+const nodes = [
+  node(1, 'CTO', 'plan, coordinate, verify'),
+  node(2, 'Documentation researcher', 'architecture and implementation evidence'),
+  node(3, 'Project manager', 'structure work and dependencies'),
+  node(4, 'Reviewer', 'check the proposed plan'),
+]
+const edge = (n: number, from: number, to: number, purpose: string) => ({
+  id: id(n), coordinatorAgentId: id(from), specialistAgentId: id(to), purpose,
+  enabled: true, canEdit: true, canRemove: true,
+})
+let current: AgentSpecialistGraph = {
+  rootAgentId: id(1), revision: id(10), nodes,
+  edges: [edge(21, 1, 2, 'Find documentation and return cited evidence.'),
+    edge(22, 1, 3, 'Plan dependencies after the researcher returns.'),
+    edge(23, 3, 4, 'Review the proposed plan.'), edge(24, 2, 4, 'Review source accuracy.')],
+  canEdit: true, truncated: false, jobs: [{ rootRunId: id(50), createdAt: '2026-09-28T09:00:00.000Z', status: 'running' }],
+  assignments: [],
+}
+const snapshot = structuredClone(current)
+const candidate = node(5, 'Accessibility specialist with an exceptionally long but readable name', 'review usability')
+let revoked = false
+const at = '2026-09-28T09:00:00.000Z'
+const outcomeJob: OutcomeJobRecord = {
+  id: id(91), organizationId: id(92), requesterUserId: id(93), originThreadId: id(94),
+  rootRunId: id(90), leadAgentId: id(1), title: 'Prepare an evidence brief',
+  outcome: 'An editable report with cited findings.', status: 'needs_access',
+  setup: { id: id(71), revision: 1, status: 'approved', approvedByUserId: id(93),
+    approvedAt: at, createdAt: at,
+    proposal: { scope: { resourceRefs: [], allowedActions: ['Read documents'], audience: { kind: 'private' } },
+      budget: { currency: 'USD', maxTokens: 100000 },
+      proposedAgents: [], deliverables: ['Editable report'],
+      members: [{ coordinatorAgentId: id(1), specialistAgentId: id(2), purpose: 'Find evidence', lifetime: 'borrowed',
+        routingProfileId: id(70), routingProfileRevisionId: id(72) }] } },
+  accessBlocks: [
+    { id: id(80), agentId: id(2), operation: 'Read evidence', resourceRef: 'Knowledge space',
+      resourceKind: 'connector_tool', resourceId: 'knowledge-space', status: 'waiting',
+      setupHref: '/settings/connections', createdAt: at },
+    { id: id(81), agentId: id(2), operation: 'Old blocker', resourceRef: 'Resolved source',
+      resourceKind: 'connector_tool', resourceId: 'old-source', status: 'resolved',
+      createdAt: at, resolvedAt: at },
+  ],
+  artifacts: [{ id: id(82), kind: 'document', resourceId: id(83), href: '/knowledge/document',
+    summary: 'Evidence brief', verifiedAt: at, createdAt: at }],
+  profileDetails: [{ profileId: id(70), revisionId: id(72), label: 'Quick discovery', guidance: 'Inspect and cite.',
+    intendedUses: 'Research', limitations: 'No image input', provider: 'configured-provider', model: 'economical-model' }],
+  teamHref: `/admin/agents/${id(1)}?tab=sub-agents&job=${id(90)}`,
+  canFinish: false, canSaveTeam: false, canStop: true, createdAt: at, updatedAt: at,
+}
+const project = (value: AgentSpecialistGraph) => !revoked ? value : {
+  ...value, nodes: value.nodes.filter((entry) => entry.agentId !== id(2)),
+  edges: value.edges.filter((entry) => entry.specialistAgentId !== id(2) && entry.coordinatorAgentId !== id(2)),
+}
+const client = {
+  getPage: async (path: string) => {
+    if (path.startsWith('/api/inference/model-catalog')) return {
+      data: [{ provider: 'configured-provider', model: 'economical-model',
+        providerDisplayName: 'Configured provider', displayName: 'Economical model', enabled: true,
+        hasLocalDecision: true, agentCount: 0 }], meta: { total: 1, hasMore: false },
+    }
+    return { data: [], meta: { total: 0, hasMore: false } }
+  },
+  get: async (path: string) => {
+    if (path === '/api/inference/routing-profiles') return []
+    if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
+    if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
+      rootRunId: id(90), canEdit: false,
+      nodes: current.nodes.map((agent) => ({ ...agent, canEdit: false })),
+      edges: current.edges.map((relation) => ({ ...relation, canEdit: false, canRemove: false })),
+      jobs: [{ rootRunId: id(90), createdAt: at, status: outcomeJob.status }],
+    })
+    if (path === `/api/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
+    if (path === `/api/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
+    if (path.startsWith('/api/agent-cards/')) return structuredClone(operatingCard)
+    if (path.endsWith('/tools')) {
+      document.getElementById('last-tool-path')!.textContent = path
+      return []
+    }
+    if (path.endsWith('/candidates')) return { agents: [...nodes.slice(1), candidate] }
+    if (path.includes('revision=')) return project(snapshot)
+    if (path.includes('rootRunId=')) return project({
+      ...current, rootRunId: id(50),
+      nodes: [...current.nodes,
+        { ...node(6, 'Architecture documents', 'find system boundaries'), temporary: true, runId: id(51) },
+        { ...node(7, 'Existing implementation', 'trace code'), temporary: true, runId: id(52) }],
+      edges: [...current.edges, { ...edge(25, 2, 6, 'Read architecture'), temporary: true },
+        { ...edge(26, 2, 7, 'Inspect implementation'), temporary: true }],
+      assignments: [
+        { invocationId: id(61), agentId: id(6), coordinatorAgentId: id(2), runId: id(51), status: 'completed' },
+        { invocationId: id(62), agentId: id(7), coordinatorAgentId: id(2), runId: id(52), status: 'failed' },
+        { invocationId: id(63), agentId: id(2), coordinatorAgentId: id(1), runId: id(53), status: 'completed' },
+        { invocationId: id(64), agentId: id(2), coordinatorAgentId: id(1), runId: id(54), status: 'awaiting_input' },
+        { invocationId: id(65), agentId: id(4), coordinatorAgentId: id(3), runId: null, status: 'queued' },
+      ],
+    })
+    return project(current)
+  },
+  post: async (path: string, body: { actionKey: string }) => {
+    if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
+      outcomeJob.accessBlocks[0]!.status = 'resolved'
+      return { status: 'resolved' }
+    }
+    if (path.startsWith('/api/agent-cards/')) {
+      document.getElementById('card-responses')!.textContent = '1'
+      return respondToOperatingCard(body.actionKey)
+    }
+    current.jobs[0]!.status = 'cancelled'
+    return { status: 'cancel_requested' }
+  },
+  put: async (path: string, body: { purpose: string; enabled: boolean }) => {
+    const match = /\/agents\/([^/]+)\/specialists\/([^/?]+)/u.exec(path)!
+    const existing = current.edges.find((entry) =>
+      entry.coordinatorAgentId === match[1] && entry.specialistAgentId === match[2])
+    if (existing) Object.assign(existing, body)
+    else {
+      current = { ...current, nodes: [...current.nodes, candidate],
+        edges: [...current.edges, { ...edge(27, 1, 5, body.purpose), enabled: body.enabled }] }
+    }
+    current.revision = id(11)
+    return project(current)
+  },
+  delete: async (path: string) => {
+    const match = /\/agents\/([^/]+)\/specialists\/([^/?]+)/u.exec(path)!
+    current = { ...current, edges: current.edges.filter((entry) =>
+      entry.coordinatorAgentId !== match[1] || entry.specialistAgentId !== match[2]) }
+    current.nodes = current.nodes.filter((entry) => entry.agentId === current.rootAgentId
+      || current.edges.some((relation) => relation.coordinatorAgentId === entry.agentId
+        || relation.specialistAgentId === entry.agentId))
+    return project(current)
+  },
+} as unknown as ApiClient
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
+  + 'CTO --> PM[Project manager]\nPM --> Review[Reviewer]\nResearch --> Review'
+const Fixture = () => {
+  const [source, setSource] = useState(initialSource)
+  const [streaming, setStreaming] = useState(false)
+  const location = useLocation()
+  return <main className="min-h-screen bg-[var(--main)] p-4 text-[var(--tx)]">
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={() => { document.documentElement.dataset.theme = 'blckwhte' }}>Light</button>
+      <button type="button" onClick={() => { document.documentElement.dataset.theme = 'nebula' }}>Dark</button>
+      <button type="button" onClick={() => { setStreaming(true); setSource(`${initialSource}\nReview -->`) }}>
+        Stream partial
+      </button>
+      <button type="button" onClick={() => { setStreaming(false); setSource('flowchart TD\nA[x]\nclick A "javascript:alert(1)"') }}>Invalid</button>
+      <button type="button" onClick={() => { revoked = true; void queryClient.invalidateQueries() }}>Revoke researcher</button>
+      <select aria-label="Language" defaultValue="en-GB" onChange={(event) => void i18n.changeLanguage(event.target.value)}>
+        {['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'].map((language) => <option key={language}>{language}</option>)}
+      </select>
+    </div>
+    <output data-testid="location">{location.pathname}{location.search}</output>
+    <output id="last-tool-path" data-testid="last-tool-path" hidden />
+    <output id="card-responses" data-testid="card-responses" hidden>0</output>
+    <section data-testid="operating-proposal" className="my-6 min-w-0 max-w-xl">
+      <AgentCardMessage metadata={{ agentCard: { schemaVersion: 1, cardId: operatingCard.cardId } }} />
+    </section>
+    <section data-testid="proposed-chat" className="my-6 min-w-0">
+      <MessageMarkdown renderInlineText={(text) => text} streaming={streaming}>{`\`\`\`mermaid\n${source}\n\`\`\``}</MessageMarkdown>
+    </section>
+    <section data-testid="saved-chat" className="my-6 min-w-0">
+      <SpecialistTeamMessage metadata={{
+        specialistTeamRef: { schemaVersion: 1, rootAgentId: id(1), revision: id(10) },
+      }} />
+    </section>
+    <section data-testid="outcome-chat" className="my-6 min-w-0 max-w-xl">
+      <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
+    </section>
+    <section data-testid="curated-profiles" className="my-6 min-w-0">
+      <ModelAvailabilitySettings />
+    </section>
+    <section data-testid="sub-agents-tab" className="min-w-0">
+      <AgentSubAgentsTab agentId={id(1)} />
+    </section>
+  </main>
+}
+
+void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={client}>
+    <MemoryRouter initialEntries={[`/admin/agents/${id(1)}?tab=sub-agents`]}><Fixture /></MemoryRouter>
+  </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
+))

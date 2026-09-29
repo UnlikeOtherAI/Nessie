@@ -12,4 +12,6 @@ export const authKeys = {
   myAvatarRevision: ['auth', 'me', 'avatar', 'revision'] as const,
   providers: ['auth', 'providers'] as const,
   sessions: ['auth', 'sessions'] as const,
+  // Every account this device is signed into, read from its refresh cookies.
+  signedInAccounts: ['auth', 'signed-in-accounts'] as const,
 }

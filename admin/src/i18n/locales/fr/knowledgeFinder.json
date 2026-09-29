@@ -301,6 +301,8 @@
   "uploadingPercent": "Envoi… {{percent}} %",
   "folderCreateFailed": "Impossible de créer le dossier",
   "spaces": "Espaces",
+  "expandRow": "Développer {{name}}",
+  "collapseRow": "Réduire {{name}}",
   "openFolderTicket": "Ouvrir le ticket auquel ce dossier appartient",
   "storageMayExceed": "Cela risque de dépasser votre espace de stockage — {{remaining}} disponibles",
   "move": "Déplacer",

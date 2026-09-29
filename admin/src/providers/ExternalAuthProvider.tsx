@@ -33,12 +33,14 @@ type NativeCallbackWindow = Window & {
 }
 
 export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
-  const { login, recoveryExchange, sessionState } = useAuthSession()
+  const { addAccount, login, recoveryExchange, sessionState } = useAuthSession()
   const [notice, setNotice] = useState<string | null>(null)
   const navigateRef = useRef<(path: string) => void>(() => undefined)
   const sessionStateRef = useRef(sessionState)
   sessionStateRef.current = sessionState
   const sessionWaiters = useRef<Array<(state: AuthSessionState) => void>>([])
+  const addAccountRef = useRef(addAccount)
+  addAccountRef.current = addAccount
   const loginRef = useRef(login)
   loginRef.current = login
   const recoveryRef = useRef(recoveryExchange)
@@ -63,6 +65,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
 
     return createExternalAuthCallbackHub(async (envelope) => {
       const result = await completeExternalAuthCallback({
+        addAccount: (value) => addAccountRef.current(value),
         envelope,
         login: (value) => loginRef.current(value),
         recoveryExchange: (value, target) => recoveryRef.current(value, target),

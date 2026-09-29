@@ -27,6 +27,7 @@ export const completedExternalAuthCallbackCache =
   createCompletedExternalAuthCallbackCache(storage)
 
 export const beginExternalAuth = (input: {
+  addAccount?: boolean
   origin?: string
   providerId: string
   replacePendingState?: string
@@ -39,6 +40,7 @@ export const beginExternalAuth = (input: {
   const origin = input.origin
     ?? (typeof window === 'undefined' ? undefined : window.location.origin)
   return coreBeginExternalAuth({
+    ...(input.addAccount ? { addAccount: true } : {}),
     baseUrl: getBaseUrl(),
     origin,
     providerId: input.providerId,

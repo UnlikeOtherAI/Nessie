@@ -112,6 +112,51 @@ test('readPendingExternalAuth discards a malformed or tampered record', () => {
   assert.equal(storage.entries.size, 0)
 })
 
+test('adding an account asks the provider for its chooser and remembers the intent', async () => {
+  const requested: string[] = []
+  await withMockFetch((async (input: RequestInfo | URL) => {
+    requested.push(String(input))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }) as typeof fetch, async () => {
+    const storage = memoryStorage()
+    await beginExternalAuth({ ...beginInput(storage), addAccount: true })
+    assert.equal(new URL(requested[0] ?? '').searchParams.get('prompt'), 'select_account')
+    assert.equal(readPendingExternalAuth(storage)?.addAccount, true)
+
+    // An ordinary sign-in is exactly what it was: no prompt, no marker.
+    clearPendingExternalAuthMatching(storage, readPendingExternalAuth(storage)?.state ?? '')
+    await beginExternalAuth(beginInput(storage))
+    assert.equal(new URL(requested[1] ?? '').searchParams.has('prompt'), false)
+    assert.equal(readPendingExternalAuth(storage)?.addAccount, undefined)
+  })
+})
+
+test('adding an account never doubles as a team-switch reauthorization', async () => {
+  const storage = memoryStorage()
+  await assert.rejects(
+    beginExternalAuth({
+      ...beginInput(storage),
+      addAccount: true,
+      targetTeam: { organizationId: 'uoa-org-1', teamId: 'uoa-team-9' },
+    }),
+    /cannot also reauthorize/,
+  )
+  assert.equal(readPendingExternalAuth(storage), null)
+
+  for (const tampered of [
+    { addAccount: 'yes' },
+    { addAccount: true, targetTeam: { organizationId: 'uoa-org-1', teamId: 'uoa-team-9' } },
+  ]) {
+    storage.setItem('nessie.pendingExternalAuth', JSON.stringify({
+      codeVerifier: 'verifier',
+      providerId: 'uoa',
+      state: 'state',
+      ...tampered,
+    }))
+    assert.equal(readPendingExternalAuth(storage), null, JSON.stringify(tampered))
+  }
+})
+
 test('an authorize request failure clears only the intent it launched', async () => {
   const storage = memoryStorage()
   await withMockFetch(

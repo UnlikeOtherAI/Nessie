@@ -8,8 +8,7 @@ import {
   type IpadNativeChromeTheme,
 } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
-import { TABS, type TabDef } from '../lib/tabs'
-import { nativeTabTitles } from '../lib/tabs'
+import { nativeTabTitles, tabIndexForSection, type TabDef } from '../lib/tabs'
 import { useNativeCopy } from '../i18n/native'
 
 type IpadNativeTabBarProps = {
@@ -38,7 +37,10 @@ const IpadNativeTabButton = ({
   tab,
   theme,
 }: IpadNativeTabButtonProps): React.JSX.Element => {
-  const index = TABS.indexOf(tab)
+  // `tab` is a localized copy from `nativeTabTitles`, never an entry of
+  // `TABS` itself, so it is found by key: an identity lookup answered -1 for
+  // every button, which selected them all and navigated nowhere on a tap.
+  const index = tabIndexForSection(tab.key)
   const active = index === activeIndex
   const color = active ? theme.activeForegroundColor : theme.inactiveTintColor
   const badge = badgeCounts[tab.key] ?? 0

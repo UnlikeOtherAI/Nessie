@@ -39,10 +39,8 @@ const mcpServersDescription = (description: string, mcpServers: readonly string[
 const mcpInputSchema = (operationKey: string, mcpServers: readonly string[]): Record<string, unknown> | null => {
   const server = { enum: [...mcpServers], type: 'string' }
   switch (operationKey) {
-    // The catalog arrives as tool *output*, not as schemas in the prompt.
-    // That is the whole point of the pair: a server with 145 tools costs
-    // two small schemas here, and the model pays for a tool's arguments
-    // only in the turn it decides to use it.
+      // Internal transport metadata for the shared catalog's program adapter.
+      // Neither generic descriptor is offered to the model.
     case 'mcp.tools':
       return {
         additionalProperties: false,
@@ -59,9 +57,8 @@ const mcpInputSchema = (operationKey: string, mcpServers: readonly string[]): Re
       return {
         additionalProperties: false,
         properties: {
-          // Unconstrained on purpose: the grammar belongs to the named
-          // server, and mirroring it here would drift the first time that
-          // server ships a field. Call mcp.tools for a tool's real schema.
+            // The server owns this grammar; selected exact descriptors enter
+            // the shared catalog snapshot, while this transport stays generic.
           arguments: { type: 'object' },
           server,
           tool: { maxLength: 128, minLength: 1, type: 'string' },

@@ -8,16 +8,17 @@ import {
   PrivateConversationSourceSchema,
 } from '../execute/disclosure-basis.js'
 import { resolveActingMember } from './access.js'
-import { resolveOperatorProjectCall } from './project-operator.js'
+import { actingFaceOf, resolveOperatorProjectCall } from './project-operator.js'
 import { formatBoardStructureLines } from './tool-output.js'
-import { assertProjectWriteDestination } from './ticket-context.js'
+import { assertProjectWriteDestination, projectFor, ticketProjectIdFor } from './ticket-context.js'
 import { requireConsumedSources } from './tool-message-basis.js'
 
 const MAX_PEER_DELEGATION_DEPTH = 4
 const DelegateInput = z.object({ agentId: z.string().uuid(), brief: z.string().trim().min(1).max(8_000) })
 const BoardInput = z.object({
   name: z.string().trim().min(1).max(120),
-  // Only the project-operator arm reaches another project than this channel's.
+  // The Personal Assistant always names it; of the others, only the
+  // project-operator arm reaches another project than this channel's.
   projectId: z.string().uuid().optional(),
   iconEmoji: z.string().nullable().optional(),
   style: z.enum(['kanban', 'scrum']).optional(),
@@ -110,18 +111,40 @@ export const runAgentPeerDelegateTool = async (
   return { toolName: 'agent_peer_delegate', inputSummary: `agentId=${target.id}`, outputPreview: `Asked ${target.name} for a bounded project review. mailboxMessageId=${mail.id} depth=${depth + 1}` }
 }
 
+/**
+ * The Personal Assistant works across projects, so it names one (from
+ * project_list) and makes the board as the person asking, through the gate
+ * every ticket tool's PA arm uses (`projectFor`) — which is
+ * `POST /api/projects/:projectId/boards`'s `requireProjectModifier`, since the
+ * people who may change a project are the people who may read it.
+ */
+const personalAssistantBoardProject = async (
+  context: BuiltinToolRuntimeContext,
+  named: string | undefined,
+) => {
+  const projectId = ticketProjectIdFor(context, named)
+  const member = await resolveActingMember(context)
+  await projectFor(context, member, projectId)
+  return { member, projectId }
+}
+
 export const runTicketBoardCreateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const { projectId: named, ...args } = BoardInput.parse(input)
   // The operator's call re-checks its whole arm and may name a project the
-  // person can change; the lend's stays in this channel's project.
+  // person can change, as may the Personal Assistant; the lend's stays in
+  // this channel's project.
   const operator = await resolveOperatorProjectCall(context, 'ticket_board_create', named)
-  if (!operator && named !== undefined && named !== context.channel.projectId) {
+  const personalAssistant = !operator && actingFaceOf(context) === 'personal_assistant'
+  if (!operator && !personalAssistant && named !== undefined && named !== context.channel.projectId) {
     throw new Error('This agent may create a board only in the project that owns this channel. Omit projectId.')
   }
-  const { member, projectId } = operator ?? await requesterAndProject(context)
+  const { member, projectId } = operator
+    ?? (personalAssistant
+      ? await personalAssistantBoardProject(context, named)
+      : await requesterAndProject(context))
   await assertProjectWriteDestination(context, {
     organizationId: member.organizationId,
     projectId,

@@ -156,6 +156,8 @@
     "active": "attivo",
     "explicitAccessHelp": "Qui vengono concessi in modo esplicito gli accessi ai progetti e al browser cloud. Le app collegate si gestiscono in App.",
     "protectedAccessOwnerOnly": "Solo i proprietari dell’organizzazione possono modificare l’accesso al browser cloud e agli altri strumenti protetti.",
+    "personalAssistantAllTools": "L’assistente personale ha sempre tutti gli strumenti integrati, compresi quelli aggiunti in seguito, quindi non c’è nulla da attivare.",
+    "personalAssistantAllToolsExceptTodos": "L’assistente personale ha sempre tutti gli strumenti integrati, compresi quelli aggiunti in seguito, tranne le liste di attività: un agente tiene una sola lista di attività e l’assistente personale di tutti è lo stesso agente.",
     "protectedToolsLoading": "Gli strumenti protetti si stanno ancora caricando. Attendi il catalogo, poi salva di nuovo.",
     "missingRegistryEntry": "Manca nel registro la voce per lo strumento protetto {{tool}}.",
     "saveFailed": "Impossibile salvare l’accesso agli strumenti.",
@@ -254,6 +256,7 @@
     "reauthorizeFailed": "Impossibile autorizzare di nuovo.",
     "resumeFailed": "Impossibile riprendere.",
     "descriptionFor": "Cosa attiva {{name}} e quando è stato eseguito l’ultima volta.",
+    "personalDescription": "Cosa attiva {{name}} per te. Li vedi solo tu: ognuno viene eseguito a tuo nome e risponde in questa conversazione.",
     "seeAutomations": "Vedi in Automazioni"
   },
   "triggerStatus": {
@@ -663,18 +666,15 @@
     "loadingMessages": "Caricamento dei messaggi…"
   },
   "personalAssistant": {
-    "title": "Assistente personale",
-    "systemManaged": "Gestito dal sistema",
+    "title": "Assistente personale"
+  },
+  "systemAgent": {
     "dmOnly": "Solo messaggi diretti",
     "sharedSurface": "Superficie condivisa",
     "actsAsUser": "Agisce come utente",
     "noDelegation": "Nessuna delega",
-    "privateDmNotice": "Questa conversazione diretta è privata. Le impostazioni amministrative possono influenzare il comportamento, ma l’assistente continua a operare con le tue autorizzazioni.",
-    "promptPreview": "Anteprima del prompt:",
-    "noCustomPrompt": "Nessun prompt di sistema personalizzato configurato.",
-    "enabledTools": "Strumenti attivi:",
-    "noToolOverrides": "Nessuna personalizzazione degli strumenti attiva.",
-    "configUpdated": "Configurazione aggiornata:"
+    "personalAssistantNotice": "Questa conversazione diretta è privata. Le impostazioni amministrative possono influenzare il comportamento, ma l’assistente continua a operare con le tue autorizzazioni.",
+    "globalAgentNotice": "Questa conversazione diretta è privata e qui l’agente opera con le tue autorizzazioni. È fornito da Nessie, quindi cambia solo con gli aggiornamenti di Nessie."
   },
   "drawer": {
     "title": "Dettagli di {{name}}",
@@ -711,12 +711,14 @@
     },
     "blueprints": {
       "agentDesigner": "Progettista di agenti",
-      "dashboardDesigner": "Progettista di dashboard"
+      "dashboardDesigner": "Progettista di dashboard",
+      "deliveryManager": "Responsabile delle consegne"
     },
     "roles": {
       "personalAssistant": "Assistente",
       "agentDesigner": "Progettista di agenti",
-      "dashboardDesigner": "Progettista di dashboard"
+      "dashboardDesigner": "Progettista di dashboard",
+      "deliveryManager": "Responsabile delle consegne"
     }
   },
   "overhaul": {

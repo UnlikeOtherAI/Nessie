@@ -26,6 +26,12 @@ export type ApiClient = {
     path: string,
     schema?: ApiResponseDataSchema<TData>,
   ) => Promise<ApiResponse<TData>>
+  /** A paged search POST also needs its cursor metadata. */
+  postPage: <TData>(
+    path: string,
+    body?: unknown,
+    schema?: ApiResponseDataSchema<TData>,
+  ) => Promise<ApiResponse<TData>>
   // `headers` exists for the conditional writes the auto-saving editors make:
   // `If-Match: <revision>` is what lets the server refuse a stale save instead
   // of taking the last write (docs/navigation/overview.md → "Drafts").
@@ -209,6 +215,9 @@ export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientCon
 
   return {
     getPage: (path, schema) => requestEnvelope(path, { method: 'GET' }, schema),
+    postPage: (path, body, schema) => requestEnvelope(path, {
+      method: 'POST', body: body === undefined ? undefined : JSON.stringify(body),
+    }, schema),
     delete: (path, body) =>
       request(path, {
         method: 'DELETE',

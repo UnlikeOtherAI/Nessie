@@ -1,4 +1,5 @@
 import type { AgentRecord } from '../../../lib/api-client'
+import { holdsTriggers } from '../triggers/trigger-holders'
 
 /**
  * Which sections a conversation offers, and when.
@@ -14,6 +15,7 @@ import type { AgentRecord } from '../../../lib/api-client'
 // what `useTabParam` validates `?tab=` against; the type is derived from it so
 // a new section cannot be added to one and forgotten in the other.
 export const CHANNEL_TABS = [
+  'conversations',
   'messages',
   'files',
   'agent',
@@ -75,7 +77,10 @@ export const resolveConversationAgent = (input: {
 // `todosEnabled` switch — the panel's "To-dos are off" card is the
 // right answer on the agent's configuration page and pure noise as a whole tab
 // in a chat. Triggers follows `GET /api/agents/:id/triggers`, which is
-// owner-only: for anyone else the tab could render nothing but a refusal.
+// owner-only and answers for the agents that hold triggers (`holdsTriggers`):
+// an ordinary agent, and the Personal Assistant, whose list is the reader's own
+// triggers on it. For anyone else, or a built-in agent that holds none, the tab
+// could render nothing but a refusal.
 export const isConversationAgentTabAvailable = (
   conversationAgent: AgentRecord | null,
 ): boolean => conversationAgent !== null
@@ -87,4 +92,41 @@ export const isConversationTodosTabAvailable = (
 export const isConversationTriggersTabAvailable = (input: {
   conversationAgent: AgentRecord | null
   isOwner: boolean
-}): boolean => Boolean(input.conversationAgent) && input.isOwner
+}): boolean =>
+  input.conversationAgent !== null && holdsTriggers(input.conversationAgent) && input.isOwner
+
+// Whether the reads every section above is decided from have landed. Until
+// they have, "unavailable" only means "not known yet", so `useChannelTab` holds
+// `?tab=` instead of rewriting a deep link — or a reload — to Messages. Each
+// read is the only source of some conversation's agent: the ordinary list for
+// an agent a person made, the system tier (`scope=all`) for a global agent's
+// home DM, which `GET /api/agents` omits, and the Personal Assistant's own read
+// for its DM. Leaving the system tier out reset a Designer DM's `?tab=agent`
+// on every reload.
+export const areConversationParticipantsSettled = (input: {
+  agentsPending: boolean
+  channelsPending: boolean
+  isPersonalAssistantConversation: boolean
+  personalAssistantPending: boolean
+  systemAgentsPending: boolean
+}): boolean =>
+  !input.channelsPending
+  && !input.agentsPending
+  && !input.systemAgentsPending
+  && !(input.isPersonalAssistantConversation && input.personalAssistantPending)
+
+// An agent DM lists its conversations beside the one on screen when the page
+// has room for a column (`useConversationsColumnFit`). Where it has not — a
+// phone, a tablet held upright, a narrowed window — the same list is the DM's
+// first section, on its home and inside every conversation alike: narrowing
+// the window must never take the list away. Neither is drawn before the DM
+// holds a conversation (`useAgentDmHasConversations`): an empty list is not a
+// section.
+//
+// `columnFits` and `hasConversations` are null until known, and "not known"
+// is not "no": the tab is decided only once both have an answer.
+export const isConversationsTabAvailable = (input: {
+  agentDm: boolean
+  columnFits: boolean | null
+  hasConversations: boolean | null
+}): boolean => input.agentDm && input.columnFits === false && input.hasConversations === true

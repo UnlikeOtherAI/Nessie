@@ -1,8 +1,10 @@
 {
   "tabs": {
     "channels": "Canales",
+    "comms": "Clientes",
     "projects": "Proyectos",
     "knowledge": "Conocimiento",
+    "more": "Más",
     "admin": "Administración",
     "search": "Buscar"
   },
@@ -37,7 +39,10 @@
     "createChannel": "Crear canal",
     "agent": "Agente",
     "agentDescription": "Diseñar un agente",
-    "createAgent": "Crear agente"
+    "createAgent": "Crear agente",
+    "ticket": "Ticket",
+    "ticketDescription": "Añadir un ticket al tablero de un proyecto",
+    "createTicket": "Crear ticket"
   },
   "updates": {
     "title": "¿Actualizar Nessie?",

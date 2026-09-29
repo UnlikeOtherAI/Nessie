@@ -278,7 +278,7 @@ type RecordedUpdateMany = {
 const makeStubPrisma = (
   instance: McpInstanceRow,
   catalogEntry: { authMethod: string; authConfig: unknown; defaultTransportConfig: unknown },
-  options: { existingEntries?: StubRegistryEntry[] } = {},
+  options: { existingEntries?: StubRegistryEntry[]; liveInstance?: () => McpInstanceRow } = {},
 ): {
   prisma: PrismaClient
   updates: RecordedUpdate[]
@@ -291,13 +291,19 @@ const makeStubPrisma = (
   const updateManys: RecordedUpdateMany[] = []
   const transactionRan = { value: false }
   const existingEntries = options.existingEntries ?? []
+  const liveInstance = () => options.liveInstance?.() ?? instance
   const tx = {
+    $queryRaw: async () => [{ id: instance.id }],
     mcpServerInstance: {
+      findFirst: async () => liveInstance(),
+      findUnique: async () => ({ ...liveInstance(), catalogEntry }),
       update: async (args: RecordedUpdate): Promise<McpInstanceRow> => {
         updates.push(args)
-        return { ...instance, ...(args.data as Partial<McpInstanceRow>) }
+        return { ...liveInstance(), ...(args.data as Partial<McpInstanceRow>) }
       },
     },
+    mcpCatalogEntry: { findFirst: async () => catalogEntry },
+    mcpServerCredentialOverride: { findUnique: async () => null },
     toolRegistryEntry: {
       findMany: async (): Promise<StubRegistryEntry[]> => existingEntries,
       upsert: async (args: RecordedUpsert) => {
@@ -362,9 +368,9 @@ test('testInstance keeps lifecycleState off "active" when probe fails', async ()
   assert.equal((thrown as McpInstanceError).code, MCP_INSTANCE_ERROR_CODES.PROBE_FAILED)
   assert.match((thrown as McpInstanceError).message, /401 invalid token/)
 
-  // Exactly one update — the failure update. No registry transaction.
+  // Exactly one update — the failure update, after a captured binding.
   assert.equal(updates.length, 1)
-  assert.equal(transactionRan.value, false)
+  assert.equal(transactionRan.value, true)
   const failureUpdate = updates[0]?.data
   assert.equal((failureUpdate as { lifecycleState?: string }).lifecycleState, 'error')
   assert.notEqual((failureUpdate as { lifecycleState?: string }).lifecycleState, 'active')
@@ -404,6 +410,161 @@ test('testInstance transitions to active and projects tools on a successful prob
     (successUpdate as { lastError?: unknown }).lastError,
     null,
   )
+})
+
+test('an OAuth probe cannot activate credentials after its connector endpoint changes', async () => {
+  const credentialRef = 'mcp-secret:callback-token'
+  const instance = { ...baseInstance, scopeType: 'user' as const,
+    scopeId: PROBE_USER_ID, credentialRef }
+  const oldUrl = 'https://93.184.216.34/mcp'
+  let liveTransportConfig: McpInstanceRow['transportConfig'] = {}
+  let projected = false
+  const { factory } = makeFakeManagerFactory({ listTools: () => {
+    liveTransportConfig = { transport: 'http', url: 'https://93.184.216.35/mcp' }
+    return []
+  } })
+  const prisma = {
+    mcpServerInstance: { findFirst: async () => instance, findUnique: async () => instance },
+    mcpCatalogEntry: { findFirst: async () => catalogEntryStub },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({
+      $queryRaw: async () => [{ id: instance.id }],
+      mcpServerInstance: {
+        findFirst: async () => ({ ...instance, transportConfig: liveTransportConfig }),
+        findUnique: async () => ({ ...instance, catalogEntry: catalogEntryStub }),
+      },
+      mcpCatalogEntry: { findFirst: async () => catalogEntryStub },
+      mcpServerCredentialOverride: { findUnique: async () => null },
+      toolRegistryEntry: { findMany: async () => {
+        projected = true
+        return []
+      } },
+    }),
+  } as unknown as PrismaClient
+
+  await assert.rejects(
+    testInstance(prisma, 'org-1', instance.id, {
+      probeUserId: PROBE_USER_ID, managerFactory: factory,
+      expectedCredentialRef: credentialRef, expectedTransportUrl: oldUrl,
+    }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+  )
+  assert.equal(projected, false)
+})
+
+test('a mixed old-instance and new-catalog snapshot never probes with the old OAuth token', async () => {
+  const credentialRef = 'mcp-secret:old-token'
+  const instance = { ...baseInstance, scopeType: 'user' as const,
+    scopeId: PROBE_USER_ID, credentialRef }
+  const newCatalog = { ...catalogEntryStub,
+    defaultTransportConfig: { transport: 'http', url: 'https://93.184.216.35/mcp' } }
+  let resolvedSecret = false
+  let opened = false
+  const { factory } = makeFakeManagerFactory({ open: async () => {
+    opened = true
+    return 'connection-1' as McpConnectionId
+  } })
+  const prisma = {
+    mcpServerInstance: { findFirst: async () => instance, findUnique: async () => instance },
+    mcpCatalogEntry: { findFirst: async () => newCatalog },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({
+      $queryRaw: async () => [{ id: instance.id }],
+      mcpServerInstance: {
+        findFirst: async () => instance,
+        findUnique: async () => ({ ...instance, catalogEntry: newCatalog }),
+      },
+      mcpCatalogEntry: { findFirst: async () => newCatalog },
+      mcpServerCredentialOverride: { findUnique: async () => null },
+    }),
+  } as unknown as PrismaClient
+
+  await assert.rejects(
+    testInstance(prisma, 'org-1', instance.id, {
+      probeUserId: PROBE_USER_ID, managerFactory: factory,
+      secretResolver: { resolve: async () => {
+        resolvedSecret = true
+        return 'old-token'
+      } },
+      expectedCredentialRef: credentialRef,
+      expectedTransportUrl: 'https://93.184.216.34/mcp',
+    }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+  )
+  assert.equal(resolvedSecret, false)
+  assert.equal(opened, false)
+})
+
+test('a failing probe cannot overwrite a connection changed while it was on the network', async () => {
+  let live: McpInstanceRow = { ...baseInstance,
+    scopeType: 'user', scopeId: PROBE_USER_ID,
+    credentialRef: 'mcp-secret:old-token' }
+  const { prisma, updates } = makeStubPrisma(live, catalogEntryStub, {
+    liveInstance: () => live,
+  })
+  const { factory } = makeFakeManagerFactory({ listTools: () => {
+    live = { ...live, credentialRef: 'mcp-secret:new-token',
+      updatedAt: new Date(live.updatedAt.getTime() + 1_000) }
+    throw new Error('old endpoint refused the probe')
+  } })
+
+  await assert.rejects(
+    testInstance(prisma, 'org-1', live.id, {
+      probeUserId: PROBE_USER_ID, managerFactory: factory,
+    }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+  )
+  assert.equal(updates.length, 0)
+})
+
+test('a manual probe captures the new binding instead of combining an old row with a new catalog', async () => {
+  const oldInstance: McpInstanceRow = { ...baseInstance,
+    scopeType: 'user', scopeId: PROBE_USER_ID,
+    credentialRef: 'mcp-secret:old-token' }
+  const newInstance: McpInstanceRow = { ...oldInstance,
+    credentialRef: null, updatedAt: new Date(oldInstance.updatedAt.getTime() + 1_000) }
+  const newCatalog = { ...catalogEntryStub,
+    authMethod: 'oauth2', authConfig: { method: 'oauth2' },
+    defaultTransportConfig: { transport: 'http', url: 'https://93.184.216.35/mcp' } }
+  let resolvedSecret = false
+  let errorWrites = 0
+  const tx = {
+    $queryRaw: async () => [{ id: oldInstance.id }],
+    mcpServerInstance: {
+      findFirst: async () => newInstance,
+      findUnique: async () => ({ ...newInstance, catalogEntry: newCatalog }),
+      update: async () => { errorWrites += 1; return newInstance },
+    },
+    mcpCatalogEntry: { findFirst: async () => newCatalog },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+  }
+  const prisma = {
+    // A read outside the transaction would combine this old credential with
+    // the catalog's new URL. The actual capture must use tx throughout.
+    mcpServerInstance: { findFirst: async () => oldInstance },
+    mcpCatalogEntry: { findFirst: async () => newCatalog },
+    $transaction: async <T>(fn: (db: typeof tx) => Promise<T>) => fn(tx),
+  } as unknown as PrismaClient
+  const { factory } = makeFakeManagerFactory({
+    listTools: () => Promise.reject(new Error('needs new authorization')),
+  })
+
+  await assert.rejects(
+    testInstance(prisma, 'org-1', oldInstance.id, {
+      probeUserId: PROBE_USER_ID, managerFactory: factory,
+      secretResolver: { resolve: async () => {
+        resolvedSecret = true
+        return 'old-token'
+      } },
+    }),
+    (error: unknown) => error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED,
+  )
+  assert.equal(resolvedSecret, false)
+  assert.equal(errorWrites, 1)
 })
 
 // ─── lastError set-on-failure / clear-on-success (task #27) ─────────────────
@@ -458,13 +619,19 @@ test('refreshInstance persists lastError when the probe fails', async () => {
     lastError: '502 Bad Gateway',
   }
   const updates: RecordedUpdate[] = []
-  let findFirstCalls = 0
+  const tx = {
+    $queryRaw: async () => [{ id: baseInstance.id }],
+    mcpServerInstance: {
+      findFirst: async () => baseInstance,
+      findUnique: async () => ({ ...baseInstance, catalogEntry: catalogEntryStub }),
+      update: async (args: RecordedUpdate) => { updates.push(args); return failedRow },
+    },
+    mcpCatalogEntry: { findFirst: async () => catalogEntryStub },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+  }
   const prisma = {
     mcpServerInstance: {
-      findFirst: async () => {
-        findFirstCalls += 1
-        return findFirstCalls === 1 ? baseInstance : failedRow
-      },
+      findFirst: async () => failedRow,
       findUnique: async () => ({ ...baseInstance, catalogEntry: catalogEntryStub }),
       update: async (args: RecordedUpdate): Promise<McpInstanceRow> => {
         updates.push(args)
@@ -477,7 +644,7 @@ test('refreshInstance persists lastError when the probe fails', async () => {
     mcpCatalogEntry: {
       findFirst: async () => catalogEntryStub,
     },
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({}),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx),
   } as unknown as Parameters<typeof refreshInstance>[0]
 
   const { factory } = makeFakeManagerFactory({
@@ -556,24 +723,27 @@ test('refreshInstance re-projects discovered tools on a successful probe', async
 })
 
 test('refreshInstance returns the updated row (lifecycleState=error) on probe failure', async () => {
-  // Use a custom prisma stub so the second findFirst() returns the post-fail
-  // row with `lifecycleState='error'`, simulating what testInstance's failure
-  // update would have produced.
+  // The capture/settlement transactions see the original binding; the
+  // refresh fallback reads the post-failure row.
   const failedRow: McpInstanceRow = {
     ...baseInstance,
     lifecycleState: 'error',
     healthFailureCount: 1,
     healthLastCheckedAt: new Date(),
   }
-  let findFirstCalls = 0
+  const tx = {
+    $queryRaw: async () => [{ id: baseInstance.id }],
+    mcpServerInstance: {
+      findFirst: async () => baseInstance,
+      findUnique: async () => ({ ...baseInstance, catalogEntry: catalogEntryStub }),
+      update: async () => failedRow,
+    },
+    mcpCatalogEntry: { findFirst: async () => catalogEntryStub },
+    mcpServerCredentialOverride: { findUnique: async () => null },
+  }
   const prisma = {
     mcpServerInstance: {
-      findFirst: async () => {
-        findFirstCalls += 1
-        // First call (inside testInstance) sees the original row; second call
-        // (inside refreshInstance's fallback) sees the post-fail row.
-        return findFirstCalls === 1 ? baseInstance : failedRow
-      },
+      findFirst: async () => failedRow,
       findUnique: async () => ({ ...baseInstance, catalogEntry: catalogEntryStub }),
       update: async () => failedRow,
     },
@@ -583,7 +753,7 @@ test('refreshInstance returns the updated row (lifecycleState=error) on probe fa
     mcpCatalogEntry: {
       findFirst: async () => catalogEntryStub,
     },
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({}),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx),
   } as unknown as Parameters<typeof refreshInstance>[0]
 
   const { factory } = makeFakeManagerFactory({
@@ -598,6 +768,10 @@ test('refreshInstance returns the updated row (lifecycleState=error) on probe fa
 test('refreshInstance still surfaces non-probe errors (e.g. NOT_FOUND)', async () => {
   const prisma = {
     mcpServerInstance: { findFirst: async () => null },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
+      $queryRaw: async () => [],
+      mcpServerInstance: { findFirst: async () => null },
+    }),
   } as unknown as Parameters<typeof refreshInstance>[0]
   let thrown: unknown
   try {

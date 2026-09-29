@@ -11,7 +11,7 @@ import { GoogleScopeRequestCard } from '../../src/components/features/channels/G
 import { TodoTemplateEditor } from '../../src/components/features/agents/todos/TodoTemplateEditor'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { TaskChecklistTab } from '../../src/components/features/projects/kanban/TaskChecklistTab'
-import { GoogleWorkspaceConnectDialog } from '../../src/pages/settings/connections/GoogleWorkspaceConnectDialog'
+import { GoogleConnect } from '../../src/components/features/google/GoogleConnect'
 import type { TaskRecord } from '../../src/facades/tasks/hooks'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
@@ -36,6 +36,7 @@ const salesTask = {
 const client = {
   delete: async () => ({ ok: true }),
   get: async (path: string) => {
+    if (path === '/api/comms/providers') return { providers: [{ provider: 'google', available: true }] }
     if (path === '/api/projects') return [{ id: 'project-sales', name: 'Sales' }]
     if (path === '/api/tasks/assignees') return []
     if (path === '/api/agents') return [{ id: 'agent-sales', name: 'Sales assistant', todosEnabled: true }]
@@ -90,7 +91,7 @@ const Fixture = () => <QueryClientProvider client={queryClient}>
   <AuthSessionProvider><ApiClientProvider client={client}><BrowserRouter><main className="min-h-screen bg-[color:var(--main)] p-8 text-[color:var(--tx)]">
     <div className="mx-auto grid max-w-5xl gap-10"><DesignerFixture />
       {view === 'dialog' ? <TaskDialog onClose={() => undefined} open task={salesTask} /> : null}
-      {view === 'calendar' ? <GoogleWorkspaceConnectDialog onClose={() => undefined} open /> : null}
+      {view === 'calendar' ? <GoogleConnect /> : null}
       {view ? null : <><TodoTemplateEditor onCancel={() => undefined} onSave={async () => undefined} saving={false} />
         <section aria-label="Checklist verification"><h2>Checklist</h2><TaskChecklistTab taskId="task-sales" /></section></>}
       <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'meet.create', kind: 'google_scope_request' } }} />

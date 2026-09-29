@@ -1,0 +1,146 @@
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import type { CommsConversationSort } from '@nessie/schemas'
+
+import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
+import { QueryState } from '../../shared/QueryState'
+import {
+  useCommsConversations,
+  useCommsEndpoints,
+  useSyncCommsEndpoint,
+} from '../../../facades/comms/hooks'
+import { useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { useCommsTeams } from '../../../facades/comms/teams'
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { useNow } from '../../../hooks/useNow'
+import {
+  commsInboxCriteria,
+  commsInboxListFilters,
+  readInboxState,
+  readInboxView,
+  type CommsInboxCriterion,
+  type CommsInboxState,
+} from './inbox-criteria'
+import { loadInboxSort, storeInboxSort } from './inbox-sort'
+import { CommsInboxChips } from './CommsInboxChips'
+import { CommsQueueHeader } from './CommsQueueHeader'
+import { CommsQueueRow } from './CommsQueueRow'
+
+/**
+ * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
+ * the URL — view, state, account, team, assignee and search — so a count
+ * anywhere in Clients opens exactly the rows it counted, with every narrowing
+ * on screen; its order is this browser's remembered preference. `resize` is
+ * present when the page measured that a reader fits beside the queue: the
+ * queue is then a drag-resizable column (`inbox-columns.ts`). Without it the
+ * queue takes the whole allocation.
+ */
+export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; selectedId?: string }) => {
+  const { t } = useTranslation('comms')
+  const [params, setParams] = useSearchParams()
+  const queryString = params.toString()
+  const criteria = commsInboxCriteria(queryString)
+  const view = readInboxView(criteria.view)
+  const state = readInboxState(criteria.state)
+  const [sort, setSort] = useState<CommsConversationSort>(loadInboxSort)
+  const filters = useMemo(() => commsInboxListFilters(commsInboxCriteria(queryString), sort), [queryString, sort])
+  const conversations = useCommsConversations(filters)
+  const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
+  const endpoints = useCommsEndpoints()
+  const { teams } = useCommsTeams()
+  const roster = useCommsOverviewTeam(criteria.team ?? '', Boolean(criteria.assignee))
+  const sync = useSyncCommsEndpoint()
+  const now = useNow(60_000)
+  const selectedEndpoint = endpoints.data?.endpoints.find((item) => item.id === criteria.endpoint)
+  const setFilter = (key: CommsInboxCriterion, value: string) => {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous)
+      if (value) next.set(key, value)
+      else next.delete(key)
+      return next
+    }, { replace: true })
+  }
+  const chooseSort = (next: CommsConversationSort) => {
+    storeInboxSort(next)
+    setSort(next)
+  }
+  const chooseState = (next: CommsInboxState) => setFilter('state', next === 'open' ? '' : next)
+  // The screen's one h1: the shared header owns it on a phone — which already
+  // reads "Inbox", so the row names only the view there — and the reader does
+  // once a conversation is open beside the queue.
+  const layout = useNavigationLayout()
+
+  return (
+    <aside
+      className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${resize ? 'shrink-0' : 'w-full'}`}
+      style={resize ? { width: resize.width } : undefined}
+    >
+      <CommsQueueHeader
+        onSearch={(value) => setFilter('search', value)}
+        onSort={chooseSort}
+        onState={chooseState}
+        search={criteria.search ?? ''}
+        sort={sort}
+        state={state}
+        titleTag={layout === 'single' ? null : !selectedId ? 'h1' : 'div'}
+        view={t(`views.${view}`)}
+      />
+      <CommsInboxChips
+        criteria={criteria}
+        onRemove={(criterion) => setFilter(criterion, '')}
+        sources={{
+          endpoints: endpoints.data?.endpoints ?? [],
+          members: roster.data?.members ?? [],
+          teams,
+        }}
+      />
+      {selectedEndpoint?.canSync ? (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[color:var(--sep)] px-3 py-1.5">
+          <span className="min-w-0 truncate text-xs text-[color:var(--tx3)]">{selectedEndpoint.address}</span>
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            disabled={sync.isPending}
+            onClick={() => sync.mutate(selectedEndpoint.id)}
+            type="button"
+          >
+            {sync.isPending ? t('sync.running') : t('sync.action')}
+          </button>
+        </div>
+      ) : null}
+      {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
+      <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
+        <QueryState
+          emptyLabel={t('queue.empty')}
+          errorLabel={t('queue.error')}
+          isEmpty={rows.length === 0}
+          loadingLabel={t('queue.loading')}
+          query={conversations}
+        >
+          {() => <>
+            {rows.map((conversation) => (
+              <CommsQueueRow
+                conversation={conversation}
+                key={conversation.id}
+                now={now}
+                queryString={queryString}
+                selected={selectedId === conversation.id}
+              />
+            ))}
+            {conversations.hasNextPage ? (
+              <button
+                className="admin-button admin-button-secondary admin-button-compact mx-3 my-3"
+                disabled={conversations.isFetchingNextPage}
+                onClick={() => void conversations.fetchNextPage()}
+                type="button"
+              >
+                {conversations.isFetchingNextPage ? t('queue.loading') : t('queue.more')}
+              </button>
+            ) : null}
+          </>}
+        </QueryState>
+      </div>
+      {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
+    </aside>
+  )
+}

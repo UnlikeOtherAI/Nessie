@@ -44,7 +44,7 @@ An agent with no goal should not exist. The system should reject agent creation 
 
 The agent must receive input from its environment:
 - **User messages** — direct text from humans in channels/threads
-- **Channel context** — recent conversation history (last 20 messages loaded per run)
+- **Channel context** — recent conversation history (the newest 20 to 39 messages, a window that advances 20 at a time)
 - **Memory context** — recalled memories injected into the prompt (semantic, procedural, framing)
 - **Tool results** — output from tools executed during the run
 - **System events** — task assignments, approval requests, spawn notifications
@@ -212,7 +212,7 @@ Message arrives
   ├── 5. Maybe spawn child agent
   │     └── If prompt contains "spawn" / "delegate" keywords
   │
-  ├── 6. Load conversation history (last 20 messages in thread)
+  ├── 6. Load conversation history (newest 20 to 39 messages in thread)
   │
   ├── 7. Retrieve memories from vector store
   │     └── Hybrid search scoped to org/project/channel

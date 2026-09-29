@@ -1,8 +1,10 @@
 {
   "tabs": {
     "channels": "Channels",
+    "comms": "Clients",
     "projects": "Projects",
     "knowledge": "Knowledge",
+    "more": "More",
     "admin": "Admin",
     "search": "Search"
   },
@@ -37,7 +39,10 @@
     "createChannel": "Create channel",
     "agent": "Agent",
     "agentDescription": "Design a new agent",
-    "createAgent": "Create agent"
+    "createAgent": "Create agent",
+    "ticket": "Ticket",
+    "ticketDescription": "Add a ticket to a project board",
+    "createTicket": "Create ticket"
   },
   "updates": {
     "title": "Update Nessie?",

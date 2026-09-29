@@ -4,7 +4,7 @@ import test from 'node:test'
 import { loadAgentToolCatalog } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
-import { PEER_PROJECT_TOOL_IDS, resolveProjectDelegatedToolIds } from '../execute/run-setup.js'
+import { PEER_PROJECT_TOOL_IDS, resolveProjectDelegatedToolIds } from '../execute/run-tool-admission.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
   runAgentBindChannelTool,

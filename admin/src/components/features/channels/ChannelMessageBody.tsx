@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isResearchRunRefMessage } from '@nessie/schemas'
+import { isResearchRunRefMessage, readSpecialistTeamRef } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
+import { SpecialistTeamMessage } from './SpecialistTeamMessage'
 import { ChannelMessageActions } from './ChannelMessageActions'
 import { AgentCardMessage } from './AgentCardMessage'
+import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
 import { AgentHandoffDoorway } from './AgentHandoffDoorway'
 import { AllowedByRuleCard } from './AllowedByRuleCard'
 import { AppSetupCard } from './AppSetupCard'
@@ -15,7 +17,7 @@ import { DocumentRefChip } from './DocumentRefChip'
 import { EmailAccountConnectCard } from './EmailAccountConnectCard'
 import { GmailDraftCard } from './GmailDraftCard'
 import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
-import { MailSurfaceDoorwayChip } from './MailSurfaceDoorway'
+import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from './MessageMarkdown'
 import { MessageRefChip } from './MessageRefChip'
@@ -109,6 +111,8 @@ export const ChannelMessageBody = ({
   // A research card's text is its plain-text twin for search and models; the
   // feed renders the card, which reads the run live for this viewer.
   const carriesResearchCard = isResearchRunRefMessage(message.metadata)
+  const specialistTeam = readSpecialistTeamRef(message.metadata)
+  const outcomeJobId = readOutcomeJobId(message.metadata)
   const threadRootMessageId = message.rootMessageId ?? message.id
   const broadcastRootId = getReplyBroadcastRootId(message.metadata)
   const openThread =
@@ -162,7 +166,8 @@ export const ChannelMessageBody = ({
           <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
-          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard || voiceCall ? null : (
+          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard
+            || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <MessageMarkdown renderInlineText={renderContent}>{message.content}</MessageMarkdown>
           )}
           {voiceCall ? (
@@ -215,6 +220,8 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}
       {!isEditingMessage ? <ApprovalGate metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <OutcomeJobMessage metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <SpecialistTeamMessage metadata={message.metadata} /> : null}
       {!isEditingMessage ? <WebSearchResultsCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <TodoProgressCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <DocumentRefChip metadata={message.metadata} /> : null}

@@ -5,6 +5,13 @@ Authoritative standard, moved verbatim out of
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
+Designed specialist jobs and their temporary branches share one root budget,
+durable inference metering and cancellation. Their bounds, automatic return
+and authority follow [specialist teams](specialist-teams.md).
+Utility purpose and completion-review format diagnostics are attached in the
+inference factory before eager usage persistence. The first ledger row is
+immutable under the invocation's idempotency key; terminal writes cannot add
+labels afterward.
 
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables
@@ -60,12 +67,34 @@ summary and points here; **this file is the rule**.
     an owner's own price over the model service's published one;
     `cacheReadPerMillion / inputPerMillion`, clamped to [0,1]), else
     `NESSIE_CACHE_READ_WEIGHT` (0.25).
+  - **A run opens with what the run before it opened with.** `buildModelPrompt`
+    puts the stable anchor first, then the conversation, then everything that
+    is this run's alone — recalled memory, checkpoint notes, the clock, machine
+    reach, the reply plan — then the delivery fact and the request. Nothing
+    that changes per run may sit in front of the conversation: recalled memory
+    did, and no conversation ever matched a provider's prompt cache. The
+    conversation itself is the newest 20 to 39 messages
+    (`conversationWindowSize`, `worker/src/run/execute/conversation-window.ts`):
+    its first message moves 20 at a time, so between moves a run's
+    conversation is the previous run's plus what was said since. What falls
+    out of the window is reached with `message_history` or `history_lookup`,
+    not summarised: a summary is derived text and would have to carry the
+    basis of every message behind it. The Anthropic-style connector marks the
+    end of that conversation as a cache breakpoint, beside the anchor and the
+    final message; prefix-caching providers need nothing. A provider's cache
+    lasts minutes, so this pays in a live conversation and in a run's own
+    calls, never in a once-a-day schedule. Admin › Usage and limits shows the
+    share of input read from the cache.
   - Non-interactive runs (`payload.interactive !== true`) never ask and
     auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed
     small budget capped by `NESSIE_MAX_DELEGATES_PER_RUN` (16) and — like
     compaction — use `NESSIE_UTILITY_MODEL` when it resolves through the run's
-    own org provider.
+    own org provider. A `history_lookup` sub-agent counts against the same
+    allowance and runs on the same model, under its own envelope
+    (`HISTORY_LOOKUP_BUDGET`: 8 iterations, 12 tool calls, 60,000 tokens,
+    120 s), wider than a delegate's because each page it has read rides in
+    its next call.
   - Tool results (builtin, MCP, `delegate`) are truncated **middle-out** at the
     single loop chokepoint (head ~70% / tail ~30%, idempotent). Per-tool caps:
     4,000 chars for `web_search`/`web_fetch`/`document_read`, 12,000 for raw
@@ -84,8 +113,8 @@ summary and points here; **this file is the rule**.
     same fatal `ExecutorUnknownOutcomeError` as an expired TTL — the run is
     requeued and its replay reports an unknown outcome — never a retriable
     "timed out", because the command may still complete on the machine and a
-    retry would repeat its side effect. `executor_mcp_tools` is the one
-    executor tool that is several commands: the agent loop answers it with a
+    retry would repeat its side effect. Local-program inspection through
+    `tool_catalog` can span several commands: the worker answers it with a
     catalog walk of up to
     `EXECUTOR_MCP_CATALOG_MAX_PAGES` (16) `mcp.tools` pages in sequence, each
     its own command on its own TTL and each waiting its own turn in the
@@ -158,10 +187,10 @@ summary and points here; **this file is the rule**.
     once, so one machine's long call cannot delay another machine's command.
   - **Circuit breaker.** Three consecutive failures of one key disable it for
     the run (the counts ride the crash checkpoint). The key is the tool name,
-    except `executor_mcp_call`, which is keyed
-    `executor_mcp_call:<server>:<tool>`, and `executor_mcp_tools`, keyed
-    `executor_mcp_tools:<server>` (`circuitBreakerKey`), so one program's
-    flaky tool never disables the others behind the transport. The breaker and
+    except internal executor transports, which retain their source-specific
+    keys (`circuitBreakerKey`). A selected local-program operation has its
+    own exposed name and key, so one program's flaky tool never disables
+    the others behind the transport. The breaker and
     the loop detector count a call under the offered name, with a provider's
     `default.` / `functions.` prefix dropped (`normalizeToolName`), so a
     prefixed call is keyed and ruled like the bare one. A
@@ -177,7 +206,7 @@ summary and points here; **this file is the rule**.
   - **Loop detection** (`worker/src/run/tool-loop-detection.ts`) is decided
     before dispatch. The third identical name+arguments call anywhere in the
     run is refused and the model told to stop and answer. Observation tools
-    (`OBSERVATION_TOOL_NAMES`: `executor_mcp_tools`, `coding_session_list`,
+    (`OBSERVATION_TOOL_NAMES`: `coding_session_list`,
     `coding_session_review`, `coding_session_wait`) are exempt from
     that rule: only consecutive identical calls count, any other call resets
     the streak, and the fourth in a row is refused with "The result has not
@@ -280,26 +309,16 @@ summary and points here; **this file is the rule**.
     read whole, under 18 KB as the extraction sees it, is judged; a longer
     one, doubt or a failure extracts as before.
 
-  - MCP tool descriptors are name-sorted with exposed names allocated in a
-    fixed order, so the tool array is byte-identical across iterations and the
-    prompt-cache prefix survives. Builtin sets above
-    `NESSIE_BUILTIN_INLINE_TOOL_LIMIT` (default 20) keep a hot set inline and
-    serve the rest through the non-mutating `tool_spec` meta tool
-    ([docs/context-window-optimization-audit.md](../context-window-optimization-audit.md)).
-    The hot set is the fixed list plus what this agent was deliberately given
-    — the project tools the run was lent, then every tool its policy sets
-    `true` — capped at `BUILTIN_PROMOTED_SCHEMA_BUDGET_CHARS` (24,000
-    characters of full descriptors, about 6k tokens) in that priority order;
-    past the cap a grant stays a stub. Promotion never widens authorization:
-    only an allowed tool can be promoted. For the Personal Assistant and the
-    identity-delegated Agent Designer, the
-    apps, email-calendar, agent-mailbox, browser, calls and executors categories
-    remain stubs regardless of grants or the inline threshold. One setup guide
-    is fetched through `tool_spec({ integration })`, then only the needed
-    schemas through `tool_spec({ names })`. PA MCP schemas always use
-    find/load/drop, even for one connector tool; other agents keep the normal
-    inline threshold. Dropping removes active descriptors, while earlier tool
-    results remain subject to ordinary history compaction.
+  - Every run uses an execution-scoped `tool_catalog` snapshot. Bounded
+    capability briefs are always visible; list/open returns paginated guides,
+    and load/release changes which exact schemas are included. The snapshot
+    carries stable operation IDs, a descriptor revision, UTF-8 schema bytes
+    and the token estimate. Context admission and the provider request use
+    that same snapshot at each inference boundary, including after compaction
+    and crash resume. Availability and grants are rechecked on restore;
+    selection never creates authorization. A giant schema returns narrowing
+    choices instead of truncated JSON. Earlier tool results remain subject to
+    ordinary result caps and history compaction.
   - Every run records a wall-clock-only stage breakdown at its terminal state
     (completion **and** failure) as a `run.timing` `TaskEvent` — `{ outcome,
     runId, queueWaitMs, totalMs, inferenceMs, inferenceCount, toolMs,

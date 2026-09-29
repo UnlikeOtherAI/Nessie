@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { isJsonRecord } from '@nessie/runtime'
 import {
   type AgentTriggerType,
   parseChannelId,
@@ -24,6 +25,7 @@ import {
   type RetryContext,
   type TriggerFireSkipRecorder,
 } from './trigger-run.js'
+import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 
 // Workflow-installation triggers fire a WorkflowRun rather than a direct agent
 // run, so they are not part of the per-(agent, thread) run serialization in
@@ -53,6 +55,9 @@ export const queueWorkflowTriggerRun = async (
     }
   },
 ): Promise<void> => {
+  // Delivery retries bypass event dispatch. A workflow installation has no
+  // personal mailbox authority and cannot inherit one from an event payload.
+  if (isJsonRecord(input.payload) && input.payload['eventType'] === EMAIL_RECEIVED_EVENT_TYPE) return
   const installation = input.trigger.workflowInstallation
   // W8: `paused` must actually pause. Only an unambiguous active
   // installation fires — one lifecycle read, shared with the API.

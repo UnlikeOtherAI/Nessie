@@ -9,6 +9,7 @@
     "signIn": "Přihlásit se"
   },
   "navigation": {
+    "comms": "Klienti",
     "channels": "Kanály",
     "projects": "Projekty",
     "knowledge": "Znalosti",
@@ -51,7 +52,10 @@
       "backStatus": "Zpět na stav",
       "backTeams": "Zpět na týmy",
       "backToolRegistry": "Zpět do registru nástrojů",
-      "backYourSettings": "Zpět do nastavení"
+      "backYourSettings": "Zpět do nastavení",
+      "backClients": "Zpět na klienty",
+      "backInbox": "Zpět do doručených",
+      "backContacts": "Zpět na kontakty"
     },
     "projectsRail": "Projekty"
   },
@@ -71,12 +75,17 @@
     "startNewChat": "Zahájit nový chat",
     "directMessages": "Soukromé zprávy",
     "starred": "Označené hvězdičkou",
-    "resize": "Změnit šířku postranního panelu"
+    "resize": "Změnit šířku postranního panelu",
+    "you": "vy",
+    "star": "Přidat {{name}} mezi označené hvězdičkou",
+    "unstar": "Odebrat {{name}} z označených hvězdičkou"
   },
   "create": {
     "title": "Vytvořit",
     "message": "Zpráva",
     "messageDescription": "Zahájit novou soukromou konverzaci",
+    "ticket": "Úkol",
+    "ticketDescription": "Přidat úkol na tabuli projektu",
     "channel": "Kanál",
     "channelDescription": "Zahájit skupinovou konverzaci",
     "project": "Projekt",
@@ -137,7 +146,8 @@
       "groups": {
         "agents": "Agenti",
         "organisation": "Organizace",
-        "advanced": "Pokročilé"
+        "advanced": "Pokročilé",
+        "personal": "Osobní"
       },
       "items": {
         "agents": "Agenti",
@@ -188,7 +198,6 @@
     "expandChannels": "Rozbalit kanály v projektu {{name}}",
     "collapseChannels": "Sbalit kanály v projektu {{name}}",
     "actionsFor": "Akce projektu {{name}}",
-    "addChannelLabel": "Přidat nový kanál do projektu",
     "addChannel": "Přidat kanál do projektu",
     "renameIcon": "Změnit název a ikonu",
     "noChannels": "Zatím tu nejsou žádné kanály.",
@@ -295,6 +304,14 @@
     "description": "Stránka, kterou hledáte, neexistuje nebo byla přesunuta.",
     "backToChannels": "Zpět na kanály"
   },
+  "routeError": {
+    "updatedTitle": "Nessie má novou verzi",
+    "updatingDescription": "Otevírá se nejnovější verze…",
+    "updatedDescription": "Tato obrazovka patří k novější verzi Nessie. Otevřete ji načtením stránky znovu.",
+    "title": "Něco se pokazilo",
+    "description": "Tuto obrazovku se nepodařilo zobrazit. Načtěte stránku znovu a zkuste to ještě jednou.",
+    "reload": "Načíst znovu"
+  },
   "overhaul": {
     "projectSettings": "Nastavení projektu",
     "yourSettings": "Vaše nastavení",
@@ -307,7 +324,11 @@
       "computers": "Vaše počítače",
       "keys": "Uložené klíče",
       "usage": "Využití",
-      "security": "Zabezpečení"
+      "security": "Zabezpečení",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu v nabídce účtu."
   }
 }

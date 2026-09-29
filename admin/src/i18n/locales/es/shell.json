@@ -9,6 +9,7 @@
     "signIn": "Iniciar sesión"
   },
   "navigation": {
+    "comms": "Clientes",
     "channels": "Canales",
     "projects": "Proyectos",
     "knowledge": "Documentación",
@@ -51,7 +52,10 @@
       "backStatus": "Volver al estado",
       "backTeams": "Volver a equipos",
       "backToolRegistry": "Volver al registro de herramientas",
-      "backYourSettings": "Volver a tus ajustes"
+      "backYourSettings": "Volver a tus ajustes",
+      "backClients": "Volver a clientes",
+      "backInbox": "Volver a la bandeja de entrada",
+      "backContacts": "Volver a contactos"
     },
     "projectsRail": "Proy."
   },
@@ -71,12 +75,17 @@
     "startNewChat": "Iniciar un chat nuevo",
     "directMessages": "Mensajes directos",
     "starred": "Destacados",
-    "resize": "Cambiar el tamaño de la barra lateral"
+    "resize": "Cambiar el tamaño de la barra lateral",
+    "you": "tú",
+    "star": "Añadir {{name}} a Destacados",
+    "unstar": "Quitar {{name}} de Destacados"
   },
   "create": {
     "title": "Crear",
     "message": "Mensaje",
     "messageDescription": "Iniciar un nuevo mensaje directo",
+    "ticket": "Ticket",
+    "ticketDescription": "Añadir un ticket al tablero de un proyecto",
     "channel": "Canal",
     "channelDescription": "Iniciar una conversación de grupo",
     "project": "Proyecto",
@@ -137,7 +146,8 @@
       "groups": {
         "agents": "Agentes",
         "organisation": "Organización",
-        "advanced": "Avanzado"
+        "advanced": "Avanzado",
+        "personal": "Personal"
       },
       "items": {
         "agents": "Agentes",
@@ -188,7 +198,6 @@
     "expandChannels": "Expandir los canales de {{name}}",
     "collapseChannels": "Contraer los canales de {{name}}",
     "actionsFor": "Acciones del proyecto {{name}}",
-    "addChannelLabel": "Añadir un canal al proyecto",
     "addChannel": "Añadir canal al proyecto",
     "renameIcon": "Cambiar nombre e icono",
     "noChannels": "Todavía no hay canales.",
@@ -295,6 +304,14 @@
     "description": "La página que buscas no existe o se ha movido.",
     "backToChannels": "Volver a los canales"
   },
+  "routeError": {
+    "updatedTitle": "Nessie se ha actualizado",
+    "updatingDescription": "Abriendo la versión más reciente…",
+    "updatedDescription": "Esta pantalla pertenece a una versión más reciente de Nessie. Recarga para abrirla.",
+    "title": "Algo ha salido mal",
+    "description": "No se pudo mostrar esta pantalla. Recarga para volver a intentarlo.",
+    "reload": "Recargar"
+  },
   "overhaul": {
     "projectSettings": "Ajustes del proyecto",
     "yourSettings": "Tus ajustes",
@@ -307,7 +324,11 @@
       "computers": "Tus equipos",
       "keys": "Claves guardadas",
       "usage": "Uso",
-      "security": "Seguridad"
+      "security": "Seguridad",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} ya no tiene la sesión iniciada en este dispositivo. Vuelve a añadirla desde el menú de cuenta."
   }
 }

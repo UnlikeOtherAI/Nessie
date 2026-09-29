@@ -121,6 +121,7 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
       provider={form.state.provider}
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
+      tiers={form.modelTiers}
     />
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       <FormField

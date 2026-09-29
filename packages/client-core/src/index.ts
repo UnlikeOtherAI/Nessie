@@ -200,6 +200,7 @@ export {
   getAccessTokenExpiresAtMs,
   getAccessTokenRenewalDelayMs,
   type AccessTokenRefreshCoordinator,
+  type AccountSlotChoice,
   type AuthSessionApi,
   type AuthSessionState,
   type BootstrapInput,
@@ -219,3 +220,4 @@ export {
   type TokenStore,
   type TeamSessionSource,
 } from './auth-session.js'
+export { createAgentSpecialistsApi } from './agent-specialists.js'

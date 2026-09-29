@@ -109,6 +109,16 @@ const KEEP_PREVIOUS_EXEMPT = [
   // so it must never paint while the next identity is resolving.
   'src/facades/gmail/hooks.ts',
   'src/facades/mail/hooks.ts',
+  // Comms detail, permissions, assignees and grants are entitled per
+  // conversation or endpoint. CRM records and links are live-provider reads.
+  // Replaying the previous identity could disclose customer content or offer
+  // an action before the destination's own entitlement read has completed.
+  'src/facades/comms/hooks.ts',
+  'src/facades/comms/management.ts',
+  'src/facades/comms-crm/hooks.ts',
+  // Reply spaces are entitlement-scoped to one team. Replaying a prior team's
+  // Knowledge space names after a team switch would disclose private content.
+  'src/facades/comms-saved-replies/hooks.ts',
   // Watchers are recipients of external-board events. Replaying a prior
   // board's recipients while another board is loading would disclose who is
   // notified, so the board boundary intentionally renders empty first.
@@ -141,6 +151,10 @@ const KEEP_PREVIOUS_EXEMPT = [
   // offer that run's actions and artifacts — or its private brief — as this
   // one's, so a card or dialog shows its skeleton until its own run arrives.
   'src/facades/deep-water/hooks.ts',
+  // Specialist graphs and enlistable candidates are viewer-authorized private
+  // projections. A prior root/revision/job must not supply names or edit
+  // controls while the new graph's disclosure and ownership are resolving.
+  'src/facades/specialist-teams/hooks.ts',
 ]
 
 test('every per-id facade query keeps its previous data', () => {

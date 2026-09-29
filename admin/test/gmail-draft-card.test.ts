@@ -4,15 +4,22 @@ import test from 'node:test'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { I18nextProvider } from 'react-i18next'
+import { MemoryRouter } from 'react-router-dom'
 
 import {
   GmailDraftCardView,
   readGmailDraftCard,
 } from '../src/components/features/channels/GmailDraftCard.js'
-import { readGoogleScopeRequest } from '../src/components/features/channels/GoogleScopeRequestCard.js'
+import {
+  GoogleScopeRequestCard,
+  readGoogleScopeRequest,
+} from '../src/components/features/channels/GoogleScopeRequestCard.js'
 import type { GmailDraftView } from '../src/facades/gmail/hooks.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
 
 const draft = (overrides: Partial<GmailDraftView> = {}): GmailDraftView => ({
   connectionId: 'connection-1',
@@ -98,19 +105,66 @@ test('only a well-formed gmail_draft card is rendered', () => {
 })
 
 test('a scope request only renders for a capability in the catalog', () => {
-  assert.equal(
+  // A card written before the remedy existed is a permission request.
+  assert.deepEqual(
     readGoogleScopeRequest({
       card: { kind: 'google_scope_request', capabilityId: 'gmail.compose' },
     }),
-    'gmail.compose',
+    { capabilityId: 'gmail.compose', remedy: 'grant' },
   )
-  // A capability id the client does not know is not rendered as a Grant button
-  // for something unnamed.
+  assert.deepEqual(
+    readGoogleScopeRequest({
+      card: { kind: 'google_scope_request', capabilityId: 'gmail.read', remedy: 'connect' },
+    }),
+    { capabilityId: 'gmail.read', remedy: 'connect' },
+  )
+  assert.deepEqual(
+    readGoogleScopeRequest({
+      card: { kind: 'google_scope_request', capabilityId: 'gmail.read', remedy: 'reinstall' },
+    }),
+    { capabilityId: 'gmail.read', remedy: 'grant' },
+  )
+  // A capability id the client does not know is not rendered as a button for
+  // something unnamed.
   assert.equal(
     readGoogleScopeRequest({
-      card: { kind: 'google_scope_request', capabilityId: 'drive.everything' },
+      card: { kind: 'google_scope_request', capabilityId: 'drive.everything', remedy: 'connect' },
     }),
     null,
   )
   assert.equal(readGoogleScopeRequest({ card: { kind: 'gmail_draft' } }), null)
+})
+
+const renderScopeCard = async (locale: string, card: Record<string, unknown>): Promise<string> => {
+  const localeI18n = i18n.cloneInstance({ lng: locale })
+  await localeI18n.changeLanguage(locale)
+  return renderToStaticMarkup(createElement(
+    MemoryRouter,
+    null,
+    createElement(
+      I18nextProvider,
+      { i18n: localeI18n },
+      createElement(GoogleScopeRequestCard, { metadata: { card } }),
+    ),
+  ))
+}
+
+test('a person with no Google account is asked to connect one, not to grant', async () => {
+  const card = { kind: 'google_scope_request', capabilityId: 'gmail.read', remedy: 'connect' }
+  const html = await renderScopeCard('en-GB', card)
+  assert.match(html, /Google account needed/)
+  assert.match(html, /Read your email/)
+  assert.match(html, /href="\/settings\/google"[^>]*>Connect Google</)
+  assert.doesNotMatch(html, /Permission needed|Manage Google services/)
+
+  const czech = await renderScopeCard('cs', card)
+  assert.match(czech, /Je potřeba účet Google/)
+  assert.match(czech, />Připojit Google</)
+})
+
+test('a missing permission keeps the permission copy', async () => {
+  const html = await renderScopeCard('en-GB', { kind: 'google_scope_request', capabilityId: 'gmail.read' })
+  assert.match(html, /Permission needed/)
+  assert.match(html, /href="\/settings\/google"[^>]*>Manage Google services</)
+  assert.doesNotMatch(html, /Google account needed|Connect Google/)
 })

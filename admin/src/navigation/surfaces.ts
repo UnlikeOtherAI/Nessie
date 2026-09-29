@@ -23,7 +23,7 @@ import type { Surface, SurfaceIntent } from './page-types'
 import { createAdminOrganizationSurfaces } from './admin-organization-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
-import { createSettingsSurfaces } from './settings-surfaces'
+import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
   toChannels,
   toKnowledge,
@@ -42,6 +42,8 @@ export const CHANNELS_ROOT = '/channels'
 const PROJECTS_ROOT = '/projects'
 const KNOWLEDGE_ROOT = '/knowledge-base'
 const ADMIN_ROOT = '/admin'
+const COMMS_ROOT = '/comms'
+const COMMS_INBOX = '/comms/inbox'
 // Your settings keeps the Admin section id but has a root of its own
 // (`settings-surfaces.ts` says why).
 const SETTINGS_ROOT = '/settings'
@@ -99,7 +101,133 @@ export const SURFACES: Surface[] = [
   redirect({ pattern: /^\/$/, root: CHANNELS_ROOT, section: 'channels' }),
 
   // ── Connected mail ───────────────────────────────────────────────────────
-  ...createConnectedMailSurfaces(ADMIN_ROOT),
+  ...createConnectedMailSurfaces(COMMS_ROOT),
+
+  // ── Clients ──────────────────────────────────────────────────────────────
+  {
+    depth: 2,
+    identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
+    intent: { state: ['conversationId'] },
+    keyScope: () => 'comms-customer',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 1,
+    intent: { state: ['conversationId', 'cursor', 'query', 'teamId'] },
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/customers$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/crm-settings$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/saved-replies$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 3,
+    identityOf: (match) => `comms-client:${match[1]}`,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
+    keyScope: () => 'comms-client',
+    parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
+    pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `comms-account:${match[1]}`,
+    keyScope: () => 'comms-account',
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    depth: 1,
+    intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/accounts$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    // The Inbox page draws the open conversation beside its list, so on split
+    // it is the Inbox's own screen; a phone pushes it over the list. It is
+    // opened from the Inbox and from the Dashboard's Inbox card, so Back
+    // returns to whichever did — with that screen's filters, tab and page,
+    // which live in its URL — and to the Inbox on a cold link.
+    depth: 2,
+    identityOf: (match) => `comms-conversation:${match[1]}`,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
+    keyScope: () => 'comms-conversation',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_INBOX }),
+    pattern: /^\/comms\/conversations\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    // The Clients home: queue, team and trend cards over one team selection.
+    depth: 1,
+    intent: {
+      state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage'],
+    },
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/dashboard$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 1,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/inbox$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    // A list root, like Admin: the Clients menu is the page on a phone, and a
+    // wider layout pins it beside the Dashboard the route forwards to.
+
+    contextualList: true,
+    depth: 0,
+    pattern: /^\/comms$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'root',
+  },
 
   // ── Channels ─────────────────────────────────────────────────────────────
   {
@@ -435,6 +563,7 @@ export const SURFACES: Surface[] = [
 
   // ── Your settings ────────────────────────────────────────────────────────
   ...createSettingsSurfaces(SETTINGS_ROOT),
+  ...createAdminPersonalSettingsSurfaces(ADMIN_ROOT),
 
   // ── Search ───────────────────────────────────────────────────────────────
   {

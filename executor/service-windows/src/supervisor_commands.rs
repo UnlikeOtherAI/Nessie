@@ -7,7 +7,11 @@ use std::{
     process::Stdio,
 };
 
+use nessie_windows_common::unpair::{parse_unpair_output, unpair_arguments};
+
 use crate::{
+    lease::unowned_daemon_is_stopping,
+    log::log_line,
     paths::{executor_state_dir, executors_root, has_executor_state, pending_root, PAIRED_BY_FILE},
     protocol::PairCommand,
     supervisor::{parse_fingerprint, wait_bounded, Supervisor, COMMAND_TIMEOUT},
@@ -83,7 +87,7 @@ impl Supervisor {
         }
         self.run_to_completion(
             configure_arguments(&state_dir, operation_keys),
-            "The local executor policy was rejected. No command output was retained.",
+            "The Nessie Executor service refused this change. Check the rules and try again.",
         )?;
         if was_started {
             self.start(executor_id)
@@ -102,7 +106,7 @@ impl Supervisor {
             "This executor's local state could not be read.",
         )?;
         serde_json::from_str(&output)
-            .map_err(|_| "the service answered in a shape this tray does not understand".to_owned())
+            .map_err(|_| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())
     }
 
     /// Applies the full stdin-only policy representation with the same
@@ -124,13 +128,78 @@ impl Supervisor {
         self.run_to_completion_with_input(
             configure_input_arguments(&state_dir),
             input,
-            "The local executor policy was rejected. No command output was retained.",
+            "The Nessie Executor service refused this change. Check the rules and try again.",
         )?;
         if was_started {
             self.start(executor_id)
         } else {
             Ok("stopped".to_owned())
         }
+    }
+
+    /// Removes one service connection from this computer: its daemon is
+    /// stopped the way Stop stops it, then the packaged CLI's `unpair` signs
+    /// off with Nessie (best effort) and deletes the state directory. The
+    /// answer is whether Nessie heard the sign-off. A daemon that is still
+    /// tearing down, or a lease another process holds, refuses the removal
+    /// rather than pulling state out from under live guests. A removal that
+    /// fails leaves the connection stopped rather than restarting what the
+    /// person asked to remove; Start brings it back.
+    ///
+    /// Like Start, Stop and configuration, removal is open to every account
+    /// the control pipe admits; the account that asked is recorded in the log.
+    pub fn remove(&mut self, executor_id: &str, requested_by: Option<&str>) -> Result<bool, String> {
+        let state_dir = self.state_dir(executor_id)?;
+        if !has_executor_state(&state_dir) {
+            return Err("This executor has not been paired on this computer.".to_owned());
+        }
+        self.stop(executor_id)?;
+        if unowned_daemon_is_stopping(&state_dir) {
+            return Err(
+                "This connection is still running elsewhere on this computer. Stop it there first."
+                    .to_owned(),
+            );
+        }
+        let output = self.run_to_completion_with_output(
+            unpair_arguments(&state_dir),
+            "The Nessie Executor service couldn’t remove this team. Try again.",
+        )?;
+        let signed_off = parse_unpair_output(output.as_bytes())?;
+        self.forget(executor_id, &state_dir)?;
+        log_line(
+            &self.root,
+            &format!(
+                "executor {executor_id} removed from this computer by {}; sign-off reached Nessie: {signed_off}",
+                requested_by.unwrap_or("an unidentified account"),
+            ),
+        );
+        Ok(signed_off)
+    }
+
+    /// Drops what the service itself kept beside the CLI's state. The CLI
+    /// deletes its own files; `paired-by.sid` is this service's, so it goes
+    /// here, and the directory with it once nothing else is left.
+    fn forget(&mut self, executor_id: &str, state_dir: &Path) -> Result<(), String> {
+        if has_executor_state(state_dir) {
+            return Err("The executor reported the connection removed but its state is still here.".to_owned());
+        }
+        self.children.remove(executor_id);
+        match fs::remove_file(state_dir.join(PAIRED_BY_FILE)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return Err("Nessie Executor could not forget who paired this connection.".to_owned()),
+        }
+        match fs::remove_dir(state_dir) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            // Not a paired executor any more (no state file), so it is gone from
+            // every list; files nobody named are left for a person to inspect.
+            Err(_) => log_line(
+                &self.root,
+                &format!("executor {executor_id} was removed but its directory still holds other files"),
+            ),
+        }
+        Ok(())
     }
 
     /// Pairs in a staging directory whose name is controlled by the enrollment

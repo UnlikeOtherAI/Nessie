@@ -4,7 +4,9 @@ import {
   OrganizationIdSchema,
   PushSurfaceSchema,
   ProjectIdSchema,
+  UserActiveStatusSchema,
   UserIdSchema,
+  UserRecordSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -12,12 +14,8 @@ import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
 
 // ─── Users ────────────────────────────────────────────────────────────────
 
-export const UserActiveStatusSchema = z.object({
-  id: z.string().uuid(),
-  label: NonEmptyStringSchema,
-  emoji: z.string().nullable(),
-  activeNow: z.boolean(),
-})
+// Shared with the admin's saved sidebar reads (`@nessie/schemas`).
+export { UserActiveStatusSchema, UserRecordSchema }
 export type UserActiveStatus = z.infer<typeof UserActiveStatusSchema>
 
 // ─── Presence ───────────────────────────────────────────────────────────────
@@ -112,6 +110,8 @@ export const UserStatusRecordSchema = z.object({
   emoji: z.string().nullable(),
   isActive: z.boolean(),
   activeNow: z.boolean(),
+  clearAfterMinutes: z.number().int().positive().nullable(),
+  manualExpiresAt: TimestampSchema.nullable(),
   agentEnabled: z.boolean(),
   agentInstructions: z.string().nullable(),
   schedules: UserStatusScheduleRecordSchema.array(),
@@ -126,6 +126,7 @@ export const CreateUserStatusBodySchema = z.object({
   emoji: z.string().max(16).nullable().optional(),
   agentEnabled: z.boolean().optional(),
   agentInstructions: z.string().max(8000).nullable().optional(),
+  clearAfterMinutes: z.number().int().positive().max(10080).nullable().optional(),
 })
 export type CreateUserStatusBody = z.infer<typeof CreateUserStatusBodySchema>
 
@@ -134,6 +135,7 @@ export const UpdateUserStatusBodySchema = z.object({
   emoji: z.string().max(16).nullable().optional(),
   agentEnabled: z.boolean().optional(),
   agentInstructions: z.string().max(8000).nullable().optional(),
+  clearAfterMinutes: z.number().int().positive().max(10080).nullable().optional(),
 })
 export type UpdateUserStatusBody = z.infer<typeof UpdateUserStatusBodySchema>
 
@@ -226,24 +228,6 @@ export const UpdateUserStatusRuleBodySchema = z.object({
 })
 export type UpdateUserStatusRuleBody = z.infer<typeof UpdateUserStatusRuleBodySchema>
 
-export const UserRecordSchema = z.object({
-  id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
-  role: NonEmptyStringSchema,
-  // ISO timestamp when this org membership was deactivated, or null/absent when
-  // active. Deactivated members keep their row + history but lose access.
-  deactivatedAt: TimestampSchema.nullable().optional(),
-  channelIds: z.array(ChannelIdSchema),
-  activeStatus: UserActiveStatusSchema.nullable().optional(),
-  // Avatar sources so member/people lists can render real profile pictures
-  // (same precedence as MessageAuthor: UnlikeOtherAI > custom attachment >
-  // provider picture > initials).
-  avatarUrl: z.string().nullish(),
-  avatarAttachmentId: z.string().uuid().nullish(),
-  createdAt: TimestampSchema,
-  updatedAt: TimestampSchema,
-})
 export type UserRecord = z.infer<typeof UserRecordSchema>
 
 export const CreateUserBodySchema = z.object({

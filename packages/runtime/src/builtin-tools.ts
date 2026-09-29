@@ -1,4 +1,8 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
+import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
+import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
+import { OUTCOME_JOB_TOOL_DEFINITIONS } from './builtin-outcome-job-tools.js'
+import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   NESSIE_LINK_TOOL_DEFINITION,
@@ -75,6 +79,7 @@ export {
 } from './builtin-tools-sandboxed.js'
 
 export { CONVERSATION_REFERENCE_TOOL_ID } from './builtin-navigation-tools.js'
+export { HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID } from './builtin-history-tools.js'
 
 // Fan-out to a sub-agent. Advertised to ordinary agent runs so the model can
 // push discovery legwork out of its own context; the worker dispatches it
@@ -383,6 +388,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: true,
   },
+  ...HISTORY_TOOL_DEFINITIONS,
   {
     id: 'message_edit',
     category: 'conversation',
@@ -471,6 +477,9 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   TICKET_BOARD_CREATE_TOOL_DEFINITION,
   ...PROJECT_OPERATOR_TOOL_DEFINITIONS,
   ...AGENT_ADMIN_TOOL_DEFINITIONS,
+  ...AGENT_DESIGN_TOOL_DEFINITIONS,
+  ...SPECIALIST_TOOL_DEFINITIONS,
+  ...OUTCOME_JOB_TOOL_DEFINITIONS,
   ...DASHBOARD_TOOL_DEFINITIONS,
   ...DASHBOARD_EMBED_TOOL_DEFINITIONS,
   ...KB_COMMENT_TOOL_DEFINITIONS,

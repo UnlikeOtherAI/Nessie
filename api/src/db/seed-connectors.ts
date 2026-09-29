@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
 
 /**
  * Seed the public App Store with real, reachable MCP connectors so the
@@ -14,18 +15,20 @@ import type { PrismaClient } from '@prisma/client'
  */
 
 const NIL_UUID = '00000000-0000-0000-0000-000000000000'
+export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
 
 type SeedConnector = {
   id: string
   name: string
   label: string
   description: string
-  authMethod?: 'bearer' | 'none'
+  authMethod?: 'bearer' | 'none' | 'oauth2'
   vendor: string
   sourceUrl?: string | null
   /** MCP endpoint, stored as the catalog default transport when known. */
   url?: string
   protocol: 'http' | 'sse'
+  locked?: boolean
 }
 
 /**
@@ -59,6 +62,19 @@ const SEED_CONNECTORS: SeedConnector[] = [
     sourceUrl: 'https://deep.agent',
     protocol: 'sse',
   },
+  {
+    id: DEEPCRM_CATALOG_ID,
+    name: 'deep-crm',
+    label: 'DeepCRM',
+    description:
+      'Customer records in the selected UOA team, accessed with your own '
+      + 'direct UOA sign-in. DeepCRM applies current record visibility.',
+    authMethod: 'oauth2',
+    vendor: 'UnlikeOtherAI',
+    sourceUrl: 'https://deepcrm.live',
+    protocol: 'http',
+    url: DEFAULT_DEEPCRM_MCP_URL,
+  },
 ]
 
 const resolveSeedAuthor = async (prisma: PrismaClient): Promise<string> => {
@@ -72,17 +88,25 @@ const resolveSeedAuthor = async (prisma: PrismaClient): Promise<string> => {
 
 export const seedPublicConnectors = async (
   prisma: PrismaClient,
+  deepCrmMcpUrl = DEFAULT_DEEPCRM_MCP_URL,
 ): Promise<{ seeded: number }> => {
+  DeepCrmMcpUrlSchema.parse(deepCrmMcpUrl)
   const createdBy = await resolveSeedAuthor(prisma)
   let seeded = 0
 
+  const previousDeepCrm = await prisma.mcpCatalogEntry.findUnique({
+    where: { id: DEEPCRM_CATALOG_ID }, select: { defaultTransportConfig: true },
+  })
+  const previousUrl = (previousDeepCrm?.defaultTransportConfig as { url?: string } | null)?.url
+
   for (const connector of SEED_CONNECTORS) {
-    const transportConfig = connector.url
-      ? { transport: connector.protocol, url: connector.url }
+    const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
+    const transportConfig = url
+      ? { transport: connector.protocol, url }
       : {}
     const authMethod = connector.authMethod ?? 'none'
     const authConfig = { method: authMethod }
-    await prisma.mcpCatalogEntry.upsert({
+    const upsertEntry = (db: Prisma.TransactionClient) => db.mcpCatalogEntry.upsert({
       where: { id: connector.id },
       update: {
         name: connector.name,
@@ -96,6 +120,7 @@ export const seedPublicConnectors = async (
         defaultTransportConfig: transportConfig,
         visibility: 'public',
         status: 'published',
+        locked: connector.locked ?? false,
       },
       create: {
         id: connector.id,
@@ -111,10 +136,36 @@ export const seedPublicConnectors = async (
         sourceUrl: connector.sourceUrl ?? null,
         status: 'published',
         visibility: 'public',
+        locked: connector.locked ?? false,
         ownerUserId: null,
         createdBy,
       },
     })
+    if (connector.id === DEEPCRM_CATALOG_ID && previousUrl && previousUrl !== deepCrmMcpUrl) {
+      // The instance row update serializes with OAuth credential promotion.
+      // Keep the invalidation and new catalog URL in one transaction so no
+      // callback can observe an old URL after its credential was cleared.
+      await prisma.$transaction(async (tx) => {
+        const instances = await tx.mcpServerInstance.findMany({
+          where: { catalogEntryId: DEEPCRM_CATALOG_ID }, select: { id: true },
+        })
+        await tx.mcpServerInstance.updateMany({
+          where: { catalogEntryId: DEEPCRM_CATALOG_ID },
+          data: { lifecycleState: 'pending_setup', credentialRef: null },
+        })
+        await tx.mcpServerCredentialOverride.deleteMany({
+          where: { instance: { catalogEntryId: DEEPCRM_CATALOG_ID } },
+        })
+        if (instances.length) {
+          await tx.mcpOAuthState.deleteMany({
+            where: { OR: instances.map(({ id }) => ({ payload: { path: ['instanceId'], equals: id } })) },
+          })
+        }
+        await upsertEntry(tx)
+      })
+    } else {
+      await upsertEntry(prisma)
+    }
     seeded += 1
   }
 

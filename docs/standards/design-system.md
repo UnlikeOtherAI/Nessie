@@ -8,6 +8,11 @@ summary and points here; **this file is the rule**.
 Account-menu language selection and feature-owned translation catalogs follow
 the [localization standard](localization.md).
 
+Specialist-team diagrams share `TeamDiagram` across Mermaid proposals, saved
+chat references and Agent → Sub-agents. Authorized graph data owns identities
+and navigation; diagrams never store configuration. Rendering, accessibility
+and browser verification follow [specialist team diagrams](../testing/specialist-team-diagrams.md).
+
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
   `admin/src/styles.css`** — the base `:root` is the default "nebula" theme, and
@@ -35,6 +40,8 @@ the [localization standard](localization.md).
   `blckwhte` is the paper-white, near-black and grey built-in palette.
   Its selected Knowledge tree row uses a stronger grey fill so it remains
   visible against the white sidebar without an outline.
+  The Agent Designer's black user-message bubble uses `--on-accent` for its
+  foreground so the message remains legible.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
@@ -90,6 +97,45 @@ the [localization standard](localization.md).
   exception: project pictures, people, agents and user-chosen emoji keep their
   own imagery because they identify an object rather than an action. Menu
   groups keep their headings and `--sep` dividers when their icons change.
+- **One sidebar menu.** A menu in the navy column — a section's list of rows,
+  with or without headers and nesting — is
+  `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
+  model of what its menu holds and a controller that says what is open, and
+  the component alone decides how a row is drawn. A surface writes no sidebar
+  class name and the component has no words of its own. The lengths a row is
+  laid out with are custom properties on `.sidebar-menu`; the native shell
+  changes those and not the rules. Every such menu is drawn by it: Channels,
+  Projects, Admin, Your settings and Clients from
+  `layouts/admin-shell/channels-menu`, `projects-menu`, `admin-menu` and
+  `clients-menu`, and the Documents tree from
+  `components/features/knowledge/finder/buildDocumentsTreeModel.tsx`. Each
+  builds its model from what its section knows and answers what is open from
+  where each thing was already remembered. Rows that load when their parent
+  is opened reach the menu through an adapter — an agent's conversations
+  from the conversations' own folder, a project's sections and boards from
+  `projects-menu`. The Admin and Your settings tables (`admin-nav-items.tsx`,
+  `settings-nav-items.tsx`) name each page's mark in the icon library. The
+  measurements and the model are in
+  [the plan](../plans/2026-09-28-sidebar-menu-component.md).
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
+  the component promises, and `test:e2e:sidebar-menus` sets a menu beside
+  what it was.
+- **One icon library.** Those marks come from
+  `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
+  registry of names (`registry.ts`), drawn from lucide. A caller names the
+  mark and one of four sizes (10, 14, 16 or 20px), never a drawing, a pixel
+  size or a stroke; the library draws every mark with a 1.2px line on screen,
+  which is the 1.8 stroke above at 16px. A mark shared by many places keeps
+  the plain word for what it shows; one that belongs to a destination is
+  named for it. A mark lucide lacks is drawn on the same grid with
+  `createLucideIcon` and registered like any other. Brand and provider marks
+  are identity and stay outside. The library is enforced by directory —
+  `components/primitives` and `layouts/admin-shell` so far — by
+  `admin/test/icon-library.test.ts`, whose list of files still drawing their
+  own marks only shrinks; the rest of the admin still imports lucide and
+  FontAwesome directly and moves over area by area.
+  `pnpm --filter @nessie/admin test:e2e:icon-library` draws each mark the
+  menus name, beside what it is used for.
 - **Content system (proposal, 2026-09-01).** Tables, lists, pagination, forms,
   validation, feedback, loading/empty/error states, chips, key-value views and
   confirm flows were audited across every content page; the primitives mostly
@@ -179,8 +225,8 @@ the [localization standard](localization.md).
   `underline`, `hover:underline`, `text-[color:var(--lnk)]` — apply. Until
   2026-09-26 it was unlayered and beat every one of them, so 57 text links
   rendered as plain text. Navigation rows take their colour from their own
-  classes (`.admin-sb-item`, `.admin-rail-btn`, `.sidebar-project-link`),
-  which the reset never decided. The `button, input, select, textarea
+  classes (`.sidebar-menu-row`, `.admin-rail-btn`), which the reset never
+  decided. The `button, input, select, textarea
   { font: inherit }` reset is still unlayered, so a `text-*` size on a control
   stays inert, as the page-header rule above says.
 - **One segmented strip, everywhere.** Every compact single-select strip in
@@ -270,7 +316,13 @@ the [localization standard](localization.md).
   Send and the microphone sit over the right end of that bottom line, so
   `--compose-send-clearance` is the one width both the collapsed editor and the
   toolbar keep clear of them; nothing in the toolbar may run under Send. The
-  toolbar is a size container (`compose-bar`), so anything that is more than a
+  Clients reply and internal-note composer reuses `ComposerShell` and these
+  expansion rules; its mode tabs and sender line are the frame's first row,
+  the frame takes the `note` tone while it writes an internal note, and its
+  text-labelled Send button retains its full width on coarse-pointer tablets
+  while icon-only send controls keep the 34px frame.
+  The opened editor must sit above Send before a draft screenshot is accepted.
+  The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the
   window: the holder's executor lease chip ("Minis · local apps · until 21:40 ·
   End", beside Run on executor) shows where it fits and folds into a dot on Run

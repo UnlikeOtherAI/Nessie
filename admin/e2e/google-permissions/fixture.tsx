@@ -1,0 +1,110 @@
+import { GOOGLE_CAPABILITIES, type AccountRecord } from '@nessie/schemas'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { GoogleScopeRequestCard } from '../../src/components/features/channels/GoogleScopeRequestCard'
+import { GooglePage } from '../../src/pages/settings/GooglePage'
+import { GoogleAccountPage, PersonalAccountPage } from '../../src/pages/settings/AccountPage'
+import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
+import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
+import { SettingsSidebarNav } from '../../src/layouts/admin-shell/SettingsSidebarNav'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import { useTrackLocationKey } from '../../src/navigation/redirect'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import '../../src/styles.css'
+
+const account: AccountRecord = {
+  actions: [], agents: { canManage: false, count: null, rule: 'requester' }, capabilities: [],
+  connectedAt: '2026-09-28T09:00:00.000Z', detail: null, id: 'comms:google-fixture', integration: 'google-workspace',
+  kind: 'comms', label: 'alex@example.com', lastActiveAt: null,
+  owner: { displayName: 'Alex', isViewer: true, kind: 'person', userId: 'alex' },
+  purpose: 'mail', scope: 'person', service: 'google', serviceName: 'Google',
+  status: { remedy: 'none', sentence: 'Connected.', word: 'connected' },
+}
+const connection = {
+  id: 'google-fixture', provider: 'google', status: 'active', externalUserId: 'alex@example.com',
+  grantedScopes: [], initialSyncCompletedAt: null, lastSuccessfulSyncAt: null,
+  resourceCount: 0, syncedResourceCount: 0, resources: [],
+  capabilities: GOOGLE_CAPABILITIES.map((capability) => ({
+    ...capability, granted: capability.id === 'gmail.read', blocked: capability.id === 'gmail.read',
+    declined: capability.id === 'calendar.write',
+  })),
+}
+const client = {
+  get: async (path: string) => {
+    if (path === '/api/accounts?scope=me') return {
+      accounts: sessionStorage.getItem('google-fixture-connected') ? [account] : [],
+    }
+    if (path === '/api/comms/providers') {
+      if (sessionStorage.getItem('google-fixture-provider-error')) throw Error('Provider read failed')
+      return { providers: [{ provider: 'google', available: !sessionStorage.getItem('google-fixture-unavailable') }] }
+    }
+    if (path === '/api/comms/connections') return { connections: [connection] }
+    if (path === '/api/comms/connections/google-fixture') return connection
+    if (path === '/api/accounts/comms%3Agoogle-fixture') return {
+      account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 },
+    }
+    if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
+      ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
+    if (path === '/api/workflow-runs?status=failed') return []
+    if (path === '/api/gmail/send-grants') return { grants: [] }
+    if (path === '/api/personal-assistant') return { agent: null }
+    if (path.includes('billing')) throw Error('Billing unavailable in fixture')
+    throw Error(`Unexpected GET ${path}`)
+  },
+  post: async (path: string, body: unknown) => {
+    if (path.endsWith('/google/start')) {
+      if (sessionStorage.getItem('google-fixture-start-error')) throw Error('Consent unavailable')
+      sessionStorage.setItem('google-fixture-request', JSON.stringify(body))
+      return { authorizeUrl: '/google-consent-fixture' }
+    }
+    throw Error(`Unexpected POST ${path}`)
+  },
+  patch: async (_path: string, body: { disabledCapabilities: string[] }) => {
+    connection.capabilities = connection.capabilities.map((capability) => ({
+      ...capability, blocked: body.disabledCapabilities.includes(capability.id),
+    }))
+    return connection
+  },
+} as unknown as ApiClient
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// The in-chat cards a Google tool posts: no Google account yet, then an
+// account without the permission.
+const ChatCards = () => <div className="grid max-w-2xl gap-4 p-6">
+  <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'gmail.read', kind: 'google_scope_request', remedy: 'connect' } }} />
+  <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'calendar.read', kind: 'google_scope_request', remedy: 'grant' } }} />
+</div>
+const Fixture = () => {
+  useTrackLocationKey()
+  const location = useLocation()
+  return <div className="flex h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
+    <div className={location.pathname === '/admin' ? 'w-full' : 'hidden w-60 shrink-0 md:block'}>
+      {location.pathname.startsWith('/admin') ? <AdminSidebarNav
+        canManageOrganization isAdmin isOwner isSuperAdmin={false} isUoaSession={false}
+        pathname={location.pathname}
+      /> : <SettingsSidebarNav pathname={location.pathname} />}
+    </div>
+    <main className="min-w-0 flex-1"><Routes>
+      <Route path="/chat/google-cards" element={<ChatCards />} />
+      <Route path="/admin" element={null} />
+      <Route path="/admin/agents" element={null} />
+      <Route path="/admin/personal/google" element={<GooglePage />} />
+      <Route path="/admin/personal/google/:accountId" element={<GoogleAccountPage />} />
+      <Route path="/admin/personal/accounts/:accountId" element={<PersonalAccountPage />} />
+      <Route path="/admin/personal/accounts" element={<ConnectionsPage />} />
+      <Route path="/settings/google" element={<GooglePage />} />
+      <Route path="/settings/google/:accountId" element={<GoogleAccountPage />} />
+      <Route path="/settings/accounts/:accountId" element={<PersonalAccountPage />} />
+      <Route path="/settings/accounts" element={<ConnectionsPage />} />
+    </Routes></main>
+  </div>
+}
+await initializeLocalization()
+const root = document.getElementById('root')
+if (!root) throw Error('Missing fixture root')
+createRoot(root).render(<QueryClientProvider client={queryClient}>
+  <AuthSessionProvider><ApiClientProvider client={client}>
+    <BrowserRouter><Fixture /></BrowserRouter>
+  </ApiClientProvider></AuthSessionProvider>
+</QueryClientProvider>)

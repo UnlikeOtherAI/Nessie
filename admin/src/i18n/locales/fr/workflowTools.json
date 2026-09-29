@@ -67,6 +67,7 @@
     "revokeError": "Impossible de retirer l’autorisation",
     "createError": "Impossible d’accorder l’autorisation",
     "managedTitle": "Géré par une autorisation Deep Water active. Retirez d’abord les outils de recherche dépendants.",
+    "personalAssistantAlwaysHeld": "L’assistant personnel dispose toujours de tous les outils intégrés.",
     "noEditableAgents": "Aucun agent modifiable pour le moment.",
     "noAgents": "Aucun agent pour le moment — créez-en un pour lui accorder cet outil.",
     "explicitCount": "Autorisé explicitement pour {{granted}} agents sur {{total}}",

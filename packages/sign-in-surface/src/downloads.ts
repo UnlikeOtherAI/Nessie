@@ -18,7 +18,6 @@ export type AppDownload = {
   asset: string
   detail: string
   label: string
-  releaseTag?: string
 }
 
 export const APP_DOWNLOADS = {
@@ -26,7 +25,6 @@ export const APP_DOWNLOADS = {
     asset: 'Nessie-Android.apk',
     detail: 'GitHub APK',
     label: 'Android',
-    releaseTag: 'android-v0.1.2-4',
   },
   linux: { asset: 'Nessie-Linux.AppImage', detail: 'AppImage', label: 'Linux' },
   macAppleSilicon: { asset: 'Nessie-macOS-Apple-Silicon.dmg', detail: 'Apple silicon', label: 'Mac' },
@@ -53,6 +51,4 @@ export const EXECUTOR_DOWNLOADS = {
 } as const satisfies Record<string, AppDownload>
 
 export const downloadUrl = (download: AppDownload): string =>
-  download.releaseTag
-    ? `${RELEASES_PAGE}/download/${download.releaseTag}/${download.asset}`
-    : `${LATEST_RELEASE_DOWNLOAD_BASE}/${download.asset}`
+  `${LATEST_RELEASE_DOWNLOAD_BASE}/${download.asset}`

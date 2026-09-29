@@ -57,6 +57,9 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/task-sets/TaskSetItemEditor.tsx':
     'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
+  'components/features/comms/CommsQueue.tsx':
+    'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
+    + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
   'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
   'components/features/channels/AppSetupCard.tsx': REASON,
@@ -76,6 +79,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'facades/channels/dm-navigation.ts': REASON,
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
+  'pages/ChannelsPage.tsx':
+    'The Join press predates the app-wide MutationCache.onError default and still relies on it: a refused '
+    + 'join toasts. The file passed only while the start handler of the agent home, now useAgentSessionHome, lived here.',
   'pages/WorkflowsPage.tsx': REASON,
   'pages/channels/ThreadInboxCard.tsx': REASON,
   'pages/channels/ChannelConversationSurface.tsx':
