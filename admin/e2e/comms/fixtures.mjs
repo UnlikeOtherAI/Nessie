@@ -15,6 +15,8 @@ const ids = {
   space: '99999999-9999-4999-8999-999999999999',
   reply: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   colleague: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  contact: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+  identity: 'ffffffff-ffff-4fff-8fff-fffffffffff1',
 }
 
 // A conversation's history across three days: a grouped customer run with a
@@ -76,7 +78,7 @@ export const createCommsFixtures = () => {
   let grants = [{ userId: ids.user, displayName: 'Alex Example', role: 'manager' }]
   let conversation = {
     id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
-    customerLabel: 'Casey Morgan', contactId: null, customerSeed: 'casey@acme.example',
+    customerLabel: 'Casey Morgan', contactId: ids.contact, customerSeed: ids.contact,
     state: 'needs_reply', assignedUserId: null,
     latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
@@ -88,8 +90,15 @@ export const createCommsFixtures = () => {
     occurredAt: now, authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null,
     replyDisposition: 'needs_reply',
   }]
-  let customerLinks = []
   let crmSaveRefusal = null
+  // The conversation's contact: one email identity, no CRM record yet.
+  const contact = {
+    id: ids.contact, teamId: ids.team, label: 'Casey Morgan', seed: ids.contact, providers: ['email'],
+    channels: [{ provider: 'email', senderKey: 'casey@acme.example', handle: null,
+      endpoints: [{ id: ids.endpoint, label: 'Support' }] }],
+    identityCount: 1, recordLink: null, lifecycle: null, email: 'casey@acme.example', phone: null,
+    openConversations: 1, hasOpenSuggestion: false, lastSeenAt: now,
+  }
   const customer = {
     key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'contact-12' },
     displayName: 'Casey Morgan', companyLabel: 'Acme', lifecycle: 'Customer',
@@ -235,8 +244,8 @@ export const createCommsFixtures = () => {
           canUpdateState: true, canReply: true,
         },
         streams: [{ id: ids.stream, endpointId: ids.endpoint,
-          subject: 'Launch checklist', customerAddress: 'casey@acme.example', identityId: null }],
-        contact: null,
+          subject: 'Launch checklist', customerAddress: 'casey@acme.example', identityId: ids.identity }],
+        contact,
       },
       messages,
       nextMessagesCursor: 'older-page',
@@ -294,7 +303,7 @@ export const createCommsFixtures = () => {
       return json(route, { revision: conversation.revision })
     }
     if (pathname === '/api/comms/crm-authorities') return json(route, {
-      catalogEntryId: ids.endpoint, deepCrmAvailable: true, canLink: true,
+      catalogEntryId: ids.endpoint, deepCrmAvailable: true,
       teams: [{ id: ids.team, name: 'Support', externalOrgId: 'portal-123',
         externalTeamId: 'portal-123', canConfigure: true }],
       authorities: [{ teamId: ids.team, externalOrgId: 'portal-123',
@@ -315,12 +324,22 @@ export const createCommsFixtures = () => {
       nextCursor: null,
     })
     if (pathname.startsWith('/api/comms/customers/hubspot/')) return json(route, customer)
-    if (pathname === `/api/comms/conversations/${ids.conversation}/customer-links` && method === 'GET') {
-      return json(route, { links: customerLinks })
+    // Contacts: the list, its counts, the contact and its (empty) suggestions.
+    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 1, suggestions: 0 })
+    if (pathname === '/api/comms/contacts' && method === 'GET') {
+      return json(route, { rows: [{ ...contact, kind: 'contact' }],
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } })
     }
-    if (pathname.endsWith('/customer-links') && method === 'POST') {
-      customerLinks = [{ id: ids.user, status: 'ready', customer, verification: 'linked' }]
-      return json(route, { id: ids.user })
+    if (pathname === `/api/comms/contacts/${ids.contact}` && method === 'GET') {
+      return json(route, { status: 'ready', contact: {
+        ...contact, revision: 1, canAct: true, suggestions: [], merges: [],
+        identities: [{ id: ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
+          senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: ids.endpoint, label: 'Support' }],
+          firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
+      } })
+    }
+    if (pathname === '/api/comms/contact-suggestions') {
+      return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
     }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }

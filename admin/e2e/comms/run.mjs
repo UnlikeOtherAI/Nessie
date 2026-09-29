@@ -127,7 +127,7 @@ const run = async () => {
     await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
-    await page.getByText('No customer linked').first().waitFor()
+    await page.getByText('Not linked to a CRM record').first().waitFor()
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
@@ -306,17 +306,18 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.getByRole('link', { name: 'Contacts' }).waitFor()
+    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.getByRole('link', { name: 'Contacts' }).click()
+    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).click()
     await phone.page.waitForURL('**/comms/customers')
     await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
-    await clientsMenu.getByRole('link', { name: /^All\b/ }).click()
+    // Inbox and Contacts each have an All row; this is the Inbox's.
+    await clientsMenu.locator('a.sidebar-child[href="/comms/inbox?view=all"]').click()
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
@@ -394,7 +395,7 @@ const run = async () => {
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
       await tablet.page.getByRole('button', { name: 'Customer details' }).click()
-      await tablet.page.getByText('No customer linked').first().waitFor()
+      await tablet.page.getByText('Not linked to a CRM record').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
         // A direct nested route starts with no prior measurement. Widening while
