@@ -8,7 +8,7 @@ import {
 } from '@nessie/model-subscriptions'
 import {
   isModelPairSelectableAtScope,
-  loadScopeModelPairDecisions,
+  loadScopeDisabledModelPairs,
 } from './inference-model-availability.js'
 import { listLedgerAgentModels } from './ledger-agent-model-catalog.js'
 
@@ -84,11 +84,10 @@ export const listAgentModelOptionsForUser = async (
     userId: string | null | undefined
   },
 ): Promise<AgentModelOptionsResult> => {
-  // The availability decisions are awaited alongside the two catalogues but
-  // are NOT one of the independent arms: a read that failed would have to fall
-  // open, and falling open here means offering a pair the owner switched off,
-  // or one no wire shape has been chosen for.
-  const [[ledger, subscriptions], decisions] = await Promise.all([
+  // The availability set is awaited alongside the two catalogues but is NOT
+  // one of the independent arms: a read that failed would have to fall open,
+  // and falling open here means offering a pair the owner switched off.
+  const [[ledger, subscriptions], disabled] = await Promise.all([
     Promise.allSettled([
       listLedgerAgentModels({
         config: input.config,
@@ -100,13 +99,13 @@ export const listAgentModelOptionsForUser = async (
         userId: input.userId,
       }),
     ]),
-    loadScopeModelPairDecisions(prisma, input.organizationId, input.teamId),
+    loadScopeDisabledModelPairs(prisma, input.organizationId, input.teamId),
   ])
 
   const ledgerOptions: AgentModelOption[] =
     ledger.status === 'fulfilled'
       ? ledger.value
-        .filter((option) => isModelPairSelectableAtScope(decisions, option))
+        .filter((option) => isModelPairSelectableAtScope(disabled, option.provider, option.model))
         .map((option) => ({ ...option, source: 'ledger' as const }))
       : []
   const ledgerError =

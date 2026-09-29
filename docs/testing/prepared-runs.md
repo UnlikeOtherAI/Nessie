@@ -35,10 +35,10 @@ earlier rows: the gain is the difference.
   lane; the run's error names the model and the missing field. Set it on the
   Ledger model rows (Claude Sonnet and Haiku 4.5: 64,000; Opus: 32,000 as
   Anthropic documents them).
-- **The request shape chosen on Admin › AI models.** Ledger lists Claude as
-  Messages only, so each Claude pair the baseline uses must be set to
-  "Anthropic Messages" on the organisation's catalogue before an agent can be
-  pinned to it ([the standard](../standards/inference-model-availability.md#request-shape--how-runs-reach-a-pair)).
+- **Nothing to choose for Claude.** Ledger lists Claude as Messages only, so
+  the pair takes the Anthropic Messages lane by itself; saving the baseline
+  agent with it records that on the pair's row
+  ([the standard](../standards/inference-model-availability.md#request-shape--how-runs-reach-a-pair)).
 - **Scripted conversations that cross the window.** One agent per lane, one
   thread each, at least forty person turns so the stepped window advances
   twice, with a tool-using turn every few messages and a question about a fact

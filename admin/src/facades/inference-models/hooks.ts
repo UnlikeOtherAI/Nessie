@@ -35,11 +35,10 @@ export type DeploymentModelRecord = {
   provider: string
   providerDisplayName: string
   /**
-   * The shape runs take, or null when Ledger serves the pair only as
-   * Anthropic Messages and nobody has chosen it yet — such a pair is offered
-   * to no agent until the choice is made.
+   * The shape runs take: the owner's choice on a pair served both ways (Chat
+   * Completions until they choose), else the one shape Ledger serves it on.
    */
-  requestShape: ModelRequestShape | null
+  requestShape: ModelRequestShape
   /** The shapes Ledger serves this pair on, Chat Completions first. */
   requestShapes: ModelRequestShape[]
 }

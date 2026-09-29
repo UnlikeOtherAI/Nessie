@@ -457,8 +457,6 @@
       "chatCompletions": "Chat Completions",
       "anthropicMessages": "Anthropic Messages (cache de prompt)"
     },
-    "requestShapeChoose": "Choisir le mode d’appel…",
-    "requestShapeUnset": "Proposé aux agents seulement une fois le format de requête choisi.",
     "requestShapeFailed": "Impossible d’enregistrer le format de requête. Rien n’a été modifié."
   },
   "localInference": {

@@ -457,8 +457,6 @@
       "chatCompletions": "Chat Completions",
       "anthropicMessages": "Anthropic Messages (Prompt-Caching)"
     },
-    "requestShapeChoose": "Ansprache wählen…",
-    "requestShapeUnset": "Wird Agenten erst angeboten, wenn eine Anfrageform gewählt ist.",
     "requestShapeFailed": "Die Anfrageform konnte nicht gespeichert werden. Es wurde nichts geändert."
   },
   "localInference": {

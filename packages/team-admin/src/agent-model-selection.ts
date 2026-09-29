@@ -6,13 +6,12 @@ import {
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
+import type { AgentModelOption } from '@nessie/schemas'
+import { recordServedRequestShape } from './deployment-model-rows.js'
 import {
   isModelPairDisabled,
-  isModelPairServed,
   loadDisabledModelPairs,
   loadDisabledTeamModelPairs,
-  loadModelRequestShapeDecisions,
-  type ModelPairOffer,
 } from './inference-model-availability.js'
 import {
   assertLedgerAgentModelSelection,
@@ -84,7 +83,6 @@ export const AGENT_MODEL_SELECTION_ERROR_CODES = {
   UNKNOWN_PROVIDER: 'AGENT_MODEL_SUBSCRIPTION_UNKNOWN_PROVIDER',
   DISABLED: 'AGENT_MODEL_DISABLED_FOR_ORGANIZATION',
   TEAM_DISABLED: 'AGENT_MODEL_DISABLED_FOR_TEAM',
-  REQUEST_SHAPE_UNSET: 'AGENT_MODEL_REQUEST_SHAPE_UNSET',
 } as const
 
 /**
@@ -97,9 +95,11 @@ export const AGENT_MODEL_SELECTION_ERROR_CODES = {
 const assertPairEnabled = async (
   prisma: PrismaClient,
   input: {
+    /** Who is saving, for the row the pair's wire is recorded on. */
+    actorId: string | null
     model: string
     /** The pair as Ledger lists it, when the catalogue was asked. */
-    offer: ModelPairOffer | null
+    offer: AgentModelOption | null
     organizationId: string
     previousSelection: AgentModelSelectionInput['previousSelection']
     provider: string
@@ -119,16 +119,6 @@ const assertPairEnabled = async (
         + 'An organisation owner can turn it back on under Admin › AI models.',
     )
   }
-  // A pair Ledger serves only as Anthropic Messages runs on nothing until the
-  // organisation chose that shape; the picker leaves it out for the same
-  // reason, and this is what makes that real at every write path.
-  if (input.offer && !isModelPairServed(await loadModelRequestShapeDecisions(prisma, input.organizationId), input.offer)) {
-    throw new AgentModelSelectionError(
-      AGENT_MODEL_SELECTION_ERROR_CODES.REQUEST_SHAPE_UNSET,
-      'That model needs its request shape chosen before agents can use it. '
-        + 'An organisation owner chooses it under Admin › AI models.',
-    )
-  }
   if (input.teamId) {
     const teamDisabled = await loadDisabledTeamModelPairs(prisma, input.teamId)
     if (isModelPairDisabled(teamDisabled, input.provider, input.model)) {
@@ -138,6 +128,16 @@ const assertPairEnabled = async (
           + 'A team administrator can turn it back on under Admin › AI models, in this team\'s scope.',
       )
     }
+  }
+  // The catalogue was read for this save, so the one wire Ledger serves the
+  // pair on is recorded here, where the worker reads it from — never on a
+  // page read, and never over a shape the owner chose.
+  if (input.offer && input.actorId) {
+    await recordServedRequestShape(prisma, {
+      actorId: input.actorId,
+      option: input.offer,
+      organizationId: input.organizationId,
+    })
   }
 }
 
@@ -164,6 +164,7 @@ export const assertAgentModelSelection = async (
       : null
     if (provider && model) {
       await assertPairEnabled(prisma, {
+        actorId: input.actingUserId?.trim() || input.ownerUserId?.trim() || null,
         model,
         offer,
         organizationId: input.organizationId,

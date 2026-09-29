@@ -457,8 +457,6 @@
       "chatCompletions": "Chat Completions",
       "anthropicMessages": "Anthropic Messages (kešování promptu)"
     },
-    "requestShapeChoose": "Zvolte způsob volání…",
-    "requestShapeUnset": "Agentům se nenabízí, dokud nezvolíte způsob volání.",
     "requestShapeFailed": "Způsob volání se nepodařilo uložit. Nic se nezměnilo."
   },
   "localInference": {

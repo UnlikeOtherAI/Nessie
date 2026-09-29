@@ -457,8 +457,6 @@
       "chatCompletions": "Chat Completions",
       "anthropicMessages": "Anthropic Messages (cache dei prompt)"
     },
-    "requestShapeChoose": "Scegli come raggiungerlo…",
-    "requestShapeUnset": "Non offerto agli agenti finché non si sceglie il formato di richiesta.",
     "requestShapeFailed": "Impossibile salvare il formato di richiesta. Non è stato modificato nulla."
   },
   "localInference": {

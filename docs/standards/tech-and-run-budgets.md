@@ -84,9 +84,10 @@ labels afterward.
     once-a-day schedule. Admin › Usage and limits shows the share of input
     read from the cache.
   - **Lanes and cache markers.** Which wire a run speaks is the pair's
-    request shape, decided on Admin › AI models
-    ([inference-model-availability.md](inference-model-availability.md) →
-    "Request shape"), never a per-model special case in code. The
+    request shape — a pair Ledger serves on one shape takes it with nothing
+    to decide, a pair served both ways is the owner's choice on Admin › AI
+    models ([inference-model-availability.md](inference-model-availability.md)
+    → "Request shape") — never a per-model special case in code. The
     `anthropic-messages` lane is the Messages connector
     (`packages/runtime/src/inference/connectors/anthropic-messages.ts`)
     pointed at Ledger's `/v1/:serviceId/messages` — Claude through Ledger —

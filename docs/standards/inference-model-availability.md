@@ -83,35 +83,44 @@ pair when it serves either and carries the shapes as `requestShapes`
 (`listLedgerAgentModels`); Ledger's own Anthropic service serves Claude as
 Messages alone, so before this rule Claude could not be listed at all.
 
-**One field, decided per pair, by the organisation.** `inference_models.request_shape`
-is the organisation's decision (`InferenceRequestShape`: `chat-completions`,
-`anthropic-messages`; null is none), written by
-`PATCH /api/inference/model-catalog/request-shape` and read by the worker in
-`resolveStageProviderConfig` whatever the row's lifecycle — like `enabled`, it
-is a Models-page decision, not a routing override, and it changes which
-protocol a run speaks to the same Ledger service, never where a run is
-dispatched. The effective shape (`resolveModelRequestShape`) is the decision
-when Ledger serves it, else Chat Completions where Ledger serves that — every
-pair there was — and otherwise **none**: a Messages-only pair nobody has
-decided is listed on the page with the choice to make and is offered to no
-agent until it is made (`isModelPairSelectableAtScope`, and
-`AGENT_MODEL_REQUEST_SHAPE_UNSET` from the write-time validator, so a client
-posting the pair directly is refused too). A decision Ledger does not serve
-is refused (`DEPLOYMENT_MODEL_REQUEST_SHAPE_NOT_SERVED`) rather than sending
-every run of the pair to a route Ledger would refuse. Writing the shape for a
-pair with no row creates the row `enabled: true`, because a pair with no row
-was available and choosing its wire is not a disable.
+**A pair served on one shape needs no decision.** The shape a run speaks
+(`resolveModelRequestShape`) is: the row's shape where Ledger serves it; for a
+pair Ledger serves on exactly one shape, that shape — Claude on Ledger's own
+Anthropic service is Anthropic Messages with nothing to decide, and it is
+offered to agents at once; and for a pair served both ways, Chat Completions
+— every pair there was — until the owner moves it. Nothing that worked before
+changes: a Chat-only pair is exactly what it was.
 
-**Where it is decided and where it is read.** The organisation's catalogue
-row shows the control under the model's name — a select over the shapes
-Ledger serves, with "Choose how to reach it…" and a warning line while a
-Messages-only pair is undecided; a pair served on Chat Completions alone shows
-nothing, because there is nothing to decide. A team's catalogue shows the
-organisation's choice in words and no control: a team narrows availability,
-never the wire. The lanes themselves and what each sends are in
-[tech-and-run-budgets.md](tech-and-run-budgets.md) → "Lanes and cache
-markers"; the Messages lane also needs Ledger to publish `max_output_tokens`
-for the pair, which the run names when it is missing.
+**One field, read by the worker from the row, never from the catalogue.**
+`inference_models.request_shape` (`InferenceRequestShape`: `chat-completions`,
+`anthropic-messages`; null is none) is read by `resolveStageProviderConfig`
+with one indexed query, whatever the row's lifecycle — like `enabled`, it is a
+Models-page fact, not a routing override: it changes which protocol a run
+speaks to the same Ledger service, never where a run is dispatched. A run on a
+pair with no recorded shape takes Chat Completions, and Ledger refuses it in
+its own words when it does not serve that, so the one served shape of a
+Messages-only pair is **recorded on the row at the points where the API has
+already read the catalogue** (`recordServedRequestShape`): an agent saved
+with the pair (the write-time validator, every write path), a level of the
+simple model choices saved with it, and the pair's availability decided at
+the organisation or a team. Never on a page read. A row created this way is
+`enabled: true` — recording the wire is not a disable — and a shape the owner
+chose is never overwritten. A Chat-only pair records nothing: a run takes
+Chat Completions without a row.
+
+**Only a pair served both ways is decided, by the owner.** Its organisation
+row shows "Reached as" under the model's name — a select over the shapes
+Ledger serves, Chat Completions until chosen — written by
+`PATCH /api/inference/model-catalog/request-shape`; a shape Ledger does not
+serve the pair on is refused (`DEPLOYMENT_MODEL_REQUEST_SHAPE_NOT_SERVED`),
+and writing it for a pair with no row creates the row `enabled: true`. A
+team's catalogue shows the choice in words and no control: a team narrows
+availability, never the wire. A pair served as Anthropic Messages alone shows
+that in the model's small type and no control; a Chat-only pair shows
+nothing, because there is nothing to know. The lanes themselves and what each
+sends are in [tech-and-run-budgets.md](tech-and-run-budgets.md) → "Lanes and
+cache markers"; the Messages lane also needs Ledger to publish
+`max_output_tokens` for the pair, which the run names when it is missing.
 
 ## Disabling is enforced in two places, and both are required
 
@@ -295,7 +304,7 @@ carrying the provider's own words.
 | Screen | Element | Goes to |
 |---|---|---|
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
-| AI models, organisation scope → a pair Ledger serves as Anthropic Messages | "Reached as" select under the model's name; a warning line while a Messages-only pair is undecided | decides the pair's request shape; the team scope reads it |
+| AI models, organisation scope → a pair Ledger serves both ways | "Reached as" select under the model's name (Chat Completions until chosen) | decides the pair's request shape; the team scope reads it; a pair served on one shape shows it in small type and no control |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
 | AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own |

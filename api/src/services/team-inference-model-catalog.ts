@@ -23,6 +23,7 @@ import {
   loadDisabledModelPairs,
   loadModelRequestShapeDecisions,
   loadTeamModelAvailabilityDecisions,
+  recordServedRequestShape,
 } from '@nessie/team-admin'
 
 export type TeamModelCatalogInput = DeploymentModelCatalogSource & {
@@ -190,6 +191,14 @@ const writeTeamDecisions = async (
   await prisma.$transaction(async (transaction) => {
     const tx = transaction as unknown as PrismaClient
     for (const option of options) {
+      // The catalogue was read for this decision: the one wire Ledger serves
+      // the pair on is recorded on the organisation's row, where the worker
+      // reads it. A team decides availability, never the wire.
+      await recordServedRequestShape(tx, {
+        actorId: actorContext.actor.actorId,
+        option,
+        organizationId: actorContext.tenant.organizationId,
+      })
       await tx.teamInferenceModelAvailability.upsert({
         create: {
           createdByActorId: actorContext.actor.actorId,

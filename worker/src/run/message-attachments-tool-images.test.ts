@@ -124,7 +124,9 @@ test('the run’s tool images have their own budget; the conversation’s images
     role: 'user',
   })
   const opening = await renderPromptImages([conversation], source, { supportsVision: true })
-  const later = await renderPromptImages([conversation, toolTurn(1, 2, 3, 4, 5, 6, 7)], source, { supportsVision: true })
+  const later = await renderPromptImages(
+    [conversation, toolTurn(1, 2, 3, 4, 5, 6, 7)], source, { supportsVision: true },
+  )
   assert.equal(later[0], conversation, 'the conversation turn is the same object, its six pictures untouched')
   assert.deepEqual(later[0], opening[0], 'byte-identical to the call before the screenshot arrived')
   assert.equal(imagesOf(later[1]).length, 6, 'the tool turn spends the run’s own six')

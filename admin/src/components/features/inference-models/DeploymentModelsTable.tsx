@@ -75,9 +75,12 @@ const REQUEST_SHAPE_KEYS: Record<ModelRequestShape, string> = {
 }
 
 /**
- * How runs reach the pair, under its name. A select where the organisation
- * decides, the chosen shape in words where a team reads it; a pair with no
- * shape yet says it is offered to nobody until one is chosen.
+ * How runs reach the pair, under its name — only where there is something to
+ * know. A pair served both ways is the one decision: a select where the
+ * organisation decides, the chosen shape in words where a team reads it. A
+ * pair served as Anthropic Messages alone decides itself and says so in the
+ * model's small type; a pair served on Chat Completions alone, every pair
+ * there was, says nothing.
  */
 const RequestShape = ({
   model,
@@ -90,21 +93,22 @@ const RequestShape = ({
 }) => {
   const { t } = useTranslation('settingsConnections')
   if (!model.requestShapes.includes('anthropic-messages')) return null
-  const unset = model.requestShape === null
+  if (model.requestShapes.length === 1) {
+    return (
+      <div className="mt-0.5 text-xs text-[color:var(--tx3)]">{t(REQUEST_SHAPE_KEYS['anthropic-messages'])}</div>
+    )
+  }
   return (
-    <div className="mt-1.5 grid gap-1">
+    <div className="mt-1.5">
       {onChange ? (
         <Select
           aria-label={t('models.table.requestShapeLabel', { model: model.displayName })}
           className="max-w-xs"
           disabled={pending}
-          onChange={(event) => {
-            if (event.target.value) onChange(event.target.value as ModelRequestShape)
-          }}
+          onChange={(event) => onChange(event.target.value as ModelRequestShape)}
           size="compact"
-          value={model.requestShape ?? ''}
+          value={model.requestShape}
         >
-          {unset ? <option value="">{t('models.requestShapeChoose')}</option> : null}
           {model.requestShapes.map((shape) => (
             <option key={shape} value={shape}>{t(REQUEST_SHAPE_KEYS[shape])}</option>
           ))}
@@ -113,12 +117,9 @@ const RequestShape = ({
         <div className="text-xs text-[color:var(--tx2)]">
           {t('models.table.requestShape')}
           {': '}
-          {unset ? t('models.requestShapeChoose') : t(REQUEST_SHAPE_KEYS[model.requestShape ?? 'chat-completions'])}
+          {t(REQUEST_SHAPE_KEYS[model.requestShape])}
         </div>
       )}
-      {unset ? (
-        <p className="text-xs text-[color:var(--warning-text)]">{t('models.requestShapeUnset')}</p>
-      ) : null}
     </div>
   )
 }

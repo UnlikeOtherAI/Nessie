@@ -7,11 +7,15 @@ import type {
   PaginationMeta,
 } from '@nessie/schemas'
 import {
+  catalogueSnapshot,
+  ensureProviderContainer,
   listLedgerAgentModels,
   loadModelRequestShapeDecisions,
   MODEL_PAIR_SEPARATOR,
   modelPairKey,
+  REQUEST_SHAPE_COLUMN,
   resolveModelRequestShape,
+  servedRequestShape,
   type ModelRequestShapeDecisions,
 } from '@nessie/team-admin'
 
@@ -261,79 +265,21 @@ const findCatalogueOption = async (
 }
 
 /**
- * The container row for a Ledger service id.
- *
- * Created `draft` + disabled deliberately: the worker treats an approved,
- * enabled provider row as an organisation-level routing override, and this page
- * governs availability, not routing. A container that could redirect a run
- * would be a second meaning on the same column.
+ * The one shape Ledger serves a pair on, as the row records it — where that is
+ * not what a run takes without a row (Chat Completions). Null for a pair the
+ * owner decides and for a Chat-only pair (`recordServedRequestShape`).
  */
-const upsertProviderContainer = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  option: AgentModelOption,
-): Promise<{ id: string; providerKey: string }> => {
-  const organizationId = actorContext.tenant.organizationId
-  const existing = await prisma.inferenceProvider.findFirst({
-    select: { id: true, providerKey: true },
-    where: { organizationId, providerKey: option.provider },
-  })
-  if (existing) return existing
-
-  return prisma.inferenceProvider.create({
-    data: {
-      connectorKind: 'compiled',
-      createdByActorId: actorContext.actor.actorId,
-      displayName: option.providerDisplayName,
-      enabled: false,
-      healthStatus: 'unknown',
-      lifecycleStatus: 'draft',
-      organizationId,
-      providerKey: option.provider,
-      supportsModelDiscovery: true,
-      updatedByActorId: actorContext.actor.actorId,
-    },
-    select: { id: true, providerKey: true },
-  })
+const servedRequestShapeColumn = (option: AgentModelOption) => {
+  const served = servedRequestShape(option)
+  return served === 'anthropic-messages' ? REQUEST_SHAPE_COLUMN[served] : null
 }
-
-/**
- * Ledger tells us a pair exists and what it is called; it does not publish a
- * capability profile in the `/v1/models` listing. The snapshot is therefore
- * recorded as `static` with the conservative shape the runtime already assumes
- * for a Ledger chat model, and the capability catalogue remains the authority
- * at run time — this column is not read by any dispatch path for these rows.
- */
-const catalogueSnapshot = (option: AgentModelOption, discoveredAt: string) => ({
-  discoveredAt,
-  displayName: option.displayName,
-  model: option.model,
-  provider: option.provider,
-  source: 'static' as const,
-  structuredOutputMode: 'native-json' as const,
-  supportsChat: true,
-  supportsEmbeddings: false,
-  supportsModelDiscovery: true,
-  supportsStreaming: true,
-  supportsVision: false,
-  systemPromptMode: 'native' as const,
-  toolCallingMode: 'native' as const,
-  toolResultMode: 'native-tool-message' as const,
-  usageReporting: {
-    cacheReadTokens: false,
-    cacheWriteTokens: false,
-    cachedInputTokens: false,
-    cachedOutputTokens: false,
-    inputTokens: true,
-    outputTokens: true,
-    providerReportedCost: false,
-  },
-})
 
 /**
  * Persist a set of decisions as one unit. The catalogue is read and scoped
  * before this runs, so the database transaction has one simple responsibility:
- * create only inert provider containers and upsert every requested pair.
+ * create only inert provider containers and upsert every requested pair. A
+ * pair served on one wire has that wire recorded on its row here, one of the
+ * points where the catalogue was already read — never over an owner's choice.
  */
 const writeDeploymentModelDecisions = async (
   prisma: PrismaClient,
@@ -344,6 +290,7 @@ const writeDeploymentModelDecisions = async (
   if (options.length === 0) return
 
   const organizationId = actorContext.tenant.organizationId
+  const actorId = actorContext.actor.actorId
   const now = new Date()
 
   await prisma.$transaction(async (transaction) => {
@@ -355,14 +302,15 @@ const writeDeploymentModelDecisions = async (
       if (!provider) {
         // This only creates `draft` + disabled containers. In particular, it
         // never changes an existing provider's routing configuration.
-        provider = await upsertProviderContainer(tx, actorContext, option)
+        provider = await ensureProviderContainer(tx, { actorId, option, organizationId })
         providers.set(option.provider, provider)
       }
 
+      const requestShape = servedRequestShapeColumn(option)
       await tx.inferenceModel.upsert({
         create: {
           capabilitySnapshot: asJsonValue(catalogueSnapshot(option, now.toISOString())),
-          createdByActorId: actorContext.actor.actorId,
+          createdByActorId: actorId,
           discoveredAt: now,
           displayName: option.displayName,
           enabled,
@@ -370,16 +318,23 @@ const writeDeploymentModelDecisions = async (
           model: option.model,
           organizationId,
           providerId: provider.id,
+          requestShape,
           source: 'static',
-          updatedByActorId: actorContext.actor.actorId,
+          updatedByActorId: actorId,
         },
         update: {
           enabled,
           lastVerifiedAt: now,
-          updatedByActorId: actorContext.actor.actorId,
+          updatedByActorId: actorId,
         },
         where: { providerId_model: { model: option.model, providerId: provider.id } },
       })
+      if (requestShape) {
+        await tx.inferenceModel.updateMany({
+          data: { requestShape },
+          where: { model: option.model, providerId: provider.id, requestShape: null },
+        })
+      }
     }
   }, {
     // A Ledger deployment can legitimately offer hundreds of models (the
@@ -416,15 +371,10 @@ export const setDeploymentModelEnabled = async (
   })
 }
 
-const REQUEST_SHAPE_COLUMN = {
-  'anthropic-messages': 'anthropic_messages',
-  'chat-completions': 'chat_completions',
-} as const
-
 /**
- * Decide how runs reach one pair. Refused when Ledger does not serve the pair
- * on that shape: a decision the wire cannot honour would send every run of
- * the pair to a route Ledger refuses.
+ * Decide how runs reach one pair served both ways. Refused when Ledger does
+ * not serve the pair on that shape: a decision the wire cannot honour would
+ * send every run of the pair to a route Ledger refuses.
  *
  * The row is the same container the availability decision lives on. A pair
  * with no row yet is available — that is the Ledger default — so the row
@@ -450,7 +400,9 @@ export const setDeploymentModelRequestShape = async (
   const now = new Date()
   await prisma.$transaction(async (transaction) => {
     const tx = transaction as unknown as PrismaClient
-    const provider = await upsertProviderContainer(tx, actorContext, option)
+    const provider = await ensureProviderContainer(tx, {
+      actorId: actorContext.actor.actorId, option, organizationId,
+    })
     await tx.inferenceModel.upsert({
       create: {
         capabilitySnapshot: asJsonValue(catalogueSnapshot(option, now.toISOString())),

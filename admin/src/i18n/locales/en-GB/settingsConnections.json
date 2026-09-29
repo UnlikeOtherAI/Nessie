@@ -514,8 +514,6 @@
       "chatCompletions": "Chat Completions",
       "anthropicMessages": "Anthropic Messages (prompt caching)"
     },
-    "requestShapeChoose": "Choose how to reach it…",
-    "requestShapeUnset": "Not offered to agents until a request shape is chosen.",
     "requestShapeFailed": "That request shape could not be saved. Nothing was changed."
   },
   "localInference": {

@@ -16,6 +16,7 @@ import {
   ModelTierChoiceSchema,
   ModelTiersValueSchema,
   sortModelTiers,
+  type AgentModelOption,
   type EffectiveModelTiers,
   type ModelTierChoice,
   type ModelTierScope,
@@ -26,9 +27,10 @@ import {
 
 import {
   isModelPairSelectableAtScope,
-  loadScopeModelPairDecisions,
+  loadScopeDisabledModelPairs,
   modelPairKey,
 } from './inference-model-availability.js'
+import { recordServedRequestShape } from './deployment-model-rows.js'
 import {
   LedgerAgentModelCatalogError,
   listLedgerAgentModels,
@@ -113,10 +115,10 @@ export const resolveEffectiveModelTiers = async (
  * filter the agent picker applies (`isModelPairSelectableAtScope`). Throws
  * `LedgerAgentModelCatalogError` when the catalogue cannot be read.
  */
-export const listModelTierChoices = async (
+const listSelectableCatalogue = async (
   prisma: PrismaClient,
   input: { catalogue: ModelTierCatalogueSource; organizationId: string; teamId: string | null },
-): Promise<ModelTierChoice[]> => {
+): Promise<AgentModelOption[]> => {
   const readCatalogue = async () => listLedgerAgentModels({
     config: input.catalogue.config,
     ...(input.catalogue.ledgerPublicUrl
@@ -124,14 +126,19 @@ export const listModelTierChoices = async (
       : {}),
     requestHeaders: await input.catalogue.requestHeaders(),
   })
-  const [catalogue, decisions] = await Promise.all([
+  const [catalogue, disabled] = await Promise.all([
     readCatalogue(),
-    loadScopeModelPairDecisions(prisma, input.organizationId, input.teamId),
+    loadScopeDisabledModelPairs(prisma, input.organizationId, input.teamId),
   ])
   return catalogue
-    .filter((option) => isModelPairSelectableAtScope(decisions, option))
-    .map((option) => ModelTierChoiceSchema.parse(option))
+    .filter((option) => isModelPairSelectableAtScope(disabled, option.provider, option.model))
 }
+
+export const listModelTierChoices = async (
+  prisma: PrismaClient,
+  input: { catalogue: ModelTierCatalogueSource; organizationId: string; teamId: string | null },
+): Promise<ModelTierChoice[]> =>
+  (await listSelectableCatalogue(prisma, input)).map((option) => ModelTierChoiceSchema.parse(option))
 
 /**
  * A level whose model may not be chosen here. An unchanged level — the same
@@ -275,13 +282,24 @@ export const writeModelTierSettings = async (
   if (input.value !== null) {
     const structure = findModelTiersStructureProblem(input.value)
     if (structure) throw new ModelTiersError(structure.code, structure.message, structure.level)
-    const selectable = await listModelTierChoices(prisma, {
+    const catalogue = await listSelectableCatalogue(prisma, {
       catalogue: input.catalogue,
       organizationId: input.organizationId,
       teamId: levelTeamId(input),
     })
+    const selectable = catalogue.map((option) => ModelTierChoiceSchema.parse(option))
     const unavailable = findUnavailableModelTier(input.value, { previous: own.value, selectable })
     if (unavailable) throw new ModelTiersError(unavailable.code, unavailable.message, unavailable.level)
+    // The catalogue was read for this save: each level's pair has the one
+    // wire Ledger serves it on recorded, where the worker reads it from.
+    for (const tier of input.value.tiers) {
+      const option = catalogue.find((entry) => entry.provider === tier.provider && entry.model === tier.model)
+      if (option) {
+        await recordServedRequestShape(prisma, {
+          actorId: input.updatedByUserId, option, organizationId: input.organizationId,
+        })
+      }
+    }
     choices = { catalogueError: null, choices: selectable }
     stored = { enabled: input.value.enabled, tiers: sortModelTiers(input.value.tiers) }
   }

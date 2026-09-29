@@ -120,8 +120,10 @@ routed through it, so its request carries `cache_control` and Ledger records
 `cache_read_input_tokens` (`provider-usage.ts:103-104`). The Kimi lane is
 that connector with Kimi's base URL. `openai-compatible` stays for every
 model that speaks Chat Completions. Which lane a model takes is the pair's
-`requestShape` (`inference_models.request_shape`), set on the Models page —
-one field, no per-model special case in code
+`requestShape` (`inference_models.request_shape`): a pair Ledger serves on
+one shape takes it with nothing to decide, recorded on its row when it is
+saved with; a pair served both ways is the owner's choice on the Models page
+— one field, no per-model special case in code
 ([inference-model-availability.md → Request shape](../../standards/inference-model-availability.md#request-shape--how-runs-reach-a-pair)).
 
 *Changed by the build:* the plan named the Purpose route

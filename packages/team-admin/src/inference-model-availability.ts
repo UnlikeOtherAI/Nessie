@@ -52,15 +52,16 @@ export const loadDisabledModelPairs = async (
   return new Set(rows.map((row) => modelPairKey(row.provider.providerKey, row.model)))
 }
 
-const REQUEST_SHAPE_COLUMN: Record<'chat_completions' | 'anthropic_messages', InferenceRequestShape> = {
+const REQUEST_SHAPE_VALUE: Record<'chat_completions' | 'anthropic_messages', InferenceRequestShape> = {
   anthropic_messages: 'anthropic-messages',
   chat_completions: 'chat-completions',
 }
 
 /**
- * Every pair the organisation has decided a request shape for. An
- * organisation-level decision only: a team narrows availability, never how
- * the organisation reaches a model.
+ * Every pair whose row records a request shape — the owner's choice on a pair
+ * served both ways, or the one shape Ledger serves a pair on, recorded when
+ * it was saved with (`recordServedRequestShape`). An organisation-level fact:
+ * a team narrows availability, never how the organisation reaches a model.
  */
 export const loadModelRequestShapeDecisions = async (
   prisma: PrismaClient,
@@ -71,38 +72,26 @@ export const loadModelRequestShapeDecisions = async (
     where: { organizationId, requestShape: { not: null } },
   })
   return new Map(rows.flatMap((row) => row.requestShape
-    ? [[modelPairKey(row.provider.providerKey, row.model), REQUEST_SHAPE_COLUMN[row.requestShape]] as const]
+    ? [[modelPairKey(row.provider.providerKey, row.model), REQUEST_SHAPE_VALUE[row.requestShape]] as const]
     : []))
 }
 
 /**
- * The shape a run speaks to a pair: the organisation's decision when it made
- * one, else Chat Completions where Ledger serves it — every pair there was
- * before a Messages-only service could be listed — and otherwise none. A pair
- * with none is not served: it is listed on Admin › AI models with the choice
- * to make and offered to nobody until it is made.
+ * The shape a run speaks to a pair: the row's shape when Ledger serves it; a
+ * pair Ledger serves on exactly one shape takes that shape, with nothing to
+ * decide; and a pair served both ways takes Chat Completions — every pair
+ * there was — until the owner moves it. Never null: every listed pair is
+ * served on something.
  */
 export const resolveModelRequestShape = (
   offered: readonly InferenceRequestShape[] | undefined,
   decision: InferenceRequestShape | undefined,
-): InferenceRequestShape | null => {
+): InferenceRequestShape => {
   const shapes = offered ?? ['chat-completions']
   if (decision && shapes.includes(decision)) return decision
-  return shapes.includes('chat-completions') ? 'chat-completions' : null
+  if (shapes.length === 1) return shapes[0]!
+  return 'chat-completions'
 }
-
-/** A pair as the catalogue lists it, with the shapes Ledger serves it on. */
-export type ModelPairOffer = {
-  model: string
-  provider: string
-  requestShapes?: readonly InferenceRequestShape[] | undefined
-}
-
-export const isModelPairServed = (
-  shapes: ModelRequestShapeDecisions,
-  option: ModelPairOffer,
-): boolean =>
-  resolveModelRequestShape(option.requestShapes, shapes.get(modelPairKey(option.provider, option.model))) !== null
 
 /**
  * Every local decision for one team, keyed by its Ledger provider/model pair.
@@ -146,40 +135,36 @@ export const isModelPairDisabled = (
 }
 
 /**
- * What one scope answers a pair with: the organisation's exception list, at a
- * team also the team's own, and the organisation's request-shape decisions.
- * The organisation stays the upper bound — a team can narrow it, never widen
- * it — and the shape is the organisation's alone.
+ * Both exception lists one scope answers to: the organisation's, and at a team
+ * also the team's own. The organisation stays the upper bound — a team can
+ * narrow it, never widen it.
  */
-export type ScopeModelPairDecisions = {
+export type ScopeDisabledModelPairs = {
   organization: DisabledModelPairs
   team: DisabledModelPairs
-  requestShapes: ModelRequestShapeDecisions
 }
 
-export const loadScopeModelPairDecisions = async (
+export const loadScopeDisabledModelPairs = async (
   prisma: PrismaClient,
   organizationId: string,
   teamId: string | null | undefined,
-): Promise<ScopeModelPairDecisions> => {
-  const [organization, team, requestShapes] = await Promise.all([
+): Promise<ScopeDisabledModelPairs> => {
+  const [organization, team] = await Promise.all([
     loadDisabledModelPairs(prisma, organizationId),
     teamId ? loadDisabledTeamModelPairs(prisma, teamId) : new Set<string>(),
-    loadModelRequestShapeDecisions(prisma, organizationId),
   ])
-  return { organization, requestShapes, team }
+  return { organization, team }
 }
 
 /**
- * Whether a live Ledger pair may be selected at a scope: not switched off
- * there, and served on a wire shape. The agent picker and the simple model
- * choices both filter through this, so a pair is offered in one exactly when
- * it may be chosen in the other.
+ * Whether a live Ledger pair may be selected at a scope. The agent picker and
+ * the simple model choices both filter through this, so a pair is offered in
+ * one exactly when it may be chosen in the other.
  */
 export const isModelPairSelectableAtScope = (
-  decisions: ScopeModelPairDecisions,
-  option: ModelPairOffer,
+  disabled: ScopeDisabledModelPairs,
+  provider: string | null | undefined,
+  model: string | null | undefined,
 ): boolean =>
-  !isModelPairDisabled(decisions.organization, option.provider, option.model)
-  && !isModelPairDisabled(decisions.team, option.provider, option.model)
-  && isModelPairServed(decisions.requestShapes, option)
+  !isModelPairDisabled(disabled.organization, provider, model)
+  && !isModelPairDisabled(disabled.team, provider, model)

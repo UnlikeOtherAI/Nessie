@@ -371,7 +371,11 @@ test('a pair whose request shape is Anthropic Messages takes Ledger’s messages
         endpoints: ['messages', 'messages.stream'], max_output_tokens: 64_000,
       }] }), { headers: { 'Content-Type': 'application/json' } })
     }
-    captured.push({ body: JSON.parse(String(init?.body)) as Record<string, unknown>, headers: new Headers(init?.headers), url: address })
+    captured.push({
+      body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+      headers: new Headers(init?.headers),
+      url: address,
+    })
     return new Response([
       'data: {"type":"message_start","message":{"usage":{"input_tokens":3,"cache_read_input_tokens":120,"output_tokens":0}}}\n\n',
       'data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}\n\n',
