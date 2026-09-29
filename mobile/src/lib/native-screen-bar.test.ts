@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import {
   nativeBarMenuRows, nativeBarSheetLabel, nativeBarSheetRows, nativeScreenBarItemSlots,
-  nativeScreenBarSlotBudget, nativeTabletBarSlotBudget, partitionNativeScreenBarItems,
+  nativeScreenBarSlotBudget, nativeTabletBarRowWidth, nativeTabletBarSlotBudget, partitionNativeScreenBarItems,
 } from './native-screen-bar'
 
 const item = (id: string, overrides: Partial<ScreenBarItem> = {}): ScreenBarItem => ({
@@ -92,4 +92,12 @@ test('sheets preserve separators, notes, checkbox state, disabled rows and detai
   assert.equal(rows[1]?.kind, 'separator')
   assert.equal(rows[2]?.label, 'Visible to the team')
   assert.equal(nativeBarSheetRows([item('Alerts', { badge: 3 })])[0]?.label, 'Alerts (3)')
+})
+
+test('tablet chrome has an explicit width for More, Focus, account and surface padding', () => {
+  const items = [item('search'), item('alerts'), focus, account]
+  assert.equal(nativeTabletBarRowWidth(items, 'icons'), 3 * 44 + 8)
+  assert.equal(nativeTabletBarRowWidth(items, 'compact'), 3 * 44 + 8)
+  assert.equal(nativeTabletBarRowWidth(items, 'full'), 4 * 44 + 8)
+  assert.equal(nativeTabletBarRowWidth([item('save', { primary: true, icon: null }), account], 'full'), 3 * 44 + 8)
 })
