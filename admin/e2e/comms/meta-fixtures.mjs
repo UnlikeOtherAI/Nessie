@@ -91,6 +91,8 @@ const metaEndpoint = (id, provider, overrides = {}) => ({
   repliesEnabled: true, canDisconnect: true, canManageAgents: true,
   connection: { status: 'active', lastVerifiedAt: at(-5 * MINUTE) },
   roomChannelId: provider === 'facebook' ? metaIds.room : null,
+  // Connected with the comment permissions: the page offers the comment agent's chooser.
+  commentsAllowed: true,
   ...overrides,
 })
 
@@ -156,6 +158,15 @@ export const respondingAgentRecord = (fields) => ({
   visibility: 'team', instructions: null, state: 'live', healthReason: null, healthDetail: null,
   installedBy: { userId: metaIds.user, authorized: true },
   triggerPath: `/admin/automations/triggers/b2000000-0000-4000-8000-${fields.agentId.slice(-12)}`,
+  ...fields,
+})
+
+/** A comment agent as the channel page reads it: live, by Alex, its `social.page_comment` trigger's page readable. */
+export const commentAgentRecord = (fields) => ({
+  triggerId: `b3000000-0000-4000-8000-${fields.agentId.slice(-12)}`,
+  visibility: 'team', mode: 'suggest', instructions: null, state: 'live', healthReason: null, healthDetail: null,
+  installedBy: { userId: metaIds.user, authorized: true },
+  triggerPath: `/admin/automations/triggers/b3000000-0000-4000-8000-${fields.agentId.slice(-12)}`,
   ...fields,
 })
 
@@ -272,6 +283,9 @@ export const createMetaState = () => {
     { agentId: metaIds.mira, name: 'Mira', visibility: 'team' },
     { agentId: metaIds.otto, name: 'Otto', visibility: 'team' },
   ]
+  /** The channel's comment agent, as `GET /api/comms/endpoints/:id/comment-agent` answers it. */
+  let commentAgent = null
+  let commentAgentRefusal = null
 
   const endpointById = (id) => Object.values(endpoints).find((endpoint) => endpoint.id === id)
   const setEndpoint = (id, patch) => {
@@ -350,6 +364,40 @@ export const createMetaState = () => {
       return true
     },
     setCandidates: (next) => { candidates = next },
+    commentAgent: () => ({ agent: commentAgent }),
+    // Nobody is offered while one answers: the server refuses a second.
+    commentCandidates: () => ({
+      agents: commentAgent?.state === 'live' ? [] : candidates.filter((candidate) => candidate.agentId !== commentAgent?.agentId),
+    }),
+    setCommentAgent: (next) => { commentAgent = next },
+    setCommentAgentRefusal: (refusal) => { commentAgentRefusal = refusal },
+    /** The refusal a runner asked for, else the server's own: another agent while one answers. */
+    takeCommentAgentRefusal: ({ agentId }) => {
+      const refusal = commentAgentRefusal
+      commentAgentRefusal = null
+      if (refusal) return refusal
+      return commentAgent?.state === 'live' && commentAgent.agentId !== agentId
+        ? { code: 'RESPONDER_EXISTS', status: 409, details: { agentName: commentAgent.name } }
+        : null
+    },
+    /** A Save: the chosen agent answers the comments, live, in this mode. */
+    chooseCommentAgent: ({ agentId, mode, instructions }) => {
+      const known = candidates.find((candidate) => candidate.agentId === agentId)
+      commentAgent = commentAgent?.agentId === agentId
+        ? {
+            ...commentAgent, mode,
+            instructions: instructions === undefined ? commentAgent.instructions : instructions,
+            state: 'live', healthReason: null, healthDetail: null,
+            installedBy: { userId: metaIds.user, authorized: true },
+          }
+        : commentAgentRecord({ agentId, name: known?.name ?? 'Agent', mode, instructions: instructions ?? null })
+      return commentAgent
+    },
+    stopCommentAgent: () => {
+      if (commentAgent?.state !== 'live') return false
+      commentAgent = { ...commentAgent, state: 'paused' }
+      return true
+    },
     setEndpoint,
     setConversation: (id, patch) => { conversations.set(id, { ...conversations.get(id), ...patch }) },
     setAutomation: (id, key) => {

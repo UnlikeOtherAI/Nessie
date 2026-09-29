@@ -24,7 +24,8 @@ const NeedsCommentPermissions = ({ canReconnect, onReconnect, reconnecting }: {
   return (
     <Notice data-testid="comment-agent-needs-permissions" tone="warning">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="min-w-0 flex-1">{t('agents.comments.needsPermissions')}</span>
+        {/* A basis of its own, so on a phone the long button wraps under the sentence rather than squeezing it. */}
+        <span className="min-w-0 flex-[1_1_16rem]">{t('agents.comments.needsPermissions')}</span>
         {canReconnect ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"

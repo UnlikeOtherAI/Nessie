@@ -89,6 +89,15 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       return json(route, state.chooseAgent(JSON.parse(body)))
     }
     if (rest === 'agent' && method === 'DELETE') return json(route, { stopped: state.stopAgent() })
+    if (rest === 'comment-agent' && method === 'GET') return json(route, state.commentAgent())
+    if (rest === 'comment-agent-candidates' && method === 'GET') return json(route, state.commentCandidates())
+    if (rest === 'comment-agent' && method === 'PUT') {
+      const input = JSON.parse(body)
+      const refusal = state.takeCommentAgentRefusal(input)
+      if (refusal) return refuse(route, refusal)
+      return json(route, state.chooseCommentAgent(input))
+    }
+    if (rest === 'comment-agent' && method === 'DELETE') return json(route, { stopped: state.stopCommentAgent() })
     return null
   }
 

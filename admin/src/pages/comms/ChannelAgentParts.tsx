@@ -184,9 +184,10 @@ export const ChooseChannelAgent = ({ candidates, current, endpointId, kind, save
   const instructionsId = `${endpointId}-${fieldId}-instructions`
   return (
     <div className="space-y-2 pt-1" data-testid={`choose-${testId}`}>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Top-aligned: the kept agent's note sits under its own select, beside the mode. */}
+      <div className="flex flex-wrap items-start gap-2">
         {/* `.admin-input` is always 100% wide; its box decides its width. */}
-        <div className="min-w-0 flex-[1_1_14rem]">
+        <div className="min-w-0 flex-[1_1_14rem] space-y-1">
           <select
             aria-describedby={agentFixed ? `${endpointId}-${fieldId}-fixed` : undefined}
             aria-label={t('agents.chooseAgent')}
@@ -202,6 +203,11 @@ export const ChooseChannelAgent = ({ candidates, current, endpointId, kind, save
               </option>
             ))}
           </select>
+          {agentFixed && current ? (
+            <p className="text-xs text-[color:var(--tx3)]" id={`${endpointId}-${fieldId}-fixed`}>
+              {t('agents.comments.agentFixed', { agent: current.name })}
+            </p>
+          ) : null}
         </div>
         <div className="min-w-0 flex-[1_1_12rem] sm:flex-none">
           <select
@@ -214,11 +220,6 @@ export const ChooseChannelAgent = ({ candidates, current, endpointId, kind, save
           </select>
         </div>
       </div>
-      {agentFixed && current ? (
-        <p className="text-xs text-[color:var(--tx3)]" id={`${endpointId}-${fieldId}-fixed`}>
-          {t('agents.comments.agentFixed', { agent: current.name })}
-        </p>
-      ) : null}
       <p className="text-xs text-[color:var(--tx3)]">{t(`${words}.modeHelp.${mode}`)}</p>
       <div className="space-y-1">
         <label className="block text-xs font-semibold text-[color:var(--tx2)]" htmlFor={instructionsId}>

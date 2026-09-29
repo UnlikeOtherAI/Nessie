@@ -1,7 +1,8 @@
 // A Facebook channel's page in each state, its Replies switch, its Agents
 // section and Disconnect — the screen and the bodies posted.
+import { walkCommentAgent } from './meta-channel-comments.mjs'
 import { assert } from './meta-harness.mjs'
-import { metaIds, respondingAgentRecord } from './meta-fixtures.mjs'
+import { commentAgentRecord, metaIds, respondingAgentRecord } from './meta-fixtures.mjs'
 
 const FACEBOOK = `/comms/accounts/${metaIds.facebook}`
 const healthy = {
@@ -201,7 +202,7 @@ const disconnect = async (h) => {
   await confirm.getByRole('button', { name: 'Disconnect channel' }).click()
   await pill(page).getByText('Disconnected').waitFor()
   sameJson(h.posted('POST', `/endpoints/${metaIds.facebook}/disconnect`).at(-1), { confirm: true }, 'the disconnect body')
-  for (const gone of ['Replies', 'Responding agent']) {
+  for (const gone of ['Replies', 'Responding agent', 'Public comments']) {
     assert(await region(page, gone).count() === 0, `${gone} is still offered on a disconnected channel`)
   }
   assert(await page.getByRole('button', { name: 'Disconnect channel' }).count() === 0, 'Disconnect is still offered')
@@ -213,10 +214,11 @@ const disconnect = async (h) => {
 export const walkChannelPage = async (h) => {
   await channelStates(h)
   await agents(h)
+  await walkCommentAgent(h)
   await disconnect(h)
 }
 
-/** The healthy page with one agent, for the longer languages. */
+/** The healthy page with a responding agent and a comment agent, for the longer languages. */
 export const shotChannelPage = async (h) => {
   const { fixture, page } = h
   fixture.meta.setEndpoint(metaIds.facebook, healthy)
@@ -224,8 +226,15 @@ export const shotChannelPage = async (h) => {
     agentId: metaIds.juno, name: 'Juno', mode: 'suggest', state: 'stopped',
     healthReason: 'internal_event_authority_lost', healthDetail: 'The person who chose this agent no longer manages this channel.',
   }))
+  fixture.meta.setCommentAgent(commentAgentRecord({ agentId: metaIds.mira, name: 'Mira', mode: 'suggest' }))
   await h.goto(FACEBOOK)
   await pill(page).waitFor()
   await page.locator(`[data-agent-id="${metaIds.juno}"]`).waitFor()
+  await page.locator(`[data-agent-id="${metaIds.mira}"]`).waitFor()
   await h.shot('channel-facebook', 'healthy')
+  // The agents sit below the inner scroller's fold: the comment agent with its kept-agent note.
+  await h.shot('channel-comments', 'installed-suggest', {
+    scrollTo: page.locator('section[aria-labelledby="comms-channel-comment-agent"]'),
+  })
+  fixture.meta.setCommentAgent(null)
 }
