@@ -7,8 +7,13 @@ import { buildVisibleAgentWhere } from './agent-visibility.js'
  * pick"). A space's `teamId` / `channelId` are bare columns with no relation to
  * filter through, so both forms of the rule take these ids: the synchronous
  * `canReadSpace` through the loaded viewer, and every query through
- * `visibleKnowledgeSpaceWhere`. Read from the same local membership rows as the
- * project arm's `ProjectMember`, so a list and a single read give one answer.
+ * `visibleKnowledgeSpaceWhere`.
+ *
+ * Teams are UOA's: pass `liveTeamIds` from the request's live entitlements
+ * (`/org/me`), so a person added to a team sees its spaces at once — as does
+ * any agent acting as them. Local `TeamMember` rows, reconciled from UOA at
+ * sign-in, answer only where no live list is at hand (a background delivery)
+ * or in a tenant without UOA. Channel membership is Nessie's own.
  */
 export type KnowledgeSpaceReach = {
   channelIds: readonly string[]
@@ -17,13 +22,15 @@ export type KnowledgeSpaceReach = {
 
 export const loadKnowledgeSpaceReach = async (
   prisma: Pick<PrismaClient, 'channelMember' | 'teamMember'>,
-  input: { organizationId: string; userId: string },
+  input: { liveTeamIds?: readonly string[]; organizationId: string; userId: string },
 ): Promise<KnowledgeSpaceReach> => {
   const [teams, channels] = await Promise.all([
-    prisma.teamMember.findMany({
-      where: { userId: input.userId, team: { project: { organizationId: input.organizationId } } },
-      select: { teamId: true },
-    }),
+    input.liveTeamIds
+      ? input.liveTeamIds.map((teamId) => ({ teamId }))
+      : prisma.teamMember.findMany({
+        where: { userId: input.userId, team: { project: { organizationId: input.organizationId } } },
+        select: { teamId: true },
+      }),
     prisma.channelMember.findMany({
       where: { userId: input.userId, channel: { organizationId: input.organizationId, deletedAt: null } },
       select: { channelId: true },

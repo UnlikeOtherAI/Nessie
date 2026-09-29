@@ -324,7 +324,11 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
   `canReadSpace`, `visibleKnowledgeSpaceWhere` and search's
   `readableSpaceIdsSql` state this rule three ways, and the team and channel
   arms read one reach (`loadKnowledgeSpaceReach`), so a list, a single read and
-  search agree. Until 2026-09-29 the team and channel arms admitted listed
+  search agree. Teams are UOA's: the reach takes the request's live `/org/me`
+  teams, so a person added to a team — and any agent acting as them — sees its
+  spaces at once; local `TeamMember` rows answer only where no live list is at
+  hand (a background delivery's recipients and badge, push presence) or in a
+  tenant without UOA. Project membership is Nessie's own and applies at once. Until 2026-09-29 the team and channel arms admitted listed
   members only, while a run's reply from such a space was stamped with the
   whole team or channel ([disclosure boundaries](standards/disclosure-boundaries.md)).
   - **Private** — ordinary `visibility = private` spaces admit only listed

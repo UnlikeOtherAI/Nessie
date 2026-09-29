@@ -118,10 +118,15 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
  */
 const visibleAlertsFor = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
+  input: { currentTeamIds?: string[]; organizationId: string; userId: string },
 ): Promise<Prisma.UserAlertWhereInput> => visibleUserAlertWhere({
   organizationId: input.organizationId,
-  reach: await loadKnowledgeSpaceReach(prisma, input),
+  reach: await loadKnowledgeSpaceReach(prisma, {
+    organizationId: input.organizationId,
+    userId: input.userId,
+    // The routes resolve the live teams once per request (`currentAnnouncementTeamIds`).
+    ...(input.currentTeamIds ? { liveTeamIds: input.currentTeamIds } : {}),
+  }),
   userId: input.userId,
 })
 

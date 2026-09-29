@@ -427,6 +427,33 @@ test('a delegated agent inherits a denied effective human base proof', async () 
   assert.equal(canReadSpace(space({ visibility: 'organization' }), viewer), false)
 })
 
+test('a UOA-verified viewer\'s teams are UOA\'s live teams, so an addition applies at once', async () => {
+  const prisma = {
+    agent: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    // Local rows lag until the next sign-in; a live list must not wait for them.
+    teamMember: { findMany: async () => { throw new Error('local team rows must not be read') } },
+  } as never
+  const viewer = await loadSpaceViewer(
+    prisma,
+    projectId,
+    { actorId: 'user-1', actorType: 'user' },
+    {
+      liveEntitlements: {
+        kind: 'uoa',
+        organizationId: projectId,
+        organizationRole: 'member',
+        teamIds: [teamId],
+        teamRoles: { [teamId]: 'member' },
+        userId: 'user-1',
+      },
+    },
+  )
+  assert.deepEqual([...viewer.teamIds], [teamId])
+  assert.equal(canReadSpace(space({ createdBy: 'someone-else', teamId, visibility: 'team' }), viewer), true)
+})
+
 test('an unbound local viewer reads its current local role instead of a session role', async () => {
   const prisma = {
     agent: { findMany: async () => [] },

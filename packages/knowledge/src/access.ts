@@ -269,7 +269,12 @@ const loadUserViewer = async (
       select: { projectId: true },
       where: { userId, project: { organizationId } },
     }),
-    loadKnowledgeSpaceReach(prisma, { organizationId, userId }),
+    loadKnowledgeSpaceReach(prisma, {
+      organizationId,
+      userId,
+      // UOA's live teams, the same list the reply stamp is judged against.
+      ...(uoa ? { liveTeamIds: liveEntitlements.teamIds } : {}),
+    }),
     listVisibleAgentIdsForUser(prisma, {
       organizationId,
       userId,
