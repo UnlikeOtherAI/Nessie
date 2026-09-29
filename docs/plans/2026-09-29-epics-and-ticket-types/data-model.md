@@ -247,6 +247,13 @@ New `packages/schemas/src/task-types.ts`:
 - `EpicSummarySchema = { id, title, type, status, archivedAt, columnId, progress }`.
 - `BoardTasksResponseSchema` gains `epics: EpicSummarySchema.array()`: every
   epic that is in `tasks` or is the parent of one (§4.4).
+- **Mixed versions parse.** `type` is `.nullable().default(null)` and `epics`
+  is `.default([])`. Two readers can meet data without them, and both then see
+  untyped tickets and no epics instead of failing the parse:
+  - an admin reading an older API replica mid-deploy;
+  - a board read the read cache persisted from the previous build
+    (`admin/src/providers/read-cache-policy.ts:94`), which it re-parses on
+    restore (`read-query-cache.ts:109`).
 - `TaskDetailRecordSchema` gains `parent: EpicSummarySchema.nullable()`, and
   `progress: EpicProgressSchema.nullable()` for an epic.
 
