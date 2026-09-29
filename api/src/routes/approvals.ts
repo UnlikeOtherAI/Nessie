@@ -32,6 +32,20 @@ const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code: numbe
   EXPIRED: { code: 410, message: 'Approval request has expired' },
   ROLE_REQUIRED: { code: 403, message: 'You do not have the required approver role' },
   RUN_NOT_WAITING: { code: 409, message: 'Approval is not ready to resolve' },
+  // A DeepCRM card's continuation is signed as whoever presses, so DeepCRM's
+  // own rules decide who may: approvals.md → "Who may press".
+  DEEPCRM_SIGN_IN_REQUIRED: {
+    code: 401,
+    message: 'Sign in with UnlikeOtherAI in this team to answer this.',
+  },
+  DEEPCRM_APPROVER_MUST_DIFFER: {
+    code: 403,
+    message: 'You asked for this change; a different team admin or owner must approve it.',
+  },
+  DEEPCRM_APPROVER_ROLE_REQUIRED: {
+    code: 403,
+    message: 'A team admin or owner approves this, and only a team owner approves an owner-only change.',
+  },
 }
 
 export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
