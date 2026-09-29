@@ -1,0 +1,93 @@
+{
+  "title": "Settings",
+  "subtitle": "Connected account",
+  "leading": {
+    "kind": "back",
+    "label": "Back to Channels"
+  },
+  "items": [
+    {
+      "id": "save",
+      "label": "Save",
+      "accessibilityLabel": null,
+      "icon": null,
+      "priority": 100,
+      "collapse": "auto",
+      "primary": true,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "button",
+      "submit": true
+    },
+    {
+      "id": "website",
+      "label": "Website",
+      "accessibilityLabel": null,
+      "icon": "share",
+      "priority": 10,
+      "collapse": "auto",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "link",
+      "href": "https://nessie.works",
+      "external": true
+    },
+    {
+      "id": "archived",
+      "label": "Show archived",
+      "accessibilityLabel": null,
+      "icon": "filter",
+      "priority": 10,
+      "collapse": "auto",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "toggle",
+      "checked": true
+    },
+    {
+      "id": "recents",
+      "label": "Recent channels",
+      "accessibilityLabel": null,
+      "icon": "history",
+      "priority": 10,
+      "collapse": "auto",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "menu",
+      "entries": [
+        {
+          "kind": "item",
+          "id": "general",
+          "label": "General",
+          "icon": "message",
+          "checked": null,
+          "checkbox": false,
+          "disabled": false,
+          "detail": null,
+          "href": "/channels/general",
+          "external": false
+        },
+        {
+          "kind": "separator",
+          "id": "separator"
+        },
+        {
+          "kind": "note",
+          "id": "note",
+          "label": "Your recent channels"
+        }
+      ]
+    }
+  ]
+}
