@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { parseOrganizationId } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { recordMessageChannelRead, recordPrivateConversationMessageRead } from './message-search-basis.js'
 
+const ORGANIZATION = '00000000-0000-4000-8000-000000000001'
+// The room the run answers in.
+const channel = { id: 'channel-room', organizationId: parseOrganizationId(ORGANIZATION) }
+
 test('a private or protected source channel becomes run provenance', () => {
   const sink = createConsumedSourceSink()
-  recordMessageChannelRead({ consumedSources: sink }, [
+  recordMessageChannelRead({ channel, consumedSources: sink }, [
     { id: 'channel-private', visibility: 'private' },
     { id: 'channel-protected', visibility: 'protected' },
   ])
@@ -17,34 +22,49 @@ test('a private or protected source channel becomes run provenance', () => {
   ])
 })
 
-test('a public source channel is deliberately not recorded', () => {
+test('a public source channel records its organisation, never itself', () => {
   // A viewer's channel scopes come from their ChannelMember rows alone, so a
   // public channel someone can read but has not joined gives them no scope.
   // Recording it would withhold the reply from people entitled to read the
-  // source — over-restriction, and untrue: org-readable material is not
-  // privileged.
+  // source. Every reader in the organisation holds its scope and every room
+  // in it implies it, but an email recipient does not — so the external send
+  // gates must see it.
   const sink = createConsumedSourceSink()
-  recordMessageChannelRead({ consumedSources: sink }, [
+  recordMessageChannelRead({ channel, consumedSources: sink }, [
     { id: 'channel-public', visibility: 'public' },
+  ])
+
+  assert.deepEqual(sink.list(), [{ scopeId: ORGANIZATION, scopeType: 'organization' }])
+})
+
+test('the public room the run answers in records nothing', () => {
+  // Its own history is every run's context; a hosted mailbox answers in its
+  // own public room, and recording it would park every reply for approval.
+  const sink = createConsumedSourceSink()
+  recordMessageChannelRead({ channel, consumedSources: sink }, [
+    { id: 'channel-room', visibility: 'public' },
   ])
 
   assert.deepEqual(sink.list(), [])
 })
 
-test('a mixed page of results records only the channels that are actually scoped', () => {
+test('a mixed page of results records the scoped channels and the organisation once', () => {
   const sink = createConsumedSourceSink()
-  recordMessageChannelRead({ consumedSources: sink }, [
+  recordMessageChannelRead({ channel, consumedSources: sink }, [
     { id: 'channel-public', visibility: 'public' },
     { id: 'channel-private', visibility: 'private' },
     { id: 'channel-public-2', visibility: 'public' },
   ])
 
-  assert.deepEqual(sink.list(), [{ scopeId: 'channel-private', scopeType: 'channel' }])
+  assert.deepEqual(sink.list(), [
+    { scopeId: ORGANIZATION, scopeType: 'organization' },
+    { scopeId: 'channel-private', scopeType: 'channel' },
+  ])
 })
 
 test('the same channel appearing in several hits is recorded once', () => {
   const sink = createConsumedSourceSink()
-  recordMessageChannelRead({ consumedSources: sink }, [
+  recordMessageChannelRead({ channel, consumedSources: sink }, [
     { id: 'channel-private', visibility: 'private' },
     { id: 'channel-private', visibility: 'private' },
   ])
@@ -56,7 +76,7 @@ test('a run with no sink is a no-op rather than a crash', () => {
   // Sub-agent and utility tool contexts carry no sink; they materialise no
   // message of their own, so there is nothing to stamp.
   assert.doesNotThrow(() =>
-    recordMessageChannelRead({ consumedSources: undefined }, [
+    recordMessageChannelRead({ channel, consumedSources: undefined }, [
       { id: 'channel-private', visibility: 'private' },
     ]),
   )

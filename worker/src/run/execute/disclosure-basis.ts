@@ -110,6 +110,32 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
 }
 
 /**
+ * What reading organisation-wide material adds to a run's provenance — a
+ * public room's messages, names and files, or a connector installed for the
+ * whole organisation: that organisation. Nothing when the material is the room
+ * the run itself answers in.
+ *
+ * Every reader inside the organisation, person or agent, holds
+ * `organization:{id}`, and every destination inside it implies that scope
+ * (`computeReplyBasis`), so this restricts no reply, document or project write.
+ * It is recorded for the one audience outside all of them: an email recipient,
+ * whom the external send gates measure the sink against. Recording nothing
+ * left them blind to it, and an `auto_reply` mailbox could mail a public
+ * room's history out unasked. A channel scope would be the wrong record:
+ * viewer channel scopes come from `ChannelMember` rows alone, so it would
+ * withhold replies from everyone who reads the room without having joined it.
+ *
+ * The run's own room is exempt. Its transcript is every run's context, its
+ * replies and the external send gates both imply it, and a hosted mailbox
+ * answers in its own public room — recording it would park every reply.
+ */
+export const organizationWideReadScope = (
+  room: { id: string; organizationId: string },
+  sourceChannelId: string | null = null,
+): BasisScope | null =>
+  sourceChannelId === room.id ? null : { scopeId: room.organizationId, scopeType: 'organization' }
+
+/**
  * The pure reply-basis computation lives in `@nessie/runtime` so the API (the
  * DeepWater research-run viewer predicate) and the worker derive "what this
  * destination already implies" from one implementation.
