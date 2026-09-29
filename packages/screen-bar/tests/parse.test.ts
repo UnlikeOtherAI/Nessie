@@ -6,7 +6,7 @@ import {
   screenBarJsonSchema, screenBarMessageJsonSchema,
 } from '../src/index'
 
-const ajv = new Ajv2020({ strict: false })
+const ajv = new Ajv2020({ strict: false, strictNumbers: true })
 const validate = ajv.compile(screenBarJsonSchema)
 const validateMessage = ajv.compile(screenBarMessageJsonSchema)
 const clone = <T>(value: T): T => structuredClone(value)
