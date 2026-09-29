@@ -64,7 +64,12 @@ semantics so preparation detects changing definitions without copying defaults.
 Validation checks all row values and in-file identities; existing CRM identities
 are checked read-only immediately before each create.
 
-The existing live customer-detail route adds optional `fields` containing
-current schema keys/labels/types and bounded display values. DeepCRM redacted
-attributes remain absent. This makes imported custom values inspectable from
-the ordinary record link without storing a CRM profile in Nessie.
+The separate live customer field route
+`GET /api/comms/customers/:provider/:teamId/:recordId/fields` returns
+`CommsCustomerFieldsResponseSchema`, with current schema keys/labels/types and
+bounded display values. It verifies the ordinary customer authority/record read
+and the provider object type; DeepCRM redacted attributes remain absent. This
+makes imported custom values inspectable from the ordinary record link without
+storing a CRM profile in Nessie. The existing record detail read remains
+independent: schema/property permission errors appear beside the live field
+section rather than preventing the person from opening the base record.

@@ -15,6 +15,8 @@ export const CommsCustomerFieldSchema = z.object({
   values: z.array(z.string().max(4000)).max(100),
 }).strict()
 export type CommsCustomerField = z.infer<typeof CommsCustomerFieldSchema>
+export const CommsCustomerFieldsResponseSchema = z.object({ fields: z.array(CommsCustomerFieldSchema).max(1000) }).strict()
+export type CommsCustomerFieldsResponse = z.infer<typeof CommsCustomerFieldsResponseSchema>
 
 export const CommsCustomerSummarySchema = z.object({
   key: CommsCustomerKeySchema,
@@ -24,7 +26,6 @@ export const CommsCustomerSummarySchema = z.object({
   ownerLabel: z.string().optional(),
   sourceVersion: z.string().optional(),
   fetchedAt: z.string(),
-  fields: z.array(CommsCustomerFieldSchema).max(1000).optional(),
   /**
    * The record's addresses and E.164 numbers, normalised as a channel
    * identity's key is, so contact evidence compares like with like
