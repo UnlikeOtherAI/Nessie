@@ -53,10 +53,14 @@ test('Tree runs its menu column the full height, with the header and strip over 
   const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
 
   // Tree hands both to its pane; Columns and List keep them spanning the window.
-  assert.match(documents, /\{treeView \? \(\n\s*<FinderTreePane[\s\S]*?footer=\{statusBar\}\n\s*header=\{toolbar\}/)
-  assert.match(documents, /\) : \(\n\s*<>\n\s*\{toolbar\}[\s\S]*?\{statusBar\}\n\s*<\/>\n\s*\)\}/)
+  assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane[^/]*footer=\{statusBar\} header=\{toolbar\}/)
+  assert.match(documents, /\{treeView \? null : toolbar\}/)
+  assert.match(documents, /\{treeView \? null : statusBar\}/)
   // Beside the tree, in order: the header, the reading pane, the strip.
-  assert.match(pane, /flex-col border-l[^>]*>\n\s*\{header\}\n\s*<div className="min-h-0 flex-1">\n\s*<FinderTreeDetail/)
+  assert.match(
+    pane,
+    /flex-col border-l[^>]*>\n\s*\{header\}\n\s*<div className="min-h-0 flex-1">\n\s*<FinderTreeDetail/,
+  )
   assert.match(pane, /<\/div>\n\s*\{footer\}\n\s*<\/div>/)
 })
 
@@ -70,7 +74,7 @@ test('Tree keeps Latest and Shared with me in its detail pane', () => {
   assert.match(documents, /virtualListing=\{virtualKind \?/)
   assert.match(pane, /<FinderTreeVirtualDetail/)
   assert.match(virtual, /<FinderVirtualHost/)
-  assert.match(documents, /\{treeView \? \(\n\s*<FinderTreePane/)
+  assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane/)
   assert.match(detail, /if \(virtualContent\) return virtualContent/)
 })
 
