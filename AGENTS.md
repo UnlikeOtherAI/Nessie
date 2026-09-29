@@ -50,6 +50,10 @@ Anything that moves a person between screens, opens an overlay, or handles
 Back goes through the navigation framework — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 
+Screen bars share the `@nessie/screen-bar` descriptor across web and native
+renderers; read [the native shell contract](docs/navigation/native-shell.md)
+before changing their data, publishers, actions or layout.
+
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.

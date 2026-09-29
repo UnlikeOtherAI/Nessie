@@ -23,24 +23,15 @@ safe area, while a Stage Manager window centres it in that window's title bar;
 `App.tsx` keeps a 12-point clearance between that chrome and the WebView's first
 row (`IS_IPAD`). The iPad deliberately does not mount `react-native-bottom-tabs`:
 its empty tab scenes can cover the sibling WKWebView with a black controller
-surface after login. Back, Forward, Recent Channels, Help, the destination tabs,
-and Search form one centred, theme-derived native control group. The signed-in
-person's SSO avatar is independently pinned at the trailing safe edge of the
-top bar. The active workspace's public UOA picture (with initials as its failure
-fallback) and name occupy the leading edge; in a
-Stage Manager window that trigger first clears the system's leading window
-controls. If the remaining space is tight, the workspace trigger flexes before
-the centred group is reshuffled, reserving the avatar's space. That decision
-uses the native chrome layer's measured width, rather than a cached orientation
-value. The responsive sequence is: retain labelled controls, put Search and the
-four toolbar actions in a native three-dot menu, then change the section tabs
-to icons. The workspace trigger only truncates to its icon/chevron or hides as
-a last resort. Tapping the workspace opens the web shell's existing workspace
-menu, while tapping the avatar opens the canonical web account menu (presence,
-status, alerts, settings, and logout), so neither native presentation forks the
-entitlement-aware web actions. Its Alerts row, with the unread count, is how
-`/alerts` is reached in the native apps, which draw no web top bar and so no
-bell ([native-shell.md](../navigation/native-shell.md) §10).
+surface after login. The section tabs remain native. The row around them is a `shell` descriptor
+from `@nessie/screen-bar`: team leading, history Back/Forward, Recents,
+Search, Help, Alerts, Focus and account. `IpadNativeChrome` renders the same
+items as the phone bar, with its measured full/compact/icons capacity. More
+remains reachable even in icons mode. The team name gives way before the
+account avatar, and Stage Manager's window controls keep their reserved inset.
+Both account and team open the canonical web menus, preserving the same
+entitlements and session-switch behavior as desktop. The Alerts item carries
+its unread badge; Alerts remains available in the account menu too.
 Selecting an existing workspace stays inside the persistent WebView: the shared
 menu calls Nessie's server-authorized UOA workspace-switch route and atomically
 replaces the session. It does not open `ASWebAuthenticationSession`. Only
@@ -93,9 +84,9 @@ this lives in `admin/src/providers/NativeShellBridge.tsx`, gated on
 `isReactNativeWebView()` (`admin/src/lib/mobile-shell.ts`). In the native shell
 the admin hides its own left rail and bottom tab bar. Phone-sized native layouts
 also hide the admin top bar entirely; the iPad native layout hides that web top
-bar too and exposes its remaining controls through `window.__nessieToolbarAction`
-from `admin/src/layouts/admin-shell/NativeIPadToolbarBridge.tsx`, while global
-search opens from the native Search tab overlay. Because that web top bar is
+bar too and receives the reserved shell descriptor through the same
+`nessie:screen-bar` message as phones. Its item handlers live in the web;
+Search opens the existing native Search tab overlay. Because that web top bar is
 absent on iPhone, the native `App.tsx` frame reserves the status-bar inset for
 every phone route — including tab roots whose content is not a direct admin
 column — while `mobile/src/lib/webview-inject.ts` leaves full-screen web
@@ -124,37 +115,26 @@ native shell) gets an equivalent web-rendered bottom tab bar instead — and, li
 the native phone layout, hides the admin top bar entirely whenever that bottom
 tab bar is shown (`hideTopBar` in `AdminShellLayout.tsx`). Global search is
 reached from the bottom bar's **Search** tab, and each page renders its own
-mobile header (hamburger + title) for drawer access. Where that top bar is
-hidden, the mobile header also provides the signed-in user's canonical account
-control: the same avatar, presence/status badges, and account menu used at the
-bottom of the desktop rail. A shell with that rail never renders a second
-top-bar account badge.
+mobile header (hamburger + title) for drawer access. Phone roots declare team, Recents, Alerts and account through `ScreenHeader`.
+Focus is shown only on the Channels menu page, including the phone browser.
+Detail screens carry their own title, subtitle, Back and actions.
 
-On the native iPhone first screen of **every tab** (Channels,
-Projects, Knowledge, Admin, and Search, including ordinary query-string state),
-`NativePhoneConversationMenuChrome` adds a workspace header above the retained
-WebView. Android keeps this same team/account header on every screen with a
-bottom dock, including chats and other details; opening a conversation must
-never remove the account-menu doorway or shift the WebView's top edge. Login
-and the full-screen compose flow still hide both global bars.
-Its surface is the same `--rail` backing surface visible beneath the
-transparent iPad tab controls, and its controls use the theme's `--tx` colour;
-in particular, the default Sandstone header is the same warm light beige as
-that iPad background. On a portrait phone, the team/workspace switcher is at
-the leading edge and the signed-in account is pinned at the trailing edge;
-navigation controls stay out of that constrained header. An unfolded iPhone
-with a tablet-sized inner display in landscape shows a shorter 46-point header on **every** page, including
-detail pages alongside the fixed menu: workspace, Back, Forward, Recent Channels,
-then account. Search is still deliberately not duplicated there: it remains the
-dedicated bottom-tab destination. The workspace control opens the existing
-entitlement-aware switcher, every toolbar button delegates to the existing
-toolbar bridge, and the account control opens the canonical account menu. When
-that landscape layout rotates back to portrait from a detail page, the shell
-returns to that section's menu instead of stranding the user on the former
-right-hand page. Its compact header uses a 32-point horizontal gutter, matching
-the floating tab controls so neither the workspace nor account action crowds a
-landscape screen corner. The header owns the status-bar backdrop, so its system
-indicators follow the header's actual contrast. Its Slack-positioned
+On native iPhone and Android `single` layouts, `NativeScreenBar` draws those
+descriptors above the WebView and the web header is hidden. The band stays
+64 points high past the auth gate, including compose, so navigating never
+changes the content frame. A layer without a descriptor is a bare band. The
+team leading replaces the visible title lane at roots; account and Focus
+are pinned when declared. The width budget keeps More for overflow, and menu
+entries keep their disabled, checked and detail state. iOS uses a localized
+system action sheet and Android a native bottom sheet. Native taps name the
+layer and item and invoke the web's live handler, so transitions cannot run
+another screen's action.
+
+On tablet-sized `split` windows, including Android and unfolded large phones,
+the web keeps each column header and the native band draws the shell descriptor.
+The compact landscape height remains 46 points. The header owns the status-bar
+backdrop, using the resolved chrome palette and its actual contrast.
+Its Slack-positioned
 bottom-right **+** is deliberately limited to the Channels root: it uses the
 theme's darker primary colour (`--accent-strong`) and expands directly into the
 highlighted **Message** action. The surrounding native sheet and its compact
@@ -170,11 +150,9 @@ bold. Human, agent, and workspace avatar tiles use the same subtly rounded
 square shape everywhere. Human avatar
 presence badges use a three-pixel cutout that matches the sidebar background.
 
-The same page-rail workspace header appears at the first screen of every tab in
-mobile Safari and Android browsers. Its workspace, Recent Channels, alerts
-bell, and account buttons are the existing shared web controls, not
-browser-specific copies; the
-mobile browser still owns its own system and address-bar chrome. Where the
+Mobile Safari and Android browsers render the same root descriptor through
+`ScreenHeader` and the shared web controls. The browser owns its system and
+address-bar chrome. Where the
 normal top-bar **Help & feedback** icon is absent, the same **Help & feedback**
 route is available from that right-hand account menu.
 

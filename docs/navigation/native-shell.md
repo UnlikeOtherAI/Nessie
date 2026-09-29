@@ -46,67 +46,52 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   on no re-render that changes none. The shell keeps a **last-known section**
   from the latest message, so its tab index is right before the first message
   on a cold start and after the search overlay closes.
-- **The iOS phone shell draws the navigation bar natively.** Its band has a
-  **constant height for the whole of a session past the auth gate** — no screen
-  type, no transition state and no message may change it. That constant is the
-  point: the WebView's own frame is derived from the band
-  (`getNativeWebviewFrameInsets`), so a band that moved with the screen made
-  the frame a function of navigation. It did, and the page jumped 64pt when a
-  back-swipe committed — one whole animation after the motion it belonged to,
-  because a swipe commits only once its settle has finished. (A tapped push
-  resized at the *start* of its transition instead: same defect, two moments.)
-  `shouldShowNativePhoneNavBar` is that constant;
-  `shouldShowNativePhoneRootLanes` decides only what the band *carries*.
-  **Screen-header replacement remains iOS-phone-only** — every rule in this
-  bullet and the three below is gated on the iOS phone shell
-  (`useNativeIOSPhoneApp`). Android keeps its team/account band on every screen
-  with a tab dock, including details and tablet conversations beside a pinned
-  list. Its screen title, Back and actions remain in the WebView. Full design and history:
-  [`docs/plans/2026-09-05-ios-native-navigation-bar.md`](../plans/2026-09-05-ios-native-navigation-bar.md).
+- **Both phone shells draw the screen bar natively.** iPhone and Android on
+  `single` use `NativeScreenBar`. The band has a constant height past the auth
+  gate, including full-screen compose, so navigation cannot resize the WebView.
+  A cold start or unpublished layer draws a bare band. On `split`, the web
+  keeps each column's `ScreenHeader` and the native top row draws the reserved
+  `shell` descriptor. The desktop shell keeps the web header.
 
-- **The native account button opens the shared web menu at the top-right of
-  the WebView.** `UserMenuTrigger` keeps a fixed, hidden anchor there for iOS
-  and Android; the native button calls `__nessieToggleAccountMenu`, and the
-  shared `UserMenuPopover` opens below that anchor. The hidden trigger must not
-  also have `position: relative`, which would move the anchor to the end of
-  the page and flip the menu toward the bottom-left.
+- **One screen-bar contract, owned by `@nessie/screen-bar`.** The source
+  package exports the data types, icon names and Material glyph table, strict
+  parsers, fixtures and generated JSON Schema at
+  `packages/screen-bar/schema/screen-bar.json`. Both admin and mobile import
+  it. There is one unversioned shape and no legacy projection or adapter.
 
-- **`nessie:screen-bar` — what the bar shows, per stack layer.**
-
-  ```
-  nessie:screen-bar {
-    type: 'nessie:screen-bar',
-    layerKey: string | null,
-    hasDescriptor: boolean,
-    title: string,
-    back: { label: string } | null,
-    actions: Array<{ id, label, kind, priority, disabled, primary, selected, tone, checked, items }>,
-  }
+  ```ts
+  { type: 'nessie:screen-bar', layerKey: string | null, bar: ScreenBar | null }
+  // ScreenBar: { title, subtitle, leading: back | team | null, items }
+  // Items: button | link | menu | toggle | account | focus
   ```
 
-  Keyed by the stack's `layerKey` (`section:depth:key`), **never** by a
-  pathname and never by `screenType`. The two differ exactly where the bar has
-  to be right: a nested stage never changes the pathname, so an open Knowledge
-  editor over a space root reports `screenType: 'root'` and would be handed the
-  team switcher; and a channel and its `/info` route share the classifier's
-  bare `key` while both are alive in the stack. Within one layer the publishers
-  form a **stack, not a slot** — a full-screen overlay (a reply thread)
-  publishes over its page's header and hands the bar back when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
+  Stack keys are `section:depth:key`, not pathnames: a nested stage can change
+  without changing the URL. Publishers stack within a layer, so an overlay
+  restores the page's bar on close. The reserved `shell` key never becomes the
+  current screen. `{ layerKey: null, bar: null }` retires the current screen;
+  `{ layerKey: 'shell', bar: null }` retires the tablet row on rotation.
 
-  `back` is the Back the screen's **own header** would run, not the resolver's
-  answer: a Flow that owns its Back returns to an address the registry cannot
-  name. The chevron calls it through `__nessieScreenBarBack`. An action is
-  described as data but performed through `__nessieScreenBarAction(id, itemId)`,
-  because three of the four kinds do not simply call an `onSelect` — a `submit`
-  action's work is in its form, a toggle inverts itself, and a link may leave
-  through the shell.
+  The descriptor is data only. The web stores handlers beside it, and native
+  taps call `__nessieScreenBarAction(layerKey, id, itemId?)` or
+  `__nessieScreenBarBack(layerKey)`. Unknown, removed or disabled items do
+  nothing, including menu entries. Back is the header's own action; gestures
+  and hardware Back still use the shared resolver. A menu may open a native
+  sheet, but only the web submits forms, navigates, changes Focus or opens the
+  canonical account and team menus.
 
-  A layer with `hasDescriptor: false` — a cold start, the frame after a forward
-  push — is a **bare band**, never the root lanes: a team switcher flashing
-  above a conversation is worse than an empty band.
-  Contextual-list tab roots publish an empty descriptor for their own layer,
-  so a newly loaded document restores the workspace and account controls even
-  though those roots have no web page header.
+  A team leading owns the title lane: its name replaces the visible title and
+  subtitle, while the web keeps the screen's accessible heading. Root items
+  carry Recents, Alerts and account; Focus appears on the Channels menu alone.
+  Tablet shell rows also carry history, search and help. Phones allocate
+  trailing slots from width and leading kind, reserve More whenever items
+  overflow, and pin account/Focus when present. iOS sheets use localized
+  Cancel; Android draws a native bottom sheet from the same entries.
+
+- **Native account and team items open the canonical web menus.** Their
+  avatars and presence come from `nessie:account` and `nessie:team`, not a
+  second copy in the descriptor. Hidden fixed anchors retain the existing
+  placement inside the WebView. The team item carries its anchor through the
+  keyed action dispatcher.
 
 - **`nessie:screen-transition { from, to, direction, durationMs }`** — the
   stack is moving, so the bar moves with it. Posted from
@@ -213,19 +198,12 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   and Android, and Android versions below 12 use a stronger tint where live
   blur is unavailable.
 
-- **Alerts is reachable on every shell.** The bell stands where there is chrome
-  to hold it: the desktop top bar (the Tauri app draws the same bar) and a
-  phone browser's home header (`MobileWebHomeHeader`). In focus mode it stays,
-  quieter, with a muted badge. The native iPhone, iPad and Android bars draw no
-  web top bar, so the doorway there is the account menu: the canonical web menu
-  every avatar opens (`UserMenuPopover`) carries an Alerts row with the unread
-  count, which needs no native release. The toolbar protocol is ready for a
-  native bell. `__nessieToolbarAction('alerts')` opens `/alerts`, and
-  `nessie:toolbar-state` carries `unreadAlerts` beside `canBack`,
-  `canForward` and `recentOpen` (`NativeIPadToolbarBridge`). `mobile/` knows
-  the action (`ToolbarAction`) and parses the count into its toolbar state,
-  defaulting to 0 when an older admin omits it. The native bell button itself
-  is not built yet; until it is, the account menu row is the native doorway.
+- **Alerts is reachable on every shell.** The desktop top bar and every
+  phone root descriptor include the bell and unread badge; native tablet
+  shell rows include the same item. An overflowing bell remains in More.
+  The canonical account menu also keeps its Alerts row. In Focus mode the
+  badge becomes quieter. All doorways navigate to `/alerts` through the web's
+  existing handler and authorization.
 - **`nessie:attention { badges }`** carries one unread count per section, keyed
   by the same registry section names (`{ channels, knowledge, projects }`
   today; a section the admin does not count is absent and reads as 0). It
