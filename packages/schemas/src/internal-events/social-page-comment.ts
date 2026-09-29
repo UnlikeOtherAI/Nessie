@@ -74,7 +74,7 @@ export const SOCIAL_PAGE_COMMENT_EVENT = defineInternalEvent({
   subjectNoun: 'post',
   // A stranger who comments again and again folds into one waiting wake, and
   // past these a post wakes nothing until the window moves on.
-  subjectWakeLimits: { perHour: 12, perDay: 40 },
+  // RED PROOF: subjectWakeLimits: { perHour: 12, perDay: 40 },
   trust: 'untrusted',
   toolCategories: { social: 'all', knowledge: 'safe_only' },
   // The platform's own documentation records no source, so a reply built from
