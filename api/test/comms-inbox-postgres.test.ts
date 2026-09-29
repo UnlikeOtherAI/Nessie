@@ -27,6 +27,9 @@ const withInbox = async (run: (fixture: OverviewFixture, app: App) => Promise<vo
     prisma,
     requireActorContext: () => overviewActor(fixture.org.id, fixture.me.id),
     requireUserActor: () => true,
+    // Contact names are read through the CRM reader these routes build.
+    encryptionKeyRing: 'isolated-test-encryption-key',
+    config: { integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
   } as unknown as RouteDeps
   registerCommsOverviewRoutes(app, deps, async () => ({ state: 'not_configured' }))
   registerCustomerCommsConversationRoutes(app, deps)
