@@ -53,8 +53,7 @@ export const subjectWakeAllowance = async (
   input: { entry: InternalEventDefinition; triggerId: string; agentId: string; subjectKey: string | null },
 ): Promise<SubjectWakeAllowance> => {
   const limits = input.entry.subjectWakeLimits
-  // RED PROOF (temporary, reverted by the next commit): the limit is neutralised.
-  if (!limits || input.subjectKey === null || limits) return 'free'
+  if (!limits || input.subjectKey === null) return 'free'
   await lockInternalEventSubject(tx, input.triggerId, input.subjectKey)
   const counts = await subjectWakeCounts(tx, { triggerId: input.triggerId, subjectKey: input.subjectKey })
   if (counts.hour < limits.perHour && counts.day < limits.perDay) return 'free'
