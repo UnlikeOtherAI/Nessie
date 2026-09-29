@@ -34,9 +34,15 @@ file is the rule**.
   this correspondence" distinguishable, and it must stay implied, as must the
   room (memories of earlier conversations carry its scope) and the agent (its
   own documents enter every run), or every reply deadlocks (four tests pin
-  this). The gate sees only what the sink records: a public room's messages
-  and an organisation-installed connector's output carry no scope, so neither
-  can stop a send. A send is `queued` → conditional `sending` → `sent`, with an
+  this). Another public room's messages, names or files and an
+  organisation-installed connector's output restrict nothing in the room, so
+  they carry no basis scope; the sink records them apart as organisation-wide
+  reads, the gate reads that lane beside the basis, and they ask too
+  ([disclosure-boundaries.md](disclosure-boundaries.md) → "Organisation-wide
+  reads"). The mailbox's own backing room is stored public and is exempt, as
+  the room above must be. The lane is not persisted, so a checkpoint
+  continuation does not inherit it. A send is `queued` → conditional
+  `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker
   died so it cannot sit in `sending` forever. That claim stops one ROW being

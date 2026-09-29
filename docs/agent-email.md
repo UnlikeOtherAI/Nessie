@@ -179,6 +179,7 @@ configuration is incomplete.
   whether a person approves each message, and a run that read anything its
   recipient cannot reach always parks an approval naming those sources. That
   includes the team's, project's and organisation's own knowledge spaces and
-  connectors, even in the agent's own team; what the agent may say on its own
-  belongs in its own documents.
+  connectors and any public room other than the mailbox's own, even in the
+  agent's own team; what the agent may say on its own belongs in its own
+  documents.
 
