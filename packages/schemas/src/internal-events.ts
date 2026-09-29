@@ -6,6 +6,7 @@ import {
   type InternalEventDefinition,
 } from './internal-event-definition.js'
 import { CLIENTS_CUSTOMER_MESSAGE_EVENT } from './internal-events/clients-customer-message.js'
+import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment.js'
 
 /**
  * The internal event catalogue (docs/standards/internal-events.md): the named
@@ -19,8 +20,16 @@ import { CLIENTS_CUSTOMER_MESSAGE_EVENT } from './internal-events/clients-custom
  * `POST /api/events` and `dispatchEventTriggers` keep serving it unchanged.
  */
 
-/** The shipped catalogue; every derivation below reads it when used. */
-export const INTERNAL_EVENTS = [CLIENTS_CUSTOMER_MESSAGE_EVENT] as const satisfies readonly InternalEventDefinition[]
+/**
+ * The shipped catalogue: a customer's message on a Clients channel
+ * (`clients.customer_message`) and a public comment on a connected Page or
+ * Instagram account (`social.page_comment`). Every derivation below reads it
+ * at call time, so a registered fixture joins it like a shipped entry.
+ */
+export const INTERNAL_EVENTS = [
+  CLIENTS_CUSTOMER_MESSAGE_EVENT,
+  SOCIAL_PAGE_COMMENT_EVENT,
+] as const satisfies readonly InternalEventDefinition[]
 
 /** A shipped entry, for the typed payload of a source's fire. */
 export type ShippedInternalEvent = (typeof INTERNAL_EVENTS)[number]

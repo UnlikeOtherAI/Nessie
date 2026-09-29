@@ -2,12 +2,16 @@ import { safeFetch } from '@nessie/runtime'
 import type {
   CommsCustomerProviderPage as CustomerPage,
   CommsCustomerSummary as CustomerSummary,
+  CommsLifecycleSummary as LifecycleSummary,
 } from '@nessie/schemas'
 
 import {
   CustomerProviderError,
+  FIND_BY_IDENTITY_LIMIT,
+  MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
+import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
 
 type HubSpotRecord = {
   id: string
@@ -23,7 +27,11 @@ type HubSpotPage = {
 
 const HUBSPOT_API_VERSION = '2026-09'
 const BASE_URL = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}/contacts`
-const PROPERTIES = ['firstname', 'lastname', 'email', 'company', 'lifecyclestage', 'hubspot_owner_id']
+const LIFECYCLE_PROPERTY_URL =
+  `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/contacts/lifecyclestage`
+const PROPERTIES = [
+  'firstname', 'lastname', 'email', 'phone', 'mobilephone', 'company', 'lifecyclestage', 'hubspot_owner_id',
+]
 const MAX_RESPONSE_BYTES = 1_048_576
 
 const readJson = async (response: Response): Promise<unknown> => {
@@ -98,6 +106,35 @@ const requestHubSpot = async (input: {
   return readJson(response)
 }
 
+/** The visible options of HubSpot's `lifecyclestage` property, in display order. */
+const lifecycleOptions = (property: unknown): Array<{ value: string; label: string }> => {
+  if (property === null) {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot has no lifecycle stage property.')
+  }
+  const options = isRecord(property) ? property.options : undefined
+  if (!Array.isArray(options)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid lifecycle property.')
+  }
+  const parsed = options.map((option, index) => {
+    if (!isRecord(option) || typeof option.value !== 'string' || !option.value
+      || typeof option.label !== 'string' || !option.label) {
+      throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid lifecycle stage.')
+    }
+    return {
+      value: option.value,
+      label: option.label,
+      hidden: option.hidden === true,
+      order: typeof option.displayOrder === 'number' ? option.displayOrder : index,
+      index,
+    }
+  }).filter((option) => !option.hidden)
+    .sort((a, b) => a.order - b.order || a.index - b.index)
+  if (parsed.length > MAX_LIFECYCLE_STAGES) {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot lists more lifecycle stages than can be counted.')
+  }
+  return parsed.map(({ value, label }) => ({ value, label }))
+}
+
 /** HubSpot account identity, used to prevent token rotation into another portal. */
 export const probeHubSpotPortalId = async (input: {
   accessToken: string
@@ -141,9 +178,23 @@ export const createHubSpotCustomerProvider = (input: {
       ...(properties.lifecyclestage ? { lifecycle: properties.lifecyclestage } : {}),
       ...(record.updatedAt ? { sourceVersion: record.updatedAt } : {}),
       fetchedAt: (input.now ?? (() => new Date()))().toISOString(),
+      emails: normaliseCrmEmails([properties.email]),
+      phones: normaliseCrmPhones([properties.phone, properties.mobilephone]),
     }
   }
   const properties = (): string => PROPERTIES.join(',')
+  type ReadPage = { records: CustomerSummary[]; nextCursor: string | null; total: number | null }
+  const readPage = (payload: unknown): ReadPage => {
+    if (!isRecord(payload) || !Array.isArray(payload.results)) {
+      throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid contact page.')
+    }
+    const results = payload as HubSpotPage & { total?: unknown }
+    return {
+      records: results.results.filter((record) => !record.archived).map(summary),
+      nextCursor: results.paging?.next?.after ?? null,
+      total: typeof results.total === 'number' && Number.isSafeInteger(results.total) ? results.total : null,
+    }
+  }
   return {
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       const url = new URL(query ? `${BASE_URL}/search` : BASE_URL)
@@ -159,14 +210,8 @@ export const createHubSpotCustomerProvider = (input: {
         if (cursor) url.searchParams.set('after', cursor)
         payload = await request(url)
       }
-      if (!isRecord(payload) || !Array.isArray(payload.results)) {
-        throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid contact page.')
-      }
-      const page = payload as HubSpotPage
-      return {
-        records: page.results.filter((record) => !record.archived).map(summary),
-        nextCursor: page.paging?.next?.after ?? null,
-      }
+      const found = readPage(payload)
+      return { records: found.records, nextCursor: found.nextCursor }
     },
     async get(recordId): Promise<CustomerSummary | null> {
       const url = new URL(`${BASE_URL}/${encodeURIComponent(recordId)}`)
@@ -175,8 +220,69 @@ export const createHubSpotCustomerProvider = (input: {
       if (raw === null || (isRecord(raw) && raw.archived === true)) return null
       return summary(raw)
     },
+    async lifecycleSummary(): Promise<LifecycleSummary> {
+      const options = lifecycleOptions(await request(new URL(LIFECYCLE_PROPERTY_URL)))
+      const stages: LifecycleSummary['stages'] = []
+      // One search per stage, in order: HubSpot's search endpoint allows only a
+      // few requests a second per account, so these are never fired at once.
+      for (const option of options) {
+        const payload = await request(new URL(`${BASE_URL}/search`), 'POST', {
+          filterGroups: [{ filters: [{
+            propertyName: 'lifecyclestage', operator: 'EQ', value: option.value,
+          }] }],
+          limit: 1,
+          properties: ['lifecyclestage'],
+        })
+        const total = isRecord(payload) ? payload.total : undefined
+        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
+          throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid stage count.')
+        }
+        stages.push({ key: option.value, label: option.label, count: total })
+      }
+      return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
+    },
+    async findByIdentity({ email, phone }): Promise<CustomerSummary[]> {
+      // Exact equality on HubSpot's own properties; a phone is asked for in
+      // its E.164 form under both phone properties.
+      const filterGroups = email
+        ? [{ filters: [{ propertyName: 'email', operator: 'EQ', value: email }] }]
+        : phone
+          ? ['phone', 'mobilephone'].map((propertyName) => ({
+            filters: [{ propertyName, operator: 'EQ', value: phone }],
+          }))
+          : []
+      if (filterGroups.length === 0) return []
+      const found = readPage(await request(new URL(`${BASE_URL}/search`), 'POST', {
+        filterGroups, limit: FIND_BY_IDENTITY_LIMIT, properties: PROPERTIES,
+      })).records
+      return found.filter((record) => (email ? record.emails.includes(email) : record.phones.includes(phone!)))
+    },
+    async listByLifecycle({ stage, cursor, limit }) {
+      const found = readPage(await request(new URL(`${BASE_URL}/search`), 'POST', {
+        filterGroups: [{ filters: [{ propertyName: 'lifecyclestage', operator: 'EQ', value: stage }] }],
+        limit,
+        properties: PROPERTIES,
+        ...(cursor ? { after: cursor } : {}),
+      }))
+      return { records: found.records, nextCursor: found.nextCursor, total: found.total }
+    },
+    async mergeRecords({ survivorId, mergedId }) {
+      // HubSpot's merge is irreversible; the caller asked for it knowingly
+      // (contact-identities/merge.md §4). The survivor keeps its id.
+      const raw = await request(new URL(`${BASE_URL}/merge`), 'POST', {
+        primaryObjectId: survivorId, objectIdToMerge: mergedId,
+      })
+      if (raw === null) {
+        throw new CustomerProviderError('UPSTREAM_ERROR', 'HubSpot could not find one of the contacts to merge.')
+      }
+      return { state: 'done', ref: parseRecord(raw).id }
+    },
+    async unmergeRecords() {
+      return null
+    },
     async create({ displayName, email }): Promise<CustomerSummary> {
       const names = displayName.trim().split(/\s+/)
+
       const firstName = names.shift() ?? ''
       const raw = await request(new URL(BASE_URL), 'POST', {
         associations: [],

@@ -7,6 +7,7 @@ import {
   parseThreadId,
   parseUserId,
 } from '@nessie/schemas'
+import { notificationPreview } from '@nessie/runtime'
 import {
   canPostInTicketWorkThread,
   findTicketWorkThread,
@@ -385,7 +386,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       }),
       {
         data: {
-          contentPreview: record.content.slice(0, 200),
+          contentPreview: notificationPreview(record.content, 200),
           editedAt: record.editedAt ?? new Date().toISOString(),
           messageId: record.id,
           threadId: parseThreadId(thread.id),

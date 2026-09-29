@@ -101,9 +101,9 @@ export type InternalEventDefinition<
   /** The categories an untrusted wake may hold, each `all` or `safe_only`; required when untrusted. */
   readonly toolCategories: InternalEventToolCategories | null
   /**
-   * Builtins a wake never holds, by id, whatever its categories admit: a tool
-   * of an allowed category that could still carry material to the event's
-   * source unseen (`document_read`, which records no source).
+   * Builtins a wake never holds even when a category above admits them, by
+   * id: a read that records no source (`document_read` reads the platform's
+   * own documentation) could reach a stranger unseen.
    */
   readonly excludedTools?: readonly string[]
   readonly targetChannel: InternalEventTargetChannel

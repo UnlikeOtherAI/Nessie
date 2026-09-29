@@ -267,6 +267,13 @@
     "channel": "Canal",
     "instructions": "Instrucciones",
     "instructionsHelp": "Se muestran al agente en cada activación.",
+    "commentChannelPlaceholder": "Elige una página o una cuenta de Instagram",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (vuelve a conectarla para permitir comentarios)",
+    "commentChannelNone": "No hay conectada ninguna página de Facebook ni cuenta de Instagram a la que puedas asignar un agente. Conecta una en Clientes › Canales.",
+    "commentChannelHelp": "El agente responde a los nuevos comentarios públicos en las publicaciones de este canal. Quien vea una publicación verá sus respuestas.",
+    "commentModeSuggestHelp": "Una persona aprueba cada respuesta pública y cada ocultación en su tarjeta, en el hilo de la publicación.",
+    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal.",
     "chooseClientsChannel": "Elige un canal",
     "noClientsChannel": "No gestionas ningún canal conectado de Facebook o Instagram."
   },
@@ -925,6 +932,18 @@
           "needs_routing": "Esta conversación espera ser asignada, así que no se activó al agente.",
           "limit_reached": "El agente ya respondió tantas veces como permite una conversación; las respuestas automáticas están en pausa y se ha avisado a una persona.",
           "no_longer_owed": "Todos los mensajes tenían respuesta antes de que empezara la ejecución, así que no hizo nada."
+        }
+      }
+    },
+    "social": {
+      "page_comment": {
+        "label": "Alguien comenta una publicación",
+        "description": "Activa al agente con cada nuevo comentario público en una página de Facebook o cuenta de Instagram, en el hilo propio de esa publicación.",
+        "subject": "publicación",
+        "skip": {
+          "channel_not_sending": "Este canal no envía respuestas, así que el agente no se activó.",
+          "comment_removed": "El comentario se eliminó antes de que empezara la ejecución, así que no hizo nada.",
+          "limit_reached": "El agente ya respondió tantas veces como permite una publicación en este periodo, así que no se activó."
         }
       }
     }

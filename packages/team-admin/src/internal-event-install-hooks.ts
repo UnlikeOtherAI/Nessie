@@ -2,11 +2,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CLIENTS_CUSTOMER_MESSAGE_EVENT,
   internalEventFixtureHooks,
+  SOCIAL_PAGE_COMMENT_EVENT,
   type AuthorizedActionContext,
   type InternalEventName,
 } from '@nessie/schemas'
 
 import { clientsCustomerMessageInstallHooks } from './comms-channel-agent-hooks.js'
+import { socialPageCommentInstallHooks } from './social-page-comment-install.js'
 import type { TriggerConfigRefusal } from './trigger-config-refusal.js'
 
 /**
@@ -45,11 +47,13 @@ export type InternalEventInstallHooks = {
 }
 
 /**
- * The events whose install differs from the default, by name; an event that
- * keeps the default adds nothing.
+ * The events whose install differs from the default, by name: a channel's
+ * customer messages and public comments are answered by an agent a manager of
+ * the channel put there. An event that keeps the default adds nothing.
  */
 export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {
   [CLIENTS_CUSTOMER_MESSAGE_EVENT.name]: clientsCustomerMessageInstallHooks,
+  [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentInstallHooks,
 }
 
 /**

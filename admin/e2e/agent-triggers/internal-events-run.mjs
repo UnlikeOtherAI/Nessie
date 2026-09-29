@@ -34,9 +34,10 @@ export const internalEventForm = async (browser, { name, options }) => {
   await dialog.getByText('Event', { exact: true }).click()
   const what = dialog.locator('#trigger-internal-event')
   await what.waitFor()
-  assert.deepEqual(await optionTexts(what),
-    ['A customer writes on a Clients channel', 'Finance asks for research', 'Another event (advanced)'],
-    `${name}: the catalogue by label — the shipped Clients event, the example — and the open form last`)
+  assert.deepEqual(await optionTexts(what), [
+    'A customer writes on a Clients channel', 'Someone comments on a post',
+    'Finance asks for research', 'Another event (advanced)',
+  ], `${name}: the catalogue by label — the shipped Clients events, the example — and the open form last`)
   assert.equal(await what.inputValue(), CLIENTS, `${name}: a new event trigger starts on the catalogue's first event`)
 
   // The shipped Clients event's own form: the channels the viewer manages, the mode, the instructions.

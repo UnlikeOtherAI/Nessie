@@ -17,6 +17,13 @@ export const CommsCustomerSummarySchema = z.object({
   ownerLabel: z.string().optional(),
   sourceVersion: z.string().optional(),
   fetchedAt: z.string(),
+  /**
+   * The record's addresses and E.164 numbers, normalised as a channel
+   * identity's key is, so contact evidence compares like with like
+   * (contact-identities/suggestions.md §1). Never stored by Nessie.
+   */
+  emails: z.array(z.string()).default([]),
+  phones: z.array(z.string()).default([]),
 })
 export type CommsCustomerSummary = z.infer<typeof CommsCustomerSummarySchema>
 
@@ -38,6 +45,12 @@ export type CommsCustomerDirectoryPage = z.infer<typeof CommsCustomerDirectoryPa
 
 export const CommsCustomerAuthoritiesSchema = z.object({
   catalogEntryId: z.string(),
+  /**
+   * Whether this Nessie instance can reach DeepCRM for its readers (it holds
+   * Nessie's DeepCRM app key and a UOA signer). There is nothing to connect
+   * per person: each reader's own UOA sign-in is carried to DeepCRM.
+   */
+  deepCrmAvailable: z.boolean().optional(),
   canLink: z.boolean().optional(),
   teams: z.array(z.object({
     id: z.string().uuid(),
@@ -55,11 +68,14 @@ export const CommsCustomerAuthoritiesSchema = z.object({
     objectType: z.string().nullable(),
     displayNameAttribute: z.string().nullable(),
     emailAttribute: z.string().nullable(),
-    myConnection: z.object({ id: z.string(), lifecycleState: z.string() }).nullable().optional(),
+    phoneAttribute: z.string().nullable().default(null),
   })),
 })
 export type CommsCustomerAuthorities = z.infer<typeof CommsCustomerAuthoritiesSchema>
 
+// Retired with the per-conversation link (contact-identities/api.md §7): the
+// API no longer serves either shape. They stay only until the admin's last
+// reader moves to the contact record link in the contact-identities admin wave.
 export const CommsCustomerLinkSchema = z.discriminatedUnion('status', [
   z.object({ id: z.string().uuid(), status: z.literal('restricted') }),
   z.object({

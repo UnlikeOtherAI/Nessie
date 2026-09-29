@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointListResponse } from '@nessie/schemas'
-import { ProviderMark } from '../../components/features/comms/ProviderMark'
+import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
 import { Dialog } from '../../components/shared/Dialog'
 import { Row, RowList } from '../../components/shared/RowList'
 import { useCommsMetaStatus } from '../../facades/comms/meta'
@@ -75,8 +75,8 @@ export const AddChannelDialog = ({
             disabled={metaUnavailable || connect.busy}
             leading={(
               <Marks>
-                <ProviderMark decorative provider="facebook" size={18} />
-                <ProviderMark decorative provider="instagram" size={18} />
+                <CommsProviderMark provider="facebook" size={18} />
+                <CommsProviderMark provider="instagram" size={18} />
               </Marks>
             )}
             onClick={metaUnavailable || connect.busy ? undefined : () => void connect.begin()}
@@ -87,7 +87,7 @@ export const AddChannelDialog = ({
           <Row
             data={{ 'data-testid': 'add-channel-mailbox' }}
             href={hasMailboxes ? undefined : COMPANY_CONNECTIONS_PATH}
-            leading={<Marks><ProviderMark decorative provider="email" size={18} /></Marks>}
+            leading={<Marks><CommsProviderMark provider="email" size={18} /></Marks>}
             onClick={hasMailboxes ? () => setMailboxOpen((current) => !current) : undefined}
             subtitle={(
               <span className="whitespace-normal">

@@ -424,9 +424,9 @@
       "continue": "Continua nella chat",
       "close": "Chiudi {{name}}",
       "guidedIntro": "Dimmi cosa deve fare l’agente e ne preparerò la bozza.",
-      "guidedDetails": "Imposterò nome, ruolo, modello, istruzioni e strumenti. Puoi rivedere e perfezionare tutto in Configura prima di crearlo.",
-      "configureIntro": "Posso compilare questo modulo: nome, ruolo, modello, prompt di sistema e strumenti.",
-      "configureDetails": "Dimmi cosa deve fare l’agente e lo configurerò. “Continua nella chat” sposta la bozza nella tua conversazione con me.",
+      "guidedDetails": "Descrivi il lavoro con parole tue. Puoi rivedere la bozza in Configura prima di creare l’agente.",
+      "configureIntro": "Dimmi cosa deve fare l’agente e preparerò una bozza.",
+      "configureDetails": "Puoi modificare la bozza qui o continuare nella chat; la tua richiesta e la bozza verranno conservate.",
       "placeholder": "Descrivi l’agente…",
       "stop": "Interrompi",
       "send": "Invia",
@@ -773,6 +773,10 @@
         "label": "Clienti",
         "description": "Leggere e rispondere alle conversazioni con i clienti nei canali a cui questo agente è stato aggiunto."
       },
+      "social": {
+        "label": "Commenti pubblici",
+        "description": "Leggere e rispondere ai commenti pubblici sulle pagine Facebook e sugli account Instagram a cui questo agente risponde."
+      },
       "calls": {
         "label": "Chiamate",
         "description": "Creare link per riunioni e chiamare un canale."
@@ -822,5 +826,21 @@
         "description": "Cercare nell’elenco del team e modificare le preferenze."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Record dei clienti in DeepCRM, per conto della persona per cui agisce questo agente. Attiva un intero gruppo o un singolo strumento; ogni strumento è quello di DeepCRM.",
+    "enableGroup": "Attiva tutti gli strumenti del gruppo {{group}}",
+    "disableGroup": "Disattiva tutti gli strumenti del gruppo {{group}}",
+    "groupState": "{{enabled}} strumenti su {{total}} attivi nel gruppo {{group}}",
+    "groupOwnerOnly_one": "Solo un proprietario può attivare lo strumento che richiede l’autorizzazione di un proprietario.",
+    "groupOwnerOnly_other": "Solo un proprietario può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario.",
+    "explicitCaption": "Disattivato finché un proprietario non lo autorizza.",
+    "staleGrant": "DeepCRM ha modificato questo strumento; autorizzalo di nuovo.",
+    "personalAssistantTools": "Ha anche ogni strumento DeepCRM di ogni team il cui CRM è DeepCRM.",
+    "saveFailed_one": "Impossibile salvare {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche.",
+    "saveFailed_other": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche.",
+    "removedTools": "DeepCRM ha rimosso {{tools}}; il resto è stato salvato.",
+    "groupOwnerOnly": "Solo un proprietario può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario.",
+    "saveFailed": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche."
   }
 }

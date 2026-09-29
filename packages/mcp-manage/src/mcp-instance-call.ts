@@ -1,4 +1,9 @@
-import { McpClientManager, type McpToolResult } from '@nessie/mcp-client'
+import {
+  McpClientManager,
+  type McpConnectionId,
+  type McpToolCallContinuation,
+  type McpToolResult,
+} from '@nessie/mcp-client'
 import { McpTransportConfigSchema, type McpTransportConfig } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
@@ -124,28 +129,26 @@ export const resolveInstanceMcpTransport = async (
 const defaultManagerFactory: ManagerFactory = () => new McpClientManager()
 
 /**
- * Open a one-shot connection to `transport` and call `toolName` with `args`,
- * returning the raw MCP tool result. The transport must already carry any auth
- * header (build it with {@link resolveInstanceMcpTransport}). The connection is
- * always closed, and the SSRF guard runs before any socket opens.
+ * Open a one-shot connection to `transport`, hand it to `action`, and always
+ * close it. The SSRF guard runs before any socket opens. The one seam every
+ * call to a stored instance goes through — a tool call, and a managed
+ * product's listing, guide reads and Task follow-ups (DeepCRM's `tools/list`,
+ * `resources/read`, `prompts/get`, `tasks/*`) — so none of them opens a
+ * connection its own way.
  */
-export const callInstanceTool = async (input: {
-  transport: McpTransportConfig
-  toolName: string
-  args: unknown
-  timeoutMs?: number
-  abort?: AbortSignal
-  managerFactory?: ManagerFactory
-}): Promise<McpToolResult> => {
+export const withInstanceMcpConnection = async <T>(
+  input: {
+    transport: McpTransportConfig
+    managerFactory?: ManagerFactory
+  },
+  action: (manager: McpClientManager, connectionId: McpConnectionId) => Promise<T>,
+): Promise<T> => {
   await assertMcpTransportSafe(input.transport)
   const manager = (input.managerFactory ?? defaultManagerFactory)()
-  let connectionId: Awaited<ReturnType<McpClientManager['open']>> | null = null
+  let connectionId: McpConnectionId | null = null
   try {
     connectionId = await manager.open(transportToConnectionSpec(input.transport))
-    return await manager.callTool(connectionId, input.toolName, input.args, {
-      timeoutMs: input.timeoutMs,
-      abort: input.abort,
-    })
+    return await action(manager, connectionId)
   } finally {
     if (connectionId) {
       await manager.close(connectionId).catch(() => undefined)
@@ -153,3 +156,29 @@ export const callInstanceTool = async (input: {
     await manager.closeAll().catch(() => undefined)
   }
 }
+
+/**
+ * Open a one-shot connection to `transport` and call `toolName` with `args`,
+ * returning the raw MCP tool result. The transport must already carry any auth
+ * header (build it with {@link resolveInstanceMcpTransport}). The connection is
+ * always closed, and the SSRF guard runs before any socket opens.
+ *
+ * `continuation` is the MRTR retry of an `input_required` answer: the answers
+ * and the echoed `requestState` ride beside `args`, which stay the frozen
+ * arguments the first call sent.
+ */
+export const callInstanceTool = async (input: {
+  transport: McpTransportConfig
+  toolName: string
+  args: unknown
+  timeoutMs?: number
+  abort?: AbortSignal
+  continuation?: McpToolCallContinuation
+  managerFactory?: ManagerFactory
+}): Promise<McpToolResult> =>
+  withInstanceMcpConnection(input, (manager, connectionId) =>
+    manager.callTool(connectionId, input.toolName, input.args, {
+      timeoutMs: input.timeoutMs,
+      abort: input.abort,
+      ...(input.continuation ? { continuation: input.continuation } : {}),
+    }))

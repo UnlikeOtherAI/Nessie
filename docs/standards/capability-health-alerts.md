@@ -108,7 +108,31 @@ restated there:
   status word is Needs attention — each team's shared mailboxes and cloud
   browser account and the organisation's own, counted per scope through the
   accounts read model (`listCompanyAccounts`, [accounts](accounts.md)) — and
-  automatic team access rules in `needs_reauthorization`. Each item keeps the
+  automatic team access rules in `needs_reauthorization`, and teams whose
+  DeepCRM tool sync is in `needs_reauthorization`. Each item keeps the
   gate of the page it opens, counts only, and is absent when there is nothing
   to decide; a sign-in provider that could not be asked is named rather than
   read as "all clear" (`services/admin-overview.ts`).
+
+- **DeepCRM's tool sync** ([DeepCRM](deepcrm.md)) keeps its health on the
+  team's `ProductTeamEnablement.metadata.sync`: `health` is `ok`,
+  `needs_reauthorization` (UOA refused the sync identity — a Sync as me
+  button) or `unavailable` (reason `deepcrm_unreachable`, `malformed_list` or
+  `deployment_fault` — an operator's or DeepCRM's problem, not a person's),
+  with `healthReason` persisted and `healthRevision` bumped on every
+  transition (`recordDeepCrmSyncAttempt`, `@nessie/mcp-manage`). The sweep and
+  the API's sync route announce through the same `deepcrm-announce.ts`, after
+  commit, to every active **organisation owner**, as bell rows only (no push),
+  exactly once through the `user_alerts (user_id, event_key)` uniqueness:
+  `deep_crm_sync_health` (`deep-crm-sync:<teamId>:<healthRevision>`) on the
+  transition into `needs_reauthorization`, opening `/admin/apps/deep-crm`; and
+  `deep_crm_tools_changed` (`deep-crm-tools-changed:<teamId>:<toolListEtag>`)
+  once per DeepCRM build that added or reclassified tools that wait for an
+  owner's grant, opening `/admin/apps/deep-crm?tab=agents` — a team's first
+  projection tells nobody. Both are revalidated on read against the team's
+  enablement (`visibleUserAlertWhere`), so the sync-health row stops surfacing
+  the moment someone presses Sync as me. `unavailable` raises no alert: agents
+  keep the tools they have, the app page says when DeepCRM was last reached,
+  and the next tick retries. A team in `needs_reauthorization` is skipped
+  until a person presses Sync as me — recovery is explicit, never a side
+  effect of someone signing in.

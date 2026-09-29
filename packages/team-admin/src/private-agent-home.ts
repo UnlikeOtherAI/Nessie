@@ -2,14 +2,11 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseChannelId } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
+import { privateAgentHomeDmKey } from './private-agent-home-key.js'
+
+export { privateAgentHomeDmKey } from './private-agent-home-key.js'
 
 type TransactionClient = PrismaClient | Prisma.TransactionClient
-
-export const privateAgentHomeDmKey = (input: {
-  agentId: string
-  organizationId: string
-  ownerUserId: string
-}): string => `agent:${input.organizationId}:${input.ownerUserId}:${input.agentId}`
 
 export const ensurePrivateAgentHome = async (
   prisma: TransactionClient,

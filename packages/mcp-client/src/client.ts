@@ -1,5 +1,10 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
+import {
+  CancelTaskResultSchema,
+  GetTaskPayloadResultSchema,
+  GetTaskResultSchema,
+} from '@modelcontextprotocol/sdk/types.js'
 import { Backoff, sleep } from './backoff.js'
 import { DiscoveryCache, normaliseTools } from './discovery.js'
 import {
@@ -9,7 +14,14 @@ import {
   McpTransportError,
   classifyError,
 } from './errors.js'
-import { createHttpTransport } from './transport/http.js'
+import {
+  normaliseCallResult,
+  normalisePromptGet,
+  normaliseResourceRead,
+  normaliseTask,
+  resultMeta,
+} from './results.js'
+import { createHttpTransport, MCP_CLIENT_CAPABILITIES } from './transport/http.js'
 import { createSseTransport } from './transport/sse.js'
 import { createStdioTransport } from './transport/stdio.js'
 import type {
@@ -17,8 +29,13 @@ import type {
   McpConnectionSpec,
   McpConnectionState,
   McpHealth,
+  McpPromptGet,
+  McpResourceRead,
   McpServerCapabilities,
+  McpTask,
+  McpToolCallContinuation,
   McpToolDescriptor,
+  McpToolList,
   McpToolResult,
 } from './types.js'
 
@@ -27,6 +44,8 @@ const CLIENT_VERSION = '0.0.0'
 
 const DEFAULT_CALL_TIMEOUT_MS = 30_000
 const DEFAULT_LIST_TIMEOUT_MS = 30_000
+
+type CallOptions = { timeoutMs?: number; abort?: AbortSignal }
 
 export type ConnectionListener = {
   onState: (state: McpConnectionState) => void
@@ -102,6 +121,25 @@ export class McpConnection {
       const cached = this.cache.get(this.id)
       if (cached) return cached
     }
+    return (await this.fetchToolList(client, timeoutMs, abort)).tools
+  }
+
+  /**
+   * A fresh `tools/list` with the result-level `_meta` beside the descriptors
+   * — where a server states the list's own version (DeepCRM's etag). Always a
+   * round trip; the descriptors also refresh the discovery cache.
+   */
+  async listToolsWithMeta(opts: CallOptions = {}): Promise<McpToolList> {
+    const client = this.requireClient()
+    if (opts.abort?.aborted) throw classifyError(opts.abort.reason ?? new Error('aborted'))
+    return this.fetchToolList(client, opts.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS, opts.abort)
+  }
+
+  private async fetchToolList(
+    client: Client,
+    timeoutMs: number,
+    abort: AbortSignal | undefined,
+  ): Promise<McpToolList> {
     try {
       const raw = await this.withTimeoutAndAbort(
         (signal) => client.listTools(undefined, { signal, timeout: timeoutMs }),
@@ -111,7 +149,8 @@ export class McpConnection {
       )
       const tools = normaliseTools(raw)
       this.cache.set(this.id, tools)
-      return tools
+      const meta = resultMeta(raw)
+      return meta ? { tools, meta } : { tools }
     } catch (err) {
       throw classifyError(err)
     }
@@ -172,7 +211,7 @@ export class McpConnection {
   async callTool(
     name: string,
     args: unknown,
-    opts: { timeoutMs?: number; abort?: AbortSignal } = {},
+    opts: CallOptions & { continuation?: McpToolCallContinuation } = {},
   ): Promise<McpToolResult> {
     const client = this.requireClient()
     const timeoutMs = opts.timeoutMs ?? DEFAULT_CALL_TIMEOUT_MS
@@ -180,12 +219,23 @@ export class McpConnection {
 
     if (abort?.aborted) throw classifyError(abort.reason ?? new Error('aborted'))
 
-    const params: { name: string; arguments?: Record<string, unknown> } = { name }
+    const params: {
+      name: string
+      arguments?: Record<string, unknown>
+      inputResponses?: Record<string, unknown>
+      requestState?: string
+    } = { name }
     if (args !== undefined && args !== null) {
       if (typeof args !== 'object') {
         throw classifyError(new Error('tool arguments must be an object or undefined'))
       }
       params.arguments = args as Record<string, unknown>
+    }
+    // MRTR (MCP 2026-07-28): the answers and the echoed state are siblings of
+    // `arguments`, never inside them — the server hashes `arguments` alone.
+    if (opts.continuation) {
+      params.inputResponses = opts.continuation.inputResponses
+      params.requestState = opts.continuation.requestState
     }
 
     try {
@@ -199,6 +249,68 @@ export class McpConnection {
     } catch (err) {
       throw classifyError(err)
     }
+  }
+
+  /** `tasks/get`: the current state of a Task the server started. */
+  async getTask(taskId: string, opts: CallOptions = {}): Promise<McpTask> {
+    const raw = await this.sendRequest(
+      'tasks/get',
+      (client, signal, timeout) =>
+        client.request({ method: 'tasks/get', params: { taskId } }, GetTaskResultSchema, { signal, timeout }),
+      opts,
+    )
+    return normaliseTask(raw)
+  }
+
+  /** `tasks/result`: the finished Task's original `tools/call` result. */
+  async getTaskResult(taskId: string, opts: CallOptions = {}): Promise<McpToolResult> {
+    const raw = await this.sendRequest(
+      'tasks/result',
+      (client, signal, timeout) =>
+        client.request({ method: 'tasks/result', params: { taskId } }, GetTaskPayloadResultSchema, {
+          signal, timeout,
+        }),
+      opts,
+    )
+    return normaliseCallResult(raw)
+  }
+
+  /** `tasks/cancel`: ask the server to stop a Task; answers its state. */
+  async cancelTask(taskId: string, opts: CallOptions = {}): Promise<McpTask> {
+    const raw = await this.sendRequest(
+      'tasks/cancel',
+      (client, signal, timeout) =>
+        client.request({ method: 'tasks/cancel', params: { taskId } }, CancelTaskResultSchema, {
+          signal, timeout,
+        }),
+      opts,
+    )
+    return normaliseTask(raw)
+  }
+
+  /** `resources/read` for one URI. */
+  async readResource(uri: string, opts: CallOptions = {}): Promise<McpResourceRead> {
+    const raw = await this.sendRequest(
+      'resources/read',
+      (client, signal, timeout) => client.readResource({ uri }, { signal, timeout }),
+      opts,
+    )
+    return normaliseResourceRead(raw)
+  }
+
+  /** `prompts/get` for one prompt, with optional string arguments. */
+  async getPrompt(
+    name: string,
+    args: Record<string, string> | undefined,
+    opts: CallOptions = {},
+  ): Promise<McpPromptGet> {
+    const raw = await this.sendRequest(
+      'prompts/get',
+      (client, signal, timeout) =>
+        client.getPrompt(args ? { name, arguments: args } : { name }, { signal, timeout }),
+      opts,
+    )
+    return normalisePromptGet(raw)
   }
 
   async health(): Promise<McpHealth> {
@@ -279,7 +391,13 @@ export class McpConnection {
 
   private async connectOnce(): Promise<void> {
     const transport = this.buildTransport()
-    const client = new Client({ name: CLIENT_NAME, version: CLIENT_VERSION })
+    // Only a stateless connection declares a capability; every other one
+    // opens exactly as it always has.
+    const stateless = this.spec.transport === 'http' && this.spec.statelessMcp === true
+    const client = new Client(
+      { name: CLIENT_NAME, version: CLIENT_VERSION },
+      stateless ? { capabilities: MCP_CLIENT_CAPABILITIES } : undefined,
+    )
     transport.onclose = (): void => {
       // Surface unexpected closes so the manager can decide to reconnect.
       if (this.state !== 'closed' && this.state !== 'failed') {
@@ -363,6 +481,30 @@ export class McpConnection {
     return entries
   }
 
+  /**
+   * One request with the timeout, abort and error classification every other
+   * operation gets, so a caller branching on `McpError.kind` reads them alike.
+   */
+  private async sendRequest<T>(
+    operation: string,
+    send: (client: Client, signal: AbortSignal, timeoutMs: number) => Promise<T>,
+    opts: CallOptions,
+  ): Promise<T> {
+    const client = this.requireClient()
+    const timeoutMs = opts.timeoutMs ?? DEFAULT_CALL_TIMEOUT_MS
+    if (opts.abort?.aborted) throw classifyError(opts.abort.reason ?? new Error('aborted'))
+    try {
+      return await this.withTimeoutAndAbort(
+        (signal) => send(client, signal, timeoutMs),
+        timeoutMs,
+        opts.abort,
+        operation,
+      )
+    } catch (err) {
+      throw classifyError(err)
+    }
+  }
+
   private async withTimeoutAndAbort<T>(
     body: (signal: AbortSignal) => Promise<T>,
     timeoutMs: number,
@@ -385,16 +527,4 @@ export class McpConnection {
       if (abort) abort.removeEventListener('abort', onUserAbort)
     }
   }
-}
-
-function normaliseCallResult(raw: Record<string, unknown>): McpToolResult {
-  const content = Array.isArray(raw.content) ? (raw.content as unknown[]) : []
-  const result: McpToolResult = {
-    isError: raw.isError === true,
-    content,
-  }
-  if (raw.structuredContent && typeof raw.structuredContent === 'object') {
-    result.structuredContent = raw.structuredContent as Record<string, unknown>
-  }
-  return result
 }

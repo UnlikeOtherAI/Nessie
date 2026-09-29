@@ -90,6 +90,10 @@
       "monthly": "diesen Monat",
       "yearly": "dieses Jahr"
     },
+    "deepCrmToolsChangedTeam": "DeepCRM hat für {{team}} Tools hinzugefügt oder geändert, die eine Freigabe brauchen",
+    "deepCrmToolsChanged": "DeepCRM hat Tools hinzugefügt oder geändert, die eine Freigabe brauchen",
+    "deepCrmSyncTeam": "Die DeepCRM-Synchronisierung für {{team}} erfordert, dass Sie sich erneut anmelden",
+    "deepCrmSync": "Die DeepCRM-Synchronisierung erfordert, dass Sie sich erneut anmelden",
     "clientsAgentStopped": "Der Agent, der auf {{channel}} auf {{provider}} antwortet, wurde gestoppt"
   }
 }

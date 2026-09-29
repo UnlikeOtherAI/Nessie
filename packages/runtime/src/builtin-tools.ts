@@ -27,6 +27,7 @@ import { AGENT_PEER_DELEGATE_TOOL_DEFINITION } from './builtin-peer-delegation-t
 import { BROWSER_TOOL_DEFINITIONS } from './builtin-browser-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
 import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
+import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
@@ -498,6 +499,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...GOOGLE_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
   ...CLIENTS_TOOL_DEFINITIONS,
+  ...SOCIAL_TOOL_DEFINITIONS,
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,

@@ -1,0 +1,426 @@
+// The real admin, with only its HTTP boundary answered from here. One
+// organisation holding every kind of row the six menus draw, so a capture
+// before a change and a capture after it are looking at the same things:
+//
+//   Channels   Threads, Unread, Starred (a channel, a person, a project and
+//              its channel), two projects (one with channels, one empty),
+//              shared channels (one locked, one unread), and Direct messages:
+//              the Personal Assistant, the viewer, two agents (one with
+//              conversations), a person and a group.
+//   Projects   the same projects with their sections, two boards, and
+//              Delivery's documents (a folder with a draft in it, and a
+//              document) under Docs while its Docs tab is in Tree view.
+//   Admin      every group, as an owner, with failed runs on Automations.
+//   Clients    Inbox's views, two teams, two accounts, Mailboxes, Settings.
+//   Documents  My documents with a folder inside a folder, a project's
+//              space, a shared space and an agent's.
+//
+// Nothing here is a second implementation of the product: the router, the
+// shell, the facades and every component run unchanged in Chromium.
+
+const uuid = (n) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
+const at = '2026-09-20T08:00:00.000Z'
+// Rows are ordered by `createdAt`, so each record's is derived from its number.
+const stamp = (n) => new Date(Date.parse(at) + n * 60_000).toISOString()
+// A Direct message is listed while something was said in the last fortnight.
+const recently = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+
+export const ids = {
+  org: uuid(1), team: uuid(2), billingTeam: uuid(3), user: uuid(4), jakub: uuid(5), maya: uuid(6),
+  delivery: uuid(10), website: uuid(11), research: uuid(12), shared: uuid(13),
+  general: uuid(20), designReview: uuid(21), leadership: uuid(22), findings: uuid(23),
+  announcements: uuid(24), exec: uuid(25), watercooler: uuid(26),
+  paDm: uuid(30), ctoDm: uuid(31), designerDm: uuid(32), jakubDm: uuid(33), selfDm: uuid(34),
+  groupDm: uuid(35),
+  pa: uuid(40), cto: uuid(41), designer: uuid(42),
+  deliveryBoard: uuid(50), sprintBoard: uuid(51), websiteBoard: uuid(52), researchBoard: uuid(53),
+  myDocuments: uuid(60), deliveryDocuments: uuid(61), researchDocuments: uuid(62),
+  ctoDocuments: uuid(63), handbook: uuid(64),
+  contracts: uuid(70), contracts2026: uuid(71), supplier: uuid(72), rates: uuid(73),
+  notes: uuid(74), diagram: uuid(75), runbook: uuid(76), onboarding: uuid(77), specs: uuid(78),
+  apiSpec: uuid(79),
+  supportAccount: uuid(80), whatsappAccount: uuid(81),
+}
+
+export const conversationId = (agentId, index) =>
+  uuid((agentId === ids.cto ? 100 : 200) + index)
+
+const room = (id, n, label, extra = {}) => ({
+  id, defaultThreadId: uuid(1000 + n), label, slug: label.toLowerCase().replace(/\s+/gu, '-'),
+  type: 'standard', visibility: 'public', organizationId: ids.org,
+  projectId: ids.delivery, projectName: 'Delivery', teamId: ids.team, teamName: 'Product',
+  scope: 'project', viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
+  unreadCount: 0, lastMessageAt: null, createdAt: stamp(n), updatedAt: at, ...extra,
+})
+
+const standalone = { projectId: ids.shared, projectName: 'Shared', scope: 'standalone' }
+const research = { projectId: ids.research, projectName: 'Research' }
+
+const dm = (id, n, label, extra = {}) => ({
+  ...room(id, n, label), slug: null, type: 'dm', visibility: 'private', scope: undefined,
+  lastMessageAt: recently, ...extra,
+})
+
+export const channels = [
+  room(ids.general, 20, 'General'),
+  room(ids.designReview, 21, 'Design review', { unreadCount: 3, lastMessageAt: recently }),
+  room(ids.leadership, 22, 'Leadership', { visibility: 'protected' }),
+  room(ids.findings, 23, 'Findings', research),
+  room(ids.announcements, 24, 'Announcements', standalone),
+  room(ids.exec, 25, 'Exec', { ...standalone, unreadCount: 2, visibility: 'protected' }),
+  room(ids.watercooler, 26, 'Watercooler', standalone),
+  dm(ids.paDm, 30, 'Personal Assistant', { systemChannelType: 'personal_assistant' }),
+  dm(ids.ctoDm, 31, 'CTO'),
+  dm(ids.designerDm, 32, 'Designer', { unreadCount: 1 }),
+  dm(ids.jakubDm, 33, 'Jakub Rafaj', { dmUserId: ids.jakub }),
+  dm(ids.selfDm, 34, 'Alex Example', { dmUserId: ids.user }),
+  dm(ids.groupDm, 35, 'Jakub Rafaj, Maya Chen, Tom Baker', { isGroupDm: true }),
+]
+
+const project = (id, n, name, avatarEmoji, channelCount) => ({
+  id, organizationId: ids.org, name, avatarEmoji, avatarAttachmentId: null,
+  memberCount: 3, channelCount, teamCount: 1, createdAt: stamp(n),
+})
+
+const projects = [
+  project(ids.delivery, 10, 'Delivery', '🚚', 3),
+  project(ids.website, 11, 'Website', null, 0),
+  project(ids.research, 12, 'Research', '🔬', 1),
+]
+
+const teams = [
+  {
+    id: ids.team, name: 'Product', projectId: ids.delivery,
+    projectIds: [ids.delivery, ids.website, ids.research], memberCount: 3,
+    callProvider: 'jitsi', createdAt: at,
+  },
+  {
+    id: ids.billingTeam, name: 'Billing', projectId: ids.delivery, projectIds: [ids.delivery],
+    memberCount: 2, callProvider: 'jitsi', createdAt: at,
+  },
+]
+
+const agent = (id, name, role, channelIds, extra = {}) => ({
+  id, name, role, status: 'idle', visibility: 'team', lastActivityAt: at, todosEnabled: false,
+  createdAt: at, updatedAt: at, channelIds, ...extra,
+})
+
+const agents = [
+  agent(ids.cto, 'CTO', 'Chief technology officer', [ids.ctoDm]),
+  agent(ids.designer, 'Designer', 'Product designer', [ids.designerDm]),
+]
+const personalAssistant = agent(ids.pa, 'Personal Assistant', 'Your assistant', [ids.paDm], {
+  agentKind: 'personal_assistant',
+})
+
+const conversation = (agentId, channelId, label, index, extra = {}) => ({
+  id: conversationId(agentId, index), agentId, title: `Conversation ${index + 1}`,
+  titleIsDefault: false, isGeneral: false,
+  channel: { id: channelId, label, type: 'dm', systemChannelType: null, projectName: null },
+  startedByUserId: ids.user,
+  lastActivityAt: new Date(Date.parse(recently) - index * 60_000).toISOString(),
+  lastMessagePreview: `Preview ${index + 1}`, unreadCount: 0, activeRun: null, lastRunOutcome: null,
+  ticket: null, document: null, createdAt: at, ...extra,
+})
+
+const CTO_TITLES = [
+  'March invoice review', 'Release checklist for the mobile app', 'Hiring plan',
+  'Database migration', 'Incident follow-up', 'Roadmap', 'Vendor shortlist',
+]
+const conversations = {
+  [ids.cto]: CTO_TITLES.map((title, index) =>
+    conversation(ids.cto, ids.ctoDm, 'CTO', index, { title, unreadCount: index === 1 ? 2 : 0 })),
+  [ids.pa]: ['Plan my week', 'Summarise yesterday'].map((title, index) =>
+    conversation(ids.pa, ids.paDm, 'Personal Assistant', index, { title })),
+}
+
+const board = (id, projectId, name, extra = {}) => ({
+  id, projectId, name, systemNameKey: null, iconEmoji: null, style: 'kanban', isDefault: true,
+  position: 0, filter: { sources: 'all' },
+  columns: [{
+    id: uuid(Number(id.slice(-4)) + 500), boardId: id, name: 'To do', systemNameKey: null,
+    category: 'todo', position: 0, stateBindings: [],
+  }],
+  ...extra,
+})
+
+const boards = {
+  [ids.delivery]: [
+    board(ids.deliveryBoard, ids.delivery, 'Delivery board'),
+    board(ids.sprintBoard, ids.delivery, 'Sprint board', {
+      iconEmoji: '🏃', isDefault: false, position: 1, style: 'scrum',
+    }),
+  ],
+  [ids.website]: [board(ids.websiteBoard, ids.website, 'Website board')],
+  [ids.research]: [board(ids.researchBoard, ids.research, 'Research board')],
+}
+
+const me = {
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.delivery, teamId: ids.team },
+  session: { issuedAt: at, sessionId: uuid(900) },
+  user: {
+    id: ids.user, displayName: 'Alex Example', email: 'alex@example.test', roleIds: ['owner'],
+    superAdmin: false,
+    preferences: {
+      starred: [
+        { type: 'channel', id: ids.watercooler },
+        { type: 'project', id: ids.research },
+      ],
+    },
+  },
+}
+
+const person = (id, displayName, email, role, channelIds) => ({
+  id, displayName, email, role, createdAt: at, updatedAt: at, channelIds,
+})
+
+const users = [
+  person(ids.user, 'Alex Example', 'alex@example.test', 'owner', channels.map((item) => item.id)),
+  person(ids.jakub, 'Jakub Rafaj', 'jakub@example.test', 'member', [ids.jakubDm, ids.groupDm]),
+  person(ids.maya, 'Maya Chen', 'maya@example.test', 'member', [ids.groupDm]),
+]
+
+const space = (spaceId, name, extra = {}) => ({
+  spaceId, name, canWrite: true, canManageAccess: true, visibility: 'team', writeRestricted: false,
+  ownerAgentId: null, projectId: ids.delivery, projectName: null, updatedAt: at, ...extra,
+})
+
+const knowledgeRoot = {
+  myDocuments: space(ids.myDocuments, 'My documents', { visibility: 'private' }),
+  projects: [
+    {
+      projectId: ids.delivery, projectName: 'Delivery',
+      space: space(ids.deliveryDocuments, 'Delivery', { projectName: 'Delivery' }),
+    },
+    {
+      projectId: ids.research, projectName: 'Research',
+      space: space(ids.researchDocuments, 'Research', {
+        projectId: ids.research, projectName: 'Research',
+      }),
+    },
+  ],
+  agentHomes: [space(ids.ctoDocuments, 'CTO documents', { ownerAgentId: ids.cto })],
+  agentHomesTruncated: false,
+  shared: [space(ids.handbook, 'Handbook')],
+  sharedTruncated: false,
+  sharedWithMeCount: 2,
+}
+
+const page = (id, spaceId, title, kind, extra = {}) => ({
+  id, spaceId, title, summary: null, kind, metadata: null, parentPageId: null, position: 0,
+  status: 'published', labels: [], latestVersion: null, publishedVersion: null,
+  publishedVersionId: null, childPageIds: [], sourceRef: `kb://first-party/pages/${id}`,
+  visibilityReason: 'owner', policyChainTrace: [], createdAt: at, updatedAt: at, revision: 1,
+  mime: null, sizeBytes: '2048', shareCount: 0, ...extra,
+})
+
+const pages = {
+  [ids.myDocuments]: [
+    page(ids.contracts, ids.myDocuments, 'Contracts', 'folder', {
+      childPageIds: [ids.contracts2026],
+    }),
+    page(ids.contracts2026, ids.myDocuments, '2026', 'folder', {
+      childPageIds: [ids.supplier, ids.rates], parentPageId: ids.contracts,
+    }),
+    page(ids.supplier, ids.myDocuments, 'Supplier agreement', 'document', {
+      parentPageId: ids.contracts2026,
+    }),
+    page(ids.rates, ids.myDocuments, 'Rates', 'spreadsheet', {
+      parentPageId: ids.contracts2026, position: 1,
+    }),
+    page(ids.notes, ids.myDocuments, 'Notes', 'document', { position: 1, status: 'draft' }),
+    page(ids.diagram, ids.myDocuments, 'diagram.png', 'file', {
+      mime: 'image/png', position: 2,
+    }),
+  ],
+  [ids.deliveryDocuments]: [
+    page(ids.specs, ids.deliveryDocuments, 'Specs', 'folder', { childPageIds: [ids.apiSpec] }),
+    page(ids.apiSpec, ids.deliveryDocuments, 'API spec', 'document', {
+      parentPageId: ids.specs, status: 'draft',
+    }),
+    page(ids.runbook, ids.deliveryDocuments, 'Runbook', 'document', { position: 1 }),
+  ],
+  [ids.handbook]: [page(ids.onboarding, ids.handbook, 'Onboarding', 'document')],
+}
+
+const spaceRecord = (rootSpace) => ({
+  id: rootSpace.spaceId, ownerAgentId: rootSpace.ownerAgentId, name: rootSpace.name,
+  description: null, metadata: null, writeRestricted: false, memberUserIds: [], memberAgentIds: [],
+  canWrite: true, canManageAccess: true, organizationId: ids.org, projectId: rootSpace.projectId,
+  teamId: ids.team, channelId: null, threadId: null, userId: null,
+  visibility: rootSpace.visibility, sensitivityTier: 'normal', privateToAgentId: null,
+  createdBy: ids.user, deletedAt: null, sourceRef: `kb://first-party/spaces/${rootSpace.spaceId}`,
+  visibilityReason: 'team', policyChainTrace: [], createdAt: at, updatedAt: at,
+})
+
+const rootSpaces = [
+  knowledgeRoot.myDocuments,
+  ...knowledgeRoot.projects.map((entry) => entry.space),
+  ...knowledgeRoot.agentHomes,
+  ...knowledgeRoot.shared,
+]
+
+const commsAccount = (id, label, provider, teamId, address) => ({
+  id, label, address, provider, teamId, status: 'active', canRead: true, canReply: true,
+  canSync: true, canManage: true, historyComplete: true, historyTruncated: false, activatedAt: at,
+  mailboxConnectionId: id, health: 'healthy', syncHealthCode: 'healthy',
+  lastSyncAttemptAt: at, lastSyncedAt: at,
+})
+
+const commsTeam = (id, name) => ({
+  id, name, externalOrgId: 'portal-123', externalTeamId: 'portal-123', canConfigure: true,
+})
+
+const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevCursor: null } })
+
+export const createSidebarMenuFixtures = () => {
+  const calls = []
+  const unanswered = new Set()
+
+  const answer = (path, url) => {
+    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return me
+    if (path === '/api/auth/providers' || path === '/api/presence') return []
+    if (path === '/api/auth/accounts') return { accounts: [] }
+    if (path === '/api/organizations/current') return null
+    if (path === '/api/projects') return projects
+    if (path === '/api/teams') return teams
+    if (path === '/api/channels') return channels
+    if (path === '/api/users') return users
+    if (path === '/api/agents' || path === '/api/agents/all') return agents
+    if (path === '/api/favorites') {
+      return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
+    }
+    if (path === '/api/personal-assistant') {
+      return {
+        agent: personalAssistant,
+        channel: channels.find((item) => item.id === ids.paDm),
+        thread: null,
+      }
+    }
+    if (path === '/api/alerts/summary') {
+      return {
+        assignedWork: { projects: { [ids.delivery]: 4 }, total: 4 },
+        knowledge: { projects: { [ids.delivery]: 1 }, total: 1 },
+        unreadCount: 0,
+      }
+    }
+    if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
+    if (path === '/api/direct-messages/unread') return { items: [] }
+    if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    if (path === '/api/voice/capability') return { available: false }
+    if (path === '/api/announcements/banner') return null
+    if (path === '/api/billing/capability') {
+      return {
+        canManageBilling: false, canReadStatement: false,
+        scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 0, userId: ids.user },
+      }
+    }
+    if (path === '/api/workflow-runs') {
+      return url.searchParams.get('status') === 'failed'
+        ? [{ id: uuid(910), status: 'failed' }, { id: uuid(911), status: 'failed' }]
+        : []
+    }
+    if (path === '/api/approvals/pending/count') return { count: 0 }
+    if (path.endsWith('/conversation-suggestions')) return { questions: [], generatedAt: null }
+    if (path.endsWith('/ticket-work')) return { cards: [], pickups: [], viewerCanCreateTriggers: false }
+    if (path.endsWith('/tasks') && path.includes('/boards/')) return { tasks: [], truncated: false }
+    if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return {}
+
+    // The conversation a thread route is standing in: the same record its row
+    // in the menu was drawn from.
+    const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
+    if (standing) {
+      return Object.values(conversations).flat().find((row) => row.id === standing[1]) ?? null
+    }
+
+    const projectBoards = /^\/api\/projects\/([^/]+)\/boards$/u.exec(path)
+    if (projectBoards) return boards[projectBoards[1]] ?? []
+    const oneProject = /^\/api\/projects\/([^/]+)$/u.exec(path)
+    if (oneProject) return projects.find((item) => item.id === oneProject[1]) ?? null
+
+    if (path === '/api/knowledge-base/root') return knowledgeRoot
+    if (path === '/api/knowledge-base/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
+    const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/pages$/u.exec(path)
+    if (spacePages) return pages[spacePages[1]] ?? []
+    const oneSpace = /^\/api\/knowledge-base\/spaces\/([^/]+)$/u.exec(path)
+    if (oneSpace) {
+      const found = rootSpaces.find((item) => item.spaceId === oneSpace[1])
+      return found ? spaceRecord(found) : null
+    }
+    const onePage = /^\/api\/knowledge-base\/pages\/([^/]+)$/u.exec(path)
+    if (onePage) {
+      return Object.values(pages).flat().find((item) => item.id === onePage[1]) ?? null
+    }
+
+    if (path === '/api/comms/conversations/counts') {
+      return url.searchParams.get('teamId') === ids.billingTeam
+        ? { all: 2, mine: 0, assigned: 1, unassigned: 1 }
+        : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
+    }
+    if (path === '/api/comms/endpoints') {
+      return {
+        endpoints: [
+          commsAccount(ids.supportAccount, 'Support', 'email', ids.team, 'support@example.test'),
+          commsAccount(
+            ids.whatsappAccount, 'Sales line', 'whatsapp', ids.billingTeam, '+44 20 7946 0000',
+          ),
+        ],
+        availableMailboxes: [],
+      }
+    }
+    if (path === '/api/comms/crm-authorities') {
+      return {
+        catalogEntryId: 'deepcrm', canLink: true,
+        teams: [commsTeam(ids.team, 'Product'), commsTeam(ids.billingTeam, 'Billing')],
+        authorities: [],
+      }
+    }
+    if (path === '/api/comms/connections') return { connections: [] }
+    return undefined
+  }
+
+  const respond = async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const path = url.pathname
+    calls.push(`${request.method()} ${path}`)
+    if (path.endsWith('/stream')) {
+      return route.fulfill({ body: '', contentType: 'text/event-stream' })
+    }
+    if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+
+    const listed = /^\/api\/agents\/([^/]+)\/conversations$/u.exec(path)
+    if (listed) {
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const rows = (conversations[listed[1]] ?? [])
+        .filter((row) => row.channel.id === url.searchParams.get('channelId'))
+      return route.fulfill({ json: {
+        data: rows.slice(0, limit),
+        meta: {
+          hasMore: rows.length > limit, nextCursor: rows.length > limit ? 'next' : null,
+          prevCursor: null,
+        },
+      } })
+    }
+    if (path.endsWith('/messages')) return route.fulfill({ json: paged([]) })
+    // A project's Docs tab reads the project's own spaces, a page at a time.
+    const projectId = url.searchParams.get('projectId')
+    if (path === '/api/knowledge-base/spaces' && projectId) {
+      return route.fulfill({ json: paged(knowledgeRoot.projects
+        .filter((entry) => entry.projectId === projectId)
+        .map((entry) => spaceRecord(entry.space))) })
+    }
+
+    const data = answer(path, url)
+    if (data !== undefined) return route.fulfill({ json: { data } })
+    // A read this fixture does not know still answers, as an empty list, so a
+    // page beside the menu settles instead of retrying. It is named in the
+    // run's report: a menu that depends on one is a menu this fixture has not
+    // fed.
+    unanswered.add(`${request.method()} ${path}`)
+    return route.fulfill({ json: { data: [] } })
+  }
+
+  return { calls, respond, unanswered: () => [...unanswered].sort() }
+}

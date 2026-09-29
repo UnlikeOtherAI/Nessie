@@ -53,8 +53,10 @@
       "backTeams": "Volver a equipos",
       "backToolRegistry": "Volver al registro de herramientas",
       "backYourSettings": "Volver a tus ajustes",
-      "backCustomers": "Volver a los clientes",
-      "backInbox": "Volver a la bandeja de entrada"
+      "backClients": "Volver a clientes",
+      "backInbox": "Volver a la bandeja de entrada",
+      "backContacts": "Volver a contactos",
+      "backCustomers": "Volver a los clientes"
     },
     "projectsRail": "Proy."
   },
@@ -75,7 +77,9 @@
     "directMessages": "Mensajes directos",
     "starred": "Destacados",
     "resize": "Cambiar el tamaño de la barra lateral",
-    "you": "tú"
+    "you": "tú",
+    "star": "Añadir {{name}} a Destacados",
+    "unstar": "Quitar {{name}} de Destacados"
   },
   "create": {
     "title": "Crear",
@@ -195,7 +199,6 @@
     "expandChannels": "Expandir los canales de {{name}}",
     "collapseChannels": "Contraer los canales de {{name}}",
     "actionsFor": "Acciones del proyecto {{name}}",
-    "addChannelLabel": "Añadir un canal al proyecto",
     "addChannel": "Añadir canal al proyecto",
     "renameIcon": "Cambiar nombre e icono",
     "noChannels": "Todavía no hay canales.",
@@ -214,7 +217,9 @@
     "settings": "Configuración",
     "withCount": "{{label}} ({{total}})",
     "collapseBoards": "Contraer tableros",
+    "collapseDocs": "Contraer documentos",
     "expandBoards": "Expandir tableros",
+    "expandDocs": "Expandir documentos",
     "newBoard": "Nuevo tablero",
     "loadingBoards": "Cargando tableros…",
     "loadError": "No se pudieron cargar los tableros.",
@@ -301,6 +306,14 @@
     "title": "Página no encontrada",
     "description": "La página que buscas no existe o se ha movido.",
     "backToChannels": "Volver a los canales"
+  },
+  "routeError": {
+    "updatedTitle": "Nessie se ha actualizado",
+    "updatingDescription": "Abriendo la versión más reciente…",
+    "updatedDescription": "Esta pantalla pertenece a una versión más reciente de Nessie. Recarga para abrirla.",
+    "title": "Algo ha salido mal",
+    "description": "No se pudo mostrar esta pantalla. Recarga para volver a intentarlo.",
+    "reload": "Recargar"
   },
   "overhaul": {
     "projectSettings": "Ajustes del proyecto",

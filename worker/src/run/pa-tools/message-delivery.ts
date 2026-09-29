@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { grantMessageDisclosure } from '@nessie/runtime'
+import { grantMessageDisclosure, notificationPreview } from '@nessie/runtime'
 import { captureUserMessageMemory } from '@nessie/memory'
 import {
   CHAT_MESSAGE_MAX_CHARS,
@@ -181,7 +181,6 @@ export const runSendMessageTool = async (
       await grantMessageDisclosure(context.prisma, {
         audienceId: destination.channelId,
         audienceKind: 'channel',
-        duration: '10m',
         // This row was created from `content` moments above. Binding the
         // automatic share to that exact persisted text keeps it on the same
         // stale-content boundary as the acknowledgement card.
@@ -240,7 +239,7 @@ export const runSendMessageTool = async (
         // wire reaches every connected member regardless of entitlement.
         ...(destinationBasis.length > 0
           ? { restricted: true }
-          : { contentPreview: content.slice(0, 200) }),
+          : { contentPreview: notificationPreview(content, 200) }),
         messageId: message.id,
         role: 'user',
         threadId: parseThreadId(destination.threadId),

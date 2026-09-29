@@ -17,6 +17,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
 import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
 import { machineAccessGet, machineAccessPost, suspendMachineAccess } from './machine-access'
+import { refuseCommentCreate, socialCommentGet } from './social-comments'
 import { installTriggerPageSession, TriggerPageScenario } from './trigger-page'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -239,6 +240,8 @@ const get = async (path: string) => {
   if (documents !== undefined) return documents
   const internalEvent = internalEventGet(url)
   if (internalEvent !== undefined) return internalEvent
+  const comments = socialCommentGet(url)
+  if (comments !== undefined) return comments
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
@@ -282,6 +285,7 @@ const client = {
     fixture.posted.push({ body, path })
     refuseDocumentCreate(body as never)
     refuseFinanceCreate(body as never)
+    refuseCommentCreate(body as never)
     const pickup = (body.config as { pickup?: { columns?: { id: string }[] } } | undefined)?.pickup
     // What `resolveTicketChangedTrigger` answers for the one-pickup-per-column rule.
     const index = pickup?.columns?.findIndex((column) => column.id === REVIEW) ?? -1
@@ -305,12 +309,10 @@ const BoardScenario = () => {
   return (
     <div className="h-screen p-4">
       <KanbanBoard
-        boardId={BOARD}
         columns={columns}
         onMoveTask={() => {}}
         onOpenTask={() => {}}
         onStartWork={setColumn}
-        projectId={PROJECT}
         projectNameById={{ [PROJECT]: 'Nessie' }}
         showProject={false}
         tasks={tasks as never}

@@ -1,4 +1,4 @@
-import type { AppDetailRecord } from '@nessie/schemas'
+import { DEEP_CRM_PRODUCT_SLUG, type AppDetailRecord } from '@nessie/schemas'
 import {
   appCardAction,
   appCategoryLabel,
@@ -47,6 +47,15 @@ export type AppDetailTabModel = {
 export const appIsConnected = (app: AppDetailRecord): boolean => app.connections.length > 0
 
 /**
+ * DeepCRM is managed: a team's CRM choice turns it on, and nobody connects an
+ * account to it (identity is each person's own sign-in), so its page has no
+ * Connect and no Accounts — About, Agents with access, and Manage for the
+ * organisation's administrators.
+ */
+export const appIsManagedDeepCrm = (app: Pick<AppDetailRecord, 'slug'>): boolean =>
+  app.slug === DEEP_CRM_PRODUCT_SLUG
+
+/**
  * Removing an app disconnects every account this detail view exposes. It is
  * only a coherent action when the caller can manage every one of them; showing
  * it for a shared account they cannot remove would promise an outcome the
@@ -72,11 +81,14 @@ export const appDetailTabs = (
   app: AppDetailRecord,
   viewer: AppDetailViewer = { administers: false },
 ): AppDetailTabModel[] => {
+  const managedDeepCrm = appIsManagedDeepCrm(app)
   const tabs: AppDetailTabModel[] = [
     { count: null, id: 'about', label: APP_DETAIL_TAB_LABELS.about },
-    { count: null, id: 'connect', label: APP_DETAIL_TAB_LABELS.connect },
   ]
-  if (appIsConnected(app)) {
+  if (!managedDeepCrm) {
+    tabs.push({ count: null, id: 'connect', label: APP_DETAIL_TAB_LABELS.connect })
+  }
+  if (appIsConnected(app) && !managedDeepCrm) {
     tabs.push({
       count: app.connections.length,
       id: 'accounts',
@@ -170,7 +182,9 @@ export const appDetailStats = (app: AppDetailRecord): AppDetailStat[] => {
   if (app.promptCount !== null) {
     stats.push({ label: appText('detail.prompts'), value: String(app.promptCount) })
   }
-  if (app.connections.length > 0) {
+  // DeepCRM's one connection is the team's managed instance, not a person's
+  // account: there is no Accounts tab to count for.
+  if (app.connections.length > 0 && !appIsManagedDeepCrm(app)) {
     stats.push({ label: appText('detail.accountCount'), value: String(app.connections.length) })
   }
   return stats

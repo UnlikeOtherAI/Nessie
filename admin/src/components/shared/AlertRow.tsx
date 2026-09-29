@@ -74,6 +74,19 @@ const describeAlert = (
       ? translate('alertRow.automaticAccessTeam', { team })
       : translate('alertRow.automaticAccess')
   }
+  if (alert.kind === 'deep_crm_tools_changed') {
+    // No tool names: which tools wait for a grant is on the app page's Agents
+    // tab, where an owner grants them, and the line can reach a lock screen.
+    return alert.deepCrmTeamName
+      ? translate('alertRow.deepCrmToolsChangedTeam', { team: alert.deepCrmTeamName })
+      : translate('alertRow.deepCrmToolsChanged')
+  }
+  if (alert.kind === 'deep_crm_sync_health') {
+    // The remedy is Sync as me on the app page; nothing about why travels here.
+    return alert.deepCrmTeamName
+      ? translate('alertRow.deepCrmSyncTeam', { team: alert.deepCrmTeamName })
+      : translate('alertRow.deepCrmSync')
+  }
   if (alert.kind === 'board_source_health') {
     // Also no actor, and deliberately without the provider's name: what is
     // wrong belongs on the source's own page, where the remedy is a button.

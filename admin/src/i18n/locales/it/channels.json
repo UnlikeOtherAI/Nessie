@@ -287,7 +287,20 @@
       "moved": "spostato",
       "reassigned": "riassegnato"
     },
-    "ticketChanges": "Ticket {{changes}}"
+    "ticketChanges": "Ticket {{changes}}",
+    "loadFailed": "Impossibile caricare il ticket.",
+    "retry": "Riprova",
+    "dismiss": "Chiudi"
+  },
+  "taskList": {
+    "title": "Ticket",
+    "count": "{{count}} ticket",
+    "count_one": "{{count}} ticket",
+    "count_other": "{{count}} ticket",
+    "hidden": "{{count}} ticket non sono mostrati qui: non hai accesso.",
+    "hidden_one": "{{count}} ticket non è mostrato qui: non hai accesso.",
+    "hidden_other": "{{count}} ticket non sono mostrati qui: non hai accesso.",
+    "loadFailed": "Impossibile caricare questi ticket."
   },
   "files": {
     "title": "File della conversazione",

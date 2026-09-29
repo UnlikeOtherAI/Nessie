@@ -9,6 +9,7 @@ import {
   unsubscribePage,
   verifyPage,
 } from './client-messaging.js'
+import { replyToComment, setCommentHidden } from './client-comments.js'
 import { buildAuthorizeUrl, exchangeCode, grantedScopes, listPages } from './client-oauth.js'
 import type { MetaAppConfig } from './config.js'
 import type { MetaFetch } from './graph-request.js'
@@ -57,6 +58,13 @@ export type MetaGraphClient = {
     provider: MetaProvider; pageId: string; pageToken: string
     conversations: number; messagesEach: number
   }): Promise<MetaHistoryConversation[]>
+  /** A public reply under a comment; answers the new comment's id. */
+  replyToComment(input: {
+    provider: MetaProvider; commentId: string; pageToken: string; text: string
+  }): Promise<{ commentId: string }>
+  setCommentHidden(input: {
+    provider: MetaProvider; commentId: string; pageToken: string; hidden: boolean
+  }): Promise<void>
 }
 
 /** What every call needs: the app, and the transport it dials through. */
@@ -83,5 +91,7 @@ export const createMetaGraphClient = (deps: {
     customerProfile: (input) => customerProfile(context, input),
     sendText: (input) => sendText(context, input),
     listConversations: (input) => listConversations(context, input),
+    replyToComment: (input) => replyToComment(context, input),
+    setCommentHidden: (input) => setCommentHidden(context, input),
   }
 }

@@ -10,7 +10,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
   return [
     {
       depth: 1,
-      parentOf: () => ({ label: 'Back to Inbox', pathname: commsRoot }),
+      parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
       pattern: /^\/mail$/,
       root: commsRoot,
       section: 'comms',

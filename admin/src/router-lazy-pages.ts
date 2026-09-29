@@ -30,7 +30,11 @@ export const ConnectedMailPage = lazy(() =>
 export const CommsPage = lazy(() =>
   import('./pages/CommsPage').then((m) => ({ default: m.CommsPage })),
 )
+export const CommsDashboardPage = lazy(() =>
+  import('./pages/comms/CommsDashboardPage').then((m) => ({ default: m.CommsDashboardPage })),
+)
 export const CommsAccountsPage = lazy(() =>
+
   import('./pages/CommsAccountsPage').then((m) => ({ default: m.CommsAccountsPage })),
 )
 export const CommsConnectMetaPage = lazy(() =>
@@ -44,6 +48,9 @@ export const CommsCustomerDetailPage = lazy(() =>
 )
 export const CommsCrmSettingsPage = lazy(() =>
   import('./pages/comms/CommsCrmSettingsPage').then((m) => ({ default: m.CommsCrmSettingsPage })),
+)
+export const CommsSavedRepliesPage = lazy(() =>
+  import('./pages/comms/CommsSavedRepliesPage').then((m) => ({ default: m.CommsSavedRepliesPage })),
 )
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),

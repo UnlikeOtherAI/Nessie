@@ -47,12 +47,17 @@ const oldEndpoint = {
   lastSyncedAt: null,
 }
 
+/** The summary, message and stream as a replica one deploy behind sends them. */
 const oldSummary = {
   id: ids.conversation,
   topic: 'Objednávka č. 1182 — kde je?',
   state: 'needs_reply',
   endpointId: ids.endpoint,
+  provider: 'email',
   customerLabel: 'dana@example.test',
+  contactId: null,
+  customerSeed: 'dana@example.test',
+  latestMessage: null,
   assignedUserId: null,
   assignedUserLabel: null,
   latestMessageAt: '2026-09-28T10:00:00.000Z',
@@ -68,6 +73,7 @@ const oldMessage = {
   body: 'Dobrý den, kdy mi příjde balík? 📦',
   occurredAt: '2026-09-28T10:00:00.000Z',
   authorLabel: null,
+  authorUserId: null,
   deliveryState: null,
   replyDisposition: 'needs_reply',
 }
@@ -77,6 +83,7 @@ const oldStream = {
   endpointId: ids.endpoint,
   subject: 'Order 1182',
   customerAddress: 'dana@example.test',
+  identityId: null,
 }
 
 test('an old-shaped endpoint still parses and reads the new fields as off', () => {
@@ -120,10 +127,9 @@ test('the provider vocabulary is one enum that names Facebook', () => {
   assert.deepEqual(CommsEndpointProviderSchema.options, ['email', 'whatsapp', 'instagram', 'facebook'])
 })
 
-test('an old-shaped conversation summary reads as an email conversation no agent answers', () => {
+test('an old-shaped conversation summary reads as one no agent answers', () => {
   const parsed = CommsConversationListResponseSchema.parse({ conversations: [oldSummary] })
     .conversations[0]!
-  assert.equal(parsed.provider, 'email')
   assert.deepEqual(parsed.automation, {
     state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
     triggerNotice: null, triggerHealthReason: null,
@@ -221,6 +227,7 @@ test('an old-shaped conversation detail reads its streams as email with no windo
         canAssign: false, canUpdateState: true, canReply: false,
       },
       streams: [oldStream],
+      contact: null,
     },
     messages: [oldMessage],
   })
@@ -252,6 +259,7 @@ test('a Meta stream carries its reply window and limit', () => {
         replyWindow: { state: 'open', closesAt: '2026-09-29T10:00:00.000Z', extended: false },
         replyLimit: { unit: 'characters', max: 2000 },
       }],
+      contact: null,
     },
     messages: [],
   })

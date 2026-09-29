@@ -1,10 +1,13 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+
+import { runWithProductTransitionLock } from './product-transition-lock.js'
 
 export const runWithDeepWaterTransitionLock = <T>(
   prisma: PrismaClient,
   input: { organizationId: string; teamId: string },
   action: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> => prisma.$transaction(async (tx) => {
-  await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${input.organizationId}:${input.teamId}:deep-water`}, 0))`)
-  return action(tx)
-})
+): Promise<T> => runWithProductTransitionLock(
+  prisma,
+  { organizationId: input.organizationId, teamId: input.teamId, productSlug: 'deep-water' },
+  action,
+)

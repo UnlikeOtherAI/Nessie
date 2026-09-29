@@ -11,6 +11,7 @@ import {
   MoveTaskBodySchema,
   SearchTasksQuerySchema,
   SetTaskIterationBodySchema,
+  TaskIdsFilterSchema,
   TaskRecordSchema,
   TaskDetailRecordSchema,
   TransitionTaskBodySchema,
@@ -163,10 +164,17 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const query = request.query as Record<string, string | undefined>
     const statusFilter = TaskStatusSchema.safeParse(query['status'])
     const projectFilter = ProjectIdSchema.safeParse(query['project'])
+    // Unlike the loose filters above, an explicit id list that does not parse
+    // is refused: silently dropping it would answer with every ticket.
+    const ids = query['ids'] === undefined
+      ? undefined
+      : parseInput(TaskIdsFilterSchema, query['ids'], reply, 'ids')
+    if (ids === null) return reply
     const tasks = await listTasks(
       prisma,
       actorContext.tenant.organizationId,
       {
+        ...(ids ? { ids } : {}),
         assigneeUserId: resolveTaskUserFilter(query['assignee'], actorContext),
         ownerUserId: resolveTaskUserFilter(query['owner'], actorContext),
         status: statusFilter.success ? statusFilter.data : undefined,

@@ -134,6 +134,19 @@ test('material the recipient cannot reach is named on the approval', async () =>
   assert.match(decision?.reason ?? '', /cannot reach: user:someone-else/)
 })
 
+test('team and organisation material is named even when the room sits in that team', async () => {
+  const context = makeContext()
+  context.consumedSources.add({ scopeId: OWNER, scopeType: 'user' })
+  context.consumedSources.add({ scopeId: TEAM, scopeType: 'team' })
+  context.consumedSources.add({ scopeId: ORG, scopeType: 'organization' })
+  const decision = await evaluateMailboxSendGate(
+    makePrisma([personal]),
+    context,
+    { connectionId: null, effectiveUserId: OWNER },
+  )
+  assert.deepEqual(decision?.externalDisclosureSources, [`team:${TEAM}`, `organization:${ORG}`])
+})
+
 test('an unresolvable mailbox is left to the tool to refuse, not to a person to approve', async () => {
   const ambiguous = await evaluateMailboxSendGate(
     makePrisma([personal, shared]),

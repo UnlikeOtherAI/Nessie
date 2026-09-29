@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { channelState } from '../../components/features/comms/channel-state'
 import { isMetaProvider } from '../../components/features/comms/provider-names'
-import { ProviderMark } from '../../components/features/comms/ProviderMark'
+import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { EndpointHealthLabel } from './ChannelIncomingSection'
@@ -44,7 +44,7 @@ export const ChannelList = ({ selectedId }: { selectedId?: string }) => {
           >
             <div className="flex min-w-0 gap-2">
               <span className="flex h-5 items-center">
-                <ProviderMark provider={endpoint.provider} />
+                <CommsProviderMark labelled provider={endpoint.provider} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{endpoint.label}</div>

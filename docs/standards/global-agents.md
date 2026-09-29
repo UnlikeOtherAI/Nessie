@@ -538,11 +538,18 @@ and marked "you"** — before its first message and however long it has been
 quiet, because it is where a person keeps notes to themselves and nobody else's
 activity ever surfaces it. Starring themselves moves the row to Starred like
 anyone else's. Selecting it before it exists provisions it through the same
-`POST /api/dm/:userId`, with the viewer's own id (`SidebarPersonRow`, shared
-with Starred). Starring is otherwise unaffected —
+`POST /api/dm/:userId`, with the viewer's own id (`personRow` in
+`channels-menu/rows.tsx`, shared with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
-explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: one
+explicit "keep this" never depends on recency. **A starred DM is drawn in
+Starred by the very row Direct messages draws for it** (`directMessageRow` in
+`channels-menu/rows.tsx`) — the Personal Assistant, an app's assistant, an
+agent with its picture and its conversations under it, a group, a person —
+never a channel's `#`, and never under the project that stores the channel (a
+private agent's home DM lives in its team's project,
+`useVisibleStarredEntries`). A starred agent DM resolves to its agent before
+anything is said in it, so the row never falls back to a bare room. The section's `+` owns the combined doorway: one
 address book with people and agents side by side, where choosing one starts a
 conversation. Agent creation has its own doorway: **Create → Agent** — from the
 native phone sheet too — opens New agent (`/admin/agents/new`), where the person
@@ -560,6 +567,15 @@ model choices, computers, setup limits, and design workflow. A shared-room
 read-only run can inspect that reference without receiving a write verb;
 opening a person's private reference records its disclosure source. Callable
 read and write operations remain subject to their own authorization.
+
+When a person continues from New agent into the Designer's DM, the hidden
+handoff carries the inline conversation as well as the unsaved form. The
+Designer resumes the person's stated job even if the form is still blank;
+it does not recite empty fields or model/provider identifiers. The New agent
+intro asks for the work in ordinary language. A form-side model response with
+no visible text reports an error instead of ending as an empty reply. The
+Create mode does not show missing-form-field warnings; Configure shows those
+beside the manual fields.
 
 The callable tool catalogue distinguishes what an ordinary agent can receive
 from operations this run can perform with the requesting person's authority.

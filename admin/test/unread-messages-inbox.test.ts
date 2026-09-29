@@ -8,14 +8,20 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
 test('Unread messages is a permanent bold destination directly below Threads', () => {
-  const sidebar = readSource('../src/layouts/admin-shell/SidebarNav.tsx')
+  // That it is listed with nothing unread, and where, is asserted on the
+  // menu's model in channels-menu-model.test.ts.
+  const menu = readSource('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+  const row = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
+  const styles = readSource('../src/styles.css')
 
-  assert.doesNotMatch(sidebar, /unreadDirectMessageCount > 0/)
-  assert.match(sidebar, /admin-sb-item sidebar-threads sidebar-unread-messages group/)
-  assert.match(sidebar, /<span>\{t\('sidebar\.unreadMessages'\)\}<\/span>/)
+  assert.doesNotMatch(menu, /unreadDirectMessageCount > 0/)
+  assert.match(menu, /label: t\.shell\('sidebar\.unreadMessages'\)/)
   assert.equal(catalogText('shell', 'sidebar.unreadMessages'), 'Unread messages')
-  assert.ok(sidebar.indexOf('sidebar-threads') < sidebar.indexOf('sidebar-unread-messages'))
-  assert.ok(sidebar.indexOf('sidebar-unread-messages') < sidebar.indexOf('<SidebarStarredSection'))
+  assert.ok(menu.indexOf("id: 'threads'") < menu.indexOf("id: 'unread-messages'"))
+  assert.ok(menu.indexOf("id: 'unread-messages'") < menu.indexOf("id: 'starred'"))
+  // A row with something unread is drawn heavier.
+  assert.match(row, /'data-unread': unread \? 'true' : undefined|data-unread=\{unread \? 'true' : undefined\}/)
+  assert.match(styles, /\.sidebar-menu-row\[data-unread='true'\]/)
 })
 
 test('unread message rows open their direct-message conversation', () => {

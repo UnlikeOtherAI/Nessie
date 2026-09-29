@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
-import { setAgentToolPolicyForRegistryEntry } from './agent-tool-policy-registry.js'
+import {
+  setAgentToolPoliciesForRegistryEntries,
+  setAgentToolPolicyForRegistryEntry,
+} from './agent-tool-policy-registry.js'
 
 export class AgentExplicitToolAccessError extends Error {
   override readonly name = 'AgentExplicitToolAccessError'
@@ -22,3 +25,29 @@ export const setAgentExplicitToolAccess = async (
 ): Promise<AgentToolPolicyTarget> => {
   return setAgentToolPolicyForRegistryEntry(prisma, input)
 }
+
+/**
+ * The same decision for several rows at once — the Designer's
+ * `agent_tool_access_set` with `toolRegistryEntryIds[]` ("give it the whole
+ * Records group"). One verdict for every row, written all or nothing through
+ * the batch writer the owner's group switch uses.
+ */
+export const setAgentExplicitToolAccessEntries = async (
+  prisma: PrismaClient,
+  input: {
+    agentId: string
+    actorUserId: string
+    enabled: boolean
+    organizationId: string
+    toolRegistryEntryIds: readonly string[]
+  },
+): Promise<AgentToolPolicyTarget> =>
+  setAgentToolPoliciesForRegistryEntries(prisma, {
+    agentId: input.agentId,
+    actorUserId: input.actorUserId,
+    organizationId: input.organizationId,
+    entries: input.toolRegistryEntryIds.map((toolRegistryEntryId) => ({
+      toolRegistryEntryId,
+      enabled: input.enabled,
+    })),
+  })

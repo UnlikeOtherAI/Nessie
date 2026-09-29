@@ -1,3 +1,4 @@
+import { subtractImpliedScopes } from '@nessie/runtime'
 import { z } from 'zod'
 
 /**
@@ -62,6 +63,25 @@ export type ConsumedSourceSink = {
   addHostOutputScope: (scope: BasisScope) => void
   /** The launch-conversation scopes host program output stamped, de-duplicated. */
   hostOutputScopes: () => BasisScope[]
+  /**
+   * Records a transcript turn shared into this run's own room
+   * (`resolveRoomSharedMessages`), and who shared it. Its lineage enters the
+   * sink like any other read — so a hand-off, a message to another room or a
+   * document written from it carries all of it — and is also kept apart,
+   * because in the room it was shared into it is the room's to read
+   * (`roomShareOf`, `agent-message.ts`). Admitted with the window, before
+   * anything streams.
+   */
+  addRoomSharedTurn: (
+    lineage: { basisScopes: readonly BasisScope[]; disclosureSources: readonly PrivateConversationSource[] },
+    sharedByUserId: string,
+  ) => void
+  /**
+   * The scopes that entered only through turns shared into the run's room,
+   * each with who shared it. A scope any other read also brought in is not
+   * listed: reading the source again is not reading what was shared.
+   */
+  roomSharedScopes: () => Array<{ scope: BasisScope; sharedBy: readonly string[] }>
 }
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
@@ -70,14 +90,34 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   const seen = new Map<string, BasisScope>()
   const privateConversationSources = new Map<string, PrivateConversationSource>()
   const hostOutput = new Map<string, BasisScope>()
+  // Scopes some read other than a room-shared turn brought in, and who shared
+  // each scope a room-shared turn brought in.
+  const direct = new Set<string>()
+  const roomShared = new Map<string, Set<string>>()
 
-  const add = (scope: BasisScope): void => {
+  const record = (scope: BasisScope, sharedBy: string | null): void => {
     if (!scope.scopeType || !scope.scopeId) {
       return
     }
     const key = scopeKey(scope)
     if (!seen.has(key)) {
       seen.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
+    }
+    if (sharedBy === null) {
+      direct.add(key)
+      return
+    }
+    const sharers = roomShared.get(key) ?? new Set<string>()
+    sharers.add(sharedBy)
+    roomShared.set(key, sharers)
+  }
+  const add = (scope: BasisScope): void => record(scope, null)
+  const recordPrivateSource = (source: PrivateConversationSource, sharedBy: string | null): void => {
+    if (!source.sourceChannelId) return
+    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy)
+    const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
+    if (!privateConversationSources.has(key)) {
+      privateConversationSources.set(key, source)
     }
   }
 
@@ -91,14 +131,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     list: () => [...seen.values()],
     size: () => seen.size,
     privateConversationSources: () => [...privateConversationSources.values()],
-    addPrivateConversationSource: (source) => {
-      if (!source.sourceChannelId) return
-      add({ scopeId: source.sourceChannelId, scopeType: 'channel' })
-      const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
-      if (!privateConversationSources.has(key)) {
-        privateConversationSources.set(key, source)
-      }
-    },
+    addPrivateConversationSource: (source) => recordPrivateSource(source, null),
     addHostOutputScope: (scope) => {
       if (!scope.scopeType || !scope.scopeId) return
       add(scope)
@@ -106,6 +139,16 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       if (!hostOutput.has(key)) hostOutput.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
     },
     hostOutputScopes: () => [...hostOutput.values()],
+    addRoomSharedTurn: (lineage, sharedByUserId) => {
+      for (const scope of lineage.basisScopes) record(scope, sharedByUserId)
+      for (const source of lineage.disclosureSources) recordPrivateSource(source, sharedByUserId)
+    },
+    roomSharedScopes: () => [...roomShared.entries()]
+      .filter(([key]) => !direct.has(key))
+      .flatMap(([key, sharers]) => {
+        const scope = seen.get(key)
+        return scope ? [{ scope, sharedBy: [...sharers] }] : []
+      }),
   }
 }
 
@@ -116,7 +159,30 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
  */
 export {
   computeReplyBasis,
-  EMAIL_SCOPE_TYPE,
   emailMailboxScope,
   subtractImpliedScopes,
 } from '@nessie/runtime'
+
+/**
+ * What a run consumed that a recipient outside Nessie has no claim to: the
+ * sources an outgoing email names on its approval, and the ones that stop a
+ * hosted mailbox from sending on its own.
+ *
+ * Deliberately not `computeReplyBasis`. A room's organisation, project and
+ * team imply the room's readers, but an email recipient is in none of them, so
+ * team or organisation material that is unrestricted in the room is wholly
+ * unauthorised for them. Three things are implied and nothing else: the
+ * correspondence being answered, the room the run answers in (its memories of
+ * earlier conversations carry that room's scope) and the agent itself, whose
+ * own documents enter every run it makes. Without any one of the three every
+ * send would stop.
+ */
+export const sourcesBeyondOutsideRecipient = (
+  consumed: readonly BasisScope[],
+  own: { agentId: string; channelId: string; correspondence: BasisScope },
+): BasisScope[] =>
+  subtractImpliedScopes(consumed, [
+    own.correspondence,
+    { scopeId: own.channelId, scopeType: 'channel' },
+    { scopeId: own.agentId, scopeType: 'agent' },
+  ])

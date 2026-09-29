@@ -5,12 +5,22 @@ import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 
 import { projectMcpToolDescriptors } from '../src/index.js'
+import { mcpToolDescriptorAnnotationsFromMetadata } from '../src/mcp-tool-registry-projection.js'
 import {
   fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
 } from '../src/mcp-tool-grant-fingerprint.js'
 
-type UpsertCall = { create: { status: string }; update: Record<string, unknown> }
+type UpsertCall = { create: Record<string, unknown> & { status: string }; update: Record<string, unknown> }
+
+/** The row Postgres hands back: an output schema the create left out reads back as `null`. */
+type StoredRow = {
+  id: string
+  description: string
+  inputSchema: unknown
+  metadata: unknown
+  outputSchema: unknown
+}
 
 const makeTx = (existing: Array<{
   id: string
@@ -35,9 +45,15 @@ const makeTx = (existing: Array<{
     },
     toolRegistryEntry: {
       findMany: async () => existing,
-      upsert: async (args: UpsertCall) => {
+      upsert: async (args: UpsertCall): Promise<StoredRow> => {
         upserts.push(args)
-        return { id: 'projected-entry' }
+        return {
+          id: 'projected-entry',
+          description: args.create.description as string,
+          inputSchema: args.create.inputSchema,
+          metadata: args.create.metadata,
+          outputSchema: args.create.outputSchema ?? null,
+        }
       },
       updateMany: async (args: Record<string, unknown>) => {
         updateManys.push(args)
@@ -104,7 +120,7 @@ test('drift on a user-scope instance re-activates instead of demanding review', 
 })
 
 test('a newly projected protected tool seeds a descriptor-bound PA default grant', async () => {
-  const { tx, createdGrants } = makeTx([], {
+  const { tx, createdGrants, upserts } = makeTx([], {
     personalAssistantId: 'personal-assistant',
   })
 
@@ -119,15 +135,24 @@ test('a newly projected protected tool seeds a descriptor-bound PA default grant
     descriptors: [descriptor],
   })
 
+  // The worker's dispatch check fingerprints the persisted row
+  // (worker/src/run/mcp-toolset.ts descriptorFingerprint); the default grant
+  // must carry exactly that digest or the PA never holds the tool.
+  const stored = {
+    description: descriptor.description,
+    inputSchema: descriptor.inputSchema,
+    metadata: upserts[0]?.create.metadata,
+    outputSchema: null,
+  }
   assert.deepEqual(createdGrants, [{
     agentId: 'personal-assistant',
     config: {
       [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: fingerprintMcpToolDescriptor({
-        annotations: {},
-        description: descriptor.description,
-        inputSchema: descriptor.inputSchema,
+        annotations: mcpToolDescriptorAnnotationsFromMetadata(stored.metadata),
+        description: stored.description ?? '',
+        inputSchema: stored.inputSchema,
         name: descriptor.name,
-        outputSchema: descriptor.outputSchema,
+        outputSchema: stored.outputSchema,
       }),
     },
     roleId: null,

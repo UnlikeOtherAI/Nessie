@@ -24,6 +24,7 @@ import {
 } from '../internal-events.js'
 import { CLIENTS_CUSTOMER_MESSAGE_EVENT as CLIENTS } from '../internal-events/clients-customer-message.js'
 import { FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE } from '../internal-events/finance-research-requested.js'
+import { SOCIAL_PAGE_COMMENT_EVENT as SOCIAL } from '../internal-events/social-page-comment.js'
 import { AgentTriggerConfigInputSchema, AnyEventTriggerConfigSchema, describeAgentTriggerType } from '../trigger-configs.js'
 
 // The catalogue (docs/standards/internal-events.md). Its first tests run on
@@ -38,6 +39,7 @@ const INSTRUCTIONS = { instructions: { general: 'Research the question and cite 
 /** The fields an arm requires beyond its instructions, so a valid config differs only by the stray key. */
 const ARM_FIELDS: Record<string, Record<string, unknown>> = {
   [CLIENTS.name]: { endpointId: REQUEST, mode: 'automatic' },
+  [SOCIAL.name]: { endpointId: REQUEST },
 }
 
 test('every shipped entry follows the catalogue\'s rules, and so does the finance fixture', () => {

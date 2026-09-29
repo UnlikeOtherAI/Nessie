@@ -5,7 +5,8 @@ import type { ExecutorLeaseCarryOutcome } from '@nessie/executor-manage'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { SearchExecutionConfig, SearchResult } from '@nessie/memory'
-import type { ConsumedSourceSink } from './disclosure-basis.js'
+import type { DeepCrmConnection } from '../deepcrm-transport.js'
+import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import type { OneOnOneReplyPlan } from './one-on-one-plan.js'
 import type {
@@ -32,6 +33,12 @@ export type ExecutionDependencies = {
    */
   cloudBrowser?: CloudBrowserDeps
   deepSignalMcpIdentity?: DeepSignalMcpIdentityService | null
+  /**
+   * The instance's DeepCRM endpoint and caller. Absent, or with a null
+   * identity (no app key or UOA signer), every DeepCRM row is withheld and
+   * the run is told DeepCRM is not set up here.
+   */
+  deepCrm?: DeepCrmConnection
   /**
    * Jev on this installation's Ledger route, asked before a run's generative
    * utility judgements. Absent off Ledger; see `RunInference.decide`.
@@ -149,6 +156,12 @@ export type RunContext = {
    * mailbox above, for the same per-delta reason.
    */
   soleReaderUserId?: string | null
+  /**
+   * That sole reader's team and project scopes when the run started
+   * (`resolveSoleReaderScopes`): in their own room a team's or project's
+   * material the run read restricts nothing. Empty without a sole reader.
+   */
+  soleReaderScopes?: readonly BasisScope[]
   /** The email conversation this run is answering, when it was woken by mail. */
   emailConversationId?: string | null
   /**

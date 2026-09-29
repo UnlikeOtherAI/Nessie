@@ -287,7 +287,20 @@
       "moved": "verschoben",
       "reassigned": "neu zugewiesen"
     },
-    "ticketChanges": "Ticket {{changes}}"
+    "ticketChanges": "Ticket {{changes}}",
+    "loadFailed": "Das Ticket konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "dismiss": "Schließen"
+  },
+  "taskList": {
+    "title": "Tickets",
+    "count": "{{count}} Tickets",
+    "count_one": "{{count}} Ticket",
+    "count_other": "{{count}} Tickets",
+    "hidden": "{{count}} Tickets werden hier nicht angezeigt — du hast keinen Zugriff darauf.",
+    "hidden_one": "{{count}} Ticket wird hier nicht angezeigt — du hast keinen Zugriff darauf.",
+    "hidden_other": "{{count}} Tickets werden hier nicht angezeigt — du hast keinen Zugriff darauf.",
+    "loadFailed": "Die Tickets konnten nicht geladen werden."
   },
   "files": {
     "title": "Konversationsdateien",

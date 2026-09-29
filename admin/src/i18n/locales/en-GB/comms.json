@@ -4,8 +4,11 @@
     "inbox": "Inbox",
     "mailboxes": "Mailboxes",
     "settings": "Settings",
-    "customers": "Customers",
-    "crmSettings": "Customer records"
+    "crmSettings": "Customer records",
+    "dashboard": "Dashboard",
+    "contacts": "Contacts",
+    "teams": "Teams",
+    "accounts": "Accounts"
   },
   "accounts": {
     "title": "Channels",
@@ -142,18 +145,19 @@
     "label": "Inbox",
     "mine": "Mine",
     "unassigned": "Unassigned",
-    "all": "All"
+    "all": "All",
+    "assigned": "Assigned"
   },
   "search": {
     "label": "Search",
     "placeholder": "Search conversations",
-    "action": "Search"
+    "close": "Close search"
   },
   "filters": {
     "state": "State",
-    "endpoint": "Account",
     "allStates": "All states",
-    "allAccounts": "All accounts",
+    "open": "Open",
+    "stateButton": "State: {{state}}",
     "endpointOption": "{{provider}} · {{label}}"
   },
   "states": {
@@ -172,14 +176,13 @@
     "unknownCustomer": "Unknown customer",
     "accountUnavailable": "Account unavailable",
     "selectConversation": "Select a conversation",
+    "resize": "Resize the conversation list",
     "agentNeedsHelp": "{{agent}} asked for help"
   },
   "reader": {
     "title": "Conversation",
     "error": "Conversation could not be loaded.",
     "loading": "Loading conversation…",
-    "claim": "Claim",
-    "fromTo": "From {{from}} · To {{to}}",
     "closeCustomerDetails": "Close customer details",
     "customerDetails": "Customer details",
     "assignee": "Assigned to",
@@ -191,7 +194,6 @@
     "historyLoading": "Loading earlier messages…",
     "historyError": "Earlier messages could not be loaded. Try again.",
     "internalNote": "Internal note",
-    "notePrivate": "Visible to your team only",
     "notePlaceholder": "Write a note for your team",
     "addNote": "Add note",
     "composerMode": "Message type",
@@ -199,14 +201,12 @@
     "replyAccount": "Reply account",
     "replyPlaceholder": "Write a reply to the customer",
     "noReplyTarget": "No customer message to reply to",
-    "sendReply": "Send reply",
     "replySent": "Reply sent.",
     "replyChanged": "The conversation changed. Review the latest message before sending again.",
     "replyError": "Reply could not be sent. Your draft is saved.",
     "deliveryUnknown": "Delivery is unconfirmed. Check the message before trying again.",
     "threadingUnavailable": "This message cannot be replied to from Nessie. Check the account's mail history.",
     "noReplyNeeded": "No reply needed",
-    "restoreReplyNeeded": "Restore reply needed",
     "checkDelivery": "Check delivery",
     "retryFailed": "Edit and try again",
     "delivery": {
@@ -217,6 +217,16 @@
       "failed": "Send failed"
     },
     "resolve": "Resolve",
+    "assignToMe": "Assign to me",
+    "assignedTo": "Assigned to {{name}}",
+    "replyFirst": "Reply to the customer or mark their message as not needing a reply first.",
+    "stateMenu": "Change state",
+    "waitingFor": "waiting {{wait}}",
+    "more": "More actions",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "assigneeButton": "Assignee: {{name}}",
+    "resizeCustomerDetails": "Resize customer details",
     "via": "via {{provider}} · {{channel}}",
     "windowClosed": "Meta no longer allows a reply here. You can answer when the customer writes again. Your draft is kept.",
     "tooLong": "This reply is too long for the channel. Shorten it and send again.",
@@ -241,12 +251,138 @@
       "PROVIDER_REJECTED": "{{provider}} refused this message."
     }
   },
-  "delivery": {
-    "pending": "Pending",
-    "dispatching": "Sending",
-    "sent": "Sent",
-    "delivery_unknown": "Delivery unconfirmed",
-    "failed": "Failed"
+  "menu": {
+    "openCount_one": "{{count}} open conversation",
+    "openCount_other": "{{count}} open conversations",
+    "openCount": "{{count}} open conversations",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}"
+  },
+  "chips": {
+    "label": "Active filters",
+    "remove": "Remove filter: {{label}}",
+    "team": "Team {{name}}",
+    "teamUnknown": "One team",
+    "assignee": "Assigned to {{name}}",
+    "assigneeUnknown": "Assigned to one person",
+    "account": "Account {{name}}",
+    "accountUnknown": "One account",
+    "search": "Search: {{query}}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "allTeams": "All teams",
+    "teamLabel": "Team",
+    "chooseTeam": "Choose a team",
+    "lastUpdated": "Last updated {{time}}",
+    "timeZone": "Time zone · {{zone}} ({{offset}})",
+    "updatedLabel": "Last updated",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "lifecycle": {
+      "title": "Lifecycle",
+      "settings": "CRM settings",
+      "notConfigured": "Connect a CRM to see lifecycle stages",
+      "setUp": "Set up CRM",
+      "askAdmin": "Ask an admin to connect a CRM",
+      "needsTeam": "Choose a team to see its lifecycle stages",
+      "unavailable": "Lifecycle stages are unavailable from {{provider}} right now",
+      "retry": "Retry",
+      "loading": "Loading lifecycle stages…",
+      "error": "Lifecycle stages could not be loaded."
+    },
+    "inbox": {
+      "title": "Inbox",
+      "tabsLabel": "Open conversations",
+      "tabs": {
+        "open": "Open",
+        "assigned": "Assigned",
+        "unassigned": "Unassigned"
+      },
+      "empty": "No open conversations",
+      "connect": "Connect a channel",
+      "viewAll": "View all",
+      "waiting": "Waiting for a reply since {{date}}",
+      "customerWroteLast": "Customer wrote last",
+      "replied": "Replied",
+      "noMessages": "No messages yet",
+      "loading": "Loading conversations…",
+      "error": "Conversations could not be loaded."
+    },
+    "members": {
+      "title": "Team members",
+      "allStatuses": "All statuses",
+      "statusLabel": "Status",
+      "status": {
+        "online": "Online",
+        "away": "Away",
+        "offline": "Offline"
+      },
+      "open_one": "{{count}} open conversation",
+      "open_other": "{{count}} open conversations",
+      "none": "No open conversations",
+      "empty": "No team members yet",
+      "loading": "Loading team members…",
+      "error": "Team members could not be loaded.",
+      "open": "{{count}} open conversations",
+      "noMatch": "No team members match this status"
+    },
+    "conversations": {
+      "title": "Conversations",
+      "rangeLabel": "Period",
+      "range_one": "Last day",
+      "range_other": "Last {{count}} days",
+      "opened": "Opened",
+      "closed": "Closed",
+      "openedHelp": "Conversations started in this period",
+      "closedHelp": "Conversations resolved or closed for inactivity in this period",
+      "deltaTitle": "Change against the previous period of the same length",
+      "chartLabel": "Conversations opened and closed per day",
+      "loading": "Loading conversations…",
+      "error": "Conversation totals could not be loaded.",
+      "range": "Last {{count}} days"
+    }
+  },
+  "providers": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "customer": {
+      "facebook": "Facebook customer",
+      "instagram": "Instagram customer"
+    }
+  },
+  "sort": {
+    "label": "Sort conversations",
+    "button": "Sort: {{order}}",
+    "waiting": "Waiting longest",
+    "newest": "Newest",
+    "oldest": "Oldest"
+  },
+  "timeline": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "deliveryUnknown": "Delivery unknown",
+    "notSent": "Not sent",
+    "needsReply": "Needs a reply",
+    "copyText": "Copy text",
+    "messageActions": "Message actions",
+    "noteLabel": "Internal note · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "From {{from}} → {{to}}",
+    "chooseStream": "Reply from: {{current}}",
+    "replyPlaceholderSlash": "Write a reply… Type / for saved replies",
+    "savedReplies": "Saved replies",
+    "noteHint": "Only your team sees this",
+    "send": "Send",
+    "replyingAs": "Replying as {{channel}} on {{provider}} · to {{customer}}",
+    "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
+    "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
+    "counter": "{{used}} / {{max}}"
   },
   "connect": {
     "title": "Connect Facebook & Instagram",
@@ -353,16 +489,6 @@
     "triggerPaused": "Auto replies stopped: {{notice}}",
     "triggerPausedUnknown": "the agent's trigger can't run."
   },
-  "providers": {
-    "email": "Email",
-    "whatsapp": "WhatsApp",
-    "instagram": "Instagram",
-    "facebook": "Facebook",
-    "customer": {
-      "facebook": "Facebook customer",
-      "instagram": "Instagram customer"
-    }
-  },
   "attachments": {
     "image": "Photo",
     "video": "Video",
@@ -385,11 +511,5 @@
     "within_other": "Reply within {{count}} minutes",
     "personOnly": "Only a person can reply now — agents can't.",
     "within": "Reply within {{count}} minutes"
-  },
-  "composer": {
-    "replyingAs": "Replying as {{channel}} on {{provider}} · to {{customer}}",
-    "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
-    "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
-    "counter": "{{used}} / {{max}}"
   }
 }

@@ -424,9 +424,9 @@
       "continue": "Continue in chat",
       "close": "Close {{name}}",
       "guidedIntro": "Tell me what you want the agent to do and I’ll build the draft for you.",
-      "guidedDetails": "I’ll set its name, role, model, instructions, and tools. You can review or fine-tune everything in Configure before creating it.",
-      "configureIntro": "I can fill in this form for you — name, role, model, system prompt and tools.",
-      "configureDetails": "Tell me what you want the agent to do and I’ll set it up. “Continue in chat” moves us into your own conversation with me, carrying the draft over.",
+      "guidedDetails": "Describe the work in your own words. You can review the draft in Configure before creating the agent.",
+      "configureIntro": "Tell me what you want the agent to do and I’ll prepare the draft.",
+      "configureDetails": "You can adjust the draft here, or continue our conversation in chat with your request and draft carried over.",
       "placeholder": "Describe your agent…",
       "stop": "Stop",
       "send": "Send",
@@ -773,6 +773,10 @@
         "label": "Clients",
         "description": "Read and answer customer conversations on the channels this agent has been added to."
       },
+      "social": {
+        "label": "Public comments",
+        "description": "Read and answer public comments on the Facebook Pages and Instagram accounts this agent answers."
+      },
       "calls": {
         "label": "Calls",
         "description": "Creating meeting links and ringing a channel."
@@ -822,5 +826,21 @@
         "description": "Searching the team directory and changing preferences."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Customer records in DeepCRM, as the person this agent acts for. Switch a group or a single tool; each tool is DeepCRM's own.",
+    "enableGroup": "Enable all {{group}} tools",
+    "disableGroup": "Disable all {{group}} tools",
+    "groupState": "{{enabled}} of {{total}} {{group}} tools on",
+    "groupOwnerOnly_one": "Only an owner switches the tool here that needs an owner's grant.",
+    "groupOwnerOnly_other": "Only an owner switches the {{count}} tools here that need an owner's grant.",
+    "explicitCaption": "Off until an owner grants it.",
+    "staleGrant": "DeepCRM changed this tool; grant it again.",
+    "personalAssistantTools": "It also holds every DeepCRM tool of each team whose CRM is DeepCRM.",
+    "saveFailed_one": "Could not save {{tools}}. {{reason}} Nothing after it was saved — press Save changes to try again.",
+    "saveFailed_other": "Could not save these {{count}} tools: {{tools}}. {{reason}} Nothing after them was saved — press Save changes to try again.",
+    "removedTools": "DeepCRM removed {{tools}}; the rest were saved.",
+    "groupOwnerOnly": "Only an owner switches the {{count}} tools here that need an owner's grant.",
+    "saveFailed": "Could not save these {{count}} tools: {{tools}}. {{reason}} Nothing after them was saved — press Save changes to try again."
   }
 }

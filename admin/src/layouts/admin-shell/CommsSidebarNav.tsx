@@ -1,72 +1,44 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { SidebarTreeChildren, SidebarTreePanel } from '../../components/primitives/SidebarTree'
+import { SidebarMenu } from '../../components/shared/sidebar-menu'
+import { useCommsCounts, useCommsTeamOpenCounts } from '../../facades/comms/overview'
+import { useCommsTeams } from '../../facades/comms/teams'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
+import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 
-const views = ['all', 'mine', 'unassigned'] as const
-
-/** The Clients section menu. Destinations appear when they have a working surface. */
+/**
+ * The Clients menu: what the section knows, handed to the one sidebar menu as
+ * a model. On a phone this menu is the Clients tab's page, and its scroller
+ * is the one the native shells clear their tab bar and compose button below,
+ * as they do the Channels list, so its last rows stay reachable.
+ */
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
-  const { t } = useTranslation('comms')
-  const selectedView = new URLSearchParams(search).get('view') ?? 'all'
-  const isInbox = pathname === '/comms' || pathname.startsWith('/comms/conversations/')
+  const { t: comms } = useTranslation('comms')
+  const { t: savedReplies } = useTranslation('commsSavedReplies')
+  const single = useNavigationLayout() === 'single'
+  const counts = useCommsCounts()
+  const { endpoints, teams } = useCommsTeams()
+  const { controller, inboxExpanded } = useClientsMenuExpansion(pathname, single)
+  // A team's count is read while its row is on screen: under an open Inbox,
+  // and only where there is more than one team to tell apart.
+  const teamsListed = inboxExpanded && teams.length > 1
+  const teamOpenCounts = useCommsTeamOpenCounts(teamsListed ? teams.map((team) => team.id) : [])
+
   return (
-    <nav
-      aria-label={t('navigation.section')}
-      className="admin-sidebar-nav flex h-full w-full flex-col border-r border-[color:var(--sep)] bg-[color:var(--sb)] px-2 py-3"
-    >
-      <div className="px-3 pb-3 text-xs font-semibold uppercase tracking-wide text-[color:var(--tx3)]">
-        {t('navigation.section')}
-      </div>
-      <SidebarTreePanel>
-        <div className="admin-sb-item text-[color:var(--tx2)]">
-          {t('navigation.inbox')}
-        </div>
-        <SidebarTreeChildren>
-          {views.map((view) => (
-            <Link
-              aria-current={isInbox && selectedView === view ? 'page' : undefined}
-              className={`admin-sb-item ${isInbox && selectedView === view ? 'active' : ''}`}
-              key={view}
-              to={`/comms?view=${view}`}
-            >
-              {t(`views.${view}`)}
-            </Link>
-          ))}
-        </SidebarTreeChildren>
-      </SidebarTreePanel>
-      <Link
-        aria-current={pathname.startsWith('/comms/customers') ? 'page' : undefined}
-        className={`admin-sb-item ${pathname.startsWith('/comms/customers') ? 'active' : ''}`}
-        to="/comms/customers"
-      >
-        {t('navigation.customers')}
-      </Link>
-      <Link
-        aria-current={pathname.startsWith('/mail') ? 'page' : undefined}
-        className={`admin-sb-item ${pathname.startsWith('/mail') ? 'active' : ''}`}
-        to="/mail"
-      >
-        {t('navigation.mailboxes')}
-      </Link>
-      <SidebarTreePanel className="mt-auto">
-        <Link
-          aria-current={pathname.startsWith('/comms/accounts') ? 'page' : undefined}
-          className={`admin-sb-item ${pathname.startsWith('/comms/accounts') ? 'active' : ''}`}
-          to="/comms/accounts"
-        >
-          {t('navigation.settings')}
-        </Link>
-        <SidebarTreeChildren>
-          <Link
-            aria-current={pathname === '/comms/crm-settings' ? 'page' : undefined}
-            className={`admin-sb-item ${pathname === '/comms/crm-settings' ? 'active' : ''}`}
-            to="/comms/crm-settings"
-          >
-            {t('navigation.crmSettings')}
-          </Link>
-        </SidebarTreeChildren>
-      </SidebarTreePanel>
-    </nav>
+    <SidebarMenu
+      expansion={controller}
+      model={buildClientsMenuModel({
+        accounts: endpoints.filter((endpoint) => endpoint.canRead),
+        counts: counts.data,
+        pathname,
+        search,
+        single,
+        t: { comms, savedReplies },
+        teamOpenCounts,
+        teams,
+      })}
+    />
   )
 }

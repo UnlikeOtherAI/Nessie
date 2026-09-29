@@ -267,6 +267,13 @@
     "channel": "Channel",
     "instructions": "Instructions",
     "instructionsHelp": "Shown to the agent in every wake.",
+    "commentChannelPlaceholder": "Choose a Page or Instagram account",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (reconnect to allow comments)",
+    "commentChannelNone": "No Facebook Page or Instagram account you may put an agent on is connected. Connect one in Clients › Channels.",
+    "commentChannelHelp": "The agent answers new public comments on this channel’s posts. Everyone who can see a post sees its replies.",
+    "commentModeSuggestHelp": "A person approves every public reply and hide on its card in the post’s thread.",
+    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel.",
     "chooseClientsChannel": "Choose a channel",
     "noClientsChannel": "No connected Facebook or Instagram channel you manage."
   },
@@ -925,6 +932,18 @@
           "needs_routing": "This conversation is waiting to be routed, so the agent was not woken.",
           "limit_reached": "The agent already replied as often as a conversation allows; automatic replies are paused and a person has been told.",
           "no_longer_owed": "Every message was answered before the run started, so it did nothing."
+        }
+      }
+    },
+    "social": {
+      "page_comment": {
+        "label": "Someone comments on a post",
+        "description": "Wakes the agent for every new public comment on one Facebook Page or Instagram account, in that post’s own thread.",
+        "subject": "post",
+        "skip": {
+          "channel_not_sending": "This channel is not sending replies, so the agent was not woken.",
+          "comment_removed": "The comment was removed before the run started, so it did nothing.",
+          "limit_reached": "The agent already replied as often as a post allows in this window, so it was not woken."
         }
       }
     }

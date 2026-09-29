@@ -4,8 +4,11 @@
     "inbox": "Bandeja de entrada",
     "mailboxes": "Buzones",
     "settings": "Configuración",
-    "customers": "Clientes",
-    "crmSettings": "Fichas de clientes"
+    "crmSettings": "Fichas de clientes",
+    "dashboard": "Panel",
+    "contacts": "Contactos",
+    "teams": "Equipos",
+    "accounts": "Cuentas"
   },
   "accounts": {
     "title": "Canales",
@@ -142,18 +145,19 @@
     "label": "Bandeja de entrada",
     "mine": "Mías",
     "unassigned": "Sin asignar",
-    "all": "Todas"
+    "all": "Todas",
+    "assigned": "Asignadas"
   },
   "search": {
     "label": "Buscar",
     "placeholder": "Buscar conversaciones",
-    "action": "Buscar"
+    "close": "Cerrar la búsqueda"
   },
   "filters": {
     "state": "Estado",
-    "endpoint": "Cuenta",
     "allStates": "Todos los estados",
-    "allAccounts": "Todas las cuentas",
+    "open": "Abiertas",
+    "stateButton": "Estado: {{state}}",
     "endpointOption": "{{provider}} · {{label}}"
   },
   "states": {
@@ -172,14 +176,13 @@
     "unknownCustomer": "Cliente desconocido",
     "accountUnavailable": "Cuenta no disponible",
     "selectConversation": "Selecciona una conversación",
+    "resize": "Cambiar el ancho de la lista de conversaciones",
     "agentNeedsHelp": "{{agent}} ha pedido ayuda"
   },
   "reader": {
     "title": "Conversación",
     "error": "No se pudo cargar la conversación.",
     "loading": "Cargando conversación…",
-    "claim": "Tomar",
-    "fromTo": "De {{from}} · Para {{to}}",
     "closeCustomerDetails": "Cerrar datos del cliente",
     "customerDetails": "Datos del cliente",
     "assignee": "Asignado a",
@@ -191,7 +194,6 @@
     "historyLoading": "Cargando mensajes anteriores…",
     "historyError": "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.",
     "internalNote": "Nota interna",
-    "notePrivate": "Visible solo para tu equipo",
     "notePlaceholder": "Escribe una nota para el equipo",
     "addNote": "Añadir nota",
     "composerMode": "Tipo de mensaje",
@@ -199,14 +201,12 @@
     "replyAccount": "Cuenta de respuesta",
     "replyPlaceholder": "Escribe una respuesta al cliente",
     "noReplyTarget": "No hay un mensaje del cliente al que responder",
-    "sendReply": "Enviar respuesta",
     "replySent": "Respuesta enviada.",
     "replyChanged": "La conversación ha cambiado. Revisa el mensaje más reciente antes de volver a enviar.",
     "replyError": "No se pudo enviar la respuesta. Tu borrador está guardado.",
     "deliveryUnknown": "La entrega no está confirmada. Revisa el mensaje antes de intentarlo de nuevo.",
     "threadingUnavailable": "No puedes responder a este mensaje desde Nessie. Revisa el historial de correo de la cuenta.",
     "noReplyNeeded": "No necesita respuesta",
-    "restoreReplyNeeded": "Restaurar respuesta pendiente",
     "checkDelivery": "Comprobar entrega",
     "retryFailed": "Editar e intentar de nuevo",
     "delivery": {
@@ -217,6 +217,16 @@
       "failed": "Error al enviar"
     },
     "resolve": "Resolver",
+    "assignToMe": "Asignarme",
+    "assignedTo": "Asignada a {{name}}",
+    "replyFirst": "Primero responde al cliente o marca su mensaje como que no necesita respuesta.",
+    "stateMenu": "Cambiar estado",
+    "waitingFor": "esperando {{wait}}",
+    "more": "Más acciones",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado",
+    "assigneeButton": "Asignación: {{name}}",
+    "resizeCustomerDetails": "Cambiar el ancho de los detalles del cliente",
     "via": "vía {{provider}} · {{channel}}",
     "windowClosed": "Meta ya no permite responder aquí. Podrás responder cuando el cliente vuelva a escribir. Tu borrador se conserva.",
     "tooLong": "Esta respuesta es demasiado larga para el canal. Acórtala y vuelve a enviarla.",
@@ -241,12 +251,138 @@
       "PROVIDER_REJECTED": "{{provider}} rechazó este mensaje."
     }
   },
-  "delivery": {
-    "pending": "Pendiente",
-    "dispatching": "Enviando",
-    "sent": "Enviado",
-    "delivery_unknown": "Entrega sin confirmar",
-    "failed": "Fallido"
+  "menu": {
+    "openCount_one": "{{count}} conversación abierta",
+    "openCount_other": "{{count}} conversaciones abiertas",
+    "openCount": "{{count}} conversaciones abiertas",
+    "expand": "Desplegar {{name}}",
+    "collapse": "Plegar {{name}}"
+  },
+  "chips": {
+    "label": "Filtros activos",
+    "remove": "Quitar filtro: {{label}}",
+    "team": "Equipo {{name}}",
+    "teamUnknown": "Un equipo",
+    "assignee": "Asignada a {{name}}",
+    "assigneeUnknown": "Asignada a una persona",
+    "account": "Cuenta {{name}}",
+    "accountUnknown": "Una cuenta",
+    "search": "Búsqueda: {{query}}"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "allTeams": "Todos los equipos",
+    "teamLabel": "Equipo",
+    "chooseTeam": "Elegir un equipo",
+    "lastUpdated": "Última actualización {{time}}",
+    "timeZone": "Zona horaria · {{zone}} ({{offset}})",
+    "updatedLabel": "Última actualización",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando…",
+    "lifecycle": {
+      "title": "Ciclo de vida",
+      "settings": "Configuración del CRM",
+      "notConfigured": "Conecta un CRM para ver las etapas del ciclo de vida",
+      "setUp": "Configurar CRM",
+      "askAdmin": "Pide a un administrador que conecte un CRM",
+      "needsTeam": "Elige un equipo para ver las etapas de su ciclo de vida",
+      "unavailable": "Las etapas del ciclo de vida no están disponibles en {{provider}} ahora mismo",
+      "retry": "Reintentar",
+      "loading": "Cargando las etapas del ciclo de vida…",
+      "error": "No se pudieron cargar las etapas del ciclo de vida."
+    },
+    "inbox": {
+      "title": "Bandeja de entrada",
+      "tabsLabel": "Conversaciones abiertas",
+      "tabs": {
+        "open": "Abiertas",
+        "assigned": "Asignadas",
+        "unassigned": "Sin asignar"
+      },
+      "empty": "No hay conversaciones abiertas",
+      "connect": "Conectar un canal",
+      "viewAll": "Ver todo",
+      "waiting": "Esperando respuesta desde el {{date}}",
+      "customerWroteLast": "El cliente escribió por última vez",
+      "replied": "Respondida",
+      "noMessages": "Aún no hay mensajes",
+      "loading": "Cargando conversaciones…",
+      "error": "No se pudieron cargar las conversaciones."
+    },
+    "members": {
+      "title": "Miembros del equipo",
+      "allStatuses": "Todos los estados",
+      "statusLabel": "Estado",
+      "status": {
+        "online": "En línea",
+        "away": "Ausente",
+        "offline": "Desconectado"
+      },
+      "open_one": "{{count}} conversación abierta",
+      "open_other": "{{count}} conversaciones abiertas",
+      "none": "No hay conversaciones abiertas",
+      "empty": "Aún no hay miembros en el equipo",
+      "loading": "Cargando miembros del equipo…",
+      "error": "No se pudieron cargar los miembros del equipo.",
+      "open": "{{count}} conversaciones abiertas",
+      "noMatch": "Ningún miembro coincide con este estado"
+    },
+    "conversations": {
+      "title": "Conversaciones",
+      "rangeLabel": "Período",
+      "range_one": "Último día",
+      "range_other": "Últimos {{count}} días",
+      "opened": "Abiertas",
+      "closed": "Cerradas",
+      "openedHelp": "Conversaciones iniciadas en este período",
+      "closedHelp": "Conversaciones resueltas o cerradas por inactividad en este período",
+      "deltaTitle": "Cambio respecto al período anterior de igual duración",
+      "chartLabel": "Conversaciones abiertas y cerradas por día",
+      "loading": "Cargando conversaciones…",
+      "error": "No se pudieron cargar los totales de conversaciones.",
+      "range": "Últimos {{count}} días"
+    }
+  },
+  "providers": {
+    "email": "Correo electrónico",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "customer": {
+      "facebook": "Cliente de Facebook",
+      "instagram": "Cliente de Instagram"
+    }
+  },
+  "sort": {
+    "label": "Ordenar conversaciones",
+    "button": "Orden: {{order}}",
+    "waiting": "Más tiempo en espera",
+    "newest": "Más recientes",
+    "oldest": "Más antiguas"
+  },
+  "timeline": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "showMore": "Mostrar más",
+    "showLess": "Mostrar menos",
+    "deliveryUnknown": "Entrega desconocida",
+    "notSent": "No enviado",
+    "needsReply": "Necesita respuesta",
+    "copyText": "Copiar texto",
+    "messageActions": "Acciones del mensaje",
+    "noteLabel": "Nota interna · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "De {{from}} → {{to}}",
+    "chooseStream": "Responder desde: {{current}}",
+    "replyPlaceholderSlash": "Escribe una respuesta… Escribe / para las respuestas guardadas",
+    "savedReplies": "Respuestas guardadas",
+    "noteHint": "Solo tu equipo lo ve",
+    "send": "Enviar",
+    "replyingAs": "Respondes como {{channel}} en {{provider}} · a {{customer}}",
+    "windowClosed": "Meta solo permite responder en las 24 horas siguientes al último mensaje del cliente. Podrás responder cuando {{customer}} vuelva a escribir.",
+    "windowClosedExtended": "Meta solo permite responder en los 7 días siguientes al último mensaje del cliente. Podrás responder cuando {{customer}} vuelva a escribir.",
+    "counter": "{{used}} / {{max}}"
   },
   "connect": {
     "title": "Conectar Facebook e Instagram",
@@ -353,16 +489,6 @@
     "triggerPaused": "Respuestas automáticas detenidas: {{notice}}",
     "triggerPausedUnknown": "el activador del agente no puede ejecutarse."
   },
-  "providers": {
-    "email": "Correo",
-    "whatsapp": "WhatsApp",
-    "instagram": "Instagram",
-    "facebook": "Facebook",
-    "customer": {
-      "facebook": "Cliente de Facebook",
-      "instagram": "Cliente de Instagram"
-    }
-  },
   "attachments": {
     "image": "Foto",
     "video": "Vídeo",
@@ -385,11 +511,5 @@
     "within_other": "Responde en los próximos {{count}} minutos",
     "personOnly": "Ahora solo puede responder una persona, no los agentes.",
     "within": "Responde en los próximos {{count}} minutos"
-  },
-  "composer": {
-    "replyingAs": "Respondes como {{channel}} en {{provider}} · a {{customer}}",
-    "windowClosed": "Meta solo permite responder en las 24 horas siguientes al último mensaje del cliente. Podrás responder cuando {{customer}} vuelva a escribir.",
-    "windowClosedExtended": "Meta solo permite responder en los 7 días siguientes al último mensaje del cliente. Podrás responder cuando {{customer}} vuelva a escribir.",
-    "counter": "{{used}} / {{max}}"
   }
 }

@@ -424,9 +424,9 @@
       "continue": "Pokračovat v chatu",
       "close": "Zavřít {{name}}",
       "guidedIntro": "Řekněte mi, co má agent dělat, a připravím jeho návrh.",
-      "guidedDetails": "Nastavím název, roli, model, pokyny a nástroje. Před vytvořením vše zkontrolujte nebo dolaďte v části Nastavit.",
-      "configureIntro": "Mohu za vás vyplnit tento formulář — název, roli, model, systémový pokyn a nástroje.",
-      "configureDetails": "Řekněte mi, co má agent dělat, a nastavím ho. Volba „Pokračovat v chatu“ přesune návrh do vaší vlastní konverzace se mnou.",
+      "guidedDetails": "Popište práci vlastními slovy. Návrh si před vytvořením agenta můžete prohlédnout v části Nastavit.",
+      "configureIntro": "Řekněte mi, co má agent dělat, a připravím návrh.",
+      "configureDetails": "Návrh můžete upravit zde nebo pokračovat v chatu; vaše zadání i návrh se přenesou.",
       "placeholder": "Popište svého agenta…",
       "stop": "Zastavit",
       "send": "Odeslat",
@@ -773,6 +773,10 @@
         "label": "Klienti",
         "description": "Čtení a odpovídání na konverzace se zákazníky v kanálech, do kterých byl agent přidán."
       },
+      "social": {
+        "label": "Veřejné komentáře",
+        "description": "Čtení a odpovídání na veřejné komentáře na facebookových stránkách a instagramových účtech, na které tento agent odpovídá."
+      },
       "calls": {
         "label": "Volání",
         "description": "Vytváření odkazů na schůzky a vyzvánění v kanálu."
@@ -822,5 +826,23 @@
         "description": "Vyhledávání v adresáři týmu a změna předvoleb."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Zákaznické záznamy v DeepCRM, jménem osoby, za kterou agent jedná. Zapněte celou skupinu nebo jednotlivý nástroj; každý nástroj pochází přímo z DeepCRM.",
+    "enableGroup": "Zapnout všechny nástroje skupiny {{group}}",
+    "disableGroup": "Vypnout všechny nástroje skupiny {{group}}",
+    "groupState": "Ze skupiny {{group}} je zapnuto {{enabled}} z {{total}} nástrojů",
+    "groupOwnerOnly_one": "Nástroj, který vyžaduje povolení vlastníka, může zapnout jen vlastník.",
+    "groupOwnerOnly_few": "{{count}} nástroje, které vyžadují povolení vlastníka, může zapnout jen vlastník.",
+    "groupOwnerOnly_other": "{{count}} nástrojů, které vyžadují povolení vlastníka, může zapnout jen vlastník.",
+    "explicitCaption": "Vypnuto, dokud ho nepovolí vlastník.",
+    "staleGrant": "DeepCRM tento nástroj změnil; povolte ho znovu.",
+    "personalAssistantTools": "Má také všechny nástroje DeepCRM každého týmu, jehož CRM je DeepCRM.",
+    "saveFailed_one": "Nástroj {{tools}} se nepodařilo uložit. {{reason}} Nic dalšího se neuložilo — zkuste to znovu tlačítkem Uložit změny.",
+    "saveFailed_few": "Tyto {{count}} nástroje se nepodařilo uložit: {{tools}}. {{reason}} Nic dalšího se neuložilo — zkuste to znovu tlačítkem Uložit změny.",
+    "saveFailed_other": "Těchto {{count}} nástrojů se nepodařilo uložit: {{tools}}. {{reason}} Nic dalšího se neuložilo — zkuste to znovu tlačítkem Uložit změny.",
+    "removedTools": "DeepCRM odebralo {{tools}}; zbytek se uložil.",
+    "groupOwnerOnly": "{{count}} nástrojů, které vyžadují povolení vlastníka, může zapnout jen vlastník.",
+    "saveFailed": "Těchto {{count}} nástrojů se nepodařilo uložit: {{tools}}. {{reason}} Nic dalšího se neuložilo — zkuste to znovu tlačítkem Uložit změny."
   }
 }

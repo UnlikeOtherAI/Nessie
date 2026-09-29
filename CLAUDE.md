@@ -111,6 +111,13 @@ That standard also covers the instance-level endpoint for separately installed D
   leg still missing, then every field — and asserts the posted payload as well
   as the screen, because a form that posts an untyped port looks identical and
   silently disables the server-side sweep.
+- **Facebook and Instagram in Clients browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
+  channel, the connect page in every state, a Meta channel's page, the Inbox,
+  the reader, the agent line and the composer at desktop, phone and 320 px and
+  in German and Czech, and asserts the posted connect completion body — the
+  ticked accounts exactly — as well as the screen. The rules are in
+  [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md).
 - **Accounts browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:accounts` on this
   worktree's own ports (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`). It seeds
@@ -313,6 +320,31 @@ That standard also covers the instance-level endpoint for separately installed D
   (`real-stack-ledger.mjs`), and opening a new brief from a composer stays the
   fixture suite's. It starts and stops its own API and admin and never adopts a
   running pair. Run it manually on this worktree's free ports.
+- **DeepCRM agent tools coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:deepcrm-tools`. A pure fixture suite
+  (`NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE`) over the real Access tab, app page,
+  Clients CRM settings and approval card, with DeepCRM's own 75 tools, at 1280
+  and 390 px: the DeepCRM section per team and its groups' mixed switches, Save
+  sending the batch grant before the agent PUT, the member, reader and
+  Personal Assistant views, the doorway without DeepCRM, the app page in every
+  state with About's groups, Refresh and Sync as me and the Agents tab's
+  Choose tools, every approval card's viewer and decided state, and the open
+  section redrawn live by one `integration.product.updated` frame. Details in
+  [`docs/testing/deepcrm-agent-tools.md`](docs/testing/deepcrm-agent-tools.md);
+  the rules in [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md).
+- **DeepCRM agent tools real-stack coverage:** run
+  `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:deepcrm-tools-real` on a
+  fresh database and ports of its own. The real API, embedded worker and admin:
+  group grants saved as policy keys and fingerprinted grants with their audit
+  row and matching the worker's own toolset, the app page over real enablement
+  rows across two API boots (without, then with a DeepCRM app key and UOA
+  signer), and an approval parked by the worker's own dispatch with DeepCRM
+  answered at `DeepCrmRunOptions.callTool`, drawn as DeepCRM's card in the room
+  and refused at the real resolve route (403) for a session without a UOA
+  sign-in. DeepCRM and UOA cannot be doubled on the
+  wire, so the projection is played by `projectDeepCrmTeamTools` and pressing
+  Approve is the production proof's (T47 in the testing doc). It never adopts a
+  running pair.
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite
   over the real navigation stack, in the same lifecycle after the task-dialog
@@ -383,6 +415,26 @@ That standard also covers the instance-level endpoint for separately installed D
   API or database, and its fixture must gain the new call site's container —
   the rule it guards is in
   [`docs/standards/design-system.md`](docs/standards/design-system.md).
+- **Sidebar menus, before and after:** run
+  `SIDEBAR_MENUS_LABEL=before pnpm --filter @nessie/admin test:e2e:sidebar-menus`,
+  change a menu, run it again as `after`, then
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menus:compare before after`.
+  A pure fixture suite — the real admin over answered HTTP, so it needs the
+  admin server only. It photographs and outlines Channels, Projects, Admin,
+  Your settings, Clients and the Documents tree at 1280 px, at 390 px and in
+  the phone shell. The comparison sets each pair side by side and fails when
+  what a menu holds changed — rows, order, depth, state, controls — while
+  spacing and type may move. The plan it serves is
+  [`docs/plans/2026-09-28-sidebar-menu-component.md`](docs/plans/2026-09-28-sidebar-menu-component.md).
+- **Sidebar menu component coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component`. A pure fixture
+  suite over the real `SidebarMenu`, on a desktop and in the phone shell. It
+  measures row heights, where a label starts, the chevron's box and centre,
+  that no control sits inside another, the order Tab walks a row's controls,
+  one row menu open at a time, and children that load later arriving, failing
+  and being retried. It writes its drawing of all six menus as the `preview`
+  capture, so `test:e2e:sidebar-menus:compare before preview --shared` sets
+  each beside the real menu.
 - **Ports:** API `5454`, admin `5455` by default. When they are busy — another
   worktree is almost always the reason — give this worktree its own pair with
   `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` (environment, or the repo root

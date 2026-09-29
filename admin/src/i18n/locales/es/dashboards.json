@@ -177,6 +177,12 @@
       "detail": "Las personas nuevas con una dirección verificada no se añadirán al equipo hasta entonces.",
       "title_few": "{{countLabel}} reglas de acceso automático al equipo necesitan autorización de nuevo"
     },
+    "deepCrm": {
+      "teamTitle": "DeepCRM ya no mantiene al día las herramientas de los agentes de {{teamName}}",
+      "title_one": "DeepCRM ya no mantiene al día las herramientas de los agentes de {{countLabel}} equipo",
+      "title_other": "DeepCRM ya no mantiene al día las herramientas de los agentes de {{countLabel}} equipos",
+      "detail": "El inicio de sesión con el que se mantenía la lista al día ya no funciona. Los agentes conservan sus herramientas hasta que un propietario o administrador del equipo la vuelva a sincronizar en la página de DeepCRM."
+    },
     "models": {
       "title_one": "{{countLabel}} agente sigue usando {{modelCountLabel}} modelo desactivado",
       "title_other": "{{countLabel}} agentes siguen usando {{modelCountLabel}} modelos desactivados",

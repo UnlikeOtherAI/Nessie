@@ -426,6 +426,14 @@ when one changes, the same turn updates it, not this section.
   trigger with a health reason when access to its space is lost.
   Read [`docs/standards/document-triggers.md`](docs/standards/document-triggers.md)
   before writing code here.
+- **Internal events.** A catalogue event is fired inside the transaction that
+  made its fact durable and wakes the agent holding an enabled `event` trigger
+  on it, in its scope, in a thread of its own, as itself: one indexed read,
+  one delivery per dedupe key, each subject's wakes bounded by its event's wake
+  limit, and untrusted wakes confined to their event's tool categories. A new
+  event is one catalogue entry and one fire call.
+  Read [`docs/standards/internal-events.md`](docs/standards/internal-events.md)
+  before writing code here.
 - **Provider reasoning ("thinking").** Every OpenAI-shaped stream is read
   for both reasoning spellings, the thinking switch is a per-dialect decision
   made at the transport boundary (DeepSeek `thinking`, DashScope
@@ -560,6 +568,14 @@ when one changes, the same turn updates it, not this section.
   behind the run's viewer predicate, and a person's brief is theirs alone until
   it is launched.
   Read [`docs/standards/deepwater.md`](docs/standards/deepwater.md)
+  before writing code here.
+- **DeepCRM — the team's CRM choice is the switch, the tools are DeepCRM's
+  own, and every call acts for one person.** Agent tools are projected from
+  DeepCRM's `tools/list` with its `_meta` classes, granted per tool or group
+  through the one explicit-grant writer, signed as the person the run carries,
+  and an `input_required` answer is an approval card whose continuation runs
+  as the presser.
+  Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here.
 - **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders

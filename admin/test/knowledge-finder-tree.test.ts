@@ -10,7 +10,7 @@ const readSource = (relativePath: string): string =>
 test('Knowledge Finder exposes Tree, Columns and List views', () => {
   const view = readSource('../src/components/features/knowledge/finder/finder-view.ts')
   const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
-  const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
+  const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
 
   assert.match(view, /FINDER_VIEWS = \['tree', 'columns', 'list'\]/)
   assert.match(view, /label: finderText\('viewTree', 'Tree'\)/)
@@ -18,7 +18,7 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.match(view, /case 'full':\n      return 'list'/)
   assert.match(documents, /view === 'tree'/)
   assert.match(documents, /<FinderTreePane/)
-  assert.match(documents, /view === 'tree' && !single \?/)
+  assert.match(documents, /const treeView = !scopeReadFailed && view === 'tree' && !single\n/)
   assert.doesNotMatch(documents, /view === 'tree'[^?]+!agentsDirectoryOpen/)
   assert.match(readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx'), /<FinderTreeDetail/)
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
@@ -27,11 +27,13 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.doesNotMatch(detail, /FinderAgentsColumn|FinderTreeSurface/)
   assert.match(documents, /rowsIn=\{rowsIn\}/)
   assert.match(tree, /rowsIn/)
+  assert.match(tree, /t\('projects'\)/)
+  assert.match(tree, /t\('agents'\)/)
+  assert.match(tree, /onOpenRoot/)
+  // The tree is drawn by the one sidebar menu, inside the Finder's own pane.
   const sidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
-  assert.match(sidebar, /t\('projects'\)/)
-  assert.match(sidebar, /t\('agents'\)/)
-  assert.match(sidebar, /onOpenRoot/)
-  assert.match(tree, /renderPages/)
+  assert.match(sidebar, /<SidebarMenu/)
+  assert.match(tree, /frame: 'pane'/)
 })
 
 test('Tree owns the adjacent document pane while other views keep full-surface detail', () => {
@@ -46,6 +48,38 @@ test('Tree owns the adjacent document pane while other views keep full-surface d
   assert.match(pane, /<FinderTreeDetail/)
 })
 
+test('Tree runs its menu column the full height, with the header and strip over the reading pane', () => {
+  const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
+
+  // Tree hands both to its pane; Columns and List keep them spanning the window.
+  assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane[^/]*footer=\{statusBar\} header=\{toolbar\}/)
+  assert.match(documents, /\{treeView \? null : toolbar\}/)
+  assert.match(documents, /\{treeView \? null : statusBar\}/)
+  // Beside the tree, in order: the header, the reading pane, the strip.
+  assert.match(
+    pane,
+    /flex min-w-0 flex-1 flex-col[\s\S]*?\}>\n\s*\{header\}\n\s*<div className="min-h-0 flex-1">\n\s*<FinderTreeDetail/,
+  )
+  assert.match(pane, /<\/div>\n\s*\{footer\}\n\s*<\/div>/)
+})
+
+test('a project’s Docs tab in Tree draws no tree: its documents are the Projects menu’s Docs row', () => {
+  const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
+  const sections = readSource('../src/layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx')
+
+  assert.match(documents, /projectId=\{scope\.kind === 'project' \? scope\.projectId : undefined\}/)
+  // In a project the pane publishes the rows instead of drawing the tree, and
+  // the reading pane loses the rule it kept beside a tree of its own.
+  assert.match(
+    pane,
+    /\{projectId \? \(\n\s*<ProjectDocumentsMenuPublisher[\s\S]*?\) : \(\n\s*<div[^>]*>\n\s*<FinderTreeSidebar/,
+  )
+  assert.match(pane, /projectId \? '' : 'border-l border-\[color:var\(--sep\)\]'/)
+  assert.match(sections, /const documents = useProjectDocumentsMenu\(params\.projectId\)/)
+})
+
 test('Tree keeps Latest and Shared with me in its detail pane', () => {
   const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
@@ -56,77 +90,71 @@ test('Tree keeps Latest and Shared with me in its detail pane', () => {
   assert.match(documents, /virtualListing=\{virtualKind \?/)
   assert.match(pane, /<FinderTreeVirtualDetail/)
   assert.match(virtual, /<FinderVirtualHost/)
-  assert.match(documents, /view === 'tree' && !single \?/)
+  assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane/)
   assert.match(detail, /if \(virtualContent\) return virtualContent/)
 })
 
+// What the tree holds — its rows, their marks, which is current, what a press
+// does — is asserted on its model in documents-tree-model.test.ts.
+
 test('agents and their documents stay in the Tree hierarchy', () => {
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
-  const sidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
+  const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
   const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
 
-  assert.match(sidebar, /const agentsExpanded = activeRootRowId === 'virtual:agents'/)
-  assert.match(sidebar, /root\.agentHomes/)
-  assert.match(sidebar, /onOpenAgent\(space\)/)
-  assert.match(sidebar, /rootColumnKey=\{`space:\$\{space\.spaceId\}`\}/)
+  assert.match(tree, /const agentsOpen = activeRootRowId === 'virtual:agents'/)
+  assert.match(tree, /root\.agentHomes/)
+  assert.match(tree, /input\.onOpenAgent\(home\)/)
   assert.match(pane, /onOpenAgent=\{onOpenAgent\}/)
   assert.doesNotMatch(detail, /FinderTreeView|FinderAgentsColumn/)
 })
 
-test('Tree rows use channel-style icons and contextual selection', () => {
-  const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
-  const sidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
+test('Tree rows name their marks in the library and are never accent-coloured', () => {
+  const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
   const styles = readSource('../src/styles.css')
 
-  assert.match(tree, /const TreeItemIcon/)
-  assert.match(tree, /kind === 'spreadsheet'/)
-  assert.match(tree, /<TreeItemIcon kind=\{page\.kind\}/)
-  assert.match(tree, /data-knowledge-file-glyph="image"/)
-  assert.match(tree, /data-knowledge-file-glyph="document"/)
-  assert.doesNotMatch(sidebar, /iconTone="--accent"/)
-  assert.doesNotMatch(sidebar, /text-\[color:var\(--accent\)\]/)
-  assert.match(sidebar, /treeIcon\(KNOWLEDGE_ICONS\.history\)/)
-  assert.match(sidebar, /treeIcon\(KNOWLEDGE_ICONS\.share\)/)
-  assert.match(sidebar, /treeIcon\(KNOWLEDGE_ICONS\.home\)/)
-  assert.match(sidebar, /text-\[color:var\(--tx3\)\]/)
-  assert.match(tree, /tree\s+variant="item"/)
-  assert.match(styles, /data-finder-tree-row='true'/)
-  assert.match(styles, /color-mix\(in srgb, var\(--sb-active\) 20%, transparent\)/)
+  assert.match(tree, /export const documentsTreeIcon/)
+  assert.match(tree, /leading: \{ icon: documentsTreeIcon\(page\) \}/)
+  assert.doesNotMatch(tree, /--accent/)
+  assert.doesNotMatch(tree, /<svg/)
+  // The selected row is the menu's soft slab, as in Channels.
+  assert.match(
+    styles,
+    /\.sidebar-menu-row\[data-menu-state='current'\][^{]*\{[\s\S]*?var\(--sb-active\) 20%, transparent\)/,
+  )
 })
 
-test('Tree keeps the existing query recovery and avoids nested buttons', () => {
-  const sidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
-  const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
+test('Tree says when a read failed and offers it again, and nests no button in another', () => {
+  const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
   const row = readSource('../src/components/features/knowledge/finder/FinderRow.tsx')
-  const channels = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
+  const menuRow = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
 
-  assert.match(sidebar, /QueryState/)
-  assert.match(sidebar, /errorLabel=\{t\('couldNotLoadYourDocuments'\)\}/)
+  assert.match(tree, /documentsOf\(spaceId, t\('couldNotLoadYourDocuments'\)\)/)
+  assert.match(tree, /onRetry: input\.onRetryPages/)
   assert.equal(catalogText('knowledgeFinder', 'couldNotLoadYourDocuments'), 'Couldn’t load your documents.')
   assert.doesNotMatch(row, /finder-row-chevron-button|onToggle/)
-  assert.match(tree, /if \(children\.length > 0\) \{\s*toggle\(page\.id\)/)
-  assert.match(tree, /className=\{depth > 0 \? 'sidebar-tree-depth' : ''\}/)
-  assert.match(readSource('../src/styles.css'), /\.knowledge-sidebar-tree-panel \.finder-row-item \{[\s\S]*?list-style: none;/)
-  assert.match(tree, /SidebarTreeNode/)
-  assert.match(tree, /SidebarTreeChevron/)
-  assert.match(tree, /SidebarTreeLeading/)
-  assert.match(channels, /SidebarTreeNode/)
-  assert.match(channels, /SidebarTreeChevron/)
+  // A folder's row opens and closes it on the way to opening it.
+  assert.match(tree, /if \(holds\) \{\s*input\.onTogglePage\(page\.id\)/)
+  // The chevron is a button of its own beside the row, not inside it.
+  assert.match(menuRow, /className="sidebar-menu-disclosure"/)
+  assert.match(menuRow, /No control sits inside another/)
 })
 
 test('opening a space makes it the New menu target and Tree creates folders in place', () => {
   const rootNavigation = readSource('../src/components/features/knowledge/finder/useFinderRootNavigation.ts')
   const toolbar = readSource('../src/components/features/knowledge/finder/useFinderToolbar.ts')
-  const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
+  const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
 
   assert.match(rootNavigation, /columnKey: `space:\$\{row\.space\.spaceId\}`, type: 'enterColumn'/)
   assert.doesNotMatch(toolbar, /onSelectView\('columns'\)/)
   assert.match(tree, /<NewFolderRow/)
   assert.match(tree, /createFolderColumnKey/)
-  const sidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
-  assert.match(sidebar, /setExpandedSpaces\(\(current\) => new Set\(\[\.\.\.current, selectedSpaceId\]\)\)/)
-  assert.match(sidebar, /setExpandedSpaces\(\(current\) => new Set\(\[\.\.\.current, row\.space\.spaceId\]\)\)/)
-  assert.doesNotMatch(sidebar, /if \(next\.has\(row\.space\.spaceId\)\) next\.delete/)
+  // Selecting a space opens it and pressing it again does not close it: only
+  // the chevron closes a space, and selecting anything opens it again.
+  const expansion = readSource('../src/components/features/knowledge/finder/useDocumentsTreeExpansion.ts')
+  assert.match(expansion, /useEffect\(\(\) => \{ setClosedSpaceId\(null\) \}, \[selectedSpaceId\]\)/)
+  assert.match(tree, /onSelect: pressed\('space', open\)/)
+  assert.match(tree, /onToggle: \(\) => \(expanded \? input\.onCloseSpace\(spaceId\) : open\(\)\)/)
 })
 
 test('root navigation keeps the selected Finder view and sort', () => {
@@ -151,7 +179,7 @@ test('every folder view renders the shared inline folder row in place', () => {
   const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
   const columns = readSource('../src/components/features/knowledge/finder/FinderFolderColumn.tsx')
   const list = readSource('../src/components/features/knowledge/finder/FinderListView.tsx')
-  const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
+  const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
 
   assert.match(columns, /<NewFolderRow/)
   assert.match(list, /<NewFolderRow/)

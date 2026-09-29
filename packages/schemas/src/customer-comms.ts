@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
 
 /*
@@ -93,6 +94,12 @@ export const CommsEndpointSchema = z.object({
   }).nullable().default(null),
   /** The channel's agent activity room, once an agent was added. */
   roomChannelId: z.string().uuid().nullable().default(null),
+  /**
+   * A Meta endpoint whose connection was granted the permissions public
+   * comments need; false for email and for a channel connected without them,
+   * which reconnects to allow them.
+   */
+  commentsAllowed: z.boolean().default(false),
 })
 export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
 
@@ -117,20 +124,40 @@ export const CommsConversationPermissionsSchema = z.object({
 })
 export type CommsConversationPermissions = z.infer<typeof CommsConversationPermissionsSchema>
 
+/** A list row's message preview never carries more than this many characters. */
+export const COMMS_MESSAGE_PREVIEW_LENGTH = 120
+
+/**
+ * The latest customer or staff message of a conversation, as one line of
+ * plain text. Internal notes are never previewed.
+ */
+export const CommsLatestMessageSchema = z.object({
+  kind: z.enum(['inbound', 'outbound']),
+  preview: z.string().max(COMMS_MESSAGE_PREVIEW_LENGTH),
+  occurredAt: z.string().datetime(),
+}).strict()
+export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
+
 export const CommsConversationSummarySchema = z.object({
   id: z.string().uuid(),
   topic: z.string(),
   state: CommsConversationStateSchema,
   endpointId: z.string().uuid(),
+  /** The network of the conversation's first stream's account. */
+  provider: CommsEndpointSchema.shape.provider,
+  /** The contact's display name when the stream has one, else the raw address. */
   customerLabel: z.string(),
+  /** The conversation's contact, derived through its stream's identity. */
+  contactId: z.string().uuid().nullable(),
+  /** The generated avatar's seed: the contact id, else the normalised address. */
+  customerSeed: z.string(),
+  latestMessage: CommsLatestMessageSchema.nullable(),
   assignedUserId: z.string().uuid().nullable(),
   assignedUserLabel: z.string().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),
   resolutionOutcome: z.string().nullable(),
   revision: z.number().int().positive(),
-  /** Every conversation a previous build serves is an email one. */
-  provider: CommsEndpointProviderSchema.default('email'),
   automation: CommsAutomationSchema.default(commsAutomationOff),
 })
 export type CommsConversationSummary = z.infer<typeof CommsConversationSummarySchema>
@@ -145,6 +172,8 @@ export const CommsMessageSchema = z.object({
   body: z.string(),
   occurredAt: z.string().datetime(),
   authorLabel: z.string().nullable(),
+  /** The staff member who wrote an outbound message or note; null for a customer's. */
+  authorUserId: z.string().uuid().nullable(),
   deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
   replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
   /** `provider`: a message the account sent outside Nessie. */
@@ -171,6 +200,7 @@ export const CommsConversationDetailSchema = z.object({
       endpointId: z.string().uuid(),
       subject: z.string().nullable(),
       customerAddress: z.string(),
+      identityId: z.string().uuid().nullable(),
       provider: CommsEndpointProviderSchema.default('email'),
       /** The customer's name at the provider, when it is known. */
       customerDisplayName: z.string().nullable().default(null),
@@ -178,19 +208,51 @@ export const CommsConversationDetailSchema = z.object({
       /** Null for email. */
       replyLimit: CommsReplyLimitSchema.nullable().default(null),
     })),
+    /** The conversation's contact; null when its stream reached no identity. */
+    contact: CommsContactSummarySchema.nullable(),
   }),
   messages: z.array(CommsMessageSchema),
   nextMessagesCursor: z.string().min(1).optional(),
 })
 export type CommsConversationDetail = z.infer<typeof CommsConversationDetailSchema>
 
+/**
+ * A conversation is open while it still asks something of the team. `open` is
+ * the pseudo-state the Inbox and the Clients Dashboard filter by; resolved and
+ * closed-after-inactivity conversations are the only ones outside it.
+ */
+export const COMMS_OPEN_STATES = [
+  'needs_reply', 'waiting_on_customer', 'snoozed', 'needs_routing',
+] as const satisfies readonly CommsConversationState[]
+
+export const CommsConversationViewSchema = z.enum(['mine', 'unassigned', 'assigned', 'all'])
+export type CommsConversationView = z.infer<typeof CommsConversationViewSchema>
+
+export const CommsConversationStateFilterSchema = z.union([
+  CommsConversationStateSchema, z.literal('open'),
+])
+export type CommsConversationStateFilter = z.infer<typeof CommsConversationStateFilterSchema>
+
+/**
+ * The Inbox orders: the oldest outstanding customer reply first (`waiting`),
+ * or by the latest message either way.
+ */
+export const CommsConversationSortSchema = z.enum(['waiting', 'newest', 'oldest'])
+export type CommsConversationSort = z.infer<typeof CommsConversationSortSchema>
+
 export const CommsConversationListQuerySchema = z.object({
-  view: z.enum(['mine', 'unassigned', 'all']).default('all'),
-  state: CommsConversationStateSchema.optional(),
+  view: CommsConversationViewSchema.default('all'),
+  sort: CommsConversationSortSchema.default('waiting'),
+  state: CommsConversationStateFilterSchema.optional(),
   endpointId: z.string().uuid().optional(),
+  teamId: z.string().uuid().optional(),
+  assignee: z.string().uuid().optional(),
   search: z.string().trim().min(1).max(200).optional(),
+  /** Only conversations whose streams reached this contact. */
+  contact: z.string().uuid().optional(),
   cursor: z.string().min(1).max(500).optional(),
 }).strict()
+
 export type CommsConversationListQuery = z.infer<typeof CommsConversationListQuerySchema>
 
 export const CommsConversationListResponseSchema = z.object({

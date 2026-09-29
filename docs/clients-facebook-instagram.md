@@ -70,6 +70,32 @@ it to do.
 Automatic replies stop after 8 replies to one conversation in an hour, or 30
 in a day, and a person is told.
 
+### Answer comments with an agent
+
+Public comments on your Page's posts and your Instagram posts can be answered
+by an agent. There is no screen for comments themselves yet: the agent reads
+and answers them.
+
+1. In **Schedules and triggers › Triggers**, create a trigger for the agent of
+   type **Event**, and under **What happens** choose **Someone comments on a
+   post**.
+2. Choose the Page or Instagram account. One connected before comments were
+   available shows "(reconnect to allow comments)": reconnect it first.
+3. Choose the mode. **Suggest replies for approval** (the default): every
+   public reply and hide comes to a person as a card in the post's thread in
+   the channel's agent activity room. **Reply automatically**: the agent
+   replies and hides on its own while whoever set it up still manages the
+   channel.
+4. Optionally write instructions, then **Create trigger**.
+
+Each post gets its own thread. The agent never deletes a comment; it can hide
+one. It replies at most 8 times under one post in an hour and 30 in a day, and
+a post wakes it at most 12 times an hour and 40 a day. Comments your Page or
+account writes itself — the agent's own replies included — never wake it.
+
+To allow comments on a channel connected before they were available, press
+**Reconnect** on the channel's page and accept the new permissions.
+
 ### When a channel stops
 
 If Facebook stops accepting Nessie's access — somebody changed their Facebook
@@ -91,11 +117,13 @@ channel** shows it as not set up.
 
 In [Meta for Developers](https://developers.facebook.com/apps/creation/),
 create an app for a business and add the use cases for messaging on Messenger
-and on Instagram. The app needs these seven permissions:
+and on Instagram, and the Pages use case for comments. The app needs these
+ten permissions:
 
 `pages_show_list`, `pages_manage_metadata`, `pages_messaging`,
 `pages_read_engagement`, `business_management`, `instagram_basic`,
-`instagram_manage_messages`.
+`instagram_manage_messages`, and for comments `pages_read_user_content`,
+`pages_manage_engagement` and `instagram_manage_comments`.
 
 Under Facebook Login for Business, add the redirect URI — exactly, including
 the scheme:
@@ -107,7 +135,7 @@ the scheme:
 For the hosted service that is
 `https://api.nessie.works/api/comms/meta/callback`.
 
-If you create a Login for Business *configuration* that lists the seven
+If you create a Login for Business *configuration* that lists the ten
 permissions, put its id in `NESSIE_META_LOGIN_CONFIG_ID`. Without one, Nessie
 asks for the permissions itself.
 
@@ -120,7 +148,7 @@ objects:
 | --- | --- |
 | Callback URL | `<NESSIE_API_PUBLIC_URL>/api/comms/webhooks/meta` |
 | Verify token | the value of `NESSIE_META_WEBHOOK_VERIFY_TOKEN` |
-| Fields | `messages` and `message_echoes` |
+| Fields | Page: `messages`, `message_echoes`, `feed`. Instagram: `messages`, `comments` |
 
 Set the environment variables and restart Nessie **before** pressing Verify:
 Meta calls the address immediately, and Nessie answers only when it is
@@ -166,6 +194,8 @@ deauthorize and data-deletion callbacks; they are needed before that review.
    Inbox within a few seconds.
 4. A reply from the Inbox arrives in Messenger.
 5. The same on Instagram.
+6. A comment on a post, from another account, wakes the comment agent in the
+   post's thread within seconds; in suggest mode its reply arrives as a card.
 
 If messages do not arrive: the webhook is verified in Meta's dashboard; the
 Page shows the app under its connected apps; for Instagram, **Allow access to
@@ -174,6 +204,8 @@ what it found.
 
 ## What is not here yet
 
-Public comments, sending or viewing photos and files, Instagram accounts with
-no Facebook Page, message reactions and read receipts, and WhatsApp. Agents
+A screen for comments, sending or viewing photos and files, Instagram accounts with
+no Facebook Page, message reactions and read receipts, and WhatsApp. Instagram
+tells Nessie about new comments only: an edit or a deletion there is not seen
+until a reply to it is refused. Agents
 answer on Facebook and Instagram channels; on email channels people do.

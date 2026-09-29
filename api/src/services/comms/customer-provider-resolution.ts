@@ -1,9 +1,15 @@
 import {
+  applyMcpRequestIdentity,
   callInstanceTool,
-  resolveInstanceMcpTransport,
   type SecretResolver,
 } from '@nessie/mcp-manage'
-import type { PrismaClient } from '@prisma/client'
+import {
+  classifyUoaExchangeFailure,
+  deepCrmToolArguments,
+  UoaDelegatedIdentityError,
+  type DeepCrmMcpIdentityService,
+} from '@nessie/runtime'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { CustomerProviderError, type CustomerProvider } from './customer-provider.js'
 import { createDeepCrmCustomerProvider } from './deepcrm-customer.js'
@@ -19,41 +25,58 @@ export type CustomerAuthority = {
   objectType: string | null
   displayNameAttribute: string | null
   emailAttribute: string | null
+  phoneAttribute: string | null
 }
 
-const directTokenScope = (authorization: string | undefined): {
-  orgId: string
-  teamId: string
-} | null => {
-  if (!authorization?.startsWith('Bearer ')) return null
-  const encoded = authorization.slice('Bearer '.length).split('.')[1]
-  if (!encoded) return null
-  try {
-    const claims = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Record<string, unknown>
-    const org = claims.org as Record<string, unknown> | undefined
-    const active = claims.active as Record<string, unknown> | undefined
-    if (
-      claims.product !== 'direct'
-      || typeof org?.org_id !== 'string'
-      || typeof active?.teamId !== 'string'
-      || active.orgId !== org.org_id
-    ) return null
-    return { orgId: org.org_id, teamId: active.teamId }
-  } catch { return null }
+/** Who is reading: the signed-in person and the request they made. */
+export type CustomerViewer = {
+  userId: string
+  uoaIdentity: UoaSessionIdentity | undefined
+  requestId: string
+}
+
+export const customerViewer = (actor: AuthorizedActionContext, requestId: string): CustomerViewer => ({
+  userId: actor.actor.actorId,
+  uoaIdentity: actor.actionContext.uoaIdentity,
+  requestId,
+})
+
+/**
+ * The instance's DeepCRM endpoint and its caller identity. `identity` is null
+ * when this deployment holds no DeepCRM app key or UOA signer, and every
+ * DeepCRM read then answers `UNAVAILABLE`.
+ */
+export type DeepCrmConnection = {
+  mcpUrl: string
+  identity: DeepCrmMcpIdentityService | null
+}
+
+const deepCrmCallFailure = (error: unknown): CustomerProviderError => {
+  if (error instanceof CustomerProviderError) return error
+  if (error instanceof UoaDelegatedIdentityError) {
+    const kind = classifyUoaExchangeFailure(error.exchangeFailure)
+    if (kind === 'identity') {
+      return new CustomerProviderError('UNAUTHORIZED', 'Sign in again to read this team’s DeepCRM customers.')
+    }
+    if (kind === 'fault') console.error('[comms] DeepCRM delegation exchange refused', error.message)
+    return new CustomerProviderError('UNAVAILABLE', 'DeepCRM access could not be confirmed with UnlikeOtherAI.')
+  }
+  return new CustomerProviderError('UNAVAILABLE', 'DeepCRM is unavailable.')
 }
 
 /**
- * Scope claims are inspected to prevent a mismatched account from being
- * labelled with this authority's key. DeepCRM verifies their signature and
- * current entitlements on every successful MCP call; decoding here never
- * grants access on its own.
+ * A team on DeepCRM needs nothing from its readers but their Nessie sign-in:
+ * each call carries Nessie's app key, a delegation UOA mints from the reader's
+ * current session for the authority's exact UOA team, and a context attesting
+ * that the reader — not an agent — acted (`@nessie/runtime`
+ * `deepcrm-mcp-identity`). DeepCRM applies that person's own role, record
+ * visibility and redaction to every result.
  */
 export const resolveCustomerProvider = async (input: {
-  prisma: PrismaClient
   authority: CustomerAuthority
-  userId: string
+  viewer: CustomerViewer
   secretResolver: SecretResolver
-  deepCrmMcpUrl: string
+  deepCrm: DeepCrmConnection
 }): Promise<CustomerProvider> => {
   const { authority } = input
   if (authority.provider === 'deepcrm' && (!authority.externalOrgId || !authority.externalTeamId)) {
@@ -73,56 +96,38 @@ export const resolveCustomerProvider = async (input: {
   if (!authority.objectType || !authority.displayNameAttribute) {
     throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM needs its customer schema mapping.')
   }
-  const instance = await input.prisma.mcpServerInstance.findFirst({
-    where: {
-      organizationId: authority.organizationId,
-      catalogEntryId: authority.connectionRef,
-      scopeType: 'user',
-      scopeId: input.userId,
-    },
-    select: { id: true },
-  })
-  if (!instance) {
-    throw new CustomerProviderError('UNAVAILABLE', 'Connect your DeepCRM account to view customers.')
+  const { identity: deepCrmIdentity, mcpUrl } = input.deepCrm
+  if (!deepCrmIdentity) {
+    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM is not configured on this Nessie instance.')
   }
-  const resolved = await resolveInstanceMcpTransport(
-    input.prisma,
-    instance.id,
-    { organizationId: authority.organizationId, userId: input.userId },
-    input.secretResolver,
-  )
-  if (
-    !resolved
-    || resolved.lifecycleState !== 'active'
-    || resolved.authMethod !== 'oauth2'
-    || resolved.transport.transport !== 'http'
-    || resolved.transport.url !== input.deepCrmMcpUrl
-  ) {
-    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM needs a working direct human connection.')
+  const uoa = input.viewer.uoaIdentity
+  if (!uoa || uoa.tokenVersion === null || uoa.organizationId !== authority.externalOrgId) {
+    throw new CustomerProviderError('UNAUTHORIZED', 'Sign in with UnlikeOtherAI to read this team’s DeepCRM customers.')
   }
-  const authorization = resolved.transport.headers?.Authorization
-    ?? resolved.transport.headers?.authorization
-  const tokenScope = directTokenScope(authorization)
-  if (tokenScope?.orgId !== scope.orgId || tokenScope.teamId !== scope.teamId) {
-    throw new CustomerProviderError('UNAUTHORIZED', 'Connect DeepCRM for this exact UOA team.')
-  }
+  const identity = { subject: uoa.subject, tokenVersion: uoa.tokenVersion }
+  const team = { externalOrgId: scope.orgId, externalTeamId: scope.teamId }
   return createDeepCrmCustomerProvider({
     ...scope,
     objectType: authority.objectType,
     displayNameAttribute: authority.displayNameAttribute,
     ...(authority.emailAttribute ? { emailAttribute: authority.emailAttribute } : {}),
-    call: async (toolName, args) => {
+    ...(authority.phoneAttribute ? { phoneAttribute: authority.phoneAttribute } : {}),
+    call: async (toolName, rawArgs) => {
       try {
-        const result = await callInstanceTool({
-          transport: resolved.transport, toolName, args, timeoutMs: 10000,
-        })
+        const args = deepCrmToolArguments(rawArgs)
+        const transport = applyMcpRequestIdentity(
+          { transport: 'http', url: mcpUrl, headers: deepCrmIdentity.appCredentialHeaders(), statelessMcp: true },
+          await deepCrmIdentity.humanToolCallHeaders({
+            identity, team, audience: mcpUrl, tool: toolName, args, requestId: input.viewer.requestId,
+          }),
+        )
+        const result = await callInstanceTool({ transport, toolName, args, timeoutMs: 10000 })
         if (Buffer.byteLength(JSON.stringify(result.structuredContent ?? null)) > 1_048_576) {
           throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM response exceeded the customer page limit.')
         }
         return result
       } catch (error) {
-        if (error instanceof CustomerProviderError) throw error
-        throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM is unavailable.')
+        throw deepCrmCallFailure(error)
       }
     },
   })

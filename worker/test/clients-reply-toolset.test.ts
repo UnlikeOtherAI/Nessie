@@ -41,6 +41,7 @@ const connector = (): McpToolset => ({
   dispatch: async () => ({ inputSummary: '', output: 'deleted', success: true }),
   entries: [{
     registryEntryId: 'registry-1', originalToolName: 'delete_contact', exposedName: 'crm_delete_contact',
+    title: 'Delete contact',
     description: 'Delete a contact in the CRM.', inputSchema: { type: 'object', properties: {} },
     instanceId: 'crm-instance', connectorLabel: 'CRM', scopeType: 'organization', scopeId: 'org-1',
   }],

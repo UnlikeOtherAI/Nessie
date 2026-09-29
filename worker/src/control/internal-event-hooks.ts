@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import {
   CLIENTS_CUSTOMER_MESSAGE_EVENT,
   internalEventFixtureHooks,
+  SOCIAL_PAGE_COMMENT_EVENT,
   type InternalEventDefinition,
   type InternalEventKickoffEvent,
   type InternalEventName,
@@ -11,6 +12,7 @@ import {
 import { clientsCustomerMessageFireHooks } from './clients-customer-message-event.js'
 import { renderInternalEventKickoff } from './internal-event-kickoff.js'
 import { ensureSubjectThread } from './internal-event-subject-thread.js'
+import { socialPageCommentFireHooks } from './social-page-comment-event.js'
 import { assertTargetChannel } from './ticket-work.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 
@@ -179,11 +181,14 @@ export const DEFAULT_FIRE_HOOKS: Required<Omit<InternalEventFireHooks, 'onResult
 }
 
 /**
- * The events whose fire differs from the default, by name; an event that
- * keeps the default adds nothing.
+ * The events whose fire differs from the default, by name: a customer's
+ * message and a public comment each recheck their channel and its installer,
+ * and wake in the conversation's or the post's thread of the channel's
+ * activity room. An event that keeps the default adds nothing.
  */
 export const INTERNAL_EVENT_FIRE_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventFireHooks>>> = {
   [CLIENTS_CUSTOMER_MESSAGE_EVENT.name]: clientsCustomerMessageFireHooks,
+  [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentFireHooks,
 }
 
 /**

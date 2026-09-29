@@ -287,7 +287,20 @@
       "moved": "moved",
       "reassigned": "reassigned"
     },
-    "ticketChanges": "Ticket {{changes}}"
+    "ticketChanges": "Ticket {{changes}}",
+    "loadFailed": "Couldn't load that ticket.",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
+  },
+  "taskList": {
+    "title": "Tickets",
+    "count": "{{count}} tickets",
+    "count_one": "{{count}} ticket",
+    "count_other": "{{count}} tickets",
+    "hidden": "{{count}} tickets here aren't shown — you don't have access to them.",
+    "hidden_one": "{{count}} ticket here isn't shown — you don't have access to it.",
+    "hidden_other": "{{count}} tickets here aren't shown — you don't have access to them.",
+    "loadFailed": "Couldn't load these tickets."
   },
   "files": {
     "title": "Conversation files",

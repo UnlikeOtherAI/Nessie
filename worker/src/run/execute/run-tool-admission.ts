@@ -5,6 +5,8 @@ import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './tic
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
+/** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
+const SOCIAL_TOOL_IDS = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'social').map((tool) => tool.id)
 const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
 /** The four Clients tools, withheld from a run that reaches no Clients channel. */
 const CLIENTS_TOOL_ID_SET: ReadonlySet<string> = new Set(CLIENTS_TOOL_IDS)
@@ -125,6 +127,13 @@ export const resolveWithheldRunToolIds = (input: {
   clientsReach: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
+  /**
+   * Whether the run reaches a channel's public comments — its own in a
+   * comment's wake, or one its person manages (`runHasSocialReach`), which
+   * run setup always asks. `false` withholds the three comment tools, so they
+   * never enter the catalog; every call re-resolves the reach all the same.
+   */
+  socialReach?: boolean
 }): ReadonlySet<string> => new Set([
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
@@ -134,5 +143,6 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
   ...(input.clientsReach ? [] : CLIENTS_TOOL_ID_SET),
   ...withheldForInternalEvent(input.internalEvent ?? null),
+  ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
 ])
 

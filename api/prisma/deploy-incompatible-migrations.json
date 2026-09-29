@@ -14,5 +14,6 @@
   { "migration": "20260916120000_dashboards_live_in_projects", "reason": "Drops dashboards.home/team_id/channel_id/owner_user_id and sets project_id NOT NULL; pre-swap replicas fail on the dashboards surface (P2022)." },
   { "migration": "20260921140000_board_labels_attachment_removal", "reason": "Sets task_labels.board_id NOT NULL and replaces the project-wide label keys; pre-swap replicas creating a label omit board_id and fail the constraint." },
   { "migration": "20260927120000_remove_routine_recording", "reason": "Drops demonstration tables and workflow_templates recording columns that previous API and worker replicas still query, so those replicas must drain before migration." },
+  { "migration": "20260928190000_comms_contact_identities", "reason": "Drops comms_customer_links and the CommsCustomerVerification type, which the previous release's conversation customer-link routes and CRM authority switch still query." },
   { "migration": "20260929150000_clients_agent_access_to_triggers", "reason": "Drops comms_endpoint_agent_access and its CommsAgentMode enum; the previous release reads the table for a Clients channel's agents, the Inbox's automation state and every customer message's wake (P2021)." }
 ]

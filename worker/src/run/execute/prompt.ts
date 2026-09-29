@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService, ProviderImage, ProviderMessage } from '@nessie/runtime'
 import {
   partitionByDisclosure,
+  resolveRoomSharedMessages,
   WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer,
 } from '@nessie/runtime'
@@ -50,6 +51,7 @@ import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
 import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
+import { buildDeepCrmRoutingBlock, type DeepCrmRoutingFacts } from './deepcrm-routing.js'
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
@@ -149,6 +151,8 @@ export const buildModelPrompt = (
     emailConversation?: string | null
     /** Structural toolset facts driving the research routing block (§9). */
     routing?: ResearchRoutingFacts
+    /** The DeepCRM tools the toolset assembled, or why it holds none (`deepcrm-routing.ts`). */
+    deepCrm?: DeepCrmRoutingFacts | null
     /** Structural toolset facts driving the mailbox/calendar routing block. */
     mailbox?: MailboxRoutingFacts
     /** Structural toolset facts driving the global-agent handoff block (D8). */
@@ -211,6 +215,7 @@ export const buildModelPrompt = (
         + 'Explore relevant guides before concluding that an action is unavailable.'
       : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
+    buildDeepCrmRoutingBlock(options.deepCrm) ?? '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',
@@ -348,6 +353,42 @@ export const buildModelPrompt = (
   return messages.map(redactMessageContent)
 }
 
+/**
+ * The window's turns shared into its room, and who shared each
+ * (`resolveRoomSharedMessages`) — asked only for a viewer who reads the room:
+ * a member of it, or anyone in the organisation for an open room (public, not
+ * a DM, not a system conversation). An autonomous viewer reads no shared post.
+ */
+const roomSharedTurns = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  viewer: DisclosureViewer,
+  turns: ReadonlyArray<{
+    agentId: string | null
+    basisScopes: ReadonlyArray<{ scopeId: string; scopeType: string }>
+    disclosureSources: ReadonlyArray<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
+    id: string
+    thread: { channel: { id: string; systemChannelType: string | null; type: string; visibility: string } }
+  }>,
+): Promise<Map<string, string>> => {
+  const restricted = turns.filter((turn) => turn.basisScopes.length > 0)
+  const channel = restricted[0]?.thread.channel
+  if (!channel || (viewer.kind !== 'user' && viewer.kind !== 'agent')) return new Map()
+  const openRoom = channel.visibility === 'public' && channel.type === 'standard' && !channel.systemChannelType
+  const member = viewer.scopes.some((scope) => scope.scopeType === 'channel' && scope.scopeId === channel.id)
+  if (!openRoom && !member) return new Map()
+  return resolveRoomSharedMessages(prisma, {
+    channelId: channel.id,
+    messages: restricted.map((turn) => ({
+      agentId: turn.agentId,
+      basis: turn.basisScopes,
+      disclosureSources: turn.disclosureSources,
+      messageId: turn.id,
+    })),
+    organizationId,
+  })
+}
+
 export const loadConversation = async (
   prisma: PrismaClient,
   input: {
@@ -418,7 +459,11 @@ export const loadConversation = async (
       agent: { select: { name: true } },
       basisScopes: { select: { scopeType: true, scopeId: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      thread: { select: { channel: { select: { id: true, visibility: true } } } },
+      thread: {
+        select: {
+          channel: { select: { id: true, systemChannelType: true, type: true, visibility: true } },
+        },
+      },
     },
     take: conversationWindowSize(total),
   })
@@ -429,6 +474,18 @@ export const loadConversation = async (
   // server-authored placeholder rather than vanishing: a silent gap makes the
   // model invent continuity across a hole it cannot see.
   const partitioned = partitionByDisclosure(ordered, input.viewer)
+  // A post shared into this room is the room's to read: someone who reads the
+  // room reads it here even when it is beyond their own reach, and its lineage
+  // is admitted as shared into this room, so a reply built on it is the room's
+  // too (`roomShareOf`) while the source behind it stays shut. Only for a
+  // person's own turn: a run no person is live in keeps withholding it below,
+  // so a scheduled post never carries a shared post's source anywhere.
+  const roomShared = input.addedRestriction === undefined
+    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, ordered)
+    : new Map<string, string>()
+  const sharedIntoRoom = (message: (typeof ordered)[number]): boolean => roomShared.has(message.id)
+  const visible = [...partitioned.visible, ...partitioned.withheld.filter(sharedIntoRoom)]
+  const stillWithheld = partitioned.withheld.filter((message) => !sharedIntoRoom(message))
   // A run reading its room as the room does also withholds what it may read
   // but the room may not. Every turn here is in the run's own channel, which
   // its destination implies; a private source elsewhere is what would add.
@@ -437,10 +494,13 @@ export const loadConversation = async (
       ...message.basisScopes,
       ...message.disclosureSources.map((source) => ({ scopeId: source.sourceChannelId, scopeType: 'channel' })),
     ]).length > 0
-  const restricting = new Set(partitioned.visible.filter(addsRestriction).map((message) => message.id))
-  const readable = partitioned.visible.filter((message) => !restricting.has(message.id))
+  // A shared post is already the room's, so it never counts as adding.
+  const restricting = new Set(visible
+    .filter((message) => !sharedIntoRoom(message) && addsRestriction(message))
+    .map((message) => message.id))
+  const readable = visible.filter((message) => !restricting.has(message.id))
   const withheldIds = new Set([
-    ...partitioned.withheld.map((message) => message.id),
+    ...stillWithheld.map((message) => message.id),
     ...restricting,
   ])
 
@@ -451,6 +511,11 @@ export const loadConversation = async (
   // writes inherits it.
   for (const message of readable) {
     const lineage = conversationTurnLineage(message, message.thread.channel)
+    const sharedBy = roomShared.get(message.id)
+    if (sharedBy) {
+      input.consumedSources.addRoomSharedTurn(lineage, sharedBy)
+      continue
+    }
     input.consumedSources.addAll(lineage.basisScopes)
     for (const source of lineage.disclosureSources) {
       input.consumedSources.addPrivateConversationSource(source)

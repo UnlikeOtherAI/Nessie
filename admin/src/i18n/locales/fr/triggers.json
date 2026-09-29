@@ -267,6 +267,13 @@
     "channel": "Canal",
     "instructions": "Consignes",
     "instructionsHelp": "Montrées à l’agent à chaque réveil.",
+    "commentChannelPlaceholder": "Choisir une page ou un compte Instagram",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (à reconnecter pour autoriser les commentaires)",
+    "commentChannelNone": "Aucune page Facebook ni aucun compte Instagram auquel vous pouvez confier un agent n’est connecté. Connectez-en un dans Clients › Canaux.",
+    "commentChannelHelp": "L’agent répond aux nouveaux commentaires publics sur les publications de ce canal. Quiconque voit une publication voit ses réponses.",
+    "commentModeSuggestHelp": "Une personne approuve chaque réponse publique et chaque masquage sur sa carte, dans le fil de la publication.",
+    "commentModeAutomaticHelp": "L’agent répond et masque seul tant que la personne qui l’a configuré gère toujours le canal.",
     "chooseClientsChannel": "Choisir un canal",
     "noClientsChannel": "Aucun canal Facebook ou Instagram connecté que vous gérez."
   },
@@ -925,6 +932,18 @@
           "needs_routing": "Cette conversation attend d’être attribuée, l’agent n’a donc pas été réveillé.",
           "limit_reached": "L’agent a déjà répondu autant de fois qu’une conversation le permet ; les réponses automatiques sont en pause et une personne a été prévenue.",
           "no_longer_owed": "Tous les messages avaient reçu une réponse avant le début de l’exécution, elle n’a donc rien fait."
+        }
+      }
+    },
+    "social": {
+      "page_comment": {
+        "label": "Quelqu’un commente une publication",
+        "description": "Réveille l’agent à chaque nouveau commentaire public sur une page Facebook ou un compte Instagram, dans le fil propre à la publication.",
+        "subject": "publication",
+        "skip": {
+          "channel_not_sending": "Ce canal n’envoie pas de réponses, l’agent n’a donc pas été réveillé.",
+          "comment_removed": "Le commentaire a été supprimé avant le début de l’exécution, qui n’a donc rien fait.",
+          "limit_reached": "L’agent a déjà répondu aussi souvent qu’une publication le permet sur cette période ; il n’a donc pas été réveillé."
         }
       }
     }

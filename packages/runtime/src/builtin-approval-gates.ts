@@ -4,6 +4,7 @@ import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
+import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 
 /**
  * Tool ids whose approval requirement is declared in code, not in policy data.
@@ -26,6 +27,7 @@ export const STRUCTURALLY_APPROVAL_GATED_TOOL_IDS = new Set(
     ...BROWSER_TOOL_DEFINITIONS,
     ...MAILBOX_TOOL_DEFINITIONS,
     ...CLIENTS_TOOL_DEFINITIONS,
+    ...SOCIAL_TOOL_DEFINITIONS,
   ]
     .filter((tool) => tool.requiresApproval)
     .map((tool) => tool.id),

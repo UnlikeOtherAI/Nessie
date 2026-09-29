@@ -267,6 +267,13 @@
     "channel": "Canale",
     "instructions": "Istruzioni",
     "instructionsHelp": "Mostrate all’agente a ogni risveglio.",
+    "commentChannelPlaceholder": "Scegli una pagina o un account Instagram",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (da ricollegare per consentire i commenti)",
+    "commentChannelNone": "Non è collegata nessuna pagina Facebook né alcun account Instagram a cui puoi assegnare un agente. Collegane uno in Clienti › Canali.",
+    "commentChannelHelp": "L’agente risponde ai nuovi commenti pubblici sui post di questo canale. Chiunque veda un post vede le sue risposte.",
+    "commentModeSuggestHelp": "Una persona approva ogni risposta pubblica e ogni occultamento sulla sua scheda, nel thread del post.",
+    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale.",
     "chooseClientsChannel": "Scegli un canale",
     "noClientsChannel": "Nessun canale Facebook o Instagram collegato che gestisci."
   },
@@ -925,6 +932,18 @@
           "needs_routing": "Questa conversazione è in attesa di essere assegnata, quindi l’agente non è stato risvegliato.",
           "limit_reached": "L’agente ha già risposto tutte le volte che una conversazione consente; le risposte automatiche sono in pausa e una persona è stata avvisata.",
           "no_longer_owed": "Tutti i messaggi avevano già una risposta prima dell’inizio dell’esecuzione, quindi non ha fatto nulla."
+        }
+      }
+    },
+    "social": {
+      "page_comment": {
+        "label": "Qualcuno commenta un post",
+        "description": "Sveglia l’agente per ogni nuovo commento pubblico su una pagina Facebook o un account Instagram, nel thread proprio di quel post.",
+        "subject": "post",
+        "skip": {
+          "channel_not_sending": "Questo canale non invia risposte, quindi l’agente non è stato svegliato.",
+          "comment_removed": "Il commento è stato rimosso prima dell’avvio dell’esecuzione, che quindi non ha fatto nulla.",
+          "limit_reached": "L’agente ha già risposto tante volte quante un post consente in questo periodo, quindi non è stato svegliato."
         }
       }
     }

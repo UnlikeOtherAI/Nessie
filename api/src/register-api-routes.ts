@@ -37,7 +37,8 @@ import { registerCapabilityRoutes } from './routes/capabilities.js'
 import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
-import { registerCommsCustomerLinkRoutes } from './routes/comms/customer-links.js'
+import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
+import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
@@ -187,13 +188,14 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCommsConnectionRoutes(app, deps)
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
-  registerCommsCustomerLinkRoutes(app, deps)
+  registerCommsContactRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
   const commsMeta = resolveCommsMetaRuntime(process.env, {
     warn: (message) => app.log.warn(message),
   })
   registerCustomerCommsEndpointRoutes(app, deps)
+  registerCommsOverviewRoutes(app, deps)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
   registerCustomerCommsConversationRoutes(app, deps, commsMeta)
   registerCustomerCommsAutomationRoutes(app, deps)

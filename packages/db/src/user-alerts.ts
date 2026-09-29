@@ -150,6 +150,55 @@ export const visibleUserAlertWhere = (input: {
       ],
     },
     {
+      // DeepCRM added tools, or moved one to explicit, that wait for an owner's
+      // grant. Granting is an organisation owner's (the Access tab's explicit
+      // rows), so the row surfaces while its recipient still is one, and while
+      // the team it names is still on DeepCRM: a team that left DeepCRM has no
+      // tools to grant. Deleting the team cascades the row away.
+      kind: 'deep_crm_tools_changed',
+      AND: [
+        {
+          productTeamEnablement: {
+            is: { enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm' },
+          },
+        },
+        {
+          user: {
+            organizationMembers: {
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: 'owner' },
+            },
+          },
+        },
+      ],
+    },
+    {
+      // The person a team's DeepCRM list is kept up to date as can no longer be
+      // signed as. Revalidated against the team's live sync health exactly as
+      // trigger_health revalidates its trigger: the moment somebody presses
+      // Sync as me, the bell item stops surfacing without anything having to
+      // remember to delete it. An owner's, for the reason above.
+      kind: 'deep_crm_sync_health',
+      AND: [
+        {
+          productTeamEnablement: {
+            is: {
+              enabled: true,
+              organizationId: input.organizationId,
+              productSlug: 'deep-crm',
+              metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
+            },
+          },
+        },
+        {
+          user: {
+            organizationMembers: {
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: 'owner' },
+            },
+          },
+        },
+      ],
+    },
+    {
       // An automatic-membership rule that stopped granting. Revalidated against
       // the rule's live health exactly as trigger_health revalidates its
       // trigger: the moment an administrator re-authorizes it, the bell item

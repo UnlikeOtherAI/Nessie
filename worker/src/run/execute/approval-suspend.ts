@@ -1,6 +1,12 @@
 import { Prisma } from '@prisma/client'
 import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
-import { APPROVAL_ACTIONS, parseAgentId, type RunExecuteJobPayload } from '@nessie/schemas'
+import {
+  APPROVAL_ACTIONS,
+  ApprovalActionSchema,
+  parseAgentId,
+  type ApprovalAction,
+  type RunExecuteJobPayload,
+} from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
 
 import {
@@ -97,6 +103,18 @@ const raiseApprovalAlert = async (
   }
 }
 
+/**
+ * The request's own action, which the card and `approval.needed` must repeat:
+ * a DeepCRM continuation (`deepcrm.tool.continue`) is its own card, and one
+ * stamped `tool.invoke` drew the generic tool gate over a DeepCRM request. A
+ * row that cannot be read keeps the builtin gate's action.
+ */
+const requestAction = async (deps: ExecutionDependencies, approvalId: string): Promise<ApprovalAction> => {
+  const row = await deps.prisma.approvalRequest.findUnique({ where: { id: approvalId }, select: { action: true } })
+  const parsed = ApprovalActionSchema.safeParse(row?.action)
+  return parsed.success ? parsed.data : APPROVAL_ACTIONS.toolInvoke
+}
+
 export const suspendRunForApproval = async (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
@@ -121,13 +139,15 @@ export const suspendRunForApproval = async (
   const content = input.responseText.trim()
     ? `${input.responseText}\n\n${input.notice}`
     : input.notice
+  const action = await requestAction(deps, input.approvalId)
   await postSuspensionNotice(deps, context, {
     content,
     metadata: {
       approvalGate: {
         // `action` is what the card renders from and every approval carries
-        // one; the three run-gate-only fields stay optional beside it.
-        action: APPROVAL_ACTIONS.toolInvoke,
+        // one — the request row's, so a DeepCRM request draws DeepCRM's card;
+        // the three run-gate-only fields stay optional beside it.
+        action,
         approvalId: input.approvalId,
         checkpointId: input.checkpointId,
         runId: context.run.id,
@@ -155,7 +175,7 @@ export const suspendRunForApproval = async (
   })
   await deps.realtimeTransport.publishWs(buildScopes(context), {
     data: {
-      action: APPROVAL_ACTIONS.toolInvoke,
+      action,
       agentId: parseAgentId(context.agent.id),
       approvalId: input.approvalId,
       reason: input.notice,
