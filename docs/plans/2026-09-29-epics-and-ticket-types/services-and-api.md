@@ -153,12 +153,24 @@ never orphans a live child in v1.
   - `parent`: the epic's summary, when the viewer may read it; otherwise
     null, the same answer as "no parent";
   - `progress` for an epic.
-- **Children and pickers reuse the human search.**
-  - `searchProjectTasks` (`project-task-search.ts:160`) gains `typeId`,
-    `isEpic` and `parentTaskId` filters. It already has `boardId`,
-    `includeArchived`, keyset pages and the disclosure filter.
-  - `GET /api/tasks/search` passes them through, and `query` becomes optional
-    when a filter is present (§3.5).
+- **Children and pickers reuse the human search.** The chain is:
+  1. `GET /api/tasks/search` (`api/src/routes/tasks.ts:193`);
+  2. `searchTasksForUser` (`api/src/services/tasks.ts:126`), which adds the
+     viewer's entitlement — `listAccessibleProjectIds` and the run-derived
+     `isReadable` filter;
+  3. for `fulltext`, `searchProjectTasks` (`project-task-search.ts:160`). It
+     already takes `boardId`, `includeArchived` and keyset pages through
+     `TicketSearchFilters`.
+
+  Today the route forwards only the text and the page, so the changes are:
+  - `TicketSearchFilters` gains `typeId`, `isEpic` and `parentTaskId`;
+  - the route forwards them and `boardId` / `includeArchived`, with `query`
+    optional when a filter is present (§3.5);
+  - `semantic` goes to `searchProjectTasksHybrid`, which takes no filters, so
+    a semantic request naming one is refused 400
+    `SEARCH_FILTERS_FULLTEXT_ONLY` rather than quietly answering unfiltered.
+
+  The global search box keeps its behaviour, because it sends no filters.
   - An epic's "Tickets in this epic" list is
     `?parentTaskId=<epic>&includeArchived=true`.
   - The epic picker is `?boardId=&isEpic=true`, with or without text.

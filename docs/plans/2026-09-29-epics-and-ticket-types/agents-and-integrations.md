@@ -182,8 +182,10 @@ source, as every mapped field is labelled.
 
 ### 6.8 Search, embeddings, everything else
 
-- **Search.** `searchProjectTasks` gains the three filters (§4.4). Semantic
-  search needs text; the filters also narrow a semantic query's candidates.
+- **Search.** `searchProjectTasks` gains the three filters (§4.4). They are
+  full-text only. Semantic search (`searchProjectTasksHybrid`) takes no
+  filters, so a semantic request naming one is refused. `ticket_search`
+  already calls `searchProjectTasks`.
 - **Embeddings.** Unchanged. The projected text is still title, purpose and
   detail.
 - **Task Sets** (`TaskSet*`), **checklists** (`TaskChecklist`),

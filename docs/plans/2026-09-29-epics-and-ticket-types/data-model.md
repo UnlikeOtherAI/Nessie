@@ -292,5 +292,5 @@ None joins `TICKET_TRIGGER_EVENT_TYPES` (§6.4).
 search's query. It gains `boardId`, `typeId` (uuid or `'none'`), `isEpic`
 (boolean), `parentTaskId` (uuid or `'none'`) and `includeArchived`. `query`
 becomes optional — still `min(2)` when present — and a request that names
-neither a query nor a filter is refused. A filter-only request is `fulltext`,
-since there is no text to embed (§4.4).
+neither a query nor a filter is refused. The filters are `fulltext`-only, so a
+`semantic` request naming one is refused (§4.4).
