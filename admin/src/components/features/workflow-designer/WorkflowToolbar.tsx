@@ -1,8 +1,7 @@
+import { useNavigate } from 'react-router-dom'
+import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
 import { useTranslation } from 'react-i18next'
-import {
-  ResponsivePageHeader,
-  type PageHeaderAction,
-} from '../../shared/ResponsivePageHeader'
+import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import type { ToolbarAction, ToolbarMenuItem } from '../../../lib/workflow-designer/types'
 
 type WorkflowToolbarProps = {
@@ -14,6 +13,7 @@ type WorkflowToolbarProps = {
 // other header. Each category remains a menu, and its creation shortcut stays
 // first, but low-priority categories now move into More when the canvas narrows.
 export const WorkflowToolbar = ({ onMenuItemClick, toolbarActions }: WorkflowToolbarProps) => {
+  const navigate = useNavigate()
   const { t } = useTranslation('workflows')
   const actions: PageHeaderAction[] = toolbarActions.map((action, index) => ({
     icon: action.icon,
@@ -44,5 +44,5 @@ export const WorkflowToolbar = ({ onMenuItemClick, toolbarActions }: WorkflowToo
     title: t(action.key === 'trigger' ? 'allTriggers' : action.key === 'tools' ? 'allTools' : action.key === 'transform' ? 'deterministicConverter' : 'topLevelAgents'),
   }))
 
-  return <ResponsivePageHeader actions={actions} title={t('addWorkflowNode')} titleTone="section" />
+  return <ResponsivePageHeader {...pageHeaderRenderProps(actions, navigate)} title={t('addWorkflowNode')} titleTone="section" />
 }

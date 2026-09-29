@@ -1,9 +1,8 @@
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import type { PublishedShellItems } from '../../components/shared/screen-bar-actions'
 
-export type ShellItemId = 'recents' | 'alerts' | 'focus' | 'account'
-export const shellItemsForRoot = (rootPath: string): readonly ShellItemId[] =>
-  rootPath === '/channels' ? ['recents', 'alerts', 'focus', 'account'] : ['recents', 'alerts', 'account']
+import type { ShellItemId } from '../../navigation/shell-items'
+export { shellItemsForRoot } from '../../navigation/shell-items'
 
 type ShellItemOptions = {
   labels: Record<ShellItemId | 'emptyRecents', string>

@@ -17,7 +17,7 @@
  * (docs/navigation/overview.md → "Drafts").
  */
 
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -28,10 +28,7 @@ import { Skeleton } from '../../components/primitives/Skeleton'
 import { DashboardCanvas } from '../../components/features/dashboards/DashboardCanvas'
 import { DashboardVersionsPanel } from '../../components/features/dashboards/DashboardVersionsPanel'
 import { AddWidgetPanel } from '../../components/features/dashboards/AddWidgetPanel'
-import {
-  useDashboard,
-  useSaveLayout,
-} from '../../facades/dashboards/hooks'
+import { useDashboard, useSaveLayout } from '../../facades/dashboards/hooks'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { LOCAL_BACK_PRIORITY } from '../../navigation/LocalBackContext'
@@ -223,7 +220,7 @@ export const ProjectDashboardPage = () => {
             ...(editing ? [{
               // The plus is the icon slot's job: a label that draws its own
               // mark reads as a typo now that the action is a real button.
-              icon: faPlus,
+              icon: 'plus' as const,
               id: 'dashboard-add-widget',
               label: t('dashboardDetail.addWidget'),
               onSelect: () => setShowAddWidget(true),

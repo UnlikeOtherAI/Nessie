@@ -358,20 +358,16 @@ test('the native phone shell clears the glass tab bar within the WebView content
   )
 })
 
-test('Safari and Android browser tab roots reuse the mobile team, recents, and account controls', () => {
+test('browser tab roots reuse the shared descriptors and canonical shell controls', () => {
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
-  const header = readSource('../src/layouts/admin-shell/MobileWebHomeHeader.tsx')
-  const team = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
-
-  assert.match(shell, /showMobileWebHomeHeader = showWebTabBar && showPhoneTabRoot/)
-  assert.match(shell, /<MobileWebHomeHeader onLogout=\{shell.logoutAndRedirect\} \/>/)
-  assert.match(header, /<TeamSwitcher variant="mobile-header" \/>/)
-  assert.match(header, /<RecentChannelsControl/)
-  // A phone browser has no top bar, so the bell stands in its home header.
-  assert.match(header, /<AlertsBell buttonClassName="mobile-web-home-action" \/>/)
-  assert.match(header, /<UserMenuTrigger/)
-  assert.doesNotMatch(header, /showFeedbackLink/)
-  assert.match(team, /variant\?: 'mobile-header' \| 'native-bridge' \| 'rail'/)
+  const root = readSource('../src/layouts/admin-shell/PhoneContextualRoot.tsx')
+  const header = readSource('../src/components/shared/ScreenHeader.tsx')
+  assert.match(root, /<ScreenHeader title=/)
+  assert.match(shell, /controls: \{ team: <TeamSwitcher variant="mobile-header"/)
+  assert.match(shell, /account: <UserMenuTrigger onLogout=/)
+  assert.match(header, /items=\{published\.bar\.items\}/)
+  assert.match(header, /leading=\{root \? shell\?\.controls\.team/)
+  assert.doesNotMatch(shell, /MobileWebHomeHeader/)
 })
 
 test('sidebar action menus have room to read and tap their choices', () => {

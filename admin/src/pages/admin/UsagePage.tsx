@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { BudgetDialog } from '../../components/features/usage/BudgetDialog'
 import { BudgetsSection } from '../../components/features/usage/BudgetsSection'
 import { LocalUsageSection } from '../../components/features/usage/LocalUsageSection'
@@ -36,7 +36,7 @@ export const UsagePage = () => {
 
   const actions: PageHeaderAction[] = isOwner
     ? [{
-      icon: faPlus,
+      icon: 'plus',
       id: 'new-budget',
       label: 'New budget',
       onSelect: () => openDialog(null),

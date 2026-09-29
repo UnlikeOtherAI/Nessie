@@ -23,8 +23,8 @@
 // Rulebook: docs/plans/2026-09-05-ios-native-navigation-bar.md §5.1.
 
 import { useSyncExternalStore } from 'react'
-import type { ScreenBar } from '@nessie/screen-bar'
-export type { ScreenBar } from '@nessie/screen-bar'
+import type { ScreenBar, ScreenBarItem } from '@nessie/screen-bar'
+export type { ScreenBar, ScreenBarItem } from '@nessie/screen-bar'
 
 export type ScreenBarHandlers = Record<string, (itemId?: string) => void>
 export type PublishedBar = {
@@ -184,3 +184,5 @@ export const onScreenTransition = (
 export const publishScreenTransition = (transition: ScreenTransition): void => {
   for (const listener of transitionListeners) listener(transition)
 }
+
+export type PublishedShellItems = { items: ScreenBarItem[]; handlers: ScreenBarHandlers }

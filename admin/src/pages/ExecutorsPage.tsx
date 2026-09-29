@@ -1,25 +1,16 @@
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  ExecutorDraftsDialog,
-  type PreparedExecutorPromotion,
-} from '../components/features/executors/ExecutorDraftsDialog'
+import { ExecutorDraftsDialog, type PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorPairDialog } from '../components/features/executors/ExecutorPairDialog'
-import {
-  ExecutorAccessChangeDialog,
-  ExecutorPromotionDialog,
-} from '../components/features/executors/ExecutorReviewDialogs'
+import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../components/features/executors/ExecutorReviewDialogs'
 import { ExecutorsTable } from '../components/features/executors/ExecutorsTable'
 import { TabBar } from '../components/primitives/TabBar'
 import { createListPageStore } from '../components/shared/list-page-state'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import {
-  useExecutors,
-  useMyExecutorWorkspaceReviews,
-} from '../facades/executors/hooks'
+import { useExecutors, useMyExecutorWorkspaceReviews } from '../facades/executors/hooks'
 import { useProjects } from '../facades/projects/hooks'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -127,7 +118,7 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
   }
 
   const pairAction: PageHeaderAction = {
-    icon: faPlus,
+    icon: 'plus',
     id: 'pair-computer',
     label: 'Pair a computer',
     onSelect: () => setShowPair(true),
