@@ -1,6 +1,14 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
-import { findToolCategory, isSharedAgentToolEligible, mcpToolPolicyDefault } from '@nessie/schemas'
+import {
+  DEEP_CRM_PRODUCT_SLUG,
+  deepCrmToolClassFromMetadata,
+  findToolCategory,
+  isSharedAgentToolEligible,
+  mcpToolPolicyDefault,
+  type DeepCrmToolAccess,
+  type DeepCrmToolGroup,
+} from '@nessie/schemas'
 
 import {
   registryEntryPolicyKey,
@@ -77,6 +85,19 @@ export type AgentToolCatalogEntry = {
   /** True only while the agent's `todosEnabled` is on. */
   requiresTodos?: boolean
   summary: string
+  /**
+   * Present on a team's managed DeepCRM row: which team, and DeepCRM's own
+   * group and access class. Seventy-five of these read one by one would bury
+   * everything else, so every face of the catalogue reads them by team and
+   * group (`deepCrmCatalogueGroupLines`).
+   */
+  deepCrm?: AgentToolCatalogDeepCrm
+}
+
+export type AgentToolCatalogDeepCrm = {
+  teamName: string
+  group: DeepCrmToolGroup | null
+  access: DeepCrmToolAccess
 }
 
 export type AgentToolCatalogRestrictedEntry = AgentToolCatalogEntry & {
@@ -126,6 +147,15 @@ const CONNECTOR_ENTRY_SELECT = {
   scopeKey: true,
   status: true,
   toolId: true,
+  // Only to tell a team's managed DeepCRM row from any other connector, and
+  // which team it is: the catalog entry's name, reach and product link.
+  mcpInstance: {
+    select: {
+      scopeId: true,
+      scopeType: true,
+      catalogEntry: { select: { name: true, visibility: true, integratedProducts: { select: { slug: true } } } },
+    },
+  },
 } satisfies Prisma.ToolRegistryEntrySelect
 
 type ConnectorEntryRow = Prisma.ToolRegistryEntryGetPayload<{
@@ -137,14 +167,37 @@ const summarise = (value: string): string => {
   return text.length > 240 ? `${text.slice(0, 237)}…` : text
 }
 
-const toConnectorEntry = (row: ConnectorEntryRow): AgentToolCatalogEntry => ({
-  ...mcpToolPolicyDefault(row.metadata, row.scopeKey),
-  group: row.source === 'executor' ? MACHINE_GROUP : CONNECTOR_GROUP,
-  key: registryEntryPolicyKey(row),
-  kind: 'connector',
-  label: row.label,
-  summary: summarise(row.description),
-})
+/** A row of a team's managed DeepCRM: the public `deep-crm` entry the product links, on a team. */
+const deepCrmTeamOf = (row: ConnectorEntryRow): string | null => {
+  const instance = row.mcpInstance
+  const catalog = instance?.catalogEntry
+  const managed = catalog?.name === DEEP_CRM_PRODUCT_SLUG && catalog.visibility === 'public'
+    && catalog.integratedProducts.some((product) => product.slug === DEEP_CRM_PRODUCT_SLUG)
+  return managed && instance?.scopeType === 'team' ? instance.scopeId : null
+}
+
+const toConnectorEntry = (
+  row: ConnectorEntryRow,
+  teamNames: ReadonlyMap<string, string>,
+): AgentToolCatalogEntry => {
+  const deepCrmTeam = deepCrmTeamOf(row)
+  const toolClass = deepCrmTeam ? deepCrmToolClassFromMetadata(row.metadata) : null
+  return {
+    ...mcpToolPolicyDefault(row.metadata, row.scopeKey),
+    group: row.source === 'executor' ? MACHINE_GROUP : CONNECTOR_GROUP,
+    key: registryEntryPolicyKey(row),
+    kind: 'connector',
+    label: row.label,
+    summary: summarise(row.description),
+    ...(deepCrmTeam && toolClass ? {
+      deepCrm: {
+        teamName: teamNames.get(deepCrmTeam) ?? 'a team',
+        group: toolClass.group,
+        access: toolClass.access,
+      },
+    } : {}),
+  }
+}
 
 export const loadAgentToolCatalog = async (
   prisma: PrismaClient,
@@ -174,6 +227,11 @@ export const loadAgentToolCatalog = async (
   const disabledBuiltinIds = new Set(
     builtinRows.filter((row) => !row.enabled).map((row) => row.toolId),
   )
+  const deepCrmTeamIds = [...new Set(connectorRows.flatMap((row) => deepCrmTeamOf(row) ?? []))]
+  const teamNames = new Map(deepCrmTeamIds.length === 0 ? [] : (await prisma.team.findMany({
+    where: { id: { in: deepCrmTeamIds }, project: { organizationId: input.organizationId } },
+    select: { id: true, name: true },
+  })).map((team) => [team.id, team.name] as const))
 
   const togglable: AgentToolCatalogEntry[] = []
   const restricted: AgentToolCatalogRestrictedEntry[] = []
@@ -226,7 +284,7 @@ export const loadAgentToolCatalog = async (
     (row) => row.source !== 'executor' && row.enabled && row.status === 'active',
   )
   for (const row of connectorRows) {
-    const entry = toConnectorEntry(row)
+    const entry = toConnectorEntry(row, teamNames)
     if (row.source === 'executor') {
       // A machine's operation is granted with the machine, never by policy key
       // (`agent_tool_access_set` refuses it for the same reason).

@@ -707,3 +707,51 @@ test('a face that resolved no restricted verb keeps the plain restriction labels
   assert.match(rendered, /executor_agent_grant_prepare — Personal Assistant only/)
   assert.doesNotMatch(rendered, /Verbs you hold in this conversation/)
 })
+
+/**
+ * DeepCRM's rows are read by team and group in the Designer's block exactly
+ * as the Personal Assistant's `agent_tool_catalog` reads them
+ * (grants-and-picker.md → "The Designer's verbs"): seventy-five rows one by
+ * one would bury every other tool, and the Designer proposes by group.
+ */
+test('DeepCRM rows are read by team and group, never one by one', () => {
+  const deepCrm = (
+    key: string,
+    label: string,
+    group: { id: string; label: string; order: number },
+    access: 'standard' | 'explicit',
+  ) => ({
+    allowMode: access === 'explicit',
+    defaultEnabled: access === 'standard',
+    group: 'Connectors (MCP)',
+    key,
+    kind: 'connector' as const,
+    label,
+    summary: `DeepCRM's ${label}.`,
+    deepCrm: { teamName: 'Sales', group, access },
+  })
+  const records = { id: 'records', label: 'Records', order: 2 }
+  const schema = { id: 'schema', label: 'Schema', order: 1 }
+  const rendered = block({
+    catalogue: catalogue({
+      togglable: [
+        ...catalogue().togglable,
+        deepCrm('aaaaaaaa-0000-4000-8000-000000000001', 'crm_record_get', records, 'standard'),
+      ],
+      restricted: [
+        ...catalogue().restricted,
+        { ...deepCrm('aaaaaaaa-0000-4000-8000-000000000002', 'crm_record_delete', records, 'explicit'),
+          restriction: 'explicit_grant' as const },
+        { ...deepCrm('aaaaaaaa-0000-4000-8000-000000000003', 'crm_attribute_define', schema, 'explicit'),
+          restriction: 'explicit_grant' as const },
+      ],
+    }),
+    protectedAccess: { canInspect: true, canSet: true, canSetDeepWater: false },
+  })
+  assert.match(rendered, /DeepCRM \(by team and group; each tool is DeepCRM's own\):\n- DeepCRM · Sales · Schema \(1 tool\) \| 1 explicit: off until an organisation owner grants them \(agent_tool_access_set\)\n- DeepCRM · Sales · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit/)
+  for (const label of ['crm_record_get', 'crm_record_delete', 'crm_attribute_define']) {
+    assert.doesNotMatch(rendered, new RegExp(`\\(${label}\\)`), `${label} is read with its group, not on its own`)
+  }
+  assert.match(rendered, /Tools you can give an agent \(2\), by tool policy key:/)
+  assert.match(rendered, /Give toolRegistryEntryIds \(up to 100\) instead of toolRegistryEntryId/)
+})
