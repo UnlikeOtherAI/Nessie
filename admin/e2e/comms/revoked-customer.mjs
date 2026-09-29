@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
-import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
+import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const assert = (value, message) => { if (!value) throw new Error(message) }
 const shots = join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
@@ -23,6 +23,7 @@ const run = async () => {
     headless: true, executablePath: process.env.CHROMIUM_PATH || undefined,
   })
   try {
+    await warmAdmin(browser, '/comms')
     const fixture = createCommsFixtures()
     let denyDetail = false
     let denyAuthorities = false

@@ -129,3 +129,35 @@ export const startAdmin = async () => {
   }
   return { adopted: false, stop: () => stopProcess(server) }
 }
+
+// Vite compiles on demand, so the first page a fresh dev server serves is its
+// compile: the dependency scan and pre-bundle (when `node_modules/.vite` is
+// cold or stale), then the ~1,400 modules the shell imports before
+// DOMContentLoaded. On the Windows build machine that took 13–20 s beside
+// other work and 137 s held to one core, where the next page on the same
+// server took 31 s. The suites give each navigation 60 s, so the first `goto`
+// timed out before any assertion ran. The navigation harness waits 180 s for
+// Vite to answer; the first page gets the same.
+export const FIRST_PAGE_TIMEOUT_MS = 180_000
+
+/** Load `path` once, so the suite's own navigations meet a compiled app. */
+export const warmAdmin = async (browser, path) => {
+  const context = await browser.newContext()
+  // No API runs beside these suites, and the default API port may be another
+  // worktree's: the warm-up needs modules, not answers.
+  await context.route('**/api/**', (route) => route.abort())
+  const page = await context.newPage()
+  const open = new Set()
+  page.on('request', (request) => open.add(request))
+  page.on('requestfinished', (request) => open.delete(request))
+  page.on('requestfailed', (request) => open.delete(request))
+  try {
+    await page.goto(`${adminUrl}${path}`, { timeout: FIRST_PAGE_TIMEOUT_MS, waitUntil: 'domcontentloaded' })
+  } catch (error) {
+    const waiting = [...open].slice(0, 3).map((request) => new URL(request.url()).pathname)
+    throw new Error(`The admin did not compile ${path} within ${FIRST_PAGE_TIMEOUT_MS / 1_000} s `
+      + `(${open.size} requests still open${waiting.length ? `: ${waiting.join(', ')}` : ''})`, { cause: error })
+  } finally {
+    await context.close()
+  }
+}
