@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { organizationWideReadScope } from '../execute/disclosure-basis.js'
+import { recordOrganizationWideRead } from '../execute/disclosure-basis.js'
 import { originalHumanAuthorId } from '../execute/private-conversation-lineage.js'
 
 /**
@@ -39,16 +39,15 @@ export const unrestrictedMessagesOnly = { role: { not: 'system' }, basisScopes: 
  * A snippet is content: an agent that searches a channel most of the room cannot
  * see, and answers from what it found, is disclosing that channel's material.
  *
- * **A public channel records its organisation, never itself.** A viewer's
- * channel scopes are built from their `ChannelMember` rows alone
+ * **A public channel is never recorded as a channel.** A viewer's channel
+ * scopes are built from their `ChannelMember` rows alone
  * (`packages/runtime/src/disclosure-access.ts`), so a public channel someone can
  * read but has not joined contributes no scope to them. Stamping it would
  * withhold the reply from people entitled to read the source — over-restriction,
  * and untrue besides: material anyone in the organisation may read is not
- * privileged anywhere inside it. It is outside it, so the read records
- * `organization:{id}` (`organizationWideReadScope`), which only an external
- * send gate ever sees; the run's own room records nothing. `protected` and
- * `private` both count as scoped.
+ * privileged anywhere inside it. Outside it, it is: the read is recorded as
+ * organisation-wide (`recordOrganizationWideRead`), which only an external
+ * send gate reads. `protected` and `private` both count.
  */
 export const recordMessageChannelRead = (
   context: Pick<BuiltinToolRuntimeContext, 'channel' | 'consumedSources'>,
@@ -61,8 +60,7 @@ export const recordMessageChannelRead = (
 
   for (const channel of channels) {
     if (channel.visibility === 'public') {
-      const scope = organizationWideReadScope(context.channel, channel.id)
-      if (scope) sink.add(scope)
+      recordOrganizationWideRead(sink, context.channel, channel.id)
       continue
     }
     sink.add({ scopeId: channel.id, scopeType: 'channel' })

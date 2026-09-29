@@ -22,19 +22,20 @@ test('a private or protected source channel becomes run provenance', () => {
   ])
 })
 
-test('a public source channel records its organisation, never itself', () => {
+test('a public source channel is never a scope, only organisation-wide material', () => {
   // A viewer's channel scopes come from their ChannelMember rows alone, so a
   // public channel someone can read but has not joined gives them no scope.
   // Recording it would withhold the reply from people entitled to read the
-  // source. Every reader in the organisation holds its scope and every room
-  // in it implies it, but an email recipient does not — so the external send
-  // gates must see it.
+  // source, and no stored basis inside the organisation needs it at all. An
+  // email recipient is outside the organisation, so the external send gates
+  // must still see where the material came from.
   const sink = createConsumedSourceSink()
   recordMessageChannelRead({ channel, consumedSources: sink }, [
     { id: 'channel-public', visibility: 'public' },
   ])
 
-  assert.deepEqual(sink.list(), [{ scopeId: ORGANIZATION, scopeType: 'organization' }])
+  assert.deepEqual(sink.list(), [])
+  assert.deepEqual(sink.organizationWideReads(), [{ scopeId: ORGANIZATION, scopeType: 'organization' }])
 })
 
 test('the public room the run answers in records nothing', () => {
@@ -46,9 +47,10 @@ test('the public room the run answers in records nothing', () => {
   ])
 
   assert.deepEqual(sink.list(), [])
+  assert.deepEqual(sink.organizationWideReads(), [])
 })
 
-test('a mixed page of results records the scoped channels and the organisation once', () => {
+test('a mixed page of results records only the channels that are actually scoped', () => {
   const sink = createConsumedSourceSink()
   recordMessageChannelRead({ channel, consumedSources: sink }, [
     { id: 'channel-public', visibility: 'public' },
@@ -56,10 +58,8 @@ test('a mixed page of results records the scoped channels and the organisation o
     { id: 'channel-public-2', visibility: 'public' },
   ])
 
-  assert.deepEqual(sink.list(), [
-    { scopeId: ORGANIZATION, scopeType: 'organization' },
-    { scopeId: 'channel-private', scopeType: 'channel' },
-  ])
+  assert.deepEqual(sink.list(), [{ scopeId: 'channel-private', scopeType: 'channel' }])
+  assert.deepEqual(sink.organizationWideReads(), [{ scopeId: ORGANIZATION, scopeType: 'organization' }])
 })
 
 test('the same channel appearing in several hits is recorded once', () => {

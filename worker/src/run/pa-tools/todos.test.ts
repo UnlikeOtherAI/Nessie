@@ -426,23 +426,6 @@ dbTest('todo_template_propose refuses a run that consumed a scoped source', asyn
   })
 })
 
-dbTest('todo_template_propose accepts material every agent viewer can already read', async () => {
-  await withDatabase(async (prisma, fixture) => {
-    const runId = await createRun(prisma, fixture)
-    const context = contextFor(prisma, fixture, runId)
-    const consumedSources = createConsumedSourceSink()
-    // Another public room, or an organisation space: every agent viewer is a
-    // member of this organisation.
-    consumedSources.add({ scopeId: fixture.organizationId, scopeType: 'organization' })
-    context.consumedSources = consumedSources
-    await runTodoTemplateProposeTool(context, {
-      name: 'From the handbook',
-      steps: [{ instructions: 'Follow the public checklist.', title: 'Follow it' }],
-    })
-    assert.equal(await prisma.agentTodoTemplate.count({ where: { proposedByRunId: runId } }), 1)
-  })
-})
-
 dbTest('todo_template_propose refuses the eleventh pending proposal', async () => {
   await withDatabase(async (prisma, fixture) => {
     const runId = await createRun(prisma, fixture)

@@ -27,31 +27,35 @@ test('a paged connector guide records only the private scopes whose labels enter
   ])
 })
 
-test('another public room\'s connector records its organisation, never the room', async () => {
+test('another public room\'s connector is organisation-wide material, never a channel scope', async () => {
   // Stamping the channel would withhold the reply from everyone who reads the
-  // room without having joined it; the organisation restricts nobody inside it
-  // and is what tells an external send gate the material is not the recipient's.
+  // room without having joined it; recording it as organisation-wide restricts
+  // nobody inside the organisation and tells an external send gate the
+  // material is not the recipient's.
   const sink = createConsumedSourceSink()
   await recordMcpGuidePageSources(publicStandardChannel, sink, [{ exposedName: 'read', instanceId: 'public',
     scopeType: 'channel', scopeId: 'channel-1' } as McpToolEntry], JSON.stringify({
     operations: [{ id: 'group:public' }],
   }), room)
-  assert.deepEqual(sink.list(), [{ scopeType: 'organization', scopeId: 'org-1' }])
+  assert.deepEqual(sink.list(), [])
+  assert.deepEqual(sink.organizationWideReads(), [{ scopeType: 'organization', scopeId: 'org-1' }])
 })
 
 test('a connector on the run\'s own public room records nothing, like the room\'s history', async () => {
   const sink = createConsumedSourceSink()
   await recordMcpSourceScope(publicStandardChannel, sink, { scopeType: 'channel', scopeId: 'channel-room' }, room)
   assert.deepEqual(sink.list(), [])
+  assert.deepEqual(sink.organizationWideReads(), [])
 })
 
 for (const scopeType of ['organization', 'system']) {
-  test(`a connector installed at the ${scopeType} scope records the organisation`, async () => {
+  test(`a connector installed at the ${scopeType} scope is organisation-wide material`, async () => {
     // Everyone in the organisation reaches it, so no reply inside it is
     // restricted; an email recipient is outside it.
     const sink = createConsumedSourceSink()
     await recordMcpSourceScope({} as never, sink, { scopeType, scopeId: 'org-1' }, room)
-    assert.deepEqual(sink.list(), [{ scopeType: 'organization', scopeId: 'org-1' }])
+    assert.deepEqual(sink.list(), [])
+    assert.deepEqual(sink.organizationWideReads(), [{ scopeType: 'organization', scopeId: 'org-1' }])
   })
 }
 

@@ -19,7 +19,6 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { subtractImpliedScopes } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 
 const TodoStartInputSchema = z.object({
@@ -77,21 +76,17 @@ const PROPOSAL_RESTRICTED_MESSAGE =
 /**
  * A template is visible to every agent viewer before approval. It cannot carry
  * a per-run disclosure basis, so any scoped source makes this write fail closed
- * (docs/plans/2026-08-31-agent-todos.md §5). Every agent viewer is a member of
- * this organisation, so its own organisation-wide material — an organisation
- * space, another public room — is not one.
+ * (docs/plans/2026-08-31-agent-todos.md §5).
  */
 export const runTodoTemplateProposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentTodoTemplateProposalInputSchema.parse(input)
-  const organizationId = String(context.channel.organizationId)
-  const scoped = subtractImpliedScopes(context.consumedSources?.list() ?? [],
-    [{ scopeId: organizationId, scopeType: 'organization' }])
-  if (scoped.length > 0) {
+  if ((context.consumedSources?.size() ?? 0) > 0) {
     throw new Error(PROPOSAL_RESTRICTED_MESSAGE)
   }
+  const organizationId = String(context.channel.organizationId)
   const { approval, approvers } = await createApprovalRequestOnce(context.prisma, {
     action: APPROVAL_ACTIONS.agentTodoTemplatePublish,
     actorContext: context.actorContext,

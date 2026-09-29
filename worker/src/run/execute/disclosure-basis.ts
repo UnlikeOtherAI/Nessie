@@ -62,6 +62,21 @@ export type ConsumedSourceSink = {
   addHostOutputScope: (scope: BasisScope) => void
   /** The launch-conversation scopes host program output stamped, de-duplicated. */
   hostOutputScopes: () => BasisScope[]
+  /**
+   * Records that organisation-wide material entered the run — another public
+   * room, a connector the whole organisation reaches. Kept out of `list()`,
+   * so it is never persisted and never restricts anything: every reader and
+   * destination inside the organisation already holds `organization:{id}`,
+   * and as a stored basis row it would only make the readers that treat any
+   * row as a restriction — message and ticket search, person-less ticket
+   * readers — fail closed, and a dashboard that accepts any one organisation
+   * row fail open. It is read by the one gate whose audience is outside the
+   * organisation, `sourcesBeyondOutsideRecipient`.
+   * Record through `recordOrganizationWideRead`, which exempts the run's room.
+   */
+  addOrganizationWideRead: (organizationId: string) => void
+  /** `organization:{id}` for each organisation-wide read, de-duplicated. */
+  organizationWideReads: () => BasisScope[]
 }
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
@@ -70,6 +85,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   const seen = new Map<string, BasisScope>()
   const privateConversationSources = new Map<string, PrivateConversationSource>()
   const hostOutput = new Map<string, BasisScope>()
+  const organizationWide = new Set<string>()
 
   const add = (scope: BasisScope): void => {
     if (!scope.scopeType || !scope.scopeId) {
@@ -106,34 +122,37 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       if (!hostOutput.has(key)) hostOutput.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
     },
     hostOutputScopes: () => [...hostOutput.values()],
+    addOrganizationWideRead: (organizationId) => {
+      if (organizationId) organizationWide.add(organizationId)
+    },
+    organizationWideReads: () =>
+      [...organizationWide].map((scopeId) => ({ scopeId, scopeType: 'organization' })),
   }
 }
 
 /**
- * What reading organisation-wide material adds to a run's provenance — a
- * public room's messages, names and files, or a connector installed for the
- * whole organisation: that organisation. Nothing when the material is the room
- * the run itself answers in.
+ * Record organisation-wide material a run read: a public room's messages,
+ * names or files, a recalled passage from one, or a connector installed for
+ * the whole organisation or on one of its public rooms.
  *
- * Every reader inside the organisation, person or agent, holds
- * `organization:{id}`, and every destination inside it implies that scope
- * (`computeReplyBasis`), so this restricts no reply, document or project write.
- * It is recorded for the one audience outside all of them: an email recipient,
- * whom the external send gates measure the sink against. Recording nothing
- * left them blind to it, and an `auto_reply` mailbox could mail a public
- * room's history out unasked. A channel scope would be the wrong record:
- * viewer channel scopes come from `ChannelMember` rows alone, so it would
- * withhold replies from everyone who reads the room without having joined it.
+ * It used to record nothing, because nothing inside the organisation is
+ * restricted by it — which left the external send gates blind, and an
+ * `auto_reply` mailbox could mail a public room's history out unasked. It is
+ * not a channel scope: viewer channel scopes come from `ChannelMember` rows
+ * alone, so that would withhold replies from everyone who reads the room
+ * without having joined it. Nor is it in `list()` (`addOrganizationWideRead`).
  *
- * The run's own room is exempt. Its transcript is every run's context, its
- * replies and the external send gates both imply it, and a hosted mailbox
- * answers in its own public room — recording it would park every reply.
+ * The room the run answers in is exempt. Its transcript is every run's own
+ * context, its replies and the external send gates both imply it, and a hosted
+ * mailbox answers in its own public room — recording it would park every reply.
  */
-export const organizationWideReadScope = (
+export const recordOrganizationWideRead = (
+  sink: ConsumedSourceSink | undefined,
   room: { id: string; organizationId: string },
   sourceChannelId: string | null = null,
-): BasisScope | null =>
-  sourceChannelId === room.id ? null : { scopeId: room.organizationId, scopeType: 'organization' }
+): void => {
+  if (sink && sourceChannelId !== room.id) sink.addOrganizationWideRead(room.organizationId)
+}
 
 /**
  * The pure reply-basis computation lives in `@nessie/runtime` so the API (the

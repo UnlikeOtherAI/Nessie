@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { organizationWideReadScope, type ConsumedSourceSink } from './execute/disclosure-basis.js'
+import { recordOrganizationWideRead, type ConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { McpToolEntry } from './mcp-toolset.js'
 
 /** The room a run answers in: whose organisation a shared connector reaches. */
@@ -10,10 +10,10 @@ type RunRoom = { id: string; organizationId: string }
  *
  * A connection installed for the whole organisation (`organization`, or the
  * org-bound `system` scope), or on one of its public rooms, is readable by
- * everyone in it, so it records the organisation rather than nothing
- * (`organizationWideReadScope`): no reply inside the organisation is
- * restricted by that, but an email recipient is outside it. One installed on
- * the run's own public room records nothing, like the room's own history.
+ * everyone in it, so it restricts no reply inside it; it is recorded as
+ * organisation-wide (`recordOrganizationWideRead`) because an email recipient
+ * is outside it. One on the run's own public room is exempt, like the room's
+ * own history.
  */
 export const recordMcpSourceScope = async (
   prisma: PrismaClient,
@@ -23,16 +23,14 @@ export const recordMcpSourceScope = async (
 ): Promise<void> => {
   if (!sink) return
   if (scope.scopeType === 'system' || scope.scopeType === 'organization') {
-    const organizationWide = organizationWideReadScope(room)
-    if (organizationWide) sink.add(organizationWide)
+    recordOrganizationWideRead(sink, room)
     return
   }
   if (scope.scopeType === 'channel') {
     const channel = await prisma.channel.findUnique({ where: { id: scope.scopeId },
       select: { type: true, visibility: true } })
     if (channel?.type === 'standard' && channel.visibility === 'public') {
-      const organizationWide = organizationWideReadScope(room, scope.scopeId)
-      if (organizationWide) sink.add(organizationWide)
+      recordOrganizationWideRead(sink, room, scope.scopeId)
       return
     }
   }
