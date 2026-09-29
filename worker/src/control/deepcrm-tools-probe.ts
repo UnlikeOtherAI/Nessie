@@ -91,7 +91,8 @@ const readResourceGuides = async (
     const read = await manager.readResource(connectionId, resource.uri, options).catch(() => null)
     const text = read?.contents.flatMap((content) => typeof content.text === 'string' ? [content.text] : []).join('\n')
     if (!read || !text) continue
-    guides.push(guide({ id: resource.id, title: titles.get(resource.uri) ?? resource.uri, text, etag: etagOf(read.meta) }))
+    const title = titles.get(resource.uri) ?? resource.uri
+    guides.push(guide({ id: resource.id, title, text, etag: etagOf(read.meta) }))
   }
   return guides
 }

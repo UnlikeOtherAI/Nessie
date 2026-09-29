@@ -80,7 +80,7 @@ export type DeepCrmTaskCaller = (input: {
 }) => Promise<unknown>
 
 export const callDeepCrmTask: DeepCrmTaskCaller = (input) =>
-  withInstanceMcpConnection({ transport: input.transport }, (manager, id) => {
+  withInstanceMcpConnection<unknown>({ transport: input.transport }, (manager, id) => {
     const options = { timeoutMs: input.timeoutMs }
     if (input.method === 'get') return manager.getTask(id, input.taskId, options)
     if (input.method === 'result') return manager.getTaskResult(id, input.taskId, options)
@@ -110,7 +110,9 @@ export const dispatchDeepCrmTaskTool = async (
   const inputSummary = summarizeToolInput(input.args)
   const answer = (output: string, success = false): DeepCrmToolResult => ({ inputSummary, output, success })
   const taskId = typeof input.args.taskId === 'string' ? input.args.taskId.trim() : ''
-  if (!taskId) return { ...answer('taskId is required: the id DeepCRM returned when the work started.'), correctable: true }
+  if (!taskId) {
+    return { ...answer('taskId is required: the id DeepCRM returned when the work started.'), correctable: true }
+  }
   if (!input.toolCallId?.trim()) return answer(deepCrmToolCallIdRequiredSentence())
 
   let transport: McpTransportConfig

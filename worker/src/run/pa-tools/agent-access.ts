@@ -294,8 +294,8 @@ export const runAgentToolAccessInspectTool = async (
           + (capability ? ` | ${capability.description}` : '')
       }),
       ...(deepCrmSections.length > 0
-        ? ['', 'DeepCRM tools (explicit ones are granted here; standard ones are switched by the agent\'s tool policy):',
-          ...deepCrmSections]
+        ? ['', 'DeepCRM tools (explicit ones are granted here; standard ones are switched by the agent\'s '
+          + 'tool policy):', ...deepCrmSections]
         : []),
     ].join('\n'),
     toolName: 'agent_tool_access_inspect',

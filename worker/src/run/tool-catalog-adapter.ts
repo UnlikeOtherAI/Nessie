@@ -28,7 +28,7 @@ export const builtinCatalogOperations = (
   }
 })
 
-/** The `deep-crm` capability (docs/plans/2026-09-28-deepcrm-agent-tools/identity-and-forwarding.md → "tool_catalog"). */
+/** The `deep-crm` capability (docs/plans/2026-09-28-deepcrm-agent-tools/identity-and-forwarding.md). */
 export const DEEP_CRM_CAPABILITY_ID = 'deep-crm'
 
 const DEEP_CRM_OTHER_GROUP = { id: 'other', label: 'Other', order: 999 }

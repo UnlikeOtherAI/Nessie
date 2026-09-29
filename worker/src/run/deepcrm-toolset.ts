@@ -127,13 +127,17 @@ export const prepareDeepCrmRun = async (
   const { actorContext, options } = input
   const identity = options?.connection?.identity ?? null
   const continuation = options?.continuation
-    ? await loadDeepCrmContinuation(prisma, { organizationId: input.organizationId, continuation: options.continuation })
+    ? await loadDeepCrmContinuation(prisma, {
+      organizationId: input.organizationId, continuation: options.continuation,
+    })
     : null
   const teamIds = [...new Set(input.rows.map((row) => row.teamId))].sort()
   const enablements = teamIds.length === 0 ? [] : await prisma.productTeamEnablement.findMany({
     where: { organizationId: input.organizationId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true,
       teamId: { in: teamIds } },
-    select: { teamId: true, externalOrgId: true, externalTeamId: true, metadata: true, team: { select: { name: true } } },
+    select: {
+      teamId: true, externalOrgId: true, externalTeamId: true, metadata: true, team: { select: { name: true } },
+    },
   })
   const { actor } = actorContext
   const effectiveUserId = actorContext.actionContext.effectiveUserId ?? null
@@ -166,7 +170,9 @@ export const prepareDeepCrmRun = async (
   let holdsExplicit = false
   const taskToolNames: string[] = []
 
-  const signing = identity && options?.connection ? { identity, mcpUrl: options.connection.mcpUrl, run: options.run } : null
+  const signing = identity && options?.connection
+    ? { identity, mcpUrl: options.connection.mcpUrl, run: options.run }
+    : null
   const callContext = (team: DeepCrmTeamFacts, via: NonNullable<typeof signing>): DeepCrmCallContext => ({
     prisma, organizationId: input.organizationId, agentId: input.agentId, actorContext,
     attribution: input.attribution, consumedSources: input.consumedSources, identity: via.identity,

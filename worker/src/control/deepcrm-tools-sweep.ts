@@ -102,7 +102,8 @@ const dueTeams = async (prisma: PrismaClient, now: Date, intervalMs: number): Pr
     where: { productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true },
     select: { organizationId: true, teamId: true, metadata: true },
   })
-  const attemptedAt = (team: TeamToSync) => team.state.sync.lastAttemptAt ? Date.parse(team.state.sync.lastAttemptAt) : 0
+  const attemptedAt = (team: TeamToSync) =>
+    team.state.sync.lastAttemptAt ? Date.parse(team.state.sync.lastAttemptAt) : 0
   return rows.flatMap((row) => {
     const state = DeepCrmSyncStateSchema.safeParse(row.metadata)
     return state.success ? [{ organizationId: row.organizationId, teamId: row.teamId, state: state.data }] : []
@@ -159,7 +160,8 @@ const recordAttempt = async (
 /** The explicit tools a projection added or reclassified to explicit: the ones that wait for an owner. */
 const newExplicitTools = (result: DeepCrmProjectionResult, probe: DeepCrmProbeResult): string[] => [
   ...probe.descriptors
-    .filter((descriptor) => result.added.includes(descriptor.name) && deepCrmToolClass(descriptor).access === 'explicit')
+    .filter((descriptor) => result.added.includes(descriptor.name)
+      && deepCrmToolClass(descriptor).access === 'explicit')
     .map((descriptor) => descriptor.name),
   ...result.reclassified.filter((change) => change.to === 'explicit').map((change) => change.name),
 ]
@@ -241,7 +243,9 @@ const syncTeam = async (
   } catch (error) {
     const failure = classifyDeepCrmCallFailure(error)
     if (failure.kind === 'identity') return refused()
-    if (failure.kind === 'fault') console.error('[worker.deep-crm-sweep] DeepCRM refused Nessie', team.teamId, failure.reason)
+    if (failure.kind === 'fault') {
+      console.error('[worker.deep-crm-sweep] DeepCRM refused Nessie', team.teamId, failure.reason)
+    }
     return unavailable(failure.kind === 'fault' ? 'deployment_fault' : 'deepcrm_unreachable')
   }
 
@@ -270,7 +274,9 @@ const syncTeam = async (
   }
   await auditSync(prisma, team, { etag: probed.etag, result, requestId })
   const explicit = newExplicitTools(result, probed)
-  const toolsChangedKey = explicit.length > 0 ? `deep-crm-tools-changed:${team.teamId}:${probed.etag ?? now.toISOString()}` : null
+  const toolsChangedKey = explicit.length > 0
+    ? `deep-crm-tools-changed:${team.teamId}:${probed.etag ?? now.toISOString()}`
+    : null
   if (toolsChangedKey) {
     console.warn('[worker.deep-crm-sweep] DeepCRM added or changed tools that need a grant',
       { teamId: team.teamId, tools: explicit, toolsChangedKey })
