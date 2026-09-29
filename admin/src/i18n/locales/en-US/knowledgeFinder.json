@@ -200,7 +200,7 @@
   "deleteDocumentBody": "Its versions and comments are removed.",
   "openAgentAction": "Open",
   "openAgentTitle": "Open the agent these documents belong to",
-  "knowledgeRoot": "Knowledge",
+  "knowledgeRoot": "Docs",
   "deleteItemTitle": "Delete “{{title}}”?",
   "shareViewDescription": "Read and download",
   "shareEditDescription": "Also change what is in it",

@@ -130,6 +130,17 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   publishes through `useNativeBarHeader` and hides its own header the same way.
   `admin/test/screen-header.test.ts` gates the doorway and page-header
   components across all of `admin/src` so an eighth cannot appear unnoticed.
+  **A tab root that carries actions is the exception.** The band draws a root
+  as the team and account lanes, and neither has a place for a title or an
+  action, so the bar can take such a header over only if it has something to
+  show for it. `ScreenHeader` keeps drawing a root's header — title and
+  actions, with no drawer doorway beside the native tab bar — when the
+  registry says the screen is a tab root (`isPhoneTabRoot`) and it has
+  actions: the Docs root's New and Sort. It still publishes its bar, or the
+  band would be bare instead of showing the team and account. The test is the
+  registry's, never the published Back: an open menu owns Back, so deciding
+  from it swapped the header away under the tap that opened the menu. A root
+  without actions (Search) and every screen with a Back are unchanged.
 
 - **`nessie:list-column { left, right, section }` — where the pinned list
   column stands.** Posted by `ResizableSidebar` (through

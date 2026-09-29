@@ -681,6 +681,8 @@ All five slices are in.
   the admin with the iOS shell's globals injected — mobile Safari unchanged,
   no web header in the shell, one `h1`, the bar keyed per layer, every rendered
   action carried across, and a back swipe returning the bar to the root layer.
+  It also pins the Docs root, which keeps its own toolbar because a root's
+  band has no lane for actions, and a space handing that toolbar to the bar.
 
 **Deferred, deliberately, with the reason.**
 
