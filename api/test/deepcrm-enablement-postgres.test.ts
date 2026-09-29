@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/schemas'
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
-import { registerDeepCrmRoutes } from '../src/routes/integrations/deep-crm.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
 import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
@@ -174,8 +173,7 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
     }
     return input.knownEtag === 'build-1' ? { unchanged: true, toolListEtag: 'build-1' } : freshList()
   })
-  registerDeepCrmRoutes(app, deps, probe)
-  registerIntegrationProductRoutes(app, deps)
+  registerIntegrationProductRoutes(app, deps, probe)
   const sync = (payload: Record<string, unknown> = {}) =>
     app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
 
@@ -251,7 +249,7 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
   })
 
   const unavailable = routeApp(s, owner, { deepCrmMcpIdentity: null })
-  registerDeepCrmRoutes(unavailable.app, unavailable.deps, probe)
+  registerIntegrationProductRoutes(unavailable.app, unavailable.deps, probe)
   const notConfigured = await unavailable.app.inject({
     method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload: {},
   })
