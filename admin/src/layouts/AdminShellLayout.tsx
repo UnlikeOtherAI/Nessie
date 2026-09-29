@@ -24,7 +24,6 @@ import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
-import { MobileWebHomeHeader } from './admin-shell/MobileWebHomeHeader';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
@@ -64,7 +63,7 @@ import { NewsNotificationBridge } from '../components/features/announcements/New
 import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
-import { ShellStateProvider, type ShellState } from './admin-shell/ShellStateContext';
+import { ShellStateProvider, type ShellState } from '../providers/ShellStateContext';
 export type { ShellActions } from './admin-shell/types';
 
 // A phone has room for one primary decision at a time. Its tab root therefore
@@ -183,7 +182,6 @@ const AuthenticatedAdminShellLayout = () => {
   // native glass tab bar around the WebView.
   const showWebTabBar = mobileLayout && !nativeShell && !isComposeRoute;
   const showNativePhoneTabBar = nativePhoneApp && !isComposeRoute;
-  const showMobileWebHomeHeader = showWebTabBar && showPhoneTabRoot;
   // Whenever a bottom tab bar is present — the web tab bar on mobile web, or the
   // native app's own tab bar on phone/iPad — drop the entire top bar. Navigation
   // lives in the bottom bar (which carries its own Search tab) and each page
@@ -196,11 +194,10 @@ const AuthenticatedAdminShellLayout = () => {
   // page instead of preserving the outgoing one.
   const outlet = useOutlet();
   // The shell's actions, the mobile drawer's open callback, and the header
-  // account-menu's visibility reach every page — routed or seeded — as one
+  // shared bars and control slots reach every page — routed or seeded — as one
   // memoised context value (07-F10: three single-purpose contexts collapsed
   // into one, so an unrelated shell re-render does not force every
   // `ResponsivePageHeader`/`PhoneNavigationButton` in the tree to re-render).
-  const showHeaderAccountMenu = hideTopBar && mobileLayout && !nativeIPadApp && !nativePhoneApp;
   const shellItems = useMemo(() => buildShellItems({
     labels: {
       recents: shellT('recentChannels.title'), emptyRecents: shellT('recentChannels.empty'),
@@ -225,10 +222,10 @@ const AuthenticatedAdminShellLayout = () => {
       onLogout: shell.logoutAndRedirect,
       onSelectAgent: shell.selectAgent,
       openDrawer: shell.openMobileDrawer,
-      showHeaderAccountMenu,
       shellItems,
       rootItemsEnabled: hideTopBar && phoneLayout,
       teamLabel,
+      controls: { team: <TeamSwitcher variant="mobile-header" />, account: <UserMenuTrigger onLogout={shell.logoutAndRedirect} placement="topbar" /> },
     }),
     [
       shell.logoutAndRedirect,
@@ -236,7 +233,6 @@ const AuthenticatedAdminShellLayout = () => {
       shell.openCreateChannel,
       shell.openMobileDrawer,
       shell.selectAgent,
-      showHeaderAccountMenu,
       shellItems,
       hideTopBar,
       phoneLayout,
@@ -354,7 +350,6 @@ const AuthenticatedAdminShellLayout = () => {
                 <div className={frameClassName} data-navigation={navigationLayout}>
                   {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}
                   <AnnouncementStrip />
-                  {showMobileWebHomeHeader ? <MobileWebHomeHeader onLogout={shell.logoutAndRedirect} /> : null}
                   {hideTopBar ? null : (
                     <TopBar
                       hideSearch={nativeIPadApp}

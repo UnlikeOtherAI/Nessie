@@ -1,4 +1,4 @@
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
+
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -11,10 +11,7 @@ import type { SecretRecord } from '../facades/secrets/hooks'
 import { useUsers } from '../facades/users/hooks'
 import type { AgentRecord, UserRecord } from '../lib/api-client'
 import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
-import {
-  selectAddressableAgents,
-  type Recipient,
-} from '../lib/channel-compose-recipients'
+import { selectAddressableAgents, type Recipient } from '../lib/channel-compose-recipients'
 import { usePhoneLayout } from '../navigation/mobile-shell'
 import { useFileDrop } from '../hooks/useFileDrop'
 import { OverlayOwnerProvider } from '../components/overlays/overlay-owner'
@@ -264,7 +261,7 @@ export const ChannelConversationComposePage = () => {
             <ScreenHeader
               actions={phoneLayout ? [] : [{
                 compact: true,
-                icon: faXmark,
+                icon: 'x',
                 id: 'close-compose',
                 label: t('compose.close'),
                 onSelect: close,

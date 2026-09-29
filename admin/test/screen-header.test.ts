@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
 import { LocalBackProvider } from '../src/navigation/LocalBackContext.js'
-import { ShellStateProvider } from '../src/layouts/admin-shell/ShellStateContext.js'
+import { ShellStateProvider } from '../src/providers/ShellStateContext.js'
 import { PhoneNavigationProvider } from '../src/layouts/admin-shell/PhoneNavigationProvider.js'
 import { ScreenHeader } from '../src/components/shared/ScreenHeader.js'
 import { ColumnBrowserColumn } from '../src/components/shared/column-browser/ColumnBrowserColumn.js'
@@ -63,7 +63,7 @@ const renderHeader = (
               onLogout: () => {},
               onSelectAgent: () => {},
               openDrawer: () => {},
-              showHeaderAccountMenu: false, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
+              controls: { team: null, account: null }, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
             },
           },
           createElement(
@@ -222,7 +222,6 @@ const HAND_ROLLED_HEADER_ALLOWLIST = new Map<string, string>([
   ['components/features/channels/ChannelAgentInfoDrawer.tsx', "two drawer header rows; the drawer is an overlay, not a route screen"],
   ['components/shared/AttachmentViewer.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
   ['layouts/admin-shell/TopBar.tsx', "the desktop shell's persistent top bar, chrome above every route rather than a screen"],
-  ['layouts/admin-shell/MobileWebHomeHeader.tsx', "the mobile web root's own chrome header, not a route screen"],
 ])
 
 test('every page header in admin/src is the one ScreenHeader', () => {
@@ -293,7 +292,7 @@ test('a column-browser screen column renders exactly one h1, and a section colum
                 onLogout: () => {},
                 onSelectAgent: () => {},
                 openDrawer: () => {},
-                showHeaderAccountMenu: false, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
+                controls: { team: null, account: null }, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
               },
             },
             createElement(

@@ -187,7 +187,7 @@ test('non-interactive rows render without the menuitem role or a press', () => {
   assert.match(menu, /item\.kind === 'note'/)
   const noteBranch = menu.slice(
     menu.indexOf("item.kind === 'note'"),
-    menu.indexOf('const icon'),
+    menu.indexOf('const disabled'),
   )
   assert.doesNotMatch(noteBranch, /menuitem|onSelect|onClick/, 'a note offers no press')
 })

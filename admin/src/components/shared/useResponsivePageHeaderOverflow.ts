@@ -12,15 +12,10 @@ import {
   partitionPageHeaderActions,
   type PageHeaderActionLayout,
 } from './responsive-page-header-layout'
-import type {
-  PageHeaderAction,
-  PageHeaderButtonAction,
-  PageHeaderMenuButtonItem,
-  PageHeaderToggleAction,
-} from './ResponsivePageHeader'
+import type { HeaderRenderItem } from './page-header-render-types'
+import type { ScreenBarHandlers } from '../../navigation/screen-bar'
 
 const ACTION_GAP = 8
-const ACCOUNT_MENU_WIDTH = 40
 // Minimum title lane when the header carries no measured extras at all.
 const MIN_LEADING_WIDTH = 152
 export const MORE_ACTION_ID = '__page-header-more'
@@ -29,10 +24,10 @@ const sameIds = (left: string[], right: string[]): boolean =>
   left.length === right.length && left.every((id, index) => id === right[index])
 
 export type UseResponsivePageHeaderOverflowOptions = {
-  actions: PageHeaderAction[]
+  actions: HeaderRenderItem[]
   minimumLeadingWidth?: number
   onBack?: () => void
-  showHeaderAccountMenu: boolean
+  handlers: ScreenBarHandlers
 }
 
 // The overflow-measurement engine behind `ResponsivePageHeader`: it measures
@@ -45,7 +40,7 @@ export const useResponsivePageHeaderOverflow = ({
   actions,
   minimumLeadingWidth = MIN_LEADING_WIDTH,
   onBack,
-  showHeaderAccountMenu,
+  handlers,
 }: UseResponsivePageHeaderOverflowOptions) => {
   const headerRef = useRef<HTMLElement>(null)
   const measurementRef = useRef<HTMLDivElement>(null)
@@ -109,7 +104,7 @@ export const useResponsivePageHeaderOverflow = ({
         layouts,
         Math.max(
           0,
-          header.clientWidth - leadingReserve - (showHeaderAccountMenu ? ACCOUNT_MENU_WIDTH : 0),
+          header.clientWidth - leadingReserve - 32,
         ),
         moreWidth,
         ACTION_GAP,
@@ -135,7 +130,7 @@ export const useResponsivePageHeaderOverflow = ({
       if (frame !== undefined) cancelAnimationFrame(frame)
       observer?.disconnect()
     }
-  }, [actions, minimumLeadingWidth, onBack, showHeaderAccountMenu])
+  }, [actions, minimumLeadingWidth, onBack])
 
   // Outside press and Escape belong to the Popover primitive; the header keeps
   // only the menu's own keyboard model — first item focused on open, arrows
@@ -145,7 +140,7 @@ export const useResponsivePageHeaderOverflow = ({
     if (!openMenu) return undefined
     const menuId = `${menuIdPrefix}-${openMenu}`
     const frame = requestAnimationFrame(() => {
-      document.getElementById(menuId)?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus()
+      document.getElementById(menuId)?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])')?.focus()
     })
     return () => cancelAnimationFrame(frame)
   }, [menuIdPrefix, openMenu])
@@ -161,15 +156,15 @@ export const useResponsivePageHeaderOverflow = ({
     setOpenMenu(null)
     if (menu && restoreFocus) requestAnimationFrame(() => triggerRefs.current[menu]?.focus())
   }
-  const selectMenuItem = (
-    item: PageHeaderMenuButtonItem | PageHeaderButtonAction | PageHeaderToggleAction,
-  ) => {
-    closeMenu(false)
-    if ('kind' in item && item.kind === 'toggle') {
-      item.onChange(!item.checked)
-      return
+  const selectMenuItem = (id: string, itemId?: string) => {
+    const action = actionById.get(id)
+    if (!action || action.disabled || action.kind === 'custom') return
+    if (action.kind === 'menu') {
+      const entry = action.entries.find((item) => item.id === itemId)
+      if (!entry || entry.kind !== 'item' || entry.disabled) return
     }
-    item.onSelect()
+    closeMenu(false)
+    handlers[id]?.(itemId)
   }
   const handleMenuKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
@@ -179,7 +174,7 @@ export const useResponsivePageHeaderOverflow = ({
     }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const items = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
+      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])'),
     )
     if (items.length === 0) return
     event.preventDefault()

@@ -18,7 +18,7 @@ import { ICONS } from '../src/components/primitives/icons/registry'
 
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url))
 const LIBRARY = 'components/primitives/icons/'
-const ENFORCED_ROOTS = ['components/primitives/', 'layouts/admin-shell/']
+const ENFORCED_ROOTS = ['components/primitives/', 'components/shared/', 'layouts/admin-shell/']
 
 const DRAWS_ITS_OWN: Record<string, string> = {
   'components/primitives/LabelPill.tsx': 'the link and remove marks',
@@ -27,7 +27,6 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'components/primitives/TabBar.tsx': 'the overflow chevron',
   'layouts/admin-shell/AlertsBell.tsx': 'the bell',
   'layouts/admin-shell/CreateMenuTrigger.tsx': 'the create menu',
-  'layouts/admin-shell/SidebarRail.tsx': 'the rail',
   'layouts/admin-shell/TeamMenu.tsx': 'the team menu',
   'layouts/admin-shell/TeamSwitcher.tsx': 'the team switcher',
   'layouts/admin-shell/TopBar.tsx': 'back and forward',
@@ -36,6 +35,22 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'layouts/admin-shell/topbar-navigation.tsx': 'the history button',
   'layouts/admin-shell/user-menu/AccountsSection.tsx': 'the account menu',
   'layouts/admin-shell/user-menu/StatusSection.tsx': 'the account menu',
+  'components/shared/AgentVisibilityPill.tsx': 'existing shared marks at first enforcement',
+  'components/shared/AssigneePicker.tsx': 'existing shared marks at first enforcement',
+  'components/shared/DataTable.tsx': 'existing shared marks at first enforcement',
+  'components/shared/Dialog.tsx': 'existing shared marks at first enforcement',
+  'components/shared/DropZoneOverlay.tsx': 'existing shared marks at first enforcement',
+  'components/shared/EmojiReactionButton.tsx': 'existing shared marks at first enforcement',
+  'components/shared/ExpandableTable.tsx': 'existing shared marks at first enforcement',
+  'components/shared/PersonPicker.tsx': 'existing shared marks at first enforcement',
+  'components/shared/RoomVisibilityGlyph.tsx': 'existing shared marks at first enforcement',
+  'components/shared/SessionDebugDialog.tsx': 'existing shared marks at first enforcement',
+  'components/shared/SidePanel.tsx': 'existing shared marks at first enforcement',
+  'components/shared/TokenInput.tsx': 'existing shared marks at first enforcement',
+  'components/shared/channel-members/icons.tsx': 'existing shared marks at first enforcement',
+  'components/shared/column-browser/ColumnBrowserItem.tsx': 'existing shared marks at first enforcement',
+  'components/shared/file-icons.ts': 'existing shared marks at first enforcement',
+  'components/shared/markdown-editor/RichTextToolbar.tsx': 'existing shared marks at first enforcement',
 }
 
 const sourceFiles = (directory: string): string[] =>
