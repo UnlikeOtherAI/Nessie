@@ -117,7 +117,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   where each thing was already remembered. Rows that load when their parent
   is opened reach the menu through an adapter — an agent's conversations
   from the conversations' own folder, a project's sections and boards from
-  `projects-menu`. The Admin and Your settings tables (`admin-nav-items.tsx`,
+  `projects-menu`. A project's documents reach its Docs row from the Docs
+  tab, which publishes them in Tree view
+  (`knowledge/finder/project-documents-menu.ts`) and draws no tree of its
+  own. The Admin and Your settings tables (`admin-nav-items.tsx`,
   `settings-nav-items.tsx`) name each page's mark in the icon library. The
   measurements and the model are in
   [the plan](../plans/2026-09-28-sidebar-menu-component.md).
