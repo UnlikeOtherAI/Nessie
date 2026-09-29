@@ -121,5 +121,8 @@ export const commsRouteDeps = (fixture: CommsFixture, userId: string): RouteDeps
   prisma: fixture.prisma,
   requireActorContext: () => actor(fixture.organizationId, userId),
   requireUserActor: () => true,
+  // The Inbox routes build their contact service's CRM reader at registration.
+  encryptionKeyRing: 'isolated-test-encryption-key',
+  config: { integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
 }) as unknown as RouteDeps
 

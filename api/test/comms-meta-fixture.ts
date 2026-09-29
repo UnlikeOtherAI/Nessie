@@ -182,7 +182,12 @@ export const metaRouteDeps = (
   prisma: fixture.prisma,
   encryptionKeyRing: META_ENCRYPTION,
   authSecret: 'meta-route-test-secret',
-  config: { mode: 'hosted', api: { publicUrl: 'https://api.example.test' } },
+  // The Inbox routes build their contact service's DeepCRM connection at registration.
+  config: {
+    mode: 'hosted',
+    api: { publicUrl: 'https://api.example.test' },
+    integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' },
+  },
   allowedCorsOrigins: new Set([ADMIN_ORIGIN]),
   parseHeaderValue: (value: string | string[] | undefined) =>
     typeof value === 'string' ? value.trim() || undefined : undefined,
