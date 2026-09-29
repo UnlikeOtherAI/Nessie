@@ -91,7 +91,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
           priority: 100,
         }]}
         eyebrow={host?.eyebrow ?? t('list.agents')}
-        subtitle={
+        subtitleContent={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             {t('list.description')}
           </p>

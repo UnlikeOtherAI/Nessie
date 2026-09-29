@@ -249,7 +249,7 @@ export const ProjectDashboardPage = () => {
                 priority: 100,
               },
           ]}
-          subtitle={dashboard.description ? (
+          subtitleContent={dashboard.description ? (
             <p className="truncate text-xs" style={{ color: 'var(--tx3)' }}>
               {dashboard.description}
             </p>

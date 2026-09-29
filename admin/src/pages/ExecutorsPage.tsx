@@ -155,7 +155,7 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
       <ScreenHeader
         actions={actions}
         eyebrow={personal ? 'Your settings' : 'Agents'}
-        subtitle={
+        subtitleContent={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             {personal
               ? 'The computers you paired, and the ones other people share with you. Open one to '

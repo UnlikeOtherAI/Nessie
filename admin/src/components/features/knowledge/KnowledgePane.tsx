@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
-import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton'
-import { toScreenBarActions } from '../../shared/screen-bar-actions'
+import { ScreenHeader } from '../../shared/ScreenHeader'
 import {
   ResponsivePageHeader,
   type PageHeaderAction,
@@ -47,33 +45,11 @@ export const KnowledgePane = ({
   // but not the way out of the stage it sits in (and on a wide layout is
   // deliberately given no `onBack` at all).
   const { back, isStage } = useScreenBarLayer()
-  const { hidden } = useNativeBarHeader({
-    actions: toScreenBarActions(actions),
-    back,
-    title,
-  }, isStage)
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
-      {hidden
-        // The native bar has taken the title and the actions, but it cannot
-        // take a pane's toolbar: rendering nothing here would delete the
-        // spreadsheet's Sort, Filter, Find and Export from the desktop shell
-        // and from iPad, where the header is hidden and there is no other
-        // doorway to them.
-        ? (below || titleAside ? (
-            <div className="min-w-0 px-[var(--page-gutter)] py-2">
-              {titleAside}
-              {below}
-            </div>
-          ) : null)
-        : <ResponsivePageHeader
-            actions={actions}
-            below={below}
-            leading={isStage ? <PhoneNavigationButton /> : undefined}
-            onBack={onBack}
-            title={title}
-            titleAside={titleAside}
-          />}
+      <ScreenHeader role="panel" active={isStage} actions={actions} below={below}
+        flowOwnsBack onBack={back?.onBack ?? onBack} backLabel={back?.label}
+        title={title} titleAside={titleAside} />
       <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {bottomActions?.length ? (
         <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} actions={bottomActions} title={title} />
