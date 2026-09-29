@@ -42,7 +42,8 @@ export const createCrmFixture = (provider) => {
         scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }], nextCursor: null })
       if (request.method() === 'GET') return json(route, operation === 'schema' ? schema(kind)
         : { schema: schema(kind), record: { ...records[kind], id: parts[8] } })
-      const body = request.postDataJSON(); calls.push({ kind, provider, operation, method: request.method(), body, path })
+      const body = request.postDataJSON()
+      calls.push({ kind, provider, operation, method: request.method(), body, path })
       if (refuse) return route.fulfill({ status: 403, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'CRM_UNAUTHORIZED', message: 'CRM_UNAUTHORIZED' } }) })
       if (operation === 'fields' && parts[9] === 'archive') {
