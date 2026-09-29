@@ -222,7 +222,8 @@
       "planned": "Geplant",
       "active": "Aktiv",
       "completed": "Abgeschlossen"
-    }
+    },
+    "epicNoSprint": "Epics gehören in keinen Sprint"
   },
   "task": {
     "untitled": "Aufgabe ohne Titel",
@@ -318,7 +319,31 @@
     "typeNone": "Kein Typ",
     "typeManage": "Typen verwalten…",
     "typeChooseBoard": "Wähle zuerst ein Board",
-    "typeLoadError": "Die Typen dieses Boards konnten nicht geladen werden."
+    "typeLoadError": "Die Typen dieses Boards konnten nicht geladen werden.",
+    "epic": "Epic",
+    "epicNone": "Kein Epic",
+    "epicNoneFound": "Dieses Board hat noch keine Epics.",
+    "epicOpen": "Epic öffnen",
+    "epicChildren": "Tickets in diesem Epic",
+    "epicChildrenProgress": "{{done}} von {{count}} erledigt",
+    "epicChildrenProgress_one": "{{done}} von {{count}} erledigt",
+    "epicChildrenProgress_other": "{{done}} von {{count}} erledigt",
+    "epicChildrenAdd": "Ticket hinzufügen",
+    "epicChildrenAddExisting": "Vorhandenes hinzufügen…",
+    "epicChildrenNoneFree": "Jedes Ticket auf diesem Board ist bereits in einem Epic.",
+    "epicChildrenRemove": "Aus dem Epic entfernen",
+    "epicChildrenRemoveNamed": "„{{title}}“ aus diesem Epic entfernen",
+    "epicChildrenLoading": "Tickets werden geladen…",
+    "epicChildrenLoadError": "Die Tickets dieses Epics konnten nicht geladen werden.",
+    "epicChildrenEmpty": "In diesem Epic gibt es noch keine Tickets.",
+    "epicChildrenMore": "Weitere Tickets anzeigen",
+    "epicChildrenError": "Das Epic des Tickets konnte nicht geändert werden.",
+    "typeEpicHolds": "Entfernen Sie zuerst seine {{count}} Tickets",
+    "typeEpicHolds_one": "Entfernen Sie zuerst sein {{count}} Ticket",
+    "typeEpicHolds_other": "Entfernen Sie zuerst seine {{count}} Tickets",
+    "typeLeavesEpic": "Es verlässt „{{title}}“",
+    "typeLeavesEpicAndSprint": "Es verlässt „{{title}}“ und seinen Sprint",
+    "typeLeavesSprint": "Es verlässt seinen Sprint"
   },
   "comments": {
     "connectionOwner": "der Inhaber der Verbindung",
@@ -866,7 +891,9 @@
     "ticketBoardUnavailable": "Das Board dieses Tickets ist noch nicht verfügbar.",
     "project": "Projekt",
     "archivedColumn": "Archiviert",
-    "switcherLabel": "Boards"
+    "switcherLabel": "Boards",
+    "list": "Liste",
+    "listHelp": "Alle Tickets in einer Liste, die Tickets jedes Epics darunter"
   },
   "sourceHealth": {
     "notSynced": "noch nicht synchronisiert",
@@ -981,7 +1008,22 @@
       "research": "Recherche",
       "design": "Design",
       "release": "Release"
-    }
+    },
+    "holdsTickets": "Enthält Tickets",
+    "roleFixed": "Was ein Typ ist, lässt sich nicht ändern. Legen Sie dafür einen neuen Typ an und löschen Sie diesen.",
+    "roleLegend": "Was er ist",
+    "roleStandard": "Normales Ticket",
+    "roleEpic": "Epic – kann andere Tickets enthalten",
+    "roleFixedHint": "Lässt sich später nicht ändern",
+    "deleteEpicsHold": "{{count}} dieser Epics enthalten Tickets und können daher nur eine andere Art von Epic werden.",
+    "deleteEpicsHold_one": "{{count}} dieser Epics enthält Tickets und kann daher nur eine andere Art von Epic werden.",
+    "deleteEpicsHold_other": "{{count}} dieser Epics enthalten Tickets und können daher nur eine andere Art von Epic werden.",
+    "deleteNoEpicLeft": "{{count}} dieser Epics enthalten Tickets. Entfernen Sie zuerst deren Tickets oder legen Sie einen weiteren Epic-Typ an.",
+    "deleteNoEpicLeft_one": "{{count}} dieser Epics enthält Tickets. Entfernen Sie zuerst seine Tickets oder legen Sie einen weiteren Epic-Typ an.",
+    "deleteNoEpicLeft_other": "{{count}} dieser Epics enthalten Tickets. Entfernen Sie zuerst deren Tickets oder legen Sie einen weiteren Epic-Typ an.",
+    "deleteTicketsInEpic": "{{count}} dieser Tickets liegen in einem Epic und können daher keine Epics werden.",
+    "deleteTicketsInEpic_one": "{{count}} dieser Tickets liegt in einem Epic und kann daher kein Epic werden.",
+    "deleteTicketsInEpic_other": "{{count}} dieser Tickets liegen in einem Epic und können daher keine Epics werden."
   },
   "boardTypeFilter": {
     "label": "Board nach Typ filtern",
@@ -990,5 +1032,39 @@
     "manage": "Typen verwalten…",
     "showAll": "Alle Typen anzeigen",
     "noCards": "Keine Karten dieses Typs."
+  },
+  "boardList": {
+    "label": "Tickets als Liste",
+    "collapseAll": "Alle einklappen",
+    "expandAll": "Alle ausklappen",
+    "collapseNamed": "„{{title}}“ einklappen",
+    "expandNamed": "„{{title}}“ ausklappen",
+    "contextRow": "Für die Tickets darunter angezeigt",
+    "addToEpic": "Ticket zu „{{title}}“ hinzufügen",
+    "empty": "Auf diesem Board gibt es noch keine Tickets.",
+    "inEpic": "Im Epic „{{title}}“",
+    "progressNamed": "{{done}} von {{count}} Tickets erledigt",
+    "progressNamed_one": "{{done}} von {{count}} Ticket erledigt",
+    "progressNamed_other": "{{done}} von {{count}} Tickets erledigt"
+  },
+  "ticketPicker": {
+    "search": "Tickets suchen…",
+    "loading": "Tickets werden geladen…",
+    "error": "Die Tickets konnten nicht geladen werden.",
+    "closedEpic": "Dieses Epic ist geschlossen und nimmt keine neuen Tickets auf."
+  },
+  "taskHierarchy": {
+    "parentNotFound": "Dieses Epic kann das Ticket nicht aufnehmen: Es existiert vielleicht nicht mehr, oder Sie können es nicht öffnen.",
+    "parentNotEpic": "Dieses Ticket ist kein Epic und kann daher keine Tickets enthalten.",
+    "epicCannotHaveParent": "Ein Epic kann nicht in einem anderen Epic liegen.",
+    "parentOtherBoard": "Dieses Epic liegt auf einem anderen Board. Ein Ticket kann nur in einem Epic auf seinem eigenen Board sein.",
+    "parentClosed": "Dieses Epic ist geschlossen und nimmt keine neuen Tickets auf.",
+    "epicHasChildren": "Dieses Epic enthält {{count}} Tickets und behält daher einen Epic-Typ. Entfernen Sie zuerst seine Tickets.",
+    "epicHasChildren_one": "Dieses Epic enthält {{count}} Ticket und behält daher einen Epic-Typ. Entfernen Sie zuerst sein Ticket.",
+    "epicHasChildren_other": "Dieses Epic enthält {{count}} Tickets und behält daher einen Epic-Typ. Entfernen Sie zuerst seine Tickets.",
+    "epicHasChildrenMoving": "Dieses Epic enthält {{count}} Tickets und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst seine Tickets.",
+    "epicHasChildrenMoving_one": "Dieses Epic enthält {{count}} Ticket und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst sein Ticket.",
+    "epicHasChildrenMoving_other": "Dieses Epic enthält {{count}} Tickets und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst seine Tickets.",
+    "epicNotInIteration": "Epics gehören in keinen Sprint: Planen Sie stattdessen die Tickets des Epics."
   }
 }

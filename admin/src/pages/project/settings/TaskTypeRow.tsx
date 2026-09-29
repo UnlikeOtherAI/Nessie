@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../components/primitives/icons'
+import { Pill } from '../../../components/primitives/Pill'
 import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Input } from '../../../components/shared/FormControls'
 import { TaskTypeMark } from '../../../components/shared/TaskTypeMark'
@@ -125,6 +126,12 @@ export const TaskTypeRow = ({
             {name}
           </button>
         )}
+        {/* What it is, fixed when it was made: the one part the platform acts on. */}
+        {type.role === 'epic' ? (
+          <span data-type-holds-tickets title={t('taskTypes.roleFixed')}>
+            <Pill size="sm" tone="muted" uppercase={false}>{t('taskTypes.holdsTickets')}</Pill>
+          </span>
+        ) : null}
         <span className="ml-auto flex flex-wrap items-center gap-1.5">
           <span className="min-w-[5.5rem] text-right text-xs text-[color:var(--tx3)]">
             {type.taskCount > 0 ? t('taskTypes.ticketCount', { count: type.taskCount }) : t('taskTypes.noTickets')}

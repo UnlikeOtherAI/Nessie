@@ -75,6 +75,12 @@ export const TaskTypeRecordSchema = TaskTypeSummarySchema.extend({
   boardId: z.string().uuid(),
   position: z.number().int().nonnegative(),
   taskCount: z.number().int().nonnegative(),
+  /**
+   * The settings read, of an epic type: how many of its epics hold tickets.
+   * Only another epic type can replace it for those (H6), so the delete
+   * dialog offers nothing else while any do.
+   */
+  epicsHoldingTickets: z.number().int().nonnegative().optional(),
 })
 export type TaskTypeRecord = z.infer<typeof TaskTypeRecordSchema>
 

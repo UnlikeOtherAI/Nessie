@@ -89,11 +89,27 @@ export type TaskTypeSetError = { error: 'TYPE_NOT_ON_BOARD'; typeId: string }
 
 const withCounts = { ...typeSelect, _count: { select: { tasks: true } } } satisfies Prisma.TaskTypeSelect
 
-/** One board's types, in order, each with how many tickets carry it. */
+/**
+ * One board's types, in order, each with how many tickets carry it — and, of
+ * an epic type, how many of its epics hold tickets, which only another epic
+ * type may replace on delete (H6).
+ */
 export const listBoardTaskTypes = async (db: Db, boardId: string): Promise<TaskTypeRecord[]> => {
   if (!isUuid(boardId)) return []
   const rows = await db.taskType.findMany({ where: { boardId }, select: withCounts, orderBy: TASK_TYPE_ORDER })
-  return rows.map((row) => mapTaskType(row, row._count.tasks))
+  const epicTypeIds = rows.filter((row) => row.role === 'epic').map((row) => row.id)
+  const holding = epicTypeIds.length === 0
+    ? []
+    : await db.task.groupBy({
+        by: ['typeId'],
+        where: { typeId: { in: epicTypeIds }, childTasks: { some: {} } },
+        _count: { _all: true },
+      })
+  const holdingByType = new Map(holding.map((row) => [row.typeId, row._count._all]))
+  return rows.map((row) => ({
+    ...mapTaskType(row, row._count.tasks),
+    ...(row.role === 'epic' ? { epicsHoldingTickets: holdingByType.get(row.id) ?? 0 } : {}),
+  }))
 }
 
 /** Several boards' types in one read, keyed by board — the tools' board structure. */

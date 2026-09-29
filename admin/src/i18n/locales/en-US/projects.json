@@ -222,7 +222,8 @@
       "planned": "Planned",
       "active": "Active",
       "completed": "Completed"
-    }
+    },
+    "epicNoSprint": "Epics stay out of sprints"
   },
   "task": {
     "untitled": "Untitled task",
@@ -318,7 +319,31 @@
     "typeNone": "No type",
     "typeManage": "Manage types…",
     "typeChooseBoard": "Choose a board first",
-    "typeLoadError": "Could not load this board’s types."
+    "typeLoadError": "Could not load this board’s types.",
+    "epic": "Epic",
+    "epicNone": "No epic",
+    "epicNoneFound": "This board has no epics yet.",
+    "epicOpen": "Open epic",
+    "epicChildren": "Tickets in this epic",
+    "epicChildrenProgress": "{{done}} of {{count}} done",
+    "epicChildrenProgress_one": "{{done}} of {{count}} done",
+    "epicChildrenProgress_other": "{{done}} of {{count}} done",
+    "epicChildrenAdd": "Add ticket",
+    "epicChildrenAddExisting": "Add existing…",
+    "epicChildrenNoneFree": "Every ticket on this board is already in an epic.",
+    "epicChildrenRemove": "Remove from epic",
+    "epicChildrenRemoveNamed": "Remove “{{title}}” from this epic",
+    "epicChildrenLoading": "Loading tickets…",
+    "epicChildrenLoadError": "Could not load this epic’s tickets.",
+    "epicChildrenEmpty": "No tickets in this epic yet.",
+    "epicChildrenMore": "Show more tickets",
+    "epicChildrenError": "Could not change the ticket’s epic.",
+    "typeEpicHolds": "Remove its {{count}} tickets first",
+    "typeEpicHolds_one": "Remove its {{count}} ticket first",
+    "typeEpicHolds_other": "Remove its {{count}} tickets first",
+    "typeLeavesEpic": "It will leave “{{title}}”",
+    "typeLeavesEpicAndSprint": "It will leave “{{title}}” and its sprint",
+    "typeLeavesSprint": "It will leave its sprint"
   },
   "comments": {
     "connectionOwner": "the connection owner",
@@ -866,7 +891,9 @@
     "ticketBoardUnavailable": "That ticket’s board is not available yet.",
     "project": "Project",
     "archivedColumn": "Archived",
-    "switcherLabel": "Boards"
+    "switcherLabel": "Boards",
+    "list": "List",
+    "listHelp": "Every ticket in one list, with each epic’s tickets under it"
   },
   "sourceHealth": {
     "notSynced": "not synced yet",
@@ -981,7 +1008,22 @@
       "research": "Research",
       "design": "Design",
       "release": "Release"
-    }
+    },
+    "holdsTickets": "Holds tickets",
+    "roleFixed": "What a type is can’t be changed. To change it, make a new type, then delete this one.",
+    "roleLegend": "What it is",
+    "roleStandard": "Standard ticket",
+    "roleEpic": "Epic — can hold other tickets",
+    "roleFixedHint": "Can’t be changed later",
+    "deleteEpicsHold": "{{count}} of these epics hold tickets, so they can only become another kind of epic.",
+    "deleteEpicsHold_one": "{{count}} of these epics holds tickets, so it can only become another kind of epic.",
+    "deleteEpicsHold_other": "{{count}} of these epics hold tickets, so they can only become another kind of epic.",
+    "deleteNoEpicLeft": "{{count}} of these epics hold tickets. Remove their tickets first, or add another epic type.",
+    "deleteNoEpicLeft_one": "{{count}} of these epics holds tickets. Remove its tickets first, or add another epic type.",
+    "deleteNoEpicLeft_other": "{{count}} of these epics hold tickets. Remove their tickets first, or add another epic type.",
+    "deleteTicketsInEpic": "{{count}} of these tickets are in an epic, so they can’t become epics.",
+    "deleteTicketsInEpic_one": "{{count}} of these tickets is in an epic, so it can’t become an epic.",
+    "deleteTicketsInEpic_other": "{{count}} of these tickets are in an epic, so they can’t become epics."
   },
   "boardTypeFilter": {
     "label": "Filter board by type",
@@ -990,5 +1032,39 @@
     "manage": "Manage types…",
     "showAll": "Show all types",
     "noCards": "No cards of this type."
+  },
+  "boardList": {
+    "label": "Tickets as a list",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "collapseNamed": "Collapse “{{title}}”",
+    "expandNamed": "Expand “{{title}}”",
+    "contextRow": "Shown for the tickets under it",
+    "addToEpic": "Add a ticket to “{{title}}”",
+    "empty": "No tickets on this board yet.",
+    "inEpic": "In epic “{{title}}”",
+    "progressNamed": "{{done}} of {{count}} tickets done",
+    "progressNamed_one": "{{done}} of {{count}} ticket done",
+    "progressNamed_other": "{{done}} of {{count}} tickets done"
+  },
+  "ticketPicker": {
+    "search": "Search tickets…",
+    "loading": "Loading tickets…",
+    "error": "Could not load tickets.",
+    "closedEpic": "This epic is closed, so it takes no new tickets."
+  },
+  "taskHierarchy": {
+    "parentNotFound": "That epic can’t hold this ticket: it may be gone, or not one you can open.",
+    "parentNotEpic": "That ticket is not an epic, so it can’t hold tickets.",
+    "epicCannotHaveParent": "An epic can’t be inside another epic.",
+    "parentOtherBoard": "That epic is on another board. A ticket can only be in an epic on its own board.",
+    "parentClosed": "That epic is closed, so it takes no new tickets.",
+    "epicHasChildren": "This epic holds {{count}} tickets, so it keeps an epic type. Remove its tickets first.",
+    "epicHasChildren_one": "This epic holds {{count}} ticket, so it keeps an epic type. Remove its ticket first.",
+    "epicHasChildren_other": "This epic holds {{count}} tickets, so it keeps an epic type. Remove its tickets first.",
+    "epicHasChildrenMoving": "This epic holds {{count}} tickets, so it stays on its board. Move or remove its tickets first.",
+    "epicHasChildrenMoving_one": "This epic holds {{count}} ticket, so it stays on its board. Move or remove its ticket first.",
+    "epicHasChildrenMoving_other": "This epic holds {{count}} tickets, so it stays on its board. Move or remove its tickets first.",
+    "epicNotInIteration": "Epics stay out of sprints: plan the epic’s tickets instead."
   }
 }
