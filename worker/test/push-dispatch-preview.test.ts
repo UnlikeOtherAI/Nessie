@@ -119,3 +119,22 @@ test('previews a protected reply only when its requester still has access', asyn
   assert.equal(apnsPayloads[0]?.subtitle, '# General')
   assert.equal(apnsPayloads[0]?.body, 'The private source says the answer is 42.')
 })
+
+test('a direct message is named without a channel mark and previews words, not Markdown', async () => {
+  const state: FakeState = {
+    channel: { label: 'Personal Assistant', systemChannelType: 'personal_assistant', type: 'dm' },
+    creds: [apnsCred()],
+    deleted: [],
+    members: [member('u2')],
+    secrets: [apnsSecret()],
+    tokens: [{ id: 't2', userId: 'u2', token: 'tok-u2', platform: 'ios' }],
+    users: [{ id: 'u2', preferences: null }],
+  }
+  const { apnsPayloads, senders } = recordingSenders()
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    payload({ contentSnippet: 'Created the test person **"Nessie agent check"**. Record id: `f7c7`' }),
+  )
+  assert.equal(apnsPayloads[0]?.subtitle, 'Personal Assistant')
+  assert.equal(apnsPayloads[0]?.body, 'Created the test person "Nessie agent check". Record id: f7c7')
+})
