@@ -6,13 +6,15 @@ const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 /**
  * The pause each conversation reason of a `clients_attention` alert stands
  * for, as `CommsConversation.automationPausedReason` records it: an agent's
- * handover is `agent`; a reply limit or a grantor who no longer manages the
- * channel is `limit` or `authority`. A person's own takeover (`person`)
- * alerts nobody. The writer and the bell read this one table.
+ * handover is `agent`; a reply limit is `limit`. A person's own takeover
+ * (`person`) alerts nobody, and an installer who no longer manages the
+ * channel stops the trigger instead — its alert is the trigger's health
+ * alert, to the channel's managers (docs/plans/2026-09-28-comms/event-triggers.md
+ * §7). The writer and the bell read this one table.
  */
 export const CLIENTS_ATTENTION_PAUSE_REASONS = {
   agent_needs_help: ['agent'],
-  auto_replies_paused: ['limit', 'authority'],
+  auto_replies_paused: ['limit'],
 } as const satisfies Record<'agent_needs_help' | 'auto_replies_paused', readonly string[]>
 
 /** A conversation still paused for `reason`'s pause, with nobody assigned. */

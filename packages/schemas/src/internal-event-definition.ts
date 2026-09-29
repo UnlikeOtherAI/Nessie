@@ -100,6 +100,12 @@ export type InternalEventDefinition<
   readonly trust: InternalEventTrust
   /** The categories an untrusted wake may hold, each `all` or `safe_only`; required when untrusted. */
   readonly toolCategories: InternalEventToolCategories | null
+  /**
+   * Builtins a wake never holds, by id, whatever its categories admit: a tool
+   * of an allowed category that could still carry material to the event's
+   * source unseen (`document_read`, which records no source).
+   */
+  readonly excludedTools?: readonly string[]
   readonly targetChannel: InternalEventTargetChannel
   /** The typed config arm's fields; `event` is added by the union. Every field described. */
   readonly config: Config

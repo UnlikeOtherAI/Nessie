@@ -255,23 +255,26 @@ runDatabaseTest('an agent asking for help tells the monitor, else the managers',
   })
 })
 
-runDatabaseTest('paused automatic replies tell the monitor, for a limit and for lost authority', async () => {
+runDatabaseTest('paused automatic replies tell the monitor for a limit, and never for authority', async () => {
   await withWorkerMetaChannel(async (fixture) => {
     const { prisma, organizationId, memberId } = fixture
-    for (const reason of ['limit', 'authority']) {
-      const conversation = await pausedConversation(fixture, { reason })
-      const written = await writeCommsAttentionAlerts(prisma, {
-        reason: 'auto_replies_paused', conversationId: conversation.id, revision: 5, agentId: null,
-      })
-      assert.deepEqual(written?.cause.recipientUserIds, [memberId])
-      assert.equal(written?.written, 1)
-    }
+    const limit = await pausedConversation(fixture, { reason: 'limit' })
+    const written = await writeCommsAttentionAlerts(prisma, {
+      reason: 'auto_replies_paused', conversationId: limit.id, revision: 5, agentId: null,
+    })
+    assert.deepEqual(written?.cause.recipientUserIds, [memberId])
+    assert.equal(written?.written, 1)
+    // Lost authority stops the trigger instead — its health alert, to the
+    // channel's managers — so a conversation an older build paused for it
+    // alerts nobody here.
+    const authority = await pausedConversation(fixture, { reason: 'authority' })
+    assert.equal(await writeCommsAttentionAlerts(prisma, {
+      reason: 'auto_replies_paused', conversationId: authority.id, revision: 5, agentId: null,
+    }), null)
     const rows = await rowsFor(prisma, organizationId)
-    assert.equal(rows.length, 2)
-    for (const row of rows) {
-      assert.deepEqual(row.metadata, { reason: 'auto_replies_paused' })
-      assert.equal(row.actorAgentId, null)
-    }
+    assert.equal(rows.length, 1)
+    assert.deepEqual(rows[0]?.metadata, { reason: 'auto_replies_paused' })
+    assert.equal(rows[0]?.actorAgentId, null)
   })
 })
 

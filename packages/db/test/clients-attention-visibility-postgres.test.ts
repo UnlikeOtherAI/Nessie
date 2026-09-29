@@ -164,7 +164,10 @@ runDatabaseTest('a conversation alert goes when somebody takes it over or resume
 
     const help = await conversationAlert(fixture, 'agent_needs_help', 'agent')
     const limit = await conversationAlert(fixture, 'auto_replies_paused', 'limit')
-    const authority = await conversationAlert(fixture, 'auto_replies_paused', 'authority')
+    const second = await conversationAlert(fixture, 'auto_replies_paused', 'limit')
+    // Lost authority stops the trigger, whose health alert tells the
+    // managers; a conversation an older build paused for it is no reason here.
+    await conversationAlert(fixture, 'auto_replies_paused', 'authority')
     assert.equal(await fixture.count(), 3)
 
     // Claimed: somebody is assigned, even before the pause's reason changes.
@@ -180,7 +183,7 @@ runDatabaseTest('a conversation alert goes when somebody takes it over or resume
 
     // Paused again, but for another reason than the one the alert names.
     await prisma.commsConversation.update({
-      where: { id: authority.id }, data: { automationPausedReason: 'agent' },
+      where: { id: second.id }, data: { automationPausedReason: 'agent' },
     })
     assert.equal(await fixture.count(), 0)
   })

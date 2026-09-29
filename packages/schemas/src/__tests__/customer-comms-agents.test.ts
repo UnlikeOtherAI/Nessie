@@ -6,19 +6,21 @@ import {
   CLIENTS_AGENT_REPLY_CAPS,
   CLIENTS_REPLY_PURPOSE,
   COMMS_AGENT_WAKE_TOPIC,
-  CommsAgentModeSchema,
+  ClientsRespondingAgentInputSchema,
+  ClientsRespondingAgentRecordSchema,
+  ClientsResponseModeSchema,
+  ClientsTriggerStateSchema,
   CommsAgentWakeJobPayloadSchema,
   CommsAutomationSchema,
   CommsEndpointAgentCandidatesSchema,
-  CommsEndpointAgentInputSchema,
-  CommsEndpointAgentsSchema,
 } from '../customer-comms-agents.js'
 import { SystemChannelTypeSchema } from '../lifecycle.js'
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
 test('the agent vocabulary and bounds are the plan’s', () => {
-  assert.deepEqual(CommsAgentModeSchema.options, ['on_request', 'draft', 'auto'])
+  assert.deepEqual(ClientsResponseModeSchema.options, ['suggest', 'automatic'])
+  assert.deepEqual(ClientsTriggerStateSchema.options, ['live', 'paused', 'stopped'])
   assert.equal(CLIENTS_REPLY_PURPOSE, 'clients.reply')
   assert.equal(COMMS_AGENT_WAKE_TOPIC, 'comms.agent.wake')
   assert.deepEqual(CLIENTS_AGENT_REPLY_CAPS, { perConversationPerHour: 8, perConversationPerDay: 30 })
@@ -30,22 +32,30 @@ test('a wake payload names one conversation', () => {
   assert.equal(CommsAgentWakeJobPayloadSchema.safeParse({ conversationId: 'c-1' }).success, false)
 })
 
-test('a channel’s agents parse with their roles and authority', () => {
-  const parsed = CommsEndpointAgentsSchema.parse({
-    agents: [
-      { agentId: uuid(1), name: 'Juno', visibility: 'team', mode: 'auto', authorized: true },
-      { agentId: uuid(2), name: 'Šárka', visibility: 'private', mode: 'on_request', authorized: false },
-    ],
-    roomChannelId: uuid(3),
-  })
-  assert.equal(parsed.agents[1]!.authorized, false)
-  assert.equal(CommsEndpointAgentsSchema.safeParse({
-    agents: [{ agentId: uuid(1), name: 'Juno', visibility: 'org', mode: 'auto', authorized: true }],
-    roomChannelId: null,
-  }).success, false)
-  assert.equal(CommsEndpointAgentsSchema.safeParse({
-    agents: [{ agentId: uuid(1), name: 'Juno', visibility: 'team', mode: 'solo', authorized: true }],
-    roomChannelId: null,
+const respondingAgent = {
+  triggerId: uuid(5),
+  agentId: uuid(1),
+  name: 'Juno',
+  visibility: 'team',
+  mode: 'automatic',
+  instructions: { general: 'Odpovídej česky, krátce.' },
+  state: 'stopped',
+  healthReason: 'internal_event_authority_lost',
+  healthDetail: 'The person who set this up no longer manages this channel.',
+  installedBy: { userId: uuid(2), authorized: false },
+  triggerPath: `/admin/automations/triggers/${uuid(5)}`,
+}
+
+test('a channel’s responding agent parses with its trigger’s state and its installer’s standing', () => {
+  const parsed = ClientsRespondingAgentRecordSchema.parse({ agent: respondingAgent, roomChannelId: uuid(3) })
+  assert.equal(parsed.agent?.state, 'stopped')
+  assert.equal(parsed.agent?.installedBy.authorized, false)
+  assert.equal(ClientsRespondingAgentRecordSchema.safeParse({ agent: null, roomChannelId: null }).success, true)
+  assert.equal(ClientsRespondingAgentRecordSchema.safeParse({
+    agent: { ...respondingAgent, mode: 'auto' }, roomChannelId: null,
+  }).success, false, 'the access row’s modes are gone')
+  assert.equal(ClientsRespondingAgentRecordSchema.safeParse({
+    agent: { ...respondingAgent, state: 'on' }, roomChannelId: null,
   }).success, false)
 })
 
@@ -58,20 +68,34 @@ test('agent candidates carry only who they are', () => {
   }).success, false)
 })
 
-test('setting a role takes the role alone', () => {
-  assert.equal(CommsEndpointAgentInputSchema.safeParse({ mode: 'draft' }).success, true)
-  assert.equal(CommsEndpointAgentInputSchema.safeParse({ mode: null }).success, false)
-  assert.equal(CommsEndpointAgentInputSchema.safeParse({ mode: 'draft', agentId: uuid(1) }).success, false)
+test('choosing the responding agent takes the agent, the mode and optional instructions', () => {
+  assert.equal(ClientsRespondingAgentInputSchema.safeParse({ agentId: uuid(1), mode: 'suggest' }).success, true)
+  assert.equal(ClientsRespondingAgentInputSchema.safeParse({
+    agentId: uuid(1), mode: 'automatic', instructions: { general: 'Be brief.' },
+  }).success, true)
+  assert.equal(ClientsRespondingAgentInputSchema.safeParse({
+    agentId: uuid(1), mode: 'automatic', instructions: null,
+  }).success, true, 'null clears the instructions')
+  assert.equal(ClientsRespondingAgentInputSchema.safeParse({ agentId: uuid(1), mode: 'on_request' }).success, false)
+  assert.equal(ClientsRespondingAgentInputSchema.safeParse({ mode: 'suggest' }).success, false)
+  assert.equal(ClientsRespondingAgentInputSchema.safeParse({
+    agentId: uuid(1), mode: 'suggest', instructions: { general: '   ' },
+  }).success, false)
 })
 
-test('automation parses every state and refuses a partial activity link', () => {
+test('automation parses every state, defaults the trigger notice and refuses a partial activity link', () => {
   for (const state of CommsAutomationSchema.shape.state.options) {
     assert.equal(CommsAutomationSchema.safeParse({
       state, agent: null, mode: null, detail: null, activity: null, canResume: false,
     }).success, true, state)
   }
+  assert.equal(CommsAutomationSchema.shape.state.options.includes('paused_authority' as never), false)
+  const stopped = CommsAutomationSchema.parse({
+    state: 'trigger_paused', agent: null, mode: null, detail: null, activity: null, canResume: false,
+  })
+  assert.equal(stopped.triggerNotice, null)
   assert.equal(CommsAutomationSchema.safeParse({
-    state: 'working', agent: { id: uuid(1), name: 'Juno' }, mode: 'auto', detail: null,
+    state: 'working', agent: { id: uuid(1), name: 'Juno' }, mode: 'automatic', detail: null,
     activity: { channelId: uuid(2) }, canResume: false,
   }).success, false)
 })

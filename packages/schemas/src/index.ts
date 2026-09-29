@@ -169,6 +169,14 @@ export * from './internal-event-definition.js'
 export * from './internal-events.js'
 export * from './internal-event-rules.js'
 export { FINANCE_RESEARCH_REQUESTED_EVENT } from './internal-events/finance-research-requested.js'
+export {
+  CLIENTS_CUSTOMER_MESSAGE_EVENT,
+  CLIENTS_CUSTOMER_MESSAGE_SKIP_SENTENCES,
+  ClientsCustomerMessagePayloadSchema,
+  ClientsCustomerMessageSummarySchema,
+  type ClientsCustomerMessagePayload,
+  type ClientsCustomerMessageSkipReason,
+} from './internal-events/clients-customer-message.js'
 export * from './trigger-configs.js'
 export * from './local-inference-resource.js'
 export * from './agent-reaction.js'
