@@ -51,8 +51,9 @@ export const matchesRecipientQuery = (
 /**
  * The agents a person may address.
  *
- * A DM-homed system agent is addressable by everybody: opening your own home DM
- * is not placement, so it carries no owner gate on the server either. Ordinary
+ * A DM-homed system agent is addressable by everybody, and a private agent by
+ * its owner — the only person the server lists it to: opening your own home DM
+ * is not placement, so neither carries an admin gate on the server. Ordinary
  * agents keep the gate this picker has always applied — `POST
  * /api/channels/conversations` refuses to bind one for a caller without
  * organisation admin standing, and offering an option that always fails would

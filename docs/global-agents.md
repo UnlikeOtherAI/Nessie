@@ -672,15 +672,19 @@ channel.
 
 - **One predicate, both sides.** `isDmAddressableSystemAgent`
   (`@nessie/team-admin`) is true for the Personal Assistant and for any
-  global agent whose blueprint homes it `per_user_dm`. `mapAgentRecord` emits it
-  as `AgentRecord.dmAddressable` — present only when true — and the picker
+  global agent whose blueprint homes it `per_user_dm`. `mapAgentRecord` emits
+  it — or a top-level private agent, which resolves to its owner's home the
+  same way (`isDmAddressableAgent`; see
+  [agent ownership](standards/agent-ownership.md)) — as
+  `AgentRecord.dmAddressable`, present only when true, and the picker
   (`admin/src/lib/channel-compose-recipients.ts`) offers exactly the rows
   carrying it, so no client hand-names a slug and the picker cannot offer an
   option the route would refuse. It reads `GET /api/agents?scope=all`: the
   default list excludes every `systemManaged` row, which is why no global agent
   and no Personal Assistant could ever appear in that address book.
 - **The server branch is structural and member-level.**
-  `POST /api/channels/conversations` calls `resolveSystemAgentConversation`,
+  `POST /api/channels/conversations` calls `resolveHomeAgentConversation`,
+  whose first half is `resolveSystemAgentConversation`,
   which ensures the home through the one provisioning path each agent already
   owns (`openGlobalAgentHome` → `ensureGlobalAgentBootstrap`, or
   `ensurePersonalAssistantBootstrap` — never a second provisioner) and returns
@@ -688,7 +692,7 @@ channel.
   because binding an arbitrary agent into a new conversation is *placement*, and
   opening your own pre-provisioned home DM is not placement at all. It stands
   unchanged for every other agent recipient, which still reaches
-  `requireOwner` + `findOrCreatePrivateConversationChannel`.
+  `requireOrgAdmin` + `findOrCreatePrivateConversationChannel`.
 - **Combining one with anybody else is refused in words**
   (`SYSTEM_AGENT_CONVERSATION_EXCLUSIVE`), never half-honoured: there is no
   shape of channel that could hold it.
