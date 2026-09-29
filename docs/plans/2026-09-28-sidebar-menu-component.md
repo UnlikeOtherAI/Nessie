@@ -153,7 +153,7 @@ type SidebarMenuGroup = {
   header?: {                    // absent: rows under no header (Threads)
     label: string
     icon?: IconName             // Starred's star
-    collapsible?: boolean       // false: a title — Your settings, Clients
+    collapsible?: boolean       // false: a title — Your settings
     startsCollapsed?: boolean   // how it stands when nothing is remembered
     action?: SidebarMenuAction  // the "+"
   }
@@ -242,7 +242,7 @@ remembered of it.
 | --- | --- |
 | A project, an agent's conversations, a project's Boards | `toggle` |
 | A Starred project's channels; Clients › Settings' two rows | `open` |
-| Clients › Inbox: open on its routes, and always on a phone | `controlled`, no chevron |
+| Clients › Inbox: starts open on its routes, and always on a phone | `toggle`, the press held for its section |
 | A Documents space: open only while it is the selected one | `controlled`, with chevron |
 | A Documents folder: the row press opens it and toggles it | `toggle`; its `onSelect` also toggles |
 
@@ -569,6 +569,19 @@ Settled by Ondrej, 2026-09-28:
    mark as it is now beside what the library draws.
 8. Nothing is pinned to the foot of a menu. Clients' Settings follows
    Contacts, and the model has no footer.
+9. Clients has no title: the tab above it already says Clients. Inbox has a
+   chevron. It starts open on Inbox's own routes, and always on a phone; a
+   press holds while the reader stays in the section they pressed it in
+   (`comms-menu.ts` → `isCommsInboxExpanded`).
+10. The Projects menu lists the projects under no title, as Clients does its
+    rows. "New project" is a row after "Browse all projects", and below
+    Starred a rule keeps the list from reading as more of it.
+11. A row with nothing under it, in a list whose rows carry a mark, draws its
+    mark in the chevron's column, centred where a sibling's chevron stands:
+    Latest beside My Documents, a project's Overview beside its Boards, a
+    person beside an agent. No row starts after an empty chevron column
+    (`data-lead-in-slot` on the row; `--slot-pad` on the list), and the
+    component fixture measures it.
 
 ## Review record
 

@@ -40,11 +40,12 @@ export type SidebarMenuListShape = {
 
 /**
  * The room a list keeps before its labels, decided by the list and not the
- * row, so rows with and without a chevron or a picture line up. A section's
- * own rows always keep the chevron's room, as the Channels menu does; nested
- * rows keep it only when one of them can be opened, so a project's channels
- * and an agent's conversations do not lose width to a chevron none of them
- * has.
+ * row. A section's own rows always keep the chevron's room, as the Channels
+ * menu does; nested rows keep it only when one of them can be opened, so a
+ * project's channels and an agent's conversations do not lose width to a
+ * chevron none of them has. Where rows carry a mark, a row with nothing under
+ * it draws its mark in that room, centred where a sibling's chevron stands:
+ * marks and chevrons make one column, and no row starts after an empty one.
  */
 export const listShape = (
   items: readonly SidebarMenuItem[],

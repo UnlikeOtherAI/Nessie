@@ -182,7 +182,9 @@
     "suggestionCount": "{{count}} suggerimenti di unione aperti",
     "stageCount_one": "{{count}} cliente in questa fase",
     "stageCount_other": "{{count}} clienti in questa fase",
-    "stageCount": "{{count}} clienti in questa fase"
+    "stageCount": "{{count}} clienti in questa fase",
+    "expand": "Espandi {{name}}",
+    "collapse": "Comprimi {{name}}"
   },
   "chips": {
     "label": "Filtri attivi",

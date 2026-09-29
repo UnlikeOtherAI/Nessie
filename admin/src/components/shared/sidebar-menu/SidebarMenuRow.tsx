@@ -55,6 +55,9 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
 export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: SidebarMenuRowShellProps) => {
   const { expansion, prewarm, touch } = useSidebarMenu()
   const hasDisclosure = rowHasDisclosure(row)
+  // A row with nothing under it, in a list whose rows carry a mark, draws its
+  // mark where a chevron would stand, rather than after an empty one.
+  const leadInSlot = shape.leading && !hasDisclosure
   const current = row.selection === 'current'
   const unread = (row.unread ?? 0) > 0
 
@@ -114,6 +117,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       className="sidebar-menu-row"
       data-disabled={row.disabled ? 'true' : undefined}
       data-emphasis={row.emphasis}
+      data-lead-in-slot={leadInSlot ? 'true' : undefined}
       data-menu-depth={shape.level}
       data-menu-expanded={hasDisclosure ? String(expanded) : undefined}
       data-menu-item="row"
@@ -122,22 +126,20 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       data-tone={row.tone === 'quiet' ? 'quiet' : undefined}
       data-unread={unread ? 'true' : undefined}
     >
-      {shape.slot ? (
-        hasDisclosure ? (
-          <button
-            aria-controls={childrenId}
-            aria-expanded={expanded}
-            aria-label={expanded ? labels?.collapse : labels?.expand}
-            className="sidebar-menu-disclosure"
-            data-menu-part="disclosure"
-            onClick={toggle}
-            type="button"
-          >
-            <Icon name="chevronDown" size="xs" />
-          </button>
-        ) : (
-          <span aria-hidden="true" className="sidebar-menu-disclosure-space" />
-        )
+      {hasDisclosure ? (
+        <button
+          aria-controls={childrenId}
+          aria-expanded={expanded}
+          aria-label={expanded ? labels?.collapse : labels?.expand}
+          className="sidebar-menu-disclosure"
+          data-menu-part="disclosure"
+          onClick={toggle}
+          type="button"
+        >
+          <Icon name="chevronDown" size="xs" />
+        </button>
+      ) : shape.slot && !leadInSlot ? (
+        <span aria-hidden="true" className="sidebar-menu-disclosure-space" />
       ) : null}
       {row.to !== undefined && !row.disabled ? (
         <Link {...pressProps} replace={row.replace} to={row.to}>{content}</Link>

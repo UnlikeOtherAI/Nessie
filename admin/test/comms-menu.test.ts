@@ -20,6 +20,7 @@ import {
   commsMenuExpanded,
   commsMenuSection,
   isCommsContactsRowActive,
+  isCommsInboxExpanded,
   isCommsInboxRowActive,
 } from '../src/layouts/admin-shell/comms-menu.js'
 
@@ -46,6 +47,26 @@ test('a wide layout opens only the active section; a phone opens every one', () 
   assert.equal(commsMenuExpanded('dashboard', '/comms/inbox', false), false)
   assert.equal(commsMenuExpanded('inbox', '/comms', true), true)
   assert.equal(commsMenuExpanded('inbox', '/comms/dashboard', true), true)
+})
+
+test('Inbox stays as its chevron left it while the reader stays in that section', () => {
+  const closedInInbox = { expanded: false, section: 'inbox' as const, single: false }
+  const openOnDashboard = { expanded: true, section: 'dashboard' as const, single: false }
+
+  // Nothing pressed: the route decides.
+  assert.equal(isCommsInboxExpanded(null, '/comms/inbox', false), true)
+  assert.equal(isCommsInboxExpanded(null, '/comms/dashboard', false), false)
+  // Closed on a queue, it stays closed on the next queue and in a conversation.
+  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/inbox', false), false)
+  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/conversations/c1', false), false)
+  // Opened on the Dashboard, it stays open there.
+  assert.equal(isCommsInboxExpanded(openOnDashboard, '/comms/dashboard', false), true)
+  // Another section hands the decision back to the route.
+  assert.equal(isCommsInboxExpanded(openOnDashboard, '/comms/customers', false), false)
+  assert.equal(isCommsInboxExpanded(openOnDashboard, '/comms/inbox', false), true)
+  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/dashboard', false), false)
+  // So does a change of layout.
+  assert.equal(isCommsInboxExpanded(closedInInbox, '/comms/inbox', true), true)
 })
 
 test('an Inbox row is current only when the queue on screen is exactly its queue', () => {
@@ -121,6 +142,11 @@ test('the phone menu page shows every section with its open counts', () => {
   assert.match(markup, />148</, 'the Inbox counts every open conversation')
   assert.match(markup, />101</, 'a team row counts its own queue')
   assert.doesNotMatch(markup, /AI Agents/)
+  // No title over the menu: the tab already says Clients.
+  assert.doesNotMatch(markup, /data-menu-item="header"/)
+  // Inbox opens and closes by its chevron; Settings always shows its rows.
+  assert.match(markup, /aria-expanded="true" aria-label="Collapse Inbox"/)
+  assert.equal((markup.match(/data-menu-part="disclosure"/g) ?? []).length, 1)
 })
 
 test('one Clients team lists no Teams group', () => {

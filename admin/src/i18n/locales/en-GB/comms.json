@@ -182,7 +182,9 @@
     "suggestionCount": "{{count}} open merge suggestions",
     "stageCount_one": "{{count}} customer in this stage",
     "stageCount_other": "{{count}} customers in this stage",
-    "stageCount": "{{count}} customers in this stage"
+    "stageCount": "{{count}} customers in this stage",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}"
   },
   "chips": {
     "label": "Active filters",

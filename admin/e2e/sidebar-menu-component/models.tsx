@@ -216,7 +216,6 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
       })]),
     },
     {
-      header: { action: action('new-project', 'New project', 'plus'), label: 'Projects' },
       id: 'projects',
       items: ready([
         row('delivery', 'Delivery', {
@@ -252,7 +251,9 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
           onSelect: undefined, star: star(false), to: `/projects/${uuid(11)}`,
         }),
         row('directory', 'Browse all projects', { onSelect: undefined, to: '/projects/directory', tone: 'quiet' }),
+        row('new-project', 'New project', { leading: { icon: 'plus' }, tone: 'quiet' }),
       ]),
+      separated: true,
     },
   ],
   id: 'projects',
@@ -332,7 +333,6 @@ const INBOX = '/comms/inbox?'
 const clients = (): SidebarMenuModel => ({
   frame: 'aside',
   groups: [{
-    header: { collapsible: false, label: 'Clients' },
     id: 'clients',
     items: ready([
       link('/comms/dashboard', 'Dashboard', 'dashboard'),
@@ -349,7 +349,8 @@ const clients = (): SidebarMenuModel => ({
           link(`${INBOX}view=all&endpoint=${uuid(81)}`, 'Sales line', 'message'),
           link('/mail', 'Mailboxes', 'mailboxes'),
         ]),
-        count: count(7), expansion: { expanded: true, mode: 'controlled' }, selection: 'ancestor',
+        count: count(7), expansion: { ...toggle('Inbox'), startsExpanded: true }, id: 'inbox',
+        selection: 'ancestor',
       }),
       link('/comms/customers', 'Contacts', 'contacts'),
       link('/comms/accounts', 'Settings', 'settings', {

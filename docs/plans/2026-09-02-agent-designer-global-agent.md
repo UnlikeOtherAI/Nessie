@@ -939,7 +939,8 @@ an explicitly empty context remains read-only.
      structurally and renders its name and portrait through the identity
      directory. `POST /api/designer/continue-in-chat` hands the open draft to the
      person's own Designer DM through the **shared** `deliverGlobalAgentBrief` —
-     the hidden `system` message, `claimThreadRunOrPend`,
+     the hidden `system` message includes the inline conversation and draft,
+     `claimThreadRunOrPend`,
      `replyPlacement: 'channel'` and the idempotency key that `agent_handoff`
      was refactored onto in the same change, so there is one mechanism rather
      than two. It takes the queue functions as parameters
