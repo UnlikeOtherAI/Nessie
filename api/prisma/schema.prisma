@@ -4805,6 +4805,11 @@ model AgentTriggerDelivery {
   /// (docs/standards/internal-events.md → "Results").
   result                   Json?                      @db.JsonB
   resultAt                 DateTime?                  @map("result_at")
+  /// An internal event's subject, set by its fire: what a wake limit counts
+  /// by. The partial index the count reads
+  /// (`agent_trigger_deliveries_subject_wake_idx`, only the wakes that cost a
+  /// run) is in the migration: Prisma cannot express it.
+  subjectKey               String?                    @map("subject_key")
   createdAt                DateTime                   @default(now()) @map("created_at")
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
   run                      Run?                       @relation("RunTriggerDelivery")

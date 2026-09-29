@@ -37,6 +37,23 @@ export type InternalEventTargetChannel = z.infer<typeof InternalEventTargetChann
 /** A payload the kickoff carries inline; above it the source passes a reference the agent reads. */
 export const INTERNAL_EVENT_PAYLOAD_MAX_BYTES = 16_384
 
+/**
+ * The skip reason every entry has without declaring it: a fire for a subject
+ * already woken as often as its event allows (`subjectWakeLimits`). An entry
+ * may not declare it among its own.
+ */
+export const INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON = 'wake_limit'
+
+/**
+ * The delivery outcomes a wake limit counts: the ones that cost a run. A fold
+ * into a kickoff still waiting costs none, and a skip or a duplicate wakes
+ * nothing. The partial index the count reads names exactly these.
+ */
+export const INTERNAL_EVENT_COUNTED_WAKE_OUTCOMES = ['started', 'pended'] as const
+
+/** How often one subject may wake its agent, per trigger, in any hour and any 24 hours. */
+export type InternalEventSubjectWakeLimits = { readonly perHour: number; readonly perDay: number }
+
 export type InternalEventToolCategories = Readonly<Partial<Record<ToolCategoryId, 'all' | 'safe_only'>>>
 
 export type InternalEventDefinition<
@@ -70,6 +87,14 @@ export type InternalEventDefinition<
    */
   readonly scope: { readonly kind: Exclude<InternalEventScopeKind, 'organization'>; readonly configKey: string } | null
   readonly threads: InternalEventThreads
+  /**
+   * At most this many wakes per subject, per trigger, in any hour and any 24
+   * hours; a fire past either is skipped as `wake_limit`, and a fold into a
+   * kickoff still waiting is never limited. `per_subject` events only, and
+   * required when untrusted: a stranger who writes again and again otherwise
+   * keeps the agent running for as long as they write.
+   */
+  readonly subjectWakeLimits?: InternalEventSubjectWakeLimits
   /** What the subject is called on the trigger page: "conversation", "post", "request". */
   readonly subjectNoun: string
   readonly trust: InternalEventTrust

@@ -53,6 +53,7 @@ const SUPPLIER = defineInternalEvent({
   subjectNoun: 'supplier',
   trust: 'untrusted',
   toolCategories: { knowledge: 'safe_only' },
+  subjectWakeLimits: { perHour: 12, perDay: 40 },
   result: null,
 })
 registerInternalEventFixture(FINANCE)
