@@ -1,30 +1,6 @@
-import type { ReactNode } from 'react';
+import type { SidebarMenuRow } from '../../components/shared/sidebar-menu';
 import { personalSettingsPath } from '../../navigation/personal-settings-path';
 import { SETTINGS_NAV, isSettingsNavItemVisible } from './settings-nav-items';
-import {
-  announcementsIcon,
-  appsIcon,
-  automationsIcon,
-  computerIcon,
-  connectionsIcon,
-  creditsIcon,
-  debugIcon,
-  healthIcon,
-  keyIcon,
-  modelsIcon,
-  organizationIcon,
-  overviewIcon,
-  peopleIcon,
-  personIcon,
-  pricingIcon,
-  pushIcon,
-  rulesIcon,
-  shieldIcon,
-  teamsIcon,
-  telemetryIcon,
-  toolIcon,
-  usageIcon,
-} from './nav-icons';
 
 /**
  * What the nav knows about the person reading it. Visibility is decided from
@@ -48,7 +24,8 @@ export type AdminNavViewer = {
 export type AdminNavItem = {
   path: string;
   label: string;
-  icon: ReactNode;
+  /** The mark before the label, by its name in the icon library. */
+  leading: SidebarMenuRow['leading'];
   ownerOnly?: boolean;
   /**
    * The item's own entitlement rule, for the pages whose audience is not
@@ -87,10 +64,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     id: 'agents',
     heading: 'Agents',
     items: [
-      { path: '/admin/agents', label: 'Agents', icon: personIcon },
-      { path: '/admin/apps', label: 'Apps', icon: appsIcon },
-      { path: '/admin/computers', label: 'Computers', icon: computerIcon },
-      { path: '/admin/automations', label: 'Automations', icon: automationsIcon },
+      { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
+      { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
+      { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
+      { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
     ],
   },
   {
@@ -99,7 +76,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: SETTINGS_NAV.map((item) => ({
       path: personalSettingsPath(item.path, '/admin/personal/profile'),
       label: item.labelKey,
-      icon: item.icon,
+      leading: item.leading,
       visibleTo: (viewer) => isSettingsNavItemVisible(item, {
         billingAvailable: viewer.billingAvailable ?? false,
       }),
@@ -120,40 +97,40 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: 'Overview',
         visibleTo: ({ canManageOrganization, isAdmin, isOwner }) =>
           isOwner || isAdmin || canManageOrganization,
-        icon: overviewIcon,
+        leading: { icon: 'checklist' },
       },
       {
         path: '/admin/people',
         label: 'People',
         visibleTo: ({ canManageOrganization, isOwner, isUoaSession }) =>
           isUoaSession || isOwner || canManageOrganization,
-        icon: peopleIcon,
+        leading: { icon: 'users' },
       },
-      { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, icon: teamsIcon },
+      { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, leading: { icon: 'team' } },
       {
         path: '/admin/organisation',
         label: 'Organisation',
         visibleTo: ({ canManageOrganization }) => canManageOrganization,
-        icon: organizationIcon,
+        leading: { icon: 'organisation' },
       },
-      { path: '/admin/models', label: 'AI models', visibleTo: ownerOrAdmin, icon: modelsIcon },
+      { path: '/admin/models', label: 'AI models', visibleTo: ownerOrAdmin, leading: { icon: 'aiModels' } },
       {
         path: '/admin/connections',
         label: 'Company connections',
         visibleTo: ownerOrAdmin,
-        icon: connectionsIcon,
+        leading: { icon: 'connections' },
       },
       // Writing an organisation key is owner-gated (`canManageSecretScope`
       // refuses every scope above personal to anyone else), so the doorway is.
-      { path: '/admin/keys', label: 'Keys', ownerOnly: true, icon: keyIcon },
+      { path: '/admin/keys', label: 'Keys', ownerOnly: true, leading: { icon: 'lock' } },
       // Local usage and budgets. Owner-only operational telemetry never
       // appears on a member-facing surface (AGENTS.md → Rule zero, check 3).
-      { path: '/admin/usage', label: 'Usage and limits', ownerOnly: true, icon: usageIcon },
+      { path: '/admin/usage', label: 'Usage and limits', ownerOnly: true, leading: { icon: 'barChart' } },
       {
         path: '/admin/billing',
         label: 'Credits and billing',
         visibleTo: ownerOrAdmin,
-        icon: creditsIcon,
+        leading: { icon: 'credits' },
       },
       {
         // Not owner-only as a page: the audit log keeps its owner gate inside
@@ -163,7 +140,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: 'Security',
         visibleTo: ({ canManageOrganization, isAdmin, isOwner }) =>
           isOwner || isAdmin || canManageOrganization,
-        icon: shieldIcon,
+        leading: { icon: 'security' },
       },
     ],
   },
@@ -178,15 +155,15 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     collapsedByDefault: true,
     visibleTo: ({ isOwner, isSuperAdmin }) => isOwner || isSuperAdmin,
     items: [
-      { path: '/admin/advanced/tools', label: 'Tool registry', ownerOnly: true, icon: toolIcon },
-      { path: '/admin/advanced/access-rules', label: 'Access rules', ownerOnly: true, icon: rulesIcon },
-      { path: '/admin/advanced/pricing', label: 'Model pricing', ownerOnly: true, icon: pricingIcon },
-      { path: '/admin/advanced/telemetry', label: 'Telemetry', ownerOnly: true, icon: telemetryIcon },
+      { path: '/admin/advanced/tools', label: 'Tool registry', ownerOnly: true, leading: { icon: 'tools' } },
+      { path: '/admin/advanced/access-rules', label: 'Access rules', ownerOnly: true, leading: { icon: 'accessRules' } },
+      { path: '/admin/advanced/pricing', label: 'Model pricing', ownerOnly: true, leading: { icon: 'pricing' } },
+      { path: '/admin/advanced/telemetry', label: 'Telemetry', ownerOnly: true, leading: { icon: 'telemetry' } },
       {
         path: '/admin/advanced/announcements',
         label: 'Announcements',
         visibleTo: (viewer) => viewer.isSuperAdmin,
-        icon: announcementsIcon,
+        leading: { icon: 'announcements' },
       },
       {
         // Deployment-wide infrastructure (worker heartbeat, queue, dead jobs).
@@ -194,19 +171,19 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         path: '/admin/advanced/health',
         label: 'System health',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
-        icon: healthIcon,
+        leading: { icon: 'health' },
       },
       {
         path: '/admin/advanced/push',
         label: 'Mobile push setup',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
-        icon: pushIcon,
+        leading: { icon: 'mobilePush' },
       },
       {
         path: '/admin/advanced/debug',
         label: 'Session debug',
         visibleTo: ({ isOwner, isSuperAdmin }) => isOwner || isSuperAdmin,
-        icon: debugIcon,
+        leading: { icon: 'debug' },
       },
     ],
   },

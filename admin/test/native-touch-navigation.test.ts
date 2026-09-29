@@ -26,21 +26,14 @@ const readCssBlock = (source: string, marker: string): string => {
 }
 
 test('every native touch sidebar uses Slack-scale density while desktop remains compact', () => {
-  // The Channels and Projects menus are drawn by the one sidebar menu, whose
-  // frame carries the same class for every surface drawn by it.
+  // Channels, Projects, Admin and Your settings are drawn by the one sidebar
+  // menu, whose frame carries the same class for every surface drawn by it.
+  // Knowledge has no secondary sidebar: its section's first column is the
+  // Documents Finder's root, whose rows are 44px targets by construction.
   const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
   assert.match(menu, /isReactNativeWebView\(\) \? 'touch-sidebar' : ''/)
-  const sidebars = [
-    // Knowledge has no secondary sidebar: its section's first column is the
-    // Documents Finder's root, whose rows are 44px targets by construction.
-    readSource('../src/layouts/admin-shell/AdminSidebarNav.tsx'),
-  ]
   const styles = readSource('../src/styles.css')
 
-  for (const sidebar of sidebars) {
-    assert.match(sidebar, /nativeTouchShell = isReactNativeWebView\(\)/)
-    assert.match(sidebar, /nativeTouchShell \? 'touch-sidebar' : ''/)
-  }
   assert.match(styles, /\.touch-sidebar \.admin-sec-hdr/)
   assert.match(styles, /\.touch-sidebar \.admin-sb-item/)
   assert.match(styles, /\.touch-sidebar \.admin-sb-item\.sidebar-child/)
@@ -356,10 +349,11 @@ test('the native Admin actions retain the cache-busting full refresh', () => {
   // `nessie:full-refresh` message to it.
   const bootRecovery = readSource('../../mobile/src/lib/use-native-boot-recovery.ts')
 
-  assert.match(adminNav, /isReactNativeWebView\(\) \? \(/)
-  assert.match(adminNav, /onClick=\{requestNativeFullRefresh\}/)
+  const adminMenu = readSource('../src/layouts/admin-shell/admin-menu/buildAdminMenuModel.ts')
+  assert.match(adminNav, /onFullRefresh: isReactNativeWebView\(\) \? requestNativeFullRefresh : undefined/)
   assert.doesNotMatch(adminNav, /DebugTokenButton/)
-  assert.match(adminNav, /t\('adminNav\.fullRefresh'\)/)
+  assert.match(adminMenu, /label: t\('adminNav\.fullRefresh'\)/)
+  assert.match(adminMenu, /onSelect: \(\) => onFullRefresh\(\)/)
   assert.equal(catalogText('shell', 'adminNav.fullRefresh'), 'Full refresh')
   assert.match(nativeApp, /msg.type === 'nessie:full-refresh'/)
   assert.match(nativeApp, /bootRecovery\.fullRefreshWebView\(\)/)
