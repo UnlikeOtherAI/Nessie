@@ -301,6 +301,8 @@
   "uploadingPercent": "Caricamento… {{percent}}%",
   "folderCreateFailed": "Impossibile creare la cartella",
   "spaces": "Spazi",
+  "expandRow": "Espandi {{name}}",
+  "collapseRow": "Comprimi {{name}}",
   "openFolderTicket": "Apri il ticket a cui appartiene questa cartella",
   "storageMayExceed": "Potresti superare lo spazio di archiviazione — {{remaining}} disponibili",
   "move": "Sposta",
