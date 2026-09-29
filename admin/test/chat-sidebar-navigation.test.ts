@@ -7,42 +7,63 @@ import { catalogText } from './support/localization-assertions.js'
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replaceAll('\r\n', '\n')
 
-test('the direct-messages plus opens the recipient-addressed conversation composer', () => {
-  const source = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
+// What the Channels menu holds — its sections, their adds, what is starred
+// and where, the viewer's own DM — is asserted on the model it is built from,
+// in channels-menu-model.test.ts. What is here is how it is drawn.
 
-  assert.match(source, /aria-label=\{t\('sidebar\.startNewChat'\)\}/)
+const CHANNELS_MENU = [
+  '../src/layouts/admin-shell/SidebarNav.tsx',
+  '../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx',
+]
+
+test('the direct-messages plus opens the recipient-addressed conversation composer', () => {
+  const source = readSource('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+
+  assert.match(source, /label: t\.shell\('sidebar\.startNewChat'\)/)
   assert.equal(catalogText('shell', 'sidebar.startNewChat'), 'Start new chat')
-  assert.match(source, /onClick=\{onStartNewConversation\}/)
+  assert.match(source, /onPress: input\.onNavigateNewConversation/)
   assert.doesNotMatch(source, /onNavigateSettings/)
   assert.doesNotMatch(source, /Invite people/)
 })
 
-test('every sidebar section plus draws the shared icon, never a text glyph', () => {
-  // `.admin-sidebar-nav .admin-sidebar-plus` sets font-size: 0 so only the svg
-  // shows; a text "+" in any section action renders as an empty square.
-  for (const file of ['SidebarDmSection.tsx', 'SidebarChannelsSection.tsx', 'SidebarProjectsSection.tsx']) {
-    const source = readSource(`../src/layouts/admin-shell/${file}`)
+test('a section’s add is drawn by the menu from the library, never a text glyph', () => {
+  const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
 
-    assert.match(source, /<SidebarPlusIcon \/>/, file)
-    assert.doesNotMatch(source, /className="admin-sidebar-plus"[^>]*>\s*\+\s*</, file)
-  }
+  assert.match(menu, /<Icon name=\{header\.action\.icon\} size="sm" \/>/)
+  assert.match(menu, /aria-label=\{header\.action\.label\}/)
 })
 
 test('chat navigation does not duplicate the Agents activity section', () => {
-  const source = readSource('../src/layouts/admin-shell/SidebarNav.tsx')
+  for (const file of CHANNELS_MENU) {
+    const source = readSource(file)
 
-  assert.doesNotMatch(source, /AgentActivityPanel/)
-  assert.doesNotMatch(source, /sidebar-nav-agents/)
+    assert.doesNotMatch(source, /AgentActivityPanel/, file)
+    assert.doesNotMatch(source, /sidebar-nav-agents/, file)
+  }
 })
 
 test('the organisation-wide channel section names its shared scope', () => {
-  const source = readSource('../src/layouts/admin-shell/SidebarChannelsSection.tsx')
+  const source = readSource('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
 
-  assert.match(source, /title=\{t\('sidebar\.sharedChannels'\)\}/)
+  assert.match(source, /label: t\.shell\('sidebar\.sharedChannels'\)/)
   assert.equal(catalogText('shell', 'sidebar.sharedChannels'), 'Shared channels')
 })
 
-test('section titles truncate instead of wrapping in a narrow Channels sidebar', () => {
+test('a section title truncates instead of wrapping in a narrow menu', () => {
+  const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
+  const styles = readSource('../src/styles.css')
+  const labelRuleStart = styles.indexOf('\n.sidebar-menu-header-label {')
+  const labelRule = styles.slice(labelRuleStart, styles.indexOf('}', labelRuleStart))
+
+  assert.match(menu, /className="sidebar-menu-header-label"/)
+  assert.notEqual(labelRuleStart, -1)
+  assert.match(labelRule, /min-width: 0;/)
+  assert.match(labelRule, /overflow: hidden;/)
+  assert.match(labelRule, /text-overflow: ellipsis;/)
+  assert.match(labelRule, /white-space: nowrap;/)
+})
+
+test('section titles truncate instead of wrapping in a narrow Projects sidebar', () => {
   const menuSection = readSource('../src/layouts/admin-shell/SidebarMenuSection.tsx')
   const styles = readSource('../src/styles.css')
   const titleRuleStart = styles.indexOf('.admin-sidebar-nav .sidebar-menu-section-title {')
@@ -59,16 +80,27 @@ test('section titles truncate instead of wrapping in a narrow Channels sidebar',
   )
 })
 
-test('the Channels and Projects sidebars share the compact guided tree geometry', () => {
-  const sidebar = readSource('../src/layouts/admin-shell/SidebarNav.tsx')
-  const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
+test('the menu draws the compact guided tree in its own measures', () => {
+  const styles = readSource('../src/styles.css')
+  const start = styles.indexOf('\n.sidebar-menu {')
+  const measures = styles.slice(start, styles.indexOf('}', start))
+
+  assert.notEqual(start, -1)
+  // The Channels menu's rows, type and padding, which every menu now has.
+  assert.match(measures, /--menu-row: 32px;/)
+  assert.match(measures, /--menu-row-nested: 30px;/)
+  assert.match(measures, /--menu-indent: 24px;/)
+  assert.match(measures, /--menu-indent-nested: 16px;/)
+  assert.match(measures, /padding: 14px 16px 14px 4px;/)
+  assert.match(measures, /font-size: 14px;/)
+  // The guide line under a row that is open.
+  assert.match(styles, /\.sidebar-menu-children\s*\{[\s\S]*?border-left: 1px solid var\(--sep\);/)
+})
+
+test('the Projects sidebar keeps the compact guided tree geometry', () => {
   const projectRows = readSource('../src/layouts/admin-shell/ProjectSectionRows.tsx')
   const styles = readSource('../src/styles.css')
 
-  assert.match(sidebar, /admin-sb-item sidebar-threads group/)
-  assert.doesNotMatch(sidebar, /sidebar-top-level/)
-  assert.match(projects, /className="sidebar-project-group"/)
-  assert.match(projects, /className="sidebar-project-children"/)
   const reservedDisclosureColumn = /SidebarTreeLeading>\s*<span aria-hidden="true" className="h-4 w-4"/g
   assert.equal(projectRows.match(reservedDisclosureColumn)?.length, 2)
   assert.match(projectRows, /\{rowIcon\(section\.icon\)\}/)
@@ -146,67 +178,22 @@ test('Channels and Knowledge reuse the sidebar tree presentation primitives', ()
   assert.ok(styles.includes(`${knowledgeChromeSelector}:not(.focus-mode *):not(.overlays-focus-mode *)`))
 })
 
-test('the Channels project menu uses the 1d icon-row treatment without adding actions', () => {
-  const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
+test('a row’s menu is drawn in the icon-row treatment, from what the row was given', () => {
+  const rowMenu = readSource('../src/components/shared/sidebar-menu/SidebarRowMenu.tsx')
   const styles = readSource('../src/styles.css')
-  const menu = projects.slice(projects.indexOf('admin-sidebar-menu-channel-project'))
 
-  assert.match(menu, /<AddChannelIcon \/>/)
-  assert.match(menu, /<ProjectSettingsIcon \/>/)
-  assert.match(menu, /aria-label=\{t\('projects\.addChannelLabel'\)\}/)
-  assert.match(menu, /t\('projects\.addChannel'\)/)
-  // A project's name, picture and people are its Settings' — the row opens
-  // them rather than an edit dialog of its own.
-  assert.match(menu, /t\('overhaul\.projectSettings', \{ ns: 'shell' \}\)/)
-  assert.match(menu, /onOpenProjectSettings\(project\.id\)/)
-  assert.doesNotMatch(menu, /Rename &amp; icon|Archive project|Delete project|Move channels/)
-  assert.match(
-    styles,
-    /\.admin-sidebar-menu\.admin-sidebar-menu-channel-project \[role="button"\]/,
-  )
+  // Which choices a project has is the model's; the menu draws each as a
+  // mark and its words, and closes before it acts.
+  assert.match(rowMenu, /<Icon name=\{item\.icon\} \/>/)
+  assert.match(rowMenu, /role="menuitem"/)
+  assert.match(rowMenu, /close\(\)\s*item\.onPress\(\)/)
+  assert.match(styles, /\.sidebar-menu-popover-item\s*\{/)
 })
 
-test('Threads appears directly above Starred in the chat sidebar', () => {
-  const sidebar = readSource('../src/layouts/admin-shell/SidebarNav.tsx')
-
-  assert.ok(sidebar.indexOf('sidebar-threads') < sidebar.indexOf('<SidebarStarredSection'))
-})
-
-test('a starred direct-message entry is removed from its original sidebar location', () => {
-  const source = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
-
-  assert.match(source, /starredAgentIds\.has\(personalAssistantAgent\.id\)/)
-  assert.match(source, /starredChannelIds\.has\(personalAssistantChannelId\)/)
-  assert.match(source, /starredAgentIds\.has\(agent\.id\) \|\| starredChannelIds\.has\(agent\.dmChannelId\)/)
-  assert.match(source, /starredChannelIds\.has\(group\.dmChannelId\)/)
-  assert.match(source, /starredUserIds\.has\(person\.id\)/)
-})
-
-test("the viewer's own DM sits directly below the Personal Assistant", () => {
-  const source = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
-  const assistant = source.lastIndexOf('<PersonalAssistantSidebarEntry')
-  const viewer = source.indexOf('renderPersonRow(viewer)')
-  const productAssistants = source.indexOf('sidebarProductAssistants.map(')
-
-  // A starred PA renders nothing here, which leaves the viewer first; a
-  // starred viewer is skipped by `renderPersonRow` like any starred person.
-  assert.ok(assistant > 0 && assistant < viewer, 'the viewer follows the Personal Assistant')
-  assert.ok(viewer < productAssistants, 'and precedes every other Direct-messages row')
-  assert.equal(source.split('renderPersonRow(viewer)').length, 2, 'the viewer is drawn once')
-})
-
-test('group participant labels compact in every sidebar location without consuming the row click', () => {
-  const sidebar = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
-  const channels = readSource('../src/layouts/admin-shell/SidebarChannelsSection.tsx')
-  const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
-  const starred = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
+test('group participant labels compact without consuming the row click', () => {
   const label = readSource('../src/layouts/admin-shell/GroupDmSidebarLabel.tsx')
   const styles = readSource('../src/styles.css')
 
-  assert.match(sidebar, /<GroupDmSidebarLabel label=\{group\.label\} \/>/)
-  assert.match(channels, /<GroupDmSidebarLabel label=\{channel\.label\} \/>/)
-  assert.match(projects, /<GroupDmSidebarLabel label=\{channel\.label\} \/>/)
-  assert.match(starred, /<GroupDmSidebarLabel label=\{channel\.label\} \/>/)
   assert.match(label, /new ResizeObserver\(updateWidth\)/)
   assert.match(label, /selectGroupDmSidebarLabel/)
   assert.match(label, /createPortal\(/)
@@ -222,24 +209,15 @@ test('group participant labels compact in every sidebar location without consumi
   assert.doesNotMatch(label, /onClick=/)
 })
 
-test('the starred Personal Assistant follows its active direct-message route', () => {
-  const source = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
+test('every row is starred through the one control, a button of its own', () => {
+  const row = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
+  const styles = readSource('../src/styles.css')
 
-  assert.match(source, /agent\.agentKind === 'personal_assistant'/)
-  assert.match(source, /dmChannelId === currentChannelId/)
-  assert.match(source, /selectedSessionId \? 'active-parent' : 'active'/)
-  assert.match(source, /<SidebarAgentSessions/)
-})
-
-test('the Personal Assistant has the same favorite control as a direct-message user', () => {
-  const sidebar = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
-  const assistant = readSource('../src/components/features/personal-assistant/PersonalAssistantSurface.tsx')
-
-  assert.match(sidebar, /onToggleStar\('agent', personalAssistantAgent\.id\)/)
-  assert.match(sidebar, /starred=\{Boolean\([\s\S]*?starredAgentIds\.has\(personalAssistantAgent\.id\)/)
-  assert.match(assistant, /sidebar-row-star/)
-  assert.match(assistant, /\{starred \? '★' : '☆'\}/)
-  assert.doesNotMatch(assistant, /sidebar-pa-badge/)
+  assert.match(row, /aria-pressed=\{row\.star\.starred\}/)
+  assert.match(row, /aria-label=\{row\.star\.label\}/)
+  assert.match(row, /<Icon filled=\{row\.star\.starred\} name="star" size="sm" \/>/)
+  assert.match(styles, /\.sidebar-menu-star\[aria-pressed='true'\]\s*\{[\s\S]*?color: var\(--warning-text\)/)
+  assert.doesNotMatch(row, /sidebar-pa-badge/)
 })
 
 test('the Direct-messages Personal Assistant reuses the managed agent avatar record', () => {

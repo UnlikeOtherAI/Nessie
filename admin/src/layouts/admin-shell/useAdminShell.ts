@@ -34,7 +34,6 @@ import {
   type CreateChannelTarget,
   type PreferenceStarredItem,
   type RevealedChannel,
-  type SidebarMenu,
   type StarredItem,
 } from './types';
 
@@ -112,7 +111,6 @@ export const useAdminShell = () => {
   const [revealedChannel, setRevealedChannel] = useState<RevealedChannel | null>(null);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
   const [createTicketOpen, setCreateTicketOpen] = useState(false);
-  const [sidebarMenu, setSidebarMenu] = useState<SidebarMenu>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const initialStarred = useMemo<PreferenceStarredItem[]>(
     () => me?.user.preferences?.starred ?? [],
@@ -236,7 +234,6 @@ export const useAdminShell = () => {
   );
 
   const openCreateChannel = useCallback((target?: CreateChannelTarget) => {
-    setSidebarMenu(null);
     setCreateChannelTarget(target ?? { scope: 'standalone' });
   }, []);
   const closeCreateChannel = useCallback(() => setCreateChannelTarget(null), []);
@@ -254,19 +251,16 @@ export const useAdminShell = () => {
     setRevealedChannel({ channelId: channel.id, projectId: channel.projectId });
   }, [expandChannels, expandProjects]);
   const openCreateProject = useCallback(() => {
-    setSidebarMenu(null);
     setCreateProjectOpen(true);
   }, []);
   const closeCreateProject = useCallback(() => setCreateProjectOpen(false), []);
   const openCreateTicket = useCallback(() => {
-    setSidebarMenu(null);
     setCreateTicketOpen(true);
   }, []);
   const closeCreateTicket = useCallback(() => setCreateTicketOpen(false), []);
   // A project's name, picture, visibility and people are its Settings' now,
   // not a dialog over the sidebar.
   const openProjectSettings = useCallback((projectId: string) => {
-    setSidebarMenu(null);
     void navigate(projectSettingsPath(projectId));
   }, [navigate]);
   const openMobileDrawer = useCallback(() => setMobileDrawerOpen(true), []);
@@ -325,7 +319,6 @@ export const useAdminShell = () => {
   }, [navigate]);
 
   const navigateToNewConversation = useCallback(() => {
-    setSidebarMenu(null);
     void navigate('/channels/new', {
       state: newChannelComposeLocationState(`${location.pathname}${location.search}${location.hash}`),
     });
@@ -334,7 +327,6 @@ export const useAdminShell = () => {
   // New agent carries its own visibility choice, so every "create an agent"
   // doorway opens it directly and it returns to wherever the person was.
   const navigateToNewAgent = useCallback(() => {
-    setSidebarMenu(null);
     void navigate('/admin/agents/new', {
       state: { returnTo: `${location.pathname}${location.search}${location.hash}` },
     });
@@ -495,8 +487,6 @@ export const useAdminShell = () => {
     selectedAgent,
     selectedAgentId,
     sessionState,
-    setSidebarMenu,
-    sidebarMenu,
     sidebarAgentDms,
     sidebarGroupDms,
     sidebarProjects,

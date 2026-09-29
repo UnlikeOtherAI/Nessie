@@ -13,7 +13,6 @@ import { ChannelGlyph } from '../../src/components/shared/RoomVisibilityGlyph'
 import { Icon, type IconName, type IconSize } from '../../src/components/primitives/icons'
 import { SidebarTreeChevron } from '../../src/components/primitives/SidebarTree'
 import * as nav from '../../src/layouts/admin-shell/nav-icons'
-import { SidebarPlusIcon } from '../../src/layouts/admin-shell/SidebarPlusIcon'
 import { channelHashClassName } from '../../src/layouts/admin-shell/SidebarRow'
 import { projectSections } from '../../src/navigation/project-sections'
 import '../../src/styles.css'
@@ -81,12 +80,7 @@ const SECTIONS: Mark[] = projectSections({ isScrum: true, projectId: 'project' }
 
 const CONTROLS: Mark[] = [
   { name: 'chevronDown', now: <SidebarTreeChevron expanded />, size: 'xs', usedFor: 'Open and close' },
-  {
-    name: 'plus',
-    now: <span className="flex h-3.5 w-3.5"><SidebarPlusIcon /></span>,
-    size: 'sm',
-    usedFor: 'A section’s add',
-  },
+  { name: 'plus', now: <span className="text-sm leading-none">+</span>, size: 'sm', usedFor: 'A section’s add' },
   { name: 'ellipsis', now: <span className="text-lg leading-none">⋯</span>, usedFor: 'A row’s menu' },
   { name: 'star', now: <span className="text-sm leading-none">☆</span>, usedFor: 'Star, off' },
   {
