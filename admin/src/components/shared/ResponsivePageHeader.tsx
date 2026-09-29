@@ -216,7 +216,13 @@ export const ResponsivePageHeader = ({
         </span>
       )
     }
-    if (action.kind === 'account') return <span aria-disabled={action.disabled} className={action.disabled ? 'pointer-events-none opacity-50' : undefined} data-page-header-action={action.id} inert={action.disabled}>{measuring ? <span className="inline-block h-10 w-10" /> : shell?.controls.account}</span>
+    if (action.kind === 'account') return (
+      <span aria-disabled={action.disabled} className={action.disabled ? 'pointer-events-none opacity-50' : undefined}
+        data-page-header-action={action.id} inert={action.disabled}
+        ref={(element) => { if (!measuring) actionMeasureRefs.current[action.id] = element }}>
+        {measuring ? null : shell?.controls.account}
+      </span>
+    )
     if (action.kind === 'focus') return <FocusModeButton checked={action.checked} disabled={action.disabled} label={action.label} onClick={measuring ? undefined : () => selectMenuItem(action.id)} />
     const isMenu = action.kind === 'menu'
     const isOpen = !measuring && openMenu === action.id
@@ -324,7 +330,7 @@ export const ResponsivePageHeader = ({
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap" ref={measurementRef}>
             {actions.map((action) => (
-              <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
+              <div key={action.id} ref={(element) => { if (action.kind !== 'account') actionMeasureRefs.current[action.id] = element }}>
                 {renderAction(action, true)}
               </div>
             ))}
@@ -466,7 +472,7 @@ export const ResponsivePageHeader = ({
             ) : null}
           </div>
           {actions.map((action) => (
-            <div key={action.id} ref={(element) => { actionMeasureRefs.current[action.id] = element }}>
+            <div key={action.id} ref={(element) => { if (action.kind !== 'account') actionMeasureRefs.current[action.id] = element }}>
               {renderAction(action, true)}
             </div>
           ))}
