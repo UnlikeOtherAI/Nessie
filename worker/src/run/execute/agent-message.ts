@@ -82,7 +82,7 @@ type ReplyDestinationContext = Pick<
   | 'boundAgentIds'
   | 'channel'
   | 'consumedSources'
-  | 'emailMailboxId'
+  | 'emailConversationId'
   | 'soleReaderScopes'
   | 'soleReaderUserId'
 >
@@ -102,9 +102,9 @@ export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
     context.consumedSources.list(),
     destinationFor(context),
     context.boundAgentIds,
-    // When the destination IS a mailbox's operations room, that mailbox's own
-    // correspondence is not privileged here.
-    context.emailMailboxId ?? null,
+    // When the destination IS a conversation's operations thread, that one
+    // conversation is not privileged here — the rest of its mailbox still is.
+    context.emailConversationId ?? null,
   )
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
@@ -176,7 +176,7 @@ export const addedReplyRestriction = (
     scopes,
     destinationFor(context),
     context.boundAgentIds,
-    context.emailMailboxId ?? null,
+    context.emailConversationId ?? null,
   ).filter((scope) => !held.has(scopeKey(scope)))
 }
 

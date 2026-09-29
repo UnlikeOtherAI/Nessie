@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-import { emailMailboxScope, type ConsumedSourceSink } from './disclosure-basis.js'
+import { emailConversationScope, type ConsumedSourceSink } from './disclosure-basis.js'
 
 /**
  * The email conversation a run was woken by, rendered into its prompt.
@@ -32,10 +32,11 @@ export const loadEmailConversationContext = async (
     mailboxId: string
     /**
      * The agent this run belongs to. The pair alone is not enough: `runReplyBasis`
-     * subtracts `email:{mailboxId}` whenever it matches the run's context, so a
-     * caller that wired a foreign mailbox would turn a privileged read into an
-     * unrestricted reply. Binding the mailbox to its agent here means the loader
-     * cannot be pointed at correspondence this run has no claim to.
+     * and the send gate subtract `email_conversation:{conversationId}` whenever
+     * it is the run's own, so a caller that wired a foreign mailbox would turn a
+     * privileged read into an unrestricted reply. Binding the mailbox to its
+     * agent here means the loader cannot be pointed at correspondence this run
+     * has no claim to.
      */
     agentId: string
     consumedSources: ConsumedSourceSink
@@ -75,7 +76,7 @@ export const loadEmailConversationContext = async (
 
   // Feeding the sink is not optional and not deferred: this content is in the
   // model's window from here on.
-  input.consumedSources.add(emailMailboxScope(input.mailboxId))
+  input.consumedSources.add(emailConversationScope(conversation.id))
 
   const list = (value: unknown): string =>
     Array.isArray(value) ? (value as string[]).join(', ') : ''
