@@ -552,6 +552,7 @@
         "limit_wakes": "Das Ticket hat alle erlaubten Auslösungen genutzt; die Arbeit wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und wieder hinein verschieben.",
         "limit_starts": "Dieser Trigger hat heute bereits so viele Tickets wie erlaubt gestartet. Später erneut versuchen, indem das Ticket aus einer Startspalte heraus und zurück verschoben wird.",
         "left_pickup_column": "Das Ticket hatte die Startspalte bereits verlassen; die Arbeit begann oder lief nicht weiter.",
+        "epic_ticket": "Dies ist ein Epic, daher begann keine Arbeit. Verschieben Sie stattdessen eines seiner Tickets in die Spalte.",
         "work_ended": "Die Arbeit dieses Tickets ist beendet; die Nachricht löste nichts aus. Zum Neustart in eine Startspalte verschieben.",
         "not_followed": "Dieser Trigger liest keine Nachrichten im Arbeits-Thread. Stattdessen das Ticket kommentieren.",
         "trigger_disabled": "Der Trigger dieses Tickets ist ausgeschaltet; die Nachricht löste nichts aus.",

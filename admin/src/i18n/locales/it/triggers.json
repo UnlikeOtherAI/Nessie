@@ -552,6 +552,7 @@
         "limit_wakes": "Il ticket ha esaurito le attivazioni consentite e il lavoro si è fermato. Per continuare, spostalo fuori da una colonna iniziale e poi di nuovo dentro.",
         "limit_starts": "Questo trigger ha già avviato il numero massimo giornaliero di ticket. Riprova più tardi spostando il ticket fuori da una colonna iniziale e poi di nuovo dentro.",
         "left_pickup_column": "Il ticket aveva già lasciato la colonna iniziale; il lavoro non è iniziato né ripreso.",
+        "epic_ticket": "Questo è un epic, quindi il lavoro non è iniziato. Sposta invece nella colonna uno dei suoi ticket.",
         "work_ended": "Il lavoro del ticket è terminato, quindi il messaggio non ha attivato nulla. Per riavviarlo, sposta il ticket in una colonna iniziale.",
         "not_followed": "Questo trigger non legge i messaggi nel thread di lavoro. Commenta invece il ticket.",
         "trigger_disabled": "Il trigger del ticket è disattivato, quindi il messaggio non ha attivato nulla.",
