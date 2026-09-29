@@ -44,6 +44,16 @@ const creationFixture = (createCommsFixtures, {
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
       })
+      if (url.pathname.startsWith('/api/comms/crm-records/contacts/') && url.pathname.endsWith('/created-17')) {
+        const record = created[0]
+        return json(route, { schema: { kind: 'contacts', provider: 'hubspot', teamId: base.ids.team,
+          objectType: 'contacts', nameField: 'firstname', authorityVersion: '1', schemaVersion: '1',
+          canConfigure, fields: [{ key: 'firstname', label: 'Name', type: 'text', description: '',
+            multiple: false, required: false, readOnly: false, custom: false, archivable: false,
+            hasDefault: false, options: [] }] },
+          record: { id: 'created-17', displayName: record.displayName, version: '1',
+            values: { firstname: record.displayName }, redactedKeys: [] } })
+      }
       if (url.pathname.endsWith('/created-17')) return json(route, created[0])
       return base.respond(route, request)
     },

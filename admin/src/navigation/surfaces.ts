@@ -105,6 +105,26 @@ export const SURFACES: Surface[] = [
 
   // ── Clients ──────────────────────────────────────────────────────────────
   {
+    depth: 2, identityOf: (match) => `comms-business:${match[1]}:${match[2]}:${match[3]}`,
+    keyScope: () => 'comms-business', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
+    pattern: /^\/comms\/businesses\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    root: COMMS_ROOT, section: 'comms', type: 'detail',
+  },
+  {
+    depth: 2, identityOf: (match) => `comms-fields:${match[1]}`, keyScope: () => 'comms-fields', parent: 'origin',
+    parentOf: (match) => match[1] === 'businesses'
+      ? { label: 'Back to Businesses', pathname: '/comms/businesses' }
+      : { label: 'Back to Contacts', pathname: '/comms/customers' },
+    pattern: /^\/comms\/fields\/([^/]+)$/,
+    intent: { state: ['team'] }, root: COMMS_ROOT, section: 'comms', type: 'detail',
+  },
+  {
+    depth: 1, identityOf: () => 'comms-businesses', keyScope: () => 'comms-businesses',
+    pattern: /^\/comms\/businesses$/, intent: { state: ['team', 'q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
+    root: COMMS_ROOT, section: 'comms', type: 'list',
+  },
+  {
     // A CRM record no contact is linked to, opened from a lifecycle stage.
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,

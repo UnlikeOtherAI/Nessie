@@ -1,5 +1,7 @@
 import type { CommsContactRecordLink } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { crmRecordPath } from '../../../../facades/comms-crm/records'
 
 import { useCommsConversations } from '../../../../facades/comms/hooks'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
@@ -85,6 +87,9 @@ export const ContactRecordSection = ({ contact, onChange, onRetry, onUnlink, sta
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
+          <Link className="admin-button admin-button-secondary admin-button-compact"
+            to={crmRecordPath({ kind: 'contacts', teamId: contact.teamId, provider: link.key.provider }, link.key.recordId)}
+          >{t('fields.editRecord')}</Link>
           {hubSpotPage ? (
             <a
               className="admin-button admin-button-secondary admin-button-compact"

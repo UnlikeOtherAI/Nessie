@@ -61,7 +61,7 @@ test('Dashboard and Channels are ordinary destinations; Inbox and Contacts only 
   const model = build()
   assert.equal(model.id, 'clients')
   assert.equal(model.label, 'Clients')
-  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'settings'])
+  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses', 'settings'])
   assert.equal(group(model, 'top').header, undefined)
   assert.equal(group(model, 'settings').header, undefined)
   for (const id of ['inbox', 'contacts']) {
@@ -199,4 +199,9 @@ test('the visible Contacts list alone is selected; its section header never navi
   assert.deepEqual(at('/comms/customers', '?view=all&stage=lead&team=billing'), [])
   assert.deepEqual(at('/comms/customers/c1', ''), [])
   assert.deepEqual(at('/comms/inbox', '?view=all'), [])
+})
+
+test('the Businesses doorway remains available beside the contact section', () => {
+  const held = rows(build({ pathname: '/comms/businesses', search: '' }), 'businesses')
+  assert.deepEqual(held.map((row) => [row.to, row.selection]), [['/comms/businesses', 'current']])
 })
