@@ -147,6 +147,19 @@ test('team and organisation material is named even when the room sits in that te
   assert.deepEqual(decision?.externalDisclosureSources, [`team:${TEAM}`, `organization:${ORG}`])
 })
 
+test('another public room is named as organisation material, once', async () => {
+  const context = makeContext()
+  context.consumedSources.add({ scopeId: ORG, scopeType: 'organization' })
+  // Recorded apart from the basis: it restricts nothing in the room.
+  context.consumedSources.addOrganizationWideRead(ORG)
+  const decision = await evaluateMailboxSendGate(
+    makePrisma([personal]),
+    context,
+    { connectionId: null, effectiveUserId: OWNER },
+  )
+  assert.deepEqual(decision?.externalDisclosureSources, [`organization:${ORG}`])
+})
+
 test('an unresolvable mailbox is left to the tool to refuse, not to a person to approve', async () => {
   const ambiguous = await evaluateMailboxSendGate(
     makePrisma([personal, shared]),

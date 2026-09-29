@@ -179,12 +179,17 @@ export {
  * earlier conversations carry that room's scope) and the agent itself, whose
  * own documents enter every run it makes. Without any one of the three every
  * send would stop.
+ *
+ * It reads the sink itself, organisation-wide reads included: another public
+ * room or an organisation connector restricts nothing in the room, so it is
+ * kept out of the basis (`addOrganizationWideRead`), but the recipient is
+ * outside the organisation too.
  */
 export const sourcesBeyondOutsideRecipient = (
-  consumed: readonly BasisScope[],
+  sink: Pick<ConsumedSourceSink, 'list' | 'organizationWideReads'>,
   own: { agentId: string; channelId: string; correspondence: BasisScope },
 ): BasisScope[] =>
-  subtractImpliedScopes(consumed, [
+  subtractImpliedScopes([...sink.list(), ...sink.organizationWideReads()], [
     own.correspondence,
     { scopeId: own.channelId, scopeType: 'channel' },
     { scopeId: own.agentId, scopeType: 'agent' },

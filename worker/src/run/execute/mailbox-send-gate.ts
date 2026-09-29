@@ -67,7 +67,7 @@ export const evaluateMailboxSendGate = async (
   // What the run read that the recipient has no claim to. The mailbox's own
   // scope is implied — answering the correspondence you were reading is the
   // ordinary case and must not be reported as a disclosure.
-  const externalSources = sourcesBeyondOutsideRecipient(context.consumedSources.list(), {
+  const externalSources = sourcesBeyondOutsideRecipient(context.consumedSources, {
     agentId: context.agent.id,
     channelId: context.channel.id,
     correspondence: mailbox.basis,
