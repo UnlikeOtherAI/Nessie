@@ -129,10 +129,10 @@ loading and not-found branches — so a phone standing on one had no Back.
   the heading contract, the two slots and the publication.
   `ResponsivePageHeader` gained a `below` slot (the subtitle and tabs live
   inside the one bordered block), a `heading` prop and a `titleId`. It stays
-  the primitive for the bars that are **not** a route's screen header — the
-  Knowledge panes, which are their own stack layers on `single` and the
-  deepest inline pane on `split`, and the workflow toolbar, a panel inside a
-  screen that renders `h2` through the same component.
+  the lane engine under `ScreenHeader` for screens and panels. Knowledge panes,
+  which are their own stack layers on `single` and inline panes on `split`,
+  declare `role="panel"`; the workflow toolbar does the same. A panel owns an
+  `h2` unless it explicitly owns the route's screen heading.
 - **The leading lane.** On the `single` layout it is the shared Back doorway,
   `PhoneNavigationButton`, which renders the one Back resolver's answer: an
   open owner, the route's parent, or the menu at a root (§4). On a wide layout

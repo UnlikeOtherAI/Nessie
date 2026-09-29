@@ -234,10 +234,11 @@ Admin, iPad and Android tablet, after B1 and B2.
 ### Unit
 
 - `packages/screen-bar/tests`: every fixture validates against the schema;
-  the parser agrees with ajv on the fixtures and on a table of malformed
-  inputs (a duplicate id, an unknown kind, a `badge` that is not an integer,
+  the parser agrees with ajv on structural fields in fixtures and malformed
+  inputs (an unknown kind, a `badge` that is not an integer,
   a `menu` without `entries`, an envelope with a field the schema does not
-  name, a `focus` item with an `icon`).
+  name, a `focus` item with an `icon`). Separate parser tests reject duplicate IDs
+  with different content, which standard JSON Schema cannot express.
 - `admin/test/screen-bar.test.ts` keeps its seven cases (:22-98) and gains:
   handlers are per layer and a tap names its layer; a root's descriptor
   carries `recents`, `alerts` and `account` only where `hideTopBar && single`

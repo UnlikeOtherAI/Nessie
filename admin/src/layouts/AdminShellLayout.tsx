@@ -21,14 +21,11 @@ import { PushSurfacePresenceHeartbeat } from '../bridges/PushSurfacePresenceHear
 import { AttentionDisplayManager } from '../bridges/AttentionDisplayManager';
 import { ToastProvider } from '../providers/ToastProvider';
 import { useAuthSession } from '../providers/AuthSessionProvider';
-import { AdminSidebarNav } from './admin-shell/AdminSidebarNav';
-import { CommsSidebarNav } from './admin-shell/CommsSidebarNav';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { MobileWebHomeHeader } from './admin-shell/MobileWebHomeHeader';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
-import { PhoneContextualRoot } from './admin-shell/PhoneContextualRoot';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
@@ -37,24 +34,22 @@ import {
   phoneTabRootHasContextualList,
 } from '../navigation/phone-navigation';
 import { PhoneNavigationProvider } from './admin-shell/PhoneNavigationProvider';
-import { NativeIPadToolbarBridge } from './admin-shell/NativeIPadToolbarBridge';
 import { NativeCreationBridge } from './admin-shell/NativeCreationBridge';
 import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
-import { ProjectsSidebarNav } from './admin-shell/ProjectsSidebarNav';
-import {
-  ResizableSidebar,
-  type SidebarSection,
-} from './admin-shell/ResizableSidebar';
-import { SettingsSidebarNav } from './admin-shell/SettingsSidebarNav';
+import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
-import { SidebarNav } from './admin-shell/SidebarNav';
 import { SidebarRail } from './admin-shell/SidebarRail';
 import { TopBar } from './admin-shell/TopBar';
 import { TransientMenuProvider } from './admin-shell/TransientMenuContext';
 import { useRecordRecentChannelVisits } from './admin-shell/topbar-navigation';
 import { UserMenuTrigger } from './admin-shell/UserMenuTrigger';
 import { useAdminShell } from './admin-shell/useAdminShell';
+import { buildShellNavigation } from './admin-shell/AdminShellNavigation';
+import { buildShellBar } from './admin-shell/shell-bar';
+import { usePhoneNavigation } from './admin-shell/PhoneNavigationProvider';
+import { useScreenBar } from '../navigation/useScreenBar';
+import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
 import { useAttentionSummary } from '../facades/alerts/hooks';
 import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
@@ -249,117 +244,20 @@ const AuthenticatedAdminShellLayout = () => {
     ],
   );
 
-  const sidebarNavElement = (
-    <SidebarNav
-      attentionCountByProjectId={attentionCountByProjectId}
-      activeDmChannelId={shell.activeDmChannelId}
-      channelsCollapsed={shell.channelsCollapsed}
-      currentChannelId={shell.currentChannelId}
-      currentProjectId={shell.currentProjectId}
-      dmCollapsed={shell.dmCollapsed}
-      onNavigateAgent={shell.navigateToAgent}
-      onNavigateChannel={shell.navigateToChannel}
-      onNavigateThreads={shell.navigateToThreads}
-      onNavigateUnreadMessages={shell.navigateToUnreadMessages}
-      onNavigateDm={shell.navigateToDm}
-      onNavigateNewConversation={shell.navigateToNewConversation}
-      onNavigateProject={shell.navigateToProject}
-      onOpenCreateChannel={shell.openCreateChannel}
-      onOpenCreateProject={shell.openCreateProject}
-      onOpenPersonalAssistant={() => void shell.openPersonalAssistant()}
-      onOpenProjectSettings={shell.openProjectSettings}
-      onToggleStar={shell.toggleStar}
-      personalAssistantAgent={shell.personalAssistantAgent}
-      personalAssistantBootstrapping={shell.personalAssistantBootstrapping}
-      personalAssistantChannelId={shell.personalAssistantChannelId}
-      personalAssistantUnreadCount={shell.personalAssistantUnreadCount}
-      projectsCollapsed={shell.projectsCollapsed}
-      revealedChannel={shell.revealedChannel}
-      sidebarAgentDms={shell.sidebarAgentDms}
-      sidebarGroupDms={shell.sidebarGroupDms}
-      sidebarProjects={shell.sidebarProjects}
-      sidebarProjectsLoaded={shell.sidebarProjectsLoaded}
-      sidebarPeople={shell.sidebarPeople}
-      sidebarProductAssistants={shell.sidebarProductAssistants}
-      starredAgentIds={shell.starredAgentIds}
-      starredChannelIds={shell.starredChannelIds}
-      starredCollapsed={shell.starredCollapsed}
-      starredProjectIds={shell.starredProjectIds}
-      starredUserIds={shell.starredUserIds}
-      teamIdByProjectId={shell.teamIdByProjectId}
-      toggleChannelsCollapsed={shell.toggleChannelsCollapsed}
-      toggleDmCollapsed={shell.toggleDmCollapsed}
-      toggleProjectsCollapsed={shell.toggleProjectsCollapsed}
-      toggleStarredCollapsed={shell.toggleStarredCollapsed}
-      unreadCountByChannelId={shell.unreadCountByChannelId}
-      visibleSidebarProjects={shell.visibleSidebarProjects}
-      visibleStarredEntries={shell.visibleStarredEntries}
-      standaloneChannels={shell.standaloneChannels}
-      threadsUnreadCount={threadActivity.data?.unreadTotal ?? 0}
-      unreadDirectMessageCount={unreadDirectMessages.data?.length ?? 0}
-    />
-  );
-
-  // Which section that column belongs to. Its width is persisted per section
-  // (ResizableSidebar's SidebarSection), so this branch and secNavElement's
-  // below have to keep agreeing on which section is active. Your settings
-  // shares Admin's width: it is the same kind of page list, and the section
-  // names travel to the native shell, which knows no sixth.
-  const sidebarSection: SidebarSection = shell.isKnowledgeRoute
-    ? 'knowledge'
-    : shell.isCommsRoute
-      ? 'comms'
-    : shell.isProjectsRoute
-      ? 'projects'
-      : shell.isAdminRoute || shell.isSettingsRoute
-        ? 'admin'
-        : 'channels';
-
-  // The contextual secondary nav for the active section. Knowledge needs the
-  // KnowledgeProvider (wrapped below). Feedback has no
-  // secondary column on desktop; everything else falls back to the
-  // channels/DMs SidebarNav.
-  const secNavElement = shell.isKnowledgeRoute ? (
-    // Knowledge has no secondary sidebar any more: its own first column is the
-    // root of the Documents Finder, and a navy picker in front of it was the
-    // thing the redesign removed. Feedback is the other section with none.
-    null
-  ) : shell.isCommsRoute ? (
-    <CommsSidebarNav />
-  ) : shell.isProjectsRoute ? (
-    <ProjectsSidebarNav
-      onToggleStar={shell.toggleStar}
-      pathname={shell.pathname}
-      starredCollapsed={shell.starredCollapsed}
-      starredProjectIds={shell.starredProjectIds}
-      toggleStarredCollapsed={shell.toggleStarredCollapsed}
-    />
-  ) : shell.isAdminRoute ? (
-    <AdminSidebarNav
-      canManageOrganization={shell.canManageOrganization}
-      isAdmin={shell.isAdmin}
-      isOwner={shell.isOwner}
-      isSuperAdmin={shell.isSuperAdmin}
-      isUoaSession={shell.isUoaSession}
-      pathname={shell.pathname}
-    />
-  ) : shell.isSettingsRoute ? (
-    <SettingsSidebarNav pathname={shell.pathname} />
-  ) : shell.isFeedbackRoute ? null : (
-    sidebarNavElement
-  );
-
-  // On mobile the drawer always has content (fall back to SidebarNav) so the
-  // hamburger is never a dead button.
-  const drawerNavElement = secNavElement ?? sidebarNavElement;
-
-  // The section's contextual list as a phone page: the root screen, and
-  // what a cold start seeds beneath a section's details.
-  const rootListElement = (
-    <PhoneContextualRoot>
-      {drawerNavElement}
-    </PhoneContextualRoot>
-  );
+  const history = usePhoneNavigation()?.history;
+  const shellBar = buildShellBar(teamLabel, shellItems, {
+    canBack: history?.canBack ?? false, canForward: history?.canForward ?? false,
+    labels: { back: shellT('history.back'), forward: shellT('history.forward'),
+      search: shellT('navigation.search'), help: shellT('navigation.helpAndFeedback') },
+    onBack: () => history?.goBack(), onForward: () => history?.goForward(),
+    onSearch: () => window.dispatchEvent(new Event('nessie:open-search-overlay')),
+    onHelp: () => navigate('/feedback'),
+  });
+  useScreenBar(shellBar, { active: navigationLayout === 'split' && nativeShell, layerKey: SHELL_LAYER_KEY });
+  const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
+    shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
+    unreadDirectMessageCount: unreadDirectMessages.data?.length ?? 0,
+  });
 
   // A cold start seeds the screens beneath the landed route
   // (docs/navigation/overview.md §8): a root's page on a phone is the section's list;
@@ -488,7 +386,6 @@ const AuthenticatedAdminShellLayout = () => {
 
                 {showWebTabBar && <MobileTabBar />}
                 {(nativeIPadApp || nativePhoneApp) && <TeamSwitcher variant="native-bridge" />}
-                {(nativeIPadApp || nativePhoneApp) && !isComposeRoute && <NativeIPadToolbarBridge />}
                 {(nativeIPadApp || nativePhoneApp) ? (
                   <UserMenuTrigger
                     nativeShellBridge
@@ -508,7 +405,7 @@ const AuthenticatedAdminShellLayout = () => {
                     onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                   />
                 ) : null}
-                {nativeIPadApp && <NativeSearchOverlay />}
+                {nativeShell && navigationLayout === 'split' && <NativeSearchOverlay />}
 
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}
