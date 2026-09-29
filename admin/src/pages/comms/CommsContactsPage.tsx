@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { ContactsTable } from '../../components/features/comms/contacts/ContactsTable'
+import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
+import { CustomerRecordsView } from '../../components/features/comms/CustomerRecordsView'
 import { SuggestionsView } from '../../components/features/comms/contacts/SuggestionsView'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -12,6 +14,7 @@ import { PageBody } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useContactList } from '../../facades/comms-contacts/hooks'
+import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 
@@ -23,20 +26,25 @@ type Criterion = 'team' | 'stage' | 'endpoint'
 /**
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/surfaces.md §2):
  * everyone who has written to a connected channel, one row per person across
- * their channels; a lifecycle stage's CRM records; or the merge suggestions.
+ * their channels; live CRM records, optionally in a lifecycle stage; or merge suggestions.
  * Its view, search, filters, sort and page are the URL, written with replace.
  */
 export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
   const [params, setParams] = useSearchParams()
-  const { canAddChannel, canConfigureCrm, endpoints, isLoading: teamsLoading, teams } = useCommsTeams()
-  const view = params.get('view') === 'suggestions' ? 'suggestions' : 'all'
+  const { canAddChannel, canConfigureCrm, endpoints, isLoading: teamsLoading, teams: contactTeams } = useCommsTeams()
+  const authorities = useCustomerAuthorities()
+  const recordTeams = (authorities.data?.teams ?? []).filter((team) =>
+    authorities.data?.authorities.some((authority) => authority.teamId === team.id))
+  const view = params.get('view') === 'suggestions' ? 'suggestions' : params.get('view') === 'records' ? 'records' : 'all'
+  const teams = view === 'records' ? recordTeams : contactTeams
+  const [creating, setCreating] = useState(false)
   // A linked team is trusted until the team list arrives; after that an unknown one reads as every team.
   const named = params.get('team')
   const teamId = named && (teamsLoading || teams.some((team) => team.id === named)) ? named : ''
   const stage = view === 'all' ? params.get('stage') ?? '' : ''
-  const endpointId = params.get('endpoint') ?? ''
+  const endpointId = view === 'all' ? params.get('endpoint') ?? '' : ''
   const q = params.get('q') ?? ''
   const sort = params.get('sort') === 'name' ? 'name' : 'lastSeen'
   const lifecycle = useCommsOverviewLifecycle(teamId, Boolean(stage))
@@ -114,12 +122,17 @@ export const CommsContactsPage = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={view === 'suggestions' ? t('suggestions.title') : t('contacts.title')} />
+      <ScreenHeader actions={view !== 'suggestions' ? [{
+        id: 'add-client', label: t('create.title'), onSelect: () => setCreating(true), primary: true, priority: 100,
+      }] : undefined} title={view === 'suggestions' ? t('suggestions.title')
+        : view === 'records' ? t('records.title') : t('contacts.title')}
+      />
+      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} teamId={teamId} /> : null}
       <PageBody className="gap-4">
-        {teams.length > 1 || (view === 'all' && !stage) ? (
+        {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
           <ListToolbar
             count={view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined}
-            search={view === 'all' && !stage ? {
+            search={view !== 'suggestions' && !stage ? {
               label: t('contacts.search'),
               onChange: setDraft,
               placeholder: t('contacts.searchPlaceholder'),
@@ -151,7 +164,9 @@ export const CommsContactsPage = () => {
           </ListToolbar>
         ) : null}
         <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
-        {view === 'suggestions' ? <SuggestionsView teamId={teamId} /> : (
+        {view === 'suggestions' ? <SuggestionsView teamId={teamId} /> : view === 'records' ? (
+          <CustomerRecordsView canConfigure={canConfigureCrm} query={q} teamId={teamId} teams={recordTeams} />
+        ) : (
           <div className="grid gap-0">
             {list.query.isError && !noAuthority ? (
               <EmptyState action={(

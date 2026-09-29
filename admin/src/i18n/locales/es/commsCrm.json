@@ -278,5 +278,28 @@
     "mergedFrom": "Abierto desde un contacto que se fusionó con este",
     "standing": "Solo quien gestiona {{endpoint}} puede fusionar contactos",
     "standingAny": "Solo quien gestiona los canales de este contacto puede fusionar contactos"
+  },
+  "create": {
+    "title": "Añadir cliente",
+    "team": "Equipo",
+    "chooseTeam": "Elegir equipo",
+    "name": "Nombre",
+    "email": "Correo electrónico (opcional)",
+    "submit": "Añadir cliente",
+    "pending": "Añadiendo…",
+    "cancel": "Cancelar",
+    "required": "Elige un equipo e introduce un nombre.",
+    "failed": "No se pudo añadir este cliente. Revisa el CRM antes de volver a intentarlo.",
+    "loadFailed": "No se pudieron cargar tus equipos CRM.",
+    "noCrm": "Elige un CRM para un equipo antes de añadir clientes.",
+    "configure": "Configurar CRM",
+    "askAdmin": "Pide al propietario o a un administrador del equipo que configure el CRM."
+  },
+  "records": {
+    "title": "Registros CRM",
+    "empty": "Aún no hay registros CRM. Añade un cliente para empezar.",
+    "loadFailed": "No se pudieron cargar los registros CRM.",
+    "unavailable": "Registros CRM no disponibles para: {{teams}}.",
+    "chooseTeamToContinue": "Elige un equipo para ver más páginas de sus registros CRM."
   }
 }

@@ -282,5 +282,28 @@
     "mergedFrom": "Otevřeno z kontaktu, který byl sloučen do tohoto",
     "standing": "Kontakty může sloučit jen správce účtu {{endpoint}}",
     "standingAny": "Kontakty může sloučit jen správce kanálů tohoto kontaktu"
+  },
+  "create": {
+    "title": "Přidat klienta",
+    "team": "Tým",
+    "chooseTeam": "Vyberte tým",
+    "name": "Jméno",
+    "email": "E-mail (nepovinné)",
+    "submit": "Přidat klienta",
+    "pending": "Přidávání…",
+    "cancel": "Zrušit",
+    "required": "Vyberte tým a zadejte jméno.",
+    "failed": "Klienta se nepodařilo přidat. Před dalším pokusem zkontrolujte CRM.",
+    "loadFailed": "Týmy CRM se nepodařilo načíst.",
+    "noCrm": "Před přidáním klientů vyberte pro tým CRM.",
+    "configure": "Nastavit CRM",
+    "askAdmin": "Požádejte vlastníka nebo správce týmu o nastavení CRM."
+  },
+  "records": {
+    "title": "Záznamy CRM",
+    "empty": "Zatím žádné záznamy CRM. Začněte přidáním klienta.",
+    "loadFailed": "Záznamy CRM se nepodařilo načíst.",
+    "unavailable": "Záznamy CRM nejsou dostupné pro: {{teams}}.",
+    "chooseTeamToContinue": "Vyberte tým a zobrazte další stránky jeho záznamů CRM."
   }
 }
