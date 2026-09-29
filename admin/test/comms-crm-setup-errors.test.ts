@@ -19,11 +19,11 @@ test('the standard DeepCRM template mapping is valid as prefilled', () => {
 
 test('an empty or malformed mapping is caught before anything is posted', () => {
   assert.deepEqual(
-    invalidMappingFields({ objectType: '', displayNameAttribute: 'Full Name', emailAttribute: '' }),
+    invalidMappingFields({ objectType: '', displayNameAttribute: 'Full Name', emailAttribute: '', phoneAttribute: '' }),
     ['objectType', 'displayNameAttribute'],
   )
   assert.deepEqual(
-    invalidMappingFields({ objectType: ' person ', displayNameAttribute: 'name', emailAttribute: 'e-mail' }),
+    invalidMappingFields({ objectType: ' person ', displayNameAttribute: 'name', emailAttribute: 'e-mail', phoneAttribute: '' }),
     ['emailAttribute'],
   )
 })

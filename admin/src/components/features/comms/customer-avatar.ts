@@ -1,6 +1,6 @@
 /**
  * The generated customer avatar (docs/plans/2026-09-28-comms/dashboard.md §6).
- * A seed — for now the customer's normalised address — always draws the same
+ * A seed — the contact's id, else the customer's normalised address — always draws the same
  * face: one of eight tones, one of three eye shapes and one of three mouths.
  * Pure, so the same seed is provably the same picture everywhere it appears.
  */
@@ -37,6 +37,6 @@ export const customerAvatarFace = (seed: string): CustomerAvatarFace => {
   }
 }
 
-/** A CRM record has no address yet; its scoped key is its seed until contacts carry one. */
+/** A CRM record no contact is linked to is seeded by its scoped key. */
 export const customerRecordSeed = (key: { provider: string; teamId: string; recordId: string }): string =>
   `${key.provider}:${key.teamId}:${key.recordId}`

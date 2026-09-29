@@ -177,7 +177,12 @@ Facts not restated there:
   `research_report`), which first requires that its requester still reaches
   everything the research was built from and then adds that whole basis and its
   private-conversation authors ([deepwater.md](deepwater.md) → "Agents and
-  briefs").
+  briefs"). Hosted agent mail reads stamp two types beyond the basis
+  vocabulary above: reading a conversation `email_conversation:<id>`, the
+  mailbox listing `email:<mailboxId>`. No viewer holds either, so outside the
+  operations thread of the one conversation it read, a reply built from mail
+  is withheld from every reader unless shared
+  ([agent-email.md](agent-email.md)).
 - **Host program output is the launch conversation's.** A local program an
   executor fronts (`mcp.tools` / `mcp.call`) answers from the person's own
   machine — a signed-in browser profile, private repositories — so it is not

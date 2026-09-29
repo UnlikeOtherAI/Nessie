@@ -32,7 +32,12 @@ const Mouth = ({ mouth }: { mouth: CustomerAvatarFace['mouth'] }) => {
  */
 export const CustomerIdentityTile = ({ name, seed, size = 30 }: {
   name: string
-  /** The customer's normalised address today; a contact id once contacts carry one. */
+  /**
+   * The contact's id wherever a contact exists — a list row, the Inbox, a
+   * suggestion, the review — so one person wears one face everywhere and
+   * keeps it through a merge into them. A stream no identity reached seeds
+   * with its address, and a CRM record no contact holds with its scoped key.
+   */
   seed: string
   size?: number
 }) => {

@@ -12,9 +12,17 @@ import type {
   SidebarMenuModel,
   SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
+import type { CommsContactCounts } from '@nessie/schemas'
 import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
-import { commsMenuExpanded, commsMenuSection, isCommsInboxRowActive } from '../comms-menu'
+import {
+  commsContactsPath,
+  commsMenuExpanded,
+  commsMenuSection,
+  isCommsContactsRowActive,
+  isCommsInboxRowActive,
+  type CommsContactsRow,
+} from '../comms-menu'
 
 const VIEWS = ['all', 'mine', 'unassigned'] as const
 const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
@@ -26,11 +34,27 @@ const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
 /** Inbox's row id, which is also the id its open/closed state is asked by. */
 export const INBOX_EXPANSION_ID = 'inbox'
 
+/** Contacts' row id, likewise. */
+export const CONTACTS_EXPANSION_ID = 'contacts'
+
 export type ClientsMenuAccount =Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
+
+/** One team's lifecycle stages, in its CRM's order, with the customers in each. */
+export type ClientsMenuLifecycle = {
+  stages: ReadonlyArray<{ count: number; key: string; label: string }>
+  teamId: string
+}
 
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
   accounts: readonly ClientsMenuAccount[]
+  /** Contacts and open merge suggestions the reader may see; absent until the read lands. */
+  contactCounts?: CommsContactCounts | undefined
+  /**
+   * The stages of the one team a stage count can be read for, or nothing: a
+   * count across two CRMs is not one number (contact-identities/surfaces.md §1).
+   */
+  lifecycle?: ClientsMenuLifecycle | null
   /** Open conversations per Inbox view; absent until the read lands. */
   counts: CommsConversationCounts | undefined
   pathname: string
@@ -55,7 +79,9 @@ export type ClientsMenuInput = {
  */
 export const buildClientsMenuModel = ({
   accounts,
+  contactCounts,
   counts,
+  lifecycle,
   pathname,
   search,
   single,
@@ -134,6 +160,36 @@ export const buildClientsMenuModel = ({
   ]
   const inboxRowCurrent = underInbox.some((item) => item.kind === 'row' && item.selection === 'current')
 
+  // Contacts' own lists: everyone, the merge suggestions, and one team's
+  // lifecycle stages (contact-identities/surfaces.md §1).
+  const contacts = (id: string, label: string, icon: IconName, target: CommsContactsRow,
+    count: { label: string; value: number }): SidebarMenuRow => ({
+    count: count.value > 0 ? { label: count.label, text: String(count.value) } : undefined,
+    id,
+    kind: 'row',
+    label,
+    leading: { icon },
+    selection: isCommsContactsRowActive(target, pathname, search) ? 'current' : undefined,
+    to: commsContactsPath(target),
+  })
+  const everyone = contactCounts?.all ?? 0
+  const suggested = contactCounts?.suggestions ?? 0
+  const underContacts: SidebarMenuItem[] = [
+    contacts('contacts:all', t.comms('navigation.contactsAll'), 'users', { view: 'all' },
+      { label: t.comms('menu.contactCount', { count: everyone }), value: everyone }),
+    contacts('contacts:suggestions', t.comms('navigation.mergeSuggestions'), 'merge', { view: 'suggestions' },
+      { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested }),
+    ...(lifecycle && lifecycle.stages.length > 0
+      ? [
+        { id: 'lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
+        ...lifecycle.stages.map((stage) => contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
+          { stage: stage.key, team: lifecycle.teamId, view: 'all' },
+          { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count })),
+      ]
+      : []),
+  ]
+  const contactsRowCurrent = underContacts.some((item) => item.kind === 'row' && item.selection === 'current')
+
   return {
     frame: 'aside',
     groups: [{
@@ -161,8 +217,22 @@ export const buildClientsMenuModel = ({
             // parent and `aria-current` stays with that row.
             selection: section === 'inbox' ? (inboxRowCurrent ? 'ancestor' : 'current') : undefined,
           },
-          page('contacts', t.comms('navigation.contacts'), 'contacts', '/comms/customers',
-            section === 'contacts'),
+          {
+            ...page(CONTACTS_EXPANSION_ID, t.comms('navigation.contacts'), 'contacts', '/comms/customers', false),
+            children: { items: underContacts, status: 'ready' },
+            // Open on its own routes, and always on a phone, until the reader
+            // presses the chevron, as Inbox is (useClientsMenuExpansion).
+            expansion: {
+              labels: {
+                collapse: t.comms('menu.collapse', { name: t.comms('navigation.contacts') }),
+                expand: t.comms('menu.expand', { name: t.comms('navigation.contacts') }),
+              },
+              mode: 'toggle',
+              startsExpanded: commsMenuExpanded('contacts', pathname, single),
+            },
+            // A contact's page is none of the lists: Contacts itself is current there.
+            selection: section === 'contacts' ? (contactsRowCurrent ? 'ancestor' : 'current') : undefined,
+          },
           {
             ...page('settings', t.comms('navigation.settings'), 'settings', '/comms/accounts',
               pathname.startsWith('/comms/accounts')),

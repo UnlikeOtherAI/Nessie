@@ -51,7 +51,6 @@ export const CommsCustomerAuthoritiesSchema = z.object({
    * per person: each reader's own UOA sign-in is carried to DeepCRM.
    */
   deepCrmAvailable: z.boolean().optional(),
-  canLink: z.boolean().optional(),
   teams: z.array(z.object({
     id: z.string().uuid(),
     name: z.string(),
@@ -72,18 +71,3 @@ export const CommsCustomerAuthoritiesSchema = z.object({
   })),
 })
 export type CommsCustomerAuthorities = z.infer<typeof CommsCustomerAuthoritiesSchema>
-
-// Retired with the per-conversation link (contact-identities/api.md §7): the
-// API no longer serves either shape. They stay only until the admin's last
-// reader moves to the contact record link in the contact-identities admin wave.
-export const CommsCustomerLinkSchema = z.discriminatedUnion('status', [
-  z.object({ id: z.string().uuid(), status: z.literal('restricted') }),
-  z.object({
-    id: z.string().uuid(),
-    status: z.literal('ready'),
-    customer: CommsCustomerSummarySchema,
-    verification: z.enum(['suggested', 'linked', 'verified']),
-  }),
-])
-export const CommsCustomerLinksSchema = z.object({ links: z.array(CommsCustomerLinkSchema) })
-export type CommsCustomerLinks = z.infer<typeof CommsCustomerLinksSchema>
