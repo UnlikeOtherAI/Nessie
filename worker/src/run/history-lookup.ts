@@ -10,7 +10,7 @@ import {
 } from '@nessie/runtime'
 
 import { runAgenticLoop } from './agentic-loop.js'
-import { buildContextPlan } from './context-window.js'
+import { buildContextPlan } from '@deep/agent'
 import { builtinCatalogOperations } from './tool-catalog-adapter.js'
 import type { DelegateExecuteContext, DelegateRunner } from './delegate.js'
 import { HISTORY_LOOKUP_BUDGET } from './run-budget.js'

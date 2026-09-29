@@ -582,6 +582,8 @@ const runJobUnderFence = async (
       inference,
       isHandoffTurn: handoffLocator !== null,
       initialMessages,
+      // By identity, so the catalogue block inserted above moves nothing.
+      cacheMarkers: setup.cacheMarkers,
       catalogGuides: catalogueBlock ? [catalogueBlock.guide] : [],
       catalogGuideSourceUserId: catalogueBlock?.sourceUserId ?? null,
       executorToolset: setup.executorToolset,

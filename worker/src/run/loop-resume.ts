@@ -9,7 +9,7 @@
 // See docs/standards/horizontal-scaling/overview.md invariant 4.
 
 import type { InvocationRecord, ProviderMessage, ProviderToolCall } from '@nessie/runtime'
-import type { CompactionGovernor } from './context-window.js'
+import type { CompactionGovernor } from '@deep/agent'
 import type { ExecuteToolFn, ExecutedToolResult, PrepareToolFn } from './tool-batch.js'
 import type { OutputFinalizationReason } from './output-finalization.js'
 import type { ToolImageRef } from './tool-images.js'

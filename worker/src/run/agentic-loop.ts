@@ -31,11 +31,8 @@ import {
   type BudgetExhaustionReason,
   type SpendTotals,
 } from './loop-budget.js'
-import {
-  buildContextPlan,
-  createCompactionGovernor,
-  MAX_COMPACTIONS_PER_RUN,
-} from './context-window.js'
+import { buildContextPlan, createCompactionGovernor } from '@deep/agent'
+import { clampTokenRatio, MAX_COMPACTIONS_PER_RUN } from './context-plan.js'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
 import { buildToolImagesMessage } from './tool-images.js'
 import { truncateToolResult } from './tool-util.js'
@@ -92,8 +89,21 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   circuitBreaker.restore(resume?.toolFailureCounts ?? {})
   let contextPlan = input.contextPlan
     ?? buildContextPlan({ model: null, toolSchemaTokens: initialToolSchemaTokens })
-  const compactionGovernor = createCompactionGovernor(contextPlan)
+  // The governor reads the trigger live: the plan is rebuilt whenever the tool
+  // set or the discovered window changes, and the boundary must move with it.
+  const compactionGovernor = createCompactionGovernor({ get triggerTokens() { return contextPlan.triggerTokens } })
   if (resume) restoreCompactionGovernor(compactionGovernor, resume)
+  // The window the model's connector discovered, once a call has reported it.
+  let discoveredWindowTokens: number | undefined
+  // `measured / estimated` from the last main call: the chars/4 estimate is
+  // scaled by what the provider counted, for this run's own calls. The
+  // conversation checkpoint will carry it across runs; here it starts at one.
+  let tokenRatio = 1
+  const transcriptEstimate = (): number => Math.round(estimateMessagesTokens(messages) * tokenRatio)
+  // The messages the layout marked as cache breakpoints, found by identity in
+  // the transcript as it is now; one the transcript no longer holds is not marked.
+  const cacheBreakpoints = (): number[] =>
+    (input.cacheMarkers ?? []).map((marker) => messages.indexOf(marker)).filter((index) => index >= 0)
 
   let iterations = resume?.iterations ?? 0
   const followUp = { attempts: resume?.followUpAttempts ?? 0 }
@@ -257,10 +267,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   ): Promise<void> => {
     // The plan's thresholds already exclude the tool schemas, so only the
     // transcript is measured against them.
-    const transcriptTokens = estimateMessagesTokens(messages)
-    if (!force && !compactionGovernor.shouldAttempt({
-      iteration, transcriptTokens, triggerTokens: contextPlan.triggerTokens,
-    })) return
+    const transcriptTokens = transcriptEstimate()
+    if (!force && !compactionGovernor.shouldAttempt({ iteration, transcriptTokens })) return
     if (force && compactionAttempts >= MAX_COMPACTIONS_PER_RUN) return
     compactionGovernor.recordAttempt(iteration)
     compactionAttempts += 1
@@ -327,7 +335,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     } else {
       const toolSnapshot = input.getToolSnapshot?.()
       const toolSchemaTokens = toolSnapshot?.schemaTokens ?? initialToolSchemaTokens
-      if (input.contextPlanForTools) contextPlan = input.contextPlanForTools(toolSchemaTokens)
+      if (input.contextPlanForTools) contextPlan = input.contextPlanForTools(toolSchemaTokens, discoveredWindowTokens)
       iterations += 1
       await callbacks.onIterationStart(iterations)
 
@@ -354,6 +362,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         maxOutputTokens: input.maxOutputTokens,
         maxRunTokens: budget.maxTokens,
         messages,
+        tokenRatio,
         toolSchemaTokens: activeToolSchemaTokens,
       })
       let currentAdmission = admission()
@@ -403,16 +412,21 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         ? { toolResults: pendingToolResults }
         : undefined
       pendingToolResults = null
+      const sentEstimate = transcriptEstimate() + activeToolSchemaTokens
       const result = await drainGate.expiry(callInferenceWithRetry(
         messages,
         (inferenceMessages) => input.runInference(
           inferenceMessages,
           captured,
           {
+            cacheBreakpoints: cacheBreakpoints(),
             ...(currentAdmission.requestedOutputTokens === undefined
               ? {}
               : { maxOutputTokens: currentAdmission.requestedOutputTokens }),
             ...(finalizationPending && outputFinalization.noTools ? { noTools: true } : {}),
+            onModelCapabilities: (capabilities) => {
+              if (capabilities.maxInputTokens) discoveredWindowTokens = capabilities.maxInputTokens
+            },
           },
           toolSnapshot,
         ),
@@ -420,6 +434,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         contextPlan.targetTokens,
       ))
       allInvocations.push(...result.invocations)
+      // Calibrate on what the provider counted for the bytes just sent:
+      // schemas, text and the admitted images alike.
+      const measured = result.invocations.at(-1)?.usage
+      if (measured && sentEstimate > 0) {
+        const counted = (measured.inputTokens ?? 0) + (measured.cacheReadTokens ?? 0) + (measured.cacheWriteTokens ?? 0)
+        if (counted > 0) tokenRatio = clampTokenRatio(counted / sentEstimate)
+      }
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
       if (safeOutputText) {
