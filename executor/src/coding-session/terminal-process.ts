@@ -22,6 +22,26 @@ export const terminalProcessArguments = (argv: readonly string[]): string[] => [
   'new-session', '-d', '-s', 'nessie', '-x', String(COLS), '-y', String(ROWS), '--', '/usr/bin/env', '--', ...argv,
 ]
 
+/** Only a tmux before 3.3, whose program a signal ended, leaves a dead pane silent for this long. */
+export const PANE_EXIT_STATUS_WAIT_MS = 5_000
+
+/**
+ * The exit code a dead pane ends the session with, or `undefined` while it
+ * lives or tmux does not yet know how its program ended. tmux marks a pane
+ * dead the moment its terminal closes and records the ending only once it has
+ * reaped the program, a moment later — on a loaded machine a read lands in
+ * between. A signal leaves no exit status, so it ends the session with 1, as
+ * a Windows terminal does; tmux before 3.3 cannot name the signal, so there a
+ * pane dead and silent for `PANE_EXIT_STATUS_WAIT_MS` counts as one.
+ */
+export const deadPaneExitCode = (
+  pane: { dead: string; status: string; signal: string }, deadForMs: number,
+): number | undefined => {
+  if (pane.dead !== '1') return undefined
+  if (/^\d+$/u.test(pane.status)) return Number(pane.status)
+  return pane.signal || deadForMs >= PANE_EXIT_STATUS_WAIT_MS ? 1 : undefined
+}
+
 /**
  * A dedicated foreground tmux server under the existing containment guard.
  * Its socket is owner-only and separate from the person's own tmux server.
@@ -83,9 +103,11 @@ export const runTerminalProcess = async (): Promise<void> => {
       inputEnded = true
     })().catch(() => { inputEnded = true })
     let previous = ''
+    let deadSince: number | undefined
     while (!inputEnded && !serverEnded) {
       const capture = await command('capture-pane', '-p', '-e', '-S', '-' + HISTORY, '-t', 'nessie:0.0', ';',
-        'display-message', '-p', '-t', 'nessie:0.0', 'NESSIE:#{cursor_x}:#{cursor_y}:#{pane_dead}:#{pane_dead_status}')
+        'display-message', '-p', '-t', 'nessie:0.0',
+        'NESSIE:#{cursor_x}:#{cursor_y}:#{pane_dead}:#{pane_dead_status}:#{pane_dead_signal}')
       const parts = capture.stdout.trimEnd().split('\n')
       const cursor = parts.pop()?.split(':')
       if (!cursor || cursor[0] !== 'NESSIE') throw new Error('terminal_capture_failed')
@@ -103,7 +125,11 @@ export const runTerminalProcess = async (): Promise<void> => {
         }
         process.stdout.write(JSON.stringify(screen) + '\n')
       }
-      if (cursor[3] === '1') { process.exitCode = Number(cursor[4]) || 0; break }
+      if (cursor[3] === '1') deadSince ??= Date.now()
+      const exitCode = deadPaneExitCode(
+        { dead: cursor[3] ?? '', status: cursor[4] ?? '', signal: cursor[5] ?? '' }, Date.now() - (deadSince ?? Date.now()),
+      )
+      if (exitCode !== undefined) { process.exitCode = exitCode; break }
       await delay(200)
     }
   } finally {
