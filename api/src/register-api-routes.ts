@@ -29,6 +29,7 @@ import { registerTaskFieldRoutes } from './routes/task-fields.js'
 import { registerTaskAttachmentRoutes } from './routes/task-attachments.js'
 import { registerTaskCommentRoutes } from './routes/task-comments.js'
 import { registerTaskLabelRoutes } from './routes/task-labels.js'
+import { registerTaskTypeRoutes } from './routes/task-types.js'
 import { registerBoardSourceConnectionRoutes } from './routes/board-sources/connections.js'
 import { registerBoardSourceRoutes } from './routes/board-sources/sources.js'
 import { registerBoardSourceWebhookRoutes } from './routes/board-sources/webhooks.js'
@@ -240,6 +241,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerBoardWatcherRoutes(app, deps)
   registerTaskFieldRoutes(app, deps)
   registerTaskLabelRoutes(app, deps)
+  registerTaskTypeRoutes(app, deps)
   registerTaskCommentRoutes(app, deps)
   registerTaskAttachmentRoutes(app, deps)
   registerBoardSourceConnectionRoutes(app, deps)
