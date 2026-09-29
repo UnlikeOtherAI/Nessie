@@ -27,7 +27,11 @@ claims, machine permissions and the explicit mailbox provenance discriminator.
   when the channel is **not public**, because viewer channel scopes come from
   `ChannelMember` rows alone and stamping a public channel withholds the reply
   from people entitled to read the source (host program output, whose source
-  is not the room's history, is the one exception — see "Detail"); and make
+  is not the room's history, is the one exception — see "Detail"); record
+  another public room, or a connector the whole organisation reaches, as
+  organisation-wide material, apart from the basis, rather than as nothing,
+  because an email recipient is outside the organisation and the external send
+  gates see only the sink (see "Organisation-wide reads"); and make
   search **fail closed**
   (exclude anything carrying a basis) rather than withhold, because a snippet
   list has nowhere to render a placeholder. On the read side every path asks the
@@ -56,7 +60,8 @@ Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Disclosure boundaries 
 Provenance, not redaction: every read that enters a run's context feeds the
 `ConsumedSourceSink` in the same change. The rule and its corollaries (empty
 basis fails open, shared `scopeForVisibility`, channel scopes only for
-non-public channels, search fails closed, every read path asks one predicate,
+non-public channels, organisation-wide reads recorded apart, search fails
+closed, every read path asks one predicate,
 live lanes cut by `runReplyIsRestricted`, containment = recall only, assembled
 context never restricts a reply): stated above.
 Facts not restated there:
@@ -139,8 +144,9 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory recall, every
-  knowledge-base read, the conversation searches, attachment reads, every
+- Sink writers today: the transcript window (transitive), memory and history
+  recall, every knowledge-base read, the conversation searches, attachment
+  reads, every connector's metadata and output, every
   executor `mcp.*` result, an admitted checkpoint — and a checkpoint on resume
   is a read path too — and every DeepWater read of a research this team opened
   (`research_scope_get`, `research_scope_reply`, `research_status`,
@@ -175,7 +181,7 @@ Facts not restated there:
   retain their separate private-conversation write gate. Output provenance and
   restrictions on publishing that output elsewhere remain in force.
   The channel is stamped **even when it is public**, the one exception to the
-  public-channel skip above: that room's history is the organisation's to
+  public-channel rule above: that room's history is the organisation's to
   read, but the program's output was consented to that room alone.
   - A reply into the same conversation is unaffected: the destination
     implies its own channel.
@@ -244,6 +250,55 @@ Facts not restated there:
   attachments' names and bodies, the conversation searches (whose channel
   matches also carry a thread title), and the decision policy and agent
   participants `channel_list` returns for one `channelId`.
+- **Organisation-wide reads are recorded apart, for the one audience outside
+  the organisation.** A public room is readable by everyone in the
+  organisation and a connector installed for it (`organization`, or the
+  org-bound `system` scope) reaches every run in it, so neither restricts
+  anything inside the organisation, and both used to record nothing. That left
+  the external send gates, which measure a run's sources against a recipient
+  outside Nessie (`sourcesBeyondOutsideRecipient`,
+  [agent-email.md](agent-email.md)), blind to them: an `auto_reply` mailbox
+  could mail another public room's history or an organisation connector's
+  answer out unasked. Each such read now goes through
+  `recordOrganizationWideRead` (`worker/src/run/execute/disclosure-basis.ts`)
+  into the sink's own lane, `organizationWideReads()`, as
+  `organization:{id}`: `recordMessageChannelRead` for every message tool,
+  attachment read and directory read that returns a public room; a
+  history-recall passage from another public room; and `recordMcpSourceScope`
+  for an organisation or system connector's guide page, loaded schema and
+  output, and for a connector installed on another public room. The external
+  send gates read the lane beside `list()`; nothing else reads it.
+  - **A lane, not `organization:{id}` in `list()`.** Every person and agent
+    viewer holds that scope and every in-organisation destination implies it,
+    so as a basis it restricts nobody entitled — but `list()` is persisted, and
+    some readers of a stored basis treat any row as a restriction or accept
+    any single matching row. Peer and subtask delegation write the raw list
+    into the child run's `RunBasisScope` and hidden trigger, after which
+    person-less ticket readers and ticket search refuse that run's tickets and
+    an approval-resume notice copied from it drops out of message search; and
+    a dashboard static source's embed check (`dashboard-embeds.ts`) accepts a
+    basis when any one row is the organisation, so `[organization,
+    channel:private]` passes as organisation-wide. An organisation knowledge
+    space or organisation-audience memory already puts `organization:{id}` in
+    `list()` with those effects; recording every public-room read the same way
+    would make them routine.
+  - **The room the run answers in is exempt.** Its transcript is every run's
+    own context, its replies imply it, and the external send gates imply it
+    too; a hosted mailbox answers in its own backing room, which is stored
+    public, so recording it would park every reply for approval. The
+    transcript (`conversationTurnLineage`) reads only that room and is
+    unchanged, as is author lineage, which a public room never carries.
+  - **The trade-off, accepted: it does not leave the run.** The lane is not
+    persisted, so a checkpoint continuation, a delegated or handed-off run, a
+    document version and a post in the run's own room carry no trace of it; a
+    later run that reads another public room or an organisation connector
+    records it afresh. A checkpoint and a post in the room drop team and
+    project material the same way, because both are stamped relative to the
+    room.
+  Pinned by `worker/src/run/pa-tools/message-search-basis.test.ts`,
+  `worker/src/run/mcp-disclosure.test.ts` and
+  `worker/src/run/execute/history-recall.test.ts`, and at the send gate by
+  `worker/test/email-send-gate.test.ts`.
 - **Recall under a project write is narrower than containment.** Containment
   admits the destination's team and channel audiences, which a reply may carry
   but the project write gate (`assertProjectWriteDestination`,

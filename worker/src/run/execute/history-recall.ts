@@ -23,7 +23,7 @@ import {
 import { estimateTokens } from '../context-management.js'
 import { buildChannelLink } from '../pa-tools/tool-output.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
-import { organizationWideReadScope } from './disclosure-basis.js'
+import { recordOrganizationWideRead } from './disclosure-basis.js'
 import {
   admitPrivateConversationLineage,
   originalHumanAuthorId,
@@ -350,9 +350,7 @@ export const retrieveRelevantHistory = async (
 
   // The lineage a message brings into the run, or null when the run may not
   // take it: a stale projection, a viewer who cannot read it, or — for a
-  // contained run — a lineage its gate refuses. A passage from another public
-  // room also brings its organisation, which only an external send gate sees;
-  // it is added after the read check, which it has no part in.
+  // contained run — a lineage its gate refuses.
   const admissibleLineage = async (
     message: HistoryMessage,
   ): Promise<NonNullable<ReturnType<typeof sourceLineage>> | null> => {
@@ -364,14 +362,8 @@ export const retrieveRelevantHistory = async (
       input.viewer,
     )
     if (!access.readable || !access.lineage) return null
-    const organizationWide = message.thread.channel.visibility === 'public'
-      ? organizationWideReadScope(context.channel, message.thread.channel.id)
-      : null
-    const lineage = organizationWide
-      ? { ...access.lineage, basisScopes: [...access.lineage.basisScopes, organizationWide] }
-      : access.lineage
-    if (lineageGate && !lineageGate(lineageScopes(lineage))) return null
-    return lineage
+    if (lineageGate && !lineageGate(lineageScopes(access.lineage))) return null
+    return access.lineage
   }
 
   for (const candidate of candidates) {
@@ -407,6 +399,12 @@ export const retrieveRelevantHistory = async (
 
     for (const lineage of lineages) {
       await admitPrivateConversationLineage(deps.prisma, context.consumedSources, lineage)
+    }
+    // A passage from another public room adds no channel scope — anyone in
+    // the organisation may read it — but it is organisation-wide material.
+    for (const message of allowed) {
+      if (message.thread.channel.visibility !== 'public') continue
+      recordOrganizationWideRead(context.consumedSources, context.channel, message.thread.channel.id)
     }
     blocks.push(block)
     messageIds.push(...allowed.map((message) => message.id))

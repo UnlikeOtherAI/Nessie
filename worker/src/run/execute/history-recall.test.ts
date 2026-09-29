@@ -370,7 +370,7 @@ test('a room still recalls another public room, and what the run already holds',
 // A public room is readable by everyone in the organisation, so its passage
 // restricts no room and no project write — but an email recipient is outside
 // the organisation, and the external send gates must see where it came from.
-test("another public room's passage records its organisation, which nothing inside it refuses", async () => {
+test("another public room's passage is organisation-wide material that nothing inside it refuses", async () => {
   const publicRoom = { ...message(), thread: { channel: { id: OTHER_CHANNEL_ID, visibility: 'public' } } }
   for (const holdsProjectWriteTools of [false, true]) {
     const sink = createConsumedSourceSink()
@@ -381,9 +381,18 @@ test("another public room's passage records its organisation, which nothing insi
       { holdsProjectWriteTools, prompt: 'kde je deploy?', tokenBudget: 1_000, viewer: agentViewer },
     )
     assert.deepEqual(result.messageIds, [MESSAGE_ID])
-    assert.deepEqual(sink.list(), [{ scopeId: ORGANIZATION_ID, scopeType: 'organization' }])
-    assert.deepEqual(sink.privateConversationSources(), [])
+    assert.deepEqual(sink.list(), [])
+    assert.deepEqual(sink.organizationWideReads(), [{ scopeId: ORGANIZATION_ID, scopeType: 'organization' }])
   }
+})
+
+test("the run's own public room is recalled without an organisation-wide record", async () => {
+  const sink = createConsumedSourceSink()
+  const ownRoom = { ...message(), thread: { channel: { id: CHANNEL_ID, visibility: 'public' } } }
+  const result = await retrieveRelevantHistory(historyDeps(ownRoom) as never, context(sink) as never, payload,
+    { prompt: 'kde je deploy?', tokenBudget: 1_000, viewer: agentViewer })
+  assert.deepEqual(result.messageIds, [MESSAGE_ID])
+  assert.deepEqual(sink.organizationWideReads(), [])
 })
 
 test('a deeper project-write search still admits no more passages than the normal depth', async () => {
