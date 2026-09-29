@@ -480,7 +480,31 @@
     "save": "Salva",
     "mode": "Modalità",
     "instructions": "Istruzioni (facoltative)",
-    "instructionsHelp": "Mostrate all'agente ogni volta che un cliente scrive."
+    "instructionsHelp": "Mostrate all'agente ogni volta che un cliente scrive.",
+    "comments": {
+      "title": "Commenti pubblici",
+      "intro": "Un agente risponde ai nuovi commenti pubblici sui post di questo canale. Chi può vedere un post ne vede anche le risposte.",
+      "loading": "Caricamento dell'agente dei commenti…",
+      "error": "Impossibile caricare l'agente dei commenti.",
+      "empty": "Nessun agente risponde ancora qui ai commenti pubblici.",
+      "modes": {
+        "suggest": "Propone risposte pubbliche da approvare",
+        "automatic": "Risponde pubblicamente da solo"
+      },
+      "modeHelp": {
+        "suggest": "Prepara una bozza di risposta per ogni nuovo commento. Una persona approva ogni risposta pubblica e ogni occultamento dalla sua scheda, nel thread del post.",
+        "automatic": "Risponde ai commenti e li nasconde da solo finché la persona che l'ha scelto gestisce questo canale."
+      },
+      "installerLost": "Risponde, ma la persona che l'ha scelto non gestisce più questo canale, quindi si fermerà al prossimo commento. Salvalo di nuovo per tenerlo attivo.",
+      "responderExists": "{{agent}} risponde già ai commenti di questo canale. Prima fermalo.",
+      "responderExistsUnnamed": "Un altro agente risponde già ai commenti di questo canale. Prima fermalo.",
+      "notEligible": "Questo agente non può rispondere ai commenti pubblici.",
+      "accessUnavailable": "Gli agenti non possono rispondere ai commenti di questo canale.",
+      "needsPermissions": "Per rispondere ai commenti servono autorizzazioni che non sono state concesse quando questo canale è stato collegato. Ricollegalo per consentirli.",
+      "reconnect": "Ricollega per consentire i commenti",
+      "agentFixed": "Per scegliere un altro agente, prima ferma {{agent}}.",
+      "instructionsHelp": "Mostrate all'agente ogni volta che qualcuno commenta."
+    }
   },
   "agentLine": {
     "on": "Risposte automatiche attive · {{agent}}",

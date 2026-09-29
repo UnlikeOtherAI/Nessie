@@ -487,7 +487,31 @@
     "save": "Uložit",
     "mode": "Režim",
     "instructions": "Pokyny (volitelné)",
-    "instructionsHelp": "Agent je uvidí pokaždé, když zákazník napíše."
+    "instructionsHelp": "Agent je uvidí pokaždé, když zákazník napíše.",
+    "comments": {
+      "title": "Veřejné komentáře",
+      "intro": "Na nové veřejné komentáře u příspěvků tohoto kanálu odpovídá jeden agent. Odpovědi vidí každý, kdo vidí příspěvek.",
+      "loading": "Načítání agenta pro komentáře…",
+      "error": "Agenta pro komentáře se nepodařilo načíst.",
+      "empty": "Na veřejné komentáře tu zatím neodpovídá žádný agent.",
+      "modes": {
+        "suggest": "Navrhuje veřejné odpovědi ke schválení",
+        "automatic": "Odpovídá veřejně sám"
+      },
+      "modeHelp": {
+        "suggest": "Na každý nový komentář připraví koncept odpovědi. Každou veřejnou odpověď i skrytí schvaluje člověk na kartě ve vlákně příspěvku.",
+        "automatic": "Odpovídá na komentáře a skrývá je sám, dokud osoba, která ho vybrala, tento kanál spravuje."
+      },
+      "installerLost": "Odpovídá, ale osoba, která ho vybrala, už tento kanál nespravuje, takže se u dalšího komentáře zastaví. Uložte ho znovu, aby zůstal zapnutý.",
+      "responderExists": "{{agent}} už na komentáře tohoto kanálu odpovídá. Nejdřív ho zastavte.",
+      "responderExistsUnnamed": "Na komentáře tohoto kanálu už odpovídá jiný agent. Nejdřív ho zastavte.",
+      "notEligible": "Tento agent nemůže odpovídat na veřejné komentáře.",
+      "accessUnavailable": "Na komentáře tohoto kanálu nemohou odpovídat agenti.",
+      "needsPermissions": "Odpovídání na komentáře vyžaduje oprávnění, bez kterých byl tento kanál připojen. Připojte ho znovu, abyste je povolili.",
+      "reconnect": "Znovu připojit a povolit komentáře",
+      "agentFixed": "Pokud chcete vybrat jiného agenta, nejdřív zastavte agenta {{agent}}.",
+      "instructionsHelp": "Agent je uvidí pokaždé, když někdo přidá komentář."
+    }
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",

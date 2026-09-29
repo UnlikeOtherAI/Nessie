@@ -480,7 +480,31 @@
     "save": "Enregistrer",
     "mode": "Mode",
     "instructions": "Consignes (facultatif)",
-    "instructionsHelp": "Montrées à l’agent chaque fois qu’un client écrit."
+    "instructionsHelp": "Montrées à l’agent chaque fois qu’un client écrit.",
+    "comments": {
+      "title": "Commentaires publics",
+      "intro": "Un agent répond aux nouveaux commentaires publics sur les publications de ce canal. Quiconque voit une publication voit ses réponses.",
+      "loading": "Chargement de l’agent des commentaires…",
+      "error": "Impossible de charger l’agent des commentaires.",
+      "empty": "Aucun agent ne répond encore ici aux commentaires publics.",
+      "modes": {
+        "suggest": "Propose des réponses publiques à valider",
+        "automatic": "Répond publiquement seul"
+      },
+      "modeHelp": {
+        "suggest": "Rédige une réponse à chaque nouveau commentaire. Une personne valide chaque réponse publique et chaque masquage sur sa carte, dans le fil de la publication.",
+        "automatic": "Répond aux commentaires et les masque seul tant que la personne qui l’a choisi gère ce canal."
+      },
+      "installerLost": "Il répond, mais la personne qui l’a choisi ne gère plus ce canal : il s’arrêtera au prochain commentaire. Enregistrez-le à nouveau pour le garder actif.",
+      "responderExists": "{{agent}} répond déjà aux commentaires de ce canal. Arrêtez-le d’abord.",
+      "responderExistsUnnamed": "Un autre agent répond déjà aux commentaires de ce canal. Arrêtez-le d’abord.",
+      "notEligible": "Cet agent ne peut pas répondre aux commentaires publics.",
+      "accessUnavailable": "Les agents ne peuvent pas répondre aux commentaires de ce canal.",
+      "needsPermissions": "Répondre aux commentaires demande des autorisations qui n’ont pas été accordées lors de la connexion de ce canal. Reconnectez-le pour les autoriser.",
+      "reconnect": "Reconnecter pour autoriser les commentaires",
+      "agentFixed": "Pour choisir un autre agent, arrêtez d’abord {{agent}}.",
+      "instructionsHelp": "Montrées à l’agent chaque fois que quelqu’un commente."
+    }
   },
   "agentLine": {
     "on": "Réponses automatiques activées · {{agent}}",

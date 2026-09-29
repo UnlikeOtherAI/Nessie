@@ -10,6 +10,7 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { ChannelActivationForm } from './ChannelActivationForm'
 import { ChannelAgentsSection } from './ChannelAgentsSection'
+import { ChannelCommentAgentSection } from './ChannelCommentAgentSection'
 import { ChannelDisconnectSection } from './ChannelDisconnectSection'
 import { ChannelIncomingSection } from './ChannelIncomingSection'
 import { ChannelPeopleSection } from './ChannelPeopleSection'
@@ -50,7 +51,8 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
 /**
  * A Facebook Page's or Instagram account's channel, in the order a person
  * needs it: what state it is in, whether messages arrive, whether Nessie
- * answers, who may, which agents may, and how to stop it.
+ * answers, who may, which agents answer its customers and its public
+ * comments, and how to stop it.
  */
 const MetaChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
@@ -102,6 +104,15 @@ const MetaChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       {live && endpoint.canManage ? <ChannelRepliesSection endpoint={endpoint} /> : null}
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} /> : null}
       {live && endpoint.canManageAgents ? <ChannelAgentsSection endpoint={endpoint} /> : null}
+      {live && endpoint.canManageAgents ? (
+        <ChannelCommentAgentSection
+          // The notice above offers reconnecting already when the whole channel needs it.
+          canReconnect={isAdmin && state !== 'needs_reconnecting'}
+          endpoint={endpoint}
+          onReconnect={() => void connect.begin()}
+          reconnecting={connect.busy}
+        />
+      ) : null}
       {live && endpoint.canDisconnect ? <ChannelDisconnectSection endpoint={endpoint} /> : null}
     </>
   )

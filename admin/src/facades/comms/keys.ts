@@ -9,6 +9,8 @@ export const customerCommsKeys = {
   grantCandidates: (id: string) => ['customer-comms', 'grant-candidates', id] as const,
   endpointAgents: (id: string) => ['customer-comms', 'endpoint-agents', id] as const,
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
+  endpointCommentAgent: (id: string) => ['customer-comms', 'endpoint-comment-agent', id] as const,
+  endpointCommentAgentCandidates: (id: string) => ['customer-comms', 'endpoint-comment-agent-candidates', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,
   countsRoot: ['customer-comms', 'counts'] as const,

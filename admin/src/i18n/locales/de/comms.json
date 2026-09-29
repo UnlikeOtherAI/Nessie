@@ -480,7 +480,31 @@
     "save": "Speichern",
     "mode": "Modus",
     "instructions": "Anweisungen (optional)",
-    "instructionsHelp": "Werden dem Agenten jedes Mal angezeigt, wenn ein Kunde schreibt."
+    "instructionsHelp": "Werden dem Agenten jedes Mal angezeigt, wenn ein Kunde schreibt.",
+    "comments": {
+      "title": "Öffentliche Kommentare",
+      "intro": "Ein Agent beantwortet neue öffentliche Kommentare zu den Beiträgen dieses Kanals. Wer einen Beitrag sehen kann, sieht auch die Antworten.",
+      "loading": "Kommentar-Agent wird geladen…",
+      "error": "Der Kommentar-Agent konnte nicht geladen werden.",
+      "empty": "Hier beantwortet noch kein Agent öffentliche Kommentare.",
+      "modes": {
+        "suggest": "Schlägt öffentliche Antworten zur Freigabe vor",
+        "automatic": "Antwortet selbstständig öffentlich"
+      },
+      "modeHelp": {
+        "suggest": "Entwirft eine Antwort auf jeden neuen Kommentar. Jede öffentliche Antwort und jedes Ausblenden gibt eine Person auf der Karte im Thread des Beitrags frei.",
+        "automatic": "Beantwortet Kommentare und blendet sie selbstständig aus, solange die Person, die ihn ausgewählt hat, diesen Kanal verwaltet."
+      },
+      "installerLost": "Antwortet, aber die Person, die ihn ausgewählt hat, verwaltet diesen Kanal nicht mehr, daher stoppt er beim nächsten Kommentar. Speichern Sie ihn erneut, damit er aktiv bleibt.",
+      "responderExists": "{{agent}} beantwortet bereits die Kommentare dieses Kanals. Stoppen Sie ihn zuerst.",
+      "responderExistsUnnamed": "Ein anderer Agent beantwortet bereits die Kommentare dieses Kanals. Stoppen Sie ihn zuerst.",
+      "notEligible": "Dieser Agent kann keine öffentlichen Kommentare beantworten.",
+      "accessUnavailable": "Agenten können die Kommentare dieses Kanals nicht beantworten.",
+      "needsPermissions": "Zum Beantworten von Kommentaren braucht es Berechtigungen, die beim Verbinden dieses Kanals nicht erteilt wurden. Verbinden Sie ihn neu, um sie zu erlauben.",
+      "reconnect": "Neu verbinden, um Kommentare zu erlauben",
+      "agentFixed": "Um einen anderen Agenten auszuwählen, stoppen Sie zuerst {{agent}}.",
+      "instructionsHelp": "Werden dem Agenten jedes Mal angezeigt, wenn jemand kommentiert."
+    }
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",

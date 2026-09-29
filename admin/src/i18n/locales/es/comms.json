@@ -480,7 +480,31 @@
     "save": "Guardar",
     "mode": "Modo",
     "instructions": "Instrucciones (opcional)",
-    "instructionsHelp": "Se muestran al agente cada vez que un cliente escribe."
+    "instructionsHelp": "Se muestran al agente cada vez que un cliente escribe.",
+    "comments": {
+      "title": "Comentarios públicos",
+      "intro": "Un agente responde a los nuevos comentarios públicos en las publicaciones de este canal. Quien puede ver una publicación ve sus respuestas.",
+      "loading": "Cargando el agente de comentarios…",
+      "error": "No se pudo cargar el agente de comentarios.",
+      "empty": "Todavía ningún agente responde aquí a los comentarios públicos.",
+      "modes": {
+        "suggest": "Propone respuestas públicas para aprobar",
+        "automatic": "Responde en público por su cuenta"
+      },
+      "modeHelp": {
+        "suggest": "Redacta una respuesta a cada comentario nuevo. Una persona aprueba cada respuesta pública y cada ocultación en su tarjeta, en el hilo de la publicación.",
+        "automatic": "Responde y oculta comentarios por su cuenta mientras la persona que lo eligió siga gestionando este canal."
+      },
+      "installerLost": "Responde, pero la persona que lo eligió ya no gestiona este canal, así que se detendrá con el próximo comentario. Guárdalo de nuevo para que siga activo.",
+      "responderExists": "{{agent}} ya responde a los comentarios de este canal. Detenlo primero.",
+      "responderExistsUnnamed": "Otro agente ya responde a los comentarios de este canal. Detenlo primero.",
+      "notEligible": "Este agente no puede responder a comentarios públicos.",
+      "accessUnavailable": "Los agentes no pueden responder a los comentarios de este canal.",
+      "needsPermissions": "Responder a comentarios requiere permisos que no se concedieron al conectar este canal. Vuelve a conectarlo para permitirlos.",
+      "reconnect": "Volver a conectar para permitir comentarios",
+      "agentFixed": "Para elegir otro agente, detén primero a {{agent}}.",
+      "instructionsHelp": "Se muestran al agente cada vez que alguien comenta."
+    }
   },
   "agentLine": {
     "on": "Respuestas automáticas activadas · {{agent}}",

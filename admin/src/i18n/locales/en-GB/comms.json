@@ -480,7 +480,31 @@
     "save": "Save",
     "mode": "Mode",
     "instructions": "Instructions (optional)",
-    "instructionsHelp": "Shown to the agent every time a customer writes."
+    "instructionsHelp": "Shown to the agent every time a customer writes.",
+    "comments": {
+      "title": "Public comments",
+      "intro": "One agent answers new public comments on this channel's posts. Everyone who can see a post sees its replies.",
+      "loading": "Loading the comment agent…",
+      "error": "The comment agent couldn't be loaded.",
+      "empty": "No agent answers public comments here yet.",
+      "modes": {
+        "suggest": "Suggests public replies for approval",
+        "automatic": "Replies publicly on its own"
+      },
+      "modeHelp": {
+        "suggest": "Drafts a reply to every new comment. A person approves every public reply and hide on its card in the post's thread.",
+        "automatic": "Replies to and hides comments on its own while the person who chose it still manages this channel."
+      },
+      "installerLost": "Answering, but the person who chose it no longer manages this channel, so it stops at the next comment. Save it again to keep it on.",
+      "responderExists": "{{agent}} already answers this channel's comments. Stop it first.",
+      "responderExistsUnnamed": "Another agent already answers this channel's comments. Stop it first.",
+      "notEligible": "This agent can't answer public comments.",
+      "accessUnavailable": "Agents can't answer this channel's comments.",
+      "needsPermissions": "Answering comments needs permissions this channel was connected without. Reconnect it to allow them.",
+      "reconnect": "Reconnect to allow comments",
+      "agentFixed": "To choose another agent, stop {{agent}} first.",
+      "instructionsHelp": "Shown to the agent every time someone comments."
+    }
   },
   "agentLine": {
     "on": "Auto replies on · {{agent}}",
