@@ -147,7 +147,7 @@ loading and not-found branches — so a phone standing on one had no Back.
   settle focuses it and the live region announces it (§12), so a screen with
   no `h1` — or with two, as the Agents root had on a phone — silently loses
   both. `title` is required for that reason. Hero content (an avatar, a status
-  line, a description) is the `leading` and `subtitle` slots, and a Tab host's
+  line, a description) is the `leading` and `subtitleContent` slots, and a Tab host's
   strip is the `tabs` slot, which takes the existing `TabBar` element
   unchanged.
 - **The header is always rendered.** Loading, empty, not-found and refused
@@ -182,27 +182,28 @@ loading and not-found branches — so a phone standing on one had no Back.
   imports or renders them, and no file under `admin/src/pages/**` paints a
   `<header>` of its own.
 
-### On the iOS phone shell the header is native — **built**
+### One descriptor on web and native phones — **built**
 
-`ScreenHeader` still classifies, still publishes its title, and still renders
-its `h1` — but it paints no bar there, because the shell draws one natively
-above the WebView. The screen's title, its Back and its actions travel over
-`nessie:screen-bar`, keyed per stack layer; the `h1` stays as `sr-only` so §12's
-settle focus and announcement are unchanged; and the subtitle/tabs row stays
-with the page, directly under the bar.
+`ScreenHeader` declares the bar through `useScreenBar`. Its default screen role
+owns one `h1`, screen-title publication and document naming. `role="panel"`
+uses `h2`, publishes over its layer and leaves the document title to the screen.
+The six former direct native-header publishers use that same component.
+Stage-only panels publish in their stage; an owning column may declare
+`ownsScreen` for a route whose only header lives in that column.
 
-Everything else keeps today's header exactly: mobile Safari at any width, the
-Android app, iPad, the large-phone landscape lane and desktop. The switch is
-`useNativeIOSPhoneApp() && layout === 'single'` and nothing else reads it.
+On native iPhone and Android `single` layouts, `useNativeScreenBar()` hides the
+web bar. The heading stays `sr-only` for settle focus and announcement. A plain
+subtitle travels in the descriptor; rich `subtitleContent`, tabs, title inputs
+and custom React controls stay in the page. On `split` the column headers
+remain web controls; the native top row renders the reserved shell descriptor.
+Phone browsers and desktop use the web renderer over that same data.
 
-A screen that draws its own header rather than `ScreenHeader` — a reply
-thread, the two full-screen panels, a Knowledge pane, the workflow designer, a column-browser column — goes through
-`useNativeBarHeader`, which publishes the bar and says whether to draw the web
-header. Two of those render in a route layer *and* in a stage, so they publish
-only from the stage: publishing from the route layer would win by mount order
-over that page's own `ScreenHeader` and put the wrong title in the bar. A page
-whose column 0 *is* its only header says `ownsScreen` instead, or nothing would
-publish for that route and the bar would come up blank.
+A root's team leading replaces the visible title lane. Its descriptor declares
+Recents, Alerts and account; Focus appears only on the Channels menu. The web
+renderer draws named icons from the registry, and the native renderer uses the
+package's Material mapping. `ScreenHeader` separates callbacks from the wire
+once, and both renderers dispatch through the resulting handler map.
 
-The contract, the constant-height invariant behind it, and what the native side
-does with all of this: [the native shell contract](native-shell.md) §10.
+The contract and constant-height invariant are in
+[the native shell contract](native-shell.md) §10. The standalone contract is
+[`packages/screen-bar/schema/screen-bar.json`](../../packages/screen-bar/schema/screen-bar.json).
