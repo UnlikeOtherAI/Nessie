@@ -221,6 +221,14 @@ export const touchesTaskHierarchy = (patch: HierarchyPatch): boolean =>
   patch.typeId !== undefined || patch.parentTaskId !== undefined
 
 /**
+ * Whether the caller may read a ticket a write names as its epic — the same
+ * gate its door reads tickets through. An epic the caller cannot read is no
+ * epic at all to them (`PARENT_NOT_FOUND`), so an id never confirms a ticket
+ * exists. Absent: the door already gates by project, and nothing narrower.
+ */
+export type ParentReadable = (parentTaskId: string) => Promise<boolean>
+
+/**
  * The unlocked pre-check: H2–H8 against the state after `patch`. It runs
  * before any provider write-back, so a refusal never follows a write that
  * already reached Jira.
@@ -230,7 +238,12 @@ export const planTaskHierarchy = async (
   ticket: HierarchyTicket,
   patch: HierarchyPatch,
   iterationOnEpic: IterationOnEpic,
+  options: { parentReadable?: ParentReadable | undefined } = {},
 ): Promise<TaskHierarchyPlan | TaskHierarchyError> => {
+  const named = patch.parentTaskId
+  if (named && named !== ticket.parentTaskId && options.parentReadable && !(await options.parentReadable(named))) {
+    return refuse('PARENT_NOT_FOUND', 'parentTaskId')
+  }
   const verdict = judgeTaskHierarchy(await loadHierarchyFacts(db, ticket, patch), iterationOnEpic)
   if ('error' in verdict) return verdict
   return planFrom(ticket, patch, iterationOnEpic, verdict)

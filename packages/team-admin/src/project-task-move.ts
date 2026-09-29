@@ -9,11 +9,12 @@ import {
 
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 
-import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement } from './board-placement.js'
+import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard } from './board-placement.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'
+import { catchTaskHierarchyRefusal, detachForBoardMove, type TaskHierarchyError } from './task-hierarchy.js'
 import { taskEventAuthorship } from './task-access.js'
 import { recordColumnEntered, resolveHomeColumnId } from './task-column-events.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
@@ -21,7 +22,14 @@ import { recordPickupAssignment, resolvePickupAssignment } from './ticket-work-p
 
 export type ProjectTaskMoveError =
   | { error: 'NOT_FOUND' | 'COLUMN_NOT_FOUND' | 'INVALID_TRANSITION'; from?: TaskStatus }
+  | TaskHierarchyError
   | BoardSourceWriteBackError
+
+/**
+ * The moved ticket, and the epic it left when the move took it to another
+ * board — an epic and its tickets share one — so a tool can say so.
+ */
+export type ProjectTaskMoveResult = ProjectTaskRecord & { leftEpicId: string | null }
 
 /**
  * Give every task currently rendered in this column on this board an explicit
@@ -121,7 +129,7 @@ export const moveProjectTaskToColumn = async (
    * locally only, which is the behaviour before sources existed.
    */
   writeBack?: BoardSourceWriteBack,
-): Promise<ProjectTaskRecord | ProjectTaskMoveError> => {
+): Promise<ProjectTaskMoveResult | ProjectTaskMoveError> => {
   const existing = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
@@ -162,6 +170,13 @@ export const moveProjectTaskToColumn = async (
   const needsTransition = existing.status !== target
   if (needsTransition && !isProjectTaskTransitionValid(existing.status, target)) {
     return { error: 'INVALID_TRANSITION', from: existing.status }
+  }
+  // An epic and its tickets share a board (H4): one still holding tickets
+  // stays on its board. Refused before any provider write; the move asks
+  // again under its locks, where a child is also taken out of its epic.
+  if ((await resolveTaskHomeBoard(prisma, existing))?.id !== column.board.id) {
+    const held = await prisma.task.count({ where: { parentTaskId: existing.id } })
+    if (held > 0) return { error: 'EPIC_HAS_CHILDREN', field: 'columnId', count: held }
   }
   // The vendor is asked first, and only a success reaches the database — so a
   // refused Jira transition snaps the drag back with a reason rather than
@@ -205,7 +220,7 @@ export const moveProjectTaskToColumn = async (
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
-  const task = await prisma.$transaction(async (tx) => {
+  const moved = await catchTaskHierarchyRefusal(() => prisma.$transaction(async (tx) => {
     // A column names its board, and a board owns its tasks — so dropping a
     // card on another board's column *is* how work changes boards. The board
     // tab only ever offers its own columns, but the personal assistant's
@@ -219,6 +234,13 @@ export const moveProjectTaskToColumn = async (
     const leaving = await lockTaskHomeBoard(tx, existing.id)
     const changesBoard = leaving.home?.id !== column.board.id
     const materializesBoard = leaving.boardId !== column.board.id
+    // Nothing of the tree leaves with it: an epic holding tickets is refused,
+    // a child leaves its epic (`parent_changed`, `moved_board`).
+    const detached = changesBoard
+      ? await detachForBoardMove(tx, {
+          taskId: existing.id, projectId: existing.projectId as string, scope, authorship,
+        })
+      : { leftEpicId: null }
     const taskData = { ...assignmentData, ...(materializesBoard ? { boardId: column.board.id } : {}) }
     // Where the ticket rendered before the move — on its home board, which is
     // the board it leaves when the drop is onto another board's column.
@@ -304,10 +326,12 @@ export const moveProjectTaskToColumn = async (
       toColumnId: column.id,
       authorship,
     })
-    return tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
-  })
-  if (!task) return { error: 'INVALID_TRANSITION', from: existing.status }
-  return mapProjectTask(task)
+    const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
+    return row ? { row, leftEpicId: detached.leftEpicId } : null
+  }))
+  if (moved && 'error' in moved) return moved
+  if (!moved) return { error: 'INVALID_TRANSITION', from: existing.status }
+  return { ...mapProjectTask(moved.row), leftEpicId: moved.leftEpicId }
 }
 
 /**

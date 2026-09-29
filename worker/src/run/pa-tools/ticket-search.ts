@@ -71,6 +71,11 @@ const SearchInput = z.object({
   assigneeUserId: IdSchema.optional(),
   unmappedAssignee: z.string().min(1).optional(),
   unassigned: z.boolean().optional(),
+  /** What the tickets are: a board's typeId, or `none` for untyped. */
+  typeId: z.union([IdSchema, z.literal('none')]).optional(),
+  isEpic: z.boolean().optional(),
+  /** An epic's own tickets, or `none` for tickets in no epic. */
+  parentTicketId: z.union([IdSchema, z.literal('none')]).optional(),
   includeArchived: z.boolean().optional(),
   limit: z.number().int().positive().optional(),
   present: z.boolean().optional(),
@@ -82,11 +87,12 @@ export const runTicketSearchTool = async (
 ): Promise<ToolExecutionResult> => {
   const { present, ...args } = SearchInput.parse(input)
   const member = await resolveActingMember(context)
+  const { parentTicketId, ...filters } = args
 
   const page = await searchProjectTasks(
     context.prisma,
     member.organizationId,
-    args,
+    { ...filters, ...(parentTicketId ? { parentTaskId: parentTicketId } : {}) },
     {
       projectIds: await searchableProjectIds(context, member, args.projectId),
       isReadable: async (task) => (

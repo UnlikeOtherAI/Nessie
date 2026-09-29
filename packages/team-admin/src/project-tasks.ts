@@ -30,6 +30,13 @@ import {
   refuseTaskTypeOffBoard,
   type TaskTypeSetError,
 } from './task-types.js'
+import {
+  catchTaskHierarchyRefusal,
+  lockAndCheckTaskHierarchy,
+  planTaskHierarchy,
+  type ParentReadable,
+  type TaskHierarchyError,
+} from './task-hierarchy.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { dropStalePlacements } from './project-task-move.js'
 import {
@@ -160,6 +167,10 @@ export type CreateProjectTaskInput = {
   labelIds?: readonly string[]
   /** A type of the board the ticket lands on; absent is "No type". */
   typeId?: string
+  /** An open epic of the board the ticket lands on; absent is "in no epic". */
+  parentTaskId?: string
+  /** The door's own read gate, asked of the epic named: one the caller cannot read is not found. */
+  parentReadable?: ParentReadable
   /** The creator's own unlinked uploads (description images) to link to it. */
   attachmentIds?: readonly string[]
   /** Semantic projection claimed while the originating session still exists. */
@@ -173,7 +184,7 @@ export type CreateProjectTaskInput = {
 
 export type ProjectTaskCreateError = {
   error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND'
-} | TaskLabelSetError | TaskTypeSetError
+} | TaskLabelSetError | TaskTypeSetError | TaskHierarchyError
 
 export const createProjectTask = async (
   prisma: PrismaClient,
@@ -225,13 +236,26 @@ export const createProjectTask = async (
   const typeRefusal = await refuseTaskTypeOffBoard(
     prisma, { projectId: input.projectId ?? null, boardId: input.boardId ?? null }, input.typeId)
   if (typeRefusal) return typeRefusal
+  // Its epic, and an epic type's sprint (H2–H8; an epic is created into no
+  // sprint): checked here, and again under the project lock below.
+  const hierarchyPatch = {
+    typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null, iterationId: input.iterationId ?? null,
+  }
+  const hierarchy = input.typeId || input.parentTaskId
+    ? await planTaskHierarchy(prisma, {
+        id: null, organizationId: input.organizationId,
+        projectId: input.projectId ?? null, boardId: input.boardId ?? null,
+        typeId: null, parentTaskId: null, iterationId: null,
+      }, hierarchyPatch, 'refuse', { parentReadable: input.parentReadable })
+    : null
+  if (hierarchy && 'error' in hierarchy) return hierarchy
   const unassigned = !input.assigneeUserId && !input.assigneeAgentId
   // A person creating an unassigned ticket straight into a start-work column
   // starts work there, and hands the ticket to its agent (`assignOnPickup`).
   const pickup = unassigned && input.projectId
     ? await resolvePickupAssignmentForStatus(prisma, {
         organizationId: input.organizationId,
-        task: { id: null, projectId: input.projectId, boardId: input.boardId ?? null, status: 'inbox' },
+        task: { id: null, projectId: input.projectId, boardId: input.boardId ?? null, status: 'inbox', typeId: input.typeId ?? null },
         fromColumnId: async () => null,
         actorId: input.createdByUserId,
         ...(input.origin ? { origin: input.origin } : {}),
@@ -239,11 +263,14 @@ export const createProjectTask = async (
     : null
   const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
-  const task = await catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
+  const task = await catchTaskHierarchyRefusal(() =>
+    catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
+    // The project row before the insert, and the epic judged again under it.
+    if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
     const created = await tx.task.create({
       data: {
         organizationId: input.organizationId, projectId: input.projectId ?? null,
-        boardId: input.boardId ?? null, typeId: input.typeId ?? null,
+        boardId: input.boardId ?? null, typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null,
         iterationId: input.iterationId ?? null, storyPoints: input.storyPoints ?? null,
         priority: input.priority ?? 'medium', dueDate: input.dueDate ?? null,
         createdByUserId: input.createdByUserId, title: input.title,
@@ -268,6 +295,7 @@ export const createProjectTask = async (
         boardId: placement?.boardId ?? null,
         columnId: placement?.columnId ?? null,
         typeId: input.typeId ?? null,
+        parentTaskId: input.parentTaskId ?? null,
       },
       scope: { organizationId: input.organizationId, projectId: input.projectId ?? null },
     })
@@ -307,7 +335,7 @@ export const createProjectTask = async (
       })
     }
     return result
-  }))
+  })))
   if ('error' in task) return task
   return mapProjectTaskWithCount(prisma, task)
 }
@@ -480,33 +508,6 @@ export const transitionProjectTask = async (
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'INVALID_TRANSITION', from: existing.status }
-}
-
-export const setProjectTaskIteration = async (
-  prisma: PrismaClient,
-  input: { taskId: string; organizationId: string; iterationId: string | null },
-): Promise<ProjectTaskRecord | { error: 'NOT_FOUND' | 'ITERATION_NOT_FOUND' }> => {
-  const existing = await prisma.task.findFirst({
-    where: { id: input.taskId, organizationId: input.organizationId },
-    select: { id: true, projectId: true },
-  })
-  if (!existing) return { error: 'NOT_FOUND' }
-  if (input.iterationId) {
-    const iteration = await prisma.iteration.findFirst({
-      where: {
-        id: input.iterationId,
-        organizationId: input.organizationId,
-        projectId: existing.projectId ?? undefined,
-      },
-      select: { id: true },
-    })
-    if (!existing.projectId || !iteration) return { error: 'ITERATION_NOT_FOUND' }
-  }
-  return mapProjectTaskWithCount(prisma, await prisma.task.update({
-    where: { id: existing.id },
-    data: { iterationId: input.iterationId },
-    include: projectTaskInclude,
-  }))
 }
 
 /**

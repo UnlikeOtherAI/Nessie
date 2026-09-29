@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { publishTaskUpdated, TicketSearchCursorError } from '@nessie/team-admin'
+import { publishTaskUpdated, TicketSearchCursorError, type ProjectTaskRecord } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
@@ -30,8 +30,10 @@ import {
   listAssignableUsers,
   listTasks,
   moveTaskToColumn,
+  projectTaskForViewer,
   setTaskIteration,
   searchTasksForUser,
+  taskViewerOf,
   transitionTask,
   updateTask,
 } from '../services/tasks.js'
@@ -134,6 +136,17 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return accessible === 'all' || accessible.includes(projectId)
   }
 
+  /** Whether the caller may read this ticket — also asked of an epic a write names. */
+  const canReadTask = (actorContext: AuthorizedActionContext) => async (taskId: string): Promise<boolean> =>
+    Boolean(await getTask(
+      prisma,
+      taskId,
+      actorContext.tenant.organizationId,
+      await taskVisibilityFor(actorContext),
+      actorContext.actor.actorId,
+      actorContext.actionContext.uoaIdentity,
+    ))
+
   /**
    * Gate for every task mutation. Reads were gated but the mutation handlers
    * passed org scope only, so a non-member could both tamper with another
@@ -144,20 +157,14 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     taskId: string,
     reply: FastifyReply,
   ): Promise<boolean> => {
-    const task = await getTask(
-      prisma,
-      taskId,
-      actorContext.tenant.organizationId,
-      await taskVisibilityFor(actorContext),
-      actorContext.actor.actorId,
-      actorContext.actionContext.uoaIdentity,
-    )
-    if (!task) {
-      sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
-      return false
-    }
-    return true
+    if (await canReadTask(actorContext)(taskId)) return true
+    sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
+    return false
   }
+
+  // Every ticket a route answers with names its epic only when the caller may read it.
+  const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
+    projectTaskForViewer(prisma, task, taskViewerOf(actorContext))
 
   app.get('/api/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -308,6 +315,8 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       ownerUserId: body.ownerUserId,
       labelIds: body.labelIds,
       typeId: body.typeId,
+      parentTaskId: body.parentTaskId,
+      parentReadable: canReadTask(actorContext),
       attachmentIds: body.attachmentIds,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
@@ -332,7 +341,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(result)))
+    return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result))))
   })
 
   app.get('/api/tasks/:taskId', async (request, reply) => {
@@ -387,7 +396,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
 
     await announce(actorContext, result)
-    return createApiResponse(TaskRecordSchema.parse(result))
+    return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
   app.post('/api/tasks/:taskId/move', async (request, reply) => {
@@ -411,6 +420,8 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
+      // An epic that holds tickets stays on its board (EPIC_HAS_CHILDREN).
+      if (sendTaskActivityError(reply, result)) return reply
       if (result.error === 'NOT_FOUND') {
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
         return reply
@@ -432,7 +443,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
 
     await announce(actorContext, result)
-    return createApiResponse(TaskRecordSchema.parse(result))
+    return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
   app.post('/api/tasks/:taskId/iteration', async (request, reply) => {
@@ -451,6 +462,8 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       iterationId: body.iterationId,
     })
     if ('error' in result) {
+      // An epic stays out of sprints (EPIC_NOT_IN_ITERATION).
+      if (sendTaskActivityError(reply, result)) return reply
       if (result.error === 'NOT_FOUND') {
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
         return reply
@@ -458,7 +471,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       sendApiError(reply, 404, result.error, 'Iteration not found in this task\'s project')
       return reply
     }
-    return createApiResponse(TaskRecordSchema.parse(result))
+    return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
   app.patch('/api/tasks/:taskId', async (request, reply) => {
@@ -481,6 +494,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       ...(body.fieldValues !== undefined ? { fieldValues: body.fieldValues } : {}),
       ...(body.labelIds !== undefined ? { labelIds: body.labelIds } : {}),
       ...(body.typeId !== undefined ? { typeId: body.typeId } : {}),
+      ...(body.parentTaskId !== undefined ? { parentTaskId: body.parentTaskId } : {}),
       ...(body.attachmentIds !== undefined ? { attachmentIds: body.attachmentIds } : {}),
     }
     if (Object.keys(fields).length === 0) {
@@ -495,6 +509,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       actorId: actorContext.actor.actorId,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
+      parentReadable: canReadTask(actorContext),
     }, deps.encryptionKeyRing)
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
@@ -513,7 +528,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     await announce(actorContext, result)
-    return createApiResponse(TaskRecordSchema.parse(result))
+    return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
   app.post('/api/tasks/:taskId/transition', async (request, reply) => {
@@ -548,6 +563,6 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    return createApiResponse(TaskRecordSchema.parse(result))
+    return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 }

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
   assignProjectTask,
@@ -40,6 +40,13 @@ export type TaskUpdateFields = ProjectTaskUpdateFields
 
 type TaskViewer = { organizationId: string; userId: string; uoaIdentity: UoaSessionIdentity | undefined }
 
+/** The person a request reads tickets as. */
+export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer => ({
+  organizationId: actorContext.tenant.organizationId,
+  userId: actorContext.actor.actorId,
+  uoaIdentity: actorContext.actionContext.uoaIdentity,
+})
+
 /**
  * The viewer rule every task read applies, as the callback the hierarchy
  * reads ask of each epic and each ticket counted in one — so an epic's
@@ -58,7 +65,8 @@ export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
   prisma: PrismaClient,
   task: T,
   viewer: TaskViewer,
-): Promise<T> => (await projectReadableParents(prisma, [task], { isReadable: taskReadableBy(prisma, viewer) }))[0] ?? task
+): Promise<T> =>
+  (await projectReadableParents(prisma, [task], { isReadable: taskReadableBy(prisma, viewer) }))[0] ?? task
 
 export const taskVisibilityWhere = projectTaskVisibilityWhere
 export const listTasks = async (
@@ -137,8 +145,9 @@ export const getTaskDetail = async (
   const boardPlacement = await resolveProjectTaskDetailPlacement(prisma, task)
   const board = boardPlacement ? await loadEpicBoard(prisma, boardPlacement.boardId) : null
   const isEpic = task.type?.role === 'epic'
+  const epicIds = [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])]
   const epics = board
-    ? await listEpicSummaries(prisma, board, [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])], {
+    ? await listEpicSummaries(prisma, board, epicIds, {
         isReadable: taskReadableBy(prisma, { organizationId, uoaIdentity, userId }),
       })
     : []

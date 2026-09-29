@@ -12,6 +12,15 @@ import {
   refuseTaskTypeOffBoard,
   type TaskTypeSetError,
 } from './task-types.js'
+import {
+  catchTaskHierarchyRefusal,
+  lockAndCheckTaskHierarchy,
+  planTaskHierarchy,
+  type ParentReadable,
+  recordParentChanged,
+  touchesTaskHierarchy,
+  type TaskHierarchyError,
+} from './task-hierarchy.js'
 import { SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
 import { recordTaskEvent, taskDetailSha256 } from './task-event-dispatch.js'
 import {
@@ -42,6 +51,11 @@ export type ProjectTaskUpdateFields = {
    * on a mirrored ticket too: it never goes upstream, and sync never writes it.
    */
   typeId?: string | null
+  /**
+   * An epic of the ticket's home board, or `null` to take it out of its epic.
+   * Nessie's own on a mirrored ticket too, like its type.
+   */
+  parentTaskId?: string | null
   /** The actor's own unlinked uploads (description images) to link to the ticket. */
   attachmentIds?: readonly string[]
 }
@@ -65,6 +79,8 @@ export const updateProjectTask = async (
     unattended?: boolean
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
+    /** The door's own read gate, asked of a newly named epic: one the caller cannot read is not found. */
+    parentReadable?: ParentReadable
   },
   writeBack?: BoardSourceWriteBack,
 ): Promise<
@@ -73,6 +89,7 @@ export const updateProjectTask = async (
   | TaskFieldError
   | TaskLabelSetError
   | TaskTypeSetError
+  | TaskHierarchyError
   | BoardSourceWriteBackError
 > => {
   const existing = await prisma.task.findFirst({
@@ -82,6 +99,9 @@ export const updateProjectTask = async (
       organizationId: true,
       projectId: true,
       boardId: true,
+      typeId: true,
+      parentTaskId: true,
+      iterationId: true,
       detail: true,
       priority: true,
       externalLink: { select: { sourceId: true } },
@@ -105,6 +125,16 @@ export const updateProjectTask = async (
   // write that already reached Jira. Checked again under the row lock below.
   const typeRefusal = await refuseTaskTypeOffBoard(prisma, existing, input.fields.typeId)
   if (typeRefusal) return typeRefusal
+  // The epic and what a type change does to it (H2–H8), planned before any
+  // provider write too, and decided again under the row and project locks.
+  const hierarchyPatch = {
+    ...(input.fields.typeId !== undefined ? { typeId: input.fields.typeId } : {}),
+    ...(input.fields.parentTaskId !== undefined ? { parentTaskId: input.fields.parentTaskId } : {}),
+  }
+  const hierarchy = touchesTaskHierarchy(hierarchyPatch)
+    ? await planTaskHierarchy(prisma, existing, hierarchyPatch, 'clear', { parentReadable: input.parentReadable })
+    : null
+  if (hierarchy && 'error' in hierarchy) return hierarchy
 
   // Custom field values are validated against the project's own definitions
   // before anything is written, so the JSONB column cannot accumulate a key no
@@ -181,15 +211,24 @@ export const updateProjectTask = async (
   if (fields.archivedAt !== undefined) data.archivedAt = fields.archivedAt
   if (fields.storyPoints !== undefined) data.storyPoints = fields.storyPoints
 
-  const task = await catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
+  const task = await catchTaskHierarchyRefusal(() =>
+    catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
     // The ticket's row first, as every task write takes it: a move to another
     // board holds the same lock, so the type is checked against the board the
     // write lands on, and `from` is what the ticket really had.
     const typeChange = fields.typeId !== undefined
       ? await lockTaskForTypeChange(tx, existing.id, fields.typeId)
       : null
-    if (Object.keys(data).length > 0) {
-      await tx.task.update({ where: { id: existing.id }, data })
+    // Then the project row, and the hierarchy judged again under both.
+    const settled = hierarchy ? await lockAndCheckTaskHierarchy(tx, hierarchy) : null
+    const write: Prisma.TaskUncheckedUpdateInput = {
+      ...data,
+      ...(fields.parentTaskId !== undefined ? { parentTaskId: fields.parentTaskId } : {}),
+      // A ticket becoming an epic leaves its sprint in the same write (H8).
+      ...(settled?.clearIteration ? { iterationId: null } : {}),
+    }
+    if (Object.keys(write).length > 0) {
+      await tx.task.update({ where: { id: existing.id }, data: write })
     }
     if (patch) await applyFieldValuesPatch(tx, existing.id, patch)
     const by = input.actorId || (input.unattended && input.agentId)
@@ -208,6 +247,9 @@ export const updateProjectTask = async (
         payload: { ...(by ? { by } : {}), origin, from: typeChange.previousTypeId, to: fields.typeId },
         scope,
       })
+    }
+    if (settled?.parentChange) {
+      await recordParentChanged(tx, { taskId: existing.id, scope, authorship: { by, origin }, ...settled.parentChange })
     }
     // The description gets a history line at all; the text itself is not
     // copied — only its hashes, so a wake can tell whether what the ticket says
@@ -267,7 +309,7 @@ export const updateProjectTask = async (
       })
     }
     return updated
-  }))
+  })))
   if ('error' in task) return task
   return mapProjectTaskWithCount(prisma, task)
 }
