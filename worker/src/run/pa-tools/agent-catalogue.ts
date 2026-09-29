@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { loadAgentToolCatalog, type AgentToolCatalogEntry, type AgentToolCatalogRestrictedEntry } from '@nessie/team-admin'
+import {
+  deepCrmCatalogueGroupLines,
+  isDeepCrmCatalogueEntry,
+  loadAgentToolCatalog,
+  type AgentToolCatalogEntry,
+  type AgentToolCatalogRestrictedEntry,
+} from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
 import { formatSection } from './tool-output.js'
@@ -50,9 +56,10 @@ export const runAgentToolCatalogTool = async (
   // nothing, the same refusal the API makes.
   const member = await resolveActingMember(context)
 
-  const catalogue = await loadAgentToolCatalog(context.prisma, {
-    organizationId: member.organizationId,
-  })
+  // DeepCRM's rows are read by team and DeepCRM group with their access
+  // classes, as the Agent Designer's catalogue block reads them
+  // (`deepCrmCatalogueGroupLines`), never one by one among the connectors.
+  const catalogue = await loadAgentToolCatalog(context.prisma, { organizationId: member.organizationId })
 
   const needle = args.query?.toLowerCase()
   const matches = <T extends AgentToolCatalogEntry>(entries: T[]): T[] =>
@@ -62,8 +69,9 @@ export const runAgentToolCatalogTool = async (
         || entry.key.toLowerCase().includes(needle))
       : entries
 
-  const togglable = matches(catalogue.togglable)
-  const restricted = matches(catalogue.restricted)
+  const togglable = matches(catalogue.togglable).filter((entry) => !isDeepCrmCatalogueEntry(entry))
+  const restricted = matches(catalogue.restricted).filter((entry) => !isDeepCrmCatalogueEntry(entry))
+  const deepCrmGroups = deepCrmCatalogueGroupLines([...matches(catalogue.togglable), ...matches(catalogue.restricted)])
 
   const groups = new Map<string, AgentToolCatalogEntry[]>()
   for (const entry of togglable) {
@@ -79,6 +87,7 @@ export const runAgentToolCatalogTool = async (
       `${togglable.length} ordinary tool controls and ${restricted.length} `
       + 'special-access or unavailable tools are listed below.',
       ...sections,
+      formatSection('DeepCRM (by team and group; each tool is DeepCRM\'s own)', deepCrmGroups),
       formatSection('Special access and unavailable tools', restricted.map((entry) => describeRestrictedEntry(entry, context.resolvedBuiltinToolIds))),
       catalogue.connectorCount === 0
         ? 'No active connected-app tools are listed in this organisation.'

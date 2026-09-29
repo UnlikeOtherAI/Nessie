@@ -25,7 +25,9 @@ import {
   type TaskStatus,
 } from './lifecycle.js'
 import {
+  IntegrationProductUpdatedEventSchema,
   IntegrationRunUpdatedEventSchema,
+  type IntegrationProductUpdatedEvent,
   type IntegrationRunUpdatedEvent,
 } from './integration-run-events.js'
 import { MessageRoleSchema, type MessageRole } from './messaging.js'
@@ -228,6 +230,8 @@ export type WsEventMap = {
   'executor.lease.changed': { leaseId: string; threadId: ThreadId }
   /** Content-free: a product integration run (a DeepWater research) changed. */
   'integration.run.updated': IntegrationRunUpdatedEvent
+  /** Content-free: a team's product (DeepCRM's tools or sync state) changed. */
+  'integration.product.updated': IntegrationProductUpdatedEvent
 }
 
 export const AgentStatusEventSchema = z.object({
@@ -547,6 +551,7 @@ export const WsEventNameSchema = z.enum([
   'executor.status.changed',
   'executor.inventory.changed',
   'integration.run.updated',
+  'integration.product.updated',
 ])
 
 export const WsScopeSchema = z.union([
@@ -828,6 +833,12 @@ export const WsEventSchema = z.union([
     type: z.literal('event'),
     event: z.literal('integration.run.updated'),
     data: IntegrationRunUpdatedEventSchema,
+    ts: TimestampSchema,
+  }),
+  z.object({
+    type: z.literal('event'),
+    event: z.literal('integration.product.updated'),
+    data: IntegrationProductUpdatedEventSchema,
     ts: TimestampSchema,
   }),
 ])

@@ -288,3 +288,59 @@ runDatabaseTest('the pinned approver is told once, and a re-ask does not re-ring
     await cleanup(prisma, s)
   }
 })
+
+runDatabaseTest('an explicit approver list is told exactly, and a DeepCRM ask dedupes on tool and argument hash', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const suffix = randomUUID()
+  const admin = await prisma.user.create({
+    data: { displayName: 'Team admin', email: `approval-admin-${suffix}@example.test` },
+  })
+  const bystander = await prisma.user.create({
+    data: { displayName: 'Other owner', email: `approval-bystander-${suffix}@example.test` },
+  })
+  try {
+    // The owner seeded above is deliberately NOT in the list: the list, not
+    // a role lookup, decides who is told.
+    await prisma.organizationMember.createMany({
+      data: [
+        { organizationId: s.organizationId, role: 'admin', userId: admin.id },
+        { organizationId: s.organizationId, role: 'owner', userId: bystander.id },
+      ],
+    })
+    const ask = (args: string, toolCallId: string) => createApprovalRequestOnce(prisma, {
+      action: 'deepcrm.tool.continue',
+      actorContext: contextFor(s),
+      approverUserIds: [admin.id, admin.id],
+      argsHash: args,
+      context: { deepCrm: { kind: 'approval' } },
+      expiresInMs: 23 * 60 * 60 * 1000,
+      lockKey: `deepcrm:${s.agentId}:${toolCallId}`,
+      matches: (pending) => pending.toolName === 'crm_merge_records' && pending.argsHash === args,
+      reason: 'Approve merging B into A?',
+      requester: { agentId: s.agentId },
+      toolCallId,
+      toolName: 'crm_merge_records',
+    })
+
+    const first = await ask('hash-a', 'call-1')
+    assert.equal(first.created, true)
+    assert.deepEqual(first.approvers, [admin.id], 'told once each, and no one else')
+    const alerts = await prisma.userAlert.findMany({ where: { approvalRequestId: first.approval.id } })
+    assert.deepEqual(alerts.map((alert) => alert.userId), [admin.id])
+
+    // A redelivered job asks again with a new provider call id: same tool,
+    // same arguments, so the same request comes back and nobody is re-rung.
+    const again = await ask('hash-a', 'call-2')
+    assert.equal(again.created, false)
+    assert.equal(again.approval.id, first.approval.id)
+    assert.deepEqual(again.approvers, [])
+
+    const other = await ask('hash-b', 'call-3')
+    assert.equal(other.created, true, 'different arguments are a different decision')
+    assert.notEqual(other.approval.id, first.approval.id)
+  } finally {
+    await prisma.user.deleteMany({ where: { id: { in: [admin.id, bystander.id] } } })
+    await cleanup(prisma, s)
+  }
+})

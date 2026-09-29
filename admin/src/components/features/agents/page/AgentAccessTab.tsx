@@ -2,8 +2,17 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useIsOwner } from '../../../../facades/auth/hooks'
+import {
+  CRM_SETTINGS_PATH,
+  DEEP_CRM_APP_PATH,
+  useDeepCrmAgentTools,
+  useDeepCrmReadiness,
+  useSessionTeamName,
+} from '../../../../facades/integrations/deep-crm-hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { COMPUTERS_PATH } from '../../../../navigation/computers'
+import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { isDeepCrmNotConfigured } from '../../deep-crm/deep-crm-readiness-copy'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { CheckAccessDialog } from '../../accounts/CheckAccessDialog'
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
@@ -27,6 +36,68 @@ export const NewAgentTools = ({ form }: { form: AgentConfigForm }) => (
     toolState={form.state.tools}
   />
 )
+
+/**
+ * DeepCRM in "Computers, apps and research": for each team this agent has
+ * DeepCRM in, how many of its tools it holds and whom it acts for when the
+ * viewer asks it (the refusal, if the viewer's sign-in would stop it); and
+ * where DeepCRM is not on for the viewer's team, the doorway to the one switch
+ * — the team's CRM choice (grants-and-picker.md → "Doorways").
+ */
+const DeepCrmAccessRows = ({ agent }: { agent: AgentRecord }) => {
+  const { t: tc } = useTranslation('deepCrm')
+  const tools = useDeepCrmAgentTools(agent.id)
+  const { readiness } = useDeepCrmReadiness()
+  const { me } = useAuthSession()
+  const sessionTeamName = useSessionTeamName() ?? tc('team.thisTeam')
+
+  if (!tools.data) return null
+  if (tools.data.teams.length > 0) {
+    return <>{tools.data.teams.map((team) => {
+      const here = team.teamId === me?.context.teamId
+      const actsAs = !here
+        ? tc('access.wrongTeam', { team: team.teamName })
+        : readiness?.viewer.signedIn === false
+          ? tc('access.notSignedIn')
+          : tc('access.actsAsYou')
+      return (
+        <li data-testid="agent-access-deep-crm" key={team.teamId}>
+          {team.counts.enabled === 0
+            ? tc('access.noToolsYet', { team: team.teamName })
+            : tc('access.toolsOn', { enabled: team.counts.enabled, team: team.teamName, total: team.counts.tools })}
+          {' '}
+          {actsAs}
+          <span className="block text-xs text-[color:var(--tx3)]">{tc('access.unattended')}</span>
+        </li>
+      )
+    })}</>
+  }
+  if (!readiness) return null
+  if (readiness.state === 'not_selected') {
+    return (
+      <li data-testid="agent-access-deep-crm-doorway">
+        {tc('access.notOn', { team: sessionTeamName })}{' '}
+        {readiness.viewer.canConfigure ? (
+          <Link className={linkClass} to={CRM_SETTINGS_PATH}>{tc('access.chooseInSettings')}</Link>
+        ) : tc('access.askAdmin')}
+      </li>
+    )
+  }
+  if (readiness.state === 'not_synced' || readiness.state === 'needs_reauthorization') {
+    return (
+      <li data-testid="agent-access-deep-crm-doorway">
+        {tc('access.notSynced', { team: sessionTeamName })}{' '}
+        {readiness.viewer.canConfigure ? (
+          <Link className={linkClass} to={DEEP_CRM_APP_PATH}>{tc('access.openApp')}</Link>
+        ) : tc('access.askAdminToSync')}
+      </li>
+    )
+  }
+  if (isDeepCrmNotConfigured(readiness)) {
+    return <li data-testid="agent-access-deep-crm-doorway">{tc('access.notConfigured')}</li>
+  }
+  return null
+}
 
 type AgentAccessTabProps = {
   agent: AgentRecord
@@ -107,6 +178,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
               {t('access.researchGrant')}{' '}
               <Link className={linkClass} to="/admin/apps/deep-water?tab=agents">{t('access.openResearch')}</Link>
             </li>
+            <DeepCrmAccessRows agent={agent} />
           </ul>
         </Section>
       )}

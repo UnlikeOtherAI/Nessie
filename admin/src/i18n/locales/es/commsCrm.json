@@ -43,7 +43,9 @@
       "signInAgain": "Tu sesión ha terminado. Vuelve a iniciar sesión e inténtalo de nuevo."
     },
     "phoneAttribute": "Atributo de teléfono (opcional)",
-    "phoneAttributeHelp": "El atributo que guarda el número de teléfono de un cliente. Sin él, los números de WhatsApp no se relacionan con las fichas de DeepCRM."
+    "phoneAttributeHelp": "El atributo que guarda el número de teléfono de un cliente. Sin él, los números de WhatsApp no se relacionan con las fichas de DeepCRM.",
+    "deepCrmReadyAgents": "Los agentes lo usan en nombre de la persona para la que actúan: elige las herramientas en la pestaña Acceso de cada agente.",
+    "openAgents": "Abrir agentes"
   },
   "detail": {
     "title": "Cliente",

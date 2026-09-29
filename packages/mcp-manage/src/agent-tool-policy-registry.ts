@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AgentToolPolicyTarget } from '@nessie/schemas'
+import { AGENT_TOOL_POLICY_BATCH_LIMIT, type AgentToolPolicyTarget } from '@nessie/schemas'
 import {
   fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
@@ -7,17 +7,18 @@ import {
 } from './index.js'
 
 import {
-  acquireAgentToolPolicyLock,
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
   mergeAgentToolPolicy,
   mutateAgentToolPolicy,
   mutateAgentToolPolicyInTransaction,
-  normalizeToolPolicy,
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
 } from '@nessie/team-admin'
-import { runWithDeepWaterTransitionLock } from './deepwater-transition-lock.js'
+import {
+  acquireProductTransitionLock,
+  runWithProductTransitionLock,
+} from './product-transition-lock.js'
 import {
   DEEP_WATER_BUNDLE_MARKER_PREFIX,
   DEEP_WATER_MANUAL_UPDATER_MARKER,
@@ -25,9 +26,18 @@ import {
 } from '@nessie/runtime'
 import { DeepWaterActiveRunRevocationError, guardDeepWaterPolicyRevocation } from './deepwater-revocation-guard.js'
 
-const UUID_PATTERN =
+export const REGISTRY_ENTRY_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
+/**
+ * Managed products whose team transition lock a grant takes, in the order a
+ * batch takes them (by slug), so two batches can never wait on each other.
+ */
+const TRANSITION_LOCKED_PRODUCT_SLUGS = ['deep-crm', DEEP_WATER_PRODUCT_SLUG] as const
+type ManagedProductTeam = {
+  productSlug: (typeof TRANSITION_LOCKED_PRODUCT_SLUGS)[number]
+  teamId: string
+}
 
 type RegistryDb = PrismaClient | Prisma.TransactionClient
 type PolicyInput = {
@@ -38,7 +48,7 @@ type PolicyInput = {
   toolRegistryEntryId: string
 }
 
-const registryEntrySelect = {
+export const registryEntrySelect = {
   description: true,
   handlerKind: true,
   id: true,
@@ -116,30 +126,33 @@ const requireExplicitEntry = async (
   return entry
 }
 
-const deepWaterTeamId = (entry: RegistryEntry): string | null =>
-  entry.handlerKind !== 'builtin'
-  && entry.mcpInstance?.scopeType === 'team'
-  && entry.mcpInstance.catalogEntry.name === DEEP_WATER_PRODUCT_SLUG
-  && entry.mcpInstance.catalogEntry.organizationId === null
-  && entry.mcpInstance.catalogEntry.visibility === 'public'
-  && entry.mcpInstance.catalogEntry.integratedProducts.some(
-    (product) => product.slug === DEEP_WATER_PRODUCT_SLUG,
-  )
-    ? entry.mcpInstance.scopeId
-    : null
+/** The managed product and team whose transition lock a grant on this row takes. */
+const managedProductTeam = (entry: RegistryEntry): ManagedProductTeam | null => {
+  const instance = entry.mcpInstance
+  if (entry.handlerKind === 'builtin' || instance?.scopeType !== 'team') return null
+  const catalog = instance.catalogEntry
+  const productSlug = TRANSITION_LOCKED_PRODUCT_SLUGS.find((slug) =>
+    catalog.name === slug
+    && catalog.organizationId === null
+    && catalog.visibility === 'public'
+    && catalog.integratedProducts.some((product) => product.slug === slug))
+  return productSlug ? { productSlug, teamId: instance.scopeId } : null
+}
+
+const deepWaterTeamId = (entry: RegistryEntry): string | null => {
+  const managed = managedProductTeam(entry)
+  return managed?.productSlug === DEEP_WATER_PRODUCT_SLUG ? managed.teamId : null
+}
+
+const sameManagedProductTeam = (
+  a: ManagedProductTeam | null,
+  b: ManagedProductTeam | null,
+): boolean => a?.productSlug === b?.productSlug && a?.teamId === b?.teamId
 
 const stringRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown>
     : {}
-
-/**
- * Backfill must never convert a descriptor-bound consent into consent for a
- * newer descriptor. Even a malformed present value is retained so runtime
- * authorization fails closed instead of silently approving it.
- */
-const grantHasDescriptorFingerprint = (config: unknown): boolean =>
-  Object.hasOwn(stringRecord(config), MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY)
 
 /** Mirrors the worker's persisted-registry descriptor name resolution. */
 const mcpDescriptorName = (entry: McpAgentGrantDescriptor): string | null => {
@@ -239,7 +252,7 @@ const hasDeepWaterProjectionGrant = async (
   policy: Record<string, boolean>,
 ): Promise<boolean> => {
   const ids = Object.entries(policy)
-    .filter(([key, enabled]) => enabled && UUID_PATTERN.test(key))
+    .filter(([key, enabled]) => enabled && REGISTRY_ENTRY_ID_PATTERN.test(key))
     .map(([key]) => key)
   if (ids.length === 0) return false
 
@@ -273,11 +286,94 @@ const translateActiveRunError = (error: unknown): never => {
   throw error
 }
 
+/**
+ * One explicit row's verdict, applied to `current` inside the agent's policy
+ * lock. Reads the descriptor after the lock, so a concurrent probe cannot
+ * leave a just-enabled policy paired with an old digest. `expected` is the
+ * managed product and team whose lock the caller took, re-checked here; it is
+ * undefined when the caller took none.
+ */
+const applyEntryPolicy = async (
+  current: Record<string, boolean>,
+  policyTx: Prisma.TransactionClient,
+  input: PolicyInput,
+  expected?: ManagedProductTeam | null,
+): Promise<Record<string, boolean>> => {
+  const entry = await requireExplicitEntry(policyTx, input)
+  if (expected !== undefined && !sameManagedProductTeam(managedProductTeam(entry), expected)) {
+    throw new AgentToolPolicyError(
+      AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
+      'Tool registry entry changed while agent access was being updated.',
+    )
+  }
+  if (
+    entry.handlerKind === 'builtin'
+    && entry.toolId === DEEP_WATER_RUN_UPDATE_TOOL_ID
+  ) {
+    if (input.enabled) {
+      return {
+        ...current,
+        [DEEP_WATER_MANUAL_UPDATER_MARKER]: true,
+        [DEEP_WATER_RUN_UPDATE_TOOL_ID]: true,
+      }
+    }
+    if (
+      Object.keys(current).some(
+        (key) =>
+          current[key] === true
+          && key.startsWith(DEEP_WATER_BUNDLE_MARKER_PREFIX),
+      )
+      || await hasDeepWaterProjectionGrant(policyTx, current)
+    ) {
+      throw new AgentToolPolicyError(
+        AGENT_TOOL_POLICY_ERROR_CODES.DEPENDENCY_REQUIRED,
+        'Deep Water run updates are managed by an active Deep Water grant. Revoke the dependent research tools first.',
+      )
+    }
+    try {
+      // The updater is org-wide and only launcher runs use it.
+      await guardDeepWaterPolicyRevocation(policyTx, {
+        organizationId: input.organizationId,
+        mode: { kind: 'legacy' },
+      })
+    } catch (error) {
+      translateActiveRunError(error)
+    }
+    return mergeAgentToolPolicy(
+      current,
+      [
+        DEEP_WATER_MANUAL_UPDATER_MARKER,
+        DEEP_WATER_RUN_UPDATE_TOOL_ID,
+      ],
+      false,
+    )
+  }
+  const teamId = deepWaterTeamId(entry)
+  if (!input.enabled && teamId) {
+    try {
+      await guardDeepWaterPolicyRevocation(policyTx, {
+        organizationId: input.organizationId,
+        teamId,
+        mode: { kind: 'agent', agentId: input.agentId },
+      })
+    } catch (error) {
+      translateActiveRunError(error)
+    }
+  }
+  const nextPolicy = mergeAgentToolPolicy(
+    current,
+    [registryEntryPolicyKey(entry)],
+    input.enabled,
+  )
+  await synchronizeMcpAgentGrant(policyTx, entry, input)
+  return nextPolicy
+}
+
 const updateEntryPolicy = (
   prisma: PrismaClient,
   tx: Prisma.TransactionClient | null,
   input: PolicyInput,
-  expectedDeepWaterTeamId?: string,
+  expected?: ManagedProductTeam,
 ): Promise<AgentToolPolicyTarget> => {
   const mutate = tx
     ? (mutation: Parameters<typeof mutateAgentToolPolicy>[1]) =>
@@ -289,81 +385,7 @@ const updateEntryPolicy = (
     agentId: input.agentId,
     actorUserId: input.actorUserId,
     organizationId: input.organizationId,
-    update: async (current, policyTx) => {
-      // Read the descriptor after acquiring the agent lock. A concurrent probe
-      // therefore cannot leave a just-enabled policy paired with an old digest.
-      const entry = await requireExplicitEntry(policyTx, input)
-      if (
-        expectedDeepWaterTeamId
-        && deepWaterTeamId(entry) !== expectedDeepWaterTeamId
-      ) {
-        throw new AgentToolPolicyError(
-          AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
-          'Tool registry entry changed while agent access was being updated.',
-        )
-      }
-      if (
-        entry.handlerKind === 'builtin'
-        && entry.toolId === DEEP_WATER_RUN_UPDATE_TOOL_ID
-      ) {
-        if (input.enabled) {
-          return {
-            ...current,
-            [DEEP_WATER_MANUAL_UPDATER_MARKER]: true,
-            [DEEP_WATER_RUN_UPDATE_TOOL_ID]: true,
-          }
-        }
-        if (
-          Object.keys(current).some(
-            (key) =>
-              current[key] === true
-              && key.startsWith(DEEP_WATER_BUNDLE_MARKER_PREFIX),
-          )
-          || await hasDeepWaterProjectionGrant(policyTx, current)
-        ) {
-          throw new AgentToolPolicyError(
-            AGENT_TOOL_POLICY_ERROR_CODES.DEPENDENCY_REQUIRED,
-            'Deep Water run updates are managed by an active Deep Water grant. Revoke the dependent research tools first.',
-          )
-        }
-        try {
-          // The updater is org-wide and only launcher runs use it.
-          await guardDeepWaterPolicyRevocation(policyTx, {
-            organizationId: input.organizationId,
-            mode: { kind: 'legacy' },
-          })
-        } catch (error) {
-          translateActiveRunError(error)
-        }
-        return mergeAgentToolPolicy(
-          current,
-          [
-            DEEP_WATER_MANUAL_UPDATER_MARKER,
-            DEEP_WATER_RUN_UPDATE_TOOL_ID,
-          ],
-          false,
-        )
-      }
-      const teamId = deepWaterTeamId(entry)
-      if (!input.enabled && teamId) {
-        try {
-          await guardDeepWaterPolicyRevocation(policyTx, {
-            organizationId: input.organizationId,
-            teamId,
-            mode: { kind: 'agent', agentId: input.agentId },
-          })
-        } catch (error) {
-          translateActiveRunError(error)
-        }
-      }
-      const nextPolicy = mergeAgentToolPolicy(
-        current,
-        [registryEntryPolicyKey(entry)],
-        input.enabled,
-      )
-      await synchronizeMcpAgentGrant(policyTx, entry, input)
-      return nextPolicy
-    },
+    update: (current, policyTx) => applyEntryPolicy(current, policyTx, input, expected),
   })
 }
 
@@ -372,117 +394,105 @@ export const setAgentToolPolicyForRegistryEntry = async (
   input: PolicyInput,
 ): Promise<AgentToolPolicyTarget> => {
   const initialEntry = await requireExplicitEntry(prisma, input)
-  const initialTeamId = deepWaterTeamId(initialEntry)
-  if (!initialTeamId) {
+  const managed = managedProductTeam(initialEntry)
+  if (!managed) {
     return updateEntryPolicy(prisma, null, input)
   }
 
-  return runWithDeepWaterTransitionLock(
+  return runWithProductTransitionLock(
     prisma,
-    { organizationId: input.organizationId, teamId: initialTeamId },
-    async (tx) => {
-      return updateEntryPolicy(prisma, tx, input, initialTeamId)
-    },
+    { organizationId: input.organizationId, teamId: managed.teamId, productSlug: managed.productSlug },
+    (tx) => updateEntryPolicy(prisma, tx, input, managed),
   )
 }
 
-/**
- * Materialize the legacy protected MCP policy entries before workers begin
- * enforcing descriptor-bound ToolGrants. Re-running is safe: a legacy allow
- * receives a fingerprint only when its direct allowed grant lacks one, while
- * a legacy deny becomes a direct denied tombstone only when no direct grant
- * exists. Any current direct grant remains a person's decision and is never
- * refreshed or overridden at startup.
- */
-export const backfillProtectedMcpToolGrants = async (
-  prisma: PrismaClient,
-): Promise<{ agentCount: number; grantCount: number }> => {
-  const candidates = await prisma.agent.findMany({
-    select: { id: true, organizationId: true, toolPolicy: true },
-  })
-  let agentCount = 0
-  let grantCount = 0
-
-  for (const candidate of candidates) {
-    // Registry-entry keys only, for the reason stated at the read below — and
-    // so an agent carrying nothing but builtin policy never takes a lock.
-    const registryKeys = Object.keys(normalizeToolPolicy(candidate.toolPolicy))
-      .filter((key) => UUID_PATTERN.test(key))
-    if (registryKeys.length === 0) continue
-    const materialized = await prisma.$transaction(async (tx) => {
-      await acquireAgentToolPolicyLock(tx, candidate.id)
-      const agent = await tx.agent.findUnique({
-        where: { id: candidate.id },
-        select: { id: true, organizationId: true, toolPolicy: true },
-      })
-      if (!agent) return 0
-
-      // A tool policy is keyed by builtin tool *name* (`delegate`,
-      // `spawn_subtask`) as well as registry entry *id*. Only the second kind
-      // can be matched against `ToolRegistryEntry.id`, which is a uuid column:
-      // passing a name into that filter is a P2023 the caller cannot catch,
-      // and this runs at startup, so it took the whole API down rather than
-      // skipping one agent. Same guard `hasDeepWaterProjectionGrant` applies.
-      const protectedPolicyEntries = Object.entries(
-        normalizeToolPolicy(agent.toolPolicy),
-      ).filter(([key]) => UUID_PATTERN.test(key))
-      if (protectedPolicyEntries.length === 0) return 0
-      const legacyPolicyByRegistryEntryId = new Map(protectedPolicyEntries)
-
-      const entries = await tx.toolRegistryEntry.findMany({
-        where: {
-          handlerKind: 'mcp',
-          id: { in: [...legacyPolicyByRegistryEntryId.keys()] },
-          metadata: { path: ['requiresExplicitGrant'], equals: true },
-          OR: [
-            { organizationId: null },
-            { organizationId: agent.organizationId },
-          ],
-        },
-        select: registryEntrySelect,
-      })
-      const directAgentGrants = entries.length === 0
-        ? []
-        : await tx.toolGrant.findMany({
-            where: {
-              agentId: agent.id,
-              roleId: null,
-              toolId: { in: entries.map((entry) => entry.id) },
-            },
-            select: { config: true, state: true, toolId: true },
-          })
-      const directGrantByToolId = new Map(
-        directAgentGrants.map((grant) => [grant.toolId, grant]),
-      )
-      let materializedGrantCount = 0
-      for (const entry of entries) {
-        // The JSON predicate makes this true for persisted data; retain the
-        // shared policy predicate so this service cannot drift from its route.
-        if (!registryEntryRequiresExplicitPolicy(entry)) continue
-        const legacyEnabled = legacyPolicyByRegistryEntryId.get(entry.id)
-        if (legacyEnabled === undefined) continue
-        const directGrant = directGrantByToolId.get(entry.id)
-        if (
-          directGrant
-          && (!legacyEnabled
-            || directGrant.state !== 'allowed'
-            || grantHasDescriptorFingerprint(directGrant.config))
-        ) {
-          continue
-        }
-        await synchronizeMcpAgentGrant(tx, entry, {
-          agentId: agent.id,
-          enabled: legacyEnabled,
-        })
-        materializedGrantCount += 1
-      }
-      return materializedGrantCount
-    })
-    if (materialized > 0) {
-      agentCount += 1
-      grantCount += materialized
-    }
+/** An error raised while deciding one entry of a batch names that entry. */
+const namingEntry = async <T>(
+  toolRegistryEntryId: string,
+  action: () => Promise<T>,
+): Promise<T> => {
+  try {
+    return await action()
+  } catch (error) {
+    if (!(error instanceof AgentToolPolicyError)) throw error
+    const details = error.details && typeof error.details === 'object' && !Array.isArray(error.details)
+      ? error.details
+      : {}
+    throw new AgentToolPolicyError(error.code, error.message, { ...details, toolRegistryEntryId })
   }
+}
 
-  return { agentCount, grantCount }
+export type AgentToolPolicyBatchInput = {
+  agentId: string
+  actorUserId?: string
+  organizationId: string
+  entries: ReadonlyArray<{ toolRegistryEntryId: string; enabled: boolean }>
+}
+
+/**
+ * Several explicit rows for one agent, all or nothing — a DeepCRM group
+ * switch, or the Designer granting a whole group in one call. Each entry goes
+ * through the same single-row core as `setAgentToolPolicyForRegistryEntry`
+ * (so a DeepWater row keeps its guards), inside one transaction that takes
+ * the transition lock of every managed product in the batch in slug order and
+ * then the agent's policy lock. A refused entry is named in the error's
+ * `details.toolRegistryEntryId` and nothing is written.
+ */
+export const setAgentToolPoliciesForRegistryEntries = async (
+  prisma: PrismaClient,
+  input: AgentToolPolicyBatchInput,
+): Promise<AgentToolPolicyTarget> => {
+  const ids = input.entries.map((entry) => entry.toolRegistryEntryId)
+  if (ids.length === 0 || ids.length > AGENT_TOOL_POLICY_BATCH_LIMIT || new Set(ids).size !== ids.length) {
+    throw new AgentToolPolicyError(
+      AGENT_TOOL_POLICY_ERROR_CODES.BATCH_INVALID,
+      `A batch names 1 to ${AGENT_TOOL_POLICY_BATCH_LIMIT} distinct tool registry entries.`,
+    )
+  }
+  const entryInput = (entry: AgentToolPolicyBatchInput['entries'][number]): PolicyInput => ({
+    agentId: input.agentId,
+    actorUserId: input.actorUserId,
+    enabled: entry.enabled,
+    organizationId: input.organizationId,
+    toolRegistryEntryId: entry.toolRegistryEntryId,
+  })
+
+  const expected = new Map<string, ManagedProductTeam | null>()
+  const locks = new Map<string, ManagedProductTeam>()
+  for (const entry of input.entries) {
+    const initial = await namingEntry(entry.toolRegistryEntryId, () =>
+      requireExplicitEntry(prisma, entryInput(entry)))
+    const managed = managedProductTeam(initial)
+    expected.set(entry.toolRegistryEntryId, managed)
+    if (managed) locks.set(`${managed.productSlug}:${managed.teamId}`, managed)
+  }
+  const lockOrder = [...locks.values()].sort((a, b) =>
+    a.productSlug.localeCompare(b.productSlug) || a.teamId.localeCompare(b.teamId))
+
+  return prisma.$transaction(async (tx) => {
+    for (const lock of lockOrder) {
+      await acquireProductTransitionLock(tx, {
+        organizationId: input.organizationId,
+        productSlug: lock.productSlug,
+        teamId: lock.teamId,
+      })
+    }
+    return mutateAgentToolPolicyInTransaction(tx, {
+      agentId: input.agentId,
+      actorUserId: input.actorUserId,
+      organizationId: input.organizationId,
+      update: async (current, policyTx) => {
+        let next = current
+        for (const entry of input.entries) {
+          next = await namingEntry(entry.toolRegistryEntryId, () => applyEntryPolicy(
+            next,
+            policyTx,
+            entryInput(entry),
+            expected.get(entry.toolRegistryEntryId) ?? null,
+          ))
+        }
+        return next
+      },
+    })
+  })
 }

@@ -293,7 +293,8 @@
     "agentsCanUse_few": "{{count}} agenti mohou používat tuto aplikaci",
     "agentsCanUse_other": "Tuto aplikaci může používat {{count}} agentů",
     "agentsCanUse_many": "Tuto aplikaci může používat {{count}} agenta",
-    "writeFailed": "Přístup tohoto agenta k aplikaci se nepodařilo změnit. Zkuste to znovu."
+    "writeFailed": "Přístup tohoto agenta k aplikaci se nepodařilo změnit. Zkuste to znovu.",
+    "chooseTools": "Vybrat nástroje"
   },
   "connectFlow": {
     "checkingServer": "Kontroluje se server…",

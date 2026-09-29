@@ -43,7 +43,9 @@
       "signInAgain": "La sessione è scaduta. Accedi di nuovo e riprova."
     },
     "phoneAttribute": "Attributo telefono (facoltativo)",
-    "phoneAttributeHelp": "L'attributo che contiene il numero di telefono di un cliente. Senza di esso i numeri WhatsApp non vengono abbinati alle schede DeepCRM."
+    "phoneAttributeHelp": "L'attributo che contiene il numero di telefono di un cliente. Senza di esso i numeri WhatsApp non vengono abbinati alle schede DeepCRM.",
+    "deepCrmReadyAgents": "Gli agenti lo usano per conto della persona per cui agiscono: scegli gli strumenti nella scheda Accesso di ogni agente.",
+    "openAgents": "Apri gli agenti"
   },
   "detail": {
     "title": "Cliente",

@@ -158,6 +158,35 @@ export const SetAgentToolPolicyEntryRequestSchema = z.object({
 export type SetAgentToolPolicyEntryRequest =
   z.infer<typeof SetAgentToolPolicyEntryRequestSchema>
 
+/** How many explicit rows one batch policy write may carry. */
+export const AGENT_TOOL_POLICY_BATCH_LIMIT = 100
+
+/**
+ * `PATCH /api/mcp/tools/policy-targets/:agentId` — several explicit-grant rows
+ * for one agent, all or nothing (a DeepCRM group switch). Each entry is the
+ * single-row write's verdict; ids are distinct so no row is decided twice.
+ */
+export const SetAgentToolPolicyEntriesRequestSchema = z.object({
+  entries: z.array(z.object({
+    toolRegistryEntryId: z.string().uuid(),
+    enabled: z.boolean(),
+  }).strict()).min(1).max(AGENT_TOOL_POLICY_BATCH_LIMIT),
+}).strict().superRefine((value, ctx) => {
+  const seen = new Set<string>()
+  value.entries.forEach((entry, index) => {
+    if (seen.has(entry.toolRegistryEntryId)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Each tool registry entry may appear once.',
+        path: ['entries', index, 'toolRegistryEntryId'],
+      })
+    }
+    seen.add(entry.toolRegistryEntryId)
+  })
+})
+export type SetAgentToolPolicyEntriesRequest =
+  z.infer<typeof SetAgentToolPolicyEntriesRequestSchema>
+
 // ─── Transport config (per ToolRegistryEntry.transport) ─────────────────────
 
 /**

@@ -87,6 +87,12 @@ export const AuthorizedActionContextSchema = AccessContextSchema.extend({
   approval: z
     .object({
       approverId: NonEmptyStringSchema.optional(),
+      /**
+       * The presser's UOA identity, captured at resolve for an action whose
+       * continuation must be signed as the person who decided
+       * (`deepcrm.tool.continue`). Absent for every other approval.
+       */
+      approverIdentity: UoaSessionIdentitySchema.optional(),
       approvalId: NonEmptyStringSchema.optional(),
       approvalProof: NonEmptyStringSchema.optional(),
       approvalContext: z.record(z.string(), z.string()).optional(),

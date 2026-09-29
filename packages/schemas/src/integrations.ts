@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { DeepWaterResearchReadinessSchema } from './deep-water-briefs.js'
+import { DeepCrmReadinessSchema } from './deepcrm.js'
 import {
   McpServerLifecycleStateSchema,
   McpServerScopeTypeSchema,
@@ -12,6 +13,8 @@ export const IntegratedProductCategorySchema = z.enum([
   'security',
   'development',
   'project_management',
+  // The App Store's own id for the same shelf (`APP_CATEGORIES`, "CRM & Sales").
+  'crm_sales',
 ])
 export type IntegratedProductCategory = z.infer<typeof IntegratedProductCategorySchema>
 
@@ -216,6 +219,12 @@ export const IntegratedProductResponseSchema = z.object({
    * entry; every research doorway reads it instead of re-deriving it.
    */
   research: DeepWaterResearchReadinessSchema.optional(),
+  /**
+   * The team's DeepCRM agent-tools state and the viewer's standing in it.
+   * Present only on the `deep-crm` entry inside a team context; every DeepCRM
+   * surface reads it instead of re-deriving it.
+   */
+  crm: DeepCrmReadinessSchema.optional(),
 })
 export type IntegratedProductResponse = z.infer<typeof IntegratedProductResponseSchema>
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { EmptyState } from '../../components/shared/EmptyState'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
@@ -9,6 +9,8 @@ import { FormField } from '../../components/shared/FormField'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   useCustomerAuthorities,
   useSelectCustomerAuthority,
@@ -32,6 +34,9 @@ export const CommsCrmSettingsPage = () => {
   const [dedicatedScopeConfirmed, setDedicatedScopeConfirmed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  // A DeepCRM save also turned agent access on: say so, and where tools are chosen.
+  const [savedAgents, setSavedAgents] = useState(false)
+  const { me } = useAuthSession()
 
   const data = authorities.data
   const teamId = requestedTeamId || data?.teams[0]?.id || ''
@@ -56,7 +61,11 @@ export const CommsCrmSettingsPage = () => {
   const clearMessages = () => {
     setError(null)
     setSaved(null)
+    setSavedAgents(false)
   }
+  // The DeepCRM agent-tools verdict is for the team this session acts in, so
+  // its line — and Sync as me — belongs under that team's saved choice only.
+  const agentLine = current?.provider === 'deepcrm' && teamId === me?.context.teamId
 
   const editMapping = (field: DeepCrmMappingField, value: string) => {
     setMappingEdits((edits) => ({ ...edits, [field]: value }))
@@ -95,6 +104,7 @@ export const CommsCrmSettingsPage = () => {
         setAccessToken('')
       }
       setSaved(t(provider === 'deepcrm' ? 'settings.deepCrmReady' : 'settings.saved'))
+      setSavedAgents(provider === 'deepcrm')
     } catch (cause) {
       const failure = crmSaveFailure(cause, provider)
       setInvalidFields(failure.fields)
@@ -175,6 +185,7 @@ export const CommsCrmSettingsPage = () => {
                   ) : current?.provider === 'deepcrm' ? (
                     <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmConnected')}</p>
                   ) : null}
+                  {deepCrmAvailable && agentLine ? <DeepCrmTeamControls surface="crm_settings" /> : null}
                 </div>
               ) : (
                 <div className="grid gap-3">
@@ -201,7 +212,20 @@ export const CommsCrmSettingsPage = () => {
                   onClick={() => void save()} type="button">{t('settings.save')}</button>
               ) : null}
               <FormError>{error}</FormError>
-              <FormSuccess>{saved}</FormSuccess>
+              <FormSuccess>
+                {saved ? (
+                  <>
+                    {saved}
+                    {savedAgents ? (
+                      <>
+                        {' '}
+                        {t('settings.deepCrmReadyAgents')}{' '}
+                        <Link className="underline" to="/admin/agents">{t('settings.openAgents')}</Link>
+                      </>
+                    ) : null}
+                  </>
+                ) : null}
+              </FormSuccess>
             </div>
           ) : <EmptyState>{t('settings.noTeams')}</EmptyState>}
         </QueryState>

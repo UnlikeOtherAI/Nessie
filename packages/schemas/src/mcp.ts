@@ -187,6 +187,14 @@ export const McpHttpTransportConfigSchema = z.object({
   url: z.string().url(),
   headers: z.record(z.string(), z.string()).optional(),
   timeoutMs: z.number().int().positive().optional(),
+  /**
+   * Speak to a stateless MCP 2026-07-28 server (DeepCRM): declare the
+   * `elicitation` capability, stamp every request's `_meta` with the protocol
+   * revision and client capabilities, and send `Mcp-Method`/`Mcp-Name`.
+   * Absent or false — every other connector — the client is exactly the plain
+   * one: a server that elicits mid-call must not be told Nessie can answer.
+   */
+  statelessMcp: z.boolean().optional(),
 })
 export type McpHttpTransportConfig = z.infer<
   typeof McpHttpTransportConfigSchema

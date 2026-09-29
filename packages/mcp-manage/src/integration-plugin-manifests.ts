@@ -3,10 +3,12 @@ import {
   type IntegrationPluginManifest,
 } from '@nessie/schemas'
 
+import { deepCrmIntegrationPluginManifest } from './integration-plugin-manifests/deep-crm.js'
 import { deepWaterIntegrationPluginManifest } from './integration-plugin-manifests/deep-water.js'
 
 const rawManifests = [
   deepWaterIntegrationPluginManifest,
+  deepCrmIntegrationPluginManifest,
   {
     apiVersion: 'integrations.nessie.io/v1',
     kind: 'NessieIntegrationPlugin',
