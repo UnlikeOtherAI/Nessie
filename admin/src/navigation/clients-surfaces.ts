@@ -1,0 +1,185 @@
+import type { Surface } from './page-types'
+
+/** Clients shares one stack for contact identities, CRM records, fields and conversations. */
+export const createClientsSurfaces = (commsRoot: string): Surface[] => [
+  {
+    depth: 2, identityOf: (match) => `comms-business:${match[1]}:${match[2]}:${match[3]}`,
+    keyScope: () => 'comms-business', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
+    pattern: /^\/comms\/businesses\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    root: commsRoot, section: 'comms', type: 'detail',
+  },
+  {
+    depth: 2, identityOf: (match) => `comms-fields:${match[1]}`, keyScope: () => 'comms-fields', parent: 'origin',
+    parentOf: (match) => match[1] === 'businesses'
+      ? { label: 'Back to Businesses', pathname: '/comms/businesses' }
+      : { label: 'Back to Contacts', pathname: '/comms/customers' },
+    pattern: /^\/comms\/fields\/([^/]+)$/,
+    intent: { state: ['team'] }, root: commsRoot, section: 'comms', type: 'detail',
+  },
+  {
+    depth: 1, identityOf: () => 'comms-businesses', keyScope: () => 'comms-businesses',
+    parent: 'origin', parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/businesses$/, intent: { state: ['team', 'q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
+    root: commsRoot, section: 'comms', type: 'detail',
+  },
+  {
+    // A CRM record no contact is linked to, opened from a lifecycle stage.
+    depth: 2,
+    identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
+    keyScope: () => 'comms-customer',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // One contact: its section tab, and the merge review, Merge into… picker
+    // and record link it opens over itself (contact-identities/surfaces.md §5).
+    depth: 2,
+    identityOf: (match) => `comms-contact:${match[1]}`,
+    intent: { state: ['section', 'review', 'link'] },
+    keyScope: () => 'comms-contact',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    pattern: /^\/comms\/customers\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Contacts: its view, the suggestions' status, a lifecycle stage and its
+    // team, an account, search, sort, the shared pager's cursor walk and page
+    // size, and a suggestion under review.
+    depth: 1,
+    intent: {
+      state: [
+        'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
+        'cursor', 'direction', 'page', 'trail', 'limit', 'review',
+      ],
+    },
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/customers$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/crm-settings$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/saved-replies$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 3,
+    identityOf: (match) => `comms-client:${match[1]}`,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    keyScope: () => 'comms-client',
+    parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
+    pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
+    root: commsRoot,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    // Connecting Facebook & Instagram returns here from Facebook's sign-in.
+    // The attempt's id stays in the address so a reload finds it; this row
+    // must precede `/comms/accounts/:id`, which would otherwise match it.
+    depth: 2,
+    intent: { state: ['session'] },
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/connect$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'flow',
+    fillsViewport: true,
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `comms-account:${match[1]}`,
+    keyScope: () => 'comms-account',
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    depth: 1,
+    intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/accounts$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    // The Inbox page draws the open conversation beside its list, so on split
+    // it is the Inbox's own screen; a phone pushes it over the list. It is
+    // opened from the Inbox and from the Dashboard's Inbox card, so Back
+    // returns to whichever did — with that screen's filters, tab and page,
+    // which live in its URL — and to the Inbox on a cold link.
+    depth: 2,
+    identityOf: (match) => `comms-conversation:${match[1]}`,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    keyScope: () => 'comms-conversation',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Inbox', pathname: '/comms/inbox' }),
+    pattern: /^\/comms\/conversations\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    // The Clients home: queue, team and trend cards over one team selection.
+    depth: 1,
+    intent: {
+      state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage', 'suggestionPage', 'review'],
+    },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/dashboard$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 1,
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/inbox$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    // A list root, like Admin: the Clients menu is the page on a phone, and a
+    // wider layout pins it beside the Dashboard the route forwards to.
+
+    contextualList: true,
+    depth: 0,
+    pattern: /^\/comms$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'root',
+  },
+]

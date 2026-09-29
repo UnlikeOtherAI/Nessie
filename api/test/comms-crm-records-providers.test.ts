@@ -76,6 +76,18 @@ test('DeepCRM patches changed keys only, carries expected_version and never writ
   await assert.rejects(provider.update('record-1', { income: 0 }, null), /CRM_RECORD_CHANGED/)
 })
 
+test('DeepCRM directory search uses the cursor query contract at the full page limit', async () => {
+  let args: Record<string, unknown> = {}
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, input) => {
+    if (tool === 'crm_schema_get') return ok(schema())
+    assert.equal(tool, 'crm_records_query')
+    args = input; return ok({ records: [record()], next_cursor: 'next-page' })
+  } })
+  const page = await provider.list({ query: 'Harbour', cursor: 'after-page', limit: 100 })
+  assert.deepEqual(args, { object_type: 'company', filter: { text: 'Harbour' }, cursor: 'after-page', limit: 100 })
+  assert.equal(page.records[0]?.displayName, 'Harbour'); assert.equal(page.nextCursor, 'next-page')
+})
+
 test('DeepCRM custom choice edits preserve provider config, option ids and archived choices', async () => {
   let args: Record<string, unknown> = {}
   const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, input) => {
