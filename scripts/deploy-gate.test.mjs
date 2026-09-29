@@ -171,7 +171,8 @@ test('an unreadable commit list degrades to the tip alone, never wider', () => {
 // The two ways a run promotes nothing must not read alike: an ineligible
 // wake-up is ordinary, a stall is the alarm the workflow fails the run on.
 test('only a stall is flagged, never an ordinary ineligible wake-up', () => {
-  const stall = decide({ workflowRuns: [] })
+  // A push carries no CI run of its own, so an empty listing leaves nothing verified.
+  const stall = decide({ eventName: 'push', workflowRun: undefined, workflowRuns: [] })
   assert.equal(stall.stalled, true)
 
   for (const ineligible of [
@@ -181,6 +182,54 @@ test('only a stall is flagged, never an ordinary ineligible wake-up', () => {
   ]) {
     assert.equal(ineligible.eligible, false)
     assert.equal(ineligible.stalled, undefined)
+  }
+})
+
+// The failure of 2026-09-29: three wake-ups in an hour, one of them for the
+// tip's own green CI, declared "no commit on main has a successful trusted CI
+// push run" because the run listing came back without any verified commit.
+// The wake-up itself was that proof, and the gate threw it away.
+test('the wake-up’s own successful main CI verifies its commit when the run listing shows nothing', () => {
+  assert.deepEqual(decide({ workflowRuns: [] }), {
+    behind: 0,
+    ciRunId: 123,
+    eligible: true,
+    reason: 'current main tip passed trusted CI',
+    sha: mainSha,
+    sourceSha: mainSha,
+    verifiedBy: 'own',
+  })
+})
+
+test('the run listing keeps precedence when it names the same commit’s run', () => {
+  const result = decide({
+    workflowRun: successfulRun(mainSha, { id: 123 }),
+    workflowRuns: [successfulRun(mainSha, { id: 456 })],
+  })
+  assert.equal(result.ciRunId, 456)
+})
+
+test('a wake-up proves only its own commit, and only main’s own history can be promoted', () => {
+  // Not on main: proves nothing about any candidate.
+  const foreign = decide({ workflowRun: successfulRun(foreignSha), workflowRuns: [] })
+  assert.equal(foreign.eligible, false)
+  assert.equal(foreign.stalled, true)
+
+  // An older completion arriving late, with the listing empty: the gate walks
+  // back from the tip to the one commit it can prove, and never past what is live.
+  const older = decide({ workflowRun: successfulRun(olderSha, { id: 100 }), workflowRuns: [] })
+  assert.equal(older.sha, olderSha)
+  assert.equal(older.behind, 2)
+  const live = decide({ liveSha: middleSha, workflowRun: successfulRun(olderSha, { id: 100 }), workflowRuns: [] })
+  assert.equal(live.eligible, false)
+  assert.equal(live.stalled, undefined)
+})
+
+test('a push or a manual dispatch carries no CI run, so an empty listing is still a stall', () => {
+  for (const eventName of ['push', 'workflow_dispatch']) {
+    const result = decide({ eventName, workflowRun: successfulRun(), workflowRuns: [] })
+    assert.equal(result.eligible, false)
+    assert.equal(result.stalled, true)
   }
 })
 

@@ -121,6 +121,16 @@ export function decideDeployGate({
     return { eligible: false, reason: `unsupported event ${eventName}` }
   }
 
+  // A completed CI run that woke the gate is itself GitHub's word that its
+  // commit passed: it was checked above as a trusted, successful `push` run on
+  // main. It counts as that commit's own run whether or not the run listing
+  // has caught up with it. On 2026-09-29 three wake-ups in an hour failed as
+  // "stalled" — one of them for the tip's own green CI — because the listing
+  // the gate reads showed no verified commit at all. It only ever proves its
+  // own SHA, and it still never picks what ships: the candidates stay main's
+  // history, newest first. The listing keeps precedence when it names the run.
+  const runs = eventName === 'workflow_run' ? [...workflowRuns, workflowRun] : workflowRuns
+
   // Newest first. An empty or missing list degrades to the tip alone, which
   // is the old tip-or-nothing behaviour rather than a wider promotion.
   const commits = (mainCommits ?? []).map(commitOf)
@@ -134,13 +144,13 @@ export function decideDeployGate({
     if (memo.has(sha)) return memo.get(sha)
     memo.set(sha, null)
     let result = null
-    const own = workflowRuns.find((run) => trustedSuccessfulMainRun(run, repository, sha))
+    const own = runs.find((run) => trustedSuccessfulMainRun(run, repository, sha))
     if (own) {
       result = { ciRunId: own.id, sourceSha: sha, verifiedBy: 'own' }
     } else {
       const commit = bySha.get(sha)
       const parent = commit?.parents?.[0]
-      const ownFailed = workflowRuns.some((run) => trustedMainRun(run, repository, sha) && run.conclusion === 'failure')
+      const ownFailed = runs.some((run) => trustedMainRun(run, repository, sha) && run.conclusion === 'failure')
       const branchRun = commit?.tree && parent && !ownFailed
         ? branchRuns.find((run) => (
           trustedSuccessfulBranchRun(run, repository)

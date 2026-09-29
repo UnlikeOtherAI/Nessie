@@ -74,6 +74,18 @@ repository — is ordinary and ends green. Getting past those checks and still
 finding nothing verified anywhere on `main` is a **stall**, and the gate fails
 the run on it: that state must never again be reported as a successful deploy.
 
+**The wake-up is evidence too.** A completed `CI` run that woke the gate, once
+checked as a trusted, successful `push` run on `main`, counts as that commit's
+own run even when GitHub's run listing does not show it. On 2026-09-29 three
+wake-ups in an hour failed as stalls (`no commit on main has a successful
+trusted CI push run`) — one of them for the tip's own green CI — because the
+listing came back with no verified commit at all, while the event that woke the
+gate was itself the proof. It proves only its own SHA and never picks what
+ships: the candidates stay `main`'s history, newest first, and an older
+completion arriving late walks back from the tip to the commit it can prove,
+never past what is live. A push or a manual dispatch carries no CI run, so an
+empty listing there is still a stall.
+
 **Manual:** use **Run workflow** for `Deploy` from `main`. It uses the same CI
 gate and does not promote the UI-selected revision or bypass a
 failed/cancelled CI run; unlike an automatic wake-up it ships even when the
