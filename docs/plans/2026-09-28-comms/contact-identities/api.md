@@ -157,6 +157,16 @@ export const CommsContactLinkInputSchema = z.object({
 The contact wire shape also carries `identities[].senderLabel`, so the review
 dialog can show what each channel called the person.
 
+**As built (wave 2):** `CommsContactSummarySchema` carries `channels`, every
+identity newest first as `{ provider, senderKey, handle, endpoints }`. The
+list's Channels titles, a suggestion side's newest identity and account, and
+the account a disabled Merge names all read it, so none of them needs a
+detail read per row. `CommsContactSuggestionListQuerySchema` accepts `limit`
+up to `MAX_PAGE_LIMIT`, so the Suggestions view offers the shared page sizes;
+the Dashboard card still asks for five. The retired
+`CommsCustomerLinkSchema` / `CommsCustomerLinksSchema` and the authorities'
+`canLink` are gone with their last admin reader.
+
 `CustomerProvider` (`api/src/services/comms/customer-provider.ts:4-8`) gains
 `findByIdentity` and `listByLifecycle({ stage, cursor, limit })`, and its
 `get` returns `emails`/`phones`; `lifecycleSummary` arrives with the Dashboard
