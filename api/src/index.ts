@@ -37,7 +37,6 @@ import {
   type ServerContext,
 } from './lib/server-context.js'
 import { registerApiRoutes } from './register-api-routes.js'
-import { registerDeepCrmRoutes } from './routes/integrations/deep-crm.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
@@ -355,8 +354,6 @@ export const buildApp = async (
   }
 
   registerApiRoutes(app, deps)
-  // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
-  registerDeepCrmRoutes(app, deps)
 
   // ─── Inference control plane routes ─────────────────────────────────────
   registerInferenceControlPlaneRoutes(app, {
