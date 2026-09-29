@@ -4,6 +4,7 @@ import {
   BROWSER_OPEN_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   EMAIL_SEND_TOOL_ID,
+  SOCIAL_COMMENT_REPLY_TOOL_ID,
 } from '@nessie/runtime'
 
 import type { RunContext } from './types.js'
@@ -24,6 +25,8 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   'mailbox_send',
   // A reply to a customer leaves the workspace for a stranger's inbox.
   CLIENTS_REPLY_TOOL_ID,
+  // A public reply is read by everyone who can see the post.
+  SOCIAL_COMMENT_REPLY_TOOL_ID,
   'ticket_create',
   'ticket_update',
   'workflow_create',

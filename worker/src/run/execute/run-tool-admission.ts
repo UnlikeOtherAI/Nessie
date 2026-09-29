@@ -6,6 +6,8 @@ import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-g
 import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
+/** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
+const SOCIAL_TOOL_IDS = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'social').map((tool) => tool.id)
 const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
 /**
  * The project tools a shared agent may be lent in its project channel. Editing
@@ -125,6 +127,13 @@ export const resolveWithheldRunToolIds = (input: {
   clientsReply?: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
+  /**
+   * Whether the run reaches a channel's public comments — its own in a
+   * comment's wake, or one its person manages (`runHasSocialReach`). Absent
+   * is no reach: the three comment tools are withheld and never enter the
+   * catalog.
+   */
+  socialReach?: boolean
 }): ReadonlySet<string> => new Set([
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
@@ -135,5 +144,6 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),
+  ...(input.socialReach ? [] : SOCIAL_TOOL_IDS),
 ])
 

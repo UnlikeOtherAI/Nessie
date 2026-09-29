@@ -56,6 +56,8 @@ export const internalEventRunOf = (
 export const internalEventRunHolds = (entry: InternalEventDefinition, toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME) return true
   if (toolName === EVENT_RESULT_SUBMIT_TOOL_ID) return entry.result !== null
+  // Named out by the entry whatever its categories admit: a read that records no source.
+  if (entry.excludedTools?.includes(toolName)) return false
   if (entry.trust === 'trusted') return true
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
