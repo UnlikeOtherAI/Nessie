@@ -20,8 +20,10 @@ const replyRecipientUserId = (payload: RunExecuteJobPayload): string | null => {
  * fan-out: an agent has no user author id, and the requester must not be
  * excluded. The run-scoped idempotency key means a terminalization retry never
  * sends a second notification. The dispatch worker still rechecks live
- * membership, preferences, exact foreground surface, registered devices, and
- * (for a protected reply) disclosure entitlement before sending.
+ * membership, preferences, foreground surface, registered devices, and
+ * (for a protected reply) disclosure entitlement before sending. The job is
+ * flagged `interactiveReply`: a reply that landed in a reply thread is also
+ * quiet while the requester is on that conversation's main feed.
  */
 export const enqueueInteractiveReplyPush = async (
   deps: Pick<ExecutionDependencies, 'prisma'>,
@@ -46,6 +48,7 @@ export const enqueueInteractiveReplyPush = async (
         channelId: context.channel.id,
         contentSnippet: notificationPreview(message.content, 140),
         ...(message.contentVisibility ? { contentVisibility: message.contentVisibility } : {}),
+        interactiveReply: true,
         mentionUserIds: [],
         messageId: message.id,
         organizationId: context.channel.organizationId,

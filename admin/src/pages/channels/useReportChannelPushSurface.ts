@@ -19,17 +19,25 @@ export const useReportChannelPushSurface = ({
   openRootMessageId,
   visibleActiveTab,
 }: Args): void => {
+  // The record and the location object are re-created whenever the channel list
+  // refetches, which every incoming message triggers. Depending on them would
+  // report "left" and then "back" on each reply, and a push checked in that
+  // gap would ring a person who never looked away. Only what identifies the
+  // conversation may restart this report.
+  const activeChannelId = activeChannel?.id
+  const { pathname, search } = location
   useEffect(() => {
-    if (visibleActiveTab !== 'messages' || !activeChannel || !activeThreadId) {
-      reportPushSurface(null, location)
+    const route = { pathname, search }
+    if (visibleActiveTab !== 'messages' || !activeChannelId || !activeThreadId) {
+      reportPushSurface(null, route)
       return undefined
     }
     reportPushSurface({
-      channelId: parseChannelId(activeChannel.id),
+      channelId: parseChannelId(activeChannelId),
       kind: 'channel',
       rootMessageId: openRootMessageId,
       threadId: parseThreadId(activeThreadId),
-    }, location)
-    return () => reportPushSurface(null, location)
-  }, [activeChannel, activeThreadId, location, openRootMessageId, visibleActiveTab])
+    }, route)
+    return () => reportPushSurface(null, route)
+  }, [activeChannelId, activeThreadId, openRootMessageId, pathname, search, visibleActiveTab])
 }
