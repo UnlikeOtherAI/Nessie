@@ -74,14 +74,16 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
   return { authorized, context, executed, offered }
 }
 
-test('the sub-agent starts with one gateway and no read schemas', async () => {
+test('the sub-agent starts with the gateway and its two read schemas seeded whole', async () => {
   const { context, offered } = makeContext([inference('Nothing was said about it.')])
 
   const result = await runHistoryLookup({ question: 'Was the launch date mentioned?' }, context)
 
   assert.equal(result.success, true)
   assert.equal(result.output, 'Nothing was said about it.')
-  assert.deepEqual(offered[0]?.map((tool) => tool.toolName), ['tool_catalog'])
+  // A two-operation catalog is active from the first iteration: no round on
+  // the gateway (docs/standards/run-preparation.md); the bound schemas are the ones offered.
+  assert.deepEqual(offered[0]?.map((tool) => tool.toolName), ['tool_catalog', 'message_history', 'message_search'])
   for (const tool of offered[0] ?? []) {
     const schema = tool.inputSchema as { properties: Record<string, unknown>; required: string[] }
     assert.equal('channelId' in schema.properties, false)

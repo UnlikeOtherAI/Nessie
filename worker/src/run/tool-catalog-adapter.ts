@@ -197,6 +197,7 @@ export const createRunToolCatalog = (input: {
 export const restoreRunCatalog = (catalog: ToolCatalog, resume: LoopResumeState): void => {
   const availability = catalog.snapshot().revision.split(':')[0]
   if (resume.activeCatalogRevision?.split(':')[0] === availability) {
-    catalog.restore(resume.activeToolIds ?? [])
+    // The restored set held the run's seed; it stays pinned for the run.
+    catalog.restore(resume.activeToolIds ?? [], { pinned: true })
   }
 }

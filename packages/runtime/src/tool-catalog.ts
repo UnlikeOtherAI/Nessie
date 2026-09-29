@@ -258,10 +258,12 @@ export class ToolCatalog {
 
   /**
    * A resume rechecks availability by constructing a fresh catalog first. A
-   * restored set is pinned like a seed: the model releases only what it
-   * loaded itself.
+   * run's crash resume restores with `pinned`: its set held the run's seed,
+   * which the model may not release. A session that rebuilds its catalog on
+   * every call (voice) restores unpinned, so the model keeps releasing what
+   * it loaded itself.
    */
-  restore(ids: readonly string[]): void {
+  restore(ids: readonly string[], options: { pinned?: boolean } = {}): void {
     this.active.clear()
     this.pinned.clear()
     for (const id of ids) {
@@ -271,7 +273,7 @@ export class ToolCatalog {
         && [this.gateway, ...next].reduce((sum, item) => sum + tokens(item), 0)
           <= this.budgetTokens) {
         this.active.add(id)
-        this.pinned.add(id)
+        if (options.pinned) this.pinned.add(id)
       }
     }
   }
