@@ -6,7 +6,7 @@ import {
   parseCollapsedProjectIds,
   retainCollapsedProjectIds,
   serializeCollapsedProjectIds,
-} from '../src/layouts/admin-shell/SidebarProjectsSection'
+} from '../src/layouts/admin-shell/channels-menu/collapsed-projects'
 
 const sidebarProjects = (ids: string[]): SidebarProject[] =>
   ids.map((id) => ({ id } as SidebarProject))

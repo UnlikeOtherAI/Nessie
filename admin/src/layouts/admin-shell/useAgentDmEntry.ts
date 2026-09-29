@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useLatestAgentConversation } from '../../facades/agents/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
-import { SIDEBAR_CONVERSATION_LIMIT } from './SidebarAgentSessions'
+import {
+  SIDEBAR_CONVERSATION_LIMIT,
+} from '../../components/features/agents/conversations/SidebarConversationsBranch'
 
 /**
  * Where pressing a channel's sidebar entry lands, on every layout — the

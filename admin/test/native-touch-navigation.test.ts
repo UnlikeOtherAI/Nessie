@@ -26,8 +26,11 @@ const readCssBlock = (source: string, marker: string): string => {
 }
 
 test('every native touch sidebar uses Slack-scale density while desktop remains compact', () => {
+  // The Channels menu is drawn by the one sidebar menu, whose frame carries
+  // the same class for every surface drawn by it.
+  const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
+  assert.match(menu, /isReactNativeWebView\(\) \? 'touch-sidebar' : ''/)
   const sidebars = [
-    readSource('../src/layouts/admin-shell/SidebarNav.tsx'),
     readSource('../src/layouts/admin-shell/ProjectsSidebarNav.tsx'),
     // Knowledge has no secondary sidebar: its section's first column is the
     // Documents Finder's root, whose rows are 44px targets by construction.
@@ -55,6 +58,10 @@ test('every native touch sidebar uses Slack-scale density while desktop remains 
   assert.match(projectChannelOffset, /transform: translateX\(-1px\);/)
   assert.match(styles, /\.touch-sidebar \.sidebar-project-tile/)
   assert.match(styles, /\.touch-sidebar \.admin-sec-hdr\s*\{[\s\S]*?min-height: 38px[\s\S]*?font-size: 14px/)
+  const touchMenu = readCssBlock(styles, '.touch-sidebar .sidebar-menu {')
+  assert.match(touchMenu, /--menu-row: 38px;/)
+  assert.match(touchMenu, /--menu-row-nested: 38px;/)
+  assert.match(touchMenu, /--menu-disclosure: 32px;/)
   assert.match(styles, /\.touch-sidebar \.admin-sb-item\s*\{[\s\S]*?min-height: 38px[\s\S]*?font-size: 14px/)
   const coarsePointerStyles = readCssBlock(styles, '@media (any-pointer: coarse)')
   assert.match(coarsePointerStyles, /\.admin-compose-action/)
@@ -65,20 +72,20 @@ test('every native touch sidebar uses Slack-scale density while desktop remains 
 })
 
 test('project folder rows become bold only in the touch sidebar', () => {
-  const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
-  const starred = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
+  // Which rows stand for a thing holding others is the model's
+  // (channels-menu-model.test.ts); how heavy that is drawn is the menu's.
+  const row = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
+  const styles = readSource('../src/styles.css')
 
-  assert.match(projects, /admin-sb-item sidebar-project-tile group/)
-  assert.match(starred, /admin-sb-item sidebar-project-tile group/)
+  assert.match(row, /data-emphasis=\{row\.emphasis\}/)
+  assert.match(readCssBlock(styles, ".touch-sidebar .sidebar-menu-row[data-emphasis='strong']"), /font-weight: 600;/)
+  assert.doesNotMatch(readCssBlock(styles, "\n.sidebar-menu-row[data-emphasis='strong']"), /font-weight: 600;/)
 })
 
 test('selected sidebar affordances follow the project selection hierarchy', () => {
   const styles = readSource('../src/styles.css')
   const row = readSource('../src/layouts/admin-shell/SidebarRow.tsx')
-  const channels = readSource('../src/layouts/admin-shell/SidebarChannelsSection.tsx')
-  const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
-  const starred = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
-  const assistant = readSource('../src/components/features/personal-assistant/PersonalAssistantSurface.tsx')
+  const menuRow = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
 
   assert.match(styles, /\.admin-sb-item\.active svg/)
   assert.match(styles, /\.admin-sb-item\.active \.sidebar-row-symbol/)
@@ -99,10 +106,17 @@ test('selected sidebar affordances follow the project selection hierarchy', () =
   assert.equal(projectSelectionClassName('project-1', 'project-1'), 'active')
   assert.equal(projectSelectionClassName('project-1', 'project-1', 'channel-1'), 'active-parent')
   assert.equal(projectSelectionClassName('project-1', 'project-2'), '')
-  assert.match(channels, /sidebar-row-star/)
-  assert.match(projects, /projectSelectionClassName\(project\.id, currentProjectId, currentChannelId\)/)
-  assert.match(starred, /projectSelectionClassName\(project\.id, currentProjectId, currentChannelId\)/)
-  assert.match(assistant, /sidebar-row-star/)
+  // The one sidebar menu says the same two states on the row itself, and
+  // draws them in the same two strengths.
+  assert.match(menuRow, /data-menu-state=\{row\.selection\}/)
+  assert.match(
+    styles,
+    /\.sidebar-menu-row\[data-menu-state='current'\][^{]*\{[\s\S]*?var\(--sb-active\) 20%, transparent\)/,
+  )
+  assert.match(
+    styles,
+    /\.sidebar-menu-row\[data-menu-state='ancestor'\][^{]*\{[\s\S]*?var\(--sb-active\) 10%, transparent\)/,
+  )
 })
 
 test('secondary sidebar menus do not repeat the active tab title above their items', () => {
@@ -114,19 +128,19 @@ test('secondary sidebar menus do not repeat the active tab title above their ite
 })
 
 test('project action menus render in the document overlay layer instead of the clipped sidebar', () => {
-  const sidebarProjects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
+  // The one sidebar menu's row menu is the admin's one anchored overlay, which
+  // leaves the page tree through the overlay portal.
+  const rowMenu = readSource('../src/components/shared/sidebar-menu/SidebarRowMenu.tsx')
+  const popover = readSource('../src/components/overlays/Popover.tsx')
   // The Projects sidebar's row (and its menu) live in ProjectRow.tsx now;
   // ProjectsSidebarNav.tsx is the orchestrator (06-F5).
   const projectRow = readSource('../src/layouts/admin-shell/ProjectRow.tsx')
-  // Both files' menu positioning + Escape/scroll/resize dismiss now go
-  // through the one shared hook instead of each re-implementing it.
   const rowMenuHook = readSource('../src/layouts/admin-shell/useSidebarRowMenu.ts')
 
-  assert.match(sidebarProjects, /createPortal\(/)
-  assert.match(sidebarProjects, /document\.body/)
-  assert.match(sidebarProjects, /admin-sidebar-menu-project fixed z-\[var\(--layer-popover\)\]/)
-  assert.match(sidebarProjects, /from '\.\/useSidebarRowMenu'/)
-  assert.match(sidebarProjects, /openAt\(e\.currentTarget\.getBoundingClientRect\(\)\)/)
+  assert.match(rowMenu, /from '\.\.\/\.\.\/overlays\/Popover'/)
+  assert.match(rowMenu, /<Popover\s+anchorRef=\{triggerRef\}/)
+  assert.doesNotMatch(rowMenu, /createPortal\(|getBoundingClientRect/)
+  assert.match(popover, /<OverlayPortal/)
   assert.match(projectRow, /createPortal\(/)
   assert.match(projectRow, /document\.body/)
   assert.match(projectRow, /from '\.\/useSidebarRowMenu'/)
@@ -136,20 +150,20 @@ test('project action menus render in the document overlay layer instead of the c
 })
 
 test('avatar tiles are rounded squares and touch navigation uses sidebar-coloured presence cutouts', () => {
-  const people = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
-  const starred = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
-  const personRow = readSource('../src/layouts/admin-shell/SidebarPersonRow.tsx')
+  const channelsMenu = readSource('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+  const personRow = readSource('../src/layouts/admin-shell/channels-menu/rows.tsx')
   const avatar = readSource('../src/components/shared/UserAvatar.tsx')
   const agentAvatar = readSource('../src/components/shared/AgentAvatar.tsx')
   const teamAvatar = readSource('../src/components/primitives/TeamAvatar.tsx')
   const badge = readSource('../src/components/primitives/PresenceBadge.tsx')
 
-  // Direct messages and Starred draw a person through one shared row.
-  assert.match(people, /<SidebarPersonRow/)
-  assert.match(starred, /<SidebarPersonRow/)
-  assert.match(personRow, /presenceRingWidth=\{nativeTouchShell \? 3 : undefined\}/)
-  assert.match(personRow, /ringColor=\{nativeTouchShell \? 'var\(--sb\)' : undefined\}/)
-  assert.match(personRow, /showPresence=\{nativeTouchShell\}/)
+  // Direct messages and Starred build a person's row through one function.
+  assert.equal(personRow.match(/<UserAvatar\b/g)?.length, 1)
+  assert.match(channelsMenu, /candidates\.filter\(.*\)\.map\(\(person\) => personRow\(person, false\)\)/)
+  assert.match(personRow, /return personRow\(entry\.person, true, 'starred:'\)/)
+  assert.match(personRow, /presenceRingWidth=\{input\.touch \? 3 : undefined\}/)
+  assert.match(personRow, /ringColor=\{input\.touch \? 'var\(--sb\)' : undefined\}/)
+  assert.match(personRow, /showPresence=\{input\.touch\}/)
   assert.match(personRow, /showStatus=\{false\}/)
   assert.match(personRow, /<UserStatusEmoji/)
   // The shape is no longer each primitive's own decision: all three route
@@ -160,8 +174,8 @@ test('avatar tiles are rounded squares and touch navigation uses sidebar-coloure
   for (const source of [avatar, agentAvatar, teamAvatar]) {
     assert.doesNotMatch(source, /rounded-(?:full|sm|md|lg|xl|2xl|3xl)/)
   }
-  assert.doesNotMatch(people, /shape=/)
-  assert.doesNotMatch(starred, /shape=/)
+  assert.doesNotMatch(channelsMenu, /shape=/)
+  assert.doesNotMatch(personRow, /shape=/)
   assert.match(badge, /ringWidth = 2/)
 })
 
@@ -415,11 +429,17 @@ test('sidebar action menus have room to read and tap their choices', () => {
   )
 })
 
-test('an open project action menu dismisses when the person taps outside it', () => {
-  const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
+test('an open row menu dismisses when the person taps outside it', () => {
+  // Outside press, Escape and Back are the overlay's, so a row menu cannot be
+  // drawn without them; the menu only says what closing is.
+  const rowMenu = readSource('../src/components/shared/sidebar-menu/SidebarRowMenu.tsx')
+  const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
 
-  assert.match(projects, /className="fixed inset-0 z-\[var\(--layer-popover\)\] cursor-default"/)
-  assert.match(projects, /closeProjectMenu\(\)/)
+  assert.match(rowMenu, /const close = \(\) => setOpenMenuRowId\(null\)/)
+  assert.match(rowMenu, /onClose=\{close\}/)
+  // One at a time, and none that outlives the page it was opened on.
+  assert.match(rowMenu, /const open = openMenuRowId === rowId/)
+  assert.match(menu, /useEffect\(\(\) => \{ setOpenMenuRowId\(null\) \}, \[pathname\]\)/)
 })
 
 test('the iPad reports its pinned list column so the shell can float the creation control over it', () => {

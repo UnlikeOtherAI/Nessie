@@ -26,18 +26,20 @@ test('project navigation reuses project avatars and its overflow opens the proje
   assert.match(row, /navigate\(projectSettingsPath\(project\.id\), \{ replace: isActive \}\)/)
 })
 
-test('the Projects sidebar is built from the same rows as the Channels sidebar', () => {
+test('the Projects sidebar draws a project the way the Channels menu lists one', () => {
   const projectsNav = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
   const projectRow = source('layouts/admin-shell/ProjectRow.tsx')
   const projectSectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
-  const channelsProjects = source('layouts/admin-shell/SidebarProjectsSection.tsx')
-  const channelsStarred = source('layouts/admin-shell/SidebarStarredSection.tsx')
+  const channelsMenu = [
+    source('layouts/admin-shell/channels-menu/rows.tsx'),
+    source('layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx'),
+  ].join('\n')
 
-  // One row component and one section header for both sidebars, so a project
-  // row is the same size, weight and shape wherever it is drawn. The Projects
-  // sidebar's own row markup is split across ProjectRow.tsx (the tile) and
-  // ProjectSectionRows.tsx (its sections/boards), so both stand in for what
-  // used to be one file (06-F5).
+  // A project is its picture, its name, a chevron, a star and a "⋯" in both.
+  // The Channels menu says so as a model the one sidebar menu draws
+  // (channels-menu-model.test.ts); the Projects sidebar's own row markup is
+  // split across ProjectRow.tsx (the tile) and ProjectSectionRows.tsx (its
+  // sections/boards) (06-F5).
   assert.match(projectRow, /from '\.\.\/\.\.\/components\/primitives\/ProjectAvatar'/)
   assert.match(projectRow, /admin-sb-item sidebar-project-tile group/)
   assert.match(projectRow, /className="sidebar-project-link"/)
@@ -47,18 +49,18 @@ test('the Projects sidebar is built from the same rows as the Channels sidebar',
   assert.match(projectRow, /SidebarTreeChevron/)
   assert.match(projectSectionRows, /SidebarTreeChevron/)
 
-  assert.match(channelsProjects, /from '\.\/SidebarMenuSection'/)
-  assert.match(channelsProjects, /admin-sb-item sidebar-project-tile group/)
-  assert.match(channelsProjects, /className="sidebar-project-link"/)
-  assert.match(channelsProjects, /admin-sb-item sidebar-child group/)
-  assert.match(channelsProjects, /sidebar-row-star/)
-  assert.match(channelsProjects, /SidebarTreeChevron/)
+  assert.match(channelsMenu, /<ProjectAvatar/)
+  assert.match(channelsMenu, /star: star\('project', project\.id, project\.name,/)
+  assert.match(channelsMenu, /label: t\.shell\('projects\.actionsFor', \{ name: project\.name \}\)/)
 
-  // Starred sits above the list it draws from, in both sidebars.
-  for (const nav of [projectsNav, channelsStarred]) {
-    assert.match(nav, /title=\{t\('sidebar\.starred'\)\}/)
-    assert.match(nav, /<polygon points="12 2 15\.09 8\.26 22 9\.27/)
-  }
+  // Starred sits above the list it draws from, in both.
+  assert.match(projectsNav, /title=\{t\('sidebar\.starred'\)\}/)
+  assert.match(projectsNav, /<polygon points="12 2 15\.09 8\.26 22 9\.27/)
+  assert.match(channelsMenu, /header: \{ icon: 'star' as const, label: t\.shell\('sidebar\.starred'\) \}/)
+  assert.ok(
+    channelsMenu.indexOf("id: 'starred'") < channelsMenu.indexOf("id: 'projects'"),
+    'Starred is listed above Projects',
+  )
   assert.ok(
     projectsNav.indexOf("title={t('sidebar.starred')}") < projectsNav.indexOf("title={t('navigation.projects')}"),
     'Starred is drawn above Projects',

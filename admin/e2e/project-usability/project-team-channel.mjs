@@ -93,7 +93,7 @@ const main = async () => {
     )
 
     await page.page.getByLabel(`Project actions for ${secondProjectName}`).click()
-    await page.page.getByRole('button', { name: 'Add new channel within project' }).click()
+    await page.page.getByRole('menuitem', { name: 'Add channel to project', exact: true }).click()
     const channelDialog = page.page.getByRole('dialog', { name: 'Create a channel' })
     await channelDialog.getByRole('textbox', { name: 'Name' }).fill(channelName)
     const channelResponse = page.page.waitForResponse((response) =>
@@ -153,7 +153,7 @@ const main = async () => {
     await page.page.waitForURL(new RegExp(`/channels/${createdChannel.id}$`, 'u'))
     // The project's menu opens its Settings, where it is renamed and shared.
     await page.page.getByLabel(`Project actions for ${secondProjectName}`).click()
-    await page.page.getByRole('button', { name: 'Project settings', exact: true }).click()
+    await page.page.getByRole('menuitem', { name: 'Project settings', exact: true }).click()
     await page.page.waitForURL(new RegExp(`/projects/${secondProject.id}/settings$`, 'u'))
     assert.equal(
       await page.page.getByRole('textbox', { name: /^Name\b/u }).inputValue(),

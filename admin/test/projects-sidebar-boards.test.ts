@@ -152,10 +152,6 @@ test('a project with no boards says so the way every other empty section does', 
   )
   assert.equal(catalogText('shell', 'projectSections.emptyBoards'), 'There are no boards yet.')
   assert.match(sectionRows, /from '\.\/SidebarEmptyNote'/)
-  assert.match(
-    source('layouts/admin-shell/SidebarProjectsSection.tsx'),
-    /<SidebarEmptyNote indent="child">/,
-  )
 })
 
 test('every project section row carries a glyph, and Board is plural', () => {
