@@ -150,7 +150,8 @@
       "hubspot": "HubSpot-Datensatz",
       "deepcrm": "DeepCRM-Datensatz"
     },
-    "viewAll": "Alle anzeigen"
+    "viewAll": "Alle anzeigen",
+    "answerFailed": "Ihre Antwort konnte nicht gespeichert werden. Versuchen Sie es erneut."
   },
   "merge": {
     "title": "Kontakte zusammenführen",

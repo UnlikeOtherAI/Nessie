@@ -90,8 +90,11 @@ export const CommsContactsPage = () => {
   const filtered = Boolean(q || endpointId || stage)
 
   const empty = noAuthority ? (
-    <EmptyState action={canConfigureCrm
-      ? <Link to="/comms/crm-settings">{tComms('dashboard.lifecycle.setUp')}</Link> : undefined}
+    <EmptyState action={canConfigureCrm ? (
+      <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+        {tComms('dashboard.lifecycle.setUp')}
+      </Link>
+    ) : undefined}
     >
       {canConfigureCrm ? tComms('dashboard.lifecycle.notConfigured')
         : `${tComms('dashboard.lifecycle.notConfigured')} ${tComms('dashboard.lifecycle.askAdmin')}`}
@@ -99,7 +102,12 @@ export const CommsContactsPage = () => {
   ) : stage && !stageTeam && lifecycle.data?.state === 'needs_team' ? (
     <EmptyState>{tComms('dashboard.lifecycle.needsTeam')}</EmptyState>
   ) : filtered ? <EmptyState>{t('contacts.noMatch')}</EmptyState> : (
-    <EmptyState action={canAddChannel ? <Link to="/comms/accounts">{t('contacts.connectChannel')}</Link> : undefined}>
+    <EmptyState action={canAddChannel ? (
+      <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/accounts">
+        {t('contacts.connectChannel')}
+      </Link>
+    ) : undefined}
+    >
       {t('contacts.empty')}
     </EmptyState>
   )
@@ -108,38 +116,40 @@ export const CommsContactsPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={view === 'suggestions' ? t('suggestions.title') : t('contacts.title')} />
       <PageBody className="gap-4">
-        <ListToolbar
-          count={view === 'all' && list.total !== undefined ? t('contacts.count', { count: list.total }) : undefined}
-          search={view === 'all' && !stage ? {
-            label: t('contacts.search'),
-            onChange: setDraft,
-            placeholder: t('contacts.searchPlaceholder'),
-            value: draft,
-          } : undefined}
-        >
-          {teams.length > 1 ? (
-            <Select
-              aria-label={t('contacts.team')}
-              onChange={(event) => update({ team: event.target.value || null, stage: null })}
-              size="compact"
-              value={teamId}
-            >
-              <option value="">{t('contacts.allTeams')}</option>
-              {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-            </Select>
-          ) : null}
-          {view === 'all' && !stage ? (
-            <Select
-              aria-label={t('contacts.sort.label')}
-              onChange={(event) => update({ sort: event.target.value === 'name' ? 'name' : null })}
-              size="compact"
-              value={sort}
-            >
-              <option value="lastSeen">{t('contacts.sort.lastSeen')}</option>
-              <option value="name">{t('contacts.sort.name')}</option>
-            </Select>
-          ) : null}
-        </ListToolbar>
+        {teams.length > 1 || (view === 'all' && !stage) ? (
+          <ListToolbar
+            count={view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined}
+            search={view === 'all' && !stage ? {
+              label: t('contacts.search'),
+              onChange: setDraft,
+              placeholder: t('contacts.searchPlaceholder'),
+              value: draft,
+            } : undefined}
+          >
+            {teams.length > 1 ? (
+              <Select
+                aria-label={t('contacts.team')}
+                onChange={(event) => update({ team: event.target.value || null, stage: null })}
+                size="compact"
+                value={teamId}
+              >
+                <option value="">{t('contacts.allTeams')}</option>
+                {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+              </Select>
+            ) : null}
+            {view === 'all' && !stage ? (
+              <Select
+                aria-label={t('contacts.sort.label')}
+                onChange={(event) => update({ sort: event.target.value === 'name' ? 'name' : null })}
+                size="compact"
+                value={sort}
+              >
+                <option value="lastSeen">{t('contacts.sort.lastSeen')}</option>
+                <option value="name">{t('contacts.sort.name')}</option>
+              </Select>
+            ) : null}
+          </ListToolbar>
+        ) : null}
         <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
         {view === 'suggestions' ? <SuggestionsView teamId={teamId} /> : (
           <div className="grid gap-0">

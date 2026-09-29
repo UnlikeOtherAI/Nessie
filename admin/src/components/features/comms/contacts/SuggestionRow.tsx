@@ -163,50 +163,57 @@ export const SuggestionRow = ({
     )
   }
 
+  // Wide: both sides, the evidence and the answer on one line. Narrow (a
+  // phone, a half-width card): the sides stack, and the evidence and the
+  // answer share the line beneath them.
   return (
     <div
       aria-label={t(merge ? 'suggestions.group' : 'suggestions.groupLink', names)}
-      className="@container flex flex-col gap-2 px-4 py-3"
+      className="@container px-4 py-3"
       role="group"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-2 @min-[560px]:flex-row @min-[560px]:items-center @min-[560px]:gap-3">
-          <ContactSide contact={left} />
-          <Icon className="hidden text-[color:var(--tx3)] @min-[560px]:block" name="arrowLeftRight" size="sm" />
-          {right ? <ContactSide contact={right} />
-            : record ? <RecordSide contact={left} record={record} /> : null}
+      <div className="grid gap-2.5 @min-[720px]:flex @min-[720px]:items-center @min-[720px]:gap-4">
+        <div className="flex min-w-0 flex-col gap-2 @min-[480px]:flex-row @min-[480px]:items-center @min-[480px]:gap-3 @min-[720px]:flex-1">
+          <div className="min-w-0 @min-[480px]:flex-1"><ContactSide contact={left} /></div>
+          <Icon className="hidden shrink-0 text-[color:var(--tx3)] @min-[480px]:block" name="arrowLeftRight" size="sm" />
+          <div className="min-w-0 @min-[480px]:flex-1">
+            {right ? <ContactSide contact={right} />
+              : record ? <RecordSide contact={left} record={record} /> : null}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1">{chips}</div>
-        <div className="flex items-center gap-1">
-          {suggestion.status === 'dismissed' ? (
-            onReopen ? (
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                disabled={!suggestion.canAct || busy}
-                onClick={() => onReopen(suggestion)}
-                title={standing}
-                type="button"
-              >
-                {t('suggestions.reopen')}
-              </button>
-            ) : null
-          ) : (
-            <>
-              {review}
-              {onDismiss ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 @min-[720px]:justify-end">
+          <div className="flex flex-wrap gap-1">{chips}</div>
+          <div className="flex items-center gap-1">
+            {suggestion.status === 'dismissed' ? (
+              onReopen ? (
                 <button
-                  aria-label={t('suggestions.dismiss', names)}
-                  className="comms-icon-button"
+                  className="admin-button admin-button-secondary admin-button-compact"
                   disabled={!suggestion.canAct || busy}
-                  onClick={() => onDismiss(suggestion)}
-                  title={standing ?? t('suggestions.dismiss', names)}
+                  onClick={() => onReopen(suggestion)}
+                  title={standing}
                   type="button"
                 >
-                  <Icon name="x" size="md" />
+                  {t('suggestions.reopen')}
                 </button>
-              ) : null}
-            </>
-          )}
+              ) : null
+            ) : (
+              <>
+                {review}
+                {onDismiss ? (
+                  <button
+                    aria-label={t('suggestions.dismiss', names)}
+                    className="comms-icon-button"
+                    disabled={!suggestion.canAct || busy}
+                    onClick={() => onDismiss(suggestion)}
+                    title={standing ?? t('suggestions.dismiss', names)}
+                    type="button"
+                  >
+                    <Icon name="x" size="md" />
+                  </button>
+                ) : null}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

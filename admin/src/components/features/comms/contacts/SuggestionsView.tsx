@@ -1,4 +1,5 @@
 import { DEFAULT_PAGE_LIMIT, buildPageLabel, resolvePageSize, type CommsContactSuggestion } from '@nessie/schemas'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -8,6 +9,7 @@ import {
   useManagesEndpoint,
 } from '../../../../facades/comms-contacts/hooks'
 import { useTabParam } from '../../../../navigation/useTabParam'
+import { Notice } from '../../../primitives/Notice'
 import { TabBar } from '../../../primitives/TabBar'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
@@ -33,6 +35,11 @@ export const SuggestionsView = ({ teamId }: { teamId: string }) => {
   const suggestions = useContactSuggestions({ teamId, status, page, limit })
   const manages = useManagesEndpoint()
   const answer = useAnswerSuggestion()
+  const [answerFailed, setAnswerFailed] = useState(false)
+  const respond = (id: string, to: 'dismissed' | 'open') => answer.mutate({ id, to }, {
+    onError: () => setAnswerFailed(true),
+    onSuccess: () => setAnswerFailed(false),
+  })
   const rows = suggestions.data?.rows ?? []
   const pageCount = suggestions.data?.pageCount ?? 1
   const reviewId = params.get('review')
@@ -61,6 +68,7 @@ export const SuggestionsView = ({ teamId }: { teamId: string }) => {
         role="radiogroup"
         value={status}
       />
+      {answerFailed ? <Notice role="alert" tone="danger">{t('suggestions.answerFailed')}</Notice> : null}
       <QueryState
         emptyLabel={status === 'open' ? t('suggestions.empty') : t('suggestions.emptyDismissed')}
         errorLabel={t('suggestions.loadFailed')}
@@ -75,8 +83,8 @@ export const SuggestionsView = ({ teamId }: { teamId: string }) => {
                 <SuggestionRow
                   busy={answer.isPending && answer.variables?.id === suggestion.id}
                   manages={manages}
-                  onDismiss={(row) => answer.mutate({ id: row.id, to: 'dismissed' })}
-                  onReopen={(row) => answer.mutate({ id: row.id, to: 'open' })}
+                  onDismiss={(row) => respond(row.id, 'dismissed')}
+                  onReopen={(row) => respond(row.id, 'open')}
                   onReview={review}
                   suggestion={suggestion}
                 />

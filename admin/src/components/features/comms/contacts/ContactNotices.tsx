@@ -82,7 +82,9 @@ export const ContactNotices = ({ contact, merges = true, onReview }: {
           from={contact.id}
           key={suggestion.id}
           manages={manages}
-          onDismiss={(row) => answer.mutate({ id: row.id, to: 'dismissed' })}
+          onDismiss={(row) => answer.mutate({ id: row.id, to: 'dismissed' }, {
+            onError: () => setOutcome({ tone: 'danger', text: t('suggestions.answerFailed') }),
+          })}
           onReview={onReview}
           suggestion={suggestion}
         />

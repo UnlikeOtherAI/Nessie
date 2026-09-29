@@ -150,7 +150,8 @@
       "hubspot": "Ficha de HubSpot",
       "deepcrm": "Ficha de DeepCRM"
     },
-    "viewAll": "Ver todo"
+    "viewAll": "Ver todo",
+    "answerFailed": "No se pudo guardar tu respuesta. Inténtalo de nuevo."
   },
   "merge": {
     "title": "Fusionar contactos",
