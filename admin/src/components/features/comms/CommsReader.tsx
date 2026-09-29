@@ -43,8 +43,8 @@ export const CommsReader = ({ id }: { id: string }) => {
   // A Facebook or Instagram customer Meta could not name reads as where they
   // wrote from, never as a Page-scoped id.
   const name = conversation ? customerName(t, conversation.provider, conversation.customerLabel) : ''
-  const channel = endpoints.data?.endpoints.find((endpoint) => endpoint.id === conversation?.endpointId)?.label
-    ?? t('queue.accountUnavailable')
+  const channel = endpoints.data?.endpoints
+    .find((endpoint) => endpoint.id === conversation?.endpointId)?.label ?? t('queue.accountUnavailable')
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
