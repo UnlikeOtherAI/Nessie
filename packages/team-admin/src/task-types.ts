@@ -260,7 +260,10 @@ export const deleteBoardTaskType = async (
   return prisma.$transaction(async (tx): Promise<{ ok: true; ticketCount: number } | TaskTypeError> => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM tasks WHERE type_id = ${typeId}::uuid ORDER BY id FOR UPDATE`)
     await tx.$queryRaw(Prisma.sql`SELECT id FROM projects WHERE id = ${board.projectId}::uuid FOR UPDATE`)
-    const type = await tx.taskType.findFirst({ where: { id: typeId, boardId: board.id }, select: { id: true, name: true } })
+    const type = await tx.taskType.findFirst({
+      where: { id: typeId, boardId: board.id },
+      select: { id: true, name: true },
+    })
     if (!type) return { error: 'TYPE_NOT_FOUND' }
     if (await isBoardArchived(tx, board.id)) return { error: 'BOARD_ARCHIVED' }
     const replacement = input.replacementTypeId
