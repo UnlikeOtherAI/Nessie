@@ -326,7 +326,7 @@ const runLoop = async (input: {
 
   const mcpToolset = {
     entries: Object.keys(mcpEntries).map((name) => ({ exposedName: name,
-      originalToolName: name, connectorLabel: 'Test connector', description: `${name} description`,
+      originalToolName: name, title: name, connectorLabel: 'Test connector', description: `${name} description`,
       inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1' })),
     dispatch: async (name: string) => {
       dispatchedMcp.push(name)
@@ -1016,4 +1016,36 @@ test('a call\'s thought-log line is linked to the ToolCall it was recorded as', 
   })
   assert.deepEqual(executor.linkedToolLines.filter(([id]) => id === 'call-1'),
     [['call-1', 'executor-tool-call']])
+})
+
+test('the thought process says what each step does: catalog steps, connector calls and a sub-agent\'s calls', async () => {
+  const lines: string[] = []
+  const thinkingRecorder: ThinkingRecorder = {
+    appendReasoning: async () => undefined,
+    appendStatus: async () => undefined,
+    appendToolLine: async (_toolName, _callId, line) => { lines.push(line ?? '(no line)') },
+    close: async () => undefined,
+    linkToolCall: async () => undefined,
+    replaceToolLine: async () => undefined,
+  }
+  const mcpTools = { create_issue: { inputSummary: 'create', output: 'created', success: true } }
+  await runLoop({ mcpTools, thinkingRecorder, toolArgs: { title: 'private-canary' }, toolName: 'create_issue' })
+  assert.deepEqual(lines, ['Loading Connected apps tools.', 'Using Test connector: create issue.'])
+
+  lines.length = 0
+  await runLoop({
+    mcpTools,
+    subAgentTurns: [toolCallTurn('create_issue', { title: 'private-canary' }), finalTurn('sub-agent answer')],
+    thinkingRecorder,
+    toolArgs: { task: 'file the private-canary issue' },
+    toolName: 'delegate',
+  })
+  assert.deepEqual(lines, [
+    'Loading Agents & delegation tools.',
+    'Using Delegate to Sub-agent.',
+    // The sub-agent's own steps, read the same way.
+    'Loading Connected apps tools.',
+    'Using Test connector: create issue.',
+  ])
+  assert.doesNotMatch(lines.join('\n'), /private-canary|create_issue/, 'no argument or raw id reaches a line')
 })

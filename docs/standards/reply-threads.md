@@ -295,8 +295,20 @@ no authority to change saved schedules or instructions.
 
 Thinking surfaces show readable progress rather than argument JSON. Tool lines
 use the tool's display label; full arguments remain on the linked ToolCall for
-audit. Historical tool lines are presented as action labels, and JSON/code blocks
-are omitted from visible reasoning while surrounding prose and screenshot links
+audit. The worker resolves each line from facts the run already holds
+(`worker/src/run/execute/tool-progress.ts`), never by parsing text: a builtin
+reads "Using <label>."; a connected app's call reads "Using <app>: <tool>." —
+the app is its catalog entry's label and the tool its registry row's `label`
+(the server's MCP `Tool.title`, or the name in words, `crm_record_create` →
+"record create", until the server sends one); a `tool_catalog` step reads what
+it does ("Looking through tools.", "Opening DeepCRM tools.", "Loading DeepCRM
+tools.", "Putting tools away."), naming a capability only by the label the
+run's catalog gives it, never an id or argument the model passed. Anything
+else reads "Working with a connected app.". A delegate sub-agent's reasoning
+stays silent, but each of its calls gets a line in the parent run's thought
+process, described the same way. The admin draws these lines as they are.
+Historical tool lines are presented as action labels, and JSON/code blocks are
+omitted from visible reasoning while surrounding prose and screenshot links
 remain. Progress prompts request short, human-readable sentences. These are
 presentation rules, not changes to tool authorization or disclosure gates.
 
