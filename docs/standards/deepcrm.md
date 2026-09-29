@@ -13,7 +13,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 - **Nessie declares no DeepCRM tool.** The `deep-crm` manifest
   (`packages/mcp-manage/src/integration-plugin-manifests/deep-crm.ts`) has
   `mcp.tools: []` and `toolBundleRef: null`. A team's rows are DeepCRM's own
-  `tools/list` — name, description, input schema, annotations — projected onto
+  `tools/list` — name, title, description, input schema, annotations — projected onto
   the team's managed `McpServerInstance`. A tool DeepCRM adds, changes or
   retires reaches agents on the next sync with no Nessie change. Copying the
   list into Nessie (the DeepWater contract-file pattern) is the drift this
@@ -45,7 +45,10 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
     one signed in to another UOA team (`DEEP_CRM_SYNC_IDENTITY_WRONG_TEAM`);
   - writes the rows through the generic `projectMcpToolDescriptors` with the
     DeepCRM `classify` hook (`metadata.requiresExplicitGrant` for an explicit
-    tool, `metadata.deepCrm = { group, access }` beside the annotations), sets
+    tool, `metadata.deepCrm = { group, access }` beside the annotations; the
+    row's `label` is DeepCRM's MCP `Tool.title`, or the name while a tool has
+    none, rewritten on every sync — a new title is a `changed` descriptor, and
+    since the grant fingerprint leaves the title out, no grant goes stale), sets
     every listed row `active` (the team's CRM choice stands in for review),
     and **deletes** every row DeepCRM no longer lists, sweeping their policy
     keys from every agent (`pruneAgentToolPolicyKeys`) — a retired tool leaves
@@ -295,11 +298,36 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   and DeepCRM's own guides as the last sync stored them (`crm://help/*`,
   `crm://templates` and the prompts, `crm_` rewritten to `mcp_crm_`). A
   `connected-apps` page never lists a DeepCRM row. The routing block
-  (`execute/deepcrm-routing.ts`) names only tools the run holds.
+  (`execute/deepcrm-routing.ts`) names only tools the run holds. It sends the
+  model straight to the call: `tool_catalog` `load` with capabilityId
+  `deep-crm` and the operation ids it needs, no `list` or `open` first, naming
+  the held core ids — the schema read (`crm_schema_get`), the reads
+  (`crm_records_query`, `crm_search`, `crm_record_get`) and the writes
+  (`crm_record_create`, `crm_record_update`, `crm_record_assert`) — and, when
+  it holds the schema read, says to read an object type's detail
+  (`crm_schema_get` with `object_type`) before the first write to it, because
+  each attribute there carries an `example` value to copy. A run that holds
+  none of the core ids gets no shortcut line and opens the capability. Every
+  round trip before the first call is a model turn (20–45 s each on a slow
+  model), which is why the block names the ids rather than the way to find
+  them.
+- **What a person sees.** Each step of a DeepCRM run reads in the "Thought
+  process" dialog as what it does ([reply threads](reply-threads.md) →
+  "Thinking surfaces show readable progress"): *Loading DeepCRM tools.*,
+  *Using DeepCRM: Create record.* — DeepCRM's catalog label and the row's
+  title, or the name in words without DeepCRM's `crm_` namespace
+  (*record get*) while a tool has no title. Nessie's three Task follow-ups
+  carry titles of their own (*Check task*, *Read task result*, *Cancel task*).
+  No line carries an argument.
 - **Disclosure.** Every DeepCRM result stamps the connector's team scope; a
   result carrying any record whose `visibility` is `users` or `private` also
-  stamps the acting person's user scope (`deepCrmResultAudienceScopes`). The
-  private-conversation gate applies to DeepCRM like every external tool.
+  stamps the acting person's user scope (`deepCrmResultAudienceScopes`). In the
+  person's own Personal Assistant DM both are implied by the destination when
+  the person belongs to the connector's team, so an answer there is
+  unrestricted and streams live
+  ([disclosure-boundaries.md](disclosure-boundaries.md) → "A sole reader's own
+  scope, teams and projects are implied by their room"). The private-conversation
+  gate applies to DeepCRM like every external tool.
 
 ## `input_required` is an approval card, and its continuation runs as the presser
 

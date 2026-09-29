@@ -262,16 +262,53 @@ test('a privileged source read beyond the conversation forces approval even unde
   )
 })
 
-test('reading the run’s own channel and org is never an external disclosure', async () => {
+test('its own room and its own documents are never an external disclosure', async () => {
   const context = makeContext()
+  context.consumedSources.add(emailConversationScope(CONVERSATION))
+  // Memories consolidated from earlier conversations carry the room's scope,
+  // and the agent's own documents enter every run it makes.
   context.consumedSources.add({ scopeId: CHANNEL, scopeType: 'channel' })
-  context.consumedSources.add({ scopeId: ORG, scopeType: 'organization' })
   context.consumedSources.add({ scopeId: AGENT, scopeType: 'agent' })
+  const decision = await evaluateEmailSendGate(makePrisma({ sendPolicy: 'auto_reply' }), context, {
+    args: { text: 'ok' },
+    interactive: false,
+  })
+  assert.equal(decision.required, false)
+})
+
+// The mailbox's room sits in the agent's own team and project, so all three
+// look unrestricted in that room. The recipient is in none of them.
+for (const [what, scope] of [
+  ['a team knowledge space or a team connector such as DeepCRM', { scopeId: TEAM, scopeType: 'team' }],
+  ['a project knowledge space', { scopeId: PROJECT, scopeType: 'project' }],
+  ['an organisation knowledge space', { scopeId: ORG, scopeType: 'organization' }],
+] as const) {
+  test(`an unattended reply built from ${what} in the mailbox’s own team still asks`, async () => {
+    const context = makeContext()
+    context.consumedSources.add(emailConversationScope(CONVERSATION))
+    context.consumedSources.add(scope)
+    const decision = await evaluateEmailSendGate(
+      makePrisma({ sendPolicy: 'auto_reply' }),
+      context,
+      { args: { text: 'here is what our records say' }, interactive: false },
+    )
+    assert.equal(decision.required, true)
+    assert.equal(decision.reason, 'external_disclosure')
+    assert.deepEqual(decision.externalSources, [scope], 'the approver is told what would leave')
+  })
+}
+
+test('another agent in the room is not the mailbox’s own agent', async () => {
+  const OTHER = '00000000-0000-4000-8000-000000000009'
+  const context = makeContext({ boundAgentIds: [AGENT, OTHER] })
+  context.consumedSources.add(emailConversationScope(CONVERSATION))
+  // Its documents reach the people who can see that agent — no recipient.
+  context.consumedSources.add({ scopeId: OTHER, scopeType: 'agent' })
   const decision = await evaluateEmailSendGate(makePrisma({ sendPolicy: 'auto' }), context, {
     args: { text: 'ok' },
     interactive: true,
   })
-  assert.equal(decision.required, false)
+  assert.equal(decision.reason, 'external_disclosure')
 })
 
 test('the hourly cap parks the overflow instead of dropping or blasting it', async () => {

@@ -22,23 +22,34 @@ file is the rule**.
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
   a policy-only gate would be absent wherever nobody configured one. That gate
   additionally forces an approval, naming the sources, whenever a run consumed
-  anything beyond the conversation it is replying in and the room it runs in.
-  **A conversation is its own audience**: reading one stamps
+  anything beyond the conversation it is replying in, the room it runs in and
+  the agent itself — measured against the recipient, never the room. The
+  room's organisation, project and team imply the room's readers, not somebody
+  outside Nessie, so a team knowledge space or a team connector such as
+  DeepCRM, read in the mailbox's own team, still asks; implying them, as the
+  in-room reply basis does, let an `auto_reply` mailbox mail team material out
+  unasked. `sourcesBeyondOutsideRecipient` (`disclosure-basis.ts`) is the one
+  definition, and the connected-mailbox and Gmail approval cards name their
+  sources with it. **A conversation is its own audience**: reading one stamps
   `email_conversation:{conversationId}`, and only the listing, which names
-  every correspondent, stamps the mailbox-wide `email:{mailboxId}`. That
-  conversation's own operations thread, and a reply into it, imply its scope
-  or every reply deadlocks — and nothing else in the mailbox: a new
-  conversation implies none, and the thread implies no other conversation,
-  because the next run answering it reads the run reports back as history and
-  an unstamped one would carry another correspondent's mail into a send with
-  no provenance left. One mailbox-wide scope for every read once made each
-  conversation look like the one being answered, so a run woken by one
-  correspondent could mail that correspondent another's conversation under
-  `auto_reply` (`worker/test/email-send-gate.test.ts` pins both halves through
-  the real readers). No agent path reads an email attachment yet (`email_read`
-  renders text bodies; `email_send` takes no attachments); the first to do so
-  stamps its message's conversation scope. A send is `queued` → conditional
-  `sending` → `sent`, with an
+  every correspondent, stamps the mailbox-wide `email:{mailboxId}`. The
+  answered conversation's scope must stay implied — by its own operations
+  thread and by a reply into it — as must the room (memories of earlier
+  conversations carry its scope) and the agent (its own documents enter every
+  run), or every reply deadlocks. Nothing else in the mailbox is implied: a
+  new conversation implies none, and the thread implies no other
+  conversation, because the next run answering it reads the run reports back
+  as history and an unstamped one would carry another correspondent's mail
+  into a send with no provenance left. One mailbox-wide scope for every read
+  once made each conversation look like the one being answered, so a run
+  woken by one correspondent could mail that correspondent another's
+  conversation under `auto_reply` (`worker/test/email-send-gate.test.ts` pins
+  both halves through the real readers). The gate sees only what the sink
+  records: a public room's messages and an organisation-installed connector's
+  output carry no scope, so neither can stop a send. No agent path reads an
+  email attachment yet (`email_read` renders text bodies; `email_send` takes
+  no attachments); the first to do so stamps its message's conversation scope.
+  A send is `queued` → conditional `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker
   died so it cannot sit in `sending` forever. That claim stops one ROW being

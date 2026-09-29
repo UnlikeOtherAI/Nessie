@@ -1,7 +1,11 @@
+import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
+
+import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
+import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 
 import { backfillProtectedMcpToolGrants } from '../services/agent-tool-policy-registry.js'
 import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
@@ -24,6 +28,8 @@ export type ReconcileSummary = {
   policyRulesCreated: number
   protectedGrantAgents: number
   protectedGrantsCreated: number
+  contactNamesFolded: number
+  contactNamesClaimed: number
 }
 
 export type ReconcileLog = (message: string) => void
@@ -31,6 +37,8 @@ export type ReconcileLog = (message: string) => void
 export const runReconcile = async (
   prisma: PrismaClient,
   log: ReconcileLog,
+  /** The CRM reader for the contact backfill's HubSpot evidence; absent, local evidence only. */
+  contactCrm: ContactServiceDeps | null = null,
 ): Promise<ReconcileSummary> => {
   // Default policy rules. Every organisation, one advisory-locked transaction
   // each, so the login path that seeds a freshly materialized organisation and
@@ -85,7 +93,17 @@ export const runReconcile = async (
   }
   log('expired refresh credentials swept')
 
+  // Contact identities: the migration backfilled identities without their
+  // folded names, which only TypeScript may compute (suggestions.md §1.1).
+  const contacts = await reconcileCommsContacts(prisma, contactCrm)
+  log(
+    `contact names: ${contacts.named} folded, ${contacts.claimed} projection(s) claimed, `
+    + `${contacts.teams} team(s) evaluated`,
+  )
+
   return {
+    contactNamesClaimed: contacts.claimed,
+    contactNamesFolded: contacts.named,
     assistantGrantAgents: assistantGrants.agentCount,
     assistantGrantsCreated: assistantGrants.grantCount,
     organizations: organizations.length,
@@ -102,10 +120,19 @@ export const runReconcile = async (
  */
 const main = async (): Promise<void> => {
   const prisma = getPrismaClient()
+  const config = loadConfig()
   try {
+    const contactCrm = config.auth.secret ? createContactServiceDeps({
+      prisma,
+      encryptionKeyRing: resolveEncryptionKeyRing(config, config.auth.secret),
+      // HubSpot only: DeepCRM is read with a person's own sign-in, which a
+      // deploy job does not have.
+      deepCrm: { mcpUrl: config.integrations.deepCrmMcpUrl, identity: null },
+      embeddingModel: null,
+    }) : null
     await runReconcile(prisma, (message) => {
       console.log(`[reconcile] ${message}`)
-    })
+    }, contactCrm)
   } finally {
     await disconnectPrismaClient()
   }

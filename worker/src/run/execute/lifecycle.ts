@@ -5,11 +5,12 @@ import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   QueueRetryAfterError,
+  resolveSoleReaderScopes,
+  soleReaderCandidateOf,
   soleReaderOfChannel,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
 import {
-  isDelegatedSystemDmChannelType,
   type RunExecuteJobPayload,
   type RunStatus,
   type TaskStatus,
@@ -473,8 +474,8 @@ export const loadRunContext = async (
       where: { threadId: run.thread.id },
       select: { id: true, mailboxId: true },
     }),
-    // The same for the sole reader, which only a delegated system DM can have.
-    isDelegatedSystemDmChannelType(run.thread.channel.systemChannelType)
+    // The same for the sole reader, which only a room its key names can have.
+    soleReaderCandidateOf(run.thread.channel)
       ? prisma.channelMember.findMany({
         where: { channelId: run.thread.channel.id },
         select: { userId: true },
@@ -482,6 +483,10 @@ export const loadRunContext = async (
       })
       : Promise.resolve([]),
   ])
+  const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
+  // Resolved once, before anything streams: the gate is monotone only while
+  // what the destination implies stays fixed for the whole run.
+  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId)
 
   return {
     agent: {
@@ -495,7 +500,8 @@ export const loadRunContext = async (
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
-    soleReaderUserId: soleReaderOfChannel({ ...run.thread.channel, members }),
+    soleReaderScopes,
+    soleReaderUserId,
     channel: run.thread.channel,
     consumedSources,
     run: {

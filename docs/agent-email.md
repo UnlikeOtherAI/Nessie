@@ -177,7 +177,9 @@ configuration is incomplete.
 * **What an agent may send is three gates, not one**: the `email_send` tool must
   be granted to that agent on its page's Access tab, the mailbox's send policy decides
   whether a person approves each message, and a run that read anything its
-  recipient cannot reach always parks an approval naming those sources —
-  another correspondent's conversation in the same mailbox, or the mailbox
-  listing, included.
+  recipient cannot reach always parks an approval naming those sources. That
+  includes another correspondent's conversation in the same mailbox, the
+  mailbox listing, and the team's, project's and organisation's own knowledge
+  spaces and connectors, even in the agent's own team; what the agent may say
+  on its own belongs in its own documents.
 

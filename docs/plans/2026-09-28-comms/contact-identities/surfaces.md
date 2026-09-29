@@ -242,6 +242,9 @@ identity `senderKey`, `senderLabel` and `handle`
 `customerAddress`). `?contact=<id>` is a queue criterion with the chip
 "Contact: {name}".
 
+**As built (wave 1):** the Dashboard's Inbox card rows name and seed a
+conversation's contact exactly as the Inbox rows do.
+
 ## 8. Phone and Back
 
 | Screen | 390 px | Back |

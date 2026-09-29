@@ -1,3 +1,4 @@
+import { subtractImpliedScopes } from '@nessie/runtime'
 import { z } from 'zod'
 
 /**
@@ -120,3 +121,28 @@ export {
   emailMailboxScope,
   subtractImpliedScopes,
 } from '@nessie/runtime'
+
+/**
+ * What a run consumed that a recipient outside Nessie has no claim to: the
+ * sources an outgoing email names on its approval, and the ones that stop a
+ * hosted mailbox from sending on its own.
+ *
+ * Deliberately not `computeReplyBasis`. A room's organisation, project and
+ * team imply the room's readers, but an email recipient is in none of them, so
+ * team or organisation material that is unrestricted in the room is wholly
+ * unauthorised for them. Three things are implied and nothing else: the
+ * correspondence being answered, the room the run answers in (its memories of
+ * earlier conversations carry that room's scope) and the agent itself, whose
+ * own documents enter every run it makes. Without any one of the three every
+ * send would stop. `correspondence` is null when the send answers none — a new
+ * hosted-mail conversation goes to people party to nothing the run read.
+ */
+export const sourcesBeyondOutsideRecipient = (
+  consumed: readonly BasisScope[],
+  own: { agentId: string; channelId: string; correspondence: BasisScope | null },
+): BasisScope[] =>
+  subtractImpliedScopes(consumed, [
+    ...(own.correspondence ? [own.correspondence] : []),
+    { scopeId: own.channelId, scopeType: 'channel' },
+    { scopeId: own.agentId, scopeType: 'agent' },
+  ])

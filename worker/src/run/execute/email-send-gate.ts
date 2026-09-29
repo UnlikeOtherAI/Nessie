@@ -2,7 +2,11 @@ import type { PrismaClient } from '@prisma/client'
 import { EMAIL_SEND_TOOL_ID } from '@nessie/runtime'
 
 import { liveApproverOrNull } from './approver.js'
-import { emailConversationScope, subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
+import {
+  emailConversationScope,
+  sourcesBeyondOutsideRecipient,
+  type BasisScope,
+} from './disclosure-basis.js'
 import type { RunContext } from './types.js'
 
 /**
@@ -22,12 +26,15 @@ import type { RunContext } from './types.js'
  *  3. the mailbox has already sent its hourly allowance, so the overflow parks
  *     for a person instead of being dropped or blasted out;
  *  4. the run consumed a privileged source beyond the conversation it is
- *     replying in and the room it runs in — another correspondent's mail
- *     included — so somebody must decide whether that material may leave the
- *     team.
+ *     replying in, the room it runs in and the agent itself — another
+ *     correspondent's mail included — so somebody must decide whether that
+ *     material may leave the organisation.
  *
  * (4) is the one that cannot be expressed as a policy at all: it is a property
- * of what this particular run happened to read.
+ * of what this particular run happened to read. It is measured against the
+ * recipient, never against the room: the room's organisation, project and team
+ * imply nothing for somebody outside Nessie, so a team knowledge space or a
+ * team connector read in the mailbox's own team still asks.
  */
 
 export type EmailSendGateDecision = {
@@ -38,7 +45,7 @@ export type EmailSendGateDecision = {
     | 'rate_limited'
     | 'external_disclosure'
     | null
-  /** Privileged scopes beyond the answered conversation and the room, named for the approver. */
+  /** Privileged scopes beyond the answered conversation, the room and the agent, named for the approver. */
   externalSources: BasisScope[]
 }
 
@@ -96,17 +103,14 @@ export const evaluateEmailSendGate = async (
     ? null
     : context.emailConversationId ?? null
 
-  // What the run read that neither the conversation it answers nor the room it
-  // runs in already implies. Computed first because it is reported even when
-  // another reason triggers the gate — the approver should see it either way.
-  const externalSources = subtractImpliedScopes(context.consumedSources.list(), [
-    ...(answeredConversationId ? [emailConversationScope(answeredConversationId)] : []),
-    { scopeId: context.channel.organizationId, scopeType: 'organization' },
-    { scopeId: context.channel.projectId, scopeType: 'project' },
-    { scopeId: context.channel.teamId, scopeType: 'team' },
-    { scopeId: context.channel.id, scopeType: 'channel' },
-    ...context.boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
-  ])
+  // What the run read that the recipient has no claim to. Computed first
+  // because it is reported even when another reason triggers the gate — the
+  // approver should see it either way.
+  const externalSources = sourcesBeyondOutsideRecipient(context.consumedSources.list(), {
+    agentId: context.agent.id,
+    channelId: context.channel.id,
+    correspondence: answeredConversationId ? emailConversationScope(answeredConversationId) : null,
+  })
 
   if (mailbox.sendPolicy === 'approval') {
     return { externalSources, reason: 'policy_approval', required: true }

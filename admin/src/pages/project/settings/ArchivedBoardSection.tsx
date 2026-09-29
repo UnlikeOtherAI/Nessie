@@ -27,7 +27,7 @@ export const ArchivedBoardSection = ({ board, boards, canModify, projectId }: {
         {() => (
           <div className="h-[65vh] min-h-80">
             <KanbanBoard
-              boardId={board.id} columns={board.columns} projectId={projectId}
+              columns={board.columns}
               tasks={tasks.data?.tasks ?? []} showProject={false} projectNameById={{}}
               onMoveTask={() => undefined} onOpenTask={setSelected} showArchived readOnly
             />
