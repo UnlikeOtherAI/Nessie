@@ -156,6 +156,12 @@ export type RunContext = {
    * mailbox above, for the same per-delta reason.
    */
   soleReaderUserId?: string | null
+  /**
+   * The teams that sole reader belonged to when the run started
+   * (`resolveSoleReaderTeamIds`): in their own room a team's material the run
+   * read restricts nothing. Empty without a sole reader.
+   */
+  soleReaderTeamIds?: readonly string[]
   /** The email conversation this run is answering, when it was woken by mail. */
   emailConversationId?: string | null
   /**

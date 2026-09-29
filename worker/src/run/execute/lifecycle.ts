@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   QueueRetryAfterError,
+  resolveSoleReaderTeamIds,
   soleReaderOfChannel,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
@@ -482,6 +483,10 @@ export const loadRunContext = async (
       })
       : Promise.resolve([]),
   ])
+  const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
+  // Resolved once, before anything streams: the gate is monotone only while
+  // what the destination implies stays fixed for the whole run.
+  const soleReaderTeamIds = await resolveSoleReaderTeamIds(prisma, organizationId, soleReaderUserId)
 
   return {
     agent: {
@@ -495,7 +500,8 @@ export const loadRunContext = async (
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
-    soleReaderUserId: soleReaderOfChannel({ ...run.thread.channel, members }),
+    soleReaderTeamIds,
+    soleReaderUserId,
     channel: run.thread.channel,
     consumedSources,
     run: {

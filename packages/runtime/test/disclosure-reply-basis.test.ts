@@ -88,6 +88,33 @@ test('everything else the sole reader was shown still restricts their DM', () =>
   assert.deepEqual(computeReplyBasis([user(OWNER), ...consumed], destination, []), consumed)
 })
 
+test('the sole reader\'s teams restrict nothing in their DM', () => {
+  // The DeepCRM case: a team connector's answer, read as the owner, in the
+  // owner's own assistant DM, which sits on another team's chain.
+  const destination = {
+    ...disclosureDestinationOf({ ...paDm(), id: 'pa-channel', projectId: 'project-1', teamId: 'team-1' }),
+    soleReaderTeamIds: ['crm-team', 'other-team'],
+  }
+  const crmTeam = { scopeId: 'crm-team', scopeType: 'team' }
+  assert.deepEqual(computeReplyBasis([crmTeam, user(OWNER)], destination, []), [])
+  // A team they are not in still restricts.
+  const foreignTeam = { scopeId: 'foreign-team', scopeType: 'team' }
+  assert.deepEqual(computeReplyBasis([crmTeam, foreignTeam], destination, []), [foreignTeam])
+})
+
+test('one member\'s teams imply nothing in a room without a sole reader', () => {
+  const crmTeam = { scopeId: 'crm-team', scopeType: 'team' }
+  const shared = {
+    channelId: 'room',
+    organizationId: ORG,
+    projectId: 'project-1',
+    soleReaderTeamIds: ['crm-team'],
+    soleReaderUserId: null,
+    teamId: 'team-1',
+  }
+  assert.deepEqual(computeReplyBasis([crmTeam], shared, []), [crmTeam])
+})
+
 test('a destination without a sole reader keeps the user scope', () => {
   const shared = { channelId: 'room', organizationId: ORG, projectId: 'project-1', teamId: 'team-1' }
   assert.deepEqual(computeReplyBasis([user(OWNER)], shared, []), [user(OWNER)])

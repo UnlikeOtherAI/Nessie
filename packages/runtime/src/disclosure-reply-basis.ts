@@ -31,6 +31,14 @@ export type DisclosureDestinationChain = {
    * nobody else either way. Absent wherever a second reader is possible.
    */
   soleReaderUserId?: string | null
+  /**
+   * The teams that sole reader belongs to when the reply is written
+   * (`resolveSoleReaderTeamIds`). The assistant reads as that person, so a
+   * team's material it reached — a team connector such as DeepCRM, the team's
+   * knowledge — is material they reach too. Ignored without `soleReaderUserId`:
+   * one member's teams say nothing about a room somebody else can read.
+   */
+  soleReaderTeamIds?: readonly string[]
 }
 
 /**
@@ -132,7 +140,10 @@ const impliedByDestination = (
   { scopeId: destination.teamId, scopeType: 'team' },
   { scopeId: destination.channelId, scopeType: 'channel' },
   ...(destination.soleReaderUserId
-    ? [{ scopeId: destination.soleReaderUserId, scopeType: 'user' }]
+    ? [
+      { scopeId: destination.soleReaderUserId, scopeType: 'user' },
+      ...(destination.soleReaderTeamIds ?? []).map((scopeId) => ({ scopeId, scopeType: 'team' })),
+    ]
     : []),
   ...boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
   ...(impliedEmailMailboxId

@@ -298,8 +298,13 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   (`execute/deepcrm-routing.ts`) names only tools the run holds.
 - **Disclosure.** Every DeepCRM result stamps the connector's team scope; a
   result carrying any record whose `visibility` is `users` or `private` also
-  stamps the acting person's user scope (`deepCrmResultAudienceScopes`). The
-  private-conversation gate applies to DeepCRM like every external tool.
+  stamps the acting person's user scope (`deepCrmResultAudienceScopes`). In the
+  person's own Personal Assistant DM both are implied by the destination when
+  the person belongs to the connector's team, so an answer there is
+  unrestricted and streams live
+  ([disclosure-boundaries.md](disclosure-boundaries.md) → "A sole reader's own
+  scope and their teams are implied by their DM"). The private-conversation
+  gate applies to DeepCRM like every external tool.
 
 ## `input_required` is an approval card, and its continuation runs as the presser
 

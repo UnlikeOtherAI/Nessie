@@ -105,13 +105,23 @@ Facts not restated there:
   comes only from a read the run made or a lineage it was handed: recall and
   an unattended run's room history never produce one on their own (see
   "Assembled context never restricts a reply").
-- **A sole reader's own scope is implied by their DM.** A person's Personal
-  Assistant DM, and a global agent's home, can be read by that one person and
-  nobody else, so their own `user` scope restricts nothing there: a Gmail,
-  calendar or personal-mailbox read answered in that DM carries no basis,
+- **A sole reader's own scope and their teams are implied by their DM.** A
+  person's Personal Assistant DM, and a global agent's home, can be read by
+  that one person and nobody else, and the assistant reads as that person — it
+  sees what they see. So their own `user` scope and every team they belong to
+  restrict nothing there: a Gmail, calendar or personal-mailbox read, or a team
+  connector's answer such as DeepCRM's, answered in that DM carries no basis,
   streams live, and shows no "sources that aren't available to everyone"
-  notice. The destination chain carries the person as `soleReaderUserId`, and
-  `impliedByDestination` subtracts `user:<them>` like the room's own channel.
+  notice. The DM sits on its own system team, so without the team rule every
+  DeepCRM answer there was stamped with the CRM's team and carried the notice.
+  The destination chain carries the person as `soleReaderUserId` and their
+  teams as `soleReaderTeamIds`, and `impliedByDestination` subtracts
+  `user:<them>` and each `team:<id>` like the room's own channel. The teams are
+  resolved when the run starts the way the read predicate resolves them
+  (`resolveSoleReaderTeamIds`, UOA's live `/org/me` where UOA is configured);
+  a person UOA cannot vouch for then gets none, which keeps the stricter stamp.
+  The trade-off, accepted: a reply built from a team's material stays readable
+  in that person's own DM after they leave the team.
   `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the DM's
   key names the person (`delegatedSystemDmMemberId`, `pa:{org}:{user}` or
   `gagent:{slug}:{org}:{user}`), and its live membership is that person alone.
@@ -121,12 +131,16 @@ Facts not restated there:
   standard rooms only — it used to take any requested channel, and without a
   request the organisation's oldest channel of any kind, which could be
   somebody's assistant DM. A private room or ordinary DM with one member today
-  can gain a second tomorrow. A run loads it once with its
-  context (`RunContext.soleReaderUserId`), because the stream gate is
-  synchronous; a tool post and a DeepWater origin build their chain through
-  `disclosureDestinationOf`. Only the `user` scope is subtracted — never the
-  person's channel or team reach, so a reply built from a room they later leave
-  is still withheld from them. Nothing that carries content elsewhere is
+  can gain a second tomorrow. A run loads both once with its context
+  (`RunContext.soleReaderUserId`, `RunContext.soleReaderTeamIds`), because the
+  stream gate is synchronous; a tool post and a DeepWater origin build their
+  chain through `disclosureDestinationOf`, which carries no teams and so keeps
+  the stricter stamp. The person's channel and project reach is never
+  subtracted, so a reply built from a private room they later leave is still
+  withheld from them. A reply they read in a room whose sole reader they are
+  never offers the share card either (`message-read-model.ts`), whatever it is
+  stamped with: there is nobody else to share it with, which also clears the
+  notice from replies stamped before this rule. Nothing that carries content elsewhere is
   affected: `send_message`, hand-offs, delegation, DeepWater launches,
   documents, tickets and send gates all stamp from the full sink, never from
   the reply's destination-relative basis. `agent_handoff` and
@@ -135,6 +149,7 @@ Facts not restated there:
   owner's scope in an owner-only private room; neither is this rule. Replies
   stamped before it keep their basis (see "Fixing future runs" below). Pinned
   by `packages/runtime/test/disclosure-reply-basis.test.ts`,
+  `api/test/message-read-disclosure.test.ts`,
   `worker/src/run/execute/stream-disclosure-gate.test.ts`,
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
