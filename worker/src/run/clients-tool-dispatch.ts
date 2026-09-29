@@ -1,0 +1,40 @@
+import {
+  CLIENTS_HANDOVER_TOOL_ID,
+  CLIENTS_LIST_TOOL_ID,
+  CLIENTS_READ_TOOL_ID,
+  CLIENTS_REPLY_TOOL_ID,
+} from '@nessie/runtime'
+
+import {
+  runClientsHandoverTool,
+  runClientsListTool,
+  runClientsReadTool,
+  runClientsReplyTool,
+} from './pa-tools/clients-tools.js'
+import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
+import { wrapTool } from './tool-util.js'
+
+/**
+ * The Clients family (docs/plans/2026-09-28-comms/meta-channel-agents.md §4),
+ * dispatched together so the generic run dispatcher stays orchestration.
+ * Null for every other tool.
+ */
+export const dispatchClientsTool = (
+  toolName: string,
+  args: Record<string, unknown>,
+  context: BuiltinToolRuntimeContext,
+  inputSummary: string,
+): Promise<AgenticToolResult> | null => {
+  switch (toolName) {
+    case CLIENTS_LIST_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsListTool(context, args))
+    case CLIENTS_READ_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsReadTool(context, args))
+    case CLIENTS_REPLY_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsReplyTool(context, args))
+    case CLIENTS_HANDOVER_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsHandoverTool(context, args))
+    default:
+      return null
+  }
+}

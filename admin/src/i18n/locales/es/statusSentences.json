@@ -86,7 +86,8 @@
     "reminder": "Recordatorio",
     "scheduler": "Programación",
     "session": "Actualización de la sesión de programación",
-    "webhook": "Llamada de webhook"
+    "webhook": "Llamada de webhook",
+    "internal_event": "Evento interno"
   },
   "run": {
     "cancelled": {

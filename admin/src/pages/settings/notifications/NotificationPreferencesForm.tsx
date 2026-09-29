@@ -48,6 +48,7 @@ const getTimeZoneOptions = (selectedTimeZone: string, browserTimeZone: string): 
 const buildPreferencesPayload = (
   input: {
     pushBudgetAlerts: boolean
+    pushClientsAttention: boolean
     pushTriggerHealth: boolean
     pushAssignedWork: boolean
     pushEnabled: boolean
@@ -59,6 +60,7 @@ const buildPreferencesPayload = (
   },
 ): UserPreferences => ({
   pushBudgetAlerts: input.pushBudgetAlerts,
+  pushClientsAttention: input.pushClientsAttention,
   pushTriggerHealth: input.pushTriggerHealth,
   pushAssignedWork: input.pushAssignedWork,
   pushEnabled: input.pushEnabled,
@@ -109,6 +111,9 @@ export const NotificationPreferencesForm = ({
   )
   const [pushTriggerHealth, setPushTriggerHealth] = useState(
     () => preferences.pushTriggerHealth ?? true,
+  )
+  const [pushClientsAttention, setPushClientsAttention] = useState(
+    () => preferences.pushClientsAttention ?? true,
   )
   const [pushAssignedWork, setPushAssignedWork] = useState(
     () => preferences.pushAssignedWork ?? true,
@@ -162,6 +167,7 @@ export const NotificationPreferencesForm = ({
     try {
       await updatePreferences.mutateAsync(buildPreferencesPayload({
         pushBudgetAlerts,
+        pushClientsAttention,
         pushTriggerHealth,
         pushAssignedWork,
         pushEnabled,
@@ -190,6 +196,7 @@ export const NotificationPreferencesForm = ({
         disabled={updatePreferences.isPending}
         pushAssignedWork={pushAssignedWork}
         pushBudgetAlerts={pushBudgetAlerts}
+        pushClientsAttention={pushClientsAttention}
         pushTriggerHealth={pushTriggerHealth}
         pushEnabled={pushEnabled}
         pushMentions={pushMentions}
@@ -198,6 +205,7 @@ export const NotificationPreferencesForm = ({
         pushPublishedKnowledge={pushPublishedKnowledge}
         setPushAssignedWork={setPushAssignedWork}
         setPushBudgetAlerts={setPushBudgetAlerts}
+        setPushClientsAttention={setPushClientsAttention}
         showBudgetAlerts={isOwner}
         setPushTriggerHealth={setPushTriggerHealth}
         setPushEnabled={(next) => {

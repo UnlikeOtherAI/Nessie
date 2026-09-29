@@ -37,6 +37,9 @@ export const CommsAccountsPage = lazy(() =>
 
   import('./pages/CommsAccountsPage').then((m) => ({ default: m.CommsAccountsPage })),
 )
+export const CommsConnectMetaPage = lazy(() =>
+  import('./pages/comms/ConnectMetaPage').then((m) => ({ default: m.CommsConnectMetaPage })),
+)
 export const CommsContactsPage = lazy(() =>
   import('./pages/comms/CommsContactsPage').then((m) => ({ default: m.CommsContactsPage })),
 )

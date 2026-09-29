@@ -1,4 +1,4 @@
-import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { CLIENTS_REPLY_TOOL_ID, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -109,6 +109,28 @@ export type CreateToolApprovalRequestInput = {
   boundaryReason?: string
 }
 
+const stringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
+
+/**
+ * A Clients reply's card names the channel and says it is a reply to a
+ * customer — never the customer's name or the draft's text, which a viewer who
+ * may read the conversation resolves at read time from the frozen invocation.
+ */
+export const clientsReplyCardContext = (input: CreateToolApprovalRequestInput) => {
+  const extra = input.contextExtra ?? {}
+  const channel = typeof extra.clientsChannel === 'string' ? extra.clientsChannel : 'a Clients channel'
+  return {
+    audience: 'The customer will receive it',
+    boundaryReason: input.boundaryReason ?? null,
+    externalDisclosureSources: stringList(extra.externalDisclosureSources),
+    headline: `Send a reply to a customer on ${channel}`,
+    toolName: input.toolName,
+    ...(typeof extra.commsConversationId === 'string' ? { commsConversationId: extra.commsConversationId } : {}),
+    ...(typeof extra.commsEndpointId === 'string' ? { commsEndpointId: extra.commsEndpointId } : {}),
+  }
+}
+
 /** Persists a one-time approval and the exact frozen invocation it resumes. */
 export const createToolApprovalRequest = async (
   prisma: PrismaClient,
@@ -140,15 +162,17 @@ export const createToolApprovalRequest = async (
           // absent here. Approval rows are otherwise visible to organization
           // owners; the pinned preview endpoint reads the frozen resume args.
         }
-      : {
-        approvalActionType: input.approvalActionType ?? null,
-        boundaryReason: input.boundaryReason ?? null,
-        inputSummary: summarizeToolInput(input.args),
-        policyRuleId: input.policyRuleId ?? null,
-        toolName: input.toolName,
-        ...describeGatedAction(input.toolName, input.args),
-        ...(input.contextExtra ?? {}),
-      }
+      : input.toolName === CLIENTS_REPLY_TOOL_ID
+        ? clientsReplyCardContext(input)
+        : {
+          approvalActionType: input.approvalActionType ?? null,
+          boundaryReason: input.boundaryReason ?? null,
+          inputSummary: summarizeToolInput(input.args),
+          policyRuleId: input.policyRuleId ?? null,
+          toolName: input.toolName,
+          ...describeGatedAction(input.toolName, input.args),
+          ...(input.contextExtra ?? {}),
+        }
 
   // Fail closed, for connected mailboxes specifically. A `mailbox_send` is
   // pinned to the mailbox's accountable owner; persisting it with a null
@@ -186,7 +210,9 @@ export const createToolApprovalRequest = async (
       teamId: input.context.channel.teamId,
       reason: input.toolName === 'mailbox_send'
         ? 'Approval is required before sending from a connected mailbox.'
-        : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
+        : input.toolName === CLIENTS_REPLY_TOOL_ID
+          ? 'Approval is required before replying to a customer.'
+          : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
         STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
           ? input.requiredApproverUserId

@@ -1,4 +1,6 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+import { createMetaState } from './meta-fixtures.mjs'
+import { respondMeta } from './meta-routes.mjs'
 
 const now = '2026-09-28T10:30:00.000Z'
 const ids = {
@@ -62,33 +64,55 @@ const json = (route, data, status = 200) => route.fulfill({
   body: JSON.stringify({ data }), contentType: 'application/json', status,
 })
 
-export const createCommsFixtures = () => {
+// What the API sends for an email channel in the fields the Facebook and
+// Instagram contract added: no Meta connection, no agents, no reply window.
+const emailEndpointFields = (status) => ({
+  repliesEnabled: status === 'active', canDisconnect: false, canManageAgents: false,
+  connection: null, roomChannelId: null,
+})
+const automationOff = {
+  state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
+}
+const messageFields = (authorKind) => ({
+  authorKind, attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
+})
+
+/**
+ * `meta: true` adds the Facebook and Instagram channels and their
+ * conversations; without it the install is email-only, as it was before, and
+ * Facebook & Instagram reads as not set up on this server.
+ */
+export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   const shell = createMailFixtures()
   const calls = []
+  const meta = createMetaState()
+  if (!withMeta) meta.setStatus({ configured: false })
+  let mailboxesAvailable = true
   const savedDrafts = []
   let endpoint = {
     id: ids.endpoint, label: 'Support', address: 'support@example.com', provider: 'email',
     teamId: ids.team, status: 'active', canRead: true, canReply: true, canSync: true,
     canManage: true, historyComplete: true, historyTruncated: false, activatedAt: now,
     mailboxConnectionId: ids.endpoint, health: 'healthy', syncHealthCode: 'healthy',
-    lastSyncAttemptAt: now, lastSyncedAt: now,
+    lastSyncAttemptAt: now, lastSyncedAt: now, ...emailEndpointFields('active'),
   }
   let enrolled = null
   let monitorUserId = null
   let grants = [{ userId: ids.user, displayName: 'Alex Example', role: 'manager' }]
+  // `customerLabel` is the stream's display name when it has one, as below.
   let conversation = {
     id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
     customerLabel: 'Casey Morgan', contactId: ids.contact, customerSeed: ids.contact,
     state: 'needs_reply', assignedUserId: null,
     latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
-    resolutionOutcome: null, revision: 1,
+    resolutionOutcome: null, revision: 1, provider: 'email', automation: automationOff,
   }
   let messages = [...history(), {
     id: ids.inbound, streamId: ids.stream, kind: 'inbound',
     body: 'Please check https://example.com/' + 'very-long-unbroken-path-'.repeat(12),
     occurredAt: now, authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null,
-    replyDisposition: 'needs_reply',
+    replyDisposition: 'needs_reply', ...messageFields('customer'),
   }]
   let crmSaveRefusal = null
   // The conversation's contact: one email identity, no CRM record yet.
@@ -154,9 +178,11 @@ export const createCommsFixtures = () => {
     })
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
+    const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
+    if (metaAnswer) return metaAnswer
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
-      endpoints: [endpoint, ...(enrolled ? [enrolled] : [])],
-      availableMailboxes: enrolled ? [] : [{
+      endpoints: [endpoint, ...(enrolled ? [enrolled] : []), ...(withMeta ? meta.endpoints() : [])],
+      availableMailboxes: enrolled || !mailboxesAvailable ? [] : [{
         id: ids.mailbox, label: 'New support', address: 'new@example.com', teamId: ids.team,
       }],
     })
@@ -164,7 +190,8 @@ export const createCommsFixtures = () => {
       enrolled = { ...endpoint, id: ids.mailbox, label: 'New support', address: 'new@example.com',
         mailboxConnectionId: ids.mailbox, status: 'read_only', canReply: false,
         historyComplete: false, activatedAt: null, health: 'unavailable',
-        syncHealthCode: 'not_synced', lastSyncAttemptAt: null, lastSyncedAt: null }
+        syncHealthCode: 'not_synced', lastSyncAttemptAt: null, lastSyncedAt: null,
+        ...emailEndpointFields('read_only') }
       return json(route, { id: enrolled.id })
     }
     if (pathname.endsWith('/sync') && method === 'POST') {
@@ -190,7 +217,8 @@ export const createCommsFixtures = () => {
       return json(route, { monitorUserId })
     }
     if (pathname.endsWith('/activate') && method === 'POST') {
-      enrolled = { ...enrolled, status: 'active', canReply: true, activatedAt: now }
+      enrolled = { ...enrolled, status: 'active', canReply: true, activatedAt: now,
+        ...emailEndpointFields('active') }
       return json(route, { activated: true })
     }
     // The Clients menu counts and the Dashboard's four reads.
@@ -234,7 +262,7 @@ export const createCommsFixtures = () => {
         ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
         customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
         latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
-      }], url.searchParams.get('sort') ?? 'waiting'),
+      }, ...(withMeta ? meta.conversations() : [])], url.searchParams.get('sort') ?? 'waiting'),
     })
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
@@ -244,7 +272,9 @@ export const createCommsFixtures = () => {
           canUpdateState: true, canReply: true,
         },
         streams: [{ id: ids.stream, endpointId: ids.endpoint,
-          subject: 'Launch checklist', customerAddress: 'casey@acme.example', identityId: ids.identity }],
+          subject: 'Launch checklist', customerAddress: 'casey@acme.example', identityId: ids.identity,
+          provider: 'email', customerDisplayName: 'Casey Morgan',
+          replyWindow: { state: 'none', closesAt: null, extended: false }, replyLimit: null }],
         contact,
       },
       messages,
@@ -253,7 +283,8 @@ export const createCommsFixtures = () => {
     if (pathname === `/api/comms/conversations/${ids.conversation}/messages`) return json(route, {
       messages: [{ id: ids.older, streamId: ids.stream, kind: 'inbound',
         body: 'First contact on Friday.', occurredAt: '2026-09-25T08:15:00.000Z',
-        authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported' }],
+        authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported',
+        ...messageFields('customer') }],
     })
     if (pathname === '/api/comms/assignees') return json(route, {
       assignees: [{ id: ids.user, displayName: 'Alex Example' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
@@ -276,14 +307,15 @@ export const createCommsFixtures = () => {
     if (pathname.endsWith('/notes') && method === 'POST') {
       messages = [...messages, { id: crypto.randomUUID(), streamId: null, kind: 'note',
         body: JSON.parse(request.postData()).body, occurredAt: now,
-        authorLabel: 'Alex Example', authorUserId: ids.user, deliveryState: null, replyDisposition: null }]
+        authorLabel: 'Alex Example', authorUserId: ids.user, deliveryState: null, replyDisposition: null,
+        ...messageFields('person') }]
       return json(route, { id: messages.at(-1).id })
     }
     if (pathname.endsWith('/replies') && method === 'POST') {
       const body = JSON.parse(request.postData())
       messages = [...messages, { id: crypto.randomUUID(), streamId: body.streamId, kind: 'outbound',
         body: body.body, occurredAt: now, authorLabel: 'Alex Example', authorUserId: ids.user,
-        deliveryState: 'sent', replyDisposition: null }]
+        deliveryState: 'sent', replyDisposition: null, ...messageFields('person') }]
       conversation = { ...conversation, revision: conversation.revision + 1,
         state: 'waiting_on_customer', oldestNeedsReplyAt: null }
       return json(route, { messageId: messages.at(-1).id, deliveryState: 'sent' })
@@ -351,7 +383,11 @@ export const createCommsFixtures = () => {
     endpoint = { ...endpoint, syncHealthCode: code,
       health: code === 'healthy' ? 'healthy' : 'needs_attention' }
   }
+  const setMailboxesAvailable = (available) => { mailboxesAvailable = available }
   /** `null` accepts the next CRM save; `{ status, code, message }` refuses it. */
   const setCrmSaveRefusal = (refusal) => { crmSaveRefusal = refusal }
-  return { calls, ids, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth, shell }
+  return {
+    calls, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
+    setMailboxesAvailable, shell,
+  }
 }

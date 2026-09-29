@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
+import { installHooksFor } from '@nessie/team-admin'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -40,10 +41,17 @@ export type TriggerHealthDispatchDeps = {
 type TriggerContext = {
   agentOwnerUserId: string | null
   agentVisibility: 'private' | 'team' | null
+  /** An internal event's trigger: its event and scope, for the event's own recipients. */
+  internalEvent: { eventName: string; scopeRef: string } | null
   name: string
   organizationId: string
   ownerUserId: string | null
 }
+
+/** Who is told, which Clients channel the alert names, and where it leads. */
+type Recipients = { userIds: string[]; commsEndpointId: string | null; path: string }
+
+const TRIGGERS_PATH = '/admin/automations?tab=triggers'
 
 /**
  * The trigger, its organisation, and the person who created it.
@@ -66,7 +74,9 @@ const loadTriggerContext = async (
         },
       },
       config: true,
+      eventName: true,
       name: true,
+      scopeRef: true,
       targetChannel: { select: { organizationId: true } },
       workflowInstallation: { select: { organizationId: true } },
     },
@@ -92,6 +102,9 @@ const loadTriggerContext = async (
   return {
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
     agentVisibility: trigger.agent?.visibility ?? null,
+    internalEvent: trigger.eventName && trigger.scopeRef
+      ? { eventName: trigger.eventName, scopeRef: trigger.scopeRef }
+      : null,
     name: trigger.name ?? 'Scheduled task',
     organizationId,
     ownerUserId: typeof ownerUserId === 'string' ? ownerUserId : null,
@@ -138,9 +151,34 @@ const resolveRecipientUserIds = async (
   return [...new Set(members.map((member) => member.userId))]
 }
 
+/**
+ * An internal event's trigger is told to whoever its event's install hook
+ * names (`healthRecipients`, docs/standards/internal-events.md → "Hooks") —
+ * the managers of a Clients channel, with the channel on the alert and its
+ * page as the link — because a person who installed it without owning the
+ * organisation could never reach the owner-only Triggers page. Every other
+ * trigger, and an event with no such hook, is told as above.
+ */
+const resolveRecipients = async (
+  prisma: TriggerHealthDispatchPrisma,
+  triggerId: string,
+  context: TriggerContext,
+): Promise<Recipients> => {
+  const hook = context.internalEvent ? installHooksFor(context.internalEvent.eventName).healthRecipients : undefined
+  if (hook && context.internalEvent) {
+    // The dispatcher is handed the worker's own client; the narrowed type is
+    // what the push delivery needs of it, not all it is.
+    return hook(prisma as unknown as PrismaClient, {
+      id: triggerId, organizationId: context.organizationId, scopeRef: context.internalEvent.scopeRef,
+    })
+  }
+  return { userIds: await resolveRecipientUserIds(prisma, context), commsEndpointId: null, path: TRIGGERS_PATH }
+}
+
 const buildAlertPayload = (
   payload: TriggerHealthAlertJobPayload,
   context: TriggerContext,
+  path: string,
 ): PushPayload => ({
   title:
     payload.status === 'needs_reauthorization'
@@ -156,7 +194,7 @@ const buildAlertPayload = (
     kind: 'trigger_health',
     reason: payload.reason,
     triggerId: payload.triggerId,
-    url: '/admin/automations?tab=triggers',
+    url: path,
   },
   collapseId: `trigger-health:${payload.triggerId}`,
 })
@@ -171,7 +209,8 @@ export const handleTriggerHealthAlert = async (
     return summary
   }
 
-  const recipientIds = await resolveRecipientUserIds(deps.prisma, context)
+  const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context)
+  const recipientIds = [...new Set(recipients.userIds)]
   if (recipientIds.length === 0) {
     return summary
   }
@@ -188,6 +227,7 @@ export const handleTriggerHealthAlert = async (
       kind: 'trigger_health' as const,
       organizationId: context.organizationId,
       triggerId: payload.triggerId,
+      ...(recipients.commsEndpointId ? { commsEndpointId: recipients.commsEndpointId } : {}),
       userId,
     })),
     skipDuplicates: true,
@@ -217,9 +257,9 @@ export const handleTriggerHealthAlert = async (
     ...(deps.webPush ? { webPush: deps.webPush } : {}),
     ...(deps.senders ? { senders: deps.senders } : {}),
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
-    payload: buildAlertPayload(payload, context),
+    payload: buildAlertPayload(payload, context, recipients.path),
     payloadForLocale: (locale) => ({
-      ...buildAlertPayload(payload, context),
+      ...buildAlertPayload(payload, context, recipients.path),
       title: formatPushCopy(locale, payload.status === 'needs_reauthorization' ? 'triggerReauthTitle' : 'triggerStoppedTitle', {
         name: context.name,
       }),
@@ -227,7 +267,7 @@ export const handleTriggerHealthAlert = async (
     }),
     recipientIds: pushableIds,
     organizationId: context.organizationId,
-    deepLinkUrl: '/admin/automations?tab=triggers',
+    deepLinkUrl: recipients.path,
     messageId: null,
     // `healthRevision` identifies the specific failure — the same fact this
     // topic's enqueue key uses — so a schedule that keeps failing the same way

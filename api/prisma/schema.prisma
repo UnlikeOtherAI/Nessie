@@ -424,6 +424,10 @@ enum ChannelSystemType {
   // email_messages — this channel carries run reports, approval gates, and the
   // human conversation about the correspondence.
   agent_email
+  // A Clients channel's agent activity room: one per CommsEndpoint with an
+  // agent, one Thread per customer conversation an agent worked on. The
+  // conversations themselves live in comms_messages.
+  client_channel
 }
 
 enum ChannelVisibility {
@@ -1408,6 +1412,10 @@ model Organization {
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
   commsContactJudgements CommsContactJudgement[]
+  commsMetaPageConnections CommsMetaPageConnection[]
+  commsMetaComments CommsMetaComment[]
+  commsMetaConnectSessions CommsMetaConnectSession[]
+  commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
   // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
@@ -2586,6 +2594,7 @@ model Team {
   commsCrmAuthorities CommsCrmAuthority[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
+  commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
   projectId                String                    @map("project_id") @db.Uuid
@@ -2699,6 +2708,9 @@ model Channel {
   productIntegrationRuns                ProductIntegrationRun[]
   pushSurfacePresences                  UserPushSurfacePresence[]
   agentMailbox                          AgentMailbox?
+  /// Set on a `client_channel` room: the Clients channel whose agent activity
+  /// this room holds.
+  commsEndpointRoom                     CommsEndpoint?
   agentHandoffRequests                  AgentHandoffRequest[]
   disclosureSources                     MessageDisclosureSource[]
   checkpointDisclosureSources           RunCheckpointDisclosureSource[]
@@ -2766,10 +2778,12 @@ model Thread {
   agentTodos                 AgentTodo[]
   agentAppConnectionRequests AgentAppConnectionRequest[]
   emailConversation          EmailConversation?
+  commsConversation          CommsConversation?
   agentHandoffRequests       AgentHandoffRequest[]
   executorConversationLeases ExecutorConversationLease[]
   ticketWork                 AgentTicketWork[]
   agentReminders             AgentReminder[]
+  internalEventSubjects      AgentTriggerSubjectThread[]
 
   agentCards AgentCard[]
 
@@ -2870,6 +2884,10 @@ enum UserAlertKind {
   /// one row per active owner, pointing at the once-per-period marker. Written
   /// and read in the same deploy for the same reason as the kind above.
   budget_alert
+  /// A Clients channel needs reconnecting, an agent asked for help, or
+  /// automatic replies were paused. Written and read in the same deploy for
+  /// the same reason as the two kinds above.
+  clients_attention
   /// DeepCRM added tools, or moved one to explicit, that wait for an owner's
   /// grant: once per DeepCRM build, to the organisation's owners, pointing at
   /// the team's DeepCRM enablement. Written and read in the same deploy for
@@ -2908,6 +2926,10 @@ model UserAlert {
   localInferenceHostId      String?                  @map("local_inference_host_id") @db.Uuid
   localInferenceBindingId   String?                  @map("local_inference_binding_id") @db.Uuid
   budgetAlertId             String?                  @map("budget_alert_id") @db.Uuid
+  /// What a `clients_attention` row is about: the channel, and the
+  /// conversation for the two conversation reasons.
+  commsEndpointId           String?                  @map("comms_endpoint_id") @db.Uuid
+  commsConversationId       String?                  @map("comms_conversation_id") @db.Uuid
   // The team's DeepCRM enablement a `deep_crm_*` alert is about; deleting it
   // (the team, or the organisation) deletes the row.
   productTeamEnablementId   String?                  @map("product_team_enablement_id") @db.Uuid
@@ -2943,6 +2965,8 @@ model UserAlert {
   localInferenceHost        LocalInferenceHost?      @relation("LocalInferenceHealthAlert", fields: [localInferenceHostId], references: [id], onDelete: Cascade)
   // The once-per-period marker the bell row reports; deleting it removes the row.
   budgetAlert               BudgetAlert?             @relation("BudgetAlertUserAlert", fields: [budgetAlertId], references: [id], onDelete: Cascade)
+  commsEndpoint             CommsEndpoint?           @relation(fields: [commsEndpointId], references: [id], onDelete: Cascade)
+  commsConversation         CommsConversation?       @relation(fields: [commsConversationId], references: [id], onDelete: Cascade)
   productTeamEnablement     ProductTeamEnablement?   @relation("ProductTeamEnablementAlert", fields: [productTeamEnablementId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
@@ -2957,6 +2981,8 @@ model UserAlert {
   @@index([workflowRunId])
   @@index([localInferenceHostId])
   @@index([budgetAlertId])
+  @@index([commsEndpointId])
+  @@index([commsConversationId])
   @@index([localInferenceBindingId])
   @@index([productTeamEnablementId])
   @@map("user_alerts")
@@ -3642,6 +3668,7 @@ model Agent {
   browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
+  commsEndpointAccess         CommsEndpointAgentAccess[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
   // "which agents does this person steward" — the first non-channel-derived
@@ -4738,6 +4765,20 @@ model AgentTrigger {
   // matches nothing rather than vanishing with it.
   scopeProjectId           String?                   @map("scope_project_id") @db.Uuid
   scopeBoardId             String?                   @map("scope_board_id") @db.Uuid
+  /// An internal-event trigger's event, scope and exclusivity, written by the
+  /// server from the catalogue and the resolved config; null/false for every
+  /// other row. `scope_ref` has no foreign key: the kind is polymorphic, and a
+  /// scoped object that goes away pauses the trigger at its own lifecycle
+  /// write (docs/standards/internal-events.md). The CHECKs that hold the shape,
+  /// the name pattern and the closed `scope_kind` vocabulary, the partial index
+  /// a fire reads (`agent_triggers_internal_event_live_idx`) and the partial
+  /// unique one live trigger per exclusive scope
+  /// (`agent_triggers_internal_event_one_live`) are in the migration: Prisma
+  /// cannot express them.
+  eventName                String?                   @map("event_name")
+  scopeKind                String?                   @map("scope_kind")
+  scopeRef                 String?                   @map("scope_ref") @db.Uuid
+  scopeExclusive           Boolean                   @default(false) @map("scope_exclusive")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   agent                    Agent?                    @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -4754,6 +4795,7 @@ model AgentTrigger {
   agentTodos               AgentTodo[]
   ticketWork               AgentTicketWork[]
   standingPolicies         ExecutorStandingPolicy[]
+  subjectThreads           AgentTriggerSubjectThread[]
 
   @@index([agentId, createdAt])
   @@index([agentId, enabled, status])
@@ -4783,6 +4825,15 @@ model AgentTriggerDelivery {
   // retryCount < max and nextRetryAt <= now is retryable by the worker poller.
   retryCount               Int                        @default(0) @map("retry_count")
   nextRetryAt              DateTime?                  @map("next_retry_at")
+  /// The typed result an `event_result_submit` wrote, once
+  /// (docs/standards/internal-events.md → "Results").
+  result                   Json?                      @db.JsonB
+  resultAt                 DateTime?                  @map("result_at")
+  /// An internal event's subject, set by its fire: what a wake limit counts
+  /// by. The partial index the count reads
+  /// (`agent_trigger_deliveries_subject_wake_idx`, only the wakes that cost a
+  /// run) is in the migration: Prisma cannot express it.
+  subjectKey               String?                    @map("subject_key")
   createdAt                DateTime                   @default(now()) @map("created_at")
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
   run                      Run?                       @relation("RunTriggerDelivery")
@@ -4795,6 +4846,21 @@ model AgentTriggerDelivery {
   // Retry poller scan: find failed deliveries due for re-attempt (sp-webhook).
   @@index([status, nextRetryAt])
   @@map("agent_trigger_deliveries")
+}
+
+/// One thread per (trigger, subject) for a `per_subject` internal event whose
+/// source keeps no mapping of its own (docs/standards/internal-events.md →
+/// "Threads"). Both keys cascade: the mapping means nothing without either.
+model AgentTriggerSubjectThread {
+  triggerId  String       @map("trigger_id") @db.Uuid
+  subjectKey String       @map("subject_key")
+  threadId   String       @unique @map("thread_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at")
+  trigger    AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  thread     Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@id([triggerId, subjectKey])
+  @@map("agent_trigger_subject_threads")
 }
 
 /// One ticket's work under one `ticket_changed` trigger. A pickup creates it
@@ -10883,6 +10949,9 @@ enum CommsEndpointProvider {
   email
   whatsapp
   instagram
+  // A Facebook Page's Messenger inbox. The Page's credential is its
+  // CommsMetaPageConnection, which the linked Instagram endpoint shares.
+  facebook
 }
 
 enum CommsEndpointStatus {
@@ -10940,6 +11009,32 @@ enum CommsActivityKind {
   identity_moved
   suggestion_dismissed
   suggestion_reopened
+  sender_paused
+  endpoint_disconnected
+  agent_access_changed
+  automation_paused
+  automation_resumed
+}
+
+enum CommsMetaConnectionStatus {
+  active
+  needs_reauthorization
+  disconnected
+}
+
+enum CommsMetaConnectStatus {
+  pending
+  authorized
+  completed
+  failed
+}
+
+/// How far an agent on a Clients channel may go alone: `on_request` helps when
+/// asked, `draft` is woken and a person approves each reply, `auto` answers.
+enum CommsAgentMode {
+  on_request
+  draft
+  auto
 }
 
 enum CommsCrmProvider {
@@ -10947,6 +11042,13 @@ enum CommsCrmProvider {
   hubspot
 }
 
+/// Two database rules live only in the migration
+/// (`20260929130100_comms_meta_channels`), because Prisma cannot express them:
+/// the partial unique index `comms_endpoints_meta_single_owner` on
+/// (provider, external_account_id) for a `facebook` or `instagram` endpoint
+/// that is not `disconnected` — one owner per Page or Instagram account per
+/// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
+/// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
   id                  String              @id @default(uuid()) @db.Uuid
   organizationId      String              @map("organization_id") @db.Uuid
@@ -10972,18 +11074,32 @@ model CommsEndpoint {
   handoverReference   String?             @map("handover_reference")
   senderActivatedByUserId String?         @map("sender_activated_by_user_id") @db.Uuid
   senderActivatedAt   DateTime?           @map("sender_activated_at")
+  /// The credential store of a `facebook` or `instagram` endpoint, as
+  /// `mailboxConnectionId` is an email endpoint's.
+  metaPageConnectionId String?            @map("meta_page_connection_id") @db.Uuid
+  /// The channel's agent activity room, created on the first agent grant.
+  roomChannelId       String?             @unique @map("room_channel_id") @db.Uuid
+  /// Advanced by the one conditional update that claims a health transition,
+  /// so a `clients_attention` alert is written once per transition.
+  healthRevision      Int                 @default(0) @map("health_revision")
   createdAt           DateTime            @default(now()) @map("created_at")
   updatedAt           DateTime            @updatedAt @map("updated_at")
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   mailboxConnection MailboxConnection? @relation(fields: [mailboxConnectionId], references: [id], onDelete: Restrict)
+  metaPageConnection CommsMetaPageConnection? @relation(fields: [metaPageConnectionId], references: [id], onDelete: Restrict)
+  roomChannel Channel?            @relation(fields: [roomChannelId], references: [id], onDelete: SetNull)
   streams CommsStream[]
   grants CommsEndpointGrant[]
+  comments CommsMetaComment[]
   activities CommsActivity[]
+  agentAccess CommsEndpointAgentAccess[]
+  userAlerts UserAlert[]
 
   @@unique([organizationId, provider, externalAccountId])
   @@index([organizationId, teamId, status])
+  @@index([metaPageConnectionId])
   @@map("comms_endpoints")
 }
 
@@ -11015,6 +11131,11 @@ model CommsStream {
   sendClaimId       String?  @map("send_claim_id") @db.Uuid
   sendClaimedAt     DateTime? @map("send_claimed_at")
   sendClaimFenceRevision Int? @map("send_claim_fence_revision")
+  /// The customer's name at the provider, looked up outside intake.
+  customerDisplayName String? @map("customer_display_name")
+  /// When the name was last looked up, so a failed lookup is not retried
+  /// on every message.
+  customerProfileCheckedAt DateTime? @map("customer_profile_checked_at")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -11046,13 +11167,22 @@ model CommsConversation {
   revision                Int                    @default(1)
   sendFenceRevision       Int                    @default(1) @map("send_fence_revision")
   automationPausedAt      DateTime?              @map("automation_paused_at")
+  /// `person`, `agent`, `limit` or `authority`; set with `automationPausedAt`.
+  automationPausedReason  String?                @map("automation_paused_reason")
+  /// The agent's own words when it handed the conversation over (at most 500
+  /// characters).
+  automationPausedDetail  String?                @map("automation_paused_detail")
+  /// The conversation's thread in its channel's agent activity room.
+  agentThreadId           String?                @unique @map("agent_thread_id") @db.Uuid
   createdAt               DateTime               @default(now()) @map("created_at")
   updatedAt               DateTime               @updatedAt @map("updated_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agentThread Thread?       @relation(fields: [agentThreadId], references: [id], onDelete: SetNull)
   streams CommsConversationStream[]
   messages CommsMessage[]
   activities CommsActivity[]
+  userAlerts UserAlert[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
@@ -11084,10 +11214,21 @@ model CommsMessage {
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
+  /// The agent that wrote an outbound message or a note.
+  authorAgentId      String?           @map("author_agent_id") @db.Uuid
   authorLabel        String?           @map("author_label")
   occurredAt         DateTime          @map("occurred_at")
   importedAt         DateTime?         @map("imported_at")
   deliveryState      CommsDeliveryState? @map("delivery_state")
+  /// A `MetaErrorCode` for a failed send.
+  deliveryErrorCode  String?           @map("delivery_error_code")
+  /// Set in the transaction that admits the provider call.
+  dispatchedAt       DateTime?         @map("dispatched_at")
+  /// What arrived beside the text, never its bytes: `[{ "kind": "image" }]`,
+  /// kinds from `CommsAttachmentKindSchema`.
+  attachmentSummary  Json?             @map("attachment_summary") @db.JsonB
+  /// The customer unsent it.
+  providerDeletedAt  DateTime?         @map("provider_deleted_at")
   noReplyNeededAt    DateTime?         @map("no_reply_needed_at")
   repliedAt          DateTime?         @map("replied_at")
   createdAt          DateTime          @default(now()) @map("created_at")
@@ -11110,9 +11251,12 @@ model CommsActivity {
   conversationId String?           @map("conversation_id") @db.Uuid
   messageId      String?           @map("message_id") @db.Uuid
   contactId      String?           @map("contact_id") @db.Uuid
-  // Null only for the platform's own acts (the contact migration's record of
-  // a link it could not carry over); every person's decision names them.
+  // A person's decision names them and an agent's names the agent
+  // (`actorAgentId`). Neither is set only for the platform's own acts: the
+  // contact migration's record of a link it could not carry over, or a CRM
+  // record redirect followed on read.
   actorUserId    String?           @map("actor_user_id") @db.Uuid
+  actorAgentId   String?           @map("actor_agent_id") @db.Uuid
   kind           CommsActivityKind
   detail         Json              @default("{}")
   createdAt      DateTime          @default(now()) @map("created_at")
@@ -11126,6 +11270,151 @@ model CommsActivity {
   @@index([endpointId, createdAt])
   @@index([contactId, createdAt])
   @@map("comms_activities")
+}
+
+/// One Facebook Page a team connected, and the Instagram professional account
+/// linked to it. Holds no token: the credential is its own table.
+model CommsMetaPageConnection {
+  id                 String   @id @default(uuid()) @db.Uuid
+  organizationId     String   @map("organization_id") @db.Uuid
+  teamId             String   @map("team_id") @db.Uuid
+  pageId             String   @map("page_id")
+  pageName           String   @map("page_name")
+  pageUsername       String?  @map("page_username")
+  instagramAccountId String?  @map("instagram_account_id")
+  instagramUsername  String?  @map("instagram_username")
+  status             CommsMetaConnectionStatus @default(active)
+  statusReason       String?  @map("status_reason")
+  grantedScopes      String[] @map("granted_scopes")
+  pageTasks          String[] @map("page_tasks")
+  connectedByUserId  String   @map("connected_by_user_id") @db.Uuid
+  subscribedAt       DateTime? @map("subscribed_at")
+  lastVerifiedAt     DateTime? @map("last_verified_at")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  credential   CommsMetaPageCredential?
+  endpoints    CommsEndpoint[]
+  comments     CommsMetaComment[]
+
+  @@unique([organizationId, pageId])
+  @@map("comms_meta_page_connections")
+}
+
+model CommsMetaPageCredential {
+  id                   String   @id @default(uuid()) @db.Uuid
+  connectionId         String   @unique @map("connection_id") @db.Uuid
+  /// `sealSecret` with purpose `comms.meta.credential`.
+  pageTokenCiphertext  String   @map("page_token_ciphertext")
+  keyVersion           String   @default("legacy") @map("key_version")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  connection CommsMetaPageConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@map("comms_meta_page_credentials")
+}
+
+/// A public comment on a connected Facebook Page post or Instagram media,
+/// fed by the Page `feed` and Instagram `comments` webhooks. Text stays here;
+/// a delivery carries ids only. `byPage` is the structural loop guard: the
+/// account's own comments never wake an agent, whoever wrote them.
+///
+/// The CHECK `comms_meta_comments_send_chk` lives only in the migration
+/// (`20260929141000_comms_meta_comments`): a Nessie-sent reply (`sendKey`) is
+/// the account's own and names who wrote it — its agent, or its person.
+model CommsMetaComment {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  endpointId        String    @map("endpoint_id") @db.Uuid
+  connectionId      String    @map("connection_id") @db.Uuid
+  provider          CommsEndpointProvider
+  externalPostId    String    @map("external_post_id")
+  /// Meta's id; a reply Nessie claimed has none until Meta answers or its echo arrives.
+  externalCommentId String?   @map("external_comment_id")
+  parentCommentId   String?   @map("parent_comment_id")
+  authorExternalId  String    @map("author_external_id")
+  /// Customer-controlled; quoted wherever it is printed.
+  authorName        String?   @map("author_name")
+  text              String
+  permalink         String?
+  byPage            Boolean   @default(false) @map("by_page")
+  createdAt         DateTime  @map("created_at")
+  receivedAt        DateTime  @default(now()) @map("received_at")
+  editedAt          DateTime? @map("edited_at")
+  hiddenAt          DateTime? @map("hidden_at")
+  removedAt         DateTime? @map("removed_at")
+  /// A reply by the account with this comment as its parent was seen, or sent.
+  answeredAt        DateTime? @map("answered_at")
+  /// A reply Nessie sent: who wrote it and how the send went.
+  authorAgentId     String?   @map("author_agent_id") @db.Uuid
+  sentByUserId      String?   @map("sent_by_user_id") @db.Uuid
+  sendKey           String?   @unique @map("send_key") @db.Uuid
+  deliveryState     CommsDeliveryState? @map("delivery_state")
+  deliveryErrorCode String?   @map("delivery_error_code")
+  dispatchedAt      DateTime? @map("dispatched_at")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  endpoint     CommsEndpoint           @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  connection   CommsMetaPageConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, externalCommentId])
+  @@index([endpointId, externalPostId, createdAt])
+  @@index([endpointId, answeredAt, createdAt])
+  @@map("comms_meta_comments")
+}
+
+/// One attempt to connect: the OAuth state, then what Facebook returned, until
+/// the person confirms. Single use, 15 minutes.
+model CommsMetaConnectSession {
+  id                  String   @id @default(uuid()) @db.Uuid
+  organizationId      String   @map("organization_id") @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  stateToken          String   @unique @map("state_token")
+  redirectUri         String   @map("redirect_uri")
+  status              CommsMetaConnectStatus @default(pending)
+  failureCode         String?  @map("failure_code")
+  /// `sealSecret` of the discovered Pages and their tokens, with purpose
+  /// `comms.meta.discovery`. Cleared on completion and on expiry.
+  discoveryCiphertext String?  @map("discovery_ciphertext")
+  keyVersion          String   @default("legacy") @map("key_version")
+  expiresAt           DateTime @map("expires_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId])
+  @@index([expiresAt])
+  @@map("comms_meta_connect_sessions")
+}
+
+/// Which agent may work on which channel, and how far it may go alone.
+///
+/// The partial unique index `comms_endpoint_agent_access_one_responder` on
+/// (endpoint_id) WHERE mode IN ('draft', 'auto') — at most one responder per
+/// channel — lives only in the migration (`20260929130100_comms_meta_channels`),
+/// because Prisma cannot express a partial index.
+model CommsEndpointAgentAccess {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  endpointId      String   @map("endpoint_id") @db.Uuid
+  agentId         String   @map("agent_id") @db.Uuid
+  mode            CommsAgentMode @default(on_request)
+  grantedByUserId String   @map("granted_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  endpoint     CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  /// Composite so a row cannot name an agent from another tenant.
+  agent        Agent         @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([endpointId, agentId])
+  @@index([organizationId, agentId])
+  @@map("comms_endpoint_agent_access")
 }
 
 // One selected customer authority for the exact UOA organisation/team pair.

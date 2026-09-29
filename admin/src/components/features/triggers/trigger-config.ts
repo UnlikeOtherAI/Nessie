@@ -20,6 +20,12 @@ import {
   type TicketFormField,
   type TicketTriggerFormState,
 } from './ticket-trigger-form'
+import {
+  buildInternalEventConfig,
+  getDefaultInternalEventState,
+  internalEventStateFromConfig,
+  type InternalEventFormState,
+} from './internal-event-form'
 import { triggerText } from '../../../lib/trigger-text'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
@@ -53,6 +59,8 @@ export type TriggerFormState = {
   ticket?: TicketTriggerFormState
   /** The `document_changed` fields (`document-trigger-form.ts`); optional for the same reason. */
   document?: DocumentTriggerFormState
+  /** An `event` trigger's catalogue event and its settings (`internal-event-form.ts`); `open` for today's names. */
+  internalEvent?: InternalEventFormState
 }
 
 export type SubmitPayload = {
@@ -128,18 +136,20 @@ export const pinTriggerTarget = (form: TriggerFormState, pin?: TriggerTargetPin)
 
 /**
  * The channels a trigger of this type may target for this agent: every one it
- * is bound to, or for a ticket or document trigger only its live, ordinary,
- * public project ones — every reader of the ticket or document has to be able
- * to open the thread it is worked in. The server refuses anything else, and
- * the field says why.
+ * is bound to, or for a ticket or document trigger — and a catalogue event
+ * that opens its threads in a project channel (`projectWork`) — only its live,
+ * ordinary, public project ones: every reader of the ticket, document or
+ * subject has to be able to open the thread it is worked in. The server
+ * refuses anything else, and the field says why.
  */
 export const triggerTargetChannels = (
   channels: readonly ChannelRecord[],
   agent: Pick<AgentRecord, 'channelIds'> | undefined,
   type: AgentTriggerRecord['type'],
+  options: { projectWork?: boolean } = {},
 ): ChannelRecord[] => {
   const bound = new Set(agent?.channelIds ?? [])
-  const projectWork = type === 'ticket_changed' || type === 'document_changed'
+  const projectWork = type === 'ticket_changed' || type === 'document_changed' || options.projectWork === true
   return channels.filter((channel) => bound.has(channel.id) && (!projectWork || isTicketTargetChannel(channel)))
 }
 
@@ -231,6 +241,7 @@ export const getDefaultCreateState = (
     triggerType: prefill?.triggerType ?? 'manual',
     ticket: getDefaultTicketState(prefill?.triggerType === 'ticket_changed' ? prefill.ticket : undefined),
     document: getDefaultDocumentState(prefill?.triggerType === 'document_changed' ? prefill.document : undefined),
+    internalEvent: getDefaultInternalEventState(),
     scheduleMode: 'once',
     nextRunAt: '',
     rollingStatus: false,
@@ -279,6 +290,7 @@ export const getEditState = (
     eventFilter: toEventFilterValue(config),
     ticket: trigger.type === 'ticket_changed' ? ticketStateFromConfig(config) : getDefaultTicketState(),
     document: trigger.type === 'document_changed' ? documentStateFromConfig(config) : getDefaultDocumentState(),
+    internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
   }
 }
 
@@ -459,6 +471,19 @@ export const buildSubmitPayload = (
         description: description || undefined,
         enabled: form.enabled,
         config: built.config,
+      },
+    }
+  }
+
+  // A catalogue event posts exactly its arm; the server checks every field of it.
+  const internalEvent = form.internalEvent
+  if (internalEvent && internalEvent.event !== 'open') {
+    return {
+      payload: {
+        name,
+        description: description || undefined,
+        enabled: form.enabled,
+        config: buildInternalEventConfig({ ...internalEvent, event: internalEvent.event }),
       },
     }
   }

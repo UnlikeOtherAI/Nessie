@@ -49,7 +49,8 @@ export const shouldSuppressPushForPreferences = (
     | 'assignedWork'
     | 'publishedKnowledge'
     | 'triggerHealth'
-    | 'incomingCalls',
+    | 'incomingCalls'
+    | 'clientsAttention',
 ): boolean => {
   const parsed = UserPreferencesSchema.safeParse(preferences ?? {})
   if (!parsed.success) {
@@ -66,6 +67,7 @@ export const shouldSuppressPushForPreferences = (
 
   const enabledForKind = {
     announcements: true,
+    clientsAttention: parsed.data.pushClientsAttention,
     budgetAlerts: parsed.data.pushBudgetAlerts,
     assignedWork: parsed.data.pushAssignedWork,
     incomingCalls: parsed.data.pushIncomingCalls,

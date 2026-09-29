@@ -122,6 +122,21 @@ test('every row under Inbox carries its mark; a network’s own is a picture', (
   assert.deepEqual(named(rows, 'mailboxes').leading, { icon: 'mailboxes' })
 })
 
+test('a Page’s Facebook and Instagram accounts share its name, so each mark names its network', () => {
+  const rows = rowsOf(listed(named(top(build({ accounts: [
+    { id: 'page-facebook', label: 'Harbour Books', provider: 'facebook' },
+    { id: 'page-instagram', label: 'Harbour Books', provider: 'instagram' },
+  ] })), 'inbox').children))
+
+  for (const [id, provider] of [['account:page-facebook', 'facebook'], ['account:page-instagram', 'instagram']]) {
+    const mark = named(rows, id).leading
+    assert.ok(React.isValidElement<{ labelled?: boolean; provider: string }>(mark), `${id} carries a picture`)
+    assert.equal(mark.type, CommsProviderMark)
+    assert.equal(mark.props.provider, provider)
+    assert.equal(mark.props.labelled, true, `${id} names its network for a screen reader`)
+  }
+})
+
 test('a queue says how many conversations are open, and nothing when none are', () => {
   const model = build()
   const rows = rowsOf(listed(named(top(model), 'inbox').children))

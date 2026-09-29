@@ -1,6 +1,21 @@
-import type { PrismaClient } from '@prisma/client'
-import type { CommsMessage } from '@nessie/schemas'
+import type { CommsMessage as CommsMessageRow, PrismaClient } from '@prisma/client'
+import {
+  CommsMessageAttachmentSchema,
+  type CommsMessage,
+  type CommsMessageAuthorKind,
+} from '@nessie/schemas'
 import { z } from 'zod'
+
+const AttachmentSummarySchema = z.array(CommsMessageAttachmentSchema)
+
+/** Who wrote a message, from its authorship columns alone. */
+const authorKind = (message: CommsMessageRow): CommsMessageAuthorKind | null => {
+  if (message.kind === 'inbound') return 'customer'
+  if (message.authorAgentId) return 'agent'
+  if (message.authorUserId) return 'person'
+  // An outbound row with no author is one the account sent outside Nessie.
+  return message.kind === 'outbound' ? 'provider' : null
+}
 
 const CursorSchema = z.object({
   conversationId: z.string().uuid(),
@@ -44,7 +59,13 @@ export const loadCommsMessagePage = async (
     where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
     select: { id: true, displayName: true },
   })
+  const agentIds = [...new Set(page.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
+  const agents = agentIds.length === 0 ? [] : await prisma.agent.findMany({
+    where: { id: { in: agentIds } },
+    select: { id: true, name: true },
+  })
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
+  const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
   return {
     messages: page.reverse().map((message) => ({
       id: message.id,
@@ -52,14 +73,21 @@ export const loadCommsMessagePage = async (
       kind: message.kind,
       body: message.body,
       occurredAt: message.occurredAt.toISOString(),
-      authorLabel: message.authorUserId
-        ? labels.get(message.authorUserId) ?? message.authorLabel : message.authorLabel,
+      authorLabel: message.authorAgentId
+        ? agentLabels.get(message.authorAgentId) ?? message.authorLabel
+        : message.authorUserId
+          ? labels.get(message.authorUserId) ?? message.authorLabel : message.authorLabel,
       authorUserId: message.authorUserId,
       deliveryState: message.deliveryState,
       replyDisposition: message.kind !== 'inbound' ? null
         : message.importedAt ? 'imported'
           : message.noReplyNeededAt ? 'no_reply_needed'
             : message.repliedAt ? 'replied' : 'needs_reply',
+      authorKind: authorKind(message),
+      attachments: message.attachmentSummary === null
+        ? [] : AttachmentSummarySchema.parse(message.attachmentSummary),
+      deletedByCustomer: message.providerDeletedAt !== null,
+      deliveryErrorCode: message.deliveryErrorCode,
     })),
     ...(rows.length > 200 && oldest ? {
       nextCursor: Buffer.from(JSON.stringify({

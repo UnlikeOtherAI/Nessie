@@ -1,0 +1,162 @@
+import type { Prisma } from '@prisma/client'
+import type { CommsAgentMode } from '@nessie/schemas'
+
+/*
+ * The one reader of "which agent works on which Clients channel, in which
+ * role, and may it act there" (docs/plans/2026-09-28-comms/meta-channel-agents.md
+ * §2). Every wake, tool call, send and read model outside the access writer
+ * (`comms-endpoint-agents.ts`) asks through these functions, so the record
+ * behind them can change without touching a caller. Each takes the caller's
+ * client — a transaction when the caller holds locks — and adds none of its
+ * own, so the lock order of the caller stands.
+ */
+
+type Reader = Pick<Prisma.TransactionClient, 'commsEndpointAgentAccess'>
+
+/** The roles a customer's message wakes; a channel has at most one agent in them. */
+export const COMMS_RESPONDER_MODES = ['draft', 'auto'] as const satisfies readonly CommsAgentMode[]
+
+export const isCommsResponderMode = (mode: CommsAgentMode | null | undefined): boolean =>
+  mode === 'draft' || mode === 'auto'
+
+/** An agent's role on one channel, and the person whose decision it stands on. */
+export type CommsChannelRole = { agentId: string; mode: CommsAgentMode; grantorUserId: string }
+
+/** The channel's responder — its one agent in `draft` or `auto` — or null. */
+export const findChannelResponder = async (client: Reader, endpointId: string): Promise<CommsChannelRole | null> => {
+  const row = await client.commsEndpointAgentAccess.findFirst({
+    where: { endpointId, mode: { in: [...COMMS_RESPONDER_MODES] } },
+    select: { agentId: true, mode: true, grantedByUserId: true },
+  })
+  return row ? { agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId } : null
+}
+
+/** This agent's role on this channel, or null when it was not added to it. */
+export const findAgentChannelRole = async (
+  client: Reader,
+  input: { endpointId: string; agentId: string },
+): Promise<CommsChannelRole | null> => {
+  const row = await client.commsEndpointAgentAccess.findUnique({
+    where: { endpointId_agentId: { endpointId: input.endpointId, agentId: input.agentId } },
+    select: { agentId: true, mode: true, grantedByUserId: true },
+  })
+  return row ? { agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId } : null
+}
+
+/** How many of these channels have a responder — only this agent's, when one is named. */
+export const countChannelResponders = (
+  client: Reader,
+  input: { endpointIds: readonly string[]; agentId?: string },
+): Promise<number> => client.commsEndpointAgentAccess.count({
+  where: {
+    endpointId: { in: [...input.endpointIds] },
+    mode: { in: [...COMMS_RESPONDER_MODES] },
+    ...(input.agentId ? { agentId: input.agentId } : {}),
+  },
+})
+
+/** The responders of several channels with their agents' names, in one query — for a page of conversations. */
+export const listChannelResponders = async (
+  client: Reader,
+  endpointIds: readonly string[],
+): Promise<Array<CommsChannelRole & { endpointId: string; agentName: string }>> => {
+  if (endpointIds.length === 0) return []
+  const rows = await client.commsEndpointAgentAccess.findMany({
+    where: { endpointId: { in: [...new Set(endpointIds)] }, mode: { in: [...COMMS_RESPONDER_MODES] } },
+    select: { endpointId: true, agentId: true, mode: true, grantedByUserId: true, agent: { select: { name: true } } },
+  })
+  return rows.map((row) => ({
+    endpointId: row.endpointId, agentId: row.agentId, mode: row.mode,
+    grantorUserId: row.grantedByUserId, agentName: row.agent.name,
+  }))
+}
+
+type AuthorityReader = Pick<Prisma.TransactionClient, 'commsEndpointGrant' | 'organizationMember'>
+
+/**
+ * Whether a role on a channel is still authorized: the person who set it
+ * still holds a `manager` grant on the endpoint and is an active member of
+ * the organisation. Saving a role re-stamps its grantor, so choosing it again
+ * is how a manager turns a paused role back on.
+ */
+export const commsAgentRoleAuthorized = async (
+  client: AuthorityReader,
+  input: { endpointId: string; grantedByUserId: string; organizationId: string },
+): Promise<boolean> => {
+  const [grant, active] = await Promise.all([
+    client.commsEndpointGrant.findUnique({
+      where: { endpointId_userId: { endpointId: input.endpointId, userId: input.grantedByUserId } },
+      select: { role: true },
+    }),
+    client.organizationMember.count({
+      where: { organizationId: input.organizationId, userId: input.grantedByUserId, deactivatedAt: null },
+    }),
+  ])
+  return grant?.role === 'manager' && active > 0
+}
+
+/** One channel an agent was added to, as every Clients tool call resolves it first. */
+export type AgentClientChannel = {
+  endpointId: string
+  organizationId: string
+  teamId: string
+  provider: 'facebook' | 'instagram'
+  label: string
+  status: 'active' | 'read_only'
+  mode: CommsAgentMode
+  grantedByUserId: string
+  roomChannelId: string | null
+  monitorUserId: string | null
+}
+
+const connectedChannel = (organizationId: string) => ({
+  organizationId,
+  provider: { in: ['facebook' as const, 'instagram' as const] },
+  status: { not: 'disconnected' as const },
+})
+
+/** The agent's connected Clients channels: a Facebook or Instagram endpoint not disconnected. */
+export const listAgentClientChannels = async (
+  client: Reader,
+  input: { organizationId: string; agentId: string },
+): Promise<AgentClientChannel[]> => {
+  const rows = await client.commsEndpointAgentAccess.findMany({
+    where: {
+      organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+    },
+    orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
+    select: {
+      mode: true, grantedByUserId: true,
+      endpoint: { select: {
+        id: true, organizationId: true, teamId: true, provider: true, label: true, status: true,
+        roomChannelId: true, monitorUserId: true,
+      } },
+    },
+  })
+  return rows.flatMap(({ endpoint, mode, grantedByUserId }) => {
+    if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram')
+      || endpoint.status === 'disconnected') return []
+    return [{
+      endpointId: endpoint.id,
+      organizationId: endpoint.organizationId,
+      teamId: endpoint.teamId,
+      provider: endpoint.provider,
+      label: endpoint.label,
+      status: endpoint.status,
+      mode,
+      grantedByUserId,
+      roomChannelId: endpoint.roomChannelId,
+      monitorUserId: endpoint.monitorUserId,
+    }]
+  })
+}
+
+/** Whether the agent was added to any connected Clients channel. One count. */
+export const agentHasClientChannel = async (
+  client: Reader,
+  input: { organizationId: string; agentId: string },
+): Promise<boolean> => (await client.commsEndpointAgentAccess.count({
+  where: {
+    organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+  },
+})) > 0

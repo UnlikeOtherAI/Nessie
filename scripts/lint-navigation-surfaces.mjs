@@ -227,6 +227,9 @@ export const SHADOWED_PATHS = new Set([
   '/channels/:channelId/info',
   '/channels/:channelId/info/members',
   '/channels/:channelId/info/members/add',
+  // `/comms/accounts/:id` (a channel's page) also matches the Facebook &
+  // Instagram connect flow, which is declared ahead of it.
+  '/comms/accounts/connect',
 ])
 
 const main = () => {

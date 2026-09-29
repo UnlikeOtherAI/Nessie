@@ -84,6 +84,28 @@ const describeAlert = (
     // wrong belongs on the source's own page, where the remedy is a button.
     return translate('alertRow.boardSourceStopped')
   }
+  if (alert.kind === 'clients_attention') {
+    // No actor either: a channel stopped working, or an agent needs a person.
+    // The names are read when the bell is, so a renamed channel reads by its
+    // current name; the agent's own words stay in the conversation.
+    const summary = alert.clientsAttention
+    if (!summary) return translate('alertRow.clientsAttention')
+    if (summary.reason === 'channel_needs_reconnecting') {
+      return translate('alertRow.clientsReconnect', {
+        channel: summary.channelLabel,
+        provider: translate(`alertRow.clientsProvider.${summary.provider}`),
+      })
+    }
+    if (summary.reason === 'agent_needs_help') {
+      const agent = summary.agentName ?? translate('alertRow.clientsAnAgent')
+      return summary.customerLabel
+        ? translate('alertRow.clientsAgentHelp', { agent, customer: summary.customerLabel })
+        : translate('alertRow.clientsAgentHelpUnnamed', { agent })
+    }
+    return summary.customerLabel
+      ? translate('alertRow.clientsRepliesPaused', { customer: summary.customerLabel })
+      : translate('alertRow.clientsRepliesPausedUnnamed')
+  }
   if (alert.kind === 'local_inference_health') {
     // No host label, model name or failure detail travels through the bell:
     // that data names a private computer and belongs only on its owner-only

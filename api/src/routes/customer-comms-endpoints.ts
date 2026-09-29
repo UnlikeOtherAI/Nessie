@@ -1,11 +1,14 @@
 import type { FastifyInstance } from 'fastify'
+import { enqueueQueueJob } from '@nessie/db'
 import {
+  COMMS_META_HISTORY_TOPIC,
   CommsEndpointEnrollInputSchema,
   CommsEndpointListResponseSchema,
   isAdminActor,
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointReader,
+  claimCommsEndpointHealth,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
@@ -16,6 +19,8 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
+import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
+import { commsEndpointRecord, commsEndpointRecordInclude } from '../services/comms/endpoint-record.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { evaluateSuggestionsForNewIdentities, viewerOrigin } from '../services/comms/contacts/suggestions.js'
 import { deepCrmConnectionFor } from './comms/customer-read.js'
@@ -49,19 +54,8 @@ export const registerCustomerCommsEndpointRoutes = (
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   })
-  const manageable = async (actor: Parameters<typeof visibleCommsTeamIds>[1], id: string) => {
-    if (!isAdminActor(actor)) return null
-    const teamIds = await visibleCommsTeamIds(prisma, actor)
-    return prisma.commsEndpoint.findFirst({
-      where: {
-        id,
-        organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds },
-        grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
-      },
-      include: { mailboxConnection: true },
-    })
-  }
+  const manageable = (actor: Parameters<typeof visibleCommsTeamIds>[1], id: string) =>
+    findManagedCommsEndpoint(prisma, actor, id)
 
   app.get('/api/comms/endpoints', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -72,10 +66,7 @@ export const registerCustomerCommsEndpointRoutes = (
         organizationId: actor.tenant.organizationId,
         teamId: { in: teamIds },
       },
-      include: {
-        mailboxConnection: { select: { status: true } },
-        grants: { where: { userId: actor.actor.actorId } },
-      },
+      include: commsEndpointRecordInclude(actor.actor.actorId),
       orderBy: { label: 'asc' },
     })
     const availableMailboxes = isAdminActor(actor)
@@ -89,34 +80,9 @@ export const registerCustomerCommsEndpointRoutes = (
         orderBy: { label: 'asc' },
       })
       : []
+    const viewer = { isAdmin: isAdminActor(actor) }
     return createApiResponse(CommsEndpointListResponseSchema.parse({
-      endpoints: endpoints.map((endpoint) => ({
-        id: endpoint.id,
-        label: endpoint.label,
-        address: endpoint.address,
-        provider: endpoint.provider,
-        teamId: endpoint.teamId,
-        mailboxConnectionId: endpoint.mailboxConnectionId,
-        status: endpoint.status,
-        canRead: true,
-        canReply: endpoint.status === 'active'
-          && endpoint.provider === 'email'
-          && endpoint.mailboxConnection?.status === 'active'
-          && ['responder', 'manager'].includes(endpoint.grants[0]?.role ?? ''),
-        canSync: endpoint.provider === 'email'
-          && endpoint.mailboxConnection?.status === 'active'
-          && endpoint.grants[0]?.role === 'manager' && isAdminActor(actor),
-        canManage: endpoint.grants[0]?.role === 'manager' && isAdminActor(actor),
-        historyComplete: endpoint.historyCompleteAt !== null,
-        historyTruncated: endpoint.historyTruncated,
-        activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
-        health: endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
-          : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
-          : endpoint.mailboxConnection?.status === 'active' ? 'healthy' : 'unavailable',
-        syncHealthCode: endpoint.syncHealthCode,
-        lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
-        lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
-      })),
+      endpoints: endpoints.map((endpoint) => commsEndpointRecord(endpoint, viewer)),
       availableMailboxes: availableMailboxes.map((mailbox) => ({
         id: mailbox.id,
         label: mailbox.label,
@@ -204,6 +170,20 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     const manager = await manageable(actor, endpoint.id)
     if (!manager) return sendApiError(reply, 403, 'SYNC_FORBIDDEN', 'Endpoint manager access is required')
+    if (endpoint.provider === 'facebook' || endpoint.provider === 'instagram') {
+      // Recent conversations are imported by the worker; the channel page
+      // reads `catching_up` until the job ends.
+      if (endpoint.status === 'disconnected' || manager.metaPageConnection?.status !== 'active') {
+        return sendApiError(reply, 409, 'CONNECTION_NOT_ACTIVE', 'Reconnect this channel first')
+      }
+      await claimCommsEndpointHealth(prisma, { endpointId: endpoint.id, next: 'catching_up' })
+      await enqueueQueueJob(prisma, {
+        topic: COMMS_META_HISTORY_TOPIC,
+        payload: { endpointId: endpoint.id },
+        idempotencyKey: `comms-meta-history:${endpoint.id}:manual:${Math.floor(Date.now() / 60_000)}`,
+      })
+      return createApiResponse({ queued: true })
+    }
     try {
       const result = await syncCommsMailboxEndpoint(prisma, {
         endpointId: endpoint.id,
@@ -440,6 +420,11 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params || !input) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    if (endpoint.provider !== 'email') {
+      // The handover form is for a mailbox moving off another sender; a
+      // Facebook or Instagram channel turns replies on with its own switch.
+      return sendApiError(reply, 409, 'PROVIDER_UNSUPPORTED', 'Use the replies switch for this channel')
+    }
     const stoppedAt = new Date(input.priorSenderStoppedAt)
     if (stoppedAt.getTime() > Date.now()
       || endpoint.mailboxConnection?.status !== 'active'

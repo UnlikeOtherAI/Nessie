@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { ListQuerySchema, MAX_PAGE_LIMIT, PaginationMetaSchema } from './api.js'
 import { CommsCustomerKeySchema, CommsCustomerSummarySchema } from './comms-customers.js'
+import { CommsEndpointProviderSchema } from './comms-provider.js'
 
 /**
  * Contact identities (docs/plans/2026-09-28-comms/contact-identities/api.md).
@@ -9,7 +10,8 @@ import { CommsCustomerKeySchema, CommsCustomerSummarySchema } from './comms-cust
  * carries no profile: the linked CRM record, read live, is the person.
  */
 
-export const CommsContactProviderSchema = z.enum(['email', 'whatsapp', 'instagram'])
+/** An identity's network is its endpoint's: the one Clients provider vocabulary. */
+export const CommsContactProviderSchema = CommsEndpointProviderSchema
 export type CommsContactProvider = z.infer<typeof CommsContactProviderSchema>
 
 export const CommsContactIdentitySchema = z.object({

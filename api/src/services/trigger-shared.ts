@@ -230,12 +230,14 @@ export type DispatchTriggerResult =
       // only an inbound request can produce, so it never reaches a job — as is
       // `ticket_trigger_not_fireable`: a ticket trigger starts from a person's
       // move, one work thread per ticket, never from a hand fire — and
-      // `document_trigger_not_fireable`, which wakes from a saved document.
+      // `document_trigger_not_fireable`, which wakes from a saved document, and
+      // `internal_event_trigger_not_fireable`, which wakes when its event happens.
       reason:
         | TriggerFireSkipReason
         | 'webhook_secret_mismatch'
         | 'ticket_trigger_not_fireable'
         | 'document_trigger_not_fireable'
+        | 'internal_event_trigger_not_fireable'
     }
   | {
       delivery: AgentTriggerDeliveryRecord

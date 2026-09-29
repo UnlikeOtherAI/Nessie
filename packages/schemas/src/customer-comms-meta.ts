@@ -1,0 +1,116 @@
+import { z } from 'zod'
+
+import { CommsEndpointProviderSchema } from './customer-comms.js'
+
+/*
+ * Facebook Page and Instagram channels in Clients: the connect flow's wire
+ * shapes and the worker's queue payloads
+ * (docs/plans/2026-09-28-comms/meta-channels.md §7-§8).
+ */
+
+export const COMMS_META_WEBHOOK_TOPIC = 'comms.meta.webhook'
+export const COMMS_META_HISTORY_TOPIC = 'comms.meta.history'
+export const COMMS_META_VERIFY_SWEEP_TOPIC = 'comms.meta.verify-sweep'
+export const COMMS_META_VERIFY_TOPIC = 'comms.meta.verify'
+export const COMMS_ATTENTION_ALERT_TOPIC = 'comms.attention.alert'
+
+/** A signature-verified webhook body, queued unparsed. */
+export const CommsMetaWebhookJobPayloadSchema = z.object({
+  rawBody: z.string(), receivedAt: z.string().datetime(),
+})
+export type CommsMetaWebhookJobPayload = z.infer<typeof CommsMetaWebhookJobPayloadSchema>
+
+export const CommsMetaHistoryJobPayloadSchema = z.object({ endpointId: z.string().uuid() })
+export type CommsMetaHistoryJobPayload = z.infer<typeof CommsMetaHistoryJobPayloadSchema>
+
+export const CommsMetaVerifyJobPayloadSchema = z.object({ connectionId: z.string().uuid() })
+export type CommsMetaVerifyJobPayload = z.infer<typeof CommsMetaVerifyJobPayloadSchema>
+
+/** One alert per transition; the handler derives the recipients. */
+export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason', [
+  z.object({
+    reason: z.literal('channel_needs_reconnecting'),
+    endpointId: z.string().uuid(),
+    healthRevision: z.number().int().positive(),
+  }),
+  z.object({
+    reason: z.enum(['agent_needs_help', 'auto_replies_paused']),
+    conversationId: z.string().uuid(),
+    /** The conversation's revision after the pause was written. */
+    revision: z.number().int().positive(),
+    agentId: z.string().uuid().nullable(),
+  }),
+])
+export type CommsAttentionAlertJobPayload = z.infer<typeof CommsAttentionAlertJobPayloadSchema>
+
+export const CommsMetaStatusSchema = z.object({
+  /** False unless all three required variables are set. */
+  configured: z.boolean(),
+  /** People may reply for 7 days: Meta granted the deployment Human Agent. */
+  humanAgentWindow: z.boolean(),
+})
+export type CommsMetaStatus = z.infer<typeof CommsMetaStatusSchema>
+
+export const CommsMetaConnectStartResponseSchema = z.object({
+  authorizeUrl: z.string().url(), sessionId: z.string().uuid(),
+})
+export type CommsMetaConnectStartResponse = z.infer<typeof CommsMetaConnectStartResponseSchema>
+
+export const CommsMetaUnavailableReasonSchema = z.enum([
+  'missing_permission', 'missing_page_task', 'connected_elsewhere',
+])
+export type CommsMetaUnavailableReason = z.infer<typeof CommsMetaUnavailableReasonSchema>
+
+const CommsMetaConnectAccountSchema = z.object({
+  available: z.boolean(),
+  reason: CommsMetaUnavailableReasonSchema.nullable(),
+  /** Set when this account is already a channel in this organisation. */
+  endpointId: z.string().uuid().nullable(),
+})
+
+export const CommsMetaConnectSessionStatusSchema = z.enum([
+  'pending', 'authorized', 'completed', 'failed', 'expired',
+])
+export type CommsMetaConnectSessionStatus = z.infer<typeof CommsMetaConnectSessionStatusSchema>
+
+export const CommsMetaConnectFailureCodeSchema = z.enum([
+  'denied', 'no_pages', 'provider_error', 'state_invalid',
+])
+export type CommsMetaConnectFailureCode = z.infer<typeof CommsMetaConnectFailureCodeSchema>
+
+/** A connect session as its owner reads it. It never carries a token. */
+export const CommsMetaConnectSessionSchema = z.object({
+  id: z.string().uuid(),
+  status: CommsMetaConnectSessionStatusSchema,
+  failureCode: CommsMetaConnectFailureCodeSchema.nullable(),
+  pages: z.array(z.object({
+    pageId: z.string(), pageName: z.string(),
+    facebook: CommsMetaConnectAccountSchema,
+    instagram: CommsMetaConnectAccountSchema.extend({ username: z.string() }).nullable(),
+  })),
+  teams: z.array(z.object({ id: z.string().uuid(), name: z.string() })),
+})
+export type CommsMetaConnectSession = z.infer<typeof CommsMetaConnectSessionSchema>
+
+export const CommsMetaConnectCompleteInputSchema = z.object({
+  teamId: z.string().uuid(),
+  selections: z.array(z.object({
+    pageId: z.string().min(1).max(64),
+    facebook: z.boolean(), instagram: z.boolean(),
+  }).strict()).min(1).max(50),
+  repliesEnabled: z.boolean(),
+}).strict()
+export type CommsMetaConnectCompleteInput = z.infer<typeof CommsMetaConnectCompleteInputSchema>
+
+export const CommsMetaConnectCompleteResponseSchema = z.object({
+  endpoints: z.array(z.object({
+    id: z.string().uuid(), provider: CommsEndpointProviderSchema, label: z.string(),
+  })),
+})
+export type CommsMetaConnectCompleteResponse = z.infer<typeof CommsMetaConnectCompleteResponseSchema>
+
+export const CommsEndpointRepliesInputSchema = z.object({ enabled: z.boolean() }).strict()
+export type CommsEndpointRepliesInput = z.infer<typeof CommsEndpointRepliesInputSchema>
+
+export const CommsEndpointDisconnectInputSchema = z.object({ confirm: z.literal(true) }).strict()
+export type CommsEndpointDisconnectInput = z.infer<typeof CommsEndpointDisconnectInputSchema>

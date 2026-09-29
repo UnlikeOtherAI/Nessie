@@ -8,6 +8,7 @@ import {
   CommsConversationPatchInputSchema,
   CommsNoteInputSchema,
 } from '@nessie/schemas'
+import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -26,6 +27,8 @@ import {
 import { commsConversationSummary } from '../services/comms/conversation-summary.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
+import { commsConversationAutomation, loadCommsAutomationContext } from '../services/comms/automation.js'
+import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { loadContactLabels, loadContactSummaries } from '../services/comms/contacts/read.js'
 import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
@@ -41,11 +44,17 @@ type ContactStreams = { id: string; streams: Array<{ streamId: string; stream: {
 /** The conversation's contact, derived through its first stream's identity. */
 type ConversationContact = { id: string; label: string } | null
 
+/** A responder or manager grant on every stream: who may handle a conversation, as access.ts decides it. */
+const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>
+  grants.every((forStream) => forStream.some((grant) => grant.role === 'responder' || grant.role === 'manager'))
+
 export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
+  meta: CommsMetaRuntime | null = null,
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
+  const humanAgentTag = meta?.config.humanAgentTag ?? false
   const actorFor = (
     request: Parameters<typeof requireActorContext>[0],
     reply: Parameters<typeof sendApiError>[0],
@@ -100,19 +109,28 @@ export const registerCustomerCommsConversationRoutes = (
     const rows = await prisma.commsConversation.findMany({
       where: cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
       include: { streams: { include: { stream: { include: {
-        endpoint: { select: { provider: true } },
+        endpoint: { select: {
+          provider: true, roomChannelId: true,
+          grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
+        } },
       } } } } },
       orderBy: commsConversationOrder(sort),
       take: 51,
     })
 
     const page = rows.slice(0, 50)
-    const [users, latestMessages] = await Promise.all([
+    // Four queries for the page, whatever its size: the assignees' names, the
+    // latest messages, the channels' responders and the runs in flight on its threads.
+    const [users, latestMessages, automation] = await Promise.all([
       prisma.user.findMany({
         where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
         select: { id: true, displayName: true },
       }),
       loadCommsLatestMessages(prisma, page.map((row) => row.id)),
+      loadCommsAutomationContext(prisma, {
+        endpointIds: page.flatMap((row) => row.streams.map(({ stream }) => stream.endpointId)),
+        threadIds: page.flatMap((row) => row.agentThreadId ? [row.agentThreadId] : []),
+      }),
     ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
     const rowContacts = await conversationContacts(actor, page)
@@ -123,6 +141,8 @@ export const registerCustomerCommsConversationRoutes = (
         row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
         latestMessages.get(row.id) ?? null,
         rowContacts.get(row.id) ?? null,
+        commsConversationAutomation(row, automation,
+          handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
       )),
       ...(rows.length > 50 && last
         ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}),
@@ -137,7 +157,7 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
-    const [user, messagePage, latestMessages] = await Promise.all([
+    const [user, messagePage, latestMessages, lastInbound, automation] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
@@ -145,7 +165,18 @@ export const registerCustomerCommsConversationRoutes = (
         }) : null,
       loadCommsMessagePage(prisma, conversation.id),
       loadCommsLatestMessages(prisma, [conversation.id]),
+      prisma.commsMessage.groupBy({
+        by: ['streamId'],
+        where: { conversationId: conversation.id, kind: 'inbound' },
+        _max: { occurredAt: true },
+      }),
+      loadCommsAutomationContext(prisma, {
+        endpointIds: conversation.streams.map(({ stream }) => stream.endpointId),
+        threadIds: conversation.agentThreadId ? [conversation.agentThreadId] : [],
+      }),
     ])
+    const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
+    const now = new Date()
     const contactRef = (await conversationContacts(actor, [conversation])).get(conversation.id) ?? null
     // Opening the conversation's customer panel is one of the reads that
     // evaluates CRM evidence and asks the judge (suggestions.md §2).
@@ -159,15 +190,28 @@ export const registerCustomerCommsConversationRoutes = (
       conversation: {
         ...commsConversationSummary(
           conversation, user?.displayName ?? null, latestMessages.get(conversation.id) ?? null, contactRef,
+          commsConversationAutomation(conversation, automation, permissions.canClaim),
         ),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
+        // The window is the viewer's: a person, who may use Human Agent's
+        // 7 days where the deployment holds it. Email has neither window nor limit.
         streams: conversation.streams.map(({ stream }) => ({
           id: stream.id,
           endpointId: stream.endpointId,
           subject: stream.subject,
           customerAddress: stream.customerAddress,
           identityId: stream.identityId,
+          provider: stream.endpoint.provider,
+          customerDisplayName: stream.customerDisplayName,
+          replyWindow: commsReplyWindow({
+            provider: stream.endpoint.provider,
+            lastInboundAt: lastInboundAt.get(stream.id) ?? null,
+            author: 'person',
+            humanAgentTag,
+            now,
+          }),
+          replyLimit: commsReplyLimit(stream.endpoint.provider),
         })),
         contact,
       },
@@ -244,7 +288,11 @@ export const registerCustomerCommsConversationRoutes = (
         },
         data: {
           assignedUserId: actor.actor.actorId,
+          // Taking over is a person's pause: the channel's agent stops, and
+          // any words it left when it asked for help are answered by this.
           automationPausedAt: new Date(),
+          automationPausedReason: 'person',
+          automationPausedDetail: null,
           revision: { increment: 1 },
           sendFenceRevision: { increment: 1 },
         },
@@ -319,6 +367,8 @@ export const registerCustomerCommsConversationRoutes = (
             assignedUserId: input.assignedUserId,
             previousAssignedUserId: access.conversation.assignedUserId,
             automationPausedAt: new Date(),
+            automationPausedReason: 'person',
+            automationPausedDetail: null,
           } : {}),
           revision: { increment: 1 },
           sendFenceRevision: { increment: 1 },

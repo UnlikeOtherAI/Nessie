@@ -4,6 +4,32 @@ import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
 /**
+ * The pause each conversation reason of a `clients_attention` alert stands
+ * for, as `CommsConversation.automationPausedReason` records it: an agent's
+ * handover is `agent`; a reply limit or a grantor who no longer manages the
+ * channel is `limit` or `authority`. A person's own takeover (`person`)
+ * alerts nobody. The writer and the bell read this one table.
+ */
+export const CLIENTS_ATTENTION_PAUSE_REASONS = {
+  agent_needs_help: ['agent'],
+  auto_replies_paused: ['limit', 'authority'],
+} as const satisfies Record<'agent_needs_help' | 'auto_replies_paused', readonly string[]>
+
+/** A conversation still paused for `reason`'s pause, with nobody assigned. */
+const clientsConversationStillPaused = (
+  reason: keyof typeof CLIENTS_ATTENTION_PAUSE_REASONS,
+): Prisma.UserAlertWhereInput => ({
+  metadata: { path: ['reason'], equals: reason },
+  commsConversation: {
+    is: {
+      assignedUserId: null,
+      automationPausedAt: { not: null },
+      automationPausedReason: { in: [...CLIENTS_ATTENTION_PAUSE_REASONS[reason]] },
+    },
+  },
+})
+
+/**
  * A durable alert row is not proof that its recipient can still see its
  * source. Every list, count, read, and delivery caller uses this predicate so
  * revoked access and superseded work leave no stale attention behind.
@@ -324,6 +350,32 @@ export const visibleUserAlertWhere = (input: {
           shares: { some: { granteeUserId: input.userId } },
         },
       },
+    },
+    {
+      // A Clients channel that needs reconnecting, or a conversation an agent
+      // handed over or stopped answering. It surfaces while its recipient
+      // still holds a grant on the channel, the channel is not disconnected,
+      // and the cause still stands: the channel still needs reconnecting, or
+      // the conversation is still paused for the reason the alert names with
+      // nobody assigned. Reconnecting, taking the conversation over or
+      // resuming automatic replies stops it surfacing with nothing to delete;
+      // deleting the channel or the conversation cascades the row away.
+      kind: 'clients_attention',
+      commsEndpoint: {
+        is: {
+          organizationId: input.organizationId,
+          status: { not: 'disconnected' },
+          grants: { some: { userId: input.userId } },
+        },
+      },
+      OR: [
+        {
+          commsConversationId: null,
+          commsEndpoint: { is: { syncHealthCode: 'provider_needs_reauthorization' } },
+        },
+        clientsConversationStillPaused('agent_needs_help'),
+        clientsConversationStillPaused('auto_replies_paused'),
+      ],
     },
     {
       // Local inference is a private machine capability, not organisation

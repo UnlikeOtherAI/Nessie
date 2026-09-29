@@ -77,6 +77,8 @@
     "budgetAlertsDescription": "Avertissements et blocages budgétaires opérationnels pour les propriétaires d’organisation.",
     "scheduledFailures": "Échecs des tâches planifiées",
     "scheduledFailuresDescription": "Une tâche planifiée a cessé de s’exécuter et nécessite votre attention.",
+    "clientsAttention": "Clients nécessitant votre attention",
+    "clientsAttentionDescription": "Un canal de Clients doit être reconnecté, un agent a besoin d’aide avec un client ou les réponses automatiques sont en pause.",
     "assignedWork": "Travail attribué",
     "assignedWorkDescription": "Travail de projet qui vous a été attribué par une autre personne.",
     "publishedKnowledge": "Connaissances publiées",

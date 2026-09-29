@@ -306,6 +306,53 @@ export const rotateDurableAtRestSecrets = async (
   )
 
   await rotatePages(
+    'comms_meta_page_credentials',
+    async (after) => (await prisma.commsMetaPageCredential.findMany({
+      ...(after ? { where: { id: { gt: after } } } : {}),
+      orderBy: { id: 'asc' },
+      select: { id: true, pageTokenCiphertext: true },
+      take: batchSize,
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const pageTokenCiphertext = packedReplacement(
+        encryption, AT_REST_SECRET_PURPOSE.commsMetaCredential, row.pageTokenCiphertext,
+      )
+      const update = await prisma.commsMetaPageCredential.updateMany({
+        where: { id: row.id, pageTokenCiphertext: row.pageTokenCiphertext },
+        data: { keyVersion: keyRing.activeVersion, pageTokenCiphertext },
+      })
+      return update.count === 1
+    },
+    countsFor(result, 'comms_meta_page_credentials'),
+  )
+
+  await rotatePages(
+    'comms_meta_connect_sessions',
+    async (after) => (await prisma.commsMetaConnectSession.findMany({
+      orderBy: { id: 'asc' },
+      select: { discoveryCiphertext: true, id: true },
+      take: batchSize,
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        discoveryCiphertext: { not: null },
+      },
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const current = row.discoveryCiphertext
+      if (!current) return true
+      const discoveryCiphertext = packedReplacement(
+        encryption, AT_REST_SECRET_PURPOSE.commsMetaDiscovery, current,
+      )
+      const update = await prisma.commsMetaConnectSession.updateMany({
+        where: { id: row.id, discoveryCiphertext: current },
+        data: { discoveryCiphertext, keyVersion: keyRing.activeVersion },
+      })
+      return update.count === 1
+    },
+    countsFor(result, 'comms_meta_connect_sessions'),
+  )
+
+  await rotatePages(
     'cloud_browser_sessions',
     async (after) => (await prisma.cloudBrowserSession.findMany({
       orderBy: { id: 'asc' },
