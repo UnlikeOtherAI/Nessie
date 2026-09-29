@@ -60,7 +60,10 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition }: {
   const customerSeed = conversation.streams.find((stream) => stream.id === first.streamId)?.customerAddress
     ?? conversation.customerLabel
   return (
-    <div className={`flex items-end gap-2 ${inbound ? '' : 'flex-row-reverse'}`}>
+    <div
+      className={`flex items-end gap-2 ${inbound ? '' : 'flex-row-reverse'}`}
+      data-author-kind={first.authorKind ?? undefined}
+    >
       <span className="mb-0.5 shrink-0">
         {inbound ? (
           <CustomerIdentityTile name={authorName} seed={customerSeed} size={28} />
