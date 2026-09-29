@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core'
 
 import { createMailFixtures } from './fixtures.mjs'
 import { agentCardMailDraft, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
-import { adminUrl, startAdmin } from './servers.mjs'
+import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots', 'connected-mail')
@@ -52,10 +52,8 @@ const newPage = async (browser, fixture, { height, name, width }) => {
   }))
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)
-  // A fresh Vite graph in the isolated Linux browser environment can take
-  // longer than an element interaction, while still serving the real HMR app.
-  // Keep selector failures fast but give the initial navigation enough time to
-  // compile the workspace packages it imports.
+  // Keep selector failures fast; a navigation gets longer. The dev server's
+  // first compile is not in it: `warmAdmin` loads the app before any step.
   page.setDefaultNavigationTimeout(60_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(`page: ${String(error)}`))
@@ -428,6 +426,7 @@ const main = async () => {
   const browser = await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true })
   const fixture = createMailFixtures()
   try {
+    await warmAdmin(browser, '/mail')
     await desktopMail({ browser, fixture })
     await approvalsMailSendPreview({ browser, fixture })
     await responsiveMail({ browser, fixture })
