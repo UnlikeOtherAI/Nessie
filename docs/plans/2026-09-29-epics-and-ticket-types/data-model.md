@@ -193,7 +193,9 @@ and nothing has written `parent_task_id` since 2026-04-14. In order:
    | 2 | Epic | `epic` | epic | `#8b5cf6` | `epic` |
 
    The colours are `LABEL_PALETTE` entries, and `created_by_user_id` is null (a
-   seed has no author). Archived boards are frozen snapshots whose tickets are
+   seed has no author). `id` is `gen_random_uuid()`. Both `created_at` and
+   `updated_at` are `now()`: Prisma's `@updatedAt` has no database default, so
+   a raw `INSERT` that leaves `updated_at` out fails `NOT NULL`. Archived boards are frozen snapshots whose tickets are
    all untyped, so they get nothing. A later move of their tickets carries no
    type, so nothing is lost.
 7. `CREATE TRIGGER task_types_protect_archive BEFORE INSERT OR UPDATE OR DELETE ON task_types FOR EACH ROW EXECUTE FUNCTION protect_archived_board_structure();`
