@@ -573,6 +573,15 @@ enum InferenceConnectorKind {
   openai_compatible @map("openai-compatible")
 }
 
+/// The wire shape a run speaks to a Ledger provider/model pair: OpenAI Chat
+/// Completions (`/v1/:serviceId/chat/completions`) or Anthropic Messages
+/// (`/v1/:serviceId/messages`, which carries `cache_control` breakpoints). Set
+/// per pair on Admin › AI models; docs/standards/inference-model-availability.md.
+enum InferenceRequestShape {
+  chat_completions   @map("chat-completions")
+  anthropic_messages @map("anthropic-messages")
+}
+
 enum InferenceLifecycleStatus {
   draft
   approved
@@ -3318,6 +3327,11 @@ model Message {
   createdAt                   DateTime                       @default(now()) @map("created_at")
   editedAt                    DateTime?                      @map("edited_at")
   deletedAt                   DateTime?                      @map("deleted_at")
+  // The one revision every Prisma write moves — content, metadata, a root
+  // move, a delete, a redaction — where `editedAt` records only what a person
+  // edited. The conversation checkpoint's source revision reads it
+  // (docs/plans/2026-09-29-prepared-runs/conversation-checkpoint.md).
+  updatedAt                   DateTime                       @default(now()) @updatedAt @map("updated_at")
   thread                      Thread                         @relation(fields: [threadId], references: [id], onDelete: Cascade)
   agent                       Agent?                         @relation(fields: [agentId], references: [id], onDelete: SetNull)
   user                        User?                          @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -4076,6 +4090,10 @@ model InferenceModel {
   displayName        String?                   @map("display_name")
   enabled            Boolean                   @default(false)
   lifecycleStatus    InferenceLifecycleStatus  @default(draft) @map("lifecycle_status")
+  /// The organisation's decision on how a run reaches this pair; null is no
+  /// decision. The worker reads it whatever the row's lifecycle, like `enabled`
+  /// it is a Models-page decision and never a routing override.
+  requestShape       InferenceRequestShape?    @map("request_shape")
   capabilitySnapshot Json                      @default("{}") @map("capability_snapshot_json")
   source             InferenceCapabilitySource @default(static)
   discoveredAt       DateTime                  @default(now()) @map("discovered_at")
