@@ -9,68 +9,46 @@ const source = (path: string): string => readFileSync(
 )
 
 test('project navigation reuses project avatars and its overflow opens the project’s Settings', () => {
-  // The project tile (avatar + name + "⋯" menu) lives in ProjectRow.tsx,
-  // one row per project owning its own menu state; ProjectsSidebarNav.tsx is
-  // the orchestrator that renders one per project (06-F5).
-  const row = source('layouts/admin-shell/ProjectRow.tsx')
+  const menu = source('layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx')
+  const nav = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
 
-  assert.match(row, /import \{ ProjectAvatar \}/)
-  assert.match(row, /<ProjectAvatar/)
-  const menu = row.slice(row.indexOf('className="admin-sidebar-menu admin-sidebar-menu-project'))
+  assert.match(menu, /import \{ ProjectAvatar \}/)
+  assert.match(menu, /<ProjectAvatar/)
   // Editing a project and deleting it are Settings › General's now: the one
-  // row opens Settings, and nothing destructive sits beside opening a project.
-  assert.match(menu, /t\('overhaul\.projectSettings', \{ ns: 'shell' \}\)/)
-  assert.doesNotMatch(menu, />\s*Edit\s*</)
-  assert.doesNotMatch(menu, />\s*Delete\s*</)
-  assert.doesNotMatch(menu, />\s*Members\s*</)
-  assert.match(row, /navigate\(projectSettingsPath\(project\.id\), \{ replace: isActive \}\)/)
+  // row opens Settings, and nothing destructive sits beside opening a project
+  // (projects-menu-model.test.ts holds the menu to that one row).
+  assert.match(menu, /label: t\('overhaul\.projectSettings'\)/)
+  assert.match(nav, /navigate\(projectSettingsPath\(projectId\), \{ replace: inside \}\)/)
 })
 
-test('the Projects sidebar is built from the same rows as the Channels sidebar', () => {
-  const projectsNav = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
-  const projectRow = source('layouts/admin-shell/ProjectRow.tsx')
-  const projectSectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
-  const channelsProjects = source('layouts/admin-shell/SidebarProjectsSection.tsx')
-  const channelsStarred = source('layouts/admin-shell/SidebarStarredSection.tsx')
+test('the Projects menu lists a project the way the Channels menu lists one', () => {
+  const projectsMenu = source('layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx')
+  const channelsMenu = [
+    source('layouts/admin-shell/channels-menu/rows.tsx'),
+    source('layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx'),
+  ].join('\n')
 
-  // One row component and one section header for both sidebars, so a project
-  // row is the same size, weight and shape wherever it is drawn. The Projects
-  // sidebar's own row markup is split across ProjectRow.tsx (the tile) and
-  // ProjectSectionRows.tsx (its sections/boards), so both stand in for what
-  // used to be one file (06-F5).
-  assert.match(projectRow, /from '\.\.\/\.\.\/components\/primitives\/ProjectAvatar'/)
-  assert.match(projectRow, /admin-sb-item sidebar-project-tile group/)
-  assert.match(projectRow, /className="sidebar-project-link"/)
-  assert.match(projectRow, /sidebar-row-star/)
-  assert.match(projectSectionRows, /admin-sb-item sidebar-child group/)
-  // The disclosure chevron is shared, not a per-sidebar glyph.
-  assert.match(projectRow, /SidebarTreeChevron/)
-  assert.match(projectSectionRows, /SidebarTreeChevron/)
-
-  assert.match(channelsProjects, /from '\.\/SidebarMenuSection'/)
-  assert.match(channelsProjects, /admin-sb-item sidebar-project-tile group/)
-  assert.match(channelsProjects, /className="sidebar-project-link"/)
-  assert.match(channelsProjects, /admin-sb-item sidebar-child group/)
-  assert.match(channelsProjects, /sidebar-row-star/)
-  assert.match(channelsProjects, /SidebarTreeChevron/)
-
-  // Starred sits above the list it draws from, in both sidebars.
-  for (const nav of [projectsNav, channelsStarred]) {
-    assert.match(nav, /title=\{t\('sidebar\.starred'\)\}/)
-    assert.match(nav, /<polygon points="12 2 15\.09 8\.26 22 9\.27/)
+  // A project is its picture, its name, a chevron, a star and a "⋯" in both,
+  // and both say so as a model the one sidebar menu draws — so a project row
+  // is the same size, weight and shape wherever it is listed.
+  for (const menu of [projectsMenu, channelsMenu]) {
+    assert.match(menu, /<ProjectAvatar/)
+    assert.match(menu, /emphasis: 'strong'/)
+    assert.match(menu, /mode: 'toggle'/)
+    assert.match(menu, /\('projects\.actionsFor', \{ name: project\.name \}\)/)
+    assert.match(menu, /'sidebar\.unstar' : 'sidebar\.star'/)
+    // Starred sits above the list it draws from.
+    assert.match(menu, /header: \{ icon: 'star' as const, label: t(\.shell)?\('sidebar\.starred'\) \}/)
+    assert.ok(menu.indexOf("id: 'starred'") < menu.indexOf("id: 'projects'"), 'Starred is listed above Projects')
   }
-  assert.ok(
-    projectsNav.indexOf("title={t('sidebar.starred')}") < projectsNav.indexOf("title={t('navigation.projects')}"),
-    'Starred is drawn above Projects',
-  )
 
   // Starring promotes a project out of the list below rather than copying it,
   // exactly as the Channels sidebar lifts a starred channel or project.
   assert.match(
-    projectsNav,
+    projectsMenu,
     /const unstarredProjects = projects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
   )
-  assert.match(projectsNav, /unstarredProjects\.map\(\(project\) => renderProjectRow\(project, 'projects'\)\)/)
+  assert.match(projectsMenu, /unstarredProjects\.map\(\(project\) => projectRow\(project, 'projects'\)\)/)
   assert.match(
     source('layouts/admin-shell/useSidebarTree.ts'),
     /\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
@@ -79,9 +57,9 @@ test('the Projects sidebar is built from the same rows as the Channels sidebar',
 
 test('every project section is reachable from the Projects sidebar', () => {
   const sections = source('navigation/project-sections.ts')
-  // `projectSections(...)` is called from ProjectSectionRows.tsx, the
-  // Projects sidebar's per-project section list (06-F5).
-  const projectSectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
+  // `projectSections(...)` is what the Projects menu builds a project's rows
+  // from.
+  const projectSectionRows = source('layouts/admin-shell/projects-menu/project-section-items.tsx')
   const surfaces = source('navigation/surfaces.ts')
 
   // The sidebar is now the only doorway to a project's sections, so the list it

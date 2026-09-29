@@ -25,27 +25,14 @@ test('the rail item carries aria-current through the shared helper', () => {
 // which sets aria-current="page" automatically for its own active link).
 test('every section-sidebar row file wires sidebarAriaCurrent alongside its active class', () => {
   const files = [
-    '../src/layouts/admin-shell/SidebarNav.tsx',
     // The Admin groups and the Your settings list draw one row between them.
     '../src/layouts/admin-shell/SidebarNavLink.tsx',
     // Knowledge has no secondary sidebar any more: the Documents Finder's own
     // root column is the section's first column, and its rows are
     // `role="option"` with `aria-selected` rather than sidebar rows with an
     // `active` class (finder-root-column.test.ts covers them).
-    // The Projects sidebar's own row rendering lives in ProjectRow.tsx (the
-    // project tile) and ProjectSectionRows.tsx (its sections and boards);
-    // ProjectsSidebarNav.tsx itself is the orchestrator and no longer
-    // renders a row directly (06-F5). ProjectSectionRows.tsx carries the
-    // plain `? 'active' :` toggle this check looks for; ProjectRow.tsx's own
-    // tile uses a nested `'active-parent' : 'active'` ternary instead (its
-    // aria-current pairing is asserted directly in project-channel-parity.test.ts).
-    '../src/layouts/admin-shell/ProjectSectionRows.tsx',
-    '../src/layouts/admin-shell/SidebarChannelsSection.tsx',
-    '../src/layouts/admin-shell/SidebarDmSection.tsx',
-    '../src/layouts/admin-shell/SidebarPersonRow.tsx',
-    '../src/layouts/admin-shell/SidebarProjectsSection.tsx',
-    '../src/layouts/admin-shell/SidebarStarredSection.tsx',
-    '../src/components/features/personal-assistant/PersonalAssistantSurface.tsx',
+    // The Channels and Projects menus are drawn by the one sidebar menu, whose
+    // row is asserted below.
   ]
   for (const file of files) {
     const text = source(file)
@@ -182,10 +169,21 @@ test('the channel composer clears native chrome without adding a second keyboard
   assert.match(composer, /var\(--nessie-native-dock-clearance, 0px\)/)
 })
 
+test('a row of the one sidebar menu marks the current page through the shared helper', () => {
+  // The Channels menu's rows are drawn here, and a row is current by what its
+  // model says (channels-menu-model.test.ts), so no surface decides it twice.
+  const row = source('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
+  assert.match(row, /const current = row\.selection === 'current'/)
+  assert.match(row, /'aria-current': sidebarAriaCurrent\(current\)/)
+  assert.match(row, /from '\.\.\/row-a11y'/)
+})
+
 test('the channel list and the Finder columns carry a stable scroll-memory key', () => {
-  const sidebarNav = source('../src/layouts/admin-shell/SidebarNav.tsx')
-  assert.match(sidebarNav, /useScrollMemory\('sidebar:channel-list'\)/)
-  assert.match(sidebarNav, /ref=\{channelListScroll\.ref\}/)
+  const channelsMenu = source('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+  const menu = source('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
+  assert.match(channelsMenu, /scrollKey: 'sidebar:channel-list'/)
+  assert.match(menu, /const scroll = useScrollMemory\(model\.scrollKey\)/)
+  assert.match(menu, /ref=\{scroll\.ref\}/)
 
   // Knowledge's scroll memory moved with its sidebar: each Finder column is a
   // scroll region of its own, keyed by which folder it is showing, so

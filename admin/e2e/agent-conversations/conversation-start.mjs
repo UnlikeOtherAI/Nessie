@@ -29,9 +29,12 @@ const START_WITH_LATEST = 'Start with the latest conversation'
 
 const sidebarRows = (page) => page.locator('[data-testid="agent-session-sidebar-row"]:visible')
 
-/** The agent DM's own entry in the sidebar — the row a person presses to reach the agent. */
+/**
+ * The agent DM's own entry in the sidebar — the row a person presses to reach
+ * the agent. It is the row that opens and closes; its conversations are not.
+ */
 const agentEntry = (page, agentName) => page
-  .locator('.sidebar-agent-group button.admin-sb-item:not(.sidebar-child):visible', { hasText: agentName })
+  .locator('.sidebar-menu-row[data-menu-expanded] > button.admin-sb-item:visible', { hasText: agentName })
   .first()
 
 const threadIdOf = (page) => new URL(page.url()).pathname.split('/threads/')[1] ?? null
@@ -82,7 +85,7 @@ export const exerciseConversationStart = async ({
   assert.notEqual(emptyThreadId, namingThreadId)
   const standing = sidebarRows(desktop).filter({ hasText: 'New conversation' })
   await standing.first().waitFor({ timeout: 30_000 })
-  assert.equal(await standing.first().getAttribute('aria-current'), 'true',
+  assert.equal(await standing.first().getAttribute('aria-current'), 'page',
     'the empty conversation is listed for the person standing in it, as the one on screen')
   await shot(desktop, screenshots, 'conversation-start', 'desktop-empty-standing')
 

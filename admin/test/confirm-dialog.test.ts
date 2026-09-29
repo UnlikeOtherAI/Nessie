@@ -250,7 +250,7 @@ test('no admin surface asks through the browser any more', () => {
   const offenders = [
     'components/features/channels/useChannelMessageActions.tsx',
     'layouts/admin-shell/ProjectsSidebarNav.tsx',
-    'layouts/admin-shell/ProjectRow.tsx',
+    'layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx',
     'layouts/admin-shell/ProjectsNavDialogs.tsx',
     'pages/project/ProjectSettingsPage.tsx',
     'pages/project/settings/ProjectDeleteSection.tsx',

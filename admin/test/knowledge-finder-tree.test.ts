@@ -98,7 +98,6 @@ test('Tree keeps the existing query recovery and avoids nested buttons', () => {
   const sidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
   const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
   const row = readSource('../src/components/features/knowledge/finder/FinderRow.tsx')
-  const channels = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
 
   assert.match(sidebar, /QueryState/)
   assert.match(sidebar, /errorLabel=\{t\('couldNotLoadYourDocuments'\)\}/)
@@ -110,8 +109,6 @@ test('Tree keeps the existing query recovery and avoids nested buttons', () => {
   assert.match(tree, /SidebarTreeNode/)
   assert.match(tree, /SidebarTreeChevron/)
   assert.match(tree, /SidebarTreeLeading/)
-  assert.match(channels, /SidebarTreeNode/)
-  assert.match(channels, /SidebarTreeChevron/)
 })
 
 test('opening a space makes it the New menu target and Tree creates folders in place', () => {
