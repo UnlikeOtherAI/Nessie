@@ -22,6 +22,7 @@ type ChannelMessageActionsProps = {
   requiresConfirmation?: boolean
   reactions: MessageReaction[]
   resolveReactorName: ResolveReactorName
+  touchActionsOpen?: boolean
   onAddReaction: (messageId: string, emoji: string) => void
   onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
   onReply?: () => void
@@ -46,6 +47,7 @@ export const ChannelMessageActions = ({
   requiresConfirmation,
   reactions,
   resolveReactorName,
+  touchActionsOpen = false,
   onAddReaction,
   onConfirmDelete,
   onReply,
@@ -104,6 +106,8 @@ export const ChannelMessageActions = ({
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </SharedActionButton>
         <EmojiReactionButton
+          // Reset the touch menu's picker when its owning menu is dismissed.
+          key={touchActionsOpen ? 'touch' : 'hover'}
           icon={<Smile aria-hidden="true" />}
           onSelect={addReaction}
           title={t('messageActions.addReaction')}
