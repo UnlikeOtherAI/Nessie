@@ -4,8 +4,10 @@ import {
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmAgentToolsResponseSchema,
   DeepCrmReadinessSchema,
+  DeepCrmToolGroupsResponseSchema,
   type DeepCrmAgentToolsResponse,
   type DeepCrmReadiness,
+  type DeepCrmToolGroupsResponse,
   type IntegratedProductResponse,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -29,6 +31,7 @@ import { integratedProductsKeyPrefix, mcpKeys } from './keys'
 export { DEEP_CRM_PRODUCT_SLUG }
 
 export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/integrations/products/deep-crm/agent-tools'
+export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/integrations/products/deep-crm/tool-groups'
 export const DEEP_CRM_SYNC_PATH = '/api/integrations/products/deep-crm/sync'
 export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'
 /** Where a team's CRM is chosen — the one switch that turns DeepCRM on for its agents. */
@@ -77,6 +80,44 @@ export const useDeepCrmAgentTools = (agentId: string | null, enabled = true) => 
       : [...deepCrmAgentToolsKeyPrefix, 'none'],
   })
 }
+
+/** The About tab's read: the session team's DeepCRM tools by group, no agent. */
+export const deepCrmToolGroupsKeyPrefix =
+  ['integrations', 'products', 'deep-crm', 'tool-groups'] as const
+
+export const deepCrmToolGroupsKey = (viewer: { organizationId: string; teamId: string; userId: string }) => [
+  ...deepCrmToolGroupsKeyPrefix,
+  viewer.organizationId,
+  viewer.teamId,
+  viewer.userId,
+] as const
+
+/** What the session team's DeepCRM offers agents, group by group (the About tab). */
+export const useDeepCrmToolGroups = (enabled = true) => {
+  const apiClient = useApiClient()
+  const { me } = useAuthSession()
+  const viewer = me
+    ? { organizationId: me.context.organizationId, teamId: me.context.teamId, userId: me.user.id }
+    : null
+  return useQuery<DeepCrmToolGroupsResponse>({
+    enabled: enabled && viewer !== null,
+    queryFn: () => apiClient.get(DEEP_CRM_TOOL_GROUPS_PATH, DeepCrmToolGroupsResponseSchema),
+    queryKey: viewer ? deepCrmToolGroupsKey(viewer) : [...deepCrmToolGroupsKeyPrefix, 'none'],
+  })
+}
+
+/**
+ * Every read a change to a team's DeepCRM makes stale: the products list's
+ * `crm` verdict, each agent's DeepCRM tools, the About tab's groups and the
+ * tool registry. A Refresh, a Sync as me and the realtime
+ * `integration.product.updated` frame all read these again.
+ */
+export const DEEP_CRM_DEPENDENT_KEY_PREFIXES = [
+  integratedProductsKeyPrefix,
+  deepCrmAgentToolsKeyPrefix,
+  deepCrmToolGroupsKeyPrefix,
+  mcpKeys.tools,
+] as const
 
 /**
  * Read every agent's DeepCRM verdicts again, resolving once the mounted ones
@@ -162,9 +203,7 @@ export const useSyncDeepCrm = () => {
     mutationFn: (input: { adoptIdentity: boolean }) =>
       apiClient.post<IntegratedProductResponse>(DEEP_CRM_SYNC_PATH, input),
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: integratedProductsKeyPrefix })
-      void queryClient.invalidateQueries({ queryKey: deepCrmAgentToolsKeyPrefix })
-      void queryClient.invalidateQueries({ queryKey: mcpKeys.tools })
+      for (const queryKey of DEEP_CRM_DEPENDENT_KEY_PREFIXES) void queryClient.invalidateQueries({ queryKey })
     },
   })
 }

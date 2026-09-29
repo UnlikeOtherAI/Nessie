@@ -95,5 +95,18 @@
     "teamOff": "DeepCRM bylo pro {{team}} vypnuto dřív, než někdo rozhodl",
     "someone": "někdo",
     "closed": "Už se nečeká na rozhodnutí."
+  },
+  "about": {
+    "groupTools_one": "{{count}} nástroj",
+    "groupTools_few": "{{count}} nástroje",
+    "groupTools_other": "{{count}} nástrojů",
+    "groupTools": "{{count}} nástrojů",
+    "groupExplicit_one": "{{count}} čeká na udělení přístupu",
+    "groupExplicit_few": "{{count}} čekají na udělení přístupu",
+    "groupExplicit_other": "{{count}} čeká na udělení přístupu",
+    "groupExplicit": "{{count}} čeká na udělení přístupu",
+    "explicitNote": "Nástroj, který čeká na udělení přístupu, zůstává vypnutý pro všechny agenty, dokud ho vlastník organizace neudělí na kartě Agenti s přístupem.",
+    "none": "Nástroje DeepCRM se tu zobrazí, jakmile bude DeepCRM CRM tohoto týmu a jeho nástroje budou načtené.",
+    "unread": "Nástroje DeepCRM se nepodařilo načíst."
   }
 }
