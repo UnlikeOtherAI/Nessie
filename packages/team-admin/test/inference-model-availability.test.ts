@@ -3,13 +3,18 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
+import type { AgentModelOption } from '@nessie/schemas'
+
+import { recordServedRequestShape, servedRequestShape } from '../src/deployment-model-rows.js'
 import {
   isModelPairDisabled,
   loadDisabledModelPairs,
   loadDisabledTeamModelPairs,
+  loadModelRequestShapeDecisions,
   loadTeamModelAvailabilityDecisions,
   MODEL_PAIR_SEPARATOR,
   modelPairKey,
+  resolveModelRequestShape,
 } from '../src/inference-model-availability.js'
 
 /**
@@ -59,6 +64,110 @@ test('only an explicitly disabled row is loaded; everything else is available', 
     { enabled: false, organizationId: 'org-1' },
     'the query is scoped to this organisation and to disabled rows only',
   )
+})
+
+test('request-shape decisions are read as an exception list too, in the wire spelling', async () => {
+  const seen: unknown[] = []
+  const prisma = {
+    inferenceModel: {
+      findMany: async (args: unknown) => {
+        seen.push(args)
+        return [
+          { model: 'claude-sonnet-5', provider: { providerKey: 'anthropic' }, requestShape: 'anthropic_messages' },
+          { model: 'gpt-5-mini', provider: { providerKey: 'openai' }, requestShape: 'chat_completions' },
+        ]
+      },
+    },
+  } as unknown as PrismaClient
+
+  const decisions = await loadModelRequestShapeDecisions(prisma, 'org-1')
+
+  assert.deepEqual([...decisions], [
+    [modelPairKey('anthropic', 'claude-sonnet-5'), 'anthropic-messages'],
+    [modelPairKey('openai', 'gpt-5-mini'), 'chat-completions'],
+  ])
+  assert.deepEqual(
+    (seen[0] as { where: unknown }).where,
+    { organizationId: 'org-1', requestShape: { not: null } },
+    'only rows with a decision are read, for this organisation',
+  )
+})
+
+test('the shape a pair runs on: the decision where served, a single served shape by itself, else Chat Completions', () => {
+  // Every pair there was: Chat Completions, decided or not.
+  assert.equal(resolveModelRequestShape(undefined, undefined), 'chat-completions')
+  assert.equal(resolveModelRequestShape(['chat-completions'], undefined), 'chat-completions')
+  // Served both ways: Chat Completions until the owner moves it.
+  assert.equal(resolveModelRequestShape(['chat-completions', 'anthropic-messages'], undefined), 'chat-completions')
+  assert.equal(resolveModelRequestShape(['chat-completions', 'anthropic-messages'], 'anthropic-messages'), 'anthropic-messages')
+  // Messages only (Claude on Ledger's own Anthropic service): nothing to decide.
+  assert.equal(resolveModelRequestShape(['anthropic-messages'], undefined), 'anthropic-messages')
+  assert.equal(resolveModelRequestShape(['anthropic-messages'], 'anthropic-messages'), 'anthropic-messages')
+  // A decision Ledger no longer serves is not honoured over what it does serve.
+  assert.equal(resolveModelRequestShape(['chat-completions'], 'anthropic-messages'), 'chat-completions')
+  assert.equal(resolveModelRequestShape(['anthropic-messages'], 'chat-completions'), 'anthropic-messages')
+
+  assert.equal(servedRequestShape({ requestShapes: ['anthropic-messages'] }), 'anthropic-messages')
+  assert.equal(servedRequestShape({ requestShapes: ['chat-completions'] }), 'chat-completions')
+  assert.equal(servedRequestShape({}), 'chat-completions')
+  assert.equal(servedRequestShape({ requestShapes: ['chat-completions', 'anthropic-messages'] }), null)
+})
+
+const claude = (requestShapes: AgentModelOption['requestShapes']): AgentModelOption => ({
+  displayName: 'Claude Sonnet 5', model: 'claude-sonnet-5', provider: 'anthropic', providerDisplayName: 'Anthropic',
+  requestShapes,
+})
+
+/** The organisation's rows as the recorder sees them, and what it wrote. */
+const rowsFake = (state: {
+  provider: { id: string } | null
+  model: { id: string; requestShape: 'anthropic_messages' | 'chat_completions' | null } | null
+}) => {
+  const writes: Array<[string, unknown]> = []
+  const prisma = {
+    inferenceModel: {
+      create: async ({ data }: { data: unknown }) => { writes.push(['model.create', data]); return { id: 'm-new' } },
+      findFirst: async () => state.model,
+      update: async (args: unknown) => { writes.push(['model.update', args]); return {} },
+    },
+    inferenceProvider: {
+      create: async ({ data }: { data: unknown }) => { writes.push(['provider.create', data]); return { id: 'p-new', providerKey: 'anthropic' } },
+      findFirst: async () => (state.provider ? { ...state.provider, providerKey: 'anthropic' } : null),
+    },
+  } as unknown as PrismaClient
+  return { prisma, writes }
+}
+
+test('a Messages-only pair with no row has its wire recorded on a new available row', async () => {
+  const { prisma, writes } = rowsFake({ model: null, provider: null })
+  await recordServedRequestShape(prisma, { actorId: 'owner-1', option: claude(['anthropic-messages']), organizationId: 'org-1' })
+  assert.deepEqual(writes.map(([kind]) => kind), ['provider.create', 'model.create'])
+  const created = writes[1]?.[1] as Record<string, unknown>
+  assert.equal(created.requestShape, 'anthropic_messages')
+  assert.equal(created.enabled, true, 'recording the wire is not a disable')
+  assert.equal(created.lifecycleStatus, 'draft', 'a container, never a routing override')
+  assert.equal((writes[0]?.[1] as Record<string, unknown>).enabled, false)
+})
+
+test('a row with no shape yet gains the served one; a chosen shape is never overwritten', async () => {
+  const filled = rowsFake({ model: { id: 'm-1', requestShape: null }, provider: { id: 'p-1' } })
+  await recordServedRequestShape(filled.prisma, { actorId: 'owner-1', option: claude(['anthropic-messages']), organizationId: 'org-1' })
+  assert.deepEqual(filled.writes, [['model.update', {
+    data: { requestShape: 'anthropic_messages', updatedByActorId: 'owner-1' },
+    where: { id: 'm-1' },
+  }]])
+
+  const chosen = rowsFake({ model: { id: 'm-1', requestShape: 'chat_completions' }, provider: { id: 'p-1' } })
+  await recordServedRequestShape(chosen.prisma, { actorId: 'owner-1', option: claude(['anthropic-messages']), organizationId: 'org-1' })
+  assert.deepEqual(chosen.writes, [])
+})
+
+test('a pair served both ways, or on Chat Completions alone, writes nothing: there is nothing the worker lacks', async () => {
+  for (const shapes of [['chat-completions', 'anthropic-messages'] as const, ['chat-completions'] as const, undefined]) {
+    const { prisma, writes } = rowsFake({ model: null, provider: null })
+    await recordServedRequestShape(prisma, { actorId: 'owner-1', option: claude(shapes ? [...shapes] : undefined), organizationId: 'org-1' })
+    assert.deepEqual(writes, [], `nothing written for ${JSON.stringify(shapes)}`)
+  }
 })
 
 test('a pair with no row at all is available — the list is exceptions, not an allow-list', () => {

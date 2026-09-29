@@ -79,12 +79,41 @@ labels afterward.
     conversation is the previous run's plus what was said since. What falls
     out of the window is reached with `message_history` or `history_lookup`,
     not summarised: a summary is derived text and would have to carry the
-    basis of every message behind it. The Anthropic-style connector marks the
-    end of that conversation as a cache breakpoint, beside the anchor and the
-    final message; prefix-caching providers need nothing. A provider's cache
-    lasts minutes, so this pays in a live conversation and in a run's own
-    calls, never in a once-a-day schedule. Admin › Usage and limits shows the
-    share of input read from the cache.
+    basis of every message behind it. A provider's cache lasts minutes, so
+    this pays in a live conversation and in a run's own calls, never in a
+    once-a-day schedule. Admin › Usage and limits shows the share of input
+    read from the cache.
+  - **Lanes and cache markers.** Which wire a run speaks is the pair's
+    request shape — a pair Ledger serves on one shape takes it with nothing
+    to decide, a pair served both ways is the owner's choice on Admin › AI
+    models ([inference-model-availability.md](inference-model-availability.md)
+    → "Request shape") — never a per-model special case in code. The
+    `anthropic-messages` lane is the Messages connector
+    (`packages/runtime/src/inference/connectors/anthropic-messages.ts`)
+    pointed at Ledger's `/v1/:serviceId/messages` — Claude through Ledger —
+    and the Kimi lane is that connector with Kimi's base URL; every dial goes
+    through the pinned egress transport (`pinnedFetch`, as the Ledger decision
+    client's does), never global fetch. Whenever the
+    request has a prompt-cache key it carries three `cache_control`
+    breakpoints: the anchor's first system block, the end of the conversation
+    the run opened with, and the final message. The Chat Completions lanes
+    (`openai`, `openai-compatible`, `deepseek`) and the Codex subscription's
+    Responses lane send the same key as `prompt_cache_key`; prefix-caching
+    providers need nothing more. The Messages protocol requires `max_tokens`,
+    which through Ledger is the catalogue's advertised `max_output_tokens`
+    for the pair — a Ledger model that publishes none cannot run on this lane,
+    and the run says so. A streamed answer keeps the cache reads
+    `message_start` reported after `message_delta`'s output count
+    (`mergeAnthropicStreamUsage`), so the ledger row carries them.
+  - **Images are admitted append-stably.** The window's first six
+    inline-eligible images, in conversation order, are the ones sent; a later
+    image-bearing turn carries its inventory line and no bytes, and the model
+    reaches it with `attachment_read`. Admission is decided from the
+    attachment rows alone, so an image whose bytes cannot be read keeps its
+    slot, and neither a new picture nor a picture that comes and goes in
+    storage rewrites an earlier turn's bytes. The run's own tool images keep a
+    separate six, spent newest first within the transcript, and never trim the
+    conversation in front of them (`worker/src/run/message-attachments.ts`).
   - Non-interactive runs (`payload.interactive !== true`) never ask and
     auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed

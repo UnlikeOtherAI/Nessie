@@ -16,6 +16,13 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * (docs/standards/personal-model-subscriptions.md).
  */
 
+/**
+ * The wire shape runs speak to a pair: Ledger's Chat Completions route, or
+ * its Anthropic Messages route, on which the request carries prompt-cache
+ * breakpoints. Decided per pair by the organisation.
+ */
+export type ModelRequestShape = 'chat-completions' | 'anthropic-messages'
+
 export type DeploymentModelRecord = {
   /** Agents in this organisation currently pinned to this exact pair. */
   agentCount: number
@@ -27,6 +34,13 @@ export type DeploymentModelRecord = {
   model: string
   provider: string
   providerDisplayName: string
+  /**
+   * The shape runs take: the owner's choice on a pair served both ways (Chat
+   * Completions until they choose), else the one shape Ledger serves it on.
+   */
+  requestShape: ModelRequestShape
+  /** The shapes Ledger serves this pair on, Chat Completions first. */
+  requestShapes: ModelRequestShape[]
 }
 
 export type InferenceModelTestResult = {
@@ -92,6 +106,26 @@ export const useSetDeploymentModelEnabled = (teamId?: string) => {
       // The Agent Designer's picker is the same decision seen from the other
       // side: a pair switched off here must stop being offerable there without
       // a reload.
+      void queryClient.invalidateQueries({ queryKey: agentKeys.models })
+    },
+  })
+}
+
+/**
+ * Decide how runs reach one pair. An organisation decision, so there is no
+ * team variant: a team narrows availability, never the wire.
+ */
+export const useSetDeploymentModelRequestShape = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (input: { model: string; provider: string; requestShape: ModelRequestShape }) =>
+      apiClient.patch<DeploymentModelRecord>('/api/inference/model-catalog/request-shape', input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: inferenceModelKeys.all })
+      // A pair Ledger serves only as Messages joins the picker the moment its
+      // shape is chosen.
       void queryClient.invalidateQueries({ queryKey: agentKeys.models })
     },
   })

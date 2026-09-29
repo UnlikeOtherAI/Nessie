@@ -6,6 +6,8 @@ import {
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
+import type { AgentModelOption } from '@nessie/schemas'
+import { recordServedRequestShape } from './deployment-model-rows.js'
 import {
   isModelPairDisabled,
   loadDisabledModelPairs,
@@ -93,7 +95,11 @@ export const AGENT_MODEL_SELECTION_ERROR_CODES = {
 const assertPairEnabled = async (
   prisma: PrismaClient,
   input: {
+    /** Who is saving, for the row the pair's wire is recorded on. */
+    actorId: string | null
     model: string
+    /** The pair as Ledger lists it, when the catalogue was asked. */
+    offer: AgentModelOption | null
     organizationId: string
     previousSelection: AgentModelSelectionInput['previousSelection']
     provider: string
@@ -123,6 +129,16 @@ const assertPairEnabled = async (
       )
     }
   }
+  // The catalogue was read for this save, so the one wire Ledger serves the
+  // pair on is recorded here, where the worker reads it from — never on a
+  // page read, and never over a shape the owner chose.
+  if (input.offer && input.actorId) {
+    await recordServedRequestShape(prisma, {
+      actorId: input.actorId,
+      option: input.offer,
+      organizationId: input.organizationId,
+    })
+  }
 }
 
 export const assertAgentModelSelection = async (
@@ -137,18 +153,20 @@ export const assertAgentModelSelection = async (
   const model = input.model?.trim() || null
 
   if (!looksLikeSubscriptionProviderColumn(provider)) {
-    if (provider !== null || model !== null) {
-      await assertLedgerAgentModelSelection({
+    const offer = provider !== null || model !== null
+      ? await assertLedgerAgentModelSelection({
         config: input.config,
         ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
         model: model ?? undefined,
         provider: provider ?? undefined,
         ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
       })
-    }
+      : null
     if (provider && model) {
       await assertPairEnabled(prisma, {
+        actorId: input.actingUserId?.trim() || input.ownerUserId?.trim() || null,
         model,
+        offer,
         organizationId: input.organizationId,
         previousSelection: input.previousSelection,
         provider,

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { InferenceRequestShapeSchema } from './inference-routing.js'
+
 /**
  * The fields every model option carries, whichever purse it spends — and all a
  * Ledger pair has. Simple model choices offer exactly these
@@ -42,6 +44,13 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    */
   localInferenceHostId: z.string().uuid().optional(),
   localManifestDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  /**
+   * The wire shapes Ledger serves this pair on, from its listing's endpoints,
+   * Chat Completions first. Present on a Ledger option only; absent reads as
+   * Chat Completions alone, which is every option there was before a
+   * Messages-only service could be listed.
+   */
+  requestShapes: z.array(InferenceRequestShapeSchema).min(1).optional(),
 }).superRefine((value, context) => {
   const isLocal = value.source === 'local'
   if (isLocal && (!value.localInferenceHostId || !value.localManifestDigest || value.provider !== 'local/ollama')) {

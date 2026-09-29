@@ -4,6 +4,7 @@ import type {
   ModelProviderName,
   ProviderConnector,
 } from '../types.js'
+import { createAnthropicMessagesConnector } from './anthropic-messages.js'
 import { createCodexConnector } from './codex.js'
 import { createKimiConnector } from './kimi.js'
 import { createOpenAiLikeConnector } from './openai.js'
@@ -13,6 +14,7 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
     ModelProviderName,
     (config: ModelProviderConfig) => ProviderConnector
   >([
+    ['anthropic-messages', createAnthropicMessagesConnector],
     ['codex-subscription', createCodexConnector],
     ['kimi', createKimiConnector],
     ['deepseek', (config) => createOpenAiLikeConnector('deepseek', {

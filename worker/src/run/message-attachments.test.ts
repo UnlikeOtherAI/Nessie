@@ -136,23 +136,63 @@ test('storage failures cost the picture, never the run', async () => {
   assert.equal(images.size, 0)
 })
 
-test('when a window holds more images than fit, the newest messages win the budget', async () => {
-  const messageIds = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8']
+/**
+ * The admission contract (docs/plans/2026-09-29-prepared-runs/prompt-layout.md
+ * → "Images"): the window's first six inline-eligible images are the ones
+ * sent, in conversation order, so a seventh appended to the window changes
+ * nothing an earlier turn carries. The budget is spent newest first only
+ * within a run's own tool images (`message-attachments-tool-images.test.ts`).
+ */
+const imageWindow = (count: number) => {
+  const messageIds = Array.from({ length: count }, (_, index) => `m${index + 1}`)
   const byMessage = new Map<string, MessageAttachment[]>(
     messageIds.map((id) => [id, [attachment({ id: `att-${id}` })]]),
   )
   const bytes = Object.fromEntries(
-    messageIds.map((id) => [`original:att-${id}`, Buffer.from([1])]),
+    messageIds.map((id, index) => [`original:att-${id}`, Buffer.from([index + 1])]),
   )
-  const { files } = makeFiles(bytes)
+  return { byMessage, bytes, messageIds }
+}
 
-  const images = await loadInlineImages(files, ORGANIZATION_ID, messageIds, new Map(byMessage))
+test('when a window holds more images than fit, the first six in conversation order are admitted', async () => {
+  const { byMessage, bytes, messageIds } = imageWindow(8)
+  const { files, calls } = makeFiles(bytes)
 
-  assert.equal([...images.values()].flat().length, 6)
-  assert.equal(images.has('m8'), true)
-  assert.equal(images.has('m3'), true)
-  assert.equal(images.has('m2'), false)
-  assert.equal(images.has('m1'), false)
+  const images = await loadInlineImages(files, ORGANIZATION_ID, messageIds, byMessage)
+
+  assert.deepEqual([...images.keys()], ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'])
+  assert.equal(images.has('m7'), false)
+  assert.equal(images.has('m8'), false)
+  assert.equal(calls.length, 6, 'nothing past the cap is read')
+})
+
+test('an image appended to the window never changes the bytes an earlier turn carries', async () => {
+  const before = imageWindow(7)
+  const after = imageWindow(8)
+  const { files } = makeFiles(after.bytes)
+
+  const first = await loadInlineImages(files, ORGANIZATION_ID, before.messageIds, before.byMessage)
+  const second = await loadInlineImages(files, ORGANIZATION_ID, after.messageIds, after.byMessage)
+
+  for (const id of before.messageIds) {
+    assert.deepEqual(second.get(id), first.get(id), `${id} is byte-identical after the append`)
+  }
+  assert.equal(second.has('m8'), false, 'the appended image is beyond the cap and carries no bytes')
+})
+
+test('an image that cannot be read keeps its slot, so the turns around it are unchanged', async () => {
+  const window = imageWindow(8)
+  const { files: whole } = makeFiles(window.bytes)
+  const { files: gap } = makeFiles({ ...window.bytes, 'original:att-m3': null })
+
+  const intact = await loadInlineImages(whole, ORGANIZATION_ID, window.messageIds, window.byMessage)
+  const missing = await loadInlineImages(gap, ORGANIZATION_ID, window.messageIds, window.byMessage)
+
+  assert.equal(missing.has('m3'), false, 'the unreadable picture is the only one lost')
+  for (const id of ['m1', 'm2', 'm4', 'm5', 'm6']) {
+    assert.deepEqual(missing.get(id), intact.get(id), `${id} is byte-identical with m3 unreadable`)
+  }
+  assert.equal(missing.has('m7'), false, 'm3’s slot is not handed to a later turn')
 })
 
 test('attachments are grouped by their message', async () => {

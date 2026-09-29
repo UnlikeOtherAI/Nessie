@@ -420,7 +420,9 @@
       "disableModel": "Zakázat {{model}}",
       "enableModel": "Povolit {{model}}",
       "answeredIn": "Odpověď za {{latency}} ms",
-      "didNotAnswer": "Bez odpovědi"
+      "didNotAnswer": "Bez odpovědi",
+      "requestShape": "Způsob volání",
+      "requestShapeLabel": "Jak se volá {{model}}"
     },
     "ownComputersChecking": "Ověřuje se, kdo smí nastavovat AI na vlastních počítačích…",
     "ownComputersUnavailable": "Nepodařilo se ověřit, kdo smí nastavovat AI na vlastních počítačích. Zkuste to za chvíli znovu.",
@@ -450,7 +452,12 @@
     "policyLoading": "Načítání zásady…",
     "agentCount": "{{count}} agentů",
     "stillUsedBy": "Stále používá {{count}} agentů",
-    "privateAgents": "Dalších {{count}} jsou soukromí agenti svých vlastníků, proto se zde nezobrazují."
+    "privateAgents": "Dalších {{count}} jsou soukromí agenti svých vlastníků, proto se zde nezobrazují.",
+    "requestShapes": {
+      "chatCompletions": "Chat Completions",
+      "anthropicMessages": "Anthropic Messages (kešování promptu)"
+    },
+    "requestShapeFailed": "Způsob volání se nepodařilo uložit. Nic se nezměnilo."
   },
   "localInference": {
     "policy": {

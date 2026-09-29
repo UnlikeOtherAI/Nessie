@@ -11,6 +11,13 @@ export type ModelProviderName =
    * is a provider of its own instead of another `openai-compatible` base URL.
    */
   | 'codex-subscription'
+  /**
+   * The Anthropic Messages protocol on any Ledger service that serves it
+   * (`/v1/:serviceId/messages`): Claude through Ledger. A pair takes this lane
+   * when its request shape says so (`InferenceModel.requestShape`); the
+   * request then carries `cache_control` breakpoints.
+   */
+  | 'anthropic-messages'
 
 export type ModelProviderConfig = {
   apiKey?: string

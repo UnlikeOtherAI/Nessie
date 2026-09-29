@@ -70,6 +70,10 @@ export const createCodexConnector = (
       ...(instructions ? { instructions } : {}),
       ...(request.maxOutputTokens ? { max_output_tokens: request.maxOutputTokens } : {}),
       model,
+      // Routes requests with the same prefix to the same prompt cache, as
+      // `openai.ts` does on Chat Completions (undefined is dropped by
+      // JSON.stringify). `store: false` below is untouched by it.
+      prompt_cache_key: request.promptCacheKey,
       // `summary` is what makes the backend stream reasoning text at all: the
       // Responses API emits `reasoning_summary_text.delta` only when asked,
       // so without it a Codex agent's thinking bubble stayed empty forever.

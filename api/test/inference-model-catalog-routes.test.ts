@@ -25,6 +25,13 @@ const catalogueResponse = () => new Response(JSON.stringify({
       service: { id: 'anthropic', name: 'Anthropic' },
       endpoints: ['chat/completions'],
     },
+    // Ledger's own Anthropic service: Messages only, never Chat Completions.
+    {
+      id: 'claude-sonnet-5',
+      kind: 'service',
+      service: { id: 'anthropic', name: 'Anthropic' },
+      endpoints: ['messages', 'messages.stream'],
+    },
   ],
 }), {
   headers: { 'Content-Type': 'application/json' },
@@ -35,6 +42,7 @@ const makePrisma = () => {
   const providers = new Map<string, { id: string; providerKey: string }>()
   const providerCreates: Array<Record<string, unknown>> = []
   const modelUpserts: Array<Record<string, unknown>> = []
+  const modelUpdateManys: Array<Record<string, unknown>> = []
   let transactionOptions: unknown
   let nextProvider = 1
 
@@ -42,6 +50,10 @@ const makePrisma = () => {
     agent: { groupBy: async () => [] },
     inferenceModel: {
       findMany: async () => [],
+      updateMany: async (input: Record<string, unknown>) => {
+        modelUpdateManys.push(input)
+        return { count: 0 }
+      },
       upsert: async (input: Record<string, unknown>) => {
         modelUpserts.push(input)
       },
@@ -67,6 +79,7 @@ const makePrisma = () => {
       transactionOptions = options
       return callback(client)
     },
+    modelUpdateManys,
     modelUpserts,
     providerCreates,
     get transactionOptions() { return transactionOptions },
@@ -124,8 +137,62 @@ test('the live catalogue filters provider display names and partial model names 
       model: 'gpt-5-mini',
       provider: 'ledger-openai',
       providerDisplayName: 'OpenAI',
+      requestShape: 'chat-completions',
+      requestShapes: ['chat-completions'],
     }])
     assert.equal(body.meta.total, 1)
+  })
+})
+
+test('a pair Ledger serves only as Anthropic Messages decides itself, and its wire is recorded when its availability is decided', async () => {
+  await withCatalogueRoute(async (app, prisma) => {
+    const listed = await app.inject({ method: 'GET', url: '/api/inference/model-catalog?model=sonnet' })
+    assert.equal(listed.statusCode, 200)
+    const [row] = (listed.json() as { data: Array<Record<string, unknown>> }).data
+    assert.equal(row?.requestShape, 'anthropic-messages', 'nothing to decide: the one shape Ledger serves')
+    assert.deepEqual(row?.requestShapes, ['anthropic-messages'])
+    assert.equal(prisma.modelUpserts.length + prisma.modelUpdateManys.length, 0, 'a page read writes nothing')
+
+    // The owner's PATCH is for a pair served both ways; a shape Ledger does
+    // not serve this pair on is refused.
+    const refused = await app.inject({
+      method: 'PATCH',
+      url: '/api/inference/model-catalog/request-shape',
+      payload: { model: 'claude-sonnet-5', provider: 'anthropic', requestShape: 'chat-completions' },
+    })
+    assert.equal(refused.statusCode, 400)
+    assert.equal((refused.json() as { error: { code: string } }).error.code, 'DEPLOYMENT_MODEL_REQUEST_SHAPE_NOT_SERVED')
+
+    // Switching the pair off is one of the points the catalogue is read at:
+    // the row created carries the served wire, and an older row without one
+    // is filled in, never overwritten.
+    const toggled = await app.inject({
+      method: 'PATCH',
+      url: '/api/inference/model-catalog',
+      payload: { enabled: false, model: 'claude-sonnet-5', provider: 'anthropic' },
+    })
+    assert.equal(toggled.statusCode, 200)
+    const upsert = prisma.modelUpserts[0] as { create: Record<string, unknown>; update: Record<string, unknown> }
+    assert.equal(upsert.create.requestShape, 'anthropic_messages')
+    assert.equal('requestShape' in upsert.update, false)
+    assert.deepEqual(prisma.modelUpdateManys, [{
+      data: { requestShape: 'anthropic_messages' },
+      where: { model: 'claude-sonnet-5', providerId: 'provider-1', requestShape: null },
+    }])
+  })
+})
+
+test('a pair served on Chat Completions alone records no wire: a run takes it without a row', async () => {
+  await withCatalogueRoute(async (app, prisma) => {
+    const toggled = await app.inject({
+      method: 'PATCH',
+      url: '/api/inference/model-catalog',
+      payload: { enabled: false, model: 'gpt-5-mini', provider: 'ledger-openai' },
+    })
+    assert.equal(toggled.statusCode, 200)
+    const upsert = prisma.modelUpserts[0] as { create: Record<string, unknown> }
+    assert.equal(upsert.create.requestShape, null)
+    assert.deepEqual(prisma.modelUpdateManys, [])
   })
 })
 
@@ -166,8 +233,8 @@ test('the bulk availability route treats omitted filters as the complete live ca
     })
 
     assert.equal(response.statusCode, 200)
-    assert.deepEqual(response.json(), { data: { enabled: true, updatedCount: 3 } })
-    assert.equal(prisma.modelUpserts.length, 3)
+    assert.deepEqual(response.json(), { data: { enabled: true, updatedCount: 4 } })
+    assert.equal(prisma.modelUpserts.length, 4)
     assert.equal(prisma.providerCreates.length, 2)
   })
 })

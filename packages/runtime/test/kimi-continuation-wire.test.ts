@@ -38,7 +38,12 @@ for (const stream of [false, true]) {
         return responseFor(isPrefill ? [] : requests.length === 1 ? [tool] : [{ type: 'text', text: answer }], stream)
       }) as typeof fetch
       try {
-        const connector = createKimiConnector({ apiKey: 'test', provider: 'kimi' })
+        // The pinned transport vets the host before it dials; answer the
+        // resolution here so the test never touches DNS.
+        const connector = createKimiConnector(
+          { apiKey: 'test', provider: 'kimi' },
+          { transport: { resolveHost: async () => ['8.8.8.8'] } },
+        )
         const invoke = async (request: ProviderInvocationRequest) => {
           if (!stream) return connector.invoke(request)
           const output = connector.stream!(request)

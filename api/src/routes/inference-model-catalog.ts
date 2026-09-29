@@ -14,6 +14,7 @@ import {
   DeploymentModelRecordSchema,
   InferenceModelTestResultSchema,
   SetDeploymentModelEnabledBodySchema,
+  SetDeploymentModelRequestShapeBodySchema,
   SetDeploymentModelsEnabledBodySchema,
   SetDeploymentModelsEnabledResultSchema,
   TestInferenceModelBodySchema,
@@ -23,6 +24,7 @@ import {
   DeploymentModelError,
   listDeploymentModelCatalog,
   setDeploymentModelEnabled,
+  setDeploymentModelRequestShape,
   setDeploymentModelsEnabled,
 } from '../services/inference-model-catalog.js'
 import { runInferenceModelTest } from '../services/inference-model-test.js'
@@ -126,6 +128,31 @@ export const registerInferenceModelCatalogRoutes = (
         enabled: body.enabled,
         model: body.model,
         provider: body.provider,
+      })
+      return createApiResponse(DeploymentModelRecordSchema.parse(record))
+    } catch (error) {
+      if (sendCatalogueError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  // How runs reach one pair. An organisation decision, so the owner's alone
+  // and offered at the organisation scope only; a team narrows availability,
+  // never the wire.
+  app.patch('/api/inference/model-catalog/request-shape', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireOwner(actorContext, reply)) return reply
+
+    const body = parseInput(SetDeploymentModelRequestShapeBodySchema, request.body, reply)
+    if (!body) return reply
+
+    try {
+      const record = await setDeploymentModelRequestShape(widenedPrisma, actorContext, {
+        ...(await catalogueInput(actorContext)),
+        model: body.model,
+        provider: body.provider,
+        requestShape: body.requestShape,
       })
       return createApiResponse(DeploymentModelRecordSchema.parse(record))
     } catch (error) {

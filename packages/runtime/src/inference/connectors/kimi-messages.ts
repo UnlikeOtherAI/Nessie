@@ -1,8 +1,13 @@
-import type { ProviderMessage, ToolSchemaDescriptor } from '../types.js'
+import type { ProviderImage, ProviderMessage, ToolSchemaDescriptor } from '../types.js'
 
 type CacheControl = { cache_control?: { type: 'ephemeral' } }
 type AnthropicTextBlock = { type: 'text'; text: string } & CacheControl
+type AnthropicImageBlock = {
+  type: 'image'
+  source: { type: 'base64'; media_type: string; data: string }
+} & CacheControl
 type AnthropicBlock = AnthropicTextBlock
+  | AnthropicImageBlock
   | ({ type: 'thinking'; thinking: string } & CacheControl)
   | ({ type: 'tool_use'; id: string; name: string; input: Record<string, unknown> } & CacheControl)
   | ({ type: 'tool_result'; tool_use_id: string; content: string } & CacheControl)
@@ -12,15 +17,41 @@ export type AnthropicPayloadMessage = {
   content: string | AnthropicBlock[]
 }
 
+export type AnthropicPayloadOptions = {
+  /** Place the three cache breakpoints (see `toAnthropicPayload`). */
+  cache?: boolean
+  /**
+   * Carry a user turn's images as base64 image blocks. Off for a text-only
+   * endpoint (Kimi's coding lane), whose turns stay plain strings.
+   */
+  vision?: boolean
+}
+
 const blocks = (content: AnthropicPayloadMessage['content']): AnthropicBlock[] =>
   typeof content === 'string' ? [{ type: 'text', text: content }] : content
 
-const messageContent = (message: ProviderMessage): AnthropicPayloadMessage['content'] => {
+const imageBlock = (image: ProviderImage): AnthropicImageBlock => ({
+  source: { data: image.dataBase64, media_type: image.mime, type: 'base64' },
+  type: 'image',
+})
+
+const messageContent = (
+  message: ProviderMessage,
+  vision: boolean,
+): AnthropicPayloadMessage['content'] => {
   if (message.role === 'tool') {
     return [{ type: 'tool_result', tool_use_id: message.toolCallId, content: message.content }]
   }
   if (message.role === 'system') return `<system_instruction>\n${message.content}\n</system_instruction>`
-  if (message.role !== 'assistant') return message.content
+  if (message.role === 'user') {
+    if (!vision || !message.images?.length) return message.content
+    // The text first, then the pictures: the turn's words name what was sent,
+    // and an empty text block is refused by the protocol, so it is left out.
+    return [
+      ...(message.content ? [{ type: 'text' as const, text: message.content }] : []),
+      ...message.images.map(imageBlock),
+    ]
+  }
   const content: AnthropicBlock[] = []
   // Kimi accepts its reasoning text without a signature on replay. Keep it
   // before the native call, using the same checkpointed field as DeepSeek.
@@ -44,7 +75,7 @@ const messageContent = (message: ProviderMessage): AnthropicPayloadMessage['cont
 export const toAnthropicPayload = (
   messages: ProviderMessage[],
   tools?: ToolSchemaDescriptor[],
-  opts?: { cache?: boolean },
+  opts?: AnthropicPayloadOptions,
 ): {
   system?: AnthropicSystem
   messages: AnthropicPayloadMessage[]
@@ -54,6 +85,7 @@ export const toAnthropicPayload = (
   const out: AnthropicPayloadMessage[] = []
   let boundary: AnthropicBlock | undefined
   let boundarySought = opts?.cache === true
+  const vision = opts?.vision === true
   for (const message of messages) {
     if (message.role === 'system' && out.length === 0) {
       systemParts.push(message.content)
@@ -69,7 +101,7 @@ export const toAnthropicPayload = (
       }
     }
     const role = message.role === 'assistant' ? 'assistant' : 'user'
-    const content = messageContent(message)
+    const content = messageContent(message, vision)
     if (content.length === 0) continue
     const last = out.at(-1)
     if (last?.role === role) {

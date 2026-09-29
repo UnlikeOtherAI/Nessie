@@ -1,4 +1,4 @@
-import { PaginationParamsSchema } from '@nessie/schemas'
+import { InferenceRequestShapeSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema } from './shared.js'
@@ -23,8 +23,25 @@ export const DeploymentModelRecordSchema = z.object({
   model: NonEmptyStringSchema,
   provider: NonEmptyStringSchema,
   providerDisplayName: NonEmptyStringSchema,
+  /**
+   * The wire shape runs speak to this pair: the owner's choice on a pair
+   * served both ways (Chat Completions until they choose), else the one shape
+   * Ledger serves it on.
+   */
+  requestShape: InferenceRequestShapeSchema,
+  /** The shapes Ledger serves this pair on, Chat Completions first. */
+  requestShapes: InferenceRequestShapeSchema.array().min(1),
 })
 export type DeploymentModelRecord = z.infer<typeof DeploymentModelRecordSchema>
+
+export const SetDeploymentModelRequestShapeBodySchema = z.object({
+  model: NonEmptyStringSchema,
+  provider: NonEmptyStringSchema,
+  requestShape: InferenceRequestShapeSchema,
+})
+export type SetDeploymentModelRequestShapeBody = z.infer<
+  typeof SetDeploymentModelRequestShapeBodySchema
+>
 
 /** Filters use Ledger's stable provider/model identifiers, never local row ids. */
 export const DeploymentModelCatalogFiltersSchema = z.object({

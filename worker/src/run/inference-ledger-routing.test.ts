@@ -347,6 +347,78 @@ test('a Ledger catalog service without a compiled connector uses its chat-comple
   }
 })
 
+// The `anthropic-messages` lane: a pair the organisation put on Anthropic
+// Messages (`inference_models.request_shape`) speaks that protocol to Ledger's
+// `/v1/:serviceId/messages`, with the cache breakpoints on the wire and the
+// catalogue's ceiling as `max_tokens`. Chat Completions is never asked.
+test('a pair whose request shape is Anthropic Messages takes Ledger’s messages route with cache breakpoints', async () => {
+  const prisma = {
+    $queryRaw: async (query: { sql?: string; strings?: string[] }) => {
+      const sql = query.sql ?? query.strings?.join('') ?? ''
+      // The only local row is the pair's request-shape decision; no provider
+      // override exists, so the deployment's Ledger URL stands.
+      return sql.includes('request_shape') ? [{ requestShape: 'anthropic-messages' }] : []
+    },
+  } as unknown as PrismaClient
+
+  const originalFetch = globalThis.fetch
+  const captured: Array<{ body: Record<string, unknown>; headers: Headers; url: string }> = []
+  globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+    const address = url.toString()
+    if (address.endsWith('/v1/models')) {
+      return new Response(JSON.stringify({ data: [{
+        id: 'claude-sonnet-5', kind: 'service', service: { id: 'anthropic', name: 'Anthropic' },
+        endpoints: ['messages', 'messages.stream'], max_output_tokens: 64_000,
+      }] }), { headers: { 'Content-Type': 'application/json' } })
+    }
+    captured.push({
+      body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+      headers: new Headers(init?.headers),
+      url: address,
+    })
+    return new Response([
+      'data: {"type":"message_start","message":{"usage":{"input_tokens":3,"cache_read_input_tokens":120,"output_tokens":0}}}\n\n',
+      'data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}\n\n',
+      'data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"claude"}}\n\n',
+      'data: {"type":"content_block_stop","index":0}\n\n',
+      'data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":1}}\n\n',
+      'data: {"type":"message_stop"}\n\n',
+    ].join(''), { headers: { 'Content-Type': 'text/event-stream' } })
+  }) as typeof fetch
+
+  try {
+    const result = await runInferenceGraph(prisma, {
+      actorContext,
+      agent: { id: AGENT_ID, model: 'claude-sonnet-5', provider: 'anthropic', routingProfileId: null },
+      baseMessages: [{ content: 'You are Claude via Ledger.', role: 'system' }, { content: 'Hello', role: 'user' }],
+      modelConfig: { ...modelConfig, baseUrl: 'https://ledger.unlikeotherai.com/v1/openai' },
+      organizationId: ORGANIZATION_ID,
+      requestHeadersForProvider: createProviderRequestHeadersResolver({
+        attribution,
+        ledgerIdentity: { requestHeaders: async () => ({ 'X-Nessie-Context': 'signed' }) },
+      }),
+    })
+
+    assert.equal(result.status, 'completed')
+    assert.equal(result.finalAnswer, 'claude')
+    assert.equal(captured.length, 1)
+    const [call] = captured
+    assert.equal(call?.url, 'https://ledger.unlikeotherai.com/v1/anthropic/messages')
+    assert.equal(call?.headers.get('authorization'), 'Bearer ledger-proxy-token')
+    assert.equal(call?.headers.get('anthropic-version'), '2023-06-01')
+    assert.equal(call?.headers.get('x-nessie-context'), 'signed')
+    assert.equal(call?.body.model, 'claude-sonnet-5')
+    assert.equal(call?.body.max_tokens, 64_000, 'the catalogue’s advertised ceiling, as Kimi’s lane reads it')
+    const system = call?.body.system as Array<{ cache_control?: unknown }>
+    assert.deepEqual(system[0]?.cache_control, { type: 'ephemeral' }, 'the anchor is a breakpoint')
+    const usage = result.invocations.at(-1)?.usage
+    assert.equal(usage?.cacheReadTokens, 120, 'the ledger row will carry the cache reads')
+    assert.equal(result.invocations.at(-1)?.provider, 'anthropic')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 // The composition that matters most for a signing deployment: an organization
 // provider record introduces the Ledger route (so the URL is only known after
 // route resolution) AND the originating user has no linked UOA identity. Signing

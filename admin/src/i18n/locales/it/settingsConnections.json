@@ -414,7 +414,9 @@
       "answeredIn": "Risposta in {{latency}} ms",
       "didNotAnswer": "Nessuna risposta",
       "agents_few": "{{count}} agenti",
-      "agents_many": "{{count}} agenti"
+      "agents_many": "{{count}} agenti",
+      "requestShape": "Raggiunto tramite",
+      "requestShapeLabel": "Come viene raggiunto {{model}}"
     },
     "ownComputersChecking": "Verifica di chi può impostare l’AI sui propri computer…",
     "ownComputersUnavailable": "Impossibile verificare chi può impostare l’AI sui propri computer. Riprova tra poco.",
@@ -450,7 +452,12 @@
     "bulkDisabled_few": "{{count}} modelli disabilitati nel catalogo completo.",
     "bulkDisabled_many": "{{count}} modelli disabilitati nel catalogo completo.",
     "matchingModels_few": "{{count}} modelli corrispondenti",
-    "matchingModels_many": "{{count}} modelli corrispondenti"
+    "matchingModels_many": "{{count}} modelli corrispondenti",
+    "requestShapes": {
+      "chatCompletions": "Chat Completions",
+      "anthropicMessages": "Anthropic Messages (cache dei prompt)"
+    },
+    "requestShapeFailed": "Impossibile salvare il formato di richiesta. Non è stato modificato nulla."
   },
   "localInference": {
     "policy": {

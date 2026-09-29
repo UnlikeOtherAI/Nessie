@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import type { InferenceRequestShape } from '@nessie/schemas'
 
 /**
- * Which Ledger provider/model pairs an organisation owner has switched OFF.
+ * Which Ledger provider/model pairs an organisation owner has switched OFF,
+ * and how the organisation reaches each pair it uses.
  *
  * The deployment's catalogue is Ledger's, not Nessie's: "every model available
  * in the deployment" is whatever Ledger offers, and nothing local enumerates
@@ -18,8 +20,8 @@ import type { PrismaClient } from '@prisma/client'
  * `enabled = true AND lifecycle_status = 'approved'` before an override
  * applies. Those two readings do not collide: a row this module writes is
  * created as a `draft` container, so it can never switch a run's destination —
- * it only ever answers "may this pair be selected?". See
- * docs/standards/inference-model-availability.md.
+ * it only ever answers "may this pair be selected?" and "on which wire shape?".
+ * See docs/standards/inference-model-availability.md.
  */
 
 export const MODEL_PAIR_SEPARATOR = '\u0000'
@@ -29,6 +31,7 @@ export const modelPairKey = (provider: string, model: string): string =>
 
 export type DisabledModelPairs = ReadonlySet<string>
 export type ModelAvailabilityDecisions = ReadonlyMap<string, boolean>
+export type ModelRequestShapeDecisions = ReadonlyMap<string, InferenceRequestShape>
 
 /**
  * Every pair this organisation has explicitly disabled.
@@ -47,6 +50,47 @@ export const loadDisabledModelPairs = async (
     where: { enabled: false, organizationId },
   })
   return new Set(rows.map((row) => modelPairKey(row.provider.providerKey, row.model)))
+}
+
+const REQUEST_SHAPE_VALUE: Record<'chat_completions' | 'anthropic_messages', InferenceRequestShape> = {
+  anthropic_messages: 'anthropic-messages',
+  chat_completions: 'chat-completions',
+}
+
+/**
+ * Every pair whose row records a request shape — the owner's choice on a pair
+ * served both ways, or the one shape Ledger serves a pair on, recorded when
+ * it was saved with (`recordServedRequestShape`). An organisation-level fact:
+ * a team narrows availability, never how the organisation reaches a model.
+ */
+export const loadModelRequestShapeDecisions = async (
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<Map<string, InferenceRequestShape>> => {
+  const rows = await prisma.inferenceModel.findMany({
+    select: { model: true, provider: { select: { providerKey: true } }, requestShape: true },
+    where: { organizationId, requestShape: { not: null } },
+  })
+  return new Map(rows.flatMap((row) => row.requestShape
+    ? [[modelPairKey(row.provider.providerKey, row.model), REQUEST_SHAPE_VALUE[row.requestShape]] as const]
+    : []))
+}
+
+/**
+ * The shape a run speaks to a pair: the row's shape when Ledger serves it; a
+ * pair Ledger serves on exactly one shape takes that shape, with nothing to
+ * decide; and a pair served both ways takes Chat Completions — every pair
+ * there was — until the owner moves it. Never null: every listed pair is
+ * served on something.
+ */
+export const resolveModelRequestShape = (
+  offered: readonly InferenceRequestShape[] | undefined,
+  decision: InferenceRequestShape | undefined,
+): InferenceRequestShape => {
+  const shapes = offered ?? ['chat-completions']
+  if (decision && shapes.includes(decision)) return decision
+  if (shapes.length === 1) return shapes[0]!
+  return 'chat-completions'
 }
 
 /**

@@ -11,6 +11,10 @@ const DEFAULT_MODELS: Record<ModelProviderConfig['provider'], string> = {
   openai: 'gpt-5-mini',
   'codex-subscription': 'gpt-5-codex',
   'openai-compatible': 'gpt-5-mini',
+  // Ledger names the model on this lane; the stage always passes one. The
+  // entry is the map's obligation, and Ledger's own probe model for the
+  // Anthropic service.
+  'anthropic-messages': 'claude-haiku-4-5',
 }
 
 const capabilityCacheKey = (

@@ -90,9 +90,14 @@ what the provider reports (`ledger/api/src/services/provider-usage.ts:58`,
 `:103-104`). It exposes both shapes: `/v1/chat/completions` and
 `/v1/messages`, and per purpose `/v1/purpose/:id/messages`
 (`ledger/api/src/routes/purpose-gateway-routes.ts:350-355`,
-`fusion-gateway.ts:36`). Nessie reaches Ledger only through the Chat
-Completions shape, so a Claude model behind Ledger carries no `cache_control`
-and caches nothing today.
+`fusion-gateway.ts:36`), and the proxy `/v1/:serviceId/*`
+(`proxy-gateway-routes.ts:608-609`), which is the route Nessie speaks. Nessie
+reaches Ledger only through the Chat Completions shape, so a Claude model
+behind Ledger carries no `cache_control` and caches nothing today — and,
+since Ledger's Anthropic service lists Claude on `messages` alone
+(`service-modules-inference.ts:27`) and the catalogue reader admits only
+`chat/completions`, is not listed on the Models page or the picker at all.
+(N3a corrected this: the lane, the request shape and the reader.)
 
 Kimi's discovered `context_length` becomes `maxInputTokens`
 (`kimi.ts:107-116`) but is skipped when routed through Ledger (`:70`) and read

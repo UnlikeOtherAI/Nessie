@@ -201,6 +201,19 @@ export type InferenceProviderConnectorKind = z.infer<
   typeof InferenceProviderConnectorKindSchema
 >
 
+/**
+ * The wire shape a run speaks to a Ledger provider/model pair. `chat-completions`
+ * is Ledger's `/v1/:serviceId/chat/completions`; `anthropic-messages` is its
+ * `/v1/:serviceId/messages`, on which the request carries `cache_control`
+ * breakpoints. Decided per pair on Admin › AI models
+ * (docs/standards/inference-model-availability.md → "Request shape").
+ */
+export const InferenceRequestShapeSchema = z.enum([
+  'chat-completions',
+  'anthropic-messages',
+])
+export type InferenceRequestShape = z.infer<typeof InferenceRequestShapeSchema>
+
 export const InferenceProviderSchema = z.object({
   id: InferenceProviderIdSchema,
   organizationId: OrganizationIdSchema,
@@ -243,6 +256,8 @@ export const InferenceModelSchema = z.object({
   displayName: NonEmptyStringSchema.optional(),
   enabled: z.boolean(),
   lifecycleStatus: LifecycleStatusSchema,
+  /** The organisation's request-shape decision for the pair; absent is none. */
+  requestShape: InferenceRequestShapeSchema.optional(),
   capabilitySnapshot: ModelCapabilitySnapshotSchema,
   source: ModelCapabilitySourceSchema,
   discoveredAt: TimestampSchema,

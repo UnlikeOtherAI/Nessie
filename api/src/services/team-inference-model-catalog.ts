@@ -13,6 +13,7 @@ import type {
 } from '../contracts/inference-model-catalog.js'
 import {
   filterDeploymentModelCatalogue,
+  toDeploymentModelRecord,
   type DeploymentModelCatalogSource,
 } from './inference-model-catalog.js'
 import { type PrismaClient } from './inference-control-plane-core.js'
@@ -20,7 +21,9 @@ import { countedAgentWhere } from './agent-model-pins.js'
 import {
   isModelPairDisabled,
   loadDisabledModelPairs,
+  loadModelRequestShapeDecisions,
   loadTeamModelAvailabilityDecisions,
+  recordServedRequestShape,
 } from '@nessie/team-admin'
 
 export type TeamModelCatalogInput = DeploymentModelCatalogSource & {
@@ -137,9 +140,10 @@ export const listTeamModelCatalog = async (
   input: TeamModelCatalogInput,
 ): Promise<TeamModelCatalogPage> => {
   await assertTeamInOrganization(prisma, input.organizationId, input.teamId)
-  const [catalogue, decisions, pins] = await Promise.all([
+  const [catalogue, decisions, requestShapes, pins] = await Promise.all([
     listEligibleCatalogue(prisma, input),
     loadTeamModelAvailabilityDecisions(prisma, input.teamId),
+    loadModelRequestShapeDecisions(prisma, input.organizationId),
     loadAgentPinCounts(prisma, input.organizationId, input.teamId),
   ])
 
@@ -154,16 +158,12 @@ export const listTeamModelCatalog = async (
   const data = slice.map((option) => {
     const key = modelPairKey(option.provider, option.model)
     const decision = decisions.get(key)
-    return {
+    return toDeploymentModelRecord(option, {
       agentCount: pins.get(key) ?? 0,
-      ...(option.description ? { description: option.description } : {}),
-      displayName: option.displayName,
       enabled: decision ?? true,
       hasLocalDecision: decision !== undefined,
-      model: option.model,
-      provider: option.provider,
-      providerDisplayName: option.providerDisplayName,
-    }
+      requestShapes,
+    })
   })
   const first = slice.at(0)
   const last = slice.at(-1)
@@ -191,6 +191,14 @@ const writeTeamDecisions = async (
   await prisma.$transaction(async (transaction) => {
     const tx = transaction as unknown as PrismaClient
     for (const option of options) {
+      // The catalogue was read for this decision: the one wire Ledger serves
+      // the pair on is recorded on the organisation's row, where the worker
+      // reads it. A team decides availability, never the wire.
+      await recordServedRequestShape(tx, {
+        actorId: actorContext.actor.actorId,
+        option,
+        organizationId: actorContext.tenant.organizationId,
+      })
       await tx.teamInferenceModelAvailability.upsert({
         create: {
           createdByActorId: actorContext.actor.actorId,
@@ -237,17 +245,16 @@ export const setTeamModelEnabled = async (
     )
   }
   await writeTeamDecisions(prisma, actorContext, input.teamId, [option], input.enabled)
-  const pins = await loadAgentPinCounts(prisma, input.organizationId, input.teamId)
-  return {
+  const [pins, requestShapes] = await Promise.all([
+    loadAgentPinCounts(prisma, input.organizationId, input.teamId),
+    loadModelRequestShapeDecisions(prisma, input.organizationId),
+  ])
+  return toDeploymentModelRecord(option, {
     agentCount: pins.get(modelPairKey(option.provider, option.model)) ?? 0,
-    ...(option.description ? { description: option.description } : {}),
-    displayName: option.displayName,
     enabled: input.enabled,
     hasLocalDecision: true,
-    model: option.model,
-    provider: option.provider,
-    providerDisplayName: option.providerDisplayName,
-  }
+    requestShapes,
+  })
 }
 
 export const setTeamModelsEnabled = async (
