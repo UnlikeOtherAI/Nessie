@@ -100,6 +100,8 @@ test('DeepCRM custom choice edits preserve provider config, option ids and archi
     { id: 'old', label: 'Old', color: 'red', archived: true }, { id: 'new', label: 'New' },
   ] })
   assert.equal(args.attribute, 'choices'); assert.equal(args.slug, undefined)
+  await provider.updateField(field, false)
+  assert.equal(args.config, undefined, 'A label-only edit rewrote choice configuration')
 })
 
 test('DeepCRM schema archive returns its real confirmation and relays frozen arguments', async () => {
@@ -183,6 +185,8 @@ test('HubSpot field creation uses an existing group and choice updates retain hi
     { value: 'old', label: 'Old', displayOrder: 1, hidden: true },
     { value: 'new', label: 'New', displayOrder: 1, hidden: false },
   ])
+  await provider.updateField(field, false)
+  assert.equal(calls.at(-1)?.body.options, undefined, 'A label-only edit rewrote choice options')
   await provider.archiveField('income')
   assert.equal(calls.at(-1)?.method, 'DELETE')
 })

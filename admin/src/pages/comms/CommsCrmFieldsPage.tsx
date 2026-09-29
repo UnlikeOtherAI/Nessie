@@ -50,8 +50,8 @@ export const CommsCrmFieldsPage = () => {
         <Input aria-label={t('fields.search')} onChange={(event) => setSearch(event.target.value)} placeholder={t('fields.search')}
           type="search" value={search} />
         {fields.length ? <RowList label={t('fields.title')}>{fields.map((field) => <Row trailing={schema.canConfigure && field.archivable
-          && field.type !== 'unsupported' ? <div className="flex flex-wrap gap-2">
-            <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setEditing(field)} type="button">{t('fields.edit')}</button>
+          ? <div className="flex flex-wrap gap-2">
+            {field.type !== 'unsupported' ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setEditing(field)} type="button">{t('fields.edit')}</button> : null}
             <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setArchive(field)} type="button">{t('fields.archive')}</button>
           </div> : undefined} key={field.key} subtitle={t(`fields.types.${field.type}`)} title={field.label} />)}</RowList>
           : <EmptyState>{t('fields.empty')}</EmptyState>}
