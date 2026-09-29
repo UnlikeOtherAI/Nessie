@@ -11,7 +11,7 @@ access. There is no unattended worker. CRM profiles remain in the provider.
 
 | Method / suffix | Request | Result |
 | --- | --- | --- |
-| GET `/sources` | Optional `query` | Entitled saved file/native spreadsheet versions |
+| GET `/sources` | Optional `query`, `cursor` | Entitled saved file/native spreadsheet versions |
 | POST `/` | `CommsCustomerImportCreate` | Staged batch with sheets, source hash/version/save time |
 | GET `/:id` | Optional `afterOrdinal`, `limit` (max 200) | Read-only progress, receipts and preview |
 | POST `/:id/preview` | `{sheet, headerRow}` | Selected literal table, live properties and model mapping |
@@ -40,7 +40,11 @@ execution starts, source and mappings are immutable.
 
 The practical budgets are 8 MiB input, 32 MiB expanded ZIP content, 20 sheets,
 10,000 rows, 100 columns, 4,000 characters per cell, five sample rows and 20,000
-sample characters. Parsing runs in a worker with a ten-second deadline and a
+sample characters. The complete literal model input (headings, sample and CRM
+metadata) is limited to 40,000 characters; oversized contexts require manual
+mapping. Identity duplicate checks accept at most ten email/phone values per
+row. ZIP preflight measures actual inflation under a native output cap and
+checks entry directory/size consistency before SheetJS reads it. Parsing runs in a worker with a ten-second deadline and a
 memory cap. Over-limit input fails; no rows or cells are silently truncated.
 Formulas/macros/links are never evaluated. Uncached formula cells are invalid.
 
@@ -53,3 +57,9 @@ Unknown writes remain uncertain. Stable DeepCRM row keys permit a deliberate
 identical-argument replay within its 24-hour contract; HubSpot and new property
 writes are never automatically retried. A read-only progress request never
 executes another page.
+
+Source choices use `nextCursor` to continue an entitled saved-version listing.
+Property metadata includes an opaque fingerprint of validation/default/type
+semantics so preparation detects changing definitions without copying defaults.
+Validation checks all row values and in-file identities; existing CRM identities
+are checked read-only immediately before each create.
