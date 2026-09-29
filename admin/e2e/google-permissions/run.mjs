@@ -44,7 +44,7 @@ try {
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
   await page.goto(`${ADMIN_URL}/admin/agents`)
   await page.getByRole('link', { name: 'Google', exact: true }).waitFor()
-  const headings = await page.locator('nav .sidebar-menu-section-title').allTextContents()
+  const headings = await page.locator('nav .sidebar-menu-header-label').allTextContents()
   assert.deepEqual(headings.slice(0, 3), ['Agents', 'Personal', 'Organisation'])
   await page.getByRole('link', { name: 'Google', exact: true }).click()
   await page.waitForURL('**/admin/personal/google')
