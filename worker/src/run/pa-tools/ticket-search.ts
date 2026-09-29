@@ -19,6 +19,7 @@ import {
   result,
   ticketLine,
 } from './ticket-context.js'
+import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
 
 /**
  * Finding tickets, and the people who hold them.
@@ -72,13 +73,14 @@ const SearchInput = z.object({
   unassigned: z.boolean().optional(),
   includeArchived: z.boolean().optional(),
   limit: z.number().int().positive().optional(),
+  present: z.boolean().optional(),
 })
 
 export const runTicketSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = SearchInput.parse(input)
+  const { present, ...args } = SearchInput.parse(input)
   const member = await resolveActingMember(context)
 
   const page = await searchProjectTasks(
@@ -115,7 +117,12 @@ export const runTicketSearchTool = async (
   const completeOutput = page.meta.hasMore
     ? `${output}\n\nThe search needs a narrower query before it can finish.`
     : output
-  return result('ticket_search', summary, completeOutput)
+  const presented = present && tickets.length ? await postTicketListCard(context, tickets) : null
+  return result(
+    'ticket_search',
+    presented ? `${summary} (presented)` : summary,
+    presented ? `${completeOutput}${presentedTicketListNote(presented.shown)}` : completeOutput,
+  )
 }
 
 const PeopleInput = z.object({ projectId: IdSchema.optional() })

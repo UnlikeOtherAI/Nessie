@@ -18,7 +18,15 @@ import {
 import { UserAvatar } from '../../../components/shared/UserAvatar'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
-import type { SidebarPerson, SidebarProject, StarredItem, VisibleStarredEntry } from '../types'
+import type {
+  SidebarAgentDm,
+  SidebarGroupDm,
+  SidebarPerson,
+  SidebarProductAssistant,
+  SidebarProject,
+  StarredItem,
+  VisibleStarredEntry,
+} from '../types'
 import type { ChannelsMenuInput } from './input'
 import { agentExpansionId, projectExpansionId } from './useChannelsMenuExpansion'
 
@@ -258,6 +266,89 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     })
   }
 
+  const productAssistantRow = (assistant: SidebarProductAssistant): SidebarMenuRow => agentRow({
+    agentId: assistant.agentId,
+    channelId: assistant.dmChannelId,
+    id: `assistant:${assistant.productSlug}`,
+    leading: (
+      <IdentityTile
+        background="var(--accent-soft)"
+        color="var(--thinking)"
+        fallback={{
+          glyph: assistant.iconGlyph ?? assistant.label.slice(0, 1).toUpperCase(),
+          kind: 'glyph',
+        }}
+        imageUrl={null}
+        label={assistant.label}
+        size={picture}
+      />
+    ),
+    name: assistant.label,
+    onSelect: () => input.onNavigateChannel(assistant.dmChannelId),
+    unread: input.unreadCountByChannelId.get(assistant.dmChannelId) ?? 0,
+  })
+
+  const agentDmRow = (agent: SidebarAgentDm): SidebarMenuRow => {
+    const name = agentDisplayName({ ...(agent.displayIdentity ?? {}), name: agent.label }, t.agents)
+    return agentRow({
+      agentId: agent.agentId,
+      channelId: agent.dmChannelId,
+      id: `agent:${agent.id}`,
+      leading: (
+        <AgentAvatar
+          agent={{ id: agent.id, name, role: '' }}
+          agentId={agent.agentId}
+          size={picture}
+          token={token}
+        />
+      ),
+      name,
+      onSelect: () => input.onNavigateChannel(agent.dmChannelId),
+      unread: input.unreadCountByChannelId.get(agent.dmChannelId) ?? 0,
+    })
+  }
+
+  const groupDmRow = (group: SidebarGroupDm): SidebarMenuRow => ({
+    id: `group:${group.dmChannelId}`,
+    kind: 'row',
+    label: group.label,
+    labelNode: <GroupDmSidebarLabel label={group.label} />,
+    leading: (
+      <IdentityTile
+        background="var(--overlay)"
+        color="var(--tx2)"
+        fallback={{ icon: <Icon name="users" size="sm" />, kind: 'icon' }}
+        imageUrl={null}
+        label={group.label}
+        size={picture}
+      />
+    ),
+    onSelect: () => input.onNavigateChannel(group.dmChannelId),
+    prewarm: `/channels/${group.dmChannelId}`,
+    selection: group.dmChannelId === currentChannelId ? 'current' : undefined,
+    unread: input.unreadCountByChannelId.get(group.dmChannelId) ?? 0,
+  })
+
+  /**
+   * The row Direct messages draws for a DM, whoever it is with, so a starred
+   * one keeps its picture and — an agent's — its conversations. A DM is never
+   * drawn as a channel: its `#` said "room" where the reader had starred
+   * somebody.
+   */
+  const directMessageRow = (channel: ChannelRecord): SidebarMenuRow | undefined => {
+    if (channel.type !== 'dm') return undefined
+    if (channel.id === input.personalAssistantChannelId) return personalAssistantRow()
+    const assistant = input.sidebarProductAssistants.find((held) => held.dmChannelId === channel.id)
+    if (assistant) return productAssistantRow(assistant)
+    const agent = input.sidebarAgentDms.find((held) => held.dmChannelId === channel.id)
+    if (agent) return agentDmRow(agent)
+    if (channel.isGroupDm === true) return groupDmRow({ dmChannelId: channel.id, label: channel.label })
+    if (!channel.dmUserId) return undefined
+    const person = input.sidebarPeople.find((held) => held.dmChannelId === channel.id)
+      ?? { dmChannelId: channel.id, id: channel.dmUserId, label: channel.label }
+    return personRow(person, true)
+  }
+
   const starredEntry = (entry: VisibleStarredEntry): SidebarMenuItem => {
     if (entry.type === 'agent') {
       const { agent } = entry
@@ -280,21 +371,14 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     }
     if (entry.type === 'channel') {
       const { channel } = entry
-      // A starred agent DM is a room and an agent's doorway both.
-      const agentId = channel.id === input.personalAssistantChannelId
-        ? input.personalAssistantAgent?.id
-        : input.sidebarAgentDms.find((dm) => dm.dmChannelId === channel.id)?.agentId
-      return agentRow({
-        agentId,
-        channelId: channel.id,
+      // Starred holds the row the room is listed by elsewhere; only its id and
+      // the star it toggles are Starred's own.
+      const listed = directMessageRow(channel) ?? channelRow(channel, true)
+      return {
+        ...listed,
         id: `starred:channel:${channel.id}`,
-        labelNode: <GroupDmSidebarLabel label={channel.label} />,
-        leading: channelMark(channel),
-        name: channel.label,
-        onSelect: () => input.onNavigateChannel(channel.id),
-        star: star('channel', channel.id, channel.label, true),
-        unread: channel.unreadCount,
-      })
+        star: star('channel', channel.id, listed.label, true),
+      }
     }
     if (entry.type === 'project') {
       const { channels, project } = entry
@@ -320,5 +404,14 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     return personRow(entry.person, true, 'starred:')
   }
 
-  return { agentRow, channelRow, personRow, personalAssistantRow, projectRow, starredEntry }
+  return {
+    agentDmRow,
+    channelRow,
+    groupDmRow,
+    personRow,
+    personalAssistantRow,
+    productAssistantRow,
+    projectRow,
+    starredEntry,
+  }
 }

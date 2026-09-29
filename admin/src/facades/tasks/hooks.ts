@@ -301,6 +301,23 @@ export const useTransitionTask = () => {
 }
 
 /**
+ * Exactly these tickets, as this viewer may read them — one page of a ticket
+ * list shown in a conversation. The server leaves out a ticket the viewer may
+ * not read rather than refusing the page, so the answer can be shorter than the
+ * ids asked for; it comes back in the server's order, never the list's.
+ */
+export const useListedTasks = (taskIds: readonly string[]) => {
+  const apiClient = useApiClient()
+  return useQuery<TaskRecord[]>({
+    placeholderData: keepPreviousData,
+    queryKey: taskKeys.listed(taskIds.join(',')),
+    queryFn: () => apiClient.get(`/api/tasks?ids=${taskIds.map(encodeURIComponent).join(',')}`),
+    enabled: taskIds.length > 0,
+    staleTime: 30_000,
+  })
+}
+
+/**
  * One task, for a card shown in a conversation.
  *
  * Read through the ordinary task endpoint, which is entitlement-gated, so a

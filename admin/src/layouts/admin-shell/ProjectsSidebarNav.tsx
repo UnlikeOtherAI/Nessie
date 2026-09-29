@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useProjectDocumentsMenu } from '../../components/features/knowledge/finder/project-documents-menu'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
 import { useProjectBoards, type BoardRecord } from '../../facades/boards/hooks'
@@ -52,8 +53,15 @@ export const ProjectsSidebarNav = ({
   const [createOpen, setCreateOpen] = useState(false)
   const [boardCreateProjectId, setBoardCreateProjectId] = useState<string | null>(null)
   const currentProjectId = currentProjectIdFromPathname(pathname)
-  const { collapsedBoardProjectIds, controller, expandBoards, expandedProjectIds } = useProjectsMenuExpansion({
+  const {
+    collapsedBoardProjectIds,
+    collapsedDocsProjectIds,
+    controller,
+    expandBoards,
+    expandedProjectIds,
+  } = useProjectsMenuExpansion({
     currentProjectId,
+    documents: useProjectDocumentsMenu(currentProjectId),
     projects,
     starredCollapsed,
     toggleStarredCollapsed,
@@ -83,6 +91,7 @@ export const ProjectsSidebarNav = ({
     activeBoardParam: boardSettingsMatch?.[1] ?? new URLSearchParams(search).get('board'),
     assignedWorkByProjectId: attention?.assignedWork.projects ?? {},
     collapsedBoardProjectIds,
+    collapsedDocsProjectIds,
     currentProjectId,
     currentSectionId: projectSectionIdFromPathname(pathname),
     expandedProjectIds,

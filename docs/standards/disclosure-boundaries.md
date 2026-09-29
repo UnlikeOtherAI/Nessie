@@ -105,37 +105,61 @@ Facts not restated there:
   comes only from a read the run made or a lineage it was handed: recall and
   an unattended run's room history never produce one on their own (see
   "Assembled context never restricts a reply").
-- **A sole reader's own scope is implied by their DM.** A person's Personal
-  Assistant DM, and a global agent's home, can be read by that one person and
-  nobody else, so their own `user` scope restricts nothing there: a Gmail,
-  calendar or personal-mailbox read answered in that DM carries no basis,
-  streams live, and shows no "sources that aren't available to everyone"
-  notice. The destination chain carries the person as `soleReaderUserId`, and
-  `impliedByDestination` subtracts `user:<them>` like the room's own channel.
-  `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the DM's
-  key names the person (`delegatedSystemDmMemberId`, `pa:{org}:{user}` or
-  `gagent:{slug}:{org}:{user}`), and its live membership is that person alone.
-  Only a delegated system DM can qualify, because nothing adds a member to a
-  system channel: `canModifyChannel` refuses every one, and
-  `createUserForOrganization` (`POST /api/users`) places a new member in
-  standard rooms only — it used to take any requested channel, and without a
-  request the organisation's oldest channel of any kind, which could be
-  somebody's assistant DM. A private room or ordinary DM with one member today
-  can gain a second tomorrow. A run loads it once with its
-  context (`RunContext.soleReaderUserId`), because the stream gate is
-  synchronous; a tool post and a DeepWater origin build their chain through
-  `disclosureDestinationOf`. Only the `user` scope is subtracted — never the
-  person's channel or team reach, so a reply built from a room they later leave
-  is still withheld from them. Nothing that carries content elsewhere is
+- **A sole reader's own scope, teams and projects are implied by their room.**
+  A person's Personal Assistant DM, a global agent's home and a private
+  agent's home can be read by that one person and nobody else, and the agent
+  reads as that person — it sees what they see. So their own `user` scope and
+  every team and project they belong to restrict nothing there: a Gmail,
+  calendar or personal-mailbox read, a team connector's answer such as
+  DeepCRM's, or a project's documents, answered in that room, carries no
+  basis, streams live, and shows no "sources that aren't available to
+  everyone" notice. The PA DM sits on its own system team, so without the
+  team rule every DeepCRM answer there was stamped with the CRM's team and
+  carried the notice. The destination chain carries the person as
+  `soleReaderUserId` and their reach as `soleReaderScopes`, and
+  `impliedByDestination` subtracts `user:<them>` and each of their `team:` and
+  `project:` scopes like the room's own channel — never a `channel:` scope,
+  so a reply built from a private room they later leave is still withheld from
+  them. The reach is resolved when the run starts, the way the read predicate
+  resolves it (`resolveSoleReaderScopes`, UOA's live `/org/me` where UOA is
+  configured); a person UOA cannot vouch for then gets none, which keeps the
+  stricter stamp. The trade-off, accepted: a reply built from a team's or
+  project's material stays readable in that person's own room after they
+  leave the team.
+  `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the
+  room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}` or
+  `gagent:{slug}:{org}:{user}` on a delegated system DM, or
+  `agent:{org}:{owner}:{agent}` on a private agent's home), and its live
+  membership is that person alone. Only a room nobody can join qualifies.
+  Nothing adds a member to a system channel: `canModifyChannel` refuses every
+  one, and `createUserForOrganization` (`POST /api/users`) places a new member
+  in standard rooms only — it used to take any requested channel, and without
+  a request the organisation's oldest channel of any kind, which could be
+  somebody's assistant DM. A private agent's home is held to exactly its owner
+  by the database (`channel_members_private_agent_home_owner_trg`). A private
+  room, an ordinary DM or a DM with a shared agent with one member today can
+  gain a second tomorrow. A run loads both once with its context
+  (`RunContext.soleReaderUserId`, `RunContext.soleReaderScopes`), because the
+  stream gate is synchronous; a tool post and a DeepWater origin build their
+  chain through `disclosureDestinationOf`, which carries no reach and so keeps
+  the stricter stamp. A reply read in a room whose sole reader is the reader
+  never offers the share card (`message-read-model.ts`), whatever it is
+  stamped with: there is nobody else to share it with, which also clears the
+  notice from replies stamped before this rule. Nothing that carries content elsewhere is
   affected: `send_message`, hand-offs, delegation, DeepWater launches,
   documents, tickets and send gates all stamp from the full sink, never from
   the reply's destination-relative basis. `agent_handoff` and
   `agent_conversation_start` separately subtract the requester's whole reach
-  when a new run starts in the requester's own room, and task-set delivery its
-  owner's scope in an owner-only private room; neither is this rule. Replies
+  when a new run starts in the requester's own room; neither is this rule.
+  Task-set delivery into an owner-only private room subtracts the owner's
+  `user` scope and the same team and project reach before its gate
+  (`assertTaskSetDeliveryDestination`); the receiving run's reply is stamped
+  against its own room as ever. Replies
   stamped before it keep their basis (see "Fixing future runs" below). Pinned
   by `packages/runtime/test/disclosure-reply-basis.test.ts`,
+  `api/test/message-read-disclosure.test.ts`,
   `worker/src/run/execute/stream-disclosure-gate.test.ts`,
+  `worker/src/task-sets/finalize.test.ts`,
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
@@ -402,6 +426,47 @@ Facts not restated there:
   metadata. A later page always re-evaluates live membership, grants and grant
   expiry; a revoked grant therefore withholds the row on that request rather
   than trusting a prior page.
+- **A post shared into a room is the room's.** When a person with access to a
+  source asks an agent to take something out of it and share it with a room —
+  through the reply card's **Share this reply**, or the explicit request
+  `send_message` judges — that one post is shared into that room for good:
+  a message grant has no expiry unless its caller asks for one
+  (`grantMessageDisclosure`). It still ends when its text changes (the
+  content-change trigger) or when its granter can no longer read its sources
+  (re-checked on every read). From then on the post is room material:
+  - An agent answering a person in that room reads it as the room does.
+    `loadConversation` asks `resolveRoomSharedMessages` which turns in the
+    window are shared into the run's room (a live `channel` grant to it, whose
+    granter still satisfies the whole basis under the author rule) and admits
+    them for any viewer who reads the room — before, a teammate's run saw only
+    a placeholder for the post everyone could read. A run no person is live in
+    (`readsRoomHistoryAsRoom`) still withholds them, so a scheduled post never
+    carries a shared post's source out of the room, into search or memory.
+  - Their lineage enters the sink through `addRoomSharedTurn`, kept apart from
+    what the run read directly. `roomShareOf` (`agent-message.ts`) then decides
+    the reply: when everything that restricts it entered only through posts
+    shared into this room, and one person shared all of it and is the only
+    author of any private source behind it, the reply is stamped with its
+    whole basis and shared into the room by that person in the same write
+    (`shareIntoRoom`) — so it streams live, reads like its post, and stays
+    withheld everywhere else and out of search. The live text and tool lanes
+    follow that decision; the thought log and a document stream stay on the
+    whole basis, because a share into the room lifts neither record.
+  - The source stays shut. A scope any direct read brings in — the locked
+    document, the private conversation itself, a recalled memory — is not
+    room-shared, the reply is restricted as before, and sharing more takes a
+    new approval. Recall treats room-shared scopes as not held, so it never
+    pulls more of the source into the reply. A reader who cannot open the
+    source cannot have an agent open it for them: every read runs as its
+    requester.
+  - An edit closes the share like any other; a follow-up whose sources were
+    shared by different people, or that also carries another author's private
+    words, is not shared automatically. In a private room several people have
+    spoken in, a reply already carries each of them as a source, so it cannot
+    be shared one reply at a time either — unchanged by this rule.
+  A post already shared into its room offers no share card
+  (`message-read-model.ts`). Pinned by `worker/test/db/room-shared-post.test.ts`
+  and `worker/src/run/execute/stream-disclosure-gate.test.ts`.
 - A manual share publishes the content-free `message.disclosure.changed` event
   to the destination channel scopes. Open readers refetch the reply through
   the current predicate; granting it never puts its text on the realtime wire.

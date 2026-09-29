@@ -21,6 +21,7 @@ export type ProjectsMenuInput = {
   /** Work waiting on the reader, by project, shown against Boards. */
   assignedWorkByProjectId: Record<string, number>
   collapsedBoardProjectIds: ReadonlySet<string>
+  collapsedDocsProjectIds: ReadonlySet<string>
   currentProjectId: string | undefined
   currentSectionId: string
   expandedProjectIds: ReadonlySet<string>
@@ -67,6 +68,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
         boardsExpanded: !input.collapsedBoardProjectIds.has(project.id),
         currentProjectId,
         currentSectionId,
+        documentsExpanded: !input.collapsedDocsProjectIds.has(project.id),
         knowledgeCount: input.knowledgeByProjectId[project.id] ?? 0,
         listId,
         onCreateBoard: input.onCreateBoard,

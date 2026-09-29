@@ -230,12 +230,9 @@ export const useShareRestrictedMessage = (threadId?: string) => {
     }) =>
       apiClient.post<{ kind: string }>(
         `/api/messages/${input.messageId}/disclosure-grants`,
+        // A shared reply stays shared; only a standing rule carries a duration.
         input.kind === 'message'
-          ? {
-              duration: input.duration,
-              expectedContent: input.expectedContent,
-              kind: input.kind,
-            }
+          ? { expectedContent: input.expectedContent, kind: input.kind }
           : { duration: input.duration, kind: input.kind },
       ),
     onSuccess: () => {

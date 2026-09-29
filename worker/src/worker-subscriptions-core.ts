@@ -13,6 +13,10 @@ import {
   BudgetAlertDispatchJobPayloadSchema,
   CallRingCancelJobPayloadSchema,
   CallRingDispatchJobPayloadSchema,
+  COMMS_CONTACT_JUDGE_TOPIC,
+  COMMS_CONTACT_NAME_EMBED_TOPIC,
+  CommsContactJudgeJobPayloadSchema,
+  CommsContactNameEmbedJobPayloadSchema,
   CONVERSATION_TITLE_TOPIC,
   ConversationTitleJobPayloadSchema,
   DEEPSIGNAL_INSIGHT_FANOUT_TOPIC,
@@ -60,6 +64,8 @@ import { executeKnowledgeExtractJob } from './control/knowledge-extract.js'
 import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
 import { executeMessageEmbedJob } from './control/message-embed.js'
 import { executeConversationTitleJob } from './control/conversation-title.js'
+import { executeCommsContactJudgeJob } from './control/comms-contact-judge.js'
+import { executeCommsContactNameEmbedJob } from './control/comms-contact-name-embed.js'
 import { executeTaskEmbedJob } from './control/task-embed.js'
 import { handlePushDispatch } from './control/push-dispatch.js'
 import { handleAnnouncementReminders } from './control/announcement-reminders.js'
@@ -542,6 +548,24 @@ subscribe(
       { ledgerSigningConfigured, modelClient, prisma, realtime: realtimeTransport },
       payload,
     )
+  },
+  { signal: abortSignal },
+)
+// A contact identity's sender name, then the model-judged shortlist it opens
+// (docs/plans/2026-09-28-comms/contact-identities/suggestions.md §6).
+subscribe(
+  COMMS_CONTACT_NAME_EMBED_TOPIC,
+  async (job) => {
+    const payload = CommsContactNameEmbedJobPayloadSchema.parse(job.payload)
+    await executeCommsContactNameEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
+  },
+  { signal: abortSignal },
+)
+subscribe(
+  COMMS_CONTACT_JUDGE_TOPIC,
+  async (job) => {
+    const payload = CommsContactJudgeJobPayloadSchema.parse(job.payload)
+    await executeCommsContactJudgeJob({ ledgerIdentity, ledgerSigningConfigured, prisma }, payload)
   },
   { signal: abortSignal },
 )

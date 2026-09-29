@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TaskPresentationMessageMetadataSchema } from '@nessie/schemas'
-import { KanbanCardContent } from '../projects/kanban/KanbanCard'
+import { TaskCardButton } from '../projects/kanban/KanbanCard'
 import { usePresentedTask } from '../../../facades/tasks/hooks'
 import { SkeletonBlock } from '../../primitives/Skeleton'
+import { TicketDialogOverChat } from './TicketDialogOverChat'
 
 const CHANGE_LABEL: Record<string, string> = {
   status: 'moved',
@@ -22,6 +23,10 @@ const CHANGE_LABEL: Record<string, string> = {
  * A reader who may not see it gets the refusal below rather than a card — and
  * because the check is the endpoint's, that holds however the message reached
  * them.
+ *
+ * Tapping it opens the board's ticket dialog over the conversation
+ * (`TicketDialogOverChat`); the reader never leaves the chat to read or
+ * assign it.
  */
 export const TaskPresentation = ({
   metadata,
@@ -32,6 +37,7 @@ export const TaskPresentation = ({
   const parsed = TaskPresentationMessageMetadataSchema.safeParse(metadata)
   const presentation = parsed.success ? parsed.data.taskPresentation : undefined
   const taskQuery = usePresentedTask(presentation?.taskId)
+  const [open, setOpen] = useState(false)
 
   if (!presentation) return null
   if (taskQuery.isLoading) {
@@ -57,15 +63,8 @@ export const TaskPresentation = ({
       {changes ? (
         <p className="mb-1 text-xs text-[color:var(--tx3)]">{t('taskPresentation.ticketChanges', { changes })}</p>
       ) : null}
-      <Link
-        className="block"
-        // The presentation's board is historical: a ticket can be moved after
-        // this message was written. The project resolves the ticket through its
-        // entitled detail endpoint, then selects its current board.
-        to={`/projects/${task.projectId}/board?task=${task.id}`}
-      >
-        <KanbanCardContent projectName={null} showProject={false} task={task} />
-      </Link>
+      <TaskCardButton onOpen={() => setOpen(true)} projectName={null} showProject={false} task={task} />
+      {open ? <TicketDialogOverChat onClose={() => setOpen(false)} taskId={task.id} /> : null}
     </div>
   )
 }
