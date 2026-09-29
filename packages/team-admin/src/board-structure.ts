@@ -16,6 +16,7 @@ import {
 } from '@nessie/schemas'
 
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
+import { seedBoardTaskTypes } from './task-types.js'
 
 /**
  * Boards and their columns — the shared implementation behind the API routes,
@@ -65,17 +66,21 @@ export const defaultBoardCreateData = (organizationId: string) => ({
 })
 
 /**
- * Give an existing project its default board when it has none. Idempotent, so
- * the bootstrap seed and the UOA team-target provisioner can both call it.
+ * Give an existing project its default board when it has none, with the
+ * board's ticket types in the same transaction. Idempotent, so project
+ * creation, the bootstrap seed and the UOA team-target provisioner can all
+ * call it.
  */
 export const seedDefaultBoard = async (
   tx: Prisma.TransactionClient,
   project: { id: string; organizationId: string },
 ): Promise<void> => {
   if ((await tx.board.count({ where: { projectId: project.id, archivedAt: null } })) > 0) return
-  await tx.board.create({
+  const board = await tx.board.create({
     data: { projectId: project.id, ...defaultBoardCreateData(project.organizationId) },
+    select: { id: true, projectId: true, organizationId: true },
   })
+  await seedBoardTaskTypes(tx, board)
 }
 
 // ─── Reads ────────────────────────────────────────────────────────────────
@@ -163,7 +168,7 @@ export const listBoards = async (
 ): Promise<BoardRecord[]> => {
   let boards = await readExistingBoards(prisma, project, archived)
   if (boards.length === 0 && !archived) {
-    await seedDefaultBoard(prisma, project)
+    await prisma.$transaction((tx) => seedDefaultBoard(tx, project))
     boards = await readExistingBoards(prisma, project)
   }
   return boards
@@ -233,19 +238,25 @@ export const createBoard = async (
         _max: { position: true },
       })
     )._max.position ?? -1) + 1
-  const board = await prisma.board.create({
-    data: {
-      projectId: project.id,
-      organizationId: project.organizationId,
-      name: input.name,
-      systemNameKey: null,
-      iconEmoji: input.iconEmoji ?? null,
-      style: input.style ?? 'kanban',
-      position,
-      createdByUserId: input.createdByUserId ?? null,
-      columns: { create: columns },
-    },
-    include: boardInclude,
+  // The board and its ticket types commit together: a board made from another
+  // starts with that board's vocabulary, any other with the built-in three.
+  const board = await prisma.$transaction(async (tx) => {
+    const created = await tx.board.create({
+      data: {
+        projectId: project.id,
+        organizationId: project.organizationId,
+        name: input.name,
+        systemNameKey: null,
+        iconEmoji: input.iconEmoji ?? null,
+        style: input.style ?? 'kanban',
+        position,
+        createdByUserId: input.createdByUserId ?? null,
+        columns: { create: columns },
+      },
+      include: boardInclude,
+    })
+    await seedBoardTaskTypes(tx, created, input.copyColumnsFromBoardId ? { id: input.copyColumnsFromBoardId } : null)
+    return created
   })
   return mapBoard(board)
 }
