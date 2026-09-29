@@ -20,7 +20,10 @@ import { useScreenBarLayerKey } from './ScreenBarLayer'
  * stage instance that does not own its stage, which must not overwrite the
  * owning instance's bar (docs/navigation/stacks-and-layout.md §6).
  */
-export const useScreenBar = (bar: PublishedBar, options: { active?: boolean; layerKey?: string; fallback?: boolean } = {}): void => {
+export const useScreenBar = (
+  bar: PublishedBar,
+  options: { active?: boolean; layerKey?: string; fallback?: boolean } = {},
+): void => {
   const contextKey = useScreenBarLayerKey()
   const layerKey = options.layerKey ?? contextKey
   const active = options.active ?? true
