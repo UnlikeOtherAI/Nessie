@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
+import { socialCommentForm } from './social-comments-run.mjs'
 import { machineAccess } from './machine-access-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
 import {
@@ -466,6 +467,9 @@ try {
     // 10. An internal event: "What happens" with the finance example, its form and refusal, and its page.
     await internalEventForm(browser, { name, options })
     await internalEventDetail(browser, { name, options })
+
+    // 11. The comment agent's form: its channels, the reconnect one needs, its mode, a refusal and the arm posted.
+    await socialCommentForm(browser, { name, options })
   }
 
   console.log(`Agent triggers proofs passed; screenshots: ${SHOTS}`)

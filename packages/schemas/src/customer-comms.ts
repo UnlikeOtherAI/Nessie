@@ -92,6 +92,12 @@ export const CommsEndpointSchema = z.object({
   }).nullable().default(null),
   /** The channel's agent activity room, once an agent was added. */
   roomChannelId: z.string().uuid().nullable().default(null),
+  /**
+   * A Meta endpoint whose connection was granted the permissions public
+   * comments need; false for email and for a channel connected without them,
+   * which reconnects to allow them.
+   */
+  commentsAllowed: z.boolean().default(false),
 })
 export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
 

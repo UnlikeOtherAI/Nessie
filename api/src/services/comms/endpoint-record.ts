@@ -1,10 +1,11 @@
 import type { Prisma } from '@prisma/client'
 import type { CommsEndpoint } from '@nessie/schemas'
+import { connectionAllowsComments } from '@nessie/team-admin'
 
 /** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
 export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   mailboxConnection: { select: { status: true } },
-  metaPageConnection: { select: { status: true, lastVerifiedAt: true } },
+  metaPageConnection: { select: { status: true, lastVerifiedAt: true, grantedScopes: true } },
   grants: { where: { userId: viewerUserId } },
 }) satisfies Prisma.CommsEndpointInclude
 
@@ -12,7 +13,7 @@ export const commsEndpointRecordInclude = (viewerUserId: string) => ({
 export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
     mailboxConnection: { select: { status: true } }
-    metaPageConnection: { select: { status: true; lastVerifiedAt: true } }
+    metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
     grants: true
   }
 }>
@@ -69,5 +70,8 @@ export const commsEndpointRecord = (
       }
       : null,
     roomChannelId: endpoint.roomChannelId,
+    commentsAllowed: (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
+      && endpoint.metaPageConnection !== null
+      && connectionAllowsComments(endpoint.metaPageConnection, endpoint.provider),
   }
 }

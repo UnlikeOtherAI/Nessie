@@ -773,6 +773,10 @@
         "label": "Clientes",
         "description": "Leer y responder conversaciones con clientes en los canales a los que se ha añadido este agente."
       },
+      "social": {
+        "label": "Comentarios públicos",
+        "description": "Leer y responder comentarios públicos en las páginas de Facebook y cuentas de Instagram a las que responde este agente."
+      },
       "calls": {
         "label": "Llamadas",
         "description": "Crear enlaces de reunión y llamar a un canal."

@@ -264,7 +264,14 @@
     "modeAutomatic": "Responder automáticamente",
     "channel": "Canal",
     "instructions": "Instrucciones",
-    "instructionsHelp": "Se muestran al agente en cada activación."
+    "instructionsHelp": "Se muestran al agente en cada activación.",
+    "commentChannelPlaceholder": "Elige una página o una cuenta de Instagram",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (vuelve a conectarla para permitir comentarios)",
+    "commentChannelNone": "No hay conectada ninguna página de Facebook ni cuenta de Instagram a la que puedas asignar un agente. Conecta una en Clientes › Canales.",
+    "commentChannelHelp": "El agente responde a los nuevos comentarios públicos en las publicaciones de este canal. Quien vea una publicación verá sus respuestas.",
+    "commentModeSuggestHelp": "Una persona aprueba cada respuesta pública y cada ocultación en su tarjeta, en el hilo de la publicación.",
+    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -907,5 +914,19 @@
   },
   "refusals": {
     "notFireable": "Este disparador se ejecuta cuando ocurre su evento; no se puede lanzar a mano."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Alguien comenta una publicación",
+        "description": "Activa al agente con cada nuevo comentario público en una página de Facebook o cuenta de Instagram, en el hilo propio de esa publicación.",
+        "subject": "publicación",
+        "skip": {
+          "channel_not_sending": "Este canal no envía respuestas, así que el agente no se activó.",
+          "comment_removed": "El comentario se eliminó antes de que empezara la ejecución, así que no hizo nada.",
+          "limit_reached": "El agente ya respondió tantas veces como permite una publicación en este periodo, así que no se activó."
+        }
+      }
+    }
   }
 }

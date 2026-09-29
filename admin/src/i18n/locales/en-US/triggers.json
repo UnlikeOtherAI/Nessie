@@ -264,7 +264,14 @@
     "modeAutomatic": "Reply automatically",
     "channel": "Channel",
     "instructions": "Instructions",
-    "instructionsHelp": "Shown to the agent in every wake."
+    "instructionsHelp": "Shown to the agent in every wake.",
+    "commentChannelPlaceholder": "Choose a Page or Instagram account",
+    "commentChannelOption": "{{label}} · {{provider}}",
+    "commentChannelNeedsReconnect": "{{label}} · {{provider}} (reconnect to allow comments)",
+    "commentChannelNone": "No Facebook Page or Instagram account you may put an agent on is connected. Connect one in Clients › Channels.",
+    "commentChannelHelp": "The agent answers new public comments on this channel’s posts. Everyone who can see a post sees its replies.",
+    "commentModeSuggestHelp": "A person approves every public reply and hide on its card in the post’s thread.",
+    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -907,5 +914,19 @@
   },
   "refusals": {
     "notFireable": "This trigger runs when its event happens; it cannot be fired by hand."
+  },
+  "internalEvents": {
+    "social": {
+      "page_comment": {
+        "label": "Someone comments on a post",
+        "description": "Wakes the agent for every new public comment on one Facebook Page or Instagram account, in that post’s own thread.",
+        "subject": "post",
+        "skip": {
+          "channel_not_sending": "This channel is not sending replies, so the agent was not woken.",
+          "comment_removed": "The comment was removed before the run started, so it did nothing.",
+          "limit_reached": "The agent already replied as often as a post allows in this window, so it was not woken."
+        }
+      }
+    }
   }
 }

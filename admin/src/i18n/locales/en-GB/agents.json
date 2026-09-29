@@ -773,6 +773,10 @@
         "label": "Clients",
         "description": "Read and answer customer conversations on the channels this agent has been added to."
       },
+      "social": {
+        "label": "Public comments",
+        "description": "Read and answer public comments on the Facebook Pages and Instagram accounts this agent answers."
+      },
       "calls": {
         "label": "Calls",
         "description": "Creating meeting links and ringing a channel."
