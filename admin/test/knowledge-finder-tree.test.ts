@@ -18,7 +18,7 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.match(view, /case 'full':\n      return 'list'/)
   assert.match(documents, /view === 'tree'/)
   assert.match(documents, /<FinderTreePane/)
-  assert.match(documents, /view === 'tree' && !single \?/)
+  assert.match(documents, /const treeView = !scopeReadFailed && view === 'tree' && !single\n/)
   assert.doesNotMatch(documents, /view === 'tree'[^?]+!agentsDirectoryOpen/)
   assert.match(readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx'), /<FinderTreeDetail/)
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
@@ -48,6 +48,18 @@ test('Tree owns the adjacent document pane while other views keep full-surface d
   assert.match(pane, /<FinderTreeDetail/)
 })
 
+test('Tree runs its menu column the full height, with the header and strip over the reading pane', () => {
+  const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
+
+  // Tree hands both to its pane; Columns and List keep them spanning the window.
+  assert.match(documents, /\{treeView \? \(\n\s*<FinderTreePane[\s\S]*?footer=\{statusBar\}\n\s*header=\{toolbar\}/)
+  assert.match(documents, /\) : \(\n\s*<>\n\s*\{toolbar\}[\s\S]*?\{statusBar\}\n\s*<\/>\n\s*\)\}/)
+  // Beside the tree, in order: the header, the reading pane, the strip.
+  assert.match(pane, /flex-col border-l[^>]*>\n\s*\{header\}\n\s*<div className="min-h-0 flex-1">\n\s*<FinderTreeDetail/)
+  assert.match(pane, /<\/div>\n\s*\{footer\}\n\s*<\/div>/)
+})
+
 test('Tree keeps Latest and Shared with me in its detail pane', () => {
   const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
@@ -58,7 +70,7 @@ test('Tree keeps Latest and Shared with me in its detail pane', () => {
   assert.match(documents, /virtualListing=\{virtualKind \?/)
   assert.match(pane, /<FinderTreeVirtualDetail/)
   assert.match(virtual, /<FinderVirtualHost/)
-  assert.match(documents, /view === 'tree' && !single \?/)
+  assert.match(documents, /\{treeView \? \(\n\s*<FinderTreePane/)
   assert.match(detail, /if \(virtualContent\) return virtualContent/)
 })
 
