@@ -121,7 +121,7 @@ const detailCreator = async (browser, viewport) => {
   await page.getByTestId('skill-about').waitFor()
   await page.getByText('Release notes', { exact: true }).first().waitFor()
   assert.deepEqual(await page.getByTestId('skill-tools').locator('span').allInnerTexts(),
-    ['Read document', 'Every Knowledge tool'])
+    ['Read document', 'Every Knowledge base tool'])
   await page.getByText('house-style.md').waitFor()
   await page.getByText('Writer', { exact: true }).waitFor()
   await shoot(page, 'detail-custom', viewport)
@@ -136,11 +136,12 @@ const detailCreator = async (browser, viewport) => {
   assert.equal(calls[0].body.name, 'Release notes, grouped')
   assert.deepEqual(calls[0].body.toolIds, ['kb_page_read', 'group:knowledge'])
   await page.getByTestId('skill-about').waitFor()
-  await page.getByRole('button', { name: 'Remove' }).click()
+  // Exact: the reference row's "Remove house-style.md" is a Remove too.
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
   const confirm = page.getByRole('dialog', { name: 'Remove “Release notes, grouped”?' })
   await confirm.waitFor()
   await shoot(page, 'detail-remove-confirm', viewport)
-  await confirm.getByRole('button', { name: 'Remove' }).click()
+  await confirm.getByRole('button', { name: 'Remove', exact: true }).click()
   const after = await waitForWrites(page, 2)
   assert.deepEqual([after[1].method, after[1].path], ['DELETE', `/api/skills/${RELEASE_NOTES}`])
   await page.getByTestId('skill-row').first().waitFor()
@@ -238,12 +239,16 @@ const CASES = [
   ['access-reader', accessReader],
 ]
 
+// `--case=<prefix>` (repeatable) runs the matching cases only, for a rerun after a fix.
+const only = process.argv.slice(2).filter((arg) => arg.startsWith('--case=')).map((arg) => arg.slice('--case='.length))
+const selected = only.length === 0 ? CASES : CASES.filter(([name]) => only.some((prefix) => name.startsWith(prefix)))
+
 await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const passed = []
 try {
-  for (const [name, step] of CASES) {
+  for (const [name, step] of selected) {
     for (const viewport of VIEWPORTS) {
       await step(browser, viewport)
       console.log(`ok  ${name} at ${viewport.width}`)

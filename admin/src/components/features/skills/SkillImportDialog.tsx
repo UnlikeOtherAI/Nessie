@@ -56,11 +56,12 @@ export const SkillImportDialog = ({ onClose, onImported, open }: SkillImportDial
     onClose()
   }
 
-  const choose = async (chosen: FileList | null) => {
-    if (!chosen) return
+  // The files are copied out of the input before its value is reset: the
+  // FileList is live, and resetting the input empties it under a reader.
+  const choose = async (chosen: File[]) => {
     const kept: SkillImportFile[] = []
     const large: string[] = []
-    for (const file of Array.from(chosen)) {
+    for (const file of chosen) {
       if (file.size > MAX_UPLOAD_BYTES) {
         large.push(file.name)
         continue
@@ -157,9 +158,9 @@ export const SkillImportDialog = ({ onClose, onImported, open }: SkillImportDial
                 data-testid="skill-import-input"
                 multiple
                 onChange={(event) => {
-                  const list = event.target.files
+                  const chosen = Array.from(event.target.files ?? [])
                   event.target.value = ''
-                  void choose(list)
+                  void choose(chosen)
                 }}
                 ref={inputRef}
                 type="file"

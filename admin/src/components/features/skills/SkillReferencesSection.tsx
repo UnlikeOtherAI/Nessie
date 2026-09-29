@@ -24,8 +24,7 @@ export const SkillReferencesSection = ({ skill }: { skill: SkillRecord }) => {
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const add = async (files: FileList | null) => {
-    const file = files?.[0]
+  const add = async (file: File | undefined) => {
     if (!file) return
     setError(null)
     if (file.size > SKILL_REFERENCE_MAX_BYTES) {
@@ -48,9 +47,10 @@ export const SkillReferencesSection = ({ skill }: { skill: SkillRecord }) => {
             className="hidden"
             data-testid="skill-reference-input"
             onChange={(event) => {
-              const list = event.target.files
+              // The File is taken before the reset empties the live FileList.
+              const file = event.target.files?.[0]
               event.target.value = ''
-              void add(list)
+              void add(file)
             }}
             ref={inputRef}
             type="file"
