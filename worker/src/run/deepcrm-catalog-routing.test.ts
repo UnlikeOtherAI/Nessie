@@ -116,12 +116,38 @@ test('open pages and load keep their budgets: a group\'s schemas load, not the p
   assert.ok(catalog.snapshot().schemaBytes <= DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES)
 })
 
+test('loading a DeepCRM group loads its operations, or refuses with them as the choices', async () => {
+  const { catalog } = await catalogFor(ROWS)
+  const search = catalog.execute({ action: 'load', capabilityId: DEEP_CRM_CAPABILITY_ID,
+    groupId: '006-search-quality' })
+  assert.equal(search.success, true)
+  assert.deepEqual(search.loaded, ['mcp_crm_merge_records', 'mcp_crm_search'])
+  assert.deepEqual(catalog.snapshot().activeIds, ['mcp_crm_merge_records', 'mcp_crm_search'])
+
+  const heavy: DeepCrmRowSeed[] = Array.from({ length: 30 }, (_, index) => ({
+    id: `20000000-0000-4000-8000-0000000002${String(index).padStart(2, '0')}`,
+    name: `crm_heavy_${index}`, group: RECORDS, access: 'standard', description: 'x'.repeat(1_000),
+  }))
+  const big = (await catalogFor(heavy)).catalog
+  const refusal = big.execute({ action: 'load', capabilityId: DEEP_CRM_CAPABILITY_ID, groupId: '002-records' })
+  assert.equal(refusal.success, false)
+  const answer = JSON.parse(refusal.output) as { reason: string; choices?: Array<{ id: string }>; choiceCount: number }
+  assert.equal(answer.reason, 'schema_budget')
+  assert.equal(answer.choiceCount ?? answer.choices?.length, 30, 'the group\'s operations are the choices')
+  assert.deepEqual(big.snapshot().activeIds, [])
+})
+
 test('the routing block names the person and team and only the tools the run holds', async () => {
   const full = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(ROWS)))
   assert.ok(full)
   assert.match(full, /^DeepCRM:\n- You act in DeepCRM as Ondrej \(Sales\)/)
   assert.match(full, /Read the workspace model first \(mcp_crm_schema_get\)/)
   assert.match(full, /Ids come from reads \(mcp_crm_record_get, mcp_crm_search\)/)
+  assert.ok(full.includes('- Load DeepCRM operations directly: tool_catalog with action "load", capabilityId'
+    + ' "deep-crm" and operationIds naming the ones you will call (mcp_crm_schema_get, mcp_crm_search,'
+    + ' mcp_crm_record_get); do not list or open first.'), full)
+  assert.ok(full.includes('- Before the first write to an object type, read its detail (mcp_crm_schema_get with'
+    + ' object_type): each attribute carries an example value to copy.'), full)
   assert.doesNotMatch(full, /mcp_crm_records_query/, 'a tool the run does not hold is never named')
   assert.match(full, /this run pauses until a person\s+decides/)
   assert.match(full, /poll it with mcp_crm_task_get, read the result with mcp_crm_task_result/)
@@ -132,6 +158,21 @@ test('the routing block names the person and team and only the tools the run hol
   assert.ok(standardOnly)
   assert.doesNotMatch(standardOnly, /approval was requested/, 'no approval line without an explicit tool')
   assert.doesNotMatch(standardOnly, /mcp_crm_schema_get/)
+  assert.match(standardOnly, /operationIds naming the ones you will call \(mcp_crm_search, mcp_crm_record_get\)/)
+  assert.doesNotMatch(standardOnly, /object_type/, 'no schema detail advice without the schema read')
+
+  const writer = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor([
+    ...ROWS.filter((row) => row.name === 'crm_schema_get'),
+    { id: '20000000-0000-4000-8000-000000000021', name: 'crm_record_create', group: RECORDS, access: 'standard' },
+    { id: '20000000-0000-4000-8000-000000000022', name: 'crm_record_assert', group: RECORDS, access: 'standard' },
+  ])))
+  assert.match(writer ?? '', /\(mcp_crm_schema_get, mcp_crm_record_create, mcp_crm_record_assert\)/,
+    'the writes are named when the run holds them')
+
+  const noCore = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(
+    ROWS.filter((row) => row.name === 'crm_suppression_check'),
+  )))
+  assert.doesNotMatch(noCore ?? '', /Load DeepCRM operations directly/, 'nothing to name, no shortcut')
 
   assert.equal(buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor([]))), null,
     'no DeepCRM tools in reach, no block')

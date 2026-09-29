@@ -142,6 +142,17 @@ test('tool lines describe the action without including its arguments', async () 
   assert.deepEqual(written, [{ content: 'Using List Channels.', kind: 'tool' }])
 })
 
+test('a line the run describes is recorded as given, and still links its ToolCall', async () => {
+  const { linked, published, recorder, written } = makeHarness()
+
+  await recorder.appendToolLine('mcp_crm_record_create', 'call_create', 'Using DeepCRM: Create record.')
+  await recorder.linkToolCall('call_create', 'tool-call-create')
+
+  assert.deepEqual(written, [{ content: 'Using DeepCRM: Create record.', kind: 'tool' }])
+  assert.equal(published[0]?.data.content, 'Using DeepCRM: Create record.')
+  assert.deepEqual(linked, [{ chunkId: 1n, runId: RUN_ID, toolCallId: 'tool-call-create' }])
+})
+
 test('close is idempotent and stops later appends', async () => {
   const { recorder, written } = makeHarness()
 

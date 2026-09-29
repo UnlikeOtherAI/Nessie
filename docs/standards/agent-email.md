@@ -22,10 +22,21 @@ file is the rule**.
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
   a policy-only gate would be absent wherever nobody configured one. That gate
   additionally forces an approval, naming the sources, whenever a run consumed
-  anything beyond its own mailbox and thread; `email:{mailboxId}` is the scope
-  that makes "answered from this correspondence" distinguishable, and it must
-  stay implied by the mailbox's own thread or every reply deadlocks (four tests
-  pin this). A send is `queued` → conditional `sending` → `sent`, with an
+  anything beyond its own mailbox, the room it runs in and the agent itself —
+  measured against the recipient, never the room. The room's organisation,
+  project and team imply the room's readers, not somebody outside Nessie, so a
+  team knowledge space or a team connector such as DeepCRM, read in the
+  mailbox's own team, still asks; implying them, as the in-room reply basis
+  does, let an `auto_reply` mailbox mail team material out unasked.
+  `sourcesBeyondOutsideRecipient` (`disclosure-basis.ts`) is the one
+  definition, and the connected-mailbox and Gmail approval cards name their
+  sources with it. `email:{mailboxId}` is the scope that makes "answered from
+  this correspondence" distinguishable, and it must stay implied, as must the
+  room (memories of earlier conversations carry its scope) and the agent (its
+  own documents enter every run), or every reply deadlocks (four tests pin
+  this). The gate sees only what the sink records: a public room's messages
+  and an organisation-installed connector's output carry no scope, so neither
+  can stop a send. A send is `queued` → conditional `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker
   died so it cannot sit in `sending` forever. That claim stops one ROW being

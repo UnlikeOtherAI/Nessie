@@ -272,7 +272,7 @@ export const prepareDeepCrmRun = async (
           taskToolNames.push(exposedName)
           entries.push({
             registryEntryId: `deep-crm-task:${heldTeam.instanceId}:${tool.name}`,
-            originalToolName: tool.name, exposedName, description: tool.description,
+            originalToolName: tool.name, exposedName, title: tool.title, description: tool.description,
             inputSchema: DEEP_CRM_TASK_TOOL_INPUT_SCHEMA, instanceId: heldTeam.instanceId,
             connectorLabel: 'DeepCRM', scopeType: 'team', scopeId: heldTeam.teamId,
             deepCrm: { group: null, access: 'standard', role: 'task' },
@@ -283,6 +283,8 @@ export const prepareDeepCrmRun = async (
       if (resume && continuation.context && !entries.some((entry) => entry.exposedName === resume.exposedName)) {
         entries.push({
           registryEntryId: resume.registryEntryId, originalToolName: resume.tool, exposedName: resume.exposedName,
+          // The frozen call carries no title; a person reads its tool's name.
+          title: resume.tool,
           description: 'The DeepCRM call a person decided on, re-issued once.', inputSchema: { type: 'object' },
           instanceId: resume.instanceId, connectorLabel: 'DeepCRM', scopeType: 'team',
           scopeId: continuation.context.teamId,

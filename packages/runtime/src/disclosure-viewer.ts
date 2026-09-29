@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { listVisibleAgentIdsForUser } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import type { DisclosureViewer } from './disclosure-predicate.js'
+import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
 import {
   resolveLiveEntitlements,
   type LiveEntitlements,
@@ -141,4 +141,25 @@ export const resolveDisclosureViewer = async (
       userId,
     })
   return userScopes(prisma, organizationId, userId, entitlements)
+}
+
+/**
+ * The team and project scopes a room's sole reader holds right now, resolved
+ * the way the read predicate resolves them (UOA's live `/org/me` where UOA is
+ * configured). In that person's own room these are implied by the destination
+ * (`DisclosureDestinationChain.soleReaderScopes`). A reader UOA cannot vouch
+ * for right now gets none, which keeps the stricter stamp.
+ */
+export const resolveSoleReaderScopes = async (
+  prisma: DisclosureAccessPrisma,
+  organizationId: string,
+  soleReaderUserId: string | null | undefined,
+): Promise<BasisScopeRow[]> => {
+  if (!soleReaderUserId) return []
+  const viewer = await resolveDisclosureViewer(prisma, organizationId, soleReaderUserId, {
+    allowStoredUoaIdentity: true,
+  })
+  return viewer.kind === 'user'
+    ? viewer.scopes.filter((scope) => scope.scopeType === 'team' || scope.scopeType === 'project')
+    : []
 }

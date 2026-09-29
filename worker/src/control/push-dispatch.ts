@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadDisclosureBasis,
   isOpenMentionChannel,
+  notificationPreview,
   resolveLiveEntitlementDecision,
   type BasisScopeRow,
 } from '@nessie/runtime'
@@ -93,8 +94,10 @@ type PushMessage = {
   user: { displayName: string } | null
 }
 
-const previewOf = (content: string): string =>
-  Array.from(content.replace(/\s+/gu, ' ').trim()).slice(0, 300).join('')
+// Message text is Markdown; a notification shows it raw, so it is shown as
+// words (`notificationPreview`). Snippets its producers already stripped pass
+// through unchanged in substance.
+const previewOf = (content: string): string => notificationPreview(content, 300)
 
 export const handlePushDispatch = async (
   deps: PushDispatchDeps,
@@ -267,6 +270,10 @@ export const handlePushDispatch = async (
   // even mention pushes, but the durable UserAlert row + bell badge are still
   // created API-side, so a mention is never lost, just quiet.
   const channelLabel = channel?.label ?? 'New message'
+  // A room is framed `# name`; a direct message — a person's assistant, an
+  // agent's home, a DM with a person — is just its name, mention or not.
+  const direct = channel?.type === 'dm'
+  const roomSubtitle = direct ? channelLabel : `# ${channelLabel}`
   const authorName = replyMessage.agent?.name
     ?? payload.authorName
     ?? replyMessage?.user?.displayName
@@ -344,9 +351,9 @@ export const handlePushDispatch = async (
         retryDelayMs,
         payload: buildPayload(subtitle, badge, showPreview),
         payloadForLocale: (locale) => buildPayload(
-          mentioned
+          mentioned && !direct
             ? formatPushCopy(locale, 'mentionedChannel', { channel: channelLabel })
-            : `# ${channelLabel}`,
+            : roomSubtitle,
           badge,
           showPreview,
           locale,
@@ -378,20 +385,24 @@ export const handlePushDispatch = async (
   }
 
   if (otherRecipientIds.length > 0) {
-    const delivered = await deliver(otherRecipientIds, `# ${channelLabel}`)
+    const delivered = await deliver(otherRecipientIds, roomSubtitle)
     summary.sent += delivered.sent
     summary.failed += delivered.failed
     summary.pruned += delivered.pruned
   }
   if (mandatoryRecipientIds.length > 0) {
-    const delivered = await deliver(mandatoryRecipientIds, `# ${channelLabel}`)
+    const delivered = await deliver(mandatoryRecipientIds, roomSubtitle)
     summary.sent += delivered.sent
     summary.failed += delivered.failed
     summary.pruned += delivered.pruned
   }
 
   if (mentionedRecipientIds.length > 0) {
-    const delivered = await deliver(mentionedRecipientIds, `mentioned you in # ${channelLabel}`, true)
+    const delivered = await deliver(
+      mentionedRecipientIds,
+      direct ? roomSubtitle : `mentioned you in # ${channelLabel}`,
+      true,
+    )
     summary.sent += delivered.sent
     summary.failed += delivered.failed
     summary.pruned += delivered.pruned
