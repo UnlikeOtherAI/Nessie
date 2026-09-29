@@ -47,8 +47,10 @@ test('the API knowledge adapter resolves one live proof and reuses it for the ve
     knowledgeProvider: {} as never,
     prisma: {
       agent: { findMany: async () => [] },
+      channelMember: { findMany: async () => [] },
       organizationMember: { findFirst: async () => null },
       projectMember: { findMany: async () => [] },
+      teamMember: { findMany: async () => [] },
     },
     resolveDisclosureViewer: async (_prisma, _organizationId, _userId, authority) => {
       viewerReads += 1
