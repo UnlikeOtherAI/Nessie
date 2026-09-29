@@ -19,8 +19,8 @@ const Notice = ({ children }: { children: ReactNode }) => (
 
 /**
  * The Lifecycle row: customers per stage from the team's CRM, in the CRM's
- * own order, or the one doorway that makes the row possible. Stage tiles are
- * not links yet — Contacts gains lifecycle filters in its own slice.
+ * own order, or the one doorway that makes the row possible. Each stage tile
+ * opens that stage's records in Contacts (contact-identities/surfaces.md §2).
  */
 export const LifecycleSection = ({
   canConfigureCrm, lifecycle, onTeam, single, teams,
@@ -62,7 +62,11 @@ export const LifecycleSection = ({
             return (
               <div className={single ? 'grid grid-cols-2 gap-3' : 'flex flex-wrap gap-3'}>
                 {data.stages.map((stage) => (
-                  <div className="admin-card min-w-[150px] p-3" key={stage.key}>
+                  <Link
+                    className="admin-card min-w-[150px] p-3 hover:bg-[color:var(--overlay-weak)]"
+                    key={stage.key}
+                    to={`/comms/customers?${new URLSearchParams({ view: 'all', stage: stage.key, team: data.teamId })}`}
+                  >
                     <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]" title={stage.label}>
                       {stage.label}
                     </div>
@@ -74,7 +78,7 @@ export const LifecycleSection = ({
                         {formatShare(stage.count, data.total, i18n.language)}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )
