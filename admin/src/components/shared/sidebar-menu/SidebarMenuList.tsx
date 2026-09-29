@@ -11,6 +11,7 @@ import {
   type SidebarMenuItem,
   type SidebarMenuRow,
 } from './model'
+import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { SidebarMenuRowShell } from './SidebarMenuRow'
 
 const domId = (menuId: string, id: string): string =>
@@ -139,19 +140,23 @@ const Row = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape 
   return (
     <div className="sidebar-menu-node">
       <SidebarMenuRowShell childrenId={childrenId} expanded={expanded} row={row} shape={shape} />
-      {expanded && row.children ? (
-        <div className="sidebar-menu-children" data-parent-slot={shape.slot ? 'true' : undefined}>
-          {isSidebarBranch(row.children) ? (
-            <Branch branch={row.children} id={childrenId} level={shape.level + 1} />
-          ) : (
-            <SidebarMenuChildrenView
-              id={childrenId}
-              level={shape.level + 1}
-              sectioned={false}
-              state={row.children}
-            />
-          )}
-        </div>
+      {row.children ? (
+        <SidebarMenuCollapse open={expanded}>
+          {expanded ? (
+            <div className="sidebar-menu-children" data-parent-slot={shape.slot ? 'true' : undefined}>
+              {isSidebarBranch(row.children) ? (
+                <Branch branch={row.children} id={childrenId} level={shape.level + 1} />
+              ) : (
+                <SidebarMenuChildrenView
+                  id={childrenId}
+                  level={shape.level + 1}
+                  sectioned={false}
+                  state={row.children}
+                />
+              )}
+            </div>
+          ) : null}
+        </SidebarMenuCollapse>
       ) : null}
     </div>
   )
@@ -185,9 +190,11 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
           </span>
         ) : null}
       </button>
-      {open ? (
-        <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
-      ) : null}
+      <SidebarMenuCollapse open={open}>
+        {open ? (
+          <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+        ) : null}
+      </SidebarMenuCollapse>
     </div>
   )
 }

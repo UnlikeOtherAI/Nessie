@@ -20,6 +20,7 @@ import {
   type SidebarMenuHandle,
   type SidebarMenuModel,
 } from './model'
+import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { SidebarMenuChildrenView } from './SidebarMenuList'
 
 type SidebarMenuProps = {
@@ -164,14 +165,16 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                       listId={listId}
                       onToggle={() => expansion.toggle(expansionId, expanded)}
                     />
-                    {expanded ? (
-                      <SidebarMenuChildrenView
-                        id={listId}
-                        level={0}
-                        sectioned={Boolean(group.header)}
-                        state={group.items}
-                      />
-                    ) : null}
+                    <SidebarMenuCollapse open={expanded}>
+                      {expanded ? (
+                        <SidebarMenuChildrenView
+                          id={listId}
+                          level={0}
+                          sectioned={Boolean(group.header)}
+                          state={group.items}
+                        />
+                      ) : null}
+                    </SidebarMenuCollapse>
                   </section>
                 )
               })}

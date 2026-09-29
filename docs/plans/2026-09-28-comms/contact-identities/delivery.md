@@ -160,7 +160,7 @@ they defend, shown failing in the PR, then made green.
 | 12 | 1 | Two concurrent merges of one pair: one 200, one 409 `CONTACT_CHANGED`. |
 | 13 | 1 | Migration on a throwaway database seeded with the pre-migration schema: streams gain identities; two active `comms_customer_links` for one identity to different records leave one link and one `contact_record_unlinked` activity with `migration_conflict`; the old table is gone. |
 | 14 | 1 | Acting standing: a `responder` on one of the endpoints gets 403 `CONTACT_FORBIDDEN` naming that endpoint; a `manager` on all succeeds; `canAct` in the detail agrees. |
-| 15 | 2 | The Contacts children expand only under the active section and each child's active state matches its URL, extending the Dashboard slice's menu test. |
+| 15 | 2 | The Contacts children are open beside the Inbox's on every route and each child's active state matches its URL, extending the Dashboard slice's menu test. |
 | 16 | 2 | `SuggestionRow` renders both sides, the evidence chips in order, and disabled controls with the standing title when `canAct` is false. |
 | 17 | 2 | `MergeReviewDialog` shows the CRM block only when both records differ in one authority, defaults DeepCRM on and HubSpot off, and posts exactly the `crm` body the choice implies. |
 | 18 | 2 | The same seed gives the same avatar for a contact before and after a merge on the survivor; the merged contact's old address replaces to the survivor's. |
