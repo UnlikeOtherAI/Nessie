@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ApiClientError } from '@nessie/client-core'
 import type { DeepCrmApprovalContext } from '@nessie/schemas'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import {
   deepCrmApprovalStanding,
+  deepCrmResolveFailure,
   deepCrmResolvedCopy,
   deepCrmStandingReason,
   deepCrmWhoMayPress,
@@ -117,13 +119,13 @@ test('resolved: approved, rejected with its note, confirmed, declined', () => {
 test('expired: nobody decided in 23 h or 14 min, DeepCRM changed the tool, or the team turned DeepCRM off', () => {
   assert.equal(
     deepCrmResolvedCopy(record({ resolvedAt: null, status: 'expired' }), context(), null, at).line,
-    'Expired after 23 h — nobody decided',
+    'Nobody decided within 23 hours',
   )
   assert.equal(
     deepCrmResolvedCopy(record({
       expiresAt: '2026-09-28T09:14:00.000Z', resolvedAt: null, status: 'expired',
     }), context({ kind: 'confirm', requiredRole: null }), null, at).line,
-    'Expired after 14 min — nobody decided',
+    'Nobody decided within 14 minutes',
   )
   assert.equal(
     deepCrmResolvedCopy(record({ resolutionNote: 'tool_changed', status: 'expired' }), context(), null, at).line,
@@ -133,4 +135,26 @@ test('expired: nobody decided in 23 h or 14 min, DeepCRM changed the tool, or th
     deepCrmResolvedCopy(record({ resolutionNote: 'team_off', status: 'expired' }), context(), null, at).line,
     'DeepCRM was turned off for Sales before anyone decided',
   )
+})
+
+test('each refusal of the resolve route is worded, and anything else is left to the caller', () => {
+  const refusal = (code: string, status: number) => new ApiClientError('refused', code, status)
+  assert.equal(
+    deepCrmResolveFailure(refusal('DEEPCRM_SIGN_IN_REQUIRED', 401), context()),
+    'Sign in with UnlikeOtherAI in Sales to answer this.',
+  )
+  assert.equal(
+    deepCrmResolveFailure(refusal('DEEPCRM_APPROVER_MUST_DIFFER', 403), context()),
+    'You asked for this; someone else must approve it.',
+  )
+  assert.equal(
+    deepCrmResolveFailure(refusal('DEEPCRM_APPROVER_ROLE_REQUIRED', 403), context({ requiredRole: 'owner' })),
+    'Only a team owner other than Ondrej approves this.',
+  )
+  assert.equal(
+    deepCrmResolveFailure(refusal('APPROVER_REQUIRED', 403), context({ kind: 'confirm', requiredRole: null })),
+    'Only Ondrej can confirm this.',
+  )
+  assert.equal(deepCrmResolveFailure(refusal('ALREADY_RESOLVED', 409), context()), null)
+  assert.equal(deepCrmResolveFailure(new Error('network'), context()), null)
 })
