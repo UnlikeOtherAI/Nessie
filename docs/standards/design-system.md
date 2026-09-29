@@ -155,7 +155,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   named for it. A mark lucide lacks is drawn on the same grid with
   `createLucideIcon` and registered like any other. Brand and provider marks
   are identity and stay outside. The library is enforced by directory —
-  `components/primitives` and `layouts/admin-shell` so far — by
+  `components/primitives`, `components/shared` and `layouts/admin-shell` — by
   `admin/test/icon-library.test.ts`, whose list of files still drawing their
   own marks only shrinks; the rest of the admin still imports lucide and
   FontAwesome directly and moves over area by area.
@@ -210,16 +210,25 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   and Upload file beside it; a dashboard being arranged
   fills Done, not Add widget. Re-reading a screen (Refresh) and closing a
   panel are never primary. A label never draws its own mark — "+ Add widget"
-  is `icon: faPlus` and the label `Add widget`. Every hover and focus rule is
+  is `icon: 'plus'` and the label `Add widget`. The bar vocabulary lives in
+  `@nessie/screen-bar`: web controls use the registered name and native
+  controls use its Material glyph. Page, panel and column bars all enter
+  through `ScreenHeader`; only the stack's `NestedStage` fallback and the
+  native split shell publish beside it. Team and account keep their canonical
+  identity controls. A phone root declares Recent channels, Alerts and
+  Account; only Channels also declares Focus. The native split shell keeps
+  Focus in its shared top row; the web's shared Focus control uses the `moon`
+  mark. Every hover and focus rule is
   guarded with `:not(:disabled)`: the rules are unlayered, so a bare `:hover`
   beats the `opacity-50` utility marking a disabled action and repaints the
   one cue that it cannot be pressed, exactly as the pointer arrives.
   **The bar's geometry is a set of tokens, and the pointer decides which
   values they hold.** `--page-header-action-height`,
   `--page-header-action-gutter`, `--page-header-gap`,
-  `--page-header-action-font-size` and `--page-header-toggle-height` live on
-  `:root` in `styles.css`, and `ResponsivePageHeader` — plus the pane and
-  drawer headers that mirror it — consumes them and nothing else, so rescaling
+  `--page-header-action-font-size`, `--page-header-title-font-size` and
+  `--page-header-toggle-height` live on
+  `:root` in `styles.css`, and the shared `ResponsivePageHeader` renderer
+  consumes them and nothing else, so rescaling
   the bar is a one-line edit. **`--page-header-height` is derived, never set:**
   it is the action height plus twice the gutter, so an action can never come
   within a hair of the rule beneath it. A pointer therefore restates the
@@ -230,6 +239,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   because a 31px tap target on a phone is a usability defect — every header
   action keeps a 44px target wherever a finger is what arrives, and compact
   icon actions are 44px squares there.
+  Page titles and editable titles share the 15px default title token, scaling
+  with the reader's font setting. Native page titles use 15 points and the
+  team name uses 17 points, leaving more room for the page and its controls.
   **A `custom` action is sized by the same tokens.** The point of `custom` is
   that the screen owns the markup, so nothing makes it match the action box —
   it must wear `.admin-page-custom-action`, which takes the action height and

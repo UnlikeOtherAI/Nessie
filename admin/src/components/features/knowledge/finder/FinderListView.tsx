@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom'
+import { pageHeaderRenderProps } from '../../../shared/screen-bar-actions'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
@@ -16,24 +18,9 @@ import type {
 } from './FinderContextMenus'
 import { ResponsivePageHeader, type PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import type { FinderFolderLevel } from './FinderFolderColumn'
-import {
-  clickModifier,
-  type FinderSelection,
-  type FinderSelectionEvent,
-} from './finder-selection'
+import { clickModifier, type FinderSelection, type FinderSelectionEvent } from './finder-selection'
 import { useFinderKeyboard } from './useFinderKeyboard'
-import {
-  composeFinderSort,
-  finderFamilyLabel,
-  familyForRow,
-  finderSortLabel,
-  finderSortDirection,
-  finderSortKey,
-  formatFinderDate,
-  kindLabelForRow,
-  type FinderSort,
-  type FinderSortKey,
-} from './finder-sort'
+import { composeFinderSort, finderFamilyLabel, familyForRow, finderSortLabel, finderSortDirection, finderSortKey, formatFinderDate, kindLabelForRow, type FinderSort, type FinderSortKey } from './finder-sort'
 import { finderText } from './finder-text'
 
 /**
@@ -342,6 +329,7 @@ export const FinderListHost = ({
   selection,
   sort,
 }: FinderListHostProps) => {
+  const navigate = useNavigate()
   const { t } = useTranslation('knowledgeFinder')
   const order = rows.map((page) => page.id)
   const selectedIds = selection.columnKey === level.key ? selection.ids : []
@@ -364,7 +352,7 @@ export const FinderListHost = ({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {actions && actions.length > 0 ? (
         <ResponsivePageHeader
-          actions={actions}
+          {...pageHeaderRenderProps(actions, navigate)}
           heading="h2"
           title={rootLabel}
           titleTone="section"

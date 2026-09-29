@@ -1,24 +1,14 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type PointerEvent,
-  type ReactNode,
-} from 'react'
+import { useNavigate } from 'react-router-dom'
+import { pageHeaderRenderProps } from '../screen-bar-actions'
+import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import { PhoneBackButton } from '../../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton'
 import { useColumnBackContext } from '../../../navigation/LocalBackContext'
-import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../ScreenHeader'
-import {
-  ResponsivePageHeader,
-  type PageHeaderAction,
-  type PageHeaderButtonAction,
-} from '../ResponsivePageHeader'
+import { ResponsivePageHeader, type PageHeaderAction, type PageHeaderButtonAction } from '../ResponsivePageHeader'
 
 // A keyboard step for the resize handle below — arbitrary but matches the
 // step every other pixel-resizable surface in the admin uses.
@@ -210,6 +200,7 @@ export const ColumnBrowserColumn = ({
   title,
   scrollKey,
 }: ColumnBrowserColumnProps) => {
+  const navigate = useNavigate()
   const scroll = useScrollMemory(scrollKey)
   const { index, reportBack } = useColumnBackContext()
   const stacked = reportBack !== null && index !== null
@@ -243,28 +234,20 @@ export const ColumnBrowserColumn = ({
   // `leading` is a ReactNode rather than a declared action, so it has no
   // native lane and stays with the column.
   const { back: stageBack, isStage } = useScreenBarLayer()
-  const { hidden } = useNativeBarHeader({
-    actions: [],
-    back: stageBack,
-    title,
-  }, !screen && isStage)
 
   return (
     <div className="relative flex h-full flex-col border-r border-[color:var(--sep)] bg-[color:var(--main)]">
       {screen ? (
         <ScreenHeader actions={actions} leading={leading} title={title} />
-      ) : hidden ? (
-        actions && actions.length > 0 ? (
-          <div className="flex flex-shrink-0 items-center justify-end gap-2 px-[var(--page-gutter)] pt-2">
-            <ColumnHeaderActions actions={actions} />
-          </div>
-        ) : null
+      ) : isStage ? (
+        <ScreenHeader role="panel" actions={actions} leading={leading} title={title}
+          flowOwnsBack onBack={stageBack?.onBack} backLabel={stageBack?.label} />
       ) : actions && needsMeasuredHeader(actions) ? (
         // A section header, not a screen one: `titleTone="section"` renders a
         // `SectionLabel as="h2"` with no `h1` and no doorway, so the screen
         // above keeps its own title and its own native bar.
         <ResponsivePageHeader
-          actions={actions}
+          {...pageHeaderRenderProps(actions, navigate)}
           heading="h2"
           leading={
             <>

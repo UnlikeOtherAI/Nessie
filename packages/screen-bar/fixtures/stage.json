@@ -1,0 +1,25 @@
+{
+  "title": "Edit document",
+  "subtitle": null,
+  "leading": {
+    "kind": "back",
+    "label": "Back to documents"
+  },
+  "items": [
+    {
+      "id": "done",
+      "label": "Done",
+      "accessibilityLabel": null,
+      "icon": "check",
+      "priority": 10,
+      "collapse": "auto",
+      "primary": false,
+      "disabled": false,
+      "selected": false,
+      "tone": null,
+      "badge": null,
+      "kind": "button",
+      "submit": false
+    }
+  ]
+}

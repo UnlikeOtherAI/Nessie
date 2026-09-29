@@ -1,26 +1,7 @@
 #!/usr/bin/env node
-// Verification for the iOS native navigation bar
-// (docs/plans/2026-09-05-ios-native-navigation-bar.md §13).
-//
-// The native bar itself is React Native and cannot be driven from a browser.
-// What *can* be driven — and is where every decision actually lives — is the
-// admin running inside the iOS shell: the shell is identified by two globals
-// (`ReactNativeWebView` and `__nessieNativeShell`), so injecting them makes
-// the page take the exact code path the iPhone app takes, and stubbing
-// `postMessage` captures the bridge traffic the native bar renders from.
-//
-// Two things are proved here:
-//
-//   1. **Mobile Safari is untouched.** The same phone viewport without the
-//      shell globals keeps the header the web has always drawn. This is the
-//      acceptance test for the "iOS only" constraint.
-//   2. **Inside the shell** the web header is gone, the `h1` the settle
-//      focuses survives, and `nessie:screen-bar` carries the screen's own
-//      title and Back — including through an edge swipe back to a root.
-//   3. **A root that owns actions keeps them.** The band draws a root as the
-//      team and account lanes, which have no lane for an action, so the Docs
-//      root draws its own toolbar; a space beneath it hands the toolbar back
-//      to the bar.
+// Real database journeys for the shared phone descriptor and tablet shell row.
+// Headless browser contexts exercise the real admin with native shell probes;
+// native builds separately prove the React Native renderer.
 import { mkdir, rm } from 'node:fs/promises'
 import { connect } from 'node:net'
 import { fileURLToPath } from 'node:url'
@@ -46,10 +27,10 @@ const reachable = (url) => new Promise((resolve) => {
 // The two globals the shell injects, plus a recorder in place of the native
 // message channel. Installed before any script runs, because the admin reads
 // them during its first render.
-const installShell = (page) => page.addInitScript(() => {
+const installShell = (page, platform = 'ios') => page.addInitScript((nativePlatform) => {
   window.__nessieScreenBarMessages = []
   window.__nessieScreenTransitions = []
-  window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
+  window.__nessieNativeShell = { formFactor: 'phone', platform: nativePlatform }
   window.ReactNativeWebView = {
     postMessage: (raw) => {
       try {
@@ -59,11 +40,11 @@ const installShell = (page) => page.addInitScript(() => {
       } catch { /* not ours */ }
     },
   }
-})
+}, platform)
 
 const lastBar = (page) => page.evaluate(() => {
   const messages = window.__nessieScreenBarMessages ?? []
-  return messages[messages.length - 1] ?? null
+  return messages.findLast((message) => message.layerKey !== 'shell') ?? null
 })
 
 const transitions = (page) => page.evaluate(() => window.__nessieScreenTransitions ?? [])
@@ -97,23 +78,24 @@ const main = async () => {
     const webPage = await web.newPage()
     await gotoChannels(webPage.page)
     await gotoPath(webPage.page, `/channels/${seed.channels[0].id}`)
-    await webPage.page.waitForSelector('h1')
+    await webPage.page.waitForSelector('[data-phone-navigation-layer="current"] h1')
     const safari = await webPage.page.evaluate(() => {
-      const heading = document.querySelector('h1')
+      const layer = document.querySelector('[data-phone-navigation-layer="current"]:not([aria-hidden="true"])')
+      const heading = layer?.querySelector('h1')
       return {
         // The screen's own actions, read off the DOM, so the bar is measured
         // against the real thing rather than a number written in a comment.
-        // The marker excludes the header chrome beside them — the overflow
-        // trigger and the account menu are not page actions. A narrow viewport
+        // Read only the current screen: retained roots keep their own controls
+        // mounted beneath it. A narrow viewport
         // may have folded some into the overflow popover, which is not in the
         // DOM until opened, so this is a subset and the assertion below is
         // "every one of these reached the bar", not an equality.
-        actionIds: [...document.querySelectorAll('header [data-page-header-action]')]
+        actionIds: [...(layer?.querySelectorAll('header [data-page-header-action]') ?? [])]
           .map((node) => node.getAttribute('data-page-header-action'))
           .filter((id) => typeof id === 'string' && id.length > 0),
         headingText: heading?.textContent?.trim() ?? '',
         // The web Back doorway the header has always drawn.
-        hasDoorway: Boolean(document.querySelector('header button[aria-label], [aria-label^="Back"]')),
+        hasDoorway: Boolean(layer?.querySelector('header button[aria-label], [aria-label^="Back"]')),
         headingVisible: Boolean(heading && !heading.className.includes('sr-only')),
       }
     })
@@ -146,7 +128,7 @@ const main = async () => {
       'a tab root publishes a bar naming a layer, with no Back',
       // Not merely `back === null`: the bridge posts that for *no* descriptor
       // too, so without the layer key this passes when nothing published.
-      rootBar?.hasDescriptor === true && rootBar.back === null && typeof rootBar.layerKey === 'string',
+      rootBar?.bar?.leading?.kind === 'team' && rootBar.bar.items.some((item) => item.id === 'account') && typeof rootBar.layerKey === 'string',
       JSON.stringify(rootBar),
     )
 
@@ -156,12 +138,12 @@ const main = async () => {
     await app.page.reload()
     await app.page.waitForFunction(() =>
       (window.__nessieScreenBarMessages ?? []).some((message) =>
-        typeof message.layerKey === 'string' && message.back === null))
+        typeof message.layerKey === 'string' && message.bar?.leading?.kind === 'team'))
     const reloadedRootBar = await lastBar(app.page)
     check(
       'a document reload republishes the root bar',
-      reloadedRootBar?.hasDescriptor === true
-        && reloadedRootBar.layerKey === rootBar?.layerKey && reloadedRootBar.back === null,
+      reloadedRootBar?.bar?.leading?.kind === 'team'
+        && reloadedRootBar.layerKey === rootBar?.layerKey,
       JSON.stringify(reloadedRootBar),
     )
 
@@ -190,9 +172,10 @@ const main = async () => {
     await app.page.waitForTimeout(900)
     const detailBar = await lastBar(app.page)
     const detail = await app.page.evaluate(() => {
-      const heading = document.querySelector('h1')
+      const layer = document.querySelector('[data-phone-navigation-layer="current"]:not([aria-hidden="true"])')
+      const heading = layer?.querySelector('h1')
       return {
-        headingCount: document.querySelectorAll('h1').length,
+        headingCount: layer?.querySelectorAll('h1').length ?? 0,
         headingText: heading?.textContent?.trim() ?? '',
         srOnly: Boolean(heading?.className.includes('sr-only')),
       }
@@ -205,12 +188,12 @@ const main = async () => {
     )
     check(
       'the settle still finds exactly one h1 with the screen title',
-      detail.headingCount === 1 && detail.headingText.length > 0,
+      detail.headingCount === 1 && detail.headingText === detailBar?.bar?.title,
       JSON.stringify(detail),
     )
     check(
       'a detail publishes its title and a named Back',
-      Boolean(detailBar && detailBar.title && detailBar.back?.label),
+      Boolean(detailBar && detailBar.bar?.title && detailBar.bar?.leading?.kind === 'back' && detailBar.bar.leading.label),
       JSON.stringify(detailBar),
     )
     check(
@@ -244,7 +227,7 @@ const main = async () => {
     // header without carrying them across would make them unreachable. The
     // count to beat is the same screen's own actions in Safari, read from the
     // DOM there rather than written down here.
-    const barActionIds = (detailBar?.actions ?? []).map((entry) => entry.id).sort()
+    const barActionIds = (detailBar?.bar?.items ?? []).map((entry) => entry.id).sort()
     check(
       'every action the web header rendered survives into the bar',
       safariActionIds.every((id) => barActionIds.includes(id)),
@@ -258,7 +241,7 @@ const main = async () => {
     await app.page.screenshot({ path: `${SHOTS}shell-after-swipe.png` })
     check(
       'a back swipe returns the bar to the root layer it revealed',
-      Boolean(afterSwipe && afterSwipe.back === null && afterSwipe.layerKey === rootBar?.layerKey),
+      Boolean(afterSwipe && afterSwipe.bar?.leading?.kind === 'team' && afterSwipe.layerKey === rootBar?.layerKey),
       JSON.stringify(afterSwipe),
     )
     const swipeTransitions = await transitions(app.page)
@@ -278,66 +261,29 @@ const main = async () => {
     )
     check(
       'the root it returns to carries no detail actions',
-      (afterSwipe?.actions ?? []).length === 0,
-      JSON.stringify(afterSwipe?.actions?.map((entry) => entry.id)),
+      JSON.stringify(afterSwipe?.bar?.items.map((entry) => entry.id))
+        === JSON.stringify(rootBar?.bar?.items.map((entry) => entry.id)),
+      JSON.stringify(afterSwipe?.bar?.items.map((entry) => entry.id)),
     )
-    // ---- 4. A root that owns actions keeps them --------------------------
-    // The band draws a root as the team and account lanes, and neither has a
-    // place for New or Sort, so the Docs root draws its own toolbar. Deciding
-    // that from the published Back regressed once: an open menu owns Back, so
-    // the header swapped itself for the bar's under the tap that opened it and
-    // the menu closed as it opened.
+    // ---- 4. Docs owns New and Sort in its descriptor, including at root.
     const docs = await shell.newPage()
     await installShell(docs.page)
     await gotoPath(docs.page, '/knowledge-base')
     await docs.page.waitForSelector('h1')
     await docs.page.waitForTimeout(600)
-    const docsRoot = await docs.page.evaluate(() => {
-      const heading = document.querySelector('h1')
-      return {
-        actions: [...new Set([...document.querySelectorAll('header [data-page-header-action]')]
-          .filter((node) => !node.closest('[aria-hidden="true"]'))
-          .map((node) => node.getAttribute('data-page-header-action')))].sort(),
-        doorway: Boolean(document.querySelector('[aria-label="Open navigation"]')),
-        headingVisible: Boolean(heading && !heading.className.includes('sr-only')),
-      }
-    })
     const docsBar = await lastBar(docs.page)
     await docs.page.screenshot({ path: `${SHOTS}shell-docs-root.png` })
-    check(
-      'the Docs root draws its own toolbar inside the shell',
-      docsRoot.headingVisible && docsRoot.actions.includes('new') && docsRoot.actions.includes('sort'),
-      JSON.stringify(docsRoot),
-    )
-    check(
-      'the toolbar carries no drawer doorway beside the native tab bar',
-      !docsRoot.doorway,
-      JSON.stringify(docsRoot),
-    )
-    check(
-      'the root still publishes a bar with no Back, so the band keeps its team and account lanes',
-      docsBar?.hasDescriptor === true && docsBar.back === null,
-      JSON.stringify(docsBar),
-    )
-    const newButton = docs.page.getByRole('button', { exact: true, name: 'New' })
-    await newButton.click()
-    await docs.page.waitForTimeout(600)
-    check(
-      'its New menu opens and stays open',
-      (await newButton.getAttribute('aria-expanded')) === 'true'
-        && await docs.page.getByRole('menuitem', { name: /Space/u }).isVisible(),
-      String(await newButton.getAttribute('aria-expanded')),
-    )
-    // A menu is not navigation. Its owner would turn the root's published Back
-    // non-null, and the native band would swap to a back lane while the menu is
-    // open and back again when it closes.
-    const menuBar = await lastBar(docs.page)
-    check(
-      'an open toolbar menu leaves the band on its root lanes',
-      menuBar?.hasDescriptor === true && menuBar.back === null
-        && (menuBar.actions ?? []).length === 0,
-      JSON.stringify(menuBar),
-    )
+    check('the Docs root publishes team, New, Sort and account without Focus',
+      docsBar?.bar?.leading?.kind === 'team'
+        && ['new', 'sort', 'account'].every((id) => docsBar.bar.items.some((item) => item.id === id))
+        && !docsBar.bar.items.some((item) => item.id === 'focus'), JSON.stringify(docsBar))
+    check('the Docs root keeps its accessible heading without a duplicate toolbar',
+      await docs.page.locator('h1.sr-only').count() > 0
+        && await docs.page.locator('header [data-page-header-action="new"]').count() === 0)
+    // A native menu draws its own rows, then sends only the chosen entry.
+    await docs.page.evaluate(({ layerKey }) => window.__nessieScreenBarAction(layerKey, 'new', 'new-folder'), docsBar)
+    await docs.page.getByRole('dialog').waitFor({ state: 'visible' })
+    check('the root New menu entry reaches the shared create-space dialog', true)
     await docs.page.keyboard.press('Escape')
 
     const spaceName = 'Navigation E2E Space'
@@ -357,15 +303,55 @@ const main = async () => {
     )
     await docs.page.waitForTimeout(900)
     const spaceBar = await lastBar(docs.page)
-    const spaceBarIds = (spaceBar?.actions ?? []).map((entry) => entry.id)
+    const spaceBarIds = (spaceBar?.bar?.items ?? []).map((entry) => entry.id)
     await docs.page.screenshot({ path: `${SHOTS}shell-docs-space.png` })
     check(
       'a space hands its New and Sort to the native bar, beside a named Back',
-      Boolean(spaceBar?.back?.label) && spaceBarIds.includes('new') && spaceBarIds.includes('sort'),
+      spaceBar?.bar?.leading?.kind === 'back' && spaceBarIds.includes('new') && spaceBarIds.includes('sort'),
       JSON.stringify(spaceBar),
     )
     if (docs.errors.length > 0) console.log(`      page errors: ${docs.errors.slice(0, 3).join(' | ')}`)
     await docs.close()
+
+    // Both phone platforms rotate into the descriptor-driven tablet shell row.
+    for (const platform of ['ios', 'android']) {
+      const rotating = await shell.newPage()
+      await installShell(rotating.page, platform)
+      await gotoChannels(rotating.page)
+      await rotating.page.waitForFunction(() => window.__nessieScreenBarMessages
+        ?.findLast((message) => message.layerKey !== 'shell')?.bar?.leading?.kind === 'team')
+      const phone = await lastBar(rotating.page)
+      check(`${platform} Channels phone root carries the four shell controls`,
+        ['recents', 'alerts', 'focus', 'account'].every((id) => phone.bar.items.some((item) => item.id === id)))
+      await gotoPath(rotating.page, `/channels/${seed.channels[0].id}`)
+      await rotating.page.setViewportSize({ width: 840, height: 1180 })
+      await rotating.page.waitForFunction(() => window.__nessieScreenBarMessages
+        ?.findLast((message) => message.layerKey === 'shell')?.bar?.items?.some((item) => item.id === 'search'))
+      const tablet = await rotating.page.evaluate(() => window.__nessieScreenBarMessages
+        .findLast((message) => message.layerKey === 'shell'))
+      check(`${platform} split publishes history, search, help, Alerts, Focus and account under shell`,
+        tablet.bar.leading?.kind === 'team'
+          && JSON.stringify(tablet.bar.items.map((item) => item.id)) === JSON.stringify([
+            'back', 'forward', 'recents', 'search', 'help', 'alerts', 'focus', 'account',
+          ]), JSON.stringify(tablet))
+      check(`${platform} split keeps the conversation web header`,
+        await rotating.page.locator('header h1').count() > 0)
+      await rotating.page.evaluate(() => window.__nessieScreenBarAction('shell', 'search'))
+      await rotating.page.getByRole('dialog', { name: 'Search', exact: true }).waitFor()
+      check(`${platform} shell Search reaches its existing overlay`, true)
+      await rotating.page.keyboard.press('Escape')
+      await rotating.page.screenshot({ path: `${SHOTS}${platform}-tablet-shell.png` })
+      await rotating.page.setViewportSize({ width: 390, height: 844 })
+      await rotating.page.waitForFunction(() => {
+        const messages = window.__nessieScreenBarMessages
+        return messages?.findLast((message) => message.layerKey === 'shell')?.bar === null
+          && typeof messages.findLast((message) => message.layerKey !== 'shell')?.layerKey === 'string'
+      })
+      check(`${platform} return to single retires shell and publishes a live screen bar`, true)
+      check(`${platform} rotation produces no page errors`, rotating.errors.length === 0,
+        JSON.stringify(rotating.errors))
+      await rotating.close()
+    }
 
     if (app.errors.length > 0) console.log(`      page errors: ${app.errors.slice(0, 3).join(' | ')}`)
     await app.close()

@@ -1,4 +1,4 @@
-import type { NativeScreenBarAction } from './native-shell-layout'
+import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar'
 
 /** The `nessie:haptic` bridge message's coarse feedback kinds. */
 export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
@@ -20,23 +20,19 @@ export type ScreenType = 'root' | 'detail' | 'nested' | 'tabHost' | 'flow'
 /** Messages emitted by the hosted admin across the persistent WebView bridge. */
 export type NativeShellMessage = {
   accent?: string
-  actions?: unknown
   direction?: string
   durationMs?: number
   from?: string
   to?: string
-  back?: { label?: unknown } | null
   layerKey?: string | null
+  bar?: unknown
   accentStrong?: string
   active?: boolean
   authorizationUrl?: string
   badges?: Record<string, number>
-  canBack?: boolean
-  canForward?: boolean
   depth?: number
   hasBack?: boolean
   hasBackDepth?: boolean
-  hasDescriptor?: boolean
   haptic?: HapticKind
   color?: string
   /** `theme`: `'page'` when the admin resolved the chrome palette, focus mode included. */
@@ -57,7 +53,6 @@ export type NativeShellMessage = {
   right?: number
   name?: string
   path?: string
-  recentOpen?: boolean
   screenType?: string
   scheme?: string
   // Null-able because `nessie:list-column` says "no pinned column" with it.
@@ -73,8 +68,6 @@ export type NativeShellMessage = {
   title?: string
   onAccent?: string
   type?: string
-  /** `nessie:toolbar-state`: the reader's unread alerts. */
-  unreadAlerts?: number
   url?: string
   userAvatarUrl?: string
   userFocusMode?: boolean
@@ -87,8 +80,6 @@ export type NativeShellMessage = {
   teamAvatarUrl?: string
   /** `nessie:team`: the admin's avatar revision, bumped by an upload or removal. */
   teamAvatarRevision?: number
-  /** LEGACY_NATIVE_SHELL: `nessie:workspace`'s spelling of `teamAvatarUrl`. */
-  workspaceAvatarUrl?: string
 }
 
 const SCREEN_SECTIONS: ReadonlySet<string> = new Set<ScreenSection>([
@@ -187,55 +178,9 @@ export const isAttentionMessage = (message: NativeShellMessage): message is Atte
   && typeof message.badges === 'object'
   && message.badges !== null
 
-/**
- * `nessie:screen-bar` — what the native navigation bar shows for the layer the
- * reader is standing on.
- *
- * Keyed by the admin's stack layer, not by a pathname: a nested stage never
- * changes the pathname, and a channel and its info route are two screens on
- * one route. `back` is the Back the screen's own header would run — a Flow
- * that owns its Back returns somewhere the route registry cannot name — so the
- * chevron calls back into the page rather than resolving anything here.
- *
- * `hasDescriptor` separates an intentionally empty root descriptor from a
- * layer that has not published yet. The latter renders a bare band even though
- * both have an empty title and no Back.
- */
-export type ScreenBarMessage = NativeShellMessage & {
-  actions: NativeScreenBarAction[]
-  back: { label: string } | null
-  hasDescriptor: boolean
-  layerKey: string | null
-  title: string
-  type: 'nessie:screen-bar'
-}
-
-const SCREEN_BAR_ACTION_KINDS: ReadonlySet<string> = new Set(['button', 'link', 'menu', 'toggle'])
-
-const isScreenBarAction = (value: unknown): value is NativeScreenBarAction => {
-  if (typeof value !== 'object' || value === null) return false
-  const action = value as Record<string, unknown>
-  return typeof action.id === 'string'
-    && typeof action.label === 'string'
-    && typeof action.priority === 'number'
-    && typeof action.kind === 'string' && SCREEN_BAR_ACTION_KINDS.has(action.kind)
-}
-
+/** Screen-bar data and parsing belong to the shared package. */
 export const isScreenBarMessage = (message: NativeShellMessage): message is ScreenBarMessage =>
-  message.type === 'nessie:screen-bar'
-  && typeof message.title === 'string'
-  && typeof message.hasDescriptor === 'boolean'
-  // Every field is required even when empty. The bridge always sends all
-  // fields, so an absent one is a malformed message rather than a bar with
-  // nothing to say — and a bar rendered from a half-message would sit there
-  // until the next navigation.
-  && (message.layerKey === null || typeof message.layerKey === 'string')
-  && (message.back === null || typeof message.back?.label === 'string')
-  // One malformed action refuses the whole bar rather than silently dropping
-  // a control: a header action nobody can reach is the failure Rule zero
-  // names, and a bar that quietly lost one would look complete.
-  && Array.isArray(message.actions)
-  && message.actions.every(isScreenBarAction)
+  parseScreenBarMessage(message) !== null
 
 /**
  * `nessie:screen-transition` — the stack is moving, so the bar moves with it.

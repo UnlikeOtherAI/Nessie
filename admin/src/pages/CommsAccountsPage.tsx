@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
@@ -25,7 +25,7 @@ export const CommsAccountsPage = () => {
   const [adding, setAdding] = useState(false)
   const showList = !id || layout === 'split'
   const actions: PageHeaderAction[] = isAdmin && showList ? [{
-    icon: faPlus,
+    icon: 'plus',
     id: 'add-channel',
     label: t('accounts.add.action'),
     onSelect: () => setAdding(true),
