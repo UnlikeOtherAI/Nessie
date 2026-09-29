@@ -150,6 +150,15 @@ after `TicketWorkChip`, before Priority.
   child draft never reappears under a plain *New task*.
 - Choosing an epic type hides the Epic field.
 - A new epic shows no children section until it exists.
+- **The Create menu** (`kanban/CreateTicketDialog.tsx`) is the same
+  `TaskDialog` with no project, so `TaskDestinationFields` picks project and
+  board first.
+  - Type and Epic read the **chosen destination board's** types and epics.
+  - Changing the destination clears both from the draft, since a type or epic
+    of the old board would be refused `TYPE_NOT_ON_BOARD` /
+    `PARENT_OTHER_BOARD`.
+  - Until a board is chosen, both fields are disabled with *Choose a board
+    first*.
 
 ### 5.4 Cards and lines
 
