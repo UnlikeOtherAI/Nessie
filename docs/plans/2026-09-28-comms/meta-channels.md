@@ -644,8 +644,10 @@ The form:
 - Under the Instagram rows, once: "Instagram only delivers messages when
   'Allow access to messages' is on in the Instagram app, under Message
   controls."
-- "Team that answers", a select, only when the person can choose between
-  teams.
+- The authenticated active team (`me.context.teamId`) owns the new channels.
+  The form does not ask for a team again or restore a team from its draft.
+  If that team is absent from the entitled session teams, completion is refused;
+  another destination requires switching the shell team first.
 - A switch, **Send replies from Nessie**, on. Its help: "Turn this off to
   only read messages for now. If another tool answers for these accounts,
   switch it off there first so customers don't get two replies."
