@@ -370,7 +370,7 @@ export const ResponsivePageHeader = ({
               {titleInput ? (
                 <input
                   aria-label={titleInput.ariaLabel}
-                  className="w-full border-none bg-transparent text-[15px] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+                  className="w-full border-none bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
                   onChange={(event) => titleInput.onChange(event.target.value)}
                   placeholder={titleInput.placeholder}
                   value={titleInput.value}
@@ -380,7 +380,8 @@ export const ResponsivePageHeader = ({
                   {title}
                 </SectionLabel>
               ) : (
-                <Heading className={teamLeading ? 'sr-only' : 'truncate text-[17px] font-bold text-[color:var(--tx)]'} id={titleId}>
+                <Heading className={teamLeading ? 'sr-only'
+                  : 'truncate text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]'} id={titleId}>
                   {title}
                 </Heading>
               )}

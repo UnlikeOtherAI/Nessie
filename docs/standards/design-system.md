@@ -225,7 +225,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   **The bar's geometry is a set of tokens, and the pointer decides which
   values they hold.** `--page-header-action-height`,
   `--page-header-action-gutter`, `--page-header-gap`,
-  `--page-header-action-font-size` and `--page-header-toggle-height` live on
+  `--page-header-action-font-size`, `--page-header-title-font-size` and
+  `--page-header-toggle-height` live on
   `:root` in `styles.css`, and the shared `ResponsivePageHeader` renderer
   consumes them and nothing else, so rescaling
   the bar is a one-line edit. **`--page-header-height` is derived, never set:**
@@ -238,6 +239,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   because a 31px tap target on a phone is a usability defect — every header
   action keeps a 44px target wherever a finger is what arrives, and compact
   icon actions are 44px squares there.
+  Page titles and editable titles share the 15px default title token, scaling
+  with the reader's font setting. Native page titles use 15 points and the
+  team name uses 17 points, leaving more room for the page and its controls.
   **A `custom` action is sized by the same tokens.** The point of `custom` is
   that the screen owns the markup, so nothing makes it match the action box —
   it must wear `.admin-page-custom-action`, which takes the action height and
