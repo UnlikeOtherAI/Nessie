@@ -18,7 +18,14 @@ export const STRUCTURE_KEYS = [
 
 /** Runs in the page. `root` is the menu's own element. */
 export const readOutline = (root) => {
-  const text = (node) => (node.textContent ?? '').replace(/\s+/gu, ' ').trim()
+  // Text that sits in separate elements reads as separate words, as it does
+  // on screen: a name and the "you" after it.
+  const text = (node) => {
+    const parts = []
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) parts.push(walker.currentNode.nodeValue ?? '')
+    return parts.join(' ').replace(/\s+/gu, ' ').trim()
+  }
   const visible = (node) => node.getClientRects().length > 0
   const origin = root.getBoundingClientRect()
   const px = (value) => Math.round(value * 10) / 10
@@ -105,8 +112,11 @@ export const readOutline = (root) => {
     return chevron ? !chevron.classList.contains('-rotate-90') : null
   }
 
+  // Clients writes its title as a plain element of its own.
+  const TITLE = 'nav > div.uppercase'
+
   const legacyKind = (node) => {
-    if (node.matches('.admin-sec-hdr')) return 'header'
+    if (node.matches(`.admin-sec-hdr, ${TITLE}`)) return 'header'
     if (node.matches('.sidebar-submenu-heading')) return 'heading'
     if (node.matches('.admin-sb-empty')) return 'note'
     if (node.matches('button.admin-sb-item[aria-expanded]')) return 'fold'
@@ -114,7 +124,7 @@ export const readOutline = (root) => {
   }
 
   const legacy = () => Array.from(root.querySelectorAll(
-    '.admin-sec-hdr, .admin-sb-item, .finder-row, .sidebar-submenu-heading',
+    `.admin-sec-hdr, .admin-sb-item, .finder-row, .sidebar-submenu-heading, ${TITLE}`,
   ))
     .filter(visible)
     .map((node) => {
@@ -243,5 +253,6 @@ export const compareGeometry = (before, after) => align(before.items, after.item
     height: [was.box.height, is.box.height],
     labelX: [was.box.labelX, is.box.labelX],
     shown: [was.box.shown, is.box.shown],
+    top: [was.box.y, is.box.y],
     radius: [was.box.radius, is.box.radius],
   }))

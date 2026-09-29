@@ -53,9 +53,11 @@ const TeamRow = ({ team, pathname, search }: { team: CommsTeam; pathname: string
 
 /**
  * The Clients menu (docs/plans/2026-09-28-comms/dashboard.md §3): Dashboard,
- * Inbox and Contacts, and Settings pinned in the footer. Every row carries
- * its line icon, the submenu rows included. A wide layout opens only the active section's submenu; on a phone
- * this menu is the Clients tab's page, and every row shows at once.
+ * Inbox, Contacts and Settings, one after another — nothing is pinned to the
+ * foot of the menu, where a row is a long way from the rows it belongs with.
+ * Every row carries its line icon, the submenu rows included. A wide layout
+ * opens only the active section's submenu; on a phone this menu is the
+ * Clients tab's page, and every row shows at once.
  */
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
@@ -79,7 +81,7 @@ export const CommsSidebarNav = () => {
   })
   // On a phone this menu is the Clients tab's page. The scroller is the one
   // the native shells clear their tab bar and compose button below, as they
-  // do the Channels list, so the pinned Settings rows stay reachable.
+  // do the Channels list, so its last rows stay reachable.
   return (
     <aside
       className={[
@@ -160,7 +162,7 @@ export const CommsSidebarNav = () => {
             label={t('navigation.contacts')}
             to="/comms/customers"
           />
-          <SidebarTreePanel className="mt-auto pt-3">
+          <SidebarTreePanel>
             <SidebarNavLink
               active={pathname.startsWith('/comms/accounts')}
               icon={settingsIcon}

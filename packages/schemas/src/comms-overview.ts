@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { CommsCustomerKeySchema } from './comms-customers.js'
-import { CommsEndpointSchema } from './customer-comms.js'
+import { CommsEndpointSchema, CommsLatestMessageSchema } from './customer-comms.js'
 
 /**
  * The Clients Dashboard and the Clients menu counts
@@ -29,9 +29,6 @@ export type CommsOverviewQueueTab = z.infer<typeof CommsOverviewQueueTabSchema>
 /** The Dashboard's Inbox card shows five rows a page. */
 export const COMMS_OVERVIEW_QUEUE_PAGE_SIZE = 5
 
-/** A message preview never carries more than this many characters. */
-export const COMMS_OVERVIEW_PREVIEW_LENGTH = 120
-
 export const CommsOverviewQueueQuerySchema = z.object({
   tab: CommsOverviewQueueTabSchema.default('open'),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -43,11 +40,7 @@ export const CommsOverviewQueueRowSchema = z.object({
   customerLabel: z.string(),
   customerSeed: z.string(),
   provider: CommsEndpointSchema.shape.provider,
-  latestMessage: z.object({
-    kind: z.enum(['inbound', 'outbound']),
-    preview: z.string().max(COMMS_OVERVIEW_PREVIEW_LENGTH),
-    occurredAt: z.string().datetime(),
-  }).strict().nullable(),
+  latestMessage: CommsLatestMessageSchema.nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
   assignee: z.object({ userId: z.string().uuid(), label: z.string() }).strict().nullable(),

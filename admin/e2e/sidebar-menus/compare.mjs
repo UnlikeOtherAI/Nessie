@@ -17,8 +17,11 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { compareGeometry, compareStructure } from './outline.mjs'
 import { OUTPUT_ROOT, labelDirectory } from './paths.mjs'
 
-const [beforeLabel, afterLabel] = process.argv.slice(2)
-assert.ok(beforeLabel && afterLabel, 'usage: compare.mjs <before label> <after label>')
+const [beforeLabel, afterLabel, ...flags] = process.argv.slice(2)
+assert.ok(beforeLabel && afterLabel, 'usage: compare.mjs <before label> <after label> [--shared]')
+// `--shared` compares the menus both captures hold and says nothing of the
+// rest: a capture of some menus set against a capture of all of them.
+const sharedOnly = flags.includes('--shared')
 
 const load = async (label) =>
   JSON.parse(await readFile(resolve(labelDirectory(label), 'outline.json'), 'utf8'))
@@ -73,6 +76,7 @@ try {
   for (const capture of before.captures) {
     const key = keyOf(capture)
     const match = afterByKey.get(key)
+    if (!match && sharedOnly) continue
     lines.push(`## ${key}`, '')
     if (!match) {
       structuralChanges += 1
@@ -92,19 +96,19 @@ try {
 
     const geometry = compareGeometry(capture, match).filter((row) =>
       moved(row.labelX) || moved(row.height) || moved(row.font) || moved(row.radius)
-        || moved(row.shown))
+        || moved(row.shown) || moved(row.top))
     if (geometry.length === 0) {
       lines.push('Geometry: unchanged.', '')
       continue
     }
     lines.push(
-      '| Row | Label starts at | Height | Type | Corner | Shown as |',
-      '| --- | --- | --- | --- | --- | --- |',
+      '| Row | Top | Label starts at | Height | Type | Corner | Shown as |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
     )
     for (const row of geometry) {
       lines.push([
-        '', row.row, arrow(row.labelX), arrow(row.height), arrow(row.font), arrow(row.radius),
-        moved(row.shown) ? arrow(row.shown) : '', '',
+        '', row.row, arrow(row.top), arrow(row.labelX), arrow(row.height), arrow(row.font),
+        arrow(row.radius), moved(row.shown) ? arrow(row.shown) : '', '',
       ].join(' | ').trim())
     }
     lines.push('')

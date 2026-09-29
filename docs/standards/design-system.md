@@ -97,6 +97,37 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   exception: project pictures, people, agents and user-chosen emoji keep their
   own imagery because they identify an object rather than an action. Menu
   groups keep their headings and `--sep` dividers when their icons change.
+- **One sidebar menu.** A menu in the navy column — a section's list of rows,
+  with or without headers and nesting — is
+  `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
+  model of what its menu holds and a controller that says what is open, and
+  the component alone decides how a row is drawn. A surface writes no sidebar
+  class name and the component has no words of its own. The lengths a row is
+  laid out with are custom properties on `.sidebar-menu`; the native shell
+  changes those and not the rules. Channels, Projects, Admin, Your settings,
+  Clients and the Documents tree are moving onto it one at a time and are
+  still drawn by their own files until they do; the measurements, the model
+  and the order are in
+  [the plan](../plans/2026-09-28-sidebar-menu-component.md).
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
+  the component promises, and `test:e2e:sidebar-menus` sets a menu beside
+  what it was.
+- **One icon library.** Those marks come from
+  `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
+  registry of names (`registry.ts`), drawn from lucide. A caller names the
+  mark and one of four sizes (10, 14, 16 or 20px), never a drawing, a pixel
+  size or a stroke; the library draws every mark with a 1.2px line on screen,
+  which is the 1.8 stroke above at 16px. A mark shared by many places keeps
+  the plain word for what it shows; one that belongs to a destination is
+  named for it. A mark lucide lacks is drawn on the same grid with
+  `createLucideIcon` and registered like any other. Brand and provider marks
+  are identity and stay outside. The library is enforced by directory —
+  `components/primitives` and `layouts/admin-shell` so far — by
+  `admin/test/icon-library.test.ts`, whose list of files still drawing their
+  own marks only shrinks; the rest of the admin still imports lucide and
+  FontAwesome directly and moves over area by area.
+  `pnpm --filter @nessie/admin test:e2e:icon-library` draws each mark beside
+  the one it replaces.
 - **Content system (proposal, 2026-09-01).** Tables, lists, pagination, forms,
   validation, feedback, loading/empty/error states, chips, key-value views and
   confirm flows were audited across every content page; the primitives mostly
@@ -278,8 +309,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `--compose-send-clearance` is the one width both the collapsed editor and the
   toolbar keep clear of them; nothing in the toolbar may run under Send. The
   Clients reply and internal-note composer reuses `ComposerShell` and these
-  expansion rules; its text-labelled Send button retains its full width on
-  coarse-pointer tablets while icon-only send controls keep the 34px frame.
+  expansion rules; its mode tabs and sender line are the frame's first row,
+  the frame takes the `note` tone while it writes an internal note, and its
+  text-labelled Send button retains its full width on coarse-pointer tablets
+  while icon-only send controls keep the 34px frame.
   The opened editor must sit above Send before a draft screenshot is accepted.
   The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the

@@ -52,12 +52,29 @@ export const CommsConversationPermissionsSchema = z.object({
 })
 export type CommsConversationPermissions = z.infer<typeof CommsConversationPermissionsSchema>
 
+/** A list row's message preview never carries more than this many characters. */
+export const COMMS_MESSAGE_PREVIEW_LENGTH = 120
+
+/**
+ * The latest customer or staff message of a conversation, as one line of
+ * plain text. Internal notes are never previewed.
+ */
+export const CommsLatestMessageSchema = z.object({
+  kind: z.enum(['inbound', 'outbound']),
+  preview: z.string().max(COMMS_MESSAGE_PREVIEW_LENGTH),
+  occurredAt: z.string().datetime(),
+}).strict()
+export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
+
 export const CommsConversationSummarySchema = z.object({
   id: z.string().uuid(),
   topic: z.string(),
   state: CommsConversationStateSchema,
   endpointId: z.string().uuid(),
+  /** The network of the conversation's first stream's account. */
+  provider: CommsEndpointSchema.shape.provider,
   customerLabel: z.string(),
+  latestMessage: CommsLatestMessageSchema.nullable(),
   assignedUserId: z.string().uuid().nullable(),
   assignedUserLabel: z.string().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
@@ -74,6 +91,8 @@ export const CommsMessageSchema = z.object({
   body: z.string(),
   occurredAt: z.string().datetime(),
   authorLabel: z.string().nullable(),
+  /** The staff member who wrote an outbound message or note; null for a customer's. */
+  authorUserId: z.string().uuid().nullable(),
   deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
   replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
 })
@@ -118,8 +137,16 @@ export const CommsConversationStateFilterSchema = z.union([
 ])
 export type CommsConversationStateFilter = z.infer<typeof CommsConversationStateFilterSchema>
 
+/**
+ * The Inbox orders: the oldest outstanding customer reply first (`waiting`),
+ * or by the latest message either way.
+ */
+export const CommsConversationSortSchema = z.enum(['waiting', 'newest', 'oldest'])
+export type CommsConversationSort = z.infer<typeof CommsConversationSortSchema>
+
 export const CommsConversationListQuerySchema = z.object({
   view: CommsConversationViewSchema.default('all'),
+  sort: CommsConversationSortSchema.default('waiting'),
   state: CommsConversationStateFilterSchema.optional(),
   endpointId: z.string().uuid().optional(),
   teamId: z.string().uuid().optional(),

@@ -86,14 +86,13 @@
   "search": {
     "label": "Suchen",
     "placeholder": "Konversationen suchen",
-    "action": "Suchen"
+    "close": "Suche schließen"
   },
   "filters": {
     "state": "Status",
-    "endpoint": "Konto",
     "allStates": "Alle Status",
-    "allAccounts": "Alle Konten",
-    "open": "Offen"
+    "open": "Offen",
+    "stateButton": "Status: {{state}}"
   },
   "states": {
     "needs_reply": "Antwort erforderlich",
@@ -117,8 +116,6 @@
     "title": "Konversation",
     "error": "Konversation konnte nicht geladen werden.",
     "loading": "Konversation wird geladen…",
-    "claim": "Übernehmen",
-    "fromTo": "Von {{from}} · An {{to}}",
     "closeCustomerDetails": "Kundendetails schließen",
     "customerDetails": "Kundendetails",
     "assignee": "Zugewiesen an",
@@ -130,7 +127,6 @@
     "historyLoading": "Ältere Nachrichten werden geladen…",
     "historyError": "Ältere Nachrichten konnten nicht geladen werden. Versuchen Sie es erneut.",
     "internalNote": "Interne Notiz",
-    "notePrivate": "Nur für Ihr Team sichtbar",
     "notePlaceholder": "Notiz für das Team schreiben",
     "addNote": "Notiz hinzufügen",
     "composerMode": "Nachrichtentyp",
@@ -138,14 +134,12 @@
     "replyAccount": "Antwortkonto",
     "replyPlaceholder": "Antwort an den Kunden schreiben",
     "noReplyTarget": "Keine Kundennachricht zum Beantworten vorhanden",
-    "sendReply": "Antwort senden",
     "replySent": "Antwort gesendet.",
     "replyChanged": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht, bevor Sie erneut senden.",
     "replyError": "Die Antwort konnte nicht gesendet werden. Ihr Entwurf ist gespeichert.",
     "deliveryUnknown": "Die Zustellung ist nicht bestätigt. Prüfen Sie die Nachricht vor einem erneuten Versuch.",
     "threadingUnavailable": "Diese Nachricht kann nicht aus Nessie beantwortet werden. Prüfen Sie den E-Mail-Verlauf des Kontos.",
     "noReplyNeeded": "Keine Antwort nötig",
-    "restoreReplyNeeded": "Antwortbedarf wiederherstellen",
     "checkDelivery": "Zustellung prüfen",
     "retryFailed": "Bearbeiten und erneut versuchen",
     "delivery": {
@@ -156,6 +150,15 @@
       "failed": "Senden fehlgeschlagen"
     },
     "resolve": "Lösen",
+    "assignToMe": "Mir zuweisen",
+    "assignedTo": "Zugewiesen an {{name}}",
+    "replyFirst": "Antworten Sie zuerst dem Kunden oder markieren Sie seine Nachricht als „keine Antwort nötig“.",
+    "stateMenu": "Status ändern",
+    "waitingFor": "wartet seit {{wait}}",
+    "more": "Weitere Aktionen",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "assigneeButton": "Zuständig: {{name}}",
     "resizeCustomerDetails": "Breite der Kundendetails ändern"
   },
   "messages": {
@@ -163,13 +166,6 @@
     "outbound": "Antwort",
     "note": "Interne Notiz",
     "unknownAuthor": "Unbekannter Absender"
-  },
-  "delivery": {
-    "pending": "Ausstehend",
-    "dispatching": "Wird gesendet",
-    "sent": "Gesendet",
-    "delivery_unknown": "Zustellung unbestätigt",
-    "failed": "Fehlgeschlagen"
   },
   "menu": {
     "openCount_one": "{{count}} offene Konversation",
@@ -260,5 +256,37 @@
       "error": "Die Konversationssummen konnten nicht geladen werden.",
       "range": "Letzte {{count}} Tage"
     }
+  },
+  "providers": {
+    "email": "E-Mail",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "sort": {
+    "label": "Unterhaltungen sortieren",
+    "button": "Sortierung: {{order}}",
+    "waiting": "Am längsten wartend",
+    "newest": "Neueste",
+    "oldest": "Älteste"
+  },
+  "timeline": {
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen",
+    "deliveryUnknown": "Zustellung unbekannt",
+    "notSent": "Nicht gesendet",
+    "needsReply": "Braucht eine Antwort",
+    "copyText": "Text kopieren",
+    "messageActions": "Nachrichtenaktionen",
+    "noteLabel": "Interne Notiz · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "Von {{from}} → {{to}}",
+    "chooseStream": "Antworten von: {{current}}",
+    "replyPlaceholderSlash": "Antwort schreiben … Tippen Sie / für gespeicherte Antworten",
+    "savedReplies": "Gespeicherte Antworten",
+    "noteHint": "Nur Ihr Team sieht das",
+    "send": "Senden"
   }
 }

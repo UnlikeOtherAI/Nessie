@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint, CommsOverviewTeamMember } from '@nessie/schemas'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { Pill } from '../../primitives/Pill'
-import type { CommsInboxCriteria, CommsInboxCriterion } from './inbox-criteria'
+import { COMMS_INBOX_ALL_STATES, type CommsInboxCriteria, type CommsInboxCriterion } from './inbox-criteria'
 
 type ChipSources = {
   endpoints: CommsEndpoint[]
@@ -24,10 +24,12 @@ export const CommsInboxChips = ({ criteria, onRemove, sources }: {
 }) => {
   const { t } = useTranslation('comms')
   const chips: Array<{ key: CommsInboxCriterion; label: string }> = []
+  // Open is the Inbox's own default and never a chip; every other state is.
   if (criteria.state) {
     chips.push({
       key: 'state',
-      label: criteria.state === 'open' ? t('filters.open') : t(`states.${criteria.state}`, { defaultValue: criteria.state }),
+      label: criteria.state === COMMS_INBOX_ALL_STATES
+        ? t('filters.allStates') : t(`states.${criteria.state}`, { defaultValue: criteria.state }),
     })
   }
   if (criteria.team) {
@@ -45,7 +47,7 @@ export const CommsInboxChips = ({ criteria, onRemove, sources }: {
   if (criteria.search) chips.push({ key: 'search', label: t('chips.search', { query: criteria.search }) })
   if (chips.length === 0) return null
   return (
-    <ul aria-label={t('chips.label')} className="flex flex-wrap gap-1.5">
+    <ul aria-label={t('chips.label')} className="flex shrink-0 flex-wrap gap-1.5 border-b border-[color:var(--sep)] px-3 py-2">
       {chips.map((chip) => (
         <li key={chip.key}>
           <Pill className="inline-flex max-w-full items-center gap-1" tone="outline" uppercase={false}>
