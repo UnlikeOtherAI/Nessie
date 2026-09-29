@@ -5,6 +5,7 @@ import {
   partitionByDisclosure,
   resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages,
+  resolveRoomSharedMessages,
   soleReaderOfChannel,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
@@ -219,16 +220,31 @@ export const mapMessageRecordWithAttachments = async (
     const hasUnattributedChannelSource = message.basisScopes.some((scope) =>
       scope.scopeType === 'channel')
       && (authors.size === 0 || authors.has(null))
-    const channel = await prisma.channel.findUnique({
-      where: { id: viewer.channelId },
-      select: soleReaderChannelSelect,
-    })
+    const [channel, sharedHere] = await Promise.all([
+      prisma.channel.findUnique({
+        where: { id: viewer.channelId },
+        select: soleReaderChannelSelect,
+      }),
+      resolveRoomSharedMessages(prisma, {
+        channelId: viewer.channelId,
+        messages: [{
+          agentId: message.agentId,
+          basis: message.basisScopes,
+          disclosureSources: message.disclosureSources,
+          messageId: message.id,
+        }],
+        organizationId: viewer.organizationId,
+      }),
+    ])
     return mapThreadMessageRecord(
       message,
       count,
       false,
       true,
-      !isSoleReader(channel, viewer.userId)
+      // Already shared into its room: the room reads it, so there is nothing
+      // left to offer.
+      !sharedHere.has(message.id)
+      && !isSoleReader(channel, viewer.userId)
       && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
     )
@@ -384,6 +400,21 @@ export const listThreadMessages = async (
     : null
   const grantChannelId = provisional.withheld.length > 0 ? threadChannel?.id ?? null : null
   const soleReader = viewer.kind === 'user' && isSoleReader(threadChannel, viewer.userId)
+  // A post already shared into this room offers its reader nothing to share.
+  const sharedHere = viewer.kind === 'user' && threadChannel && !soleReader
+    ? await resolveRoomSharedMessages(prisma, {
+      channelId: threadChannel.id,
+      messages: provisional.visible
+        .filter((row) => row.basisScopes.length > 0)
+        .map((row) => ({
+          agentId: row.agentId,
+          basis: row.basisScopes,
+          disclosureSources: row.disclosureSources,
+          messageId: row.id,
+        })),
+      organizationId: options.organizationId ?? threadChannel.organizationId,
+    })
+    : new Map<string, string>()
   // One batched resolution for the whole page. Resolving grants row by row cost
   // two round trips per withheld row, in series, on the product's most-executed
   // read; the page-wide form is a fixed two queries plus one per distinct
@@ -429,7 +460,7 @@ export const listThreadMessages = async (
           attachmentCounts.get(row.id) ?? 0,
           withheldIds.has(row.id),
           !grantOnlyIds.has(row.id),
-          viewer.kind !== 'user' || soleReader
+          viewer.kind !== 'user' || soleReader || sharedHere.has(row.id)
             ? false
             : (() => {
               const authors = new Set(row.disclosureSources.map((source) => source.sourceAuthorUserId))
