@@ -34,8 +34,8 @@ export type CommsChannelRole = {
 }
 
 /** The endpoint's live trigger rows, as the partial index holds them. */
-const liveOn = (endpointIds: readonly string[], agentId?: string): Prisma.AgentTriggerWhereInput => ({
-  eventName: EVENT,
+const liveOn = (endpointIds: readonly string[], agentId?: string, event = EVENT): Prisma.AgentTriggerWhereInput => ({
+  eventName: event,
   scopeKind: 'comms_endpoint',
   scopeRef: { in: [...new Set(endpointIds)] },
   enabled: true,
@@ -72,15 +72,27 @@ export const commsChannelRoleOf = (row: RoleRow): CommsChannelRole | null => {
   }
 }
 
-/** The channel's responding agent — its one live trigger — or null. The one reader of `mode`. */
-export const findChannelResponder = async (client: Reader, endpointId: string): Promise<CommsChannelRole | null> => {
+/**
+ * The agent holding an endpoint's one live trigger of a catalogue event —
+ * `clients.customer_message` for the responding agent, `social.page_comment`
+ * for the comment agent — or null. Both events' `mode` is `suggest` or
+ * `automatic`, so either reads as a role.
+ */
+export const findLiveChannelTrigger = async (
+  client: Reader,
+  input: { event: string; endpointId: string },
+): Promise<CommsChannelRole | null> => {
   const row = await client.agentTrigger.findFirst({
-    where: liveOn([endpointId]),
+    where: liveOn([input.endpointId], undefined, input.event),
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: ROLE_SELECT,
   })
   return row ? commsChannelRoleOf(row) : null
 }
+
+/** The channel's responding agent — its one live trigger — or null. The one reader of `mode`. */
+export const findChannelResponder = (client: Reader, endpointId: string): Promise<CommsChannelRole | null> =>
+  findLiveChannelTrigger(client, { event: EVENT, endpointId })
 
 /** This agent's live trigger on this channel, or null when it does not answer it. */
 export const agentRespondsOnEndpoint = async (

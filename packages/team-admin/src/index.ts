@@ -308,6 +308,7 @@ export * from './comms-meta-intake.js'
 export * from './comms-meta-reply.js'
 export * from './comms-channel-responder.js'
 export * from './comms-channel-agent.js'
+export * from './comms-comment-agent.js'
 export {
   CLIENTS_AGENT_NOT_AUTHORIZED,
   CLIENTS_AGENT_NOT_ELIGIBLE,

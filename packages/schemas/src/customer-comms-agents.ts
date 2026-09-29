@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { ClientsResponseModeSchema } from './internal-events/clients-customer-message.js'
+import { SocialCommentModeSchema } from './internal-events/social-page-comment.js'
 import { AgentVisibilitySchema } from './team-records.js'
 
 /**
@@ -59,6 +60,25 @@ export const ClientsRespondingAgentInputSchema = z.object({
 export type ClientsRespondingAgentInput = z.infer<typeof ClientsRespondingAgentInputSchema>
 
 export const ClientsRespondingAgentStopInputSchema = z.object({ stop: z.literal(true) }).strict()
+
+/**
+ * A Facebook or Instagram channel's comment agent: the agent holding its one
+ * live `event` trigger on `social.page_comment`, read and chosen on the
+ * channel's page beside the responding agent. The same record; `mode` is the
+ * comment trigger's (`suggest`: a person approves every public reply).
+ */
+export const ClientsCommentAgentSchema = ClientsRespondingAgentSchema.extend({ mode: SocialCommentModeSchema })
+export type ClientsCommentAgent = z.infer<typeof ClientsCommentAgentSchema>
+
+export const ClientsCommentAgentRecordSchema = z.object({ agent: ClientsCommentAgentSchema.nullable() })
+export type ClientsCommentAgentRecord = z.infer<typeof ClientsCommentAgentRecordSchema>
+
+export const ClientsCommentAgentInputSchema = z.object({
+  agentId: z.string().uuid(),
+  mode: SocialCommentModeSchema,
+  instructions: z.object({ general: z.string().trim().min(1).max(4_000) }).strict().nullable().optional(),
+}).strict()
+export type ClientsCommentAgentInput = z.infer<typeof ClientsCommentAgentInputSchema>
 
 /** Agents the viewer may see that could answer the channel. */
 export const CommsEndpointAgentCandidatesSchema = z.object({
