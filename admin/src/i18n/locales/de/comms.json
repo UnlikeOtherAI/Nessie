@@ -379,7 +379,6 @@
     "savedReplies": "Gespeicherte Antworten",
     "noteHint": "Nur Ihr Team sieht das",
     "send": "Senden",
-    "replyingAs": "Antwort als {{channel}} auf {{provider}} · an {{customer}}",
     "windowClosed": "Meta erlaubt eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "windowClosedExtended": "Meta erlaubt eine Antwort nur innerhalb von 7 Tagen nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "counter": "{{used}} / {{max}}"

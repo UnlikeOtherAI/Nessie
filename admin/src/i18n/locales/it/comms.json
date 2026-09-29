@@ -379,7 +379,6 @@
     "savedReplies": "Risposte salvate",
     "noteHint": "Lo vede solo il tuo team",
     "send": "Invia",
-    "replyingAs": "Rispondi come {{channel}} su {{provider}} · a {{customer}}",
     "windowClosed": "Meta consente di rispondere solo entro 24 ore dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
     "windowClosedExtended": "Meta consente di rispondere solo entro 7 giorni dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
     "counter": "{{used}} / {{max}}"
