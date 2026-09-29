@@ -1,5 +1,13 @@
 # DeepCRM integration
 
+The [Comms plan](2026-09-28-comms/overview.md) builds on this proposed bridge:
+DeepCRM is the product-owned customer authority, with an external CRM option
+through the same Nessie customer UI. Its [source inventory](2026-09-28-comms/deepcrm-inventory.md)
+distinguishes the implemented DeepCRM service from the unfinished Nessie bridge
+and identifies the additional human-UI invocation contract. Comms operational
+work remains in Nessie's existing Task system rather than duplicating editable
+task state across both products.
+
 DeepCRM is a first-party, team-enabled CRM tool product. Nessie exposes it to
 agents through the existing managed MCP connector path: a team owner enables the
 product, Nessie provisions one team-scoped tool-projecting instance, and worker
@@ -60,6 +68,12 @@ Every MCP call to DeepCRM carries three independent proofs:
 The selected Nessie team must map exactly to the signed UOA team. A missing or
 stale UOA link fails closed; there is no fallback local identity or per-user
 DeepCRM login.
+
+People using Clients' customer screens use the same three proofs with no
+agent: the context attests `actor: "human"` and names no agent, run or tool
+call, and DeepCRM evaluates that person's own role. This path is live; the
+agent tool projection above is not yet built. See
+[MCP connectors](../standards/mcp-connectors.md), "DeepCRM endpoint".
 
 ## Tool exposure and grants
 

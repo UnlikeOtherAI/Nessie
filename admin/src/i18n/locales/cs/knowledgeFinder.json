@@ -301,6 +301,8 @@
   "uploadingPercent": "Nahrávání… {{percent}} %",
   "folderCreateFailed": "Složku se nepodařilo vytvořit",
   "spaces": "Prostory",
+  "expandRow": "Rozbalit {{name}}",
+  "collapseRow": "Sbalit {{name}}",
   "openFolderTicket": "Otevřít úkol, ke kterému tato složka patří",
   "storageMayExceed": "Můžete překročit limit úložiště — zbývá {{remaining}}",
   "move": "Přesunout",

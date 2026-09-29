@@ -104,12 +104,26 @@ const metadataForMcpToolDescriptor = (
  * Re-projection is intentionally excluded: an existing grant is a person's
  * decision and must not be refreshed after descriptor drift or a revocation.
  */
+/**
+ * The PA's default grant is bound to the descriptor as it was **persisted**,
+ * fingerprinted exactly as the grant writer and the worker's dispatch check
+ * read it back (annotations from the row's metadata, a stored `null` output
+ * schema). Fingerprinting the upstream descriptor instead gave a tool with no
+ * output schema a grant that never matched the row (`undefined` and `null`
+ * digest differently), so the PA silently held none of its explicit tools.
+ */
 const grantNewProtectedDescriptorToPersonalAssistant = async (
   tx: ToolRegistryTx,
   input: {
-    descriptor: McpToolDescriptor
+    descriptorName: string
+    entry: {
+      id: string
+      description: string
+      inputSchema: unknown
+      metadata: unknown
+      outputSchema: unknown
+    }
     organizationId: string
-    toolRegistryEntryId: string
   },
 ): Promise<void> => {
   const personalAssistant = await tx.agent.findFirst({
@@ -128,7 +142,7 @@ const grantNewProtectedDescriptorToPersonalAssistant = async (
     where: {
       agentId: personalAssistant.id,
       roleId: null,
-      toolId: input.toolRegistryEntryId,
+      toolId: input.entry.id,
     },
     select: { id: true },
   })
@@ -139,17 +153,17 @@ const grantNewProtectedDescriptorToPersonalAssistant = async (
       agentId: personalAssistant.id,
       config: {
         [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: fingerprintMcpToolDescriptor({
-          annotations: input.descriptor.annotations ?? {},
-          description: input.descriptor.description ?? '',
-          inputSchema: input.descriptor.inputSchema ?? {},
-          name: input.descriptor.name,
-          outputSchema: input.descriptor.outputSchema,
+          annotations: mcpToolDescriptorAnnotationsFromMetadata(input.entry.metadata),
+          description: input.entry.description,
+          inputSchema: input.entry.inputSchema,
+          name: input.descriptorName,
+          outputSchema: input.entry.outputSchema ?? null,
         }),
       } as Prisma.InputJsonValue,
       roleId: null,
       source: 'agent_override' as never,
       state: 'allowed',
-      toolId: input.toolRegistryEntryId,
+      toolId: input.entry.id,
     },
   })
 }
@@ -308,9 +322,9 @@ export const projectMcpToolDescriptors = async (
     })
     if (!existing && requiresExplicitGrant) {
       await grantNewProtectedDescriptorToPersonalAssistant(tx, {
-        descriptor,
+        descriptorName: descriptor.name,
+        entry: projectedEntry,
         organizationId,
-        toolRegistryEntryId: projectedEntry.id,
       })
     }
   }

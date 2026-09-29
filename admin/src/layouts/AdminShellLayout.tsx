@@ -22,13 +22,14 @@ import { AttentionDisplayManager } from '../bridges/AttentionDisplayManager';
 import { ToastProvider } from '../providers/ToastProvider';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { AdminSidebarNav } from './admin-shell/AdminSidebarNav';
+import { CommsSidebarNav } from './admin-shell/CommsSidebarNav';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { MobileWebHomeHeader } from './admin-shell/MobileWebHomeHeader';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { PhoneContextualRoot } from './admin-shell/PhoneContextualRoot';
-import { useKeyboardInset } from '../navigation/keyboard';
+import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
 import {
@@ -125,9 +126,7 @@ const AuthenticatedAdminShellLayout = () => {
   }, [focusModeEnabled]);
   const shell = useAdminShell();
   useRecordRecentChannelVisits();
-  // One listener for the whole shell — every composer reads --keyboard-inset
-  // rather than each mounting its own visualViewport watcher.
-  useKeyboardInset();
+  useAppViewport();
   const attention = useAttentionSummary();
   const threadActivity = useThreadActivity();
   const unreadDirectMessages = useUnreadDirectMessages();
@@ -161,12 +160,16 @@ const AuthenticatedAdminShellLayout = () => {
   const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp();
   const nativePhoneApp = useNativePhoneApp();
   const showPhoneTabRoot = phoneLayout && isPhoneTabRoot(shell.pathname);
+  const rootHasContextualList = phoneTabRootHasContextualList(shell.pathname);
+  // A contextual-list root is already the section menu. An outlet root such
+  // as Search renders the work page, so its header menu still needs a drawer.
+  const phoneRootUsesListAsPage = showPhoneTabRoot && rootHasContextualList;
   // The callback, not `shell`: the shell object is rebuilt every render, so an
   // effect depending on it would close the drawer on every render.
   const closeMobileDrawer = shell.closeMobileDrawer;
   useEffect(() => {
-    if (showPhoneTabRoot) closeMobileDrawer();
-  }, [closeMobileDrawer, showPhoneTabRoot]);
+    if (phoneRootUsesListAsPage) closeMobileDrawer();
+  }, [closeMobileDrawer, phoneRootUsesListAsPage]);
 
   const isComposeRoute = shell.pathname === '/channels/new';
   // The web tab bar is only for mobile *web*; the native app draws its own
@@ -236,10 +239,8 @@ const AuthenticatedAdminShellLayout = () => {
       personalAssistantUnreadCount={shell.personalAssistantUnreadCount}
       projectsCollapsed={shell.projectsCollapsed}
       revealedChannel={shell.revealedChannel}
-      setSidebarMenu={shell.setSidebarMenu}
       sidebarAgentDms={shell.sidebarAgentDms}
       sidebarGroupDms={shell.sidebarGroupDms}
-      sidebarMenu={shell.sidebarMenu}
       sidebarProjects={shell.sidebarProjects}
       sidebarProjectsLoaded={shell.sidebarProjectsLoaded}
       sidebarPeople={shell.sidebarPeople}
@@ -270,6 +271,8 @@ const AuthenticatedAdminShellLayout = () => {
   // names travel to the native shell, which knows no sixth.
   const sidebarSection: SidebarSection = shell.isKnowledgeRoute
     ? 'knowledge'
+    : shell.isCommsRoute
+      ? 'comms'
     : shell.isProjectsRoute
       ? 'projects'
       : shell.isAdminRoute || shell.isSettingsRoute
@@ -285,6 +288,8 @@ const AuthenticatedAdminShellLayout = () => {
     // root of the Documents Finder, and a navy picker in front of it was the
     // thing the redesign removed. Feedback is the other section with none.
     null
+  ) : shell.isCommsRoute ? (
+    <CommsSidebarNav />
   ) : shell.isProjectsRoute ? (
     <ProjectsSidebarNav
       onToggleStar={shell.toggleStar}
@@ -355,14 +360,13 @@ const AuthenticatedAdminShellLayout = () => {
   // Root content is the section's contextual list when one exists; /search
   // and /dashboards are full outlet pages with no secondary sidebar, so their
   // root page is the outlet itself rather than the channels fallback.
-  const rootHasContextualList = phoneTabRootHasContextualList(shell.pathname);
-  const phonePageContent = showPhoneTabRoot && rootHasContextualList
+  const phonePageContent = phoneRootUsesListAsPage
     ? rootListElement
     : mainContent;
 
   const contentRegion = phoneLayout ? (
     <>
-      {!showPhoneTabRoot ? (
+      {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
         </MobileNavDrawer>
@@ -432,6 +436,7 @@ const AuthenticatedAdminShellLayout = () => {
                         onCreateChannel={() => shell.openCreateChannel()}
                         onCreateMessage={shell.navigateToNewConversation}
                         onCreateProject={shell.openCreateProject}
+                        onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                         onLogout={shell.logoutAndRedirect}
                         pathname={shell.pathname}
                       />
@@ -464,6 +469,7 @@ const AuthenticatedAdminShellLayout = () => {
                     onCreateChannel={shell.openCreateChannel}
                     onCreateMessage={shell.navigateToNewConversation}
                     onCreateProject={shell.openCreateProject}
+                    onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                   />
                 ) : null}
                 {nativeIPadApp && <NativeSearchOverlay />}
@@ -471,8 +477,10 @@ const AuthenticatedAdminShellLayout = () => {
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}
                   createProjectOpen={shell.createProjectOpen}
+                  createTicketOpen={shell.createTicketOpen}
                   onCloseCreateChannel={shell.closeCreateChannel}
                   onCloseCreateProject={shell.closeCreateProject}
+                  onCloseCreateTicket={shell.closeCreateTicket}
                   onCreatedChannel={shell.revealCreatedChannel}
                 />
 

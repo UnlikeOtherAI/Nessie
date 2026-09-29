@@ -42,9 +42,11 @@ export type ContextMenuItem =
       // failure; saying why it is unavailable is the cure.
       disabledReason?: string
       destructive?: boolean
+      /** A picture before the label — the person a choice names. */
+      leading?: ReactNode
       onSelect: () => void
     }
-  | { kind: 'radio'; id: string; label: string; checked: boolean; onSelect: () => void }
+  | { kind: 'radio'; id: string; label: string; checked: boolean; leading?: ReactNode; onSelect: () => void }
   | { kind: 'separator' }
   // A non-interactive caption — the access read-out line.
   | { kind: 'heading'; label: string }
@@ -309,6 +311,7 @@ export const ContextMenu = ({
             ? <OutlineIcon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
             : icon ? <FontAwesomeIcon className="h-4 w-4" fixedWidth icon={icon} /> : null}
         </span>
+        {item.leading ? <span className="-ml-1 flex shrink-0 items-center">{item.leading}</span> : null}
         <span className="min-w-0 flex-1 truncate text-sm">{item.label}</span>
         {item.kind === 'item' && item.shortcut && showShortcuts ? (
           <span className={`shrink-0 text-xs ${subtleClass(disabled)}`}>

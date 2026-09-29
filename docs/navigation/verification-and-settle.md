@@ -167,29 +167,33 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   colour otherwise), and `.admin-card` / `.admin-input` borders (a
   `var(--sep)` border can force to the same colour as the card's own
   background).
-- **Soft keyboard inset**: one `visualViewport` resize listener for the
-  whole shell (`navigation/keyboard.ts` `useKeyboardInset`, mounted once in
-  `AdminShellLayout`) sets `--keyboard-inset` (px) on the root while an
-  on-screen keyboard is open — the gap between `window.innerHeight` and the
-  shrunk `visualViewport`, ignoring deltas under 60px (browser chrome, not a
-  keyboard). The channel composer's container and the standalone
-  new-conversation composer read it (`padding-bottom` /
-  `margin-bottom: var(--keyboard-inset, 0px)`) so the active composer stays
-  above the keyboard instead of sliding under it; the message composer's
-  editable region carries `enterKeyHint="send"`. Inside the iOS app the
+- **Soft keyboard and browser viewport**: `navigation/app-viewport.ts`
+  (`useAppViewport`, mounted once in `AdminShellLayout`) fits the entire
+  fixed shell to the unzoomed Visual Viewport's height and top. The frame and
+  mobile web tab bar share `--app-live-height` and `--app-viewport-top`, so
+  Safari's keyboard pan cannot scroll the header out of view or leave the
+  navigation floating above a bottom gap after repeated keyboard dismissals.
+  Every resize and scroll replaces the bounds; browser toolbar changes need
+  no keyboard-height threshold, and closing the keyboard does not depend on
+  the editor losing focus. Pinch zoom retains the unzoomed layout so the
+  browser can magnify and pan it normally. Without Visual Viewport support,
+  the CSS `100dvh` default remains. Leaving the shell restores those defaults.
+  The shared composer needs only its ordinary/native-chrome gutter, never
+  another keyboard spacer. Its editable region carries `enterKeyHint="send"`.
+  Inside the iOS app the
   native shell owns the keyboard instead: WKWebView never shrinks the layout
   viewport, it pans the whole document up, and that pan plus the inset lifted
   the composer twice and slid the header and history out of view. The shell
   ends the WebView frame at the keyboard's top edge
   (`mobile/src/lib/keyboard-overlap.ts`, `useIosKeyboardOverlap`) and zeroes
   `--nessie-native-phone-tabbar-clearance` while it is up, so WebKit has
-  nothing to pan and the inset above measures 0. A feed that shrinks under
+  nothing to pan and the web frame uses that same height once. A feed that shrinks under
   the keyboard stays on its newest message: `useStickToBottom` releases its
   pin only when the reader scrolls *up*, because iOS reports a scroll with an
   unchanged `scrollTop` when a scroller's size changes. Every overlay panel that
   sized with a bare `vh` unit — nine dialogs/popups plus two `styles.css`
-  rules — now sizes with `dvh` (the dynamic viewport, which a soft keyboard
-  can shrink; the static `vh` cannot). `Dialog` also caps every size from the
+  rules — now sizes with `dvh` for changing browser chrome. A soft keyboard
+  can shrink only the visual viewport, leaving `dvh` unchanged. `Dialog` caps every size from the
   live visual viewport when a browser does not apply that reduction to `dvh`,
   and moves the panel's flex viewport above the reported keyboard inset. It
   keeps its natural height until it exceeds that safe visible area, then makes
@@ -197,6 +201,12 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   never the obscured page behind it — scrollable. The overlay primitive also
   reveals the focused control after a focus or Visual Viewport resize, so the
   active field remains above the keyboard.
+  `admin/test/app-viewport.test.ts` covers viewport lifecycle and zoom;
+  `test:e2e:overlay-layer` drives three keyboard open/pan/close cycles on the
+  real composer and shell CSS at tablet and phone widths, checking focus,
+  draft retention, navigation bounds, and independent history scrolling.
+  Its visual viewport reports are simulated: physical Safari keyboard checks
+  remain an on-device check.
 - **Scroll owners on split**: `useScrollMemory` already covered the two
   lists that swap for their own detail at stack depth 1 on `split`
   (`ColumnBrowserColumn`, `AgentsList`, keyed per list identity). The channel

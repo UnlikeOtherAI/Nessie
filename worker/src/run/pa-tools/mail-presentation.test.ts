@@ -130,6 +130,7 @@ test('mail_present stamps disclosure and publishes only the restricted message s
   assert.equal(events[0]?.data.restricted, true)
   assert.equal('contentPreview' in (events[0]?.data ?? {}), false)
   assert.match(result.outputPreview, /\/mail\/mailbox\//)
+  assert.equal(result.deliveredToConversation, true)
 })
 
 test('mail_present keeps a selected review list structural and bounded', async () => {

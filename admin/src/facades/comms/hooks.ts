@@ -1,0 +1,148 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  CommsAssigneeListResponseSchema,
+  CommsConversationDetailSchema,
+  CommsConversationListResponseSchema,
+  CommsMessageListResponseSchema,
+  CommsEndpointListResponseSchema,
+  type CommsConversationDetail,
+  type CommsConversationListResponse,
+  type CommsMessageListResponse,
+  type CommsConversationState,
+  type CommsConversationSummary,
+} from '@nessie/schemas'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { customerCommsKeys } from './keys'
+
+export type CommsView = 'mine' | 'unassigned' | 'all'
+export type CommsState = CommsConversationState
+export type CommsConversation = CommsConversationSummary
+export type CommsDetail = CommsConversationDetail
+export type CommsReplyInput = {
+  expectedRevision: number
+  expectedSendFenceRevision: number
+  streamId: string
+  inReplyToMessageId: string
+  idempotencyKey: string
+  body: string
+}
+
+export const useCommsEndpoints = () => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.endpoints(),
+    queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
+    refetchInterval: (query) => query.state.data?.endpoints.some((endpoint) =>
+      endpoint.syncHealthCode === 'catching_up') ? 15_000 : 60_000,
+  })
+}
+
+export const useSyncCommsEndpoint = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.post(`/api/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+      ])
+    },
+  })
+}
+
+export const useCommsConversations = (filters: Record<string, string>) => {
+  const api = useApiClient()
+  return useInfiniteQuery({
+    queryKey: customerCommsKeys.conversations(filters),
+    refetchInterval: 15_000,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page: CommsConversationListResponse) => page.nextCursor,
+    queryFn: async ({ pageParam }) => CommsConversationListResponseSchema.parse(await api.get(
+      `/api/comms/conversations?${new URLSearchParams({
+        ...filters,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      })}`,
+    )),
+  })
+}
+
+export const useCommsConversation = (id: string | undefined) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: customerCommsKeys.conversation(id ?? ''),
+    refetchInterval: 10_000,
+    queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
+      `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
+    )),
+  })
+}
+
+export const useCommsEarlierMessages = (id: string, firstCursor: string | undefined) => {
+  const api = useApiClient()
+  return useInfiniteQuery({
+    enabled: false,
+    queryKey: customerCommsKeys.messages(id),
+    initialPageParam: firstCursor ?? '',
+    getNextPageParam: (page: CommsMessageListResponse) => page.nextCursor,
+    queryFn: async ({ pageParam }) => CommsMessageListResponseSchema.parse(await api.get(
+      `/api/comms/conversations/${encodeURIComponent(id)}/messages?before=${encodeURIComponent(pageParam)}`,
+    )),
+  })
+}
+
+export const useCommsAssignees = (id: string | undefined, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(id && enabled),
+    queryKey: customerCommsKeys.assignees(id ?? ''),
+    queryFn: async () => CommsAssigneeListResponseSchema.parse(await api.get(
+      `/api/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`,
+    )),
+  })
+}
+
+export const useCommsMutation = (id: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const refresh = async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: customerCommsKeys.conversation(id) }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+    ])
+  }
+  const base = `/api/comms/conversations/${encodeURIComponent(id)}`
+  return {
+    reply: useMutation({
+      mutationFn: (input: CommsReplyInput) => api.post<{
+        messageId: string; deliveryState: string
+      }>(`${base}/replies`, input),
+      onSuccess: refresh,
+      onError: refresh,
+    }),
+    disposition: useMutation({
+      mutationFn: ({ messageId, expectedRevision, reverse }: {
+        messageId: string; expectedRevision: number; reverse: boolean
+      }) => {
+        const path = `/api/comms/messages/${encodeURIComponent(messageId)}/no-reply-needed`
+        const body = { expectedRevision }
+        return reverse ? api.delete(path, body) : api.post(path, body)
+      },
+      onSuccess: refresh,
+      onError: refresh,
+    }),
+    note: useMutation({
+      mutationFn: (body: string) => api.post(`${base}/notes`, { body }),
+      onSuccess: refresh,
+    }),
+    claim: useMutation({
+      mutationFn: (expectedRevision: number) => api.post(`${base}/claim`, { expectedRevision }),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: (input: { expectedRevision: number; state?: CommsState; assignedUserId?: string | null }) =>
+        api.patch(base, input),
+      onSuccess: refresh,
+    }),
+  }
+}

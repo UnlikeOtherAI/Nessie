@@ -9,6 +9,7 @@
     "signIn": "Accedi"
   },
   "navigation": {
+    "comms": "Clienti",
     "channels": "Canali",
     "projects": "Progetti",
     "knowledge": "Documenti",
@@ -51,7 +52,10 @@
       "backStatus": "Torna allo stato",
       "backTeams": "Torna ai team",
       "backToolRegistry": "Torna al registro strumenti",
-      "backYourSettings": "Torna alle impostazioni"
+      "backYourSettings": "Torna alle impostazioni",
+      "backClients": "Torna ai clienti",
+      "backInbox": "Torna alla posta in arrivo",
+      "backContacts": "Torna ai contatti"
     },
     "projectsRail": "Progetti"
   },
@@ -71,12 +75,17 @@
     "startNewChat": "Avvia una nuova chat",
     "directMessages": "Messaggi diretti",
     "starred": "Preferiti",
-    "resize": "Ridimensiona la barra laterale"
+    "resize": "Ridimensiona la barra laterale",
+    "you": "tu",
+    "star": "Aggiungi {{name}} ai preferiti",
+    "unstar": "Rimuovi {{name}} dai preferiti"
   },
   "create": {
     "title": "Crea",
     "message": "Messaggio",
     "messageDescription": "Avvia un nuovo messaggio diretto",
+    "ticket": "Attività",
+    "ticketDescription": "Aggiungi un’attività alla bacheca di un progetto",
     "channel": "Canale",
     "channelDescription": "Avvia una conversazione di gruppo",
     "project": "Progetto",
@@ -137,7 +146,8 @@
       "groups": {
         "agents": "Agenti",
         "organisation": "Organizzazione",
-        "advanced": "Avanzate"
+        "advanced": "Avanzate",
+        "personal": "Personale"
       },
       "items": {
         "agents": "Agenti",
@@ -188,7 +198,6 @@
     "expandChannels": "Espandi i canali di {{name}}",
     "collapseChannels": "Comprimi i canali di {{name}}",
     "actionsFor": "Azioni del progetto {{name}}",
-    "addChannelLabel": "Aggiungi un nuovo canale al progetto",
     "addChannel": "Aggiungi canale al progetto",
     "renameIcon": "Modifica nome e icona",
     "noChannels": "Non ci sono ancora canali.",
@@ -295,6 +304,14 @@
     "description": "La pagina cercata non esiste o è stata spostata.",
     "backToChannels": "Torna ai canali"
   },
+  "routeError": {
+    "updatedTitle": "Nessie è stato aggiornato",
+    "updatingDescription": "Apertura dell'ultima versione…",
+    "updatedDescription": "Questa schermata fa parte di una versione più recente di Nessie. Ricarica per aprirla.",
+    "title": "Qualcosa è andato storto",
+    "description": "Impossibile mostrare questa schermata. Ricarica per riprovare.",
+    "reload": "Ricarica"
+  },
   "overhaul": {
     "projectSettings": "Impostazioni del progetto",
     "yourSettings": "Le tue impostazioni",
@@ -307,7 +324,11 @@
       "computers": "I tuoi computer",
       "keys": "Chiavi salvate",
       "usage": "Utilizzo",
-      "security": "Sicurezza"
+      "security": "Sicurezza",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} non è più connesso su questo dispositivo. Aggiungilo di nuovo dal menu account."
   }
 }

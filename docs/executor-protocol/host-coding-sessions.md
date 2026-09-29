@@ -22,9 +22,10 @@ chat context does not add a second approval or block terminal/coding calls;
 the binding and reviewed machine policy remain the dispatch authority. Results
 retain the launch conversation's disclosure scope.
 
-Interactive terminal sessions, their tmux/ConPTY lifecycle, live read-only
-viewer, explicit sharing and platform setup are documented in
-[Live terminal sessions](terminal-sessions.md).
+Interactive terminal sessions — built into every bridge, starting the program
+the agent names under the computer's command rules — their tmux/ConPTY
+lifecycle, live read-only viewer, explicit sharing and platform setup are
+documented in [Live terminal sessions](terminal-sessions.md).
 
 ## What exists today, and what does not yet
 
@@ -302,9 +303,13 @@ The owner configures the bridge through
 object (`null` withdraws the bridge, absent keeps it). That object is closed:
 `roots`, `agents` (`claude`: `command`, `args`, `permissionMode`,
 `allowedTools`, `disallowedTools`, `model`; `codex`: `command`, `args`,
-`model`; `terminal`: `command`, `args`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
+`model`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
 `maxLiveSessionsPerOwner` (3), `idleMinutes` (30), `maxTurnMinutes` (45),
 `maxBudgetUsd` and `closeOnDaemonShutdown` (false). Unknown keys are refused.
+`agents` may be empty, and `roots` too unless Claude Code or Codex is
+configured: the `terminal` agent is built in and is never configured here — an
+older file's `agents.terminal` is read only to keep its reviewed digest, and
+the daemon removes it (see [terminal sessions](terminal-sessions.md#what-a-terminal-may-start)).
 `permissionMode` is checked for its shape only (a letter, then up to 39
 letters, digits, `_` or `-`): which modes exist is the installed CLI's to
 say, so the host checks it against the choices the CLI's own `--help` lists

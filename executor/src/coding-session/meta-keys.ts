@@ -6,7 +6,9 @@
  *   nessie/owner           the owner key derived from the command's stamped owner
  *   nessie/command         the executor command id, which makes a replay a no-op
  *   nessie/daemon-control  `true` on the daemon's own teardown and report calls
+ *   nessie/command-rules   this computer's command rules, which decide what a terminal session may start
  */
 export const CODING_SESSION_OWNER_META = 'nessie/owner'
 export const CODING_SESSION_COMMAND_META = 'nessie/command'
 export const CODING_SESSION_DAEMON_CONTROL_META = 'nessie/daemon-control'
+export const CODING_SESSION_COMMAND_RULES_META = 'nessie/command-rules'

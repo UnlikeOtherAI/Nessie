@@ -9,7 +9,7 @@
 // and worker database suites further with Node's --test-shard.
 import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export function testPlan(graph) {
@@ -119,7 +119,7 @@ function turbo(args, env, capture = false) {
   return new Promise((resolve, reject) => {
     // Calling the JS entry avoids shell quoting and Windows .cmd spawning.
     const child = spawn(process.execPath, ['node_modules/turbo/bin/turbo', 'run', ...args], {
-      env, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+      env, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', windowsHide: true,
     })
     let output = ''
     if (capture) child.stdout.on('data', (chunk) => { output += chunk })
@@ -128,10 +128,19 @@ function turbo(args, env, capture = false) {
   })
 }
 
-// A package script run the way `pnpm run` would, in its package directory.
-function packageScript(directory, script, env) {
+// These are trusted package.json scripts. Use the host shell, like pnpm run,
+// without spawning a Windows .cmd shim as an executable or requiring POSIX sh.
+export function packageScript(directory, script, env) {
+  const pathKey = Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH'
+  const scriptEnv = {
+    ...env,
+    [pathKey]: [resolve(directory, 'node_modules/.bin'), resolve('node_modules/.bin'),
+      dirname(process.execPath), env[pathKey] ?? ''].join(delimiter),
+  }
   return new Promise((resolve, reject) => {
-    const child = spawn('pnpm', ['--dir', directory, 'exec', 'sh', '-c', script], { env, stdio: 'inherit' })
+    const child = spawn(script, {
+      cwd: directory, env: scriptEnv, shell: true, stdio: 'inherit', windowsHide: true,
+    })
     child.on('error', reject)
     child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`"${script}" failed (${code})`)))
   })

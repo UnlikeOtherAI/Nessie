@@ -112,7 +112,7 @@ try {
   const home = root.agentHomes[0]
   await row(home.spaceId).click()
   await page.waitForURL(new RegExp(`/knowledge-base/agents/${home.ownerAgentId}`))
-  await row(home.spaceId).and(page.locator('[aria-selected="true"]')).waitFor()
+  await row(home.spaceId).and(page.locator('[aria-current="page"]')).waitFor()
   assert.equal(await page.locator('[data-column-browser-track]').count(), 0)
   assert.equal(await tree.count(), 1, 'agent home does not create a second tree column')
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-agents-tree.png', fullPage: true })
@@ -142,7 +142,7 @@ try {
   await row(projectRoot.space.spaceId).click()
   await page.waitForURL(new RegExp(`/knowledge-base/spaces/${projectRoot.space.spaceId}\\?view=tree`))
   await row(folder.id).click()
-  await row(folder.id).and(page.locator('[aria-selected="true"]')).waitFor()
+  await row(folder.id).and(page.locator('[aria-current="page"]')).waitFor()
   assert.equal(await page.locator('[data-column-browser-track]').count(), 0)
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-folder-tree.png', fullPage: true })
   await row(projectRoot.space.spaceId).click()

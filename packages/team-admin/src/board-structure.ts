@@ -133,28 +133,40 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
  * read the board tab, project settings, the Overview section, the navigation
  * prewarm and `ticket_board_read` all share.
  *
- * Lazily seeds the default board for a project that somehow has none — the
- * behaviour `getProjectBoard` had for its columns before boards existed.
+ * Strictly read-only: discovery must not seed a board while inspecting setup.
+ * `listBoards` retains the UI's historical lazy seed around this shared read.
  */
+export const readExistingBoards = async (
+  prisma: PrismaClient,
+  project: { id: string; organizationId: string },
+  archived = false,
+  limit?: number,
+): Promise<BoardRecord[]> => {
+  const boards = await prisma.board.findMany({
+    where: {
+      projectId: project.id,
+      organizationId: project.organizationId,
+      archivedAt: archived ? { not: null } : null,
+    },
+    include: boardInclude,
+    orderBy: { position: 'asc' },
+    ...(limit === undefined ? {} : { take: limit }),
+  })
+  return boards.map(mapBoard)
+}
+
+/** The UI read retains its historical lazy seed; discovery never calls it. */
 export const listBoards = async (
   prisma: PrismaClient,
   project: { id: string; organizationId: string },
   archived = false,
 ): Promise<BoardRecord[]> => {
-  let boards = await prisma.board.findMany({
-    where: { projectId: project.id, archivedAt: archived ? { not: null } : null },
-    include: boardInclude,
-    orderBy: { position: 'asc' },
-  })
+  let boards = await readExistingBoards(prisma, project, archived)
   if (boards.length === 0 && !archived) {
     await seedDefaultBoard(prisma, project)
-    boards = await prisma.board.findMany({
-      where: { projectId: project.id, archivedAt: null },
-      include: boardInclude,
-      orderBy: { position: 'asc' },
-    })
+    boards = await readExistingBoards(prisma, project)
   }
-  return boards.map(mapBoard)
+  return boards
 }
 
 /** The board a read with no `?board=` opens on, and the PA's implicit board. */

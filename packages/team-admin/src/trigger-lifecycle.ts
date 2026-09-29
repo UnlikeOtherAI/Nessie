@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
+import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import type { AgentTriggerRecord, AgentTriggerStatus, UoaSessionIdentity } from '@nessie/schemas'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
@@ -19,6 +19,11 @@ import {
   type StandingPolicyTriggerEditEffect,
 } from './standing-policy-trigger-edit.js'
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
+import {
+  isOwnPersonalAssistantChannel,
+  personalAssistantTriggerAuthorWhere,
+  type AgentTriggerHolder,
+} from './personal-assistant-triggers.js'
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string }
 /** Every trigger is tenant-scoped through its agent (including bound global
@@ -38,8 +43,18 @@ export const agentTriggerScopeWhere = (scope: AgentTriggerScope): Prisma.AgentTr
   ],
 })
 
-export const listAgentTriggers = async (prisma: PrismaClient, agentId: string): Promise<AgentTriggerRecord[]> =>
-  (await prisma.agentTrigger.findMany({ where: { agentId }, orderBy: { createdAt: 'asc' } })).map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE))
+/** An agent's triggers; on the Personal Assistant, only the ones `holder` set up (`resolveAgentTriggerHolder`). */
+export const listAgentTriggers = async (
+  prisma: PrismaClient,
+  agentId: string,
+  holder: AgentTriggerHolder = { authorUserId: null },
+): Promise<AgentTriggerRecord[]> =>
+  (await prisma.agentTrigger.findMany({
+    where: holder.authorUserId === null
+      ? { agentId }
+      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId)] },
+    orderBy: { createdAt: 'asc' },
+  })).map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE))
 
 export const getAgentTrigger = async (
   prisma: PrismaClient,
@@ -217,6 +232,7 @@ export const updateAgentTrigger = async (
   const existing = await prisma.agentTrigger.findFirst({
     where: agentTriggerScopeWhere(scope),
     select: {
+      agent: { select: { agentKind: true } },
       agentId: true, config: true, enabled: true, id: true, targetChannelId: true, targetThreadId: true, type: true,
     },
   })
@@ -238,6 +254,12 @@ export const updateAgentTrigger = async (
       : { channelId: existing.targetChannelId, threadId: existing.targetThreadId }
     : targetChanged ? null : { channelId: null, threadId: null }
   if (!target || (agentId && (!target.channelId || !target.threadId))) return null
+  // A Personal Assistant trigger stays in its author's own PA conversation.
+  const author = extractTriggerEffectiveUserId(existing.config)
+  if (targetChanged && existing.agent?.agentKind === 'personal_assistant' && !(author && target.channelId
+    && await isOwnPersonalAssistantChannel(prisma, {
+      channelId: target.channelId, organizationId: scope.organizationId, userId: author,
+    }))) return null
   const status = input.status ?? (input.enabled === undefined ? undefined : input.enabled ? 'active' : 'paused')
   const config = input.config === undefined
     ? existing.config

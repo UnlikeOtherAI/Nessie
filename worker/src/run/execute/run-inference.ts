@@ -1,6 +1,7 @@
 import { loadConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
+  EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
   type RunDecisionEvaluator,
@@ -15,13 +16,15 @@ import {
 } from '@nessie/schemas'
 import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
-import { runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
+import { buildDirectRoute, runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
 import {
   startCancellationPoll,
 } from './document-cancel-poll.js'
 import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { UtilityModel } from './utility-model.js'
+import { meterDelegationInference } from '../delegation/inference.js'
+import { assertOutcomeJobInferencePrice } from '../delegation/budget.js'
 import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
@@ -34,6 +37,15 @@ import {
 } from './provenanced-provider-input.js'
 
 const runtimeModelConfig = loadConfig().model
+
+export type RunUtilityOptions = {
+  responseFormat?: JsonObjectResponseFormat
+  toolResults?: DelegateToolResultCapture[]
+  signal?: AbortSignal
+  utilityPurpose?: 'follow_up_review' | 'reviewer'
+  /** Non-content diagnostics, computed before the first durable usage write. */
+  invocationMetadata?: (outputText: string) => Record<string, unknown>
+}
 
 export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =>
   tools.some((tool) => tool.toolName === KB_DOCUMENT_COMPOSE_TOOL_ID)
@@ -65,7 +77,7 @@ export type RunInference = {
   runUtility: (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
-    options?: { responseFormat?: JsonObjectResponseFormat; toolResults?: DelegateToolResultCapture[] },
+    options?: RunUtilityOptions,
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
@@ -115,7 +127,7 @@ export const createRunInference = (
     provider: options.budgetModelOverride?.provider ?? context.agent.provider,
   }
 
-  const call = async (
+  const unmeteredCall = async (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     agentModel: { model: string | null; provider: string | null },
@@ -126,6 +138,15 @@ export const createRunInference = (
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
   ): Promise<InferenceResult> => {
+    signal?.throwIfAborted()
+    const activeRoute = options.local || options.subscription ? null
+      : buildDirectRoute(agentModel, runtimeModelConfig).stages[0]
+    await assertOutcomeJobInferencePrice(deps.prisma, {
+      outcomeJobId: context.run.outcomeJobId,
+      organizationId: context.channel.organizationId,
+      local: Boolean(options.local || options.subscription),
+      provider: activeRoute?.provider ?? null, model: activeRoute?.model ?? null,
+    })
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()
@@ -160,7 +181,7 @@ export const createRunInference = (
         ),
         runFence: options.local.runFence, signal,
         thinking: streaming && reasoningEffort !== 'none',
-        tools,
+        tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
         throw new Error('Inference execution produced no final answer')
@@ -277,6 +298,26 @@ export const createRunInference = (
     }
   }
 
+  const call = (
+    utilityOptions: RunUtilityOptions | undefined,
+    ...args: Parameters<typeof unmeteredCall>
+  ): Promise<InferenceResult> =>
+    meterDelegationInference(deps.prisma, payload.actorContext, {
+      agentId: context.agent.id, runId: context.run.id,
+    }, async () => {
+      const result = await unmeteredCall(...args)
+      if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
+      const metadata = {
+        ...utilityOptions.invocationMetadata?.(result.outputText),
+        ...(utilityOptions.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
+      }
+      // The ledger is idempotent: labels added after this write cannot replace
+      // the first row when the run later persists its invocation sink.
+      return { ...result, invocations: result.invocations.map((invocation) => ({
+        ...invocation, metadata: { ...invocation.metadata, ...metadata },
+      })) }
+    })
+
   return {
     decide: decisionClient
       ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
@@ -289,23 +330,25 @@ export const createRunInference = (
     runMain: (messages, tools, callOptions) => {
       currentTurnStreamed = false
       return call(
+        undefined,
         messages, tools, runModel, true, callOptions?.stream !== false,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
     },
     runUtility: (messages, tools, utilityOptions) =>
       call(
+        utilityOptions,
         // Utility calls assemble model-generated prompts outside the main
         // transcript adapters. Mark them at their one construction boundary;
         // the dispatcher still rejects any component an adapter forgot.
         options.local ? coverGeneratedUtilityInput(messages) : messages,
-        tools,
+        tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
         options.utilityModel
           ? { model: options.utilityModel.model, provider: options.utilityModel.provider }
           : runModel,
         false,
         false,
-        undefined, undefined, undefined, utilityOptions?.responseFormat,
+        undefined, utilityOptions?.signal, undefined, utilityOptions?.responseFormat,
       ),
   }
 }

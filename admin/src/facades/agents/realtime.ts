@@ -213,6 +213,18 @@ export const useAgentRealtime = (input: {
       return
     }
 
+    // A conversation's title changed — the short name the model gave it, or a
+    // rename elsewhere. Content-free: the header's record and the agent's
+    // lists refetch it through their own entitled reads.
+    if (message.event === 'conversation.updated') {
+      void queryClient.invalidateQueries({ queryKey: threadKeys.conversation(message.data.threadId) })
+      void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })
+      // The Threads inbox names a conversation by its title too; a rename
+      // moves no row across a page, so a refetch is enough.
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+      return
+    }
+
     if (message.event === 'message.new') {
       if (message.data.agentId) {
         invalidateAgentCaches(message.data.agentId)

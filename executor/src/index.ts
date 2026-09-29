@@ -12,7 +12,6 @@ import { runDistributionCli } from './distribution-cli.js'
 import { runMacServiceCli } from './service-macos.js'
 import { runPairingCodeCli } from './pairing-code-cli.js'
 import { runLocalSettingsCli } from './local-settings-cli.js'
-import { terminalProgramConfiguration } from './terminal-program-configuration.js'
 import { serveDeepTestSourceAdapter } from './deeptest-source-adapter.js'
 import { serveDeepTestExecutionAdapter } from './deeptest-execution-adapter.js'
 import { serveBrowserCookieImportNativeHost } from './browser-cookie-import-native-host.js'
@@ -136,8 +135,9 @@ export const UNMARKED_BUNDLE_MESSAGE =
 
 const usage = (): never => {
   throw new Error(
-    'Usage: nessie-executor login --api <nessie|deeptest|https://your-nessie.example> --workspace <folder>\n'
+    'Usage: nessie-executor login --api <nessie|deeptest|https://your-nessie.example> [--workspace <folder>]\n'
     + '       nessie-executor teams [--json] [--state-root <path>]\n'
+    + '       nessie-executor unpair (--executor <uuid>|--state-dir <owner-only-path>) [--json]\n'
     + '       nessie-executor daemon --executor <uuid>\n'
     + '       nessie-executor permissions --executor <uuid> [--existing-sessions on|off] [--allow-all|--allow "git *,pnpm *"] '
     + '[--deny "git push *"|--clear-deny]\n'
@@ -553,16 +553,13 @@ export const run = async (args: string[]): Promise<void> => {
     const updated = await configureExecutorLocalPolicy(
       command.stateDir,
       state,
-      input.terminalProgram ? [...new Set([...input.operationKeys!, 'mcp.tools', 'mcp.call'])] : input.operationKeys!,
+      input.operationKeys!,
       command.nativeHelperPath,
       undefined,
       input.workspaceFolders,
       input.commandAllowlist,
       input.mcpServers,
-      input.terminalProgram ? {
-        requested: await terminalProgramConfiguration(command.stateDir, state, input.terminalProgram),
-      }
-        : 'codingSessions' in input ? { requested: input.codingSessions } : {},
+      'codingSessions' in input ? { requested: input.codingSessions } : {},
       input.commandPolicy,
     )
     if (input.existingCodingSessionsEnabled !== undefined) {

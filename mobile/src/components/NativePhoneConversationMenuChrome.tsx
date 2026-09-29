@@ -16,6 +16,7 @@ type NativePhoneConversationMenuChromeProps = NativePhoneHeaderProps & {
   // false on every Android device however the tablet is held.
   dockLandscape: boolean
   creationAccentColor: string
+  creationOffersTicket: boolean
   creationSheetDark: boolean
   dismissCreationMenuVersion: number
   onAccentColor: string
@@ -47,6 +48,7 @@ export const NativePhoneConversationMenuChrome = ({
   blurTarget,
   bottomInset,
   creationAccentColor,
+  creationOffersTicket,
   creationSheetDark,
   dockLandscape,
   dismissCreationMenuVersion,
@@ -101,6 +103,7 @@ export const NativePhoneConversationMenuChrome = ({
           left: NATIVE_PHONE_CREATION_LANE_INSET,
           right: NATIVE_PHONE_CREATION_LANE_INSET,
         }}
+        offersTicket={creationOffersTicket}
         onAccentColor={onAccentColor}
         onOpen={onCreationMenuOpen}
         onSelect={onCreateAction}

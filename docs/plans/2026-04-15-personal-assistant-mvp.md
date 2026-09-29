@@ -759,6 +759,14 @@ The MVP needs real backend enforcement in a few places:
 - agent discovery/listing must hide personal assistants from normal lists
 - generic clone, trigger, workflow, and admin automation surfaces must reject
   `personal_assistant`
+
+  > **Update (2026-09-27) — the PA holds its own triggers.** The Triggers
+  > routes and Automations now accept the PA, each trigger its author's own:
+  > only they see or change it, it posts into their own PA conversation, and
+  > every fire acts as them. Clone, workflow and the `agent_trigger_*` tools
+  > still reject it. See
+  > [personal-assistant-tools.md](../standards/personal-assistant-tools.md) →
+  > "The Personal Assistant's own triggers".
 - PA UI reads must not use generic agent-activity/message aggregation keyed only
   by `agentId`
 - PA realtime events, run updates, and admin snapshots must never fan out

@@ -36,11 +36,10 @@ public enum ExecutorCLI {
         ExecutorCLIInvocation(arguments: ["serve", "--parent-liveness-stdin", "--state-dir", stateDirectory])
     }
 
-    /// The runtime owns key generation, pending state and replacement. The app
-    /// sends the selected folder through stdin so paths stay off process lists.
+    /// The runtime owns key generation, pending state, replacement and the
+    /// default folders a new pairing may reach, so the app names none.
     public static func pairingStart(
         apiBaseUrl: String,
-        workspaceRoot: String,
         replace: Bool,
         stateDirectory: String
     ) throws -> ExecutorCLIInvocation {
@@ -51,11 +50,14 @@ public enum ExecutorCLI {
                 "--pairing-input-stdin",
                 "--state-dir", stateDirectory
             ],
-            standardInput: try canonicalJSON([
-                "replace": replace,
-                "workspaceRoot": workspaceRoot
-            ])
+            standardInput: try canonicalJSON(["replace": replace])
         )
+    }
+
+    /// Removes one team's connection: the runtime signs off with Nessie and
+    /// deletes the connection's state directory. The daemon must be stopped.
+    public static func unpair(stateDirectory: String) -> ExecutorCLIInvocation {
+        ExecutorCLIInvocation(arguments: ["unpair", "--json", "--state-dir", stateDirectory])
     }
 
     public static func pairingStatus(stateDirectory: String) -> ExecutorCLIInvocation {

@@ -1,6 +1,7 @@
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import type {
+  DeepCrmMcpIdentityService,
   DeepSignalMcpIdentityService,
   FileService,
   LedgerIdentityService,
@@ -40,6 +41,12 @@ export type RouteDeps = ServerContext & {
   thoughtService: ThoughtService | null
   ledgerIdentity: LedgerIdentityService | null
   deepSignalMcpIdentity: DeepSignalMcpIdentityService | null
+  /**
+   * Nessie's DeepCRM caller (app key + UOA delegation + signed context), null
+   * when this deployment holds no DeepCRM app key. Optional so a test that
+   * never reaches DeepCRM need not build one.
+   */
+  deepCrmMcpIdentity?: DeepCrmMcpIdentityService | null
   // Single chokepoint for all blob file work (store/stream/delete + accounting).
   fileService: FileService
   /**

@@ -1,5 +1,8 @@
+import { AccountSlotSchema } from '@nessie/schemas'
+
 const TOKEN_KEY = 'nessie.admin.token'
 const TOKEN_MODE_KEY = 'nessie.admin.token-mode'
+const ACCOUNT_SLOT_KEY = 'nessie.admin.account-slot'
 const COOKIE_PREFIX = 'nessie.admin.'
 
 export type StoredTokenMode = 'imported' | 'renewable'
@@ -58,6 +61,32 @@ export const setStoredJson = (key: string, value: unknown): void => {
   } catch {
     // A full or blocked store loses the preference, never the page.
   }
+}
+
+/**
+ * Which refresh-cookie slot the stored bearer's sign-in lives in
+ * (lib/account-slots.ts). Bound to the token it was written beside, like the
+ * mode marker, so another tab's later token never reloads against this tab's
+ * slot. A signed-out tab keeps its slot bound to "no token": a reload then
+ * retries that same sign-in — and fails — rather than quietly waking another
+ * account through the original cookie. `null` is the original cookie.
+ */
+export const loadStoredAccountSlot = (): string | null => {
+  const stored = getStoredJson(ACCOUNT_SLOT_KEY)
+  if (!stored || typeof stored !== 'object') return null
+  const { slot, token } = stored as { slot?: unknown; token?: unknown }
+  let current: string | null
+  try {
+    current = loadStoredToken()
+  } catch {
+    return null
+  }
+  if ((token ?? null) !== current) return null
+  return AccountSlotSchema.safeParse(slot).success ? slot as string : null
+}
+
+export const storeAccountSlot = (token: string | null, slot: string | null): void => {
+  setStoredJson(ACCOUNT_SLOT_KEY, { slot, token })
 }
 
 export const getCookie = (name: string): string | null => {

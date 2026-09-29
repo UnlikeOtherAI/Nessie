@@ -25,6 +25,7 @@ import { useIsOwner } from '../../facades/auth/hooks';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { matchesAdminRoute, matchesSettingsRoute } from '../../navigation/nav-items';
 import { projectSettingsPath } from '../../navigation/project-sections';
+import { useAgentDmEntry } from './useAgentDmEntry';
 import { useSidebarDms } from './useSidebarDms';
 import { useSidebarTree } from './useSidebarTree';
 import { useStarredItems } from './useStarredItems';
@@ -33,7 +34,6 @@ import {
   type CreateChannelTarget,
   type PreferenceStarredItem,
   type RevealedChannel,
-  type SidebarMenu,
   type StarredItem,
 } from './types';
 
@@ -74,6 +74,7 @@ export const useAdminShell = () => {
   const canManageOrganization = organization.data?.administration.status === 'allowed';
   const isSettingsRoute = matchesSettingsRoute(location.pathname);
   const isKnowledgeRoute = location.pathname.startsWith('/knowledge-base');
+  const isCommsRoute = location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail');
   const isProjectsRoute = location.pathname.startsWith('/projects');
   const isFeedbackRoute = location.pathname.startsWith('/feedback');
   const isAdminRoute = matchesAdminRoute(location.pathname);
@@ -109,7 +110,7 @@ export const useAdminShell = () => {
   const [createChannelTarget, setCreateChannelTarget] = useState<CreateChannelTarget | null>(null);
   const [revealedChannel, setRevealedChannel] = useState<RevealedChannel | null>(null);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
-  const [sidebarMenu, setSidebarMenu] = useState<SidebarMenu>(null);
+  const [createTicketOpen, setCreateTicketOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const initialStarred = useMemo<PreferenceStarredItem[]>(
     () => me?.user.preferences?.starred ?? [],
@@ -233,7 +234,6 @@ export const useAdminShell = () => {
   );
 
   const openCreateChannel = useCallback((target?: CreateChannelTarget) => {
-    setSidebarMenu(null);
     setCreateChannelTarget(target ?? { scope: 'standalone' });
   }, []);
   const closeCreateChannel = useCallback(() => setCreateChannelTarget(null), []);
@@ -251,14 +251,16 @@ export const useAdminShell = () => {
     setRevealedChannel({ channelId: channel.id, projectId: channel.projectId });
   }, [expandChannels, expandProjects]);
   const openCreateProject = useCallback(() => {
-    setSidebarMenu(null);
     setCreateProjectOpen(true);
   }, []);
   const closeCreateProject = useCallback(() => setCreateProjectOpen(false), []);
+  const openCreateTicket = useCallback(() => {
+    setCreateTicketOpen(true);
+  }, []);
+  const closeCreateTicket = useCallback(() => setCreateTicketOpen(false), []);
   // A project's name, picture, visibility and people are its Settings' now,
   // not a dialog over the sidebar.
   const openProjectSettings = useCallback((projectId: string) => {
-    setSidebarMenu(null);
     void navigate(projectSettingsPath(projectId));
   }, [navigate]);
   const openMobileDrawer = useCallback(() => setMobileDrawerOpen(true), []);
@@ -308,10 +310,6 @@ export const useAdminShell = () => {
 
   const navigateToDm = useNavigateToDm();
 
-  const navigateToChannel = useCallback((channelId: string) => {
-    void navigate(`/channels/${channelId}`);
-  }, [navigate]);
-
   const navigateToThreads = useCallback(() => {
     void navigate('/threads');
   }, [navigate]);
@@ -321,7 +319,6 @@ export const useAdminShell = () => {
   }, [navigate]);
 
   const navigateToNewConversation = useCallback(() => {
-    setSidebarMenu(null);
     void navigate('/channels/new', {
       state: newChannelComposeLocationState(`${location.pathname}${location.search}${location.hash}`),
     });
@@ -330,14 +327,15 @@ export const useAdminShell = () => {
   // New agent carries its own visibility choice, so every "create an agent"
   // doorway opens it directly and it returns to wherever the person was.
   const navigateToNewAgent = useCallback(() => {
-    setSidebarMenu(null);
     void navigate('/admin/agents/new', {
       state: { returnTo: `${location.pathname}${location.search}${location.hash}` },
     });
   }, [location.hash, location.pathname, location.search, navigate]);
 
   const logoutAndRedirect = useCallback(() => {
-    void logout().then(() => navigate('/login', { replace: true }));
+    // Signing out of one of several accounts continues as the next one.
+    void logout().then((outcome) =>
+      navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }));
   }, [logout, navigate]);
 
   const {
@@ -367,9 +365,27 @@ export const useAdminShell = () => {
     starredProjectIds,
   });
 
+  // The agent every agent DM on the sidebar is with, so its entry can land on
+  // the latest conversation when its reader chose that (`useAgentDmEntry`).
+  const agentIdByDmChannelId = useMemo(() => {
+    const byChannel = new Map<string, string>();
+    for (const agent of agents) {
+      if (agent.homeChannelId) byChannel.set(agent.homeChannelId, agent.id);
+    }
+    for (const dm of [...sidebarAgentDms, ...sidebarProductAssistants]) {
+      if (dm.agentId) byChannel.set(dm.dmChannelId, dm.agentId);
+    }
+    if (personalAssistantAgent && personalAssistantChannel) {
+      byChannel.set(personalAssistantChannel.id, personalAssistantAgent.id);
+    }
+    return byChannel;
+  }, [agents, personalAssistantAgent, personalAssistantChannel, sidebarAgentDms, sidebarProductAssistants]);
+
+  const navigateToChannel = useAgentDmEntry({ agentIdByDmChannelId, channels, currentChannelId });
+
   const openPersonalAssistant = useCallback(async () => {
     if (personalAssistantChannel) {
-      void navigate(`/channels/${personalAssistantChannel.id}`);
+      navigateToChannel(personalAssistantChannel.id);
       return;
     }
 
@@ -379,7 +395,7 @@ export const useAdminShell = () => {
     } catch {
       // The backend can still be bootstrapped independently; keep the rail stable.
     }
-  }, [navigate, personalAssistantBootstrap, personalAssistantChannel]);
+  }, [navigate, navigateToChannel, personalAssistantBootstrap, personalAssistantChannel]);
 
   const navigateToAgent = useCallback((agentId: string) => {
     const agent = agentById.get(agentId);
@@ -413,12 +429,18 @@ export const useAdminShell = () => {
 
   return {
     activeDmChannelId: activeDmChannel?.id,
+    // A ticket is made on a project's board, so the Create menu offers one only
+    // to somebody with a project the create route admits them to — exactly the
+    // list `GET /api/projects` returns.
+    canCreateTicket: projects.length > 0,
     channelsCollapsed,
     closeAgentDrawer,
     closeCreateChannel,
     closeCreateProject,
+    closeCreateTicket,
     createChannelTarget,
     createProjectOpen,
+    createTicketOpen,
     currentChannelId,
     revealCreatedChannel,
     revealedChannel,
@@ -429,6 +451,7 @@ export const useAdminShell = () => {
     isSettingsRoute,
     isFeedbackRoute,
     isKnowledgeRoute,
+    isCommsRoute,
     isProjectsRoute,
     isOwner,
     isAdmin,
@@ -449,6 +472,7 @@ export const useAdminShell = () => {
     navigateToProject,
     openCreateChannel,
     openCreateProject,
+    openCreateTicket,
     openPersonalAssistant,
     openProjectSettings,
     pathname: location.pathname,
@@ -463,8 +487,6 @@ export const useAdminShell = () => {
     selectedAgent,
     selectedAgentId,
     sessionState,
-    setSidebarMenu,
-    sidebarMenu,
     sidebarAgentDms,
     sidebarGroupDms,
     sidebarProjects,

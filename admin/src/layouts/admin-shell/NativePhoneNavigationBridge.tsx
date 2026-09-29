@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isReactNativeWebView } from '../../lib/native-shell'
-import { useNativeIOSPhoneApp, usePhoneLayout } from '../../navigation/mobile-shell'
+import { useNativeIOSPhoneApp, useNativeShellInfo, usePhoneLayout } from '../../navigation/mobile-shell'
 import {
   onScreenTransition,
   sameScreenBar,
@@ -18,6 +18,7 @@ import {
 import { usePhoneNavigation } from './PhoneNavigationProvider'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { nativeTabRoot } from '../../navigation/native-tab-roots'
+import { isNativeTabSection, nativeScreenForShell, type NativeTabSection } from '../../navigation/native-screen-compat'
 
 type NativePhoneWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
@@ -44,6 +45,7 @@ export const NativePhoneNavigationBridge = () => {
   // and iPad keep the header the web draws, so nothing below this line may
   // change what they render.
   const nativeIOSPhone = useNativeIOSPhoneApp() && phoneLayout
+  const nativeShellInfo = useNativeShellInfo()
   const { bar, layerKey } = useCurrentScreenBar()
   // The resolver's answer for the current location: an owner, a route
   // parent, or nothing. Re-read whenever the route or the registry changes.
@@ -74,14 +76,17 @@ export const NativePhoneNavigationBridge = () => {
   // Posted on every settled change of any field, never on a re-render that
   // changes none. `nessie:route` and `nessie:back-state` are unchanged.
   const screen = describeScreen(location.pathname, screenTitle, hasBack)
+  const lastNativeTab = useRef<NativeTabSection>('channels')
+  if (isNativeTabSection(screen.section)) lastNativeTab.current = screen.section
+  const nativeScreen = nativeScreenForShell(screen, lastNativeTab.current, nativeShellInfo?.screenSections)
   const postedScreen = useRef<ScreenMessage | null>(null)
   useEffect(() => {
-    if (sameScreen(postedScreen.current, screen)) return
-    postedScreen.current = screen
-    applyScreen(screen, isReactNativeWebView()
+    if (sameScreen(postedScreen.current, nativeScreen)) return
+    postedScreen.current = nativeScreen
+    applyScreen(nativeScreen, isReactNativeWebView()
       ? (payload) => (window as NativePhoneWindow).ReactNativeWebView?.postMessage(payload)
       : null)
-  }, [screen])
+  }, [nativeScreen])
 
   // `nessie:screen-bar` — what the native navigation bar shows for the layer
   // the reader is standing on. Keyed by layer rather than pathname because a

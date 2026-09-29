@@ -1,11 +1,13 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
   keepPreviousData,
   useInfiniteQuery,
   useQuery,
+  useQueryClient,
   type InfiniteData,
+  type QueryKey,
 } from '@tanstack/react-query'
 import type {
   AgentModelOption,
@@ -87,7 +89,18 @@ export const useChannelPlaceableAgents = () => {
   // Only the ordinary list decides pending/error: the system tier is additive,
   // so a failed `scope=all` read must degrade to today's list rather than blank
   // a channel roster that has nothing to do with global agents.
-  return { data, isError: visible.isError, isPending: visible.isPending }
+  //
+  // `systemAgentsPending` is the one question the tier still has to answer on
+  // its own: a global agent's home DM is bound to that agent alone, so until
+  // this read lands the conversation has no agent at all. A caller that
+  // decides from the agent — which conversation sections exist — waits on it;
+  // a failed read settles it (`isPending` is false on error) and degrades.
+  return {
+    data,
+    isError: visible.isError,
+    isPending: visible.isPending,
+    systemAgentsPending: allScopes.isPending,
+  }
 }
 
 /** Owner-only aggregate for the Members tree; it never fetches private rows. */
@@ -205,8 +218,24 @@ export const useAgentDocuments = (agentId?: string) => {
 export type AgentConversationPage = ApiResponse<AgentConversationRecord[]>
 export type AgentConversationPages = InfiniteData<AgentConversationPage, string | undefined>
 
-const agentConversationsPath = (agentId: string, cursor?: string): string => {
+/**
+ * One room's conversations, `pageSize` at a time (the server default when
+ * null): an agent DM's own list, never the rooms the agent merely works in.
+ * `search` narrows every page on the server (`?q=`), so it reaches rows no page
+ * has loaded; blank is none.
+ */
+export type AgentConversationRoom = { channelId: string; pageSize: number | null; search?: string }
+
+const agentConversationsPath = (
+  agentId: string,
+  cursor: string | undefined,
+  room: AgentConversationRoom | null,
+): string => {
   const search = new URLSearchParams()
+  if (room) search.set('channelId', room.channelId)
+  if (room?.pageSize) search.set('limit', String(room.pageSize))
+  const text = room?.search?.trim()
+  if (text) search.set('q', text)
   if (cursor) search.set('cursor', cursor)
   const suffix = search.size > 0 ? `?${search.toString()}` : ''
   return `/api/agents/${encodeURIComponent(agentId)}/conversations${suffix}`
@@ -214,25 +243,28 @@ const agentConversationsPath = (agentId: string, cursor?: string): string => {
 
 /**
  * The keyset page contract for an agent's conversations, in one place: the
- * rail's column and the agent page's tab are the same list, so they must not
- * describe it twice.
+ * rail's column, the agent page's tab and the home column are the same list,
+ * so they must not describe it twice.
  */
 export const agentConversationsInfiniteQueryOptions = (
   apiClient: ApiClient,
   agentId: string,
+  room: AgentConversationRoom | null = null,
 ) => infiniteQueryOptions<
   AgentConversationPage,
   Error,
   AgentConversationPages,
-  ReturnType<typeof agentKeys.conversations>,
+  QueryKey,
   string | undefined
 >({
   getNextPageParam: (lastPage) =>
     lastPage.meta?.hasMore ? lastPage.meta.nextCursor ?? undefined : undefined,
   initialPageParam: undefined as string | undefined,
   queryFn: ({ pageParam }) =>
-    apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam)),
-  queryKey: agentKeys.conversations(agentId),
+    apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
+  queryKey: room
+    ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
+    : agentKeys.conversations(agentId),
 })
 
 /** Every page fetched so far, in the order the server returned them. */
@@ -256,7 +288,10 @@ export const flattenAgentConversationPages = (
  * as `useThreadBrowserSessions` does: `RAIL_POLL_MS` for a rail dot,
  * `WATCHING_POLL_MS` while the column is open. `placeholderData` is
  * `keepPreviousData` because the key carries an id — switching agents must not
- * blank a list that is about to be replaced.
+ * blank a list that is about to be replaced. A room's list keeps only its own
+ * room's: another room's rows under this room's heading would be a wrong
+ * answer, not a stale one, while the same room's rows standing while a search
+ * is answered are only the previous answer.
  */
 export const useAgentConversations = (
   agentId?: string,
@@ -267,15 +302,24 @@ export const useAgentConversations = (
      * while a row is running (`conversationListCadence`).
      */
     refetchInterval?: number | ((conversations: AgentConversationRecord[]) => number)
+    /** Narrow the list to one room's conversations (an agent DM's own). */
+    room?: AgentConversationRoom | null
   } = {},
 ) => {
   const apiClient = useApiClient()
   const { refetchInterval } = options
+  const room = options.room ?? null
 
   const query = useInfiniteQuery({
-    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? ''),
+    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room),
     enabled: Boolean(agentId) && (options.enabled ?? true),
-    placeholderData: keepPreviousData,
+    placeholderData: room
+      ? (previousData, previousQuery) => (
+          previousQuery?.queryKey[1] === agentId && previousQuery?.queryKey[4] === room.channelId
+            ? previousData
+            : undefined
+        )
+      : keepPreviousData,
     ...(refetchInterval === undefined
       ? {}
       : {
@@ -290,6 +334,33 @@ export const useAgentConversations = (
     [query.data],
   )
   return { ...query, data: conversations }
+}
+
+/**
+ * The latest conversation held in one agent DM, asked for afresh — where the
+ * DM's entry lands when its reader chose "Start with the latest conversation".
+ *
+ * The DM's own list, newest first, read through the same page and key as its
+ * sidebar tree (`pageSize`), so the answer brings an open tree up to date too.
+ * A ticket's or a document's thread is the agent's work rather than a
+ * conversation the reader had, and is passed over. `null` while nothing has
+ * been said in the DM: the list leaves empty conversations out.
+ */
+export const useLatestAgentConversation = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useCallback(async (input: { agentId: string; channelId: string; pageSize: number }) => {
+    const pages = await queryClient.fetchInfiniteQuery({
+      ...agentConversationsInfiniteQueryOptions(apiClient, input.agentId, {
+        channelId: input.channelId,
+        pageSize: input.pageSize,
+      }),
+      // Whatever is cached may predate the last message sent elsewhere.
+      staleTime: 0,
+    })
+    return flattenAgentConversationPages(pages)
+      .find((conversation) => !conversation.ticket && !conversation.document) ?? null
+  }, [apiClient, queryClient])
 }
 
 export const useRunToolCalls = (agentId?: string, runId?: string) => {

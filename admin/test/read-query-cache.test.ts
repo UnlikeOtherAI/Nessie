@@ -9,6 +9,8 @@ import { projectCachedRead, readCacheScope } from '../src/providers/read-cache-p
 import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
 import { taskKeys } from '../src/facades/tasks/keys.js'
+import { agentKeys } from '../src/facades/agents/keys.js'
+import { favoriteKeys } from '../src/facades/favorites/keys.js'
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -74,6 +76,57 @@ test('snapshots exclude private content, membership decisions and malformed reco
   assert.equal(JSON.parse(raw).entries.length, 1)
   assert.ok(!raw.includes('Private'))
   queryClient.clear()
+})
+
+test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {
+  const agentId = '33333333-3333-4333-8333-333333333333'
+  const channelId = '44444444-4444-4444-8444-444444444444'
+  const conversation = {
+    id: '55555555-5555-4555-8555-555555555555', agentId, title: 'Quarterly numbers',
+    titleIsDefault: false, isGeneral: false,
+    channel: { id: channelId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
+    startedByUserId: null, lastActivityAt: '2026-09-26T00:00:00.000Z',
+    lastMessagePreview: 'Private message body', unreadCount: 2,
+    activeRun: {
+      id: '66666666-6666-4666-8666-666666666666', status: 'running', startedAt: null, progressLine: 'Private progress',
+    },
+    lastRunOutcome: null, ticket: null, document: null, createdAt: '2026-09-26T00:00:00.000Z',
+  }
+  const sidebarKey = agentKeys.roomConversations(agentId, channelId, 5)
+  const pages = (page: number) => ({
+    data: [conversation], meta: { hasMore: page === 0, nextCursor: page === 0 ? 'next' : null, prevCursor: null },
+  })
+  const first = harness()
+  first.queryClient.setQueryData(sidebarKey, { pages: [pages(0), pages(1)], pageParams: [undefined, 'next'] },
+    { updatedAt: NOW })
+  first.queryClient.setQueryData(favoriteKeys.all, [
+    { targetId: agentId, targetType: 'agent', createdAt: '2026-09-26T00:00:00.000Z' },
+  ], { updatedAt: NOW })
+  // Another agent-family read with a room-like shape that is not the list.
+  first.queryClient.setQueryData(agentKeys.suggestions(agentId, channelId), { questions: ['Private idea'] },
+    { updatedAt: NOW })
+  // What a person typed into the DM column's search is theirs, not the menu's.
+  const searchedKey = agentKeys.roomConversations(agentId, channelId, 30, 'Private search')
+  first.queryClient.setQueryData(searchedKey, { pages: [pages(1)], pageParams: [undefined] }, { updatedAt: NOW })
+  first.cache.stop()
+  const raw = first.storage.getItem(READ_CACHE_KEY) ?? ''
+  assert.ok(!raw.includes('Private'), 'no preview, progress line, suggestion or search reaches the disk')
+
+  const reloaded = harness(first.storage)
+  const restored = reloaded.queryClient.getQueryData(sidebarKey) as {
+    pages: Array<{ data: Array<typeof conversation>, meta: unknown }>, pageParams: unknown[]
+  }
+  assert.equal(restored.pages.length, 1)
+  assert.deepEqual(restored.pageParams, [undefined])
+  assert.equal(restored.pages[0]?.data[0]?.title, 'Quarterly numbers')
+  assert.equal(restored.pages[0]?.data[0]?.unreadCount, 2)
+  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, null)
+  assert.equal(restored.pages[0]?.data[0]?.activeRun, null)
+  assert.deepEqual(reloaded.queryClient.getQueryData(favoriteKeys.all),
+    [{ targetId: agentId, targetType: 'agent', createdAt: '2026-09-26T00:00:00.000Z' }])
+  reloaded.cache.stop()
+  reloaded.queryClient.clear()
+  first.queryClient.clear()
 })
 
 test('a different account, expired snapshot, future date, or malformed storage restores nothing', () => {

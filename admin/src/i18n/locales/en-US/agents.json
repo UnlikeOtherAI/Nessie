@@ -156,6 +156,8 @@
     "active": "active",
     "explicitAccessHelp": "Project and cloud-browser access are granted explicitly here. Connected apps are managed on Apps.",
     "protectedAccessOwnerOnly": "Only organization owners can change cloud-browser and other protected tool grants.",
+    "personalAssistantAllTools": "The Personal Assistant always has every built-in tool, including tools added later, so there is nothing to switch on.",
+    "personalAssistantAllToolsExceptTodos": "The Personal Assistant always has every built-in tool, including tools added later, except to-dos: an agent keeps one to-do list, and everyone's Personal Assistant is the same agent.",
     "protectedToolsLoading": "Protected tools are still loading. Wait for the catalog, then save again.",
     "missingRegistryEntry": "Protected tool {{tool}} is missing its registry entry.",
     "saveFailed": "Could not save tool access.",
@@ -254,6 +256,7 @@
     "reauthorizeFailed": "It could not be reauthorized.",
     "resumeFailed": "It could not be resumed.",
     "descriptionFor": "What wakes {{name}}, and when it last ran.",
+    "personalDescription": "What wakes {{name}} for you. Only you see these: each one runs as you and answers in this conversation.",
     "seeAutomations": "See them in Automations"
   },
   "triggerStatus": {
@@ -663,18 +666,15 @@
     "loadingMessages": "Loading messages…"
   },
   "personalAssistant": {
-    "title": "Personal Assistant",
-    "systemManaged": "System managed",
+    "title": "Personal Assistant"
+  },
+  "systemAgent": {
     "dmOnly": "DM only",
     "sharedSurface": "Shared surface",
     "actsAsUser": "Acts as user",
     "noDelegation": "No delegation",
-    "privateDmNotice": "This DM stays private to you. Admin-managed settings can shape behavior, but the assistant still runs with your permissions.",
-    "promptPreview": "Prompt preview:",
-    "noCustomPrompt": "No custom system prompt configured.",
-    "enabledTools": "Enabled tools:",
-    "noToolOverrides": "No tool overrides enabled.",
-    "configUpdated": "Config updated:"
+    "personalAssistantNotice": "This DM stays private to you. Admin-managed settings can shape behavior, but the assistant still runs with your permissions.",
+    "globalAgentNotice": "This DM stays private to you, and here the agent works with your permissions. Nessie provides it, so it changes only when Nessie is updated."
   },
   "drawer": {
     "title": "Details for {{name}}",
@@ -711,12 +711,14 @@
     },
     "blueprints": {
       "agentDesigner": "Agent Designer",
-      "dashboardDesigner": "Dashboard Designer"
+      "dashboardDesigner": "Dashboard Designer",
+      "deliveryManager": "Delivery Manager"
     },
     "roles": {
       "personalAssistant": "Assistant",
       "agentDesigner": "Agent designer",
-      "dashboardDesigner": "Dashboard designer"
+      "dashboardDesigner": "Dashboard designer",
+      "deliveryManager": "Delivery manager"
     }
   },
   "overhaul": {

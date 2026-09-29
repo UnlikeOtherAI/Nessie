@@ -81,7 +81,7 @@ export const exerciseDocumentsFold = async ({
   const wake = desktop.locator('[data-testid="ticket-work-event-row"]:visible')
   await wake.first().waitFor({ timeout: 30_000 })
   assert.match((await wake.first().innerText()).replace(/\s+/g, ' '),
-    /^Woken: a person edited the document "Login spec"/)
+    /^Work resumed by a document change: a person edited the document "Login spec"/)
   await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
   const open = conversationsPanel(desktop).last().getByTestId('agent-conversation-documents')
     .getByRole('button', { name: /Documents/ })

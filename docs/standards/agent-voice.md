@@ -45,6 +45,15 @@ This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
 
+The shared prompt also carries one line against repeated low-value tool calls:
+before a similar call, the agent weighs whether it can add anything the earlier
+ones did not, and otherwise changes approach or answers with what it has and
+names what is unconfirmed. It is deliberately a single sentence, because the
+anchor is sent on every run. It is guidance, not a call cap: reading ten files
+or writing several ranges is still ordinary work. It does not replace giving an
+agent a cheaper way to get the fact — a run that must check a channel's history
+through `message_search` can only confirm one guessed phrase per call.
+
 Agents react rather than reply when a message needs registering but no answer.
 Two paths, both producing real `MessageReaction` rows (an emoji typed into a
 reply is still a message):
@@ -83,12 +92,28 @@ in the conversation, and only while somebody is watching. The run owns that mark
 the model: removal is fused to the terminal status transition in
 `lifecycle.ts` `updateRunStatus`, so completion, failure, budget stop and
 cancellation all clear it without having to remember, and a crashed run clears
-it when the queue re-delivers it to a terminal state.
+it when the queue re-delivers it to a terminal state. Every execution path with
+a realtime transport passes it through the transition, including failure,
+cancellation and budget admission failure, so open message and reply-root
+caches receive the exact reaction removal without waiting for a refetch.
 
 
 Progress belongs in the thinking surface as short, readable sentences about what
 the agent is checking or doing. Never copy tool argument JSON or protocol dumps
-into that surface. The completion reviewer knows the platform delivers accepted
+into that surface. During completion review, the existing thinking log records
+an explicit `status` chunk (`checking_completion` or `continuing`) and emits
+`stream.thinking.status`. Both the bubble and full log localize these codes,
+for example “Checking the answer is complete…”. The live ticker shows this activity instead of stale
+reasoning; subsequent model reasoning or tool activity replaces it. The full
+log keeps both, and a late joiner recovers the same status through the thinking
+bootstrap. These chunks use the same run disclosure gate as reasoning. The
+bubble remains below streamed answers until the run ends, including when the
+agent legitimately continues after output.
+“Continuing” is recorded when the next work iteration starts, never merely
+because a review requested one: cancellation, budgets or the follow-up limit
+may end the run before it can continue.
+
+The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests
 JSON object mode; the existing boolean/reason validation remains strict. A
 provider's unrelated prose is not accepted as a completion decision. A malformed
@@ -102,12 +127,15 @@ cannot substitute an imagined improved answer or promise future work itself.
 Known persona, prompt configuration, recalled memory, catalogue and wind-down
 blocks stay out of review evidence. Selection uses provenance rather than role,
 so an admitted email transcript remains even though it is a system turn.
-Conversation, tool work, compaction, earlier loop instructions and opaque crash
-checkpoints remain evidence; the latter have lost their original turn adapters
+Conversation, tool work, compaction and opaque crash checkpoints remain evidence; the latter have lost their original turn adapters
 and must retain the request and completed work. Uncovered system turns are
 excluded; uncovered conversation/tool turns remain. The resolved delivery
-destination is a separate platform fact, and automatic publication requires no
-completed sending-tool call.
+destination is the same structured platform fact for Jev and the generative
+reviewer, and automatic publication requires no completed sending-tool call.
+The generative review separates the latest human request and current work from
+historical conversation. Earlier assistant claims about posting and earlier
+review nudges cannot override that destination; loop instructions are excluded
+from review evidence so a mistaken review does not become its own proof.
 
 The current reply destination is an authoritative system fact immediately before
 the person's current request, after historical assistant turns. It explains that
@@ -127,3 +155,7 @@ surfaces. The rendered regression in `admin/e2e/run-stop` holds REST reads open
 while checking that 👀 arrives with `stream.start`, duplicate events do not
 multiply it, a removal clears both copies of the root, and a new message missing
 from the cache arrives with its working marker after the cancelled read restarts.
+
+Connected email results use `mail_present` structured cards, with only useful
+context in surrounding prose. Single messages and selected lists share the
+inline preview and full-reader behavior in [connected mailboxes](connected-mailboxes.md).

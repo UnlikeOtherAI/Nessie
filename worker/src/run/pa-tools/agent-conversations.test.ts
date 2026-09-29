@@ -319,9 +319,11 @@ test('the opener and the doorway are written, and the doorway carries the ref', 
   assert.equal(opener.threadId, NEW_THREAD_ID)
   assert.equal(opener.content, 'Check what our competitors charge for the team tier.')
   assert.equal(doorway.threadId, ORIGIN_THREAD_ID)
+  // The doorway names the conversation by its title, which the opener's first
+  // line gives it clipped to eight words (`deriveConversationTitle`).
   assert.equal(
     doorway.content,
-    'Started a conversation with Researcher: "Check what our competitors charge for the team tier.".',
+    'Started a conversation with Researcher: "Check what our competitors charge for the team\u2026".',
   )
 
   // Same transaction, asserted by identity rather than by comment.
@@ -479,8 +481,15 @@ test('an agent is addressable by the name the person used', async () => {
 test('agent_conversations_list prints one line per conversation', async () => {
   const fixture = makeFixture()
   const prisma = fixture.context.prisma as unknown as {
+    $queryRaw: (query: { sql?: string; strings?: string[] }) => Promise<unknown>
     thread: { findMany: (args: unknown) => Promise<unknown> }
   }
+  // A conversation is listed once something has been said in it, so this one
+  // has an answer to the last-activity aggregate and nothing else.
+  prisma.$queryRaw = async (query) =>
+    (query.sql ?? query.strings?.join('') ?? '').includes('last_message_at')
+      ? [{ thread_id: NEW_THREAD_ID, last_message_at: new Date('2026-09-08T09:05:00.000Z') }]
+      : []
   prisma.thread.findMany = async () => [
     {
       agentId: TARGET_AGENT_ID,

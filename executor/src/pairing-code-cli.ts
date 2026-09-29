@@ -5,11 +5,13 @@ import { approveExecutorPairingOrigin } from '@nessie/schemas'
 import {
   cancelPairingCode, confirmPairingCode, pairingCodeStatus, startPairingCode, type PairingCodeView,
 } from './pairing-code.js'
-import { workspaceFoldersFromInput } from './workspace-folder-arguments.js'
+import { defaultExecutorWorkspaceFolders } from './default-workspace-folders.js'
+import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
 import { acquireDefaultPairingLease, defaultPairingDirectory, promoteDefaultPairing } from './pairing-code-directory.js'
 import { createExecutorServiceEnvironment } from './service-environment.js'
-import { enableExecutorService } from './service-linux.js'
-import { createMacServiceEnvironment, enableMacExecutorService } from './service-macos.js'
+import { disableExecutorServiceIfPresent, enableExecutorService } from './service-linux.js'
+import { createMacServiceEnvironment, disableMacExecutorService, enableMacExecutorService } from './service-macos.js'
+import { unpairExecutor } from './unpair.js'
 import { WorkspaceCleanupRequiredError } from './workspace-retirement.js'
 
 const value = (args: string[], flag: string): string | undefined => {
@@ -30,6 +32,13 @@ const stdin = async (): Promise<Record<string, unknown>> => {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Pairing input is invalid.')
   return input as Record<string, unknown>
 }
+
+/** A caller that names no folder gets the defaults, on every platform and in every client. */
+const requestedFolders = async (input: Record<string, unknown>): Promise<ExecutorWorkspaceFolder[]> => (
+  input.workspaceRoot === undefined && input.workspaceFolders === undefined
+    ? defaultExecutorWorkspaceFolders()
+    : workspaceFoldersFromInput(input, 'Workspace folder')
+)
 
 const destination = (view: PairingCodeView): string => (
   `${view.organizationName ?? 'Nessie'}${view.teamName ? `, ${view.teamName}` : ''}`
@@ -54,11 +63,46 @@ export const pairingUsesWindowsTray = (args: string[], platform: NodeJS.Platform
   && !args.some((argument) => ['--cli', '--state-dir', '--json', '--enrollment'].includes(argument))
 )
 
+/**
+ * `unpair --executor <id>` removes a CLI connection, turning its login service
+ * off first; `unpair --state-dir <dir>` is how the apps remove one they run.
+ */
+const runUnpair = async (args: string[], platform: NodeJS.Platform): Promise<void> => {
+  const explicitDirectory = value(args, '--state-dir')
+  const executorId = value(args, '--executor')
+  if (!explicitDirectory && !executorId) {
+    throw new Error('Choose the connection to remove with --executor <id> from teams, or --state-dir.')
+  }
+  const rootLease = explicitDirectory ? null : await acquireDefaultPairingLease()
+  try {
+    const directory = explicitDirectory ?? await defaultPairingDirectory(executorId)
+    if (!explicitDirectory && executorId && platform === 'darwin') {
+      await disableMacExecutorService({ executorId }, createMacServiceEnvironment())
+    }
+    if (!explicitDirectory && executorId && platform === 'linux') {
+      await disableExecutorServiceIfPresent(
+        { executorId }, { ...createExecutorServiceEnvironment(), write: () => undefined },
+      )
+    }
+    const result = await unpairExecutor(directory)
+    if (args.includes('--json')) process.stdout.write(`${JSON.stringify(result)}\n`)
+    else {
+      process.stdout.write(result.signedOff
+        ? 'Removed. Nessie now shows this computer as disconnected for that team.\n'
+        : 'Removed from this computer. Nessie could not be told, so it will show the computer as offline.\n')
+    }
+  } finally { await rootLease?.release() }
+}
+
 /** Native clients consume JSON; a terminal gets one complete guided pairing flow. */
 export const runPairingCodeCli = async (
   args: string[], platform: NodeJS.Platform = process.platform,
 ): Promise<boolean> => {
   const command = args[0] ?? 'pair'
+  if (command === 'unpair') {
+    await runUnpair(args, platform)
+    return true
+  }
   if (!['login', 'pairing-start', 'pairing-status', 'pairing-confirm', 'pairing-cancel', 'pair'].includes(command)) return false
   if (command === 'pair' && args.includes('--enrollment')) return false
   if (pairingUsesWindowsTray(args, platform)) {
@@ -86,12 +130,13 @@ export const runPairingCodeCli = async (
         allowLocalDevelopment: process.env.NESSIE_EXECUTOR_ALLOW_LOCAL_API === '1',
       })
       if (!approved.ok) throw new Error(approved.reason)
+      const workspace = value(args, '--workspace')
       const input = args.includes('--pairing-input-stdin') ? await stdin() : {
-        workspaceRoot: value(args, '--workspace') ?? process.cwd(), replace: args.includes('--replace'),
+        ...(workspace ? { workspaceRoot: workspace } : {}), replace: args.includes('--replace'),
       }
+      const workspaceFolders = await requestedFolders(input)
       view = await startPairingCode({
-        apiBaseUrl: approved.origin, replace: input.replace === true, stateDir: directory,
-        workspaceFolders: workspaceFoldersFromInput(input, 'Workspace folder'),
+        apiBaseUrl: approved.origin, replace: input.replace === true, stateDir: directory, workspaceFolders,
       })
       if (!json && process.stdin.isTTY) {
         const terminal = createInterface({ input: process.stdin, output: process.stdout })
@@ -100,8 +145,7 @@ export const runPairingCodeCli = async (
             show(view)
             if ((await terminal.question('Replace this pairing? Type yes to continue: ')).trim().toLowerCase() !== 'yes') return true
             view = await startPairingCode({
-              apiBaseUrl: approved.origin, replace: true, stateDir: directory,
-              workspaceFolders: workspaceFoldersFromInput(input, 'Workspace folder'),
+              apiBaseUrl: approved.origin, replace: true, stateDir: directory, workspaceFolders,
             })
           }
           show(view)

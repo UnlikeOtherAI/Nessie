@@ -383,6 +383,23 @@ test('buildUoaAuthorizeUrl passes the selected theme through config_url', async 
   })
 })
 
+test('buildUoaAuthorizeUrl asks for the account chooser only when adding an account', async () => {
+  await withUoaEnv(async () => {
+    const adding = new URL(buildUoaAuthorizeUrl({
+      codeChallenge: 'challenge',
+      prompt: 'select_account',
+      redirectUri: uoaEnv.UOA_REDIRECT_URL,
+    }))
+    assert.equal(adding.searchParams.get('prompt'), 'select_account')
+
+    const ordinary = new URL(buildUoaAuthorizeUrl({
+      codeChallenge: 'challenge',
+      redirectUri: uoaEnv.UOA_REDIRECT_URL,
+    }))
+    assert.equal(ordinary.searchParams.has('prompt'), false)
+  })
+})
+
 test('exchangeUoaCode reuses the selected theme for the token config_url', async () => {
   await withUoaEnv(async () => {
     await withTokenResponse(

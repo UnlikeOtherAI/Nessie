@@ -9,6 +9,7 @@
     "signIn": "Anmelden"
   },
   "navigation": {
+    "comms": "Klienten",
     "channels": "Kanäle",
     "projects": "Projekte",
     "knowledge": "Wissen",
@@ -51,7 +52,10 @@
       "backStatus": "Zurück zu Status",
       "backTeams": "Zurück zu Teams",
       "backToolRegistry": "Zurück zum Tool-Register",
-      "backYourSettings": "Zurück zu deinen Einstellungen"
+      "backYourSettings": "Zurück zu deinen Einstellungen",
+      "backClients": "Zurück zu Klienten",
+      "backInbox": "Zurück zum Posteingang",
+      "backContacts": "Zurück zu Kontakten"
     },
     "projectsRail": "Projekte"
   },
@@ -71,12 +75,17 @@
     "startNewChat": "Neuen Chat beginnen",
     "directMessages": "Direktnachrichten",
     "starred": "Mit Stern markiert",
-    "resize": "Seitenleiste vergrößern oder verkleinern"
+    "resize": "Seitenleiste vergrößern oder verkleinern",
+    "you": "du",
+    "star": "{{name}} mit Stern markieren",
+    "unstar": "Stern von {{name}} entfernen"
   },
   "create": {
     "title": "Erstellen",
     "message": "Nachricht",
     "messageDescription": "Neue Direktnachricht beginnen",
+    "ticket": "Ticket",
+    "ticketDescription": "Ticket zu einem Projekt-Board hinzufügen",
     "channel": "Kanal",
     "channelDescription": "Gruppengespräch beginnen",
     "project": "Projekt",
@@ -137,7 +146,8 @@
       "groups": {
         "agents": "Agenten",
         "organisation": "Organisation",
-        "advanced": "Erweitert"
+        "advanced": "Erweitert",
+        "personal": "Persönlich"
       },
       "items": {
         "agents": "Agenten",
@@ -188,7 +198,6 @@
     "expandChannels": "Kanäle in {{name}} aufklappen",
     "collapseChannels": "Kanäle in {{name}} zuklappen",
     "actionsFor": "Projektaktionen für {{name}}",
-    "addChannelLabel": "Neuen Kanal im Projekt hinzufügen",
     "addChannel": "Kanal zum Projekt hinzufügen",
     "renameIcon": "Name und Symbol ändern",
     "noChannels": "Es gibt noch keine Kanäle.",
@@ -295,6 +304,14 @@
     "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "backToChannels": "Zurück zu den Kanälen"
   },
+  "routeError": {
+    "updatedTitle": "Nessie wurde aktualisiert",
+    "updatingDescription": "Die neueste Version wird geöffnet…",
+    "updatedDescription": "Dieser Bildschirm gehört zu einer neueren Version von Nessie. Laden Sie die Seite neu, um ihn zu öffnen.",
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Dieser Bildschirm konnte nicht angezeigt werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "reload": "Neu laden"
+  },
   "overhaul": {
     "projectSettings": "Projekteinstellungen",
     "yourSettings": "Deine Einstellungen",
@@ -307,7 +324,11 @@
       "computers": "Deine Computer",
       "keys": "Gespeicherte Schlüssel",
       "usage": "Nutzung",
-      "security": "Sicherheit"
+      "security": "Sicherheit",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Über das Kontomenü erneut hinzufügen."
   }
 }

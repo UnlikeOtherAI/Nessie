@@ -8,6 +8,7 @@ import {
   AgentVisibilitySchema,
   ChannelIdSchema,
   PersonalAssistantConfigSummarySchema,
+  PersonalAssistantStateResponseSchema,
   ThreadIdSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
@@ -41,7 +42,8 @@ export const CreateAgentBodySchema = z.object({
   name: NonEmptyStringSchema,
   role: NonEmptyStringSchema.optional(),
   systemPrompt: z.string().optional(),
-  parentAgentId: z.string().optional(),
+  // Spawned-worker lineage controls document access and is server-owned.
+  parentAgentId: z.never().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   provider: z.string().optional(),
   model: z.string().optional(),
@@ -135,13 +137,8 @@ export const CreateAgentBindingBodySchema = z.object({
   confirmBrowserSharing: z.boolean().optional(),
 })
 
-export const PersonalAssistantStateResponseSchema = z.object({
-  agent: AgentRecordSchema.nullable(),
-  channel: ChannelRecordSchema.nullable(),
-  instance: z.null().optional(),
-  thread: ThreadRecordSchema.nullable().optional(),
-  configSummary: PersonalAssistantConfigSummarySchema.optional(),
-})
+// Shared with the admin's saved sidebar reads (`@nessie/schemas`).
+export { PersonalAssistantStateResponseSchema }
 export type PersonalAssistantStateResponse = z.infer<
   typeof PersonalAssistantStateResponseSchema
 >

@@ -77,7 +77,8 @@
       "activity": "Le sue conversazioni, la sua corsa attuale, le sue cose da fare e le corse fallite.",
       "instructions": "Le sue istruzioni, il modo in cui parla alle persone, i suoi documenti e le sue liste di controllo.",
       "schedule": "Tutto ciò che sveglia questo agente: pianificazioni, intervalli, colonne della scheda e controlli dei documenti.",
-      "settings": "Il suo nome, ruolo, modello, impegno, limiti di esecuzione, voce, proprietà e cose da fare."
+      "settings": "Il suo nome, ruolo, modello, impegno, limiti di esecuzione, voce, proprietà e cose da fare.",
+      "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team"
     },
     "continueFailedBody": "La bozza resta qui; riprova.",
     "continueFailedTitle": "Impossibile continuare nella chat",
@@ -186,6 +187,7 @@
     "ariaLabel": "Sezioni agente",
     "instructions": "Istruzioni",
     "schedule": "Programma",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "subAgents": "Sottoagenti"
   }
 }

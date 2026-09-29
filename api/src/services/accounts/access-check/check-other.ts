@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
 import { isMcpRegistryRowExposed } from '@nessie/mcp-manage'
 import { loadSpendableSubscription } from '@nessie/model-subscriptions'
-import { BROWSER_OPEN_TOOL_ID, isExplicitToolGranted } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import type { AccessCheckStep, AccountRecord } from '@nessie/schemas'
 
 import type { AccountViewer } from '../account-sources.js'
@@ -135,7 +135,7 @@ export const checkBrowser = async (
 ): Promise<AccessCheckStep[]> => {
   const steps: AccessCheckStep[] = [accountStep(account, account.actions.length > 0)]
   steps.push(skip('provider', 'Provider permits it', 'no_provider_permission', 'The key is the whole permission.'))
-  steps.push(isExplicitToolGranted(agent.toolPolicy, BROWSER_OPEN_TOOL_ID)
+  steps.push(agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)
     ? pass('agent', 'Agent allowed', 'browser_granted', `${agent.name} may use the cloud browser.`)
     : fail('agent', 'Agent allowed', 'browser_not_granted', `${agent.name} has not been given the cloud browser.`,
       viewer.isOwner

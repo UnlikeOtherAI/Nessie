@@ -1,5 +1,5 @@
 import type { PrismaClient, RunThinkingChunkKind } from '@prisma/client'
-import { parseRunId } from '@nessie/schemas'
+import { parseRunId, type ThinkingStatus } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS, type PgRealtimeTransport } from '@nessie/runtime'
 
 // Flush thresholds for coalescing visible reasoning. Provider reasoning arrives
@@ -16,6 +16,8 @@ export const REASONING_FLUSH_BYTES = 2048
 export const REASONING_FLUSH_MS = 250
 
 export type ThinkingRecorder = {
+  /** Durable platform activity; immediately replaces older live reasoning in the bubble. */
+  appendStatus: (content: ThinkingStatus) => Promise<void>
   /** Buffer a visible-reasoning delta; flushed on size or age. */
   appendReasoning: (delta: string) => Promise<void>
   /**
@@ -97,7 +99,7 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
     }
     await input.realtimeTransport.publishSse(
       input.threadId,
-      kind === 'tool' ? 'stream.thinking.tool' : 'stream.reasoning',
+      kind === 'reasoning' ? 'stream.reasoning' : `stream.thinking.${kind}`,
       {
         // BigInt is not JSON-serializable — always hand the wire a string.
         chunkId: chunkId.toString(),
@@ -148,6 +150,13 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
   }
 
   return {
+    appendStatus: async (content) => {
+      if (closed) return
+      await enqueue(async () => {
+        await flushReasoning()
+        await write('status', content)
+      })
+    },
     appendReasoning: async (delta) => {
       if (closed || delta.length === 0) return
       buffer += delta

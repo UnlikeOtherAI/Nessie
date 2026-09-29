@@ -113,12 +113,12 @@ export const approveExecutorPairingOrigin = (
     }
   }
   if (parsed.username !== '' || parsed.password !== '') {
-    return { ok: false, reason: 'A pairing address carries no username or password.' }
+    return { ok: false, reason: 'Enter the server address without a username or password.' }
   }
   if (parsed.search !== '' || parsed.hash !== '' || (parsed.pathname !== '/' && parsed.pathname !== '')) {
     return {
       ok: false,
-      reason: 'A pairing address is an origin only — no path, query or fragment.',
+      reason: 'Enter only the server address, without a page path or anything after it.',
     }
   }
   const origin = parsed.origin
@@ -131,12 +131,7 @@ export const approveExecutorPairingOrigin = (
   ) {
     return { ok: true, origin }
   }
-  return {
-    ok: false,
-    reason: parsed.protocol === 'http:'
-      ? 'A pairing address must be HTTPS. Plain HTTP would expose the pairing challenge on the network.'
-      : 'A pairing address must be HTTPS.',
-  }
+  return { ok: false, reason: 'The server address must start with https://.' }
 }
 
 /**

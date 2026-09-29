@@ -6,7 +6,13 @@ The mobile app is a **WebView shell around the admin web UI** wrapped in native
 chrome, mirroring the desktop app. `mobile/App.tsx` renders **one persistent**
 `react-native-webview` that loads the admin, passing beneath a **native bottom tab
 bar** (`react-native-bottom-tabs`; iOS 26 Liquid Glass on iPhone, Material on
-Android) with five tabs — Channels · Projects · Knowledge · Admin · Search.
+Android) with six tabs — Channels · Clients · Projects · Knowledge · Admin · Search.
+On iPhone the bar presents Channels, Clients, Projects, Knowledge and a native
+**More** control. Its system action sheet opens Admin or Search through the
+same hosted navigation and Back framework; Cancel leaves the current section
+in place. Clients stays directly visible as the second destination.
+The Android dock shows icons with full accessibility names on narrow phones;
+full-size localized labels appear when the available width can hold all six.
 Agents now live **under Admin** (the Admin section's nav lists Agents/Activity/
 Designer/Workflows/Triggers/Tools), and **Search** is the trailing tab (iOS 26
 separated search role) backed by a global `/search` page. The bar is hidden on
@@ -656,9 +662,9 @@ internal TestFlight distribution.
 ## Android
 
 Download the current signed APK from the
-[Android GitHub release](https://github.com/UnlikeOtherAI/Nessie/releases/tag/android-v0.1.2-4).
-The public homepage and admin sign-in link directly to its `Nessie-Android.apk`
-asset. This build is not on Google Play yet.
+[latest GitHub release](https://github.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk).
+The public homepage and admin sign-in link directly to this asset. The app is
+not on Google Play yet.
 
 The package ID is `com.unlikeotherai.nessie`. A release build requires the
 owner-held app signing keystore. Set `NESSIE_ANDROID_KEYSTORE_PATH`,

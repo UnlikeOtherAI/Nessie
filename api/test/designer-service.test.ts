@@ -106,10 +106,16 @@ const executorRow = {
  * executor reads as well as the tool ones: the pair is exactly what the
  * service queries, and a delegate it does not model is a runtime TypeError.
  */
-const fakePrisma = (overrides: { withExecutors?: boolean } = {}): PrismaClient => ({
+const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolean } = {}): PrismaClient => ({
   executor: {
-    findFirst: async () => (overrides.withExecutors ? executorRow : null),
-    findMany: async () => (overrides.withExecutors ? [executorRow] : []),
+    findFirst: async () => {
+      if (overrides.failExecutors) throw new Error('executor read failed')
+      return overrides.withExecutors ? executorRow : null
+    },
+    findMany: async () => {
+      if (overrides.failExecutors) throw new Error('executor read failed')
+      return overrides.withExecutors ? [executorRow] : []
+    },
     findUnique: async () => ({ localMcp: [], localMcpObservedAt: null }),
     updateMany: async () => ({ count: 0 }),
   },
@@ -129,10 +135,13 @@ const fakePrisma = (overrides: { withExecutors?: boolean } = {}): PrismaClient =
         : [
             {
               description: 'Create a ticket in the tracker.',
+              enabled: true,
               handlerKind: 'mcp',
               id: '5e1b3c8a-0000-4000-8000-00000000abcd',
               label: 'Ticket create',
               metadata: null,
+              source: 'mcp_remote',
+              status: 'active',
               toolId: 'ticket_create',
             },
           ]),
@@ -156,8 +165,8 @@ const createFakeReply = (): { chunks: string[]; reply: FastifyReply } => {
 const runDesignerChat = async (
   input: DesignerChatInput,
   responses: Response[] = [fakeDoneResponse()],
-  prismaOverrides: { withExecutors?: boolean } = {},
-): Promise<{ calls: number; systemPromptSent: string }> => {
+  prismaOverrides: { failExecutors?: boolean; withExecutors?: boolean } = {},
+): Promise<{ calls: number; systemPromptSent: string; messagesSent: Array<{ content: string | null; role: string }> }> => {
   let capturedMessages: Array<{ content: string | null; role: string }> = []
   let calls = 0
   const modelClient = {
@@ -188,7 +197,7 @@ const runDesignerChat = async (
 
   const systemMessage = capturedMessages.find((m) => m.role === 'system')
   assert.ok(systemMessage, 'a system message was sent to the model')
-  return { calls, systemPromptSent: systemMessage!.content ?? '' }
+  return { calls, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
 }
 
 test('streamDesignerChat forwards the supplied page context into the system prompt', async () => {
@@ -209,15 +218,18 @@ test('streamDesignerChat forwards the supplied page context into the system prom
   )
 })
 
-test('the tool catalogue reaches the prompt from the database, not the browser', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+test('the tool catalogue reaches the on-demand guide from the database, not the browser', async () => {
+  const { systemPromptSent, messagesSent } = await runDesignerChat({
     messages: [],
     formState: baseFormState,
-  })
+  }, [fakeToolResponse('tool_catalog', { action: 'open', capabilityId: 'agent-tool-options' }, 'guide'),
+    fakeDoneResponse()])
 
   // The connector row this organisation has, keyed by its registry uuid — the
   // request carried no tool list at all.
-  assert.match(systemPromptSent, /5e1b3c8a-0000-4000-8000-00000000abcd \(Ticket create\)/)
+  assert.match(messagesSent.find((message) => message.role === 'tool')?.content ?? '',
+    /5e1b3c8a-0000-4000-8000-00000000abcd/)
+  assert.doesNotMatch(systemPromptSent, /5e1b3c8a-0000-4000-8000-00000000abcd/)
   // And the persona is the blueprint's, not a second one written here.
   assert.match(systemPromptSent, /You are the Agent Designer/)
   // The sidebar drives an unsaved form; it must never claim it created an agent.
@@ -267,22 +279,25 @@ test('an explicit page context with no actions stays read-only', async () => {
 
 test('sequential draft updates continue through the bounded Designer loop', async () => {
   const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
+    fakeToolResponse('tool_catalog', { action: 'load',
+      operationIds: ['set_name', 'set_role', 'batch_toggle_tools'] }, 'load'),
     fakeToolResponse('set_name', { name: 'Scout' }, 'name'),
     fakeToolResponse('set_role', { role: 'researcher' }, 'role'),
     fakeToolResponse('batch_toggle_tools', { tools: [{ enabled: false, toolId: 'web_search' }] }, 'tools'),
     fakeDoneResponse(),
   ])
-  assert.equal(calls, 4)
+  assert.equal(calls, 5)
 })
 
 test('a complete ordinary tool selection continues as one draft update', async () => {
   const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
+    fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['set_tool_selection'] }, 'load'),
     fakeToolResponse('set_tool_selection', {
       toolIds: ['5e1b3c8a-0000-4000-8000-00000000abcd'],
     }, 'selection'),
     fakeDoneResponse(),
   ])
-  assert.equal(calls, 2)
+  assert.equal(calls, 3)
 })
 
 test('an invalid complete selection stops before the form can partially apply it', async () => {
@@ -300,11 +315,41 @@ test('an unknown tool stops the Designer loop instead of being acknowledged as a
   assert.equal(calls, 1)
 })
 
+test('an unloaded form tool is rejected, then can be loaded and retried without early form events', async () => {
+  const bodies: Array<Record<string, unknown>> = []
+  const responses = [
+    fakeToolResponse('set_name', { name: 'Too early' }, 'unloaded'),
+    fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['set_name'] }, 'load'),
+    fakeToolResponse('set_name', { name: 'Scout' }, 'loaded'),
+    fakeDoneResponse(),
+  ]
+  const modelClient = {
+    chatModel: 'test-chat-model',
+    fetchCompletion: async (body: Record<string, unknown>) => {
+      bodies.push(body)
+      return responses.shift() ?? fakeDoneResponse()
+    },
+    usage: { record: () => {} },
+  } as unknown as ModelClient
+  const { chunks, reply } = createFakeReply()
+  await streamDesignerChat(reply, { formState: baseFormState, messages: [] }, modelClient,
+    { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null,
+      modelProvider: 'openai', prisma: fakePrisma() }, {})
+  assert.equal(bodies.length, 4)
+  const rejection = (bodies[1]!['messages'] as Array<{ content?: string }>).find((item) =>
+    item.content?.includes('not loaded'))
+  assert.ok(rejection, 'the model sees how to recover')
+  const formEvents = chunks.filter((chunk) => /event: tool_call\.(start|delta|done)/.test(chunk))
+  assert.ok(formEvents.every((chunk) => !chunk.includes('unloaded')))
+  assert.ok(formEvents.some((chunk) => chunk.includes('loaded')))
+})
+
 test('a full bounded Designer loop reports that its explanation is unfinished', async () => {
-  const responses = Array.from({ length: 6 }, (_, index) =>
-    fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`))
+  const responses = [fakeToolResponse('tool_catalog', { action: 'load',
+    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 9 }, (_, index) =>
+    fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`))]
   const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
-  assert.equal(calls, 6)
+  assert.equal(calls, 10)
 })
 
 test('a model turn with no reply or form update reports an error to the chat', async () => {
@@ -332,19 +377,19 @@ test('a model turn with no reply or form update reports an error to the chat', a
  * agent, answered that it could only see agents. The sidebar has no read
  * tools, so nothing but the catalogue block could have told it otherwise.
  */
-test('the executors this person can reach travel into the sidebar prompt', async () => {
-  const { systemPromptSent } = await runDesignerChat(
+test('the executors this person can reach travel into the on-demand guide', async () => {
+  const { systemPromptSent, messagesSent } = await runDesignerChat(
     { messages: [], formState: baseFormState },
-    [fakeDoneResponse()],
+    [fakeToolResponse('tool_catalog', { action: 'open', capabilityId: 'available-computers' }, 'guide'),
+      fakeDoneResponse()],
     { withExecutors: true },
   )
-  assert.match(systemPromptSent, /Executors you can reach \(1\)/)
-  assert.match(systemPromptSent, new RegExp(`executorId=${EXECUTOR_ID}`))
-  assert.match(systemPromptSent, /whole-suite and never a per-operation pick/)
+  const guide = messagesSent.find((message) => message.role === 'tool')?.content ?? ''
+  assert.match(guide, new RegExp(EXECUTOR_ID))
   // This face calls no tool, so the rule is stated without telling it to use
   // one. The restricted section still NAMES the tool with its reason, which is
   // the catalogue doing its job, so the assertion is on the rule's own words.
-  assert.match(systemPromptSent, /confirmation happens on the Computers page or its chat card/)
+  assert.match(systemPromptSent, /available-computers/)
   assert.doesNotMatch(
     systemPromptSent,
     /executor_agent_grant_prepare prepares ONE change/,
@@ -352,11 +397,12 @@ test('the executors this person can reach travel into the sidebar prompt', async
 })
 
 test('an executor read that fails says so rather than claiming there are none', async () => {
-  // `fakePrisma()` models no executor delegates at all, which is how a failed
-  // read looks to the service. `null` must never render as "you have none".
-  const { systemPromptSent } = await runDesignerChat({ messages: [], formState: baseFormState })
-  assert.match(systemPromptSent, /could not be read just now/)
-  assert.doesNotMatch(systemPromptSent, /Executors you can reach/)
+  // A failed read is distinct from a successful, empty inventory.
+  const { messagesSent } = await runDesignerChat({ messages: [], formState: baseFormState }, [
+    fakeToolResponse('tool_catalog', { action: 'open', capabilityId: 'available-computers' }, 'guide'),
+    fakeDoneResponse(),
+  ], { failExecutors: true })
+  assert.match(messagesSent.find((message) => message.role === 'tool')?.content ?? '', /could not be read just now/)
 })
 
 /**
@@ -390,7 +436,9 @@ const fakeReasoningToolResponse = (reasoning: string): Response => {
 
 test('the Designer shows reasoning under either spelling and gives it back on the next round', async () => {
   const bodies: Array<Record<string, unknown>> = []
-  const responses = [fakeReasoningToolResponse('Pick a short, memorable name.'), fakeDoneResponse()]
+  const responses = [fakeToolResponse('tool_catalog', { action: 'load',
+    operationIds: ['set_name'] }, 'load'),
+  fakeReasoningToolResponse('Pick a short, memorable name.'), fakeDoneResponse()]
   const modelClient = {
     chatModel: 'test-chat-model',
     fetchCompletion: async (body: Record<string, unknown>) => {
@@ -413,8 +461,9 @@ test('the Designer shows reasoning under either spelling and gives it back on th
     chunks.some((chunk) => chunk.includes('event: reasoning.delta') && chunk.includes('Pick a short, memorable name.')),
     'the reasoning delta reached the browser',
   )
-  assert.equal(bodies.length, 2)
-  const replayed = (bodies[1]!.messages as Array<Record<string, unknown>>).find((m) => m.role === 'assistant' && m.tool_calls)
+  assert.equal(bodies.length, 3)
+  const replayed = (bodies[2]!.messages as Array<Record<string, unknown>>).find((m) => m.role === 'assistant' && m.tool_calls
+    && m.reasoning_content)
   // On the wire under DeepSeek's name; the connector strips it for dialects
   // that have no such field, so the Designer never has to know which it is on.
   assert.equal(replayed?.reasoning_content, 'Pick a short, memorable name.')

@@ -162,6 +162,7 @@
     "details": "Details"
   },
   "tabs": {
+    "conversations": "Conversations",
     "messages": "Messages",
     "files": "Files",
     "agent": "Agent",
@@ -258,6 +259,10 @@
     "restart": "Restart"
   },
   "thinking": {
+    "status": {
+      "checking_completion": "Checking the answer is complete…",
+      "continuing": "Continuing the requested work…"
+    },
     "loading": "Thinking…",
     "viewProcess": "View {{name}}’s thought process"
   },
@@ -320,6 +325,7 @@
     "edit": "Edit agent",
     "instructions": "Instructions",
     "noSystemPrompt": "No system prompt configured for this agent yet.",
+    "noCustomSystemPrompt": "No custom system prompt configured.",
     "tools": "Tools",
     "toolsDescription": "Everything {{name}} can reach in a run.",
     "open": "Open agent"
@@ -856,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Permission needed",
-    "startError": "Could not start the permission request. Please try again.",
-    "opening": "Opening…",
-    "grant": "Grant"
+    "connectNeeded": "Google account needed"
   },
   "workflowRun": {
     "view": "View run",
@@ -1033,5 +1037,11 @@
     "peopleCount_few": "{{count}} people",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
+  },
+  "emailCard": {
+    "showWhole": "Show whole email",
+    "unknownSender": "Unknown sender",
+    "noSubject": "(No subject)",
+    "retry": "Retry"
   }
 }

@@ -121,6 +121,7 @@ export const getTokenUsageSummary = async (
   const totals = await prisma.$queryRawUnsafe<
     Array<{
       total_input: bigint
+      total_cache_read: bigint
       total_output: bigint
       total_tokens: bigint
       total_estimated: number
@@ -130,6 +131,7 @@ export const getTokenUsageSummary = async (
   >(
     `SELECT
        COALESCE(SUM(input_tokens), 0) as total_input,
+       COALESCE(SUM(cache_read_tokens), 0) as total_cache_read,
        COALESCE(SUM(output_tokens), 0) as total_output,
        COALESCE(SUM(total_tokens), 0) as total_tokens,
        COALESCE(SUM(estimated_cost_amount), 0) as total_estimated,
@@ -146,6 +148,7 @@ export const getTokenUsageSummary = async (
   const breakdowns: Array<{
     key: string
     inputTokens: number
+    cacheReadTokens: number
     outputTokens: number
     totalTokens: number
     estimatedCost: number
@@ -158,6 +161,7 @@ export const getTokenUsageSummary = async (
       Array<{
         key: string
         input_tokens: bigint
+        cache_read_tokens: bigint
         output_tokens: bigint
         total_tokens: bigint
         estimated_cost: number
@@ -168,6 +172,7 @@ export const getTokenUsageSummary = async (
       `SELECT
          ${groupByColumn} as key,
          COALESCE(SUM(input_tokens), 0) as input_tokens,
+         COALESCE(SUM(cache_read_tokens), 0) as cache_read_tokens,
          COALESCE(SUM(output_tokens), 0) as output_tokens,
          COALESCE(SUM(total_tokens), 0) as total_tokens,
          COALESCE(SUM(estimated_cost_amount), 0) as estimated_cost,
@@ -184,6 +189,7 @@ export const getTokenUsageSummary = async (
       breakdowns.push({
         key: g.key ?? 'unknown',
         inputTokens: Number(g.input_tokens),
+        cacheReadTokens: Number(g.cache_read_tokens),
         outputTokens: Number(g.output_tokens),
         totalTokens: Number(g.total_tokens),
         estimatedCost: Number(g.estimated_cost),
@@ -195,6 +201,7 @@ export const getTokenUsageSummary = async (
 
   return {
     totalInputTokens: Number(row?.total_input ?? 0),
+    totalCacheReadTokens: Number(row?.total_cache_read ?? 0),
     totalOutputTokens: Number(row?.total_output ?? 0),
     totalTokens: Number(row?.total_tokens ?? 0),
     totalEstimatedCost: Number(row?.total_estimated ?? 0),

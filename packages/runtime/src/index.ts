@@ -13,6 +13,7 @@ export * from './builtin-email-account-tools.js'
 export * from './builtin-email-tools.js'
 export * from './builtin-integration-tools.js'
 export * from './builtin-tools.js'
+export * from './tool-catalog.js'
 export {
   CAPABILITY_GRANT_DEFINITIONS,
   PROJECT_OPERATOR_CAPABILITY_DEFINITION,
@@ -30,6 +31,7 @@ export * from './channel-decisions.js'
 export * from './one-on-one-decisions.js'
 export * from './engagement-decisions.js'
 export * from './run-decisions.js'
+export * from './deepcrm-mcp-identity.js'
 export * from './deepsignal-mcp-identity.js'
 export * from './deepwater-handoff-runs.js'
 export * from './deepwater-brief-actions.js'

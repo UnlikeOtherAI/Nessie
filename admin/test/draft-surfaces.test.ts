@@ -21,7 +21,7 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/projects/kanban/TaskDialog.tsx',
-    key: "draftKey('task', task?.id ?? 'new')",
+    key: "draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : 'new'))",
     label: 'the task dialog',
   },
   {

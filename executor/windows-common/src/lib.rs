@@ -15,6 +15,7 @@ mod sid;
 
 pub mod runtime;
 pub mod lease;
+pub mod unpair;
 
 #[cfg(windows)]
 pub use sid::sid_to_string;

@@ -93,9 +93,10 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
 test('UOA team rows switch inside Nessie while Add Team keeps hosted sign-in', () => {
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
+  const select = readFileSync(`${sourceRoot}/layouts/admin-shell/useTeamSelect.ts`, 'utf8')
   assert.match(
-    switcher,
-    /switchUoaTeam\(\{\s*organizationId: team\.organizationId,\s*teamId: team\.teamId,/,
+    select,
+    /switchUoaTeam\(\{\s*organizationId: team\.organizationId,\s*teamId: team\.teamId\s*\}\)/,
   )
   assert.match(
     switcher,
@@ -103,7 +104,7 @@ test('UOA team rows switch inside Nessie while Add Team keeps hosted sign-in', (
   )
   assert.doesNotMatch(switcher, /startExternalSignIn\([\s\S]{0,200}team\.teamId/)
   assert.match(menu, /role="alert"/)
-  assert.match(switcher, /busyTeamId=\{busyTeamId\}/)
+  assert.match(switcher, /busyTeamKey=\{busyTeamKey\}/)
 })
 
 test('team-switch errors make the retained team explicit', () => {

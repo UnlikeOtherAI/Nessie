@@ -51,10 +51,6 @@ test('resolveAgentTools does not let agent policy allow ungranted tools', () => 
   )
 
   assert.deepEqual([...resolved.allowedIds].sort(), ['web_search'])
-  assert.deepEqual(
-    resolved.descriptors.map((descriptor) => descriptor.toolName),
-    ['web_search'],
-  )
 })
 
 test('resolveAgentTools lets agent policy deny a granted tool', () => {
@@ -79,7 +75,6 @@ test('resolveAgentTools exposes a granted message send tool to a shared agent', 
   )
 
   assert.deepEqual([...resolved.allowedIds].sort(), ['send_message', 'web_search'])
-  assert.ok(resolved.descriptors.some((d) => d.toolName === 'send_message'))
 })
 
 test('resolveAgentTools grants personal-assistant-only tools to the personal assistant', () => {
@@ -133,8 +128,13 @@ test('authorizeToolCall reports structured denial reasons', () => {
     { allowed: false, reason: 'agent_policy_denied' },
   )
   assert.deepEqual(
-    authorizeToolCall('spawn_subtask', new Set(['spawn_subtask']), definitions, null, 'parent-1', 'shared'),
+    authorizeToolCall('agent_specialist_delegate', new Set(['agent_specialist_delegate']),
+      BUILTIN_TOOL_DEFINITIONS, null, 'parent-1', 'shared'),
     { allowed: false, reason: 'parent_agent_subtask_denied' },
+  )
+  assert.deepEqual(
+    authorizeToolCall('spawn_subtask', new Set(['spawn_subtask']), definitions, null, 'parent-1', 'shared'),
+    { allowed: true },
   )
   assert.deepEqual(
     authorizeToolCall('web_search', new Set(), definitions, null, null, 'shared'),
@@ -189,6 +189,108 @@ test('meeting link and call start tools are PA-only without an explicit grant', 
       authorizeToolCall(tool.id, new Set([tool.id]), BUILTIN_TOOL_DEFINITIONS, null, null, 'shared'),
       { allowed: false, reason: 'personal_assistant_only' },
     )
-    assert.ok(!shared.descriptors.some((descriptor) => descriptor.toolName === tool.id))
+    assert.equal(shared.allowedIds.has(tool.id), false)
   }
+})
+
+test('the Personal Assistant holds every builtin whatever its policy says', () => {
+  const allIds = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+  // A policy that switches everything off and grants nothing.
+  const denyAll = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, false]))
+  const resolved = resolveAgentTools(allIds, BUILTIN_TOOL_DEFINITIONS, denyAll, null, 'personal_assistant')
+
+  for (const tool of BUILTIN_TOOL_DEFINITIONS) {
+    const held = resolved.allowedIds.has(tool.id)
+    if (tool.identityDelegatedOnly || tool.sharedAgentOnly) {
+      assert.equal(held, false, `${tool.id} belongs to another kind of agent`)
+    } else if (tool.requiresLiveRequester) {
+      // Standing work waits for a person's own turn on every arm.
+      assert.equal(held, false, `${tool.id} needs a live requester`)
+    } else {
+      assert.equal(held, true, `the Personal Assistant must hold ${tool.id}`)
+    }
+  }
+  // On a person's own turn the standing-work verbs are there too.
+  const live = resolveAgentTools(allIds, BUILTIN_TOOL_DEFINITIONS, denyAll, null, 'personal_assistant', {
+    liveRequester: true,
+  })
+  for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((candidate) => candidate.requiresLiveRequester)) {
+    assert.equal(live.allowedIds.has(tool.id), !tool.identityDelegatedOnly && !tool.sharedAgentOnly, tool.id)
+  }
+})
+
+test('the Personal Assistant needs no explicit allow and ignores a stored deny', () => {
+  for (const toolId of ['ticket_board_create', 'ticket_create', 'gmail_search', 'browser_open', 'send_message']) {
+    assert.deepEqual(
+      authorizeToolCall(toolId, new Set([toolId]), BUILTIN_TOOL_DEFINITIONS, { [toolId]: false }, null, 'personal_assistant'),
+      { allowed: true },
+      toolId,
+    )
+  }
+  // An ordinary agent is unchanged: explicit tools wait for their allow, and
+  // a deny still denies.
+  assert.deepEqual(
+    authorizeToolCall('gmail_search', new Set(['gmail_search']), BUILTIN_TOOL_DEFINITIONS, null, null, 'shared'),
+    { allowed: false, reason: 'tool_not_granted' },
+  )
+  assert.deepEqual(
+    authorizeToolCall('web_search', new Set(['web_search']), BUILTIN_TOOL_DEFINITIONS, { web_search: false }, null, 'shared'),
+    { allowed: false, reason: 'agent_policy_denied' },
+  )
+})
+
+test('the Personal Assistant is still bounded by structure, not policy', () => {
+  // The organisation's registry switch.
+  assert.deepEqual(
+    authorizeToolCall('ticket_create', new Set(), BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant'),
+    { allowed: false, reason: 'tool_not_granted' },
+  )
+  // A specialist's verb, and an ordinary agent's own verb even when allowed.
+  assert.deepEqual(
+    authorizeToolCall('agent_create', new Set(['agent_create']), BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant'),
+    { allowed: false, reason: 'personal_assistant_only' },
+  )
+  assert.deepEqual(
+    authorizeToolCall(
+      'agent_peer_delegate',
+      new Set(['agent_peer_delegate']),
+      BUILTIN_TOOL_DEFINITIONS,
+      { agent_peer_delegate: true },
+      null,
+      'personal_assistant',
+    ),
+    { allowed: false, reason: 'shared_agent_only' },
+  )
+  // A presence in a shared room keeps the owner-scoped tools out.
+  const presence = resolveAgentTools(
+    new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id)),
+    BUILTIN_TOOL_DEFINITIONS,
+    null,
+    null,
+    'personal_assistant',
+    { isPersonalAssistantPresence: true },
+  )
+  assert.equal(presence.allowedIds.has('send_message'), false)
+  assert.equal(presence.allowedIds.has('ticket_create'), false)
+})
+
+test('a PA presence acts for its principal, so it gains none of the explicit-grant tools', () => {
+  // Anyone in the room may be the one asking, while the tools would act on
+  // the principal's own Google account, mailboxes and signed-in browser.
+  const all = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+  const presence = (policy: Record<string, boolean> | null) => resolveAgentTools(
+    all, BUILTIN_TOOL_DEFINITIONS, policy, null, 'personal_assistant', { isPersonalAssistantPresence: true },
+  )
+  const withheld = ['calendar_event_respond', 'gmail_organise', 'gmail_search', 'mailbox_read', 'browser_open']
+  for (const toolId of withheld) {
+    assert.equal(presence(null).allowedIds.has(toolId), false, toolId)
+  }
+  for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((candidate) => candidate.requiresExplicitGrant)) {
+    assert.equal(presence(null).allowedIds.has(tool.id), false, tool.id)
+  }
+  // Exactly as before: an explicit per-agent allow still reaches a presence…
+  assert.equal(presence({ gmail_search: true }).allowedIds.has('gmail_search'), true)
+  // …and the PA in its own conversation holds them all without one.
+  const own = resolveAgentTools(all, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant')
+  for (const toolId of withheld) assert.equal(own.allowedIds.has(toolId), true, toolId)
 })

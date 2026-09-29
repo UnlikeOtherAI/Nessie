@@ -3,9 +3,11 @@ const uuid = (n) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')}`
 export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4), board: uuid(5) }
 const timestamp = '2026-09-26T08:00:00.000Z'
 const board = {
-  id: ids.board, projectId: ids.project, name: 'Delivery board', iconEmoji: null,
+  id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
   style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
-  columns: [{ id: uuid(6), boardId: ids.board, name: 'To do', category: 'todo', position: 0, stateBindings: [] }],
+  columns: [{
+    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
+  }],
 }
 const task = {
   id: uuid(7), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
@@ -24,13 +26,44 @@ export const channels = [8, 9].map((n) => ({
   unreadCount: 0, lastMessageAt: null, createdAt: timestamp, updatedAt: timestamp,
 }))
 
+// The Channels sidebar's own reads: a starred colleague, an agent DM and its
+// conversations — more than the tree's five, so it offers "Show more".
+export const sidebar = {
+  agentId: uuid(42), dmId: uuid(40), dmThreadId: uuid(41),
+  personId: uuid(43), personDmId: uuid(44), personDmThreadId: uuid(45),
+}
+const recent = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+const dmChannel = (id, threadId, label, extra) => ({
+  ...channels[0], id, defaultThreadId: threadId, label, slug: null, type: 'dm', visibility: 'private',
+  scope: undefined, lastMessageAt: recent, ...extra,
+})
+const dmChannels = [
+  dmChannel(sidebar.dmId, sidebar.dmThreadId, 'CTO', {}),
+  dmChannel(sidebar.personDmId, sidebar.personDmThreadId, 'Jakub Rafaj', { dmUserId: sidebar.personId }),
+]
+const agent = {
+  id: sidebar.agentId, name: 'CTO', role: 'Chief technology officer', status: 'idle', visibility: 'team',
+  lastActivityAt: timestamp, todosEnabled: false, createdAt: timestamp, updatedAt: timestamp,
+  channelIds: [sidebar.dmId],
+}
+const conversations = Array.from({ length: 7 }, (_, index) => ({
+  id: uuid(60 + index), agentId: sidebar.agentId, title: `Saved conversation ${index + 1}`,
+  titleIsDefault: false, isGeneral: false,
+  channel: { id: sidebar.dmId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
+  startedByUserId: ids.user, lastActivityAt: new Date(Date.parse(recent) - index * 60_000).toISOString(),
+  lastMessagePreview: `Preview ${index + 1}`, unreadCount: 0, activeRun: null, lastRunOutcome: null,
+  ticket: null, document: null, createdAt: timestamp,
+}))
+
 export const createReadCacheFixtures = () => {
   let release
   let barrier = null
   let userId = ids.user
   let revision = 0
   let denied = false
+  let holdAll = false
   const calls = []
+  const conversationQueries = []
   const pending = []
   const me = () => ({
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
@@ -46,6 +79,10 @@ export const createReadCacheFixtures = () => {
     if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return json(me())
     if (path === '/api/auth/providers') return json([])
     if (path.endsWith('/stream')) return route.fulfill({ body: '', contentType: 'text/event-stream' })
+    if (barrier && holdAll) {
+      pending.push(path)
+      await barrier
+    }
     if (barrier && (path === '/api/projects' || path === '/api/teams' || path === '/api/channels'
       || path.includes('/boards') || path.endsWith('/messages'))) {
       pending.push(path)
@@ -56,9 +93,23 @@ export const createReadCacheFixtures = () => {
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
     }])
     if (path === '/api/teams') return json([{
-      id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1, createdAt: timestamp,
+      id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1,
+      callProvider: 'jitsi', createdAt: timestamp,
     }])
-    if (path === '/api/channels') return json(channels)
+    if (path === '/api/channels') return json([...channels, ...dmChannels])
+    if (path === '/api/agents') return json([agent])
+    if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
+    if (path === `/api/agents/${sidebar.agentId}/conversations`) {
+      conversationQueries.push(url.search)
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const rows = url.searchParams.get('channelId') === sidebar.dmId ? conversations : []
+      return route.fulfill({ json: {
+        data: rows.slice(0, limit),
+        meta: { hasMore: rows.length > limit, nextCursor: rows.length > limit ? 'next' : null, prevCursor: null },
+      } })
+    }
+    if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
+    if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
     if (path === `/api/projects/${ids.project}/boards`) return json([board])
     if (path.endsWith('/tasks') && path.includes('/boards/')) {
       if (denied) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access removed' } } })
@@ -67,6 +118,10 @@ export const createReadCacheFixtures = () => {
     if (path.endsWith('/ticket-work')) return json({ cards: [], pickups: [], viewerCanCreateTriggers: false })
     if (path.endsWith('/messages')) {
       const channel = channels.find((item) => path.includes(item.defaultThreadId))
+      // A DM's thread (or a conversation) holds nothing in this fixture.
+      if (!channel) {
+        return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      }
       return route.fulfill({ json: { data: [{
         id: uuid(channel === channels[0] ? 30 : 31), threadId: channel.defaultThreadId,
         role: 'user', userId: ids.user, content: `${channel.label} saved message`, createdAt: timestamp,
@@ -80,15 +135,23 @@ export const createReadCacheFixtures = () => {
     if (path === '/api/direct-messages/unread') return json({ items: [] })
     if (path === '/api/personal-assistant' || path === '/api/organizations/current') return json(null)
     if (path === '/api/voice/capability') return json({ available: false })
-    if (path === '/api/users') return json([{ ...me().user, createdAt: timestamp, channelIds: channels.map((c) => c.id) }])
+    if (path === '/api/users') return json([
+      { ...me().user, role: 'owner', createdAt: timestamp, updatedAt: timestamp, channelIds: channels.map((c) => c.id) },
+      {
+        id: sidebar.personId, email: 'jakub@example.test', displayName: 'Jakub Rafaj', role: 'member',
+        createdAt: timestamp, updatedAt: timestamp, channelIds: [sidebar.personDmId],
+      },
+    ])
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
     return json([])
   }
   return {
-    calls, pending, respond,
+    calls, conversationQueries, pending, respond,
     hold: () => { pending.length = 0; barrier = new Promise((done) => { release = done }) },
-    release: () => { barrier = null; release?.() },
+    // Every read but authentication waits, so what paints is what was saved.
+    holdAll: () => { holdAll = true; pending.length = 0; barrier = new Promise((done) => { release = done }) },
+    release: () => { barrier = null; holdAll = false; release?.() },
     update: () => { revision += 1 },
     deny: () => { denied = true },
     switchUser: () => { userId = uuid(99) },

@@ -305,7 +305,7 @@ test('a face that cannot resolve the style says nothing about it', () => {
 // "never imply you did work you did not do" rule on its own.
 test('the standard proposal card is described for the chat face and nowhere else', () => {
   const chat = block()
-  assert.match(chat, /Proposing an agent: one card, always the same card\./)
+  assert.match(chat, /Proposing an agent or a team: one operating-plan card, before creating its setup\./)
   assert.match(chat, /A details block, which arrives closed/)
   assert.match(chat, /Accept, which submits, then Edit and Decline/)
   // One message, not two: the prose the Designer used to post beside the card
@@ -317,7 +317,7 @@ test('the standard proposal card is described for the chat face and nowhere else
   assert.match(chat, /provider and model as one pair/)
 
   for (const writeSurface of ['designer_form', 'read_only'] as const) {
-    assert.doesNotMatch(block({ writeSurface }), /Proposing an agent: one card/)
+    assert.doesNotMatch(block({ writeSurface }), /Proposing an agent or a team: one operating-plan card/)
   }
 })
 
@@ -706,19 +706,4 @@ test('a face that resolved no restricted verb keeps the plain restriction labels
   })
   assert.match(rendered, /executor_agent_grant_prepare — Personal Assistant only/)
   assert.doesNotMatch(rendered, /Verbs you hold in this conversation/)
-})
-
-test('on-demand Designer inventory keeps discovery and model choices without copying tool lists or browser setup', () => {
-  const inline = block()
-  const deferred = buildGlobalAgentCatalogueBlock({
-    inventory: 'deferred', models: null, writeSurface: 'agent_tools',
-    protectedAccess: { canInspect: true, canSet: true, canSetDeepWater: true },
-  })
-  assert.match(deferred, /agent_tool_catalog\(query\)/)
-  assert.match(deferred, /tool_spec\(names\)/)
-  assert.match(deferred, /account_connections_list/)
-  assert.match(deferred, /executor_list\/inspect/)
-  assert.match(deferred, /model catalogue could not be read/)
-  assert.doesNotMatch(deferred, /Cloud browser setup:|Tools you can give an agent|5e1b3c8a-0000/)
-  assert.ok(deferred.length < inline.length)
 })

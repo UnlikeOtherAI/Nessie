@@ -77,7 +77,8 @@
       "activity": "Seine Gespräche, sein aktueller Lauf, seine Aufgaben und die fehlgeschlagenen Läufe.",
       "instructions": "Seine Anweisungen, wie es mit Menschen spricht, seine Dokumente und seine Checklisten.",
       "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
-      "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Lauflimits, seine Stimme, sein Eigentum und seine Aufgaben."
+      "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Lauflimits, seine Stimme, sein Eigentum und seine Aufgaben.",
+      "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren"
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
@@ -186,6 +187,7 @@
     "ariaLabel": "Agentenbereiche",
     "instructions": "Anweisungen",
     "schedule": "Zeitplan",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "subAgents": "Unteragenten"
   }
 }

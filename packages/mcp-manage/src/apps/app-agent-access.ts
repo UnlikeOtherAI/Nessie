@@ -10,8 +10,8 @@ import {
 } from '@nessie/team-admin'
 import {
   fingerprintMcpToolDescriptor,
-  isCurrentAllowedMcpToolGrant,
 } from '../mcp-tool-grant-fingerprint.js'
+import { isMcpOperationAllowed } from '../mcp-tool-access.js'
 import { mcpToolDescriptorAnnotationsFromMetadata } from '../mcp-tool-registry-projection.js'
 
 import { isOwnerRole } from '../mcp-catalog.js'
@@ -20,13 +20,9 @@ import { isOwnerRole } from '../mcp-catalog.js'
  * "Which of my agents can actually use this app" — the question the detail
  * page's *Agents with access* tab exists to answer.
  *
- * The rule is the run-time exposure rule stated at agent granularity, and it
- * has to be: an agent that cannot reach the install scope does not get the
- * tool no matter what its policy says, and a policy deny hides a tool the
- * scope would otherwise have granted. The authority for that rule is the
- * worker's `isExposed` (`worker/src/run/mcp-toolset.ts`) — the worker is not a
- * dependency of this package, so the shape is restated here and must move with
- * it. Two differences, both structural rather than a re-decision:
+ * The rule is the run-time exposure rule stated at agent granularity. The
+ * effective policy predicate is shared with runtime MCP exposure; only the
+ * scope-reach projection differs:
  *
  * - A run's team/project come from the channel it happens in, so an agent's
  *   reach is the set of channels it is bound to.
@@ -67,19 +63,6 @@ const jsonRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown>
     : {}
-
-/**
- * Projected MCP tools are authorized by their registry-row id, so replacing a
- * projection cannot inherit a stale grant. Only `handlerKind: 'mcp'` rows
- * reach here, which is what makes the key unconditional.
- */
-const policyVerdict = (
-  toolPolicy: unknown,
-  registryEntryId: string,
-): boolean | undefined => {
-  const verdict = jsonRecord(toolPolicy)[registryEntryId]
-  return typeof verdict === 'boolean' ? verdict : undefined
-}
 
 const requiresExplicitGrant = (metadata: unknown): boolean =>
   jsonRecord(metadata).requiresExplicitGrant === true
@@ -142,19 +125,11 @@ const agentCanUseApp = (
   instances.some((instance) => {
     if (!scopeReachesAgent(instance, agent, effectiveUserId)) return false
     return (rowsByInstance.get(instance.id) ?? []).some((row) => {
-      const verdict = policyVerdict(agent.toolPolicy, row.id)
-      // The caller's own connection reaches every agent in the caller's own
-      // runs; only an explicit per-tool deny withholds it.
-      if (instance.scopeType === 'user') return verdict !== false
-
-      if (requiresExplicitGrant(row.metadata)) {
-        const fingerprint = descriptorFingerprint(row)
-        return fingerprint !== null
-          && (directGrantsByAgentId.get(agent.id) ?? []).some((grant) =>
-            grant.toolId === row.id
-            && isCurrentAllowedMcpToolGrant(grant, fingerprint))
-      }
-      return verdict !== false
+      const fingerprint = descriptorFingerprint(row)
+      return isMcpOperationAllowed(jsonRecord(agent.toolPolicy) as Record<string, boolean>,
+        row.id, instance.scopeType, row.metadata,
+        (directGrantsByAgentId.get(agent.id) ?? []).filter((grant) => grant.toolId === row.id)
+          .map((grant) => ({ ...grant, agentId: agent.id })), agent.id, fingerprint ?? '')
     })
   })
 

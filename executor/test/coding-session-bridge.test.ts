@@ -43,7 +43,7 @@ test('a session survives bridge restarts, and its turn ends in a result', { time
     assert.equal(done.totalCostUsd, 0.01)
     const listed = await harness.call('session_list', {})
     assert.deepEqual((listed.body.sessions as { sessionId: string }[]).map((entry) => entry.sessionId), [sessionId])
-    assert.deepEqual(listed.body.agents, ['claude', 'codex'])
+    assert.deepEqual(listed.body.agents, ['claude', 'codex', 'terminal'], 'the terminal is built in')
   } finally {
     await harness.cleanup()
   }

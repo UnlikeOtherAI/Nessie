@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import { GmailDraftCardView } from './GmailDraftCard'
+import { EmailChatCard } from './EmailChatCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
@@ -17,7 +18,7 @@ import { QueryState } from '../../shared/QueryState'
 import { ConnectedMailComposeDialog } from '../connected-mail/ConnectedMailComposeDialog'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
-import { mailPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads, useSelectedConnectedMailConversations } from '../../../facades/mail/hooks'
+import { mailPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
 import { useOpenMailSettings } from '../connected-mail/useOpenMailSettings'
 
 export type MailSurfaceDoorway = MailSurfaceDoorwayMetadata
@@ -111,68 +112,25 @@ const asMailboxThread = (thread: ConnectedMailThreadSummary): MailboxThreadSumma
   unread: thread.unread,
 })
 
-const asSelectedMailboxThread = (conversation: { id: string; messages: Array<{
-  from: string | null; receivedAt: string | null; subject: string
-}> }, t: (key: string) => string): MailboxThreadSummary => {
-  const newest = conversation.messages.at(-1)
-  return {
-    awaitingApproval: false,
-    hasAttachments: false,
-    hasBounce: false,
-    id: conversation.id,
-    lastMessageAt: newest?.receivedAt ?? new Date(0).toISOString(),
-    messageCount: conversation.messages.length,
-    participants: newest?.from ? [newest.from] : [],
-    snippet: t('child.mailDoorway.selectedForReview'),
-    subject: newest?.subject ?? t('child.mailDoorway.emailSelected'),
-    unread: false,
-  }
-}
-
-/** The account handoff is the shared mailbox vocabulary, not prose that makes
- * a person leave chat merely to see which conversations need their attention. */
-const MailSurfaceAccountPreview = ({
-  account,
-  compact = false,
-  onSelect,
-  threadIds,
-}: {
+/** Account-wide navigation keeps using the canonical mailbox list. */
+const MailSurfaceAccountPreview = ({ account, onSelect }: {
   account: ConnectedMailAccountRecord
-  compact?: boolean
   onSelect: (threadId: string) => void
-  threadIds?: string[]
 }) => {
   const { t } = useTranslation('channels')
   const threads = useConnectedMailThreads({ accountId: account.id, source: account.source }, {
     pageSize: 10, query: '', unreadOnly: false,
   })
-  const selected = useSelectedConnectedMailConversations(
-    { accountId: account.id, source: account.source },
-    threadIds ?? [],
-  )
-  const selectedItems = selected.flatMap((result) => result.data ? [asSelectedMailboxThread(result.data, t)] : [])
-  const hasSelection = (threadIds?.length ?? 0) > 0
   const items = threads.data?.items ?? []
-  const conversationList = (
-    <QueryState
-      emptyLabel={hasSelection ? t('child.mailDoorway.selectedUnavailable') : t('child.mailDoorway.noConversations')}
-      errorLabel={t('child.mailDoorway.mailboxError')}
-      isEmpty={hasSelection ? selectedItems.length === 0 : items.length === 0}
-      loadingLabel={t('child.mailDoorway.loadingMail')}
-      query={hasSelection ? {
-        isError: selected.some((result) => result.isError),
-        isLoading: selected.some((result) => result.isLoading),
-        refetch: () => Promise.all(selected.map((result) => result.refetch())),
-      } : threads}
-    >
-      {() => <MailboxThreadList ariaLabel={hasSelection ? t('child.mailDoorway.selectedConversations') : t('child.mailDoorway.conversations')} onSelect={onSelect} threads={hasSelection ? selectedItems : items.map(asMailboxThread)} />}
-    </QueryState>
-  )
-  if (compact) return <div className="max-h-80 overflow-y-auto">{conversationList}</div>
   return (
     <MailboxWorkspace
       conversation={<p className="p-3 text-sm text-[color:var(--tx2)]">{t('child.mailDoorway.chooseConversation')}</p>}
-      conversationList={conversationList}
+      conversationList={(
+        <QueryState emptyLabel={t('child.mailDoorway.noConversations')} errorLabel={t('child.mailDoorway.mailboxError')}
+          isEmpty={items.length === 0} loadingLabel={t('child.mailDoorway.loadingMail')} query={threads}>
+          {() => <MailboxThreadList ariaLabel={t('child.mailDoorway.conversations')} onSelect={onSelect} threads={items.map(asMailboxThread)} />}
+        </QueryState>
+      )}
       layout="single"
     />
   )
@@ -192,6 +150,17 @@ let openDoorwayMessageId: string | null = null
 /** A message-local, content-free pointer. It rechecks entitlement before an
  * offer and disables the live body query until the shared overlay is visible. */
 export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
+  messageId: string
+  metadata: Record<string, unknown> | undefined
+}) => {
+  const doorway = readMailSurfaceDoorway(metadata)
+  if (doorway && (doorway.mode === 'thread' || doorway.threadIds?.length)) {
+    return <EmailChatCard doorway={doorway} />
+  }
+  return <MailSurfaceLauncher messageId={messageId} metadata={metadata} />
+}
+
+const MailSurfaceLauncher = ({ messageId, metadata }: {
   messageId: string
   metadata: Record<string, unknown> | undefined
 }) => {
@@ -315,16 +284,6 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
           onEdit={() => { void checkAndOpen() }}
         />
       ) : null}
-      {doorway.mode === 'account' && doorway.threadIds?.length && authorizedDoorwayAccount ? (
-        <div className="w-full max-w-2xl" data-testid="mail-surface-selected-threads">
-          <MailSurfaceAccountPreview
-            account={authorizedDoorwayAccount}
-            compact
-            onSelect={(threadId) => navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/threads/${encodeURIComponent(threadId)}`)}
-            threadIds={doorway.threadIds}
-          />
-        </div>
-      ) : null}
       {doorway.mode === 'compose' && authorizedDoorwayAccount && account ? (
         <ConnectedMailComposeDialog
           account={authorizedDoorwayAccount}
@@ -349,7 +308,7 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4" data-testid="mail-surface-doorway-content">
             {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`) }} /> : null}
-            {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}`) }} threadIds={doorway.threadIds} /> : null}
+            {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}`) }} /> : null}
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button
               className="mt-3 admin-button admin-button-primary"

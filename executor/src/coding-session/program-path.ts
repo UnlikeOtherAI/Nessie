@@ -20,7 +20,7 @@ import { posix, win32 } from 'node:path'
  */
 
 /** A directory that means the same whatever the working directory: a drive or UNC path on Windows. */
-const absoluteDirectory = (directory: string, platform: NodeJS.Platform): boolean => (
+export const absoluteDirectory = (directory: string, platform: NodeJS.Platform): boolean => (
   platform === 'win32' ? /^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])/u.test(directory) : posix.isAbsolute(directory)
 )
 

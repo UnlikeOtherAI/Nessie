@@ -35,6 +35,11 @@ export const AuthProviderAuthorizeQuerySchema = z.object({
   state: NonEmptyStringSchema,
   theme: SsoThemeSchema.optional(),
   teamHint: z.string().trim().min(1).max(256).regex(/^[A-Za-z0-9_-]+$/).optional(),
+  // Adding another account to this browser: the provider must show its account
+  // chooser rather than silently reuse the account it is already signed into.
+  // OIDC's own value, forwarded as-is; UOA passes it on to Google. Selects a
+  // provider screen and grants nothing.
+  prompt: z.literal('select_account').optional(),
 })
 export type AuthProviderAuthorizeQuery = z.infer<typeof AuthProviderAuthorizeQuerySchema>
 

@@ -16,7 +16,7 @@ const THREAD_THINKING_RUN_LIMIT = 10
 
 type ChunkRow = {
   id: bigint
-  kind: 'reasoning' | 'tool'
+  kind: 'reasoning' | 'tool' | 'status'
   content: string
   createdAt: Date
   toolCallId: string | null

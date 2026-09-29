@@ -77,8 +77,12 @@ preference.
 Catalogs live at
 `admin/src/i18n/locales/<language>/<namespace>.json`. A namespace belongs to a
 feature, and its source catalog is British English in the `en-GB` directory.
-Every namespace must be registered in `admin/src/i18n/namespaces.ts` and every
-locale's catalog imported in `admin/src/i18n/catalogs.ts`.
+Every namespace must be registered in `admin/src/i18n/namespaces.ts` and each
+locale's JSON imported and mapped in `admin/src/i18n/locales/<language>/catalog.ts`.
+The small `admin/src/i18n/catalogs.ts` aggregate maps language codes to those
+typed registries. Translation lint checks both links, including wrong-locale
+wiring and missing namespace imports. Keep one readable import per line;
+locale ownership keeps the registry within the source-file limit.
 
 Catalogs are JSON objects whose leaf keys and value types match across all
 seven languages. Prefer short semantic keys, for example:
@@ -116,6 +120,14 @@ labels. Dynamic user content, code, user-authored documents, provider output,
 protocols, logs, and system/developer prompts are data or instructions rather
 than application UI and remain untranslated. Do not translate stable machine
 identifiers, API values, or user-authored content.
+Moving copy into a catalog translates it; it does not rewrite it. A status
+label translates the reviewed label, never the code it maps from: ticket work
+a limit ended is `failed` on the wire and reads “stopped”. A shortened line
+keeps what the reader decides on — who acted, what did not happen or who was
+not woken, and a remedy's exact condition: starting ticket work takes the
+right to edit the board, so “a person with board access” is wrong. Where a
+protocol sentence exists (`TICKET_TRIGGER_SKIP_SENTENCES`,
+`DOCUMENT_TRIGGER_SKIP_SENTENCES`), the catalog line says no less than it.
 The New message address book localizes the built-in agents' displayed names
 and roles from `agentKind` or `systemSlug`; custom agent names and roles stay
 as their authors wrote them.

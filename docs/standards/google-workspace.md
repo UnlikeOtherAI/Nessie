@@ -20,27 +20,43 @@ file is the rule**.
   all-of at the one `loadUserGoogleCommsCredential` chokepoint, which also
   enforces local blocks and refuses two qualifying accounts rather than
   guessing. A worker tool carries the typed coordinator failure to the
-  in-chat grant-card path; it does not inspect arbitrary provider errors or
-  expose their detail. A local block is not a revocation — a provider grant can only be
+  in-chat card path (`explainGoogleFailure`); it does not inspect arbitrary
+  provider errors or expose their detail. No usable connection —
+  `CONNECTION_NOT_FOUND`, `CREDENTIAL_MISSING`, or the draft service's
+  `GOOGLE_NOT_CONNECTED` — posts the card with `remedy: 'connect'`, which asks
+  for a Google account rather than a permission; `SCOPE_MISSING` posts
+  `remedy: 'grant'`. The read tools once let the first two fall through to
+  "Google request failed.", a dead end for anyone who had not connected Google
+  yet. Either card names the owner's missing account or permission, so
+  `requestGoogleCapability` first puts their `user` scope in the run's basis
+  and then writes the card through `createAgentMessage`, where the run
+  replies: in a shared room only the owner reads it and its announcement
+  carries no content, and in the owner's own assistant DM it carries no basis
+  ([disclosure boundaries](disclosure-boundaries.md) → "A sole reader"). It
+  used to be a plain insert that everyone in the room could read. A local
+  block is not a revocation — a provider grant can only be
   revoked whole — so it is enforced server-side and the copy says so. OAuth
   state binds the connection being widened and the expected provider account,
   because a callback that trusts whoever finished consent will silently
   re-point a different mailbox. Plan:
   `docs/plans/2026-08-31-google-workspace-email-calendar.md`.
-- **Calendar and Meet have a first-connection doorway.** Your settings → Connected
-  accounts → Mail and calendar → **Connect Calendar or Meet** opens a capability
-  picker that sends only selected Calendar and Meet capability ids to the
-  existing Google OAuth start route. The same tab's **Connect email** → Google
-  keeps its Gmail-read and Meet default, and the Google Workspace integration
-  page (`/admin/apps/integrations/google-workspace`) signs in with read mail,
-  send mail, calendar and Meet as checkboxes through the same route. Every way
-  in, the account is one row of the one accounts list, and its page
-  (`/settings/accounts/comms:<id>`) holds its Permissions rows — which, with
-  in-chat grant cards, widen one capability at a time — and Acting on your
-  behalf, the standing send permissions for that account alone. Check access on
-  that page asks `selectUserGoogleConnection`, the selection
-  `loadUserGoogleCommsCredential` makes before it opens anything, and
-  `hasStandingSendAuthorization` with the requester the worker passes it.
+- **Personal → Google is the one authorization home for every supported Google service.**
+  `/settings/google` lists the caller's Google accounts from the entitled
+  accounts read and offers a catalog-driven permission picker for Gmail,
+  Calendar, Meet and Contacts. **Grant all permissions** requests every capability
+  in the shared Google catalog; **Grant selected permissions** requests only
+  the checked capabilities. The provider must be available before either can start.
+  Connected accounts, mailbox onboarding, the Google Workspace integration and
+  in-chat Google connection/scope cards link here instead of hosting separate
+  Google consent forms. Google OAuth returns through the existing callback and
+  lands here with its consumed success/error notice.
+  Each account opens `/settings/google/comms:<id>`, reusing the account detail
+  surface for Permissions, local blocks, Acting on your behalf, agent access,
+  Check access and Used in. Old Google account links redirect to this route.
+  Its **Grant all permissions** binds the existing connection; Google's grant
+  never silently clears local blocks or standing send-approval requirements.
+  Check access still uses `selectUserGoogleConnection` and
+  `hasStandingSendAuthorization` with the live requester.
 - **An approval over provider content binds the content, not its handle, and
   the gate is code rather than data.** Hashing a Gmail draft's *id* authorises
   nothing useful: the draft stays mutable through the chat card, through Gmail,

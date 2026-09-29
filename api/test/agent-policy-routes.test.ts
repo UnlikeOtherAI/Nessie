@@ -562,7 +562,7 @@ test('generic create rejects explicit-grant policy input for every role', async 
   }
 })
 
-test('generic create rejects a parent agent from another organization', async () => {
+test('generic create rejects client-supplied parent lineage before looking up an agent', async () => {
   const state = makeApp('owner', [
     makeAgent(foreignAgentId, otherOrganizationId),
   ])
@@ -576,10 +576,10 @@ test('generic create rejects a parent agent from another organization', async ()
       url: '/api/agents',
     })
 
-    assert.equal(response.statusCode, 404)
+    assert.equal(response.statusCode, 400)
     assert.equal(
       response.json().error.code,
-      AGENT_MANAGEMENT_ERROR_CODES.PARENT_NOT_FOUND,
+      'VALIDATION_ERROR',
     )
     assert.equal(state.createCalls, 0)
   } finally {

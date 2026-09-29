@@ -1,7 +1,5 @@
 import { runNessieLink } from './nessie-link.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { appendStubbedBuiltinSchema } from './builtin-toolset-deferred.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
 import {
@@ -11,13 +9,7 @@ import {
   runAttachmentListTool,
   runAttachmentReadTool,
   runAttachmentUploadTool,
-  runAgentAvatarGenerateTool, runAgentAvatarUpdateTool, runAgentBindChannelTool,
-  runAgentConversationStartTool, runAgentConversationsListTool, runAgentCreateTool,
-  runAgentDeepWaterAccessSetTool, runAgentListTool, runAgentReadTool,
-  runAgentToolAccessInspectTool, runAgentToolAccessSetTool, runAgentToolCatalogTool,
-  runAgentTriggerCreateTool, runAgentUpdateTool,
-  runAgentDeleteTool, runAgentTriggerDeleteTool, runAgentTriggerListTool,
-  runAgentTriggerUpdateTool, runAgentUnbindChannelTool,
+  runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -32,7 +24,6 @@ import {
   runMessageDeleteTool,
   runReactTool,
   runMessageEditTool,
-  runMessageSearchTool,
   runMeetingLinkCreateTool,
   runPeopleSearchTool,
   runPersonalAssistantJoinChannelTool,
@@ -74,6 +65,7 @@ import {
 import { dispatchMailTool } from './mail-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
 import { cloudBrowserTool } from './browser-cloud/browser-tools.js'
+import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
 import { connectorManagementTool } from './pa-tools/connector-dispatch.js'
 import { executorManagementTool } from './pa-tools/executor-dispatch.js'
 import {
@@ -88,8 +80,11 @@ import {
   runWebSearchTool,
 } from './content-tools.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
+import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
+import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
+import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
 import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ticket-work-setup.js'
@@ -148,12 +143,18 @@ const executeBuiltinToolUncorrected = async (
   }
   const executorTool = executorManagementTool(toolName, args, context)
   if (executorTool) return wrapTool(inputSummary, executorTool)
+  const agentTool = agentManagementTool(toolName, args, context)
+  if (agentTool) return wrapTool(inputSummary, agentTool)
+  const outcomeJobTool = dispatchOutcomeJobTool(toolName, context, args)
+  if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
   const browserResult = cloudBrowserTool(toolName, args, context)
   if (browserResult) return browserResult
   const knowledgeBaseResult = dispatchKbTool(toolName, args, context, inputSummary)
   if (knowledgeBaseResult) return knowledgeBaseResult
+  const messageReadResult = dispatchMessageReadTool(toolName, args, context, inputSummary)
+  if (messageReadResult) return messageReadResult
   const spreadsheetResult = dispatchSheetTool(toolName, args, context, inputSummary)
   if (spreadsheetResult) return spreadsheetResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
@@ -205,6 +206,10 @@ const executeBuiltinToolUncorrected = async (
       )
     case 'agent_peer_delegate':
       return wrapTool(inputSummary, () => runAgentPeerDelegateTool(context, args))
+    case 'agent_specialist_delegate':
+      return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
+    case 'agent_specialist_status':
+      return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(
@@ -281,8 +286,6 @@ const executeBuiltinToolUncorrected = async (
     // (the same create-trigger body the route parses), so they take `args` whole.
     case 'channel_create':
       return wrapTool(inputSummary, () => runChannelCreateTool(context, args))
-    case 'agent_create':
-      return wrapTool(inputSummary, () => runAgentCreateTool(context, args))
     case 'ticket_list':
       return wrapTool(inputSummary, () => runTicketListTool(context, args))
     case 'ticket_search':
@@ -319,41 +322,6 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runTicketIterationSetTool(context, args))
     case 'ticket_archive_done':
       return wrapTool(inputSummary, () => runTicketArchiveDoneTool(context, args))
-    case 'agent_list':
-      return wrapTool(inputSummary, () => runAgentListTool(context, args))
-    // Agent configuration: read one agent's record, rewrite it, list the tools
-    // this team can actually give it, set its portrait. Authority lives in
-    // the shared `canEditAgent` predicate the PUT route uses.
-    case 'agent_read':
-      return wrapTool(inputSummary, () => runAgentReadTool(context, args))
-    case 'agent_update':
-      return wrapTool(inputSummary, () => runAgentUpdateTool(context, args))
-    case 'agent_tool_catalog':
-      return wrapTool(inputSummary, () => runAgentToolCatalogTool(context, args))
-    case 'agent_tool_access_set':
-      return wrapTool(inputSummary, () => runAgentToolAccessSetTool(context, args))
-    case 'agent_tool_access_inspect':
-      return wrapTool(inputSummary, () => runAgentToolAccessInspectTool(context, args))
-    case 'agent_deepwater_access_set':
-      return wrapTool(inputSummary, () => runAgentDeepWaterAccessSetTool(context, args))
-    case 'agent_avatar_generate':
-      return wrapTool(inputSummary, () => runAgentAvatarGenerateTool(context, args))
-    case 'agent_avatar_update':
-      return wrapTool(inputSummary, () => runAgentAvatarUpdateTool(context, args))
-    case 'agent_bind_channel':
-      return wrapTool(inputSummary, () => runAgentBindChannelTool(context, args))
-    case 'agent_trigger_create':
-      return wrapTool(inputSummary, () => runAgentTriggerCreateTool(context, args))
-    case 'agent_delete':
-      return wrapTool(inputSummary, () => runAgentDeleteTool(context, args))
-    case 'agent_trigger_list':
-      return wrapTool(inputSummary, () => runAgentTriggerListTool(context, args))
-    case 'agent_trigger_update':
-      return wrapTool(inputSummary, () => runAgentTriggerUpdateTool(context, args))
-    case 'agent_trigger_delete':
-      return wrapTool(inputSummary, () => runAgentTriggerDeleteTool(context, args))
-    case 'agent_unbind_channel':
-      return wrapTool(inputSummary, () => runAgentUnbindChannelTool(context, args))
     // Conversations with an agent: open one and hand it a job, or list the ones
     // this person can see. `agent_conversations_list` is to a thread id what
     // `agent_list` is to an agent id.
@@ -426,15 +394,6 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () =>
         runCancelScheduledTaskTool(context, { id: args.id, name: args.name }),
       )
-    case 'message_search':
-      return wrapTool(inputSummary, () =>
-        runMessageSearchTool(context, {
-          channelId:
-            typeof args.channelId === 'string' ? args.channelId : undefined,
-          limit: args.limit,
-          query: String(args.query ?? ''),
-        }),
-      )
     case 'message_edit':
       return wrapTool(inputSummary, () =>
         runMessageEditTool(context, {
@@ -505,7 +464,6 @@ export const executeBuiltinTool = async (
   toolName: string,
   args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext,
-  stubbedIds: ReadonlySet<string> = new Set(),
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
   // A ticket-work run has no person behind it; tools that act for one refuse.
@@ -514,16 +472,10 @@ export const executeBuiltinTool = async (
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
-  const result = await executeBuiltinToolUncorrected(
+  return executeBuiltinToolUncorrected(
     toolName,
     coerceJsonEncodedToolArguments(toolName, args),
     context,
     dependencies,
-  )
-  return appendStubbedBuiltinSchema(
-    toolName,
-    result,
-    stubbedIds,
-    BUILTIN_TOOL_DEFINITIONS,
   )
 }

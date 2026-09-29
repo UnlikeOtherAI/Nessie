@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { DocumentChangedTriggerConfigSchema } from '@nessie/schemas'
+import { DocumentChangedTriggerConfigSchema, KnowledgeVisibilitySchema } from '@nessie/schemas'
 
 import {
   buildDocumentConfig,
@@ -16,6 +16,8 @@ import {
   getDocumentTriggerSummary,
 } from '../src/components/features/triggers/document-trigger-presentation'
 import { getDefaultCreateState, triggerTargetChannels } from '../src/components/features/triggers/trigger-config'
+import { catalogs } from '../src/i18n/catalogs'
+import { LANGUAGES } from '../src/i18n/languages'
 import type { AgentRecord, ChannelRecord } from '../src/lib/api-client'
 
 // The Triggers editor's document_changed half
@@ -168,9 +170,24 @@ test('only a project- or organisation-wide shared space can be watched from a pu
   }) as never
   assert.equal(spaceNarrowerThanChannel(space({})), null)
   assert.equal(spaceNarrowerThanChannel(space({ visibility: 'organization' })), null)
-  assert.match(spaceNarrowerThanChannel(space({ visibility: 'team' })) ?? '', /team only/)
+  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'team' })), 'is readable by its team only')
+  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'channel' })), 'is readable by its channel only')
+  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'private' })), 'is readable by its owner only')
   assert.match(spaceNarrowerThanChannel(space({ sensitivityTier: 'restricted' })) ?? '', /restricted/)
   assert.match(spaceNarrowerThanChannel(space({ ownerAgentId: 'agent' })) ?? '', /agent’s own/)
+})
+
+test('every audience a narrower space names has a word in every language', () => {
+  // `spaceNarrowerThanChannel` names the space's visibility (private as its
+  // owner); a missing word reads as its raw key beside the disabled space.
+  const named = KnowledgeVisibilitySchema.options.filter((value) => value !== 'project' && value !== 'organization')
+  for (const { code } of LANGUAGES) {
+    const words = (catalogs[code].triggers as { document: { visibility: Record<string, string> } }).document.visibility
+    for (const visibility of named) {
+      const key = visibility === 'private' ? 'owner' : visibility
+      assert.ok(words[key]?.trim(), `${code} names the ${key} audience`)
+    }
+  }
 })
 
 test('a document trigger reads as what it watches, and each delivery says what it decided', () => {
@@ -204,7 +221,7 @@ test('a document trigger reads as what it watches, and each delivery says what i
   )
   assert.match(
     documentDeliveryLine({ ...base, authorKinds: [], outcome: 'skipped', skipReason: 'agent_edits_only' }) ?? '',
-    /^Only agents saved this document, so nobody was woken\.$/,
+    /^Only agents saved this document — .* so nobody was woken\.$/,
   )
   assert.equal(documentDeliveryLine({ prompt: 'webhook payload' }), null, 'any other trigger keeps its raw payload')
 })

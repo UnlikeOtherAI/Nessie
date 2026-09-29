@@ -90,3 +90,24 @@ test('a trigger\'s author grants its fires nothing', () => {
     assert.equal(origin.userId, null, triggerType)
   }
 })
+
+// A Personal Assistant trigger is its author's own and carries their launch
+// identity on every type (`createAgentTrigger`), so a webhook or an event
+// fires as its author exactly as a schedule does: the assistant acts for its
+// person whatever woke it.
+test('a Personal Assistant trigger of any type fires as its author', () => {
+  for (const triggerType of ['manual', 'webhook', 'event'] as const) {
+    const origin = resolveTriggerExecutionOrigin({
+      agent: { organizationId: ORG, projectId: null, teamId: null },
+      channelOrganizationId: ORG,
+      config: {
+        authorUserId: USER,
+        createdByUserId: USER,
+        launchOrigin: { organizationId: ORG, teamId: TEAM, userId: USER },
+      },
+      triggerType,
+    })
+    assert.equal(origin.userId, USER, triggerType)
+    assert.equal(origin.teamId, TEAM, triggerType)
+  }
+})

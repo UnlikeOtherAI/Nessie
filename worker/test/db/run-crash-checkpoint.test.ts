@@ -201,7 +201,7 @@ runDatabaseTest('a terminal transition deletes the crash checkpoint', async () =
       await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(3))
       assert.notEqual(await loadCrashCheckpoint(prisma, fixture.runId), null)
 
-      await updateRunStatus(prisma, fixture.runId, 'completed')
+      await updateRunStatus(prisma, fixture.runId, 'completed', null)
 
       assert.equal(
         await prisma.runCheckpoint.count({ where: { runId: fixture.runId } }),
@@ -268,7 +268,7 @@ runDatabaseTest('a resume checkpoint survives the terminal transition that sheds
         where: { runId: fixture.runId },
       })
 
-      await updateRunStatus(prisma, fixture.runId, 'completed')
+      await updateRunStatus(prisma, fixture.runId, 'completed', null)
 
       const row = await prisma.runCheckpoint.findUnique({ where: { runId: fixture.runId } })
       assert.equal(row?.note, 'what I found so far', 'the resume affordance is not collateral')
@@ -415,7 +415,7 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
           1,
           'the successor observes the first dispatch instead of dispatching it again',
         )
-        await updateRunStatus(prisma, fixture.runId, 'completed')
+        await updateRunStatus(prisma, fixture.runId, 'completed', null)
         subscription?.stop()
       }),
       { pollIntervalMs: 25 },
@@ -573,7 +573,7 @@ runDatabaseTest('parking a run sheds crash state even though parking releases th
       // Suspension nulls `runs.executor_token` in the very statement that parks
       // the run, so the clear that follows cannot fence on the run row — it
       // fences on the state being this executor's own.
-      await updateRunStatus(prisma, fixture.runId, 'waiting_approval')
+      await updateRunStatus(prisma, fixture.runId, 'waiting_approval', null)
     })
 
     assert.equal(

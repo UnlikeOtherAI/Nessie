@@ -36,6 +36,8 @@ export type OAuthStateRecord = {
   tokenEndpoint?: string
   /** RFC 8707 resource indicator the token is bound to (both modes). */
   resource?: string
+  /** Endpoint selected at start; a catalog change invalidates this callback. */
+  transportUrl?: string
 }
 
 export type OAuthStateStore = {

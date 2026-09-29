@@ -1,3 +1,5 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
+import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountDetail, AccountRecord } from '@nessie/schemas'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -29,7 +31,7 @@ import { connectedAccountsPath, type ConnectionTab } from './connections/connect
  * (`/admin/connections/<kind>:<id>`); the page is one component either way.
  */
 
-type Home = 'personal' | 'company'
+type Home = 'personal' | 'company' | 'google'
 
 const rawId = (account: Pick<AccountRecord, 'id'>): string => account.id.slice(account.id.indexOf(':') + 1)
 
@@ -44,6 +46,7 @@ const TAB_FOR_PURPOSE: Record<AccountRecord['purpose'], ConnectionTab> = {
 
 /** Where Back returns: the tab or the scope that lists this account. */
 const listPath = (home: Home, account: AccountRecord | undefined): string => {
+  if (home === 'google') return '/settings/google'
   if (home === 'personal') return connectedAccountsPath(account ? TAB_FOR_PURPOSE[account.purpose] : 'mail')
   if (account?.owner.kind === 'team') return teamScopedPath('/admin/connections', account.owner.teamId)
   return `/admin/connections?scope=${ORGANISATION_SCOPE}`
@@ -144,13 +147,14 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
 export const AccountPage = ({ home }: { home: Home }) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { accountId } = useParams<{ accountId?: string }>()
   const detail = useAccount(accountId ?? null)
   const account = detail.data?.account
-  const back = () => void navigate(listPath(home, account))
+  const back = () => void navigate(settingsPath(listPath(home, account)))
   const header = {
-    backLabel: t(home === 'personal' ? 'accountPage.backConnected' : 'accountPage.backCompany'),
-    eyebrow: t(home === 'personal' ? 'accountPage.connectedAccounts' : 'accountPage.companyConnections'),
+    backLabel: t(home === 'google' ? 'googlePage.back' : home === 'personal' ? 'accountPage.backConnected' : 'accountPage.backCompany'),
+    eyebrow: t(home === 'google' ? 'googlePage.title' : home === 'personal' ? 'accountPage.connectedAccounts' : 'accountPage.companyConnections'),
     onBack: back,
   }
 
@@ -171,6 +175,10 @@ export const AccountPage = ({ home }: { home: Home }) => {
         </QueryState>
       </SettingsPanel>
     )
+  }
+
+  if (home === 'personal' && account.kind === 'comms' && account.service === 'google') {
+    return <RedirectRoute to={settingsPath(`/settings/google/${account.id}`)} />
   }
 
   return (
@@ -196,3 +204,5 @@ export const PersonalAccountPage = () => <AccountPage home="personal" />
 
 /** A team's or the company's account, under Company connections. */
 export const CompanyAccountPage = () => <AccountPage home="company" />
+
+export const GoogleAccountPage = () => <AccountPage home="google" />
