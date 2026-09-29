@@ -6,6 +6,7 @@ import {
   toAutomations,
   toComputerSessions,
   toComputers,
+  toSkills,
 } from './surface-parents'
 
 // The Admin section: `/admin` is its root — on a phone the sidebar list is the
@@ -111,6 +112,40 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     keyScope: () => 'integration',
     parentOf: toApps,
     pattern: /^\/admin\/apps\/integrations\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+
+  // ── Skills ───────────────────────────────────────────────────────────────
+  {
+    // The organisation's directory (docs/standards/skills.md); `source` is
+    // the strip, state rather than history.
+    depth: 1,
+    intent: { state: ['source'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/skills$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // New skill: the form before there is a skill, landing on its page.
+    depth: 2,
+    identityOf: () => 'skill:new',
+    keyScope: () => 'skill',
+    parentOf: toSkills,
+    pattern: /^\/admin\/skills\/new$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `skill:${match[1]}`,
+    keyScope: () => 'skill',
+    parentOf: toSkills,
+    pattern: /^\/admin\/skills\/(?!new$)([^/]+)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

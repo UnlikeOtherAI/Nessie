@@ -1,0 +1,182 @@
+{
+  "kind": {
+    "curated": "Provided by Nessie",
+    "custom": "Custom"
+  },
+  "tools": {
+    "group": "Every {{label}} tool"
+  },
+  "form": {
+    "name": "Name",
+    "nameHelp": "What the skill is called on agent pages and in the directory.",
+    "slug": "Identifier",
+    "slugHelp": "Lowercase words joined by hyphens, for example {{slug}}. It names the exported folder.",
+    "slugTaken": "“{{slug}}” is taken; choose another identifier.",
+    "description": "Description",
+    "descriptionHelp": "One or two sentences on the kind of work this skill is for. The agent reads this to decide when to use it.",
+    "instructions": "Instructions",
+    "instructionsHelp": "Markdown the agent follows when it works this way. Links stay links; nothing is fetched.",
+    "instructionsPlaceholder": "# How to do this kind of work\n\nStep by step, in the agent’s own words…",
+    "tools": "Tools it wants ready",
+    "toolsHelp": "Up to twelve tools or whole groups, in the order they matter. A request, never a grant: the agent still needs access to each.",
+    "toolsPlaceholder": "Add a tool…",
+    "rules": "Rules",
+    "rulesHelp": "One rule per line, each a sentence that can be kept or broken. An agent can check its work against them.",
+    "rulesPlaceholder": "Never mark work finished while a rule is broken you did not fix or explain."
+  },
+  "table": {
+    "label": "Skills",
+    "skill": "Skill",
+    "kind": "Source",
+    "tools": "Tools",
+    "onFor": "On for",
+    "open": "Open",
+    "noTools": "None",
+    "toolCount": "{{count}} tools",
+    "toolCount_one": "{{count}} tool",
+    "toolCount_other": "{{count}} tools",
+    "agentCount": "{{count}} agents",
+    "agentCount_one": "{{count}} agent",
+    "agentCount_other": "{{count}} agents"
+  },
+  "list": {
+    "title": "Skills",
+    "import": "Import",
+    "newSkill": "New skill",
+    "tabs": {
+      "ariaLabel": "Skill source",
+      "all": {
+        "label": "All",
+        "description": "Every skill in this organization’s directory. Switch a skill on for an agent on its Access tab.",
+        "empty": "No skills yet. Create one, or import a SKILL.md."
+      },
+      "curated": {
+        "label": "Provided by Nessie",
+        "description": "Skills that ship with Nessie. Read-only; export one and import the copy to change it.",
+        "empty": "Nessie provides no skills in this build."
+      },
+      "custom": {
+        "label": "Custom",
+        "description": "Skills people in this organization wrote or imported. Anyone may create one; its creator, owners and admins may change it.",
+        "empty": "No custom skills yet. Create one, or import a SKILL.md."
+      }
+    },
+    "loadFailed": "The skills could not be loaded.",
+    "noSkills": "No skills",
+    "range": "{{start}}–{{end}} of {{total}}"
+  },
+  "import": {
+    "title": "Import a skill",
+    "description": "A SKILL.md with name and description in its frontmatter, and any text files beside it. Scripts and other files are left out and named.",
+    "files": "Files",
+    "filesHelp": "Choose the SKILL.md and the files beside it, or paste the file below.",
+    "chooseFiles": "Choose files",
+    "noFiles": "No files chosen",
+    "fileCount": "{{count}} files chosen",
+    "fileCount_one": "{{count}} file chosen",
+    "fileCount_other": "{{count}} files chosen",
+    "oversized": "Left out as too large: {{names}}",
+    "paste": "Or paste SKILL.md",
+    "pasteHelp": "The whole file, frontmatter included.",
+    "pastePlaceholder": "---\nname: my-skill\ndescription: …\n---\n# My skill",
+    "slug": "Identifier",
+    "slugHelp": "The file’s identifier is taken here. Choose another for this copy.",
+    "slugTaken": "“{{slug}}” is taken; choose another identifier.",
+    "nothingChosen": "Choose the files or paste the SKILL.md first.",
+    "failed": "The skill could not be imported.",
+    "cancel": "Cancel",
+    "submit": "Import",
+    "importing": "Importing…",
+    "done": "“{{name}}” was imported.",
+    "unknownTools": "{{count}} tools in the file are not tools here and were left out:",
+    "unknownTools_one": "{{count}} tool in the file is not a tool here and was left out:",
+    "unknownTools_other": "{{count}} tools in the file are not tools here and were left out:",
+    "notImported": "Not imported",
+    "skipped": {
+      "script": "a script; a skill carries text, never a program",
+      "not_text": "not a text file",
+      "too_large": "over 64 KB",
+      "too_many": "over the ten-file limit",
+      "duplicate": "a second file with this name"
+    },
+    "referencesImported": "{{count}} reference files imported.",
+    "referencesImported_one": "{{count}} reference file imported.",
+    "referencesImported_other": "{{count}} reference files imported.",
+    "open": "Open the skill"
+  },
+  "references": {
+    "title": "Reference files",
+    "description": "Text the agent can open while following this skill: .md, .txt, .csv, .json or .yaml, up to 64 KB each.",
+    "add": "Add file",
+    "adding": "Adding…",
+    "none": "No reference files.",
+    "size": "{{kb}} KB",
+    "download": "Download",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "full": "A skill holds at most {{max}} files.",
+    "tooLarge": "A reference is limited to {{kb}} KB.",
+    "addFailed": "The file could not be added.",
+    "removeFailed": "The file could not be removed.",
+    "downloadFailed": "The file could not be downloaded."
+  },
+  "access": {
+    "title": "Skills",
+    "description": "Ways of working this agent follows. Switch one on and the agent can load it; a skill grants no tool.",
+    "readOnly": {
+      "editors": "Only someone who manages this agent can switch its skills.",
+      "owners_and_admins": "Only organization owners and admins can switch the Personal Assistant’s skills.",
+      "nobody": "Nessie manages this agent’s skills."
+    },
+    "openDirectory": "Open Skills",
+    "loading": "Loading skills…",
+    "loadFailed": "The skills could not be loaded.",
+    "empty": "No skills in the directory yet.",
+    "createFirst": "Create the first one",
+    "switchFailed": "The skill could not be switched."
+  },
+  "new": {
+    "title": "New skill",
+    "create": "Create skill",
+    "creating": "Creating…"
+  },
+  "detail": {
+    "backToSkills": "Back to Skills",
+    "skill": "Skill",
+    "notFound": "This skill does not exist.",
+    "loadFailed": "The skill could not be loaded.",
+    "loading": "Loading the skill…",
+    "providedByNessie": "Provided by Nessie",
+    "curatedNote": "Nothing here can be changed. Export it and import the copy to make your own.",
+    "about": "About",
+    "descriptionLabel": "Description",
+    "kindLabel": "Source",
+    "slugLabel": "Identifier",
+    "revisionLabel": "Revision",
+    "onForLabel": "On for",
+    "instructions": "Instructions",
+    "instructionsDescription": "What the agent follows, word for word, when it works this way.",
+    "tools": "Tools it wants ready",
+    "toolsDescription": "Made ready when the skill is followed. A request, never a grant.",
+    "noTools": "This skill asks for no tools.",
+    "rules": "Rules",
+    "rulesDescription": "What an agent can check its work against.",
+    "noRules": "This skill has no rules.",
+    "agents": "Agents following this skill",
+    "agentsDescription": "Agents you can see that have this skill switched on.",
+    "noAgents": "No agent has this skill on yet.",
+    "onSince": "On since {{date}}",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "export": "Export",
+    "exportFailed": "The skill could not be exported.",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
+    "removeBody": "The skill leaves the directory and every agent’s list. Nothing else changes.",
+    "removeFailed": "The skill could not be removed.",
+    "removedNote": "This skill was removed from the directory.",
+    "readOnly": "Only the person who created this skill, or an organization owner or admin, can change it."
+  }
+}

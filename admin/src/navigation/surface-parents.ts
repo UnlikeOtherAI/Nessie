@@ -7,6 +7,7 @@ export const toKnowledge = (): SurfaceParent => ({ label: 'Back to Knowledge', p
 // ── Admin (the rail's section) ─────────────────────────────────────────────
 export const toAdmin = (): SurfaceParent => ({ label: 'Back to Admin', pathname: '/admin' })
 export const toAgents = (): SurfaceParent => ({ label: 'Back to Agents', pathname: '/admin/agents' })
+export const toSkills = (): SurfaceParent => ({ label: 'Back to Skills', pathname: '/admin/skills' })
 export const toApps = (): SurfaceParent => ({ label: 'Apps', pathname: '/admin/apps' })
 export const toComputers = (): SurfaceParent => ({
   label: 'Back to Computers',

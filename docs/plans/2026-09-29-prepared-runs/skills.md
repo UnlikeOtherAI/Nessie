@@ -26,16 +26,17 @@ Nessie is the registry, as deep.agent's docs place it
 
 - **Promotion** on create, import and every content edit: `promoteSkill({
   source: instructions, classification: 'TENANT', references, fetcher,
-  scanner })`. `references` declares every URL in the text — `data` or
-  `citation`, never `instruction` in v1, so nothing is fetched and inlined;
-  a URL the author did not declare fails the save with the URL named.
-  `scanner` is structural: byte caps, text only, no undeclared URL. No
-  generative review: a skill carries the same trust as the agent instructions
-  the same person may already edit.
+  scanner })`. **Built:** Nessie itself declares every URL in the text a
+  `citation`, so nothing is fetched or inlined and a `SKILL.md` from anywhere
+  keeps its links — the plan's author-side declaration could only ever say
+  "citation", and refusing an undeclared link failed every imported file on
+  its first URL. `scanner` is structural: the 16,000-byte cap, no control
+  characters. No generative review: a skill carries the same trust as the
+  agent instructions the same person may already edit.
 - **Storage:** `Skill.artifact` (JSONB, the sealed v2 artifact) and
   `Skill.artifactHash`; reference files in `skill_references` (`skillId`,
-  `name`, `contentHash`, `body` ≤ 64 KB, text MIME only) — content the agent
-  opens on demand, not prompt text.
+  `name`, `mimeType`, `bytes`, `contentHash`, `body` ≤ 64 KB, text MIME
+  only) — content the agent opens on demand, not prompt text.
 - **At run preparation:** `loadSkillArtifact` + `materializeSkillArtifact`
   over an empty snapshot store (no instruction references) yields the sealed
   `MaterializedSkillInstructions`; deep.agent's `skillInstructionsSection`
@@ -57,7 +58,8 @@ type Skill = {
   revision                                 // +1 on every content change; what a run pins
   createdByActorType; createdByActorId; archivedAt?
 }
-type AgentSkill = { agentId; skillId; enabledByActorType; enabledByActorId; enabledAt }   // a row means on
+type AgentSkill = { organizationId; agentId; skillId; enabledByActorType; enabledByActorId; enabledAt }
+// a row means on; both foreign keys carry the organisation (the `AgentSpecialist` pattern)
 ```
 
 Tables `skills`, `skill_references`, `agent_skills` in one migration;
@@ -75,8 +77,9 @@ skills never cross organisations. Curated skills are blueprints in code, one
 row per organisation, the global-agent pattern
 (`docs/standards/global-agents.md:15-25`; `packages/team-admin/src/skill-blueprints.ts`,
 `ensureCuratedSkill` upserting by `(organizationId, curatedSlug)` under the
-same lock shape `ensureGlobalAgent` takes), so every install has them and a
-deploy's new skill appears without a migration. A curated row is read-only
+same lock shape `ensureGlobalAgent` takes, run by `ensureCuratedSkills` at
+the top of every directory read — one read when nothing changed), so every
+install has them and a deploy's new skill appears without a migration. A curated row is read-only
 ("Provided by Nessie"); export, edit, import makes an editable custom copy.
 Hiding a curated skill per organisation, team-level defaults and a picker
 lock are not in v1.
@@ -90,7 +93,8 @@ lock are not in v1.
 - **Switching a skill on or off for an agent:** whoever may edit that agent —
   `assertAgentFieldAuthority` (`docs/standards/agent-ownership.md:63-77`).
   The Personal Assistant's switches and picker are editable by organisation
-  owners and admins (the authority its tool policy already takes) and by the
+  owners and admins — deliberately wider than its tool-policy routes, which
+  are owner-only in code, because a skill widens nothing — and by the
   assistant itself (below); other `systemManaged` agents' are read-only.
 - **Audit**, in the service's transaction (`packages/db/src/audit-chain.ts:126`),
   paired with the `agent.updated` realtime push: `skill.created`,
@@ -102,7 +106,8 @@ lock are not in v1.
 ## Import and export: `SKILL.md`
 
 A Markdown file with YAML frontmatter holding `name` and `description`, the
-instructions as the body, and Nessie's fields under one `nessie:` key so a
+instructions as the body, and Nessie's fields under one `nessie:` key
+(`title`, the display name, beside `tools`, `rules` and `references`) so a
 file from anywhere imports with its two required fields and a file Nessie
 exports reads correctly elsewhere:
 
@@ -216,11 +221,12 @@ nothing about it in chat.
   `?source=curated|custom|all`, an admin table paged through the standard
   footer, header actions "New skill" (primary) and "Import" (secondary).
   Columns: name, description, kind, tools, on for (agent count).
-- **Detail: `/admin/skills/:skillId`** — About; Instructions (Markdown editor
-  for custom, read-only for curated); References (the files, with upload and
-  remove); Tools (the same list the Access tab draws, as chips); Rules (a
-  token list); **Agents following this skill** as `AgentVisibilityPill` rows
-  linking to their pages; Export and Archive.
+- **Detail: `/admin/skills/:skillId`** — About; Instructions (edited in the
+  same mono textarea an agent's instructions use, read-only for curated);
+  References (the files, with upload and remove); Tools (chips); Rules
+  (edited one per line); **Agents following this skill** as
+  `AgentVisibilityPill` rows linking to their pages; Export and Remove (an
+  archive on the server).
 - **Doorway: the agent page › Access tab › Skills** — beside "Tools and apps"
   (`AgentAccessTab.tsx:116-145`): the picker row, then one row per directory
   skill with a `Switch` (`DetailsSwitchRow`, lifted to `components/shared`
@@ -251,10 +257,11 @@ nothing about it in chat.
   refused), as the agent (two skills on, one → refused, once per run), the
   audit row's fields; nothing posted to the conversation.
 - Admin fixture suite `test:e2e:skills` (`NESSIE_SKILLS_E2E_FIXTURE`, the
-  `test:e2e:model-tiers` pattern): the list on both strips, a curated and a
-  custom detail, the Access-tab section with a switch pressed on and off, a
-  disabled switch with who may, the picker row in each state, the import
-  dialog with a skipped script, at 1280 and 390 px.
+  `test:e2e:deepcrm-tools` pattern, the real pages under a memory router):
+  the list on every strip, a create and its POST, a curated and a custom
+  detail, an edit and a remove, the Access-tab section with a switch pressed
+  on and off, a disabled switch with who may, the import dialog with a
+  skipped script, at 1280 and 390 px. The picker row lands with N9.
 - Mock-LLM: no Jev, so the picker is skipped and the scripted model loads a
   skill through the capability; one scenario asserts the tool call and the
   loaded text.

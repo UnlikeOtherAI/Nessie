@@ -322,6 +322,17 @@ That standard also covers the instance-level endpoint for separately installed D
   overriding and locked out, and the picker offering choices by name with the
   model in small type. The rules are in
   [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md).
+- **Skills directory coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:skills`. A pure fixture suite
+  (`NESSIE_SKILLS_E2E_FIXTURE`) over the real Admin › Skills list, New skill,
+  a skill's page and the real Access tab's Skills section, at 1280 and
+  390 px: the empty and the full directory on each strip, a create and its
+  one POST, an import with a script beside `SKILL.md` and the result naming
+  it, a creator's edit and remove, a curated page read-only with Export, a
+  member reading someone else's skill, a team-owned agent's switches pressed
+  on and off, the Personal Assistant's for an admin and disabled for a
+  member, and a person-owned agent read by someone else. The rules are in
+  [`docs/standards/skills.md`](docs/standards/skills.md).
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research

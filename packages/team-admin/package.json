@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#e98efea3aa34220521f402f38b7768de60ca9eb6&path:packages/agent",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-sources": "workspace:*",
     "@nessie/comms-connect": "workspace:*",

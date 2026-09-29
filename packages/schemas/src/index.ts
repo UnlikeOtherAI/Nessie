@@ -182,6 +182,8 @@ export * from './local-inference-resource.js'
 export * from './agent-reaction.js'
 export * from './agent-specialists.js'
 export * from './outcome-jobs.js'
+export * from './skills.js'
+export * from './skill-file.js'
 
 export * from './executor-sharing.js'
 export { buildNessieResourcePath } from './resource-links.js'

@@ -1,0 +1,182 @@
+{
+  "kind": {
+    "curated": "Fornita da Nessie",
+    "custom": "Personalizzata"
+  },
+  "tools": {
+    "group": "Tutti gli strumenti del gruppo {{label}}"
+  },
+  "form": {
+    "name": "Nome",
+    "nameHelp": "Come si chiama la competenza nelle pagine degli agenti e nella directory.",
+    "slug": "Identificatore",
+    "slugHelp": "Parole minuscole unite da trattini, per esempio {{slug}}. Dà il nome alla cartella esportata.",
+    "slugTaken": "“{{slug}}” è già in uso; scegli un altro identificatore.",
+    "description": "Descrizione",
+    "descriptionHelp": "Una o due frasi sul tipo di lavoro a cui serve la competenza. L’agente le legge per decidere quando usarla.",
+    "instructions": "Istruzioni",
+    "instructionsHelp": "Il Markdown che l’agente segue quando lavora così. I link restano link; nulla viene scaricato.",
+    "instructionsPlaceholder": "# Come svolgere questo tipo di lavoro\n\nPasso dopo passo, con le parole dell’agente…",
+    "tools": "Strumenti da tenere pronti",
+    "toolsHelp": "Fino a dodici strumenti o interi gruppi, in ordine di importanza. Una richiesta, mai un’autorizzazione: l’agente deve comunque avere accesso a ciascuno.",
+    "toolsPlaceholder": "Aggiungi uno strumento…",
+    "rules": "Regole",
+    "rulesHelp": "Una regola per riga, ciascuna una frase che si può rispettare o infrangere. Un agente può verificare il proprio lavoro rispetto a esse.",
+    "rulesPlaceholder": "Non segnare mai un lavoro come finito finché c’è una regola infranta che non hai corretto né spiegato."
+  },
+  "table": {
+    "label": "Competenze",
+    "skill": "Competenza",
+    "kind": "Origine",
+    "tools": "Strumenti",
+    "onFor": "Attiva per",
+    "open": "Apri",
+    "noTools": "Nessuno",
+    "toolCount": "{{count}} strumenti",
+    "toolCount_one": "{{count}} strumento",
+    "toolCount_other": "{{count}} strumenti",
+    "agentCount": "{{count}} agenti",
+    "agentCount_one": "{{count}} agente",
+    "agentCount_other": "{{count}} agenti"
+  },
+  "list": {
+    "title": "Competenze",
+    "import": "Importa",
+    "newSkill": "Nuova competenza",
+    "tabs": {
+      "ariaLabel": "Origine delle competenze",
+      "all": {
+        "label": "Tutte",
+        "description": "Ogni competenza nella directory di questa organizzazione. Attivi una competenza per un agente nella sua scheda Accesso.",
+        "empty": "Ancora nessuna competenza. Creane una o importa uno SKILL.md."
+      },
+      "curated": {
+        "label": "Fornite da Nessie",
+        "description": "Le competenze distribuite con Nessie. In sola lettura; esportane una e importa la copia per modificarla.",
+        "empty": "Nessie non fornisce competenze in questa build."
+      },
+      "custom": {
+        "label": "Personalizzate",
+        "description": "Le competenze scritte o importate da persone di questa organizzazione. Chiunque può crearne una; chi l’ha creata, i proprietari e gli admin possono modificarla.",
+        "empty": "Ancora nessuna competenza personalizzata. Creane una o importa uno SKILL.md."
+      }
+    },
+    "loadFailed": "Impossibile caricare le competenze.",
+    "noSkills": "Nessuna competenza",
+    "range": "{{start}}–{{end}} di {{total}}"
+  },
+  "import": {
+    "title": "Importa una competenza",
+    "description": "Uno SKILL.md con nome e descrizione nel frontmatter e i file di testo accanto. Script e altri file vengono esclusi ed elencati.",
+    "files": "File",
+    "filesHelp": "Scegli lo SKILL.md e i file accanto, oppure incolla il file qui sotto.",
+    "chooseFiles": "Scegli i file",
+    "noFiles": "Nessun file scelto",
+    "fileCount": "{{count}} file scelti",
+    "fileCount_one": "{{count}} file scelto",
+    "fileCount_other": "{{count}} file scelti",
+    "oversized": "Esclusi perché troppo grandi: {{names}}",
+    "paste": "Oppure incolla lo SKILL.md",
+    "pasteHelp": "L’intero file, frontmatter compreso.",
+    "pastePlaceholder": "---\nname: mia-competenza\ndescription: …\n---\n# La mia competenza",
+    "slug": "Identificatore",
+    "slugHelp": "L’identificatore del file è già in uso qui. Scegline un altro per questa copia.",
+    "slugTaken": "“{{slug}}” è già in uso; scegli un altro identificatore.",
+    "nothingChosen": "Prima scegli i file o incolla lo SKILL.md.",
+    "failed": "Impossibile importare la competenza.",
+    "cancel": "Annulla",
+    "submit": "Importa",
+    "importing": "Importazione…",
+    "done": "“{{name}}” è stata importata.",
+    "unknownTools": "{{count}} strumenti nel file non esistono qui e sono stati esclusi:",
+    "unknownTools_one": "{{count}} strumento nel file non esiste qui ed è stato escluso:",
+    "unknownTools_other": "{{count}} strumenti nel file non esistono qui e sono stati esclusi:",
+    "notImported": "Non importati",
+    "skipped": {
+      "script": "uno script; una competenza contiene testo, mai un programma",
+      "not_text": "non è un file di testo",
+      "too_large": "oltre 64 KB",
+      "too_many": "oltre il limite di dieci file",
+      "duplicate": "un secondo file con questo nome"
+    },
+    "referencesImported": "{{count}} file di riferimento importati.",
+    "referencesImported_one": "{{count}} file di riferimento importato.",
+    "referencesImported_other": "{{count}} file di riferimento importati.",
+    "open": "Apri la competenza"
+  },
+  "references": {
+    "title": "File di riferimento",
+    "description": "Testo che l’agente può aprire mentre segue questa competenza: .md, .txt, .csv, .json o .yaml, fino a 64 KB ciascuno.",
+    "add": "Aggiungi file",
+    "adding": "Aggiunta…",
+    "none": "Nessun file di riferimento.",
+    "size": "{{kb}} KB",
+    "download": "Scarica",
+    "remove": "Rimuovi",
+    "removeNamed": "Rimuovi {{name}}",
+    "full": "Una competenza contiene al massimo {{max}} file.",
+    "tooLarge": "Un file di riferimento è limitato a {{kb}} KB.",
+    "addFailed": "Impossibile aggiungere il file.",
+    "removeFailed": "Impossibile rimuovere il file.",
+    "downloadFailed": "Impossibile scaricare il file."
+  },
+  "access": {
+    "title": "Competenze",
+    "description": "I modi di lavorare che questo agente segue. Attivane uno e l’agente potrà caricarlo; una competenza non concede alcuno strumento.",
+    "readOnly": {
+      "editors": "Solo chi gestisce questo agente può attivare o disattivare le sue competenze.",
+      "owners_and_admins": "Solo i proprietari e gli admin dell’organizzazione possono attivare o disattivare le competenze dell’Assistente personale.",
+      "nobody": "Le competenze di questo agente sono gestite da Nessie."
+    },
+    "openDirectory": "Apri Competenze",
+    "loading": "Caricamento delle competenze…",
+    "loadFailed": "Impossibile caricare le competenze.",
+    "empty": "Ancora nessuna competenza nella directory.",
+    "createFirst": "Crea la prima",
+    "switchFailed": "Impossibile cambiare lo stato della competenza."
+  },
+  "new": {
+    "title": "Nuova competenza",
+    "create": "Crea competenza",
+    "creating": "Creazione…"
+  },
+  "detail": {
+    "backToSkills": "Torna a Competenze",
+    "skill": "Competenza",
+    "notFound": "Questa competenza non esiste.",
+    "loadFailed": "Impossibile caricare la competenza.",
+    "loading": "Caricamento della competenza…",
+    "providedByNessie": "Fornita da Nessie",
+    "curatedNote": "Qui non si può modificare nulla. Esportala e importa la copia per averne una tua.",
+    "about": "Informazioni",
+    "descriptionLabel": "Descrizione",
+    "kindLabel": "Origine",
+    "slugLabel": "Identificatore",
+    "revisionLabel": "Revisione",
+    "onForLabel": "Attiva per",
+    "instructions": "Istruzioni",
+    "instructionsDescription": "Ciò che l’agente segue parola per parola quando lavora così.",
+    "tools": "Strumenti da tenere pronti",
+    "toolsDescription": "Tenuti pronti quando la competenza viene seguita. Una richiesta, mai un’autorizzazione.",
+    "noTools": "Questa competenza non richiede strumenti.",
+    "rules": "Regole",
+    "rulesDescription": "Ciò rispetto a cui un agente può verificare il proprio lavoro.",
+    "noRules": "Questa competenza non ha regole.",
+    "agents": "Agenti che seguono questa competenza",
+    "agentsDescription": "Gli agenti che puoi vedere con questa competenza attiva.",
+    "noAgents": "Nessun agente ha ancora attivato questa competenza.",
+    "onSince": "Attiva dal {{date}}",
+    "edit": "Modifica",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "export": "Esporta",
+    "exportFailed": "Impossibile esportare la competenza.",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere “{{name}}”?",
+    "removeBody": "La competenza esce dalla directory e dall’elenco di ogni agente. Nient’altro cambia.",
+    "removeFailed": "Impossibile rimuovere la competenza.",
+    "removedNote": "Questa competenza è stata rimossa dalla directory.",
+    "readOnly": "Solo la persona che ha creato questa competenza, o un proprietario o admin dell’organizzazione, può modificarla."
+  }
+}

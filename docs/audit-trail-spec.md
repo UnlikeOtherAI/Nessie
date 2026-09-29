@@ -174,6 +174,11 @@ type AuditAction =
   // Agents
   | 'agent.created'
   | 'agent.updated'
+  | 'skill.created'
+  | 'skill.updated'
+  | 'skill.archived'
+  | 'skill.imported'
+  | 'agent.skills.updated'
   | 'agent.retired'
   | 'agent.restored'
   | 'agent.deleted'

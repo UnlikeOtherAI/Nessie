@@ -1,4 +1,4 @@
-import { Switch } from '../../../primitives/Switch'
+import { Switch } from '../primitives/Switch'
 
 type DetailsSwitchRowProps = {
   checked: boolean

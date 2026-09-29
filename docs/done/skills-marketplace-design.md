@@ -1,3 +1,10 @@
+> **Superseded (2026-09-29).** This was the aspirational marketplace design.
+> What shipped is the skills directory — one per organisation, a sealed
+> deep.agent artifact, a switch per agent — specified in
+> [`docs/standards/skills.md`](../standards/skills.md) and built from
+> [`docs/plans/2026-09-29-prepared-runs/skills.md`](../plans/2026-09-29-prepared-runs/skills.md).
+> Nothing below describes code that exists.
+
 # Skills System
 
 How agents acquire, use, share, and discover reusable capabilities. This is the canonical reference for skill structure, the skills marketplace, security verification, and the promotion pipeline.

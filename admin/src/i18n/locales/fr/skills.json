@@ -1,0 +1,182 @@
+{
+  "kind": {
+    "curated": "Fournie par Nessie",
+    "custom": "Personnalisée"
+  },
+  "tools": {
+    "group": "Tous les outils du groupe {{label}}"
+  },
+  "form": {
+    "name": "Nom",
+    "nameHelp": "Le nom de la compétence sur les pages des agents et dans l’annuaire.",
+    "slug": "Identifiant",
+    "slugHelp": "Des mots en minuscules reliés par des tirets, par exemple {{slug}}. Il nomme le dossier exporté.",
+    "slugTaken": "« {{slug}} » est déjà pris ; choisissez un autre identifiant.",
+    "description": "Description",
+    "descriptionHelp": "Une ou deux phrases sur le type de travail visé. L’agent les lit pour décider quand utiliser la compétence.",
+    "instructions": "Instructions",
+    "instructionsHelp": "Le Markdown que l’agent suit quand il travaille ainsi. Les liens restent des liens ; rien n’est téléchargé.",
+    "instructionsPlaceholder": "# Comment faire ce type de travail\n\nÉtape par étape, dans les mots de l’agent…",
+    "tools": "Outils à tenir prêts",
+    "toolsHelp": "Jusqu’à douze outils ou groupes entiers, par ordre d’importance. Une demande, jamais une autorisation : l’agent doit toujours avoir accès à chacun.",
+    "toolsPlaceholder": "Ajouter un outil…",
+    "rules": "Règles",
+    "rulesHelp": "Une règle par ligne, chacune une phrase que l’on peut respecter ou enfreindre. Un agent peut y confronter son travail.",
+    "rulesPlaceholder": "Ne jamais déclarer un travail terminé tant qu’une règle est enfreinte sans être corrigée ni expliquée."
+  },
+  "table": {
+    "label": "Compétences",
+    "skill": "Compétence",
+    "kind": "Source",
+    "tools": "Outils",
+    "onFor": "Activée pour",
+    "open": "Ouvrir",
+    "noTools": "Aucun",
+    "toolCount": "{{count}} outils",
+    "toolCount_one": "{{count}} outil",
+    "toolCount_other": "{{count}} outils",
+    "agentCount": "{{count}} agents",
+    "agentCount_one": "{{count}} agent",
+    "agentCount_other": "{{count}} agents"
+  },
+  "list": {
+    "title": "Compétences",
+    "import": "Importer",
+    "newSkill": "Nouvelle compétence",
+    "tabs": {
+      "ariaLabel": "Source des compétences",
+      "all": {
+        "label": "Toutes",
+        "description": "Toutes les compétences de l’annuaire de cette organisation. Activez une compétence pour un agent dans son onglet Accès.",
+        "empty": "Aucune compétence pour l’instant. Créez-en une ou importez un SKILL.md."
+      },
+      "curated": {
+        "label": "Fournies par Nessie",
+        "description": "Les compétences livrées avec Nessie. En lecture seule ; exportez-en une et importez la copie pour la modifier.",
+        "empty": "Nessie ne fournit aucune compétence dans cette version."
+      },
+      "custom": {
+        "label": "Personnalisées",
+        "description": "Les compétences écrites ou importées par des membres de cette organisation. Chacun peut en créer une ; son auteur, les propriétaires et les admins peuvent la modifier.",
+        "empty": "Aucune compétence personnalisée pour l’instant. Créez-en une ou importez un SKILL.md."
+      }
+    },
+    "loadFailed": "Les compétences n’ont pas pu être chargées.",
+    "noSkills": "Aucune compétence",
+    "range": "{{start}}–{{end}} sur {{total}}"
+  },
+  "import": {
+    "title": "Importer une compétence",
+    "description": "Un SKILL.md avec nom et description dans son en-tête, et les fichiers texte qui l’accompagnent. Les scripts et autres fichiers sont écartés et nommés.",
+    "files": "Fichiers",
+    "filesHelp": "Choisissez le SKILL.md et les fichiers qui l’accompagnent, ou collez le fichier ci-dessous.",
+    "chooseFiles": "Choisir des fichiers",
+    "noFiles": "Aucun fichier choisi",
+    "fileCount": "{{count}} fichiers choisis",
+    "fileCount_one": "{{count}} fichier choisi",
+    "fileCount_other": "{{count}} fichiers choisis",
+    "oversized": "Écartés car trop volumineux : {{names}}",
+    "paste": "Ou collez le SKILL.md",
+    "pasteHelp": "Le fichier entier, en-tête compris.",
+    "pastePlaceholder": "---\nname: ma-competence\ndescription: …\n---\n# Ma compétence",
+    "slug": "Identifiant",
+    "slugHelp": "L’identifiant du fichier est déjà pris ici. Choisissez-en un autre pour cette copie.",
+    "slugTaken": "« {{slug}} » est déjà pris ; choisissez un autre identifiant.",
+    "nothingChosen": "Choisissez d’abord les fichiers ou collez le SKILL.md.",
+    "failed": "La compétence n’a pas pu être importée.",
+    "cancel": "Annuler",
+    "submit": "Importer",
+    "importing": "Import en cours…",
+    "done": "« {{name}} » a été importée.",
+    "unknownTools": "{{count}} outils du fichier n’existent pas ici et ont été écartés :",
+    "unknownTools_one": "{{count}} outil du fichier n’existe pas ici et a été écarté :",
+    "unknownTools_other": "{{count}} outils du fichier n’existent pas ici et ont été écartés :",
+    "notImported": "Non importés",
+    "skipped": {
+      "script": "un script ; une compétence contient du texte, jamais un programme",
+      "not_text": "pas un fichier texte",
+      "too_large": "plus de 64 Ko",
+      "too_many": "au-delà de la limite de dix fichiers",
+      "duplicate": "un second fichier portant ce nom"
+    },
+    "referencesImported": "{{count}} fichiers de référence importés.",
+    "referencesImported_one": "{{count}} fichier de référence importé.",
+    "referencesImported_other": "{{count}} fichiers de référence importés.",
+    "open": "Ouvrir la compétence"
+  },
+  "references": {
+    "title": "Fichiers de référence",
+    "description": "Du texte que l’agent peut ouvrir en suivant cette compétence : .md, .txt, .csv, .json ou .yaml, jusqu’à 64 Ko chacun.",
+    "add": "Ajouter un fichier",
+    "adding": "Ajout…",
+    "none": "Aucun fichier de référence.",
+    "size": "{{kb}} Ko",
+    "download": "Télécharger",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {{name}}",
+    "full": "Une compétence contient au plus {{max}} fichiers.",
+    "tooLarge": "Un fichier de référence est limité à {{kb}} Ko.",
+    "addFailed": "Le fichier n’a pas pu être ajouté.",
+    "removeFailed": "Le fichier n’a pas pu être retiré.",
+    "downloadFailed": "Le fichier n’a pas pu être téléchargé."
+  },
+  "access": {
+    "title": "Compétences",
+    "description": "Les façons de travailler que cet agent suit. Activez-en une et l’agent peut la charger ; une compétence n’accorde aucun outil.",
+    "readOnly": {
+      "editors": "Seule une personne qui gère cet agent peut activer ses compétences.",
+      "owners_and_admins": "Seuls les propriétaires et admins de l’organisation peuvent activer les compétences de l’Assistant personnel.",
+      "nobody": "Nessie gère les compétences de cet agent."
+    },
+    "openDirectory": "Ouvrir Compétences",
+    "loading": "Chargement des compétences…",
+    "loadFailed": "Les compétences n’ont pas pu être chargées.",
+    "empty": "Aucune compétence dans l’annuaire pour l’instant.",
+    "createFirst": "Créer la première",
+    "switchFailed": "La compétence n’a pas pu être activée ou désactivée."
+  },
+  "new": {
+    "title": "Nouvelle compétence",
+    "create": "Créer la compétence",
+    "creating": "Création…"
+  },
+  "detail": {
+    "backToSkills": "Retour aux Compétences",
+    "skill": "Compétence",
+    "notFound": "Cette compétence n’existe pas.",
+    "loadFailed": "La compétence n’a pas pu être chargée.",
+    "loading": "Chargement de la compétence…",
+    "providedByNessie": "Fournie par Nessie",
+    "curatedNote": "Rien ne peut être modifié ici. Exportez-la et importez la copie pour en faire la vôtre.",
+    "about": "À propos",
+    "descriptionLabel": "Description",
+    "kindLabel": "Source",
+    "slugLabel": "Identifiant",
+    "revisionLabel": "Révision",
+    "onForLabel": "Activée pour",
+    "instructions": "Instructions",
+    "instructionsDescription": "Ce que l’agent suit mot pour mot quand il travaille ainsi.",
+    "tools": "Outils à tenir prêts",
+    "toolsDescription": "Tenus prêts quand la compétence est suivie. Une demande, jamais une autorisation.",
+    "noTools": "Cette compétence ne demande aucun outil.",
+    "rules": "Règles",
+    "rulesDescription": "Ce à quoi un agent peut confronter son travail.",
+    "noRules": "Cette compétence n’a aucune règle.",
+    "agents": "Agents suivant cette compétence",
+    "agentsDescription": "Les agents que vous voyez pour lesquels cette compétence est activée.",
+    "noAgents": "Aucun agent n’a encore activé cette compétence.",
+    "onSince": "Activée depuis le {{date}}",
+    "edit": "Modifier",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "export": "Exporter",
+    "exportFailed": "La compétence n’a pas pu être exportée.",
+    "remove": "Retirer",
+    "removeTitle": "Retirer « {{name}} » ?",
+    "removeBody": "La compétence quitte l’annuaire et la liste de chaque agent. Rien d’autre ne change.",
+    "removeFailed": "La compétence n’a pas pu être retirée.",
+    "removedNote": "Cette compétence a été retirée de l’annuaire.",
+    "readOnly": "Seule la personne qui a créé cette compétence, ou un propriétaire ou admin de l’organisation, peut la modifier."
+  }
+}

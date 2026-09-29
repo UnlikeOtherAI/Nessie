@@ -3,7 +3,7 @@ import { useSetChannelMute } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { FormError } from '../../../shared/FormActions'
-import { DetailsSwitchRow } from './DetailsSwitchRow'
+import { DetailsSwitchRow } from '../../../shared/DetailsSwitchRow'
 import { isRoom } from './details-sections'
 
 /**

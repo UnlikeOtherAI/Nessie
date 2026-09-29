@@ -1,0 +1,182 @@
+{
+  "kind": {
+    "curated": "Von Nessie bereitgestellt",
+    "custom": "Eigene"
+  },
+  "tools": {
+    "group": "Alle Werkzeuge der Gruppe {{label}}"
+  },
+  "form": {
+    "name": "Name",
+    "nameHelp": "So heißt die Fähigkeit auf Agentenseiten und im Verzeichnis.",
+    "slug": "Kennung",
+    "slugHelp": "Kleinbuchstaben, durch Bindestriche verbunden, zum Beispiel {{slug}}. Sie benennt den exportierten Ordner.",
+    "slugTaken": "„{{slug}}“ ist vergeben; wählen Sie eine andere Kennung.",
+    "description": "Beschreibung",
+    "descriptionHelp": "Ein oder zwei Sätze dazu, für welche Art von Arbeit diese Fähigkeit gedacht ist. Der Agent liest sie, um zu entscheiden, wann er sie einsetzt.",
+    "instructions": "Anweisungen",
+    "instructionsHelp": "Markdown, dem der Agent folgt, wenn er so arbeitet. Links bleiben Links; nichts wird abgerufen.",
+    "instructionsPlaceholder": "# So wird diese Art von Arbeit erledigt\n\nSchritt für Schritt, in Worten für den Agenten…",
+    "tools": "Werkzeuge, die bereitliegen sollen",
+    "toolsHelp": "Bis zu zwölf Werkzeuge oder ganze Gruppen, in der Reihenfolge ihrer Bedeutung. Eine Anfrage, keine Freigabe: Der Agent braucht weiterhin Zugriff auf jedes.",
+    "toolsPlaceholder": "Werkzeug hinzufügen…",
+    "rules": "Regeln",
+    "rulesHelp": "Eine Regel pro Zeile, jede als Satz, der eingehalten oder gebrochen werden kann. Ein Agent kann seine Arbeit daran prüfen.",
+    "rulesPlaceholder": "Markiere Arbeit nie als fertig, solange eine Regel gebrochen ist, die du weder behoben noch erklärt hast."
+  },
+  "table": {
+    "label": "Fähigkeiten",
+    "skill": "Fähigkeit",
+    "kind": "Quelle",
+    "tools": "Werkzeuge",
+    "onFor": "Aktiv für",
+    "open": "Öffnen",
+    "noTools": "Keine",
+    "toolCount": "{{count}} Werkzeuge",
+    "toolCount_one": "{{count}} Werkzeug",
+    "toolCount_other": "{{count}} Werkzeuge",
+    "agentCount": "{{count}} Agenten",
+    "agentCount_one": "{{count}} Agent",
+    "agentCount_other": "{{count}} Agenten"
+  },
+  "list": {
+    "title": "Fähigkeiten",
+    "import": "Importieren",
+    "newSkill": "Neue Fähigkeit",
+    "tabs": {
+      "ariaLabel": "Quelle der Fähigkeiten",
+      "all": {
+        "label": "Alle",
+        "description": "Jede Fähigkeit im Verzeichnis dieser Organisation. Eine Fähigkeit schalten Sie auf der Registerkarte Zugriff eines Agenten ein.",
+        "empty": "Noch keine Fähigkeiten. Erstellen Sie eine oder importieren Sie eine SKILL.md."
+      },
+      "curated": {
+        "label": "Von Nessie bereitgestellt",
+        "description": "Fähigkeiten, die mit Nessie ausgeliefert werden. Nur lesbar; exportieren Sie eine und importieren Sie die Kopie, um sie zu ändern.",
+        "empty": "Nessie stellt in diesem Build keine Fähigkeiten bereit."
+      },
+      "custom": {
+        "label": "Eigene",
+        "description": "Fähigkeiten, die Personen dieser Organisation geschrieben oder importiert haben. Erstellen darf jeder; ändern dürfen Ersteller, Inhaber und Admins.",
+        "empty": "Noch keine eigenen Fähigkeiten. Erstellen Sie eine oder importieren Sie eine SKILL.md."
+      }
+    },
+    "loadFailed": "Die Fähigkeiten konnten nicht geladen werden.",
+    "noSkills": "Keine Fähigkeiten",
+    "range": "{{start}}–{{end}} von {{total}}"
+  },
+  "import": {
+    "title": "Fähigkeit importieren",
+    "description": "Eine SKILL.md mit Name und Beschreibung im Frontmatter sowie beliebige Textdateien daneben. Skripte und andere Dateien werden ausgelassen und benannt.",
+    "files": "Dateien",
+    "filesHelp": "Wählen Sie die SKILL.md und die Dateien daneben, oder fügen Sie die Datei unten ein.",
+    "chooseFiles": "Dateien wählen",
+    "noFiles": "Keine Dateien gewählt",
+    "fileCount": "{{count}} Dateien gewählt",
+    "fileCount_one": "{{count}} Datei gewählt",
+    "fileCount_other": "{{count}} Dateien gewählt",
+    "oversized": "Als zu groß ausgelassen: {{names}}",
+    "paste": "Oder SKILL.md einfügen",
+    "pasteHelp": "Die ganze Datei, Frontmatter eingeschlossen.",
+    "pastePlaceholder": "---\nname: meine-faehigkeit\ndescription: …\n---\n# Meine Fähigkeit",
+    "slug": "Kennung",
+    "slugHelp": "Die Kennung der Datei ist hier vergeben. Wählen Sie für diese Kopie eine andere.",
+    "slugTaken": "„{{slug}}“ ist vergeben; wählen Sie eine andere Kennung.",
+    "nothingChosen": "Wählen Sie zuerst die Dateien oder fügen Sie die SKILL.md ein.",
+    "failed": "Die Fähigkeit konnte nicht importiert werden.",
+    "cancel": "Abbrechen",
+    "submit": "Importieren",
+    "importing": "Wird importiert…",
+    "done": "„{{name}}“ wurde importiert.",
+    "unknownTools": "{{count}} Werkzeuge aus der Datei gibt es hier nicht; sie wurden ausgelassen:",
+    "unknownTools_one": "{{count}} Werkzeug aus der Datei gibt es hier nicht; es wurde ausgelassen:",
+    "unknownTools_other": "{{count}} Werkzeuge aus der Datei gibt es hier nicht; sie wurden ausgelassen:",
+    "notImported": "Nicht importiert",
+    "skipped": {
+      "script": "ein Skript; eine Fähigkeit enthält Text, nie ein Programm",
+      "not_text": "keine Textdatei",
+      "too_large": "über 64 KB",
+      "too_many": "über dem Limit von zehn Dateien",
+      "duplicate": "eine zweite Datei mit diesem Namen"
+    },
+    "referencesImported": "{{count}} Referenzdateien importiert.",
+    "referencesImported_one": "{{count}} Referenzdatei importiert.",
+    "referencesImported_other": "{{count}} Referenzdateien importiert.",
+    "open": "Fähigkeit öffnen"
+  },
+  "references": {
+    "title": "Referenzdateien",
+    "description": "Text, den der Agent beim Anwenden dieser Fähigkeit öffnen kann: .md, .txt, .csv, .json oder .yaml, je bis zu 64 KB.",
+    "add": "Datei hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "none": "Keine Referenzdateien.",
+    "size": "{{kb}} KB",
+    "download": "Herunterladen",
+    "remove": "Entfernen",
+    "removeNamed": "{{name}} entfernen",
+    "full": "Eine Fähigkeit enthält höchstens {{max}} Dateien.",
+    "tooLarge": "Eine Referenzdatei ist auf {{kb}} KB begrenzt.",
+    "addFailed": "Die Datei konnte nicht hinzugefügt werden.",
+    "removeFailed": "Die Datei konnte nicht entfernt werden.",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden."
+  },
+  "access": {
+    "title": "Fähigkeiten",
+    "description": "Arbeitsweisen, denen dieser Agent folgt. Schalten Sie eine ein, und der Agent kann sie laden; eine Fähigkeit gewährt kein Werkzeug.",
+    "readOnly": {
+      "editors": "Nur wer diesen Agenten verwaltet, kann seine Fähigkeiten umschalten.",
+      "owners_and_admins": "Nur Inhaber und Admins der Organisation können die Fähigkeiten des Persönlichen Assistenten umschalten.",
+      "nobody": "Die Fähigkeiten dieses Agenten verwaltet Nessie."
+    },
+    "openDirectory": "Fähigkeiten öffnen",
+    "loading": "Fähigkeiten werden geladen…",
+    "loadFailed": "Die Fähigkeiten konnten nicht geladen werden.",
+    "empty": "Noch keine Fähigkeiten im Verzeichnis.",
+    "createFirst": "Die erste erstellen",
+    "switchFailed": "Die Fähigkeit konnte nicht umgeschaltet werden."
+  },
+  "new": {
+    "title": "Neue Fähigkeit",
+    "create": "Fähigkeit erstellen",
+    "creating": "Wird erstellt…"
+  },
+  "detail": {
+    "backToSkills": "Zurück zu Fähigkeiten",
+    "skill": "Fähigkeit",
+    "notFound": "Diese Fähigkeit gibt es nicht.",
+    "loadFailed": "Die Fähigkeit konnte nicht geladen werden.",
+    "loading": "Fähigkeit wird geladen…",
+    "providedByNessie": "Von Nessie bereitgestellt",
+    "curatedNote": "Hier kann nichts geändert werden. Exportieren Sie sie und importieren Sie die Kopie, um eine eigene zu machen.",
+    "about": "Über",
+    "descriptionLabel": "Beschreibung",
+    "kindLabel": "Quelle",
+    "slugLabel": "Kennung",
+    "revisionLabel": "Revision",
+    "onForLabel": "Aktiv für",
+    "instructions": "Anweisungen",
+    "instructionsDescription": "Was der Agent Wort für Wort befolgt, wenn er so arbeitet.",
+    "tools": "Werkzeuge, die bereitliegen sollen",
+    "toolsDescription": "Werden bereitgelegt, wenn der Fähigkeit gefolgt wird. Eine Anfrage, nie eine Freigabe.",
+    "noTools": "Diese Fähigkeit verlangt keine Werkzeuge.",
+    "rules": "Regeln",
+    "rulesDescription": "Woran ein Agent seine Arbeit prüfen kann.",
+    "noRules": "Diese Fähigkeit hat keine Regeln.",
+    "agents": "Agenten mit dieser Fähigkeit",
+    "agentsDescription": "Agenten, die Sie sehen können und bei denen diese Fähigkeit eingeschaltet ist.",
+    "noAgents": "Noch kein Agent hat diese Fähigkeit eingeschaltet.",
+    "onSince": "Aktiv seit {{date}}",
+    "edit": "Bearbeiten",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "export": "Exportieren",
+    "exportFailed": "Die Fähigkeit konnte nicht exportiert werden.",
+    "remove": "Entfernen",
+    "removeTitle": "„{{name}}“ entfernen?",
+    "removeBody": "Die Fähigkeit verschwindet aus dem Verzeichnis und aus der Liste jedes Agenten. Sonst ändert sich nichts.",
+    "removeFailed": "Die Fähigkeit konnte nicht entfernt werden.",
+    "removedNote": "Diese Fähigkeit wurde aus dem Verzeichnis entfernt.",
+    "readOnly": "Nur die Person, die diese Fähigkeit erstellt hat, oder ein Inhaber oder Admin der Organisation kann sie ändern."
+  }
+}

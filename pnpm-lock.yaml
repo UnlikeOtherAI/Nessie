@@ -1089,6 +1089,9 @@ importers:
 
   packages/schemas:
     dependencies:
+      yaml:
+        specifier: ^2.6.1
+        version: 2.9.0
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -1136,6 +1139,9 @@ importers:
 
   packages/team-admin:
     dependencies:
+      '@deep/agent':
+        specifier: github:UnlikeOtherAI/deep.agent#e98efea3aa34220521f402f38b7768de60ca9eb6&path:packages/agent
+        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e98efea3aa34220521f402f38b7768de60ca9eb6&path:packages/agent
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../agent-mail

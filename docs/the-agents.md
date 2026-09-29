@@ -13,7 +13,7 @@ Related documents:
 - [conversation-intelligence-platform.md § 10](conversation-intelligence-platform.md#10-reference-plugin-implementation--twilio-voice) — Twilio voice connector
 - [conversation-intelligence-platform.md](conversation-intelligence-platform.md) — event-driven platform, plugin architecture, trigger system
 - [external-tool-integration.md](external-tool-integration.md) — MCP servers, API connectors, remote workers, temporary context, async tools
-- [skills.md](skills.md) — skills marketplace, security verification, community catalog
+- [skills-marketplace-design.md](done/skills-marketplace-design.md) — skills marketplace, security verification, community catalog (superseded design; the shipped directory is [standards/skills.md](standards/skills.md))
 - [marketplace.md](marketplace.md) — unified marketplace, library, agent editor integration
 
 ---

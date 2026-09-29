@@ -9,7 +9,7 @@ import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import { FormActions, FormError, FormSuccess } from '../../../shared/FormActions'
 import { Input, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { DetailsSwitchRow } from './DetailsSwitchRow'
+import { DetailsSwitchRow } from '../../../shared/DetailsSwitchRow'
 
 type RoomVisibility = 'public' | 'protected'
 

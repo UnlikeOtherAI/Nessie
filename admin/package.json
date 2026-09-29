@@ -71,6 +71,7 @@
     "test:e2e:tool-screenshots": "node e2e/tool-screenshots/run.mjs",
     "test:e2e:research-brief": "node e2e/research-brief/run.mjs",
     "test:e2e:model-tiers": "node e2e/model-tiers/run.mjs",
+    "test:e2e:skills": "node e2e/skills/run.mjs",
     "test:e2e:research-brief-real": "node e2e/research-brief/real-stack.mjs",
     "test:e2e:deepcrm-tools": "node e2e/deepcrm-tools/run.mjs",
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
