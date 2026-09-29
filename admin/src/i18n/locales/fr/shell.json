@@ -56,7 +56,8 @@
       "backClients": "Retour aux clients",
       "backInbox": "Retour à la boîte de réception",
       "backContacts": "Retour aux contacts",
-      "backCustomers": "Retour aux clients"
+      "backCustomers": "Retour aux clients",
+      "backBusinesses": "Retour aux entreprises"
     },
     "projectsRail": "Projets"
   },

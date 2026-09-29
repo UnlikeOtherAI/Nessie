@@ -132,3 +132,19 @@ transport extractions, with this base landing before import integration. If
 import code lands first, consolidate against its provider boundary before this
 PR; do not retain a second discovery or property-create implementation. Import
 source parsing, staging and receipt lifecycle remain outside this change.
+
+## Reviewed implementation seam
+
+Kimix approved the corrected plan before implementation. The shared public
+contracts are `comms-crm-records.ts` (CrmObject, CrmField, CrmRecord and
+CrmMutationResult). The `crm-records` provider/service boundary owns discovery,
+record reads/writes and definition management. CrmRecordForm/CrmFieldControl
+are the editor for both kinds, with the `facades/comms-crm/records.ts` cache and
+mutation boundary. The fuller Clients profile work extends these seams for
+composite fields and many-to-many relationships; currency, location, references,
+JSON and derived fields are currently preserved read-only. Import parsing,
+staging and receipts remain separate, with integration consolidating provider
+schema discovery before either feature's final delivery.
+
+The current concrete contract is documented in
+[CRM records and fields](../../standards/clients-crm-records.md).

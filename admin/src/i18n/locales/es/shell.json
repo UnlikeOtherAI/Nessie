@@ -56,7 +56,8 @@
       "backClients": "Volver a clientes",
       "backInbox": "Volver a la bandeja de entrada",
       "backContacts": "Volver a contactos",
-      "backCustomers": "Volver a los clientes"
+      "backCustomers": "Volver a los clientes",
+      "backBusinesses": "Volver a empresas"
     },
     "projectsRail": "Proy."
   },
