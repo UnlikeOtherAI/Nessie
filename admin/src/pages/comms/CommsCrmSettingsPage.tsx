@@ -23,7 +23,8 @@ import {
 export const CommsCrmSettingsPage = () => {
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? ''
-  return <TeamCrmSettingsPage key={teamId} teamId={teamId} />
+  const draftScope = `${me?.user.id}:${me?.context.organizationId}:${teamId}`
+  return <TeamCrmSettingsPage key={draftScope} teamId={teamId} />
 }
 
 const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {

@@ -393,6 +393,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 Clients → CRM settings configures the authenticated active team
 (`me.context.teamId`), without a second destination picker. The entitled
 authorities read must contain that exact team; absence never selects another
-team. Changing the shell team resets the form's mapping edits, service token
+team. Changing the shell team or authenticated account/organization resets
+the form's mapping edits, service token
 and saved feedback before the new team's choice is shown. The API still checks
 that team's configuration authority on every save.
