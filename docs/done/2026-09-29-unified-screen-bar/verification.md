@@ -27,16 +27,38 @@ actions in `useProjectBoardSourceMenu`, keeping `ProjectView` below 500 lines.
 
 ## Verification
 
-The native implementation passed mobile lint and typecheck, 197 unit tests with
-zero skips, and iOS/Android Expo exports. Debug native compilation passed on
-dictator: Xcode Simulator and local Android Gradle `app:assembleDebug` with two
-workers. Android reused the existing SDK and Android Studio Java described in
+Integrated Turbo lint, typecheck and test passed: 2,953 admin tests, 198 mobile
+tests and four shared contract tests, with zero failures or skips. Full root
+lint passed all 44 tasks. Every changed code file is below 500 lines.
+
+Headless browser verification passed the screen-bar fixture at 1280/390px,
+the page-header theme and pointer-size fixtures, all 31 real-database native
+bar checks, all 25 navigation journeys (including focused reruns), the overlay
+suite, all nine Android dock checks and the 22-menu before/after comparison.
+The real journeys include native shell Search, single/split rotation, keyed
+Back, Knowledge stages and canonical account menus. Chromium and WebKit both
+passed the iOS gesture lifecycle. Screenshots were visually inspected.
+
+Native compilation passed on dictator: Xcode Simulator and local Android
+Gradle `app:assembleDebug` with two workers. Both platform Expo exports passed,
+including the final Android bundle. Actual iPhone Simulator rendering covered
+the Channels root, detail, More and a checked/disabled menu; actual iPadOS 26.5
+rendering covered the split shell, rotation, Recent channels navigation and
+retained web column headers. Android emulator rendering covered the root and
+detail. These fixture screenshots live outside the disposable worktrees.
+
+The iOS Release build bundles JavaScript and passes strict signature
+verification. Its Apple Development profile includes the connected iPhone
+16 Pro Max and iPad Air 13-inch. Device installation and foreground launch
+are verified after the matching hosted admin is promoted; a simulator image
+is not physical-device proof.
+
+Android reused the SDK and Android Studio Java described in
 [the mobile guide](../../running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
-Ubuntu was unreachable during this run, so no Linux Android build is claimed.
+Ubuntu was unreachable, so no Linux build is claimed. Android release signing
+variables were unavailable, so no signed Android physical-device release is
+claimed. iPadOS 27 rejects the existing app's scene lifecycle at startup; the
+bar runtime verification used the supported 26.5 runtime.
 
-The web foundation passed its Turbo unit suite, shared-package checks, layer
-gate, typecheck and the page-header visual suite. The integrated browser,
-native runtime and CI results are recorded here before final delivery.
-
-These checks do not establish a signed release on a physical device or a
-production promotion. Signing variables were unavailable for a release build.
+The twelve required CI and Desktop CI checks gate PR #1020. A successful build
+or merge alone does not prove production promotion or a physical-device launch.
