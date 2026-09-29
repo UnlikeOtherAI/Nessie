@@ -14,6 +14,7 @@ import { PageBody } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useContactList } from '../../facades/comms-contacts/hooks'
+import { crmFieldsPath } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
@@ -123,6 +124,8 @@ export const CommsContactsPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={view !== 'suggestions' ? [{
+        id: 'contact-fields', kind: 'link', href: crmFieldsPath('contacts', teamId), label: t('fields.title'), priority: 60,
+      }, {
         id: 'add-client', label: t('create.title'), onSelect: () => setCreating(true), primary: true, priority: 100,
       }] : undefined} title={view === 'suggestions' ? t('suggestions.title')
         : view === 'records' ? t('records.title') : t('contacts.title')}

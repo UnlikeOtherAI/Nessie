@@ -233,6 +233,7 @@ export const buildClientsMenuModel = ({
             // A contact's page is none of the lists: Contacts itself is current there.
             selection: section === 'contacts' ? (contactsRowCurrent ? 'ancestor' : 'current') : undefined,
           },
+          page('businesses', t.comms('navigation.businesses'), 'organisation', '/comms/businesses', section === 'businesses'),
           {
             ...page('settings', t.comms('navigation.settings'), 'settings', '/comms/accounts',
               pathname.startsWith('/comms/accounts')),
