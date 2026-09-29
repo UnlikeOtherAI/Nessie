@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  COMMS_OVERVIEW_PREVIEW_LENGTH,
   COMMS_OVERVIEW_QUEUE_PAGE_SIZE,
   type AuthorizedActionContext,
   type CommsOverviewQueue,
@@ -17,21 +16,7 @@ import {
   countOpenCommsConversations,
   type CommsConversationScope,
 } from './conversation-query.js'
-
-/**
- * One line of plain text for a list row: whitespace collapsed and cut to the
- * preview limit on a whole character, so a row can never carry a message body.
- */
-export const commsMessagePreview = (body: string): string => {
-  const text = body.replace(/\s+/gu, ' ').trim()
-  if (text.length <= COMMS_OVERVIEW_PREVIEW_LENGTH) return text
-  let preview = ''
-  for (const character of text) {
-    if (preview.length + character.length > COMMS_OVERVIEW_PREVIEW_LENGTH - 1) break
-    preview += character
-  }
-  return `${preview.trimEnd()}…`
-}
+import { loadCommsLatestMessages } from './message-preview.js'
 
 /**
  * The generated avatar's seed for a stream that reached no contact: the
@@ -74,15 +59,9 @@ export const loadCommsOverviewQueue = async (
           identity: { select: { contactId: true } },
         } } },
       },
-      // Notes are internal: the preview is the latest customer or staff message.
-      messages: {
-        where: { kind: { in: ['inbound', 'outbound'] } },
-        orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-        take: 1,
-        select: { kind: true, body: true, occurredAt: true },
-      },
     },
   })
+  const latestMessages = await loadCommsLatestMessages(prisma, conversations.map((row) => row.id))
   const assigneeIds = [...new Set(conversations.flatMap((row) =>
     row.assignedUserId ? [row.assignedUserId] : []))]
   const users = assigneeIds.length ? await prisma.user.findMany({
@@ -98,18 +77,13 @@ export const loadCommsOverviewQueue = async (
     pageCount,
     rows: conversations.map((row) => {
       const stream = row.streams[0]!.stream
-      const latest = row.messages[0]
       const contactId = stream.identity?.contactId
       return {
         id: row.id,
         customerLabel: contactId ? contactNames.get(contactId) ?? stream.customerAddress : stream.customerAddress,
         customerSeed: contactId ?? commsCustomerSeed(stream.customerAddress),
         provider: stream.endpoint.provider,
-        latestMessage: latest && (latest.kind === 'inbound' || latest.kind === 'outbound') ? {
-          kind: latest.kind,
-          preview: commsMessagePreview(latest.body),
-          occurredAt: latest.occurredAt.toISOString(),
-        } : null,
+        latestMessage: latestMessages.get(row.id) ?? null,
         oldestNeedsReplyAt: row.oldestNeedsReplyAt?.toISOString() ?? null,
         latestMessageAt: row.latestMessageAt?.toISOString() ?? null,
         assignee: row.assignedUserId ? {

@@ -86,7 +86,7 @@ export const TeamMembersCard = ({
             const presence = member.userId ? presenceOf(member.userId) : null
             const state = presence?.state ?? 'offline'
             const openPath = member.userId ? commsInboxPath({
-              view: 'all', state: 'open', assignee: member.userId, ...(scopedTeam ? { team: scopedTeam } : {}),
+              view: 'all', assignee: member.userId, ...(scopedTeam ? { team: scopedTeam } : {}),
             }) : null
             return (
               <div

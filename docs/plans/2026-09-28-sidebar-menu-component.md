@@ -17,6 +17,8 @@ decides how a row is drawn:
 - The one thing taken from Projects is the disclosure button: a 22 × 22
   rounded target with a hover fill. It stands where the Channels chevron
   stands today, with more space around it.
+- Documents is in scope in its Tree view, and only there. Its Columns and
+  List views are a file browser, not a menu, and keep Finder's own rows.
 - Children may arrive later than their parent (an agent's conversations, a
   project's boards, a folder's documents).
 - Where two menus differ by a pixel, the larger value wins.
@@ -133,7 +135,6 @@ type SidebarMenuModel = {
   frame: 'aside' | 'pane'             // pane: the Documents tree, inside its Finder pane
   scrollKey?: string                  // remembered scroll position (Channels)
   groups: SidebarMenuGroup[]
-  footer?: SidebarMenuGroup[]         // pinned to the bottom: Clients › Settings
 }
 
 type SidebarMenuGroup = {
@@ -389,29 +390,35 @@ files hold 83 inline `<svg>` elements.
 
 One library, `admin/src/components/primitives/icons/`:
 
-- `<Icon name="…" />` with a closed union of names. A name says what the mark
-  means (`disclosure`, `add`, `more`, `settings`, `star`, `lock`, `folder`,
-  `document`, `board`, `inbox`), never which drawing it is. A surface that
-  picks an icon from data — a project's sections, a file's family, a tool's
-  category — maps its own value to a name.
-- One drawing source behind it: lucide, pinned by version and drawn at a
-  1.8 stroke, which the library sets because lucide's own default is 2. The
-  design system specifies the 24 × 24 outline at 1.8; it names no vendor.
-  A mark lucide lacks is drawn on the same grid and registered under a name
-  like any other.
-- Drawn at 16px in the menu, centred in the leading box.
+- `<Icon name="…" />` with a closed union of names. A mark shared by many
+  places keeps the plain word for what it shows (`plus`, `folder`,
+  `checklist`); a mark that belongs to one destination is named for it
+  (`announcements`, `mailboxes`). Knowledge already had such a vocabulary of
+  some seventy names; the library is that vocabulary moved down a layer and
+  added to, so nothing is named twice. A surface that picks an icon from data
+  — a project's sections, a file's family, a tool's category — maps its own
+  value to a name.
+- One drawing source behind it: lucide, pinned by version. None of the
+  thirty-four marks `nav-icons.tsx` draws by hand is a copy of a lucide
+  drawing, so each changes a little; `test:e2e:icon-library` writes a sheet
+  of every mark as it is now beside the library's. A mark lucide lacks is
+  drawn on the same grid and registered under a name like any other.
+- One line, 1.2px on screen, at every size. That is the design system's 1.8
+  stroke on a 24 × 24 grid at 16px, and holding the line rather than the
+  stroke keeps a 10px chevron from thinning beside a 16px mark.
+- Four sizes by name: 10, 14, 16 and 20px. 16px is the menu's, centred in the
+  leading box.
 - It covers navigation and action marks only. Outside it, as the standard
   says: people, agents, project pictures, chosen emoji, provider and brand
   marks, and artwork that is not an icon.
-- The ratchet is a gate test beside `admin/test/navigation-gates.test.ts`,
-  with the same shrinking allowlist: inside `admin/src`, no file outside the
-  library and the allowlist imports `lucide-react` or `@fortawesome/*` for a
-  navigation or action mark, and an allowlisted file may not gain imports.
+- The ratchet is `admin/test/icon-library.test.ts`. It is enforced by
+  directory, starting with `components/primitives` and
+  `layouts/admin-shell`: a file there that imports lucide or FontAwesome's
+  solid or regular set, or holds an inline `<svg>`, must be on a list that
+  only shrinks. A directory is added when its area has moved over.
   `packages/sign-in-surface` is a separate package and is left alone.
 
-The menus need about sixty names: thirty-four for Admin, Your settings and
-Clients, seven for a project's sections, some fifteen for Documents, and the
-controls. The library ships with those first; the rest of the admin moves
+The library ships with the names the menus need; the rest of the admin moves
 over area by area afterwards and does not hold the menu up.
 
 ### What each surface sees
@@ -423,7 +430,7 @@ Structure, and what opens when, are untouched everywhere.
 | Channels | The chevron becomes a 22px button. Pictures grow to 20px. Direct messages take the 14px, r8 rows. Projects, shared channels and Direct messages, which start at three different places today, line up. One row height per level on a phone. |
 | Projects | Uppercase headers. Project rows 13 → 14px. Long board names get width back. The chevron keeps its size and takes the Channels position. |
 | Admin, Your settings | Uppercase headers, 14px rows, r8. Your settings' title is a header that does not collapse. |
-| Clients | 14px rows, r8. Inbox's and Settings' nested rows gain the guide line. Settings stays pinned to the bottom. |
+| Clients | 14px rows, r8. Inbox's and Settings' nested rows gain the guide line. |
 | Documents | The chevron becomes a button of its own beside the row; pressing the row still opens and toggles a folder. Pictures stay 20px; file glyphs go from 15px to 16px. |
 
 Where a label starts, in pixels from the column's left edge:
@@ -505,6 +512,21 @@ Each surface's step runs that surface's existing journeys as well as the
 fixture: cold links, Back and forward, collapse and reopen, pending, error
 and retry, focus mode, and scrolling on a phone root.
 
+### Before and after
+
+`admin/e2e/sidebar-menus/` draws all six menus from one fixture organisation
+— the real admin over answered HTTP — on a desktop, on a phone and in the
+phone shell, and writes for each a picture of the menu alone and its outline:
+every header, row, heading and note in order, with its depth, its state, what
+is open and which controls it carries.
+
+Every step from 3 to 7 captures the menus before its change and after it, and
+compares the two. The comparison fails when what a menu holds has changed and
+reports, row by row, where a label and a height moved and whether a name that
+was cut short now fits. Its side-by-side pictures go in the step's pull
+request. A menu the component draws says what it holds through `data-menu-*`
+attributes, so the same outline is read from both.
+
 The rest of the admin's icons move to the library in pull requests of their
 own, by area, outside this sequence.
 
@@ -531,6 +553,8 @@ Settled by Ondrej, 2026-09-28:
    draw today has a place in it. A mark lucide lacks keeps its present
    drawing, registered under a name. Step 1 delivers a sheet showing each
    mark as it is now beside what the library draws.
+8. Nothing is pinned to the foot of a menu. Clients' Settings follows
+   Contacts, and the model has no footer.
 
 ## Review record
 
@@ -559,7 +583,7 @@ Accepted, and now in the plan:
 | Step 8 removed classes the contracts kept; moving suites to test ids is now a step | kimix |
 | The sidebar and the DM column do not share a cache entry (pages of 5 and 30) | Astra |
 | Documents folders are 32px at every depth; `SidebarTreeLeading` owns geometry; the open-state inventory was short | both |
-| The menus need about sixty icon names, not twenty-five | own check |
+| The menus need about sixty icon names, not twenty-five; none of the hand-drawn ones is a lucide copy | own check |
 
 Rejected:
 

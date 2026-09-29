@@ -1,11 +1,14 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   COMMS_OPEN_STATES,
+  CommsConversationSortSchema,
   type AuthorizedActionContext,
   type CommsConversationCounts,
+  type CommsConversationSort,
   type CommsConversationStateFilter,
   type CommsConversationView,
 } from '@nessie/schemas'
+import { z } from 'zod'
 
 import { commsEndpointsForTeams, visibleCommsTeamIds } from './access.js'
 
@@ -108,11 +111,81 @@ export const commsConversationWhere = (
   return { organizationId: scope.organizationId, AND: and }
 }
 
-/** The Inbox order: the oldest outstanding customer reply first, then by id. */
-export const COMMS_INBOX_ORDER: Prisma.CommsConversationOrderByWithRelationInput[] = [
-  { oldestNeedsReplyAt: { sort: 'asc', nulls: 'last' } },
-  { id: 'asc' },
-]
+type SortKey = 'oldestNeedsReplyAt' | 'latestMessageAt'
+type Direction = 'asc' | 'desc'
+
+/**
+ * Each Inbox order is one timestamp and a direction, nulls last, with the id
+ * breaking ties the same way — so a keyset cursor is always (timestamp, id).
+ */
+const SORTS: Record<CommsConversationSort, { key: SortKey; direction: Direction }> = {
+  waiting: { key: 'oldestNeedsReplyAt', direction: 'asc' },
+  newest: { key: 'latestMessageAt', direction: 'desc' },
+  oldest: { key: 'latestMessageAt', direction: 'asc' },
+}
+
+export const commsConversationOrder = (
+  sort: CommsConversationSort,
+): Prisma.CommsConversationOrderByWithRelationInput[] => {
+  const { key, direction } = SORTS[sort]
+  const first: Prisma.CommsConversationOrderByWithRelationInput = key === 'oldestNeedsReplyAt'
+    ? { oldestNeedsReplyAt: { sort: direction, nulls: 'last' } }
+    : { latestMessageAt: { sort: direction, nulls: 'last' } }
+  return [first, { id: direction }]
+}
+
+/** The Inbox's default order: the oldest outstanding customer reply first, then by id. */
+export const COMMS_INBOX_ORDER = commsConversationOrder('waiting')
+
+const CursorSchema = z.object({
+  sort: CommsConversationSortSchema,
+  at: z.string().datetime().nullable(),
+  id: z.string().uuid(),
+}).strict()
+export type CommsConversationCursor = z.infer<typeof CursorSchema>
+
+type CursorRow = { id: string; oldestNeedsReplyAt: Date | null; latestMessageAt: Date | null }
+
+/** The position after `row`, carrying the order it was taken in. */
+export const encodeCommsConversationCursor = (sort: CommsConversationSort, row: CursorRow): string =>
+  Buffer.from(JSON.stringify({
+    sort,
+    at: row[SORTS[sort].key]?.toISOString() ?? null,
+    id: row.id,
+  })).toString('base64url')
+
+/**
+ * A cursor for this order, or null — for a malformed cursor and for one taken
+ * in another order alike, since a position in one order means nothing in
+ * another.
+ */
+export const decodeCommsConversationCursor = (
+  value: string,
+  sort: CommsConversationSort,
+): CommsConversationCursor | null => {
+  try {
+    const cursor = CursorSchema.parse(JSON.parse(Buffer.from(value, 'base64url').toString('utf8')))
+    return cursor.sort === sort ? cursor : null
+  } catch {
+    return null
+  }
+}
+
+const keyIs = (key: SortKey, value: Date | null | Prisma.DateTimeNullableFilter): Prisma.CommsConversationWhereInput =>
+  key === 'oldestNeedsReplyAt' ? { oldestNeedsReplyAt: value } : { latestMessageAt: value }
+
+/** The rows after a cursor in its own order: later timestamps, then ties by id, then the nulls. */
+export const commsConversationsAfter = (cursor: CommsConversationCursor): Prisma.CommsConversationWhereInput => {
+  const { key, direction } = SORTS[cursor.sort]
+  const beyondId = direction === 'asc' ? { gt: cursor.id } : { lt: cursor.id }
+  if (!cursor.at) return { AND: [keyIs(key, null), { id: beyondId }] }
+  const at = new Date(cursor.at)
+  return { OR: [
+    keyIs(key, direction === 'asc' ? { gt: at } : { lt: at }),
+    { AND: [keyIs(key, at), { id: beyondId }] },
+    keyIs(key, null),
+  ] }
+}
 
 /** Open conversations under each Inbox view, optionally inside one team. */
 export const countOpenCommsConversations = async (
