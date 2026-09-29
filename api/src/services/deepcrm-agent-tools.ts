@@ -72,7 +72,8 @@ type DeepCrmGroup = { id: string; label: string; order: number }
 
 /** DeepCRM's list order, by tool name, as the last projection stored it. */
 const listOrder = (discoveredTools: unknown): Map<unknown, number> =>
-  new Map((Array.isArray(discoveredTools) ? discoveredTools : []).map((tool, index) => [record(tool).name, index] as const))
+  new Map((Array.isArray(discoveredTools) ? discoveredTools : [])
+    .map((tool, index) => [record(tool).name, index] as const))
 
 /**
  * Rows in DeepCRM's own order, bucketed by DeepCRM's group and the groups in
