@@ -29,16 +29,10 @@ test('the full-screen phone thread owns the shared Back doorway', () => {
     '../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx',
   )
 
-  assert.match(threadPanel, /import \{ usePhoneLayout \} from '[^']*mobile-shell'/)
-  assert.match(
-    threadPanel,
-    /import \{ PhoneBackButton \} from '[^']*navigation\/PhoneBackButton'/,
-  )
-  assert.match(threadPanel, /const phoneLayout = usePhoneLayout\(\)/)
-  assert.match(
-    threadPanel,
-    /phoneLayout \? \([\s\S]*?<PhoneBackButton label=\{t\('thread\.backToChannel'\)\} onBack=\{closeThread\} \/>/,
-  )
+  assert.match(threadPanel, /<ScreenHeader role="panel" flowOwnsBack onBack=\{closeThread\}/)
+  assert.match(threadPanel, /backLabel=\{commonT\('threadPanel\.backToChannel'\)\}/)
+  assert.doesNotMatch(threadPanel, /<PhoneBackButton/)
+
 })
 
 test('pops channel details back even when Back navigates to an explicit URL', () => {

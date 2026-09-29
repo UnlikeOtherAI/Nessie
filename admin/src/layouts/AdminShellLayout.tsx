@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useOutlet } from 'react-router-dom';
+import { Navigate, useNavigate, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -66,6 +66,9 @@ import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
 import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
 
+import { teamsFromMe } from '../lib/teams';
+import { buildShellItems } from './admin-shell/shell-items';
+import { useRecentChannels } from './admin-shell/useRecentChannels';
 import { ShellStateProvider, type ShellState } from './admin-shell/ShellStateContext';
 export type { ShellActions } from './admin-shell/types';
 
@@ -116,7 +119,13 @@ export const AdminShellLayout = () => {
 // useAdminShell starts several API queries; mounting it while an expired access
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
-  const { focusModeEnabled } = useFocusMode();
+  const { focusModeEnabled, toggleFocusMode, updating: focusUpdating } = useFocusMode();
+  const { t: shellT } = useTranslation('shell');
+  const { t: inboxT } = useTranslation('inbox');
+  const { t: accountT } = useTranslation('accountMenu');
+  const { me } = useAuthSession();
+  const navigate = useNavigate();
+  const recents = useRecentChannels();
   // Overlays are portalled to the document (components/overlays/OverlayPortal.tsx),
   // so `.focus-mode > .admin-shell` — which is what repaints the work surface
   // monochrome — no longer reaches them. Mirror the mode onto the body so an
@@ -197,6 +206,23 @@ const AuthenticatedAdminShellLayout = () => {
   // into one, so an unrelated shell re-render does not force every
   // `ResponsivePageHeader`/`PhoneNavigationButton` in the tree to re-render).
   const showHeaderAccountMenu = hideTopBar && mobileLayout && !nativeIPadApp && !nativePhoneApp;
+  const shellItems = useMemo(() => buildShellItems({
+    labels: {
+      recents: shellT('recentChannels.title'), emptyRecents: shellT('recentChannels.empty'),
+      alerts: inboxT('alerts.title'), account: accountT('accountMenu'),
+      focus: shellT(focusModeEnabled ? 'focus.turnOff' : 'focus.turnOn'),
+    },
+    recents, unreadCount: attention.data?.unreadCount ?? 0, focusEnabled: focusModeEnabled, focusUpdating,
+    onNavigate: navigate, onToggleFocus: toggleFocusMode,
+    onAccount: () => (window as Window & { __nessieToggleAccountMenu?: () => void }).__nessieToggleAccountMenu?.(),
+    onTeam: (left) => (window as Window & { __nessieToggleTeamMenu?: (left?: number) => void })
+      .__nessieToggleTeamMenu?.(left === undefined ? undefined : Number(left)),
+  }), [
+    accountT, attention.data?.unreadCount, focusModeEnabled, focusUpdating, inboxT,
+    navigate, recents, shellT, toggleFocusMode,
+  ]);
+  const teamLabel = teamsFromMe(me).find((team) => team.active || team.teamId === me?.context.teamId)?.label
+    ?? shellT('teams.team');
   const shellState: ShellState = useMemo(
     () => ({
       onCreateAgent: shell.navigateToNewAgent,
@@ -205,6 +231,9 @@ const AuthenticatedAdminShellLayout = () => {
       onSelectAgent: shell.selectAgent,
       openDrawer: shell.openMobileDrawer,
       showHeaderAccountMenu,
+      shellItems,
+      rootItemsEnabled: hideTopBar && phoneLayout,
+      teamLabel,
     }),
     [
       shell.logoutAndRedirect,
@@ -213,6 +242,10 @@ const AuthenticatedAdminShellLayout = () => {
       shell.openMobileDrawer,
       shell.selectAgent,
       showHeaderAccountMenu,
+      shellItems,
+      hideTopBar,
+      phoneLayout,
+      teamLabel,
     ],
   );
 

@@ -4,8 +4,7 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { useSidePanelGeometry } from '../../../../hooks/useSidePanelGeometry'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../../navigation/LocalBackContext'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
-import { PhoneBackButton } from '../../../../navigation/PhoneBackButton'
-import { useNativeBarHeader } from '../../../../navigation/useNativeBarHeader'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { TabBar } from '../../../primitives/TabBar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
@@ -104,11 +103,6 @@ export const AgentConversationsPanel = ({
     priority: LOCAL_BACK_PRIORITY.chatToolPanel,
   })
 
-  const { hidden: nativeBarOwnsHeader } = useNativeBarHeader({
-    actions: [],
-    back: { label: t('panel.back'), onBack: onClose },
-    title: t('panel.title'),
-  })
 
   return (
     <SidePanelShell
@@ -121,27 +115,11 @@ export const AgentConversationsPanel = ({
       resizePanelWithKeyboard={geometry.resizePanelWithKeyboard}
       viewportWidth={geometry.viewportWidth}
     >
-      {nativeBarOwnsHeader ? null : (
-        <header className="flex flex-shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-          {phoneLayout ? (
-            <PhoneBackButton label={t('panel.back')} onBack={onClose} />
-          ) : null}
-          <AgentAvatar agent={agent} size="xs" token={token} />
-          <h2 className="flex-1 truncate text-sm font-semibold text-[color:var(--tx)]">
-            {t('panel.title')}
-          </h2>
-          {phoneLayout ? null : (
-            <button
-              aria-label={t('panel.close')}
-              className="admin-icon-button"
-              onClick={onClose}
-              type="button"
-            >
-              ×
-            </button>
-          )}
-        </header>
-      )}
+      <ScreenHeader
+        role="panel" title={t('panel.title')} flowOwnsBack onBack={onClose} backLabel={t('panel.back')}
+        leading={<AgentAvatar agent={agent} size="xs" token={token} />}
+        actions={phoneLayout ? [] : [{ id: 'conversations-close', label: t('panel.close'), priority: 10, onSelect: onClose }]}
+      />
       {agents.length > 1 ? (
         <div className="flex-shrink-0 border-b border-[color:var(--sep)] px-3 py-2">
           <TabBar

@@ -59,12 +59,14 @@ test('schema and parser refuse malformed fields, unknown kinds and extra propert
 test('the parser enforces unique IDs within bars and menus', () => {
   const source = clone(screenBarFixtures.detail!)
   source.items[1]!.id = source.items[0]!.id
+  assert.equal(validate(source), true, 'standard JSON Schema cannot constrain uniqueness by an ID property')
   assert.equal(parseScreenBar(source), null)
   const menu = clone(screenBarFixtures['channels-root']!)
   const item = menu.items[0]!
   assert.equal(item.kind, 'menu')
   if (item.kind !== 'menu') return
   item.entries[1]!.id = item.entries[0]!.id
+  assert.equal(validate(menu), true, 'different menu kinds with the same ID require semantic validation')
   assert.equal(parseScreenBar(menu), null)
 })
 

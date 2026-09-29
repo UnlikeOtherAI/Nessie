@@ -76,7 +76,8 @@ export const ProjectPageHeader = ({
       actions={projectActions}
       backLabel={backLabel}
       onBack={onBack}
-      subtitle={subtitle}
+      subtitle={typeof subtitle === 'string' ? subtitle : undefined}
+      subtitleContent={typeof subtitle === 'string' ? undefined : subtitle}
       tabs={tabs}
       title={title ?? project?.name ?? t('boardView.project')}
     />

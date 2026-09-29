@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { UserMenuTrigger } from './UserMenuTrigger'
+import type { PublishedShellItems } from '../../components/shared/screen-bar-actions'
 import type { ShellActions } from './types'
 
 // Three former single-purpose contexts (account-menu visibility, the mobile
@@ -12,6 +13,9 @@ export type ShellState = ShellActions & {
   onLogout: () => void
   openDrawer: () => void
   showHeaderAccountMenu: boolean
+  shellItems: PublishedShellItems
+  rootItemsEnabled: boolean
+  teamLabel: string
 }
 
 const ShellStateContext = createContext<ShellState | null>(null)

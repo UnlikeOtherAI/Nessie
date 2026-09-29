@@ -11,7 +11,6 @@ import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import { PhoneBackButton } from '../../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton'
 import { useColumnBackContext } from '../../../navigation/LocalBackContext'
-import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../ScreenHeader'
 import {
@@ -243,22 +242,14 @@ export const ColumnBrowserColumn = ({
   // `leading` is a ReactNode rather than a declared action, so it has no
   // native lane and stays with the column.
   const { back: stageBack, isStage } = useScreenBarLayer()
-  const { hidden } = useNativeBarHeader({
-    actions: [],
-    back: stageBack,
-    title,
-  }, !screen && isStage)
 
   return (
     <div className="relative flex h-full flex-col border-r border-[color:var(--sep)] bg-[color:var(--main)]">
       {screen ? (
         <ScreenHeader actions={actions} leading={leading} title={title} />
-      ) : hidden ? (
-        actions && actions.length > 0 ? (
-          <div className="flex flex-shrink-0 items-center justify-end gap-2 px-[var(--page-gutter)] pt-2">
-            <ColumnHeaderActions actions={actions} />
-          </div>
-        ) : null
+      ) : isStage ? (
+        <ScreenHeader role="panel" actions={actions} leading={leading} title={title}
+          flowOwnsBack onBack={stageBack?.onBack} backLabel={stageBack?.label} />
       ) : actions && needsMeasuredHeader(actions) ? (
         // A section header, not a screen one: `titleTone="section"` renders a
         // `SectionLabel as="h2"` with no `h1` and no doorway, so the screen

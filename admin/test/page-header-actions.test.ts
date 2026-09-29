@@ -4,7 +4,7 @@ import { isAbsolute } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { toScreenBarActions } from '../src/components/shared/screen-bar-actions'
+import { toPublishedBar } from '../src/components/shared/screen-bar-actions'
 import { catalogs } from '../src/i18n/catalogs.js'
 
 const source = (path: string): string =>
@@ -140,12 +140,12 @@ test('a header that offers a creation names a primary action', () => {
   assert.deepEqual(offenders, [])
 })
 
-test('separators and notes are not menu items and never reach the native bar', () => {
+test('separators and notes travel as non-interactive menu entries', () => {
   // A separator is a hairline and a note is a footnote: neither carries an
   // `onSelect`, and the native phone bar must not publish them as pressable
   // rows. The sync row's `detail` rides its row's label rather than becoming
   // a row of its own.
-  const [action] = toScreenBarActions([
+  const published = toPublishedBar({ title: 'Board', leading: null, onBack: null, navigate: () => undefined, actions: [
     {
       id: 'configure',
       items: [
@@ -167,16 +167,14 @@ test('separators and notes are not menu items and never reach the native bar', (
       label: 'Configure',
       priority: 60,
     },
-  ])
-  assert.deepEqual(
-    action?.items?.map((item) => item.id),
-    ['sync', 'cards'],
-    'only interactive rows are published to the bar',
-  )
+  ] })
+  const action = published.bar.items[0]
+  assert.deepEqual(action?.kind === 'menu' ? action.entries.map((item) => item.id) : [],
+    ['sync', 'after-sync', 'cards', 'footnote'])
   // A stale native snapshot can still name a dropped row's id; that press is
   // a no-op, never a crash and never another row's action.
-  assert.doesNotThrow(() => action?.perform('after-sync'))
-  assert.doesNotThrow(() => action?.perform('footnote'))
+  assert.doesNotThrow(() => published.handlers.configure?.('after-sync'))
+  assert.doesNotThrow(() => published.handlers.configure?.('footnote'))
 })
 
 test('non-interactive rows render without the menuitem role or a press', () => {
