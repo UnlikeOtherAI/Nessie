@@ -225,8 +225,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `underline`, `hover:underline`, `text-[color:var(--lnk)]` — apply. Until
   2026-09-26 it was unlayered and beat every one of them, so 57 text links
   rendered as plain text. Navigation rows take their colour from their own
-  classes (`.admin-sb-item`, `.admin-rail-btn`, `.sidebar-project-link`),
-  which the reset never decided. The `button, input, select, textarea
+  classes (`.sidebar-menu-row`, `.admin-rail-btn`), which the reset never
+  decided. The `button, input, select, textarea
   { font: inherit }` reset is still unlayered, so a `text-*` size on a control
   stays inert, as the page-header rule above says.
 - **One segmented strip, everywhere.** Every compact single-select strip in
