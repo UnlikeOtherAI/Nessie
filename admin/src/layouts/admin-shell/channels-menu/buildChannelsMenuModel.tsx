@@ -1,14 +1,9 @@
-import { agentDisplayName } from '../../../components/features/agents/agent-display-name'
-import { IdentityTile } from '../../../components/primitives/IdentityTile'
-import { Icon } from '../../../components/primitives/icons'
-import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import type {
   SidebarMenuGroup,
   SidebarMenuItem,
   SidebarMenuModel,
   SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
-import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
 import type { SidebarPerson } from '../types'
 import type { ChannelsMenuInput } from './input'
 import { channelsMenuRows } from './rows'
@@ -57,9 +52,17 @@ export const agentOfRoom = ({
  * a given shell can be tested without drawing it.
  */
 export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuModel => {
-  const { currentChannelId, picture, t, token } = input
-  const { agentRow, channelRow, personRow, personalAssistantRow, projectRow, starredEntry }
-    = channelsMenuRows(input)
+  const { t } = input
+  const {
+    agentDmRow,
+    channelRow,
+    groupDmRow,
+    personRow,
+    personalAssistantRow,
+    productAssistantRow,
+    projectRow,
+    starredEntry,
+  } = channelsMenuRows(input)
 
   const isStarredPerson = (person: SidebarPerson): boolean =>
     input.starredUserIds.has(person.id)
@@ -78,71 +81,14 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     ...people(viewer ? [viewer] : []),
     ...input.sidebarProductAssistants
       .filter((assistant) => !input.starredChannelIds.has(assistant.dmChannelId))
-      .map((assistant) => agentRow({
-        agentId: assistant.agentId,
-        channelId: assistant.dmChannelId,
-        id: `assistant:${assistant.productSlug}`,
-        leading: (
-          <IdentityTile
-            background="var(--accent-soft)"
-            color="var(--thinking)"
-            fallback={{
-              glyph: assistant.iconGlyph ?? assistant.label.slice(0, 1).toUpperCase(),
-              kind: 'glyph',
-            }}
-            imageUrl={null}
-            label={assistant.label}
-            size={picture}
-          />
-        ),
-        name: assistant.label,
-        onSelect: () => input.onNavigateChannel(assistant.dmChannelId),
-        unread: input.unreadCountByChannelId.get(assistant.dmChannelId) ?? 0,
-      })),
+      .map(productAssistantRow),
     ...input.sidebarAgentDms
       .filter((agent) =>
         !input.starredAgentIds.has(agent.id) && !input.starredChannelIds.has(agent.dmChannelId))
-      .map((agent) => {
-        const name = agentDisplayName({ ...(agent.displayIdentity ?? {}), name: agent.label }, t.agents)
-        return agentRow({
-          agentId: agent.agentId,
-          channelId: agent.dmChannelId,
-          id: `agent:${agent.id}`,
-          leading: (
-            <AgentAvatar
-              agent={{ id: agent.id, name, role: '' }}
-              agentId={agent.agentId}
-              size={picture}
-              token={token}
-            />
-          ),
-          name,
-          onSelect: () => input.onNavigateChannel(agent.dmChannelId),
-          unread: input.unreadCountByChannelId.get(agent.dmChannelId) ?? 0,
-        })
-      }),
+      .map(agentDmRow),
     ...input.sidebarGroupDms
       .filter((group) => !input.starredChannelIds.has(group.dmChannelId))
-      .map((group): SidebarMenuRow => ({
-        id: `group:${group.dmChannelId}`,
-        kind: 'row',
-        label: group.label,
-        labelNode: <GroupDmSidebarLabel label={group.label} />,
-        leading: (
-          <IdentityTile
-            background="var(--overlay)"
-            color="var(--tx2)"
-            fallback={{ icon: <Icon name="users" size="sm" />, kind: 'icon' }}
-            imageUrl={null}
-            label={group.label}
-            size={picture}
-          />
-        ),
-        onSelect: () => input.onNavigateChannel(group.dmChannelId),
-        prewarm: `/channels/${group.dmChannelId}`,
-        selection: group.dmChannelId === currentChannelId ? 'current' : undefined,
-        unread: input.unreadCountByChannelId.get(group.dmChannelId) ?? 0,
-      })),
+      .map(groupDmRow),
     ...people(input.sidebarPeople.filter((person) => !person.isViewer)),
   ]
 

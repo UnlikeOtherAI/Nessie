@@ -542,7 +542,14 @@ anyone else's. Selecting it before it exists provisions it through the same
 `channels-menu/rows.tsx`, shared with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
-explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: one
+explicit "keep this" never depends on recency. **A starred DM is drawn in
+Starred by the very row Direct messages draws for it** (`directMessageRow` in
+`channels-menu/rows.tsx`) — the Personal Assistant, an app's assistant, an
+agent with its picture and its conversations under it, a group, a person —
+never a channel's `#`, and never under the project that stores the channel (a
+private agent's home DM lives in its team's project,
+`useVisibleStarredEntries`). A starred agent DM resolves to its agent before
+anything is said in it, so the row never falls back to a bare room. The section's `+` owns the combined doorway: one
 address book with people and agents side by side, where choosing one starts a
 conversation. Agent creation has its own doorway: **Create → Agent** — from the
 native phone sheet too — opens New agent (`/admin/agents/new`), where the person
