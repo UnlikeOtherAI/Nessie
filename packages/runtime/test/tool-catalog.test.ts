@@ -161,3 +161,73 @@ test('large active sets keep every receipt below the guide result cap', () => {
   const release = catalog.execute({ action: 'release', operationIds: [entries[0]!.descriptor.toolName] })
   assert.ok(new TextEncoder().encode(release.output).length <= 8_000)
 })
+
+const grouped = (id: string, groupId: string, capabilityId = 'mail', description = `Use ${id}.`): CatalogOperation => ({
+  ...operation(id), capabilityId, groupId, groupLabel: groupId,
+  descriptor: { toolName: id, description, inputSchema: { type: 'object' } },
+})
+
+test('load with a groupId and no operationIds loads that whole group', () => {
+  const catalog = new ToolCatalog([
+    grouped('read', 'inbox'), grouped('search', 'inbox'), grouped('send', 'outbox'),
+    grouped('files_read', 'inbox', 'files'),
+  ])
+  const loaded = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'inbox' })
+  assert.equal(loaded.success, true)
+  assert.deepEqual(JSON.parse(loaded.output).loaded, ['read', 'search'])
+  assert.deepEqual(loaded.loaded, ['read', 'search'], 'the caller learns what entered the context')
+  assert.deepEqual(catalog.snapshot().activeIds, ['read', 'search'],
+    'the named capability bounds the group; another capability\'s same group id stays out')
+
+  const everywhere = new ToolCatalog([grouped('read', 'inbox'), grouped('files_read', 'inbox', 'files')])
+  assert.equal(everywhere.execute({ action: 'load', groupId: 'inbox' }).success, true)
+  assert.deepEqual(everywhere.snapshot().activeIds, ['files_read', 'read'])
+
+  const unknown = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'archive' })
+  assert.deepEqual(unknown, { output: 'Unknown or unavailable operation group. Open the capability first.',
+    success: false })
+
+  const explicit = new ToolCatalog([grouped('read', 'inbox'), grouped('send', 'outbox')])
+  explicit.execute({ action: 'load', groupId: 'inbox', operationIds: ['send'] })
+  assert.deepEqual(explicit.snapshot().activeIds, ['send'], 'named operations win over the group')
+})
+
+test('a group over the schema budget is refused like any selection, its operations the choices', () => {
+  const heavy = 'x'.repeat(9_000)
+  const catalog = new ToolCatalog([
+    grouped('read', 'inbox', 'mail', heavy), grouped('search', 'inbox', 'mail', heavy),
+    grouped('thread', 'inbox', 'mail', heavy), grouped('send', 'outbox'),
+  ])
+  const before = catalog.snapshot()
+  const refusal = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'inbox' })
+  assert.equal(refusal.success, false)
+  assert.equal(refusal.loaded, undefined)
+  const answer = JSON.parse(refusal.output) as { reason: string; choices: Array<{ id: string }> }
+  assert.equal(answer.reason, 'schema_budget')
+  assert.deepEqual(answer.choices.map((choice) => choice.id), ['read', 'search', 'thread'])
+  assert.deepEqual(catalog.snapshot(), before, 'nothing is loaded by a refused group')
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['read'] }).success, true,
+    'the model picks from the choices')
+})
+
+test('load with neither operationIds nor a groupId says what to name', () => {
+  const catalog = new ToolCatalog([grouped('read', 'inbox')])
+  const calls = [{ action: 'load' }, { action: 'load', operationIds: [] }, { action: 'load', capabilityId: 'mail' }]
+  for (const args of calls) {
+    const result = catalog.execute(args)
+    assert.equal(result.success, false)
+    assert.equal(result.output, 'Name what to load: operationIds from a capability guide, '
+      + 'or a groupId to load that whole group.')
+  }
+  assert.deepEqual(catalog.snapshot().activeIds, [])
+})
+
+test('progress lines read a capability\'s label and an operation\'s capability from the catalog', () => {
+  const catalog = new ToolCatalog([grouped('read', 'inbox')], undefined, [{ capabilityId: 'design',
+    capabilityLabel: 'Design', capabilityBrief: 'Inspect design choices.', entries: [] }])
+  assert.equal(catalog.capabilityLabel('mail'), 'Mail')
+  assert.equal(catalog.capabilityLabel('design'), 'Design')
+  assert.equal(catalog.capabilityLabel('unknown'), null)
+  assert.equal(catalog.operationCapabilityId('read'), 'mail')
+  assert.equal(catalog.operationCapabilityId('unknown'), null)
+})
