@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   MetaGraphError,
+  normalizeMetaCommentWebhook,
   normalizeMetaWebhook,
   type MetaGraphClient,
   type MetaInboundEvent,
@@ -14,6 +15,7 @@ import {
 } from '@nessie/team-admin'
 
 import { queueClientsReplyRun } from './clients-reply-run.js'
+import { importCommsMetaCommentEvents } from './comms-meta-comments.js'
 
 /** What every Clients Meta job needs; `client` is null when Meta is not configured. */
 export type CommsMetaJobDeps = {
@@ -41,7 +43,8 @@ export const processCommsMetaWebhookJob = async (
 ): Promise<void> => {
   const { client, prisma } = deps
   if (!client) return
-  const events = normalizeMetaWebhook(parseBody(payload.rawBody))
+  const body = parseBody(payload.rawBody)
+  const events = normalizeMetaWebhook(body)
   const groups = new Map<string, MetaInboundEvent[]>()
   for (const event of events) {
     const key = `${event.provider}:${event.accountId}`
@@ -92,4 +95,7 @@ export const processCommsMetaWebhookJob = async (
       })
     }
   }
+  // The same delivery's public comments: a Page's `feed`, an Instagram
+  // account's `comments` (docs/plans/2026-09-28-comms/event-triggers.md §8).
+  await importCommsMetaCommentEvents(prisma, normalizeMetaCommentWebhook(body))
 }

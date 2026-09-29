@@ -80,7 +80,7 @@ test('with the catalogue as shipped, an event trigger starts on what it holds', 
 test('the picker lists the catalogue by label and keeps Advanced for open events', async (t) => {
   withFinance(t)
   await i18n.changeLanguage('en-GB')
-  const form = eventForm({ internalEvent: getDefaultInternalEventState() })
+  const form = eventForm({ internalEvent: { event: FINANCE.name, values: {} } })
   const markup = render(form)
   assert.match(markup, /<select[^>]*id="trigger-internal-event"/)
   assert.match(markup, new RegExp(`<option value="${FINANCE.name.replace('.', '\\.')}"`))

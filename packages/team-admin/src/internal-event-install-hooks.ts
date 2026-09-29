@@ -1,6 +1,12 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { internalEventFixtureHooks, type AuthorizedActionContext, type InternalEventName } from '@nessie/schemas'
+import {
+  internalEventFixtureHooks,
+  SOCIAL_PAGE_COMMENT_EVENT,
+  type AuthorizedActionContext,
+  type InternalEventName,
+} from '@nessie/schemas'
 
+import { socialPageCommentInstallHooks } from './social-page-comment-install.js'
 import type { TriggerConfigRefusal } from './trigger-config-refusal.js'
 
 /**
@@ -39,11 +45,13 @@ export type InternalEventInstallHooks = {
 }
 
 /**
- * The events whose install differs from the default, by name. Empty until an
- * event needs it: the Clients binding adds its installer here, and an event
- * that keeps the default adds nothing.
+ * The events whose install differs from the default, by name: a channel's
+ * public comments are answered by an agent a manager of the channel put
+ * there. An event that keeps the default adds nothing.
  */
-export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {}
+export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {
+  [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentInstallHooks,
+}
 
 /**
  * The event's own install hooks, or none (every default). A fixture a test

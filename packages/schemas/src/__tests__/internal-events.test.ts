@@ -147,8 +147,10 @@ test('the config union parses a catalogue arm strictly and refuses an unknown ev
   }
   // Every arm refuses a key it does not declare, and its own fields' shapes.
   for (const entry of internalEvents()) {
-    assert.deepEqual(refusedPaths({ event: entry.name, ...INSTRUCTIONS, surprise: true }), ['unrecognized_keys:'])
+    // Beside whatever required field of its own the entry was not given.
+    assert.ok(refusedPaths({ event: entry.name, ...INSTRUCTIONS, surprise: true }).includes('unrecognized_keys:'), entry.name)
   }
+  assert.deepEqual(refusedPaths({ event: FINANCE.name, ...INSTRUCTIONS, surprise: true }), ['unrecognized_keys:'])
   assert.deepEqual(refusedPaths({ event: FINANCE.name }), ['invalid_type:instructions'])
   assert.deepEqual(refusedPaths({ event: FINANCE.name, instructions: { general: '  ' } }), ['too_small:instructions.general'])
   assert.deepEqual(refusedPaths({ event: 'finance.unknown_event', ...INSTRUCTIONS }), ['invalid_union_discriminator:event'])
