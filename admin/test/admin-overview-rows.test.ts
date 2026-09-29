@@ -74,6 +74,17 @@ test('a rule to re-authorise opens itself on People’s automatic access tab', (
   )
 })
 
+test('a DeepCRM sync to repair opens the DeepCRM app page, naming the one team', () => {
+  const one = row({ count: 1, kind: 'deep_crm_sync_needs_reauthorization', teamId: DESIGN })
+  assert.deepEqual(one.title, { key: 'overview.deepCrm.teamTitle', values: { teamName: 'Design' } })
+  assert.deepEqual(one.detail, { key: 'overview.deepCrm.detail' })
+  assert.equal(one.href, '/admin/apps/deep-crm')
+  assert.deepEqual(
+    row({ count: 3, kind: 'deep_crm_sync_needs_reauthorization' }).title,
+    { key: 'overview.deepCrm.title', values: { count: 3 } },
+  )
+})
+
 test('models still in use open AI models at the scope that turned them off', () => {
   const organisation = row({ agents: 5, kind: 'models_disabled_in_use', models: 2 })
   assert.deepEqual(organisation.title, {
