@@ -37,6 +37,7 @@ try {
         assert.deepEqual(root.bar.items.map((item) => item.id), ['shared', 'recents', 'alerts', 'focus', 'account'])
         assert.equal(await page.locator('header').count(), 0)
       }
+      assert.ok(await page.evaluate((viewportWidth) => document.documentElement.scrollWidth <= viewportWidth, width), 'hidden measurements do not widen the document')
       await page.screenshot({ path: resolve(output, `${mode}-${width}-root.png`) })
       if (mode === 'web' && width === 390) {
         assert.equal(await page.locator('h1.sr-only').count(), 1)
@@ -89,6 +90,7 @@ try {
         await page.getByRole('button', { name: 'New handler', exact: true }).click()
         await primary.click()
         assert.equal(await page.evaluate(() => window.__screenBarEvents.at(-1)), 'detail:1')
+        assert.ok(await page.evaluate((viewportWidth) => document.documentElement.scrollWidth <= viewportWidth, width), 'detail stays within the viewport')
         await page.screenshot({ path: resolve(output, `${mode}-${width}-detail.png`) })
         await page.getByRole('button', { name: 'Toggle panel', exact: true }).click()
         assert.equal(await page.locator('h2').filter({ hasText: 'Browser' }).count(), 1)
