@@ -102,29 +102,15 @@ test('focus mode transitions every menu background through one palette owner', (
   assert.doesNotMatch(transitionRule, /\.sidebar-tree-panel/)
 })
 
-test('Channels and Knowledge reuse the sidebar tree presentation primitives', () => {
-  const tree = readSource('../src/components/primitives/SidebarTree.tsx')
-  const knowledgeTree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
+test('the Documents tree is the one sidebar menu, standing in the Finder’s own pane', () => {
+  const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
   const knowledgeSidebar = readSource('../src/components/features/knowledge/finder/FinderTreeSidebar.tsx')
   const knowledgePane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
   const styles = readSource('../src/styles.css')
 
-  assert.match(tree, /export const SidebarTreePanel/)
-  assert.match(tree, /export const SidebarTreeSectionHeader/)
-  assert.match(tree, /export const SidebarTreeChildren/)
-  assert.match(knowledgeSidebar, /SidebarTreePanel/)
-  assert.match(knowledgeTree, /SidebarTreeChildren/)
-  assert.match(
-    styles,
-    /\.knowledge-sidebar-tree-panel\s*\{[\s\S]*?width: 100%;[\s\S]*?overflow-y: auto;/,
-  )
+  assert.match(knowledgeSidebar, /<SidebarMenu/)
+  assert.match(menu, /sidebar-tree-panel knowledge-sidebar-tree-panel sidebar-menu-pane/)
   assert.match(knowledgePane, /<BrowserColumnResizeHandle/)
-  assert.match(styles, /\.knowledge-sidebar-tree-panel \.finder-row\s*\{[\s\S]*?min-height: 30px;/)
-  assert.match(styles, /\.knowledge-sidebar-tree-panel \.finder-row\[data-finder-kind='folder'\]/)
-  assert.ok(styles.includes('.admin-sidebar-menu.admin-sidebar-menu-channel-project [role="button"]'))
-  assert.ok(styles.includes('display: flex;'))
-  assert.ok(styles.includes('height: 32px;'))
-  assert.ok(styles.includes('padding: 0 10px;'))
   const panelRuleStart = styles.indexOf('.knowledge-sidebar-tree-panel {')
   const panelRule = styles.slice(panelRuleStart, styles.indexOf('}', panelRuleStart))
   assert.doesNotMatch(panelRule, /#[0-9a-fA-F]{3,8}/)
