@@ -11,7 +11,9 @@
 // picture of the menu alone and its outline (`outline.mjs`). Nothing is
 // asserted about how a menu looks: that is what the comparison and a pair of
 // eyes are for. What is asserted is that the fixture reached the menu, so a
-// comparison is never between two empty lists.
+// comparison is never between two empty lists, and that on a desktop every
+// menu's column runs the shell's full height beside the rail. The Documents
+// tree once stood between the Finder's header and its status strip instead.
 //
 // It needs the admin server and nothing else — no API, no database.
 
@@ -142,6 +144,22 @@ const settledOutline = async (page, menu, holds) => {
   )
 }
 
+/**
+ * Runs in the page: the menu's column beside the shell that holds it, which
+ * runs from under the top bar to the window floor. A column that stops short
+ * at either end is a panel inside a page, not the section's menu.
+ */
+const readColumn = (node) => {
+  const box = node.getBoundingClientRect()
+  const shell = document.querySelector('.admin-shell')?.getBoundingClientRect()
+  return {
+    bottom: Math.round(box.bottom),
+    shellBottom: shell ? Math.round(shell.bottom) : null,
+    shellTop: shell ? Math.round(shell.top) : null,
+    top: Math.round(box.top),
+  }
+}
+
 const capture = async (context, viewportName, state, unanswered) => {
   const page = await context.newPage()
   page.setDefaultTimeout(60_000)
@@ -159,7 +177,8 @@ const capture = async (context, viewportName, state, unanswered) => {
     const directory = resolve(output, viewportName)
     await mkdir(directory, { recursive: true })
     await menu.screenshot({ path: resolve(directory, `${state.name}.png`) })
-    return { ...outline, errors, state: state.name, viewport: viewportName }
+    const column = viewportName === 'desktop' ? await menu.evaluate(readColumn) : null
+    return { ...outline, column, errors, state: state.name, viewport: viewportName }
   } catch (error) {
     // What was on screen when the menu did not arrive, and what the page said.
     await mkdir(output, { recursive: true })
@@ -211,6 +230,13 @@ try {
   console.log(`sidebar menus [${label}]: reads the fixture answered with an empty list —`)
   for (const path of fixture.unanswered()) console.log(`  ${path}`)
   console.log(`sidebar menus [${label}]: ${captures.length} menus written to ${output}`)
+  const boxedIn = captures.filter(({ column }) => column
+    && (column.top !== column.shellTop || column.bottom !== column.shellBottom))
+  if (boxedIn.length > 0) {
+    throw new Error(`a menu's column does not run the shell's full height: ${JSON.stringify(
+      boxedIn.map(({ column, state }) => ({ state, ...column })),
+    )}`)
+  }
 } finally {
   await browser.close()
   await stopProcess(admin)
