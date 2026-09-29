@@ -43,6 +43,7 @@ export const CommsReader = ({ id }: { id: string }) => {
   // A Facebook or Instagram customer Meta could not name reads as where they
   // wrote from, never as a Page-scoped id.
   const name = conversation ? customerName(t, conversation.provider, conversation.customerLabel) : ''
+  const topic = conversation?.topic.trim() ?? ''
   const channel = endpoints.data?.endpoints
     .find((endpoint) => endpoint.id === conversation?.endpointId)?.label ?? t('queue.accountUnavailable')
 
@@ -63,7 +64,7 @@ export const CommsReader = ({ id }: { id: string }) => {
                   <div className="truncate text-xs text-[color:var(--tx3)]" data-testid="reader-via">
                     {[
                       t('reader.via', { provider: providerName(t, conversation.provider), channel }),
-                      conversation.topic.trim() && conversation.topic.trim() !== name ? conversation.topic.trim() : null,
+                      topic && topic !== name ? topic : null,
                       t(`states.${conversation.state}`),
                       conversation.oldestNeedsReplyAt
                         ? t('reader.waitingFor', {
