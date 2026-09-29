@@ -1,6 +1,7 @@
 # Rich client profiles and structures
 
-Status: revised after Astra's first review; awaiting the follow-up verdict.
+Status: accepted for build by Astra; preparing the implementation while the
+shared Businesses/fields dependency finishes verification.
 
 ## Outcome and scope
 
@@ -282,7 +283,7 @@ administrator doorway. Keep supported values readable when editing is denied.
    additive model setup. Verify provider shapes, clear/unchanged semantics,
    partial setup/resume and permission/approval refusals.
 4. Add location/structure/people surfaces and relation writes. Extend the
-   existing object API with the required kinds rather than copy its routes or
+   existing object API with mapped and generic object identities rather than copy its routes or
    forms. Preserve the existing contact identity/link and import contracts.
 5. Verify a real headless product journey: create a business with address,
    socials and turnover; add two venues with hours and a dated closure; create
