@@ -85,17 +85,22 @@ Public comments on your Page's posts and your Instagram posts can be answered
 by an agent. There is no screen for comments themselves yet: the agent reads
 and answers them.
 
-1. In **Schedules and triggers › Triggers**, create a trigger for the agent of
-   type **Event**, and under **What happens** choose **Someone comments on a
-   post**.
-2. Choose the Page or Instagram account. One connected before comments were
-   available shows "(reconnect to allow comments)": reconnect it first.
-3. Choose the mode. **Suggest replies for approval** (the default): every
-   public reply and hide comes to a person as a card in the post's thread in
-   the channel's agent activity room. **Reply automatically**: the agent
-   replies and hides on its own while whoever set it up still manages the
-   channel.
-4. Optionally write instructions, then **Create trigger**.
+On the channel's page, under **Public comments**, choose an agent, its mode
+and, if you like, instructions, then **Save**:
+
+- **Suggests public replies for approval** (the default): every public reply
+  and hide comes to a person as a card in the post's thread in the channel's
+  agent activity room.
+- **Replies publicly on its own**: the agent replies and hides on its own
+  while whoever set it up still manages the channel.
+
+One agent answers a channel's comments; to choose another, **Stop** the one
+answering first. A channel connected before comments were available offers
+**Reconnect to allow comments** instead.
+
+An organisation owner can also do this from **Schedules and triggers ›
+Triggers**: create an **Event** trigger for the agent and, under **What
+happens**, choose **Someone comments on a post**.
 
 Each post gets its own thread. The agent never deletes a comment; it can hide
 one. It replies at most 8 times under one post in an hour and 30 in a day, and

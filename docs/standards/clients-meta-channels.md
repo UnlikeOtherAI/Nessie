@@ -226,12 +226,34 @@ spending the session.
   `RECONNECT_FOR_COMMENTS`; reconnecting asks for them and subscribes `feed`.
 - **The comment agent** is an `event` trigger on `social.page_comment` for one
   endpoint, installed by a person who manages the channel or an organisation
-  owner or admin; one per endpoint; one thread per post in the channel's
-  activity room; `suggest` by default; 12 wakes an hour and 40 a day per
-  post. At every fire and at run start it rechecks that the channel sends and
-  allows comments, the installer's standing (else the trigger stops), the
-  comment still being there, and the post's reply limits. Its wake holds the
-  `social` tools and knowledge reads, never `document_read`.
+  owner or admin, through either of two doorways: the channel page's Public
+  comments section (`GET/PUT/DELETE /api/comms/endpoints/:id/comment-agent`,
+  `GET …/comment-agent-candidates`, an organisation admin with the channel's
+  manager grant, as every Clients channel route; anyone else is told the
+  channel does not exist) and the Triggers editor (owners). One per endpoint;
+  one thread per post in the channel's activity room; `suggest` by default;
+  12 wakes an hour and 40 a day per post. At every fire and at run start it
+  rechecks that the channel sends and allows comments, the installer's
+  standing (else the trigger stops), the comment still being there, and the
+  post's reply limits. Its wake holds the `social` tools and knowledge reads,
+  never `document_read`.
+- **The channel page's doorway** (`setClientsCommentAgent`,
+  `packages/team-admin/src/comms-comment-agent.ts`) is the responding agent's
+  writer (`setChannelAgent`, `comms-channel-agent.ts`) with its own
+  `ChannelAgentDoorway`: the Triggers page's create and update under the
+  endpoint's advisory lock, so the event's install hooks and the one-live
+  index apply, and every change writes one `agent_access_changed` row with
+  `detail.event` `social.page_comment`. Unlike the responding agent, another
+  agent is never chosen over one that answers: that is `RESPONDER_EXISTS`
+  (409, naming it), and the person stops the one answering first. Before
+  anything is written it refuses a connection without the comment
+  permissions (`RECONNECT_FOR_COMMENTS`, 409, with no candidates offered), an
+  email or disconnected channel (`AGENT_ACCESS_UNAVAILABLE`) and an agent that
+  cannot answer (`AGENT_NOT_ELIGIBLE`); any other field the install refuses is
+  relayed as `TRIGGER_CONFIG_REFUSED` with its refusals. Stopping pauses the
+  live trigger and is idempotent; choosing the same agent again turns it back
+  on and re-stamps the installer. Neither channel-page doorway writes the
+  Triggers routes' audit events; the channel's activity row is the record.
 - **Sending** mirrors messages: claim under a send key (8 replies an hour and
   30 a day per post), the reach asked again, the row `dispatching` under the
   endpoint and post locks before Meta is called, send, settle. An uncertain
@@ -265,6 +287,17 @@ spending the session.
   network's mark (`CommsProviderMark`, `labelled`). A Page's Facebook and
   Instagram accounts share its name, so the mark is what tells them apart, on
   screen and to a screen reader.
+- **Public comments** sits after Responding agent on a Facebook or Instagram
+  channel's page (`ChannelCommentAgentSection`, drawn with the responding
+  agent's own `ChannelAgentParts`): who answers the channel's public comments,
+  their mode in words — "Suggests public replies for approval" (a person
+  approves every public reply and hide on its card in the post's thread) or
+  "Replies publicly on its own" — the trigger's state with Turn back on, Open
+  trigger and Stop, and the chooser that adds one, which keeps an answering
+  agent and says to stop it first. On a connection without the comment
+  permissions it offers "Reconnect to allow comments" instead of the chooser,
+  unless the page's own notice already offers reconnecting. Like Responding
+  agent, it shows only to a viewer who manages the channel.
 - **The reader** says "via Facebook · <channel>", labels attachments by kind,
   shows unsent messages, messages sent from Facebook or Instagram, an agent's
   replies with their pill, and a failed reply with its reason. Its agent line
@@ -279,10 +312,13 @@ spending the session.
   refusal has its own sentence; a refused window, length or unavailable reply
   keeps the draft editable.
 - **Browser coverage:** `pnpm --filter @nessie/admin test:e2e:comms-meta`
-  walks the dialog, the connect page in every state, a channel page, the
-  Inbox, the reader, the agent line and the composer at desktop, phone and
-  320 px and in German and Czech, and asserts the posted connect completion
-  body as well as the screen.
+  walks the dialog, the connect page in every state, a channel page with its
+  responding agent and its comment agent in every state (nobody, adding one,
+  suggest, automatic, stopped by a person or by its health, a second agent
+  refused, connected without the comment permissions), the Inbox, the reader,
+  the agent line and the composer at desktop, phone and 320 px and in German
+  and Czech, and asserts the posted connect completion body and every agent
+  PUT and DELETE body as well as the screen.
 
 ## Configuration
 

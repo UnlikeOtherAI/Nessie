@@ -347,7 +347,8 @@ naming every field. `POST /api/triggers/:id/fire` answers 409
 stays the owner's. A feature may be a second caller of the same create and
 update path for its own entry, under that entry's install hook: the Clients
 channel page sets and stops a channel's `clients.customer_message` trigger
-for its manager (`/api/comms/endpoints/:id/agent`), and disconnecting a
+(`/api/comms/endpoints/:id/agent`) and its `social.page_comment` trigger
+(`/api/comms/endpoints/:id/comment-agent`) for its manager, and disconnecting a
 channel pauses every trigger scoped to it (`pauseInternalEventTriggersForScope`).
 
 ## The admin

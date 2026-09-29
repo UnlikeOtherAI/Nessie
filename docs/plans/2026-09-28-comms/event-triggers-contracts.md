@@ -879,6 +879,14 @@ event: InternalEventName; subjectKey: string | null } | null`, loaded once in
 
 ### C§6.2 Clients — `api/src/routes/customer-comms-endpoint-agent.ts` (W4B)
 
+**As built:** the same registrar also serves the comment agent —
+`GET/PUT/DELETE /api/comms/endpoints/:id/comment-agent` and
+`GET …/comment-agent-candidates` over `social.page_comment`, with
+`ClientsCommentAgentRecordSchema` (`{ agent }`), `ClientsCommentAgentSchema`
+and `ClientsCommentAgentInputSchema`. It adds `RECONNECT_FOR_COMMENTS` (409,
+the connection lacks the comment permissions), and `RESPONDER_EXISTS` also
+answers a second comment agent, which is never swapped in.
+
 Every route is the endpoint manager's (`findManagedCommsEndpoint`); anybody
 else is told the channel does not exist. Mutations take
 `requireMailMutationRequest`.
