@@ -6,6 +6,7 @@ import { deflateSync } from 'node:zlib'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { runEpicProofs } from './epics-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
 
 /**
@@ -22,7 +23,8 @@ import { runTypeProofs } from './types-run.mjs'
  * with a reason that stays on the ticket (board-labels-and-attachment-
  * removal.md §10.5) — and every state is screenshotted under
  * e2e/screenshots/task-dialog/. Ticket types — Board → Settings → Types and
- * the dialog's Type field — are `types-run.mjs` (shots 40–44).
+ * the dialog's Type field — are `types-run.mjs` (shots 40–44), and epics —
+ * an epic's tickets and a ticket's Epic field — `epics-run.mjs` (45–49).
  */
 
 const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
@@ -1006,6 +1008,9 @@ try {
 
   // 40–44 — ticket types: Board → Settings → Types and the dialog's Type field.
   await runTypeProofs({ browser, calls, open, routeBytes, settled, shot })
+
+  // 45–49 — epics: an epic's tickets, and a ticket's Epic field.
+  await runEpicProofs({ browser, routeBytes, settled, shot })
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {
