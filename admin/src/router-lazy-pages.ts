@@ -59,6 +59,11 @@ export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+export const SkillsPage = lazy(() => import('./pages/SkillsPage').then((m) => ({ default: m.SkillsPage })))
+export const NewSkillPage = lazy(() => import('./pages/NewSkillPage').then((m) => ({ default: m.NewSkillPage })))
+export const SkillDetailPage = lazy(() =>
+  import('./pages/SkillDetailPage').then((m) => ({ default: m.SkillDetailPage })),
+)
 export const ComputersPage = lazy(() =>
   import('./pages/ExecutorsPage').then((m) => ({ default: m.ComputersPage })),
 )

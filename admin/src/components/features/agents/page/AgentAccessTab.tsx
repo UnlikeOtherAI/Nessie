@@ -19,6 +19,7 @@ import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { ToolPicker } from '../designer/ToolPicker'
+import { AgentSkillsSection } from './AgentSkillsSection'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -144,6 +145,10 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         <AgentAvailableTools agent={agent} editable={!builtIn} />
       </Section>
       <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+
+      {/* Every agent's, the Personal Assistant included: the directory's
+          skills with one switch each (docs/standards/skills.md). */}
+      <AgentSkillsSection agent={agent} />
 
       {builtIn ? null : (
         <Section title={t('access.cloudBrowser')}>

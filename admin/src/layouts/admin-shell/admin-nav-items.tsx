@@ -65,6 +65,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Agents',
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
+      { path: '/admin/skills', label: 'Skills', leading: { icon: 'sparkles' } },
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
       { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
@@ -200,6 +201,7 @@ export const adminNavGroupTranslationKey = (id: AdminNavGroupId): string =>
 
 const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/agents': 'agents',
+  '/admin/skills': 'skills',
   '/admin/apps': 'apps',
   '/admin/computers': 'computers',
   '/admin/automations': 'automations',

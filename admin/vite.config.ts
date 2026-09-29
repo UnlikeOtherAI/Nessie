@@ -60,6 +60,7 @@ export default defineConfig(({ command, mode }) => {
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
   const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
+  const includeSkillsFixture = env.NESSIE_SKILLS_E2E_FIXTURE === '1'
   const includeDeepCrmToolsFixture = env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE === '1'
 
   return {
@@ -84,6 +85,7 @@ export default defineConfig(({ command, mode }) => {
     || includeToolScreenshotsFixture
     || includeResearchBriefFixture
     || includeModelTiersFixture
+    || includeSkillsFixture
     || includeDeepCrmToolsFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
@@ -136,6 +138,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeModelTiersFixture ? {
             modelTiers: resolve(__dirname, 'e2e/model-tiers/index.html'),
+          } : {}),
+          ...(includeSkillsFixture ? {
+            skills: resolve(__dirname, 'e2e/skills/index.html'),
           } : {}),
           ...(includeDeepCrmToolsFixture ? {
             deepCrmTools: resolve(__dirname, 'e2e/deepcrm-tools/index.html'),

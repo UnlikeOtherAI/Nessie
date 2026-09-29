@@ -1,0 +1,182 @@
+{
+  "kind": {
+    "curated": "Proporcionada por Nessie",
+    "custom": "Personalizada"
+  },
+  "tools": {
+    "group": "Todas las herramientas del grupo {{label}}"
+  },
+  "form": {
+    "name": "Nombre",
+    "nameHelp": "Cómo se llama la habilidad en las páginas de los agentes y en el directorio.",
+    "slug": "Identificador",
+    "slugHelp": "Palabras en minúsculas unidas por guiones, por ejemplo {{slug}}. Da nombre a la carpeta exportada.",
+    "slugTaken": "«{{slug}}» ya está en uso; elige otro identificador.",
+    "description": "Descripción",
+    "descriptionHelp": "Una o dos frases sobre el tipo de trabajo para el que sirve la habilidad. El agente las lee para decidir cuándo usarla.",
+    "instructions": "Instrucciones",
+    "instructionsHelp": "El Markdown que sigue el agente cuando trabaja así. Los enlaces siguen siendo enlaces; no se descarga nada.",
+    "instructionsPlaceholder": "# Cómo hacer este tipo de trabajo\n\nPaso a paso, con las palabras del agente…",
+    "tools": "Herramientas que quiere tener listas",
+    "toolsHelp": "Hasta doce herramientas o grupos enteros, por orden de importancia. Una petición, nunca un permiso: el agente sigue necesitando acceso a cada una.",
+    "toolsPlaceholder": "Añadir una herramienta…",
+    "rules": "Reglas",
+    "rulesHelp": "Una regla por línea, cada una una frase que se puede cumplir o incumplir. Un agente puede comprobar su trabajo contra ellas.",
+    "rulesPlaceholder": "Nunca des un trabajo por terminado mientras haya una regla incumplida que no hayas corregido ni explicado."
+  },
+  "table": {
+    "label": "Habilidades",
+    "skill": "Habilidad",
+    "kind": "Origen",
+    "tools": "Herramientas",
+    "onFor": "Activa para",
+    "open": "Abrir",
+    "noTools": "Ninguna",
+    "toolCount": "{{count}} herramientas",
+    "toolCount_one": "{{count}} herramienta",
+    "toolCount_other": "{{count}} herramientas",
+    "agentCount": "{{count}} agentes",
+    "agentCount_one": "{{count}} agente",
+    "agentCount_other": "{{count}} agentes"
+  },
+  "list": {
+    "title": "Habilidades",
+    "import": "Importar",
+    "newSkill": "Nueva habilidad",
+    "tabs": {
+      "ariaLabel": "Origen de las habilidades",
+      "all": {
+        "label": "Todas",
+        "description": "Todas las habilidades del directorio de esta organización. Activa una habilidad para un agente en su pestaña Acceso.",
+        "empty": "Todavía no hay habilidades. Crea una o importa un SKILL.md."
+      },
+      "curated": {
+        "label": "Proporcionadas por Nessie",
+        "description": "Las habilidades que vienen con Nessie. Solo lectura; exporta una e importa la copia para cambiarla.",
+        "empty": "Nessie no proporciona habilidades en esta versión."
+      },
+      "custom": {
+        "label": "Personalizadas",
+        "description": "Las habilidades que escribieron o importaron personas de esta organización. Cualquiera puede crear una; quien la creó, los propietarios y los administradores pueden cambiarla.",
+        "empty": "Todavía no hay habilidades personalizadas. Crea una o importa un SKILL.md."
+      }
+    },
+    "loadFailed": "No se pudieron cargar las habilidades.",
+    "noSkills": "Sin habilidades",
+    "range": "{{start}}–{{end}} de {{total}}"
+  },
+  "import": {
+    "title": "Importar una habilidad",
+    "description": "Un SKILL.md con nombre y descripción en su cabecera, y los archivos de texto que lo acompañen. Los scripts y demás archivos se descartan y se nombran.",
+    "files": "Archivos",
+    "filesHelp": "Elige el SKILL.md y los archivos que lo acompañan, o pega el archivo abajo.",
+    "chooseFiles": "Elegir archivos",
+    "noFiles": "Ningún archivo elegido",
+    "fileCount": "{{count}} archivos elegidos",
+    "fileCount_one": "{{count}} archivo elegido",
+    "fileCount_other": "{{count}} archivos elegidos",
+    "oversized": "Descartados por ser demasiado grandes: {{names}}",
+    "paste": "O pega el SKILL.md",
+    "pasteHelp": "El archivo completo, cabecera incluida.",
+    "pastePlaceholder": "---\nname: mi-habilidad\ndescription: …\n---\n# Mi habilidad",
+    "slug": "Identificador",
+    "slugHelp": "El identificador del archivo ya está en uso aquí. Elige otro para esta copia.",
+    "slugTaken": "«{{slug}}» ya está en uso; elige otro identificador.",
+    "nothingChosen": "Primero elige los archivos o pega el SKILL.md.",
+    "failed": "No se pudo importar la habilidad.",
+    "cancel": "Cancelar",
+    "submit": "Importar",
+    "importing": "Importando…",
+    "done": "«{{name}}» se ha importado.",
+    "unknownTools": "{{count}} herramientas del archivo no existen aquí y se han descartado:",
+    "unknownTools_one": "{{count}} herramienta del archivo no existe aquí y se ha descartado:",
+    "unknownTools_other": "{{count}} herramientas del archivo no existen aquí y se han descartado:",
+    "notImported": "No importados",
+    "skipped": {
+      "script": "un script; una habilidad contiene texto, nunca un programa",
+      "not_text": "no es un archivo de texto",
+      "too_large": "más de 64 KB",
+      "too_many": "supera el límite de diez archivos",
+      "duplicate": "un segundo archivo con este nombre"
+    },
+    "referencesImported": "{{count}} archivos de referencia importados.",
+    "referencesImported_one": "{{count}} archivo de referencia importado.",
+    "referencesImported_other": "{{count}} archivos de referencia importados.",
+    "open": "Abrir la habilidad"
+  },
+  "references": {
+    "title": "Archivos de referencia",
+    "description": "Texto que el agente puede abrir mientras sigue esta habilidad: .md, .txt, .csv, .json o .yaml, de hasta 64 KB cada uno.",
+    "add": "Añadir archivo",
+    "adding": "Añadiendo…",
+    "none": "Sin archivos de referencia.",
+    "size": "{{kb}} KB",
+    "download": "Descargar",
+    "remove": "Quitar",
+    "removeNamed": "Quitar {{name}}",
+    "full": "Una habilidad admite como máximo {{max}} archivos.",
+    "tooLarge": "Un archivo de referencia está limitado a {{kb}} KB.",
+    "addFailed": "No se pudo añadir el archivo.",
+    "removeFailed": "No se pudo quitar el archivo.",
+    "downloadFailed": "No se pudo descargar el archivo."
+  },
+  "access": {
+    "title": "Habilidades",
+    "description": "Formas de trabajar que sigue este agente. Activa una y el agente podrá cargarla; una habilidad no concede ninguna herramienta.",
+    "readOnly": {
+      "editors": "Solo quien gestiona este agente puede activar o desactivar sus habilidades.",
+      "owners_and_admins": "Solo los propietarios y administradores de la organización pueden activar o desactivar las habilidades del Asistente personal.",
+      "nobody": "Nessie gestiona las habilidades de este agente."
+    },
+    "openDirectory": "Abrir Habilidades",
+    "loading": "Cargando habilidades…",
+    "loadFailed": "No se pudieron cargar las habilidades.",
+    "empty": "Todavía no hay habilidades en el directorio.",
+    "createFirst": "Crear la primera",
+    "switchFailed": "No se pudo cambiar la habilidad."
+  },
+  "new": {
+    "title": "Nueva habilidad",
+    "create": "Crear habilidad",
+    "creating": "Creando…"
+  },
+  "detail": {
+    "backToSkills": "Volver a Habilidades",
+    "skill": "Habilidad",
+    "notFound": "Esta habilidad no existe.",
+    "loadFailed": "No se pudo cargar la habilidad.",
+    "loading": "Cargando la habilidad…",
+    "providedByNessie": "Proporcionada por Nessie",
+    "curatedNote": "Aquí no se puede cambiar nada. Expórtala e importa la copia para tener la tuya.",
+    "about": "Acerca de",
+    "descriptionLabel": "Descripción",
+    "kindLabel": "Origen",
+    "slugLabel": "Identificador",
+    "revisionLabel": "Revisión",
+    "onForLabel": "Activa para",
+    "instructions": "Instrucciones",
+    "instructionsDescription": "Lo que el agente sigue palabra por palabra cuando trabaja así.",
+    "tools": "Herramientas que quiere tener listas",
+    "toolsDescription": "Se preparan cuando se sigue la habilidad. Una petición, nunca un permiso.",
+    "noTools": "Esta habilidad no pide herramientas.",
+    "rules": "Reglas",
+    "rulesDescription": "Contra lo que un agente puede comprobar su trabajo.",
+    "noRules": "Esta habilidad no tiene reglas.",
+    "agents": "Agentes que siguen esta habilidad",
+    "agentsDescription": "Los agentes que puedes ver que tienen esta habilidad activada.",
+    "noAgents": "Ningún agente tiene todavía esta habilidad activada.",
+    "onSince": "Activa desde el {{date}}",
+    "edit": "Editar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "export": "Exportar",
+    "exportFailed": "No se pudo exportar la habilidad.",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar «{{name}}»?",
+    "removeBody": "La habilidad desaparece del directorio y de la lista de cada agente. Nada más cambia.",
+    "removeFailed": "No se pudo quitar la habilidad.",
+    "removedNote": "Esta habilidad se ha quitado del directorio.",
+    "readOnly": "Solo la persona que creó esta habilidad, o un propietario o administrador de la organización, puede cambiarla."
+  }
+}
