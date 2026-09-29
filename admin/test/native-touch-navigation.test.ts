@@ -364,7 +364,7 @@ test('browser tab roots reuse the shared descriptors and canonical shell control
   const header = readSource('../src/components/shared/ScreenHeader.tsx')
   assert.match(root, /<ScreenHeader title=/)
   assert.match(shell, /controls: \{ team: <TeamSwitcher variant="mobile-header"/)
-  assert.match(shell, /account: <UserMenuTrigger onLogout=/)
+  assert.match(shell, /account: <UserMenuTrigger [^>]*onLogout=/)
   assert.match(header, /items=\{published\.bar\.items\}/)
   assert.match(header, /leading=\{root \? shell\?\.controls\.team/)
   assert.doesNotMatch(shell, /MobileWebHomeHeader/)

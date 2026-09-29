@@ -45,7 +45,7 @@ export const useResponsivePageHeaderOverflow = ({
   const headerRef = useRef<HTMLElement>(null)
   const measurementRef = useRef<HTMLDivElement>(null)
   const leadingMeasureRef = useRef<HTMLDivElement>(null)
-  const actionMeasureRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const actionMeasureRefs = useRef<Record<string, HTMLElement | null>>({})
   const moreMeasureRef = useRef<HTMLDivElement>(null)
   const triggerRefs = useRef<Record<string, HTMLElement | null>>({})
   // One stable RefObject per action id, reading through to the live trigger
@@ -126,6 +126,12 @@ export const useResponsivePageHeaderOverflow = ({
     // (D8).
     const measurement = measurementRef.current
     if (measurement) observer?.observe(measurement)
+    // The account control has a single live instance; measure and observe it
+    // in place so its intrinsic size participates in the same partition.
+    for (const action of actions) {
+      const element = actionMeasureRefs.current[action.id]
+      if (action.kind === 'account' && element) observer?.observe(element)
+    }
     return () => {
       if (frame !== undefined) cancelAnimationFrame(frame)
       observer?.disconnect()
