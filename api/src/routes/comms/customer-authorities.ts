@@ -65,14 +65,24 @@ const defaultHubSpotProbe: HubSpotProbe = async (input) => {
 const deepCrmSaveFailure = (error: DeepCrmSyncFailure): CustomerProviderError =>
   new CustomerProviderError(error.reason === 'sign_in_required' ? 'UNAUTHORIZED' : 'UNAVAILABLE', error.message)
 
+/**
+ * The DeepCRM calls a save makes as the saving person — preparing the tenant
+ * for the mapping, then reading DeepCRM's tool list so a team is never put on
+ * DeepCRM with a dead projection. Seams, because tests cannot reach DeepCRM.
+ */
+export type DeepCrmSaveCalls = {
+  resolveProvider?: typeof resolveCustomerProvider
+  readTools?: DeepCrmProbeFn
+}
+
 export const registerCommsCustomerAuthorityRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   hubSpotProbe: HubSpotProbe = defaultHubSpotProbe,
-  // Reads DeepCRM's tool list as the saving person, so a team is never put on
-  // DeepCRM with a dead projection; a seam because tests cannot reach DeepCRM.
-  deepCrmToolProbe: DeepCrmProbeFn = probeDeepCrmTeam,
+  deepCrmCalls: DeepCrmSaveCalls = {},
 ): void => {
+  const resolveDeepCrmProvider = deepCrmCalls.resolveProvider ?? resolveCustomerProvider
+  const readDeepCrmTools = deepCrmCalls.readTools ?? probeDeepCrmTeam
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   app.get('/api/comms/crm-authorities', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -166,7 +176,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       // credential to store: the reference names the instance's DeepCRM.
       connectionRef = DEEPCRM_CATALOG_ID
       try {
-        const provider = await resolveCustomerProvider({
+        const provider = await resolveDeepCrmProvider({
           authority: {
             provider: 'deepcrm',
             organizationId: actor.tenant.organizationId,
@@ -190,7 +200,7 @@ export const registerCommsCustomerAuthorityRoutes = (
           throw new CustomerProviderError('UNAUTHORIZED', 'Sign in with UnlikeOtherAI to read this team’s DeepCRM.')
         }
         const teamRef = { externalOrgId: team.externalOrgId ?? '', externalTeamId: team.externalTeamId ?? '' }
-        deepCrmList = await readDeepCrmToolList(deepCrmToolProbe, {
+        deepCrmList = await readDeepCrmToolList(readDeepCrmTools, {
           connection: deepCrmConnectionFor(deps), person, team: teamRef, requestId: request.id,
         })
         deepCrmSyncIdentity = adoptSyncIdentity(actor, person, teamRef, new Date())

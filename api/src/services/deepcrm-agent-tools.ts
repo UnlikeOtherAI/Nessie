@@ -128,6 +128,7 @@ export const loadDeepCrmAgentTools = async (
     },
     select: { id: true, scopeId: true, discoveredTools: true },
   })
+  const instanceIds = instances.map((instance) => instance.id)
   const [enablements, teams, rows, grants] = instances.length === 0 ? [[], [], [], []] : await Promise.all([
     prisma.productTeamEnablement.findMany({
       where: {
@@ -141,14 +142,14 @@ export const loadDeepCrmAgentTools = async (
       select: { id: true, name: true },
     }),
     prisma.toolRegistryEntry.findMany({
-      where: { organizationId, mcpInstanceId: { in: instances.map((instance) => instance.id) }, status: 'active' },
+      where: { organizationId, mcpInstanceId: { in: instanceIds }, status: 'active' },
       select: {
         id: true, toolId: true, description: true, inputSchema: true, outputSchema: true,
         metadata: true, transportConfig: true, mcpInstanceId: true,
       },
     }),
     prisma.toolGrant.findMany({
-      where: { agentId: agent.id, roleId: null, tool: { mcpInstanceId: { in: instances.map((instance) => instance.id) } } },
+      where: { agentId: agent.id, roleId: null, tool: { mcpInstanceId: { in: instanceIds } } },
       select: { agentId: true, config: true, state: true, toolId: true },
     }),
   ])
