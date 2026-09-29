@@ -15,6 +15,7 @@ import {
 import {
   catchTaskHierarchyRefusal,
   lockAndCheckTaskHierarchy,
+  lockTaskHierarchyRows,
   planTaskHierarchy,
   type ParentReadable,
   recordParentChanged,
@@ -213,9 +214,11 @@ export const updateProjectTask = async (
 
   const task = await catchTaskHierarchyRefusal(() =>
     catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
-    // The ticket's row first, as every task write takes it: a move to another
-    // board holds the same lock, so the type is checked against the board the
-    // write lands on, and `from` is what the ticket really had.
+    // The rows first, as every task write takes them — the ticket and an epic
+    // it newly names, in id order. A move to another board holds the ticket's
+    // row too, so the type is checked against the board the write lands on,
+    // and `from` is what the ticket really had.
+    if (hierarchy) await lockTaskHierarchyRows(tx, hierarchy)
     const typeChange = fields.typeId !== undefined
       ? await lockTaskForTypeChange(tx, existing.id, fields.typeId)
       : null

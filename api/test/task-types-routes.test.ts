@@ -42,8 +42,12 @@ runDatabaseTest('type routes: members manage a board\'s types, a clash returns t
   const devBug = body(await post(devBase, { name: 'Bug', icon: 'bug' })).data!
   assert.equal(devBug.boardId, h.ids.devBoardId)
 
-  // Every type a door makes is a standard ticket; the role is never a body key.
-  assert.equal((await post(base, { name: 'Initiative', icon: 'epic', role: 'epic' })).statusCode, 400)
+  // What a type is, is chosen once, when it is made; a door that names no
+  // role makes a standard ticket.
+  const initiative = await post(devBase, { name: 'Initiative', icon: 'epic', role: 'epic' })
+  assert.equal(initiative.statusCode, 201, initiative.body)
+  assert.equal(body(initiative).data!.role, 'epic')
+  assert.equal((await post(base, { name: 'Saga', icon: 'epic', role: 'saga' })).statusCode, 400, 'a role is one of the two')
   assert.equal((await post(base, { name: 'Oddity', icon: 'unicorn' })).statusCode, 400, 'the marks are a closed set')
   assert.equal((await post(base, { name: 'x'.repeat(41), icon: 'task' })).statusCode, 400)
 
@@ -96,8 +100,8 @@ runDatabaseTest('type routes: members manage a board\'s types, a clash returns t
     ['board.updated'],
     'every type write repaints the cards',
   )
-  // create ×3, rename, reorder, delete — and nothing for the refusals.
-  assert.equal(h.published.length, 6)
+  // create ×4, rename, reorder, delete — and nothing for the refusals.
+  assert.equal(h.published.length, 7)
   assert.deepEqual(h.published[0]?.data, { projectId: h.ids.projectId }, 'ids only: no type name rides the frame')
 })
 

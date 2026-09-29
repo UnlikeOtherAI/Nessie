@@ -125,9 +125,10 @@ runDatabaseTest('a type name is unique on its board; a rename clears the built-i
   assert.deepEqual((await listBoardTaskTypes(prisma, s.board.id)).map((type) => type.position), [0, 1, 2, 3])
   assert.deepEqual(await typesOf(prisma, s.devBoard.id), ['Bug', 'Feature', 'Epic', 'Chore'], 'the other board is untouched')
 
-  // The role is fixed: neither body can carry it into a change.
+  // The role is chosen once, when the type is made: no update can carry it.
   assert.equal(UpdateTaskTypeBodySchema.safeParse({ role: 'epic' }).success, false)
-  assert.equal(CreateTaskTypeBodySchema.safeParse({ name: 'Initiative', icon: 'epic', role: 'epic' }).success, false)
+  assert.equal(CreateTaskTypeBodySchema.safeParse({ name: 'Initiative', icon: 'epic', role: 'epic' }).success, true)
+  assert.equal(CreateTaskTypeBodySchema.safeParse({ name: 'Saga', icon: 'epic', role: 'saga' }).success, false)
   assert.equal((await listBoardTaskTypes(prisma, s.board.id)).find((type) => type.id === epic.id)?.role, 'epic')
 
   // A ticket of a type counts on the settings read.

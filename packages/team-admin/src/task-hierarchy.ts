@@ -24,8 +24,9 @@ import { recordTaskEvent, type TaskEventScope, type TaskEventWriter } from './ta
  *
  * A write decides twice from the same pure judge (`judgeTaskHierarchy`):
  * unlocked first (`planTaskHierarchy`, before any provider write-back, as
- * `planTaskLabels` runs), then under the ticket's row lock and its project's
- * (`lockAndCheckTaskHierarchy`) — the order every task `UPDATE` already takes
+ * `planTaskLabels` runs), then under the row locks of the ticket and of an
+ * epic it newly names, then its project's (`lockAndCheckTaskHierarchy`) —
+ * rows before the project, the order every task `UPDATE` already takes
  * through `tasks_protect_archived_board`. Every other write in the project
  * needs that project row, so under it no parent's role or board can change
  * and no epic can gain a ticket: the check and the write see one state.
@@ -256,8 +257,17 @@ export class TaskHierarchyRefusal extends Error {
   }
 }
 
+/** Ticket rows `FOR UPDATE`, in id order: two writes locking rows this way never wait on each other in a circle. */
+export const lockTaskRows = async (tx: Prisma.TransactionClient, taskIds: readonly string[]): Promise<void> => {
+  const ids = [...new Set(taskIds)].filter(isUuid).sort()
+  if (ids.length === 0) return
+  await tx.$queryRaw(Prisma.sql`
+    SELECT id FROM tasks WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE
+  `)
+}
+
 /**
- * The ticket rows a write will change, in id order, then its project's row:
+ * The ticket rows a write will lock, in id order, then its project's row:
  * the two locks every task `UPDATE` takes, in the order it takes them (the
  * row, then the project through `tasks_protect_archived_board`). Taking the
  * project first would deadlock against an ordinary save of the same ticket.
@@ -267,14 +277,30 @@ export const lockTaskRowsThenProject = async (
   taskIds: readonly string[],
   projectId: string,
 ): Promise<void> => {
-  const ids = [...new Set(taskIds)].filter(isUuid).sort()
-  if (ids.length > 0) {
-    await tx.$queryRaw(Prisma.sql`
-      SELECT id FROM tasks WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE
-    `)
-  }
+  await lockTaskRows(tx, taskIds)
   await tx.$queryRaw(Prisma.sql`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`)
 }
+
+/**
+ * The rows a hierarchy write locks: the ticket, and the epic it names. The
+ * epic's row is not written, but the link's foreign-key check takes a share
+ * lock on it — after this write holds the project. A writer holding that
+ * epic's row and waiting on the project (a type change, a move) would then
+ * wait on this one while this one waits on it: `40P01`. Locked with the
+ * ticket's, in id order, before the project, the two queue on the row instead.
+ */
+const hierarchyRowIds = ({ ticket, patch }: Pick<TaskHierarchyPlan, 'ticket' | 'patch'>): string[] => [
+  ...(ticket.id ? [ticket.id] : []),
+  ...(patch.parentTaskId ? [patch.parentTaskId] : []),
+]
+
+/**
+ * A hierarchy write's rows, for a write that takes another row lock of its
+ * own before `lockAndCheckTaskHierarchy` (the type change's): taken first,
+ * so every row is still taken in id order.
+ */
+export const lockTaskHierarchyRows = (tx: Prisma.TransactionClient, plan: TaskHierarchyPlan): Promise<void> =>
+  lockTaskRows(tx, hierarchyRowIds(plan))
 
 /**
  * The same judgement again, under the locks, against the ticket as it now
@@ -293,7 +319,7 @@ export const lockAndCheckTaskHierarchy = async (
     if ('error' in verdict) throw new TaskHierarchyRefusal(verdict)
     return plan
   }
-  await lockTaskRowsThenProject(tx, ticket.id ? [ticket.id] : [], ticket.projectId)
+  await lockTaskRowsThenProject(tx, hierarchyRowIds(plan), ticket.projectId)
   const current = ticket.id
     ? await tx.task.findUnique({
         where: { id: ticket.id },
