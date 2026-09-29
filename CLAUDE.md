@@ -113,7 +113,9 @@ That standard also covers the instance-level endpoint for separately installed D
   silently disables the server-side sweep.
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
-  channel, the connect page in every state, a Meta channel's page, the Inbox,
+  channel, the connect page in every state, a Meta channel's page with its
+  responding agent in every state (none, live, replaced, stopped by a person
+  or by its health, installer lost, a lost race), the Inbox,
   the reader, the agent line and the composer at desktop, phone and 320 px and
   in German and Czech, and asserts the posted connect completion body — the
   ticked accounts exactly — as well as the screen. The rules are in

@@ -16,21 +16,20 @@ a config that names a catalogue event (`{ event: '<name>', … }`) is an
 internal event's trigger, and one that names open events (`{ events: [...] }`)
 keeps today's path (`dispatchEventTriggers`, `POST /api/events`) unchanged.
 
-## What is shipped (W4A)
+## What is shipped
 
-The machinery, with no production event yet: the catalogue and its
-derivations, the four columns and their indexes, server-side resolution with
-its scope resolvers and install hooks, the fire path with its fire hooks, the
-fold, the subject wake limit, the generic subject threads, the run's
-confinement and run-start
-recheck, `event_result_submit`, the health transition in a caller's
-transaction, the routes' refusals and reader, and the admin's event picker
-and trigger page. `social.page_comment` is the first shipped entry
-([clients-meta-channels.md](clients-meta-channels.md) → "Public comments");
-`clients.customer_message` follows when Clients' responding agent moves onto
-the event. An entry may also declare `excludedTools`, builtins its wake never
-holds whatever its categories admit. Everything is proved end to end with the
-finance example, a test and preview fixture that is never shipped.
+The machinery: the catalogue and its derivations, the four columns and their
+indexes, server-side resolution with its scope resolvers and install hooks,
+the fire path with its fire hooks, the fold, the subject wake limit, the
+generic subject threads, the run's confinement and run-start recheck,
+`event_result_submit`, the health transition in a caller's transaction, the
+routes' refusals and reader, and the admin's event picker and trigger page.
+Two entries ship: `clients.customer_message`, a Clients channel's responding
+agent ([clients-meta-channels.md](clients-meta-channels.md) → "Agents"), and
+`social.page_comment` (→ "Public comments"). An entry may also declare
+`excludedTools`, builtins its wake never holds whatever its categories admit.
+Everything is proved end to end with the finance example, a test and preview
+fixture that is never shipped.
 
 ## The catalogue
 
@@ -344,7 +343,12 @@ naming every field. `POST /api/triggers/:id/fire` answers 409
 `INTERNAL_EVENT_TRIGGER_NOT_FIREABLE`, and `POST /api/events` 400
 `EVENT_NAME_RESERVED` for a catalogue name: only its source fires it. `GET
 /api/triggers/:id` and `/history` admit an owner or whoever the event's
-`readableBy` admits; everything that changes a trigger stays the owner's.
+`readableBy` admits; everything that changes a trigger through these routes
+stays the owner's. A feature may be a second caller of the same create and
+update path for its own entry, under that entry's install hook: the Clients
+channel page sets and stops a channel's `clients.customer_message` trigger
+for its manager (`/api/comms/endpoints/:id/agent`), and disconnecting a
+channel pauses every trigger scoped to it (`pauseInternalEventTriggersForScope`).
 
 ## The admin
 
