@@ -67,6 +67,13 @@ const DESKTOP_STATES = [
     holds: ['Research', 'Delivery', 'Sprint board', 'Website'],
   },
   { name: 'projects-directory', path: '/projects/directory', holds: ['Delivery', 'Website'] },
+  {
+    // In Tree view a project's Docs tab draws no tree: its documents are
+    // rows under Docs, and the open folder shows what it holds.
+    name: 'projects-docs-tree',
+    path: `/projects/${ids.delivery}/docs?view=tree&pageId=${ids.apiSpec}`,
+    holds: ['Delivery', 'Docs (1)', 'Specs', 'API spec', 'Runbook'],
+  },
   { name: 'admin-people', path: '/admin/people', holds: ['People', 'Automations'] },
   { name: 'settings-profile', path: '/settings/profile', holds: ['Profile'] },
   {
