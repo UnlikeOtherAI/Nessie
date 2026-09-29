@@ -1,4 +1,4 @@
-import { judgeWatchDisposition, type RunDecisionEvaluator } from '@nessie/runtime'
+import { judgeWatchDisposition, type JevLane } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { isInteractiveRun } from './continuation.js'
@@ -21,7 +21,7 @@ export const resolveRollingWatch = async (
   context: RunContext,
   input: {
     responseText: string
-    decide?: RunDecisionEvaluator | null
+    jevLane?: JevLane
     runUtility: (
       messages: Array<{ content: string; role: 'system' | 'user' }>,
       tools: [],
@@ -45,7 +45,7 @@ export const resolveRollingWatch = async (
   if (trigger.type !== 'interval' && trigger.type !== 'scheduled') return null
   if (!isRollingStatusEnabled(trigger.config)) return null
 
-  const disposition = (input.decide ? await judgeWatchDisposition(input.decide, input.responseText) : null)
+  const disposition = (input.jevLane ? await judgeWatchDisposition(input.jevLane, input.responseText) : null)
     ?? await classifyWatchDisposition(input.runUtility, input.responseText)
   return disposition === 'status' ? { triggerId: run.triggerId } : null
 }

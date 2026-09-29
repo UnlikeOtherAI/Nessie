@@ -250,6 +250,12 @@ when one changes, the same turn updates it, not this section.
   on Jev's doubt; a run's completion review and watch disposition do the same.
   Read [`docs/standards/channel-decision-policy.md`](docs/standards/channel-decision-policy.md)
   before changing classification, policy editing or its execution.
+- **Every Jev question goes through one helper.** deep.agent's `ChoiceDecider`
+  shapes over Nessie's `createJevDecider`, with the caller's own component
+  stamped and its threshold from one ladder; a builtin sees Jev only as the
+  run's lane, which is null off Ledger and on a subscription or local run.
+  Read [`docs/standards/jev-decisions.md`](docs/standards/jev-decisions.md)
+  before asking Jev anything.
 - **A recurring watch keeps one rolling status message.** A sweep that finds
   nothing edits the watch's own status line in place instead of adding a
   message, so ninety-six quiet sweeps a day stay one line.

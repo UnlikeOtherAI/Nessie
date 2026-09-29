@@ -1,10 +1,5 @@
-import {
-  confidentChoice,
-  decisionChoice,
-  decisionExcerpt,
-  type DecisionModelClient,
-  type LedgerAttribution,
-} from '@nessie/runtime'
+import { checkEach, checkQuestions, excerpt, readChecks, type CheckItem, type ChoiceQuestion } from '@deep/agent'
+import { askAll, confidentChoice, createJevDecider, decisionChoice, type JevLane } from '@nessie/runtime'
 
 import type { ConsolidationCandidateExtractor } from './consolidation-candidates.js'
 import type { ThoughtMetadata } from './extract-metadata.js'
@@ -35,24 +30,27 @@ const KINDS: Record<ThoughtMetadata['type'], string> = {
   preference: 'How someone likes things done.',
 }
 
-const QUESTIONS = {
-  substance: decisionChoice(
-    'Is there anything in this text worth indexing for later recall — a person, a topic, a task, '
+const SUBSTANCE: CheckItem = {
+  id: 'substance',
+  question: 'Is there anything in this text worth indexing for later recall — a person, a topic, a task, '
     + 'a date, a fact, a preference or a decision?',
-    {
-      substantive: 'Yes: it says something someone may want to find again.',
-      filler: 'No: a greeting, thanks, an acknowledgement, or a short reply that says nothing on its own.',
-    },
-  ),
-  kind: decisionChoice('What kind of note is this text?', KINDS),
-  reasoning: decisionChoice(
-    'Does this text explain a decision — why an option was chosen, what was weighed against what, '
+  yes: 'Yes: it says something someone may want to find again.',
+  no: 'No: a greeting, thanks, an acknowledgement, or a short reply that says nothing on its own.',
+}
+
+const REASONING: CheckItem = {
+  id: 'reasoning',
+  question: 'Does this text explain a decision — why an option was chosen, what was weighed against what, '
     + 'a trade-off, an evaluation, or the constraint behind a choice?',
-    {
-      present: 'Yes: it gives the reasons behind a choice or an evaluation.',
-      absent: 'No: it states things, asks, or reports without the reasoning behind a choice.',
-    },
-  ),
+  yes: 'Yes: it gives the reasons behind a choice or an evaluation.',
+  no: 'No: it states things, asks, or reports without the reasoning behind a choice.',
+}
+
+/** Two checks and one pick, folded into the one request a capture makes. */
+const QUESTIONS: Record<string, ChoiceQuestion> = {
+  ...checkQuestions('', [SUBSTANCE]),
+  kind: decisionChoice('What kind of note is this text?', KINDS),
+  ...checkQuestions('', [REASONING]),
 }
 
 export type ExtractionGate = {
@@ -63,28 +61,26 @@ export type ExtractionGate = {
 }
 
 export const gateExtraction = async (
-  client: DecisionModelClient,
+  lane: JevLane,
   content: string,
-  usage: LedgerAttribution,
 ): Promise<ExtractionGate | null> => {
-  let answers
+  const decider = createJevDecider(lane, { component: 'memory-capture', timeoutMs: EXTRACTION_GATE_TIMEOUT_MS })
+  let asked
   try {
-    answers = await client.evaluate({
-      // The generative extractors read the first 4,000 characters; so does Jev.
-      state: { text: decisionExcerpt(content, 4_000) },
-      questions: QUESTIONS,
-      timeoutMs: EXTRACTION_GATE_TIMEOUT_MS,
-      usage,
-    })
+    // The generative extractors read the first 4,000 characters; so does Jev.
+    asked = await askAll(decider, { questions: QUESTIONS, state: { text: excerpt(content, 4_000) } })
   } catch {
     // Including exhausted credits: the extractions then fail on their own, as before.
     return null
   }
-  const pick = (id: string): string | undefined =>
-    confidentChoice(answers, id, EXTRACTION_GATE_MINIMUM_PROBABILITY)
-  const kind = pick('kind')
+  if (asked.outcome === 'unavailable') return null
+  const checks = readChecks({
+    answers: asked.answers, items: [SUBSTANCE, REASONING], minimum: EXTRACTION_GATE_MINIMUM_PROBABILITY,
+  })
+  const verdict = (id: string) => checks.items.find((item) => item.id === id)?.verdict
+  const kind = confidentChoice(asked.answers, 'kind', EXTRACTION_GATE_MINIMUM_PROBABILITY)
   return {
-    metadata: pick('substance') === 'filler'
+    metadata: verdict('substance') === 'no'
       ? {
           people: [],
           topics: [],
@@ -93,7 +89,7 @@ export const gateExtraction = async (
           dates: [],
         }
       : null,
-    skipReasoning: pick('reasoning') === 'absent',
+    skipReasoning: verdict('reasoning') === 'no',
   }
 }
 
@@ -104,45 +100,39 @@ export const gateExtraction = async (
  */
 export const CONSOLIDATION_GATE_MINIMUM_PROBABILITY = 0.9
 
-// Jev reads at most ~24 KB per question including its state.
-const CONSOLIDATION_STATE_BUDGET_BYTES = 18_000
-
-const CONSOLIDATION_QUESTION = decisionChoice(
-  'Does this conversation hold anything worth remembering beyond it — a durable fact, a preference, '
-  + 'a constraint, the reason behind a decision, or an intention?',
-  {
-    durable: 'Yes: someone says something that will still matter in later conversations.',
-    nothing: 'No: a one-off exchange — a question answered, a task done, small talk — '
-      + 'with nothing that will matter later.',
-  },
-)
+const DURABLE: CheckItem = {
+  id: 'durable',
+  question: 'Does this conversation hold anything worth remembering beyond it — a durable fact, a preference, '
+    + 'a constraint, the reason behind a decision, or an intention?',
+  yes: 'Yes: someone says something that will still matter in later conversations.',
+  no: 'No: a one-off exchange — a question answered, a task done, small talk — '
+    + 'with nothing that will matter later.',
+}
 
 /**
  * Jev in front of a finished run's memory extraction (the same "Jev gates"
  * section). The extraction is a generative call over the run's conversation
  * after every completed run; most runs answer a question or do a task and
  * leave nothing durable. A sure "nothing" returns no candidates without the
- * call. A conversation too long for Jev to read whole, doubt, and any failure
- * extract exactly as before.
+ * call. A conversation too long for Jev to read whole (the packer's
+ * `too_large`), doubt, and any failure extract exactly as before.
  */
 export const gateCandidateExtraction = (
-  client: DecisionModelClient | undefined,
-  usage: LedgerAttribution,
+  lane: JevLane,
   extract: ConsolidationCandidateExtractor,
 ): ConsolidationCandidateExtractor => {
-  if (!client) return extract
+  if (!lane) return extract
+  const decider = createJevDecider(lane, { component: 'memory-consolidation', timeoutMs: EXTRACTION_GATE_TIMEOUT_MS })
   return async (input) => {
-    // The messages as the extraction reads them, already cut to its per-message limit.
-    const state = { messages: input.messages }
-    // Only a conversation Jev reads whole can be judged to hold nothing.
-    if (Buffer.byteLength(JSON.stringify(state), 'utf8') > CONSOLIDATION_STATE_BUDGET_BYTES) return extract(input)
     try {
-      const answers = await client.evaluate({
-        state, questions: { durable: CONSOLIDATION_QUESTION }, timeoutMs: EXTRACTION_GATE_TIMEOUT_MS, usage,
+      // The messages as the extraction reads them, already cut to its per-message limit.
+      const checked = await checkEach(decider, {
+        instructions: '',
+        items: [DURABLE],
+        minimum: CONSOLIDATION_GATE_MINIMUM_PROBABILITY,
+        state: { messages: input.messages },
       })
-      if (confidentChoice(answers, 'durable', CONSOLIDATION_GATE_MINIMUM_PROBABILITY) === 'nothing') {
-        return { candidates: [] }
-      }
+      if (checked.items[0]?.verdict === 'no') return { candidates: [] }
     } catch {
       // Extract as before.
     }

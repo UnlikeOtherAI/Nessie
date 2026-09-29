@@ -1,3 +1,4 @@
+import type { JevLane } from '@nessie/runtime'
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
@@ -19,6 +20,8 @@ type BuiltinRuntimeContextInput = {
   payload: RunExecuteJobPayload
   context: RunContext
   resolvedBuiltinToolIds: ReadonlySet<string>
+  /** The run's Jev lane (`RunInference.jevLane`): the only decision handle a builtin sees. */
+  jevLane: JevLane
 }
 
 /**
@@ -32,6 +35,7 @@ export const createBuiltinToolExecutor = ({
   payload,
   context,
   resolvedBuiltinToolIds,
+  jevLane,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
     toolActorContext: ToolActorContext,
@@ -63,12 +67,15 @@ export const createBuiltinToolExecutor = ({
     // The same deployment secret; named separately so its one purpose is
     // legible at the call sites that use it.
     boardSourceEncryptionSecret: deps.executorCommandEncryptionSecret,
+    jevLane,
     ledgerIdentity: deps.ledgerIdentity ?? null,
     mcpSecrets: deps.mcpSecrets,
     memoryCaptureConfig: {
       modelClient: deps.modelClient,
       pool: deps.searchConfig.pool,
-      ...(deps.decisionClient ? { decisionClient: deps.decisionClient } : {}),
+      // A capture from this run asks Jev only where the run itself may: the
+      // raw worker client is live on a subscription or local run, the lane is not.
+      ...(jevLane ? { decisionClient: jevLane.client } : {}),
     },
     modelClient: deps.modelClient,
     prisma: deps.prisma,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
+import type { InferenceResult, InvocationRecord, JevLane, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, reviewFollowUp } from './follow-up-review.js'
@@ -302,26 +302,27 @@ for (const replyPlacement of ['channel', 'reply_thread'] as const) {
         assert.equal(evidence.delivery.toolRequired, false)
         assert.equal(evidence.proposedFinalAnswer, 'Disk: 1 TB.')
         return response('{"needsFollowUp":false,"reason":"Result present."}')
-      }, transcript, answer, [], async ({ state }) => {
+      }, transcript, answer, [], { client: { evaluate: async ({ state }) => {
         assert.equal((state.delivery as { destination: string }).destination, replyPlacement)
         decisions += 1
         return { completion: { type: 'choice', choice: 'unfinished', probabilities: { unfinished: 0.99 } } }
-      }, { ...options, replyPlacement }),
+      } }, usage }, { ...options, replyPlacement }),
     })
     assert.equal(decisions, 1, 'the actual loop reaches Jev before the generative reviewer')
     assert.equal(result.finalText, 'Disk: 1 TB.')
   })
 }
 
+const usage = { organizationId: 'org', actorId: 'agent-1', actorType: 'agent' as const }
+
+/** A stubbed lane: Jev answers the completion question with `choice` at `probability`. */
 const jev = (choice: 'complete' | 'unfinished', probability: number) => {
   let asked = 0
-  return {
-    asked: () => asked,
-    decide: async () => {
-      asked += 1
-      return { completion: { type: 'choice' as const, choice, probabilities: { [choice]: probability } } }
-    },
-  }
+  const lane: JevLane = { client: { evaluate: async () => {
+    asked += 1
+    return { completion: { type: 'choice' as const, choice, probabilities: { [choice]: probability } } }
+  } }, usage }
+  return { asked: () => asked, lane }
 }
 
 test('loop redaction preserves the person turn so Jev can actually judge completion', async () => {
@@ -331,7 +332,7 @@ test('loop redaction preserves the person turn so Jev can actually judge complet
     runInference: async () => response('Na disku zbývá 1 TB.'),
     reviewCompletion: (messages, answer, options) => reviewFollowUp(async () => {
       throw new Error('a confident Jev completion must not call the slower generative reviewer')
-    }, messages, answer, [], gate.decide, options),
+    }, messages, answer, [], gate.lane, options),
   })
   assert.equal(gate.asked(), 1)
   assert.equal(result.finalText, 'Na disku zbývá 1 TB.')
@@ -344,7 +345,7 @@ test('a sure "complete" from Jev ends the turn without the generative review', a
   const decision = await reviewFollowUp(async () => {
     reviewed += 1
     return response('{"needsFollowUp":true,"reason":"unused"}')
-  }, asked('Kolik máme místa na disku?'), 'Na disku zbývá 1 TB.', sink, gate.decide)
+  }, asked('Kolik máme místa na disku?'), 'Na disku zbývá 1 TB.', sink, gate.lane)
 
   assert.equal(decision.needsFollowUp, false)
   assert.equal(gate.asked(), 1)
@@ -357,7 +358,7 @@ for (const [choice, probability] of [['complete', 0.7], ['unfinished', 0.99]] as
     const gate = jev(choice, probability)
     const decision = await reviewFollowUp(
       async () => response('{"needsFollowUp":true,"reason":"The disk was never read."}'),
-      asked('Kolik máme místa na disku?'), 'Mrknu na to.', [], gate.decide,
+      asked('Kolik máme místa na disku?'), 'Mrknu na to.', [], gate.lane,
     )
     assert.equal(gate.asked(), 1)
     assert.equal(decision.needsFollowUp, true)
@@ -372,7 +373,7 @@ test('a tool\u2019s pictures are not the request, and with no request left the f
   await reviewFollowUp(async () => {
     reviewed += 1
     return response('{"needsFollowUp":false,"reason":"done"}')
-  }, [pictures], 'Hotovo.', [], gate.decide)
+  }, [pictures], 'Hotovo.', [], gate.lane)
   assert.equal(gate.asked(), 0)
   assert.equal(reviewed, 1)
 })

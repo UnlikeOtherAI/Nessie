@@ -36,8 +36,8 @@ const stub = (answers: Record<string, [string, number]>) => {
 }
 
 const judge = (client: DecisionModelClient, content: string, candidates = earlier) =>
-  judgeOneOnOneTurn(client, {
-    agent, content, earlierMessages: candidates, recentMessages: [], timeoutMs: 1_500, usage,
+  judgeOneOnOneTurn({ client, usage }, {
+    agent, content, earlierMessages: candidates, recentMessages: [], timeoutMs: 1_500,
   })
 
 test('Jev is asked about the reply, the reaction, and which earlier message — nothing about engagement', async () => {
@@ -138,8 +138,8 @@ const offer = {
 }
 
 const answer = (client: DecisionModelClient, content: string) =>
-  judgeOneOnOneTurn(client, {
-    agent, content, earlierMessages: [], offer, recentMessages: [], timeoutMs: 1_500, usage,
+  judgeOneOnOneTurn({ client, usage }, {
+    agent, content, earlierMessages: [], offer, recentMessages: [], timeoutMs: 1_500,
   })
 
 test('an offered card adds which button, and whether it was taken as offered', async () => {

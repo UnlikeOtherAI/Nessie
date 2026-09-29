@@ -120,6 +120,34 @@ text, same answers, same fallbacks. This is consistency over opportunism,
 and it is what makes the new callers (preparation, compaction, the rule
 check) ordinary rather than special.
 
+**Settled by the build (N1, N2).** Where the code disagreed with the table
+above, the code won and the standard says what is:
+
+- Every caller with question ids pinned by its audit — engagement, the
+  policy, the one-on-one turn, completion and the watch — asks through
+  `askAll` (`jev.ts`), Nessie's fold over the exported packer and runner:
+  `pickOne` names its one question `pick`, which no fixture and no
+  `Message.channelDecision` reader expects. `pickOne` stays for new callers.
+- A sure `none` is read back as the id `none`, not `null`: Nessie's questions
+  offer it as an ordinary option, the snapshot records it by id, and a policy
+  author may name a custom option `none`. `readPick`'s null is `pickOne`'s.
+- The prepared outcome and the memory gates ask as checks, so their options
+  are `yes` / `no` on the wire where they were `done` / `not_done`,
+  `substantive` / `filler`, `present` / `absent`, `durable` / `nothing`; the
+  descriptions are unchanged and the fixtures name the new ids.
+- The channel policy and the one-on-one judge surface an unavailable
+  outcome as `JevUnavailableError(reason)`; the orchestrator's notice keys on
+  the reason where it keyed on `DecisionInputLimitError`.
+- Engagement stamps `orchestrator` and the consolidation gate
+  `memory-consolidation` — the components their generative counterparts
+  already carry — rather than folding into `channel-decisions` and
+  `memory-capture`; the run's three judges keep swallowing a thrown transport
+  error, since a watch gate that failed a finished run on exhausted credits
+  would be a behaviour change.
+- `RunInference.decide` and `RunDecisionEvaluator` are gone rather than kept
+  beside `jevLane`; the completion digest is sized by the decider's
+  `measure` instead of an 18 KB constant.
+
 ## Standard
 
 `docs/standards/jev-decisions.md` (new, routed from `AGENTS.md` →

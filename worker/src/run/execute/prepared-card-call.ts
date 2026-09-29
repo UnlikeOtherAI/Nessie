@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { judgePreparedOutcome, type ProviderToolCall, type RunDecisionEvaluator } from '@nessie/runtime'
+import { judgePreparedOutcome, type JevLane, type ProviderToolCall } from '@nessie/runtime'
 import {
   PreparedCardActionsSchema,
   PreparedCardExecutionSchema,
@@ -145,7 +145,7 @@ const continues = async (
  */
 export const preparedLoopInput = (
   prepared: PreparedCardCall | null,
-  decide: RunDecisionEvaluator | null,
+  jevLane: JevLane,
 ): Pick<AgenticLoopInput, 'confirmPrepared' | 'preparedToolCalls'> => prepared?.cardId === null
   // A payload's call is a continuation the model must read the answer of:
   // it was working when it parked, and only it can finish that work.
@@ -153,7 +153,7 @@ export const preparedLoopInput = (
   : prepared
   ? {
       preparedToolCalls: [prepared.call],
-      confirmPrepared: async (calls, results) => decide !== null && judgePreparedOutcome(decide, calls.map(
+      confirmPrepared: async (calls, results) => jevLane !== null && judgePreparedOutcome(jevLane, calls.map(
         (call, index) => ({
           arguments: call.arguments,
           result: (results.find((result) => result.toolCallId === call.toolCallId) ?? results[index])?.output ?? '',

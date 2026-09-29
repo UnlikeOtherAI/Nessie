@@ -201,7 +201,7 @@ export const handleRunLoopOutcome = async (
       })
       : null
   const rollingWatch = await resolveRollingWatch(deps, payload, context, {
-    decide: input.inference.decide,
+    jevLane: input.inference.jevLane,
     responseText,
     runUtility: input.inference.runUtility,
   })

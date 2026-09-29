@@ -267,22 +267,25 @@ labels afterward.
     or a loop instruction, which are `user` turns too; with none left, as in
     a compacted or crash-resumed transcript, the full review runs — up to
     four turns before it, this turn's tool calls
-    with excerpted results — the oldest dropped first to stay under 18 KB,
-    with the number dropped said — and the proposed answer; never the system
-    prompt or the agent's documents. At 0.9 or more on `complete`
+    with excerpted results — the oldest dropped first until the question fits
+    Jev's cap as the transport itself measures it, with the number dropped
+    said — and the proposed answer; never the system prompt or the agent's
+    documents. At 0.9 or more on `complete`
     (`COMPLETION_MINIMUM_PROBABILITY`) the review is skipped. Jev never sends
     a run back to work: `unfinished`, doubt, a timeout (4 s) or a failure
     asks the generative review, whose written reason is what a continuing
-    turn is told. The same evaluator answers a rolling watch's disposition
-    first ([rolling-watch-status.md](rolling-watch-status.md)). The evaluator
-    (`RunInference.decide`) is the installation's Ledger route attributed to
-    the run; a run on a personal subscription or a local model has none, so
-    its evidence stays in its own lane and it keeps the generative judges.
-    Jev's usage is recorded in the installation's usage ledger, not in the
-    run's invocation totals (about $0.00003 a call). The security judges —
-    tool auto-review, the send boundary and disclosure sharing — stay
-    generative: a confident classifier mistake there is a disclosure, not a
-    wasted call.
+    turn is told. The same lane answers a rolling watch's disposition
+    first ([rolling-watch-status.md](rolling-watch-status.md)). The lane
+    (`RunInference.jevLane`, [jev-decisions.md](jev-decisions.md)) is the
+    installation's Ledger route attributed to the run; a run on a personal
+    subscription or a local model has none, so its evidence stays in its own
+    lane and it keeps the generative judges — and a builtin sees Jev only
+    through that lane. Every judge asks through the one decision helper,
+    stamped `run-decisions`. Jev's usage is recorded in the installation's
+    usage ledger, not in the run's invocation totals (about $0.00003 a call).
+    The security judges — tool auto-review, the send boundary and disclosure
+    sharing — stay generative: a confident classifier mistake there is a
+    disclosure, not a wasted call.
     Prompt assembly and the loop share secret redaction that preserves the original source adapter. Object
     spread alone drops its non-enumerable marker and relabels every turn as
     redaction, making Jev unable to find the request and forcing the slower
@@ -299,15 +302,18 @@ labels afterward.
     empty metadata of Jev's kind (a note when unsure) without generating it; a
     sure "no reasoning" skips the reasoning extraction. Anything unsure, and any
     failure, extracts exactly as before. The API's and the worker's capture
-    configs carry the same Ledger decision client as the orchestrator.
+    configs carry the same Ledger decision client as the orchestrator; a
+    capture made from inside a run takes the run's own lane, so a
+    subscription or local run captures without Jev
+    ([jev-decisions.md](jev-decisions.md)).
     A finished run's memory consolidation is gated the same way: its
     candidate extraction, a generative call over the run's conversation
     after every completed run, is skipped when Jev is sure (0.9,
     `CONSOLIDATION_GATE_MINIMUM_PROBABILITY`) the conversation holds nothing
     durable (`gateCandidateExtraction`, wired in
     `worker/src/run/memory-consolidation.ts`). Only a conversation Jev can
-    read whole, under 18 KB as the extraction sees it, is judged; a longer
-    one, doubt or a failure extracts as before.
+    read whole — one the helper's packer can fit under the question cap — is
+    judged; a longer one, doubt or a failure extracts as before.
 
   - Every run uses an execution-scoped `tool_catalog` snapshot. Bounded
     capability briefs are always visible; list/open returns paginated guides,

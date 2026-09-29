@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { DecisionModelClient } from '@nessie/runtime'
+import type { DecisionModelClient, JevLane } from '@nessie/runtime'
 import type { Pool } from 'pg'
 
 import { captureThought } from '../src/capture.js'
@@ -25,10 +25,13 @@ const jev = (answers: Record<string, [string, number]>): DecisionModelClient => 
   })),
 })
 
+/** The gate's lane over a stubbed client. The two checks answer `yes` / `no`; the kind is a pick. */
+const lane = (client: DecisionModelClient): JevLane => ({ client, usage })
+
 test('a sure "nothing to index" stores metadata of its kind without generating it', async () => {
   const gate = await gateExtraction(
-    jev({ substance: ['filler', 0.93], kind: ['observation', 0.85], reasoning: ['absent', 0.97] }),
-    'jj díky, mrknu', usage,
+    lane(jev({ substance: ['no', 0.93], kind: ['observation', 0.85], reasoning: ['no', 0.97] })),
+    'jj díky, mrknu',
   )
   assert.deepEqual(gate, {
     metadata: { people: [], topics: [], type: 'observation', actionItems: [], dates: [] },
@@ -37,25 +40,26 @@ test('a sure "nothing to index" stores metadata of its kind without generating i
 })
 
 test('an unsure kind is a note, and only a sure answer skips anything', async () => {
-  const filler = await gateExtraction(jev({ substance: ['filler', 0.9], kind: ['task', 0.4] }), 'ok', usage)
+  const filler = await gateExtraction(lane(jev({ substance: ['no', 0.9], kind: ['task', 0.4] })), 'ok')
   assert.equal(filler?.metadata?.type, 'note')
   assert.equal(filler?.skipReasoning, false)
 
   const unsure = await gateExtraction(
-    jev({ substance: ['filler', 0.7], reasoning: ['absent', 0.6] }), 'hmm tak jo', usage,
+    lane(jev({ substance: ['no', 0.7], reasoning: ['no', 0.6] })), 'hmm tak jo',
   )
   assert.deepEqual(unsure, { metadata: null, skipReasoning: false })
 
   const substantive = await gateExtraction(
-    jev({ substance: ['substantive', 0.95], reasoning: ['present', 0.9] }),
-    'bereme Postgres, protože Mongo nemá transakce přes kolekce', usage,
+    lane(jev({ substance: ['yes', 0.95], reasoning: ['yes', 0.9] })),
+    'bereme Postgres, protože Mongo nemá transakce přes kolekce',
   )
   assert.deepEqual(substantive, { metadata: null, skipReasoning: false })
 })
 
 test('a failing gate extracts as before', async () => {
   const failing: DecisionModelClient = { evaluate: async () => { throw new Error('ledger down') } }
-  assert.equal(await gateExtraction(failing, 'cokoli', usage), null)
+  assert.equal(await gateExtraction(lane(failing), 'cokoli'), null)
+  assert.equal(await gateExtraction(null, 'cokoli'), null, 'no lane, no call')
 })
 
 const pool = (): Pool => {
@@ -98,7 +102,7 @@ const capture = async (decisionClient?: DecisionModelClient) => {
 
 test('a capture Jev is sure about makes no generative extraction at all', async () => {
   const { prompts, result } = await capture(
-    jev({ substance: ['filler', 0.95], kind: ['note', 0.9], reasoning: ['absent', 0.95] }),
+    jev({ substance: ['no', 0.95], kind: ['note', 0.9], reasoning: ['no', 0.95] }),
   )
   assert.deepEqual(prompts, [])
   assert.equal(result.metadata?.type, 'note')
@@ -129,7 +133,7 @@ const counting = () => {
 test('a run Jev is sure left nothing durable skips its memory extraction', async () => {
   const model = counting()
   const gated = gateCandidateExtraction(
-    jev({ durable: ['nothing', CONSOLIDATION_GATE_MINIMUM_PROBABILITY] }), usage, model.extract,
+    lane(jev({ durable: ['no', CONSOLIDATION_GATE_MINIMUM_PROBABILITY] })), model.extract,
   )
   assert.deepEqual(await gated(conversation), { candidates: [] })
   assert.equal(model.calls(), 0)
@@ -137,12 +141,12 @@ test('a run Jev is sure left nothing durable skips its memory extraction', async
 
 test('doubt, something durable, a long conversation, a failure or no Jev extract as before', async () => {
   for (const client of [
-    jev({ durable: ['nothing', 0.85] }),
-    jev({ durable: ['durable', 0.99] }),
+    jev({ durable: ['no', 0.85] }),
+    jev({ durable: ['yes', 0.99] }),
     { evaluate: async () => { throw new Error('ledger down') } } as DecisionModelClient,
   ]) {
     const model = counting()
-    await gateCandidateExtraction(client, usage, model.extract)(conversation)
+    await gateCandidateExtraction(lane(client), model.extract)(conversation)
     assert.equal(model.calls(), 1)
   }
 
@@ -151,12 +155,12 @@ test('doubt, something durable, a long conversation, a failure or no Jev extract
   })) }
   const asked: unknown[] = []
   const model = counting()
-  await gateCandidateExtraction({
+  await gateCandidateExtraction(lane({
     evaluate: async (input) => { asked.push(input); return {} },
-  }, usage, model.extract)(long)
+  }), model.extract)(long)
   assert.deepEqual(asked, [], 'a conversation Jev cannot read whole is not judged')
   assert.equal(model.calls(), 1)
 
   const noJev = counting()
-  assert.equal(gateCandidateExtraction(undefined, usage, noJev.extract), noJev.extract)
+  assert.equal(gateCandidateExtraction(null, noJev.extract), noJev.extract)
 })

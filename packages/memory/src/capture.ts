@@ -380,9 +380,10 @@ export const captureThought = async (
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
   const embedded = getEmbedding(input.content, config.modelClient, usage).catch(() => null)
-  const gate = config.decisionClient
-    ? await gateExtraction(config.decisionClient, input.content, usage)
-    : null
+  const gate = await gateExtraction(
+    config.decisionClient ? { client: config.decisionClient, usage } : null,
+    input.content,
+  )
   const [embedding, metadata, reasoning] = await Promise.all([
     embedded,
     gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),

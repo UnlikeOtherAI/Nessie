@@ -35,9 +35,9 @@ const stub = (answers: Record<string, [string, number]>) => {
 const failing = (error: unknown): DecisionModelClient => ({ evaluate: async () => { throw error } })
 
 const judge = (client: DecisionModelClient, agents = [aria, beck], followingAgentIds: string[] = []) =>
-  judgeChannelEngagement(client, {
+  judgeChannelEngagement({ client, usage }, {
     agents, content: 'kdo mi najde ty faktury z řijna?', followingAgentIds,
-    recentMessages: [{ role: 'user', content: 'x'.repeat(2_000) }], usage,
+    recentMessages: [{ role: 'user', content: 'x'.repeat(2_000) }],
   })
 
 test('the room asks whether to engage, whom, where and with which reaction', async () => {
@@ -106,11 +106,11 @@ test('doubt, a contradiction or a failure hands the decision back', async () => 
   assert.equal(await judge(stub({ engagement: ['reply', 0.9], agent: [aria.id, 0.5] }).client), null)
   assert.equal(await judge(failing(new Error('ledger unavailable'))), null)
   assert.equal(
-    await judgeChannelEngagement(stub({ engagement: ['none', 0.99] }).client, {
+    await judgeChannelEngagement(null, {
       agents: [aria], content: 'hej', followingAgentIds: [], recentMessages: [],
     }),
     null,
-    'no attribution, no call',
+    'no lane, no call',
   )
 })
 

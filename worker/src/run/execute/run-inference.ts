@@ -3,8 +3,8 @@ import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
+  type JevLane,
   type JsonObjectResponseFormat,
-  type RunDecisionEvaluator,
   type InvocationRecord,
   type ProviderMessage,
   type ToolSchemaDescriptor,
@@ -80,11 +80,13 @@ export type RunInference = {
     options?: RunUtilityOptions,
   ) => Promise<InferenceResult>
   /**
-   * Jev, for the utility judgements it can answer first. Null when the
-   * installation has no Ledger route, and for a run on a personal subscription
-   * or a local model: those runs' evidence stays in their own lane.
+   * Jev as this run may reach it — the installation's client under the run's
+   * attribution, with no component baked in: each caller stamps its own
+   * through `createJevDecider` (docs/standards/jev-decisions.md). Null when
+   * the installation has no Ledger route, and for a run on a personal
+   * subscription or a local model: those runs' evidence stays in their own lane.
    */
-  decide: RunDecisionEvaluator | null
+  jevLane: JevLane
 }
 
 export const createRunInference = (
@@ -319,9 +321,7 @@ export const createRunInference = (
     })
 
   return {
-    decide: decisionClient
-      ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
-      : null,
+    jevLane: decisionClient ? { client: decisionClient, usage: attribution } : null,
     consumeStreamedFlag: () => {
       const streamed = currentTurnStreamed
       currentTurnStreamed = false

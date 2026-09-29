@@ -10,6 +10,7 @@ import type { ToolImageRef } from './tool-images.js'
 import type {
   ConnectorUsage,
   EncryptionKeyRingInput,
+  JevLane,
   LedgerIdentityService,
   ModelClient,
   PgRealtimeTransport,
@@ -159,6 +160,14 @@ export type BuiltinToolRuntimeContext = {
     oauthCallbackUrl?: string
   }
   memoryCaptureConfig?: CaptureConfig | null
+  /**
+   * Jev as this run may reach it — the run's own client and attribution, or
+   * null on a personal-subscription or local-model run. The only decision
+   * handle a builtin reads; it builds its decider with its own component
+   * (docs/standards/jev-decisions.md). Optional so partial test fixtures keep
+   * compiling; absent is a null lane.
+   */
+  jevLane?: JevLane
   // Shared inference client for tools that need it directly (e.g. kb_search's
   // query embedding step). Optional so existing test fixtures that build a
   // partial context by hand keep compiling; absence just degrades kb_search

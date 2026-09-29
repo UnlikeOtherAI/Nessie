@@ -51,15 +51,20 @@ export const evaluateChannelPolicy = async (
   if (input.restrictedTrigger) return { decisions: stillBound(structuralDecisions ?? []), authorizer: null }
   if (!deps.decisionClient) throw new Error('Channel decisions require the Ledger evaluation service.')
   let choices: ChannelDecisionChoice[] = []
-  const decisions = await decideChannelActions(deps.decisionClient, {
-    policy, agents: agents.map(asEngagementCandidate),
-    agentMentions: payload.agentMentions,
-    ...(structuralDecisions ? { structuralDecisions } : {}),
-    ...input.context,
-    triggerIsHuman: payload.role === 'user',
-    usage: attributionFromActorContext(payload.actorContext, { systemComponent: 'channel-decisions' }),
-    onEvaluated: (evaluated) => { choices = evaluated },
-  })
+  // The policy's lane: the installation's client under this job's attribution
+  // (the judge stamps its own component). An unavailable evaluation throws
+  // `JevUnavailableError`, which the orchestrator's notice names by reason.
+  const decisions = await decideChannelActions(
+    { client: deps.decisionClient, usage: attributionFromActorContext(payload.actorContext) },
+    {
+      policy, agents: agents.map(asEngagementCandidate),
+      agentMentions: payload.agentMentions,
+      ...(structuralDecisions ? { structuralDecisions } : {}),
+      ...input.context,
+      triggerIsHuman: payload.role === 'user',
+      onEvaluated: (evaluated) => { choices = evaluated },
+    },
+  )
   const snapshot = {
     policyFingerprint: createHash('sha256').update(JSON.stringify(policy)).digest('hex'),
     authorizer: AuthorizedActionContextSchema.nullable().parse(input.authorizer ?? null),

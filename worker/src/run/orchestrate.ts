@@ -4,7 +4,7 @@ import {
   checkBudget,
   decideAgentEngagement,
   isCreditsExhaustedError,
-  DecisionInputLimitError,
+  JevUnavailableError,
   resolveMentionedAgentDecisions,
   type OrchestratorDecision,
   type PgRealtimeTransport,
@@ -419,7 +419,7 @@ export const executeOrchestrateDecideJob = async (
         await postOrchestrationNotice(deps, {
           agentId: respondingAgent.id,
           channelId,
-          content: error instanceof DecisionInputLimitError
+          content: error instanceof JevUnavailableError && error.reason === 'too_large'
             ? 'This message and the channel decision policy exceed Jev’s input limits. '
               + 'Shorten the channel guidance, reduce its decision options, or address an agent directly.'
             : creditsExhausted

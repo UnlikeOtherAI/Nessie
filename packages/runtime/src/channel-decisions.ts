@@ -1,9 +1,9 @@
-import { replyPlacementQuestion } from './reply-placement.js'
+import { excerpt, type ChoiceQuestion } from '@deep/agent'
 import type { ChannelDecisionChoice, ChannelDecisionPolicy } from '@nessie/schemas'
 
-import type { DecisionModelClient, DecisionQuestion } from './decision-model.js'
-import { choice, confidentChoice, evaluatedChoices, excerpt } from './decision-questions.js'
-import type { LedgerAttribution } from './ledger.js'
+import { replyPlacementQuestion } from './reply-placement.js'
+import { choice, confidentChoice, evaluatedChoices } from './decision-questions.js'
+import { askAll, createJevDecider, JevUnavailableError, type JevLane } from './jev.js'
 import {
   resolveMentionedAgentDecisions,
   type OrchestratorAgent,
@@ -30,9 +30,14 @@ const DEPTH = {
   detailed: 'Give a thorough answer because the person requested depth or the task requires it.',
 }
 
-/** Independent custom choices may start work even when the outward response is a reaction. */
+/**
+ * Independent custom choices may start work even when the outward response is
+ * a reaction. The one caller with no fallback (docs/standards/channel-decision-policy.md):
+ * an unavailable evaluation is `JevUnavailableError`, which the orchestrator's
+ * notice names by reason.
+ */
 export const decideChannelActions = async (
-  client: DecisionModelClient,
+  lane: JevLane,
   input: {
     policy: ChannelDecisionPolicy
     agents: OrchestratorAgent[]
@@ -42,7 +47,6 @@ export const decideChannelActions = async (
     recentMessages: Array<{ role: string; content: string; agentName?: string }>
     followingAgentIds: string[]
     triggerIsHuman: boolean
-    usage: LedgerAttribution
     onEvaluated?: (choices: ChannelDecisionChoice[]) => void
   },
 ): Promise<OrchestratorDecision[]> => {
@@ -51,7 +55,7 @@ export const decideChannelActions = async (
   const addressed = input.structuralDecisions
     ?? (input.agentMentions?.length
       ? resolveMentionedAgentDecisions(input.agents, input.agentMentions) : undefined)
-  const questions: Record<string, DecisionQuestion> = {
+  const questions: Record<string, ChoiceQuestion> = {
     engagement: choice(
       'What response does the latest human message need from an agent? Respect channel_policy. '
       + 'Continue an existing agent conversation when relevant. Do not intrude on human conversations. '
@@ -82,7 +86,7 @@ export const decideChannelActions = async (
     questions[`custom_${question.id}`] = choice(question.instructions,
       Object.fromEntries(question.options.map((option) => [option.id, option.description])))
   }
-  const answers = await client.evaluate({
+  const asked = await askAll(createJevDecider(lane, { component: 'channel-decisions' }), {
     state: {
       latest_message: input.content,
       recent_messages: input.recentMessages.slice(-5).map((message) => ({
@@ -93,8 +97,9 @@ export const decideChannelActions = async (
       explicitly_addressed_agents: input.agentMentions ?? [],
     },
     questions,
-    usage: input.usage,
   })
+  if (asked.outcome === 'unavailable') throw new JevUnavailableError(asked.reason)
+  const answers = asked.answers
   input.onEvaluated?.(evaluatedChoices(questions, answers, policy.minimumProbability))
   const pick = (id: string): string | undefined =>
     confidentChoice(answers, id, policy.minimumProbability)

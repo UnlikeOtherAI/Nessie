@@ -224,17 +224,17 @@ export const decideOneOnOneTurn = async (
   })
   let judged: Awaited<ReturnType<typeof judgeOneOnOneTurn>>
   try {
-    judged = await judgeOneOnOneTurn(deps.decisionClient, {
-      agent,
-      content: window.content,
-      earlierMessages: window.earlierMessages,
-      ...(card ? { offer: card.offer } : {}),
-      recentMessages: window.recentMessages,
-      timeoutMs: JEV_TIMEOUT_MS,
-      usage: attributionFromActorContext(payload.actorContext, {
-        systemComponent: 'one-on-one-replies',
-      }),
-    })
+    judged = await judgeOneOnOneTurn(
+      { client: deps.decisionClient, usage: attributionFromActorContext(payload.actorContext) },
+      {
+        agent,
+        content: window.content,
+        earlierMessages: window.earlierMessages,
+        ...(card ? { offer: card.offer } : {}),
+        recentMessages: window.recentMessages,
+        timeoutMs: JEV_TIMEOUT_MS,
+      },
+    )
   } catch (error) {
     console.warn(JSON.stringify({
       event: 'orchestrate.one_on_one.unjudged',

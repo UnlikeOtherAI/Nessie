@@ -432,7 +432,7 @@ const runLoop = async (input: {
       liveRequester: true,
       initialMessages: [{ content: 'go', role: 'user' }],
       inference: {
-        decide: null,
+        jevLane: null,
         consumeStreamedFlag: () => false,
         runMain: async () => {
           mainTurn += 1
