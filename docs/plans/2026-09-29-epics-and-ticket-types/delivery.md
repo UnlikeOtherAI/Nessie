@@ -236,7 +236,9 @@ and once on the upgrade baseline.
 - **Detail.** `parent` is null when the viewer may not read the epic, and so
   is `parentTaskId` — on the board read, the detail and search alike.
 - **Search.** `isEpic`, `parentTaskId`, `typeId=none`; a filter-only query;
-  text with filters; semantic with filters.
+  text with filters. A semantic request with a filter is refused
+  `SEARCH_FILTERS_FULLTEXT_ONLY`. The global search box's own request is
+  unchanged.
 - **Ticket work:**
   - `decidePickup` skips an epic with `epic_ticket`, after the origin rule;
   - dispatch writes the skip delivery;
