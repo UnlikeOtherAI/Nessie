@@ -121,11 +121,12 @@ export const buildClientsMenuModel = ({
         ...accounts.map((account) => queue(
           `account:${account.id}`,
           account.label,
-          // A network's own mark says whose the account is: a picture. Email
-          // has no mark of its own and takes the library's envelope.
-          account.provider === 'whatsapp' || account.provider === 'instagram'
-            ? <CommsProviderMark provider={account.provider} size={16} />
-            : { icon: 'mail' },
+          // A network's own mark says whose the account is, and names it for
+          // assistive tech: a Page's Facebook and Instagram accounts share its
+          // name. Email has no mark of its own and takes the library's envelope.
+          account.provider === 'email'
+            ? { icon: 'mail' }
+            : <CommsProviderMark labelled provider={account.provider} size={16} />,
           { endpoint: account.id, view: 'all' },
         )),
       ]
