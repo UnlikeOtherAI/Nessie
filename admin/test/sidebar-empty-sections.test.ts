@@ -185,7 +185,10 @@ test('a project with no channels says so under its own row', () => {
 
   assert.match(section(html, 'sidebar-nav-projects'), /Delivery/)
   assert.doesNotMatch(html, /There are no projects in this team yet\./)
-  assert.match(channels, /^[^<]*>\s*<p class="sidebar-menu-note"[^>]*data-menu-depth="1"[^>]*>.*?There are no channels yet\./s)
+  assert.match(
+    channels,
+    /^[^<]*>\s*<p class="sidebar-menu-note"[^>]*data-menu-depth="1"[^>]*>.*?There are no channels yet\./s,
+  )
 })
 
 test('the drawn menu is the list the shells find, with its rows findable as before', () => {

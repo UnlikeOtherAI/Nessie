@@ -14,6 +14,7 @@ const readSource = (relativePath: string): string =>
 const CHANNELS_MENU = [
   '../src/layouts/admin-shell/SidebarNav.tsx',
   '../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx',
+  '../src/layouts/admin-shell/channels-menu/rows.tsx',
 ]
 
 test('the direct-messages plus opens the recipient-addressed conversation composer', () => {

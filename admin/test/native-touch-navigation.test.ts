@@ -150,7 +150,8 @@ test('project action menus render in the document overlay layer instead of the c
 })
 
 test('avatar tiles are rounded squares and touch navigation uses sidebar-coloured presence cutouts', () => {
-  const personRow = readSource('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+  const channelsMenu = readSource('../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+  const personRow = readSource('../src/layouts/admin-shell/channels-menu/rows.tsx')
   const avatar = readSource('../src/components/shared/UserAvatar.tsx')
   const agentAvatar = readSource('../src/components/shared/AgentAvatar.tsx')
   const teamAvatar = readSource('../src/components/primitives/TeamAvatar.tsx')
@@ -158,7 +159,7 @@ test('avatar tiles are rounded squares and touch navigation uses sidebar-coloure
 
   // Direct messages and Starred build a person's row through one function.
   assert.equal(personRow.match(/<UserAvatar\b/g)?.length, 1)
-  assert.match(personRow, /candidates\.filter\(.*\)\.map\(\(person\) => personRow\(person, false\)\)/)
+  assert.match(channelsMenu, /candidates\.filter\(.*\)\.map\(\(person\) => personRow\(person, false\)\)/)
   assert.match(personRow, /return personRow\(entry\.person, true, 'starred:'\)/)
   assert.match(personRow, /presenceRingWidth=\{input\.touch \? 3 : undefined\}/)
   assert.match(personRow, /ringColor=\{input\.touch \? 'var\(--sb\)' : undefined\}/)
@@ -173,8 +174,8 @@ test('avatar tiles are rounded squares and touch navigation uses sidebar-coloure
   for (const source of [avatar, agentAvatar, teamAvatar]) {
     assert.doesNotMatch(source, /rounded-(?:full|sm|md|lg|xl|2xl|3xl)/)
   }
-  assert.doesNotMatch(people, /shape=/)
-  assert.doesNotMatch(starred, /shape=/)
+  assert.doesNotMatch(channelsMenu, /shape=/)
+  assert.doesNotMatch(personRow, /shape=/)
   assert.match(badge, /ringWidth = 2/)
 })
 

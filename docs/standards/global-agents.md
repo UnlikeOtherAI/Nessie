@@ -539,7 +539,7 @@ quiet, because it is where a person keeps notes to themselves and nobody else's
 activity ever surfaces it. Starring themselves moves the row to Starred like
 anyone else's. Selecting it before it exists provisions it through the same
 `POST /api/dm/:userId`, with the viewer's own id (`personRow` in
-`channels-menu/buildChannelsMenuModel.tsx`, shared with Starred). Starring is otherwise unaffected —
+`channels-menu/rows.tsx`, shared with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
 explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: one
