@@ -86,7 +86,7 @@ const metaEndpoint = (id, provider, overrides = {}) => ({
 })
 
 const message = (fields) => ({
-  streamId: null, deliveryState: null, replyDisposition: null,
+  streamId: null, authorUserId: null, deliveryState: null, replyDisposition: null,
   authorKind: 'customer', attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
   ...fields,
 })
