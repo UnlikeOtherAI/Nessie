@@ -80,7 +80,9 @@ The shape of it:
   `ColumnBrowserColumn`, `ThreadReplyPanel`. The hook's own comment still names
   seven, including a `ConversationInfoFlow` that no longer exists (:9-12;
   `test/conversation-details.test.ts:92-100` asserts the file is gone —
-  `ConversationDetails.tsx:135-156` renders `ScreenHeader` now). A tab root
+  `ConversationDetails.tsx:135-156` renders `ScreenHeader` now), and
+  `docs/navigation/native-shell.md:129-132` and
+  `docs/navigation/deep-links-and-headers.md:198-205` say seven too. A tab root
   publishes an empty bar (`layouts/admin-shell/PhoneContextualRoot.tsx:8, 11`)
   so the band shows the team and account lanes; a root with actions keeps its
   web toolbar instead (`ScreenHeader.tsx:140-157`).
@@ -103,9 +105,10 @@ The shape of it:
   four panels with hand-rolled `<header>` rows.
 - **Native shells disagree.** The iPhone band is one constant height past the
   auth gate (`mobile/src/lib/native-shell-layout.ts:159-172`) and either draws
-  the root lanes — team, Focus, account — from `NativePhoneHeader` or the
-  screen's Back, title and actions from `NativePhoneNavBar`, decided by whether
-  the published descriptor has a Back (:187-207; `mobile/App.tsx:755-801`).
+  the root lanes — team, Focus, account, and no title
+  (`mobile/src/components/NativePhoneHeader.tsx:152-225`) — or the screen's
+  Back, title and actions from `NativePhoneNavBar`, decided by whether the
+  published descriptor has a Back (:187-207; `mobile/App.tsx:755-801`).
   Android draws the root lanes **on every screen with a dock**, phones and
   tablets alike (`native-shell-layout.ts:191`; `App.tsx:222` reports every
   non-iPad device as `formFactor: 'phone'`), and never receives a descriptor:
@@ -156,7 +159,8 @@ Each is argued in its chapter; this is the list to hold in one hand.
 2. **Version 2 on the same message.** `nessie:screen-bar` gains `version: 2` and
    a new body; a shell that advertises `screenBar: 2` in `__nessieNativeShell`
    receives it, every other shell receives today's flat v1 body from one
-   projection function. The admin keeps both until the v1 shells are gone.
+   projection function. The admin keeps both until the v1 shells are gone; the
+   window has a default end (T6).
 3. **The descriptor is data; handlers stay where they were made.** Items carry
    an `id`; the web store keeps the `perform` closures beside the published
    data, keyed by layer. A tap is `(layerKey, id, itemId?)`, and the web is the
@@ -165,20 +169,28 @@ Each is argued in its chapter; this is the list to hold in one hand.
 4. **Kinds: `button`, `link`, `menu`, `toggle`, `account`, `focus`; leading:
    `back`, `team`, or none.** The three shell items are markers whose look the
    host already knows from `nessie:account` and `nessie:team`; their tap is a
-   web handler like any other. Alerts and Recent channels are a `button` with a
+   web handler like any other, and their controls are the dedicated ones each
+   host already draws — the presence avatar, the moon — never a generic item
+   with a registry mark. Alerts and Recent channels are a `button` with a
    `badge` and a `menu` — no kinds of their own, and the native bell the shell
    contract says "is not built yet" (`native-shell.md:217-228`) exists the day a
    root declares it. `custom` React actions are not a kind: they stay in the
-   page, as they do today (`ScreenHeader.tsx:183-189`).
+   page, as they do today (`ScreenHeader.tsx:183-189`). **A `team` leading owns
+   the title lane:** the team's name is what the bar shows there, `title` and
+   `subtitle` are not drawn at such a layer on any host, and the `h1` keeps the
+   title for the settle and the tab (`sr-only`) — which is today's root band,
+   declared rather than derived.
 5. **Icons are names from the admin's own registry.** The vocabulary is a
-   closed subset of `IconName` (`admin/src/components/primitives/icons/registry.ts`,
-   79 lucide-drawn names, ratcheted by `admin/test/icon-library.test.ts`), and
+   closed subset of `IconName` (`admin/src/components/primitives/icons/registry.ts:143-261`,
+   119 lucide-drawn names, ratcheted by `admin/test/icon-library.test.ts`), and
    the package holds one table `name → Material glyph`. The web draws the
    registry mark, iPhone and Android draw the Material glyph through the
    `@expo/vector-icons` the bar already uses (`NativePhoneNavBar.tsx:12`); a
    name a build does not know draws the label, never nothing. No SF Symbols:
    that is a third glyph family and a new dependency for no reader-visible
-   gain, and the one already rejected in the 2026-09-05 plan (§7).
+   gain, and the one already rejected in the 2026-09-05 plan (§7). Pages
+   author icon names **before** any native renderer ships (T2 precedes T3), so
+   the first v2 bar a phone draws already carries them.
 6. **Every screen declares through `ScreenHeader`, and `ScreenHeader` grows a
    `role`.** `role: 'screen'` is today's header (the `h1`, `document.title`, the
    bar); `role: 'panel'` is an `h2` that publishes its bar over its layer and
@@ -190,28 +202,33 @@ Each is argued in its chapter; this is the list to hold in one hand.
    does, and the shell draws one shell row.** A phone — iPhone or Android — has
    one bar and it is native, fed per layer. A tablet — iPad or Android — has
    columns, each with a header of its own, so the screen bar is the web's, and
-   the native top row renders a *shell descriptor* (`layerKey: 'shell'`) of the
-   same shape: team, history, search, Alerts, Focus, account. That retires
-   `nessie:toolbar-state` and the iPad's hard-wired toolbar and overflow, and
-   closes the gap where the iPad's `icons` layout mode draws no toolbar at all
-   (`mobile/src/components/IpadNativeChrome.tsx:105, 119, 122`).
+   the native top row renders a *shell descriptor* of the same shape under the
+   reserved key `shell`, published by `AdminShellLayout` through the same hook
+   and carried on the same message: team, history, search, Alerts, Focus,
+   account. That retires `nessie:toolbar-state` and the iPad's hard-wired
+   toolbar and overflow, and closes the gap where the iPad's `icons` layout
+   mode draws no toolbar at all (`mobile/src/components/IpadNativeChrome.tsx:105, 119, 122`).
 8. **Android joins the iPhone's contract.** One constant-height band past the
    auth gate, the screen's Back, title, subtitle and actions drawn natively, the
    web header hidden — through the same `nativeBar` switch the iPhone uses,
    widened to any native phone whose shell advertises `screenBar: 2`. The
    overflow is one `NativeBarOverflow` component: `ActionSheetIOS` on iOS, a
    bottom sheet on Android. Android hardware Back keeps calling the resolver.
-9. **Capacity is a rule, not a measurement, on native.** The web keeps its
-   measured overflow. A native phone bar draws, trailing: the `primary` item,
-   then items marked `collapse: 'never'` in priority order while the lane has
-   room for them at a fixed budget, then More. `account` and `focus` are always
-   `collapse: 'never'`, so a root reads team · … · ☾ · avatar as it does today.
+9. **Capacity on native is a rule of the window's width, never of text.** The
+   web keeps its measured overflow. A native phone bar computes its trailing
+   slot count from the window width and the leading lane's kind, fills them
+   with the `primary` item, then `collapse: 'never'` items, then the rest by
+   priority, and always keeps one slot for More whenever anything is left
+   over; `account` and `focus` are pinned by id and the team lane is the
+   elastic one, truncating its name down to the avatar before any slot is
+   given up. A root therefore reads team · … · ⋯ · ☾ · avatar on a 375pt
+   phone as it does today, with room for one page item beside them.
 10. **The web renders from the same descriptor.** `ResponsivePageHeader` takes
     `BarItem[]` plus a handler map and draws icons through `<Icon name>`; the
     page-side `PageHeaderAction` shape stays as the authoring API and is
-    converted once, in `ScreenHeader`. Web-only fields (`icon: IconDefinition`,
-    `outlineIcon`) leave as pages move to registry names, the same area-by-area
-    move the design system already runs.
+    converted once, in `ScreenHeader`. Its `icon` becomes a registry name in
+    T2, in one pass over the producers, and `barIcon` and `outlineIcon` leave
+    with it — the same area-by-area move the design system already runs.
 
 ## Order of work
 
@@ -221,10 +238,10 @@ Six tranches, each shippable on its own and each reachable by a person
 
 | # | tranche | ships to | what a person sees |
 | --- | --- | --- | --- |
-| T1 | The package, the v2 store and `ScreenHeader role`; v1 projection on the wire | web (hosted admin) | a phone browser's root header and every panel header are `ScreenHeader`; native apps unchanged |
-| T2 | iPhone renderer v2 and the capability flag | iOS build | subtitle, root items (Alerts in the bar), icon items, localized Cancel |
-| T3 | Android phone renderer and the constant band | Android build | native title, Back and actions; no more double header |
-| T4 | Web icons by name and `ResponsivePageHeader` over `BarItem` | web | headers draw the registry marks; `barIcon` and FontAwesome header icons gone |
+| T1 | The package, the v2 store and `ScreenHeader role`; v1 projection on the wire | web (hosted admin) | every panel header is `ScreenHeader`; the phone browser and the native apps look as they did |
+| T2 | Icons by name, `ResponsivePageHeader` over items, the root header | web | headers draw the registry marks; a phone browser's root header is the root's `ScreenHeader` with team, Recents, Alerts, account (and Focus, per question 2); `barIcon` and FontAwesome header icons gone |
+| T3 | iPhone renderer v2 and the capability flag | iOS build | subtitle, root items (Alerts in the bar), an icon item beside a primary, localized Cancel |
+| T4 | Android phone renderer and the constant band | Android build | native title, Back and actions; no more double header |
 | T5 | The tablet shell row from a shell descriptor | iOS + Android builds | iPad and Android tablet top rows from one descriptor; `nessie:toolbar-state` retired |
 | T6 | Retire v1 | web + builds | the projection, the legacy aliases and the old guards deleted |
 
@@ -233,13 +250,17 @@ Six tranches, each shippable on its own and each reachable by a person
 Only what the principles cannot settle.
 
 1. **When may the v1 projection be retired (T6)?** The admin will speak v1 to
-   every installed shell that does not advertise `screenBar: 2`. Is there a
-   fleet of installed iPhone and Android builds to wait out, or is "the first
-   tagged mobile release after T3 ships, plus one release" enough? The same
+   every installed shell that does not advertise `screenBar: 2`, and installed
+   apps do not update themselves. The plan's default is ninety days after both a
+   tagged iOS build and a tagged Android build advertising the flag have been
+   published, and only once you confirm no device you still carry runs an older
+   build. Is that the right window, or is there a fleet to wait out? The same
    answer retires `nessie:toolbar-state` and the `__nessieToggleWorkspaceMenu`
    alias (`TeamSwitcher.tsx:27-28`).
 2. **Focus mode at a phone browser's roots.** Today the phone browser has no
    Focus control in its chrome (only Settings › Notifications), while every
    native shell has one. With Focus as an item the same root descriptor would
    put it in the browser's header too. Show it there, or keep the web's rule
-   that Focus lives in the rail and Settings?
+   that Focus lives in the rail and Settings? Recommendation: show it — the
+   phone browser is the only surface where Focus cannot be reached from the
+   chrome.
