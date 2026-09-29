@@ -1,0 +1,240 @@
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import type { EpicSummary, TaskRecord, TaskTypeSummary } from '@nessie/schemas'
+
+import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
+import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import '../../src/styles.css'
+import { taskTypeFixture } from './task-types'
+
+/**
+ * Epics in the ticket dialog, over a stubbed API (docs/standards/ticket-types-
+ * and-epics.md → "The ticket dialog"). The real `TaskDialog` renders the
+ * ticket the address names (`?task=`), the way the board page does, so *Open
+ * epic* is a real push and Back a real pop. `?scenario=` picks the first
+ * ticket: `epic` (an epic of 30 tickets, 12 done — *Tickets in this epic*,
+ * *Show more tickets*, *Add existing…*, *Remove from epic*, *Add ticket*) or
+ * `child` (one of its tickets — the Epic field, its epics, *Open epic*, a
+ * refusal on the field). Writes change the answers the reads give, so a
+ * section refetches what a person would then see; every call lands on
+ * `window.epicsFixture.calls`.
+ */
+
+const params = new URLSearchParams(location.search)
+const scenario = params.get('scenario') ?? 'epic'
+try {
+  window.localStorage.clear()
+  window.sessionStorage.clear()
+  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
+} catch {
+  // A draft left by a previous run would change what the dialog shows.
+}
+
+const ORG = '10000000-0000-4000-8000-000000000001'
+const PROJECT = '10000000-0000-4000-8000-000000000002'
+const BOARD = '10000000-0000-4000-8000-000000000003'
+const COLUMN_TODO = '10000000-0000-4000-8000-000000000004'
+const COLUMN_DOING = '10000000-0000-4000-8000-000000000005'
+const PERSON = '20000000-0000-4000-8000-000000000001'
+const T0 = '2026-09-28T09:00:00.000Z'
+const EPIC = 'e0000000-0000-4000-8000-000000000001'
+const SEARCH_EPIC = 'e0000000-0000-4000-8000-000000000002'
+const MOVED_EPIC = 'e0000000-0000-4000-8000-000000000003'
+const CLOSED_EPIC = 'e0000000-0000-4000-8000-000000000004'
+
+const types = taskTypeFixture.get(`/api/projects/${PROJECT}/boards/${BOARD}/types`).types
+const typeNamed = (name: string): TaskTypeSummary => {
+  const { color, icon, id, role, systemNameKey } = types.find((type) => type.name === name)!
+  return { color, icon, id, name, role, systemNameKey }
+}
+
+const ticket = (id: string, title: string, typeName: string, extra: Partial<TaskRecord> = {}): TaskRecord => ({
+  agentId: null, archivedAt: null, assigneeAgentId: null, assigneeName: null, assigneeUserId: null,
+  attachmentCount: 0, boardId: BOARD, commentCount: 0, createdAt: T0, createdByUserId: PERSON, detail: null,
+  dueDate: null, externalLink: null, fieldValues: {}, id, iterationId: null, labels: [], organizationId: ORG,
+  ownerName: null, ownerUserId: null, parentTaskId: null, priority: 'medium', projectId: PROJECT, purpose: null,
+  runId: null, status: 'inbox', storyPoints: null, title, type: typeNamed(typeName), updatedAt: T0,
+  viewerCanEdit: true, ...extra,
+} as unknown as TaskRecord)
+
+const epics = [
+  ticket(EPIC, 'Payments revamp', 'Epic', { status: 'in_progress' }),
+  ticket(SEARCH_EPIC, 'Search revamp', 'Epic'),
+  ticket(MOVED_EPIC, 'Onboarding revamp', 'Epic'),
+  ticket(CLOSED_EPIC, 'Old checkout', 'Epic', { status: 'cancelled' }),
+]
+// Thirty tickets, twelve done: *Show more tickets* has five more after the first 25.
+const STATUSES = ['done', 'in_progress', 'inbox'] as const
+let tickets: TaskRecord[] = [
+  ...epics,
+  ...Array.from({ length: 30 }, (_, index) => {
+    const n = index + 1
+    const status = n <= 12 ? 'done' : STATUSES[1 + (n % 2)]!
+    return ticket(`e1000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+      n === 1 ? 'Card form' : `Payments step ${n}`, n % 3 === 0 ? 'Bug' : 'Feature',
+      { parentTaskId: EPIC as TaskRecord['parentTaskId'], status: status as TaskRecord['status'] })
+  }),
+  ticket('e2000000-0000-4000-8000-000000000001', 'Refund flow', 'Feature'),
+  ticket('e2000000-0000-4000-8000-000000000002', 'Receipts email', 'Chore'),
+]
+const CHILD = tickets[epics.length]!.id
+
+const progressOf = (epicId: string) => {
+  const held = tickets.filter((row) => row.parentTaskId === epicId && row.status !== 'cancelled')
+  return { total: held.length, done: held.filter((row) => row.status === 'done').length }
+}
+const summaryOf = (epic: TaskRecord): EpicSummary => ({
+  archivedAt: null, columnId: COLUMN_DOING, id: epic.id, progress: progressOf(epic.id), status: epic.status,
+  title: epic.title, type: epic.type!,
+} as unknown as EpicSummary)
+/** The entitled detail read: where it sits, its epic, and an epic's progress. */
+const detailOf = (row: TaskRecord) => {
+  const parent = row.parentTaskId ? tickets.find((candidate) => candidate.id === row.parentTaskId) : undefined
+  return {
+    ...row,
+    boardPlacement: { boardId: BOARD, columnId: row.status === 'inbox' ? COLUMN_TODO : COLUMN_DOING, position: 0 },
+    parent: parent ? summaryOf(parent) : null,
+    progress: row.type?.role === 'epic' ? progressOf(row.id) : null,
+  }
+}
+
+/** `GET /api/tasks/search` as the route answers it: filters, then text, in pages of `limit`. */
+const search = (url: URL) => {
+  const query = url.searchParams
+  const text = query.get('query')?.toLowerCase()
+  const parent = query.get('parentTaskId')
+  const isEpic = query.get('isEpic')
+  const found = tickets.filter((row) => (
+    (parent === null || (parent === 'none' ? row.parentTaskId === null : row.parentTaskId === parent))
+    && (isEpic === null || (row.type?.role === 'epic') === (isEpic === 'true'))
+    && (!text || (row.title ?? '').toLowerCase().includes(text))
+  ))
+  const limit = Number(query.get('limit') ?? 50)
+  const start = Number(query.get('cursor') ?? 0)
+  const page = found.slice(start, start + limit)
+  const more = start + limit < found.length
+  return { data: page, meta: { hasMore: more, nextCursor: more ? String(start + limit) : null, prevCursor: null } }
+}
+
+const calls: { body?: unknown; method: string; path: string }[] = []
+Object.assign(window, { epicsFixture: { calls } })
+
+const get = async (path: string) => {
+  calls.push({ method: 'GET', path })
+  const url = new URL(path, location.origin)
+  const route = url.pathname
+  if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
+  if (route === '/api/tasks/search') return search(url).data
+  if (route === '/api/users' || route === '/api/tasks/assignees') {
+    return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
+  }
+  if (route === '/api/personal-assistant') return null
+  if (route === '/api/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
+  if (route === `/api/projects/${PROJECT}/boards`) {
+    return [{
+      columns: [
+        { color: null, id: COLUMN_TODO, name: 'To do', position: 0, statuses: ['inbox'] },
+        { color: null, id: COLUMN_DOING, name: 'In progress', position: 1, statuses: ['in_progress'] },
+      ],
+      filter: {}, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', position: 0, projectId: PROJECT,
+      style: 'cards',
+    }]
+  }
+  if (route.endsWith('/labels')) return { labels: [] }
+  if (route.endsWith('/comments')) return { comments: [], nextCursor: null, total: 0 }
+  if (route.endsWith('/attachments')) return { attachments: [] }
+  if (route.endsWith('/checklist')) return { steps: [] }
+  if (route.endsWith('/work')) return { history: [], lastSkip: null, records: [], viewerCanEditBoard: true }
+  const detail = /^\/api\/tasks\/([^/]+)$/.exec(route)
+  const row = detail ? tickets.find((candidate) => candidate.id === detail[1]) : undefined
+  if (row) return detailOf(row)
+  return []
+}
+
+const write = async (method: string, path: string, body?: Record<string, unknown>) => {
+  calls.push({ body, method, path })
+  const route = new URL(path, location.origin).pathname
+  if (method === 'POST' && route === '/api/tasks') {
+    const created = ticket(`e3000000-0000-4000-8000-${String(tickets.length).padStart(12, '0')}`,
+      String(body?.title), 'Feature', { parentTaskId: (body?.parentTaskId ?? null) as TaskRecord['parentTaskId'] })
+    tickets = [...tickets, created]
+    return created
+  }
+  const target = /^\/api\/tasks\/([^/]+)$/.exec(route)?.[1]
+  const row = tickets.find((candidate) => candidate.id === target)
+  if (!row) return { ok: true }
+  // The epic moved to another board between the list and the save: the
+  // writer's locked re-check refuses it, on the field it is about.
+  if (body?.parentTaskId === MOVED_EPIC) {
+    throw new ApiClientError('That epic is on another board.', 'PARENT_OTHER_BOARD', 400, { field: 'parentTaskId' })
+  }
+  const updated = { ...row, ...body, updatedAt: new Date().toISOString() } as TaskRecord
+  tickets = tickets.map((candidate) => (candidate.id === row.id ? updated : candidate))
+  return updated
+}
+
+const client = {
+  delete: (path: string) => write('DELETE', path),
+  get,
+  getPage: async (path: string) => {
+    const url = new URL(path, location.origin)
+    if (url.pathname === '/api/tasks/search') {
+      calls.push({ method: 'GET', path })
+      return search(url)
+    }
+    return { data: await get(path), meta: { hasMore: false } }
+  },
+  patch: (path: string, body?: Record<string, unknown>) => write('PATCH', path, body),
+  post: (path: string, body?: Record<string, unknown>) => write('POST', path, body),
+  put: (path: string, body?: Record<string, unknown>) => write('PUT', path, body),
+} as unknown as ApiClient
+
+/** The board page's part: the ticket the address names, in its dialog; Back is a pop. */
+const TicketHost = () => {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const current = useLocation()
+  useEffect(() => {
+    Object.assign(window, {
+      epicsFixture: { calls, address: () => current.search, back: () => navigate(-1) },
+    })
+  }, [current.search, navigate])
+  const row = tickets.find((candidate) => candidate.id === searchParams.get('task'))
+  if (!row) return null
+  return (
+    <TaskDialog
+      boardId={BOARD}
+      key={row.id}
+      onClose={() => navigate(`/projects/${PROJECT}/board`)}
+      open
+      projectId={PROJECT}
+      task={row}
+      taskColumnId={row.status === 'inbox' ? COLUMN_TODO : COLUMN_DOING}
+    />
+  )
+}
+
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <AuthSessionProvider>
+      <ApiClientProvider client={client}>
+        <AgentIdentityProvider>
+          <MemoryRouter initialEntries={[`/projects/${PROJECT}/board?task=${scenario === 'child' ? CHILD : EPIC}`]}>
+            <LocalBackProvider>
+              <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
+                <TicketHost />
+              </div>
+            </LocalBackProvider>
+          </MemoryRouter>
+        </AgentIdentityProvider>
+      </ApiClientProvider>
+    </AuthSessionProvider>
+  </QueryClientProvider>,
+)

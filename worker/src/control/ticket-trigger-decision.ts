@@ -44,6 +44,13 @@ export type TicketEventFacts = {
    * agent was told an answer wakes it — under the origin rule as ever.
    */
   answeredWorkIds?: readonly string[]
+  /**
+   * The ticket is an epic: its type holds other tickets. Moving an epic into
+   * a start-work column says the epic is under way, never "agent, do all of
+   * this", so it starts nothing (`epic_ticket`). Read when the dispatcher
+   * decides; the start asks again under the work lock.
+   */
+  ticketIsEpic?: boolean
 }
 
 export type TicketTriggerFacts = {
@@ -124,6 +131,9 @@ const decidePickup = (
 ): TicketTriggerDecision => {
   const refusal = originRuleRefusal(event, { admitSource: false })
   if (refusal) return skip('pickup', refusal)
+  // After the origin rule, so a move its author could not make still reads
+  // as theirs: an epic starts nothing, whoever moves it.
+  if (event.ticketIsEpic) return skip('pickup', 'epic_ticket')
   // Only entering the pickup set starts work: a move from one start-work
   // column to another is not a new decision to start it.
   if (event.fromColumnId && pickupColumnIds.has(event.fromColumnId)) {

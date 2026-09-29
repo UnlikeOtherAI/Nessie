@@ -373,7 +373,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     if (path === '/api/approvals/pending/count') return { count: 0 }
     if (path.endsWith('/conversation-suggestions')) return { questions: [], generatedAt: null }
     if (path.endsWith('/ticket-work')) return { cards: [], pickups: [], viewerCanCreateTriggers: false }
-    if (path.endsWith('/tasks') && path.includes('/boards/')) return { tasks: [], truncated: false }
+    if (path.endsWith('/tasks') && path.includes('/boards/')) return { tasks: [], truncated: false, epics: [] }
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return {}
 
     // The conversation a thread route is standing in: the same record its row

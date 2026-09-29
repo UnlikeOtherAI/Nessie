@@ -49,7 +49,7 @@ const fixture = () => {
           title: 'Preserved ticket', detail: 'The archived ticket remains readable.', labels: [], fieldValues: {},
           commentCount: 0, attachmentCount: 0, viewerCanEdit: false,
           createdAt: '2026-09-27T12:00:00Z', updatedAt: '2026-09-27T12:00:00Z',
-        }], truncated: false,
+        }], truncated: false, epics: [],
       })
       if (url.pathname === '/api/board-sources/providers') return json([{ provider: 'linear', methods: ['oauth'] }])
       if (url.pathname === '/api/board-sources/connections') return json([{

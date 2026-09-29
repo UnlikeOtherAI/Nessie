@@ -589,6 +589,7 @@
         "limit_wakes": "El ticket agotó sus activaciones permitidas y el trabajo se detuvo. Para continuar, sácalo de una columna inicial y vuelve a colocarlo.",
         "limit_starts": "Este activador ya inició el máximo de tickets permitido hoy. Vuelve a intentarlo más tarde sacando el ticket de una columna inicial y regresándolo.",
         "left_pickup_column": "El ticket ya había salido de la columna inicial, por lo que el trabajo no empezó ni se reanudó.",
+        "epic_ticket": "Esto es una épica, así que el trabajo no empezó. Mueve a la columna uno de sus tickets en su lugar.",
         "work_ended": "El trabajo de este ticket terminó y el mensaje no activó nada. Para empezar de nuevo, mueve el ticket a una columna inicial.",
         "not_followed": "Este activador no lee mensajes del hilo de trabajo. Comenta el ticket en su lugar.",
         "trigger_disabled": "El activador del ticket está desactivado, así que el mensaje no activó nada.",

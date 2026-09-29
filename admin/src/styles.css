@@ -7064,3 +7064,196 @@ button.reaction-pill-active:focus-visible {
 .comms-reply-option[aria-current='true'] .comms-reply-summary {
   color: var(--on-accent);
 }
+
+/* The epic a child's card sits in (KanbanCardContent): the epic's mark and its
+   title, truncated, after the card's own type and origin. Display only — the
+   card is the control. */
+.admin-epic-chip {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 12rem;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--tx2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* The board's List view (BoardListView): the whole board as one list, each
+   epic's tickets under it. One surface: depth is an indent and a --sep guide
+   line, never a second frame. The list owns its scroll, as a board's columns
+   do, and ends above a native shell's dock. */
+.board-list {
+  --board-list-indent: 1.5rem;
+  --board-list-control: 2rem;
+  container-type: inline-size;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: calc(1rem + var(--nessie-native-dock-clearance, 0px) + var(--nessie-native-home-clearance, 0px));
+}
+
+.board-list-head {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 0.5rem;
+}
+
+.board-list-tree,
+.board-list-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-list-tree {
+  border-top: 1px solid var(--sep);
+}
+
+.board-list-children {
+  margin-inline-start: var(--board-list-indent);
+  border-inline-start: 1px solid var(--sep);
+}
+
+.board-list-row {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--sep);
+}
+
+.board-list-chevron,
+.board-list-chevron-space,
+.board-list-add {
+  display: inline-flex;
+  width: var(--board-list-control);
+  height: var(--board-list-control);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-list-chevron,
+.board-list-add {
+  border-radius: 6px;
+  color: var(--tx3);
+}
+
+.board-list-chevron:hover,
+.board-list-add:hover {
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.board-list-chevron svg {
+  transition: transform 120ms;
+}
+
+.board-list-chevron[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.board-list-open {
+  display: flex;
+  min-width: 0;
+  min-height: 2.5rem;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+.board-list-open:hover {
+  background: var(--overlay-weak);
+}
+
+.board-list-chevron:focus-visible,
+.board-list-open:focus-visible,
+.board-list-add:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.board-list-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--tx);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-list-column {
+  flex: none;
+  color: var(--tx3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.board-list-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* An epic drawn only for the tickets under it, and an archived row: muted,
+   still openable. */
+.board-list-row-context .board-list-title {
+  color: var(--tx2);
+  font-weight: 500;
+}
+
+.board-list-row-archived .board-list-open {
+  opacity: 0.7;
+}
+
+.board-list-empty {
+  padding: 1rem 0;
+  color: var(--tx3);
+  font-size: 14px;
+}
+
+/* The `+` on an epic's row shows on hover or focus under a fine pointer, and
+   always under a finger. */
+@media (hover: hover) and (pointer: fine) {
+  .board-list-add {
+    opacity: 0;
+  }
+
+  .board-list-row:hover .board-list-add,
+  .board-list-add:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* A finger gets 44px targets and rows. */
+@media (pointer: coarse) {
+  .board-list {
+    --board-list-control: 44px;
+  }
+
+  .board-list-row,
+  .board-list-open {
+    min-height: 44px;
+  }
+}
+
+/* A narrow list keeps the mark, the title and the column; the rest is in
+   the ticket's dialog, a tap away. */
+@container (max-width: 40rem) {
+  .board-list-key,
+  .board-list-meta,
+  .board-list-open [data-epic-progress] {
+    display: none;
+  }
+
+  .board-list-children {
+    margin-inline-start: 1rem;
+  }
+}

@@ -112,6 +112,8 @@ export type CreateTaskInput = {
   labelIds?: string[]
   /** A type of the board the ticket lands on; absent is "No type". */
   typeId?: string
+  /** An open epic of the board the ticket lands on. */
+  parentTaskId?: string
   attachmentIds?: string[]
 }
 
@@ -133,6 +135,8 @@ export type UpdateTaskInput = {
   labelIds?: string[]
   /** A type of the ticket's board, or `null` for "No type". Sent only when it changed. */
   typeId?: string | null
+  /** An epic of the ticket's board, or `null` to take it out. Sent only when it changed. */
+  parentTaskId?: string | null
   /** Uploads to link to the task as attachments. */
   attachmentIds?: string[]
 }
@@ -142,8 +146,10 @@ export const useCreateTask = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: CreateTaskInput) => apiClient.post<TaskRecord>('/api/tasks', input),
-    onSuccess: () => {
+    onSuccess: (_task, input) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      // A new ticket of an epic moves its progress, which its open dialog reads.
+      if (input.parentTaskId) void queryClient.invalidateQueries({ queryKey: taskKeys.presented(input.parentTaskId) })
     },
   })
 }

@@ -79,7 +79,13 @@ const readEvent = async (
       eventType: true,
       payload: true,
       createdAt: true,
-      task: { select: { id: true, organizationId: true, projectId: true, boardId: true } },
+      task: {
+        select: {
+          id: true, organizationId: true, projectId: true, boardId: true,
+          // An epic starts no work (`epic_ticket`); its type as it stands now.
+          type: { select: { role: true } },
+        },
+      },
     },
   })
   if (!row || row.task.organizationId !== job.organizationId || !row.task.projectId) return null
@@ -116,6 +122,7 @@ const readEvent = async (
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
+      ticketIsEpic: row.task.type?.role === 'epic',
     },
     by: authorship.success ? authorship.data.by ?? null : null,
     boardId,

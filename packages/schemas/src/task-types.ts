@@ -75,17 +75,24 @@ export const TaskTypeRecordSchema = TaskTypeSummarySchema.extend({
   boardId: z.string().uuid(),
   position: z.number().int().nonnegative(),
   taskCount: z.number().int().nonnegative(),
+  /**
+   * The settings read, of an epic type: how many of its epics hold tickets.
+   * Only another epic type can replace it for those (H6), so the delete
+   * dialog offers nothing else while any do.
+   */
+  epicsHoldingTickets: z.number().int().nonnegative().optional(),
 })
 export type TaskTypeRecord = z.infer<typeof TaskTypeRecordSchema>
 
 /**
- * A new type. Every type made through a door today is a standard ticket: the
- * epic role arrives with the hierarchy that gives it meaning, and only the
- * seeded Epic carries it until then.
+ * A new type. `role` is what it is — a standard ticket, or an epic that can
+ * hold other tickets — and it is chosen here, once: absent is `standard`, and
+ * no update can change it.
  */
 export const CreateTaskTypeBodySchema = z
   .object({
     name: TaskTypeNameSchema,
+    role: TaskTypeRoleSchema.optional(),
     color: LabelColorSchema.optional(),
     icon: TaskTypeIconSchema,
   })

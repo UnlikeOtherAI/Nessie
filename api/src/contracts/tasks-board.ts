@@ -54,6 +54,9 @@ export const CreateTaskBodySchema = z.object({
   // A type of the board the ticket lands on (`TYPE_NOT_ON_BOARD` otherwise).
   // Absent is "No type".
   typeId: z.string().uuid().optional(),
+  // An open epic of the board the ticket lands on; the new ticket is one of
+  // its tickets. Absent is "in no epic".
+  parentTaskId: z.string().uuid().optional(),
 })
 
 export const UpdateTaskBodySchema = z.object({
@@ -73,6 +76,9 @@ export const UpdateTaskBodySchema = z.object({
   attachmentIds: TaskAttachmentIdsSchema.optional(),
   // A type of the ticket's home board; absent leaves it alone, `null` clears it.
   typeId: z.string().uuid().nullable().optional(),
+  // An epic of the ticket's home board; absent leaves it alone, `null` takes
+  // the ticket out of its epic.
+  parentTaskId: z.string().uuid().nullable().optional(),
 })
 
 // Archive completed work from one explicit project, and — when the caller is a
@@ -95,11 +101,57 @@ export const AssignTaskBodySchema = z.object({
   assigneeAgentId: AgentIdSchema.nullable().optional(),
 })
 
-/** A human's global ticket lookup. Access is decided at the route, not by a UI scope. */
+/** A query-string id filter that can also ask for "none". */
+const IdOrNoneSchema = z.union([z.literal('none'), z.string().uuid()])
+/** A query-string flag: the literal words, never `Boolean('false')`. */
+const QueryFlagSchema = z.enum(['true', 'false'])
+
+/** The filters that narrow a search, so a request may name one instead of text. */
+export const SEARCH_TASKS_NARROWING_FILTERS = ['boardId', 'typeId', 'isEpic', 'parentTaskId'] as const
+/** Every filter: full-text only, so a semantic request naming one is refused. */
+export const SEARCH_TASKS_FILTERS = [...SEARCH_TASKS_NARROWING_FILTERS, 'includeArchived'] as const
+
+/**
+ * A human's ticket lookup. Access is decided at the route, not by a UI scope.
+ * The global search box sends text alone; an epic's ticket list and the
+ * dialog's epic pickers send filters, with or without text — an epic's
+ * tickets are `parentTaskId=<epic>&includeArchived=true`, the epic picker
+ * `boardId=&isEpic=true`, *Add existing* `boardId=&isEpic=false&parentTaskId=none`.
+ * A request that names neither text nor a filter is refused.
+ */
 export const SearchTasksQuerySchema = z.object({
-  query: z.string().trim().min(2).max(200),
+  query: z.string().trim().min(2).max(200).optional(),
   mode: z.enum(['fulltext', 'semantic']).optional(),
-}).merge(PaginationParamsSchema)
+  boardId: z.string().uuid().optional(),
+  typeId: IdOrNoneSchema.optional(),
+  isEpic: QueryFlagSchema.optional(),
+  parentTaskId: IdOrNoneSchema.optional(),
+  includeArchived: QueryFlagSchema.optional(),
+}).merge(PaginationParamsSchema).superRefine((value, context) => {
+  if (value.query !== undefined || SEARCH_TASKS_NARROWING_FILTERS.some((key) => value[key] !== undefined)) return
+  context.addIssue({
+    code: z.ZodIssueCode.custom,
+    path: ['query'],
+    message: 'Search for at least two characters, or name a filter.',
+  })
+})
+export type SearchTasksQuery = z.infer<typeof SearchTasksQuerySchema>
+
+const flag = (value: 'true' | 'false' | undefined): boolean | undefined =>
+  value === undefined ? undefined : value === 'true'
+
+/** The search's filters and page as the shared ticket search takes them. */
+export const ticketSearchFiltersOf = (query: SearchTasksQuery) => ({
+  cursor: query.cursor,
+  direction: query.direction,
+  limit: query.limit,
+  text: query.query,
+  boardId: query.boardId,
+  typeId: query.typeId,
+  isEpic: flag(query.isEpic),
+  parentTaskId: query.parentTaskId,
+  includeArchived: flag(query.includeArchived),
+})
 
 /**
  * `GET /api/tasks?ids=` — exactly these tickets, comma-separated, as the viewer

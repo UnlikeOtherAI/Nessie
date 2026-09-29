@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../components/primitives/icons'
+import { Pill } from '../../../components/primitives/Pill'
 import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Input } from '../../../components/shared/FormControls'
 import { TaskTypeMark } from '../../../components/shared/TaskTypeMark'
@@ -118,15 +119,23 @@ export const TaskTypeRow = ({
               value={draftName}
             />
           ) : (
-            <button
-              className="max-w-full truncate rounded px-1 text-left text-sm font-medium text-[color:var(--tx)] enabled:hover:bg-[color:var(--overlay)] disabled:cursor-default"
-              disabled={!canAdminister}
-              onClick={startRenaming}
-              title={canAdminister ? t('taskTypes.rename', { name }) : undefined}
-              type="button"
-            >
-              {name}
-            </button>
+            <span className="flex min-w-0 max-w-full items-center gap-1.5">
+              <button
+                className="min-w-0 truncate rounded px-1 text-left text-sm font-medium text-[color:var(--tx)] enabled:hover:bg-[color:var(--overlay)] disabled:cursor-default"
+                disabled={!canAdminister}
+                onClick={startRenaming}
+                title={canAdminister ? t('taskTypes.rename', { name }) : undefined}
+                type="button"
+              >
+                {name}
+              </button>
+              {/* What it is, fixed when it was made: the one part the platform acts on. */}
+              {type.role === 'epic' ? (
+                <span className="flex-none" data-type-holds-tickets title={t('taskTypes.roleFixed')}>
+                  <Pill size="sm" tone="muted" uppercase={false}>{t('taskTypes.holdsTickets')}</Pill>
+                </span>
+              ) : null}
+            </span>
           )}
           <span className="px-1 text-xs text-[color:var(--tx3)]">
             {type.taskCount > 0 ? t('taskTypes.ticketCount', { count: type.taskCount }) : t('taskTypes.noTickets')}

@@ -24,6 +24,7 @@ export const taskKeys = {
   // card shown in a conversation reads one TaskRecord, and the optimistic
   // sweep over ['tasks'] would hand a single record an array patch.
   presented: (taskId?: string) => ['task-presented', taskId ?? 'none'] as const,
+  presentedAll: ['task-presented'] as const,
   // Exactly these tickets (their ids, comma-joined), as a chat ticket list
   // reads one page of its pointer. Under the root and an array of
   // TaskRecord, so a move, a save or a `task.updated` nudge redraws an open
@@ -44,6 +45,12 @@ export const taskKeys = {
   // the board's optimistic sweep over ['tasks'] skips them. A trigger write
   // refreshes every board's badges through `boardWorkAll`.
   work: (taskId?: string) => ['tasks', 'work', taskId ?? 'none'] as const,
+  // An epic's tickets, paged (an infinite-query object, never an array), and
+  // the searches behind the Epic field and *Add existing…* (arrays of
+  // TaskRecord, which the optimistic sweep may patch like any board's). Under
+  // the root, so a save or a `task.updated` nudge refreshes an open epic.
+  epicTickets: (epicId?: string) => ['tasks', 'epic-tickets', epicId ?? 'none'] as const,
+  ticketSearch: (search: string) => ['tasks', 'ticket-search', search] as const,
   boardWorkAll: ['tasks', 'board-work'] as const,
   boardWork: (projectId?: string, boardId?: string) =>
     ['tasks', 'board-work', projectId ?? 'none', boardId ?? 'none'] as const,

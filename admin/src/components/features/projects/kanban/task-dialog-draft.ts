@@ -13,6 +13,8 @@ export type TaskDraft = {
   labelIds: string[]
   /** What the ticket is on its home board; null is "No type". */
   typeId: string | null
+  /** The epic it sits in, on its home board; null is "in no epic". */
+  parentTaskId: string | null
   /** Create mode: images uploaded into the description before the ticket exists. */
   pendingAttachmentIds: string[]
   priority: TaskPriority

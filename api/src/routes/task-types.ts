@@ -36,12 +36,22 @@ export const sendTaskTypeError = (reply: FastifyReply, result: TaskTypeError): v
       })
       return
     case 'TYPE_REPLACEMENT_INVALID':
+      // The epic rules say which choices are left: epics holding tickets can
+      // only become another kind of epic, and tickets in an epic never one.
       sendApiError(
         reply,
         400,
         'TYPE_REPLACEMENT_INVALID',
-        'Choose another type of this board, or no type, for its tickets.',
+        result.epicsWithChildren
+          ? 'Some of these epics hold tickets, so they can only become another epic type.'
+          : result.ticketsWithParent
+            ? 'Some of these tickets are in an epic, so they cannot become epics.'
+            : 'Choose another type of this board, or no type, for its tickets.',
         'replacementTypeId',
+        {
+          ...(result.epicsWithChildren ? { epicsWithChildren: result.epicsWithChildren } : {}),
+          ...(result.ticketsWithParent ? { ticketsWithParent: result.ticketsWithParent } : {}),
+        },
       )
       return
     case 'BOARD_ARCHIVED':

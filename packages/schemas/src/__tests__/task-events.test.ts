@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   ColumnEnteredTaskEventPayloadSchema,
   CreatedTaskEventPayloadSchema,
+  ParentChangedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
   TaskEventAuthorshipSchema,
   TaskEventOriginSchema,
@@ -158,4 +159,24 @@ test('created names the board and column the ticket landed in, or null for neith
   const projectless = { origin: { kind: 'system' }, boardId: null, columnId: null }
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(projectless), projectless)
   assert.equal(CreatedTaskEventPayloadSchema.safeParse({ by: USER, origin: { kind: 'session' } }).success, false)
+})
+
+test('parent_changed moves a ticket between epics, or into or out of one, and names a board move', () => {
+  const joined = { by: USER, origin: { kind: 'session' }, from: null, to: TO }
+  assert.deepEqual(ParentChangedTaskEventPayloadSchema.parse(joined), joined)
+  const between = { by: USER, origin: { kind: 'agent', agentId: AGENT, runId: RUN }, from: FROM, to: TO }
+  assert.deepEqual(ParentChangedTaskEventPayloadSchema.parse(between), between)
+  // Nobody chose it: the ticket moved to another board, and an epic stays on its own.
+  const moved = { by: USER, origin: { kind: 'session' }, from: FROM, to: null, reason: 'moved_board' }
+  assert.deepEqual(ParentChangedTaskEventPayloadSchema.parse(moved), moved)
+
+  for (const refused of [
+    { ...joined, to: null },
+    { ...between, to: FROM },
+    { ...moved, reason: 'archived' },
+    { ...joined, to: 'not-a-uuid' },
+    { origin: { kind: 'session' }, from: null, to: TO },
+  ]) {
+    assert.equal(ParentChangedTaskEventPayloadSchema.safeParse(refused).success, false, JSON.stringify(refused))
+  }
 })

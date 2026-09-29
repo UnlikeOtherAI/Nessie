@@ -30,10 +30,16 @@ import {
   runTicketCommentUpdateTool,
   ticketEventAuthorFor,
 } from './ticket-comments.js'
-import { formatBoardTypeLines, ticketTypeLine, withBoardTypes } from './ticket-hierarchy-lines.js'
+import {
+  formatBoardTypeLines,
+  parentReadableFor,
+  ticketEpicLines,
+  ticketTypeLine,
+  withBoardTypes,
+} from './ticket-hierarchy-lines.js'
 import { runTicketLabelCreateTool, runTicketLabelsReadTool } from './ticket-labels.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
-import { throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused } from './ticket-refusals.js'
+import { throwIfHierarchyRefused, throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused } from './ticket-refusals.js'
 import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
@@ -123,6 +129,7 @@ export const runTicketReadTool = async (
       ticketLine(ticket),
       // A type is its board's, like a label: ticket_board_read lists that board's.
       ticketTypeLine(ticket),
+      ...(await ticketEpicLines(context, member, ticket)),
       link
         ? `Origin: mirrored from ${link.provider} (${link.externalKey}), `
           + `${link.writeMode === 'read_write' ? 'changes here reach it' : 'read-only here'}`
@@ -188,13 +195,15 @@ const CreateInput = z.object({
   labelIds: TaskLabelIdsSchema.optional(),
   /** A type of the board the ticket lands on, from ticket_board_read. */
   typeId: IdSchema.optional(),
+  /** An open epic of the board the ticket lands on. */
+  parentTicketId: IdSchema.optional(),
 })
 
 export const runTicketCreateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const parsed = CreateInput.parse(input)
+  const { parentTicketId, ...parsed } = CreateInput.parse(input)
   const args = { ...parsed, projectId: ticketProjectIdFor(context, parsed.projectId) }
   const member = await resolveActingMember(context)
   await projectFor(context, member, args.projectId)
@@ -208,6 +217,8 @@ export const runTicketCreateTool = async (
     actorContext: member.actorContext,
     organizationId: member.organizationId,
     createdByUserId: member.userId,
+    parentTaskId: parentTicketId,
+    parentReadable: parentReadableFor(context, member),
     assignmentAttention: createProjectTaskAssignmentAttention,
     ...ticketEventAuthorFor(context),
     ...(context.modelClient
@@ -229,6 +240,7 @@ export const runTicketCreateTool = async (
   if ('error' in created) {
     throwIfLabelRefused(created)
     throwIfTypeRefused(created)
+    throwIfHierarchyRefused(created)
     const message =
       created.error === 'PROJECT_NOT_FOUND' ||
       created.error === 'ITERATION_NOT_FOUND' ||
@@ -256,13 +268,16 @@ const UpdateInput = z.object({
   labelIds: TaskLabelIdsSchema.optional(),
   /** A type of the ticket's board; null clears it. */
   typeId: IdSchema.nullable().optional(),
+  /** An epic of the ticket's board; null takes it out of its epic. */
+  parentTicketId: IdSchema.nullable().optional(),
 })
 
 export const runTicketUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { ticketId, ...fields } = UpdateInput.parse(input)
+  const { ticketId, parentTicketId, ...rest } = UpdateInput.parse(input)
+  const fields = { ...rest, ...(parentTicketId === undefined ? {} : { parentTaskId: parentTicketId }) }
   if (Object.keys(fields).length === 0) {
     throw new Error('Provide at least one ticket field to update.')
   }
@@ -280,6 +295,7 @@ export const runTicketUpdateTool = async (
       organizationId: member.organizationId,
       fields,
       actorId: member.userId,
+      parentReadable: parentReadableFor(context, member),
       ...ticketEventAuthorFor(context),
       ...(context.modelClient
         ? {
@@ -303,6 +319,7 @@ export const runTicketUpdateTool = async (
     throwIfSourceRefused(updated)
     throwIfLabelRefused(updated)
     throwIfTypeRefused(updated)
+    throwIfHierarchyRefused(updated)
     // A refused custom field says which one and why, so the model can correct
     // it rather than retry the same value.
     if (updated.error === 'FIELD_UNKNOWN') {
@@ -417,6 +434,7 @@ export const runTicketMoveTool = async (
   )
   if ('error' in moved) {
     throwIfSourceRefused(moved)
+    throwIfHierarchyRefused(moved, { moving: true })
     if (moved.error === 'COLUMN_NOT_FOUND') {
       throw new Error('Column not found in this ticket’s project. Read the board first.')
     }
@@ -428,7 +446,8 @@ export const runTicketMoveTool = async (
   return result(
     'ticket_move',
     `ticketId=${args.ticketId} columnId=${args.columnId}`,
-    `Moved ticket\n${ticketLine(moved)}`,
+    // An epic and its tickets share a board, so a ticket moved to another one left its epic.
+    `Moved ticket\n${ticketLine(moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
   )
 }
 
@@ -474,6 +493,7 @@ export const runTicketIterationSetTool = async (
     iterationId: args.iterationId,
   })
   if ('error' in updated) {
+    throwIfHierarchyRefused(updated)
     throw new Error(updated.error === 'ITERATION_NOT_FOUND'
       ? 'Iteration not found in this ticket’s project.'
       : 'Ticket not found.')

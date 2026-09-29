@@ -377,10 +377,19 @@ try {
         [['active', 'CTO · working'], ['failed', 'CTO · stopped — its wakes are used up']],
       )
       // What each ticket is leads its card: the type's mark, named by the
-      // type; the untyped card draws none.
+      // type; the untyped card draws none. (An epic chip's own mark is the epic's.)
       const marks = (selector) => page.locator(selector).evaluateAll((nodes) =>
-        nodes.map((node) => node.getAttribute('aria-label')))
+        nodes.filter((node) => !node.closest('[data-epic-chip]')).map((node) => node.getAttribute('aria-label')))
       assert.deepEqual(await marks('[data-kanban-card] .admin-type-mark'), ['Bug', 'Feature', 'Epic'])
+      // An epic's ticket names its epic, and the epic counts its tickets:
+      // display only, from the board read's epics.
+      const chip = page.locator('[data-kanban-card]').filter({ hasText: 'Refactor billing' }).locator('[data-epic-chip]')
+      assert.equal(await chip.getAttribute('aria-label'), 'In epic “Tidy the settings page”')
+      assert.equal(await chip.locator('.admin-type-mark').getAttribute('aria-label'), 'Epic')
+      const progress = page.locator('[data-kanban-card]:has([data-epic-progress]) [data-epic-progress]')
+      assert.equal(await progress.count(), 1, 'only the epic counts tickets')
+      assert.equal(await progress.getAttribute('aria-label'), '0 of 1 ticket done')
+      assert.equal((await progress.innerText()).trim(), '0/1')
       // The badge sits at the head of its column's track, so every track still
       // starts on one line.
       if (name !== 'phone') {
@@ -431,6 +440,22 @@ try {
       await context.close()
     }
 
+    // 3a. An epic moved into the Reviewer's start-work column started nothing:
+    // its work chip says why, in words, and what to move instead.
+    {
+      const { context, errors, page } = await openPage(browser, options, 'board&chip=epic')
+      const skip = page.locator('[data-epic-work-chip]').getByTestId('ticket-work-skip')
+      await skip.waitFor()
+      assert.equal(
+        (await skip.innerText()).trim(),
+        'Reviewer: This is an epic, so work did not start. Move one of its tickets into the column instead.',
+      )
+      await settled(page)
+      await page.locator('[data-epic-work-chip]').screenshot({ path: resolve(SHOTS, `board-epic-skip-${width}.png`) })
+      assert.deepEqual(errors, [], `${name}: no page errors`)
+      await context.close()
+    }
+
     // 3b. The Lines view: the same marks, one glyph before each title — the
     // line that chat ticket lists reuse.
     {
@@ -447,7 +472,7 @@ try {
       }
       assert.deepEqual(
         await page.locator('[data-kanban-view="lines"] .admin-type-mark').evaluateAll((nodes) =>
-          nodes.map((node) => node.getAttribute('aria-label'))),
+          nodes.filter((node) => !node.closest('[data-epic-chip]')).map((node) => node.getAttribute('aria-label'))),
         ['Bug', 'Feature', 'Epic'],
       )
       const mark = await line.locator('.admin-type-mark').boundingBox()
