@@ -1,12 +1,12 @@
-// The icon library beside the marks it replaces, as one picture.
+// The marks the menus draw, as one picture.
 //
 //   pnpm --filter @nessie/admin test:e2e:icon-library
 //
-// The sheet (`fixture.tsx`) renders the menus' own exports in one column and
-// the library's drawing in the next. This run asserts what the library
-// promises — every name draws, at the size asked for, with one line weight —
-// and writes the picture a person judges the drawings by. It needs no API or
-// database.
+// The sheet (`fixture.tsx`) draws each mark a menu names, read from the
+// menus' own tables, beside what it is used for. This run asserts what the
+// library promises — every name draws, at the size asked for, with one line
+// weight — and writes the picture a person judges the drawings by. It needs
+// no API or database.
 
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -42,14 +42,12 @@ try {
         : null,
       name: row.getAttribute('data-mark'),
       named: drawing?.getAttribute('data-icon') ?? null,
-      now: Boolean(row.querySelector('[data-now] [data-drawn]')?.firstElementChild),
       width: box ? Math.round(box.width) : null,
     }
   }))
   assert.ok(marks.length >= 45, `the sheet lost marks: only ${marks.length} drawn`)
   for (const mark of marks) {
     assert.equal(mark.named, mark.name, `${mark.name}: the library drew nothing under that name`)
-    assert.ok(mark.now, `${mark.name}: the mark it replaces did not draw`)
     assert.equal(mark.width, mark.height, `${mark.name}: a mark is square`)
     assert.ok([10, 14, 16, 20].includes(mark.width), `${mark.name}: drawn at ${mark.width}px`)
     assert.ok(

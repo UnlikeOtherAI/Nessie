@@ -15,7 +15,7 @@ const agentQueriesSource = read('facades', 'agents', 'queries.ts')
 const agentFormSource = read('components', 'features', 'agents', 'page', 'useAgentConfigForm.ts')
 
 test('AI models is one Admin page, and a team narrows it at its own scope there', () => {
-  assert.match(navSource, /path: '\/admin\/models', label: 'AI models'[\s\S]*?icon: modelsIcon/)
+  assert.match(navSource, /path: '\/admin\/models', label: 'AI models'[\s\S]*?leading: \{ icon: 'aiModels' \}/)
   // The one catalogue surface, at the scope the address names.
   assert.match(modelsPageSource, /useAdminScope\(/)
   assert.match(modelsPageSource, /<ModelAvailabilitySettings/)

@@ -65,8 +65,17 @@ export const isSidebarBranch = (
 
 /** Having children does not mean having a chevron. */
 export type SidebarMenuExpansion =
-  /** A chevron button; the reader decides, and the surface's store remembers. */
-  | { labels: { collapse: string; expand: string }; mode: 'toggle' }
+  /**
+   * A chevron button; the reader decides, and the surface's store remembers.
+   * `id` names what is remembered where that is not the row — an agent's
+   * conversations are open or closed wherever the agent is listed.
+   */
+  | {
+    id?: string
+    labels: { collapse: string; expand: string }
+    mode: 'toggle'
+    startsExpanded?: boolean
+  }
   /** Always shown, no chevron: a starred project's channels. */
   | { mode: 'open' }
   /**
@@ -83,11 +92,23 @@ export type SidebarMenuExpansion =
 export type SidebarMenuRow = {
   /** Inline, at the row's end: a project's New board. */
   actions?: SidebarMenuAction[]
+  /** What the row is called where its label alone does not say. */
+  ariaLabel?: string
   /** An alert behind the row, in the danger colour. */
   badge?: { count: number; label?: string; testId?: string }
   children?: SidebarMenuChildren | SidebarMenuBranch
+  /**
+   * The id of the element holding the row's children, where something outside
+   * the menu already finds it by one (`sidebar-project-<id>-channels`).
+   */
+  childrenDomId?: string
   /** A plain tally of what the row opens, in the quiet colour. */
   count?: SidebarMenuCount
+  /**
+   * What something outside the menu finds the row by, on the link or button
+   * that is the row: a Documents row's `data-finder-row`.
+   */
+  data?: Record<`data-${string}`, string>
   disabled?: boolean
   /** A row that stands for a thing holding others: a project, a folder. */
   emphasis?: 'strong'
@@ -95,6 +116,8 @@ export type SidebarMenuRow = {
   expansion?: SidebarMenuExpansion
   /** After the label in the quiet colour: "you". */
   hint?: string
+  /** After the label and its hint, in the label's line: a status emoji. */
+  labelSuffix?: ReactNode
   id: string
   kind: 'row'
   label: string
@@ -140,7 +163,14 @@ export type SidebarMenuItem =
   /** A label over the rows after it: Clients' Teams, Accounts. */
   | { id: string; kind: 'heading'; label: string }
   /** A sentence where rows would be, or beside them: empty, cut short, failed. */
-  | { id: string; kind: 'note'; text: string; tone: 'quiet' | 'error' }
+  | {
+    /** What can be done about it: try again. */
+    action?: { label: string; onPress: () => void }
+    id: string
+    kind: 'note'
+    text: string
+    tone: 'quiet' | 'error'
+  }
   /** An editor in a row's place: Documents' new folder. */
   | { id: string; kind: 'field'; render: () => ReactNode }
 
@@ -157,6 +187,7 @@ export type SidebarMenuGroup = {
     collapsible?: boolean
     icon?: IconName
     label: string
+    startsCollapsed?: boolean
   }
   id: string
   items: SidebarMenuChildren
@@ -179,14 +210,24 @@ export type SidebarMenuModel = {
  * What is open, asked of whoever remembers it. Each surface keeps the store
  * it has — its cookies, its route, its own rules for what opens on arrival —
  * and answers through this. Ids are a group's (`group:<id>`), a row's or a
- * fold's.
+ * fold's. `fallback` is how the thing starts when nothing is remembered of
+ * it; `expanded` is how it stands at the press.
  */
 export type SidebarMenuExpansionController = {
-  isExpanded: (id: string) => boolean
-  toggle: (id: string) => void
+  isExpanded: (id: string, fallback: boolean) => boolean
+  toggle: (id: string, expanded: boolean) => void
 }
 
 export const groupExpansionId = (groupId: string): string => `group:${groupId}`
+
+/**
+ * The controller of a menu in which nothing opens or closes by the reader's
+ * hand: its title does not fold and its rows open by route, or always.
+ */
+export const nothingFolds: SidebarMenuExpansionController = {
+  isExpanded: (_id, fallback) => fallback,
+  toggle: () => undefined,
+}
 
 /** What the component offers a surface that holds a ref to it. */
 export type SidebarMenuHandle = {

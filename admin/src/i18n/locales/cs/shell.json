@@ -76,7 +76,9 @@
     "directMessages": "Soukromé zprávy",
     "starred": "Označené hvězdičkou",
     "resize": "Změnit šířku postranního panelu",
-    "you": "vy"
+    "you": "vy",
+    "star": "Přidat {{name}} mezi označené hvězdičkou",
+    "unstar": "Odebrat {{name}} z označených hvězdičkou"
   },
   "create": {
     "title": "Vytvořit",
@@ -196,7 +198,6 @@
     "expandChannels": "Rozbalit kanály v projektu {{name}}",
     "collapseChannels": "Sbalit kanály v projektu {{name}}",
     "actionsFor": "Akce projektu {{name}}",
-    "addChannelLabel": "Přidat nový kanál do projektu",
     "addChannel": "Přidat kanál do projektu",
     "renameIcon": "Změnit název a ikonu",
     "noChannels": "Zatím tu nejsou žádné kanály.",

@@ -7,9 +7,8 @@
 // row carries are not. `STRUCTURE_KEYS` are the fields that must match;
 // everything under `box` is measured for the report and never compared.
 //
-// A menu drawn by the shared component says what it is through `data-menu-*`
-// attributes. A menu drawn the old way is read through the class names it has
-// always had. Both come out in the same shape.
+// Every menu is drawn by the shared component, which says what each entry is
+// through `data-menu-*` attributes; this reads nothing else.
 
 export const STRUCTURE_KEYS = [
   'kind', 'label', 'depth', 'current', 'ancestor', 'ariaCurrent', 'expanded', 'element', 'href',
@@ -77,99 +76,7 @@ export const readOutline = (root) => {
       }
     })
 
-  const DEPTH_WRAPPERS
-    = '.sidebar-project-children, .sidebar-agent-children, .sidebar-tree-depth, .sidebar-icon-children'
-  const BADGES = '.sidebar-unread-count, .tabular-nums, [class*="rounded-full"]'
-  const NOT_LABEL = [
-    BADGES, '.sidebar-row-star', '.admin-sidebar-more', '.sidebar-row-symbol', '.sr-only',
-    '[aria-hidden="true"]', 'img', 'svg', '.finder-row-trailing', '.finder-row-icon',
-  ].join(', ')
-
-  const SHORTENED = '.group-dm-sidebar-label[aria-label], [data-middle-truncate][aria-label]'
-
-  const legacyLabel = (node) => {
-    // A channel's, a group's or a file's name is shortened to the width it is
-    // given; its whole name is on the element.
-    const named = node.querySelector(SHORTENED)
-    if (named) return named.getAttribute('aria-label')
-    const title = node.querySelector('.finder-row-title, .sidebar-menu-section-title')
-    if (title) return text(title)
-    const copy = node.cloneNode(true)
-    for (const extra of copy.querySelectorAll(NOT_LABEL)) extra.remove()
-    return text(copy)
-  }
-
-  const legacyExpanded = (node) => {
-    const own = [node, ...node.querySelectorAll('[aria-expanded]')]
-      .find((candidate) => candidate.hasAttribute('aria-expanded')
-        && !candidate.hasAttribute('aria-haspopup'))
-    if (own) return own.getAttribute('aria-expanded') === 'true'
-    // An agent's disclosure stands beside its row, not inside it.
-    const beside = node.parentElement?.querySelector(':scope > .sidebar-agent-disclosure')
-    if (beside) return beside.getAttribute('aria-expanded') === 'true'
-    // Documents draws the chevron as decoration; its turn is the only sign.
-    const chevron = node.querySelector('svg.transition-transform')
-    return chevron ? !chevron.classList.contains('-rotate-90') : null
-  }
-
-  // Clients writes its title as a plain element of its own.
-  const TITLE = 'nav > div.uppercase'
-
-  const legacyKind = (node) => {
-    if (node.matches(`.admin-sec-hdr, ${TITLE}`)) return 'header'
-    if (node.matches('.sidebar-submenu-heading')) return 'heading'
-    if (node.matches('.admin-sb-empty')) return 'note'
-    if (node.matches('button.admin-sb-item[aria-expanded]')) return 'fold'
-    return 'row'
-  }
-
-  const legacy = () => Array.from(root.querySelectorAll(
-    `.admin-sec-hdr, .admin-sb-item, .finder-row, .sidebar-submenu-heading, ${TITLE}`,
-  ))
-    .filter(visible)
-    .map((node) => {
-      const kind = legacyKind(node)
-      const wrappers = []
-      for (let up = node.parentElement; up && up !== root; up = up.parentElement) {
-        if (up.matches(DEPTH_WRAPPERS)) wrappers.push(up)
-      }
-      const classDepth = node.classList.contains('sidebar-grandchild')
-        ? 2
-        : node.classList.contains('sidebar-child') ? 1 : 0
-      const control = node.matches('a, button')
-        ? node
-        : node.querySelector('.sidebar-project-link')
-      const star = node.querySelector('.sidebar-row-star')
-      const headerAction = kind === 'header'
-        ? node.parentElement?.querySelector(':scope > .admin-sidebar-plus')
-        : null
-      const labelNode = node.querySelector(
-        `${SHORTENED}, .finder-row-title, .sidebar-menu-section-title, .truncate`,
-      )
-      return {
-        kind,
-        label: legacyLabel(node),
-        depth: Math.max(classDepth, wrappers.length),
-        current: node.classList.contains('active') || node.getAttribute('aria-selected') === 'true',
-        ancestor: node.classList.contains('active-parent'),
-        ariaCurrent: Boolean(node.matches('[aria-current]') || node.querySelector('[aria-current]')),
-        expanded: kind === 'heading' || kind === 'note' ? null : legacyExpanded(node),
-        ...(kind === 'row' ? link(control) : { element: null, href: null }),
-        star: star ? (text(star).includes('★') ? 'on' : 'off') : null,
-        menu: Boolean(node.querySelector('[aria-haspopup="menu"]')),
-        action: Boolean(headerAction || node.querySelector(
-          '.admin-sidebar-more:not(.sidebar-project-disclosure):not([aria-haspopup])',
-        )),
-        badges: Array.from(node.querySelectorAll(BADGES))
-          .map(text)
-          .filter((value) => /^\d/u.test(value)),
-        box: box(node, labelNode),
-      }
-    })
-
-  return root.matches('[data-sidebar-menu]') || root.querySelector('[data-sidebar-menu]')
-    ? { drawnBy: 'component', items: unified() }
-    : { drawnBy: 'surface', items: legacy() }
+  return { drawnBy: 'component', items: unified() }
 }
 
 const structureOf = (item) =>

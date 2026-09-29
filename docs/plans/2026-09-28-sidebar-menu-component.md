@@ -1,7 +1,12 @@
 # One sidebar menu component
 
-Status: proposal, revised 2026-09-28 after review by Codex Astra and kimix
-("Review record" below). Nothing here is built yet.
+Status: built, 2026-09-29. Every menu named here is drawn by
+`admin/src/components/shared/sidebar-menu`, and the classes, wrappers and
+stylesheet rules the six menus were drawn with are removed. "What is there
+today", "Measured" and "Why they differ" describe the menus as they were
+before, and are kept as the reason for the component. The rule a change to a
+menu follows is in
+[the design system](../standards/design-system.md) → "One sidebar menu".
 
 ## Goal
 
@@ -149,6 +154,7 @@ type SidebarMenuGroup = {
     label: string
     icon?: IconName             // Starred's star
     collapsible?: boolean       // false: a title — Your settings, Clients
+    startsCollapsed?: boolean   // how it stands when nothing is remembered
     action?: SidebarMenuAction  // the "+"
   }
   items: SidebarMenuChildren
@@ -158,15 +164,18 @@ type SidebarMenuItem =
   | SidebarMenuRow
   | SidebarMenuFold                                   // Tickets, Documents under an agent
   | { kind: 'heading'; id: string; label: string }    // Clients: Teams, Accounts
-  | { kind: 'note'; id: string; text: string; tone: 'quiet' | 'error' }
+  | { kind: 'note'; id: string; text: string; tone: 'quiet' | 'error';
+      action?: { label: string; onPress: () => void } }   // try again
   | { kind: 'field'; id: string; render: () => ReactNode }  // Documents: new folder
 
 type SidebarMenuRow = {
   kind: 'row'
   id: string
   label: string
+  ariaLabel?: string            // where the label alone does not say: "New conversation with CTO"
   labelNode?: ReactNode         // a name that shortens itself, or carries a mark
   hint?: string                 // "you"
+  labelSuffix?: ReactNode       // after the name, in its line: a status emoji
   leading?: ReactNode | { icon: IconName }
   to?: string                   // exactly one of `to` (a link) …
   replace?: boolean
@@ -184,13 +193,16 @@ type SidebarMenuRow = {
   actions?: SidebarMenuAction[]                        // inline: new board
   menu?: { label: string; items: SidebarMenuAction[] } // the "⋯"
   children?: SidebarMenuChildren | SidebarMenuBranch
+  childrenDomId?: string        // an id something outside already finds the children by
+  data?: Record<`data-${string}`, string>  // what something outside finds the row by
   expansion?: SidebarMenuExpansion                     // required with children
   title?: string
   testId?: string
 }
 
 type SidebarMenuChildren =
-  | { status: 'ready'; items: SidebarMenuItem[]; more?: { label: string; to: string } }
+  | { status: 'ready'; items: SidebarMenuItem[];
+      more?: { label: string; to: string; testId?: string } }
   | { status: 'loading'; label: string }
   | { status: 'error'; message: string; retryLabel: string; onRetry: () => void }
 ```
@@ -211,12 +223,20 @@ which the Channels menu draws at its ordinary weight today.
 Having children does not mean having a chevron.
 
 ```ts
+type Labels = { expand: string; collapse: string }   // what the chevron is called
+
 type SidebarMenuExpansion =
-  | { mode: 'toggle' }     // chevron button; the reader decides
+  | { mode: 'toggle'; labels: Labels; id?: string; startsExpanded?: boolean }
+                           // chevron button; the reader decides
   | { mode: 'open' }       // always shown, no chevron
-  | { mode: 'controlled'; expanded: boolean; onToggle?: () => void }
+  | { mode: 'controlled'; expanded: boolean; labels?: Labels; onToggle?: () => void }
                            // the surface decides; a chevron only with onToggle
 ```
+
+`id` names what is remembered where that is not the row: an agent's
+conversations are open or closed wherever the agent is listed, in Starred or
+in Direct messages. `startsExpanded` is how the row stands when nothing is
+remembered of it.
 
 | Today | Mode |
 | --- | --- |
@@ -231,8 +251,10 @@ and hands the component a controller:
 
 ```ts
 type SidebarMenuExpansionController = {
-  isExpanded: (id: string) => boolean   // rows, folds, and group headers
-  toggle: (id: string) => void
+  // rows, folds, and group headers; `fallback` is how the thing starts
+  isExpanded: (id: string, fallback: boolean) => boolean
+  // `expanded` is how it stands at the press
+  toggle: (id: string, expanded: boolean) => void
 }
 ```
 
@@ -461,14 +483,17 @@ moves are the three first-level positions becoming one.
   (`NATIVE_LIST_SURFACE_SELECTOR`), the list-surface event is still sent on
   mount in the native shell, and `scrollKey` keeps
   `useScrollMemory('sidebar:channel-list')`.
-- **Focus mode.** `.focus-mode .admin-sb-item.unread` and
-  `.sidebar-unread-count` keep working, so rows keep both class names.
-- **Browser suites.** `admin/e2e/navigation/lib/page.mjs` selects
-  `button.admin-sb-item` — the element as well as the class. Rows keep
-  `.admin-sb-item` and their element type. `agent-conversations`,
-  `project-usability`, `knowledge-tree-ux` and `read-cache` rely on test ids,
-  ancestry and Finder's `data-finder-*` attributes; each surface's step
-  carries its suites with it.
+- **Focus mode.** A row with something unread is drawn at its ordinary
+  weight and without its count: `.focus-mode
+  .sidebar-menu-row[data-unread='true']` and `.focus-mode
+  .sidebar-unread-count`.
+- **Browser suites.** A row's link or button says so
+  (`[data-menu-part="link"]`), and keeps the element it had: a Channels row
+  is a button, a Projects row a link. `admin/e2e/navigation/lib/page.mjs`
+  finds a Channels row by `button[data-menu-part="link"]`.
+  `agent-conversations`, `project-usability`, `knowledge-tree-ux` and
+  `read-cache` rely on test ids, the ids a list is found by and Finder's
+  `data-finder-*` attributes, which the Documents tree's rows carry.
 - **Unit tests that read source.** `chat-sidebar-navigation`,
   `native-touch-navigation`, `projects-sidebar-boards`,
   `project-channel-parity`, `knowledge-finder-tree`, `a11y-navigation` and
@@ -493,8 +518,10 @@ the same pull request.
 5. Admin and Your settings.
 6. Clients.
 7. Documents tree.
-8. Move the browser suites from `.admin-sb-item` to test ids, then remove
-   the old classes and wrappers.
+8. Move the browser suites from `.admin-sb-item` to what a row says about
+   itself, then remove the old classes and wrappers.
+
+All eight are done.
 
 Each surface's step runs that surface's existing journeys as well as the
 fixture: cold links, Back and forward, collapse and reopen, pending, error

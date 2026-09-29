@@ -84,9 +84,10 @@ export const useContactList = (filters: ContactListFilters, enabled = true) => u
 })
 
 /** How many contacts and open merge suggestions the Contacts submenu counts. */
-export const useContactCounts = (teamId = '') => {
+export const useContactCounts = (teamId = '', enabled = true) => {
   const api = useApiClient()
   return useQuery<CommsContactCounts>({
+    enabled,
     queryKey: commsContactKeys.counts(teamId),
     placeholderData: keepPreviousData,
     refetchInterval: LIST_POLL_MS,
