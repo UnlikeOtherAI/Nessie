@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, CalendarClock, LayoutGrid, List, PackageCheck, Plus, Settings, UsersRound } from 'lucide-react'
+import { Archive, CalendarClock, LayoutGrid, ListTree, PackageCheck, Plus, Rows3, Settings, UsersRound } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -12,7 +12,7 @@ import type {
   PageHeaderAction,
   PageHeaderMenuItem,
 } from '../../components/shared/ResponsivePageHeader'
-import { type BoardTaskRecord, useProjectBoards } from '../../facades/boards/hooks'
+import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
 import { BoardTypeFilter } from '../../components/features/projects/kanban/BoardTypeFilter'
@@ -111,6 +111,8 @@ export const ProjectView = () => {
   const { data: iterations = [] } = useIterations(isScrum ? projectId : undefined)
   const activeIteration = iterations.find((iteration) => iteration.status === 'active')
   const [taskDialogOpen, setTaskDialogOpen] = useState(false)
+  // The List view's `+` on an epic: the create dialog with that epic preset.
+  const [addToEpicId, setAddToEpicId] = useState<string | null>(null)
   // Which section of the project is on screen, computed above the hooks that
   // depend on it. A project's sections are chosen in the Projects sidebar,
   // which draws them as the project's subpages (`navigation/project-sections.ts`).
@@ -153,7 +155,7 @@ export const ProjectView = () => {
   // queries above already no-op on an undefined id.
   if (!projectId) return null
 
-  const openTask = (task: BoardTaskRecord) => {
+  const openTask = (task: { id: string }) => {
     const params = new URLSearchParams(location.search)
     params.set('task', task.id)
     void navigate(
@@ -318,11 +320,19 @@ export const ProjectView = () => {
         },
         {
           checked: chrome.view === 'lines',
-          outlineIcon: List,
+          outlineIcon: Rows3,
           id: 'view-lines',
           label: t('boardView.lines'),
           onSelect: () => chrome.setView('lines'),
           title: t('boardView.linesHelp'),
+        },
+        {
+          checked: chrome.view === 'list',
+          outlineIcon: ListTree,
+          id: 'view-list',
+          label: t('boardView.list'),
+          onSelect: () => chrome.setView('list'),
+          title: t('boardView.listHelp'),
         },
         { id: 'view-separator', kind: 'separator' } as const,
         {
@@ -462,7 +472,12 @@ export const ProjectView = () => {
                     </button>
                   </Notice>
                 ) : null}
-                <ProjectBoardTab board={board} onOpenTask={openTask} projectId={projectId} />
+                <ProjectBoardTab
+                  board={board}
+                  onAddToEpic={board && !board.archivedAt ? setAddToEpicId : undefined}
+                  onOpenTask={openTask}
+                  projectId={projectId}
+                />
               </>
             )}
           </QueryState>
@@ -498,8 +513,12 @@ export const ProjectView = () => {
       <TaskDialog
         boardId={taskIsInProject ? taskBoard?.id : board?.id}
         iterationId={(taskIsInProject ? taskBoard : board)?.style === 'scrum' ? activeIteration?.id : undefined}
-        onClose={taskIsInProject ? closeTaskDetail : () => setTaskDialogOpen(false)}
-        open={taskDialogOpen || Boolean(taskIsInProject && taskBoard)}
+        onClose={taskIsInProject ? closeTaskDetail : () => {
+          setTaskDialogOpen(false)
+          setAddToEpicId(null)
+        }}
+        open={taskDialogOpen || addToEpicId !== null || Boolean(taskIsInProject && taskBoard)}
+        parentTaskId={taskIsInProject ? undefined : addToEpicId ?? undefined}
         projectId={projectId}
         task={taskIsInProject ? requestedTask : null}
         taskColumnId={taskIsInProject ? taskColumnId : undefined}

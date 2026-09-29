@@ -16,6 +16,7 @@ import { useTaskAssignees } from '../../../../facades/tasks/hooks'
 import type { BoardView } from './board-view'
 import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
+import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
 
 type KanbanCardProps = {
   readOnly?: boolean
@@ -69,6 +70,9 @@ export const KanbanCardContent = ({
     () => Object.fromEntries(assignees.map((person) => [person.id, person.displayName])),
     [assignees],
   )
+  // The epic a child sits in, and an epic's own progress, from the board read.
+  const parentEpic = useBoardEpic(task.parentTaskId)
+  const ownEpic = useBoardEpic(task.type?.role === 'epic' ? task.id : null)
 
   const origin = task.externalLink ? (
     <ExternalKeyPill
@@ -84,11 +88,13 @@ export const KanbanCardContent = ({
 
   return (
     <>
-      {/* What the ticket is leads the card, before where it came from. */}
-      {task.type ? (
+      {/* What the ticket is leads the card, before where it came from; a
+          child names its epic after both. */}
+      {task.type || parentEpic ? (
         <div className="flex min-w-0 items-center gap-1.5" data-card-top>
-          <TaskTypeMark type={task.type} />
+          {task.type ? <TaskTypeMark type={task.type} /> : null}
           {origin}
+          {parentEpic ? <EpicChip epic={parentEpic} /> : null}
         </div>
       ) : origin}
 
@@ -131,6 +137,7 @@ export const KanbanCardContent = ({
             {task.attachmentCount}
           </span>
         ) : null}
+        {ownEpic ? <EpicProgressCount progress={ownEpic.progress} /> : null}
         {work ? <TicketWorkCardDot work={work} /> : null}
         {task.dueDate || archived ? (
           <span className="ml-auto flex items-center gap-1.5">
