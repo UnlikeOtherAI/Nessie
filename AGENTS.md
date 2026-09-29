@@ -399,10 +399,14 @@ when one changes, the same turn updates it, not this section.
   [docs/standards/team-model.md](docs/standards/team-model.md).
   Read [docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md)
   before writing code here.
-- **A ticket type is its board's.** Each board keeps its own types, as it
-  keeps its labels; a ticket's type must be one of its home board's — the
-  writer's rule, since a default-board ticket has no board id for a foreign
-  key — and follows a moved ticket by name and role.
+- **A ticket type is its board's, an epic is a ticket whose type holds
+  tickets on the same board, and one writer keeps the tree true.** Each board
+  keeps its own types, as it keeps its labels; a ticket's type must be one of
+  its home board's — the writer's rule, since a default-board ticket has no
+  board id for a foreign key — and follows a moved ticket by name and role. An
+  epic's tickets are one level deep, on its board; `task-hierarchy.ts` alone
+  writes `parentTaskId`, under the ticket's and the epic's row locks and then
+  the project's, and every read names an epic only to a reader who may read it.
   Read [`docs/standards/ticket-types-and-epics.md`](docs/standards/ticket-types-and-epics.md)
   before writing code here.
 - **Ticket comments, files and labels are one `@nessie/team-admin` function
