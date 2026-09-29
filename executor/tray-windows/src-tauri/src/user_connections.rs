@@ -111,8 +111,10 @@ impl Connections {
     /// stopped, as they did before, until the person starts them.
     fn restart_stopped(&mut self, enabled: bool, now: Instant) {
         let stopped: Vec<(String, Instant)> = self.daemons.iter_mut()
-            .filter(|(_, daemon)| daemon.liveness.is_some() && matches!(daemon.child.try_wait(), Ok(Some(_))))
-            .map(|(id, daemon)| (id.clone(), daemon.started_at))
+            .filter_map(|(id, daemon)| {
+                let exited = daemon.liveness.is_some() && matches!(daemon.child.try_wait(), Ok(Some(_)));
+                exited.then(|| (id.clone(), daemon.started_at))
+            })
             .collect();
         for (id, started_at) in stopped {
             if !enabled {
