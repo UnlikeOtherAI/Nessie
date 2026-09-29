@@ -12,7 +12,8 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
   // Company connections deliberately names its administrative scope. A chat
   // doorway shares with the authenticated team, never the first available one.
   const teamId = props.scope === 'team' ? props.teamId ?? me?.context.teamId ?? '' : ''
-  return <ScopedMailboxConnectionForm {...props} key={`${props.scope}:${teamId}`} teamId={teamId} />
+  const draftScope = `${me?.user.id}:${me?.context.organizationId}:${props.scope}:${teamId}`
+  return <ScopedMailboxConnectionForm {...props} key={draftScope} teamId={teamId} />
 }
 
 const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {

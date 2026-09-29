@@ -18,6 +18,23 @@ const json = (route, data) => route.fulfill({
   body: JSON.stringify({ data }), contentType: 'application/json', status: 200,
 })
 
+const respondAsAccount = (fixture, route, request, userId) => fixture.respond({
+  fulfill: (options) => {
+    const response = JSON.parse(options.body)
+    response.data.user.id = userId
+    return route.fulfill({ ...options, body: JSON.stringify(response) })
+  },
+}, request)
+
+// Exercise the shell's existing back/forward-cache session reconciliation
+// without navigating away from the draft. The team stays the same.
+const reconcileAccount = async (page) => {
+  await Promise.all([
+    page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/me'),
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))),
+  ])
+}
+
 const newPage = async (browser, respond, width) => {
   const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.addInitScript(() => {
@@ -49,12 +66,16 @@ const crm = async (browser, width) => {
   const fixture = createCommsFixtures()
   let activeAvailable = true
   let canConfigure = true
+  let switchedAccount = false
   const saves = []
   const team = (id, name) => ({ id, name, canConfigure, externalOrgId: 'org-fixture', externalTeamId: id })
   const authority = (teamId, provider) => ({ teamId, provider, externalOrgId: 'org-fixture', externalTeamId: teamId,
     providerAccountId: null, objectType: 'person', displayNameAttribute: 'name', emailAttribute: null, phoneAttribute: null })
   const h = await newPage(browser, async (route, request) => {
     const { pathname } = new URL(request.url())
+    if (pathname === '/api/auth/me' && switchedAccount) {
+      return respondAsAccount(fixture, route, request, fixture.ids.colleague)
+    }
     if (pathname === '/api/comms/crm-authorities') return json(route, {
       catalogEntryId: fixture.ids.endpoint, deepCrmAvailable: true,
       teams: [team(fixture.ids.otherTeam, 'Other team'), ...(activeAvailable ? [team(fixture.ids.team, 'Active team')] : [])],
@@ -73,6 +94,13 @@ const crm = async (browser, width) => {
     assert.equal(await h.page.getByRole('combobox', { name: 'Team', exact: true }).count(), 0)
     assert.equal(await h.page.getByRole('radio', { name: 'HubSpot' }).isChecked(), true,
       'CRM rendered the first entitled team rather than the authenticated team')
+    await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
+    await h.page.getByRole('checkbox').check()
+    switchedAccount = true
+    await reconcileAccount(h.page)
+    await h.page.waitForFunction(() => document.querySelector('input[type="password"]')?.value === '')
+    assert.equal(await h.page.getByRole('checkbox').isChecked(), false,
+      'Another account inherited the CRM credential confirmation')
     await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
     await save.click()
@@ -171,8 +199,12 @@ const chatMailbox = async (browser, width) => {
   const shell = createMailFixtures()
   const mailboxFixture = createOnboardingFixtures()
   const discoveries = []
+  let switchedAccount = false
   const h = await newPage(browser, async (route, request) => {
     const { pathname } = new URL(request.url())
+    if (pathname === '/api/auth/me' && switchedAccount) {
+      return respondAsAccount(shell, route, request, '66666666-6666-4666-8666-666666666667')
+    }
     if (pathname === `/api/threads/${shell.ids.thread}/messages`) return json(route, [{
       content: 'Connect the shared mailbox for this team.', createdAt: '2026-09-30T00:00:00.000Z',
       id: '88888888-8888-4888-8888-888888888888', role: 'assistant', threadId: shell.ids.thread,
@@ -193,6 +225,17 @@ const chatMailbox = async (browser, width) => {
     await dialog.getByLabel('Password', { exact: true }).waitFor()
     assert.equal(await dialog.getByRole('combobox').count(), 0)
     assert.equal(discoveries.at(-1).teamId, shell.ids.team)
+    await dialog.getByLabel('Password', { exact: true }).fill('fixture-only-password')
+    switchedAccount = true
+    await reconcileAccount(h.page)
+    await dialog.waitFor({ state: 'detached' })
+    await h.page.getByRole('button', { name: 'Connect email' }).click()
+    assert.equal(await dialog.getByPlaceholder('name@company.com').inputValue(), '',
+      'Another account inherited the mailbox draft')
+    await dialog.getByPlaceholder('name@company.com').fill('shared@example.test')
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await dialog.getByLabel('Password', { exact: true }).waitFor()
+    assert.equal(await dialog.getByLabel('Password', { exact: true }).inputValue(), '')
     await dialog.getByLabel('Password', { exact: true }).fill('fixture-only-password')
     await shot(h.page, `mailbox-current-team-${width}`)
     await dialog.getByRole('button', { name: 'Use advanced settings' }).click()

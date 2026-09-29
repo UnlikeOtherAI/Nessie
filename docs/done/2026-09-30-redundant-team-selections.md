@@ -9,8 +9,9 @@ and deliberate organization administration continue to use their own scope.
 - Clients → Channels → CRM settings configures `me.context.teamId`. The same
   page is linked from the client creation and agent-access setup doorways.
   Its exact team must exist in the entitled authority read; an unavailable
-  team exposes no provider form. Switching the shell team resets its edits,
-  token and save feedback. The API continues to authorize each save.
+  team exposes no provider form. Switching the shell team or authenticated
+  account/organization resets its edits, token and save feedback. The API
+  continues to authorize each save.
 - Clients → Channels → Add channel → Facebook & Instagram completes in
   `me.context.teamId`, checked against the connect session's entitled teams.
   Its draft retains account ticks and the reply switch, but no destination.
@@ -18,8 +19,9 @@ and deliberate organization administration continue to use their own scope.
 - Company connections → shared mailbox and the chat email-connect card reuse
   one dialog. It inherits the explicit Company connections `team:<id>` scope,
   or the authenticated active team for chat. The repeated mailbox team field
-  is removed from discovery, server and advanced steps. Scope changes reset
-  the form, and a missing shared destination cannot submit.
+  is removed from discovery, server and advanced steps. Scope or authenticated
+  account/organization changes reset the form and password, and a missing
+  shared destination cannot submit.
 
 ## Purposeful selectors retained
 
@@ -51,6 +53,8 @@ The evaluation walks 1280px and 390px layouts, places another entitled team
 before the active one, verifies exact CRM/Meta mutation destinations, verifies
 an unavailable/unauthorized active team cannot fall back, and proves Company
 connections retains an intentionally chosen different team's mailbox scope.
+It reconciles another authenticated account in the same team while the page
+stays open and checks that CRM credentials and mailbox drafts are cleared.
 Screenshots live outside the worktree under
 `~/.nessie/testing/team-destinations/screenshots` or `TEAM_DESTINATION_SHOTS_DIR`.
 The existing `test:e2e:comms-meta` evaluation also pins account-draft restoration,
