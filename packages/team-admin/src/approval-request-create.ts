@@ -276,9 +276,9 @@ const announceApprovalCreated = async (
   try {
     // Off the stored row, not the input: what was written is what decides. A
     // door's explicit list is told only when no single person is pinned.
-    const told = stored.requiredApproverUserId
-      ? null
-      : [...new Set(input.approverUserIds ?? [])]
+    const told = !stored.requiredApproverUserId && input.approverUserIds
+      ? [...new Set(input.approverUserIds)]
+      : null
     approvers = told
       ? (await Promise.all(told.map((userId) => alert({ role: null, userId })))).flat()
       : await alert({ role: stored.requiredApproverRole, userId: stored.requiredApproverUserId })
