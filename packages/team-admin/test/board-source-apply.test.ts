@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { type NormalisedItem, itemFingerprint } from '@nessie/board-sources'
 
 import { applyInboundItem, type BoardSourceApplyContext } from '../src/board-source-apply.js'
+import { seedBoardTaskTypes } from '../src/task-types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -362,6 +363,41 @@ runDatabaseTest('two workers applying one new item create exactly one task', asy
     }
     // Exactly one of them created it; the rest saw the first's work.
     assert.equal(outcomes.filter((outcome) => outcome.applied === 'created').length, 1)
+  } finally {
+    await cleanup(prisma, seeded)
+    await prisma.$disconnect()
+  }
+})
+
+// A ticket's type is Nessie's own on a mirrored ticket in v1
+// (docs/standards/ticket-types-and-epics.md): sync writes named columns and
+// never `typeId`, so the type a person chose survives every inbound change.
+runDatabaseTest('a person\'s type on a mirrored ticket survives every sync', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma)
+  try {
+    const board = await prisma.board.create({
+      data: { projectId: seeded.projectId, organizationId: seeded.organizationId, name: 'Main', isDefault: true, position: 0 },
+      select: { id: true, projectId: true, organizationId: true },
+    })
+    await prisma.boardSource.update({ where: { id: seeded.sourceId }, data: { boardId: board.id } })
+    await prisma.$transaction((tx) => seedBoardTaskTypes(tx, board))
+    const bug = await prisma.taskType.findFirstOrThrow({ where: { boardId: board.id, name: 'Bug' } })
+
+    const created = await applyInboundItem(prisma, context(seeded), item())
+    assert.ok('taskId' in created)
+    await prisma.task.update({ where: { id: created.taskId }, data: { typeId: bug.id } })
+
+    const renamed = await applyInboundItem(prisma, context(seeded), item({
+      title: 'Ship the mirror, renamed upstream',
+      stateId: 'state-done',
+      stateName: 'Done',
+      updatedAt: '2026-09-03T00:00:00.000Z',
+    }))
+    assert.equal(renamed.applied, 'updated')
+    const task = await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })
+    assert.equal(task.title, 'Ship the mirror, renamed upstream', 'the sync did apply its change')
+    assert.equal(task.typeId, bug.id, 'and left the type a person chose where it was')
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()

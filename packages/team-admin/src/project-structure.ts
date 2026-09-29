@@ -9,7 +9,7 @@ import {
   type TeamRecord,
 } from '@nessie/schemas'
 
-import { defaultBoardCreateData } from './board-structure.js'
+import { seedDefaultBoard } from './board-structure.js'
 import { organizationTeamsWhere } from './organization-teams.js'
 
 /**
@@ -399,28 +399,34 @@ export const createProjectForUser = async (
   ) {
     throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
-  const project = await prisma.project.create({
-    data: {
-      name,
-      organizationId: input.organizationId,
-      teamId: team.id,
-      visibility,
-      members: { create: { userId: input.userId, role: 'owner' } },
-      boards: { create: defaultBoardCreateData(input.organizationId) },
-      // A project starts with its own #general and nothing else. Memberless and
-      // public like every seeded channel, and in the project's own team — never
-      // the organisation's shared channel root.
-      channels: {
-        create: {
-          label: PROJECT_DEFAULT_CHANNEL_NAME,
-          slug: PROJECT_DEFAULT_CHANNEL_NAME,
-          organizationId: input.organizationId,
-          teamId: team.id,
-          visibility: 'public',
+  const project = await prisma.$transaction(async (tx) => {
+    const created = await tx.project.create({
+      data: {
+        name,
+        organizationId: input.organizationId,
+        teamId: team.id,
+        visibility,
+        members: { create: { userId: input.userId, role: 'owner' } },
+        // A project starts with its own #general and nothing else. Memberless and
+        // public like every seeded channel, and in the project's own team — never
+        // the organisation's shared channel root.
+        channels: {
+          create: {
+            label: PROJECT_DEFAULT_CHANNEL_NAME,
+            slug: PROJECT_DEFAULT_CHANNEL_NAME,
+            organizationId: input.organizationId,
+            teamId: team.id,
+            visibility: 'public',
+          },
         },
       },
-    },
-    include: projectCountsInclude,
+      include: projectCountsInclude,
+    })
+    // Its first board, with that board's ticket types, in the same
+    // transaction: no project is committed without a board, and no board
+    // without its types.
+    await seedDefaultBoard(tx, created)
+    return created
   })
   return mapProjectRecord(project)
 }

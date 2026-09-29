@@ -9,6 +9,7 @@ import {
 } from '../execute/disclosure-basis.js'
 import { resolveActingMember } from './access.js'
 import { actingFaceOf, resolveOperatorProjectCall } from './project-operator.js'
+import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines } from './tool-output.js'
 import { assertProjectWriteDestination, projectFor, ticketProjectIdFor } from './ticket-context.js'
 import { requireConsumedSources } from './tool-message-basis.js'
@@ -160,6 +161,9 @@ export const runTicketBoardCreateTool = async (
     inputSummary: `projectId=${projectId} name=${args.name}`,
     // The columns it starts with, by id, so they are renamed and recategorised
     // with ticket_board_column_update rather than guessed at.
-    outputPreview: ['Created board:', ...formatBoardStructureLines(board)].join('\n'),
+    outputPreview: [
+      'Created board:',
+      ...formatBoardStructureLines((await withBoardTypes(context.prisma, [board]))[0] ?? board),
+    ].join('\n'),
   }
 }

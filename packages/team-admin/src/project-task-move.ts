@@ -9,10 +9,11 @@ import {
 
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 
-import { boardTaskPoolWhere, resolveBoardPlacement } from './board-placement.js'
+import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement } from './board-placement.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
+import { rehomeTaskType } from './task-type-rehome.js'
 import { taskEventAuthorship } from './task-access.js'
 import { recordColumnEntered, resolveHomeColumnId } from './task-column-events.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
@@ -201,23 +202,27 @@ export const moveProjectTaskToColumn = async (
     : unassigned && target === 'in_progress' ? mover : null
   const assignmentData = autoAssignee ?? {}
 
-  // A column names its board, and a board owns its tasks — so dropping a card
-  // on another board's column *is* how work changes boards. The board tab only
-  // ever offers its own columns, but the personal assistant's `ticket_move`
-  // takes any `columnId` from `ticket_board_read`, and that is the move.
-  // Nothing here re-homes a default-board task that is still implicit (`null`)
-  // onto the same board: writing the id makes the row say what it already meant.
-  const changesBoard = existing.boardId !== column.board.id
-  const boardData = changesBoard ? { boardId: column.board.id } : {}
-  const taskData = { ...assignmentData, ...boardData }
-
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
   const task = await prisma.$transaction(async (tx) => {
+    // A column names its board, and a board owns its tasks — so dropping a
+    // card on another board's column *is* how work changes boards. The board
+    // tab only ever offers its own columns, but the personal assistant's
+    // `ticket_move` takes any `columnId` from `ticket_board_read`, and that is
+    // the move. A default-board task that is still implicit (`null`) moving
+    // between its own board's columns is not a board change: writing the id
+    // makes the row say what it already meant, and nothing that belongs to the
+    // board moves with it. So a board change is decided on the resolved home
+    // board, under the ticket's row lock, never on the raw ids — which differ
+    // for exactly that ticket.
+    const leaving = await lockTaskHomeBoard(tx, existing.id)
+    const changesBoard = leaving.home?.id !== column.board.id
+    const materializesBoard = leaving.boardId !== column.board.id
+    const taskData = { ...assignmentData, ...(materializesBoard ? { boardId: column.board.id } : {}) }
     // Where the ticket rendered before the move — on its home board, which is
     // the board it leaves when the drop is onto another board's column.
-    const fromColumnId = await resolveHomeColumnId(tx, existing)
+    const fromColumnId = await resolveHomeColumnId(tx, { ...existing, boardId: leaving.boardId })
     if (needsTransition) {
       const { count } = await tx.task.updateMany({
         where: { id: existing.id, organizationId: input.organizationId, status: existing.status },
@@ -266,13 +271,16 @@ export const moveProjectTaskToColumn = async (
     if (needsTransition) await dropStalePlacements(tx, existing.id, column.board.id)
     // Left a board: every pin it kept there is about a board that no longer
     // holds this task, and no read would ever consult one again.
-    if (changesBoard) {
+    if (materializesBoard) {
       await tx.taskBoardPlacement.deleteMany({
         where: { taskId: existing.id, NOT: { boardId: column.board.id } },
       })
-      // A ticket's labels are its board's, so they follow it by name: each
-      // gets its equivalent on the new board, created when missing.
+    }
+    if (changesBoard) {
+      // A ticket's labels and type are its board's, so they follow it: each
+      // label by name, the type by name and role, created when missing.
       await rehomeTaskLabels(tx, { id: existing.id }, column.board, authorship.by)
+      await rehomeTaskType(tx, { id: existing.id }, column.board, authorship)
     }
 
     // The public move contract treats an omitted position as append.  A raw
