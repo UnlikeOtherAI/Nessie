@@ -68,7 +68,11 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     unread: channel.unreadCount,
   })
 
-  /** An agent's DM, with its conversations under it when the agent is known. */
+  /**
+   * An agent's DM, with its conversations under it when the agent is known
+   * and the reader prefers Tree. In Classic the row is plain: the DM lists
+   * its conversations itself.
+   */
   const agentRow = (options: {
     agentId: string | null | undefined
     channelId: string | undefined
@@ -99,7 +103,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: options.star,
       trailing: options.trailing,
       unread: options.unread,
-      ...(agentId && channelId ? {
+      ...(agentId && channelId && input.navigationStyle === 'tree' ? {
         children: sidebarBranch(SidebarConversationsBranch, {
           agentId, agentName: name, channelId, selected,
         }),

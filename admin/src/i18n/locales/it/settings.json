@@ -112,6 +112,16 @@
     "default": "Predefinito",
     "editOrganisationTheme": "Modifica il tema dell’organizzazione →",
     "setupOrganisationTheme": "Imposta un tema con i colori dell’organizzazione →",
+    "navigationStyle": {
+      "title": "Stile di navigazione",
+      "description": "Definisce dove vengono elencate le conversazioni con un agente e i tuoi documenti. La scelta viene salvata nel tuo account.",
+      "classic": "Classico",
+      "tree": "Albero",
+      "classicHint": "Le conversazioni con un agente compaiono in una colonna accanto alla chat e i documenti si aprono in colonne o in un elenco.",
+      "treeHint": "Le conversazioni compaiono sotto ogni agente nel menu a sinistra e i documenti si aprono come albero. La chat non ha una colonna delle conversazioni.",
+      "saved": "Salvato.",
+      "saveFailed": "Impossibile salvare questa scelta. Riprova."
+    },
     "theme": {
       "title": "Tema",
       "description": "Scegli la palette colori dell’amministrazione per il tuo account.",

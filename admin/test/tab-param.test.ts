@@ -419,15 +419,25 @@ test('the hook is the only place a tab is written, and it always replaces', () =
   assert.doesNotMatch(hook, /useNavigate/)
 })
 
-test("the Finder's view and sort keep their cookies as the URL's default", () => {
+test("the Finder's view and sort keep their defaults as the URL's fallback", () => {
   const finder = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
-  // The cookie seeds the fallback, read once per mount so it cannot move
-  // under the hook that deletes the param when the fallback is selected…
-  assert.match(finder, /const \[storedView\] = useState\(\(\) => migrateStoredFinderView\(/)
-  assert.match(finder, /useTabParam\('view', FINDER_VIEWS, storedView\)/)
+  const pane = readSource('../src/components/features/knowledge/KnowledgeDocumentPane.tsx')
+  const memory = readSource('../src/components/features/knowledge/finder/useFinderViewMemory.ts')
+  // The default view (navigation style, then the cookie) seeds the fallback,
+  // read once per mount so it cannot move under the hook that deletes the
+  // param when the fallback is selected — in the Finder and in its document
+  // pane, which must agree about where a document opens…
+  assert.match(memory, /const \[view\] = useState\(\(\) => resolveFinderDefaultView\(/)
+  assert.match(finder, /const defaultView = useFinderDefaultView\(\)/)
+  assert.match(finder, /useTabParam\('view', FINDER_VIEWS, defaultView\)/)
+  assert.match(pane, /const defaultView = useFinderDefaultView\(\)/)
+  assert.match(pane, /useTabParam\('view', FINDER_VIEWS, defaultView\)/)
   assert.match(finder, /useTabParam\('sort', FINDER_SORTS, storedSort\)/)
-  // …and is rewritten on every change, so the preference still follows the
-  // reader across folders and sessions.
-  assert.match(finder, /setCookie\(FINDER_VIEW_COOKIE, next\)/)
+  // …and a change is remembered: the sort in its cookie, the view as the
+  // navigation style (Tree is Tree, Columns and List are Classic) with the
+  // cookie keeping which classic view, so choosing Tree forgets neither.
+  assert.match(finder, /selectView\(next\)\n\s+rememberView\(next\)/)
+  assert.match(memory, /if \(view !== 'tree'\) setCookie\(FINDER_VIEW_COOKIE, view\)/)
+  assert.match(memory, /setStyle\(view === 'tree' \? 'tree' : 'classic'\)/)
   assert.match(finder, /setCookie\(FINDER_SORT_COOKIE, next\)/)
 })

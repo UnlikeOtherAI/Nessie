@@ -30,8 +30,19 @@ export type SidebarMenuCount = {
 export type SidebarMenuChildren =
   | {
     items: SidebarMenuItem[]
-    /** The rest of a list cut short, one press away. */
-    more?: { label: string; testId?: string; to: string }
+    /**
+     * The rest of a list cut short, one press away: it loads more of the same
+     * list in place. `busy` while that is on its way, when a press does
+     * nothing. `ariaLabel` names the list where the label alone would not, for
+     * a menu with several ("Load more conversations with CTO").
+     */
+    more?: {
+      ariaLabel?: string
+      busy?: boolean
+      label: string
+      onPress: () => void
+      testId?: string
+    }
     status: 'ready'
   }
   | { label: string; status: 'loading' }

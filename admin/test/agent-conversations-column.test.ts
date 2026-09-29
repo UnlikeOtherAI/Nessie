@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../src/components/features/agents/conversations/AgentConversationBrowser'
-import { CHANNEL_TABS, isConversationsTabAvailable } from '../src/components/features/channels/channel-tabs'
+import { dmConversationsPageSize } from '../src/components/features/agents/conversations/dm-conversations-page'
+import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window'
+import {
+  CHANNEL_TABS,
+  isConversationsColumnShown,
+  isConversationsTabAvailable,
+} from '../src/components/features/channels/channel-tabs'
 import { agentKeys } from '../src/facades/agents/keys'
 import { agentConversationsInfiniteQueryOptions } from '../src/facades/agents/queries'
 import type { ApiClient } from '../src/lib/api-client'
@@ -41,7 +47,7 @@ test('a reading that is not a width keeps the answer it had', () => {
 
 test('the tab is the DM’s first section wherever the column does not fit', () => {
   assert.equal(CHANNEL_TABS[0], 'conversations')
-  const dm = { agentDm: true, hasConversations: true } as const
+  const dm = { agentDm: true, hasConversations: true, navigationStyle: 'classic' } as const
   assert.equal(isConversationsTabAvailable({ ...dm, columnFits: false }), true)
   assert.equal(isConversationsTabAvailable({ ...dm, columnFits: true }), false)
   // Unmeasured is not "no room": a ?tab=conversations link must survive it.
@@ -51,10 +57,36 @@ test('the tab is the DM’s first section wherever the column does not fit', () 
 })
 
 test('a DM nobody has talked in has no list to show, as a tab or a column', () => {
-  const narrow = { agentDm: true, columnFits: false } as const
+  const narrow = { agentDm: true, columnFits: false, navigationStyle: 'classic' } as const
   assert.equal(isConversationsTabAvailable({ ...narrow, hasConversations: false }), false)
   // Not known yet is not "none": the tab waits for the answer.
   assert.equal(isConversationsTabAvailable({ ...narrow, hasConversations: null }), false)
+  const wide = { ...narrow, columnFits: true } as const
+  assert.equal(isConversationsColumnShown({ ...wide, hasConversations: false }), false)
+  assert.equal(isConversationsColumnShown({ ...wide, hasConversations: null }), false)
+})
+
+test('Classic draws the DM’s list in the page: a column where it fits, the tab where it does not', () => {
+  const dm = { agentDm: true, hasConversations: true, navigationStyle: 'classic' } as const
+  assert.equal(isConversationsColumnShown({ ...dm, columnFits: true }), true)
+  assert.equal(isConversationsTabAvailable({ ...dm, columnFits: true }), false)
+  assert.equal(isConversationsColumnShown({ ...dm, columnFits: false }), false)
+  assert.equal(isConversationsTabAvailable({ ...dm, columnFits: false }), true)
+  // Only an agent DM has either.
+  assert.equal(isConversationsColumnShown({ ...dm, agentDm: false, columnFits: true }), false)
+})
+
+test('Tree draws neither: the Channels menu lists the conversations, at any width', () => {
+  const dm = { agentDm: true, hasConversations: true, navigationStyle: 'tree' } as const
+  for (const columnFits of [true, false, null]) {
+    assert.equal(isConversationsColumnShown({ ...dm, columnFits }), false, `column, fits ${String(columnFits)}`)
+    assert.equal(isConversationsTabAvailable({ ...dm, columnFits }), false, `tab, fits ${String(columnFits)}`)
+  }
+})
+
+test('the DM’s "does it hold a conversation" and "which is latest" read the page the reader’s list reads', () => {
+  assert.equal(dmConversationsPageSize('tree'), SIDEBAR_TREE_PAGE_SIZE)
+  assert.equal(dmConversationsPageSize('classic'), 30)
 })
 
 const recordingClient = () => {
@@ -94,7 +126,7 @@ test('a searched room list is its own entry, asked of the server', async () => {
   // Unsearched, it is the room list the read cache keeps; blank is no search.
   const unsearched = agentConversationsInfiniteQueryOptions(client, 'agent-1', { ...room, search: '  ' })
   assert.deepEqual(unsearched.queryKey, agentKeys.roomConversations('agent-1', 'room-1', 30))
-  // A different page size from the sidebar tree's five: paging the column
-  // never lengthens the tree.
-  assert.notDeepEqual(unsearched.queryKey, agentKeys.roomConversations('agent-1', 'room-1', 5))
+  // A different page size from the sidebar tree's: paging the column never
+  // lengthens the tree.
+  assert.notDeepEqual(unsearched.queryKey, agentKeys.roomConversations('agent-1', 'room-1', SIDEBAR_TREE_PAGE_SIZE))
 })

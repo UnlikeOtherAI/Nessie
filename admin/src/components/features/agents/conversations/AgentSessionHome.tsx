@@ -9,6 +9,7 @@ import { Switch } from '../../../primitives/Switch'
 const HOME_DESCRIPTION_KEYS = {
   column: 'home.description',
   none: 'home.descriptionFirst',
+  sidebar: 'home.descriptionSidebar',
   tab: 'home.descriptionTab',
 } as const
 
@@ -16,10 +17,12 @@ export type AgentSessionHomeProps = {
   channelId: string
   agent: AgentRecord
   /**
-   * Where this page lists the DM's conversations, so the home can point at
-   * them — or `none` while the DM holds none yet and the home stands alone.
+   * Where the DM's conversations are listed, so the home can point at them: a
+   * `column` beside this page, a `tab` on it, or, for a reader who prefers
+   * Tree, the Channels `sidebar` — or `none` while the DM holds none yet and the
+   * home stands alone.
    */
-  conversationsAt: 'column' | 'none' | 'tab'
+  conversationsAt: 'column' | 'none' | 'sidebar' | 'tab'
   busy: boolean
   error: string | null
   onStart: (message?: string) => void
@@ -37,9 +40,10 @@ export type AgentSessionHomeProps = {
 
 /**
  * The agent's home when no session has been selected: a way to start one, and
- * what to ask. Every conversation held in this DM is the page's own column or
- * first tab (`AgentConversationBrowser`) — where the sidebar's "Show more"
- * leads — so the home points at it rather than listing them a second time.
+ * what to ask. Every conversation held in this DM is listed somewhere else —
+ * in Classic the page's own column or first tab (`AgentConversationBrowser`),
+ * in Tree under the agent in the Channels menu — so the home points at that
+ * rather than listing them a second time.
  *
  * Its bottom-right corner holds "Start with the latest conversation": on, the
  * agent's sidebar entry skips this page and opens the latest conversation,
@@ -72,6 +76,8 @@ export const AgentSessionHome = ({
 
   const ideas = !suggestions.isError && suggestions.data?.questions.length === 3
     ? suggestions.data.questions : genericIdeas
+  const agentTitle = agent.agentKind === 'personal_assistant'
+    ? t('room.personalAssistant') : agent.name
 
   return (
     <div className="flex min-h-full flex-col px-6 py-10" data-testid="agent-session-home">
@@ -79,13 +85,10 @@ export const AgentSessionHome = ({
         <div className="flex w-full max-w-lg flex-col items-center text-center">
           <AgentAvatar agent={agent} size={48} token={token} />
           <h2 className="mt-4 text-xl font-semibold text-[color:var(--tx)]">
-            {t('home.talkWith', {
-              name: agent.agentKind === 'personal_assistant'
-                ? t('room.personalAssistant') : agent.name,
-            })}
+            {t('home.talkWith', { name: agentTitle })}
           </h2>
           <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-            {t(HOME_DESCRIPTION_KEYS[conversationsAt])}
+            {t(HOME_DESCRIPTION_KEYS[conversationsAt], { name: agentTitle })}
           </p>
           <button
             className="admin-button admin-button-primary mt-6"

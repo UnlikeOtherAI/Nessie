@@ -14,10 +14,12 @@ import type {
 import { conversationPath } from './AgentConversationList'
 import { focusComposerState } from './conversation-intent'
 import { conversationDisplayTitle, conversationRoomLabel } from './conversation-presentation'
+import {
+  initialTreeReveal,
+  loadMoreStep,
+  SIDEBAR_TREE_PAGE_SIZE,
+} from './sidebar-tree-window'
 import { useAgentConversationRows } from './useAgentConversationRows'
-
-/** How many of a DM's conversations the menu shows; the rest are on its home. */
-export const SIDEBAR_CONVERSATION_LIMIT = 5
 
 export type SidebarConversationsParams = {
   agentId: string
@@ -28,9 +30,14 @@ export type SidebarConversationsParams = {
 }
 
 /**
- * An agent DM's newest conversations, as the rows under its row in the
- * Channels menu: the same list as the DM's home, narrowed to the DM itself and
- * cut at five, with the rest one "Show more" away on that home.
+ * An agent DM's conversations, as the rows under its row in the Channels menu
+ * for a reader who prefers Tree (`navigationStyle`; in Classic the agent's row
+ * has no children and the DM lists them in its own column instead).
+ *
+ * The same list as the DM's own column, narrowed to the DM itself. It opens
+ * with what was said in the last two days, never fewer than three rows and
+ * never more than fifteen (`initialTreeReveal`), and when more exist a
+ * **Load more** row adds ten to whatever is shown, as often as it is pressed.
  *
  * Until the DM holds a conversation the list is "New conversation" alone, and
  * that row leads to the DM's home rather than opening an empty thread: the
@@ -38,7 +45,8 @@ export type SidebarConversationsParams = {
  * from. Standing on the home already, the press goes nowhere.
  *
  * It is mounted while the row is open, so the list is asked for when the
- * reader opens it and not before.
+ * reader opens it and not before, and what was pressed to reveal is forgotten
+ * when it closes.
  */
 export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversationsParams> = ({
   children,
@@ -49,18 +57,27 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   const { pathname } = useLocation()
   const start = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
+  // "The last two days" is measured from when the list was opened, so a list
+  // left open does not lose a row to the clock while it is being read.
+  const [openedAt] = useState(() => Date.now())
+  // Null until Load more is pressed; from then on, how many rows are shown.
+  const [revealed, setRevealed] = useState<number | null>(null)
   const home = `/channels/${encodeURIComponent(channelId)}`
   const activeThreadId = selected ? parseThreadIdFromPath(pathname) ?? null : null
   const list = useAgentConversationRows({
     activeThreadId,
     agentId,
-    preview: { limit: SIDEBAR_CONVERSATION_LIMIT, moreHref: home },
+    // Until pressed the window follows what the list holds, so a fresh answer
+    // (a conversation started since the cached one) counts as soon as it lands.
+    limit: (loaded) => revealed ?? initialTreeReveal(loaded, openedAt),
+    pageSize: SIDEBAR_TREE_PAGE_SIZE,
     roomId: channelId,
     search: '',
   })
   // Only a settled, empty answer counts: while it is unknown, or if it failed,
   // the row starts a conversation as it always has.
   const nothingYet = list.query.isSuccess && list.query.data.length === 0
+  const loadingMore = list.query.isFetchingNextPage
 
   const startConversation = async () => {
     if (start.isPending) return
@@ -75,6 +92,19 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     } catch (cause) {
       setError(formErrorMessage(cause, t('sidebar.startFailed')))
     }
+  }
+
+  // Ten more than are shown now. Rows already loaded appear at once; when the
+  // ten reach past them the next page is asked for, and the row says so.
+  const loadMore = () => {
+    if (loadingMore) return
+    const step = loadMoreStep({
+      hasNextPage: list.query.hasNextPage,
+      loaded: list.loaded,
+      shown: list.limit ?? 0,
+    })
+    setRevealed(step.target)
+    if (step.fetchNextPage) void list.query.fetchNextPage()
   }
 
   const row = (conversation: AgentConversationRecord): SidebarMenuRow => {
@@ -100,7 +130,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     }
   }
 
-  // Counted over the rows loaded so far: more may sit behind "Show more".
+  // Counted over the rows listed so far: more may sit behind Load more.
   const folded = (rows: AgentConversationRecord[]) => ({
     label: list.hasMore ? t('list.loadedSoFar', { value: rows.length }) : String(rows.length),
     text: `${rows.length}${list.hasMore ? '+' : ''}`,
@@ -149,7 +179,16 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   return children({
     items,
     ...(list.hasMore
-      ? { more: { label: t('list.showMore'), testId: 'agent-conversation-show-more', to: home } }
+      ? {
+        more: {
+          // While a page is on its way the row says so, and its name says so too.
+          ...(loadingMore ? {} : { ariaLabel: t('sidebar.loadMoreWith', { name: agentName }) }),
+          busy: loadingMore,
+          label: loadingMore ? t('list.loading') : t('list.loadMore'),
+          onPress: loadMore,
+          testId: 'agent-conversation-load-more',
+        },
+      }
       : {}),
     status: 'ready',
   })

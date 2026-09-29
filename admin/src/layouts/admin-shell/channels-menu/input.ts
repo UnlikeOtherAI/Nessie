@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 
 import type { AgentRecord, ChannelRecord } from '../../../lib/api-client'
+import type { NavigationStyle } from '../../../lib/navigation-style'
 import type {
   CreateChannelTarget,
   SidebarAgentDm,
@@ -40,6 +41,12 @@ export type ChannelsMenuInput = {
   personalAssistantUnreadCount: number
   /** The size a picture is drawn at: the leading box's own. */
   picture: number
+  /**
+   * Where the reader wants an agent's conversations: `tree` lists them under
+   * the agent's row here, `classic` leaves the row plain and the DM lists them
+   * in its own column.
+   */
+  navigationStyle: NavigationStyle
   /** The conversation on screen, when the room on screen is showing one. */
   selectedThreadId: string | null
   sidebarAgentDms: SidebarAgentDm[]
