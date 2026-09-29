@@ -302,6 +302,58 @@ export const consumeToolApprovalProof = async (
   return consumed.count === 1
 }
 
+/** What a consumed DeepCRM approval proof hands its continuation. */
+export type ConsumedDeepCrmApproval = {
+  resumeState: unknown
+  status: 'approved' | 'rejected'
+  resolutionNote: string | null
+}
+
+/**
+ * Claim a decided `deepcrm.tool.continue` approval for the one continuation
+ * run spawned from its parked run — once. A single conditional UPDATE, so a
+ * redelivered job, a second worker, or a replayed prepared call finds zero
+ * rows and re-issues nothing. Both decisions are claimed: a rejection is sent
+ * to DeepCRM too, so it records the refusal. A pending row, a wrong proof, a
+ * run that is not the parked run's continuation, or a proof already used
+ * answers null.
+ */
+export const consumeDeepCrmApprovalProof = async (
+  prisma: Pick<PrismaClient, '$queryRaw'>,
+  input: {
+    approvalId: string
+    /** The continuation run: it must be the parked run's direct continuation. */
+    runId: string
+    organizationId: string
+    proof: string
+  },
+): Promise<ConsumedDeepCrmApproval | null> => {
+  const rows = await prisma.$queryRaw<Array<{
+    resume_state: unknown
+    status: 'approved' | 'rejected'
+    resolution_note: string | null
+  }>>(Prisma.sql`
+    UPDATE "approval_requests" AS "approval"
+    SET "proof_consumed_at" = now(), "updated_at" = now()
+    WHERE "approval"."id" = ${input.approvalId}::uuid
+      AND "approval"."organization_id" = ${input.organizationId}::uuid
+      AND "approval"."action" = ${APPROVAL_ACTIONS.deepCrmToolContinue}
+      AND "approval"."status" IN ('approved', 'rejected')
+      AND "approval"."proof_consumed_at" IS NULL
+      AND "approval"."continuation_token" = ${input.proof}
+      AND EXISTS (
+        SELECT 1 FROM "runs" AS "continuation"
+        WHERE "continuation"."id" = ${input.runId}::uuid
+          AND "continuation"."continuation_of_run_id" = "approval"."run_id"
+      )
+    RETURNING "approval"."resume_state", "approval"."status"::text AS "status", "approval"."resolution_note"
+  `)
+  const row = rows[0]
+  return row
+    ? { resumeState: row.resume_state, status: row.status, resolutionNote: row.resolution_note }
+    : null
+}
+
 export const checkPolicy = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,

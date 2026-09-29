@@ -1,5 +1,10 @@
 import { z } from 'zod'
 
+import { AuthorizedActionContextSchema } from './access-context.js'
+import {
+  DeepCrmApprovalContextSchema,
+  DeepCrmApprovalResumeStateSchema,
+} from './deepcrm.js'
 import { TimestampSchema } from './schema-primitives.js'
 
 /**
@@ -22,6 +27,11 @@ export const APPROVAL_ACTIONS = {
   knowledgePagePublish: 'knowledge.page.publish',
   /** A run is suspended on a tool call a human must approve before it runs. */
   toolInvoke: 'tool.invoke',
+  /**
+   * A run is parked on DeepCRM's `input_required` answer: a person confirms
+   * or approves, and the continuation is re-issued once as that person.
+   */
+  deepCrmToolContinue: 'deepcrm.tool.continue',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -44,6 +54,7 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.agentTodoTemplatePublish,
   APPROVAL_ACTIONS.knowledgePagePublish,
   APPROVAL_ACTIONS.toolInvoke,
+  APPROVAL_ACTIONS.deepCrmToolContinue,
 ]
 
 /**
@@ -98,6 +109,30 @@ export const ApprovalRequestRecordSchema = z.object({
   updatedAt: TimestampSchema,
 })
 export type ApprovalRequestRecord = z.infer<typeof ApprovalRequestRecordSchema>
+
+/**
+ * `ApprovalRequest.context` — what a person sees on the card. Kinds with a
+ * typed block name it here; any other keys a door writes (a publish request's
+ * page and version) pass through as they always have.
+ */
+export const ApprovalContextSchema = z.object({
+  deepCrm: DeepCrmApprovalContextSchema.optional(),
+}).passthrough()
+export type ApprovalContext = z.infer<typeof ApprovalContextSchema>
+
+/**
+ * `ApprovalRequest.resumeState` — server-only, never presented: the parked
+ * run's actor and frozen call, and for a DeepCRM continuation the call DeepCRM
+ * must see re-issued with its `requestState` echoed.
+ */
+export const ApprovalResumeStateSchema = z.object({
+  actorContext: AuthorizedActionContextSchema,
+  args: z.record(z.unknown()),
+  interactive: z.boolean(),
+  messageId: z.string().min(1),
+  deepCrm: DeepCrmApprovalResumeStateSchema.optional(),
+}).strict()
+export type ApprovalResumeState = z.infer<typeof ApprovalResumeStateSchema>
 
 export const ResolveApprovalBodySchema = z.object({
   resolution: z.enum(['approved', 'rejected']),

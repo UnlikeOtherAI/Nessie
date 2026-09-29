@@ -1,5 +1,16 @@
 # DeepCRM integration
 
+> **Superseded for agents.** [DeepCRM tools for Nessie agents](2026-09-28-deepcrm-agent-tools/overview.md)
+> (2026-09-28) replaces this file's "Team enablement", "Tool exposure and
+> grants", "MRTR approvals" and "Prompts" sections: the team's Clients CRM
+> choice is the one switch (no owner toggle), the tools are DeepCRM's own
+> `tools/list` classified by its `_meta` (no manifest list), grants are per
+> tool or per group through the existing writer, every call acts for the one
+> person the run carries, and `input_required` is a `deepcrm.tool.continue`
+> approval card (not a `deepcrm:<tool>` action). "Product row and catalog" and
+> "Call authentication and identity" still hold as restated there. The rule
+> as built is [`docs/standards/deepcrm.md`](../standards/deepcrm.md).
+
 The [Comms plan](2026-09-28-comms/overview.md) builds on this proposed bridge:
 DeepCRM is the product-owned customer authority, with an external CRM option
 through the same Nessie customer UI. Its [source inventory](2026-09-28-comms/deepcrm-inventory.md)

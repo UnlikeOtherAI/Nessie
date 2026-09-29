@@ -1,5 +1,9 @@
-import { CommsCustomerAuthoritiesSchema, isAdminActor } from '@nessie/schemas'
-import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import { CommsCustomerAuthoritiesSchema } from '@nessie/schemas'
+import {
+  createMcpSecretResolver,
+  publishDeepCrmProductUpdated,
+  type DeepCrmProjectionResult,
+} from '@nessie/mcp-manage'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -12,7 +16,25 @@ import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../../servi
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import { DeepCrmMappingError } from '../../services/comms/deepcrm-customer.js'
+import { CustomerProviderError } from '../../services/comms/customer-provider.js'
 import { customerViewer, resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
+import {
+  auditDeepCrm,
+  disableDeepCrmForTeam,
+  drainDeepCrmClosedRuns,
+  enableDeepCrmForTeam,
+  projectionAuditMetadata,
+  type DeepCrmDisableResult,
+} from '../../services/deepcrm-activation.js'
+import { canConfigureTeamCrm, deepCrmSessionPerson } from '../../services/deepcrm-readiness.js'
+import {
+  adoptSyncIdentity,
+  DeepCrmSyncFailure,
+  probeDeepCrmTeam,
+  readDeepCrmToolList,
+  type DeepCrmFreshList,
+  type DeepCrmProbeFn,
+} from '../../services/deepcrm-sync.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const TeamParams = z.object({ teamId: z.string().uuid() })
@@ -31,10 +53,6 @@ const SelectBody = z.discriminatedUnion('provider', [
   }).strict(),
 ])
 
-const canConfigure = (actor: NonNullable<ReturnType<RouteDeps['requireActorContext']>>, externalTeamId: string): boolean =>
-  isAdminActor(actor)
-  || ['owner', 'admin'].includes(actor.actionContext.uoaTeamRoles?.[externalTeamId] ?? '')
-
 type HubSpotProbe = (input: {
   accessToken: string
   orgId: string
@@ -47,11 +65,28 @@ const defaultHubSpotProbe: HubSpotProbe = async (input) => {
   return portalId
 }
 
+/** A tool-list read that failed fails the save with the Clients path's own shapes. */
+const deepCrmSaveFailure = (error: DeepCrmSyncFailure): CustomerProviderError =>
+  new CustomerProviderError(error.reason === 'sign_in_required' ? 'UNAUTHORIZED' : 'UNAVAILABLE', error.message)
+
+/**
+ * The DeepCRM calls a save makes as the saving person — preparing the tenant
+ * for the mapping, then reading DeepCRM's tool list so a team is never put on
+ * DeepCRM with a dead projection. Seams, because tests cannot reach DeepCRM.
+ */
+export type DeepCrmSaveCalls = {
+  resolveProvider?: typeof resolveCustomerProvider
+  readTools?: DeepCrmProbeFn
+}
+
 export const registerCommsCustomerAuthorityRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   hubSpotProbe: HubSpotProbe = defaultHubSpotProbe,
+  deepCrmCalls: DeepCrmSaveCalls = {},
 ): void => {
+  const resolveDeepCrmProvider = deepCrmCalls.resolveProvider ?? resolveCustomerProvider
+  const readDeepCrmTools = deepCrmCalls.readTools ?? probeDeepCrmTeam
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   app.get('/api/comms/crm-authorities', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -83,7 +118,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         name: team.name,
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
-        canConfigure: canConfigure(actor, team.externalTeamId ?? ''),
+        canConfigure: canConfigureTeamCrm(actor, team.externalTeamId),
       })),
       authorities: authorities.map((authority) => ({
         teamId: authority.teamId,
@@ -120,7 +155,7 @@ export const registerCommsCustomerAuthorityRoutes = (
     if (body.provider === 'deepcrm' && (!team.externalOrgId || !team.externalTeamId)) {
       return sendApiError(reply, 409, 'CRM_UOA_SCOPE_REQUIRED', 'Connect this team to UOA before selecting a CRM.')
     }
-    if (!canConfigure(actor, team.externalTeamId ?? '')) {
+    if (!canConfigureTeamCrm(actor, team.externalTeamId)) {
       return sendApiError(reply, 403, 'CRM_SETUP_FORBIDDEN', 'Team CRM setup requires an owner or admin.')
     }
     const currentAuthority = await deps.prisma.commsCrmAuthority.findUnique({
@@ -135,6 +170,8 @@ export const registerCommsCustomerAuthorityRoutes = (
     }
     let connectionRef: string
     let providerAccountId: string | null = null
+    let deepCrmList: DeepCrmFreshList | null = null
+    let deepCrmSyncIdentity: ReturnType<typeof adoptSyncIdentity> | null = null
     if (body.provider === 'deepcrm') {
       if (!deps.deepCrmMcpIdentity) {
         return sendApiError(reply, 503, 'CRM_CONNECTOR_UNAVAILABLE', 'DeepCRM is not configured on this Nessie instance.')
@@ -143,7 +180,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       // credential to store: the reference names the instance's DeepCRM.
       connectionRef = DEEPCRM_CATALOG_ID
       try {
-        const provider = await resolveCustomerProvider({
+        const provider = await resolveDeepCrmProvider({
           authority: {
             provider: 'deepcrm',
             organizationId: actor.tenant.organizationId,
@@ -160,11 +197,24 @@ export const registerCommsCustomerAuthorityRoutes = (
           deepCrm: deepCrmConnectionFor(deps),
         })
         await provider.prepare?.()
+        // Choosing DeepCRM is what gives the team's agents its tools: read
+        // DeepCRM's own list as the saving person before anything is written.
+        const person = deepCrmSessionPerson(actor, team)
+        if (!person) {
+          throw new CustomerProviderError('UNAUTHORIZED', 'Sign in with UnlikeOtherAI to read this team’s DeepCRM.')
+        }
+        const teamRef = { externalOrgId: team.externalOrgId ?? '', externalTeamId: team.externalTeamId ?? '' }
+        deepCrmList = await readDeepCrmToolList(readDeepCrmTools, {
+          connection: deepCrmConnectionFor(deps), person, team: teamRef, requestId: request.id,
+        })
+        deepCrmSyncIdentity = adoptSyncIdentity(actor, person, teamRef, new Date())
       } catch (error) {
         if (error instanceof DeepCrmMappingError) {
           return sendApiError(reply, 409, 'CRM_MAPPING_NOT_FOUND', error.message, undefined, { fields: error.fields })
         }
-        if (sendCustomerProviderError(reply, error)) return reply
+        if (sendCustomerProviderError(reply, error instanceof DeepCrmSyncFailure ? deepCrmSaveFailure(error) : error)) {
+          return reply
+        }
         throw error
       }
     } else {
@@ -186,9 +236,12 @@ export const registerCommsCustomerAuthorityRoutes = (
       }
       connectionRef = await deps.mcpSecretStore.put({ accessToken: body.accessToken })
     }
-    const authority = await withCustomerAuthorityLock(deps.prisma, {
-      organizationId: actor.tenant.organizationId, teamId: params.teamId,
-    }, async (tx) => {
+    const scope = { organizationId: actor.tenant.organizationId, teamId: params.teamId }
+    const saved = await withCustomerAuthorityLock(deps.prisma, scope, async (tx): Promise<{
+      authority: { teamId: string; provider: string }
+      enabled: DeepCrmProjectionResult | null
+      disabled: DeepCrmDisableResult | null
+    } | null> => {
       const prior = await tx.commsCrmAuthority.findUnique({
         where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
         select: { id: true, provider: true, providerAccountId: true },
@@ -196,7 +249,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       if (prior && await tx.commsCustomerLink.count({ where: { authorityId: prior.id } }) > 0
         && !(body.provider === 'hubspot' && prior.provider === 'hubspot'
           && prior.providerAccountId !== null && prior.providerAccountId === providerAccountId)) return null
-      return tx.commsCrmAuthority.upsert({
+      const authority = await tx.commsCrmAuthority.upsert({
       where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
       create: {
         organizationId: actor.tenant.organizationId,
@@ -221,10 +274,33 @@ export const registerCommsCustomerAuthorityRoutes = (
         emailAttribute: body.provider === 'deepcrm' ? body.emailAttribute ?? null : null,
       },
       })
+      // The CRM choice is the team's one DeepCRM switch: DeepCRM turns its
+      // agent tools on (as the saving person), HubSpot turns them off.
+      const enabled = deepCrmList && deepCrmSyncIdentity
+        ? await enableDeepCrmForTeam(tx, {
+          actorContext: actor, scope, mcpUrl: deepCrmConnectionFor(deps).mcpUrl,
+          list: deepCrmList, syncIdentity: deepCrmSyncIdentity, now: new Date(),
+        })
+        : null
+      const disabled = !enabled && prior?.provider === 'deepcrm' ? await disableDeepCrmForTeam(tx, scope) : null
+      return { authority, enabled, disabled }
     })
-    if (!authority) {
+    if (!saved) {
       return sendApiError(reply, 409, 'CRM_AUTHORITY_POPULATED', 'A linked customer scope needs a reviewed migration to change CRM authority.')
     }
-    return createApiResponse({ teamId: authority.teamId, provider: authority.provider })
+    if (saved.enabled) {
+      await auditDeepCrm(deps.prisma, actor, 'integration.deepcrm.enabled', params.teamId,
+        projectionAuditMetadata(saved.enabled))
+    }
+    if (saved.disabled) {
+      await drainDeepCrmClosedRuns(deps.prisma, saved.disabled)
+      await auditDeepCrm(deps.prisma, actor, 'integration.deepcrm.disabled', params.teamId, {
+        removedTools: saved.disabled.removedTools, closedRuns: saved.disabled.closedRuns.length,
+      })
+    }
+    // The team's DeepCRM turned on or off: every open Access tab and app page
+    // in the organisation reads it again (tool-sync.md step 7).
+    if (saved.enabled || saved.disabled) await publishDeepCrmProductUpdated(deps.realtimeHub, scope)
+    return createApiResponse({ teamId: saved.authority.teamId, provider: saved.authority.provider })
   })
 }

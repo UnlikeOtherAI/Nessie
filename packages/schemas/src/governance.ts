@@ -165,6 +165,12 @@ export const AuditActionSchema = z.enum([
   // worker has Ledger's answer. The run is named by id; never its topic.
   'integration.research.cancel_requested',
   'integration.research.cancelled',
+  // DeepCRM's agent tools for a team (docs/plans/2026-09-28-deepcrm-agent-tools):
+  // turned on or off by the team's Clients CRM choice, and re-projected from
+  // DeepCRM's `tools/list`, with counts and tool names — never a schema.
+  'integration.deepcrm.enabled',
+  'integration.deepcrm.disabled',
+  'integration.deepcrm.tools_synced',
   // An owner took a copy of the trail (Admin › Security › Export). The export
   // is a read, but a read of everything, so the trail says who took it and
   // with which filters.
@@ -252,6 +258,9 @@ export const AuditActionSchema = z.enum([
   'personal_assistant.access_denied',
   'tool.granted',
   'tool.revoked',
+  // Several explicit-grant rows for one agent written at once (a DeepCRM
+  // group switch): the rows and each verdict, all or nothing.
+  'agent.tool_policy.batch_set',
   // A human-in-the-loop card (a secret request, a todo confirmation, …)
   // being answered. `resourceId` is the card id; the values a person typed
   // never enter the metadata even through redaction.

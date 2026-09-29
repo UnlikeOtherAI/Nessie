@@ -313,6 +313,31 @@ That standard also covers the instance-level endpoint for separately installed D
   (`real-stack-ledger.mjs`), and opening a new brief from a composer stays the
   fixture suite's. It starts and stops its own API and admin and never adopts a
   running pair. Run it manually on this worktree's free ports.
+- **DeepCRM agent tools coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:deepcrm-tools`. A pure fixture suite
+  (`NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE`) over the real Access tab, app page,
+  Clients CRM settings and approval card, with DeepCRM's own 75 tools, at 1280
+  and 390 px: the DeepCRM section per team and its groups' mixed switches, Save
+  sending the batch grant before the agent PUT, the member, reader and
+  Personal Assistant views, the doorway without DeepCRM, the app page in every
+  state with About's groups, Refresh and Sync as me and the Agents tab's
+  Choose tools, every approval card's viewer and decided state, and the open
+  section redrawn live by one `integration.product.updated` frame. Details in
+  [`docs/testing/deepcrm-agent-tools.md`](docs/testing/deepcrm-agent-tools.md);
+  the rules in [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md).
+- **DeepCRM agent tools real-stack coverage:** run
+  `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:deepcrm-tools-real` on a
+  fresh database and ports of its own. The real API, embedded worker and admin:
+  group grants saved as policy keys and fingerprinted grants with their audit
+  row and matching the worker's own toolset, the app page over real enablement
+  rows across two API boots (without, then with a DeepCRM app key and UOA
+  signer), and an approval parked by the worker's own dispatch with DeepCRM
+  answered at `DeepCrmRunOptions.callTool`, drawn as DeepCRM's card in the room
+  and refused at the real resolve route (403) for a session without a UOA
+  sign-in. DeepCRM and UOA cannot be doubled on the
+  wire, so the projection is played by `projectDeepCrmTeamTools` and pressing
+  Approve is the production proof's (T47 in the testing doc). It never adopts a
+  running pair.
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite
   over the real navigation stack, in the same lifecycle after the task-dialog

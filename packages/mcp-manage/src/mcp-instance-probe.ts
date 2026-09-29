@@ -46,7 +46,11 @@ export const transportToConnectionSpec = (
         env: config.env,
       }
     case 'http':
-      return { transport: 'http', url: config.url, headers: config.headers }
+      // Only a stateless server (DeepCRM) is spoken to with the 2026-07-28
+      // request metadata; every other connector gets the plain client.
+      return config.statelessMcp === true
+        ? { transport: 'http', url: config.url, headers: config.headers, statelessMcp: true }
+        : { transport: 'http', url: config.url, headers: config.headers }
     case 'sse':
       return { transport: 'sse', url: config.url, headers: config.headers }
     case 'ws':

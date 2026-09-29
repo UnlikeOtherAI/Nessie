@@ -84,6 +84,16 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
         title: copy('overview.automaticAccess.title', { count: item.count }),
         tone: 'stopped',
       }
+    case 'deep_crm_sync_needs_reauthorization':
+      return {
+        detail: copy('overview.deepCrm.detail'),
+        href: '/admin/apps/deep-crm',
+        id: 'deep-crm-sync',
+        title: item.teamId
+          ? copy('overview.deepCrm.teamTitle', { teamName: teamName(item.teamId) })
+          : copy('overview.deepCrm.title', { count: item.count }),
+        tone: 'stopped',
+      }
     case 'models_disabled_in_use':
       return {
         detail: copy('overview.models.detail'),

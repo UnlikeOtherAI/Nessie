@@ -108,6 +108,14 @@ export type CreateApprovalInput = {
   toolName?: string
   argsHash?: string
   resumeState?: Prisma.InputJsonValue
+  /**
+   * Exactly who is told, when the door knows better than a role or a pin: a
+   * DeepCRM approval tells the team's organisation owners and admins other
+   * than the requester. Who may press is still decided at resolve time; this
+   * list only rings the bell. Ignored when `requiredApproverUserId` pins the
+   * request to one person.
+   */
+  approverUserIds?: readonly string[]
 }
 
 /**
@@ -118,6 +126,9 @@ export type CreateApprovalInput = {
 export type PendingApprovalMatch = {
   context: Record<string, unknown> | null
   toolCallId: string | null
+  /** A tool gate's own equivalence key: the tool and its argument hash. */
+  toolName: string | null
+  argsHash: string | null
 }
 
 /**
@@ -253,16 +264,24 @@ const announceApprovalCreated = async (
   },
 ): Promise<string[]> => {
   let approvers: string[] = []
-  try {
-    approvers = await createApprovalUserAlerts(prisma, {
+  const alert = (recipient: { role: string | null; userId: string | null }) =>
+    createApprovalUserAlerts(prisma, {
       actorAgentId: stored.agentId,
       approvalId,
       channelId: stored.channelId,
       organizationId: input.actorContext.tenant.organizationId,
-      requiredApproverRole: stored.requiredApproverRole,
-      // Off the stored row, not the input: what was written is what decides.
-      requiredApproverUserId: stored.requiredApproverUserId,
+      requiredApproverRole: recipient.role,
+      requiredApproverUserId: recipient.userId,
     })
+  try {
+    // Off the stored row, not the input: what was written is what decides. A
+    // door's explicit list is told only when no single person is pinned.
+    const told = !stored.requiredApproverUserId && input.approverUserIds
+      ? [...new Set(input.approverUserIds)]
+      : null
+    approvers = told
+      ? (await Promise.all(told.map((userId) => alert({ role: null, userId })))).flat()
+      : await alert({ role: stored.requiredApproverRole, userId: stored.requiredApproverUserId })
   } catch (error) {
     console.error('[approvals] could not raise alert for', approvalId, error)
   }
@@ -375,8 +394,10 @@ export const createApprovalRequestOnce = async (
     })
     const existing = pending.find((row) =>
       input.matches({
+        argsHash: row.argsHash,
         context: row.context as Record<string, unknown> | null,
         toolCallId: row.toolCallId,
+        toolName: row.toolName,
       }))
     if (existing) return { approval: existing, created: false }
 

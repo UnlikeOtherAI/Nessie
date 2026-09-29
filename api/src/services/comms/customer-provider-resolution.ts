@@ -114,7 +114,7 @@ export const resolveCustomerProvider = async (input: {
       try {
         const args = deepCrmToolArguments(rawArgs)
         const transport = applyMcpRequestIdentity(
-          { transport: 'http', url: mcpUrl, headers: deepCrmIdentity.appCredentialHeaders() },
+          { transport: 'http', url: mcpUrl, headers: deepCrmIdentity.appCredentialHeaders(), statelessMcp: true },
           await deepCrmIdentity.humanToolCallHeaders({
             identity, team, audience: mcpUrl, tool: toolName, args, requestId: input.viewer.requestId,
           }),

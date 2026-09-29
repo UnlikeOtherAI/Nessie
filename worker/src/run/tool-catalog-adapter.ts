@@ -28,8 +28,77 @@ export const builtinCatalogOperations = (
   }
 })
 
-export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
-  toolset.entries.map((entry) => ({
+/** The `deep-crm` capability (docs/plans/2026-09-28-deepcrm-agent-tools/identity-and-forwarding.md). */
+export const DEEP_CRM_CAPABILITY_ID = 'deep-crm'
+
+const DEEP_CRM_OTHER_GROUP = { id: 'other', label: 'Other', order: 999 }
+
+/**
+ * A group's id in the catalog: DeepCRM's own id behind its order, so `open`
+ * — which lists entries by id — shows the groups in DeepCRM's order.
+ */
+const deepCrmGroupId = (group: { id: string; order: number }): string =>
+  `${String(Math.min(group.order, 999)).padStart(3, '0')}-${group.id}`
+
+/**
+ * Nessie's brief for the capability (≤ 600 characters): what DeepCRM holds, who
+ * the run acts as, and only the facts about tools this run holds.
+ */
+export const deepCrmCapabilityBrief = (facts: NonNullable<McpToolset['deepCrm']>): string => {
+  const schemaGet = facts.tools.get('crm_schema_get')
+  return [
+    `This team's customer records in DeepCRM (${facts.teamName}): people, companies, deals, activities, tasks, `
+      + `lists, pipelines, search, files and compliance, as the person you act for (${facts.personName}).`,
+    `Ids come from reads${schemaGet ? `; call ${schemaGet} first and cache it by schema_version` : ''}.`,
+    facts.holdsExplicit
+      ? `Some tools need a team admin's approval or a confirmation from ${facts.personName}; you are woken here `
+        + 'when it is decided.'
+      : '',
+    `${facts.tools.size} tools in ${facts.groupCount} groups.`,
+  ].filter(Boolean).join(' ')
+}
+
+const deepCrmCatalogOperations = (toolset: McpToolset): CatalogOperation[] => {
+  const facts = toolset.deepCrm
+  if (!facts) return []
+  const brief = deepCrmCapabilityBrief(facts)
+  const entries = toolset.entries.filter((entry) => entry.deepCrm && entry.deepCrm.role !== 'continuation')
+  const lastOrder = Math.max(8, ...entries.flatMap((entry) =>
+    entry.deepCrm?.group && entry.deepCrm.group.order < 999 ? [entry.deepCrm.group.order] : []))
+  const tasksGroup = { id: 'tasks', label: 'Long-running work', order: lastOrder + 1 }
+  return entries.map((entry) => {
+    const group = entry.deepCrm?.role === 'task' ? tasksGroup : entry.deepCrm?.group ?? DEEP_CRM_OTHER_GROUP
+    return {
+      capabilityId: DEEP_CRM_CAPABILITY_ID,
+      capabilityLabel: 'DeepCRM',
+      capabilityBrief: brief,
+      descriptor: {
+        toolName: entry.exposedName,
+        description: entry.description || `Call ${entry.originalToolName} in DeepCRM.`,
+        inputSchema: entry.inputSchema,
+      },
+      summary: `${group.label}: ${entry.description || entry.originalToolName}`,
+      groupId: deepCrmGroupId(group),
+      groupLabel: group.label,
+    }
+  })
+}
+
+/** DeepCRM's own help, template registry and playbooks, as its last sync stored them. */
+const deepCrmCatalogGuide = (toolset: McpToolset): CatalogGuide[] => {
+  const facts = toolset.deepCrm
+  if (!facts || facts.guides.length === 0) return []
+  return [{
+    capabilityId: DEEP_CRM_CAPABILITY_ID,
+    capabilityLabel: 'DeepCRM',
+    capabilityBrief: deepCrmCapabilityBrief(facts),
+    entries: facts.guides.map((guide) => ({ id: `guide:${guide.id}`, summary: guide.title, guide: guide.text })),
+  }]
+}
+
+export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => [
+  ...deepCrmCatalogOperations(toolset),
+  ...toolset.entries.filter((entry) => !entry.deepCrm).map((entry) => ({
     capabilityId: 'connected-apps',
     capabilityLabel: 'Connected apps',
     capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
@@ -43,7 +112,8 @@ export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
       + `${entry.description || entry.originalToolName}`,
     groupId: entry.instanceId,
     groupLabel: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`,
-  }))
+  })),
+]
 
 export const executorCatalogOperations = (
   descriptors: readonly ToolSchemaDescriptor[],
@@ -100,6 +170,7 @@ export const createRunToolCatalog = (input: {
       })),
     ],
   })
+  guides.push(...deepCrmCatalogGuide(input.mcpToolset))
   guides.push(...(input.additionalGuides ?? []))
   return new ToolCatalog([
   ...builtinCatalogOperations(input.builtins),

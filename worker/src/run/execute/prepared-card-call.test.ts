@@ -3,7 +3,13 @@ import test from 'node:test'
 
 import { runCardPostTool } from '../pa-tools/cards.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { claimPreparedCardCall, recordPreparedCardOutcome } from './prepared-card-call.js'
+import {
+  claimPreparedCardCall,
+  isClaimedPreparedCall,
+  preparedLoopInput,
+  providerSafeToolCallId,
+  recordPreparedCardOutcome,
+} from './prepared-card-call.js'
 
 const CARD_ID = '0f6c1c50-4c1b-4d5e-9d40-2b7b5f7e8a01'
 const AGENT_ID = '0f6c1c50-4c1b-4d5e-9d40-2b7b5f7e8a02'
@@ -132,4 +138,29 @@ test('a call waiting on approval stays claimed, and the approved continuation ru
   assert.deepEqual(approved?.call, first.call)
   assert.deepEqual(row.preparedExecution, { runId: APPROVED_RUN_ID })
   assert.equal(await claim(prisma, RUN_ID), null, 'the suspended run no longer owns it')
+})
+
+test('an approval continuation\'s payload call runs first, under a provider-safe id, and the model reads it', async () => {
+  const { prisma, row } = cardStore()
+  const approvalId = '3f2a1c50-4c1b-4d5e-9d40-2b7b5f7e8a07'
+  const payloadCall = { arguments: { id: 'rec_1' }, toolCallId: `approval:${approvalId}`,
+    toolName: 'mcp_crm_merge_records' }
+  const prepared = await claimPreparedCardCall(prisma, {
+    messageId: ANSWER_ID, preparedToolCalls: [payloadCall],
+  }, { agent: { id: AGENT_ID }, run: { id: RUN_ID } })
+  assert.deepEqual(prepared, {
+    cardId: null,
+    call: { ...payloadCall, toolCallId: 'approval_3f2a1c50_4c1b_4d5e_9d40_2b7b5f7e8a07' },
+  })
+  assert.equal(providerSafeToolCallId(payloadCall.toolCallId), prepared?.call.toolCallId)
+  assert.match(prepared!.call.toolCallId, /^[A-Za-z0-9_]{1,64}$/)
+  assert.equal(row.preparedExecution, null, 'a payload call claims no card')
+
+  const loop = preparedLoopInput(prepared, async () => ({ done: true }) as never)
+  assert.deepEqual(loop, { preparedToolCalls: [prepared!.call] })
+  assert.equal('confirmPrepared' in loop, false, 'the continuation always hands its answer to the model')
+  await recordPreparedCardOutcome(prisma, prepared!, { preparedCompleted: true, runId: RUN_ID })
+  assert.equal(row.preparedExecution, null)
+  assert.equal(isClaimedPreparedCall(prepared, payloadCall.toolName, payloadCall.arguments,
+    prepared!.call.toolCallId), true)
 })

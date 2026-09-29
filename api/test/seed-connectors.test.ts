@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { seedPublicConnectors } from '../src/db/seed-connectors.js'
+import { DEEPCRM_CATALOG_ID, seedPublicConnectors } from '../src/db/seed-connectors.js'
 
 type UpsertArgs = {
   where: { id: string }
@@ -11,17 +11,15 @@ type UpsertArgs = {
   create: Record<string, unknown>
 }
 
-const makePrismaStub = (previousDeepCrmUrl?: string): {
+const makePrismaStub = (): {
   prisma: PrismaClient
   upserts: UpsertArgs[]
-  invalidations: unknown[]
-  deletedOverrides: unknown[]
-  deletedStates: unknown[]
+  productLinks: unknown[]
+  instanceWrites: unknown[]
 } => {
   const upserts: UpsertArgs[] = []
-  const invalidations: unknown[] = []
-  const deletedOverrides: unknown[] = []
-  const deletedStates: unknown[] = []
+  const productLinks: unknown[] = []
+  const instanceWrites: unknown[] = []
   const prisma = {
     $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
     organizationMember: {
@@ -30,28 +28,23 @@ const makePrismaStub = (previousDeepCrmUrl?: string): {
       }),
     },
     mcpCatalogEntry: {
-      findUnique: async () => previousDeepCrmUrl
-        ? { defaultTransportConfig: { transport: 'http', url: previousDeepCrmUrl } }
-        : null,
       upsert: async (args: UpsertArgs) => {
         upserts.push(args)
         return args.create
       },
     },
+    integratedProduct: {
+      updateMany: async (args: unknown) => {
+        productLinks.push(args)
+        return { count: 1 }
+      },
+    },
     mcpServerInstance: {
-      findMany: async () => [{ id: '00000000-0000-4000-8000-000000000009' }],
-      updateMany: async (args: unknown) => { invalidations.push(args) },
-    },
-    mcpServerCredentialOverride: {
-      deleteMany: async (args: unknown) => { deletedOverrides.push(args) },
-    },
-    mcpOAuthState: {
-      deleteMany: async (args: unknown) => { deletedStates.push(args) },
+      updateMany: async (args: unknown) => { instanceWrites.push(args) },
     },
   }
 
-  return { prisma: prisma as unknown as PrismaClient, upserts, invalidations,
-    deletedOverrides, deletedStates }
+  return { prisma: prisma as unknown as PrismaClient, upserts, productLinks, instanceWrites }
 }
 
 test('seedPublicConnectors publishes deep.agent crawl as the web scanning template', async () => {
@@ -60,13 +53,6 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
   const result = await seedPublicConnectors(prisma)
 
   assert.equal(result.seeded, 3)
-  const deepCrm = upserts.find((entry) => entry.create.name === 'deep-crm')
-  assert.ok(deepCrm)
-  assert.equal(deepCrm.create.authMethod, 'oauth2')
-  assert.equal(deepCrm.create.locked, false)
-  assert.deepEqual(deepCrm.create.defaultTransportConfig, {
-    transport: 'http', url: 'https://api.deepcrm.live/mcp',
-  })
   const crawl = upserts.find(
     (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
   )
@@ -85,26 +71,41 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
   assert.equal(crawl.update.sourceUrl, 'https://deep.agent')
 })
 
-test('configured DeepCRM endpoint replaces the catalog URL and resets old OAuth connections', async () => {
-  const { prisma, upserts, invalidations, deletedOverrides, deletedStates } =
-    makePrismaStub('https://api.deepcrm.live/mcp')
-  await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
-  const deepCrm = upserts.find((entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003')
-  assert.deepEqual(deepCrm?.update.defaultTransportConfig, {
-    transport: 'http', url: 'https://crm.example.com/mcp',
-  })
-  assert.deepEqual(invalidations, [{
-    where: { catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003' },
-    data: { lifecycleState: 'pending_setup', credentialRef: null },
+test('DeepCRM is a managed bearer entry, never a per-user OAuth connection, and its product is linked', async () => {
+  const { prisma, upserts, productLinks } = makePrismaStub()
+  await seedPublicConnectors(prisma)
+
+  const deepCrm = upserts.find((entry) => entry.where.id === DEEPCRM_CATALOG_ID)
+  assert.ok(deepCrm)
+  for (const write of [deepCrm.create, deepCrm.update]) {
+    assert.equal(write.name, 'deep-crm', 'the catalog name is the product slug')
+    assert.equal(write.authMethod, 'bearer')
+    assert.deepEqual(write.authConfig, { method: 'bearer' })
+    assert.equal(write.locked, false)
+    // DeepCRM is a stateless 2026-07-28 server: every connection built from
+    // this entry carries the request metadata it requires.
+    assert.deepEqual(write.defaultTransportConfig, {
+      transport: 'http', url: 'https://api.deepcrm.live/mcp', statelessMcp: true,
+    })
+  }
+  // No other entry opts in: their connectors get the plain client.
+  const context7 = upserts.find((entry) => entry.create.name === 'context7')
+  assert.deepEqual(context7?.create.defaultTransportConfig, { transport: 'http', url: 'https://mcp.context7.com/mcp' })
+  // A fresh database ran the product migration before this entry existed.
+  assert.deepEqual(productLinks, [{
+    where: { slug: 'deep-crm', mcpCatalogEntryId: null },
+    data: { mcpCatalogEntryId: DEEPCRM_CATALOG_ID },
   }])
-  assert.equal(deletedOverrides.length, 1)
-  assert.deepEqual(deletedStates, [{ where: { OR: [{
-    payload: { path: ['instanceId'], equals: '00000000-0000-4000-8000-000000000009' },
-  }] } }])
 })
 
-test('an unchanged DeepCRM endpoint preserves active OAuth connections', async () => {
-  const { prisma, invalidations } = makePrismaStub('https://crm.example.com/mcp')
+test('a configured DeepCRM endpoint replaces the catalog URL and leaves the team connections alone', async () => {
+  // The team connections carry Nessie's app key, which a new endpoint does
+  // not invalidate; nothing about them is per-user OAuth any more.
+  const { prisma, upserts, instanceWrites } = makePrismaStub()
   await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
-  assert.equal(invalidations.length, 0)
+  const deepCrm = upserts.find((entry) => entry.where.id === DEEPCRM_CATALOG_ID)
+  assert.deepEqual(deepCrm?.update.defaultTransportConfig, {
+    transport: 'http', url: 'https://crm.example.com/mcp', statelessMcp: true,
+  })
+  assert.deepEqual(instanceWrites, [])
 })
