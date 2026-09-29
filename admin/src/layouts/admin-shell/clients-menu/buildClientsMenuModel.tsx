@@ -1,4 +1,4 @@
-import type { CommsEndpoint } from '@nessie/schemas'
+import type { CommsContactCounts, CommsEndpoint } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
@@ -7,12 +7,13 @@ import {
   type CommsInboxCriteria,
 } from '../../../components/features/comms/inbox-criteria'
 import type { IconName } from '../../../components/primitives/icons'
-import type {
-  SidebarMenuItem,
-  SidebarMenuModel,
-  SidebarMenuRow,
+import {
+  groupExpansionId,
+  type SidebarMenuGroup,
+  type SidebarMenuItem,
+  type SidebarMenuModel,
+  type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
-import type { CommsContactCounts } from '@nessie/schemas'
 import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import {
@@ -30,13 +31,13 @@ const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
   unassigned: 'unassigned',
 }
 
-/** Inbox's row id, which is also the id its open/closed state is asked by. */
-export const INBOX_EXPANSION_ID = 'inbox'
+/** The shared menu asks for each section's open/closed state by its group id. */
+export const INBOX_EXPANSION_ID = groupExpansionId('inbox')
 
-/** Contacts' row id, likewise. */
-export const CONTACTS_EXPANSION_ID = 'contacts'
+/** Contacts' section id, likewise. */
+export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 
-export type ClientsMenuAccount =Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
+export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
@@ -56,6 +57,7 @@ export type ClientsMenuInput = {
   lifecycle?: ClientsMenuLifecycle | null
   /** Open conversations per Inbox view; absent until the read lands. */
   counts: CommsConversationCounts | undefined
+  onCreateContact: () => void
   pathname: string
   search: string
   t: { comms: TFunction<'comms'>; savedReplies: TFunction<'commsSavedReplies'> }
@@ -66,18 +68,20 @@ export type ClientsMenuInput = {
 
 /**
  * What the Clients menu holds (docs/plans/2026-09-28-comms/dashboard.md §3):
- * Dashboard, Inbox, Contacts and Settings, one after another — nothing is
+ * Dashboard, Inbox, Contacts and the settings destinations — nothing is
  * pinned to the foot of the menu, where a row is a long way from the rows it
  * belongs with — and under no title, because the tab above already says
- * Clients. Every row carries its mark, the rows under Inbox and Settings
- * included. Inbox and Contacts both start open, whatever the route, and each
- * one's chevron opens and closes it without touching the other.
+ * Clients. Dashboard and Channels are destinations; Inbox and Contacts are
+ * the shared menu's uppercase section headers, which only open and close.
+ * Both start open, whatever the route, and each one's chevron opens and
+ * closes it without touching the other. Contacts' plus opens the creation dialog.
  */
 export const buildClientsMenuModel = ({
   accounts,
   contactCounts,
   counts,
   lifecycle,
+  onCreateContact,
   pathname,
   search,
   t,
@@ -154,7 +158,6 @@ export const buildClientsMenuModel = ({
       : []),
     page('mailboxes', t.comms('navigation.mailboxes'), 'mailboxes', '/mail', onMail),
   ]
-  const inboxRowCurrent = underInbox.some((item) => item.kind === 'row' && item.selection === 'current')
 
   // Contacts' own lists: everyone, the merge suggestions, and one team's
   // lifecycle stages (contact-identities/surfaces.md §1).
@@ -185,74 +188,53 @@ export const buildClientsMenuModel = ({
       ]
       : []),
   ]
-  const contactsRowCurrent = underContacts.some((item) => item.kind === 'row' && item.selection === 'current')
-
-  return {
-    frame: 'aside',
-    groups: [{
-      // No title: the tab above already says Clients.
-      id: 'clients',
+  const groups: SidebarMenuGroup[] = [
+    {
+      id: 'top',
       items: {
         items: [
-          {
-            ...page('dashboard', t.comms('navigation.dashboard'), 'dashboard', '/comms/dashboard',
-              section === 'dashboard'),
-            leading: undefined,
-            tone: 'title',
-          },
-          {
-            ...queue(INBOX_EXPANSION_ID, t.comms('navigation.inbox'), { icon: 'inbox' }, { view: 'all' },
-              counts?.all),
-            children: { items: underInbox, status: 'ready' },
-            // Open until the reader presses the chevron, on every route, and
-            // open beside Contacts (useClientsMenuExpansion).
-            expansion: {
-              labels: {
-                collapse: t.comms('menu.collapse', { name: t.comms('navigation.inbox') }),
-                expand: t.comms('menu.expand', { name: t.comms('navigation.inbox') }),
-              },
-              mode: 'toggle',
-              startsExpanded: true,
-            },
-            // While a row beneath it is the page on screen, Inbox is the softer
-            // parent and `aria-current` stays with that row.
-            selection: section === 'inbox' ? (inboxRowCurrent ? 'ancestor' : 'current') : undefined,
-          },
-          {
-            ...page(CONTACTS_EXPANSION_ID, t.comms('navigation.contacts'), 'contacts', '/comms/customers', false),
-            children: { items: underContacts, status: 'ready' },
-            // Open until the reader presses the chevron, as Inbox is.
-            expansion: {
-              labels: {
-                collapse: t.comms('menu.collapse', { name: t.comms('navigation.contacts') }),
-                expand: t.comms('menu.expand', { name: t.comms('navigation.contacts') }),
-              },
-              mode: 'toggle',
-              startsExpanded: true,
-            },
-            // A contact's page is none of the lists: Contacts itself is current there.
-            selection: section === 'contacts' ? (contactsRowCurrent ? 'ancestor' : 'current') : undefined,
-          },
-          {
-            ...page('settings', t.comms('navigation.settings'), 'settings', '/comms/accounts',
-              pathname.startsWith('/comms/accounts')),
-            leading: undefined,
-            tone: 'title',
-            children: {
-              items: [
-                page('saved-replies', t.savedReplies('title'), 'savedReplies', '/comms/saved-replies',
-                  pathname === '/comms/saved-replies'),
-                page('customer-records', t.comms('navigation.crmSettings'), 'database',
-                  '/comms/crm-settings', pathname === '/comms/crm-settings'),
-              ],
-              status: 'ready',
-            },
-            expansion: { mode: 'open' },
-          },
+          page('dashboard', t.comms('navigation.dashboard'), 'dashboard', '/comms/dashboard', section === 'dashboard'),
         ],
         status: 'ready',
       },
-    }],
+    },
+    {
+      header: { label: t.comms('navigation.inbox') },
+      id: 'inbox',
+      items: { items: underInbox, status: 'ready' },
+    },
+    {
+      header: {
+        action: {
+          icon: 'plus',
+          id: 'create-contact',
+          label: t.comms('menu.addContact'),
+          onPress: onCreateContact,
+        },
+        label: t.comms('navigation.contacts'),
+      },
+      id: 'contacts',
+      items: { items: underContacts, status: 'ready' },
+    },
+    {
+      id: 'settings',
+      items: {
+        items: [
+          page('channels', t.comms('accounts.title'), 'channel', '/comms/accounts',
+            pathname.startsWith('/comms/accounts')),
+          page('saved-replies', t.savedReplies('title'), 'savedReplies', '/comms/saved-replies',
+            pathname === '/comms/saved-replies'),
+          page('customer-records', t.comms('navigation.crmSettings'), 'database', '/comms/crm-settings',
+            pathname === '/comms/crm-settings'),
+        ],
+        status: 'ready',
+      },
+    },
+  ]
+
+  return {
+    frame: 'aside',
+    groups,
     id: 'clients',
     label: t.comms('navigation.section'),
   }

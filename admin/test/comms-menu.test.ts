@@ -104,19 +104,19 @@ const renderMenu = (path: string, teams: number) => {
 test('the phone menu page shows every section with its open counts', () => {
   const markup = renderMenu('/comms', 2)
   for (const label of ['Dashboard', 'Inbox', 'All', 'Mine', 'Unassigned', 'Teams', 'CS', 'Sales',
-    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts', 'Settings']) {
+    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts', 'Channels']) {
     assert.ok(markup.includes(`>${label}<`), `${label} is listed`)
   }
   assert.match(markup, /href="\/comms\/inbox\?view=all&amp;team=00000000-0000-4000-8000-00000000000a"/)
   assert.match(markup, />148</, 'the Inbox counts every open conversation')
   assert.match(markup, />101</, 'a team row counts its own queue')
   assert.doesNotMatch(markup, /AI Agents/)
-  // No title over the menu: the tab already says Clients.
-  assert.doesNotMatch(markup, /data-menu-item="header"/)
-  // Inbox and Contacts open and close by their chevrons; Settings always shows its rows.
-  assert.match(markup, /aria-expanded="true" aria-label="Collapse Inbox"/)
-  assert.match(markup, /aria-expanded="true" aria-label="Collapse Contacts"/)
-  assert.equal((markup.match(/data-menu-part="disclosure"/g) ?? []).length, 2)
+  // Only Inbox and Contacts are section headers; destinations stay ordinary links.
+  assert.equal((markup.match(/data-menu-item="header"/g) ?? []).length, 2)
+  assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/)
+  assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/)
+  assert.match(markup, /aria-label="Add contact"/)
+  assert.doesNotMatch(markup, /href="[^"]*"[^>]*>Contacts</)
 })
 
 test('one Clients team lists no Teams group', () => {
@@ -138,8 +138,8 @@ test('Contacts is a section of its own, so its routes are not the Inbox\'s', () 
 test('Inbox and Contacts are both open wherever the reader is standing', () => {
   for (const path of ['/comms', '/comms/dashboard', '/comms/inbox', '/comms/customers', '/comms/saved-replies']) {
     const markup = renderMenu(path, 2)
-    assert.match(markup, /aria-expanded="true" aria-label="Collapse Inbox"/, `Inbox is open on ${path}`)
-    assert.match(markup, /aria-expanded="true" aria-label="Collapse Contacts"/, `Contacts is open on ${path}`)
+    assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/, `Inbox is open on ${path}`)
+    assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/, `Contacts is open on ${path}`)
     assert.ok(markup.includes('>Mine<'), `Inbox's rows are listed on ${path}`)
     assert.ok(markup.includes('>Merge suggestions<'), `Contacts' rows are listed on ${path}`)
   }

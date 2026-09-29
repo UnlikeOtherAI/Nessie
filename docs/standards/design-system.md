@@ -114,8 +114,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
   keeps it first. The Projects list carries a non-folding "Projects" title
-  as Channels' does, and Clients' Dashboard and Settings, which cannot be
-  opened, are uppercase titles (`tone: 'title'`) with no mark. Whatever hangs
+  as Channels' does. Clients' Dashboard and Channels are ordinary destinations;
+  Inbox and Contacts are uppercase section headers whose chevrons only fold
+  their lists, and Contacts' separate plus opens the shared creation dialog.
+  Whatever hangs
   under a chevron — a row's children, a fold's, a section's rows — opens and
   closes by its height, through the one `SidebarMenuCollapse`
   (`--menu-collapse`, 180ms, none under `prefers-reduced-motion`): the height is

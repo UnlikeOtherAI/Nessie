@@ -256,6 +256,7 @@
     }
   },
   "menu": {
+    "addContact": "Aggiungi contatto",
     "openCount_one": "{{count}} conversazione aperta",
     "openCount_other": "{{count}} conversazioni aperte",
     "openCount": "{{count}} conversazioni aperte",

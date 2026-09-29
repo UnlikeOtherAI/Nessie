@@ -73,67 +73,60 @@ conversation instead of the Inbox, as the Contacts detail row already does.
 
 ## 3. Section menu
 
-`admin/src/layouts/admin-shell/CommsSidebarNav.tsx`, using the shared
-`SidebarTree` primitives. The three main sections are top-level rows with a
-leading 18px line icon, drawn in the style of `navigation/nav-items.tsx`.
-**Only the active main section shows its submenu**, which is how Respond.io
-behaves. If the shared sidebar row has no icon slot, add one to the shared
-primitive; do not build a Clients-only row.
+`admin/src/layouts/admin-shell/CommsSidebarNav.tsx` builds a model for the one
+shared `SidebarMenu`. The Clients tab already names the menu, so it has no
+additional title. Dashboard is an ordinary destination. Inbox and Contacts
+are uppercase collapsible section headers, as in Channels: pressing either
+header only opens or closes its own list and never changes the route.
+Contacts has a separate plus button that opens the same `CreateCustomerDialog`
+as the Contacts page's Add client action, over the current screen.
 
-**As built:** the shared row with an icon slot already existed —
-`SidebarNavLink`, which Admin and Your settings draw. It gains a quiet `count`,
-a `child` indent and the `activeParent` state; the glyphs join `nav-icons.tsx`
-at the house 16px size the design system sets for sidebar destinations rather
-than 18px. Children of an icon row start under its label (`sidebar-icon-children`
-in `styles.css`). Every row carries an icon, the submenus included: All (two
-speech bubbles), Mine (the person glyph), Unassigned (the same glyph, dashed),
-each team (the teams glyph), each account (its channel mark), Mailboxes, Saved
-replies and Customer records. Each Inbox conversation row also shows its
-account's channel mark beside the account name. The decisions — which section a route belongs to, which
-section is open, whether an Inbox row is current — are pure functions in
-`layouts/admin-shell/comms-menu.ts`, over the Inbox's URL criteria in
-`components/features/comms/inbox-criteria.ts`, which the Inbox and the
-Dashboard's doorways share. A "Clients team" is an entitled team that
-owns at least one Clients account; teams with no account are not listed.
-
-```
-▦  Dashboard                       /comms/dashboard
-✉  Inbox                      148  /comms/inbox?view=all
-      All                     148  /comms/inbox?view=all
-      Mine                      3  /comms/inbox?view=mine
-      Unassigned               44  /comms/inbox?view=unassigned
-      TEAMS            (only when the viewer sees more than one Clients team)
-      CS                      101  /comms/inbox?view=all&team=<teamId>
-      ACCOUNTS
-      [provider] Help email        /comms/inbox?view=all&endpoint=<endpointId>
-      [provider] Support WhatsApp
-      Mailboxes                    /mail
-👤 Contacts                        /comms/customers
-⚙  Settings                        /comms/accounts
-      Saved replies                /comms/saved-replies
-      CRM settings                 /comms/crm-settings
+```text
+▦ Dashboard                         /comms/dashboard
+⌄ INBOX
+    All                       148   /comms/inbox?view=all
+    Mine                        3   /comms/inbox?view=mine
+    Unassigned                 44   /comms/inbox?view=unassigned
+    TEAMS          (only with more than one entitled Clients team)
+    CS                        101   /comms/inbox?view=all&team=<teamId>
+    ACCOUNTS
+    [provider] Help email           /comms/inbox?view=all&endpoint=<endpointId>
+    [provider] Support WhatsApp
+    Mailboxes                       /mail
+⌄ CONTACTS                       +
+    All                             /comms/customers?view=all
+    CRM records                     /comms/customers?view=records
+    Merge suggestions               /comms/customers?view=suggestions
+    LIFECYCLE      (one team's configured CRM stages, when available)
+    [stage]                         /comms/customers?view=all&stage=<key>&team=<teamId>
+# Channels                          /comms/accounts
+  Saved replies                     /comms/saved-replies
+  Customer records                  /comms/crm-settings
 ```
 
-On a phone this same menu is the `/comms` root page, keeping #945's `aside` /
-`touch-sidebar` / `.admin-sidebar-scroll` shell. There, as on a wide layout,
-every main section and submenu row is visible at once.
+Channels replaces the former Settings label and opens the same channel
+accounts page. Channels, Saved replies and Customer records are independent
+links, with no always-open submenu or section-title treatment. Every
+destination carries its own house 16px mark; account destinations carry their
+provider's mark. Section headers use the shared Channels typography and
+chevron, and the plus stays available when Contacts is collapsed.
 
-The menu has no title, because the Clients tab above it already names it.
-Inbox and Contacts each have a chevron and both start open, whichever route the
-reader is on: standing in one never closes the other. A press closes only the
-one it was made on, and holds for as long as the menu is on screen
-(`useClientsMenuExpansion`).
+On a phone this same menu is the `/comms` root page, keeping the shared
+`aside` / `touch-sidebar` / `.admin-sidebar-scroll` shell. Inbox and Contacts
+both start open on every layout and route. A fold lasts for as long as the
+menu is mounted; standing in one section never closes the other
+(`useClientsMenuExpansion`). The shared collapse component owns their motion.
 
-- Inbox is active on `/comms/inbox*`, `/comms/conversations/*` and `/mail*`.
-  Contacts is active on `/comms/customers*`. Dashboard and Contacts have no
-  submenu in this slice; the contact-identity work adds Contacts' children.
-- Counts are **open** conversations (see §5) under exactly that row's
-  criteria, from the same counts endpoint the Dashboard uses. Show a count only
-  when it is above zero. Counts are right-aligned, `tabular-nums`, `--tx3`.
-- Account rows list the Clients endpoints the viewer can see, with the provider
-  mark (email, WhatsApp, Instagram) and the endpoint label.
-- An active item uses the existing `active` / `aria-current="page"` treatment;
-  an Inbox child is active only when its criteria match the current URL.
+- Each destination's `aria-current="page"` follows its URL criteria, decided
+  by the pure functions in `layouts/admin-shell/comms-menu.ts`. Section
+  headers have `aria-expanded` and are never links or current-page rows.
+- Counts are open conversations under exactly the destination's criteria,
+  contacts, merge suggestions, or customers in a lifecycle stage. They appear
+  only above zero; the All queue already carries the Inbox total.
+- A Clients team is an entitled team owning at least one Clients account;
+  ambient session context never silently narrows the list.
+- `test:e2e:clients-menu` walks section folding, navigation, the Contacts plus
+  and the shared creation dialog on phone, tablet and desktop widths.
 
 ## 4. Dashboard layout
 

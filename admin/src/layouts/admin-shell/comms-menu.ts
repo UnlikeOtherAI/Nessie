@@ -42,7 +42,7 @@ export const isCommsInboxRowActive = (
   return COMMS_INBOX_CRITERIA.every((key) => (current[key] ?? '') === (target[key] ?? ''))
 }
 
-/** What a Contacts submenu row opens: All, Merge suggestions, or one team's lifecycle stage. */
+/** What a Contacts destination opens: All, CRM records, Merge suggestions, or a lifecycle stage. */
 export type CommsContactsRow = { view: 'all' | 'records' | 'suggestions'; stage?: string; team?: string }
 
 export const commsContactsPath = (row: CommsContactsRow): string => {
@@ -57,7 +57,7 @@ export const commsContactsPath = (row: CommsContactsRow): string => {
  * same view and stage, and — for a stage, which belongs to one team's CRM —
  * the same team. All and Merge suggestions stay current under the list's own
  * team filter, which narrows them rather than naming another row. A contact's
- * page is none of them; the Contacts row itself is current there.
+ * page is none of these lists, so no list destination is current there.
  */
 export const isCommsContactsRowActive = (row: CommsContactsRow, pathname: string, search: string): boolean => {
   if (pathname !== '/comms/customers') return false
