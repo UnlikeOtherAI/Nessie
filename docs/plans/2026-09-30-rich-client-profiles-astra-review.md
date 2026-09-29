@@ -6,7 +6,7 @@ Businesses/fields dependency. This is a source and design review; no builds,
 servers or tests were run. The dependency must be audited again after its
 verified revision lands.
 
-## Verdict
+## Initial verdict
 
 **Revise before building.** The scope covers the user's requested addresses,
 businesses, venues, people, hours, turnover, socials and custom information.
@@ -257,3 +257,58 @@ with parent/child navigation to a new interactive graph editor.
 Approval can follow once the proposal explicitly incorporates these decisions
 and the implementation sequence starts from the verified dependency. No
 additional user confirmation is required for these amendments.
+
+
+## Follow-up review: ACCEPT FOR BUILD
+
+Reviewed the exact plan revision `20d5b8afd` on 2026-09-30, read-only from
+`clients-menu-sections`. Its working plan matches that commit. This follow-up
+changes the initial verdict: **ACCEPT FOR BUILD**. No rich implementation has
+been reviewed or certified by this approval; it approves the amended design
+and build sequence. The verified Businesses/fields dependency remains the
+first implementation prerequisite.
+
+All eight blocking areas have concrete resolutions:
+
+| Initial finding | Resolution in the revised plan |
+| --- | --- |
+| Edge metadata cannot be edited | New editable provider-native affiliation records on both providers; repeated/concurrent roles and dated history; legacy links remain labelled and unchanged. |
+| Closed kinds cannot identify custom records | Full authority/team/provider/object/record references, semantic role mappings, a generic record route and object directories, plus reauthorized merge redirects. |
+| Lossy composite and money adapters | Remove shape-based flattening, retain raw typed values and unknown members, deny unsafe partial writes, use decimal strings, reject excess precision, preserve address labels. |
+| HubSpot human authorization overclaim | Explicit connection-token boundary and refusal for installations requiring unsupported per-human ACLs; operation-specific capability states and server enforcement. |
+| Ambiguous setup outcomes | Versioned actor/scope-bound proposals, structural journal, per-authority serialization, exact schema reconciliation, continuation expiry handling and no destructive rollback. |
+| Relationship side effects and cycles | Explicit cardinalities, separate replacement/unlink/end commands, displaced-parent review, endpoint rechecks, bounded traversal and refusal on incomplete safety checks. |
+| Hours and financial ambiguity | Local half-open intervals and exception precedence, unknown/closed distinction, wall-time-preserving zone changes, and separate period/source-specific observations. |
+| Extensibility without a doorway | Shared custom object/schema administration and directories, bounded JSON Schema subset, explicit schedule mapping, identity-fenced drafts and concrete acceptance cases. |
+
+The amended acceptance section incorporates this report's minimum cases as
+binding, so they are not optional examples. The request's actual scope is
+covered without adding unrelated CRM workflows. The custom-object model also
+provides a path for future customer-specific information without another
+local customer store or one new hardcoded object kind per use case.
+
+### Implementation clarifications, not additional approval gates
+
+- Build-order step 4 still says “extend ... with the required kinds.” Read that
+  under the more specific Scoped objects contract: extend the shared service
+  for mapped and allowed generic object identities, not a closed enum of every
+  custom object. The more specific contract resolves the older wording.
+- A setup step that changes upstream schema necessarily changes its schema
+  fingerprint. Reconciliation must advance the journal to the verified new
+  fingerprint before the next step, while rejecting unrelated incompatible
+  drift; it must not invalidate its own successful setup indefinitely.
+- Starting a request in one account and switching accounts cannot cancel an
+  already accepted upstream mutation reliably. Keep that mutation bound to its
+  original authenticated scope, hide its late private response from the new
+  account, and reconcile only after the original scope is reauthorized. Do
+  not describe client cancellation as rollback.
+- The plan properly names HubSpot concurrency limits without claiming atomic
+  compare-and-swap. A preflight timestamp comparison plus a changed-fields
+  patch is not an atomic conflict guarantee. Tests and product behavior must
+  retain that distinction.
+
+No further design approval is needed before proceeding in the specified
+order. If the verified dependency or provider capability discovery contradicts
+these contracts, resolve that concrete contradiction before its dependent
+implementation. This follow-up ran no builds, servers or tests and makes no
+claim of real-provider runtime verification.
