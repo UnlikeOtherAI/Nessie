@@ -391,9 +391,12 @@ export class McpConnection {
 
   private async connectOnce(): Promise<void> {
     const transport = this.buildTransport()
+    // Only a stateless connection declares a capability; every other one
+    // opens exactly as it always has.
+    const stateless = this.spec.transport === 'http' && this.spec.statelessMcp === true
     const client = new Client(
       { name: CLIENT_NAME, version: CLIENT_VERSION },
-      { capabilities: MCP_CLIENT_CAPABILITIES },
+      stateless ? { capabilities: MCP_CLIENT_CAPABILITIES } : undefined,
     )
     transport.onclose = (): void => {
       // Surface unexpected closes so the manager can decide to reconnect.

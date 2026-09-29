@@ -13,11 +13,17 @@ import { FAKE_TASK, startStatelessFake, type StatelessFake } from './stateless-f
 
 const withFake = async (
   body: (fake: StatelessFake, mgr: McpClientManager, id: McpConnectionId) => Promise<void>,
+  statelessMcp = true,
 ): Promise<void> => {
   const fake = await startStatelessFake()
   const mgr = new McpClientManager()
   try {
-    const id = await mgr.open({ transport: 'http', url: fake.url, fetchImpl: globalThis.fetch })
+    const id = await mgr.open({
+      transport: 'http',
+      url: fake.url,
+      fetchImpl: globalThis.fetch,
+      ...(statelessMcp ? { statelessMcp: true } : {}),
+    })
     await body(fake, mgr, id)
     await mgr.close(id)
   } finally {
@@ -99,7 +105,7 @@ test('listTools copies Tool._meta to meta, and the list carries its own _meta', 
   })
 })
 
-test('every request declares elicitation and carries the stateless _meta, Mcp-Method and Mcp-Name', async () => {
+test('a stateless connection declares elicitation and carries the stateless _meta, Mcp-Method and Mcp-Name', async () => {
   await withFake(async (fake, mgr, id) => {
     await mgr.listToolsWithMeta(id)
     await mgr.callTool(id, 'crm_record_get', { id: 'rec_1' })
@@ -135,6 +141,31 @@ test('every request declares elicitation and carries the stateless _meta, Mcp-Me
     const [initialized] = requestsFor(fake, 'notifications/initialized')
     assert.equal(initialized?.headers['mcp-method'], 'notifications/initialized')
   })
+})
+
+test('a connection that did not opt in sends none of it: no capability, no _meta, no Mcp-* header', async () => {
+  // Every connector but DeepCRM: a stateful server that elicits mid-call must
+  // not be told this client can answer, and what it receives is unchanged.
+  await withFake(async (fake, mgr, id) => {
+    await mgr.listToolsWithMeta(id)
+    await mgr.callTool(id, 'crm_record_get', { id: 'rec_1' })
+    await mgr.readResource(id, 'crm://help/filtering')
+    await mgr.getPrompt(id, 'qualify-lead')
+    await mgr.getTask(id, 'task-1')
+
+    const [initialize] = requestsFor(fake, 'initialize')
+    assert.deepEqual(initialize?.body.params?.capabilities, {})
+    assert.ok(fake.requests.length >= 6)
+    for (const request of fake.requests) {
+      assert.equal(request.body.params?._meta, undefined, request.body.method)
+      // The SDK's own `mcp-protocol-version` is the one Mcp header a plain client sends.
+      const stamped = Object.keys(request.headers)
+        .filter((name) => name.startsWith('mcp-') && name !== 'mcp-protocol-version')
+      assert.deepEqual(stamped, [], request.body.method)
+    }
+    const [call] = requestsFor(fake, 'tools/call')
+    assert.deepEqual(call?.body.params, { name: 'crm_record_get', arguments: { id: 'rec_1' } })
+  }, false)
 })
 
 test('getTask, getTaskResult and cancelTask round-trip a Task the server started', async () => {

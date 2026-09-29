@@ -29,6 +29,8 @@ type SeedConnector = {
   url?: string
   protocol: 'http' | 'sse'
   locked?: boolean
+  /** A stateless MCP 2026-07-28 server: its connections carry the request metadata. */
+  statelessMcp?: true
 }
 
 /**
@@ -78,6 +80,7 @@ const SEED_CONNECTORS: SeedConnector[] = [
     sourceUrl: 'https://deepcrm.live',
     protocol: 'http',
     url: DEFAULT_DEEPCRM_MCP_URL,
+    statelessMcp: true,
   },
 ]
 
@@ -100,8 +103,10 @@ export const seedPublicConnectors = async (
 
   for (const connector of SEED_CONNECTORS) {
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
+    // The upsert's `update` rewrites an existing row too, so a deployment's
+    // next seed run carries the flag onto the production DeepCRM entry.
     const transportConfig = url
-      ? { transport: connector.protocol, url }
+      ? { transport: connector.protocol, url, ...(connector.statelessMcp ? { statelessMcp: true } : {}) }
       : {}
     const authMethod = connector.authMethod ?? 'none'
     const authConfig = { method: authMethod }

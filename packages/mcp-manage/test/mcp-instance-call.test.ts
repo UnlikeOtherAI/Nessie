@@ -5,10 +5,12 @@ import type { McpClientManager } from '@nessie/mcp-client'
 import type { PrismaClient } from '@prisma/client'
 
 import {
+  buildAuthorizedTransport,
   callInstanceTool,
   resolveInstanceMcpTransport,
   withInstanceMcpConnection,
 } from '../src/mcp-instance-call.js'
+import { transportToConnectionSpec } from '../src/mcp-instance-probe.js'
 
 test('an auth-requiring MCP instance has no callable transport without a resolved secret', async () => {
   let secretLookups = 0
@@ -167,4 +169,41 @@ test('withInstanceMcpConnection refuses an unsafe endpoint before opening anythi
     }) as unknown as McpClientManager,
   }, async () => 'unreachable'))
   assert.equal(opened, 0)
+})
+
+test('only a transport that opted in opens a stateless connection', () => {
+  const url = 'https://93.184.216.34/mcp'
+  assert.deepEqual(transportToConnectionSpec({ transport: 'http', url, statelessMcp: true }), {
+    transport: 'http', url, headers: undefined, statelessMcp: true,
+  })
+  // Absent or false: exactly the spec every other connector always got.
+  const plain = [{ transport: 'http' as const, url }, { transport: 'http' as const, url, statelessMcp: false }]
+  for (const config of plain) {
+    const spec = transportToConnectionSpec(config)
+    assert.deepEqual(spec, { transport: 'http', url, headers: undefined })
+    assert.equal('statelessMcp' in spec, false)
+  }
+})
+
+test('a managed instance inherits the opt-in from its catalog entry, beside its app key', () => {
+  // The deep-crm entry's default carries the flag; the managed instance's own
+  // config names only its endpoint, as enable writes it.
+  const transport = buildAuthorizedTransport({
+    catalogDefaultTransportConfig: { transport: 'http', url: 'https://api.deepcrm.live/mcp', statelessMcp: true },
+    instanceTransportConfig: { transport: 'http', url: 'https://crm.example.com/mcp' },
+    authConfig: { method: 'bearer' },
+    secret: 'dck_app_key',
+  })
+  assert.deepEqual(transport, {
+    transport: 'http',
+    url: 'https://crm.example.com/mcp',
+    statelessMcp: true,
+    headers: { Authorization: 'Bearer dck_app_key' },
+  })
+  assert.deepEqual(transportToConnectionSpec(transport), {
+    transport: 'http',
+    url: 'https://crm.example.com/mcp',
+    headers: { Authorization: 'Bearer dck_app_key' },
+    statelessMcp: true,
+  })
 })

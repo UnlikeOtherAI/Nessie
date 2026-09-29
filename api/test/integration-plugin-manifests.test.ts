@@ -19,6 +19,8 @@ test('first-party integration manifests cover the sibling products', () => {
   assert.equal(deepCrm?.mcp.toolBundleRef, null)
   assert.equal(deepCrm?.mcp.catalogTemplate?.authMethod, 'bearer')
   assert.equal(deepCrm?.mcp.catalogTemplate?.transport.urlEnv, 'NESSIE_DEEPCRM_MCP_URL')
+  assert.equal(deepCrm?.mcp.catalogTemplate?.transport.statelessMcp, true)
+  assert.equal(deepWater?.mcp.catalogTemplate?.transport.statelessMcp, undefined)
   assert.deepEqual(deepCrm?.usage.costFields, [])
 
   const deepWater = getIntegrationPluginManifest('deep-water')

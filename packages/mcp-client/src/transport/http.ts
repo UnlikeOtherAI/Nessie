@@ -3,12 +3,14 @@ import type { McpHttpSpec } from '../types.js'
 import { safeMcpFetch } from './safe-fetch.js'
 
 /**
- * The capabilities this client declares, in the `initialize` handshake and in
- * every request's `_meta`. `elicitation` is declared because a stateless
- * server (DeepCRM) answers an approval-gated call with an MRTR
- * `input_required` result only to a client that says it can collect the
- * answer; no handler is registered, because such a server never sends
- * `elicitation/create` as a request of its own.
+ * The capabilities a stateless connection declares (`McpHttpSpec.statelessMcp`),
+ * in the `initialize` handshake and in every request's `_meta`. `elicitation`
+ * is declared because a stateless server (DeepCRM) answers an approval-gated
+ * call with an MRTR `input_required` result only to a client that says it can
+ * collect the answer; no handler is registered, because such a server never
+ * sends `elicitation/create` as a request of its own. Any other connection
+ * declares nothing: a stateful server that elicits mid-call would otherwise
+ * be answered method-not-found.
  */
 export const MCP_CLIENT_CAPABILITIES = { elicitation: {} } as const
 
@@ -87,15 +89,17 @@ export const withMcpRequestMetadata = (fetchImpl: McpFetch): McpFetch => ((input
 /**
  * Streamable-HTTP transport (the current spec). Caller-supplied headers are
  * merged into every outbound request via `requestInit.headers`. All requests go
- * through an SSRF-safe, IP-pinned fetch (see safeMcpFetch), stamped with the
- * stateless request metadata (see withMcpRequestMetadata).
+ * through an SSRF-safe, IP-pinned fetch (see safeMcpFetch); a stateless
+ * connection's are also stamped with the request metadata (see
+ * withMcpRequestMetadata), and no other connection's are.
  */
 export function createHttpTransport(spec: McpHttpSpec): StreamableHTTPClientTransport {
   const requestInit: RequestInit | undefined = spec.headers
     ? { headers: spec.headers }
     : undefined
+  const fetchImpl = spec.fetchImpl ?? safeMcpFetch
   return new StreamableHTTPClientTransport(new URL(spec.url), {
-    fetch: withMcpRequestMetadata(spec.fetchImpl ?? safeMcpFetch),
+    fetch: spec.statelessMcp === true ? withMcpRequestMetadata(fetchImpl) : fetchImpl,
     requestInit,
     reconnectionOptions: {
       // We do reconnection at the manager layer so the SDK's per-stream

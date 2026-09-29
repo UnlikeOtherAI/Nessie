@@ -36,6 +36,14 @@ export type McpHttpSpec = {
    * guard blocks private addresses by design.
    */
   fetchImpl?: typeof globalThis.fetch
+  /**
+   * Speak to a stateless MCP 2026-07-28 server (DeepCRM): declare the
+   * `elicitation` capability and stamp every POST with the request `_meta`
+   * and the `Mcp-Method`/`Mcp-Name` headers. Off by default, and off for every
+   * other connector: a server that elicits mid-call must never be told this
+   * client can answer, and nothing else it receives changes.
+   */
+  statelessMcp?: boolean
 }
 
 /** Legacy SSE transport — separate GET (SSE) + POST endpoint. */
