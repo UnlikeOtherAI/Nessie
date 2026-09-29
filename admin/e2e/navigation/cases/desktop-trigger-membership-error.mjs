@@ -52,13 +52,21 @@ export const desktopTriggerMembershipError = {
       await page.locator('dt').filter({ hasText: /^Next run$/u }).count(),
       0,
     )
+    const refusal = page.waitForResponse((response) =>
+      response.url().endsWith(`/api/triggers/${membership.triggerId}/resume`)
+      && response.request().method() === 'POST')
     await resume.click()
+    const response = await refusal
+    checks.equal('Resume refuses the broken roster', response.status(), 409)
+    const payload = await response.json()
+    checks.equal('Resume names the membership gate', payload.error.code, 'TRIGGER_RESUME_BLOCKED')
     const blocked = page.locator('#admin-shell-main').getByText(
-      'Add the agent back to the target channel before resuming.',
+      'Failed to resume this schedule.',
       { exact: true },
     )
     await blocked.waitFor()
-    checks.ok('Resume explains the still-missing repair', await blocked.isVisible())
+    checks.ok('Resume shows its localized failure beside the repair notice', await blocked.isVisible())
+    checks.ok('the missing membership repair remains visible', await repair.isVisible())
 
     const frames = [await shot(page, 'desktop-trigger-membership-error', '00-stopped-schedule')]
     checks.close()

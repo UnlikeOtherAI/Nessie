@@ -21,6 +21,10 @@ The wire has one shape, without a version or capability negotiation. JSON
 Schema checks structural validity and at most one primary item; the shared
 parser additionally enforces unique item and menu-entry identifiers.
 
+Page titles use the compact shared title token (15px by default) and native
+titles use 15 points. The source freshness and repair menu owns its query and
+actions in `useProjectBoardSourceMenu`, keeping `ProjectView` below 500 lines.
+
 ## Verification
 
 The native implementation passed mobile lint and typecheck, 197 unit tests with

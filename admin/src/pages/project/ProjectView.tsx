@@ -14,8 +14,7 @@ import type {
 import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
-import { isSourceSyncing, useProjectSources, useSourceAction } from '../../facades/board-sources/hooks'
-import { SOURCE_HEALTH, sourceStatusDetail } from '../../facades/board-sources/health'
+import { useProjectBoardSourceMenu } from './useProjectBoardSourceMenu'
 import { boardTypeFilterAction } from './board-type-filter-action'
 import { useBoardChrome } from './useBoardChrome'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
@@ -120,12 +119,7 @@ export const ProjectView = () => {
   // behind both, so the header's controls and the board they steer cannot
   // disagree. Above the `projectId` guard with every other hook.
   const chrome = useBoardChrome(onBoard ? projectId : undefined, onBoard ? board?.id : undefined)
-  // The Configure menu's sync rows read the same source list the board used
-  // to draw its status strip from — one query key, one fetch, one cache
-  // entry, so the menu and the board can never disagree about freshness.
-  // Only the board section asks: no other tab has a sync row to answer for.
-  const { data: boardSources = [] } = useProjectSources(onBoard ? projectId : undefined, board?.id)
-  const sourceAction = useSourceAction(projectId ?? '')
+  const syncItems = useProjectBoardSourceMenu({ active: onBoard, boardId: board?.id, canAdminister, projectId })
   const archiveDone = useArchiveDoneTasks()
   const { pushToast } = useToasts()
 
@@ -179,53 +173,6 @@ export const ProjectView = () => {
     void taskQuery.refetch()
   }
   const boardsFailedWithContent = Boolean(boardsQuery.isError && hasCurrentBoards && boardsQuery.data)
-
-  // The sync block is the menu's first rows on a remote board: "is what I am
-  // looking at current?" is the question a person answers immediately before
-  // dragging a card, so the answer and its remedy stay one press from the
-  // board (docs/standards/capability-health-alerts.md). The row's detail
-  // carries the freshness sentence the retired status strip used to paint on
-  // the board itself.
-  const syncItems: PageHeaderMenuItem[] = boardSources.flatMap((source): PageHeaderMenuItem[] => {
-    const detail = sourceStatusDetail(source)
-    // No press may promise an action the server would refuse: somebody who
-    // cannot administer the project still reads the freshness, as a
-    // footnote rather than a button.
-    if (!canAdminister) {
-      return [{ id: `source-${source.id}`, kind: 'note', label: detail }]
-    }
-    const remedy = SOURCE_HEALTH[source.healthState].remedy
-    const syncing = isSourceSyncing(source) || sourceAction.isPending
-    return [{
-      detail,
-      disabled: syncing,
-      id: `source-${source.id}`,
-      label: syncing
-        ? t('boardView.syncing')
-        : boardSources.length === 1 ? t('boardView.sync') : t('boardView.syncNamed', { name: source.name }),
-      onSelect: () => {
-        // A source whose health names a remedy cannot be fixed by syncing:
-        // the row is the doorway to the remedy instead.
-        if (remedy) {
-          void navigate(`${projectSettingsPath(projectId, 'sources')}&source=${source.id}`)
-          return
-        }
-        sourceAction.mutate(
-          { id: source.id, action: 'sync' },
-          {
-            // A press that changed nothing has to say so: the freshness line
-            // reads the same either way, so silence here is indistinguishable
-            // from a sync that has not started.
-            onError: (cause) =>
-              pushToast({
-                body: formErrorMessage(cause, t('boardView.syncStartFailed')),
-                title: t('boardView.syncFailedNamed', { name: source.name }),
-              }),
-          },
-        )
-      },
-    }]
-  })
 
   // Tucking completed work into Archived without cancelling it. Scoped to the
   // board on screen — a board owns its tickets, so this must not reach the
