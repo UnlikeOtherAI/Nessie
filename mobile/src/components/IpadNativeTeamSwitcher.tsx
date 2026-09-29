@@ -10,6 +10,7 @@ type IpadNativeTeamSwitcherProps = {
   left: number
   maxWidth: number
   name: string
+  accessibilityLabel?: string
   imageUrl: string | null
   onPress: () => void
   theme: IpadNativeChromeTheme
@@ -17,6 +18,7 @@ type IpadNativeTeamSwitcherProps = {
 }
 
 export const IpadNativeTeamSwitcher = ({
+  accessibilityLabel,
   imageUrl,
   left,
   maxWidth,
@@ -30,7 +32,7 @@ export const IpadNativeTeamSwitcher = ({
   <View pointerEvents="box-none" style={[styles.layer, { left, top }]}>
     <IpadNativeChromeSurface theme={theme}>
       <Pressable
-        accessibilityLabel={`${copy.account.switchTeam}, ${name}`}
+        accessibilityLabel={accessibilityLabel ?? `${copy.account.switchTeam}, ${name}`}
         accessibilityRole="button"
         hitSlop={4}
         onPress={onPress}
