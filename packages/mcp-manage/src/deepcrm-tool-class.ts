@@ -1,12 +1,18 @@
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import {
+  DEEP_CRM_TOOL_CLASS_METADATA_KEY,
   DeepCrmToolAccessSchema,
-  DeepCrmToolClassSchema,
   DeepCrmToolGroupSchema,
+  deepCrmToolClassFromMetadata,
   type DeepCrmToolClass,
 } from '@nessie/schemas'
 
-export { DeepCrmToolGroupSchema, type DeepCrmToolClass }
+export {
+  DEEP_CRM_TOOL_CLASS_METADATA_KEY,
+  DeepCrmToolGroupSchema,
+  deepCrmToolClassFromMetadata,
+  type DeepCrmToolClass,
+}
 
 /** The `Tool._meta` key carrying a DeepCRM tool's group. */
 export const DEEP_CRM_TOOL_GROUP_META_KEY = 'live.deepcrm/group'
@@ -14,9 +20,13 @@ export const DEEP_CRM_TOOL_GROUP_META_KEY = 'live.deepcrm/group'
 export const DEEP_CRM_TOOL_ACCESS_META_KEY = 'live.deepcrm/access'
 /** The `tools/list` result `_meta` key carrying DeepCRM's server build. */
 export const DEEP_CRM_TOOL_LIST_ETAG_META_KEY = 'live.deepcrm/etag'
+/**
+ * The approval elicitation's `params._meta` key naming the least role that
+ * may answer it: `owner` for erasure and suppression removal, else `admin`.
+ * Absent from a DeepCRM older than the key.
+ */
+export const DEEP_CRM_REQUIRED_ROLE_META_KEY = 'live.deepcrm/required_role'
 
-/** Where a projected row keeps its class, beside the descriptor annotations. */
-export const DEEP_CRM_TOOL_CLASS_METADATA_KEY = 'deepCrm'
 
 /**
  * The class DeepCRM put on a tool, read from its own `_meta` and nothing else —
@@ -52,17 +62,4 @@ export const classifyDeepCrmTool = (
     requiresExplicitGrant: toolClass.access === 'explicit',
     metadata: { [DEEP_CRM_TOOL_CLASS_METADATA_KEY]: toolClass },
   }
-}
-
-/**
- * The class a projected row was stored with. A row written before classes
- * were stored reads as its explicit-grant marker says, with no group.
- */
-export const deepCrmToolClassFromMetadata = (metadata: unknown): DeepCrmToolClass => {
-  const record = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
-    ? metadata as Record<string, unknown>
-    : {}
-  const stored = DeepCrmToolClassSchema.safeParse(record[DEEP_CRM_TOOL_CLASS_METADATA_KEY])
-  if (stored.success) return stored.data
-  return { group: null, access: record.requiresExplicitGrant === true ? 'explicit' : 'standard' }
 }

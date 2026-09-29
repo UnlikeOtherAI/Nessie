@@ -43,6 +43,24 @@ export const DeepCrmToolClassSchema = z.object({
 }).strict()
 export type DeepCrmToolClass = z.infer<typeof DeepCrmToolClassSchema>
 
+/** Where a projected registry row keeps its DeepCRM class, beside the descriptor annotations. */
+export const DEEP_CRM_TOOL_CLASS_METADATA_KEY = 'deepCrm'
+
+/**
+ * The class a projected row was stored with. A row written before classes
+ * were stored reads as its explicit-grant marker says, with no group. Here so
+ * every reader of a registry row — the grant writer, the Access tab's read,
+ * the Designer's catalogue — reads it one way.
+ */
+export const deepCrmToolClassFromMetadata = (metadata: unknown): DeepCrmToolClass => {
+  const record = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+    ? metadata as Record<string, unknown>
+    : {}
+  const stored = DeepCrmToolClassSchema.safeParse(record[DEEP_CRM_TOOL_CLASS_METADATA_KEY])
+  if (stored.success) return stored.data
+  return { group: null, access: record.requiresExplicitGrant === true ? 'explicit' : 'standard' }
+}
+
 /** Stored guide text is capped at 32 KiB of UTF-8; longer is truncated with a marker. */
 export const DEEP_CRM_GUIDE_TEXT_MAX_BYTES = 32 * 1024
 
@@ -77,7 +95,10 @@ export const DEEP_CRM_SYNC_HEALTH_REASONS = [
   'deepcrm_unreachable',
   'deployment_fault',
   'malformed_list',
+  /** This Nessie holds no DeepCRM app key or UOA signer: said by the `crm` block, never stored. */
+  'not_configured',
 ] as const
+export type DeepCrmSyncHealthReason = (typeof DEEP_CRM_SYNC_HEALTH_REASONS)[number]
 
 /**
  * `ProductTeamEnablement.metadata` for `productSlug: 'deep-crm'`: the one
@@ -161,6 +182,35 @@ export const DeepCrmAgentToolsResponseSchema = z.object({
   }).strict()),
 }).strict()
 export type DeepCrmAgentToolsResponse = z.infer<typeof DeepCrmAgentToolsResponseSchema>
+
+/**
+ * `GET /api/integrations/products/deep-crm/tool-groups` — what the session
+ * team's DeepCRM offers agents, group by group, for the app page's About tab.
+ * The Access tab's rows and grouping, with no agent: counts and DeepCRM's own
+ * group labels, nothing else. `team` is null when the team's tools have not
+ * been read, or outside a team the caller can see.
+ */
+export const DeepCrmToolGroupsResponseSchema = z.object({
+  team: z.object({
+    teamId: z.string().uuid(),
+    teamName: z.string(),
+    lastSyncedAt: z.string().datetime().nullable(),
+    counts: z.object({
+      tools: z.number().int().nonnegative(),
+      explicit: z.number().int().nonnegative(),
+    }).strict(),
+    groups: z.array(z.object({
+      id: z.string(),
+      label: z.string(),
+      order: z.number().int(),
+      counts: z.object({
+        tools: z.number().int().nonnegative(),
+        explicit: z.number().int().nonnegative(),
+      }).strict(),
+    }).strict()),
+  }).strict().nullable(),
+}).strict()
+export type DeepCrmToolGroupsResponse = z.infer<typeof DeepCrmToolGroupsResponseSchema>
 
 export const DeepCrmReadinessStateSchema = z.enum([
   'ready',

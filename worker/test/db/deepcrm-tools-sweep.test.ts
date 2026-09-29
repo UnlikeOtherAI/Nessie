@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 
 import { withSweepLock } from '@nessie/db'
-import { McpTimeoutError } from '@nessie/mcp-client'
+import { McpTimeoutError, type McpToolDescriptor } from '@nessie/mcp-client'
 import { createPgPool, UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError } from '@nessie/runtime'
-import { DeepCrmSyncStateSchema } from '@nessie/schemas'
+import { DeepCrmSyncStateSchema, type DeepCrmGuideText } from '@nessie/schemas'
 
 import {
   DEEP_CRM_TOOLS_SWEEP_LOCK,
@@ -39,26 +39,42 @@ const stateOf = async (seed: DeepCrmSeed) => DeepCrmSyncStateSchema.parse((await
 const ours = (seed: DeepCrmSeed, teams: DeepCrmSweepTeamOutcome[]) =>
   teams.find((outcome) => outcome.teamId === seed.teamId)
 
-/** The owners' notices, as the seam the alerts and the realtime refetch will plug into receives them. */
-const notices: Array<{ kind: 'tools' | 'reauth'; teamId: string; alertKey: string | null }> = []
+/** What people would hear, as the notifier seam receives it. */
+type Notice =
+  | { kind: 'tools'; teamId: string; toolsNeedingGrant: string[] }
+  | { kind: 'reauth'; teamId: string; healthRevision: number }
+  | { kind: 'health'; teamId: string }
+const notices: Notice[] = []
 const recordingNotifier: DeepCrmSweepNotifier = {
-  toolsSynced: async (event) => { notices.push({ kind: 'tools', teamId: event.teamId, alertKey: event.alertKey }) },
-  needsReauthorization: async (event) => {
-    notices.push({ kind: 'reauth', teamId: event.teamId, alertKey: event.alertKey })
+  toolsSynced: async (event) => {
+    notices.push({ kind: 'tools', teamId: event.teamId, toolsNeedingGrant: [...event.toolsNeedingGrant].sort() })
   },
+  needsReauthorization: async (event) => {
+    notices.push({ kind: 'reauth', teamId: event.teamId, healthRevision: event.healthRevision })
+  },
+  healthChanged: async (event) => { notices.push({ kind: 'health', teamId: event.teamId }) },
 }
 const noticesFor = (seed: DeepCrmSeed) => notices.filter((notice) => notice.teamId === seed.teamId)
 
+/** The frames the default notifier publishes, as the worker's transport would receive them. */
+const frames: Array<{ scopes: unknown; event: string; data: unknown }> = []
+const recordingRealtime = {
+  publishWs: async (scopes: unknown, input: { event: string; data: unknown }) => {
+    frames.push({ scopes, event: input.event, data: input.data })
+  },
+}
+
 const sweep = async (
   seed: DeepCrmSeed,
-  input: { at: Date; probe: DeepCrmProbe; refuse?: Error },
+  input: { at: Date; probe: DeepCrmProbe; refuse?: Error; defaultNotifier?: boolean },
 ) => {
   const pool = createPgPool(process.env.DATABASE_URL!, { max: 2 })
   try {
     const signer = recordingIdentity(input.refuse ? { refuse: input.refuse } : {})
     const result = await runDeepCrmToolsSweep({
       prisma: seed.prisma, pool, connection: { identity: signer.identity, mcpUrl: MCP_URL },
-      probe: input.probe, now: () => input.at, notify: recordingNotifier,
+      probe: input.probe, now: () => input.at,
+      ...(input.defaultNotifier ? { realtime: recordingRealtime } : { notify: recordingNotifier }),
     })
     return { result, signer, outcome: result.ran ? ours(seed, result.teams) : undefined }
   } finally {
@@ -66,12 +82,16 @@ const sweep = async (
   }
 }
 
-const probeAnswering = (answer: Awaited<ReturnType<DeepCrmProbe>> | Error) => {
+type Answer = { descriptors: McpToolDescriptor[]; etag: string; guides: DeepCrmGuideText[] }
+
+const probeAnswering = (answer: Answer | Error) => {
   const calls: Array<{ knownEtag: string | null }> = []
   const probe: DeepCrmProbe = async (input) => {
     calls.push({ knownEtag: input.knownEtag })
     if (answer instanceof Error) throw answer
-    return input.knownEtag === answer.etag && answer.guides !== null ? { ...answer, guides: null } : answer
+    return input.knownEtag === answer.etag
+      ? { unchanged: true, toolListEtag: answer.etag }
+      : { unchanged: false, toolListEtag: answer.etag, descriptors: answer.descriptors, guides: answer.guides }
   }
   return { calls, probe }
 }
@@ -125,7 +145,7 @@ runDatabaseTest('a moved etag re-projects and names the explicit tools that wait
     assert.deepEqual((await sweep(seed, { at: later(14), probe: again.probe })).outcome,
       { teamId: seed.teamId, outcome: 'unchanged' })
     assert.deepEqual(noticesFor(seed), [
-      { kind: 'tools', teamId: seed.teamId, alertKey: `deep-crm-tools-changed:${seed.teamId}:build-2` },
+      { kind: 'tools', teamId: seed.teamId, toolsNeedingGrant: ['crm_unmerge'] },
     ], 'one notice for the etag transition, none for the unchanged tick')
   } finally {
     await seed.cleanup()
@@ -144,7 +164,8 @@ runDatabaseTest('DeepCRM unreachable keeps the projection and alerts nobody', as
     assert.equal(state.toolListEtag, 'build-1')
     assert.equal(state.lastSyncedAt, SEEDED_AT.toISOString())
     assert.equal(await seed.prisma.toolRegistryEntry.count({ where: { mcpInstanceId: seed.instanceId } }), 5)
-    assert.deepEqual(noticesFor(seed), [], 'an unreachable DeepCRM tells nobody')
+    assert.deepEqual(noticesFor(seed), [{ kind: 'health', teamId: seed.teamId }],
+      'an unreachable DeepCRM alerts nobody; the app page redraws')
     const malformed = probeAnswering({ descriptors: [], etag: 'build-9', guides: [] })
     assert.deepEqual((await sweep(seed, { at: later(14), probe: malformed.probe })).outcome,
       { teamId: seed.teamId, outcome: 'unavailable', reason: 'malformed_list' })
@@ -174,8 +195,58 @@ runDatabaseTest('UOA refusing the sync identity needs reauthorization once, and 
     assert.equal((await sweep(seed, { at: later(20), probe: reads.probe, refuse })).outcome, undefined,
       'the team is skipped until a person presses Sync as me')
     assert.deepEqual(noticesFor(seed), [
-      { kind: 'reauth', teamId: seed.teamId, alertKey: `deep-crm-sync:${seed.teamId}:1` },
+      { kind: 'reauth', teamId: seed.teamId, healthRevision: 1 },
     ], 'one notice per health revision')
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+runDatabaseTest('the worker\'s notifier rings each owner once per build and per revision, and redraws open pages', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  try {
+    const alertsFor = () => seed.prisma.userAlert.findMany({
+      where: { organizationId: seed.organizationId },
+      select: { eventKey: true, kind: true, userId: true, productTeamEnablementId: true },
+      orderBy: { eventKey: 'asc' },
+    })
+    const enablement = await seed.prisma.productTeamEnablement.findUniqueOrThrow({
+      where: { organizationId_teamId_productSlug: {
+        organizationId: seed.organizationId, teamId: seed.teamId, productSlug: 'deep-crm',
+      } },
+      select: { id: true },
+    })
+    const refreshes = () => frames.filter((frame) => (frame.data as { teamId?: string }).teamId === seed.teamId)
+
+    const next = [...TOOLS, tool('crm_unmerge', RECORDS, 'explicit')]
+    await sweep(seed, { at: later(7), probe: probeAnswering({ descriptors: next, etag: 'build-2', guides: [] }).probe,
+      defaultNotifier: true })
+    // The same build read again after the interval: nothing new to say.
+    await sweep(seed, { at: later(14), probe: probeAnswering({ descriptors: next, etag: 'build-2', guides: [] }).probe,
+      defaultNotifier: true })
+    assert.deepEqual(await alertsFor(), [{
+      eventKey: `deep-crm-tools-changed:${seed.teamId}:build-2`,
+      kind: 'deep_crm_tools_changed',
+      userId: seed.ownerId,
+      productTeamEnablementId: enablement.id,
+    }], 'one row, for the one owner, for the one build')
+    assert.deepEqual(refreshes(), [{
+      scopes: [{ kind: 'organization', organizationId: seed.organizationId }],
+      event: 'integration.product.updated',
+      data: { productSlug: 'deep-crm', teamId: seed.teamId },
+    }], 'the re-projection redraws open pages; the unchanged tick does not')
+
+    const refuse = new UoaDelegatedIdentityError('UOA_TOKEN_EXCHANGE_FAILED', 'UOA refused the subject', {
+      kind: 'refused', status: 403, code: UOA_SUBJECT_FORBIDDEN_CODE,
+    })
+    await sweep(seed, { at: later(21), probe: probeAnswering({ descriptors: next, etag: 'build-2', guides: [] }).probe,
+      refuse, defaultNotifier: true })
+    const alerts = await alertsFor()
+    assert.deepEqual(alerts.map((alert) => [alert.kind, alert.eventKey, alert.userId]), [
+      ['deep_crm_sync_health', `deep-crm-sync:${seed.teamId}:1`, seed.ownerId],
+      ['deep_crm_tools_changed', `deep-crm-tools-changed:${seed.teamId}:build-2`, seed.ownerId],
+    ])
+    assert.equal(refreshes().length, 2)
   } finally {
     await seed.cleanup()
   }

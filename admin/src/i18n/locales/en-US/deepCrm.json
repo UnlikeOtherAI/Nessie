@@ -92,5 +92,16 @@
     "teamOff": "DeepCRM was turned off for {{team}} before anyone decided",
     "someone": "someone",
     "closed": "No longer waiting for a decision."
+  },
+  "about": {
+    "groupTools_one": "{{count}} tool",
+    "groupTools_other": "{{count}} tools",
+    "groupTools": "{{count}} tools",
+    "groupExplicit_one": "{{count}} needs a grant",
+    "groupExplicit_other": "{{count}} need a grant",
+    "groupExplicit": "{{count}} need a grant",
+    "explicitNote": "A tool that needs a grant stays off for every agent until an organization owner grants it on the Agents with access tab.",
+    "none": "DeepCRM's tools are listed here once it is this team's CRM and its tools have been read.",
+    "unread": "DeepCRM's tools could not be read."
   }
 }

@@ -5,6 +5,9 @@ import { deepCrmArgumentsSha256 } from '@nessie/runtime'
 import { ApprovalContextSchema, ApprovalResumeStateSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { deepCrmContinuationToolCallId } from '../../src/run/deepcrm-continuation.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { suspendRunForApproval } from '../../src/run/execute/approval-suspend.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import {
   approvalAsked,
   claimAsMainLoop,
@@ -39,10 +42,15 @@ const withSeed = async (body: (seed: DeepCrmSeed) => Promise<void>) => {
 }
 
 /** Ask for the delete as the person and park on DeepCRM's approval; returns the request id. */
-const parkOnApproval = async (seed: DeepCrmSeed, toolCallId = 'call-delete', key: 'approval' | 'confirm' = 'approval') => {
+const parkOnApproval = async (
+  seed: DeepCrmSeed,
+  toolCallId = 'call-delete',
+  key: 'approval' | 'confirm' = 'approval',
+  requiredRole?: 'owner' | 'admin',
+) => {
   const tool = key === 'approval' ? 'mcp_crm_record_delete' : 'mcp_crm_attribute_archive'
   const { toolset, sent } = await deepCrmToolsetFor(seed, {
-    actorContext: personContext(seed), answers: [approvalAsked(key)],
+    actorContext: personContext(seed), answers: [approvalAsked(key, 'sealed-1', requiredRole)],
   })
   await claimAsMainLoop(seed, toolCallId)
   const result = await toolset.dispatch(tool, { id: 'rec_1' }, toolCallId)
@@ -137,6 +145,58 @@ runDatabaseTest('an approval DeepCRM asks for is a parked request with the shape
     assert.equal(redelivered.pendingApproval?.approvalId, approvalId)
     const refreshed = await seed.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
     assert.equal(ApprovalResumeStateSchema.parse(refreshed.resumeState).deepCrm?.requestState, 'sealed-2')
+  })
+})
+
+runDatabaseTest('the role DeepCRM names is the card\'s, and the run parks on a card the admin draws as DeepCRM\'s', async () => {
+  await withSeed(async (seed) => {
+    const { result, approvalId } = await parkOnApproval(seed, 'call-delete', 'approval', 'owner')
+    const row = await seed.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+    assert.equal(ApprovalContextSchema.parse(row.context).deepCrm?.requiredRole, 'owner',
+      'DeepCRM\'s `live.deepcrm/required_role` decides the card\'s role')
+    assert.equal(row.requiredApproverRole, null, 'never the organisation-role gate: DeepCRM roles are team roles')
+
+    // The suspension the run then makes, through the real writer.
+    const published: Array<{ event: string; data: Record<string, unknown> }> = []
+    const deps = {
+      prisma: seed.prisma,
+      realtimeTransport: {
+        publishSse: async () => undefined,
+        publishWs: async (_scopes: unknown, input: { event: string; data: Record<string, unknown> }) => {
+          published.push(input)
+        },
+      },
+    } as unknown as ExecutionDependencies
+    const context = {
+      agent: { agentKind: 'shared', effort: 'medium', executionMode: 'inference', id: seed.agentId, model: null,
+        name: 'Sales Assistant', parentAgentId: null, provider: null, systemPrompt: null },
+      boundAgentIds: [],
+      channel: { id: seed.channelId, organizationId: seed.organizationId, projectId: seed.projectId,
+        systemChannelType: null, teamId: seed.teamId, visibility: 'private' },
+      consumedSources: createConsumedSourceSink(),
+      run: { createdAt: new Date(), id: seed.runId, replyPlacement: null, threadId: seed.threadId },
+      task: { id: seed.taskId },
+    } as unknown as RunContext
+    await suspendRunForApproval(deps, { actorContext: personContext(seed) } as never, context, {
+      approvalId,
+      checkpointId: 'checkpoint-1',
+      invocations: [],
+      notice: result.pendingApproval?.notice ?? '',
+      responseText: '',
+      toolName: 'crm_record_delete',
+    })
+    const card = await seed.prisma.message.findFirst({
+      where: { threadId: seed.threadId, role: 'assistant' }, orderBy: { createdAt: 'desc' },
+    })
+    assert.deepEqual((card?.metadata as { approvalGate?: unknown } | null)?.approvalGate, {
+      action: 'deepcrm.tool.continue',
+      approvalId,
+      checkpointId: 'checkpoint-1',
+      runId: seed.runId,
+      status: 'pending',
+      toolName: 'crm_record_delete',
+    }, 'the shape admin/test/deep-crm-approval-gate.test.tsx draws as the DeepCRM card')
+    assert.equal(published.find((frame) => frame.event === 'approval.needed')?.data.action, 'deepcrm.tool.continue')
   })
 })
 

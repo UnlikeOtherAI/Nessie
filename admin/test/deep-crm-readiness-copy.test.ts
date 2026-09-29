@@ -135,7 +135,7 @@ test('a refused Refresh or Sync as me is said in words for each code', () => {
   const refusal = (code: string, status: number, details?: unknown) =>
     syncFailureCopy(new ApiClientError('refused', code, status, details))
   assert.match(refusal('DEEP_CRM_NOT_TEAM_CRM', 409), /not this team's CRM any more/)
-  assert.match(refusal('DEEPCRM_SIGN_IN_REQUIRED', 401), /Sign in with UnlikeOtherAI/)
+  assert.match(refusal('DEEPCRM_SIGN_IN_REQUIRED', 403), /Sign in with UnlikeOtherAI/)
   assert.match(refusal('DEEP_CRM_SYNC_FORBIDDEN', 403), /Only a team owner or admin/)
   assert.equal(refusal('DEEP_CRM_UNAVAILABLE', 503, { reason: 'not_configured' }), 'DeepCRM is not set up on this Nessie.')
   assert.match(refusal('DEEP_CRM_UNAVAILABLE', 503, { reason: 'deepcrm_unreachable' }), /could not be reached/)

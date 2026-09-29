@@ -11,12 +11,14 @@ import {
 } from '../approval-records.js'
 import {
   DEEP_CRM_GUIDE_TEXT_MAX_BYTES,
+  DEEP_CRM_SYNC_HEALTH_REASONS,
   DeepCrmAgentToolsResponseSchema,
   DeepCrmGuideTextSchema,
   DeepCrmReadinessSchema,
   DeepCrmSyncStateSchema,
   DeepCrmToolClassSchema,
   DeepCrmToolGroupSchema,
+  DeepCrmToolGroupsResponseSchema,
 } from '../deepcrm.js'
 import { APP_CATEGORIES } from '../apps.js'
 import { IntegratedProductCategorySchema, IntegratedProductResponseSchema } from '../integrations.js'
@@ -100,6 +102,25 @@ test('the agent-tools read admits no field beyond the member-safe ones', () => {
   const leakyTeam = structuredClone(response)
   Object.assign(leakyTeam.teams[0]!, { credentialRef: 'DEEPCRM_MCP_APP_KEY' })
   assert.equal(DeepCrmAgentToolsResponseSchema.safeParse(leakyTeam).success, false)
+})
+
+test('the health reasons name every one the API says, including a Nessie with no DeepCRM set up', () => {
+  assert.deepEqual([...DEEP_CRM_SYNC_HEALTH_REASONS].sort(), [
+    'deepcrm_unreachable', 'deployment_fault', 'malformed_list', 'not_configured', 'uoa_refused',
+  ])
+})
+
+test('the About tab\'s group read carries counts and DeepCRM\'s labels, and nothing else', () => {
+  const team = {
+    teamId: uuid(1), teamName: 'Sales', lastSyncedAt: now,
+    counts: { tools: 3, explicit: 1 },
+    groups: [{ id: 'records', label: 'Records', order: 2, counts: { tools: 3, explicit: 1 } }],
+  }
+  assert.equal(DeepCrmToolGroupsResponseSchema.safeParse({ team }).success, true)
+  assert.equal(DeepCrmToolGroupsResponseSchema.safeParse({ team: null }).success, true)
+  assert.equal(DeepCrmToolGroupsResponseSchema.safeParse({
+    team: { ...team, groups: [{ ...team.groups[0], tools: [{ name: 'crm_record_get' }] }] },
+  }).success, false, 'a tool list is the Access tab\'s, never this read\'s')
 })
 
 test('the products entry carries the crm readiness block only when given', () => {
