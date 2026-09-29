@@ -76,6 +76,10 @@
       "weekly": "cette semaine",
       "monthly": "ce mois-ci",
       "yearly": "cette année"
-    }
+    },
+    "deepCrmToolsChangedTeam": "DeepCRM a ajouté ou modifié des outils pour {{team}} qui nécessitent une autorisation",
+    "deepCrmToolsChanged": "DeepCRM a ajouté ou modifié des outils qui nécessitent une autorisation",
+    "deepCrmSyncTeam": "La synchronisation DeepCRM de {{team}} nécessite que vous vous reconnectiez",
+    "deepCrmSync": "La synchronisation DeepCRM nécessite que vous vous reconnectiez"
   }
 }

@@ -92,5 +92,16 @@
     "teamOff": "DeepCRM wurde für {{team}} ausgeschaltet, bevor jemand entschieden hat",
     "someone": "jemandem",
     "closed": "Es wird nicht mehr auf eine Entscheidung gewartet."
+  },
+  "about": {
+    "groupTools_one": "{{count}} Tool",
+    "groupTools_other": "{{count}} Tools",
+    "groupTools": "{{count}} Tools",
+    "groupExplicit_one": "{{count}} braucht eine Freigabe",
+    "groupExplicit_other": "{{count}} brauchen eine Freigabe",
+    "groupExplicit": "{{count}} brauchen eine Freigabe",
+    "explicitNote": "Ein Tool, das eine Freigabe braucht, bleibt für alle Agenten aus, bis ein Organisationsinhaber es im Tab „Agenten mit Zugriff“ freigibt.",
+    "none": "Die Tools von DeepCRM erscheinen hier, sobald DeepCRM das CRM dieses Teams ist und seine Tools gelesen wurden.",
+    "unread": "Die Tools von DeepCRM konnten nicht gelesen werden."
   }
 }

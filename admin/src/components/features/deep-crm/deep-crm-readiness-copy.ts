@@ -1,5 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { DeepCrmReadiness, DeepCrmReadinessState } from '@nessie/schemas'
+import type { DeepCrmReadiness, DeepCrmReadinessState, DeepCrmSyncHealthReason } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 import enGB from '../../../i18n/locales/en-GB/deepCrm.json'
 import { CRM_SETTINGS_PATH } from '../../../facades/integrations/deep-crm-hooks'
@@ -51,8 +51,16 @@ export type DeepCrmReadinessCopy = {
   note: string | null
 }
 
-/** Reasons that mean this Nessie cannot reach DeepCRM at all, rather than that DeepCRM was down. */
-const NOT_CONFIGURED_REASONS = new Set(['not_configured', 'deployment_fault'])
+/**
+ * Reasons that mean this Nessie cannot reach DeepCRM at all, rather than that
+ * DeepCRM was down: an operator's job, so nobody is offered Refresh. Typed
+ * against the schema's reasons, so a renamed one fails to compile here.
+ */
+const NOT_CONFIGURED_REASONS: ReadonlySet<string> = new Set<DeepCrmSyncHealthReason>([
+  'not_configured',
+  'deployment_fault',
+])
+const NOT_CONFIGURED: DeepCrmSyncHealthReason = 'not_configured'
 
 export const isDeepCrmNotConfigured = (readiness: Pick<DeepCrmReadiness, 'health' | 'state'>): boolean =>
   readiness.state === 'unavailable' && NOT_CONFIGURED_REASONS.has(readiness.health.reason ?? '')
@@ -209,7 +217,7 @@ export const syncFailureCopy = (error: unknown): string => {
       return deepCrmText('sync.forbidden')
     case 'DEEP_CRM_UNAVAILABLE': {
       const reason = (error.details as { reason?: unknown } | undefined)?.reason
-      return deepCrmText(reason === 'not_configured' ? 'sync.notConfigured' : 'sync.unreachable')
+      return deepCrmText(reason === NOT_CONFIGURED ? 'sync.notConfigured' : 'sync.unreachable')
     }
     default:
       return deepCrmText('sync.failed')

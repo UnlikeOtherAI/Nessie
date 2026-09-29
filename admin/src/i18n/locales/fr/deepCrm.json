@@ -92,5 +92,16 @@
     "teamOff": "DeepCRM a été désactivé pour {{team}} avant que quelqu’un ne décide",
     "someone": "quelqu’un",
     "closed": "Plus aucune décision n’est attendue."
+  },
+  "about": {
+    "groupTools_one": "{{count}} outil",
+    "groupTools_other": "{{count}} outils",
+    "groupTools": "{{count}} outils",
+    "groupExplicit_one": "{{count}} nécessite une autorisation",
+    "groupExplicit_other": "{{count}} nécessitent une autorisation",
+    "groupExplicit": "{{count}} nécessitent une autorisation",
+    "explicitNote": "Un outil qui nécessite une autorisation reste désactivé pour tous les agents jusqu’à ce qu’un propriétaire de l’organisation l’autorise dans l’onglet Agents autorisés.",
+    "none": "Les outils de DeepCRM apparaissent ici dès que DeepCRM est le CRM de cette équipe et que ses outils ont été lus.",
+    "unread": "Les outils de DeepCRM n’ont pas pu être lus."
   }
 }
