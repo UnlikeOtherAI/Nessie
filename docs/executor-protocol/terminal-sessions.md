@@ -177,7 +177,9 @@ keys, so mutations invalidate the same identity that the viewer reads.
 
 `DATABASE_URL=... pnpm exec turbo run test:terminal --filter=@nessie/executor
 --filter=@nessie/executor-manage` covers real concurrent PTYs, bridge
-reconnection, independent teardown, owner isolation, encrypted relay, epochs,
+reconnection, independent teardown, a program that fills a whole line (tmux
+holds its cursor one past the last column, which the helper draws in the last
+one), owner isolation, encrypted relay, epochs,
 sharing and revocation. Set DATABASE_URL even on hosts selecting only the
 executor tests. Windows requires the native helper build above.
 
