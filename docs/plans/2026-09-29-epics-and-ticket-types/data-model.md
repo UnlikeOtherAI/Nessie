@@ -99,6 +99,16 @@ model Task {
   chosen replacement in its own transaction before the row goes (§4.2).
 - A projectless task (an agent run's own task) has no home board. It can carry
   neither a type nor a parent (rule H7 below).
+- **"A ticket's type is its home board's" is the writer's rule, not a foreign
+  key.** A composite `(type_id, board_id) → task_types (id, board_id)` would
+  have two gaps:
+  - it would skip every default-board ticket, whose `board_id` is null
+    (`MATCH SIMPLE`);
+  - it would have to be `DEFERRABLE`, since a move and a board removal change
+    `board_id` before they re-home the type.
+
+  `TaskLabelLink` made the same call. The re-home functions (§4.1) and the
+  `TYPE_NOT_ON_BOARD` check keep it, and a DB-backed test pins every move path.
 
 ### 3.3 The hierarchy — seven rules, one writer
 
@@ -178,10 +188,15 @@ and nothing has written `parent_task_id` since 2026-04-14. In order:
    remaining link breaks H2:
    `UPDATE tasks SET parent_task_id = NULL WHERE parent_task_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM boards b WHERE b.id = tasks.board_id AND b.archived_at IS NOT NULL)`.
    The archived-board trigger would refuse a row on an archived board, so the
-   statement excludes those rows rather than disable the trigger. Before merge,
-   Ondrej runs the count in §7.6 against production (agents may not read
-   production data). The expected answer is zero, because a spawn-era task was
-   projectless.
+   statement excludes those rows rather than disable the trigger. A projectless
+   row passes, because the trigger locks and checks nothing when `project_id` is
+   null.
+
+   Before merge, Ondrej runs the count in §7.6 against production (agents may
+   not read production data). The expected answer is zero on archived boards,
+   because a spawn-era task was projectless, and then this exclusion is the
+   whole story. Only a non-zero answer changes step 4: the migration then also
+   clears those rows, under a trigger bypass scoped to that one statement.
 5. `ALTER TABLE tasks ADD CONSTRAINT tasks_parent_not_self CHECK (parent_task_id IS NULL OR parent_task_id <> id)`.
 6. **Seed every active board** with the three built-in types, in one
    `INSERT … SELECT` over `boards WHERE archived_at IS NULL`:
