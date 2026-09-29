@@ -150,6 +150,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   const nativePresentation = readSource('../../mobile/src/components/native-shell-presentation.ts')
   const teamSwitcher = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
   const nativeApp = readSource('../../mobile/App.tsx')
+  const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
+  const nativeDisplay = readSource('../../mobile/src/lib/use-native-shell-display.ts')
   const nativeAvatarSource = readSource('../../mobile/src/lib/native-avatar-source.ts')
 
   assert.match(shell, /useNativePhoneApp/)
@@ -179,14 +181,14 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creation, /onCreateMessage\(\)/)
   assert.match(creation, /onCreateAgent\(\)/)
   // Both phone platforms keep one band; the descriptor owns its controls.
-  assert.match(nativeApp, /supportsLargeDisplayRotation\(/)
-  assert.match(nativeApp, /displayCanRotate && isLandscape\(/)
-  assert.match(nativeApp, /large-phone-landscape/)
+  assert.match(nativeDisplay, /supportsLargeDisplayRotation\(/)
+  assert.match(nativeDisplay, /displayCanRotate && isLandscape\(/)
+  assert.match(nativeDisplay, /large-phone-landscape/)
   assert.match(
-    nativeApp,
+    nativeFrame,
     /showNativePhoneCreationActions = shouldShowNativePhoneCreationControl\(/,
   )
-  assert.match(nativeApp, /landscape=\{largePhoneLandscape\}/)
+  assert.match(nativeFrame, /landscape=\{largePhoneLandscape\}/)
   assert.match(phoneNavigationProvider, /useNativeLargePhoneLandscapeApp/)
   assert.match(phoneNavigationProvider, /returnedToPortrait/)
   assert.match(phoneNavigationProvider, /getPhoneTabRootPath\(location\.pathname\)/)
@@ -207,7 +209,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /Message/)
   // One control, two lanes: the phone hands it the screen, the iPad its
   // pinned channels column.
-  assert.match(nativeApp, /<NativeCreationMenu/)
+  assert.match(nativeFrame, /<NativeCreationMenu/)
   assert.match(phoneCreationOptions, /action: 'project'/)
   assert.match(phoneCreationOptions, /action: 'channel'/)
   assert.match(phoneCreationOptions, /action: 'agent'/)
@@ -238,7 +240,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   // a 304 is the only response that keeps the picture already on screen.
   assert.match(nativeAvatarSource, /'If-None-Match': previous\?\.etag \?\? UNKNOWN_ETAG/)
   assert.match(nativeAvatarSource, /if \(response\.status === 304 && previous\) return previous\.source/)
-  assert.match(nativeApp, /teamAvatarUrl=\{nativeTeamAvatarUrl\}/)
+  assert.match(nativeFrame, /teamAvatarUrl=\{nativeTeamAvatarUrl\}/)
   assert.match(phoneHeader, /<NativeTeamAvatar/)
   assert.match(phoneHeader, /accessibilityLabel=\{bar.leading.label\}/)
   assert.match(phoneHeader, /onAction\(layerKey, 'team'/)
@@ -379,7 +381,6 @@ test('the iPad reports its pinned list column so the shell can float the creatio
   const column = readSource('../src/layouts/admin-shell/native-list-column.ts')
   const resizable = readSource('../src/layouts/admin-shell/ResizableSidebar.tsx')
   const styles = readSource('../src/styles.css')
-  const nativeApp = readSource('../../mobile/App.tsx')
   const nativeMessage = readSource('../../mobile/src/lib/native-shell-message.ts')
   const nativePresentation = readSource('../../mobile/src/components/native-shell-presentation.ts')
   const nativeShell = readSource('../../mobile/src/lib/native-shell.ts')
@@ -398,8 +399,9 @@ test('the iPad reports its pinned list column so the shell can float the creatio
   assert.match(nativeMessage, /isListColumnMessage/)
   assert.match(nativePresentation, /listColumn: message\.section === null/)
   // The control belongs to the channels column, whatever screen is beside it.
-  assert.match(nativeApp, /listColumn\?\.section === 'channels'/)
-  assert.match(nativeApp, /nativeListColumnClearanceScript\(/)
+  const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
+  assert.match(nativeFrame, /listColumn\?\.section === 'channels'/)
+  assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)
   assert.match(styles, /--nessie-native-list-column-clearance, 0px/)
 })
