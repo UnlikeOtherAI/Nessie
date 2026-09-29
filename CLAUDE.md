@@ -150,11 +150,18 @@ That standard also covers the instance-level endpoint for separately installed D
   Run it locally on fixed ports. It brings up its own scripted inference endpoint
   (`admin/e2e/agent-conversations/mock-server.mjs`) because the isolation proof
   reads that server's request log; it must also answer the worker's completion
-  check (`[nessie.follow_up_review.v1]`), or every run it scripts fails. It
-  covers an agent DM's sidebar sessions and session home, the DM's own
+  check (`[nessie.follow_up_review.v1]`), or every run it scripts fails, and it
+  loads `agent_conversation_start` through `tool_catalog` before calling it,
+  because a tool that was never loaded answers "Operation is not active." The
+  reader starts on Classic, the default, which is what the empty-DM case
+  judges; from the assistant case on they prefer Tree, and the runner
+  switches the account to Classic through the real preferences route while the
+  DM's own column is walked, and back. It covers an agent DM's sidebar sessions and
+  session home, the DM's own
   conversations column at 1280 px and its first Conversations section below
   that width, inside a conversation too — searched on the server, paged 30 at
-  a time, and absent until the DM holds a conversation — two isolated
+  a time, and absent until the DM holds a conversation — the same history as
+  Tree, with no column or section and the archive behind Load more, two isolated
   conversations named by their first message, the one-empty-at-a-time rule
   behind both "New conversation" doorways (a DM's sidebar, and a room's
   column, which also says why nothing opened), the rename doorway, an ordinary
@@ -168,6 +175,29 @@ That standard also covers the instance-level endpoint for separately installed D
   conversation" switch steering the agent's sidebar entry; two assertions
   deliberately pin known gaps and say so in their own message. It starts its
   own API and admin, on `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT` when set.
+- **Navigation style coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:navigation-style`. A pure fixture suite
+  over the sidebar-menus organisation, so it needs the admin server only; it
+  takes the preference back through `PATCH /api/auth/me/preferences` as an
+  account would. It pins Appearance's Navigation style card — first on the page,
+  Classic for someone who never chose, saving the moment the dropdown changes
+  and saying so, at 1280 and 390 px, a refused write putting the dropdown back
+  and saying it could not save, and two writes inside one round trip ending on
+  the last choice — Tree's CTO row opening to the last two
+  days' six of twenty conversations with Load more showing ten more in place
+  and reaching the second page only when it has to, and no conversations column
+  or section on the DM's page, and closing the row forgetting what was
+  revealed; Classic's plain row, with the column (a section on a phone) and the
+  menu asking for none; a group DM of people and one agent keeping its column
+  for a Tree reader, with no line pointing at the menu; and the Documents Finder's default
+  view on the Documents section and a project's Docs tab (Tree opens Tree,
+  Classic the classic view the device last used and never Tree, a reader who
+  never chose keeps the cookie's) with the view strip writing the style back,
+  opening the Finder choosing nothing for a reader who never chose while their
+  first classic pick on the strip records Classic, and a document opened over a
+  Classic browser having its own Back where one beside the tree has none.
+  The rules are in [`docs/standards/reply-threads.md`](docs/standards/reply-threads.md)
+  → "Navigation style".
 - **Agent proposal card coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-proposal-card`. A pure fixture
   suite — it drives the real card renderer over a stubbed presenter, so it

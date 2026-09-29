@@ -52,8 +52,8 @@ const ConversationPagesSchema = z.object({
 })
 
 /**
- * An agent DM's conversations (`agentKeys.roomConversations`): the sidebar's
- * newest five, or the first page of the DM home's list.
+ * An agent DM's conversations (`agentKeys.roomConversations`): the Channels
+ * menu's opening list in Tree, or the first page of the DM home's list.
  *
  * Only the first page is kept, with its page parameter restored as the
  * `undefined` JSON cannot hold, and each row loses what is not a name: the

@@ -31,6 +31,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   back as though it were a pick, and first sign-in copied it onto the account,
   so every row read `'sandstone'` and no organisation default could ever reach
   an existing person.
+- The Appearance page opens with the **Navigation style** card
+  (`NavigationStylePanel`): a `Select`, Classic or Tree, that saves the moment
+  it changes and says so (`useNavigationStyleSetting`), stored on
+  `User.preferences.navigationStyle`. It decides where an agent's
+  conversations and a documents hierarchy are listed — in the page, or in the
+  menu on the left — and presets the Documents Finder's view; see
+  [reply-threads.md](reply-threads.md) ("Navigation style").
 - Adding a theme = add a `[data-theme]` block (redeclare every token) + register
   the id in `ThemeProvider`. See [docs/plans/2026-06-10-design-system-theming.md](../plans/2026-06-10-design-system-theming.md).
   The id is also listed in `admin/index.html` (first paint), `theme-storage.ts`,

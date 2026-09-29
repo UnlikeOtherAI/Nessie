@@ -74,9 +74,9 @@ const main = async () => {
       return context.newPage()
     }
     const row = (tab) => tab.locator(`[data-finder-row="${document.id}"]`)
-    // The pane's own actions: present only once a document is open, and never
-    // on a row in the browser.
-    const opened = (tab) => tab.getByRole('button', { name: 'Attachments' })
+    // The document reader: present only once a document is open, and never on
+    // a row in the browser.
+    const opened = (tab) => tab.locator('.kb-reader')
     const browseTo = async (tab) => {
       await tab.goto(`${ADMIN_URL}/knowledge-base/spaces/${space.id}`, { waitUntil: 'domcontentloaded' })
       await row(tab).waitFor()

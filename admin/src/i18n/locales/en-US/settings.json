@@ -114,6 +114,16 @@
     "default": "Default",
     "editOrganisationTheme": "Edit your organization's theme →",
     "setupOrganisationTheme": "Set up a theme in your organization's colors →",
+    "navigationStyle": {
+      "title": "Navigation style",
+      "description": "Where conversations with an agent and your documents are listed. Your choice is saved to your account.",
+      "classic": "Classic",
+      "tree": "Tree",
+      "classicHint": "Conversations with an agent are listed in a column beside the chat, and documents open in columns or a list.",
+      "treeHint": "Conversations are listed under each agent in the menu on the left, and documents open as a tree. The chat has no conversations column.",
+      "saved": "Saved.",
+      "saveFailed": "Couldn't save this choice. Try again."
+    },
     "theme": {
       "title": "Theme",
       "description": "Choose the admin color palette for your account.",

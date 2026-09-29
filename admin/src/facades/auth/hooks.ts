@@ -4,9 +4,10 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import type { MeResponse, SessionSummary, UserPreferences } from '@nessie/schemas'
 import type { AuthProviderDescriptor } from '../../lib/api-client'
+import { resolveNavigationStyle, type NavigationStyle } from '../../lib/navigation-style'
 import { uploadMyUoaAvatar } from '../../lib/uploads'
 import { authKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -111,6 +112,13 @@ export const useUpdatePreferences = () => {
   return useMutation<MeResponse, Error, UserPreferences>({
     mutationFn: (preferences) =>
       apiClient.patch<MeResponse>('/api/auth/me/preferences', preferences),
+    // One write at a time, in the order they were asked for. Each answer is the
+    // whole account and seeds `/me` when it lands, so two writes in flight can
+    // land in the wrong order and leave the screen on the earlier choice while
+    // the account holds the later one — a dropdown changed twice within a round
+    // trip. A queued write is still pending, so a control still shows it, and
+    // one that fails does not hold up the next (`scope`, TanStack Query).
+    scope: { id: 'user-preferences' },
     // A `/me` read that started before this write must not land after it and
     // republish the preference the person just changed. Cancelling it is what
     // the provider's bespoke request-version counter used to do by hand.
@@ -122,6 +130,52 @@ export const useUpdatePreferences = () => {
       applyMeResponse(me)
     },
   })
+}
+
+/**
+ * The reader's navigation style, read only: what lays a screen out by it
+ * (the Channels menu, an agent DM's page and its entry) asks this. Absent reads
+ * as Classic. The Documents Finder reads the account's raw choice, which can be
+ * absent, itself (`useFinderDefaultView`). `useNavigationStyleSetting` is the
+ * one that writes.
+ */
+export const useNavigationStyle = (): NavigationStyle =>
+  resolveNavigationStyle(useAuthSession().me?.user.preferences)
+
+/**
+ * The navigation style as a control sees it: what was chosen, and the way to
+ * choose again. Two controls write it, Appearance's dropdown and the Finder's
+ * view strip.
+ *
+ * `chosen` is what the person last saved, or what they have just asked for
+ * while that write is in flight, so the control that changed it answers at
+ * once and rolls back by itself when the write fails: the pending request's
+ * value only stands while it is pending. It is undefined for someone who has
+ * never chosen, which the Finder reads as "keep the view this device last
+ * used"; `style` is the same answer with Classic filled in.
+ *
+ * `setStyle` writes only a change from `chosen`, so a caller that mirrors
+ * another control into the preference can call it on every press, and so a
+ * first choice of Classic is recorded rather than left looking like none.
+ */
+export const useNavigationStyleSetting = () => {
+  const { me } = useAuthSession()
+  const { isError, isPending, isSuccess, mutate, variables } = useUpdatePreferences()
+  const saved = me?.user.preferences?.navigationStyle
+  const chosen: NavigationStyle | undefined = isPending ? variables?.navigationStyle ?? saved : saved
+
+  const setStyle = useCallback((next: NavigationStyle) => {
+    if (next !== chosen) mutate({ navigationStyle: next })
+  }, [chosen, mutate])
+
+  return {
+    chosen,
+    saveFailed: isError,
+    saved: isSuccess,
+    saving: isPending,
+    setStyle,
+    style: resolveNavigationStyle({ navigationStyle: chosen }),
+  }
 }
 
 // The signed-in user's active sessions (one per device/login), with the current

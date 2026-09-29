@@ -438,6 +438,19 @@ const main = async () => {
   const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
   const outsiderToken = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const runIds = []
+  // The reader starts on Classic, the default, which is what the first case
+  // judges: a DM nobody has talked in draws no column or section. From the
+  // assistant case on they prefer Tree, whose sidebar rows most cases read, and
+  // the DM's own column is walked as Classic again by `home-column`. The
+  // runner writes the account's choice through the real preferences route.
+  /** Where the owner wants an agent's conversations, written as the account's own choice. */
+  const setNavigationStyle = async (navigationStyle) => {
+    const saved = await apiOk('/api/auth/me/preferences', ownerToken, {
+      body: JSON.stringify({ navigationStyle }),
+      method: 'PATCH',
+    })
+    assert.equal(saved.user.preferences.navigationStyle, navigationStyle)
+  }
 
   let apiServer = null
   let adminServer = null
@@ -488,6 +501,10 @@ const main = async () => {
       name: 'New conversation',
     }).count(), 1, 'the home offers a new session')
 
+    // From here the reader prefers Tree: their DM's conversations are the rows
+    // under its row in the sidebar, which the cases below read.
+    await setNavigationStyle('tree')
+
     // The Personal Assistant's DM before anything is said in it: its tree is
     // "New conversation" alone. The assistant is system-managed, which the
     // agent entitlement refuses, so its own list must still find it here.
@@ -495,7 +512,7 @@ const main = async () => {
       const url = new URL(response.url())
       return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversations`
         && url.searchParams.get('channelId') === fixture.assistant.channelId
-        && url.searchParams.get('limit') === '5'
+        && url.searchParams.get('limit') === '15'
     }, { timeout: 60_000 })
     await goto(desktop, `/channels/${fixture.assistant.channelId}`)
     await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
@@ -764,14 +781,16 @@ const main = async () => {
     assert.equal(desktop.url(), standingInRoom,
       'the second press stays in the conversation that is already empty')
     // The blink first: it stands for as long as the notice does, and the
-    // database read below is not worth spending that window on.
-    assert.equal(
-      await desktop.locator(
-        '[data-testid="agent-conversation-row"].admin-attention-pulse',
-      ).count(),
-      1,
-      'the conversation it handed back is the row that blinks',
+    // database read below is not worth spending that window on. The empty
+    // conversation is listed to the reader standing in it once its own record
+    // has been read (`standing-conversation.ts`), which can land a moment after
+    // the answer that raised the notice, so the row is waited for inside the
+    // notice's window rather than counted the instant the notice shows.
+    const blinking = desktop.locator(
+      '[data-testid="agent-conversation-row"].admin-attention-pulse',
     )
+    await blinking.first().waitFor({ timeout: 5_000 })
+    assert.equal(await blinking.count(), 1, 'the conversation it handed back is the row that blinks')
     await shot(desktop, SCREENSHOTS, 'empty-nudge', 'desktop')
     const roomEmpty = await emptyConversations(fixture.privateRoom.id)
     assert.equal(roomEmpty.length, 1, 'and leaves exactly one empty conversation in the room, not two')
@@ -1251,9 +1270,10 @@ const main = async () => {
     })
 
     // ---- home-column ------------------------------------------------------
-    // The DM's own list: a column at 1280 px, the home's first tab below it,
-    // searched and paged on the server. Last, because it seeds a history
-    // longer than a page and every count above would move.
+    // The DM's own list, Classic's: a column at 1280 px, the home's first tab
+    // below it, searched and paged on the server. Last, because it seeds a
+    // history longer than a page and every count above would move.
+    await setNavigationStyle('classic')
     await exerciseHomeColumn({
       fixture,
       gallery,
@@ -1261,6 +1281,28 @@ const main = async () => {
       prisma: pipeline.prisma,
       screenshots: SCREENSHOTS,
     })
+
+    // ---- the same history, as Tree -----------------------------------------
+    // Tree draws neither the column nor the section: the sidebar lists the
+    // conversations, opening on the recent ones (three to fifteen) with the
+    // archive behind Load more, which shows ten more in place.
+    await setNavigationStyle('tree')
+    await goto(desktop, `/channels/${fixture.dmRoom.id}`)
+    await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+    assert.equal(await desktop.getByTestId('agent-conversations-column').count(), 0,
+      'Tree: the DM has no conversations column')
+    assert.equal(await desktop.getByTestId('agent-conversations-tab').count(), 0,
+      'and no Conversations section')
+    await desktop.getByTestId('agent-conversation-load-more').waitFor({ timeout: 30_000 })
+    const treeRows = await desktop.getByTestId('agent-session-sidebar-row').count()
+    assert.ok(treeRows >= 3 && treeRows <= 15, `the tree opens with three to fifteen rows, not ${treeRows}`)
+    await desktop.getByTestId('agent-conversation-load-more').click()
+    await desktop.waitForFunction(
+      (count) => document.querySelectorAll('[data-testid="agent-session-sidebar-row"]').length > count,
+      treeRows,
+      { timeout: 30_000 },
+    )
+    await shot(desktop, SCREENSHOTS, 'tree-load-more', 'desktop')
 
     // ---- conversation-start -----------------------------------------------
     // The model's short title, an empty conversation leaving the list, and
@@ -1286,7 +1328,8 @@ const main = async () => {
       + ' first message → one empty conversation at a time → rename → concurrent runs'
       + ' → scoped visibility → live card → phone column → agent page'
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
-      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab'
+      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab (Classic)'
+      + ' → the same history as Tree, with Load more'
       + ' → a short title, an empty conversation leaving, and starting with the latest',
     )
   } catch (error) {
