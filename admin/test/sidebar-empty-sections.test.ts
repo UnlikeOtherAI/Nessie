@@ -168,5 +168,5 @@ test('the drawn menu is the list the shells find, with its rows findable as befo
   assert.match(html, /class="sidebar-menu admin-sidebar-scroll" data-phone-root-scroll/)
   // Threads is the current page in this render, and says so once.
   assert.equal(html.match(/aria-current="page"/g)?.length, 1)
-  assert.match(html, /<button aria-current="page" class="sidebar-menu-press admin-sb-item"[^>]*>.*?Threads/s)
+  assert.match(html, /<button aria-current="page" class="sidebar-menu-press"[^>]*>.*?Threads/s)
 })

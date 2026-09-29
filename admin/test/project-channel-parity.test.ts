@@ -103,8 +103,3 @@ test('the one project header opens Settings › People from its Members button',
   assert.match(projectView, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)
   assert.match(projectView, /project=\{project\}/)
 })
-
-test('the project action menu stays above its portal dismiss layer', () => {
-  const styles = source('styles.css')
-  assert.match(styles, /\.admin-sidebar-menu\.fixed\s*\{\s*z-index:\s*61;/)
-})

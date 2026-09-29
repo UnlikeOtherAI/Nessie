@@ -1,7 +1,12 @@
 # One sidebar menu component
 
-Status: proposal, revised 2026-09-28 after review by Codex Astra and kimix
-("Review record" below). Nothing here is built yet.
+Status: built, 2026-09-29. Every menu named here is drawn by
+`admin/src/components/shared/sidebar-menu`, and the classes, wrappers and
+stylesheet rules the six menus were drawn with are removed. "What is there
+today", "Measured" and "Why they differ" describe the menus as they were
+before, and are kept as the reason for the component. The rule a change to a
+menu follows is in
+[the design system](../standards/design-system.md) → "One sidebar menu".
 
 ## Goal
 
@@ -189,6 +194,7 @@ type SidebarMenuRow = {
   menu?: { label: string; items: SidebarMenuAction[] } // the "⋯"
   children?: SidebarMenuChildren | SidebarMenuBranch
   childrenDomId?: string        // an id something outside already finds the children by
+  data?: Record<`data-${string}`, string>  // what something outside finds the row by
   expansion?: SidebarMenuExpansion                     // required with children
   title?: string
   testId?: string
@@ -477,14 +483,17 @@ moves are the three first-level positions becoming one.
   (`NATIVE_LIST_SURFACE_SELECTOR`), the list-surface event is still sent on
   mount in the native shell, and `scrollKey` keeps
   `useScrollMemory('sidebar:channel-list')`.
-- **Focus mode.** `.focus-mode .admin-sb-item.unread` and
-  `.sidebar-unread-count` keep working, so rows keep both class names.
-- **Browser suites.** `admin/e2e/navigation/lib/page.mjs` selects
-  `button.admin-sb-item` — the element as well as the class. Rows keep
-  `.admin-sb-item` and their element type. `agent-conversations`,
-  `project-usability`, `knowledge-tree-ux` and `read-cache` rely on test ids,
-  ancestry and Finder's `data-finder-*` attributes; each surface's step
-  carries its suites with it.
+- **Focus mode.** A row with something unread is drawn at its ordinary
+  weight and without its count: `.focus-mode
+  .sidebar-menu-row[data-unread='true']` and `.focus-mode
+  .sidebar-unread-count`.
+- **Browser suites.** A row's link or button says so
+  (`[data-menu-part="link"]`), and keeps the element it had: a Channels row
+  is a button, a Projects row a link. `admin/e2e/navigation/lib/page.mjs`
+  finds a Channels row by `button[data-menu-part="link"]`.
+  `agent-conversations`, `project-usability`, `knowledge-tree-ux` and
+  `read-cache` rely on test ids, the ids a list is found by and Finder's
+  `data-finder-*` attributes, which the Documents tree's rows carry.
 - **Unit tests that read source.** `chat-sidebar-navigation`,
   `native-touch-navigation`, `projects-sidebar-boards`,
   `project-channel-parity`, `knowledge-finder-tree`, `a11y-navigation` and
@@ -509,8 +518,10 @@ the same pull request.
 5. Admin and Your settings.
 6. Clients.
 7. Documents tree.
-8. Move the browser suites from `.admin-sb-item` to test ids, then remove
-   the old classes and wrappers.
+8. Move the browser suites from `.admin-sb-item` to what a row says about
+   itself, then remove the old classes and wrappers.
+
+All eight are done.
 
 Each surface's step runs that surface's existing journeys as well as the
 fixture: cold links, Back and forward, collapse and reopen, pending, error

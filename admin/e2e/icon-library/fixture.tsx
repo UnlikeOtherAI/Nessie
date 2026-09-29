@@ -1,122 +1,81 @@
-// Every mark the menus draw, as it is drawn today beside the library's
-// drawing under the name that will replace it. The left column is the real
-// thing — the same exports and components the menus render — so the sheet
-// cannot drift from what is on screen.
+// Every mark the menus draw, from the library, under the name a menu asks
+// for it by and beside what it is used for.
 //
-// A mark a menu declares inside its own file (the row menu's three dots, the
-// Documents tree's file glyphs) cannot be imported and is not shown here; the
+// A provider's or a network's own mark (Google, WhatsApp) and a board's emoji
+// are identity, not marks of the library, and are not shown here; the
 // sidebar-menus pictures show those in place.
-import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { ChannelGlyph } from '../../src/components/shared/RoomVisibilityGlyph'
 import { Icon, type IconName, type IconSize } from '../../src/components/primitives/icons'
-import { SidebarTreeChevron } from '../../src/components/primitives/SidebarTree'
-import * as nav from '../../src/layouts/admin-shell/nav-icons'
-import { channelHashClassName } from '../../src/layouts/admin-shell/SidebarRow'
-import { projectSections } from '../../src/navigation/project-sections'
+import { ADMIN_NAV } from '../../src/layouts/admin-shell/admin-nav-items'
+import { PROJECT_SECTION_ICONS } from '../../src/layouts/admin-shell/projects-menu/project-section-items'
+import { SETTINGS_NAV } from '../../src/layouts/admin-shell/settings-nav-items'
 import '../../src/styles.css'
 
 type Mark = {
   filled?: boolean
   name: IconName
-  now: ReactNode
   size?: IconSize
   usedFor: string
 }
 
-const destination = (usedFor: string, now: ReactNode, name: IconName): Mark => ({ name, now, usedFor })
+type Leading = (typeof ADMIN_NAV)[number]['items'][number]['leading']
 
-const DESTINATIONS: Mark[] = [
-  destination('Agents, Profile, Mine', nav.personIcon, 'person'),
-  destination('People', nav.peopleIcon, 'users'),
-  destination('Teams, a Clients team', nav.teamsIcon, 'team'),
-  destination('Organisation', nav.organizationIcon, 'organisation'),
-  destination('Overview', nav.overviewIcon, 'checklist'),
-  destination('AI models', nav.modelsIcon, 'aiModels'),
-  destination('Keys, Saved keys', nav.keyIcon, 'lock'),
-  destination('Company connections, Connected accounts', nav.connectionsIcon, 'connections'),
-  destination('Computers, Your computers', nav.computerIcon, 'computer'),
-  destination('Apps', nav.appsIcon, 'apps'),
-  destination('Automations', nav.automationsIcon, 'automations'),
-  destination('Usage and limits', nav.usageIcon, 'barChart'),
-  destination('Credits and billing, Usage', nav.creditsIcon, 'credits'),
-  destination('Security', nav.shieldIcon, 'security'),
-  destination('Tool registry', nav.toolIcon, 'tools'),
-  destination('Access rules', nav.rulesIcon, 'accessRules'),
-  destination('Model pricing', nav.pricingIcon, 'pricing'),
-  destination('Telemetry', nav.telemetryIcon, 'telemetry'),
-  destination('Announcements', nav.announcementsIcon, 'announcements'),
-  destination('System health', nav.healthIcon, 'health'),
-  destination('Mobile push setup', nav.pushIcon, 'mobilePush'),
-  destination('Session debug', nav.debugIcon, 'debug'),
-  destination('Notifications', nav.bellIcon, 'notifications'),
-  destination('Appearance', nav.paletteIcon, 'appearance'),
-  destination('Status', nav.statusIcon, 'smile'),
-  destination('Clients › Dashboard', nav.dashboardIcon, 'dashboard'),
-  destination('Clients › Inbox', nav.inboxIcon, 'inbox'),
-  destination('Clients › All', nav.allConversationsIcon, 'conversations'),
-  destination('Clients › Unassigned', nav.unassignedIcon, 'unassigned'),
-  destination('Clients › Mailboxes', nav.mailboxesIcon, 'mailboxes'),
-  destination('Clients › Saved replies', nav.savedRepliesIcon, 'savedReplies'),
-  destination('Clients › Customer records', nav.customerRecordsIcon, 'database'),
-  destination('Clients › Contacts', nav.contactsIcon, 'contacts'),
-  destination('Clients › Settings', nav.settingsIcon, 'settings'),
-]
+const named = (leading: Leading): IconName | null =>
+  (typeof leading === 'object' && leading !== null && 'icon' in leading
+    && typeof leading.icon === 'string' ? leading.icon as IconName : null)
 
-const SECTION_NAMES: Record<string, IconName> = {
-  overview: 'gauge', board: 'columns', backlog: 'checklist', insights: 'barChart',
-  docs: 'book', dashboards: 'pieChart', settings: 'settings',
-}
-
-const SECTIONS: Mark[] = projectSections({ isScrum: true, projectId: 'project' }).map((section) => {
-  const Drawing = section.icon
-  return {
-    name: SECTION_NAMES[section.id] ?? 'settings',
-    now: <Drawing aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />,
-    usedFor: `A project › ${section.label}`,
-  }
-})
+/** A table's pages by the mark each names, in the table's own order. */
+const pages = (entries: ReadonlyArray<{ label: string; leading: Leading }>, where: string): Mark[] =>
+  entries.flatMap(({ label, leading }) => {
+    const name = named(leading)
+    return name ? [{ name, usedFor: `${where} › ${label}` }] : []
+  })
 
 const CONTROLS: Mark[] = [
-  { name: 'chevronDown', now: <SidebarTreeChevron expanded />, size: 'xs', usedFor: 'Open and close' },
-  { name: 'plus', now: <span className="text-sm leading-none">+</span>, size: 'sm', usedFor: 'A section’s add' },
-  { name: 'ellipsis', now: <span className="text-lg leading-none">⋯</span>, usedFor: 'A row’s menu' },
-  { name: 'star', now: <span className="text-sm leading-none">☆</span>, usedFor: 'Star, off' },
-  {
-    filled: true, name: 'star',
-    now: <span className="text-sm leading-none text-[color:var(--warning-text)]">★</span>,
-    usedFor: 'Star, on',
-  },
-  {
-    name: 'channel',
-    now: <ChannelGlyph className={channelHashClassName} visibility="public" />,
-    usedFor: 'A channel',
-  },
-  {
-    name: 'lock',
-    now: <ChannelGlyph className={channelHashClassName} visibility="protected" />,
-    usedFor: 'A locked channel',
-  },
+  { name: 'chevronDown', size: 'xs', usedFor: 'Open and close' },
+  { name: 'plus', size: 'sm', usedFor: 'A section’s add' },
+  { name: 'ellipsis', usedFor: 'A row’s menu' },
+  { name: 'star', size: 'sm', usedFor: 'Star, off' },
+  { filled: true, name: 'star', size: 'sm', usedFor: 'Star, on' },
+  { name: 'channel', usedFor: 'A channel' },
+  { name: 'lock', usedFor: 'A locked channel' },
+  { name: 'refresh', usedFor: 'Admin › Full refresh, in the native shell' },
+]
+
+const CLIENTS: Mark[] = [
+  { name: 'dashboard', usedFor: 'Clients › Dashboard' },
+  { name: 'inbox', usedFor: 'Clients › Inbox' },
+  { name: 'conversations', usedFor: 'Clients › All' },
+  { name: 'person', usedFor: 'Clients › Mine' },
+  { name: 'unassigned', usedFor: 'Clients › Unassigned' },
+  { name: 'team', usedFor: 'Clients › a team' },
+  { name: 'mail', usedFor: 'Clients › an email account' },
+  { name: 'mailboxes', usedFor: 'Clients › Mailboxes' },
+  { name: 'contacts', usedFor: 'Clients › Contacts' },
+  { name: 'settings', usedFor: 'Clients › Settings' },
+  { name: 'savedReplies', usedFor: 'Clients › Saved replies' },
+  { name: 'database', usedFor: 'Clients › Customer records' },
 ]
 
 const GROUPS: ReadonlyArray<{ marks: Mark[]; title: string }> = [
   { marks: CONTROLS, title: 'Controls' },
-  { marks: DESTINATIONS, title: 'Admin, Your settings and Clients' },
-  { marks: SECTIONS, title: 'A project’s sections' },
+  ...ADMIN_NAV
+    .filter((group) => group.id !== 'personal')
+    .map((group) => ({ marks: pages(group.items, 'Admin'), title: `Admin › ${group.heading}` })),
+  {
+    marks: pages(SETTINGS_NAV.map((item) => ({ label: item.labelKey, leading: item.leading })), 'Your settings'),
+    title: 'Your settings, and Admin › Personal',
+  },
+  { marks: CLIENTS, title: 'Clients' },
+  {
+    marks: Object.entries(PROJECT_SECTION_ICONS)
+      .map(([section, name]) => ({ name, usedFor: `A project › ${section}` })),
+    title: 'A project’s sections',
+  },
 ]
 
-/** The mark at the size it is drawn, and again three times over to be looked at. */
-const Pair = ({ children }: { children: ReactNode }) => (
-  <span className="flex items-center gap-6">
-    <span className="flex h-5 w-5 items-center justify-center" data-drawn>{children}</span>
-    <span className="flex h-16 w-16 items-center justify-center">
-      <span className="flex h-5 w-5 items-center justify-center" style={{ transform: 'scale(3)' }}>
-        {children}
-      </span>
-    </span>
-  </span>
-)
+const COLUMNS = { gridTemplateColumns: '320px 160px 150px' }
 
 const Sheet = () => (
   <aside className="min-h-screen bg-[color:var(--sb)] p-8 text-[color:var(--tx2)]">
@@ -127,22 +86,29 @@ const Sheet = () => (
         </h2>
         <div
           className="grid items-center gap-x-10 border-b border-[color:var(--sep)] pb-2 text-xs text-[color:var(--tx3)]"
-          style={{ gridTemplateColumns: '280px 140px 150px 150px' }}
+          style={COLUMNS}
         >
-          <span>Used for</span><span>Name</span><span>Now</span><span>Library</span>
+          <span>Used for</span><span>Name</span><span>Mark</span>
         </div>
         {group.marks.map((mark) => (
           <div
             className="grid items-center gap-x-10 border-b border-[color:var(--sep)] text-sm"
             data-mark={mark.name}
             key={`${mark.usedFor}:${mark.name}`}
-            style={{ gridTemplateColumns: '280px 140px 150px 150px' }}
+            style={COLUMNS}
           >
             <span>{mark.usedFor}</span>
             <code className="text-xs text-[color:var(--tx3)]">{mark.name}</code>
-            <span data-now><Pair>{mark.now}</Pair></span>
-            <span data-library>
-              <Pair><Icon filled={mark.filled} name={mark.name} size={mark.size} /></Pair>
+            {/* The mark at the size it is drawn, and again three times over to be looked at. */}
+            <span className="flex items-center gap-6" data-library>
+              <span className="flex h-5 w-5 items-center justify-center" data-drawn>
+                <Icon filled={mark.filled} name={mark.name} size={mark.size} />
+              </span>
+              <span className="flex h-16 w-16 items-center justify-center">
+                <span className="flex h-5 w-5 items-center justify-center" style={{ transform: 'scale(3)' }}>
+                  <Icon filled={mark.filled} name={mark.name} size={mark.size} />
+                </span>
+              </span>
             </span>
           </div>
         ))}
