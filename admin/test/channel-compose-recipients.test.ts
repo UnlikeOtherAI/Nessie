@@ -65,6 +65,19 @@ test('ordinary agents take organisation admin standing, matching the route', () 
   assert.deepEqual(asMember.map((entry) => entry.id), ['designer'])
 })
 
+test('a member can address their own private agent, which opens its home', () => {
+  // The server lists a private agent only to its owner and marks it
+  // `dmAddressable`, because `POST /api/channels/conversations` resolves it to
+  // the owner-only home DM at member level. It used to need admin standing
+  // here and then failed on the server anyway, binding it into a new DM.
+  const own = agent({ dmAddressable: true, id: 'pirate', name: 'Pirate', visibility: 'private' })
+  assert.deepEqual(
+    selectAddressableAgents([ordinary, own], { isAdmin: false }).map((entry) => entry.id),
+    ['pirate'],
+  )
+  assert.equal(options([own], 'pir')[0]?.category, 'private agent')
+})
+
 test('a system agent with no per-person home is not offered', () => {
   // No `dmAddressable`: the server did not claim it resolves to a home DM, so
   // the picker must not offer an option the route would refuse.

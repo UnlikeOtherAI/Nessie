@@ -391,11 +391,12 @@ export const AgentRecordSchema = z.object({
    */
   systemSlug: z.string().nullish(),
   /**
-   * Server-decided: this system agent is reached through the caller's own
+   * Server-decided: this agent is reached through the caller's own
    * pre-provisioned home DM, so addressing it opens that conversation instead
    * of binding it into a new one. Present only when true. It is what puts the
-   * Personal Assistant and a global agent such as the Agent Designer in the
-   * "New message" address book without any client naming a slug.
+   * Personal Assistant, a global agent such as the Agent Designer, and a
+   * person's own private agent in the "New message" address book without any
+   * client naming a slug.
    */
   dmAddressable: z.boolean().optional(),
   visibility: AgentVisibilitySchema,
