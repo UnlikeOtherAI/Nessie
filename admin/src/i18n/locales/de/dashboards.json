@@ -177,12 +177,6 @@
       "detail": "Neue Personen mit verifizierter Adresse werden bis dahin nicht zum Team hinzugefügt.",
       "title_few": "{{countLabel}} Regeln für automatischen Teamzugang müssen erneut autorisiert werden"
     },
-    "deepCrm": {
-      "teamTitle": "DeepCRM hält die Agenten-Tools von {{teamName}} nicht mehr aktuell",
-      "title_one": "DeepCRM hält die Agenten-Tools von {{countLabel}} Team nicht mehr aktuell",
-      "title_other": "DeepCRM hält die Agenten-Tools von {{countLabel}} Teams nicht mehr aktuell",
-      "detail": "Die Anmeldung, mit der die Liste aktuell gehalten wurde, funktioniert nicht mehr. Agenten behalten ihre Tools, bis ein Team-Owner oder -Admin sie auf der DeepCRM-Seite erneut synchronisiert."
-    },
     "models": {
       "title_one": "{{countLabel}} Agent verwendet weiterhin {{modelCountLabel}} deaktiviertes Modell",
       "title_other": "{{countLabel}} Agenten verwenden weiterhin {{modelCountLabel}} deaktivierte Modelle",

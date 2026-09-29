@@ -177,12 +177,6 @@
       "detail": "Les nouvelles personnes avec une adresse vérifiée ne seront pas ajoutées à leur équipe avant cela.",
       "title_few": "{{countLabel}} règles d’accès automatique à l’équipe doivent être réautorisées"
     },
-    "deepCrm": {
-      "teamTitle": "DeepCRM ne met plus à jour les outils des agents de {{teamName}}",
-      "title_one": "DeepCRM ne met plus à jour les outils des agents de {{countLabel}} équipe",
-      "title_other": "DeepCRM ne met plus à jour les outils des agents de {{countLabel}} équipes",
-      "detail": "La connexion qui servait à tenir la liste à jour ne fonctionne plus. Les agents gardent leurs outils jusqu’à ce qu’un propriétaire ou un administrateur de l’équipe la resynchronise sur la page DeepCRM."
-    },
     "models": {
       "title_one": "{{countLabel}} agent utilise toujours {{modelCountLabel}} modèle désactivé",
       "title_other": "{{countLabel}} agents utilisent toujours {{modelCountLabel}} modèles désactivés",

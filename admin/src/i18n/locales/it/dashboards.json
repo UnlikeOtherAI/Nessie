@@ -177,12 +177,6 @@
       "detail": "Le nuove persone con un indirizzo verificato non vengono aggiunte al team finché non viene riautorizzata.",
       "title_few": "{{countLabel}} regole di accesso automatico al team richiedono una nuova autorizzazione"
     },
-    "deepCrm": {
-      "teamTitle": "DeepCRM non aggiorna più gli strumenti degli agenti di {{teamName}}",
-      "title_one": "DeepCRM non aggiorna più gli strumenti degli agenti di {{countLabel}} team",
-      "title_other": "DeepCRM non aggiorna più gli strumenti degli agenti di {{countLabel}} team",
-      "detail": "L’accesso con cui l’elenco veniva tenuto aggiornato non funziona più. Gli agenti mantengono gli strumenti che hanno finché un proprietario o un amministratore del team non lo sincronizza di nuovo nella pagina di DeepCRM."
-    },
     "models": {
       "title_one": "{{countLabel}} agente usa ancora {{modelCountLabel}} modello disattivato",
       "title_other": "{{countLabel}} agenti usano ancora {{modelCountLabel}} modelli disattivati",
