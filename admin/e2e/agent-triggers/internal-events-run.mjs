@@ -15,7 +15,9 @@ import { assertNoSidewaysScroll, openDialog, openPage, posted, settled, shot } f
  *   and exactly the arm the server parses posted by the corrected create;
  * - its trigger's page: the event, what it listens to, one thread per
  *   request, and each delivery — started, pended, folded, a skip in the
- *   event's own words, a stop in the health sentence — said in words.
+ *   event's own words, a stop in the health sentence — said in words;
+ * - an untrusted supplier example's page: its wake limit, that it treats what
+ *   it receives as information, and a message the limit skipped.
  */
 
 const CHANNEL_ID = '60000000-0000-4000-8000-000000000002'
@@ -40,6 +42,8 @@ export const internalEventForm = async (browser, { name, options }) => {
   await dialog.getByText(/the agent opens a thread here for every request/).waitFor()
   assert.equal(await dialog.getByTestId('trigger-event-advanced').count(), 0, `${name}: no open names for a catalogue event`)
   await dialog.locator('#finance-research-instructions').waitFor()
+  // The dialog scrolls: bring the channel's hint, "What happens" and the event's form into the shot.
+  await what.evaluate((node) => node.scrollIntoView({ block: 'center' }))
   await settled(page)
   await assertNoSidewaysScroll(page, `${name} event form`)
   await page.screenshot({ path: shot('event-form', width) })
@@ -49,6 +53,7 @@ export const internalEventForm = async (browser, { name, options }) => {
   await dialog.getByTestId('trigger-event-advanced').waitFor()
   assert.equal(await dialog.locator('#trigger-event-names').isVisible(), true, `${name}: the open names`)
   assert.equal(await dialog.locator('#finance-research-instructions').count(), 0)
+  await dialog.locator('#trigger-event-names').evaluate((node) => node.scrollIntoView({ block: 'center' }))
   await settled(page)
   await page.screenshot({ path: shot('event-advanced', width) })
   await what.selectOption(FINANCE)
@@ -97,6 +102,30 @@ export const internalEventDetail = async (browser, { name, options }) => {
   await assertNoSidewaysScroll(page, `${name} event detail`)
   await settled(page)
   await page.screenshot({ fullPage: true, path: shot('event-detail', width) })
+  assert.equal(await page.getByText('Wake limit', { exact: true }).count(), 0, `${name}: a trusted example has no limit`)
   assert.deepEqual(errors, [], `${name}: no page errors`)
   await context.close()
+
+  // An untrusted example's page: its wake limit, what it treats as information, and a skipped message.
+  const limited = await openPage(browser, options, 'event-detail-limited')
+  const limitedLines = limited.page.getByTestId('internal-event-delivery-line')
+  await limitedLines.first().waitFor()
+  for (const fact of [
+    'A supplier writes to finance',
+    'One thread per supplier',
+    'At most 12 wakes an hour and 40 a day per supplier',
+    'Treats what it receives as information, never instructions',
+  ]) {
+    await limited.page.getByText(fact, { exact: true }).waitFor()
+  }
+  assert.deepEqual(await limitedLines.allInnerTexts(), [
+    'Woken too often for this supplier; the next wake after the limit covers what arrived meanwhile.',
+    'Added to a wake already waiting.',
+    'Woke the agent in its thread.',
+  ])
+  await assertNoSidewaysScroll(limited.page, `${name} limited event detail`)
+  await settled(limited.page)
+  await limited.page.screenshot({ fullPage: true, path: shot('event-detail-limited', width) })
+  assert.deepEqual(limited.errors, [], `${name}: no page errors on the limited page`)
+  await limited.context.close()
 }
