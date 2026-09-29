@@ -87,8 +87,9 @@ changed blueprint appears on the next read, with no migration and no
 announcement. A curated row whose slug a custom skill took first takes the
 next free one (`<slug>-2`); its identity is `curatedSlug`. The blueprint test
 (`packages/team-admin/test/skill-blueprints.test.ts`) refuses a blueprint
-naming a tool this build does not have. There is no blueprint yet: the
-first, *Check against the rules*, lands with `rule_check`.
+naming a tool this build does not have. The first blueprint is *Check
+against the rules*, which teaches an agent when to reach for `rule_check`
+([rule-checks.md](rule-checks.md)); its text and the blueprint are one thing.
 
 ## Authority
 
