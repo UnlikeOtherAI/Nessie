@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { Icon, type IconName } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
-import { rowHasDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
+import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
 import type { SidebarMenuAction, SidebarMenuRow } from './model'
 import { SidebarRowMenu } from './SidebarRowMenu'
 
@@ -55,9 +55,10 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
 export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: SidebarMenuRowShellProps) => {
   const { expansion, prewarm, touch } = useSidebarMenu()
   const hasDisclosure = rowHasDisclosure(row)
+  const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
   // mark where a chevron would stand, rather than after an empty one.
-  const leadInSlot = shape.leading && !hasDisclosure
+  const leadInSlot = shape.leading && !startDisclosure
   const current = row.selection === 'current'
   const unread = (row.unread ?? 0) > 0
 
@@ -112,6 +113,20 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
     ...(row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : {}),
   }
 
+  const disclosure = (
+    <button
+      aria-controls={childrenId}
+      aria-expanded={expanded}
+      aria-label={expanded ? labels?.collapse : labels?.expand}
+      className="sidebar-menu-disclosure"
+      data-menu-part="disclosure"
+      onClick={toggle}
+      type="button"
+    >
+      <Icon name="chevronDown" size="xs" />
+    </button>
+  )
+
   return (
     <div
       className="sidebar-menu-row"
@@ -126,19 +141,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       data-tone={row.tone === 'quiet' ? 'quiet' : undefined}
       data-unread={unread ? 'true' : undefined}
     >
-      {hasDisclosure ? (
-        <button
-          aria-controls={childrenId}
-          aria-expanded={expanded}
-          aria-label={expanded ? labels?.collapse : labels?.expand}
-          className="sidebar-menu-disclosure"
-          data-menu-part="disclosure"
-          onClick={toggle}
-          type="button"
-        >
-          <Icon name="chevronDown" size="xs" />
-        </button>
-      ) : shape.slot && !leadInSlot ? (
+      {startDisclosure ? disclosure : shape.slot && !leadInSlot ? (
         <span aria-hidden="true" className="sidebar-menu-disclosure-space" />
       ) : null}
       {row.to !== undefined && !row.disabled ? (
@@ -163,6 +166,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
       ) : null}
       {row.actions?.map((action) => <InlineAction action={action} key={action.id} />)}
       {row.menu ? <SidebarRowMenu items={row.menu.items} label={row.menu.label} rowId={row.id} /> : null}
+      {hasDisclosure && !startDisclosure ? disclosure : null}
     </div>
   )
 }
