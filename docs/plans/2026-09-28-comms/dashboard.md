@@ -159,7 +159,9 @@ it is a wrapping row of stage tiles, each at least 150px wide and sized to its
 content: the stage label (13px semibold), then the count (22px semibold) with
 its share of the listed total (12px, `--tx3`). Tiles appear in the CRM's own
 stage order, including stages with a zero count. Tiles are not links in this
-slice; the Contacts work adds lifecycle filters and then wires them. Other
+slice; the Contacts work adds lifecycle filters and then wires them.
+**As built (contact identities):** each tile opens its stage's records in
+Contacts, `/comms/customers?view=all&stage=<key>&team=<teamId>`. Other
 states:
 
 - `not_configured`: one compact card, "Connect a CRM to see lifecycle

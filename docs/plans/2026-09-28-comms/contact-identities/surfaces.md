@@ -36,6 +36,14 @@ stays `navigation.customers` = "Contacts".
 - On a phone the same rows are on the `/comms` root page with every submenu
   open, per [dashboard](../dashboard.md) §3.
 
+**As built (wave 2):** the lifecycle read is the list's `?team=` when on
+`/comms/customers`, else no team, and the server's own rule (one visible
+authority, or `needs_team`) decides whether a group shows. All and Merge
+suggestions stay current under the list's own team filter, which narrows them
+rather than naming another row; a stage row also matches its team
+(`isCommsContactsRowActive`, `layouts/admin-shell/comms-menu.ts`). The rows
+draw the registry's `users`, `merge` and `lifecycleStage` marks.
+
 ## 2. The Contacts list, `/comms/customers`
 
 Page `admin/src/pages/comms/CommsContactsPage.tsx` replaces
@@ -91,6 +99,29 @@ someone writes to a connected channel." with **Connect a channel** to
 `/comms/accounts` for viewers who may manage one; Lifecycle with no authority
 — the [dashboard](../dashboard.md) §4 `not_configured` copy and doorway.
 
+**As built (wave 2):**
+
+- Search, the team select and the sort sit in the house `ListToolbar` above
+  the table rather than in the header, and the sort is a select — Last seen,
+  Name — because the API sorts by `lastSeen` descending or `name` ascending and
+  a header click has no descending name to offer. A stage view hides search
+  and sort, which the provider's cursor does not take.
+- Paging is the shared `usePagedList` over the list's opaque cursor, so the
+  URL carries `cursor`, `direction`, `page`, `limit` and, for a stage, the
+  cursor `trail`; like every paged list it writes a page change as history.
+  Filters and search replace and return to the first page.
+- The table is `layout="fixed"`: Name and Email share what the fixed columns
+  leave, and long values truncate with their full text as the title.
+- Channels titles come from the summary's `channels` (api.md §1 As built).
+- CRM reads "Suggested" for an unlinked contact with any open suggestion: the
+  summary's `hasOpenSuggestion` does not say which kind.
+- The Suggestions view is titled Merge suggestions, uses the shared
+  `PaginationFooter` (the API accepts the shared page sizes), and a `link`
+  row's **Link** opens its contact's page with `?link=1`, where the dialog
+  pins the suggested record. Dismissed rows offer **Reopen**.
+- The Dashboard's lifecycle tiles open their stage here
+  ([dashboard](../dashboard.md) §4 As built).
+
 ## 3. Contact detail, `/comms/customers/:contactId`
 
 Page `admin/src/pages/comms/CommsContactDetailPage.tsx`. Header: 36 px avatar
@@ -141,6 +172,26 @@ A merged contact's address replaces itself with the survivor's
 ([merge](merge.md) §6) and shows a neutral Notice "Opened from a contact that
 was merged into this one" until the next navigation.
 
+**As built (wave 2):**
+
+- The header's face is drawn on wider layouts only; a phone's header row keeps
+  its room for the name.
+- History is built from what the detail carries — the ten latest merges into
+  the contact, their undoing, and the live record link's `linkedAt` and
+  `linkedBy` — because no read of a contact's `CommsActivity` rows exists on
+  the wire. "Moved … to a new contact" is not shown.
+- Unlink is a `ConfirmDialog` without a reason: the API's body is
+  `{ unlink: true }`. **Unmerge** acts at once, since it is itself the undo,
+  and reports what happened to the record link (merge.md §7 As built).
+- The CRM-step notice covers `failed`, `denied` (with the stored error) and
+  `approval_required`.
+- Conversations lists every state, newest first, and opens each with the
+  queue `?view=all&state=all&contact=<id>`, so the conversation's own queue is
+  this contact's; Back pops to the contact (the conversation row's
+  `parent: 'origin'`).
+- A merged contact's redirect goes through `useRedirect` with the survivor's
+  address and keeps only `?section=`; the notice reads `location.state`.
+
 ## 4. A suggestion row
 
 One component, `components/features/comms/contacts/SuggestionRow.tsx`, used
@@ -170,6 +221,14 @@ detail and context-panel notices. `role="group"` with
 - When the viewer lacks the acting standing ([api](api.md) §4) both controls
   stay on screen, disabled, `title="Only a manager of {endpoint} can merge
   contacts"`, the way the channel agent controls behave.
+
+**As built (wave 2):** `{endpoint}` is the first account either contact's
+`channels` came through that the reader does not manage, read from the
+reader's own endpoint list (`canManage`); "Only a manager of this contact's
+channels can merge contacts" stands in when none is known. A side names its
+newest identity by key — an Instagram identity by its `@username` — and
+account. Below 720 px of its own width the row puts the evidence and the answer
+on a line under the sides, and below 480 px it stacks the sides.
 
 ## 5. Dialogs
 
@@ -212,6 +271,21 @@ same fields as the list search); choosing one sets `?review=with:<id>`.
 
 **Move to a new contact** and **Unlink** are `ConfirmDialog`s.
 
+**As built (wave 2):**
+
+- `?review=choose` opens the Merge into… picker; choosing a contact sets
+  `?review=with:<id>`. Every dialog is written with `replace`; a phone's Back
+  (and Escape) closes it before the route.
+- The wire carries no contact `createdAt`, so "the older" in the default
+  survivor is the earlier of the two contacts' first identity sightings,
+  which is when intake created each.
+- Merge is disabled, titled with the standing above, unless the reader may act
+  on both contacts. A 409 `CONTACT_MERGED` naming the survivor chosen here is
+  treated as done; `CONTACT_CHANGED` reloads both and says so; DeepCRM's 409
+  `CRM_APPROVAL_REQUIRED` is a merge done, whose notice offers Retry.
+- A link suggestion's record is pinned first in the link dialog with its
+  evidence chips; linking it passes the suggestion's id.
+
 ## 6. The Dashboard card
 
 `components/features/comms/dashboard/MergeSuggestionsCard.tsx`, in the slot
@@ -224,6 +298,11 @@ no decision, and the Contacts submenu already names the capability with its
 count. `review` joins the Dashboard's intent state so **Merge** opens the
 dialog in place.
 
+**As built (wave 2):** the title reads "Merge suggestions (n)" and the card's
+page is `?suggestionPage=`, beside `review`, in the Dashboard's URL. Nothing is
+drawn while the first read is in flight. Dismiss reports its own failure in the
+card.
+
 ## 7. The conversation's customer panel
 
 `components/features/comms/CustomerContextPanel.tsx` is rewritten around the
@@ -234,6 +313,13 @@ the same suggestion notices as the detail (§3.1) with **Review** setting
 `?review=`. A stream without an identity shows "Unknown sender" and no
 actions. The panel is the doorway for "This may be the same person as …" at
 the moment a person reads the conversation.
+
+**As built (wave 2):** the panel hosts the review and link dialogs itself on
+`/comms/conversations/:id/client` (`ContactDialogs`, shared with the contact's
+page), and after a merge it opens the survivor. Its notices are the
+suggestions only; merge and CRM notices stay on the contact's page. The CRM
+line reads the conversation's own contact summary, and acting on it needs the
+contact's read for `canAct`.
 
 Inbox rows show the contact's display name as `customerLabel` and seed the
 avatar with `customerSeed` = the contact id; the list search also matches
@@ -281,6 +367,11 @@ gains `{ path: '/comms/customers/:contactId', element: lazyElement(CommsContactD
 between the list and the record route. The totality lint fails until the row
 and the route agree.
 
+**As built (wave 2):** the list's state also carries `direction`, `page` and
+`trail` (the shared pager's), the conversation rows carry `contact` beside
+`review` and `link`, and the Dashboard carries `suggestionPage` beside
+`review`.
+
 ## 10. Copy and aria
 
 Strings live in the `commsCrm` namespace
@@ -321,3 +412,7 @@ marks carry the provider name as their accessible name and the endpoint
 labels as `title`; a failure Notice is `role="alert"`, a success `role="status"`,
 context none (`components/primitives/Notice.tsx`). The dialog's title is its
 accessible name through the shared shell.
+
+**As built (wave 2):** all seven catalogues (cs, de, en-GB, en-US, es, fr, it)
+carry the strings; the families above are plural keys with a base key beside
+them, as the translation lint requires, and Czech carries its `_few` forms.
