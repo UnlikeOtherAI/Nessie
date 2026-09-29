@@ -524,11 +524,21 @@ test('in Classic an agent’s row is plain, because the DM lists its conversatio
   assert.equal(cto.childrenDomId, undefined)
   // It is still the row that opens the DM, and it is still the current one.
   assert.equal(cto.selection, 'current')
-  // The same holds for the Personal Assistant and a product assistant.
-  for (const id of ['assistant:deep-signal']) {
-    const other = row(model, 'dms', id)
-    assert.equal(other.children, undefined, id)
-    assert.equal(other.expansion, undefined, id)
+  // The Personal Assistant's DM lists its conversations itself, too.
+  const personal = row(model, 'dms', 'assistant')
+  assert.equal(personal.children, undefined)
+  assert.equal(personal.expansion, undefined)
+})
+
+test('in Classic a product assistant keeps its tree, because its DM page has no list of its own', () => {
+  // A product assistant is one a room cannot place, so its DM page resolves no
+  // agent and draws neither the column nor the home: the tree under its row is
+  // the only way to its conversations, and to a new one, in either style.
+  for (const navigationStyle of ['classic', 'tree'] as const) {
+    const signal = row(build({ ...directMessages, navigationStyle }), 'dms', 'assistant:deep-signal')
+    assert.ok(signal.children && isSidebarBranch(signal.children), `it has its conversations (${navigationStyle})`)
+    assert.equal(signal.expansion?.mode, 'toggle', navigationStyle)
+    assert.equal(signal.childrenDomId, 'sidebar-agent-sessions-signal', navigationStyle)
   }
 })
 

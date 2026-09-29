@@ -19,12 +19,18 @@ export const agentKeys = {
   conversations: (agentId?: string) => ['agents', agentId, 'conversations'] as const,
   // One room's conversations, read a page of `pageSize` at a time and, in the
   // agent DM's own column, narrowed by what the reader searched for: the DM's
-  // column and tab list them in full, its sidebar entry the newest few.
-  // Children of `conversations`, so every invalidation of the agent's list
-  // reaches them. An unsearched room list is what the read cache keeps on disk
-  // (`read-cache-policy.ts`); a search never is.
+  // column and tab list them in full, its sidebar tree (Tree) opens with the
+  // recent ones and pages fifteen at a time. Children of `conversations`, so
+  // every invalidation of the agent's list reaches them. An unsearched room
+  // list is what the read cache keeps on disk (`read-cache-policy.ts`); a
+  // search never is.
   roomConversations: (agentId: string, channelId: string, pageSize: number | null, search = '') =>
     ['agents', agentId, 'conversations', 'room', channelId, pageSize, search] as const,
+  // The newest page of one room's conversations, read for the one that is
+  // latest (`useLatestAgentConversation`): a key of its own, so that asking
+  // never re-reads every page of a list somebody has scrolled.
+  latestConversation: (agentId: string, channelId: string) =>
+    ['agents', agentId, 'conversations', 'latest', channelId] as const,
   suggestions: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,

@@ -308,6 +308,28 @@ What differs from the plan above, and what was added to prove it.
   `storedView`, which would now be a misnomer, and `tab-param.test.ts` pins the
   new shape. `DocumentsFinder.tsx` sits on the file-length cap, which is why the
   write-back is a hook and not four lines in it.
+- **Found in review, fixed before merge.**
+  - A product assistant keeps its tree in Classic (`treeInClassic`). Its DM
+    page resolves no agent, because a room cannot place it, so the page draws
+    no column and no home and the tree was the only way to its conversations
+    and to a new one. The plan had every agent row go plain in Classic.
+  - The Finder's default view is decided once, in `KnowledgeWorkspace`, and
+    handed to the Finder; the workspace also decides whether the open document
+    has a Back. The document pane used to resolve its own default and could
+    disagree with the Finder for the moment between a view being chosen and the
+    style's write landing.
+  - Preference writes run one after another (`scope` on `useUpdatePreferences`).
+    The plan disabled the dropdown while saving; that would drop keyboard focus,
+    and two writes in flight could land in the wrong order. A queued write is
+    still pending, so the control still shows it.
+  - The DM entry reads one page of fifteen under a key of its own
+    (`agentKeys.latestConversation`). Sharing the visible list's key would have
+    re-read every page a reader had loaded, one after another, for the press to
+    wait on.
+  - Load more counts from the rows on screen (`loadMoreStep`'s `limit` and
+    `loaded`), so a page that never arrived is asked for again at ten more,
+    not fifteen.
+  - The real-stack suite's empty-DM case runs as Classic, whose rule it judges.
 - **Proof.** Unit: `sidebar-tree-window.test.ts`, `finder-default-view.test.ts`,
   the Tree and Classic rules in `agent-conversations-column.test.ts` and
   `channels-menu-model.test.ts`, and the API's `preferences-merge.test.ts`.
@@ -318,7 +340,16 @@ What differs from the plan above, and what was added to prove it.
   the window, Load more and Tree's and Classic's DM page; and the real-stack
   `agent-conversations` suite, which reads the sidebar as Tree and walks the
   column as Classic. `sidebar-menus` was captured before and after and compared.
-  The real-stack suite needs a database and was updated by reading, not run.
+  The real-stack suite ran end to end against a migrated local Postgres with
+  pgvector, and passed. Two things in it were stale before this change, from
+  the execution-scoped tool catalogue, and are repaired so it can run at all:
+  the scripted assistant loads `agent_conversation_start` through `tool_catalog`
+  before calling it (a tool that was never loaded answers "Operation is not
+  active."), and the card's assertions read the tool from the request after
+  that load. One assertion was a race and now waits inside its own window: the
+  empty conversation a second "New conversation" press hands back is listed to
+  the reader standing in it once its record has been read, which can land just
+  after the notice that names it.
 - **Known trade-off.** Tree has no conversation search: the column's `?q=` search
   is Classic's. Load more reaches every conversation, a search does not exist in
   the menu.

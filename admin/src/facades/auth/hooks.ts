@@ -112,6 +112,13 @@ export const useUpdatePreferences = () => {
   return useMutation<MeResponse, Error, UserPreferences>({
     mutationFn: (preferences) =>
       apiClient.patch<MeResponse>('/api/auth/me/preferences', preferences),
+    // One write at a time, in the order they were asked for. Each answer is the
+    // whole account and seeds `/me` when it lands, so two writes in flight can
+    // land in the wrong order and leave the screen on the earlier choice while
+    // the account holds the later one — a dropdown changed twice within a round
+    // trip. A queued write is still pending, so a control still shows it, and
+    // one that fails does not hold up the next (`scope`, TanStack Query).
+    scope: { id: 'user-preferences' },
     // A `/me` read that started before this write must not land after it and
     // republish the preference the person just changed. Cancelling it is what
     // the provider's bespoke request-version counter used to do by hand.
@@ -127,8 +134,10 @@ export const useUpdatePreferences = () => {
 
 /**
  * The reader's navigation style, read only: what lays a screen out by it
- * (the Channels menu, an agent DM's page, the Documents Finder) asks this.
- * Absent reads as Classic. `useNavigationStyleSetting` is the one that writes.
+ * (the Channels menu, an agent DM's page and its entry) asks this. Absent reads
+ * as Classic. The Documents Finder reads the account's raw choice, which can be
+ * absent, itself (`useFinderDefaultView`). `useNavigationStyleSetting` is the
+ * one that writes.
  */
 export const useNavigationStyle = (): NavigationStyle =>
   resolveNavigationStyle(useAuthSession().me?.user.preferences)

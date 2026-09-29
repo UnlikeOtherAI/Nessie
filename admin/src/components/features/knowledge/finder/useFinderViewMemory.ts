@@ -16,12 +16,15 @@ import {
 
 /**
  * The view the Finder opens in when the address names none
- * (`resolveFinderDefaultView`), read once per mount.
+ * (`resolveFinderDefaultView`), read once per mount of whatever calls this —
+ * the knowledge workspace, which hands it to the Finder and the document
+ * beside it.
  *
  * Once, because it is the fallback `useTabParam` deletes a `?view=` equal to:
  * the view strip writes the navigation style when a view is chosen, and a
  * fallback that moved with it would rewrite the address under the reader's
- * hand.
+ * hand. One caller, because two would each freeze their own answer at their
+ * own mount, and could then disagree about which view a document opened in.
  */
 export const useFinderDefaultView = (): FinderView => {
   const { me } = useAuthSession()

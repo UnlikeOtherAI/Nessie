@@ -42,7 +42,7 @@ import {
   useFinderColumnWidths,
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
-import { useFinderDefaultView, useRememberFinderView } from './useFinderViewMemory'
+import { useRememberFinderView } from './useFinderViewMemory'
 import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
@@ -60,6 +60,7 @@ import type { DocumentsFinderProps } from './documents-finder-types'
 
 export const DocumentsFinder = ({
   canManageSpace,
+  defaultView,
   spaceDisplayName,
   onCreateRootFolder,
   onOpenSettings,
@@ -87,8 +88,8 @@ export const DocumentsFinder = ({
   const sharedQuery = useSharedWithMe(virtualKind === 'shared-with-me')
 
   // ── View, sort and the open folder, all in the URL ────────────────────────
-  // Read once so the fallback cannot move under the hook that deletes it.
-  const defaultView = useFinderDefaultView()
+  // The fallback is the workspace's, fixed for as long as it is mounted, so it
+  // cannot move under the hook that deletes a `?view=` equal to it.
   const rememberView = useRememberFinderView()
   const [view, selectView] = useTabParam('view', FINDER_VIEWS, defaultView)
   const [storedSort] = useState(() => {

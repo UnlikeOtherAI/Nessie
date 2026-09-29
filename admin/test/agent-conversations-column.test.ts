@@ -84,9 +84,19 @@ test('Tree draws neither: the Channels menu lists the conversations, at any widt
   }
 })
 
-test('the DM’s "does it hold a conversation" and "which is latest" read the page the reader’s list reads', () => {
+test('the DM’s "does it hold a conversation" read is the page the reader’s list reads', () => {
   assert.equal(dmConversationsPageSize('tree'), SIDEBAR_TREE_PAGE_SIZE)
   assert.equal(dmConversationsPageSize('classic'), 30)
+})
+
+test('the latest-conversation read is an entry of its own, inside the list’s family', () => {
+  // Asking for the latest never re-reads a list someone has paged deep, and
+  // every invalidation of the agent's list still reaches it.
+  const latest = agentKeys.latestConversation('agent-1', 'room-1')
+  assert.deepEqual(latest.slice(0, 3), [...agentKeys.conversations('agent-1')])
+  for (const pageSize of [null, SIDEBAR_TREE_PAGE_SIZE, 30]) {
+    assert.notDeepEqual(latest, agentKeys.roomConversations('agent-1', 'room-1', pageSize))
+  }
 })
 
 const recordingClient = () => {

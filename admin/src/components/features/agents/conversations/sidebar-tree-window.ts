@@ -60,12 +60,18 @@ export const initialTreeReveal = (rows: readonly Dated[], now: number): number =
  * What a press of Load more does: show ten more than are shown now, and ask
  * the server for the next page when those ten reach past the rows loaded so
  * far. Rows already loaded appear at once, with no request.
+ *
+ * "Shown" is the limit or the rows loaded, whichever is fewer: the limit runs
+ * ahead of the screen while a page is on its way, and stays ahead when that
+ * page never arrives, so counting from it would show fifteen more on the retry.
  */
 export const loadMoreStep = (input: {
   hasNextPage: boolean
+  /** How many rows the list is asked to show now. */
+  limit: number
+  /** Every row loaded so far, shown or not. */
   loaded: number
-  shown: number
 }): { fetchNextPage: boolean; target: number } => {
-  const target = input.shown + SIDEBAR_TREE_LOAD_MORE_STEP
+  const target = Math.min(input.limit, input.loaded) + SIDEBAR_TREE_LOAD_MORE_STEP
   return { fetchNextPage: target > input.loaded && input.hasNextPage, target }
 }

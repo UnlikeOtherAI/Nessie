@@ -7,10 +7,9 @@ import { SIDEBAR_TREE_PAGE_SIZE } from './sidebar-tree-window'
  * this navigation style: the Channels menu's opening list in Tree, the DM's
  * column in Classic.
  *
- * Whatever asks whether the DM holds a conversation, or which one is latest,
- * reads the page the reader's screen reads (the page size is part of the
- * list's cache key), so the answer costs no request the screen would not make
- * and brings the visible list up to date with it.
+ * Whatever asks whether the DM holds a conversation reads the page the
+ * reader's screen reads (the page size is part of the list's cache key), so the
+ * answer costs no request the screen would not make.
  */
 export const dmConversationsPageSize = (style: NavigationStyle): number =>
   style === 'tree' ? SIDEBAR_TREE_PAGE_SIZE : AGENT_CONVERSATION_BROWSER_PAGE_SIZE

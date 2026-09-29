@@ -1,10 +1,8 @@
 import { useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLatestAgentConversation } from '../../facades/agents/hooks'
-import { useNavigationStyle } from '../../facades/auth/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
-import { dmConversationsPageSize } from '../../components/features/agents/conversations/dm-conversations-page'
 
 /**
  * Where pressing a channel's sidebar entry lands, on every layout — the
@@ -17,11 +15,9 @@ import { dmConversationsPageSize } from '../../components/features/agents/conver
  * choice is made and unmade — so the home stays one press away.
  *
  * The latest conversation is asked for afresh (`useLatestAgentConversation`),
- * so the answer is never an order the list cached before the last send. It is
- * asked for through the page of the list the reader will see, their style's
- * (`dmConversationsPageSize`), so the answer brings that list up to date too.
- * Only the newest press navigates: an answer that arrives after the reader
- * pressed something else is dropped rather than pulling them back.
+ * so the answer is never an order the tree cached before the last send. Only
+ * the newest press navigates: an answer that arrives after the reader pressed
+ * something else is dropped rather than pulling them back.
  */
 export const useAgentDmEntry = (input: {
   /** The agent each agent DM on the sidebar is with. */
@@ -32,7 +28,6 @@ export const useAgentDmEntry = (input: {
   const navigate = useNavigate()
   const latestConversation = useLatestAgentConversation()
   const pressRef = useRef(0)
-  const pageSize = dmConversationsPageSize(useNavigationStyle())
   const { agentIdByDmChannelId, channels, currentChannelId } = input
 
   return useCallback((channelId: string) => {
@@ -49,10 +44,10 @@ export const useAgentDmEntry = (input: {
     const land = (to: string) => {
       if (pressRef.current === press) void navigate(to)
     }
-    latestConversation({ agentId, channelId, pageSize }).then(
+    latestConversation({ agentId, channelId }).then(
       (latest) => land(latest ? conversationPath(latest) : home),
       // The list could not be read: the home is still the DM.
       () => land(home),
     )
-  }, [agentIdByDmChannelId, channels, currentChannelId, latestConversation, navigate, pageSize])
+  }, [agentIdByDmChannelId, channels, currentChannelId, latestConversation, navigate])
 }
