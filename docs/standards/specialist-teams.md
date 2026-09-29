@@ -137,6 +137,10 @@ A saved chat message holds only
 `specialistTeamRef = {schemaVersion: 1, rootAgentId, revision}`. An immutable
 revision preserves the arrangement; every read filters it against the viewer's
 current access before returning labels, IDs, edges or the accessible list.
+A revision is keyed by root agent and content hash, and is written with
+`skipDuplicates` then read back by that key, so concurrent reads of one unsaved
+arrangement get the same row. A Prisma `upsert` there made the losing reader
+fail on the unique key.
 Status and edit rights are live. Hidden agents must not leak through Mermaid
 source or alternate text. Graphs are bounded at 80 nodes and 160 edges and say
 when truncated.
