@@ -113,6 +113,41 @@ spending the session.
 - The fixed sentences stored in `lastSyncError` are `COMMS_ENDPOINT_HEALTH_SENTENCES`;
   a provider's own text is never stored.
 
+## What a person sees
+
+- **The doorway is Clients › Channels › Add channel**, a dialog offering
+  Facebook & Instagram and a shared mailbox. Facebook & Instagram reads its
+  state from `GET /api/comms/meta/status`, fetched only while the dialog, a
+  Meta channel's page or a Meta conversation's composer is open; with the
+  server not configured the row is dimmed and says so.
+- **Connecting is a page, `/comms/accounts/connect?session=<id>`**
+  (`ConnectMetaPage`, a registered surface), which polls the session every
+  three seconds while Facebook is pending and never retries a 404. It lists
+  each Page's Facebook and Instagram accounts; an account that cannot be
+  connected is shown disabled with its reason (connected to another
+  workspace, missing the Messaging task, no linked Instagram). Connect and
+  Cancel stay in a fixed bar under the scrolling choices. The completion body
+  is exactly the ticked accounts, the team and whether replies are on;
+  `ACCOUNT_CONNECTED_ELSEWHERE` unticks the named accounts in place.
+- **The reader** says "via Facebook · <channel>", labels attachments by kind,
+  shows unsent messages, messages sent from Facebook or Instagram, an agent's
+  replies with their pill, and a failed reply with its reason. Its agent line
+  says whether automatic replies are on, who answers, and offers Take over
+  and Resume auto replies.
+- **The composer** opens on Reply whenever a reply is possible, until the
+  person picks a tab. The line above it names the answering account and when
+  the reply window closes (today, tomorrow, a weekday, or a date; the 7-day
+  variant where the Human Agent feature is on). The counter counts what the
+  server counts — code points for Facebook, UTF-8 bytes for Instagram
+  (`commsReplyLength`) — so it never admits a reply the server refuses. Each
+  refusal has its own sentence; a refused window, length or unavailable reply
+  keeps the draft editable.
+- **Browser coverage:** `pnpm --filter @nessie/admin test:e2e:comms-meta`
+  walks the dialog, the connect page in every state, a channel page, the
+  Inbox, the reader, the agent line and the composer at desktop, phone and
+  320 px and in German and Czech, and asserts the posted connect completion
+  body as well as the screen.
+
 ## Configuration
 
 `NESSIE_META_APP_ID`, `NESSIE_META_APP_SECRET` and
