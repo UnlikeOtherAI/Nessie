@@ -1,4 +1,4 @@
-import { faTrash } from '@fortawesome/free-solid-svg-icons'
+
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -6,12 +6,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import {
-  canRunTriggerNow,
-  getTriggerHealthMessage,
-  getTriggerTone,
-  getTriggerTypeLabel,
-} from '../components/features/triggers/trigger-presentation'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel } from '../components/features/triggers/trigger-presentation'
 import { machineAccessSavedLine } from '../components/features/triggers/ticket-trigger-machine-access-edit'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
@@ -22,16 +17,7 @@ import { Pill } from '../components/primitives/Pill'
 import { useIsOwner } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { triggerStatusSentence } from '../lib/status-sentences'
-import {
-  useDeleteTrigger,
-  useFireTrigger,
-  usePauseTrigger,
-  useReauthorizeTrigger,
-  useResumeTrigger,
-  useTrigger,
-  useTriggers,
-  type SavedAgentTrigger,
-} from '../facades/triggers/hooks'
+import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger, useTriggers, type SavedAgentTrigger } from '../facades/triggers/hooks'
 
 /**
  * One trigger: what it is, what it has delivered, and everything a person can
@@ -175,7 +161,7 @@ export const TriggerDetailPage = () => {
   // Read-only for anyone but an owner: the server refuses each of these to them.
   const actions: PageHeaderAction[] = !isOwner ? [] : [
     {
-      icon: faTrash,
+      icon: 'trash',
       id: 'delete-trigger',
       label: deleteTrigger.isPending ? t('detail.deleting') : t('detail.delete'),
       onSelect: () => setConfirmDeleteOpen(true),

@@ -1,14 +1,11 @@
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { TriggersTable } from '../components/features/triggers/TriggersTable'
 import { createListPageStore } from '../components/shared/list-page-state'
-import {
-  useTriggersPageState,
-  type TriggerTypeFilter,
-} from '../components/features/triggers/useTriggersPageState'
+import { useTriggersPageState, type TriggerTypeFilter } from '../components/features/triggers/useTriggersPageState'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
 import { OwnerGate } from '../components/shared/OwnerGate'
@@ -83,7 +80,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
           Only the body below is owner-gated. */}
       <ScreenHeader
         actions={[{
-          icon: faPlus,
+          icon: 'plus',
           id: 'new-trigger',
           label: t('list.new'),
           onSelect: () => state.setCreateDialogOpen(true),

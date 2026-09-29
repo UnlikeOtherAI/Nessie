@@ -5,14 +5,14 @@ import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { useScreenBarLayer } from '../../navigation/ScreenBarLayer'
 import { useScreenBar } from '../../navigation/useScreenBar'
-import { toPublishedBar } from './screen-bar-actions'
+import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../navigation/PhoneNavigationButton'
 import { useNativeScreenBar, useNavigationLayout } from '../../navigation/mobile-shell'
 import { publishScreenTitle, retireScreenTitle } from '../../navigation/screen'
 import { isPhoneTabRoot, getPhoneTabRootPath } from '../../navigation/phone-navigation'
-import { useShellState } from '../../layouts/admin-shell/ShellStateContext'
-import { shellItemsForRoot } from '../../layouts/admin-shell/shell-items'
+import { useShellState } from '../../providers/ShellStateContext'
+import { shellItemsForRoot } from '../../navigation/shell-items'
 import { surfaceParent } from '../../navigation/surface-lookup'
 import {
   ResponsivePageHeader,
@@ -108,10 +108,7 @@ export const ScreenHeader = ({
   const layout = useNavigationLayout()
   const single = layout === 'single'
   const navigation = usePhoneNavigation()
-  // The iOS shell draws this bar natively, so the web must not draw a second
-  // one beneath it. Nothing else changes: mobile Safari at any width, the
-  // Android app, iPad and desktop all read false here and take the path below
-  // unchanged.
+  // Native phones draw the published chrome. Every browser renders these same items below.
   const nativeBar = useNativeScreenBar()
   const { layerKey: barLayerKey, back: stageBack, isStage } = useScreenBarLayer()
   // Subscribing re-runs the published Back when an owner registers or leaves,
@@ -139,8 +136,6 @@ export const ScreenHeader = ({
     : stageBack ?? (resolvedBack
       ? { label: resolvedBack.label, onBack: () => navigation?.performBack() }
       : null)
-  // Only the iOS shell reads this, so only it pays for building it. Every
-  // other surface keeps the render it always had.
   // A screen whose title *is* an editable field (the workflow designer) names
   // itself by that field's value: the bar says which workflow, not "Workflow
   // Designer". The placeholder stands in before the reader has typed one.
@@ -236,10 +231,13 @@ export const ScreenHeader = ({
 
   return (
     <ResponsivePageHeader
-      actions={actions}
-      below={subtitle || subtitleContent || tabs || pageBelow ? (
+      {...pageHeaderPresentation(actions)}
+      items={published.bar.items}
+      handlers={published.handlers}
+      teamLeading={Boolean(root)}
+      below={(!root && subtitle) || subtitleContent || tabs || pageBelow ? (
         <div className="flex min-w-0 flex-col gap-2">
-          {subtitle ? <div className="min-w-0">{subtitle}</div> : null}
+          {!root && subtitle ? <div className="min-w-0">{subtitle}</div> : null}
           {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
           {pageBelow}
           {tabs ? <div className="min-w-0">{tabs}</div> : null}
@@ -247,7 +245,7 @@ export const ScreenHeader = ({
       ) : null}
       eyebrow={eyebrow}
       heading={Heading}
-      leading={role === 'panel' ? <>{pageBack}{leading}</> : (
+      leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
         <>
           {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
           {!single && pageBack ? pageBack : null}

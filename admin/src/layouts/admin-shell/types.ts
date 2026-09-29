@@ -4,12 +4,6 @@ export type FavoriteStarredItem = { type: 'agent' | 'channel' | 'user'; id: stri
 export type PreferenceStarredItem = { type: 'channel' | 'project' | 'user'; id: string }
 export type StarredItem = FavoriteStarredItem | { type: 'project'; id: string }
 export type SidebarProject = ProjectRecord & { channels: ChannelRecord[] }
-export type CreateChannelTarget = {
-  projectName?: string
-  projectId?: string
-  scope?: 'standalone'
-  teamId?: string
-}
 // The channel a create just produced, so the section holding it can open. The
 // channel id rather than the project id alone: it changes on every create, so
 // the sidebar hears about the second channel added to the same project.
@@ -56,12 +50,4 @@ export type VisibleStarredEntry =
   | { type: 'project'; channels: ChannelRecord[]; project: SidebarProject; starred: boolean }
   | { type: 'user'; person: SidebarPerson }
 
-// The shell actions a routed or seeded page may call — named for what it is
-// now, not for the `useOutletContext` mechanism it replaced (the shell
-// renders a captured route element, not a live `<Outlet>`; see
-// `AdminShellLayout.tsx`'s own `useOutlet()`).
-export type ShellActions = {
-  onCreateAgent: () => void
-  onCreateChannel: (target?: CreateChannelTarget) => void
-  onSelectAgent: (agentId: string) => void
-}
+export type { CreateChannelTarget, ShellActions } from '../../lib/shell-actions'

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, CalendarClock, LayoutGrid, ListTree, PackageCheck, Plus, Rows3, Settings, UsersRound } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -15,11 +14,7 @@ import type {
 import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
-import {
-  isSourceSyncing,
-  useProjectSources,
-  useSourceAction,
-} from '../../facades/board-sources/hooks'
+import { isSourceSyncing, useProjectSources, useSourceAction } from '../../facades/board-sources/hooks'
 import { SOURCE_HEALTH, sourceStatusDetail } from '../../facades/board-sources/health'
 import { boardTypeFilterAction } from './board-type-filter-action'
 import { useBoardChrome } from './useBoardChrome'
@@ -240,8 +235,8 @@ export const ProjectView = () => {
     ? [
         { id: 'archive-separator', kind: 'separator' },
         ...[
-          { days: null, icon: PackageCheck, id: 'archive-all-done', label: t('board.archiveAllDone') },
-          { days: 7, icon: CalendarClock, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
+          { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
+          { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
         ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
           disabled: archiveDone.isPending,
           id,
@@ -254,7 +249,7 @@ export const ProjectView = () => {
                   pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
               },
             ),
-          outlineIcon: icon,
+          icon: icon,
         })),
       ]
     : []
@@ -307,14 +302,14 @@ export const ProjectView = () => {
           : []),
         {
           checked: chrome.view === 'cards',
-          outlineIcon: LayoutGrid,
+          icon: 'dashboard' as const,
           id: 'view-cards',
           label: t('boardView.cards'),
           onSelect: () => chrome.setView('cards'),
         },
         {
           checked: chrome.view === 'lines',
-          outlineIcon: Rows3,
+          icon: 'rows' as const,
           id: 'view-lines',
           label: t('boardView.lines'),
           onSelect: () => chrome.setView('lines'),
@@ -322,7 +317,7 @@ export const ProjectView = () => {
         },
         {
           checked: chrome.view === 'list',
-          outlineIcon: ListTree,
+          icon: 'listTree' as const,
           id: 'view-list',
           label: t('boardView.list'),
           onSelect: () => chrome.setView('list'),
@@ -332,7 +327,7 @@ export const ProjectView = () => {
         {
           checkbox: true,
           checked: chrome.showArchived,
-          outlineIcon: Archive,
+          icon: 'archive' as const,
           id: 'show-archived',
           label: t('boardView.showArchived'),
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
@@ -341,7 +336,7 @@ export const ProjectView = () => {
         ...(project
           ? [
               {
-                outlineIcon: UsersRound,
+                icon: 'users' as const,
                 id: 'project-members',
                 label: t('boardView.members', { count: project.memberCount }),
                 onSelect: openMembers,
@@ -354,7 +349,7 @@ export const ProjectView = () => {
         ...(canAdminister
           ? [
               {
-                 outlineIcon: Settings,
+                 icon: 'settings' as const,
                 id: 'edit-columns',
                 label: t('boardView.settings'),
                 onSelect: () =>
@@ -366,7 +361,7 @@ export const ProjectView = () => {
               },
               { id: 'board-admin-separator', kind: 'separator' } as const,
               {
-                 outlineIcon: Plus,
+                 icon: 'plus' as const,
                 id: 'new-board',
                 label: t('boardView.newBoard'),
                 onSelect: () => void navigate(`${projectSettingsPath(projectId, 'boards')}&create=board`),

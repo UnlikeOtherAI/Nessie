@@ -1,11 +1,10 @@
+import { useNavigate } from 'react-router-dom'
+import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import {
-  ResponsivePageHeader,
-  type PageHeaderAction,
-} from '../../shared/ResponsivePageHeader'
+import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
 
 type KnowledgePaneProps = {
   actions?: PageHeaderAction[]
@@ -35,6 +34,7 @@ type KnowledgePaneProps = {
 export const KnowledgePane = ({
   actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titleAside,
 }: KnowledgePaneProps) => {
+  const navigate = useNavigate()
   const { t } = useTranslation('knowledgeContent')
   // Only a pane that *is* an open stage publishes. The same component also
   // renders in a route layer — the space's root listing beneath an open
@@ -52,7 +52,7 @@ export const KnowledgePane = ({
         title={title} titleAside={titleAside} />
       <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {bottomActions?.length ? (
-        <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} actions={bottomActions} title={title} />
+        <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} {...pageHeaderRenderProps(bottomActions, navigate)} title={title} />
       ) : null}
     </div>
   )

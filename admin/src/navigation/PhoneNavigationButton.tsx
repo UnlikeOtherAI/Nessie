@@ -2,7 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePhoneLayout } from './mobile-shell';
 import { useLocalBackSnapshot } from './LocalBackContext';
-import { useMobileNav } from '../layouts/admin-shell/ShellStateContext';
+import { useMobileNav } from '../providers/ShellStateContext';
 import { PhoneBackButton } from './PhoneBackButton';
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider';
 

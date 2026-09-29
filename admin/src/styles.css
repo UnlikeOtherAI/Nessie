@@ -623,7 +623,6 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 :where([data-theme="nessie"]) .admin-frame > .admin-topbar,
 :where([data-theme="nessie"]) .admin-frame > .admin-shell > aside,
 :where([data-theme="nessie"]) .admin-frame > .admin-shell > .resizable-sidebar,
-:where([data-theme="nessie"]) .mobile-web-home-header,
 :where([data-theme="nessie"]) .mobile-tabbar,
 :where([data-theme="nessie"]) .admin-frame > .native-chrome-palette,
 :where([data-theme="nessie"]) aside[class~='bg-[color:var(--sb)]']:not(.focus-mode *):not(.overlays-focus-mode *),
@@ -1665,22 +1664,6 @@ html:has([data-phone-navigation-layout="single"]) body {
   height: calc(var(--app-live-height) - var(--mobile-tabbar-h) - env(safe-area-inset-bottom));
 }
 
-/* Browser counterpart to the installed phone shell's team bar. It only
-   appears on a top-level tab screen, so it keeps the list/detail hierarchy
-   clear while making core navigation available in Safari and Android browsers. */
-.mobile-web-home-header {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 72px;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid color-mix(in srgb, var(--tx) 14%, transparent);
-  background: var(--rail);
-  color: var(--tx);
-}
-
 .mobile-web-home-team {
   display: flex;
   min-width: 0;
@@ -1697,24 +1680,12 @@ html:has([data-phone-navigation-layout="single"]) body {
 }
 
 .mobile-web-home-team:hover,
-.mobile-web-home-team:focus-visible,
-.mobile-web-home-action:hover,
-.mobile-web-home-action:focus-visible {
+.mobile-web-home-team:focus-visible {
   background: color-mix(in srgb, var(--tx) 8%, transparent);
   outline: none;
 }
 
-.mobile-web-home-action {
-  display: flex;
-  width: 42px;
-  height: 42px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--tx) 24%, transparent);
-  border-radius: 21px;
-  color: var(--tx);
-  transition: background-color 120ms ease;
-}
+
 
 /* ── Global top bar (Slack-style) ──────────────────────────────────────────
    Full-width chrome above the rail + content. On the desktop (Tauri) app it

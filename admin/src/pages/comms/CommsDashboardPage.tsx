@@ -1,26 +1,16 @@
-import { RotateCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
 import { ConversationsCard } from '../../components/features/comms/dashboard/ConversationsCard'
-import {
-  readDashboardRange, readDashboardTab, readMemberStatus, readPage, timeZoneOffsetLabel,
-} from '../../components/features/comms/dashboard/dashboard-format'
+import { readDashboardRange, readDashboardTab, readMemberStatus, readPage, timeZoneOffsetLabel } from '../../components/features/comms/dashboard/dashboard-format'
 import { InboxCard } from '../../components/features/comms/dashboard/InboxCard'
 import { LifecycleSection } from '../../components/features/comms/dashboard/LifecycleSection'
 import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/MergeSuggestionsCard'
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import {
-  useCommsOverviewFetching,
-  useCommsOverviewLifecycle,
-  useCommsOverviewQueue,
-  useCommsOverviewTeam,
-  useCommsOverviewTrend,
-  useRefreshCommsOverview,
-} from '../../facades/comms/overview'
+import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -108,7 +98,7 @@ export const CommsDashboardPage = () => {
     id: 'refresh',
     label: fetching ? t('dashboard.refreshing') : t('dashboard.refresh'),
     onSelect: () => void refresh(),
-    outlineIcon: RotateCw,
+    icon: 'refresh',
     collapse: 'never',
     priority: 30,
   }
