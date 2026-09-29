@@ -35,6 +35,8 @@ export const MCP_URL = 'https://api.deepcrm.live/mcp'
 export type DeepCrmRowSeed = {
   id: string
   name: string
+  /** DeepCRM's `Tool.title`, which the projection stores as the row's label. */
+  title?: string
   group?: { id: string; label: string; order: number } | null
   access: 'standard' | 'explicit'
   description?: string
@@ -115,7 +117,7 @@ export const fakeDeepCrmDb = (
         .map((row) => ({
           id: row.id,
           toolId: `mcp:${INSTANCE}:${row.name}`,
-          label: row.name,
+          label: row.title ?? row.name,
           description: row.description ?? `${row.name} does its job.`,
           inputSchema: INPUT_SCHEMA,
           outputSchema: null,

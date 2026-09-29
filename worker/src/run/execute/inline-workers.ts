@@ -33,6 +33,7 @@ export const createInlineWorkerExecutor = (input: {
   selectedOperationIds: ReadonlySet<string> | null
   recordMcpGuidePage?: DelegateExecuteContext['recordMcpGuidePage']
   recordMcpLoadedSources?: DelegateExecuteContext['recordMcpLoadedSources']
+  onToolStep?: DelegateExecuteContext['onToolStep']
   wrapToolCall: NonNullable<DelegateExecuteContext['wrapToolCall']>
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
@@ -68,6 +69,7 @@ export const createInlineWorkerExecutor = (input: {
         mcpToolset: input.mcpToolset,
         recordMcpGuidePage: input.recordMcpGuidePage,
         recordMcpLoadedSources: input.recordMcpLoadedSources,
+        onToolStep: input.onToolStep,
         runInference: input.inference.runUtility,
         authorizeSubAgentTool: input.authorize(mcpNames),
         executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized) =>

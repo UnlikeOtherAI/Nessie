@@ -97,6 +97,9 @@ test('the model names the conversation, bounded, and the room is told', async ()
   assert.equal(user?.content, 'Could you please go through every single invoice we sent in March and April')
   const usage = model.calls[0]!.options?.usage as Record<string, unknown>
   assert.equal(usage.systemComponent, 'conversation-title')
+  // The shared model reasons first; 300 tokens left it no room to answer.
+  assert.ok((model.calls[0]!.options?.maxTokens as number) >= 2000)
+  assert.equal(model.calls[0]!.options?.reasoningEffort, 'low')
   assert.equal(usage.userId, USER)
   assert.deepEqual(usage.uoaIdentity, identity)
   assert.deepEqual(published, [{

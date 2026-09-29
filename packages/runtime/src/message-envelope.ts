@@ -7,6 +7,8 @@ import {
   type WsScope,
 } from '@nessie/schemas'
 
+import { notificationPreview } from './notification-text.js'
+
 /**
  * The one `message.new` / `message.reply` envelope.
  *
@@ -79,7 +81,8 @@ export const buildMessageEnvelope = (input: MessageAnnouncement) => ({
   channelId: parseChannelId(input.channelId),
   ...(input.message.restricted
     ? { restricted: true as const }
-    : { contentPreview: input.message.content.slice(0, MESSAGE_CONTENT_PREVIEW_LENGTH) }),
+    // A browser or desktop notification shows this as raw text.
+    : { contentPreview: notificationPreview(input.message.content, MESSAGE_CONTENT_PREVIEW_LENGTH) }),
   messageId: input.message.id,
   ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
   role: MessageRoleSchema.parse(input.message.role),
