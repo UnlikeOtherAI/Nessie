@@ -3,7 +3,7 @@ import { MAILBOX_SEND_TOOL_ID } from '@nessie/runtime'
 import { listReachableMailboxes, type ReachableMailbox } from '@nessie/team-admin'
 
 import { liveApproverOrNull } from './approver.js'
-import { subtractImpliedScopes } from './disclosure-basis.js'
+import { sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
 
 /**
@@ -67,14 +67,11 @@ export const evaluateMailboxSendGate = async (
   // What the run read that the recipient has no claim to. The mailbox's own
   // scope is implied — answering the correspondence you were reading is the
   // ordinary case and must not be reported as a disclosure.
-  const externalSources = subtractImpliedScopes(context.consumedSources.list(), [
-    mailbox.basis,
-    { scopeId: context.channel.organizationId, scopeType: 'organization' },
-    { scopeId: context.channel.projectId, scopeType: 'project' },
-    { scopeId: context.channel.teamId, scopeType: 'team' },
-    { scopeId: context.channel.id, scopeType: 'channel' },
-    ...context.boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
-  ]).map((scope) => `${scope.scopeType}:${scope.scopeId}`)
+  const externalSources = sourcesBeyondOutsideRecipient(context.consumedSources.list(), {
+    agentId: context.agent.id,
+    channelId: context.channel.id,
+    correspondence: mailbox.basis,
+  }).map((scope) => `${scope.scopeType}:${scope.scopeId}`)
 
   const requiredApproverUserId = await liveApproverOrNull(prisma, {
     organizationId: context.channel.organizationId,
