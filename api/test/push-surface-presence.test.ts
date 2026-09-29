@@ -297,6 +297,8 @@ test('records an agent-owned knowledge space for a viewer who can see its owning
   const rows = new Map<string, Record<string, unknown>>()
   let knowledgeSpaceWhere: unknown
   const prisma = withSession({
+    channelMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
     knowledgeSpace: {
       findFirst: async ({ where }: { where: unknown }) => {
         knowledgeSpaceWhere = where
@@ -316,7 +318,7 @@ test('records an agent-owned knowledge space for a viewer who can see its owning
 
   assert.deepEqual(knowledgeSpaceWhere, {
     id: knowledgeSpaceId,
-    ...visibleKnowledgeSpaceWhere({ organizationId, userId }),
+    ...visibleKnowledgeSpaceWhere({ reach: { channelIds: [], teamIds: [] }, organizationId, userId }),
   })
   assert.equal(rows.get(`${userId}:${phoneClientId}`)?.knowledgeSpaceId, knowledgeSpaceId)
 })
@@ -325,6 +327,8 @@ test('clears an agent-owned knowledge space for a viewer who cannot see its owni
   const rows = new Map<string, Record<string, unknown>>()
   let knowledgeSpaceWhere: unknown
   const prisma = withSession({
+    channelMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
     knowledgeSpace: {
       findFirst: async ({ where }: { where: unknown }) => {
         knowledgeSpaceWhere = where
@@ -344,7 +348,7 @@ test('clears an agent-owned knowledge space for a viewer who cannot see its owni
 
   assert.deepEqual(knowledgeSpaceWhere, {
     id: knowledgeSpaceId,
-    ...visibleKnowledgeSpaceWhere({ organizationId, userId }),
+    ...visibleKnowledgeSpaceWhere({ reach: { channelIds: [], teamIds: [] }, organizationId, userId }),
   })
   assert.equal(rows.get(`${userId}:${phoneClientId}`)?.surfaceKind, null)
 })

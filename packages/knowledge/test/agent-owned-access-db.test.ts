@@ -170,13 +170,13 @@ dbTest('the four agent-document read implementations agree on one database fixtu
 
   const [visibleAlerts, hiddenAlerts] = await Promise.all([
     prisma.userAlert.findMany({
-      where: visibleUserAlertWhere({
+      where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] },
         organizationId: organization.id,
         userId: visibleUser.id,
       }),
     }),
     prisma.userAlert.findMany({
-      where: visibleUserAlertWhere({
+      where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] },
         organizationId: organization.id,
         userId: hiddenUser.id,
       }),

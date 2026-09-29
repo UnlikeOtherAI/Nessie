@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { listVisibleAgentIdsForUser, visibleKnowledgeSpaceWhere } from '@nessie/db'
+import { listVisibleAgentIdsForUser, loadKnowledgeSpaceReach, visibleKnowledgeSpaceWhere } from '@nessie/db'
 import type { DisclosureViewer, LiveEntitlements } from '@nessie/runtime'
 import type { KnowledgeSpaceRecord } from './types.js'
 
@@ -35,6 +35,14 @@ export type SpaceViewer = {
   uoaMembershipVerified: boolean
   userId: string | null
   projectIds: Set<string>
+  /**
+   * The person's teams and channels (`loadKnowledgeSpaceReach`): a `team` space
+   * opens to everyone on its team and a `channel` space to everyone in its
+   * channel, as the space settings promise. Empty for agents and services,
+   * whose reach is `agent` below or `bypass`.
+   */
+  teamIds: Set<string>
+  channelIds: Set<string>
   visibleAgentIds: Set<string>
   agent?: SpaceViewerAgentScopes
 }
@@ -120,6 +128,26 @@ const canAgentWriteSpace = (
   return agentHasExplicitGrant(space, agent) || agentReachesByVisibility(space, agent)
 }
 
+// A person's reach through an ordinary space's visibility, beside the explicit
+// members every visibility also admits. `team` and `channel` open to the
+// people in them — the audience a run's reply from the space is stamped with
+// (`scopeForVisibility` → `team:<id>` / `channel:<id>`), so whoever may read
+// such a reply may open the space it came from. `private` is members only.
+const reachesByVisibility = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
+  switch (space.visibility) {
+    case 'organization':
+      return true
+    case 'project':
+      return viewer.projectIds.has(space.projectId)
+    case 'team':
+      return typeof space.teamId === 'string' && viewer.teamIds.has(space.teamId)
+    case 'channel':
+      return typeof space.channelId === 'string' && viewer.channelIds.has(space.channelId)
+    default:
+      return false
+  }
+}
+
 export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
   if (viewer.bypass) return true
   if (viewer.baseEntitled === false) return false
@@ -131,15 +159,7 @@ export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): bool
     return viewer.visibleAgentIds.has(space.ownerAgentId) || isMember(space, viewer)
   }
   if (isCreator(space, viewer)) return true
-  switch (space.visibility) {
-    case 'organization':
-      return true
-    case 'project':
-      return viewer.projectIds.has(space.projectId)
-    default:
-      // private / channel / team → explicit members only
-      return isMember(space, viewer)
-  }
+  return isMember(space, viewer) || reachesByVisibility(space, viewer)
 }
 
 export const canWriteSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
@@ -156,14 +176,7 @@ export const canWriteSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boo
   if (isCreator(space, viewer)) return true
   // "public read-only, private write": readable per visibility, written by members.
   if (space.writeRestricted) return isMember(space, viewer)
-  switch (space.visibility) {
-    case 'organization':
-      return true
-    case 'project':
-      return viewer.projectIds.has(space.projectId)
-    default:
-      return isMember(space, viewer)
-  }
+  return isMember(space, viewer) || reachesByVisibility(space, viewer)
 }
 
 // Query-time counterpart of canReadSpace. Lists must apply the same decision
@@ -184,6 +197,7 @@ export const readableKnowledgeSpaceWhere = (
     if (viewer.userId === null) return { id: { in: [] } }
     return visibleKnowledgeSpaceWhere({
       organizationId,
+      reach: { channelIds: [...viewer.channelIds], teamIds: [...viewer.teamIds] },
       userId: viewer.userId,
       ...(viewer.uoaMembershipVerified ? { uoaMembershipVerified: true } : {}),
     })
@@ -222,6 +236,8 @@ const deniedUserViewer = (userId: string): SpaceViewer => ({
   uoaMembershipVerified: false,
   userId,
   projectIds: new Set(),
+  teamIds: new Set(),
+  channelIds: new Set(),
   visibleAgentIds: new Set(),
 })
 
@@ -248,11 +264,12 @@ const loadUserViewer = async (
     return deniedUserViewer(userId)
   }
   const uoa = liveEntitlements.kind === 'uoa'
-  const [memberships, visibleAgentIds, localMembership] = await Promise.all([
+  const [memberships, reach, visibleAgentIds, localMembership] = await Promise.all([
     prisma.projectMember.findMany({
       select: { projectId: true },
       where: { userId, project: { organizationId } },
     }),
+    loadKnowledgeSpaceReach(prisma, { organizationId, userId }),
     listVisibleAgentIdsForUser(prisma, {
       organizationId,
       userId,
@@ -275,6 +292,8 @@ const loadUserViewer = async (
     uoaMembershipVerified: uoa,
     userId,
     projectIds: new Set(memberships.map((m) => m.projectId)),
+    teamIds: new Set(reach.teamIds),
+    channelIds: new Set(reach.channelIds),
     visibleAgentIds: new Set(visibleAgentIds),
   }
 }
@@ -322,6 +341,8 @@ const loadAgentViewer = async (
     uoaMembershipVerified: false,
     userId: null,
     projectIds: new Set(),
+    teamIds: new Set(),
+    channelIds: new Set(),
     visibleAgentIds: new Set(),
     agent: {
       id: agentId,
@@ -358,6 +379,8 @@ export const loadSpaceViewer = async (
       uoaMembershipVerified: false,
       userId: null,
       projectIds: new Set(),
+      teamIds: new Set(),
+      channelIds: new Set(),
       visibleAgentIds: new Set(),
     }
   }

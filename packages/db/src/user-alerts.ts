@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
+import { visibleKnowledgeSpaceWhere, type KnowledgeSpaceReach } from './knowledge-space-visibility.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
@@ -10,6 +10,8 @@ const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
  */
 export const visibleUserAlertWhere = (input: {
   organizationId: string
+  /** The recipient's teams and channels, for the spaces a published page lives in. */
+  reach: KnowledgeSpaceReach
   userId: string
 }): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,

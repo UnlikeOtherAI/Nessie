@@ -5,7 +5,8 @@ import type { SpaceViewer, SpaceViewerAgentScopes } from './access.js'
 // subquery so chunk/page search candidates can be scoped in the database
 // instead of being fetched and filtered in app code. Keep the two in lockstep:
 // agent-owned (visible agent OR explicit space membership), without falling
-// through to the ordinary creator / organization / project / member arms.
+// through to the ordinary creator / organization / project / team / channel /
+// member arms.
 // Bypass viewers (service actors) skip this filter entirely at the call site —
 // never call this for a bypass viewer, since there is no userId to scope by.
 export const readableSpaceIdsSql = (
@@ -50,6 +51,8 @@ export const readableSpaceIdsSql = (
                   AND s.project_id IN (${Prisma.join(projectIds.map((id) => Prisma.sql`${id}::uuid`))})
                 )`
               : Prisma.empty}
+            ${scopedVisibilityArm('team', 's.team_id', viewer.teamIds)}
+            ${scopedVisibilityArm('channel', 's.channel_id', viewer.channelIds)}
             OR EXISTS (
               SELECT 1 FROM knowledge_space_members m
               WHERE m.space_id = s.id AND m.user_id = ${userId}::uuid

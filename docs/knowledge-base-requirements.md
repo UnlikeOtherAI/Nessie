@@ -315,6 +315,18 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
     org member reads; only members + creator write.
   - **Project** — `visibility = project`: members of the space's `projectId`
     (via `ProjectMember`) read and write.
+  - **Team** — `visibility = team`: members of the space's `teamId` (via
+    `TeamMember`) read and write — "Everyone on your team", as the space
+    settings and saved replies' team spaces promise.
+  - **Channel** — `visibility = channel`: members of the space's `channelId`
+    (via `ChannelMember`) read and write.
+  Every ordinary visibility also admits the space's listed members.
+  `canReadSpace`, `visibleKnowledgeSpaceWhere` and search's
+  `readableSpaceIdsSql` state this rule three ways, and the team and channel
+  arms read one reach (`loadKnowledgeSpaceReach`), so a list, a single read and
+  search agree. Until 2026-09-29 the team and channel arms admitted listed
+  members only, while a run's reply from such a space was stamped with the
+  whole team or channel ([disclosure boundaries](standards/disclosure-boundaries.md)).
   - **Private** — ordinary `visibility = private` spaces admit only listed
     `KnowledgeSpaceMember`s plus their human creator. An agent-owned private
     home (`ownerAgentId` set) instead admits human viewers who can see its

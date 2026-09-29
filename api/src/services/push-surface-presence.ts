@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from '@nessie/db'
+import { loadKnowledgeSpaceReach, visibleKnowledgeSpaceWhere } from '@nessie/db'
 import type { PushSurface } from '@nessie/schemas'
 import {
   AUTH_LOCK_TRANSACTION_OPTIONS,
@@ -23,6 +23,7 @@ type PushSurfacePresenceTransaction = Pick<
   | 'message'
   | 'projectMember'
   | 'refreshToken'
+  | 'teamMember'
   | 'thread'
   | 'userPushSurfacePresence'
 >
@@ -79,7 +80,7 @@ const resolveRecordableSurface = async (
     const space = await prisma.knowledgeSpace.findFirst({
       where: {
         id: input.surface.spaceId,
-        ...visibleKnowledgeSpaceWhere(input),
+        ...visibleKnowledgeSpaceWhere({ ...input, reach: await loadKnowledgeSpaceReach(prisma, input) }),
       },
       select: { id: true },
     })

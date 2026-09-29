@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { visibleUserAlertWhere } from '@nessie/db'
+import { loadKnowledgeSpaceReach, visibleUserAlertWhere } from '@nessie/db'
 import {
   buildPage,
   decodeKeysetCursor,
@@ -111,11 +111,25 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   isAnnouncement: alert.isAnnouncement,
 })
 
-const unreadCount = (
+/**
+ * `visibleUserAlertWhere` for this recipient. A published page's alert
+ * surfaces while its space is readable, and a team or channel space is
+ * readable through the recipient's own teams and channels.
+ */
+const visibleAlertsFor = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; userId: string },
+): Promise<Prisma.UserAlertWhereInput> => visibleUserAlertWhere({
+  organizationId: input.organizationId,
+  reach: await loadKnowledgeSpaceReach(prisma, input),
+  userId: input.userId,
+})
+
+const unreadCount = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string; currentTeamIds?: string[] },
 ): Promise<number> =>
-  prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
+  prisma.userAlert.count({ where: { AND: [await visibleAlertsFor(prisma, input),
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
   } })
 
@@ -149,7 +163,7 @@ export const listUserAlerts = async (
 }> => {
   const limit = resolvePageLimit(input.limit)
   const conditions: Prisma.UserAlertWhereInput[] = [
-    visibleUserAlertWhere(input),
+    await visibleAlertsFor(prisma, input),
     announcementVisibilityWhere(input.currentTeamIds),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
@@ -234,7 +248,7 @@ export const getAttentionSummary = async (
 }> => {
   const rows = await prisma.userAlert.findMany({
     where: {
-      AND: [visibleUserAlertWhere(input), announcementVisibilityWhere(input.currentTeamIds)],
+      AND: [await visibleAlertsFor(prisma, input), announcementVisibilityWhere(input.currentTeamIds)],
       readAt: null,
       kind: { in: ['task_assigned', 'knowledge_published'] },
     },
@@ -284,7 +298,7 @@ export const markUserAlertsRead = async (
     : null
   const where: Prisma.UserAlertWhereInput = {
     AND: [
-      visibleUserAlertWhere(input),
+      await visibleAlertsFor(prisma, input),
       announcementVisibilityWhere(input.currentTeamIds),
       { readAt: null },
       ...(surfaceWhere ? [surfaceWhere] : input.all ? [] : [{ id: { in: input.ids ?? [] } }]),

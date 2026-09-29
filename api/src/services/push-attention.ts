@@ -6,8 +6,10 @@ import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
 type AttentionTransaction = Pick<
   Prisma.TransactionClient,
   | 'agent'
+  | 'channelMember'
   | 'organizationMember'
   | 'projectMember'
+  | 'teamMember'
   | 'knowledgeSpace'
   | 'agent'
   | 'userAlert'
@@ -200,7 +202,7 @@ export const createKnowledgePublicationAttention = async (
     organizationId: input.organizationId,
   })
 
-  const [members, projectMembers] = await Promise.all([
+  const [members, projectMembers, teamMembers, channelMembers] = await Promise.all([
     tx.organizationMember.findMany({
       where: { organizationId: input.organizationId, deactivatedAt: null },
       select: { userId: true },
@@ -209,9 +211,22 @@ export const createKnowledgePublicationAttention = async (
       where: { projectId: input.projectId },
       select: { userId: true },
     }),
+    // A team or channel space opens to the people in it (`canReadSpace`), the
+    // same local rows `loadKnowledgeSpaceReach` reads for the bell.
+    space.visibility === 'team' && space.teamId
+      ? tx.teamMember.findMany({ where: { teamId: space.teamId }, select: { userId: true } })
+      : Promise.resolve([]),
+    space.visibility === 'channel' && space.channelId
+      ? tx.channelMember.findMany({
+        where: { channelId: space.channelId, channel: { deletedAt: null } },
+        select: { userId: true },
+      })
+      : Promise.resolve([]),
   ])
 
   const projectUserIds = new Set(projectMembers.map((member) => member.userId))
+  const teamUserIds = new Set(teamMembers.map((member) => member.userId))
+  const channelUserIds = new Set(channelMembers.map((member) => member.userId))
   const memberUserIds = space.members.flatMap((member) => member.userId ? [member.userId] : [])
   const agentAudience = space.ownerAgentId
     ? await loadAgentAudience(tx, {
@@ -235,6 +250,8 @@ export const createKnowledgePublicationAttention = async (
       organizationRole: null,
       uoaMembershipVerified: false,
       projectIds: projectUserIds.has(member.userId) ? new Set([input.projectId]) : new Set(),
+      teamIds: space.teamId && teamUserIds.has(member.userId) ? new Set([space.teamId]) : new Set(),
+      channelIds: space.channelId && channelUserIds.has(member.userId) ? new Set([space.channelId]) : new Set(),
       userId: member.userId,
       visibleAgentIds: space.ownerAgentId && (
         agentAudience?.has('*') || agentAudience?.has(member.userId)

@@ -46,7 +46,9 @@ export {
   type VisibleAgentWhereInput,
 } from './agent-visibility.js'
 export {
+  loadKnowledgeSpaceReach,
   visibleKnowledgeSpaceWhere,
+  type KnowledgeSpaceReach,
   type VisibleKnowledgeSpaceWhereInput,
 } from './knowledge-space-visibility.js'
 export { visibleUserAlertWhere } from './user-alerts.js'

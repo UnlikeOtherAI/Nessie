@@ -52,6 +52,8 @@ const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
   uoaMembershipVerified: false,
   userId: null,
   projectIds: new Set(),
+  teamIds: new Set(),
+  channelIds: new Set(),
   visibleAgentIds: new Set(),
   agent: agentScopes(overrides),
 })
@@ -61,6 +63,8 @@ const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
   uoaMembershipVerified: false,
   userId: 'user-1',
   projectIds: new Set(),
+  teamIds: new Set(),
+  channelIds: new Set(),
   visibleAgentIds: new Set(),
   ...overrides,
 })
@@ -148,6 +152,28 @@ test('canReadSpace grants channel-visibility spaces only when the agent reaches 
     canReadSpace(space({ visibility: 'channel', channelId: null }), agentViewer({ channelIds: new Set([channelId]) })),
     false,
   )
+})
+
+test('a team space opens to everyone on its team, as its settings promise', () => {
+  // The reply an agent builds from the space is stamped `team:<teamId>`; the
+  // people who may read that reply are the people who may open the space.
+  const s = space({ createdBy: 'someone-else', teamId, visibility: 'team' })
+  const onTeam = userViewer({ teamIds: new Set([teamId]) })
+  assert.equal(canReadSpace(s, onTeam), true)
+  assert.equal(canWriteSpace(s, onTeam), true)
+  assert.equal(canReadSpace(s, userViewer({ teamIds: new Set([otherTeamId]) })), false)
+  assert.equal(canReadSpace(space({ createdBy: 'someone-else', teamId: null, visibility: 'team' }), onTeam), false)
+  // Added people still read it from outside the team; writeRestricted narrows writes to them.
+  assert.equal(canReadSpace({ ...s, memberUserIds: ['user-1'] }, userViewer()), true)
+  assert.equal(canWriteSpace({ ...s, writeRestricted: true }, onTeam), false)
+})
+
+test('a channel space opens to the channel\'s members, and a private space to its members only', () => {
+  const s = space({ channelId, createdBy: 'someone-else', visibility: 'channel' })
+  assert.equal(canReadSpace(s, userViewer({ channelIds: new Set([channelId]) })), true)
+  assert.equal(canReadSpace(s, userViewer({ channelIds: new Set([otherChannelId]) })), false)
+  const privateSpace = space({ createdBy: 'someone-else', teamId, visibility: 'private' })
+  assert.equal(canReadSpace(privateSpace, userViewer({ teamIds: new Set([teamId]) })), false)
 })
 
 test('canReadSpace denies an agent a private space with no explicit grant', () => {
@@ -404,8 +430,10 @@ test('a delegated agent inherits a denied effective human base proof', async () 
 test('an unbound local viewer reads its current local role instead of a session role', async () => {
   const prisma = {
     agent: { findMany: async () => [] },
+    channelMember: { findMany: async () => [{ channelId }] },
     organizationMember: { findFirst: async () => ({ role: 'member' }) },
     projectMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [{ teamId }] },
   } as never
   const viewer = await loadSpaceViewer(
     prisma,
@@ -416,4 +444,6 @@ test('an unbound local viewer reads its current local role instead of a session 
   assert.equal(viewer.baseEntitled, true)
   assert.equal(viewer.organizationRole, 'member')
   assert.equal(viewer.uoaMembershipVerified, false)
+  assert.deepEqual([...viewer.teamIds], [teamId])
+  assert.deepEqual([...viewer.channelIds], [channelId])
 })

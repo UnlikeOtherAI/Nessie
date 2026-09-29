@@ -43,7 +43,7 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
     await prisma.$disconnect()
   })
 
-  const where = visibleUserAlertWhere({
+  const where = visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] },
     organizationId: organization.id,
     userId: user.id,
   })
@@ -98,15 +98,15 @@ runDatabaseTest('local inference health remains private to the current host cust
     await prisma.$disconnect()
   })
 
-  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] },
     organizationId: organization.id, userId: custodian.id,
   }) }), 1)
-  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] },
     organizationId: organization.id, userId: other.id,
   }) }), 0)
 
   await prisma.localInferenceHost.update({ where: { id: host.id }, data: { healthReason: null } })
-  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] },
     organizationId: organization.id, userId: custodian.id,
   }) }), 0, 'a repair removes the attention row without a separate delete')
 })
@@ -146,7 +146,7 @@ runDatabaseTest('a budget alert surfaces while its recipient is an owner, and go
     await prisma.user.delete({ where: { id: owner.id } }).catch(() => undefined)
     await prisma.$disconnect()
   })
-  const where = visibleUserAlertWhere({ organizationId: organization.id, userId: owner.id })
+  const where = visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] }, organizationId: organization.id, userId: owner.id })
   const membership = { organizationId_userId: { organizationId: organization.id, userId: owner.id } }
 
   assert.equal(await prisma.userAlert.count({ where }), 1)
@@ -207,7 +207,7 @@ runDatabaseTest('DeepCRM alerts surface to owners while the team is on DeepCRM a
     await prisma.user.delete({ where: { id: owner.id } }).catch(() => undefined)
     await prisma.$disconnect()
   })
-  const where = visibleUserAlertWhere({ organizationId: organization.id, userId: owner.id })
+  const where = visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] }, organizationId: organization.id, userId: owner.id })
   const visibleKinds = async () =>
     (await prisma.userAlert.findMany({ where, select: { kind: true } })).map((row) => row.kind).sort()
   const membership = { organizationId_userId: { organizationId: organization.id, userId: owner.id } }

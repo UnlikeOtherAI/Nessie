@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
-import { visibleUserAlertWhere } from '@nessie/db'
+import { loadKnowledgeSpaceReach, visibleUserAlertWhere } from '@nessie/db'
 
 type UnreadMessageRow = { unread_count: bigint | number }
 
@@ -8,7 +8,7 @@ type UnreadMessageRow = { unread_count: bigint | number }
 // deliberately reuses the same message-read and alert-visibility predicates
 // as the app surfaces, so a lock-screen delivery never overwrites the icon
 // with a partial subtotal.
-export type PushBadgePrisma = Pick<PrismaClient, '$queryRaw' | 'userAlert'>
+export type PushBadgePrisma = Pick<PrismaClient, '$queryRaw' | 'channelMember' | 'teamMember' | 'userAlert'>
 
 const unreadMessageCount = async (
   prisma: PushBadgePrisma,
@@ -45,11 +45,12 @@ export const loadPushBadgeCount = async (
   prisma: PushBadgePrisma,
   input: { organizationId: string; userId: string },
 ): Promise<number> => {
+  const reach = await loadKnowledgeSpaceReach(prisma, input)
   const [messages, attention] = await Promise.all([
     unreadMessageCount(prisma, input),
     prisma.userAlert.count({
       where: {
-        ...visibleUserAlertWhere(input),
+        ...visibleUserAlertWhere({ ...input, reach }),
         kind: { in: ['task_assigned', 'knowledge_published'] },
         readAt: null,
       },

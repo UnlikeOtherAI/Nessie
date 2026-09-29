@@ -223,11 +223,11 @@ runDatabaseTest('all four access implementations agree for one agent-owned space
   )
 
   const visibleAlerts = await prisma.userAlert.findMany({
-    where: visibleUserAlertWhere({ organizationId, userId: readerUserId }),
+    where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] }, organizationId, userId: readerUserId }),
     select: { knowledgePageId: true },
   })
   const hiddenAlerts = await prisma.userAlert.findMany({
-    where: visibleUserAlertWhere({ organizationId, userId: hiddenUserId }),
+    where: visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] }, organizationId, userId: hiddenUserId }),
     select: { knowledgePageId: true },
   })
   assert.deepEqual(visibleAlerts, [{ knowledgePageId: pageId }])

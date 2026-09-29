@@ -244,6 +244,21 @@ Facts not restated there:
   attachments' names and bodies, the conversation searches (whose channel
   matches also carry a thread title), and the decision policy and agent
   participants `channel_list` returns for one `channelId`.
+- **A knowledge space opens to the audience its reads are stamped with.** A
+  run that reads an ordinary space stamps `scopeForVisibility`'s scope — a
+  `team` space `team:<teamId>`, a `channel` space `channel:<channelId>` — so
+  whoever may read the reply must be someone who may open the space. People's
+  space access therefore follows the same membership: a `team` space opens to
+  its team's members and a `channel` space to its channel's
+  (`canReadSpace` → `reachesByVisibility`, `packages/knowledge/src/access.ts`),
+  besides its listed members. The team and channel arms used to admit listed
+  members only, so a teammate the space was never shared with read an agent's
+  answers from it while the space itself stayed shut to them. The reverse is
+  accepted: someone listed on a team space from outside the team opens it,
+  but a reply derived from it is withheld from them until a reader shares it,
+  because the stamp names the team rather than the list (a `project` space's
+  listed outsiders are in the same position). Pinned by
+  `packages/knowledge/test/team-space-access-db.test.ts`.
 - **Recall under a project write is narrower than containment.** Containment
   admits the destination's team and channel audiences, which a reply may carry
   but the project write gate (`assertProjectWriteDestination`,

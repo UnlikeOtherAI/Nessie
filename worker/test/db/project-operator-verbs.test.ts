@@ -191,7 +191,7 @@ runDatabaseTest('a ticket trigger the operator sets up stays in its project and 
       type: 'ticket_changed',
     })
   const visibleItems = () => prisma.userAlert.findMany({
-    where: { ...visibleUserAlertWhere({ organizationId: s.organizationId, userId: s.ownerId }), kind: 'trigger_machine_access' },
+    where: { ...visibleUserAlertWhere({ reach: { channelIds: [], teamIds: [] }, organizationId: s.organizationId, userId: s.ownerId }), kind: 'trigger_machine_access' },
     select: { actorAgentId: true, projectId: true, triggerId: true },
     orderBy: { createdAt: 'asc' },
   })
