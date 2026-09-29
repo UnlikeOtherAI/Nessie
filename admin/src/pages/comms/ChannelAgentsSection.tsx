@@ -51,7 +51,11 @@ const StateLine = ({ agent }: { agent: ClientsRespondingAgent }) => {
   }
   const sentence = agent.state === 'paused'
     ? t('agents.state.paused')
-    : t('agents.state.stopped', { reason: getTriggerHealthMessage(agent) ?? t('agents.state.stoppedUnknown') })
+    : t('agents.state.stopped', {
+      reason: getTriggerHealthMessage({
+        healthReason: agent.healthReason ?? undefined, healthDetail: agent.healthDetail ?? undefined,
+      }) ?? t('agents.state.stoppedUnknown'),
+    })
   return (
     <p className="text-xs text-[color:var(--warning-text)]" data-agent-state={agent.state}>{sentence}</p>
   )
@@ -173,16 +177,22 @@ const ChooseAgent = ({ current, endpointId }: { current: ClientsRespondingAgent 
         </div>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">{t(`agents.modeHelp.${mode}`)}</p>
-      <label className="block space-y-1">
-        <span className="text-xs font-semibold text-[color:var(--tx2)]">{t('agents.instructions')}</span>
+      <div className="space-y-1">
+        <label className="block text-xs font-semibold text-[color:var(--tx2)]" htmlFor={`${endpointId}-agent-instructions`}>
+          {t('agents.instructions')}
+        </label>
         <textarea
+          aria-describedby={`${endpointId}-agent-instructions-help`}
           className="admin-input min-h-[4.5rem]"
+          id={`${endpointId}-agent-instructions`}
           maxLength={4000}
           onChange={(event) => setInstructions(event.target.value)}
           value={instructions}
         />
-        <span className="block text-xs text-[color:var(--tx3)]">{t('agents.instructionsHelp')}</span>
-      </label>
+        <p className="text-xs text-[color:var(--tx3)]" id={`${endpointId}-agent-instructions-help`}>
+          {t('agents.instructionsHelp')}
+        </p>
+      </div>
       <div>
         <button
           className="admin-button admin-button-primary admin-button-compact"

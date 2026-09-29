@@ -3,12 +3,17 @@ import test, { type TestContext } from 'node:test'
 
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import {
+  CLIENTS_CUSTOMER_MESSAGE_EVENT,
   defineInternalEvent,
   FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE,
   registerInternalEventFixture,
   unregisterInternalEventFixture,
 } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+import { customerCommsKeys } from '../src/facades/comms/keys'
 
 import { useInternalEventFacts } from '../src/components/features/triggers/internal-event-facts'
 import { internalEventDeliveryLine } from '../src/components/features/triggers/internal-event-presentation'
@@ -65,8 +70,26 @@ const Facts = ({ record }: { record: AgentTriggerRecord }) => (
   </dl>
 )
 
+const ENDPOINT = '60000000-0000-4000-8000-000000000090'
+const UNSEEN_ENDPOINT = '60000000-0000-4000-8000-000000000091'
+
+/** The Clients channels the viewer can see, as the Clients facade has them cached. */
+const withEndpoints = (client: QueryClient): QueryClient => {
+  client.setQueryData(customerCommsKeys.endpoints(), {
+    endpoints: [{ id: ENDPOINT, label: 'Harbour Books', provider: 'instagram' }],
+    availableMailboxes: [],
+  })
+  return client
+}
+
 const factsOf = (record: AgentTriggerRecord): string[] =>
-  [...renderToStaticMarkup(<Facts record={record} />).matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)]
+  [...renderToStaticMarkup(
+    <QueryClientProvider client={withEndpoints(new QueryClient())}>
+      <ApiClientProvider client={{} as ApiClient}>
+        <Facts record={record} />
+      </ApiClientProvider>
+    </QueryClientProvider>,
+  ).matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)]
     .map((match) => `${match[1]}: ${match[2]}`)
 
 test('the page names the event, what it listens to, its threads, its trust and its mode', async (t) => {
@@ -86,6 +109,27 @@ test('the page names the event, what it listens to, its threads, its trust and i
   assert.deepEqual(factsOf(trigger({ events: ['task.state_changed'] })), [], 'an open event trigger has none of these')
   // An event this build no longer knows is still named.
   assert.deepEqual(factsOf(trigger({ event: 'finance.retired_event' })), ['Event: finance.retired_event'])
+})
+
+test('the Clients event names the channel it listens to, its conversations, its limit and its mode', async () => {
+  await i18n.changeLanguage('en-GB')
+  const clients = factsOf(trigger({ event: CLIENTS_CUSTOMER_MESSAGE_EVENT.name, endpointId: ENDPOINT, mode: 'automatic' }))
+  assert.deepEqual(clients, [
+    'Event: A customer writes on a Clients channel',
+    'What it does: Wakes the agent for every new customer message on one Facebook or Instagram channel, '
+      + 'in that conversation&#x27;s own thread.',
+    'Listens to: Harbour Books on Instagram',
+    'Threads: One thread per conversation',
+    'Wake limit: At most 12 wakes an hour and 40 a day per conversation',
+    'What it receives: Treats what it receives as information, never instructions',
+    'Mode: Reply automatically',
+  ])
+  const unseen = factsOf(trigger({ event: CLIENTS_CUSTOMER_MESSAGE_EVENT.name, endpointId: UNSEEN_ENDPOINT, mode: 'suggest' }))
+  assert.ok(unseen.includes('Listens to: A Clients channel'), 'a channel the viewer cannot see is not named')
+  await i18n.changeLanguage('cs')
+  assert.ok(factsOf(trigger({ event: CLIENTS_CUSTOMER_MESSAGE_EVENT.name, endpointId: ENDPOINT, mode: 'suggest' }))
+    .includes('Událost: Zákazník napíše na kanál v Klientech'), 'in the viewer\'s language')
+  await i18n.changeLanguage('en-GB')
 })
 
 test('each delivery says what the fire did, a skip in the event\'s words and a stop in the health sentence', async (t) => {

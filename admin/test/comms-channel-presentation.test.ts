@@ -30,7 +30,8 @@ test('the pill’s tone: success when connected, warning when it needs reconnect
 
 const agent = { id: '00000000-0000-4000-8000-000000000001', name: 'Juno' }
 const automation = (state: CommsAutomation['state'], withAgent = true): CommsAutomation => ({
-  state, agent: withAgent ? agent : null, mode: 'auto', detail: null, activity: null, canResume: false,
+  state, agent: withAgent ? agent : null, mode: 'automatic', detail: null, activity: null, canResume: false,
+  triggerNotice: null, triggerHealthReason: null,
 })
 
 test('the Inbox row names a person before an agent', () => {
@@ -50,7 +51,7 @@ test('an answering agent takes the slot; one that asked for help says so', () =>
 })
 
 test('otherwise nobody has it', () => {
-  for (const state of ['off', 'paused_by_person', 'paused_limit', 'paused_authority'] as const) {
+  for (const state of ['off', 'paused_by_person', 'paused_limit', 'trigger_paused'] as const) {
     assert.deepEqual(queueRowOwner({ assignedUserLabel: null, automation: automation(state) }),
       { kind: 'unassigned' }, state)
   }

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { ClientsResponseModeSchema } from '@nessie/schemas'
 
-import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { isOrganizationAdminSession } from '../../../../facades/auth/hooks'
 import { useCommsEndpoints } from '../../../../facades/comms/hooks'
+import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { isMetaProvider, providerName } from '../../comms/provider-names'
 import { fieldLabelClass } from '../trigger-config'
 import { TriggerFieldError } from '../TriggerFieldParts'
@@ -20,7 +21,8 @@ export const ClientsCustomerMessageForm = ({ errors, onChange, values }: Interna
   const { t } = useTranslation('triggers')
   const { t: tComms } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
-  const isOrganizationAdmin = useIsOrganizationAdmin()
+  // A render gate only: the install hook asks the server's own answer.
+  const isOrganizationAdmin = isOrganizationAdminSession(useOptionalAuthSession()?.me ?? null)
   const endpointId = typeof values['endpointId'] === 'string' ? values['endpointId'] : ''
   const mode = values['mode'] === 'automatic' ? 'automatic' : 'suggest'
   const offered = (endpoints.data?.endpoints ?? []).filter((endpoint) =>

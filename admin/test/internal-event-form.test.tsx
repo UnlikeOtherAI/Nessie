@@ -4,13 +4,16 @@ import test, { type TestContext } from 'node:test'
 
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import {
+  CLIENTS_CUSTOMER_MESSAGE_EVENT as CLIENTS,
   FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE,
   INTERNAL_EVENTS,
   internalEventConfigArm,
   registerInternalEventFixture,
   unregisterInternalEventFixture,
 } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { FinanceResearchForm } from '../e2e/agent-triggers/internal-events'
 import { EventTriggerFields } from '../src/components/features/triggers/EventTriggerFields'
@@ -26,6 +29,7 @@ import {
   getEditState,
   type TriggerFormState,
 } from '../src/components/features/triggers/trigger-config'
+import { customerCommsKeys } from '../src/facades/comms/keys'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { AgentTriggerRecord } from '../src/lib/api-client'
 
@@ -55,15 +59,40 @@ const eventForm = (overrides: Partial<TriggerFormState> = {}): TriggerFormState 
   ...overrides,
 })
 
+const MANAGED = '60000000-0000-4000-8000-000000000071'
+const UNMANAGED = '60000000-0000-4000-8000-000000000072'
+const MAILBOX = '60000000-0000-4000-8000-000000000073'
+
+/** The Clients channels the viewer can see, as the Clients facade has them cached. */
+const endpoint = (id: string, label: string, provider: string, canManageAgents: boolean) => ({
+  id, label, provider, canManageAgents, status: 'active',
+})
+const endpoints = () => {
+  const client = new QueryClient()
+  client.setQueryData(customerCommsKeys.endpoints(), {
+    endpoints: [
+      endpoint(MANAGED, 'Harbour Books', 'facebook', true),
+      endpoint(UNMANAGED, 'Harbour Books IG', 'instagram', false),
+      endpoint(MAILBOX, 'Support', 'email', true),
+    ],
+    availableMailboxes: [],
+  })
+  return client
+}
+
 const render = (form: TriggerFormState, catalogue = true, eventLocked = false) => renderToStaticMarkup(
-  <EventTriggerFields
-    agentId="60000000-0000-4000-8000-000000000001"
-    catalogue={catalogue}
-    errors={{ instructions: 'Required' }}
-    eventLocked={eventLocked}
-    form={form}
-    setForm={() => {}}
-  />,
+  <QueryClientProvider client={endpoints()}>
+    <ApiClientProvider client={{} as ApiClient}>
+      <EventTriggerFields
+        agentId="60000000-0000-4000-8000-000000000001"
+        catalogue={catalogue}
+        errors={{ instructions: 'Required', endpointId: 'already answered by Juno' }}
+        eventLocked={eventLocked}
+        form={form}
+        setForm={() => {}}
+      />
+    </ApiClientProvider>
+  </QueryClientProvider>,
 )
 
 test('with the catalogue as shipped, an event trigger starts on what it holds', async () => {
@@ -80,9 +109,11 @@ test('with the catalogue as shipped, an event trigger starts on what it holds', 
 test('the picker lists the catalogue by label and keeps Advanced for open events', async (t) => {
   withFinance(t)
   await i18n.changeLanguage('en-GB')
-  const form = eventForm({ internalEvent: getDefaultInternalEventState() })
+  const form = eventForm({ internalEvent: { event: FINANCE.name, values: {} } })
   const markup = render(form)
   assert.match(markup, /<select[^>]*id="trigger-internal-event"/)
+  assert.match(markup, /<option value="clients\.customer_message"[^>]*>A customer writes on a Clients channel<\/option>/,
+    'the shipped Clients event, by its label')
   assert.match(markup, new RegExp(`<option value="${FINANCE.name.replace('.', '\\.')}"`))
   assert.match(markup, /<option value="open">Another event \(advanced\)<\/option><\/select>/, 'Advanced is last')
   assert.match(markup, /id="finance-research-instructions"/, 'the chosen event\'s own form')
@@ -142,6 +173,25 @@ test('a refusal lands on the field its path names, and the rest on the banner', 
     event: 'no such internal event',
   })
   assert.deepEqual(refused.rest, ['config: Unrecognized key(s) in object: \'surprise\''])
+})
+
+test('the Clients form offers the channels the viewer manages, the mode, and posts exactly its arm', async () => {
+  await i18n.changeLanguage('en-GB')
+  const state = getDefaultInternalEventState()
+  assert.equal(state.event, CLIENTS.name, 'the shipped event comes first')
+  const markup = render(eventForm({ internalEvent: { event: CLIENTS.name, values: { endpointId: MANAGED, mode: 'automatic' } } }))
+  assert.match(markup, /id="clients-customer-message-channel"/)
+  assert.match(markup, new RegExp(`<option value="${MANAGED}" selected="">Harbour Books · Facebook</option>`))
+  assert.doesNotMatch(markup, new RegExp(UNMANAGED), 'a channel the viewer does not manage is not offered')
+  assert.doesNotMatch(markup, new RegExp(MAILBOX), 'an email channel takes no agent')
+  assert.match(markup, /<option value="automatic" selected="">Reply automatically<\/option>/)
+  assert.match(markup, /data-field-error="endpointId"[^>]*>already answered by Juno</, 'the one-live refusal on the channel')
+  const values = { endpointId: MANAGED, mode: 'suggest', instructions: { general: 'Odpovídej česky.' } }
+  const built = buildSubmitPayload(eventForm({ internalEvent: { event: CLIENTS.name, values } }), 'create')
+  assert.ok('payload' in built)
+  assert.deepEqual(built.payload.config, { event: CLIENTS.name, ...values })
+  assert.deepEqual(internalEventConfigArm(CLIENTS).parse(built.payload.config), built.payload.config)
+  assert.equal(internalEventChannelRule({ event: CLIENTS.name, values }), 'event_owned')
 })
 
 test('every shipped event has its label and description in all seven languages', () => {

@@ -54,8 +54,8 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
       case 'paused_limit': return t('agentLine.pausedLimit')
       default: return t('agentLine.triggerPaused', {
         notice: getTriggerHealthMessage({
-          healthReason: conversation.automation.triggerHealthReason,
-          healthDetail: conversation.automation.triggerNotice,
+          healthReason: conversation.automation.triggerHealthReason ?? undefined,
+          healthDetail: conversation.automation.triggerNotice ?? undefined,
         }) ?? t('agentLine.triggerPausedUnknown'),
       })
     }
