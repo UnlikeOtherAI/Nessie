@@ -127,11 +127,33 @@ export const getTask = async (
 }
 
 /**
- * The detail projection remains entitlement-gated before its board lookup.
- * The board/column comes from the same resolver used to draw board cards.
- * It names the epic the ticket is in, and an epic's progress, through the
- * same epic read the board uses, on the ticket's own board.
+ * Where a readable ticket sits: its board and column, from the same resolver
+ * the board draws cards with, the epic it is in and — for an epic — how far
+ * along its tickets are, through the same epic read the board uses on the
+ * ticket's own board. The detail route and `nessie_task_get` both answer it.
  */
+export const describeTaskPlacement = async (
+  prisma: PrismaClient,
+  task: ProjectTaskRecord,
+  viewer: TaskViewer,
+) => {
+  const boardPlacement = await resolveProjectTaskDetailPlacement(prisma, task)
+  const board = boardPlacement ? await loadEpicBoard(prisma, boardPlacement.boardId) : null
+  const isEpic = task.type?.role === 'epic'
+  const epicIds = [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])]
+  const epics = board
+    ? await listEpicSummaries(prisma, board, epicIds, { isReadable: taskReadableBy(prisma, viewer) })
+    : []
+  const parent = epics.find((epic) => epic.id === task.parentTaskId) ?? null
+  return {
+    parentTaskId: parent ? task.parentTaskId : null,
+    boardPlacement,
+    parent,
+    progress: isEpic ? epics.find((epic) => epic.id === task.id)?.progress ?? null : null,
+  }
+}
+
+/** The detail projection remains entitlement-gated before its board lookup. */
 export const getTaskDetail = async (
   prisma: PrismaClient,
   taskId: string,
@@ -142,23 +164,7 @@ export const getTaskDetail = async (
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity)
   if (!task) return null
-  const boardPlacement = await resolveProjectTaskDetailPlacement(prisma, task)
-  const board = boardPlacement ? await loadEpicBoard(prisma, boardPlacement.boardId) : null
-  const isEpic = task.type?.role === 'epic'
-  const epicIds = [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])]
-  const epics = board
-    ? await listEpicSummaries(prisma, board, epicIds, {
-        isReadable: taskReadableBy(prisma, { organizationId, uoaIdentity, userId }),
-      })
-    : []
-  const parent = epics.find((epic) => epic.id === task.parentTaskId) ?? null
-  return {
-    ...task,
-    parentTaskId: parent ? task.parentTaskId : null,
-    boardPlacement,
-    parent,
-    progress: isEpic ? epics.find((epic) => epic.id === task.id)?.progress ?? null : null,
-  }
+  return { ...task, ...(await describeTaskPlacement(prisma, task, { organizationId, uoaIdentity, userId })) }
 }
 
 /**
