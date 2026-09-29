@@ -4,7 +4,7 @@ export const translationNamespaces = [
   'auth', 'search', 'knowledgeFinder', 'knowledgeContent', 'spreadsheet',
   'channels', 'agentConversations', 'agents', 'agentPage', 'opsBudget', 'operations', 'billing', 'triggers',
   'mailConnections', 'comms', 'workflows', 'taskSets', 'apps', 'browserCloud', 'announcements',
-  'workflowTools', 'settingsConnections', 'deepWater', 'dashboards', 'executors',
+  'workflowTools', 'settingsConnections', 'deepWater', 'deepCrm', 'dashboards', 'executors',
   'statusSentences', 'specialistTeams', 'commsCrm', 'commsSavedReplies', 'modelTiers',
 ] as const
 
