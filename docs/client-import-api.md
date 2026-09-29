@@ -63,3 +63,8 @@ Property metadata includes an opaque fingerprint of validation/default/type
 semantics so preparation detects changing definitions without copying defaults.
 Validation checks all row values and in-file identities; existing CRM identities
 are checked read-only immediately before each create.
+
+The existing live customer-detail route adds optional `fields` containing
+current schema keys/labels/types and bounded display values. DeepCRM redacted
+attributes remain absent. This makes imported custom values inspectable from
+the ordinary record link without storing a CRM profile in Nessie.
