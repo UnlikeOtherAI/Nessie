@@ -126,7 +126,7 @@ const task = (n: number, title: string, columnId: string, extra: Record<string, 
   agentId: null, archivedAt: null, assigneeAgentId: null, assigneeName: null, assigneeUserId: null,
   attachmentCount: 0, boardId: BOARD, columnId, commentCount: 0, createdAt: T0, createdByUserId: null, detail: null,
   dueDate: null, externalLink: null, fieldValues: {}, id: `60000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`,
-  iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null,
+  iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null, type: null,
   position: n, priority: 'medium', projectId: PROJECT, purpose: null, runId: null, status: 'in_progress',
   storyPoints: null, title, updatedAt: T0, viewerCanEdit: true, ...extra,
 })

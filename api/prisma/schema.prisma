@@ -316,6 +316,23 @@ enum BoardColumnSystemNameKey {
   done
 }
 
+/// What a ticket type does. Only `epic` means anything to the platform — an
+/// epic-role ticket may hold other tickets — and a type's role never changes
+/// after it is created (docs/standards/ticket-types-and-epics.md).
+enum TaskTypeRole {
+  standard
+  epic
+}
+
+/// A built-in type's stable identity, so an unrenamed seed row is translated
+/// for each viewer rather than stored in one language — the
+/// `Board.systemNameKey` / `BoardColumn.systemNameKey` precedent.
+enum TaskTypeSystemKey {
+  bug
+  feature
+  epic
+}
+
 /// The resource boundary named by a cross-organisation share. A scope never
 /// changes after offer creation; changing it creates a new offer.
 enum ResourceShareScope {
@@ -1577,6 +1594,7 @@ model Organization {
   agentAccessCredentials AgentAccessCredential[]
 
   taskLabels         TaskLabel[]
+  taskTypes          TaskType[]
   taskComments       TaskComment[]
   taskExternalAssets TaskExternalAsset[]
 
@@ -1853,6 +1871,7 @@ model Project {
   avatarAttachment         Attachment?               @relation("ProjectAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
 
   taskLabels TaskLabel[]
+  taskTypes  TaskType[]
 
   @@unique([id, organizationId])
   @@unique([id, organizationId, teamId])
@@ -1936,10 +1955,12 @@ model Board {
   resourceShares   ResourceShare[]
   sharePublication BoardSharePublication?
   labels           TaskLabel[]
+  taskTypes        TaskType[]
   scopedTriggers   AgentTrigger[]         @relation("AgentTriggerScopeBoard")
 
   @@unique([id, projectId, organizationId])
-  // The composite target of TaskLabel.board — Prisma needs the exact tuple.
+  // The composite target of TaskLabel.board and TaskType.board — Prisma needs
+  // the exact tuple.
   @@unique([id, projectId])
   @@index([projectId, position])
   @@map("boards")
@@ -2428,6 +2449,51 @@ model TaskLabel {
   @@index([boardId, name])
   @@index([projectId])
   @@map("task_labels")
+}
+
+/// What a ticket is on its board: Bug, Feature, Epic, or whatever the board
+/// calls its own. It belongs to one board, exactly as a `TaskLabel` does:
+/// unique on that board by normalised name, pinned to the board's project by a
+/// composite foreign key, cascaded with its board. `role` is the only part the
+/// platform acts on — an `epic` ticket may hold other tickets — and it is fixed
+/// at creation. Name, colour and icon are the board's own words and change
+/// freely. A ticket's type is its home board's (`Task.boardId ?? default`),
+/// kept by the writer (`task-types.ts`), and follows a moved ticket by name
+/// and role (docs/standards/ticket-types-and-epics.md).
+model TaskType {
+  id              String             @id @default(uuid()) @db.Uuid
+  organizationId  String             @map("organization_id") @db.Uuid
+  /// Denormalised from the board and pinned to it by the composite FK below.
+  projectId       String             @map("project_id") @db.Uuid
+  boardId         String             @map("board_id") @db.Uuid
+  name            String
+  /// lower(trim(name)) through normalizeLabelName; the uniqueness key on a board.
+  normalizedName  String             @map("normalized_name")
+  /// Set on a seeded type until a person renames it; cleared by any rename.
+  systemNameKey   TaskTypeSystemKey? @map("system_name_key")
+  /// Immutable after create (the TaskFieldDefinition.type precedent).
+  role            TaskTypeRole       @default(standard)
+  /// `#rrggbb`, lower-case — data, not a theme token (the label carve-out).
+  color           String             @default("#6b7280")
+  /// One of TASK_TYPE_ICONS (@nessie/schemas); checked by the one writer.
+  icon            String
+  position        Int
+  createdByUserId String?            @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // COMPOSITE on (boardId, projectId), the TaskLabel shape: a type's project is
+  // its board's project by construction. The cascade is a backstop —
+  // removeBoard re-homes types onto the chosen board before the row goes.
+  board        Board        @relation(fields: [boardId, projectId], references: [id, projectId], onDelete: Cascade)
+  tasks        Task[]
+
+  @@unique([boardId, normalizedName])
+  @@index([boardId, position])
+  @@index([projectId])
+  @@map("task_types")
 }
 
 model TaskLabelLink {
@@ -5879,6 +5945,12 @@ model Task {
   fieldValues             Json                     @default("{}") @map("field_values")
   storyPoints             Int?                     @map("story_points")
   parentTaskId            String?                  @map("parent_task_id") @db.Uuid
+  /// What the ticket is on its home board (`TaskType`); null reads as "No
+  /// type". A type is always its home board's — the writer's rule
+  /// (`task-types.ts`), not a foreign key, because a default-board ticket has
+  /// no `boardId` to compose one with. `SetNull` is a backstop: deleting a
+  /// type re-points its tickets to the chosen replacement first.
+  typeId                  String?                  @map("type_id") @db.Uuid
   status                  TaskStatus               @default(inbox)
   priority                TaskPriority             @default(medium)
   dueDate                 DateTime?                @map("due_date")
@@ -5904,6 +5976,7 @@ model Task {
   createdBy               User?                    @relation("TaskCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   parentTask              Task?                    @relation("TaskHierarchy", fields: [parentTaskId], references: [id], onDelete: SetNull)
   childTasks              Task[]                   @relation("TaskHierarchy")
+  type                    TaskType?                @relation(fields: [typeId], references: [id], onDelete: SetNull)
   events                  TaskEvent[]
   approvalRequests        ApprovalRequest[]
   pushAttentionAlerts     UserAlert[]              @relation("PushAttentionAlertTask")
@@ -5924,6 +5997,7 @@ model Task {
   @@index([organizationId, projectId, status])
   @@index([boardId])
   @@index([iterationId])
+  @@index([typeId])
   @@index([assigneeUserId, status])
   @@index([assigneeAgentId, status])
   @@index([ownerUserId, status])

@@ -5,6 +5,8 @@ import {
   parseProjectId,
   parseTaskId,
   parseUserId,
+  TaskTypeIconSchema,
+  type TaskTypeSummary,
 } from '@nessie/schemas'
 
 export type ProjectTaskRecord = {
@@ -31,6 +33,8 @@ export type ProjectTaskRecord = {
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  /** What the ticket is on its home board; null is "No type". */
+  type: TaskTypeSummary | null
   runId: string | null
   status: 'inbox' | 'assigned' | 'in_progress' | 'review' | 'done' | 'failed' | 'cancelled' | 'awaiting_approval'
   priority: 'low' | 'medium' | 'high' | 'urgent'
@@ -57,6 +61,16 @@ export type ProjectTaskRecord = {
   updatedAt: string
 }
 
+/** What a ticket record says about its type: the mark and the name, nothing else. */
+export const taskTypeSummarySelect = {
+  id: true,
+  name: true,
+  systemNameKey: true,
+  role: true,
+  color: true,
+  icon: true,
+} satisfies Prisma.TaskTypeSelect
+
 export const projectTaskInclude = {
   assignee: { select: { displayName: true } },
   assigneeAgent: { select: { name: true } },
@@ -79,10 +93,34 @@ export const projectTaskInclude = {
     select: { label: { select: { id: true, name: true, color: true, sourceId: true } } },
     orderBy: { label: { name: 'asc' } },
   },
+  // One row by foreign key, so a join: every surface that draws a ticket can
+  // say what it is.
+  type: { select: taskTypeSummarySelect },
   _count: { select: { comments: { where: { deletedAt: null } } } },
 } satisfies Prisma.TaskInclude
 
 type TaskWithPeople = Prisma.TaskGetPayload<{ include: typeof projectTaskInclude }>
+
+/**
+ * The type a ticket record carries. A stored icon outside the closed set —
+ * only a hand-written row could hold one, since the one writer checks it —
+ * reads as the plain `task` mark rather than failing the whole record.
+ * A fake that never selected the relation reads as untyped.
+ */
+export const mapTaskTypeSummary = (
+  type: Prisma.TaskTypeGetPayload<{ select: typeof taskTypeSummarySelect }> | null | undefined,
+): TaskTypeSummary | null => {
+  if (!type) return null
+  const icon = TaskTypeIconSchema.safeParse(type.icon)
+  return {
+    id: type.id,
+    name: type.name,
+    systemNameKey: type.systemNameKey,
+    role: type.role,
+    color: type.color,
+    icon: icon.success ? icon.data : 'task',
+  }
+}
 
 /**
  * What the mapper needs beyond the row. `Attachment.taskId` is an app-enforced
@@ -156,6 +194,7 @@ export const mapProjectTaskWithContext = (
   storyPoints: task.storyPoints ?? null,
   agentId: task.agentId ? parseAgentId(task.agentId) : null,
   parentTaskId: task.parentTaskId ? parseTaskId(task.parentTaskId) : null,
+  type: mapTaskTypeSummary(task.type),
   runId: task.runId ?? null,
   status: task.status,
   priority: task.priority,
