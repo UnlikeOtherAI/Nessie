@@ -1,12 +1,10 @@
-import { faChevronDown, faCircleInfo, faGear, faMagnifyingGlass, faPaperclip, faPhone, faPlus, faStar, faTableCellsLarge, faUsers } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../src/components/primitives/icons'
+import { useNavigate } from 'react-router-dom'
+import { pageHeaderRenderProps } from '../../src/components/shared/screen-bar-actions'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
-import {
-  ResponsivePageHeader,
-  type PageHeaderAction,
-} from '../../src/components/shared/ResponsivePageHeader'
+import { ResponsivePageHeader, type PageHeaderAction } from '../../src/components/shared/ResponsivePageHeader'
 import { ChannelHeader } from '../../src/components/features/channels/ChannelHeader'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -28,9 +26,9 @@ const projectActions: PageHeaderAction[] = [
         className="admin-input admin-page-custom-action flex w-full items-center gap-2 text-left"
         type="button"
       >
-        <FontAwesomeIcon className="w-4 text-[color:var(--tx3)]" icon={faUsers} />
+        <Icon className="w-4 text-[color:var(--tx3)]" name="users"  />
         <span className="truncate">All assignees</span>
-        <FontAwesomeIcon className="shrink-0 text-[10px] text-[color:var(--tx3)]" icon={faChevronDown} />
+        <Icon className="shrink-0 text-[10px] text-[color:var(--tx3)]" name="chevronDown" size="xs"  />
       </button>
     ),
   },
@@ -44,10 +42,10 @@ const projectActions: PageHeaderAction[] = [
         onSelect: () => undefined,
       },
       { id: 'after-sync', kind: 'separator' },
-      { icon: faTableCellsLarge, id: 'view-cards', label: 'Cards', onSelect: () => undefined },
-      { icon: faGear, id: 'board-settings', label: 'Board settings…', onSelect: () => undefined },
+      { icon: 'dashboard', id: 'view-cards', label: 'Cards', onSelect: () => undefined },
+      { icon: 'settings', id: 'board-settings', label: 'Board settings…', onSelect: () => undefined },
       { id: 'before-new-board', kind: 'separator' },
-      { icon: faPlus, id: 'new-board', label: 'New board…', onSelect: () => undefined },
+      { icon: 'plus', id: 'new-board', label: 'New board…', onSelect: () => undefined },
       {
         id: 'truncated',
         kind: 'note',
@@ -63,13 +61,13 @@ const projectActions: PageHeaderAction[] = [
 ]
 
 const channelActions: PageHeaderAction[] = [
-  { compact: true, icon: faStar, id: 'favorite', label: 'Add favorite', onSelect: () => undefined, priority: 90 },
-  { compact: true, icon: faCircleInfo, id: 'info', label: 'Conversation info', onSelect: () => undefined, priority: 80 },
-  { compact: true, icon: faGear, id: 'settings', label: 'Channel settings', onSelect: () => undefined, priority: 60 },
-  { compact: true, disabled: true, icon: faPhone, id: 'call', label: 'Start a call', onSelect: () => undefined, priority: 50 },
+  { compact: true, icon: 'star', id: 'favorite', label: 'Add favorite', onSelect: () => undefined, priority: 90 },
+  { compact: true, icon: 'circleInfo', id: 'info', label: 'Conversation info', onSelect: () => undefined, priority: 80 },
+  { compact: true, icon: 'settings', id: 'settings', label: 'Channel settings', onSelect: () => undefined, priority: 60 },
+  { compact: true, disabled: true, icon: 'phone', id: 'call', label: 'Start a call', onSelect: () => undefined, priority: 50 },
   {
     compact: true,
-    icon: faMagnifyingGlass,
+    icon: 'search',
     id: 'search',
     label: 'Search messages',
     onSelect: () => undefined,
@@ -97,7 +95,7 @@ const profileActions: PageHeaderAction[] = [
 ]
 
 const knowledgeActions: PageHeaderAction[] = [
-  { icon: faPaperclip, id: 'attachments', label: 'Attachments', onSelect: () => undefined, priority: 60 },
+  { icon: 'paperclip', id: 'attachments', label: 'Attachments', onSelect: () => undefined, priority: 60 },
   { id: 'upload', label: 'Upload file', onSelect: () => undefined, priority: 40 },
   { disabled: true, id: 'edit', label: 'Edit', onSelect: () => undefined, priority: 30 },
   { id: 'new-page', label: 'New page', onSelect: () => undefined, primary: true, priority: 100 },
@@ -105,18 +103,20 @@ const knowledgeActions: PageHeaderAction[] = [
 
 const THEMES = ['sandstone', 'nebula', 'daylight', 'midnight', 'ocean', 'graphite'] as const
 
-const Board = ({ theme }: { theme: string }) => (
+const Board = ({ theme }: { theme: string }) => {
+  const navigate = useNavigate()
+  return (
   <div data-theme={theme === 'nebula' ? undefined : theme} data-theme-board={theme}>
     <p className="px-4 pb-1 pt-6 text-[11px] font-semibold uppercase tracking-wide opacity-60">
       {theme}
     </p>
     <div className="bg-[color:var(--main)] text-[color:var(--tx)]">
-      <ResponsivePageHeader actions={projectActions} eyebrow="Project" title="Nessie" />
-      <ResponsivePageHeader actions={channelActions} title="# general" />
-      <ResponsivePageHeader actions={knowledgeActions} title="Knowledge" />
+      <ResponsivePageHeader {...pageHeaderRenderProps(projectActions, navigate)} eyebrow="Project" title="Nessie" />
+      <ResponsivePageHeader {...pageHeaderRenderProps(channelActions, navigate)} title="# general" />
+      <ResponsivePageHeader {...pageHeaderRenderProps(knowledgeActions, navigate)} title="Knowledge" />
       {theme === 'sandstone' ? (
         <ResponsivePageHeader
-          actions={[{ id: 'save', label: 'Save', onSelect: () => undefined, primary: true, priority: 100 }]}
+          {...pageHeaderRenderProps([{ id: 'save', label: 'Save', onSelect: () => undefined, primary: true, priority: 100 }], navigate)}
           onBack={() => undefined}
           title="Edit document"
           titleAside={(
@@ -127,12 +127,12 @@ const Board = ({ theme }: { theme: string }) => (
         />
       ) : null}
       <ResponsivePageHeader
-        actions={secretsActions}
+        {...pageHeaderRenderProps(secretsActions, navigate)}
         below={<p className="text-xs text-[color:var(--tx2)]">Environment secrets shared with every agent in this organization.</p>}
         eyebrow="Organization"
         title="Secrets"
       />
-      <ResponsivePageHeader actions={profileActions} eyebrow="User" title="Profile" />
+      <ResponsivePageHeader {...pageHeaderRenderProps(profileActions, navigate)} eyebrow="User" title="Profile" />
       {theme === 'sandstone' ? (
         <div data-testid="channel-header-real">
           <ChannelHeader
@@ -168,6 +168,7 @@ const Board = ({ theme }: { theme: string }) => (
     </div>
   </div>
 )
+}
 
 const Fixture = () => (
   <MemoryRouter initialEntries={['/projects/demo']}>

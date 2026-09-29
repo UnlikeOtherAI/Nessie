@@ -1,6 +1,6 @@
 import type { ScreenBar, ScreenBarItem, ScreenBarMenuEntry } from '@nessie/screen-bar'
 import { openExternalUrl } from '../../lib/open-external-url'
-import type { PublishedBar, ScreenBarHandlers } from '../../navigation/screen-bar'
+import type { PublishedBar } from '../../navigation/screen-bar'
 import type { PageHeaderAction, PageHeaderMenuItem } from './page-header-action-types'
 
 const externalHref = (href: string, target?: string): boolean =>
@@ -9,7 +9,7 @@ const externalHref = (href: string, target?: string): boolean =>
 const toMenuEntry = (item: PageHeaderMenuItem): ScreenBarMenuEntry => {
   if ('kind' in item) return item
   return {
-    kind: 'item', id: item.id, label: item.label, icon: null,
+    kind: 'item', id: item.id, label: item.label, icon: item.icon ?? null,
     checked: item.checked ?? null, checkbox: item.checkbox ?? false, disabled: item.disabled ?? false,
     detail: item.detail ?? null, href: 'href' in item ? item.href : null,
     external: 'href' in item ? externalHref(item.href, item.target) : false,
@@ -48,7 +48,7 @@ const performFor = (action: PageHeaderAction, navigate: Navigate): ((itemId?: st
 const toItem = (action: Exclude<PageHeaderAction, { kind: 'custom' }>): ScreenBarItem => {
   const base = {
     id: action.id, label: action.label, accessibilityLabel: action.title ?? null,
-    icon: action.barIcon === 'panel-right' ? 'columns' as const : null,
+    icon: action.icon ?? null,
     priority: action.priority, collapse: action.collapse ?? 'auto', primary: action.primary ?? false,
     disabled: action.disabled ?? false, selected: action.selected ?? action.pressed ?? false,
     tone: action.tone ?? null, badge: null,
@@ -69,7 +69,8 @@ export type PublishedBarProps = {
   onBack: (() => void) | null
   navigate: Navigate
 }
-export type PublishedShellItems = { items: ScreenBarItem[]; handlers: ScreenBarHandlers }
+export type { PublishedShellItems } from '../../navigation/screen-bar'
+import type { PublishedShellItems } from '../../navigation/screen-bar'
 
 /** Convert once: only descriptor data crosses the wire, closures stay here. */
 export const toPublishedBar = (
@@ -87,4 +88,18 @@ export const toPublishedBar = (
       ...Object.entries(shell.handlers), ...actions.map((action) => [action.id, performFor(action, props.navigate)]),
     ]),
   }
+}
+
+/** Web-only layout slots accompany the same descriptor; they never carry action closures. */
+export const pageHeaderPresentation = (actions: PageHeaderAction[] = []) => ({
+  customActions: actions.filter((action): action is Extract<PageHeaderAction, { kind: 'custom' }> => action.kind === 'custom'),
+  presentation: Object.fromEntries(actions.map((action, order) => [action.id, {
+    compact: action.compact, fixedWidth: action.fixedWidth,
+    menuStyle: action.kind === 'menu' ? action.menuStyle : undefined, order,
+  }])),
+})
+
+export const pageHeaderRenderProps = (actions: PageHeaderAction[] = [], navigate: Navigate) => {
+  const published = toPublishedBar({ title: '', leading: null, onBack: null, actions, navigate })
+  return { items: published.bar.items, handlers: published.handlers, ...pageHeaderPresentation(actions) }
 }

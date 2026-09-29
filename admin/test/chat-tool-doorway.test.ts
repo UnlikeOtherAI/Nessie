@@ -11,6 +11,7 @@ import {
   type ChatToolId,
 } from '../src/components/features/channels/tool-rail/chat-tools'
 import { partitionPageHeaderActions } from '../src/components/shared/responsive-page-header-layout'
+import { parseScreenBar } from '@nessie/screen-bar'
 import { toPublishedBar } from '../src/components/shared/screen-bar-actions'
 
 /**
@@ -205,6 +206,7 @@ describe('chat tool doorway', () => {
     }).map((action) => ({
       id: action.id,
       primary: action.primary,
+      collapse: action.collapse,
       priority: action.priority,
       // The measured width of a compact action (`w-11`), which is what these
       // are: two labelled pills squeezed the conversation's own title to zero
@@ -243,6 +245,7 @@ describe('chat tool doorway', () => {
         single: true,
       }),
     })
+    assert.ok(parseScreenBar(published.bar), 'tool menus produce a valid descriptor with at most one primary')
     const inline = published.bar.items.find((action) => action.primary && !action.disabled) ?? null
 
     assert.equal(inline?.id, `chat-tool-${CHAT_TOOLS[0]?.id ?? ''}`)

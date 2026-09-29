@@ -1,11 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type PointerEvent,
-  type ReactNode,
-} from 'react'
+import { useNavigate } from 'react-router-dom'
+import { pageHeaderRenderProps } from '../screen-bar-actions'
+import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import { PhoneBackButton } from '../../../navigation/PhoneBackButton'
@@ -13,11 +8,7 @@ import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton
 import { useColumnBackContext } from '../../../navigation/LocalBackContext'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../ScreenHeader'
-import {
-  ResponsivePageHeader,
-  type PageHeaderAction,
-  type PageHeaderButtonAction,
-} from '../ResponsivePageHeader'
+import { ResponsivePageHeader, type PageHeaderAction, type PageHeaderButtonAction } from '../ResponsivePageHeader'
 
 // A keyboard step for the resize handle below — arbitrary but matches the
 // step every other pixel-resizable surface in the admin uses.
@@ -209,6 +200,7 @@ export const ColumnBrowserColumn = ({
   title,
   scrollKey,
 }: ColumnBrowserColumnProps) => {
+  const navigate = useNavigate()
   const scroll = useScrollMemory(scrollKey)
   const { index, reportBack } = useColumnBackContext()
   const stacked = reportBack !== null && index !== null
@@ -255,7 +247,7 @@ export const ColumnBrowserColumn = ({
         // `SectionLabel as="h2"` with no `h1` and no doorway, so the screen
         // above keeps its own title and its own native bar.
         <ResponsivePageHeader
-          actions={actions}
+          {...pageHeaderRenderProps(actions, navigate)}
           heading="h2"
           leading={
             <>

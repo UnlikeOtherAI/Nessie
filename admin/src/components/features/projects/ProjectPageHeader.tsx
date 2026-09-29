@@ -1,4 +1,4 @@
-import { faUsers } from '@fortawesome/free-solid-svg-icons'
+
 import { useCallback, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -62,7 +62,7 @@ export const ProjectPageHeader = ({
     ? [
         ...given,
         {
-          icon: faUsers,
+          icon: 'users',
           id: 'project-members',
           label: t('boardView.members', { count: project.memberCount }),
           onSelect: openMembers,

@@ -264,8 +264,10 @@ Admin, iPad and Android tablet, after B1 and B2.
   separators and notes, a badge, a disabled and a selected item, a danger
   tone, a `submit` button — and asserts the posted message equals the fixture,
   with the shell globals injected the way `e2e/ios-nav-bar/run.mjs:49-62` does.
-  Screenshots into `e2e/screenshots/screen-bar/`. Added in A; re-shot in B1,
-  when the marks and the root header arrive.
+  A screenshots remain in `e2e/screenshots/screen-bar/`; B1 state and menu
+  screenshots are in `e2e/screenshots/screen-bar-b1/`. The fixture accepts
+  `?fixture=channels-root` and `?fixture=other-root` for exact native root bars,
+  and forwards route/team/account state through the existing injected bridge.
 - **`test:e2e:ios-nav-bar`** (`admin/e2e/ios-nav-bar/run.mjs`): rewritten in
   A to the envelope: the shell receives `{ layerKey, bar }` (:216-225 already
   pins the key shape), the Channels root's items include `account` and

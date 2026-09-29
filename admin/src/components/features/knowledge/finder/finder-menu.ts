@@ -1,3 +1,4 @@
+import { ICONS } from '../../../primitives/icons'
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import type {
@@ -436,7 +437,7 @@ const backgroundItems = (
   // a host that has not wired the registry still gets a working menu.
   const newRows: ContextMenuItem[] = on.newFileTypeContext
     ? newFileTypeItems(on.newFileTypeContext, 'in-folder').map((row) =>
-      item(row.id, row.label, row.onSelect, { outlineIcon: row.outlineIcon }))
+      item(row.id, row.label, row.onSelect, { outlineIcon: ICONS[row.icon] }))
     : [
       item('new-document', 'New document', on.newDocument, { icon: KNOWLEDGE_ICONS.fileText }),
       ...(on.uploadFiles
