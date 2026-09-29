@@ -24,6 +24,12 @@ export const taskKeys = {
   // card shown in a conversation reads one TaskRecord, and the optimistic
   // sweep over ['tasks'] would hand a single record an array patch.
   presented: (taskId?: string) => ['task-presented', taskId ?? 'none'] as const,
+  // Exactly these tickets (their ids, comma-joined), as a chat ticket list
+  // reads one page of its pointer. Under the root and an array of
+  // TaskRecord, so a move, a save or a `task.updated` nudge redraws an open
+  // list, and the optimistic sweep over ['tasks'] patches its rows like any
+  // board's.
+  listed: (idList?: string) => ['tasks', 'listed', idList ?? 'none'] as const,
   // Aggregate and per-project boards share the family root, so one invalidate
   // or optimistic write reaches every board at once.
   forProject: (projectId?: string) => ['tasks', projectId ?? 'all'] as const,
