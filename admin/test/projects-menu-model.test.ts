@@ -103,6 +103,11 @@ test('Starred is listed above Projects, and only when a project is starred', () 
   assert.deepEqual(model.groups.map((held) => held.id), ['starred', 'projects'])
   assert.deepEqual(model.groups.map((held) => held.domId), ['projects-nav-starred', 'projects-nav-projects'])
   assert.deepEqual(group(model, 'starred').header, { icon: 'star', label: 'Starred' })
+  // The projects are listed under no title: the tab above already says
+  // Projects. Below Starred, a rule keeps them from reading as more of it.
+  assert.equal(group(model, 'projects').header, undefined)
+  assert.equal(group(model, 'projects').separated, true)
+  assert.equal(group(build(), 'projects').separated, false)
   assert.equal(model.id, 'projects')
   assert.equal(model.frame, 'aside')
 })
@@ -113,11 +118,11 @@ test('starring promotes a project out of the list rather than copying it', () =>
   assert.deepEqual(rows(itemsOf(group(model, 'starred').items)).map((held) => held.id), ['starred:research'])
   assert.deepEqual(
     rows(itemsOf(group(model, 'projects').items)).map((held) => held.id),
-    ['projects:delivery', 'projects:website', 'directory'],
+    ['projects:delivery', 'projects:website', 'directory', 'new-project'],
   )
 })
 
-test('the directory is offered to everyone who sees the list, as its last row', () => {
+test('the directory follows the projects, and New project closes the list', () => {
   const held = row(build(), 'projects', 'directory')
 
   assert.equal(held.label, 'Browse all projects')
@@ -127,7 +132,7 @@ test('the directory is offered to everyone who sees the list, as its last row', 
   assert.equal(row(build({ pathname: '/projects/directory' }), 'projects', 'directory').selection, 'current')
   // With every project starred there is nothing left to list, and nothing to say.
   const allStarred = build({ starredProjectIds: new Set(['delivery', 'website', 'research']) })
-  assert.deepEqual(itemsOf(group(allStarred, 'projects').items).map((item) => item.id), ['directory'])
+  assert.deepEqual(itemsOf(group(allStarred, 'projects').items).map((item) => item.id), ['directory', 'new-project'])
 })
 
 test('a team with no projects says so, and still offers the directory and a new project', () => {
@@ -135,11 +140,12 @@ test('a team with no projects says so, and still offers the directory and a new 
   const model = build({ projects: [] }, calls)
   const items = itemsOf(group(model, 'projects').items)
 
-  assert.deepEqual(items.map((item) => item.kind), ['note', 'row'])
+  assert.deepEqual(items.map((item) => item.kind), ['note', 'row', 'row'])
   assert.equal(items[0]?.kind === 'note' && items[0].text, 'There are no projects in this team yet.')
-  const add = group(model, 'projects').header?.action
-  assert.deepEqual([add?.icon, add?.label], ['plus', 'New project'])
-  add?.onPress()
+  const add = row(model, 'projects', 'new-project')
+  assert.deepEqual([add.leading, add.label, add.tone, add.to], [{ icon: 'plus' }, 'New project', 'quiet', undefined])
+  add.onSelect?.({} as never)
+  // Told it was pressed, not handed the press.
   assert.deepEqual(calls, [['createProject']])
 })
 

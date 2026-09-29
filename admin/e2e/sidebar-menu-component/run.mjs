@@ -27,9 +27,11 @@ const output = labelDirectory('preview')
 const round = (value) => Math.round(value * 10) / 10
 
 // What the plan promises, in pixels. `column` is the menu's own left edge.
+// `firstLabel` follows a chevron and its picture; `leafLabel` follows a
+// picture drawn in the chevron's own column, by a row with nothing under it.
 const EXPECTED = {
   desktop: {
-    chevron: 22, chevronCentre: 27, first: 32, firstLabel: 72, nested: 30, nestedLabel: 76,
+    chevron: 22, chevronCentre: 27, first: 32, firstLabel: 72, leafLabel: 46, nested: 30, nestedLabel: 70,
     picture: 20, plainLabel: 14,
   },
   'phone-shell': { chevron: 32, first: 38, nested: 38, picture: 22 },
@@ -96,7 +98,15 @@ const assertChannels = async (page, viewport) => {
   close(rows.CTO.chevron.centre, rows.Delivery.chevron.centre, "an agent's chevron beside a project's")
   close(rows.Delivery.picture.width, want.picture, 'a picture')
   close(rows.CTO.picture.left, rows.Delivery.picture.left, "an agent's picture beside a project's")
-  close(rows['Alex Example you'].picture.left, rows.Delivery.picture.left, 'a picture with no chevron before it')
+  // A row with nothing under it draws its mark where a sibling's chevron stands.
+  const chevronCentre = rows.Delivery.chevron.centre
+  close(rows['Alex Example you'].picture.centre, chevronCentre, "a person's picture in the chevron's place")
+  close(rows.Announcements.picture.centre, chevronCentre, "a channel's mark in the chevron's place")
+  assert.equal(
+    await page.locator('[data-menu-column="channels-project-channel"] .sidebar-menu-disclosure-space').count(),
+    0,
+    'a row whose list carries marks leaves no empty chevron before its own',
+  )
   assert.ok(
     rows.Delivery.picture.left - (rows.Delivery.chevron.left + rows.Delivery.chevron.width) >= 6,
     'the chevron button stands clear of the picture',
@@ -108,8 +118,8 @@ const assertChannels = async (page, viewport) => {
   if (viewport === 'desktop') {
     close(rows.Delivery.chevron.centre, want.chevronCentre, "the chevron's centre")
     close(rows.Delivery.label.left, want.firstLabel, 'a first-level label')
-    close(rows.Announcements.label.left, want.firstLabel, 'a first-level label with no chevron')
-    close(rows['Alex Example you'].label.left, want.firstLabel, "a Direct message's label")
+    close(rows.Announcements.label.left, want.leafLabel, 'a first-level label with no chevron')
+    close(rows['Alex Example you'].label.left, want.leafLabel, "a Direct message's label")
     close(rows['Design review'].label.left, want.nestedLabel, 'a nested label')
     close(rows.Threads.label.left, want.plainLabel, 'a row under no header')
   }

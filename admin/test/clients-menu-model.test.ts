@@ -65,13 +65,14 @@ const named = (rows: SidebarMenuRow[], id: string): SidebarMenuRow => {
   return found
 }
 
-test('Clients is Dashboard, Inbox, Contacts and Settings, one after another, under a title', () => {
+test('Clients is Dashboard, Inbox, Contacts and Settings, one after another, under no title', () => {
   const model = build()
 
   assert.equal(model.id, 'clients')
+  // The menu is still named for a screen reader; the tab above says it to everyone else.
   assert.equal(model.label, 'Clients')
   assert.equal(model.groups.length, 1, 'nothing is pinned to the foot of the menu')
-  assert.deepEqual(model.groups[0]?.header, { collapsible: false, label: 'Clients' })
+  assert.equal(model.groups[0]?.header, undefined)
   assert.deepEqual(top(model).map((row) => [row.label, row.to, row.leading]), [
     ['Dashboard', '/comms/dashboard', { icon: 'dashboard' }],
     ['Inbox', '/comms/inbox?view=all', { icon: 'inbox' }],
@@ -140,17 +141,18 @@ test('one Clients team lists no Teams group, and no account no Accounts group', 
   assert.deepEqual(items.map((item) => item.id), ['view:all', 'view:mine', 'view:unassigned', 'mailboxes'])
 })
 
-test('a wide layout opens Inbox on its own routes; a phone shows every row at once', () => {
+test('Inbox has a chevron, and starts open on its own routes and always on a phone', () => {
   const expansion = (overrides: Partial<ClientsMenuInput>) => named(top(build(overrides)), 'inbox').expansion
+  const starts = (startsExpanded: boolean) => ({
+    labels: { collapse: 'Collapse Inbox', expand: 'Expand Inbox' },
+    mode: 'toggle',
+    startsExpanded,
+  })
 
-  // The route decides, so there is no press to offer: no `onToggle`, no chevron.
-  assert.deepEqual(expansion({}), { expanded: true, mode: 'controlled' })
-  assert.deepEqual(expansion({ pathname: '/mail/google/a1', search: '' }), { expanded: true, mode: 'controlled' })
-  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), { expanded: false, mode: 'controlled' })
-  assert.deepEqual(
-    expansion({ pathname: '/comms', search: '', single: true }),
-    { expanded: true, mode: 'controlled' },
-  )
+  assert.deepEqual(expansion({}), starts(true))
+  assert.deepEqual(expansion({ pathname: '/mail/google/a1', search: '' }), starts(true))
+  assert.deepEqual(expansion({ pathname: '/comms/dashboard', search: '' }), starts(false))
+  assert.deepEqual(expansion({ pathname: '/comms', search: '', single: true }), starts(true))
 })
 
 test('the queue on screen is the current row and Inbox its softer parent', () => {

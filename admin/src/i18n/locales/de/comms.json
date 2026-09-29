@@ -170,7 +170,9 @@
   "menu": {
     "openCount_one": "{{count}} offene Konversation",
     "openCount_other": "{{count}} offene Konversationen",
-    "openCount": "{{count}} offene Konversationen"
+    "openCount": "{{count}} offene Konversationen",
+    "expand": "{{name}} ausklappen",
+    "collapse": "{{name}} einklappen"
   },
   "chips": {
     "label": "Aktive Filter",

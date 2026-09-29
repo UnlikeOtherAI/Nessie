@@ -102,7 +102,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
   model of what its menu holds and a controller that says what is open, and
   the component alone decides how a row is drawn. A surface writes no sidebar
-  class name and the component has no words of its own. The lengths a row is
+  class name and the component has no words of its own. Where a list's rows
+  carry a mark, a row with nothing under it draws its mark in the chevron's
+  column, centred where a sibling's chevron stands, never after an empty
+  one. A menu whose tab already names it (Clients, Projects) carries no
+  title of its own. The lengths a row is
   laid out with are custom properties on `.sidebar-menu`; the native shell
   changes those and not the rules. Every such menu is drawn by it: Channels,
   Projects, Admin, Your settings and Clients from

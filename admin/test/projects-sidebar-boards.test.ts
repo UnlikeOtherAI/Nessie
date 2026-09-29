@@ -42,12 +42,12 @@ test('expanded project state removes deleted projects before persisting', () => 
 
 test('every open/closed state of the Projects menu is written to a store that outlives the tab', () => {
   // Two id sets of its own — which projects have their sections open, and which
-  // have the boards inside Board *closed* — plus the two section headers, which
-  // go through the shared cookie-backed helper and the shell's starredCollapsed.
+  // have the boards inside Board *closed* — plus Starred's fold, which is the
+  // shell's starredCollapsed. The Projects title does not fold.
   assert.match(expansion, /EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'/)
   assert.match(expansion, /COLLAPSED_BOARD_PROJECT_IDS_COOKIE = 'projectsNavCollapsedBoardIds'/)
-  assert.match(expansion, /projectNavCookieName = \(id: ProjectNavSectionId\) => `projectsNavCollapsed-\$\{id\}`/)
-  assert.match(expansion, /useCookieBackedSidebarSections\(/)
+  assert.match(expansion, /if \(id === groupExpansionId\('starred'\)\) return !starredCollapsed/)
+  assert.doesNotMatch(expansion, /projectsNavCollapsed-|groupExpansionId\('projects'\)/)
   for (const cookie of ['EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE']) {
     assert.match(expansion, new RegExp(`getCookie\\(${cookie}\\)`), `${cookie} is read at mount`)
     assert.match(expansion, new RegExp(`setCookie\\(\\s*${cookie}`), `${cookie} is written on change`)
