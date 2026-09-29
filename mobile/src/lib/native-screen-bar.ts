@@ -1,58 +1,66 @@
-import type { NativeScreenBarAction } from './native-shell-layout'
+import type { ScreenBarItem, ScreenBarLeading, ScreenBarMenuEntry } from '@nessie/screen-bar'
+import type { IpadTopChromeMode } from './ipad-native-chrome'
 
-/**
- * How the screen's actions are split between the bar and its overflow sheet.
- *
- * Text-first, the way a UIKit bar is: the screen's primary action is the only
- * one that earns a place in the bar, and everything else goes into a sheet
- * that lists actions by their label. That is deliberately not a miniature of
- * the web header's responsive partition — it avoids an icon vocabulary
- * maintained in two repositories, which is the part most likely to rot, and it
- * means an action can never be dropped for want of an icon.
- *
- * Order in the sheet follows the web's own sense of importance: the header
- * sheds its *lowest* priority actions to overflow first, so the highest
- * priority reads first here too. A disabled action still appears — a control
- * that vanishes when it cannot be used is a control nobody can find.
- */
-export type NativeScreenBarPartition = {
-  overflow: NativeScreenBarAction[]
-  primary: NativeScreenBarAction | null
+export const nativeScreenBarSlotBudget = (width: number, leading: ScreenBarLeading | null): number =>
+  leading?.kind === 'team'
+    ? Math.max(1, Math.min(4, Math.floor((width - 46 - 72 - 16) / 44)))
+    : Math.max(1, Math.min(width >= 414 ? 3 : 2, Math.floor((width - 140) / 2 / 44)))
+
+export const nativeTabletBarSlotBudget = (mode: IpadTopChromeMode): number =>
+  mode === 'full' ? Number.POSITIVE_INFINITY : 3
+
+export const nativeScreenBarItemSlots = (item: ScreenBarItem): number =>
+  item.primary && item.icon === null && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1
+
+export const partitionNativeScreenBarItems = (
+  items: readonly ScreenBarItem[],
+  slotBudget: number,
+): { visible: ScreenBarItem[]; overflow: ScreenBarItem[] } => {
+  const pinned = items.filter((item) => item.id === 'focus' || item.id === 'account')
+    .sort((left, right) => Number(left.id === 'account') - Number(right.id === 'account'))
+  const ordered = items.filter((item) => !pinned.includes(item)).slice().sort((left, right) =>
+    Number(right.primary) - Number(left.primary)
+    || Number(right.collapse === 'never') - Number(left.collapse === 'never')
+    || right.priority - left.priority)
+  // Account and Focus keep their slots; an overflow always keeps its own.
+  const available = Math.max(0, slotBudget - pinned.length)
+  const total = ordered.reduce((count, item) => count + nativeScreenBarItemSlots(item), 0)
+  let remaining = Math.max(0, available - (total > available ? 1 : 0))
+  const visible: ScreenBarItem[] = []
+  const overflow: ScreenBarItem[] = []
+  for (const item of ordered) {
+    const cost = nativeScreenBarItemSlots(item)
+    if (cost <= remaining) { visible.push(item); remaining -= cost }
+    else overflow.push(item)
+  }
+  return { visible: [...visible, ...pinned], overflow }
 }
 
-export const partitionNativeScreenBarActions = (
-  actions: readonly NativeScreenBarAction[],
-): NativeScreenBarPartition => {
-  const primary = actions.find((action) => action.primary && !action.disabled) ?? null
-  const overflow = actions
-    .filter((action) => action !== primary)
-    .slice()
-    .sort((left, right) => right.priority - left.priority)
-  return { overflow, primary }
+export type NativeBarSheetRow = {
+  id: string
+  kind: 'item' | 'separator' | 'note'
+  label: string
+  detail: string | null
+  disabled: boolean
+  checked: boolean | null
+  checkbox: boolean
+  tone: 'danger' | null
 }
 
-/**
- * The sheet's rows for one action list, plus the trailing Cancel every iOS
- * action sheet carries. A menu is one row that opens a second sheet rather
- * than being flattened into this one, so a reader never has to guess which
- * group a row came from.
- */
-export const nativeScreenBarSheetLabels = (
-  actions: readonly NativeScreenBarAction[],
-): string[] => [
-  ...actions.map((action) => (
-    // A checked toggle and a selected action are both "this is on right now"
-    // — a live call, an open search, a recording routine. A sheet row that
-    // read the same either way would be lying about what the screen is doing.
-    (action.kind === 'toggle' && action.checked) || action.selected
-      ? `✓ ${action.label}`
-      : action.label
-  )),
-  'Cancel',
-]
+export const nativeBarSheetRows = (items: readonly ScreenBarItem[]): NativeBarSheetRow[] => items.map((item) => ({
+  id: item.id, kind: 'item', label: item.badge ? `${item.label} (${item.badge})` : item.label,
+  detail: null, disabled: item.disabled,
+  checked: item.kind === 'toggle' || item.kind === 'focus' ? item.checked : item.selected,
+  checkbox: item.kind === 'toggle' || item.kind === 'focus', tone: item.tone,
+}))
 
-export const nativeScreenBarDisabledIndices = (
-  actions: readonly NativeScreenBarAction[],
-): number[] => actions
-  .map((action, index) => (action.disabled ? index : -1))
-  .filter((index) => index !== -1)
+export const nativeBarMenuRows = (entries: readonly ScreenBarMenuEntry[]): NativeBarSheetRow[] =>
+  entries.map((entry) => entry.kind === 'item' ? { ...entry, tone: null } : {
+    ...entry, label: entry.kind === 'note' ? entry.label : '', detail: null, disabled: true,
+    checked: null, checkbox: false, tone: null,
+  })
+
+export const nativeBarSheetLabel = (row: NativeBarSheetRow): string => [
+  `${row.checked === true ? '✓ ' : row.checkbox ? '□ ' : ''}${row.label}`,
+  row.detail,
+].filter(Boolean).join('\n')

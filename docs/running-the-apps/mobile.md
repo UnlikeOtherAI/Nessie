@@ -675,3 +675,18 @@ built with `pnpm --dir mobile build:play:android` using the separate Play upload
 key and `EXPO_PUBLIC_RELEASE_CHANNEL=store`. Before the first Play upload,
 transfer the app signing key to Play App Signing and confirm Play's certificate
 matches the direct APK; the Play app currently has no release.
+
+### Screen bars in native shells
+
+`@nessie/screen-bar` supplies the descriptor, icon table and parser to the
+admin and mobile workspace directly from TypeScript source. `NativeScreenBar`
+draws every iPhone and Android phone layer in a constant band after sign-in.
+The native renderer dispatches the originating layer key with every Back,
+button and menu-entry tap. On split layouts the native row reads the reserved
+`shell` descriptor while the web owns each column header; iPad retains its
+native section strip beside that row. More uses localized iOS action sheets
+and an Android native sheet, including menu notes, disabled choices and state.
+The native width rule and layer-retirement behavior have focused mobile unit
+tests. Metro resolves the shared source through its normal workspace support.
+The floating creation control stays on the Channels menu whose descriptor
+declares the team leading lane; a pushed stage over a root pathname hides it.

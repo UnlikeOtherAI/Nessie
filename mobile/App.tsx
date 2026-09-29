@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { SHELL_LAYER_KEY } from '@nessie/screen-bar'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   Alert,
   AppState,
@@ -98,11 +99,8 @@ import { AndroidTabletTabBar } from './src/components/AndroidTabletTabBar'
 import { IpadNativeChrome } from './src/components/IpadNativeChrome'
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
 import { NativeCreationMenu } from './src/components/NativeCreationMenu'
-import {
-  NativePhoneConversationMenuChrome,
-} from './src/components/NativePhoneConversationMenuChrome'
 import { IphoneNativeTabBar } from './src/components/IphoneNativeTabBar'
-import { NativePhoneNavBar } from './src/components/NativePhoneNavBar'
+import { NativeScreenBar } from './src/components/NativeScreenBar'
 import { completeExternalAuth } from './src/lib/external-auth-session'
 import {
   createNativeExternalAuthDeliveryQueue,
@@ -119,12 +117,13 @@ import {
   createNativeTabNavigationState,
   DEFAULT_LAST_KNOWN_SCREEN,
   getNativePhoneHeaderHeight,
+  getNativePhoneBottomChromeClearance,
   getNativeWebviewFrameInsets,
   isAuthGateRoute,
   isFullScreenTaskRoute,
   type LastKnownScreen,
-  shouldShowNativePhoneNavBar,
-  shouldShowNativePhoneRootLanes,
+  shouldShowNativeScreenBar,
+  shouldShowNativePhoneCreationControl,
 } from './src/lib/native-shell-layout'
 import { tabIndexForSection } from './src/lib/tabs'
 import {
@@ -146,7 +145,7 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
 // The iPad's creation lane is its list column, inset from the column's own
 // edges exactly as the phone's is from the screen's.
-const IPAD_NATIVE_CREATION_LANE_INSET = 16
+const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 const checkForDirectAndroidUpdate = async (copy: NativeCopy): Promise<void> => {
   if (!IS_ANDROID || RELEASE_CHANNEL !== 'direct') return
@@ -245,7 +244,6 @@ const Shell = (): React.JSX.Element => {
     reduceNativeScreenBar,
     DEFAULT_NATIVE_SCREEN_BAR_STATE,
   )
-  const screenBar = currentNativeScreenBar(screenBarState)
   // Once a `nessie:screen` message has arrived it is authoritative for
   // hardware Back consumption; a `nessie:back-state` kept around during the
   // admin's transition no longer overrides it (native-shell-message-handler.ts).
@@ -276,7 +274,6 @@ const Shell = (): React.JSX.Element => {
     phoneOnAccent,
     statusBarStyle,
     strongAccent,
-    toolbarState,
     teamAvatarRevision,
     teamAvatarUrl: nativeTeamAvatarUrl,
     teamName: ipadTeamName,
@@ -490,7 +487,8 @@ const Shell = (): React.JSX.Element => {
     return () => subscription.remove()
   }, [flushExternalAuthDelivery, runScript])
 
-  const nativeActions = createNativeWebviewActions(runScript)
+  const nativeActions = useMemo(() => createNativeWebviewActions(runScript), [runScript])
+  const onScreenBarTransitionEnd = useCallback(() => dispatchScreenBar({ kind: 'transition-end' }), [])
 
   const runExternalAuth = async (authorizeUrl: string, state?: string): Promise<void> => {
     const terminal = await completeExternalAuth(authorizeUrl, state)
@@ -552,7 +550,7 @@ const Shell = (): React.JSX.Element => {
       setCurrentPath,
       setIndex,
       setLastKnownScreen,
-      setScreenBar: (bar) => { if (bar) dispatchScreenBar({ bar, kind: 'bar' }) },
+      setScreenBar: (message) => dispatchScreenBar({ message, kind: 'bar' }),
       startScreenBarTransition: (transition) => dispatchScreenBar({ kind: 'transition', transition }),
       triggerHaptic,
     })
@@ -591,33 +589,22 @@ const Shell = (): React.JSX.Element => {
   const pastAuthGate = currentPath != null && !isAuthGateRoute(currentPath)
   const showBar = pastAuthGate && !isFullScreenTaskRoute(currentPath)
   const isTabRoot = lastKnownScreen.type === 'root'
-  // The band and its contents are two decisions, not one. On iOS the band is
-  // always drawn past the auth gate — that constant is what keeps the WebView
-  // frame still while the stack animates — while the team and account lanes
-  // follow the admin's published descriptor for the layer showing.
-  const nativePhoneBarInput = {
-    isIpad: IS_IPAD,
-    isTabRoot,
-    largePhoneLandscape,
-    pastAuthGate,
-    platform: Platform.OS,
-    screenBar,
-    showBar,
-  }
-  const showNativePhoneNavBar = shouldShowNativePhoneNavBar(nativePhoneBarInput)
-  const showNativePhoneRootLanes = shouldShowNativePhoneRootLanes(nativePhoneBarInput)
-  // A web dialog covering the page takes the floating control away: over a
-  // dialog it hides the dialog's own fields and acts on a list nobody sees.
-  const showNativePhoneCreationActions = showNativePhoneRootLanes
-    && isTabRoot
-    && lastKnownScreen.section === 'channels'
-    && !focusedPresentation.creationSuspended
+  const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
+  // The web owns layout: its shell descriptor is the authoritative split row.
+  const splitBar = largePhoneLandscape
+    || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
+  const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
+    bandShowing: showNativeScreenBar, isTabRoot,
+    leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
+    section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
+    suspended: focusedPresentation.creationSuspended,
+  })
   // The iPad keeps its list column pinned beside the conversation, so the same
   // creation control belongs to that column rather than to the window. Which
   // section the column belongs to is the column's own answer (`nessie:list-column`),
   // not the screen's: the reader may be standing in a conversation while the
   // channels list is still the column beside it.
-  const ipadCreationColumn = IS_IPAD && showBar && listColumn?.section === 'channels'
+  const nativeCreationColumn = (IS_IPAD || splitBar) && showBar && listColumn?.section === 'channels'
     ? listColumn
     : null
 
@@ -639,9 +626,8 @@ const Shell = (): React.JSX.Element => {
 
   // Hold the column's last row clear of the control floating over it.
   useEffect(() => {
-    if (!IS_IPAD) return
-    runScript(nativeListColumnClearanceScript(ipadCreationColumn ? NATIVE_CREATION_LANE_CLEARANCE : 0))
-  }, [ipadCreationColumn, runScript])
+    runScript(nativeListColumnClearanceScript(nativeCreationColumn ? NATIVE_CREATION_LANE_CLEARANCE : 0))
+  }, [nativeCreationColumn, runScript])
 
   // The native frame owns all unsafe edges. In particular, a phone tab root is
   // not always a direct aside/main child in the web DOM, so relying on injected
@@ -661,7 +647,7 @@ const Shell = (): React.JSX.Element => {
     platform: Platform.OS,
     safeArea: insets,
     nativePhoneHeaderHeight: getNativePhoneHeaderHeight(largePhoneLandscape),
-    showNativePhoneNavBar,
+    showNativeScreenBar,
     showTabBar: showBar,
   })
   // The frame ends at the keyboard's top edge (src/lib/keyboard-overlap.ts), so
@@ -679,8 +665,8 @@ const Shell = (): React.JSX.Element => {
     surfaceColor: ipadChromeSurface,
   })
   const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs)
-  const hasNativeStatusBackdrop = showNativePhoneNavBar || (IS_IPAD && showBar)
-  const nativeStatusBackdropIsDark = showNativePhoneNavBar
+  const hasNativeStatusBackdrop = showNativeScreenBar || (IS_IPAD && showBar)
+  const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 
@@ -752,53 +738,23 @@ const Shell = (): React.JSX.Element => {
         />
       ) : null}
 
-      {showNativePhoneRootLanes ? (
-        <NativePhoneConversationMenuChrome
-          accentColor={accent}
-          accountAvatarUrl={nativeAccount.avatarUrl}
-          accountFocusModeEnabled={nativeAccount.focusModeEnabled}
-          accountName={nativeAccount.name}
-          accountPresence={nativeAccount.presence}
-          blurTarget={blurTargetRef}
-          bottomInset={insets.bottom}
-          creationAccentColor={strongAccent}
-          creationOffersTicket={focusedPresentation.creationOffersTicket}
-          creationSheetDark={isDark(creationSheet.surface)}
-          dismissCreationMenuVersion={dismissCreationMenuVersion}
-          dockLandscape={androidLandscape}
-          headerSurface={phoneHeaderSurface}
-          headerText={phoneHeaderText}
-          landscape={largePhoneLandscape}
-          onAccentColor={phoneOnAccent}
-          onAccountPress={nativeActions.toggleAccountMenu}
-          onToggleFocusMode={nativeActions.toggleFocusMode}
-          onCreationMenuOpen={nativeActions.closeTransientMenus}
-          onCreateAction={nativeActions.createFromNativeMenu}
-          onToolbarAction={nativeActions.runToolbarAction}
-          onTeamPress={() => nativeActions.toggleTeamMenu(insets.left + 16)}
-          safeTop={insets.top}
-          sheetMutedText={creationSheet.mutedText}
-          sheetText={creationSheet.text}
-          sheetSurface={creationSheet.surface}
-          platform={IS_ANDROID ? 'android' : 'ios'}
-          showCreationActions={showNativePhoneCreationActions}
-          toolbarState={toolbarState}
-          teamAvatarUrl={nativeTeamAvatarUrl}
-          teamName={ipadTeamName}
-        />
-      ) : showNativePhoneNavBar ? (
-        <NativePhoneNavBar
-          accentColor={accent}
-          barState={screenBarState}
-          dark={isDark(phoneHeaderSurface)}
-          headerSurface={phoneHeaderSurface}
-          headerText={phoneHeaderText}
-          landscape={largePhoneLandscape}
-          onAction={nativeActions.runScreenBarAction}
-          onBack={nativeActions.runScreenBarBack}
-          onTransitionEnd={() => dispatchScreenBar({ kind: 'transition-end' })}
-          safeTop={insets.top}
-        />
+      {showNativeScreenBar ? (
+        <NativeScreenBar accentColor={accent} account={nativeAccount} barState={screenBarState}
+          dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
+          landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
+          onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
+          safeTop={insets.top} split={splitBar} teamAvatarUrl={nativeTeamAvatarUrl} teamName={ipadTeamName} />
+      ) : null}
+
+      {showNativePhoneCreationActions ? (
+        <NativeCreationMenu accentColor={strongAccent} blurTarget={blurTargetRef}
+          dark={isDark(creationSheet.surface)} dismissVersion={dismissCreationMenuVersion}
+          lane={{ bottom: insets.bottom + getNativePhoneBottomChromeClearance(
+            IS_ANDROID ? 'android' : 'ios', androidLandscape,
+          ), left: 16, right: 16 }} offersTicket={focusedPresentation.creationOffersTicket}
+          onAccentColor={phoneOnAccent} onOpen={nativeActions.closeTransientMenus}
+          onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
+          sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
       ) : null}
 
       {showBar && IS_IPAD ? (
@@ -807,15 +763,14 @@ const Shell = (): React.JSX.Element => {
           account={nativeAccount}
           badgeCounts={attentionBadges}
           onIndexChange={onIndexChange}
-          onToggleAccountMenu={nativeActions.toggleAccountMenu}
-          onToggleFocusMode={nativeActions.toggleFocusMode}
-          onToggleTeamMenu={nativeActions.toggleTeamMenu}
-          onToolbarAction={nativeActions.runToolbarAction}
+          bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
+          onAction={nativeActions.runScreenBarAction}
+          onBack={nativeActions.runScreenBarBack}
+          dark={isDark(ipadChromeSurface)}
           insetLeft={insets.left}
           insetRight={insets.right}
           leadingReservedWidth={ipadLeadingControlsClearance}
           theme={ipadChromeTheme}
-          toolbarState={toolbarState}
           top={ipadChromeTop}
           windowWidth={windowWidth}
           teamAvatarUrl={nativeTeamAvatarUrl}
@@ -823,16 +778,18 @@ const Shell = (): React.JSX.Element => {
         />
       ) : null}
 
-      {ipadCreationColumn ? (
+      {nativeCreationColumn ? (
         <NativeCreationMenu
           accentColor={strongAccent}
           blurTarget={blurTargetRef}
           dark={isDark(creationSheet.surface)}
           dismissVersion={dismissCreationMenuVersion}
           lane={{
-            bottom: insets.bottom,
-            left: ipadCreationColumn.left + IPAD_NATIVE_CREATION_LANE_INSET,
-            right: windowWidth - ipadCreationColumn.right + IPAD_NATIVE_CREATION_LANE_INSET,
+            bottom: insets.bottom + (IS_ANDROID ? getNativePhoneBottomChromeClearance(
+              'android', androidLandscape,
+            ) : 0),
+            left: nativeCreationColumn.left + NATIVE_SPLIT_CREATION_LANE_INSET,
+            right: windowWidth - nativeCreationColumn.right + NATIVE_SPLIT_CREATION_LANE_INSET,
           }}
           offersTicket={focusedPresentation.creationOffersTicket}
           onAccentColor={phoneOnAccent}

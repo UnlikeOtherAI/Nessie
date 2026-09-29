@@ -1,76 +1,95 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
+import type { ScreenBarItem } from '@nessie/screen-bar'
 import {
-  nativeScreenBarDisabledIndices,
-  nativeScreenBarSheetLabels,
-  partitionNativeScreenBarActions,
+  nativeBarMenuRows, nativeBarSheetLabel, nativeBarSheetRows, nativeScreenBarItemSlots,
+  nativeScreenBarSlotBudget, nativeTabletBarSlotBudget, partitionNativeScreenBarItems,
 } from './native-screen-bar'
-import type { NativeScreenBarAction } from './native-shell-layout'
 
-const action = (overrides: Partial<NativeScreenBarAction>): NativeScreenBarAction => ({
-  checked: null,
-  disabled: false,
-  id: 'id',
-  items: null,
-  kind: 'button',
-  label: 'Label',
-  primary: false,
-  priority: 10,
-  selected: false,
-  tone: null,
-  ...overrides,
+const item = (id: string, overrides: Partial<ScreenBarItem> = {}): ScreenBarItem => ({
+  id, kind: 'button', label: id, accessibilityLabel: null, icon: 'plus', priority: 10,
+  collapse: 'auto', primary: false, disabled: false, selected: false, tone: null, badge: null,
+  submit: false, ...overrides,
+} as ScreenBarItem)
+const account = item('account', { kind: 'account', icon: null })
+const focus = item('focus', { kind: 'focus', checked: false, icon: null })
+
+test('width budgets preserve four root slots and two or three detail slots', () => {
+  for (const width of [375, 390, 404, 409, 413]) {
+    assert.equal(nativeScreenBarSlotBudget(width, { kind: 'team', label: 'Team' }), 4)
+    assert.equal(nativeScreenBarSlotBudget(width, { kind: 'back', label: 'Back' }), 2)
+  }
+  assert.equal(nativeScreenBarSlotBudget(414, { kind: 'back', label: 'Back' }), 3)
+  assert.equal(nativeScreenBarSlotBudget(800, null), 3)
 })
 
-test('the bar keeps the primary action and sheets the rest, highest priority first', () => {
-  const { overflow, primary } = partitionNativeScreenBarActions([
-    action({ id: 'star', label: 'Star', priority: 20 }),
-    action({ id: 'save', label: 'Save', primary: true, priority: 100 }),
-    action({ id: 'settings', label: 'Settings', priority: 60 }),
+test('Channels retains Recents, Alerts, Focus and account; every other root omits Focus', () => {
+  const channels = partitionNativeScreenBarItems([item('recents'), item('alerts'), account, focus], 4)
+  assert.deepEqual(channels.visible.map((entry) => entry.id), ['recents', 'alerts', 'focus', 'account'])
+  assert.equal(channels.overflow.length, 0)
+  const projects = partitionNativeScreenBarItems([item('recents'), item('alerts'), account], 4)
+  assert.deepEqual(projects.visible.map((entry) => entry.id), ['recents', 'alerts', 'account'])
+})
+
+test('a root with page tools reserves More and keeps the avatar trailing', () => {
+  const result = partitionNativeScreenBarItems([
+    item('recents', { priority: 5 }), item('alerts', { priority: 4 }), account,
+    item('sort', { priority: 80 }), item('new', { primary: true, priority: 100 }),
+  ], 4)
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['new', 'sort', 'account'])
+  assert.deepEqual(result.overflow.map((entry) => entry.id), ['recents', 'alerts'])
+})
+
+test('primary and collapse ordering stay inside the budget with guaranteed overflow', () => {
+  const result = partitionNativeScreenBarItems([
+    item('low', { priority: 1 }), item('pinned', { collapse: 'never', priority: 2 }),
+    item('high', { priority: 100 }), item('primary', { primary: true, priority: 0 }),
+  ], 3)
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['primary', 'pinned'])
+  assert.deepEqual(result.overflow.map((entry) => entry.id), ['high', 'low'])
+  assert.equal(result.visible.reduce((count, entry) => count + nativeScreenBarItemSlots(entry), 1), 3)
+})
+
+test('text primary takes two slots, so the smallest detail keeps it in More when necessary', () => {
+  const save = item('save', { primary: true, icon: null })
+  assert.equal(nativeScreenBarItemSlots(save), 2)
+  const result = partitionNativeScreenBarItems([save, item('other')], 2)
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['other'])
+  assert.deepEqual(result.overflow.map((entry) => entry.id), ['save'])
+})
+
+test('every item stays reachable, including a disabled primary and all six kinds', () => {
+  const items = [item('save', { primary: true, disabled: true }),
+    item('menu', { kind: 'menu', entries: [] }), item('link', { kind: 'link', href: '/docs', external: false }),
+    item('toggle', { kind: 'toggle', checked: true }), account, focus]
+  const result = partitionNativeScreenBarItems(items, 4)
+  assert.deepEqual([...result.visible, ...result.overflow].map((entry) => entry.id).sort(),
+    items.map((entry) => entry.id).sort())
+  assert.ok(result.visible.some((entry) => entry.id === 'focus'))
+  assert.ok(result.visible.some((entry) => entry.id === 'account'))
+  assert.equal(nativeBarSheetRows(result.visible).find((row) => row.id === 'save')?.disabled, true)
+})
+
+test('every reduced tablet mode retains the pinned controls and a More slot', () => {
+  for (const mode of ['compact', 'icons'] as const) {
+    const result = partitionNativeScreenBarItems([item('search'), item('alerts'), focus, account],
+      nativeTabletBarSlotBudget(mode))
+    assert.deepEqual(result.visible.map((entry) => entry.id), ['focus', 'account'])
+    assert.deepEqual(result.overflow.map((entry) => entry.id), ['search', 'alerts'])
+  }
+  assert.equal(partitionNativeScreenBarItems([item('search'), item('alerts'), focus, account],
+    nativeTabletBarSlotBudget('full')).overflow.length, 0)
+})
+
+test('sheets preserve separators, notes, checkbox state, disabled rows and details', () => {
+  const rows = nativeBarMenuRows([
+    { kind: 'item', id: 'recent', label: 'Newest', icon: null, checked: true, checkbox: true,
+      disabled: true, detail: 'Created first', href: null, external: false },
+    { kind: 'separator', id: 'sep' }, { kind: 'note', id: 'note', label: 'Visible to the team' },
   ])
-  assert.equal(primary?.id, 'save')
-  // The web header sheds its lowest-priority actions to overflow first, so the
-  // highest priority reads first here too.
-  assert.deepEqual(overflow.map((entry) => entry.id), ['settings', 'star'])
-})
-
-test('nothing is ever dropped — every action reaches the bar or the sheet', () => {
-  const actions = [
-    action({ id: 'a', priority: 1 }),
-    action({ id: 'b', primary: true, priority: 2 }),
-    action({ id: 'c', disabled: true, priority: 3 }),
-    action({ id: 'd', kind: 'menu', items: [], priority: 4 }),
-  ]
-  const { overflow, primary } = partitionNativeScreenBarActions(actions)
-  const reachable = new Set([...(primary ? [primary.id] : []), ...overflow.map((e) => e.id)])
-  assert.deepEqual([...reachable].sort(), ['a', 'b', 'c', 'd'])
-})
-
-test('a disabled primary action does not claim the bar slot and stays reachable', () => {
-  // A control that vanishes when it cannot be used is a control nobody can
-  // find; it belongs in the sheet, greyed, not gone.
-  const { overflow, primary } = partitionNativeScreenBarActions([
-    action({ disabled: true, id: 'save', primary: true, priority: 100 }),
-  ])
-  assert.equal(primary, null)
-  assert.deepEqual(overflow.map((entry) => entry.id), ['save'])
-  assert.deepEqual(nativeScreenBarDisabledIndices(overflow), [0])
-})
-
-test('the sheet marks what is currently on, and always offers Cancel', () => {
-  const labels = nativeScreenBarSheetLabels([
-    action({ checked: true, id: 'notify', kind: 'toggle', label: 'Notifications' }),
-    // Not a toggle: a live call and an open search say so through `selected`,
-    // and a row that read the same as an idle one would misreport the screen.
-    action({ id: 'call', label: 'End call', selected: true }),
-    action({ id: 'archive', label: 'Archive' }),
-  ])
-  assert.deepEqual(labels, ['✓ Notifications', '✓ End call', 'Archive', 'Cancel'])
-})
-
-test('an empty action list leaves the bar with nothing to draw', () => {
-  const { overflow, primary } = partitionNativeScreenBarActions([])
-  assert.equal(primary, null)
-  assert.deepEqual(overflow, [])
-  assert.deepEqual(nativeScreenBarSheetLabels([]), ['Cancel'])
+  assert.equal(nativeBarSheetLabel(rows[0]!), '✓ Newest\nCreated first')
+  assert.equal(rows[0]?.disabled, true)
+  assert.equal(rows[1]?.kind, 'separator')
+  assert.equal(rows[2]?.label, 'Visible to the team')
+  assert.equal(nativeBarSheetRows([item('Alerts', { badge: 3 })])[0]?.label, 'Alerts (3)')
 })

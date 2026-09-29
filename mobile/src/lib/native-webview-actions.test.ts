@@ -14,25 +14,15 @@ test('native tab and creation controls can dismiss every hosted transient menu',
   ])
 })
 
-test('native focus control delegates to the hosted focus-mode action', () => {
+test('native bar taps retain their originating layer and menu entry', () => {
   const scripts: string[] = []
   const actions = createNativeWebviewActions((script) => scripts.push(script))
-
-  actions.toggleFocusMode()
-
+  actions.runScreenBarAction('shell', 'alerts')
+  actions.runScreenBarAction('channel:2:thread', 'sort', 'newest')
+  actions.runScreenBarBack('channel:2:thread')
   assert.deepEqual(scripts, [
-    'window.__nessieToggleFocusMode && window.__nessieToggleFocusMode();',
-  ])
-})
-
-
-test('a native bell opens the hosted alerts through the toolbar action', () => {
-  const scripts: string[] = []
-  const actions = createNativeWebviewActions((script) => scripts.push(script))
-
-  actions.runToolbarAction('alerts')
-
-  assert.deepEqual(scripts, [
-    'window.__nessieToolbarAction && window.__nessieToolbarAction("alerts");',
+    'window.__nessieScreenBarAction && window.__nessieScreenBarAction("shell", "alerts");',
+    'window.__nessieScreenBarAction && window.__nessieScreenBarAction("channel:2:thread", "sort", "newest");',
+    'window.__nessieScreenBarBack && window.__nessieScreenBarBack("channel:2:thread");',
   ])
 })
