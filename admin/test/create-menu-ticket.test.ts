@@ -120,3 +120,11 @@ test('the ticket dialog asks where the ticket goes before anything that depends 
   assert.match(fields, /\{boards\.length > 1 \? \(/)
   assert.doesNotMatch(fields, /noProject/)
 })
+
+test('a create is made whether or not the caller listens for it', () => {
+  const dialog = read('components/features/projects/kanban/TaskDialog.tsx')
+  // An optional call skips its arguments when there is nothing to call:
+  // `onCreated?.(await …)` created nothing for the board's New task.
+  assert.doesNotMatch(dialog, /\?\.\(\s*await\b/)
+  assert.match(dialog, /const created = await createTask\.mutateAsync\(create\)\n\s+onCreated\?\.\(created\)/)
+})
