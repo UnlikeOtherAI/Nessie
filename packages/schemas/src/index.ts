@@ -125,6 +125,7 @@ export {
 export * from './task-fields.js'
 export * from './task-records.js'
 export * from './task-labels.js'
+export * from './task-types.js'
 export * from './task-comments.js'
 export * from './task-attachments.js'
 export * from './task-checklists.js'

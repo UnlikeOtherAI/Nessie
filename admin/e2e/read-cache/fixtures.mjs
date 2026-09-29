@@ -12,7 +12,7 @@ const board = {
 const task = {
   id: uuid(7), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
   iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null,
-  agentId: null, parentTaskId: null, runId: null, status: 'inbox', priority: 'medium',
+  agentId: null, parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
   dueDate: null, archivedAt: null, title: 'Saved delivery ticket', purpose: null, detail: null,
   assigneeUserId: null, assigneeAgentId: null, assigneeName: null, ownerUserId: ids.user,
   ownerName: 'Reader', createdByUserId: ids.user, labels: [], commentCount: 0, attachmentCount: 0,

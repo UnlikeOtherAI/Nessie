@@ -111,7 +111,7 @@ const task = {
   detail: 'Carts with more than 50 lines take **8 seconds** to render.',
   dueDate: null, externalLink: null, fieldValues: {}, id: TASK, iterationId: null,
   labels: [{ color: '#ef4444', external: false, id: labels[0]!.id, name: 'Bug' }],
-  organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null, priority: 'high',
+  organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null, type: null, priority: 'high',
   projectId: PROJECT, purpose: 'Large carts render slowly at checkout.', runId: null,
   status: 'in_progress', storyPoints: null, title: 'Speed up checkout for large carts',
   updatedAt: T0, viewerCanEdit: true,
