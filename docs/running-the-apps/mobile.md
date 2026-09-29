@@ -76,6 +76,12 @@ the shell explicitly notifies the pending Connect flow to re-fetch the app
 status, so the dialog renders **Connected** once Nessie's callback has finished.
 Browser web keeps its normal centred `window.open` connector popup.
 
+Personal → Google uses that same authorization bridge for first connection,
+all or selected permissions, individual grants, and reauthorization. The hosted
+admin refreshes the account and permission reads on native foreground, browser
+focus, or visibility return after consent was opened. Returning is only a reason
+to re-read the server, never evidence that Google granted a requested scope.
+
 **Navigation bridge.** Neither tab surface hosts separate WebViews — each drives
 the single WebView via the postMessage bridge. Tapping a tab calls
 `window.__nessieNavigate(path)` in the SPA; the SPA reports route changes back as

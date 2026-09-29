@@ -5,10 +5,11 @@ import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { runNativeGoogleJourneys } from './native.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/google-permissions')
 await mkdir(screenshots, { recursive: true })
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const html = await (await fetch(`${ADMIN_URL}/e2e/google-permissions/index.html`)).text()
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-GB' })
@@ -121,6 +122,7 @@ try {
   await page.screenshot({ path: resolve(screenshots, 'google-chat-cards-phone.png'), fullPage: true })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   assert.deepEqual(errors, [])
+  await runNativeGoogleJourneys({ browser, html, screenshots })
   console.log(`Google permission journeys passed. Screenshots: ${screenshots}`)
 } catch (error) {
   console.error(await page.locator('body').innerText())

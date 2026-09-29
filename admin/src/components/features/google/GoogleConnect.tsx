@@ -2,7 +2,8 @@ import { GOOGLE_CAPABILITIES, type GoogleCapabilityId } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
+import { useCommsProviders } from '../../../facades/connections/hooks'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
 import { GoogleCapabilityIcon } from './GoogleProductIcon'
@@ -11,7 +12,7 @@ import { GoogleCapabilityIcon } from './GoogleProductIcon'
 export const GoogleConnect = () => {
   const { t } = useTranslation('settingsConnections')
   const providers = useCommsProviders()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [selected, setSelected] = useState<GoogleCapabilityId[]>(GOOGLE_CAPABILITIES.map(({ id }) => id))
   const [error, setError] = useState<string | null>(null)
   const available = providers.data?.providers.some((entry) => entry.provider === 'google' && entry.available) === true
@@ -19,8 +20,7 @@ export const GoogleConnect = () => {
   const connect = async (capabilities: GoogleCapabilityId[]) => {
     setError(null)
     try {
-      const result = await start.mutateAsync({ capabilities, provider: 'google' })
-      window.location.assign(result.authorizeUrl)
+      await start.authorize({ capabilities, provider: 'google' })
     } catch {
       setError(t('google.startFailed'))
     }

@@ -11,12 +11,12 @@ import { KeyValueList } from '../../../components/shared/KeyValueList'
 import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { Row, RowList } from '../../../components/shared/RowList'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import {
   useCommsConnection,
   useDeleteCommsData,
   useDisconnectCommsConnection,
   useResyncCommsConnection,
-  useStartCommsConnection,
   useUpdateCommsResources,
 } from '../../../facades/connections/hooks'
 import { useSendGrants } from '../../../facades/gmail/hooks'
@@ -52,7 +52,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   const resync = useResyncCommsConnection()
   const disconnect = useDisconnectCommsConnection()
   const deleteData = useDeleteCommsData()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -65,8 +65,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   const signInAgain = async () => {
     setError(null)
     try {
-      const result = await start.mutateAsync({ connectionId: connection.id, provider: connection.provider })
-      window.location.assign(result.authorizeUrl)
+      await start.authorize({ connectionId: connection.id, provider: connection.provider })
     } catch (cause) {
       setError(errorText(cause, `${providerLabel} could not start the sign-in. Try again.`))
     }
