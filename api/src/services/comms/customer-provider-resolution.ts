@@ -25,6 +25,7 @@ export type CustomerAuthority = {
   objectType: string | null
   displayNameAttribute: string | null
   emailAttribute: string | null
+  phoneAttribute: string | null
 }
 
 /** Who is reading: the signed-in person and the request they made. */
@@ -110,6 +111,7 @@ export const resolveCustomerProvider = async (input: {
     objectType: authority.objectType,
     displayNameAttribute: authority.displayNameAttribute,
     ...(authority.emailAttribute ? { emailAttribute: authority.emailAttribute } : {}),
+    ...(authority.phoneAttribute ? { phoneAttribute: authority.phoneAttribute } : {}),
     call: async (toolName, rawArgs) => {
       try {
         const args = deepCrmToolArguments(rawArgs)

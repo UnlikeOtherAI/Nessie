@@ -39,6 +39,9 @@ For merged contact M into survivor S:
 - judgement rows naming M are re-keyed to S the same way, keeping their
   verdicts as history; the merge itself is the person's answer for (S, M).
 
+**As built:** open **and dismissed** rows naming M are re-keyed, so a person's
+dismissal survives the merge; applied and stale rows keep their keys.
+
 ## 4. Writing through to the CRM
 
 Only when both contacts hold active links to different records in the same
@@ -67,6 +70,10 @@ Order of operations, deliberately local first:
 Local first because a local merge is reversible and a HubSpot merge is not; a
 failure between the two steps leaves a state the page can name and a person
 can finish, never a merged CRM record with two Nessie contacts.
+
+**As built:** `CRM_APPROVAL_REQUIRED` answers 409 with the merge's result
+(`mergeId`, `survivorId`, `crm`) in `error.details`, since the local merge
+stands and the page needs its id to retry.
 
 ## 5. Prisma and the transaction
 
@@ -123,6 +130,13 @@ Record-link writes take `withCustomerAuthorityLock`
 (`api/src/services/comms/customer-authority-lock.ts`, used at
 `customer-links.ts:93`) so an authority change cannot interleave.
 
+**As built:** the transaction first row-locks both contacts in id order, so
+two merges of one pair in opposite directions queue instead of deadlocking;
+the loser's revision guard then fails and answers `CONTACT_CHANGED` (or
+`CONTACT_MERGED` when the contact being merged already redirects, as step 1
+says). A `merge_duplicate` revocation is recorded as the merge's
+`supersededLinkId`, so an unmerge restores it.
+
 ## 6. Redirects
 
 - `GET /api/comms/contacts/:id` on a merged contact answers
@@ -163,6 +177,17 @@ this survivor. It restores exactly what the merge moved:
    notice reads "The HubSpot contacts were merged and cannot be separated;
    link this contact again if it needs its own record."
 
+**As built:** standing is checked on the survivor alone, because until the
+unmerge returns them the merged contact's identities — and so its endpoints —
+are the survivor's. An unmerge whose moved identities have all moved on since
+is refused with `CONTACT_CHANGED`: there would be no contact to restore. After
+a DeepCRM write-through the local unmerge commits first, then `crm_unmerge` is
+asked, and the links are restored in a second transaction only when DeepCRM
+restored its records; a DeepCRM failure keeps them merged and answers
+`recordLink.reason = 'crm_failed'`. The response's `recordLink` says
+`restored`, `none`, or `not_restored` with `survivor_link_changed`,
+`hubspot_merged`, `crm_conflicts` or `crm_failed`.
+
 ## 8. Split
 
 `POST /api/comms/contacts/:id/identities/:identityId/split` moves one identity
@@ -173,6 +198,11 @@ by the local rule only (Instagram handle); CRM evidence is re-evaluated when
 the new contact is next opened. Activity `identity_moved` on both contacts.
 This is the "Unlink" the brief asked for, named **Move to a new contact** on
 screen because unlinking an identity from a person leaves it needing a home.
+
+**As built:** the moved identity is re-evaluated by both local rules — Instagram
+handle and exact name — and never against the contact it just left, whose pair
+the person has just separated. Its `judgedAt` is cleared, since its contact's
+pairs are new questions.
 
 ## 9. Idempotency
 
