@@ -106,7 +106,8 @@ after `TicketWorkChip`, before Priority.
   that holds tickets. The hint reads *Remove its 5 tickets first* (rule H6).
 - **Child becoming an epic.** Choosing an epic type for a ticket that sits in
   an epic also clears its Epic field in the draft. The hint reads *It will
-  leave "Payments revamp"* (rule H3).
+  leave "Payments revamp"* (rule H3). If the ticket is in a sprint, the hint
+  adds *and its sprint*, because the save clears the iteration (H8).
 - It is part of the dialog's draft and explicit Save, as Priority is. It posts
   `typeId` on `POST /api/tasks` and `PATCH /api/tasks/:taskId`.
 
@@ -148,7 +149,9 @@ after `TicketWorkChip`, before Priority.
 - *Add ticket* opens the ordinary create dialog with `parentTaskId` preset. It
   uses its own draft key, `draftKey('task', 'new-in:<epicId>')`, so a dismissed
   child draft never reappears under a plain *New task*.
-- Choosing an epic type hides the Epic field.
+- Choosing an epic type hides the Epic field. On a scrum board it also drops
+  the active sprint that the header's *New task* passes as `iterationId`
+  (H8).
 - A new epic shows no children section until it exists.
 - **The Create menu** (`kanban/CreateTicketDialog.tsx`) is the same
   `TaskDialog` with no project, so `TaskDestinationFields` picks project and
@@ -177,7 +180,9 @@ after `TicketWorkChip`, before Priority.
   **Search** result row (`features/search/search-result-items.ts`) gain the
   mark before the title, and nothing else. "Is it a bug?" is the question a
   sprint is planned with and a search result is scanned for. The Backlog grows
-  no tree; §2 question 5 decides what an epic is to a sprint.
+  no tree. An epic's row keeps its sprint select disabled, with the hint
+  *Epics stay out of sprints* (H8), and lists in the Backlog section, which is
+  where a scrum board's epics without sprint tickets are found.
 
 ### 5.5 The List view — where the tree lives
 

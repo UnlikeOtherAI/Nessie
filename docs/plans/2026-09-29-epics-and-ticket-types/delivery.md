@@ -217,8 +217,9 @@ and once on the upgrade baseline.
 
 **Tests that must exist — PR B:**
 
-- **Rules.** H1–H7, each refused with its code. A single patch that makes a
-  ticket an epic and clears its parent passes.
+- **Rules.** H1–H8, each refused with its code. A single patch that makes a
+  ticket an epic and clears its parent passes. Making a sprint's ticket an
+  epic clears its iteration, and `ticket_iteration_set` on an epic is refused.
 - **Two real connections.** "Set the parent to E" racing "make E a Bug": one
   wins, and the other gets `PARENT_NOT_EPIC` or `EPIC_HAS_CHILDREN`. The same
   for "attach to E" racing "move E to another board".
@@ -228,6 +229,14 @@ and once on the upgrade baseline.
 - **Move.** A child moved to another board is detached, with `parent_changed
   { reason: 'moved_board' }`. An epic holding tickets is refused. A
   null-`boardId` move within the default board keeps the parent.
+- **Default board changes.** After `updateBoard` promotes another default:
+  - a tree on the old default is intact, with epic and tickets materialised
+    to the same board, so H4 holds;
+  - a move between two of the old board's columns still keeps type and
+    parent.
+- **Removal's *move*.** It keeps every tree and clears a `parentTaskId` that
+  points outside the moved pool. A seeded stale link stands in for an April
+  one.
 - **Delete.** `deleteBoardTaskType` refuses a replacement that would break H3
   or H6.
 - **`epics` on the board read:**
@@ -289,7 +298,7 @@ PR:
 ### 7.5 Documentation that changes with the code
 
 - **New `docs/standards/ticket-types-and-epics.md`.** The rule file:
-  board-owned types, role immutability, H1–H7 and the lock, move and removal,
+  board-owned types, role immutability, H1–H8 and the lock, move and removal,
   the epic skip, and the doorways. A lands the type half and B the epic half.
 - **`AGENTS.md` → Architecture.** One routing sentence beside "A board owns its
   tickets": *a type is its board's, an epic is a ticket whose type holds
@@ -307,8 +316,8 @@ PR:
 
 ### 7.6 Risks, and the default each proceeds on
 
-- **April links in production.** Before B merges, Ondrej runs this (agents may
-  not read production data):
+- **April links in production.** A sanity check Ondrej can run before B
+  merges (agents may not read production data):
 
   ```sql
   SELECT count(*) FILTER (WHERE t.parent_task_id IS NOT NULL) AS linked,
@@ -317,10 +326,10 @@ PR:
   FROM tasks t LEFT JOIN boards b ON b.id = t.board_id;
   ```
 
-  The default is that `linked_on_archived_boards` is 0, since a spawn-era task
-  was projectless. If it is not, B's migration clears those rows too, inside
-  the one statement's own scoped trigger bypass. That is decided then, not
-  pre-emptively.
+  The expected `linked_on_archived_boards` is 0, since a spawn-era task was
+  projectless. A non-zero answer changes nothing: those links are inert on
+  every read and are cleared by the pool move that could revive them (§3.4
+  step 4). No migration disables a trigger.
 - **Every active board gains three types at deploy.** Proceed: that is what
   makes types reachable on day one. A board that wants none deletes them,
   choosing *No type* as the replacement.

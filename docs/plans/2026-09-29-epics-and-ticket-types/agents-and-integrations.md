@@ -54,7 +54,7 @@ formatting lives in a new `ticket-hierarchy-lines.ts`.
 
 ### 6.3 What an agent can no longer do by accident
 
-A tool writes through `updateProjectTask` / `createProjectTask`, so H1–H7 hold
+A tool writes through `updateProjectTask` / `createProjectTask`, so H1–H8 hold
 for agents exactly as for people. An agent cannot:
 
 - make an epic a child;
@@ -197,6 +197,6 @@ source, as every mapped field is labelled.
     parent.
 
   None of them is converted into the others.
-- **Board watchers, iteration insights, burndown.** Unchanged. An epic counts
-  as a ticket in an iteration's points exactly as today. §2 question 5 asks
-  whether it should.
+- **Board watchers, iteration insights, burndown.** No code changes. An epic
+  is never in an iteration (H8), so its own points never join a sprint's
+  total or its burndown beside the points of its tickets.
