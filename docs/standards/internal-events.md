@@ -449,4 +449,5 @@ with others registers around each of its tests only.
   refusals, the page's facts and lines, and every shipped entry's words in
   seven languages. `pnpm --filter @nessie/admin test:e2e:agent-triggers`: the
   picker with the finance example, its form, a refusal, the create and its
-  page, at 1280 and 390 px.
+  page, and an untrusted supplier example's page with its wake limit and a
+  skip the limit made, at 1280 and 390 px.

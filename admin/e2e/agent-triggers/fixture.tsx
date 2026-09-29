@@ -45,7 +45,9 @@ import '../../src/styles.css'
  * `TriggerDetailPage` of the ticket trigger, for the `&viewer=` of
  * `trigger-page.tsx`; a save through its editor pauses live machine access),
  * `event` (the editor with the finance example registered, so "What happens"
- * offers it by label) and `event-detail` (its trigger's facts and deliveries).
+ * offers it by label), `event-detail` (its trigger's facts and deliveries)
+ * and `event-detail-limited` (an untrusted supplier example's page: its wake
+ * limit, and a message the limit skipped).
  * The document half's data and stubs are in `documents.tsx`, the internal
  * event half's in `internal-events.tsx`.
  *
@@ -361,6 +363,9 @@ const Scenario = () => {
   if (scenario === 'docs') return <DocsScenario state={fixture} />
   if (scenario === 'document-detail') return <DocumentDetailScenario agents={agents} channels={channels} />
   if (scenario === 'event-detail') return <InternalEventDetailScenario agents={agents} channels={channels} />
+  if (scenario === 'event-detail-limited') {
+    return <InternalEventDetailScenario agents={agents} channels={channels} which="supplier" />
+  }
   if (scenario === 'detail') {
     return (
       <div className="p-6">
@@ -411,7 +416,9 @@ const router = createMemoryRouter([
 await initializeLocalization()
 // The finance example is registered as a feature would register it, after the
 // catalogues its words join are loaded.
-if (scenario === 'event' || scenario === 'event-detail') registerFinanceFixture()
+if (scenario === 'event' || scenario === 'event-detail' || scenario === 'event-detail-limited') {
+  registerFinanceFixture({ supplier: scenario === 'event-detail-limited' })
+}
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
