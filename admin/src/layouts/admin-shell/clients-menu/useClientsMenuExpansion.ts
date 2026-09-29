@@ -1,32 +1,38 @@
 import { useMemo, useState } from 'react'
 
 import type { SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
-import { commsMenuSection, isCommsSectionExpanded, type CommsInboxPress } from '../comms-menu'
 import { CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID } from './buildClientsMenuModel'
 
 type Pressable = typeof CONTACTS_EXPANSION_ID | typeof INBOX_EXPANSION_ID
 
+const isPressable = (id: string): id is Pressable => id === INBOX_EXPANSION_ID || id === CONTACTS_EXPANSION_ID
+
 /**
- * What is open in the Clients menu. Inbox and Contacts are the rows the reader
- * opens and closes; Settings always shows its two rows, and the menu has no
- * title to fold. Each press is held for the section it was made in and not
- * stored anywhere longer (comms-menu.ts → isCommsSectionExpanded).
+ * What is open in the Clients menu. Inbox and Contacts are the two rows the
+ * reader opens and closes, each on its own: both start open wherever the
+ * reader is, and one being open never closes the other. A chevron pressed
+ * closed stays closed for as long as the menu is on screen, on every route.
+ * Settings always shows its two rows, and the menu has no title to fold.
  */
-export const useClientsMenuExpansion = (pathname: string, single: boolean) => {
-  const [presses, setPresses] = useState<Partial<Record<Pressable, CommsInboxPress>>>({})
-  const section = commsMenuSection(pathname)
-  const inboxExpanded = isCommsSectionExpanded('inbox', presses.inbox ?? null, pathname, single)
-  const contactsExpanded = isCommsSectionExpanded('contacts', presses.contacts ?? null, pathname, single)
+export const useClientsMenuExpansion = () => {
+  const [closed, setClosed] = useState<ReadonlySet<Pressable>>(() => new Set())
 
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
-    isExpanded: (id, fallback) => (id === INBOX_EXPANSION_ID ? inboxExpanded
-      : id === CONTACTS_EXPANSION_ID ? contactsExpanded : fallback),
+    isExpanded: (id, fallback) => (isPressable(id) ? !closed.has(id) : fallback),
     toggle: (id, expanded) => {
-      if (id === INBOX_EXPANSION_ID || id === CONTACTS_EXPANSION_ID) {
-        setPresses((previous) => ({ ...previous, [id]: { expanded: !expanded, section, single } }))
-      }
+      if (!isPressable(id)) return
+      setClosed((previous) => {
+        const next = new Set(previous)
+        if (expanded) next.add(id)
+        else next.delete(id)
+        return next
+      })
     },
-  }), [contactsExpanded, inboxExpanded, section, single])
+  }), [closed])
 
-  return { contactsExpanded, controller, inboxExpanded }
+  return {
+    contactsExpanded: !closed.has(CONTACTS_EXPANSION_ID),
+    controller,
+    inboxExpanded: !closed.has(INBOX_EXPANSION_ID),
+  }
 }

@@ -2616,6 +2616,9 @@ html[data-desktop-platform='linux'] #root {
   /* The guide line stands 1px right of the parent chevron's centre. */
   --menu-indent: 24px;
   --menu-indent-nested: 16px;
+  /* What opens and closes under a chevron: the list's height and the chevron's
+     turn take the same time (SidebarMenuCollapse.tsx keeps it in step). */
+  --menu-collapse: 180ms;
   min-width: 0;
   min-height: 0;
   flex: 1;
@@ -2719,7 +2722,7 @@ html[data-desktop-platform='linux'] #root {
 
 .sidebar-menu-chevron {
   color: var(--tx3);
-  transition: transform 120ms ease;
+  transition: transform var(--menu-collapse) ease;
 }
 
 [aria-expanded='false'] > .sidebar-menu-chevron,
@@ -2790,8 +2793,50 @@ html[data-desktop-platform='linux'] #root {
   padding-left: 7px;
 }
 
-.sidebar-menu-list[data-level='0'] > .sidebar-menu-node > .sidebar-menu-children {
+.sidebar-menu-list[data-level='0'] > .sidebar-menu-node > .sidebar-menu-collapse
+  > .sidebar-menu-collapse-inner > .sidebar-menu-children {
   margin-left: var(--menu-indent);
+}
+
+/* A list under a chevron opens and closes by its height. The grid's one row
+   goes between none and its own, which animates a height nobody measured, so
+   rows that arrive while it opens are followed. It is clipped only while it
+   moves, so a focus ring at its edge is not cut off once it rests. */
+.sidebar-menu-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--menu-collapse) ease,
+    margin-top var(--menu-collapse) ease;
+}
+
+.sidebar-menu-collapse-inner {
+  min-width: 0;
+  min-height: 0;
+}
+
+.sidebar-menu-collapse:not([data-phase='open']) > .sidebar-menu-collapse-inner {
+  overflow: hidden;
+}
+
+.sidebar-menu-collapse[data-phase='entering'],
+.sidebar-menu-collapse[data-phase='leaving'] {
+  grid-template-rows: 0fr;
+}
+
+/* Under a row the rows are two pixels apart; a list at no height takes none of
+   that, so opening it does not start with a jump. */
+.sidebar-menu-node > .sidebar-menu-collapse[data-phase='entering'],
+.sidebar-menu-node > .sidebar-menu-collapse[data-phase='leaving'] {
+  margin-top: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-menu-collapse,
+  .sidebar-menu-chevron,
+  .sidebar-menu-disclosure > svg {
+    transition: none;
+  }
 }
 
 .sidebar-menu-row {
@@ -2929,7 +2974,7 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .sidebar-menu-disclosure > svg {
-  transition: transform 120ms ease;
+  transition: transform var(--menu-collapse) ease;
 }
 
 .sidebar-menu-disclosure:hover,

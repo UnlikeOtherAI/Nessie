@@ -194,6 +194,12 @@ The row's subtitle in Shared with me reads "{Sharer} · Can view" or
 | a folder column, `canWrite` | "New folder" `⌘⇧N` · "New document" · "Upload files…" · — · "Get Info" (the folder or root folder itself) · "Sharing…" (§4) · — · "Paste" is absent (no clipboard model) |
 | a folder column, read-only | "Get Info" · "Sharing…" |
 | the root column | "New space…" (opens `CreateSpaceDialog`, title "Create a space") · — · "Refresh" |
+
+In Tree view the same dialog is opened by the "+" on the **Spaces** header of
+the tree (`buildDocumentsTreeModel`, `onCreateSpace`), which is there with
+spaces listed and with none. It is offered wherever the toolbar's and the root
+column's New space is, and nowhere else: a project's Docs row has no Spaces
+group.
 | a virtual column | "Refresh" only |
 
 "Refresh" invalidates the column's query; it exists because a virtual list

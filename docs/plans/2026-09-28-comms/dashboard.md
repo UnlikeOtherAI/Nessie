@@ -115,13 +115,14 @@ owns at least one Clients account; teams with no account are not listed.
 ```
 
 On a phone this same menu is the `/comms` root page, keeping #945's `aside` /
-`touch-sidebar` / `.admin-sidebar-scroll` shell. There, every main section and
-submenu row is visible at once, because the phone has no "active section" until
-something has been opened.
+`touch-sidebar` / `.admin-sidebar-scroll` shell. There, as on a wide layout,
+every main section and submenu row is visible at once.
 
 The menu has no title, because the Clients tab above it already names it.
-Inbox has a chevron: the route decides only how it starts, and a press holds
-while the reader stays in that section (`isCommsInboxExpanded`).
+Inbox and Contacts each have a chevron and both start open, whichever route the
+reader is on: standing in one never closes the other. A press closes only the
+one it was made on, and holds for as long as the menu is on screen
+(`useClientsMenuExpansion`).
 
 - Inbox is active on `/comms/inbox*`, `/comms/conversations/*` and `/mail*`.
   Contacts is active on `/comms/customers*`. Dashboard and Contacts have no
@@ -389,7 +390,7 @@ and the Contacts directory. The accessible label stays the customer's name.
   `no_action_required`. `teamId` outside the visible set answers 404. Prove one
   test red without its fix.
 - **Admin unit tests.** The same seed gives the same avatar, and the tones are
-  distributed. The menu expands only the active section. Each Inbox child's
+  distributed. Inbox and Contacts are open together on every route. Each Inbox child's
   active state matches its URL.
 - **Browser.** Take screenshots at 1280 and 390 px, light and dark, of:
   - a Dashboard with data, an empty organisation, and Lifecycle
