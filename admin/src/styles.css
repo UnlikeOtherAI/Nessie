@@ -2411,17 +2411,14 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .admin-account-menu {
+  width: 260px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   border: 1px solid var(--sep);
   border-radius: 12px;
   background: var(--panel);
   padding: 6px;
   box-shadow: 0 16px 48px var(--scrim-strong);
-}
-
-.admin-account-menu {
-  width: 260px;
-  max-height: calc(100vh - 16px);
-  overflow-y: auto;
 }
 
 .admin-account-menu-divider {
