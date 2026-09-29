@@ -13,6 +13,8 @@ export const IntegratedProductCategorySchema = z.enum([
   'security',
   'development',
   'project_management',
+  // The App Store's own id for the same shelf (`APP_CATEGORIES`, "CRM & Sales").
+  'crm_sales',
 ])
 export type IntegratedProductCategory = z.infer<typeof IntegratedProductCategorySchema>
 

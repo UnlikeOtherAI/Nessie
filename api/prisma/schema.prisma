@@ -1059,6 +1059,7 @@ enum IntegratedProductCategory {
   security
   development
   project_management
+  crm_sales
 }
 
 enum IntegratedProductAuthMode {
