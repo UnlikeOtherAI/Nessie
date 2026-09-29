@@ -452,8 +452,11 @@ const run = async () => {
     }
 
     // An iPad in Safari, landscape: the queue is a drag-resizable column,
-    // wider than the old fixed 260px, and every Clients menu row and every
-    // conversation row carries its icon.
+    // wider than the old fixed 260px, and every ordinary Clients menu row and
+    // every conversation row carries its icon. A title row (Dashboard, Settings:
+    // `tone: 'title'`) is an uppercase heading with no mark by design — see
+    // docs/standards/design-system.md → "One sidebar menu". The component sets
+    // that tone on the row's own wrapper, never on a list around it.
     const ipadFixture = createCommsFixtures()
     const ipad = await createPage(browser, ipadFixture, 1180, 820)
     const ipadErrors = []
@@ -461,10 +464,15 @@ const run = async () => {
     await ipad.page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
     await ipad.page.getByText('Casey Morgan').first().waitFor()
     const menuRows = await ipad.page.getByRole('navigation', { name: 'Clients' }).locator('a').evaluateAll(
-      (links) => links.map((link) => ({ label: link.textContent?.trim(), icon: Boolean(link.querySelector('svg')) })))
-    const bareRows = menuRows.filter((row) => !row.icon)
-    assert(menuRows.length >= 9 && bareRows.length === 0,
-      `Clients menu rows without an icon: ${JSON.stringify(bareRows)}`)
+      (links) => links.map((link) => ({
+        label: link.textContent?.trim(),
+        title: link.closest('[data-menu-item="row"]')?.getAttribute('data-tone') === 'title',
+        icon: Boolean(link.querySelector('svg')),
+      })))
+    const iconRows = menuRows.filter((row) => !row.title)
+    const bareRows = iconRows.filter((row) => !row.icon)
+    assert(iconRows.length >= 9 && bareRows.length === 0,
+      `Clients menu rows without an icon (${iconRows.length} ordinary of ${menuRows.length}): ${JSON.stringify(bareRows)}`)
     // The customer tile is one svg; the conversation's channel mark is the other.
     const rowIcons = await ipad.page.locator('a[href^="/comms/conversations/"]').evaluateAll(
       (rows) => rows.map((row) => row.querySelectorAll('svg').length))
