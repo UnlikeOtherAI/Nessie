@@ -63,6 +63,8 @@ try {
       await menu.getByRole('button', { name: 'Add contact', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: 'Add client', exact: true })
       await dialog.waitFor()
+      await dialog.getByLabel(/^Name\s*\*?$/).waitFor()
+      assert(await dialog.getByRole('combobox').count() === 0, 'Creation asks for a team already selected in the shell')
       assert(page.url() === before, 'The Contacts plus left the current screen')
       await page.screenshot({ path: join(shots, `clients-menu-add-${width}.png`), fullPage: true })
       await page.keyboard.press('Escape')

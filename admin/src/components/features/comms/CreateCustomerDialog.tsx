@@ -4,34 +4,31 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { useCreateCustomer, useCustomerAuthorities } from '../../../facades/comms-crm/hooks'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Notice } from '../../primitives/Notice'
 import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
-import { Input, Select } from '../../shared/FormControls'
+import { Input } from '../../shared/FormControls'
 import { QueryState } from '../../shared/QueryState'
 
-/** Creates in the selected team's CRM; no channel identity is manufactured. */
-export const CreateCustomerDialog = ({ onClose, teamId: requestedTeam }: {
+/** Creates in the active team's CRM; no channel identity is manufactured. */
+export const CreateCustomerDialog = ({ onClose }: {
   onClose: () => void
-  teamId: string
 }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
+  const { me } = useAuthSession()
+  const teamId = me?.context.teamId ?? ''
   const authorities = useCustomerAuthorities()
   const create = useCreateCustomer()
   const nameRef = useRef<HTMLInputElement>(null)
   const submitted = useRef(false)
-  const configured = (authorities.data?.teams ?? []).filter((team) =>
-    authorities.data?.authorities.some((authority) => authority.teamId === team.id))
-  const [chosenTeam, setTeam] = useState<string | null>(null)
-  const teamId = chosenTeam ?? (configured.some((team) => team.id === requestedTeam)
-    ? requestedTeam : configured.length === 1 ? configured[0]?.id ?? '' : '')
   const authority = authorities.data?.authorities.find((row) => row.teamId === teamId)
   const acceptsEmail = authority?.provider === 'hubspot' || Boolean(authority?.emailAttribute)
   const [displayName, setName] = useState('')
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
-  const canConfigure = authorities.data?.teams.some((team) => team.canConfigure)
+  const canConfigure = authorities.data?.teams.find((team) => team.id === teamId)?.canConfigure
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -62,26 +59,15 @@ export const CreateCustomerDialog = ({ onClose, teamId: requestedTeam }: {
       onClose={onClose} open title={t('create.title')}
     >
       <QueryState errorLabel={t('create.loadFailed')} loadingLabel={t('loading')} query={authorities}>
-        {() => configured.length === 0 ? (
+        {() => !authority ? (
           <div className="grid gap-3 text-sm text-[color:var(--tx2)]">
             <p>{t('create.noCrm')}</p>
             {canConfigure ? <Link className="text-[color:var(--lnk)] hover:underline" onClick={onClose}
-              to="/comms/crm-settings"
+              to={`/comms/crm-settings?team=${encodeURIComponent(teamId)}`}
             >{t('create.configure')}</Link> : <p>{t('create.askAdmin')}</p>}
           </div>
         ) : (
           <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
-            <FormField label={t('create.team')} required>
-              <Select disabled={create.isPending} onChange={(event) => {
-                setTeam(event.target.value)
-                setEmail('')
-                setError('')
-              }} required value={teamId}
-              >
-                <option value="">{t('create.chooseTeam')}</option>
-                {configured.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-              </Select>
-            </FormField>
             <FormField label={t('create.name')} required>
               <Input autoComplete="name" disabled={create.isPending} maxLength={200}
                 onChange={(event) => { setName(event.target.value); setError('') }}

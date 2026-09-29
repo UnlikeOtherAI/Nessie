@@ -127,7 +127,7 @@ export const CommsContactsPage = () => {
       }] : undefined} title={view === 'suggestions' ? t('suggestions.title')
         : view === 'records' ? t('records.title') : t('contacts.title')}
       />
-      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} teamId={teamId} /> : null}
+      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
       <PageBody className="gap-4">
         {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
           <ListToolbar
