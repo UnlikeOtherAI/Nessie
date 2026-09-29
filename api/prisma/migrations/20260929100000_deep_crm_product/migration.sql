@@ -7,6 +7,8 @@
 -- it on a fresh database. Where it already exists, this migration links it.
 -- No product account link is needed: the DeepCRM caller never reads one, so
 -- the login bootstrap creating one for this `uoa_sso` product is harmless.
+-- Its category, `crm_sales`, is added by 20260929095000 in a migration of its
+-- own: Postgres cannot use an enum value added in the same transaction.
 -- Idempotent, like the sibling product seeds.
 
 INSERT INTO "integrated_products" (
@@ -31,7 +33,7 @@ INSERT INTO "integrated_products" (
   'deep-crm',
   'DeepCRM',
   'The team''s customer records, used by its agents as the person they act for.',
-  'project_management',
+  'crm_sales',
   NULL,
   'https://api.deepcrm.live',
   'uoa_sso',

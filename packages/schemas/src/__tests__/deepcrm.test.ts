@@ -18,7 +18,8 @@ import {
   DeepCrmToolClassSchema,
   DeepCrmToolGroupSchema,
 } from '../deepcrm.js'
-import { IntegratedProductResponseSchema } from '../integrations.js'
+import { APP_CATEGORIES } from '../apps.js'
+import { IntegratedProductCategorySchema, IntegratedProductResponseSchema } from '../integrations.js'
 import { McpTransportConfigSchema } from '../mcp.js'
 import { RunExecuteJobPayloadSchema } from '../jobs.js'
 import { SetAgentToolPolicyEntriesRequestSchema } from '../tools.js'
@@ -192,4 +193,9 @@ test('the stateless opt-in is an HTTP transport field, absent unless set', () =>
   assert.equal(McpTransportConfigSchema.safeParse({ transport: 'http', url, statelessMcp: 'yes' }).success, false)
   // The legacy SSE transport never speaks the stateless protocol.
   assert.equal('statelessMcp' in McpTransportConfigSchema.parse({ transport: 'sse', url, statelessMcp: true }), false)
+})
+
+test('DeepCRM\'s product category is the App Store\'s CRM & Sales shelf', () => {
+  assert.ok(IntegratedProductCategorySchema.safeParse('crm_sales').success)
+  assert.ok((APP_CATEGORIES as readonly string[]).includes('crm_sales'))
 })

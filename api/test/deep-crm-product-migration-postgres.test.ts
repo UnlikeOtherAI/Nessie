@@ -20,10 +20,12 @@ import { syncUoaProductAccountLinks } from '../src/services/integrations.js'
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const migrationSql = readFileSync(resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260929100000_deep_crm_product/migration.sql',
-), 'utf8')
+const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../prisma/migrations')
+const migrationSql = readFileSync(resolve(migrationsDir, '20260929100000_deep_crm_product/migration.sql'), 'utf8')
+const categorySql = readFileSync(
+  resolve(migrationsDir, '20260929095000_integrated_product_category_crm_sales/migration.sql'),
+  'utf8',
+)
 
 /**
  * The migration's statements, one at a time: a prepared statement holds one
@@ -52,6 +54,8 @@ runDatabaseTest('the deep-crm product migration is idempotent and pairs the prod
   const prisma = new PrismaClient()
   try {
     assert.equal(migrationStatements.length, 2, 'the product upsert and the catalog link')
+    // The category migration is idempotent too, and runs on its own.
+    await prisma.$executeRawUnsafe(categorySql)
     await ensureCatalogEntry(prisma)
     await runMigration(prisma)
     const first = await prisma.integratedProduct.findUniqueOrThrow({ where: { slug: 'deep-crm' } })
@@ -61,6 +65,7 @@ runDatabaseTest('the deep-crm product migration is idempotent and pairs the prod
     assert.equal(await prisma.integratedProduct.count({ where: { slug: 'deep-crm' } }), 1)
     assert.equal(again.id, first.id)
     assert.equal(again.name, 'DeepCRM')
+    assert.equal(again.category, 'crm_sales', 'a CRM, not project management')
     assert.equal(again.authMode, 'uoa_sso')
     assert.equal(again.pluginManifestRef, 'first-party/deep-crm')
     assert.equal(again.launchUrl, null)
