@@ -13,16 +13,16 @@ chrome today; the "after" column is where it lands.
 | `components/shared/ScreenHeader.tsx` | the one screen header (`h1`, doorway, `document.title`, bar publish :145-152; native branch :176-230) | `eyebrow`, `leading` node, rich `subtitle`, `tabs`, `titleInput`, `custom` actions (:183-227) | the one renderer, with `role` |
 | `components/shared/ResponsivePageHeader.tsx` | the measured lane behind it; also the Knowledge floating `actionBar` (:257-328) and section bars via `titleTone="section"` | `titleAside` (:349, 439), `below`, `heading` | draws `BarItem[]`; keeps `actionBar` and the section tone |
 | `layouts/admin-shell/TopBar.tsx` | desktop global bar: history, recents, search, bell, account on mobile layout (:39-101) | drag regions for Tauri (:55-61, 87-95) | unchanged — shell chrome, not a screen bar |
-| `layouts/admin-shell/MobileWebHomeHeader.tsx` | phone-browser root header: team, recents, bell, account (:14-29) | — | deleted; the root's `ScreenHeader` draws the same items |
-| `ShellStateContext.tsx` `HeaderAccountMenu` | account trigger injected into every phone-browser header (:41-47; `ResponsivePageHeader.tsx:148, 434`) | — | deleted; the shell's `account` item is in the root descriptor only |
+| `layouts/admin-shell/MobileWebHomeHeader.tsx` | phone-browser root header: team, recents, bell, account (:14-29) | — | deleted in T2; the root's `ScreenHeader` draws the same items |
+| `ShellStateContext.tsx` `HeaderAccountMenu` | account trigger injected into every phone-browser header (:41-47; `ResponsivePageHeader.tsx:148, 434`) | — | deleted in T2; the shell's `account` item is in the root descriptor only |
 | `browser-cloud/AgentScreenPanel.tsx` | two hand-rolled `<header>`s (:178-197, :226-251); publishes title, Back, a fullscreen toggle (:147-164) | — | `ScreenHeader role="panel"` |
 | `agents/conversations/AgentConversationsPanel.tsx` | `<header>` with an avatar and `h2` (:124-143); publishes title and Back (:107-111); loses the avatar when hidden | avatar → `leading` | `ScreenHeader role="panel" leading={…}` |
 | `dashboards/DashboardWorkspacePanel.tsx` | `<header>` with `h2`, revision subtitle, Edit/Done (:131-173); publishes :93-112 | — (the revision line is a string) | `ScreenHeader role="panel" subtitle={…}` |
 | `channels/thread-panel/ThreadReplyPanel.tsx` | `<header>` with `h2` and a channel-label line (:258-289); publishes hard-coded English (:239-243) | — | `ScreenHeader role="panel" subtitle={…}` with `t()` |
 | `knowledge/KnowledgePane.tsx` | `ResponsivePageHeader` with `titleAside`, `below`, stage Back (:69-76); publishes only when it is a stage (:49-54); bottom `actionBar` (:78-80) | `titleAside`, `below` | `ScreenHeader role="panel"` with `active={isStage}`; `actionBar` unchanged |
-| `shared/column-browser/ColumnBrowserColumn.tsx` | three shapes: `ScreenHeader` for a `screen` column, a section `ResponsivePageHeader`, an `h3` bar (:254-294); publishes `actions: []` for a stage column (:245-250), so a stage column's menu and toggle actions reach neither the web row nor the bar | `leading` | `ScreenHeader role="screen"` for column 0, `role="panel"` for a stage column, actions published in full |
+| `shared/column-browser/ColumnBrowserColumn.tsx` | three shapes: `ScreenHeader` for a `screen` column, a section `ResponsivePageHeader`, an `h3` bar (:254-294). A stage column publishes `actions: []` (:245-250), so nothing of it reaches the native bar; the row it keeps under that bar (:256-262) renders `ColumnHeaderActions`, which draws button-kind actions only (`isButtonAction`, :147-167), so a menu or toggle on a pushed stage column has no home on the iPhone | `leading` | `ScreenHeader role="screen"` for column 0, `role="panel"` for a stage column, actions published in full |
 | `channels/details/ConversationDetails.tsx` | `ScreenHeader` with `eyebrow`, `tabs`, an add-people primary (:135-156) | eyebrow, tabs stay with the page | unchanged |
-| `channels/ChannelHeader.tsx` | `ScreenHeader` (:229-244) with compact icon actions, `pressed`, a `link` call, a `barIcon` tool doorway (`chat-tools.ts:186`) | — | icons become names (T4) |
+| `channels/ChannelHeader.tsx` | `ScreenHeader` (:229-244) with compact icon actions, `pressed`, a `link` call, a `barIcon` tool doorway (`chat-tools.ts:186`) | — | icons become names (T2) |
 | `agents/page/AgentPageHeader.tsx` | `ScreenHeader` with an avatar editor as `leading` and `AgentIdentityBlock` as `subtitle` (:95-112) | both stay with the page | `subtitleContent` |
 | `projects/ProjectPageHeader.tsx`, `pages/project/ProjectView.tsx` | `ScreenHeader`; board actions with `custom` + `pinned` (`ProjectView.tsx:280-298`), menus with `note`, `separator`, `checkbox`, `detail`, `menuStyle: 'sidebar'` (`board-type-filter-action.ts:63-68`) | `custom` stays with the page | menus travel whole (entries carry separators and notes) |
 | `workflow-designer/WorkflowDesignerHeader.tsx` | `ScreenHeader` with `titleInput`, a status `eyebrow`, `flowOwnsBack` (:105-122) | `titleInput`, eyebrow stay | unchanged |
@@ -32,17 +32,19 @@ chrome today; the "after" column is where it lands.
 | `pages/ConnectedMailPage.tsx` | four `ScreenHeader`s; a string `subtitle` (:280-289) | — | the subtitle travels |
 | `pages/SearchPage.tsx`, `pages/AppDetailPage.tsx`, `pages/comms/CommsDashboardPage.tsx`, `pages/settings/ConnectionsPage.tsx` | `ScreenHeader`; `custom` actions holding a `<select>` and a form (`CommsDashboardPage.tsx:106-136`, `ConnectionsPage.tsx:121-136`) | `custom` stays with the page | unchanged |
 | `layouts/admin-shell/NativeSearchOverlay.tsx`, `TopBarSearch.tsx`, `topbar-navigation.tsx`, `AlertsBell.tsx` | the iPad search overlay, the search field, the recents control, the bell | — | the bell and recents become items a root and the shell row declare; the search field stays a shell control |
+| `layouts/admin-shell/SidebarRail.tsx` | the desktop rail: team switcher (:75), Focus as an inline SVG moon (:112-132, the path at :127-130), account (:150) | — | unchanged in place; its moon becomes the shared `FocusModeButton` over `<Icon name="moon">` in T2 |
 
 Thirty-nine files under `admin/src/pages` pass `actions=` to a header and
 twenty-two annotate `PageHeaderAction[]`; none of them changes shape in T1. Pages
-keep authoring `PageHeaderAction[]`; `ScreenHeader` converts once.
+keep authoring `PageHeaderAction[]`; `ScreenHeader` converts once. Their
+`icon` values become registry names in T2, in one pass.
 
 ## Who publishes
 
 ### One hook
 
-`useScreenBar(bar: PublishedBar, options: { active?: boolean })` in
-`admin/src/navigation/useScreenBar.ts` — today's `useScreenBarPublisher`
+`useScreenBar(bar: PublishedBar, options: { active?: boolean; layerKey?: string })`
+in `admin/src/navigation/useScreenBar.ts` — today's `useScreenBarPublisher`
 (:23-36) under the name every screen will read, with `useNativeBarHeader`
 (`navigation/useNativeBarHeader.ts`) deleted. It keeps both halves of the
 existing contract, because both were paid for: publish after **every** render
@@ -51,11 +53,16 @@ re-rendering page header never climbs over the overlay above it
 (`screen-bar.ts:100-133`). `PublishedBar` is `{ bar: ScreenBar; handlers }`,
 built by `toPublishedBar(props, shell)` in `components/shared/screen-bar-actions.ts`
 (today's `toScreenBarActions`, :98-118, widened to the whole header).
+`layerKey` defaults to the layer from context (`ScreenBarLayer.tsx:54-56`);
+the one caller that passes it is the shell row, which stands outside any
+stack layer and names the reserved `shell`.
 
-Nobody calls the hook directly except `ScreenHeader` and `NestedStage`'s
-fallback. That is the source gate's job: `admin/test/screen-header.test.ts`
-replaces its `PUBLISHERS` list (:345-352) with the rule that `useScreenBar(`
-appears in exactly those two files.
+Exactly three files call the hook: `ScreenHeader` (every screen and panel),
+`NestedStage` (a stage's fallback, `NestedStage.tsx:153-161`) and
+`AdminShellLayout` (the shell row). That is the source gate's job:
+`admin/test/screen-header.test.ts` replaces its `PUBLISHERS` list (:345-352)
+with the rule that `useScreenBar(` appears in exactly those three files, and
+that only `AdminShellLayout` passes `layerKey`.
 
 ### `ScreenHeader` declares every bar
 
@@ -71,6 +78,14 @@ and its native branch stops being iOS-only.
   (`isPhoneTabRoot(pathname)`, `navigation/phone-navigation.ts:36-37`) the
   leading control is `{ kind: 'team', label }` and the trailing items are the
   page's own followed by the **shell items**.
+- **A `team` leading owns the title lane, on every host.** The root's
+  `ScreenHeader title={sectionName}` still names the screen — the `h1`, the
+  browser tab, `nessie:screen` — but no renderer draws that title or a
+  subtitle beside a team lane: the web root header draws the team switcher
+  where the title would stand and keeps the `h1` `sr-only`, exactly as the
+  native root band does today (`NativePhoneHeader.tsx:152-177`) and as
+  `MobileWebHomeHeader` did (no heading at all, :14-29). The section's name
+  is one tap away on the tab bar; drawing it twice was never the ask.
 - `role: 'panel'` is an `h2` inside a screen — the four full-screen panels, a
   Knowledge pane, a column-browser stage column. It never touches
   `document.title`, never renders the doorway, and publishes over its layer so
@@ -83,21 +98,26 @@ and its native branch stops being iOS-only.
   `AdminShellLayout` beside `showHeaderAccountMenu` (:199): `recents` (a
   `menu` whose entries are the recent channels, icon `history`), `alerts` (a
   `button`, icon `notifications`, `badge` from `useAttentionSummary`), `focus`
-  (`checked` from `useFocusMode`), `account`. They are appended at a root
-  **only where the shell has no global row of its own** — the layouts where
-  `hideTopBar` is true and the layout is `single` (:187) — because on the
-  desktop the rail holds them (`SidebarRail.tsx:75, 112-132, 150`) and on a
-  tablet the shell row does. `showHeaderAccountMenu` and `HeaderAccountMenu`
-  are deleted with `MobileWebHomeHeader`: the phone browser's root header is
+  (`checked` from `useFocusMode`; on the web subject to question 2), `account`.
+  They are appended at a root **only where the shell has no global row of its
+  own** — the layouts where `hideTopBar` is true and the layout is `single`
+  (:187) — because on the desktop the rail holds them (`SidebarRail.tsx:75, 112-132, 150`)
+  and on a tablet the shell row does. `showHeaderAccountMenu` and
+  `HeaderAccountMenu` are deleted with `MobileWebHomeHeader` in T2, when the
+  item renderer exists to draw them: the phone browser's root header is then
   the root's `ScreenHeader`, drawn by the web renderer from the same
   descriptor the iPhone receives. One control, one home.
 - **The contextual-list roots** (`/channels`, `/comms`, `/admin`, `/settings`,
   the Knowledge root; `phoneTabRootHasContextualList`, `phone-navigation.ts:42-43`)
   render `ScreenHeader role="screen" title={sectionName}` from
   `PhoneContextualRoot` (`layouts/admin-shell/PhoneContextualRoot.tsx`), which
-  today publishes an empty bar (:8, 11). The Docs root's New and Sort join the
-  root's items; the `rootKeepsToolbar` branch (`ScreenHeader.tsx:140-157`) and
-  the `nativeRootToolbar` leading rule (:157, 243) go with it.
+  today publishes an empty bar (:8, 11). In T1 that header publishes
+  `leading: team` with the page's items and hides itself wherever the web's
+  root header is drawn by something else (`MobileWebHomeHeader`, until T2), so
+  nothing moves on screen; the v1 projection of a team-leading bar with no
+  items is byte-identical to today's `ROOT_BAR`. The Docs root's New and Sort
+  join the root's items; the `rootKeepsToolbar` branch (`ScreenHeader.tsx:140-157`)
+  and the `nativeRootToolbar` leading rule (:157, 243) go with it.
 - **Where the web hides its bar** is one predicate, `useNativeScreenBar()`, in
   `navigation/mobile-shell.ts` beside `useNativeIOSPhoneApp` (:60-65):
   `isReactNativeWebView() && layout === 'single' && nativeShellInfo.screenBar >= 2`
@@ -118,6 +138,7 @@ has, and this section names each so an implementer can check them off.
   (`navigation/NestedStage.tsx:174-186`; `ScreenBarLayer.tsx:12-27`). The key
   stays `section:depth:key` (`phone-navigation-stack.ts:48-49`), never the
   route key and never a pathname, for the reasons `screen-bar.ts:1-23` gives.
+  `shell` is the one key no layer provides.
 - **Within a layer, a stack.** Unchanged (`screen-bar.ts:100-133`); the
   `role="panel"` publishers are exactly the entries that stack over a page.
 - **A stage that draws no header** keeps `NestedStage`'s `title` fallback
@@ -170,13 +191,16 @@ bridge only ever posts screen bars on `single` (`PhoneNavigationViewport.tsx:403
 ### The web
 
 `ScreenHeader` is the renderer and `ResponsivePageHeader` its lane engine, as
-now (`docs/navigation/deep-links-and-headers.md` §9). Two changes:
+now (`docs/navigation/deep-links-and-headers.md` §9). Two changes, both in T2:
 
 - `ResponsivePageHeader` renders `items: ScreenBarItem[]` with a handler map
-  instead of `PageHeaderAction[]` (T4). `renderAction` (:171-253) draws an
-  `icon` through `<Icon name={item.icon} size={14} />`; `account` renders
-  `UserMenuTrigger placement="topbar"`; `focus` renders the rail's moon
-  control; `team` in the leading lane renders `TeamSwitcher variant="mobile-header"`
+  instead of `PageHeaderAction[]`. `renderAction` (:171-253) draws an `icon`
+  through `<Icon name={item.icon} size={14} />`; `account` renders
+  `UserMenuTrigger placement="topbar"`; `focus` renders `FocusModeButton`
+  (new, `layouts/admin-shell/`), the one moon the rail also uses from then on
+  (`SidebarRail.tsx:112-132` loses its inline path, and its entry in
+  `admin/test/icon-library.test.ts:32` shrinks accordingly); `team` in the
+  leading lane renders `TeamSwitcher variant="mobile-header"`
   (`TeamSwitcher.tsx:258-280`), which is what `MobileWebHomeHeader` drew. The
   role classes, the measured overflow, the popover menus and the `actionBar`
   branch are untouched. `custom` actions keep their `render` and their pinned
@@ -197,21 +221,35 @@ today"), so the Tauri app is served by this renderer with no change; the
 ### iPhone
 
 `NativePhoneNavBar` becomes `NativeScreenBar` and draws every layer, roots
-included, from the v2 descriptor: the leading lane is `back` (chevron with the
-accessible label, `NativePhoneNavBar.tsx:176-207`), `team` (the avatar, name
-and chevron `NativePhoneHeader.tsx:152-177` draws today) or empty; the centre
-is title over subtitle, two lines in the same 64pt band
+included, from the v2 descriptor, inside the same 64pt band
 (`NATIVE_PHONE_MENU_HEADER_HEIGHT`, `native-shell-layout.ts:7`; the band's
-constant height is untouched — §4 of the 2026-09-05 plan); the trailing lane
-follows the capacity rule, with `account` drawn as the presence avatar
-(`NativePhoneHeader.tsx:195-225`), `focus` as `NativeFocusModeButton`, and
-More opening `NativeBarOverflow`. `NativePhoneHeader`,
-`NativePhoneConversationMenuChrome`'s header half and
+constant height is untouched — §4 of the 2026-09-05 plan). Three lanes:
+
+- **Leading.** `back` is the chevron with its accessible label
+  (`NativePhoneNavBar.tsx:176-207`). `team` is the avatar, name and chevron
+  `NativePhoneHeader.tsx:152-177` draws today, now `flex: 1` with the 46pt
+  floor and the one-line truncating name the budget rule in
+  [descriptor.md → "Priority and collapse"](descriptor.md#priority-and-collapse)
+  specifies. Empty when `leading` is null.
+- **Centre.** Title over subtitle, two single lines, on a `back` or empty
+  leading. **Not drawn on a `team` layer**: the team lane is the title there,
+  and the centre lane does not exist — which is why the root keeps today's
+  look and why a 375pt phone has room for four trailing slots.
+- **Trailing.** The slots the width rule allows, filled in the order it
+  states: `account` as the presence avatar (`NativePhoneHeader.tsx:195-225`),
+  `focus` as `NativeFocusModeButton`, an item with a known icon as a 44pt
+  glyph button, a `primary` without one as a text button, More as the
+  `more-horiz` circle opening `NativeBarOverflow`. The slot count comes from
+  `useWindowDimensions` and the leading kind, recomputed on rotation and
+  never from a label's width.
+
+`NativePhoneHeader`, `NativePhoneConversationMenuChrome`'s header half and
 `shouldShowNativePhoneRootLanes` (`native-shell-layout.ts:187-207`) are
 deleted; the creation control keeps its rule and its lane
 (`NativePhoneConversationMenuChrome.tsx:95-114`) and mounts beside the bar
 rather than inside a root-only wrapper. The two-lane transition
-(`NativePhoneNavBar.tsx:276-406`) and the reducer are unchanged.
+(`NativePhoneNavBar.tsx:276-406`) and the reducer are unchanged, except that a
+`shell` post never moves `currentLayerKey`.
 
 ### Android phone
 
@@ -236,21 +274,42 @@ top bar's padding (`mobile/src/lib/webview-inject.ts:83-88`) goes.
 ### iPad and Android tablet — the shell row
 
 On `split` the web keeps every screen header. The native top row renders a
-**shell descriptor** — a `ScreenBar` with `layerKey: 'shell'`, published by
-`AdminShellLayout` while the layout is `split` on a native shell — instead of
-the hard-wired toolbar and overflow (`IpadNativeChrome.tsx:101-155`,
+**shell descriptor** — a `ScreenBar` under the reserved key `shell` — instead
+of the hard-wired toolbar and overflow (`IpadNativeChrome.tsx:101-155`,
 `IpadNativeToolbar.tsx:54-93`, `IpadNativeOverflowMenu.tsx:53-116`) and instead
 of the Android band that repeats the root lanes on every screen. Its items:
-`back` and `forward` (buttons, `disabled` from the ledger, icons `history`
+`back` and `forward` (buttons, `disabled` from the ledger, icon `history`
 family), `recents` (menu), `search` (button, opens the overlay event the shell
 already listens for, `native-webview-actions.ts:11, 19`), `help`, `alerts`
 (badge), `focus`, `account`; leading `team`. The section strip stays the
 shell's own (it is the tab bar, not a bar item). `nessie:toolbar-state`
 (`NativeIPadToolbarBridge.tsx:22-39`) and `ToolbarAction`
 (`native-toolbar-state.ts:5`) retire with v1; until then the bridge posts both.
-The iPad's three layout modes (`ipad-native-chrome.ts:142-238`) become the
-capacity budget the rule reads, which is what puts a toolbar back into the
-`icons` mode that has none today.
+The iPad's three layout modes (`ipad-native-chrome.ts:142-238`) are the budget
+the filling rule reads, which is what puts a toolbar back into the `icons`
+mode that has none today.
+
+**Who publishes it, and how it reaches the shell.** `AdminShellLayout` calls
+`useScreenBar(shellBar, { active: navigationLayout === 'split' && nativeShell, layerKey: 'shell' })`
+— the third and last caller of the hook — with the items above built from the
+same hooks the desktop `TopBar` already reads (`usePhoneNavigation().history`,
+`useAttentionSummary`, `useFocusMode`, the recents control). The bridge
+(`NativePhoneNavigationBridge.tsx`, which already mounts on the iPad and every
+phone shell, `AdminShellLayout.tsx:458` mounts its toolbar sibling the same
+way) subscribes to the store once and posts two things independently: the
+current stack layer's bar whenever `currentLayerKey` is non-null — which the
+viewport publishes only on `single` (`PhoneNavigationViewport.tsx:403-407`) —
+and `screenBarFor('shell')` whenever it changes, whatever the layout. Because
+the shell publisher is `active` only on `split`, a layout flip does the right
+thing by construction: rotating a large phone into landscape unpublishes the
+current layer (`publishCurrentLayerKey(null)`, :406) and publishes the shell
+bar; rotating back unpublishes the shell bar — the bridge posts
+`{ layerKey: 'shell', bar: null }` once — and the viewport republishes the
+current layer, whose bar the bridge posts again. On the shell, the reducer
+keeps `bars.shell` beside the layer bars and never lets it become
+`currentLayerKey`; `IpadNativeChrome` and the Android `split` band read
+`bars.shell`, the phone bar reads the current layer, and neither reads the
+other's key.
 
 An Android tablet reaches the admin as `formFactor: 'phone'` (`App.tsx:222`),
 so the admin already mounts the native bridges for it and hides its `TopBar`
