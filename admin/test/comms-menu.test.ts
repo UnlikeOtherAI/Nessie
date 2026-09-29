@@ -144,9 +144,10 @@ test('the phone menu page shows every section with its open counts', () => {
   assert.doesNotMatch(markup, /AI Agents/)
   // No title over the menu: the tab already says Clients.
   assert.doesNotMatch(markup, /data-menu-item="header"/)
-  // Inbox opens and closes by its chevron; Settings always shows its rows.
+  // Inbox and Contacts open and close by their chevrons; Settings always shows its rows.
   assert.match(markup, /aria-expanded="true" aria-label="Collapse Inbox"/)
-  assert.equal((markup.match(/data-menu-part="disclosure"/g) ?? []).length, 1)
+  assert.match(markup, /aria-expanded="true" aria-label="Collapse Contacts"/)
+  assert.equal((markup.match(/data-menu-part="disclosure"/g) ?? []).length, 2)
 })
 
 test('one Clients team lists no Teams group', () => {
