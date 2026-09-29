@@ -143,10 +143,13 @@ That standard also covers the instance-level endpoint for separately installed D
   Run it locally on fixed ports. It brings up its own scripted inference endpoint
   (`admin/e2e/agent-conversations/mock-server.mjs`) because the isolation proof
   reads that server's request log; it must also answer the worker's completion
-  check (`[nessie.follow_up_review.v1]`), or every run it scripts fails. The
-  reader prefers Tree throughout, except while the DM's own column is walked:
-  the runner switches the account to Classic through the real preferences
-  route for that and back. It covers an agent DM's sidebar sessions and
+  check (`[nessie.follow_up_review.v1]`), or every run it scripts fails, and it
+  loads `agent_conversation_start` through `tool_catalog` before calling it,
+  because a tool that was never loaded answers "Operation is not active." The
+  reader starts on Classic, the default, which is what the empty-DM case
+  judges; from the assistant case on they prefer Tree, and the runner
+  switches the account to Classic through the real preferences route while the
+  DM's own column is walked, and back. It covers an agent DM's sidebar sessions and
   session home, the DM's own
   conversations column at 1280 px and its first Conversations section below
   that width, inside a conversation too — searched on the server, paged 30 at
@@ -171,14 +174,20 @@ That standard also covers the instance-level endpoint for separately installed D
   takes the preference back through `PATCH /api/auth/me/preferences` as an
   account would. It pins Appearance's Navigation style card — first on the page,
   Classic for someone who never chose, saving the moment the dropdown changes
-  and saying so, at 1280 and 390 px — Tree's CTO row opening to the last two
+  and saying so, at 1280 and 390 px, a refused write putting the dropdown back
+  and saying it could not save, and two writes inside one round trip ending on
+  the last choice — Tree's CTO row opening to the last two
   days' six of twenty conversations with Load more showing ten more in place
   and reaching the second page only when it has to, and no conversations column
-  or section on the DM's page; Classic's plain row, with the column (a section
-  on a phone) and the menu asking for none; and the Documents Finder's default
+  or section on the DM's page, and closing the row forgetting what was
+  revealed; Classic's plain row, with the column (a section on a phone) and the
+  menu asking for none; and the Documents Finder's default
   view on the Documents section and a project's Docs tab (Tree opens Tree,
   Classic the classic view the device last used and never Tree, a reader who
-  never chose keeps the cookie's) with the view strip writing the style back.
+  never chose keeps the cookie's) with the view strip writing the style back,
+  opening the Finder choosing nothing for a reader who never chose while their
+  first classic pick on the strip records Classic, and a document opened over a
+  Classic browser having its own Back where one beside the tree has none.
   The rules are in [`docs/standards/reply-threads.md`](docs/standards/reply-threads.md)
   → "Navigation style".
 - **Agent proposal card coverage:** run
