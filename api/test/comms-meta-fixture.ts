@@ -152,6 +152,8 @@ export const fakeMetaRuntime = (
     customerProfile: record('customerProfile', async () => ({ displayName: null })),
     sendText: record('sendText', async () => ({ messageId: `m_${randomUUID()}` })),
     listConversations: record('listConversations', async () => []),
+    replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
+    setCommentHidden: record('setCommentHidden', async () => undefined),
   }
   return {
     config: { ...META_APP, ...config },
