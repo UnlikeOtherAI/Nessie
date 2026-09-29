@@ -44,6 +44,19 @@ export const deadPaneExitCode = (
 }
 
 /**
+ * The 1-based row and column to draw tmux's `cursor_x`/`cursor_y` at, or
+ * `undefined` when they are not on this pane's screen. After a character in
+ * the last column tmux holds the cursor one past it, at `cursor_x` = COLS,
+ * until the next character wraps; a terminal shows that cursor in the last
+ * column, and so does this. Refusing it ended a session whose program had
+ * only filled a line.
+ */
+export const paneCursor = (x: number, y: number): { row: number; column: number } | undefined => {
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > COLS || y < 0 || y >= ROWS) return undefined
+  return { row: y + 1, column: Math.min(x, COLS - 1) + 1 }
+}
+
+/**
  * A dedicated foreground tmux server under the existing containment guard.
  * Its socket is owner-only and separate from the person's own tmux server.
  * Local attachment: tmux -S <socket> attach -t nessie.
@@ -112,13 +125,10 @@ export const runTerminalProcess = async (): Promise<void> => {
       const parts = capture.stdout.trimEnd().split('\n')
       const cursor = parts.pop()?.split(':')
       if (!cursor || cursor[0] !== 'NESSIE') throw new Error('terminal_capture_failed')
-      const x = Number(cursor[1])
-      const y = Number(cursor[2])
-      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= COLS || y < 0 || y >= ROWS) {
-        throw new Error('terminal_capture_failed')
-      }
+      const at = paneCursor(Number(cursor[1]), Number(cursor[2]))
+      if (!at) throw new Error('terminal_capture_failed')
       while (parts.join('\n').length > 240_000 && parts.length > ROWS) parts.shift()
-      const ansi = parts.join('\r\n') + '\u001b[' + (y + 1) + ';' + (x + 1) + 'H'
+      const ansi = parts.join('\r\n') + '\u001b[' + at.row + ';' + at.column + 'H'
       if (ansi !== previous) {
         previous = ansi
         const screen: ExecutorSessionScreen = {
