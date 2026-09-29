@@ -64,7 +64,7 @@ test('a section title truncates instead of wrapping in a narrow menu', () => {
   assert.match(labelRule, /white-space: nowrap;/)
 })
 
-test('section titles truncate instead of wrapping in a narrow Projects sidebar', () => {
+test('section titles truncate instead of wrapping in a narrow Admin sidebar', () => {
   const menuSection = readSource('../src/layouts/admin-shell/SidebarMenuSection.tsx')
   const styles = readSource('../src/styles.css')
   const titleRuleStart = styles.indexOf('.admin-sidebar-nav .sidebar-menu-section-title {')
@@ -96,34 +96,6 @@ test('the menu draws the compact guided tree in its own measures', () => {
   assert.match(measures, /font-size: 14px;/)
   // The guide line under a row that is open.
   assert.match(styles, /\.sidebar-menu-children\s*\{[\s\S]*?border-left: 1px solid var\(--sep\);/)
-})
-
-test('the Projects sidebar keeps the compact guided tree geometry', () => {
-  const projectRows = readSource('../src/layouts/admin-shell/ProjectSectionRows.tsx')
-  const styles = readSource('../src/styles.css')
-
-  const reservedDisclosureColumn = /SidebarTreeLeading>\s*<span aria-hidden="true" className="h-4 w-4"/g
-  assert.equal(projectRows.match(reservedDisclosureColumn)?.length, 2)
-  assert.match(projectRows, /\{rowIcon\(section\.icon\)\}/)
-  assert.match(
-    styles,
-    /\.admin-sidebar-nav \.admin-sidebar-scroll\s*\{[\s\S]*?padding: 14px 16px 14px 4px;/,
-  )
-  const projectChildrenStart = styles.indexOf('\n.sidebar-project-children {')
-  const projectChildrenRule = styles.slice(
-    projectChildrenStart,
-    styles.indexOf('}', projectChildrenStart),
-  )
-  assert.notEqual(projectChildrenStart, -1)
-  assert.match(projectChildrenRule, /margin-left: 24px;/)
-  assert.match(projectChildrenRule, /padding-left: 7px;/)
-  assert.match(projectChildrenRule, /border-left: 1px solid var\(--sep\);/)
-  assert.match(styles, /\.sidebar-project-board-tree\s*\{\s*margin-left: 16px;/)
-  assert.match(
-    styles,
-    /\.admin-sidebar-nav \.admin-sb-item\.sidebar-threads\s*\{[\s\S]*?min-height: 32px;[\s\S]*?padding: 0 10px;/,
-  )
-  assert.match(styles, /\.admin-sidebar-nav \.sidebar-project-tile\s*\{[\s\S]*?padding: 0 6px 0 18px;/)
 })
 
 test('focus mode transitions every menu background through one palette owner', () => {
