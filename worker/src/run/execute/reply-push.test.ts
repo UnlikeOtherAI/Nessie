@@ -65,6 +65,8 @@ test('queues an interactive reply only for the requesting user', async () => {
   assert.equal(queued.threadId, THREAD_ID)
   assert.equal(queued.messageId, MESSAGE_ID)
   assert.equal('rootMessageId' in queued, false)
+  // The delivery worker relaxes exact-surface suppression only for this flag.
+  assert.equal(queued.interactiveReply, true)
 })
 
 test('keeps the parent reply conversation as the notification target', async () => {

@@ -69,7 +69,12 @@ surface that actually displays the conversation.
    or reply conversation in a
    focused foreground client. Presence is user-wide: one focused client on the
    exact feed or reply conversation suppresses delivery to all of that user's
-   devices, while a different channel, a different reply conversation, an
+   devices. A reply that landed in a reply thread under the requester's own
+   message (the default placement outside a one-person DM) is also suppressed by
+   a focused client on that conversation's main feed, which shows the reply
+   arriving; the queue job marks this with `interactiveReply` and the worker's
+   `watchedFromFeed` target widens only that one match. A different channel, a
+   different reply conversation, an
    unfocused window, or a background
    client does not. A foreground desktop or browser client elsewhere in Nessie
    receives the in-app banner as well as the native delivery to registered

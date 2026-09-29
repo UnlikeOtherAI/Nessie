@@ -594,8 +594,9 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    the main channel feed or the individual reply conversation and carries that
    exact `/channels/:channelId/threads/:threadId/replies/:rootMessageId` link.
    Muted channels and quiet-hours remain suppressed. Tokens from another
-   organization are never selected. For a live agent turn, leave that exact
-   thread before its terminal reply: the requester receives one completion
+   organization are never selected. For a live agent turn, leave the
+   conversation (the channel feed and any reply thread in it both count as
+   watching) before its terminal reply: the requester receives one completion
    notification per run. A reply based on restricted sources is rechecked
    against live membership and disclosure grants immediately before delivery.
    The addressed person sees a preview of the current message by default,
@@ -634,6 +635,10 @@ user's active sessions is already displaying the exact channel feed, reply
 conversation, operational-usage page, or Automations' Schedules and triggers
 list the notification would open. If so, it does not send an
 APNs/FCM/browser push—the realtime stream is already updating that destination.
+One widening: an agent's answer to the recipient's own live turn usually lands in
+a reply thread under their message, and the main feed shows that reply arriving,
+so a session on that conversation's feed suppresses it too (a different reply
+thread, a different conversation and another person's message do not).
 A foreground **desktop or browser** client elsewhere in Nessie is not
 suppressed: it receives its in-app banner and registered devices receive the
 native delivery. The native iPhone/iPad/Android WebView does not render the

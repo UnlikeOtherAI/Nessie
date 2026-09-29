@@ -235,12 +235,26 @@ export const PushDispatchJobPayloadSchema = z.object({
   genericBody: z.string().trim().min(1).max(140).optional(),
   /** Stable key for localizing a server-written DeepWater notice at delivery. */
   genericNoticeKind: DeepWaterNoticeKindSchema.optional(),
+  /**
+   * This is the answer to the recipient's own live turn (a run they started and
+   * are waiting on), not news about somebody else's message. When it lands in a
+   * reply thread, a client on that conversation's main feed is watching it
+   * arrive, so the worker treats the feed as the destination too.
+   */
+  interactiveReply: z.literal(true).optional(),
   mentionUserIds: z.array(z.string().uuid()),
 }).superRefine((payload, context) => {
   if (payload.authorUserId === undefined && payload.recipientUserIds === undefined) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
       message: 'A push dispatch needs an author or explicit recipients.',
+    })
+  }
+  if (payload.interactiveReply !== undefined && payload.recipientUserIds === undefined) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'An interactive reply notification needs explicit recipients.',
+      path: ['interactiveReply'],
     })
   }
   if (payload.contentVisibility === 'generic' && payload.recipientUserIds === undefined) {
