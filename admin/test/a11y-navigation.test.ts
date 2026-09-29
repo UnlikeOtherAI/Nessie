@@ -20,44 +20,11 @@ test('the rail item carries aria-current through the shared helper', () => {
   assert.match(rail, /from '\.\.\/\.\.\/components\/shared\/row-a11y'/)
 })
 
-// Every file that renders a sidebar row carrying the `active` class must
-// also carry `sidebarAriaCurrent(` (this file's own helper, or `NavLink`
-// which sets aria-current="page" automatically for its own active link).
-test('every section-sidebar row file wires sidebarAriaCurrent alongside its active class', () => {
-  const files = [
-    // The Admin groups and the Your settings list draw one row between them.
-    '../src/layouts/admin-shell/SidebarNavLink.tsx',
-    // Knowledge has no secondary sidebar any more: the Documents Finder's own
-    // root column is the section's first column, and its rows are
-    // `role="option"` with `aria-selected` rather than sidebar rows with an
-    // `active` class (finder-root-column.test.ts covers them).
-    // The Channels and Projects menus are drawn by the one sidebar menu, whose
-    // row is asserted below.
-  ]
-  for (const file of files) {
-    const text = source(file)
-    const activeClassCount = (text.match(/\?\s*'active'\s*:/g) ?? []).length
-    const ariaCurrentCount = (text.match(/sidebarAriaCurrent\(/g) ?? []).length
-    assert.ok(
-      activeClassCount > 0,
-      `${file} was expected to still carry an 'active' class toggle`,
-    )
-    // Every conditional 'active' class in these files is paired with a
-    // sidebarAriaCurrent(...) call (some rows compute the boolean once and
-    // reuse it for both, so the counts need not match exactly, but a file
-    // with zero calls has regressed).
-    assert.ok(
-      ariaCurrentCount > 0,
-      `${file} carries 'active' classes but no sidebarAriaCurrent(...) call`,
-    )
-  }
-})
-
-// The Knowledge sidebar's one `NavLink` row was "All dashboards", which
-// relied on NavLink's own aria-current rather than the helper and was pinned
-// here as the single exception to the rule above. Dashboards moved into
-// Projects, that row is gone, and the exception went with it — every remaining
-// row in these files pairs its `active` class with `sidebarAriaCurrent(...)`.
+// Every sidebar row of Channels, Projects, Admin, Your settings and Clients is
+// drawn by the one sidebar menu, so marking the current page is decided once
+// (asserted below). Knowledge has no secondary sidebar: the Documents Finder's
+// own root column is the section's first column, and its rows are
+// `role="option"` with `aria-selected` (finder-root-column.test.ts covers them).
 
 test('the Knowledge root column marks its selected row with aria-selected', () => {
   // The navy sidebar's rows were links with an `active` class; the Finder's

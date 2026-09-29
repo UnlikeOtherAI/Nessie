@@ -98,12 +98,11 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
     </>
   )
 
-  // `admin-sb-item` is kept on the pressable as the name browser suites find a
-  // row by; nothing about how the row looks comes from it.
   const pressProps = {
+    ...row.data,
     'aria-current': sidebarAriaCurrent(current),
     'aria-label': row.ariaLabel,
-    className: 'sidebar-menu-press admin-sb-item',
+    className: 'sidebar-menu-press',
     'data-menu-part': 'link',
     'data-testid': row.testId,
     title: row.title,

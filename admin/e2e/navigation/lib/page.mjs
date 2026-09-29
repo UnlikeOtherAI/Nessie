@@ -1,11 +1,14 @@
 // Driving the admin the way a person does: the same rows, the same Back
 // button, the same tab strip. Selectors are the ones the components already
-// publish (a channel row is `button.admin-sb-item`; Back carries its
-// destination as the aria-label; the channel tab strip is labelled "Channel
-// sections"), so nothing here needs a test-only hook in admin/src.
+// publish (a row of a sidebar menu says it is the row's link or button; Back
+// carries its destination as the aria-label; the channel tab strip is labelled
+// "Channel sections"), so nothing here needs a test-only hook in admin/src.
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ADMIN_URL, SCREENSHOT_ROOT } from './config.mjs'
+
+/** A Channels row: a button, because its press resolves where it leads. */
+const MENU_ROW = 'button[data-menu-part="link"]'
 
 // A client-side route change still in flight — the tail of a committed swipe,
 // say — aborts a document load that starts on top of it. That is a race in
@@ -26,7 +29,7 @@ const gotoStable = async (page, url, attempts = 3) => {
 
 export const gotoChannels = async (page) => {
   await gotoStable(page, `${ADMIN_URL}/channels`)
-  await page.waitForSelector('button.admin-sb-item', { timeout: 60_000 })
+  await page.waitForSelector(MENU_ROW, { timeout: 60_000 })
 }
 
 // Any in-shell path, settled: the stack has mounted and its first layer is
@@ -111,10 +114,10 @@ export const clickChannelRow = async (page, label) => {
     ({ selector, text }) => [...document.querySelectorAll(selector)].some(
       (row) => row.textContent?.toLowerCase().includes(text.toLowerCase()),
     ),
-    { selector: 'button.admin-sb-item', text: label },
+    { selector: MENU_ROW, text: label },
     { timeout: 30_000 },
   )
-  const row = await elementWithText(page, 'button.admin-sb-item', label)
+  const row = await elementWithText(page, MENU_ROW, label)
   if (!row) throw new Error(`no channel row matching "${label}" in the list`)
   await row.click()
 }

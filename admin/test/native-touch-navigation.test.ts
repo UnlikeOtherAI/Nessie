@@ -3,10 +3,9 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { catalogText } from './support/localization-assertions.js'
-import { projectSelectionClassName } from '../src/layouts/admin-shell/SidebarRow'
 
 const readSource = (relativePath: string): string =>
-  readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
+  readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replaceAll('\r\n', '\n')
 
 const readCssBlock = (source: string, marker: string): string => {
   const markerIndex = source.indexOf(marker)
@@ -26,41 +25,28 @@ const readCssBlock = (source: string, marker: string): string => {
 }
 
 test('every native touch sidebar uses Slack-scale density while desktop remains compact', () => {
-  // Channels, Projects, Admin and Your settings are drawn by the one sidebar
-  // menu, whose frame carries the same class for every surface drawn by it.
-  // Knowledge has no secondary sidebar: its section's first column is the
-  // Documents Finder's root, whose rows are 44px targets by construction.
+  // Every sidebar menu is drawn by the one component, whose frame carries the
+  // marker. It arrives only from the React Native WebView bridge, so desktops
+  // (touchscreen laptops included) keep their compact rows. Knowledge's
+  // columns are the Documents Finder's, whose rows are 44px by construction.
   const menu = readSource('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
   assert.match(menu, /isReactNativeWebView\(\) \? 'touch-sidebar' : ''/)
   const styles = readSource('../src/styles.css')
 
-  assert.match(styles, /\.touch-sidebar \.admin-sec-hdr/)
-  assert.match(styles, /\.touch-sidebar \.admin-sb-item/)
-  assert.match(styles, /\.touch-sidebar \.admin-sb-item\.sidebar-child/)
-  const projectChannelStyles = readCssBlock(
-    styles,
-    '.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child',
-  )
-  assert.match(projectChannelStyles, /padding-left: 8px;/)
-  const phoneStyles = readCssBlock(styles, '@media (max-width: 639px)')
-  const projectChannelOffset = readCssBlock(
-    phoneStyles,
-    '.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child',
-  )
-  assert.match(projectChannelOffset, /transform: translateX\(-1px\);/)
-  assert.match(styles, /\.touch-sidebar \.sidebar-project-tile/)
-  assert.match(styles, /\.touch-sidebar \.admin-sec-hdr\s*\{[\s\S]*?min-height: 38px[\s\S]*?font-size: 14px/)
+  // The shell changes the lengths a row is laid out with, never the rules.
+  const desktopMenu = readCssBlock(styles, '\n.sidebar-menu {')
+  assert.match(desktopMenu, /--menu-row: 32px;/)
+  assert.match(desktopMenu, /--menu-row-nested: 30px;/)
+  assert.match(desktopMenu, /--menu-disclosure: 22px;/)
+  assert.match(desktopMenu, /font-size: 14px;/)
   const touchMenu = readCssBlock(styles, '.touch-sidebar .sidebar-menu {')
   assert.match(touchMenu, /--menu-row: 38px;/)
   assert.match(touchMenu, /--menu-row-nested: 38px;/)
   assert.match(touchMenu, /--menu-disclosure: 32px;/)
-  assert.match(styles, /\.touch-sidebar \.admin-sb-item\s*\{[\s\S]*?min-height: 38px[\s\S]*?font-size: 14px/)
+  assert.match(touchMenu, /--menu-lead: 22px;/)
   const coarsePointerStyles = readCssBlock(styles, '@media (any-pointer: coarse)')
   assert.match(coarsePointerStyles, /\.admin-compose-action/)
-  assert.doesNotMatch(
-    coarsePointerStyles,
-    /\.touch-sidebar|\.admin-sec-hdr|\.admin-sb-item|\.sidebar-project-tile/,
-  )
+  assert.doesNotMatch(coarsePointerStyles, /\.touch-sidebar|\.sidebar-menu-row|--menu-row/)
 })
 
 test('project folder rows become bold only in the touch sidebar', () => {
@@ -75,31 +61,12 @@ test('project folder rows become bold only in the touch sidebar', () => {
 })
 
 test('selected sidebar affordances follow the project selection hierarchy', () => {
+  // Which row is the page and which its softer parent is each menu's model's
+  // (channels-menu-model.test.ts, projects-menu-model.test.ts); the menu says
+  // the two states on the row itself and draws them in two strengths.
   const styles = readSource('../src/styles.css')
-  const row = readSource('../src/layouts/admin-shell/SidebarRow.tsx')
   const menuRow = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
 
-  assert.match(styles, /\.admin-sb-item\.active svg/)
-  assert.match(styles, /\.admin-sb-item\.active \.sidebar-row-symbol/)
-  assert.match(styles, /\.admin-sb-item\.active \.sidebar-row-star/)
-  assert.match(
-    styles,
-    /\.admin-sb-item\.active \.sidebar-row-star\s*\{\s*color: var\(--tx\)/,
-  )
-  assert.match(
-    styles,
-    /\.admin-sb-item\.active\s*\{[\s\S]*?background: color-mix\(in srgb, var\(--sb-active\) 20%, transparent\)/,
-  )
-  assert.match(
-    styles,
-    /\.admin-sb-item\.active-parent\s*\{[\s\S]*?background: color-mix\(in srgb, var\(--sb-active\) 10%, transparent\)/,
-  )
-  assert.match(row, /sidebar-row-symbol/)
-  assert.equal(projectSelectionClassName('project-1', 'project-1'), 'active')
-  assert.equal(projectSelectionClassName('project-1', 'project-1', 'channel-1'), 'active-parent')
-  assert.equal(projectSelectionClassName('project-1', 'project-2'), '')
-  // The one sidebar menu says the same two states on the row itself, and
-  // draws them in the same two strengths.
   assert.match(menuRow, /data-menu-state=\{row\.selection\}/)
   assert.match(
     styles,
@@ -108,6 +75,12 @@ test('selected sidebar affordances follow the project selection hierarchy', () =
   assert.match(
     styles,
     /\.sidebar-menu-row\[data-menu-state='ancestor'\][^{]*\{[\s\S]*?var\(--sb-active\) 10%, transparent\)/,
+  )
+  // A mark or a control on the selected row takes the row's readable
+  // foreground rather than its own dimmer resting colour.
+  assert.match(
+    styles,
+    /\.sidebar-menu-row\[data-menu-state='current'\] \.sidebar-menu-lead,[\s\S]{0,120}color: var\(--tx\)/,
   )
 })
 
@@ -404,12 +377,13 @@ test('Safari and Android browser tab roots reuse the mobile team, recents, and a
 test('sidebar action menus have room to read and tap their choices', () => {
   const styles = readSource('../src/styles.css')
 
-  assert.match(styles, /\.admin-sidebar-menu\s*\{[\s\S]*?border-radius: 12px[\s\S]*?padding: 6px/)
-  assert.match(styles, /\.admin-sidebar-menu button\s*\{[\s\S]*?border-radius: 8px[\s\S]*?padding: 10px 12px/)
-  assert.match(
-    styles,
-    /\.admin-sidebar-menu \[role="button"\]\s*\{[\s\S]*?border-radius: 8px[\s\S]*?padding: 10px 12px/,
-  )
+  assert.match(readCssBlock(styles, '\n.sidebar-menu-popover {'), /border-radius: 12px;/)
+  const item = readCssBlock(styles, '\n.sidebar-menu-popover-item {')
+  assert.match(item, /height: 32px;/)
+  assert.match(item, /border-radius: 8px;/)
+  // Under a finger a choice is a full touch target.
+  const underAFinger = readCssBlock(styles, '@media (pointer: coarse) {\n  .sidebar-menu-popover-item')
+  assert.match(readCssBlock(underAFinger, '.sidebar-menu-popover-item'), /height: 44px;/)
 })
 
 test('an open row menu dismisses when the person taps outside it', () => {

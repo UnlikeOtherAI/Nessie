@@ -104,6 +104,11 @@ export type SidebarMenuRow = {
   childrenDomId?: string
   /** A plain tally of what the row opens, in the quiet colour. */
   count?: SidebarMenuCount
+  /**
+   * What something outside the menu finds the row by, on the link or button
+   * that is the row: a Documents row's `data-finder-row`.
+   */
+  data?: Record<`data-${string}`, string>
   disabled?: boolean
   /** A row that stands for a thing holding others: a project, a folder. */
   emphasis?: 'strong'
@@ -214,6 +219,15 @@ export type SidebarMenuExpansionController = {
 }
 
 export const groupExpansionId = (groupId: string): string => `group:${groupId}`
+
+/**
+ * The controller of a menu in which nothing opens or closes by the reader's
+ * hand: its title does not fold and its rows open by route, or always.
+ */
+export const nothingFolds: SidebarMenuExpansionController = {
+  isExpanded: (_id, fallback) => fallback,
+  toggle: () => undefined,
+}
 
 /** What the component offers a surface that holds a ref to it. */
 export type SidebarMenuHandle = {

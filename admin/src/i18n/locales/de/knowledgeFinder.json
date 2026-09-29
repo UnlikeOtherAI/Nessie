@@ -301,6 +301,8 @@
   "uploadingPercent": "Wird hochgeladen… {{percent}} %",
   "folderCreateFailed": "Ordner konnte nicht erstellt werden",
   "spaces": "Bereiche",
+  "expandRow": "{{name}} ausklappen",
+  "collapseRow": "{{name}} einklappen",
   "openFolderTicket": "Das Ticket öffnen, zu dem dieser Ordner gehört",
   "storageMayExceed": "Das könnte deinen Speicherplatz überschreiten — {{remaining}} verfügbar",
   "move": "Verschieben",
