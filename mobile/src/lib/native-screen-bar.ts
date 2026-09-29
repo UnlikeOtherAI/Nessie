@@ -20,8 +20,8 @@ export const partitionNativeScreenBarItems = (
   items: readonly ScreenBarItem[],
   slotBudget: number,
 ): { visible: ScreenBarItem[]; overflow: ScreenBarItem[] } => {
-  const pinned = items.filter((item) => item.id === 'focus' || item.id === 'account')
-    .sort((left, right) => Number(left.id === 'account') - Number(right.id === 'account'))
+  const pinned = items.filter((item) => item.kind === 'focus' || item.kind === 'account')
+    .sort((left, right) => Number(left.kind === 'account') - Number(right.kind === 'account'))
   const ordered = items.filter((item) => !pinned.includes(item)).slice().sort((left, right) =>
     Number(right.primary) - Number(left.primary)
     || Number(right.collapse === 'never') - Number(left.collapse === 'never')
