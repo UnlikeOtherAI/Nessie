@@ -12,6 +12,10 @@ export const nativeTabletBarSlotBudget = (mode: IpadTopChromeMode): number =>
 export const nativeScreenBarItemSlots = (item: ScreenBarItem): number =>
   item.primary && item.icon === null && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1
 
+/** Native tablet surfaces have four points of padding on both sides. */
+export const nativeTabletBarRowWidth = (items: readonly ScreenBarItem[], mode: IpadTopChromeMode): number =>
+  (mode === 'full' ? items.reduce((count, item) => count + nativeScreenBarItemSlots(item), 0) : 3) * 44 + 8
+
 export const partitionNativeScreenBarItems = (
   items: readonly ScreenBarItem[],
   slotBudget: number,

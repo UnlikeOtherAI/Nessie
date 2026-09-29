@@ -714,3 +714,9 @@ The native width rule and layer-retirement behavior have focused mobile unit
 tests. Metro resolves the shared source through its normal workspace support.
 The floating creation control stays on the Channels menu whose descriptor
 declares the team leading lane; a pushed stage over a root pathname hides it.
+
+`NativeShellFrame` owns the native chrome composition and WebView edge
+clearances. `App.tsx` keeps the WebView transport, push/auth queues and bridge
+authority. The display lifecycle lives in `useNativeShellDisplay`; the locale
+cache/page precedence and direct Android update prompt each have their own
+focused hooks. Orientation changes continue to preserve the mounted WebView.
