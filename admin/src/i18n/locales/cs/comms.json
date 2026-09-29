@@ -11,7 +11,8 @@
     "accounts": "Účty",
     "contactsAll": "Všechny",
     "mergeSuggestions": "Návrhy sloučení",
-    "lifecycle": "Životní cyklus"
+    "lifecycle": "Životní cyklus",
+    "crmRecords": "Záznamy CRM"
   },
   "accounts": {
     "title": "Kanály",

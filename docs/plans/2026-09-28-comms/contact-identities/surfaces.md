@@ -18,6 +18,7 @@ stays `navigation.customers` = "Contacts".
 ```
 👤 Contacts                        /comms/customers
       All                   1 393  /comms/customers?view=all
+      CRM records                  /comms/customers?view=records
       Merge suggestions         4  /comms/customers?view=suggestions
       LIFECYCLE          (only when the lifecycle read answers `ready`)
       New trial                12  /comms/customers?stage=<key>&team=<teamId>
@@ -126,6 +127,14 @@ someone writes to a connected channel." with **Connect a channel** to
   pins the suggested record. Dismissed rows offer **Reopen**.
 - The Dashboard's lifecycle tiles open their stage here
   ([dashboard](../dashboard.md) §4 As built).
+
+The Contacts header also exposes **Add client**, a shared dialog for a name,
+optional supported email and an explicit configured CRM team. Successful
+creation opens the live CRM record. **CRM records** in the Contacts submenu
+reuses the same table for live records without channel traffic; it includes
+entitled CRM teams even before a channel is connected. Further pages require
+selecting a team, and unavailable scopes are named. This preserves the
+traffic-based meaning of **All** while giving new clients a lasting doorway.
 
 ## 3. Contact detail, `/comms/customers/:contactId`
 

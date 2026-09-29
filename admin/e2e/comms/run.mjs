@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core'
 import { createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout } from './inbox-layout.mjs'
+import { walkClientCreation } from './client-creation.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
@@ -81,7 +82,7 @@ const run = async () => {
     try {
       await page.getByText('Casey Morgan').first().waitFor()
       await page.getByRole('heading', { name: 'Team members' }).waitFor()
-      await page.getByText('Lead', { exact: true }).waitFor()
+      await page.getByRole('region', { name: 'Lifecycle', exact: true }).getByText('Lead', { exact: true }).waitFor()
       await shot(page, 'dashboard-desktop')
       await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: /^Inbox/ }).click()
       await page.waitForURL((url) => url.pathname === '/comms/inbox')
@@ -549,6 +550,7 @@ const run = async () => {
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
