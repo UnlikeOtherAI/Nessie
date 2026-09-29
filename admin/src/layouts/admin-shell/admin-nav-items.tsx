@@ -156,7 +156,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     visibleTo: ({ isOwner, isSuperAdmin }) => isOwner || isSuperAdmin,
     items: [
       { path: '/admin/advanced/tools', label: 'Tool registry', ownerOnly: true, leading: { icon: 'tools' } },
-      { path: '/admin/advanced/access-rules', label: 'Access rules', ownerOnly: true, leading: { icon: 'accessRules' } },
+      {
+        path: '/admin/advanced/access-rules',
+        label: 'Access rules',
+        ownerOnly: true,
+        leading: { icon: 'accessRules' },
+      },
       { path: '/admin/advanced/pricing', label: 'Model pricing', ownerOnly: true, leading: { icon: 'pricing' } },
       { path: '/admin/advanced/telemetry', label: 'Telemetry', ownerOnly: true, leading: { icon: 'telemetry' } },
       {
