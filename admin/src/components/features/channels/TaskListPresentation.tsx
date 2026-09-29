@@ -59,7 +59,7 @@ export const TaskListPresentation = ({
     : null
 
   return (
-    <ChatCardShell className="grid gap-2" testId="task-list-card">
+    <ChatCardShell className="grid grid-cols-1 gap-2" testId="task-list-card">
       <div className="flex items-baseline gap-2 px-1">
         <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">
           {projectName ?? t('taskList.title')}
@@ -70,7 +70,7 @@ export const TaskListPresentation = ({
       </div>
 
       {tasksQuery.isPending ? (
-        <div aria-busy="true" className="grid gap-1.5">
+        <div aria-busy="true" className="grid grid-cols-1 gap-1.5">
           {pageIds.map((id) => <SkeletonBlock className="h-11 w-full rounded-lg" key={id} />)}
         </div>
       ) : tasksQuery.isError ? (
@@ -81,7 +81,7 @@ export const TaskListPresentation = ({
           </button>
         </p>
       ) : (
-        <ul className="grid list-none gap-1.5 p-0">
+        <ul className="grid list-none grid-cols-1 gap-1.5 p-0">
           {rows.map((task) => (
             <li key={task.id}>
               <TaskLineButton onOpen={(opened) => setOpenTaskId(opened.id)} task={task} />
