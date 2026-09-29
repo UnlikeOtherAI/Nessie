@@ -11,7 +11,8 @@
     "accounts": "Accounts",
     "contactsAll": "All",
     "mergeSuggestions": "Merge suggestions",
-    "lifecycle": "Lifecycle"
+    "lifecycle": "Lifecycle",
+    "crmRecords": "CRM records"
   },
   "accounts": {
     "title": "Channels",

@@ -43,7 +43,7 @@ export const isCommsInboxRowActive = (
 }
 
 /** What a Contacts submenu row opens: All, Merge suggestions, or one team's lifecycle stage. */
-export type CommsContactsRow = { view: 'all' | 'suggestions'; stage?: string; team?: string }
+export type CommsContactsRow = { view: 'all' | 'records' | 'suggestions'; stage?: string; team?: string }
 
 export const commsContactsPath = (row: CommsContactsRow): string => {
   const params = new URLSearchParams({ view: row.view })
@@ -62,7 +62,7 @@ export const commsContactsPath = (row: CommsContactsRow): string => {
 export const isCommsContactsRowActive = (row: CommsContactsRow, pathname: string, search: string): boolean => {
   if (pathname !== '/comms/customers') return false
   const params = new URLSearchParams(search)
-  const view = params.get('view') === 'suggestions' ? 'suggestions' : 'all'
+  const view = params.get('view') === 'suggestions' ? 'suggestions' : params.get('view') === 'records' ? 'records' : 'all'
   const stage = view === 'all' ? params.get('stage') ?? '' : ''
   if (view !== row.view || stage !== (row.stage ?? '')) return false
   return !row.stage || (params.get('team') ?? '') === (row.team ?? '')

@@ -159,8 +159,8 @@ export const buildClientsMenuModel = ({
   // Contacts' own lists: everyone, the merge suggestions, and one team's
   // lifecycle stages (contact-identities/surfaces.md §1).
   const contacts = (id: string, label: string, icon: IconName, target: CommsContactsRow,
-    count: { label: string; value: number }): SidebarMenuRow => ({
-    count: count.value > 0 ? { label: count.label, text: String(count.value) } : undefined,
+    count?: { label: string; value: number }): SidebarMenuRow => ({
+    count: count && count.value > 0 ? { label: count.label, text: String(count.value) } : undefined,
     id,
     kind: 'row',
     label,
@@ -173,6 +173,7 @@ export const buildClientsMenuModel = ({
   const underContacts: SidebarMenuItem[] = [
     contacts('contacts:all', t.comms('navigation.contactsAll'), 'users', { view: 'all' },
       { label: t.comms('menu.contactCount', { count: everyone }), value: everyone }),
+    contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
     contacts('contacts:suggestions', t.comms('navigation.mergeSuggestions'), 'merge', { view: 'suggestions' },
       { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested }),
     ...(lifecycle && lifecycle.stages.length > 0
