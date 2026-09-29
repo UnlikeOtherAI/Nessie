@@ -3,7 +3,7 @@
   "settings": {
     "back": "Back to Clients settings",
     "title": "Customer CRM",
-    "subtitle": "Choose one CRM for each team.",
+    "subtitle": "Choose a CRM for the current team.",
     "team": "Team",
     "adminRequired": "A team owner or admin must select the CRM.",
     "uoaRequired": "Connect this organisation and team through UOA before selecting DeepCRM.",
@@ -25,7 +25,7 @@
     "deepCrmReady": "DeepCRM is ready for this team.",
     "saveFailed": "Could not save the CRM choice.",
     "loadFailed": "Could not load CRM settings.",
-    "noTeams": "No accessible teams are available.",
+    "noTeams": "The current team is not available. Switch teams and try again.",
     "portalId": "HubSpot portal ID",
     "errors": {
       "mappingField": "Use the DeepCRM key: lowercase letters, numbers and underscores, starting with a letter.",
