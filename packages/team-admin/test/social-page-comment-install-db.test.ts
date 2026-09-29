@@ -8,7 +8,7 @@ import { RECONNECT_FOR_COMMENTS } from '../src/comms-meta-comment-reach.js'
 import { installHooksFor } from '../src/internal-event-install-hooks.js'
 import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
-import { INTERNAL_EVENT_NEEDS_A_PERSON } from '../src/trigger-internal-event-config.js'
+import { INTERNAL_EVENT_NEEDS_A_PERSON } from '../src/trigger-config-refusal.js'
 import { allowComments } from './comms-meta-comment-support.js'
 import { withMetaChannel, type MetaChannelFixture } from './comms-meta-support.js'
 

@@ -54,11 +54,11 @@ test('a comment\'s wake is refused anything else by name', () => {
 
 test('no run is offered the social tools once setup finds no channel in its reach', () => {
   const unreached = resolveWithheldRunToolIds({
-    clientsChannels: true, isHandoffTurn: false, todosEnabled: true, socialReach: false,
+    clientsReach: true, isHandoffTurn: false, todosEnabled: true, socialReach: false,
   })
   for (const id of SOCIAL_TOOL_IDS) assert.ok(unreached.has(id), id)
   const reached = resolveWithheldRunToolIds({
-    clientsChannels: true, isHandoffTurn: false, todosEnabled: true, socialReach: true,
+    clientsReach: true, isHandoffTurn: false, todosEnabled: true, socialReach: true,
   })
   for (const id of SOCIAL_TOOL_IDS) assert.equal(reached.has(id), false, id)
 })

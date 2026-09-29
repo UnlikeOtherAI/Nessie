@@ -8,7 +8,7 @@ import {
   RECONNECT_FOR_COMMENTS,
 } from './comms-meta-comment-reach.js'
 import type { InternalEventInstallHooks } from './internal-event-install-hooks.js'
-import { INTERNAL_EVENT_NEEDS_A_PERSON } from './trigger-internal-event-config.js'
+import { INTERNAL_EVENT_NEEDS_A_PERSON } from './trigger-config-refusal.js'
 
 /*
  * Who may put an agent on a channel's public comments, where its threads
