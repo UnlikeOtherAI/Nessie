@@ -17,6 +17,8 @@
 //                conversations column and no Conversations section.
 //   Classic      the same row is plain, the DM lists its conversations in its
 //                own column (a tab on a phone), and the menu asks for none.
+//                A group DM of people and one agent has no menu row that could
+//                carry a tree, so it keeps its column in Tree too.
 //   Documents    Tree opens the Tree view, Classic Columns, on the Documents
 //                section and on a project's Docs tab; the view strip writes the
 //                style back, and a first choice of Classic made there is
@@ -268,6 +270,24 @@ const classicConversations = (browser, viewport) => scenario(browser, {
   await shot(page, `classic-dm-${viewport}`)
 })
 
+/**
+ * A group DM of people and one agent has no agent row in the menu, so no tree
+ * to hold its conversations: a Tree reader still finds them in the page.
+ */
+const groupDmKeepsColumn = (browser) => scenario(browser, {
+  fixture: createSidebarMenuFixtures({ groupDmWithAgent: true, navigationStyle: 'tree' }),
+  name: 'group-dm-column',
+}, async ({ page }) => {
+  await go(page, `/channels/${ids.agentGroupDm}`)
+  await page.getByTestId('agent-conversations-column').waitFor()
+  await page.waitForFunction(
+    () => document.querySelectorAll('[data-testid="agent-conversation-column-row"]').length === 3,
+  )
+  assert.doesNotMatch(await page.locator('body').innerText(), /in the menu/u,
+    'and nothing points the reader at a tree that is not there')
+  await shot(page, 'group-dm-tree-desktop')
+})
+
 /** The Finder's view control, as its header names it. */
 const viewControl = (page, view) => page.locator('button:visible', { hasText: `View: ${view}` }).first()
 
@@ -395,6 +415,7 @@ try {
   await treeConversationsPhone(browser)
   await classicConversations(browser, 'desktop')
   await classicConversations(browser, 'phone')
+  await groupDmKeepsColumn(browser)
   await documentsDefaults(browser)
   await documentsStrip(browser)
   await documentsFirstChoice(browser)

@@ -181,7 +181,8 @@ That standard also covers the instance-level endpoint for separately installed D
   and reaching the second page only when it has to, and no conversations column
   or section on the DM's page, and closing the row forgetting what was
   revealed; Classic's plain row, with the column (a section on a phone) and the
-  menu asking for none; and the Documents Finder's default
+  menu asking for none; a group DM of people and one agent keeping its column
+  for a Tree reader, with no line pointing at the menu; and the Documents Finder's default
   view on the Documents section and a project's Docs tab (Tree opens Tree,
   Classic the classic view the device last used and never Tree, a reader who
   never chose keeps the cookie's) with the view strip writing the style back,

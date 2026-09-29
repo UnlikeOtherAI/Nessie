@@ -31,7 +31,7 @@ export const ids = {
   general: uuid(20), designReview: uuid(21), leadership: uuid(22), findings: uuid(23),
   announcements: uuid(24), exec: uuid(25), watercooler: uuid(26),
   paDm: uuid(30), ctoDm: uuid(31), designerDm: uuid(32), jakubDm: uuid(33), selfDm: uuid(34),
-  groupDm: uuid(35),
+  groupDm: uuid(35), agentGroupDm: uuid(36),
   pa: uuid(40), cto: uuid(41), designer: uuid(42),
   deliveryBoard: uuid(50), sprintBoard: uuid(51), websiteBoard: uuid(52), researchBoard: uuid(53),
   myDocuments: uuid(60), deliveryDocuments: uuid(61), researchDocuments: uuid(62),
@@ -293,9 +293,11 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  * lists them under its row in the menu, `classic` in the DM's own column, and
  * `null` is a reader who has never chosen. The reader's preferences answer
  * `/api/auth/me` and change when `PATCH /api/auth/me/preferences` says so, as
- * the account's would.
+ * the account's would. `groupDmWithAgent` adds a group DM of people and the
+ * Designer alone, holding three conversations: the one DM the menu has no
+ * agent row for, so no tree.
  */
-export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => {
+export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigationStyle = 'tree' } = {}) => {
   const calls = []
   const conversationQueries = []
   const patches = []
@@ -308,6 +310,22 @@ export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => 
     ...(navigationStyle ? { navigationStyle } : {}),
   }
   const currentMe = () => ({ ...me, user: { ...me.user, preferences: { ...preferences } } })
+  const groupTitles = ['Pricing question', 'Launch notes', 'Copy review']
+  const channelList = groupDmWithAgent
+    ? [...channels, dm(ids.agentGroupDm, 36, 'Jakub Rafaj and Designer', { isGroupDm: true })]
+    : channels
+  const agentList = groupDmWithAgent
+    ? agents.map((held) => (held.id === ids.designer
+      ? { ...held, channelIds: [...held.channelIds, ids.agentGroupDm] }
+      : held))
+    : agents
+  const conversationList = groupDmWithAgent
+    ? {
+      ...conversations,
+      [ids.designer]: groupTitles.map((title, index) =>
+        conversation(ids.designer, ids.agentGroupDm, 'Jakub Rafaj and Designer', index, { title })),
+    }
+    : conversations
 
   const answer = (path, url) => {
     if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return currentMe()
@@ -316,9 +334,9 @@ export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => 
     if (path === '/api/organizations/current') return null
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channels
+    if (path === '/api/channels') return channelList
     if (path === '/api/users') return users
-    if (path === '/api/agents' || path === '/api/agents/all') return agents
+    if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
     }
@@ -451,7 +469,7 @@ export const createSidebarMenuFixtures = ({ navigationStyle = 'tree' } = {}) => 
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts, so Load more reaches every row.
       const offset = Number(url.searchParams.get('cursor') ?? 0)
-      const rows = (conversations[listed[1]] ?? [])
+      const rows = (conversationList[listed[1]] ?? [])
         .filter((row) => row.channel.id === url.searchParams.get('channelId'))
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
