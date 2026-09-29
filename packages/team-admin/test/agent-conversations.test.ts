@@ -6,6 +6,7 @@ import {
   buildViewerThreadWhere,
   DEFAULT_CONVERSATION_TITLE,
 } from '../src/agent-conversations.js'
+import { clientChannelRoomReaderWhere } from '../src/comms-endpoint-room.js'
 import { clipConversationTitle, deriveConversationTitle } from '../src/conversation-title.js'
 
 const USER = '11111111-1111-4111-8111-111111111111'
@@ -28,6 +29,10 @@ test('buildViewerThreadWhere is the room-is-the-audience predicate, and nothing 
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: USER } } },
+        // The one system room read without membership: a Clients channel's
+        // agent activity room, by the channel's grant holders and the
+        // organisation's owners and admins (event-triggers.md §12, W4B).
+        clientChannelRoomReaderWhere({ userId: USER }),
       ],
     },
   })
