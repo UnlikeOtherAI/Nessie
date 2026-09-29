@@ -29,6 +29,15 @@ file is the rule**.
   (`ToolPicker`, `readOnly` for a viewer who cannot change a tool); the
   separate read-only renderer that used to exist had drifted to its own
   grouping, its own cards and no search at all.
+- **`clients` and `social` are Clients' two categories.** `clients_list`,
+  `clients_read`, `clients_reply` and `clients_handover` answer customers'
+  private messages; `social_comments_list`, `social_comment_reply` and
+  `social_comment_hide` answer public comments on a Page's and an Instagram
+  account's posts (there is no delete). Both are in
+  `EFFECTFUL_TOOL_CATEGORY_IDS`, every tool is `sharedAgentOnly`, and a run
+  holds them only with reach — a customer's or a comment's wake of that
+  channel, or a person who may handle it
+  ([clients-meta-channels.md](clients-meta-channels.md)).
 - **`spreadsheets` is its own category, not a corner of `knowledge`.**
   The twelve `sheet_*` builtins (`sheet_describe`, `sheet_read_range`,
   `sheet_find`, `sheet_replace`, `sheet_write_range`, `sheet_format_range`,

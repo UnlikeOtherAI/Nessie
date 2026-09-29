@@ -25,9 +25,12 @@ fold, the subject wake limit, the generic subject threads, the run's
 confinement and run-start
 recheck, `event_result_submit`, the health transition in a caller's
 transaction, the routes' refusals and reader, and the admin's event picker
-and trigger page. `INTERNAL_EVENTS` is empty; `clients.customer_message` and
-`social.page_comment` are its first entries. Everything is proved end to end
-with the finance example, a test and preview fixture that is never shipped.
+and trigger page. `social.page_comment` is the first shipped entry
+([clients-meta-channels.md](clients-meta-channels.md) → "Public comments");
+`clients.customer_message` follows when Clients' responding agent moves onto
+the event. An entry may also declare `excludedTools`, builtins its wake never
+holds whatever its categories admit. Everything is proved end to end with the
+finance example, a test and preview fixture that is never shipped.
 
 ## The catalogue
 
