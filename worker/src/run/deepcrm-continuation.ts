@@ -44,17 +44,26 @@ import { summarizeToolInput } from './tool-util.js'
  * the presser, with the agent's provenance — and the model reads the answer.
  */
 
-/** What the approval resume put on this run (`actorContext.approval`). */
+/**
+ * What the approval resume put on this run: the presser on
+ * `actorContext.approval`, and on the payload's `deepCrmContinuation` the
+ * decision and the note they wrote — read from there, because the row's own
+ * resolution note gains the effect's outcome after the resume.
+ */
 export type DeepCrmContinuationInput = {
   approvalId: string
   proof: string
   approverId: string | null
   approverIdentity: UoaSessionIdentity | null
+  decision: 'approved' | 'rejected'
+  note: string | null
 }
 
 export type LoadedDeepCrmContinuation = {
   approvalId: string
   proof: string
+  /** The presser's note, as they wrote it. */
+  note: string | null
   /** The prepared call's id in this run's loop. */
   toolCallId: string
   approver: { userId: string | null; name: string; identity: UoaSessionIdentity | null }
@@ -95,6 +104,7 @@ export const loadDeepCrmContinuation = async (
   return {
     approvalId: continuation.approvalId,
     proof: continuation.proof,
+    note: continuation.note,
     toolCallId: deepCrmContinuationToolCallId(continuation.approvalId),
     approver: {
       userId: approverUserId,
@@ -155,7 +165,11 @@ const expireForChangedTool = async (ctx: DeepCrmCallContext, continuation: Loade
 
 /**
  * Re-issue the decided call once. `freshness` is the toolset's own re-read of
- * the row; `requester` names the person a fresh elicitation would be for.
+ * the row; `requester` names the person a fresh elicitation would be for. The
+ * call is signed as the presser for the card's team — the frozen call's UOA
+ * organisation and team — whatever team their own session is active in: the
+ * resolve already checked their organisation and credential epoch, and UOA
+ * re-checks their membership at the delegation exchange.
  */
 export const continueDeepCrmCall = async (
   ctx: DeepCrmCallContext,
@@ -188,6 +202,7 @@ export const continueDeepCrmCall = async (
     return answer(DEEP_CRM_APPROVAL_TOOL_CHANGED)
   }
 
+  // The row claimed once is the authority on the decision; the note is the presser's own words.
   const approved = consumed.status === 'approved'
   const approver = continuation.approver
   const message = continuation.context.message
@@ -205,7 +220,7 @@ export const continueDeepCrmCall = async (
     args: frozen.args,
     toolCallId: deepCrmContinuationProvenanceId(continuation.approvalId),
     continuation: {
-      inputResponses: { [frozen.requestKey]: decisionResponse(frozen.requestKey, approved, consumed.resolutionNote) },
+      inputResponses: { [frozen.requestKey]: decisionResponse(frozen.requestKey, approved, continuation.note) },
       requestState: frozen.requestState,
     },
   })
@@ -226,7 +241,7 @@ export const continueDeepCrmCall = async (
       return answer(outcome.output, true)
     case 'error': {
       const lines = [outcome.output]
-      if (!approved) lines.push(deepCrmRejectedLine(approver.name, consumed.resolutionNote))
+      if (!approved) lines.push(deepCrmRejectedLine(approver.name, continuation.note))
       else if (outcome.code === 'APPROVAL_REQUIRED') lines.push(DEEP_CRM_APPROVAL_CONSUMED)
       else if (outcome.code === 'POLICY_DENIED') lines.push(deepCrmPolicyDeniedSentence(approver.name))
       return answer(lines.join('\n'))

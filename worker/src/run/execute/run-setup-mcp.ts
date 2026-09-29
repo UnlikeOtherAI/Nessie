@@ -25,6 +25,8 @@ export const deepCrmContinuationOf = (payload: RunExecuteJobPayload): DeepCrmCon
     proof: approval.approvalProof,
     approverId: approval.approverId ?? null,
     approverIdentity: approval.approverIdentity ?? null,
+    decision: decided.decision,
+    note: decided.note ?? null,
   }
 }
 

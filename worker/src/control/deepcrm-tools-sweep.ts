@@ -54,12 +54,52 @@ const positive = (value: unknown): number | null => {
 export const resolveDeepCrmSyncIntervalMs = (override?: number): number =>
   positive(override) ?? positive(process.env.NESSIE_DEEPCRM_TOOLS_SYNC_INTERVAL_MS) ?? DEFAULT_SYNC_INTERVAL_MS
 
+/**
+ * Where the sweep's outcomes that people must hear about go, after commit.
+ * The owners' alerts (once per etag, once per health revision) and the
+ * content-free realtime refetch of an open Access tab or app page plug in
+ * here; until they exist the default says so in the log. Each event carries
+ * its exactly-once key.
+ */
+export type DeepCrmSweepNotifier = {
+  /** Every re-projection; `alertKey` is set when explicit tools were added or reclassified. */
+  toolsSynced: (event: {
+    organizationId: string
+    teamId: string
+    toolListEtag: string | null
+    result: DeepCrmProjectionResult
+    explicitTools: string[]
+    alertKey: string | null
+  }) => Promise<void>
+  /** The sync identity stopped verifying: once per `healthRevision`. */
+  needsReauthorization: (event: {
+    organizationId: string
+    teamId: string
+    healthRevision: number
+    alertKey: string
+  }) => Promise<void>
+}
+
+const loggingNotifier: DeepCrmSweepNotifier = {
+  toolsSynced: async (event) => {
+    if (event.alertKey) {
+      console.warn('[worker.deep-crm-sweep] DeepCRM added or changed tools that need a grant',
+        { teamId: event.teamId, tools: event.explicitTools, alertKey: event.alertKey })
+    }
+  },
+  needsReauthorization: async (event) => {
+    console.warn('[worker.deep-crm-sweep] the sync identity no longer verifies; Sync as me repairs it',
+      { teamId: event.teamId, alertKey: event.alertKey })
+  },
+}
+
 export type DeepCrmSweepDeps = {
   prisma: PrismaClient
   pool: SweepLockPool
   connection: DeepCrmConnection
   /** The network read; tests inject it. */
   probe?: DeepCrmProbe
+  notify?: DeepCrmSweepNotifier
   now?: () => Date
   intervalMs?: number
 }
@@ -201,6 +241,7 @@ const syncTeam = async (
   now: Date,
 ): Promise<DeepCrmSweepTeamOutcome> => {
   const { prisma, connection } = deps
+  const notifier = deps.notify ?? loggingNotifier
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { organizationId: team.organizationId, scopeType: 'team', scopeId: team.teamId,
       catalogEntry: { name: DEEP_CRM_PRODUCT_SLUG } },
@@ -221,8 +262,10 @@ const syncTeam = async (
     if (!recorded) return { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
     const healthKey = recorded.transitioned ? `deep-crm-sync:${team.teamId}:${recorded.revision}` : null
     if (healthKey) {
-      console.warn('[worker.deep-crm-sweep] the sync identity no longer verifies; Sync as me repairs it',
-        { teamId: team.teamId, healthKey })
+      await notifier.needsReauthorization({
+        organizationId: team.organizationId, teamId: team.teamId,
+        healthRevision: recorded.revision, alertKey: healthKey,
+      }).catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
     }
     return { teamId: team.teamId, outcome: 'needs_reauthorization', healthKey }
   }
@@ -277,10 +320,10 @@ const syncTeam = async (
   const toolsChangedKey = explicit.length > 0
     ? `deep-crm-tools-changed:${team.teamId}:${probed.etag ?? now.toISOString()}`
     : null
-  if (toolsChangedKey) {
-    console.warn('[worker.deep-crm-sweep] DeepCRM added or changed tools that need a grant',
-      { teamId: team.teamId, tools: explicit, toolsChangedKey })
-  }
+  await notifier.toolsSynced({
+    organizationId: team.organizationId, teamId: team.teamId, toolListEtag: probed.etag, result,
+    explicitTools: explicit, alertKey: toolsChangedKey,
+  }).catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
   return { teamId: team.teamId, outcome: 'synced', result, toolsChangedKey }
 }
 

@@ -57,9 +57,13 @@ const decide = async (
   approvalId: string,
   input: { status: 'approved' | 'rejected'; note?: string; by: string },
 ) => {
+  // The row's note gains the effect's outcome after the resume; the continuation reads the payload's.
   const approval = await seed.prisma.approvalRequest.update({
     where: { id: approvalId },
-    data: { status: input.status, resolverId: input.by, resolvedAt: new Date(), resolutionNote: input.note ?? null },
+    data: {
+      status: input.status, resolverId: input.by, resolvedAt: new Date(),
+      resolutionNote: `${input.note ?? ''} · effect: resumed`,
+    },
   })
   const continuation = await seed.prisma.run.create({
     data: { agentId: seed.agentId, status: 'running', threadId: seed.threadId, continuationOfRunId: seed.runId },
@@ -75,7 +79,9 @@ const decide = async (
     actorContext,
     continuation: {
       approvalId, proof: approval.continuationToken, approverId: input.by,
-      approverIdentity: signedInAs(seed, input.by),
+      // The presser's own session may be active in another team: the call is signed for the card's.
+      approverIdentity: { ...signedInAs(seed, input.by), teamId: 'uoa-team-elsewhere' },
+      decision: input.status, note: input.note ?? null,
     },
   }
 }
