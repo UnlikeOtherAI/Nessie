@@ -14,7 +14,6 @@ import {
   buildChannelsMenuModel,
   type ChannelsMenuInput,
 } from '../src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.js'
-import { SidebarEmptyNote } from '../src/layouts/admin-shell/SidebarEmptyNote.js'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
@@ -22,12 +21,13 @@ import { initializeTestLocalization } from './support/localization-assertions.js
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 /**
- * An empty sidebar section explains itself in a quiet line on the row grid.
+ * An empty sidebar section explains itself in a quiet line where its rows
+ * would be.
  *
  * The dashed "Create your first project." call-to-action it replaces read as an
  * error state and sat on its own geometry, so a section that emptied moved its
- * own left edge. These assert the two things a person actually sees: the
- * sentence, and that it starts where `#general` starts.
+ * own left edge. These assert what a person actually sees: the sentence, in
+ * the list the rows it stands in for would be in, at their depth.
  */
 
 // The rows prewarm their route on hover, which reads the api client. Nothing
@@ -120,36 +120,6 @@ const section = (html: string, id: string): string => {
 
 test.before(async () => {
   await initializeTestLocalization()
-})
-
-test('an empty section says so on the row grid, not in a box of its own', () => {
-  const html = renderToStaticMarkup(
-    createElement(SidebarEmptyNote, null, 'There are no shared channels yet.'),
-  )
-
-  assert.match(html, /There are no shared channels yet\./)
-  // Row geometry — the same class every `#channel` row carries.
-  assert.match(html, /class="[^"]*admin-sb-item[^"]*"/)
-  assert.match(html, /class="[^"]*admin-sb-empty[^"]*"/)
-  // Nothing to click and nothing to submit: the "+" in the header is the way in.
-  assert.doesNotMatch(html, /<button/)
-  assert.doesNotMatch(html, /border-dashed/)
-})
-
-test('a note inside a project keeps the indent its channels have', () => {
-  const html = renderToStaticMarkup(
-    createElement(SidebarEmptyNote, { indent: 'child' }, 'There are no channels yet.'),
-  )
-
-  assert.match(html, /class="[^"]*sidebar-child[^"]*"/)
-})
-
-test('a note one level deeper keeps the indent the boards it stands in for have', () => {
-  const html = renderToStaticMarkup(
-    createElement(SidebarEmptyNote, { indent: 'grandchild' }, 'There are no boards yet.'),
-  )
-
-  assert.match(html, /class="[^"]*sidebar-grandchild[^"]*"/)
 })
 
 test('Shared channels with nothing in it explains itself', () => {

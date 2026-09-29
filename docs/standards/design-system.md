@@ -104,12 +104,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   the component alone decides how a row is drawn. A surface writes no sidebar
   class name and the component has no words of its own. The lengths a row is
   laid out with are custom properties on `.sidebar-menu`; the native shell
-  changes those and not the rules. Channels is drawn by it:
-  `layouts/admin-shell/channels-menu` builds its model from what the shell
-  knows and answers what is open from where each thing was already
-  remembered, and an agent's conversations reach it through an adapter in
-  the conversations' own folder. Projects, Admin, Your settings, Clients and
-  the Documents tree are moving onto it one at a time and are still drawn by
+  changes those and not the rules. Channels and Projects are drawn by it:
+  `layouts/admin-shell/channels-menu` and `layouts/admin-shell/projects-menu`
+  each build their model from what their section knows and answer what is
+  open from where each thing was already remembered. Rows that load when
+  their parent is opened reach the menu through an adapter — an agent's
+  conversations from the conversations' own folder, a project's sections and
+  boards from `projects-menu`. Admin, Your settings, Clients and the
+  Documents tree are moving onto it one at a time and are still drawn by
   their own files until they do; the measurements, the model and the order
   are in [the plan](../plans/2026-09-28-sidebar-menu-component.md).
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
