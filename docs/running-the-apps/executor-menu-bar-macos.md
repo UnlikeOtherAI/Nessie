@@ -136,7 +136,7 @@ the attempt available until it expires, including after reopening the app.
 An already paired Mac shows connections in the menu and **Paired teams** tab.
 **Add team** creates another while existing connections keep running.
 **Folders** and **Commands** apply only to the selected team's local
-permissions; **Settings** contains the login toggle. Names are read live from
+permissions; **Settings** contains the login and restart toggles. Names are read live from
 Nessie and held only in memory. The console is the same packaged document as
 Windows's; see [local executor controls](../executor-local-controls.md).
 
@@ -168,7 +168,10 @@ the app ends the daemon rather than leaving one running with no visible owner.
 Opening the app starts an already paired executor after checking its local
 state and daemon lease. **Open Nessie Executor when I log in** therefore starts
 the paired executor at login too. Stopping it from the menu keeps it stopped
-for that app session; status refreshes do not restart it.
+for that app session; status refreshes do not restart it. A daemon that exits
+without being stopped — killed, crashed — is started again after a short,
+growing wait while **Restart a connection if it stops** is on (the default); see
+[local executor controls](../executor-local-controls.md).
 An unfinished replacement keeps the prior executor stopped, including after an
 app restart when Nessie is temporarily unreachable. Pairing recovery or
 cancellation must finish before that machine can start again.

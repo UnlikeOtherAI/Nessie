@@ -4,6 +4,7 @@ import {
   assertExecutorIdentifier, createExecutorServiceEnvironment, executorServiceStateRoot,
   type ExecutorServiceEnvironment, type ExecutorServiceCommandResult,
 } from './service-environment.js'
+import { serviceAutoRestartEnabled, writeLinuxServiceRestart } from './service-restart.js'
 
 const SERVICE_STATE_DIRECTORY = '.local/state/nessie-executor'
 const UNIT_TEMPLATE = 'nessie-executor@'
@@ -101,8 +102,9 @@ export const enableExecutorService = async (
     }
   }
 
-  // A freshly installed unit template is unknown to an already-running user
-  // manager until it reloads.
+  // A freshly installed unit template, and this team's restart drop-in, are
+  // unknown to an already-running user manager until it reloads.
+  await writeLinuxServiceRestart(environment, executorId, await serviceAutoRestartEnabled(stateDir))
   await runOrThrow(environment, 'systemctl', ['--user', 'daemon-reload'])
   await runOrThrow(environment, 'systemctl', ['--user', 'enable', '--now', unitName(executorId)])
   await runOrThrow(environment, 'loginctl', ['enable-linger'])
@@ -177,6 +179,7 @@ export const executorServiceStatus = async (
   for (const executorId of executorIds) {
     const active = await unitProperty(environment, 'is-active', executorId)
     const enabled = await unitProperty(environment, 'is-enabled', executorId)
-    environment.write(`executor ${executorId}: active=${active} enabled=${enabled}`)
+    const restart = await serviceAutoRestartEnabled(join(stateRoot, executorId)) ? 'on' : 'off'
+    environment.write(`executor ${executorId}: active=${active} enabled=${enabled} autorestart=${restart}`)
   }
 }

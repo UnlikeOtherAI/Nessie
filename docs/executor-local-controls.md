@@ -88,6 +88,18 @@ Windows by the `nessie://` handler the app registers.
 or Windows's per-user Run registration.
 It starts the app and its paired connections; quitting stops app-owned daemons.
 
+**Settings → Restart a connection if it stops**, below it, is on unless turned
+off. When a daemon the app started exits without the person stopping it —
+killed, crashed, or stopped by something else — the app starts it again after
+5 seconds, doubling to 5 minutes between attempts and starting over at 5
+seconds once a connection has stayed up that long (`RestartBackoff` on macOS,
+`restart_waits` in the Windows tray; the Windows service uses the same waits).
+A connection the person stopped, or turned off with **All team connections**,
+stays stopped. A failed automatic start is retried the same way. The setting is
+per person and app-wide: `UserDefaults` on macOS, `HKCU\Software\UnlikeOtherAI\Nessie Executor\RestartStoppedConnections`
+on Windows. Connections the Windows service runs are always restarted by the
+service. The CLI's per-team switch is `nessie-executor autorestart` (below).
+
 New Windows tray pairings run as the signed-in person and share the CLI's
 `~/.local/state/nessie-executor/<executor-id>` directories. This lets installed
 coding tools use that person's login. The tray still controls existing
@@ -172,11 +184,18 @@ nessie-executor daemon --executor <executor-id>
 nessie-executor permissions --executor <executor-id>
 nessie-executor permissions --executor <executor-id> --allow-all --deny "git push *"
 nessie-executor permissions --executor <executor-id> --allow "git *,pnpm *"
+nessie-executor autorestart <executor-id> off
 ```
 
 `login` uses the interactive code flow on every platform. After confirmation,
 interactive CLI login enables a per-team launchd agent on macOS or a systemd
 user service on Linux. `enable`, `disable` and `status` manage those services.
+`autorestart <executor-id> [on|off]` says or changes whether that team's
+service starts its daemon again after it stops unasked; it is on by default,
+kept in the pairing's `service-restart.json`, and applied at once — launchd's
+`KeepAlive` (re-registering an enabled agent, which restarts its daemon once)
+or a systemd drop-in with `Restart=no`. `status` shows it. On Windows the app
+runs CLI teams, so the CLI refuses and names the app's setting.
 `unpair` turns the team's service off, signs off with Nessie and deletes the
 connection's local state; the apps call `unpair --json --state-dir <dir>`,
 which answers `{"status":"removed","signedOff":true|false}` and refuses while

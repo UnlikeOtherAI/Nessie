@@ -31,6 +31,7 @@ mod pairing_code;
 mod pipe_client;
 #[cfg(windows)]
 mod registry;
+mod restart_setting;
 mod service_identity;
 mod state;
 mod user_connections;
@@ -69,6 +70,7 @@ fn apply(app: &AppHandle, view: &ServiceView) {
 /// main-thread object on Windows.
 fn start_polling(app: AppHandle) {
     std::thread::spawn(move || loop {
+        user_connections::restart_stopped();
         let view = commands::view();
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || apply(&handle, &view));
@@ -202,6 +204,8 @@ fn main() {
             console_commands::executor_configure,
             console_commands::executor_autostart,
             console_commands::executor_set_autostart,
+            console_commands::executor_auto_restart,
+            console_commands::executor_set_auto_restart,
             console_commands::executor_copy_code,
             console_commands::executor_remove,
             commands::executor_choose_folder,
