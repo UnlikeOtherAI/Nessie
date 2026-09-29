@@ -873,6 +873,27 @@ launcher run only.
   user/status turn performs one status read and fetches `research_report` only after completion;
   autonomous polling remains future completion-wrapper work.
 
+### First-Party Team CRM (DeepCRM)
+
+DeepCRM is the other first-party product whose tools agents call directly, and
+the opposite of DeepWater in the one respect that matters: its tool set is not
+a contract Nessie pins but DeepCRM's own `tools/list`, re-read at enable, on
+Refresh and every six hours, so a tool DeepCRM ships reaches agents with no
+Nessie change. There is no product toggle: choosing DeepCRM as a team's CRM in
+Clients (`PUT /api/comms/crm-authorities/:teamId`) provisions the team-scoped
+tool-projecting instance from the public `deep-crm` catalog entry and projects
+the list (`projectDeepCrmTeamTools`); choosing HubSpot removes it. Each row
+carries DeepCRM's group and access class from the tool's `_meta` — `standard`
+tools are on for every agent the instance reaches unless switched off,
+`explicit` ones are off until an owner grants them — and a group switch is a
+batch of ordinary per-row grants. Every call is forwarded as the same tool with
+the agent's arguments, signed by `@nessie/runtime`'s one DeepCRM caller as the
+single person the run acts for with the agent's run provenance; a run with no
+such person (a ticket, a document change, an event) holds no DeepCRM tools.
+DeepCRM's `input_required` answers become approval cards in the conversation,
+and the continuation is re-issued once, signed as the person who pressed. The
+rule in full is [`docs/standards/deepcrm.md`](standards/deepcrm.md).
+
 ### MCP Server Lifecycle
 
 ```

@@ -23,6 +23,11 @@ export type AdminOverviewItem =
   /** Automatic team access rules whose grant needs re-authorising; one names itself. */
   | { count: number; kind: 'automatic_access_needs_reauthorization'; ruleId?: string }
   /**
+   * Teams whose DeepCRM tool list stopped being kept up to date because the
+   * sign-in it is kept with no longer verifies; one names its team.
+   */
+  | { count: number; kind: 'deep_crm_sync_needs_reauthorization'; teamId?: string }
+  /**
    * Models turned off that agents still run on: the organisation's decisions,
    * or (with `teamId`) one team's.
    */

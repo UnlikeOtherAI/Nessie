@@ -65,6 +65,16 @@ export const UserAlertKindSchema = z.enum([
   // previous build selects bell rows only through its own visibility
   // predicate, which has no arm for it, so it never reads one.
   'clients_attention',
+  // DeepCRM added tools, or moved a tool to explicit, that wait for an owner's
+  // grant: once per DeepCRM build (`deep-crm-tools-changed:<team>:<etag>`), to
+  // the organisation's owners. Written in the deploy that adds it for the
+  // reason above: no realtime frame carries it, only the owner's next bell read.
+  'deep_crm_tools_changed',
+  // The person a team's DeepCRM tool list is kept up to date as can no longer
+  // be signed as; Sync as me repairs it. Once per health revision
+  // (`deep-crm-sync:<team>:<revision>`), to the organisation's owners, and
+  // revalidated against the team's live sync health so a repair clears it.
+  'deep_crm_sync_health',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -156,6 +166,9 @@ export const UserAlertRecordSchema = z.object({
   commsEndpointId: z.string().uuid().nullable().optional(),
   commsConversationId: z.string().uuid().nullable().optional(),
   clientsAttention: ClientsAttentionSummarySchema.nullable().optional(),
+  // The team a DeepCRM alert is about, by its current name. Present only on
+  // the two DeepCRM kinds; optional so the previous build's rows still parse.
+  deepCrmTeamName: z.string().nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

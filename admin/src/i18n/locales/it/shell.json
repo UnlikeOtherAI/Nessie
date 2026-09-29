@@ -53,8 +53,10 @@
       "backTeams": "Torna ai team",
       "backToolRegistry": "Torna al registro strumenti",
       "backYourSettings": "Torna alle impostazioni",
-      "backCustomers": "Torna ai clienti",
-      "backInbox": "Torna alla posta in arrivo"
+      "backClients": "Torna ai clienti",
+      "backInbox": "Torna alla posta in arrivo",
+      "backContacts": "Torna ai contatti",
+      "backCustomers": "Torna ai clienti"
     },
     "projectsRail": "Progetti"
   },
@@ -75,7 +77,9 @@
     "directMessages": "Messaggi diretti",
     "starred": "Preferiti",
     "resize": "Ridimensiona la barra laterale",
-    "you": "tu"
+    "you": "tu",
+    "star": "Aggiungi {{name}} ai preferiti",
+    "unstar": "Rimuovi {{name}} dai preferiti"
   },
   "create": {
     "title": "Crea",
@@ -195,7 +199,6 @@
     "expandChannels": "Espandi i canali di {{name}}",
     "collapseChannels": "Comprimi i canali di {{name}}",
     "actionsFor": "Azioni del progetto {{name}}",
-    "addChannelLabel": "Aggiungi un nuovo canale al progetto",
     "addChannel": "Aggiungi canale al progetto",
     "renameIcon": "Modifica nome e icona",
     "noChannels": "Non ci sono ancora canali.",
@@ -301,6 +304,14 @@
     "title": "Pagina non trovata",
     "description": "La pagina cercata non esiste o è stata spostata.",
     "backToChannels": "Torna ai canali"
+  },
+  "routeError": {
+    "updatedTitle": "Nessie è stato aggiornato",
+    "updatingDescription": "Apertura dell'ultima versione…",
+    "updatedDescription": "Questa schermata fa parte di una versione più recente di Nessie. Ricarica per aprirla.",
+    "title": "Qualcosa è andato storto",
+    "description": "Impossibile mostrare questa schermata. Ricarica per riprovare.",
+    "reload": "Ricarica"
   },
   "overhaul": {
     "projectSettings": "Impostazioni del progetto",

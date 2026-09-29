@@ -7,6 +7,7 @@ import {
   useAppAgentAccessSource,
   useSetAppAgentAccess,
 } from '../../../facades/apps/agent-access-hooks'
+import { agentDeepCrmToolsPath } from '../../../facades/integrations/deep-crm-hooks'
 import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-filter'
 import { Pill } from '../../primitives/Pill'
 import { Switch } from '../../primitives/Switch'
@@ -31,6 +32,7 @@ import {
   type PendingAgentAccess,
 } from './agent-access-view'
 import { appText } from '../../../i18n/apps'
+import { appIsManagedDeepCrm } from './app-detail-view'
 
 /**
  * Which agents may call this app — and, for an owner, the switch that decides
@@ -86,7 +88,15 @@ const AgentIdentity = ({ caption, row }: { caption: string | null; row: AgentAcc
   )
 }
 
-const ObservedAgentRow = ({ row }: { row: AgentAccessRow }) => (
+/**
+ * Where a row's agent opens. For DeepCRM it is the agent's own DeepCRM section
+ * — one switch here covers every explicit tool, and choosing single tools or
+ * groups happens on the agent's Access tab.
+ */
+const agentHref = (agentId: string, perTool: boolean): string =>
+  perTool ? agentDeepCrmToolsPath(agentId) : `/admin/agents/${agentId}`
+
+const ObservedAgentRow = ({ perTool, row }: { perTool: boolean; row: AgentAccessRow }) => (
   <li>
     <Link
       className={[
@@ -94,7 +104,7 @@ const ObservedAgentRow = ({ row }: { row: AgentAccessRow }) => (
         'transition-colors duration-[var(--duration-fast)]',
         'hover:border-[color:var(--border-strong)] hover:bg-[color:var(--overlay-weak)]',
       ].join(' ')}
-      to={`/admin/agents/${row.agentId}`}
+      to={agentHref(row.agentId, perTool)}
     >
       <AgentIdentity caption={row.role} row={row} />
     </Link>
@@ -103,11 +113,13 @@ const ObservedAgentRow = ({ row }: { row: AgentAccessRow }) => (
 
 type ManagedAgentRowProps = {
   appName: string
+  /** The app's tools are chosen one by one on the agent's page (DeepCRM): offer Choose tools. */
+  perTool: boolean
   row: AgentAccessRow
   toolRegistryEntryIds: readonly string[]
 }
 
-const ManagedAgentRow = ({ appName, row, toolRegistryEntryIds }: ManagedAgentRowProps) => {
+const ManagedAgentRow = ({ appName, perTool, row, toolRegistryEntryIds }: ManagedAgentRowProps) => {
   const setAccess = useSetAppAgentAccess()
   const [pending, setPending] = useState<PendingAgentAccess | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -143,6 +155,15 @@ const ManagedAgentRow = ({ appName, row, toolRegistryEntryIds }: ManagedAgentRow
       >
         <AgentIdentity caption={view.summary} row={view} />
       </Link>
+      {perTool ? (
+        <Link
+          className="flex-shrink-0 text-xs text-[color:var(--lnk)] hover:underline"
+          data-testid="app-agent-choose-tools"
+          to={agentDeepCrmToolsPath(row.agentId)}
+        >
+          {appText('agentAccess.chooseTools')}
+        </Link>
+      ) : null}
       <span className={`flex-shrink-0 ${setAccess.isPending ? 'opacity-50' : ''}`}>
         <Switch
           checked={checked}
@@ -189,6 +210,7 @@ const ControlNotice = ({ control }: { control: AppAccessControl }) => {
 
 export const AppAgentAccessList = ({ app }: AppAgentAccessListProps) => {
   const source = useAppAgentAccessSource()
+  const perTool = appIsManagedDeepCrm(app)
   const connectionIds = useMemo(
     () => app.connections.map((connection) => connection.id),
     [app.connections],
@@ -253,11 +275,12 @@ export const AppAgentAccessList = ({ app }: AppAgentAccessListProps) => {
                       <ManagedAgentRow
                         appName={app.displayName}
                         key={row.agentId}
+                        perTool={perTool}
                         row={row}
                         toolRegistryEntryIds={toolRegistryEntryIds}
                       />
                     ) : (
-                      <ObservedAgentRow key={row.agentId} row={row} />
+                      <ObservedAgentRow key={row.agentId} perTool={perTool} row={row} />
                     ),
                   )}
                 </ul>

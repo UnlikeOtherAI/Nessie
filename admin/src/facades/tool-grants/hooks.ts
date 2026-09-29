@@ -6,6 +6,7 @@ import {
 import type { QueryClient } from '@tanstack/react-query'
 import type {
   AgentToolPolicyTarget,
+  SetAgentToolPolicyEntriesRequest,
   SetAgentToolPolicyEntryRequest,
   SetToolRegistryStatusRequest,
   SetToolRegistryStatusResponse,
@@ -20,6 +21,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { agentKeys } from '../agents/keys'
 import { browserCloudKeys } from '../browser-cloud/keys'
+import { deepCrmAgentToolsKeyPrefix } from '../integrations/deep-crm-hooks'
 import {
   deepWaterAgentAccessKeyPrefix,
   mcpKeys,
@@ -145,6 +147,7 @@ export const useAgentToolPolicyTargets = (enabled = true) => {
 export const invalidateAgentToolPolicy = (queryClient: QueryClient, agentId: string): void => {
   void queryClient.invalidateQueries({ queryKey: toolPolicyTargetsKeyPrefix })
   void queryClient.invalidateQueries({ queryKey: deepWaterAgentAccessKeyPrefix })
+  void queryClient.invalidateQueries({ queryKey: deepCrmAgentToolsKeyPrefix })
   void queryClient.invalidateQueries({ queryKey: agentKeys.all })
   void queryClient.invalidateQueries({ queryKey: browserCloudKeys.agentBrowser(agentId) })
   void queryClient.invalidateQueries({ queryKey: browserCloudKeys.sessions })
@@ -164,6 +167,30 @@ export const useSetAgentToolPolicyEntry = () => {
     ) => apiClient.patch<AgentToolPolicyTarget>(
       `/api/mcp/tools/${input.toolRegistryEntryId}/policy-targets/${input.agentId}`,
       { enabled: input.enabled },
+    ),
+    onSuccess: (_target, input) => {
+      if (input.invalidate === false) return
+      invalidateAgentToolPolicy(queryClient, input.agentId)
+    },
+  })
+}
+
+/**
+ * Several explicit-grant rows for one agent, all or nothing — a DeepCRM group
+ * switch (`PATCH /api/mcp/tools/policy-targets/:agentId`). Each entry is the
+ * single-row write's verdict; the server takes the product lock and the agent
+ * lock once, so a group never lands half granted.
+ */
+export const useSetAgentToolPolicyEntries = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (
+      input: SetAgentToolPolicyEntriesRequest & { agentId: string; invalidate?: boolean },
+    ) => apiClient.patch<AgentToolPolicyTarget>(
+      `/api/mcp/tools/policy-targets/${input.agentId}`,
+      { entries: input.entries },
     ),
     onSuccess: (_target, input) => {
       if (input.invalidate === false) return

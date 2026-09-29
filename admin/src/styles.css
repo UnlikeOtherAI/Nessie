@@ -780,11 +780,6 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
   color: #1d1d1d !important;
 }
 
-.focus-mode .admin-sb-item.unread {
-  color: var(--tx2);
-  font-weight: 400;
-}
-
 .focus-mode .sidebar-unread-count {
   display: none;
 }
@@ -1117,7 +1112,6 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
 body.overlays-focus-mode .project-nav-tile {
   --tile: var(--tx3);
 }
-
 
 .admin-shell {
   display: flex;
@@ -1486,7 +1480,6 @@ html:has([data-phone-navigation-layout="single"]) body {
 /* On an Android phone the contextual list is inside the navigation page, not
    a direct child of .admin-shell. Its own scroller clears the floating dock;
    Channels also clears the creation control standing above that dock. */
-.admin-frame.has-native-android-shell .phone-navigation-page--contextual .touch-sidebar > nav,
 .admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
   padding-bottom: var(--nessie-native-dock-clearance);
   scroll-padding-bottom: var(--nessie-native-dock-clearance);
@@ -1551,6 +1544,29 @@ html:has([data-phone-navigation-layout="single"]) body {
   cursor: col-resize;
 }
 
+/* A page's own column edge (`ColumnEdgeResizer`): the Clients queue and the
+   customer context beside a conversation. */
+.column-edge-resize-control {
+  position: absolute;
+  z-index: var(--layer-stack);
+  top: 0;
+  bottom: 0;
+  display: flex;
+  width: 12px;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.column-edge-resize-control[data-edge='end'] {
+  right: -6px;
+}
+
+.column-edge-resize-control[data-edge='start'] {
+  left: -6px;
+}
+
 .column-resize-handle {
   position: relative;
   z-index: 1;
@@ -1612,6 +1628,18 @@ html:has([data-phone-navigation-layout="single"]) body {
   .thread-panel-resize-control {
     left: -14px;
     width: 28px;
+  }
+
+  .column-edge-resize-control {
+    width: 28px;
+  }
+
+  .column-edge-resize-control[data-edge='end'] {
+    right: -14px;
+  }
+
+  .column-edge-resize-control[data-edge='start'] {
+    left: -14px;
   }
 
   .column-resize-handle {
@@ -2349,79 +2377,9 @@ html[data-desktop-platform='linux'] #root {
   pointer-events: auto;
 }
 
-.admin-sec-hdr {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  border: none;
-  background: none;
-  padding: 8px 10px 2px;
-  color: var(--tx2);
-  font-size: 13px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.admin-sec-row {
-  display: flex;
-  align-items: flex-end;
-  position: relative;
-}
-
-.admin-sidebar-plus {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin: 5px 8px 0 0;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--tx3);
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.admin-sidebar-plus:hover {
-  background: var(--overlay-weak);
-  color: var(--tx);
-}
-
-.admin-sidebar-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--tx3);
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-  padding: 0;
-}
-
-.admin-sidebar-more:hover {
-  background: var(--overlay-weak);
-  color: var(--tx);
-}
-
-/* The Channels tree follows the compact, guided hierarchy used by the 1a
-   sidebar study. Keep this scoped to the Channels surface: Projects and Admin
-   have their own information density and continue to use the shared defaults. */
-.admin-sidebar-nav .admin-sidebar-scroll {
-  /* Keep the tree's usable width while moving the complete menu 6px left. */
-  padding: 14px 16px 14px 4px;
-}
-
-/* One structural shell is shared by the Channels tree and the Knowledge Tree
-   browser. It is intentionally colourless: the active theme owns every
-   surface and separator token below. */
+/* The Documents tree stands in a pane of its Finder rather than in an aside.
+   The pane is intentionally colourless: the active theme owns every surface
+   and separator token below. */
 .sidebar-tree-panel {
   min-width: 0;
   background: var(--sb);
@@ -2433,221 +2391,6 @@ html[data-desktop-platform='linux'] #root {
   height: 100%;
   overflow-y: auto;
   padding: 14px 10px;
-}
-
-.sidebar-tree-children {
-  min-width: 0;
-}
-
-.sidebar-tree-section {
-  min-width: 0;
-}
-
-.knowledge-sidebar-tree-panel .finder-row-item {
-  list-style: none;
-}
-
-.knowledge-sidebar-tree-panel .finder-row {
-  min-height: 30px;
-  border-radius: 8px;
-  padding-inline: 10px;
-  font-size: 14px;
-}
-
-.knowledge-sidebar-tree-panel .finder-row .finder-row-title {
-  font-size: 14px;
-}
-
-.knowledge-sidebar-tree-panel .finder-row[data-finder-kind='folder'],
-.knowledge-sidebar-tree-panel .finder-row[data-finder-variant='root'] {
-  min-height: 32px;
-  font-weight: 500;
-}
-
-.knowledge-sidebar-tree-panel .sidebar-tree-depth {
-  margin-left: 23px;
-  padding-left: 12px;
-  border-left: 1px solid var(--sep);
-}
-
-.knowledge-tree-glyph {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  color: var(--tx3);
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-/* Tree selection mirrors Channels: a contextual tint, never Finder's bright
-   active-column slab. The tree remains visible while the document reads in
-   the adjacent pane, so the selection is context rather than the main act. */
-.finder-row[data-finder-tree-row='true'][aria-selected='true'],
-.finder-row[data-finder-tree-row='true'][aria-selected='true'][data-column-active='true'] {
-  background: color-mix(in srgb, var(--sb-active) 20%, transparent);
-  color: var(--tx);
-}
-
-:where([data-theme="blckwhte"]) .knowledge-sidebar-tree-panel
-  .finder-row[data-finder-tree-row='true'][aria-selected='true'] {
-  background: color-mix(in srgb, var(--accent) 12%, var(--sb));
-}
-
-.finder-row[data-finder-tree-row='true'][aria-selected='true'] :is(
-  .finder-row-title,
-  .finder-row-sub,
-  .finder-row-icon,
-  .finder-row-trailing,
-  .finder-row-meta,
-  .finder-row-chevron,
-  .knowledge-tree-glyph
-),
-.finder-row[data-finder-tree-row='true'][aria-selected='true'][data-column-active='true'] :is(
-  .finder-row-title,
-  .finder-row-sub,
-  .finder-row-icon,
-  .finder-row-trailing,
-  .finder-row-meta,
-  .finder-row-chevron,
-  .knowledge-tree-glyph
-) {
-  color: var(--tx);
-}
-
-.sidebar-tree-panel .admin-sec-row,
-.admin-sidebar-nav .admin-sec-row {
-  align-items: center;
-  height: 30px;
-}
-
-.sidebar-tree-panel .admin-sec-hdr,
-.admin-sidebar-nav .admin-sec-hdr {
-  flex: 1;
-  min-width: 0;
-  height: 30px;
-  gap: 6px;
-  padding: 0 10px;
-  color: var(--tx3);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.admin-sidebar-nav .sidebar-menu-section-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-sidebar-nav .admin-sidebar-plus {
-  width: 22px;
-  height: 22px;
-  margin: 0 6px 0 auto;
-  border-radius: 6px;
-  font-size: 0;
-}
-
-.admin-sidebar-nav .admin-sidebar-plus svg {
-  width: 14px;
-  height: 14px;
-}
-
-.admin-sidebar-nav .sidebar-project-group {
-  margin-top: 4px;
-}
-
-.admin-sidebar-nav .sidebar-projects-section {
-  margin-top: 10px;
-}
-
-.admin-sidebar-nav .sidebar-project-tile {
-  width: 100%;
-  min-height: 32px;
-  margin: 0;
-  gap: 8px;
-  padding: 0 6px 0 18px;
-  border-radius: 8px;
-  color: var(--tx);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.admin-sidebar-nav .sidebar-project-link {
-  gap: 8px;
-}
-
-.admin-sidebar-nav .sidebar-project-disclosure {
-  width: 10px;
-  height: 10px;
-  overflow: visible;
-  border-radius: 0;
-  color: var(--tx3);
-}
-
-.admin-sidebar-nav .sidebar-project-disclosure:hover {
-  background: transparent;
-}
-
-.admin-sidebar-nav .sidebar-project-disclosure svg {
-  width: 10px;
-  height: 10px;
-}
-
-.sidebar-project-children {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-left: 21px;
-  padding-left: 6px;
-  border-left: 1px solid var(--sep);
-}
-
-.sidebar-project-children .admin-sb-item {
-  width: 100%;
-  min-height: 30px;
-  margin: 0;
-  gap: 8px;
-  padding: 0 8px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.admin-sidebar-nav .sidebar-agent-group {
-  margin-top: 2px;
-}
-
-.admin-sidebar-nav .sidebar-agent-disclosure {
-  position: absolute;
-  top: 50%;
-  left: 9px;
-  display: flex;
-  width: 12px;
-  height: 20px;
-  align-items: center;
-  justify-content: center;
-  transform: translateY(-50%);
-  color: var(--tx3);
-}
-
-.admin-sidebar-nav .sidebar-agent-children {
-  margin-left: 28px;
-  border-left: 1px solid var(--sep);
-  padding-left: 4px;
-}
-
-.admin-sidebar-nav .sidebar-agent-children .admin-sb-item {
-  width: calc(100% - 8px);
-  min-height: 28px;
-  margin: 1px 4px;
-  padding: 3px 8px;
-}
-
-.admin-sidebar-nav .sidebar-agent-children .sidebar-agent-new {
-  color: var(--tx3);
 }
 
 /* An agent DM's conversations (`AgentConversationBrowser`). The column is a
@@ -2667,82 +2410,15 @@ html[data-desktop-platform='linux'] #root {
   background: color-mix(in srgb, var(--main) 96%, var(--tx) 4%);
 }
 
-.admin-sidebar-nav .admin-sb-item.sidebar-shared-channel {
-  width: 100%;
-  min-height: 30px;
-  margin: 0;
-  padding: 0 8px 0 30px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.admin-sidebar-nav .sidebar-shared-section {
-  margin-top: 12px;
-}
-
-.admin-sidebar-nav .admin-sb-item.sidebar-threads {
-  width: 100%;
-  min-height: 32px;
-  margin: 0;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--tx2);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.admin-sidebar-nav .admin-sidebar-more.is-open {
-  border: 1px solid var(--sep);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--tx);
-  opacity: 1;
-}
-
-/* 1a keeps the folder rows quiet until the row is active; 1d reveals the
-   three-dot affordance in the same hover state as the highlighted folder.
-   Coarse pointers keep it visible because they have no hover transition. */
-@media (pointer: fine) {
-  .admin-sidebar-nav .sidebar-project-tile > .relative > .admin-sidebar-more:not(.sidebar-project-disclosure) {
-    opacity: 0;
-  }
-
-  .admin-sidebar-nav .sidebar-project-tile:hover > .relative > .admin-sidebar-more:not(.sidebar-project-disclosure),
-  .admin-sidebar-nav .sidebar-project-tile > .relative > .admin-sidebar-more:not(.sidebar-project-disclosure):focus-visible,
-  .admin-sidebar-nav .sidebar-project-tile > .relative > .admin-sidebar-more.is-open {
-    opacity: 1;
-  }
-}
-
-.admin-sidebar-nav .admin-sidebar-more:not(.sidebar-project-disclosure) svg {
-  width: 14px;
-  height: 14px;
-}
-
-.admin-sidebar-menu,
 .admin-account-menu {
+  width: 260px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   border: 1px solid var(--sep);
   border-radius: 12px;
   background: var(--panel);
   padding: 6px;
   box-shadow: 0 16px 48px var(--scrim-strong);
-}
-
-.admin-sidebar-menu {
-  position: absolute;
-  z-index: 20;
-  top: 30px;
-  right: 8px;
-  width: 180px;
-  overflow: hidden;
-  max-height: calc(100vh - 16px);
-  overflow-y: auto;
-}
-
-.admin-account-menu {
-  width: 260px;
-  max-height: calc(100vh - 16px);
-  overflow-y: auto;
 }
 
 .admin-account-menu-divider {
@@ -2834,119 +2510,6 @@ html[data-desktop-platform='linux'] #root {
 /* Project menus render through a portal with a full-screen dismiss control at
    z-60. This unlayered rule otherwise wins over Tailwind's z-[61] utility and
    leaves the dismiss control above the menu, making Edit impossible to click. */
-.admin-sidebar-menu.fixed {
-  z-index: 61;
-}
-
-.admin-sidebar-menu-project {
-  top: 24px;
-  left: 0;
-  right: auto;
-  width: 220px;
-}
-
-.admin-sidebar-menu.admin-sidebar-menu-project button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.admin-sidebar-menu-channel-project {
-  /* The portal anchors at the three-dot trigger. 1d places the 220px menu
-     mostly over the sidebar, with its right edge extending just beyond it. */
-  transform: translateX(-120px);
-}
-
-.admin-sidebar-menu.admin-sidebar-menu-channel-project [role="button"] {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px;
-}
-
-.admin-sidebar-menu-channel-project [role="button"] svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  color: var(--tx2);
-}
-
-.admin-sidebar-menu button {
-  display: block;
-  width: 100%;
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  padding: 10px 12px;
-  color: var(--tx);
-  cursor: pointer;
-  font-size: 13px;
-  text-align: left;
-}
-
-.admin-sidebar-menu [role="button"] {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  padding: 10px 12px;
-  color: var(--tx);
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 400;
-  text-align: left;
-}
-
-.admin-sidebar-menu button:hover {
-  background: var(--overlay-weak);
-}
-
-.admin-sidebar-menu button.admin-sidebar-menu-danger {
-  color: var(--danger-text);
-}
-
-.admin-sidebar-menu [role="button"]:hover {
-  background: var(--overlay-weak);
-}
-
-.admin-sb-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: calc(100% - 16px);
-  margin: 0 8px;
-  min-height: 28px;
-  cursor: pointer;
-  border-radius: 5px;
-  padding: 4px 8px 4px 20px;
-  color: var(--tx2);
-  /* Match the section header (.admin-sec-hdr) exactly: same size + weight, so an
-     item reads like the section it sits under. Only unread items go bold. */
-  font-size: 13px;
-  font-weight: 400;
-  text-align: left;
-  transition: background-color 120ms ease;
-}
-
-/* Unread/new messages: the only thing that goes bold + full-brightness. */
-.admin-sb-item.unread {
-  color: var(--tx);
-  font-weight: 700;
-}
-
-.sidebar-project-link {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 7px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
 
 /* Group participant names preserve a full label for mouse/keyboard users while
    their visible row is measured down to a compact, navigable participant list. */
@@ -3024,139 +2587,568 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
-.admin-sb-item:hover {
-  background: var(--overlay-weak);
-}
+/* ── The sidebar menu ─────────────────────────────────────────────────────
+   One menu for Channels, Projects, Admin, Your settings, Clients and the
+   Documents tree (`components/shared/sidebar-menu`,
+   docs/plans/2026-09-28-sidebar-menu-component.md). Nothing here is scoped by
+   an ancestor outside the menu: that scoping is how the six menus it replaces
+   came to draw the same row six ways. The lengths a row is laid out with are
+   the properties below, so the native shell changes the lengths and not the
+   rules.
 
-.admin-sb-item.active {
-  /* A selected channel shares its project's existing contextual tint rather
-     than overpowering the project hierarchy with a full accent slab. */
-  background: color-mix(in srgb, var(--sb-active) 20%, transparent);
-  color: var(--tx);
-}
-
-/* Several sidebar glyphs carry a dim or accent utility while inactive. Keep
-   every selected navigation affordance on the row's readable foreground
-   instead of letting that inactive colour leak through. */
-.admin-sb-item.active svg,
-.admin-sb-item.active .sidebar-row-symbol,
-.admin-sb-item.active .sidebar-row-star {
-  color: var(--tx);
-}
-
-.admin-sb-item.active-parent {
-  /* The parent remains visible, but at half the selected child's intensity. */
-  background: color-mix(in srgb, var(--sb-active) 10%, transparent);
-  color: var(--tx);
-}
-
-/* An empty section's one line of explanation. It is a row for geometry only:
-   nothing to click, nothing to hover, and quieter than a real row so the list
-   reads as empty rather than as holding one odd item. */
-.admin-sb-empty {
-  cursor: default;
-  color: var(--tx3);
-}
-
-.admin-sb-empty:hover {
-  background: transparent;
-}
-
-.admin-sb-item.sidebar-child {
-  padding-left: 32px;
-}
-
-/* Third level: the boards inside a project's Board section. One more indent
-   step of the same size, so the tree reads as depth rather than as a new list. */
-.admin-sb-item.sidebar-grandchild {
-  padding-left: 44px;
-}
-
-.sidebar-project-children > .admin-sb-item:is(.sidebar-child, .sidebar-grandchild) {
-  /* The guide gutter supplies this level's indent, so don't add the generic
-     child-row indent a second time. */
-  padding-left: 8px;
-}
-
-.knowledge-sidebar-tree {
-  margin-left: 20px;
-  border-left: 1px solid var(--sep);
-}
-
-/* Threads aligns with a section's chevron, not the section title. */
-.admin-sb-item.sidebar-threads {
-  padding-left: 10px;
-  font-weight: 700;
-}
-
-/* Native phone/tablet shells use Slack-scale navigation density. This marker
-   arrives only from the React Native WebView bridge, so desktops (including
-   touchscreen laptops) retain their compact rail and sidebar typography. */
-.touch-sidebar .admin-sec-hdr {
-  min-height: 38px;
-  gap: 6px;
-  padding: 8px 12px 3px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.touch-sidebar .admin-sidebar-plus {
-  width: 28px;
-  height: 28px;
-  margin: 4px 8px 0 0;
-  border-radius: 8px;
-  font-size: 21px;
-}
-
-.touch-sidebar .admin-sb-item {
-  width: calc(100% - 16px);
-  min-height: 38px;
-  margin: 0 8px;
-  gap: 7px;
-  border-radius: 8px;
-  padding: 5px 8px 5px 20px;
+   A row's pressable keeps the name `admin-sb-item` for the browser suites
+   that find rows by it. The rules for that name further up this file were
+   written for the menus being replaced, so every property they set is set
+   again here, at a higher specificity. */
+.sidebar-menu {
+  --menu-row: 32px;
+  --menu-row-nested: 30px;
+  --menu-lead: 20px;
+  --menu-disclosure: 22px;
+  /* Between the chevron's button and what follows it. */
+  --menu-clear: 6px;
+  --menu-gap: 8px;
+  /* Where a row starts: before a chevron at the first level, before one in a
+     nested list, and with no chevron room at all. */
+  --menu-pad: 12px;
+  --menu-pad-nested: 4px;
+  --menu-pad-plain: 12px;
+  /* The guide line stands 1px right of the parent chevron's centre. */
+  --menu-indent: 24px;
+  --menu-indent-nested: 16px;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 14px 4px;
+  color: var(--tx2);
   font-size: 14px;
   line-height: 1.25;
 }
 
-.touch-sidebar .admin-sb-item.sidebar-child {
-  padding-left: 32px;
+/* The Documents tree stands inside its Finder pane, which is a panel of its
+   own: the menu brings its own padding and its own scrolling. */
+.knowledge-sidebar-tree-panel.sidebar-menu-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
 }
 
-.touch-sidebar .admin-sb-item.sidebar-grandchild {
-  padding-left: 44px;
+.touch-sidebar .sidebar-menu {
+  --menu-row: 38px;
+  --menu-row-nested: 38px;
+  --menu-lead: 22px;
+  --menu-disclosure: 32px;
+  --menu-pad: 8px;
+  --menu-pad-nested: 2px;
+  --menu-indent: 25px;
+  --menu-indent-nested: 19px;
 }
 
-.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child {
-  /* The project tree already owns its gutter. Do not stack the generic touch
-     child indent on top of it at phone or tablet sizes. */
-  padding-left: 8px;
+.sidebar-menu-group[data-headed='true'] {
+  margin-top: 10px;
 }
 
-.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-grandchild {
-  padding-left: 8px;
+.sidebar-menu-group:first-child {
+  margin-top: 0;
 }
 
-.touch-sidebar .sidebar-project-tile {
+.sidebar-menu-group[data-separated='true'] {
+  margin-top: 8px;
+  border-top: 1px solid var(--sep);
+  padding-top: 8px;
+}
+
+.sidebar-menu-header {
+  display: flex;
+  align-items: center;
+  height: 30px;
+}
+
+.touch-sidebar .sidebar-menu-header {
+  height: 38px;
+}
+
+.sidebar-menu-header-press {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  background: none;
+  padding: 0 10px;
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sidebar-menu-header-press[data-static='true'] {
+  cursor: default;
+}
+
+.touch-sidebar .sidebar-menu-header-press {
+  font-size: 14px;
+}
+
+.sidebar-menu-header-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-menu-header-icon[data-icon='star'] {
+  color: var(--warning-text);
+}
+
+.sidebar-menu-header .sidebar-menu-control {
+  margin-right: 6px;
+}
+
+.sidebar-menu-chevron {
+  color: var(--tx3);
+  transition: transform 120ms ease;
+}
+
+[aria-expanded='false'] > .sidebar-menu-chevron,
+.sidebar-menu-disclosure[aria-expanded='false'] > svg {
+  transform: rotate(-90deg);
+}
+
+/* A list decides the room its rows keep before their labels. `--slot-pad` is
+   where the chevron's column starts, whether or not the list has a chevron. */
+.sidebar-menu-list {
+  --row-pad: var(--menu-pad-plain);
+  --row-min: var(--menu-row-nested);
+  --slot-pad: var(--menu-pad-nested);
+  --slot-room: 0px;
+  --lead-room: 0px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-menu-list[data-level='0'] {
+  --row-pad: 10px;
+  --row-min: var(--menu-row);
+  --slot-pad: var(--menu-pad);
+}
+
+.sidebar-menu-list[data-slot='true'] {
+  --row-pad: var(--menu-pad-nested);
+  --slot-room: calc(var(--menu-disclosure) + var(--menu-clear));
+}
+
+.sidebar-menu-list[data-slot='true'][data-level='0'] {
+  --row-pad: var(--menu-pad);
+}
+
+.sidebar-menu-list[data-leading='true'] {
+  --lead-room: calc(var(--menu-lead) + var(--menu-gap));
+}
+
+/* A row with nothing under it draws its mark in the chevron's column, centred
+   where a sibling's chevron stands, rather than after an empty column: Latest
+   beside My Documents, a project's Overview beside its Boards. */
+.sidebar-menu-row[data-lead-in-slot='true'] {
+  padding-left: var(--slot-pad);
+}
+
+.sidebar-menu-row[data-lead-in-slot='true'] > .sidebar-menu-press > .sidebar-menu-lead {
+  margin-inline: calc((var(--menu-disclosure) - var(--menu-lead)) / 2);
+}
+
+/* A heading among such rows names them from where their labels start. */
+.sidebar-menu-list[data-leading='true'] > .sidebar-menu-heading {
+  padding-left: calc(var(--slot-pad) + var(--menu-disclosure) + var(--menu-gap));
+}
+
+.sidebar-menu-node {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-menu-children {
+  min-width: 0;
+  margin-left: var(--menu-indent-nested);
+  border-left: 1px solid var(--sep);
+  padding-left: 7px;
+}
+
+.sidebar-menu-list[data-level='0'] > .sidebar-menu-node > .sidebar-menu-children {
+  margin-left: var(--menu-indent);
+}
+
+.sidebar-menu-row {
+  display: flex;
+  min-width: 0;
+  min-height: var(--row-min);
+  align-items: center;
+  border-radius: 8px;
+  padding: 0 6px 0 var(--row-pad);
+  color: var(--tx2);
+  transition: background-color 120ms ease;
+}
+
+/* A row that opens is the height of a first-level row wherever it stands:
+   a folder inside a folder, a project's Boards. */
+.sidebar-menu-row[data-menu-expanded] {
+  min-height: var(--menu-row);
+}
+
+.sidebar-menu-row[data-emphasis='strong'] {
+  color: var(--tx);
+  font-weight: 500;
+}
+
+.touch-sidebar .sidebar-menu-row[data-emphasis='strong'] {
   font-weight: 600;
 }
 
-.touch-sidebar :is(.admin-sb-item, .sidebar-project-link) > div[aria-hidden="true"],
-.touch-sidebar :is(.admin-sb-item, .sidebar-project-link) > img,
-.touch-sidebar :is(.admin-sb-item, .sidebar-project-link) > svg {
-  width: 22px !important;
-  height: 22px !important;
+.sidebar-menu-row[data-tone='quiet'] {
+  color: var(--tx3);
 }
 
-.touch-sidebar .admin-sb-item > .w-\[14px\] {
-  width: 16px;
-  font-size: 16px;
+.sidebar-menu-row[data-unread='true'] {
+  color: var(--tx);
+  font-weight: 700;
 }
 
-/* Keep project channels nested on phones without stacking the full child indent. */
-@media (max-width: 639px) {
-  .touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child {
-    transform: translateX(-1px);
+.focus-mode .sidebar-menu-row[data-unread='true'] {
+  color: var(--tx2);
+  font-weight: 400;
+}
+
+.sidebar-menu-row:not([data-disabled='true']):hover {
+  background: var(--overlay-weak);
+}
+
+/* A selected row shares its parent's tint rather than overpowering the list
+   with a full accent slab; the parent is drawn at half of it. */
+.sidebar-menu-row[data-menu-state='current'] {
+  background: color-mix(in srgb, var(--sb-active) 20%, transparent);
+  color: var(--tx);
+}
+
+.sidebar-menu-row[data-menu-state='ancestor'] {
+  background: color-mix(in srgb, var(--sb-active) 10%, transparent);
+  color: var(--tx);
+}
+
+.sidebar-menu-row[data-menu-state='current'] .sidebar-menu-lead,
+.sidebar-menu-row[data-menu-state='current'] .sidebar-menu-control {
+  color: var(--tx);
+}
+
+.sidebar-menu-row[data-disabled='true'] {
+  opacity: 0.6;
+}
+
+.sidebar-menu .sidebar-menu-press {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--menu-gap);
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: none;
+}
+
+.sidebar-menu .sidebar-menu-press:hover {
+  background: transparent;
+}
+
+.sidebar-menu .sidebar-menu-press:disabled {
+  cursor: default;
+}
+
+.sidebar-menu-disclosure,
+.sidebar-menu-disclosure-space {
+  width: var(--menu-disclosure);
+  height: var(--menu-disclosure);
+  flex: 0 0 var(--menu-disclosure);
+  margin-right: var(--menu-clear);
+}
+
+.sidebar-menu-disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  padding: 0;
+  color: var(--tx3);
+  cursor: pointer;
+}
+
+.sidebar-menu-disclosure > svg {
+  transition: transform 120ms ease;
+}
+
+.sidebar-menu-disclosure:hover,
+.sidebar-menu-disclosure:active {
+  background: var(--overlay-weak);
+  color: var(--tx);
+}
+
+.sidebar-menu-lead {
+  display: flex;
+  width: var(--menu-lead);
+  height: var(--menu-lead);
+  flex: 0 0 var(--menu-lead);
+  align-items: center;
+  justify-content: center;
+  color: var(--tx3);
+}
+
+.sidebar-menu-lead > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.sidebar-menu-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.sidebar-menu-hint {
+  flex-shrink: 0;
+  color: var(--tx3);
+  font-weight: 400;
+}
+
+.sidebar-menu-count {
+  flex-shrink: 0;
+  color: var(--tx3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.sidebar-menu-unread {
+  display: flex;
+  min-width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--accent);
+  padding: 0 4px;
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sidebar-menu-badge {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--danger-soft);
+  padding: 2px 6px;
+  color: var(--danger-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.sidebar-menu-control {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  padding: 0;
+  color: var(--tx3);
+  cursor: pointer;
+}
+
+.touch-sidebar .sidebar-menu-control {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  border-radius: 8px;
+}
+
+.sidebar-menu-control:hover:not(:disabled),
+.sidebar-menu-more[data-open='true'] {
+  background: var(--overlay-weak);
+  color: var(--tx);
+}
+
+.sidebar-menu-control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sidebar-menu-star[aria-pressed='true'] {
+  color: var(--warning-text);
+}
+
+/* A star that is off and a row's menu stay out of the way until the row is
+   the one being looked at. A finger has no hover, so there the menu is always
+   shown and a star that is off is not offered at all. */
+@media (pointer: fine) {
+  .sidebar-menu-row .sidebar-menu-star[aria-pressed='false'],
+  .sidebar-menu-row .sidebar-menu-more {
+    opacity: 0;
+  }
+
+  .sidebar-menu-row:hover .sidebar-menu-star,
+  .sidebar-menu-row:focus-within .sidebar-menu-star,
+  .sidebar-menu-row:hover .sidebar-menu-more,
+  .sidebar-menu-row:focus-within .sidebar-menu-more,
+  .sidebar-menu-row .sidebar-menu-more[data-open='true'] {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .sidebar-menu-row .sidebar-menu-star[aria-pressed='false'] {
+    display: none;
+  }
+}
+
+.sidebar-menu-fold {
+  display: flex;
+  width: 100%;
+  min-height: var(--row-min);
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 8px 0 calc(var(--row-pad) + var(--slot-room));
+  color: var(--tx3);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-menu-fold:hover {
+  background: var(--overlay-weak);
+}
+
+.sidebar-menu-note {
+  display: flex;
+  min-height: var(--row-min);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 8px 0 calc(var(--row-pad) + var(--slot-room));
+  color: var(--tx3);
+}
+
+.sidebar-menu-note[data-tone='error'] {
+  color: var(--danger-text);
+}
+
+.sidebar-menu-retry {
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sidebar-menu-retry:hover {
+  text-decoration: underline;
+}
+
+.sidebar-menu-heading {
+  padding: 12px 8px 4px calc(var(--row-pad) + var(--slot-room) + var(--lead-room));
+  color: var(--tx3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebar-menu-field {
+  min-height: var(--row-min);
+  padding-left: calc(var(--row-pad) + var(--slot-room));
+}
+
+.sidebar-menu-popover {
+  width: 220px;
+  border: 1px solid var(--sep);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.sidebar-menu-popover-item {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 10px;
+  color: var(--tx2);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-menu-popover-item:hover:not(:disabled) {
+  background: var(--overlay-weak);
+  color: var(--tx);
+}
+
+.sidebar-menu-popover-item[data-tone='danger'] {
+  color: var(--danger-text);
+}
+
+.sidebar-menu-popover-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .sidebar-menu-popover-item {
+    height: 44px;
   }
 }
 
@@ -3974,6 +3966,14 @@ html[data-desktop-platform='linux'] #root {
     width: 34px;
     height: 34px;
     padding: 0;
+  }
+
+  /* Clients uses a text-labelled Send control; the shared 34px icon frame
+     applies only to icon composers. Keep its visible label inside the button. */
+  .admin-compose-send.comms-compose-send {
+    width: auto;
+    padding: 0 12px;
+    white-space: nowrap;
   }
 
   /* The bottom line grows with the taller touch targets, and the collapsed
@@ -4842,6 +4842,13 @@ button.reaction-pill-active:focus-visible {
    `font: inherit` reset claims font-family for every control. */
 .admin-input.admin-input-mono {
   font-family: var(--font-family-mono);
+}
+
+/* The Agent Designer's own messages need their foreground paired with the
+   accent background even when the theme's page text is nearly black. */
+.designer-user-message {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* User and agent posts share one safe GitHub-flavoured Markdown surface. */
@@ -6480,3 +6487,464 @@ button.reaction-pill-active:focus-visible {
 .email-chat-preview { padding: 0 12px 12px; }
 .email-body-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 15; overflow: hidden;
   max-height: 21rem; line-height: 1.4rem; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2); }
+
+/* Clients — generated customer avatars (CustomerIdentityTile,
+   docs/plans/2026-09-28-comms/dashboard.md §6). Eight fixed hues; each tile is
+   its hue washed into the panel and its face is the hue pulled toward the text
+   colour. Both mixes resolve on the element itself, so a light theme draws a
+   pale tile with a deep face, a dark theme a deep tile with a light face, and
+   the navy chrome and an organisation palette follow without a declaration of
+   their own. */
+.customer-avatar {
+  background: color-mix(in srgb, var(--customer-avatar-hue) 26%, var(--panel));
+  color: color-mix(in srgb, var(--customer-avatar-hue) 60%, var(--tx));
+}
+.customer-avatar-tone-0 { --customer-avatar-hue: #e2574c; }
+.customer-avatar-tone-1 { --customer-avatar-hue: #ec8a2f; }
+.customer-avatar-tone-2 { --customer-avatar-hue: #c9a227; }
+.customer-avatar-tone-3 { --customer-avatar-hue: #3aa76d; }
+.customer-avatar-tone-4 { --customer-avatar-hue: #1f9fae; }
+.customer-avatar-tone-5 { --customer-avatar-hue: #3b7ddd; }
+.customer-avatar-tone-6 { --customer-avatar-hue: #7a5ae0; }
+.customer-avatar-tone-7 { --customer-avatar-hue: #d1508f; }
+
+/* The Clients Dashboard's Conversations chart: Opened is the accent, Closed a
+   lighter step of it — mixed toward each theme's near-white rather than toward
+   the card, so on a dark theme it is paler than Opened instead of sinking into
+   the card behind it. */
+.comms-trend-chart {
+  --comms-trend-closed: color-mix(in srgb, var(--accent) 45%, var(--surface-inverse));
+}
+
+/* The Clients Dashboard's page: one step off the work surface toward the text
+   colour, so its `--panel` cards read as cards in light and dark themes alike. */
+.comms-dashboard-surface {
+  background: color-mix(in srgb, var(--tx) 3%, var(--main));
+}
+
+/* The Clients Inbox (docs/plans/2026-09-28-comms/inbox.md). Sizes, padding and
+   type live in these unlayered rules rather than utilities at the call site,
+   because the `button, input, select, textarea { font: inherit }` reset and
+   the `.admin-*` control rules claim them first. */
+.comms-icon-button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--tx2);
+}
+
+.comms-icon-button:hover:not(:disabled),
+.comms-icon-button[aria-expanded='true'],
+.comms-icon-button[aria-pressed='true'] {
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.comms-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.comms-compact-button {
+  display: inline-flex;
+  height: 28px;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  padding: 0 8px;
+  color: var(--tx2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.comms-compact-button:hover:not(:disabled),
+.comms-compact-button[aria-expanded='true'] {
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.comms-icon-button:focus-visible,
+.comms-compact-button:focus-visible,
+.comms-split-main:focus-visible,
+.comms-split-chevron:focus-visible,
+.comms-text-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.admin-input.admin-input-compact.comms-search-input {
+  height: 28px;
+  padding: 3px 8px;
+}
+
+/* A queue row: the selected one keeps the hover surface and an accent edge. */
+.comms-queue-row {
+  position: relative;
+}
+
+.comms-queue-row:hover,
+.comms-queue-row[aria-current='page'] {
+  background: var(--overlay);
+}
+
+.comms-queue-row[aria-current='page']::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--accent);
+  content: '';
+}
+
+/* The network a conversation came through, badged on the customer's picture
+   the way presence is badged on a person's. */
+.comms-provider-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: flex;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.comms-topic-pill {
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 1px 8px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* The conversation header's state: Resolve and the transitions beside it. */
+.comms-split-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 6px;
+}
+
+.comms-split-main,
+.comms-split-chevron {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.comms-split-main {
+  padding: 0 10px;
+}
+
+.comms-split-chevron {
+  justify-content: center;
+  width: 24px;
+  border-left: 1px solid var(--sep);
+  color: var(--tx2);
+}
+
+.comms-split-main:hover:not([aria-disabled='true']),
+.comms-split-chevron:hover:not(:disabled) {
+  background: var(--overlay);
+}
+
+.comms-split-main[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--tx3);
+}
+
+.comms-state-label {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 2px 10px;
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The header is its own size container: below 560px the holder keeps only
+   their picture, so the row never wraps. */
+.comms-reader-header {
+  container: comms-reader-header / inline-size;
+}
+
+/* A phone's header keeps the holder's picture and gives the chevron's room
+   to the customer's name. */
+@container comms-reader-header (max-width: 420px) {
+  .comms-assignee-chevron {
+    display: none;
+  }
+}
+
+@container comms-reader-header (max-width: 560px) {
+  .comms-assignee-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* The timeline. */
+.comms-day-separator {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.comms-message-meta {
+  display: flex;
+  max-width: 100%;
+  gap: 6px;
+  padding: 0 4px;
+  color: var(--tx3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comms-bubble {
+  border: 1px solid var(--sep);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--panel);
+  padding: 8px 12px;
+  color: var(--tx);
+}
+
+.comms-bubble-outbound {
+  border-color: transparent;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--accent-soft);
+}
+
+.comms-bubble-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.comms-bubble-body[data-clamped='true'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+  line-clamp: 12;
+}
+
+.comms-bubble-footer {
+  display: flex;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comms-delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comms-text-button {
+  margin-top: 2px;
+  color: var(--lnk);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comms-note {
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: 80%;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--warning-border);
+  border-radius: 12px;
+  background: var(--warning-soft);
+  padding: 8px 12px;
+}
+
+.comms-note-label {
+  color: var(--warning-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.comms-note-body {
+  color: var(--tx);
+}
+
+/* The per-message menu shows on hover and focus; a touch screen has no hover,
+   so there it is always shown. */
+.comms-message-menu {
+  opacity: 0;
+}
+
+.comms-message:hover .comms-message-menu,
+.comms-message:focus-within .comms-message-menu,
+.comms-message-menu[aria-expanded='true'] {
+  opacity: 1;
+}
+
+@media (any-pointer: coarse) {
+  .comms-message-menu {
+    opacity: 1;
+  }
+}
+
+/* The reply card: the shared composer frame on the panel surface, tinted while
+   it writes an internal note. Its first row carries the mode tabs and who the
+   reply goes out as; the editor grows from one line to eight. */
+.admin-compose.comms-compose {
+  border-color: var(--sep);
+  background: var(--panel);
+}
+
+.admin-compose.comms-compose[data-tone='note'] {
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+}
+
+.comms-compose-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+
+.comms-compose-mode {
+  color: var(--tx3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comms-sender-line {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-compose .comms-compose-editor {
+  line-height: 20px;
+  padding: calc((var(--compose-line) - 20px) / 2) 16px;
+  overflow-y: auto;
+}
+
+.admin-compose[data-expanded='false'] .comms-compose-editor {
+  padding-right: var(--compose-send-clearance);
+}
+
+/* The hint stays one line, so the card at rest is one line wherever it is. */
+.admin-compose .comms-compose-editor:placeholder-shown {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comms-compose-hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-compose-send.comms-compose-send {
+  display: flex;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--accent);
+  padding: 0 14px;
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-compose-send.comms-compose-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Touch keeps the taller send target the shared composer gives it. */
+@media (any-pointer: coarse) {
+  .admin-compose-send.comms-compose-send {
+    height: 34px;
+  }
+}
+
+.comms-compose-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.comms-reply-picker {
+  width: min(22rem, 100vw - 24px);
+  overflow-y: auto;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px var(--scrim-strong);
+}
+
+.comms-reply-option {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  color: var(--tx);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+}
+
+.comms-reply-option[aria-current='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.comms-reply-summary {
+  color: var(--tx2);
+  font-size: 12px;
+}
+
+.comms-reply-option[aria-current='true'] .comms-reply-summary {
+  color: var(--on-accent);
+}

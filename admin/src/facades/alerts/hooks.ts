@@ -7,6 +7,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
 import { triggerUrl } from './trigger-url'
+import { DEEP_CRM_APP_PATH } from '../integrations/deep-crm-hooks'
 
 // The server-enforced shape (`UserAlertRecordSchema`, parsed on every
 // response in `api/src/routes/alerts.ts`) rather than a hand-copied type —
@@ -192,6 +193,14 @@ export const getAlertLink = (
       return { to: `/comms/conversations/${alert.commsConversationId}` }
     }
     return { to: '/comms' }
+  }
+  if (alert.kind === 'deep_crm_tools_changed') {
+    // Straight to where an owner grants DeepCRM's explicit tools per agent.
+    return { to: `${DEEP_CRM_APP_PATH}?tab=agents` }
+  }
+  if (alert.kind === 'deep_crm_sync_health') {
+    // The app page's line says what stopped, with Sync as me beside it.
+    return { to: DEEP_CRM_APP_PATH }
   }
   if (alert.kind === 'budget_alert') {
     // Budgets are changed where their usage is read: Usage and limits.

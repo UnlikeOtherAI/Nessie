@@ -10,7 +10,7 @@ import {
   parseThreadId,
   type ApprovalGateMetadata,
 } from '@nessie/schemas'
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import { notificationPreview, type PgRealtimeTransport } from '@nessie/runtime'
 
 import { buildRealtimeScopesForChannel } from './pa-tools/message-destination.js'
 
@@ -76,7 +76,7 @@ export const openApprovalCard = async (
           data: {
             agentId: parseAgentId(input.agentId),
             channelId: parseChannelId(card.channelId),
-            contentPreview: input.content.slice(0, 200),
+            contentPreview: notificationPreview(input.content, 200),
             messageId: card.messageId,
             role: 'assistant' as const,
             threadId: parseThreadId(card.threadId),

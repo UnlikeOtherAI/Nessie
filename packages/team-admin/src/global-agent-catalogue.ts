@@ -28,6 +28,7 @@ import type {
   AgentToolCatalogRestrictedEntry,
   AgentToolRestriction,
 } from './agent-tool-catalog.js'
+import { deepCrmCatalogueGroupLines, isDeepCrmCatalogueEntry } from './deepcrm-catalogue.js'
 
 /**
  * The Agent Designer's authority: the complete catalogue of what an agent can
@@ -181,7 +182,9 @@ const protectedGrantSection = (
   ...(access.canSet
     ? [bullet(
         'agent_tool_access_set(agentId, toolRegistryEntryId, enabled) grants or '
-        + 'revokes one of them — browser tools and connector tools included.',
+        + 'revokes one of them — browser tools and connector tools included. '
+        + 'Give toolRegistryEntryIds (up to 100) instead of toolRegistryEntryId '
+        + 'to move several at once, all or none — a DeepCRM group, for instance.',
       )]
     : []),
   ...(access.canSetDeepWater
@@ -384,8 +387,13 @@ export const buildGlobalAgentCatalogueBlock = (
   facts: GlobalAgentCatalogueFacts,
 ): string => {
   const access = facts.protectedAccess ?? NO_PROTECTED_ACCESS
+  // DeepCRM's rows are read by team and group, as the Personal Assistant's
+  // agent_tool_catalog reads them, and left out of every one-by-one list.
+  const deepCrmLines = deepCrmCatalogueGroupLines([...facts.catalogue.togglable, ...facts.catalogue.restricted])
+  const togglable = facts.catalogue.togglable.filter((entry) => !isDeepCrmCatalogueEntry(entry))
+  const restricted = facts.catalogue.restricted.filter((entry) => !isDeepCrmCatalogueEntry(entry))
   const groups = new Map<string, AgentToolCatalogEntry[]>()
-  for (const entry of facts.catalogue.togglable) {
+  for (const entry of togglable) {
     groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry])
   }
 
@@ -398,7 +406,7 @@ export const buildGlobalAgentCatalogueBlock = (
   // grant it. Splitting the list by the verbs actually resolved is what keeps
   // both sentences true on the same catalogue.
   const grantable = access.canSet
-    ? facts.catalogue.restricted.filter(
+    ? restricted.filter(
         (entry) => entry.restriction === 'explicit_grant',
       )
     : []
@@ -406,10 +414,10 @@ export const buildGlobalAgentCatalogueBlock = (
   // either: the Designer holds the executor verbs through identity delegation
   // in its own home DM, and describing them as "Personal Assistant only" had
   // it refuse grants it was holding the tools for (`heldToolIds` above).
-  const held = facts.catalogue.restricted.filter(
+  const held = restricted.filter(
     (entry) => facts.heldToolIds?.has(entry.key) === true,
   )
-  const notGrantable = facts.catalogue.restricted.filter(
+  const notGrantable = restricted.filter(
     (entry) => !grantable.includes(entry) && !held.includes(entry),
   )
 
@@ -424,10 +432,17 @@ export const buildGlobalAgentCatalogueBlock = (
     '',
     ...documentTriggerFactsSection(),
     '',
-    `Tools you can give an agent (${facts.catalogue.togglable.length}), by tool `
+    `Tools you can give an agent (${togglable.length}), by tool `
     + 'policy key:',
     ...toolLines,
     '',
+    ...(deepCrmLines.length > 0
+      ? [
+          'DeepCRM (by team and group; each tool is DeepCRM\'s own):',
+          ...deepCrmLines,
+          '',
+        ]
+      : []),
     ...(grantable.length > 0
       ? [
           'Explicit-grant tools in this organisation, by registry key:',

@@ -3,12 +3,21 @@ import type {
   CommsCustomerKey as CustomerRecordKey,
   CommsCustomerProviderPage as CustomerPage,
   CommsCustomerSummary as CustomerSummary,
+  CommsLifecycleSummary as LifecycleSummary,
 } from '@nessie/schemas'
 
 import {
   CustomerProviderError,
+  MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
+
+/**
+ * The lifecycle attribute of DeepCRM's standard CRM template: a tenant-editable
+ * select on the person and company object types. An object type without it
+ * cannot be counted by stage, and the dashboard says so instead of guessing.
+ */
+const LIFECYCLE_ATTRIBUTE = 'lifecycle_stage'
 
 type JsonObject = Record<string, unknown>
 
@@ -30,6 +39,34 @@ const toolPayload = (result: McpToolResult): JsonObject => {
   }
   if (!payload) throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned no structured result.')
   return payload
+}
+
+/** The live options of the object type's lifecycle select, in schema order. */
+const lifecycleOptions = (schema: JsonObject): Array<{ id: string; label: string }> => {
+  if (!Array.isArray(schema.attributes)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid object schema.')
+  }
+  const attribute = schema.attributes.map(object).find((candidate) =>
+    candidate?.slug === LIFECYCLE_ATTRIBUTE
+    && (candidate.type === 'select' || candidate.type === 'status')
+    && !candidate.archived_at)
+  const options = object(attribute?.config)?.options
+  if (!attribute || !Array.isArray(options)) {
+    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM has no lifecycle stage to count by.')
+  }
+  const live = options.map((raw) => {
+    const option = object(raw)
+    const id = string(option?.id)
+    const label = string(option?.label)
+    if (!id || !label) {
+      throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid lifecycle stage.')
+    }
+    return { id, label, archived: option?.archived === true }
+  }).filter((option) => !option.archived)
+  if (live.length > MAX_LIFECYCLE_STAGES) {
+    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM lists more lifecycle stages than can be counted.')
+  }
+  return live.map(({ id, label }) => ({ id, label }))
 }
 
 const recordSummary = (
@@ -54,6 +91,46 @@ const recordSummary = (
   }
 }
 
+type AttributeShape = { type: string; isMulti: boolean }
+
+/**
+ * The live shape of each active attribute on the customer object, read from
+ * DeepCRM's own schema on every create: the team's mapping names attributes,
+ * and only DeepCRM knows what each one holds. Its standard template's
+ * `person.name` is a `personal_name` object and `person.emails` a list, so a
+ * bare string for either is refused.
+ */
+const attributeShapes = async (
+  call: (tool: string, args: JsonObject) => Promise<McpToolResult>,
+  objectType: string,
+): Promise<Map<string, AttributeShape>> => {
+  const payload = toolPayload(await call('crm_schema_get', { object_type: objectType }))
+  if (!Array.isArray(payload.attributes)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid customer object schema.')
+  }
+  const shapes = new Map<string, AttributeShape>()
+  for (const value of payload.attributes) {
+    const attribute = object(value)
+    const slug = string(attribute?.slug)
+    const type = string(attribute?.type)
+    if (!slug || !type || attribute?.archived_at) continue
+    shapes.set(slug, { type, isMulti: attribute?.is_multi === true })
+  }
+  return shapes
+}
+
+/** One string written in the shape its attribute stores. */
+const attributeValue = (shapes: Map<string, AttributeShape>, slug: string, value: string): unknown => {
+  const shape = shapes.get(slug)
+  if (!shape) {
+    throw new CustomerProviderError(
+      'UPSTREAM_ERROR', `DeepCRM has no active "${slug}" attribute on the selected customer object.`,
+    )
+  }
+  const single = shape.type === 'personal_name' ? { full: value } : value
+  return shape.isMulti ? [single] : single
+}
+
 /**
  * The caller supplies a transport bound to the current principal. DeepCRM
  * applies its own live record visibility and redaction to every tool result.
@@ -71,6 +148,14 @@ export const createDeepCrmCustomerProvider = (input: {
   const key = { provider: 'deepcrm' as const, orgId: input.orgId, teamId: input.teamId }
   const fetchedAt = (): string => (input.now ?? (() => new Date()))().toISOString()
   return {
+    async prepare(): Promise<void> {
+      await prepareDeepCrmCustomerScope({
+        objectType: input.objectType,
+        displayNameAttribute: input.displayNameAttribute,
+        ...(input.emailAttribute ? { emailAttribute: input.emailAttribute } : {}),
+        call: input.call,
+      })
+    },
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       if (query?.trim()) {
         const payload = toolPayload(await input.call('crm_search', {
@@ -106,16 +191,113 @@ export const createDeepCrmCustomerProvider = (input: {
         throw error
       }
     },
+    async lifecycleSummary(): Promise<LifecycleSummary> {
+      const options = lifecycleOptions(toolPayload(await input.call('crm_schema_get', {
+        object_type: input.objectType,
+      })))
+      const stages: LifecycleSummary['stages'] = []
+      // crm_records_count applies the caller's own record visibility, so each
+      // count is what this person may see, never the team's raw total.
+      for (const option of options) {
+        const payload = toolPayload(await input.call('crm_records_count', {
+          object_type: input.objectType,
+          filter: { attribute: LIFECYCLE_ATTRIBUTE, op: 'eq', value: option.id },
+        }))
+        const counted = payload.count
+        if (typeof counted !== 'number' || !Number.isSafeInteger(counted) || counted < 0) {
+          throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid stage count.')
+        }
+        stages.push({ key: option.id, label: option.label, count: counted })
+      }
+      return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
+    },
     async create({ displayName, email }): Promise<CustomerSummary> {
+      const shapes = await attributeShapes(input.call, input.objectType)
       const payload = toolPayload(await input.call('crm_record_create', {
+
         object_type: input.objectType,
         data: {
-          [input.displayNameAttribute]: displayName,
-          ...(email && input.emailAttribute ? { [input.emailAttribute]: email } : {}),
+          [input.displayNameAttribute]: attributeValue(shapes, input.displayNameAttribute, displayName),
+          ...(email && input.emailAttribute
+            ? { [input.emailAttribute]: attributeValue(shapes, input.emailAttribute, email) } : {}),
         },
         reason: 'Created from Nessie Clients customer screen',
       }))
       return recordSummary(payload.record, key, fetchedAt())
     },
   }
+}
+
+/**
+ * The object types DeepCRM's `standard_crm` template defines. A fresh team's
+ * tenant holds only DeepCRM's `system` template, so choosing one of these as
+ * the customer object applies the template on save — the idempotent
+ * `crm_template_apply` leaves every existing slug untouched.
+ */
+const STANDARD_CRM_TEMPLATE = 'standard_crm'
+const STANDARD_CRM_OBJECT_TYPES = new Set(['person', 'company', 'deal'])
+
+export type DeepCrmMappingField = 'objectType' | 'displayNameAttribute' | 'emailAttribute'
+
+/** The saved mapping names something the team's DeepCRM does not hold. */
+export class DeepCrmMappingError extends Error {
+  override readonly name = 'DeepCrmMappingError'
+
+  constructor(public readonly fields: DeepCrmMappingField[], message: string) {
+    super(message)
+  }
+}
+
+const errorCode = (result: McpToolResult): string | undefined =>
+  result.isError ? string(object(result.structuredContent)?.code) : undefined
+
+/**
+ * Make the team's DeepCRM ready for Clients the moment an admin chooses it,
+ * acting as that admin. The first call provisions the team's DeepCRM tenant
+ * (DeepCRM flow F10); a missing standard customer object is created from the
+ * standard CRM template; and the mapping is checked against the live schema, so
+ * a save that succeeds is a CRM the team's readers can browse.
+ */
+export const prepareDeepCrmCustomerScope = async (input: {
+  objectType: string
+  displayNameAttribute: string
+  emailAttribute?: string
+  call: (tool: string, args: JsonObject) => Promise<McpToolResult>
+}): Promise<{ templateApplied: boolean }> => {
+  const readSchema = () => input.call('crm_schema_get', { object_type: input.objectType })
+  let schema = await readSchema()
+  let templateApplied = false
+  if (errorCode(schema) === 'UNKNOWN_OBJECT_TYPE') {
+    if (!STANDARD_CRM_OBJECT_TYPES.has(input.objectType)) {
+      throw new DeepCrmMappingError(['objectType'], `DeepCRM has no "${input.objectType}" object type.`)
+    }
+    const applied = await input.call('crm_template_apply', { template: STANDARD_CRM_TEMPLATE })
+    const refusal = errorCode(applied)
+    if (refusal === 'POLICY_DENIED' || refusal === 'APPROVAL_REQUIRED') {
+      throw new CustomerProviderError(
+        'UNAUTHORIZED', 'Creating the standard CRM objects needs a DeepCRM team owner or admin.',
+      )
+    }
+    toolPayload(applied)
+    templateApplied = true
+    schema = await readSchema()
+  }
+  const shapes = new Map<string, AttributeShape>()
+  const payload = toolPayload(schema)
+  if (!Array.isArray(payload.attributes)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid customer object schema.')
+  }
+  for (const value of payload.attributes) {
+    const attribute = object(value)
+    const slug = string(attribute?.slug)
+    const type = string(attribute?.type)
+    if (slug && type && !attribute?.archived_at) shapes.set(slug, { type, isMulti: attribute?.is_multi === true })
+  }
+  const missing: DeepCrmMappingField[] = []
+  if (!shapes.has(input.displayNameAttribute)) missing.push('displayNameAttribute')
+  if (input.emailAttribute && !shapes.has(input.emailAttribute)) missing.push('emailAttribute')
+  if (missing.length) {
+    throw new DeepCrmMappingError(missing, `DeepCRM's "${input.objectType}" object has no such active attribute.`)
+  }
+  return { templateApplied }
 }

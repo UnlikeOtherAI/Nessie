@@ -36,6 +36,14 @@ export type McpHttpSpec = {
    * guard blocks private addresses by design.
    */
   fetchImpl?: typeof globalThis.fetch
+  /**
+   * Speak to a stateless MCP 2026-07-28 server (DeepCRM): declare the
+   * `elicitation` capability and stamp every POST with the request `_meta`
+   * and the `Mcp-Method`/`Mcp-Name` headers. Off by default, and off for every
+   * other connector: a server that elicits mid-call must never be told this
+   * client can answer, and nothing else it receives changes.
+   */
+  statelessMcp?: boolean
 }
 
 /** Legacy SSE transport — separate GET (SSE) + POST endpoint. */
@@ -61,6 +69,62 @@ export type McpToolDescriptor = {
   inputSchema: Record<string, unknown>
   outputSchema?: Record<string, unknown>
   annotations?: Record<string, unknown>
+  /**
+   * The tool's own `_meta` (MCP `Tool._meta`), verbatim. Vendor keys such as
+   * DeepCRM's `live.deepcrm/group` ride here. Deliberately outside
+   * `fingerprintMcpToolDescriptor`: a relabelled group is not a changed tool.
+   */
+  meta?: Record<string, unknown>
+}
+
+/**
+ * One fresh `tools/list` page with the result-level `_meta` the descriptors
+ * alone drop — where a server states the list's own version (DeepCRM's
+ * `live.deepcrm/etag`).
+ */
+export type McpToolList = {
+  tools: McpToolDescriptor[]
+  meta?: Record<string, unknown>
+}
+
+/** One `elicitation/create` request inside an MRTR `input_required` answer. */
+export type McpElicitationRequest = {
+  method: 'elicitation/create'
+  params: Record<string, unknown>
+}
+
+/**
+ * The MRTR continuation of a `tools/call` (MCP 2026-07-28): the answers keyed
+ * like the server's `inputRequests`, and its opaque `requestState` echoed
+ * verbatim. Sent as params-level siblings of `arguments`, never inside them.
+ */
+export type McpToolCallContinuation = {
+  inputResponses: Record<string, unknown>
+  requestState: string
+}
+
+/** An SDK Task as `tasks/get` and `tasks/cancel` answer it. */
+export type McpTask = {
+  taskId: string
+  status: 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
+  ttl: number | null
+  createdAt: string
+  lastUpdatedAt: string
+  pollInterval?: number
+  statusMessage?: string
+}
+
+/** `resources/read`, normalised: the contents array and the result `_meta`. */
+export type McpResourceRead = {
+  contents: Array<Record<string, unknown>>
+  meta?: Record<string, unknown>
+}
+
+/** `prompts/get`, normalised. */
+export type McpPromptGet = {
+  description?: string
+  messages: Array<Record<string, unknown>>
+  meta?: Record<string, unknown>
 }
 
 /**
@@ -87,6 +151,12 @@ export type McpToolResult = {
   content: unknown[]
   /** Tool-defined structured result, if the server returned one. */
   structuredContent?: Record<string, unknown>
+  /** MCP 2026-07-28 MRTR: `complete` (or absent) or `input_required`. */
+  resultType?: 'complete' | 'input_required'
+  /** Present only with `input_required`: `elicitation/create` requests keyed by name. */
+  inputRequests?: Record<string, McpElicitationRequest>
+  /** Present only with `input_required`: opaque, echoed verbatim on the continuation. */
+  requestState?: string
 }
 
 /**

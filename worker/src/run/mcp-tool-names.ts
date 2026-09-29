@@ -14,6 +14,29 @@ export const MANAGED_DEEP_WATER_TOOL_NAMES: ReadonlySet<string> = new Set([
   'research_start',
 ])
 
+/**
+ * The three Task follow-ups Nessie itself declares for DeepCRM
+ * (`deepcrm-task-tools.ts`). Reserved beside DeepCRM's own names whenever a
+ * run holds a DeepCRM tool.
+ */
+export const DEEP_CRM_TASK_TOOL_NAMES = ['crm_task_get', 'crm_task_result', 'crm_task_cancel'] as const
+
+/**
+ * The names a run's managed connectors claim before any other connector's
+ * (docs/plans/2026-09-28-deepcrm-agent-tools/tool-sync.md → "Names the model
+ * calls"). DeepCRM's are not a constant: they are the original names of the
+ * run's managed DeepCRM rows, so a private connector that also names
+ * `crm_record_get` is the one suffixed `_2`, never the managed one.
+ */
+export const managedMcpToolNames = (input: {
+  deepWater: boolean
+  deepCrmNames: readonly string[]
+}): ReadonlySet<string> => new Set([
+  ...(input.deepWater ? MANAGED_DEEP_WATER_TOOL_NAMES : []),
+  ...input.deepCrmNames,
+  ...(input.deepCrmNames.length > 0 ? DEEP_CRM_TASK_TOOL_NAMES : []),
+])
+
 const sanitizeName = (raw: string): string => {
   const cleaned = raw.replace(/[^A-Za-z0-9_]/g, '_').slice(0, 60)
   return cleaned.length > 0 ? cleaned : 'tool'

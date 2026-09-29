@@ -89,6 +89,10 @@
       "weekly": "tento týden",
       "monthly": "tento měsíc",
       "yearly": "tento rok"
-    }
+    },
+    "deepCrmToolsChangedTeam": "DeepCRM přidal nebo změnil nástroje pro {{team}}, které čekají na udělení přístupu",
+    "deepCrmToolsChanged": "DeepCRM přidal nebo změnil nástroje, které čekají na udělení přístupu",
+    "deepCrmSyncTeam": "Synchronizace DeepCRM pro {{team}} vyžaduje, abyste se znovu přihlásili",
+    "deepCrmSync": "Synchronizace DeepCRM vyžaduje, abyste se znovu přihlásili"
   }
 }

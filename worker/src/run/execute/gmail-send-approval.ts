@@ -9,7 +9,7 @@ import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
-import { subtractImpliedScopes } from './disclosure-basis.js'
+import { sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
 import { hashJsonValue } from '../tool-util.js'
 import type { RunContext } from './types.js'
 
@@ -50,14 +50,11 @@ export class GmailApprovalResumeError extends Error {
 }
 
 const externalDisclosureSources = (context: RunContext, userId: string): string[] =>
-  subtractImpliedScopes(context.consumedSources.list(), [
-    { scopeId: userId, scopeType: 'user' },
-    { scopeId: context.channel.organizationId, scopeType: 'organization' },
-    { scopeId: context.channel.projectId, scopeType: 'project' },
-    { scopeId: context.channel.teamId, scopeType: 'team' },
-    { scopeId: context.channel.id, scopeType: 'channel' },
-    ...context.boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' as const })),
-  ]).map((scope) => `${scope.scopeType}:${scope.scopeId}`)
+  sourcesBeyondOutsideRecipient(context.consumedSources.list(), {
+    agentId: context.agent.id,
+    channelId: context.channel.id,
+    correspondence: { scopeId: userId, scopeType: 'user' },
+  }).map((scope) => `${scope.scopeType}:${scope.scopeId}`)
 
 /** Freeze the exact Gmail message at the approval boundary. */
 export const freezeGmailSendApproval = async (

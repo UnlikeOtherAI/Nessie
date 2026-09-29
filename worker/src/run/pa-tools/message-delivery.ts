@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { grantMessageDisclosure } from '@nessie/runtime'
+import { grantMessageDisclosure, notificationPreview } from '@nessie/runtime'
 import { captureUserMessageMemory } from '@nessie/memory'
 import {
   CHAT_MESSAGE_MAX_CHARS,
@@ -240,7 +240,7 @@ export const runSendMessageTool = async (
         // wire reaches every connected member regardless of entitlement.
         ...(destinationBasis.length > 0
           ? { restricted: true }
-          : { contentPreview: content.slice(0, 200) }),
+          : { contentPreview: notificationPreview(content, 200) }),
         messageId: message.id,
         role: 'user',
         threadId: parseThreadId(destination.threadId),

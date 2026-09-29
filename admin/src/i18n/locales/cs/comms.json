@@ -4,8 +4,11 @@
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
     "settings": "Nastavení",
-    "customers": "Zákazníci",
-    "crmSettings": "Záznamy zákazníků"
+    "crmSettings": "Záznamy zákazníků",
+    "dashboard": "Přehled",
+    "contacts": "Kontakty",
+    "teams": "Týmy",
+    "accounts": "Účty"
   },
   "accounts": {
     "title": "Kanály",
@@ -142,18 +145,19 @@
     "label": "Doručené",
     "mine": "Moje",
     "unassigned": "Nepřiřazené",
-    "all": "Vše"
+    "all": "Vše",
+    "assigned": "Přiřazené"
   },
   "search": {
     "label": "Hledat",
     "placeholder": "Hledat konverzace",
-    "action": "Hledat"
+    "close": "Zavřít hledání"
   },
   "filters": {
     "state": "Stav",
-    "endpoint": "Účet",
     "allStates": "Všechny stavy",
-    "allAccounts": "Všechny účty",
+    "open": "Otevřené",
+    "stateButton": "Stav: {{state}}",
     "endpointOption": "{{provider}} · {{label}}"
   },
   "states": {
@@ -172,14 +176,13 @@
     "unknownCustomer": "Neznámý zákazník",
     "accountUnavailable": "Účet není dostupný",
     "selectConversation": "Vyberte konverzaci",
+    "resize": "Změnit šířku seznamu konverzací",
     "agentNeedsHelp": "{{agent}} žádá o pomoc"
   },
   "reader": {
     "title": "Konverzace",
     "error": "Konverzaci se nepodařilo načíst.",
     "loading": "Načítání konverzace…",
-    "claim": "Převzít",
-    "fromTo": "Od {{from}} · Komu {{to}}",
     "closeCustomerDetails": "Zavřít údaje o zákazníkovi",
     "customerDetails": "Údaje o zákazníkovi",
     "assignee": "Přiřazeno",
@@ -191,7 +194,6 @@
     "historyLoading": "Načítání starších zpráv…",
     "historyError": "Starší zprávy se nepodařilo načíst. Zkuste to znovu.",
     "internalNote": "Interní poznámka",
-    "notePrivate": "Viditelné pouze pro váš tým",
     "notePlaceholder": "Napište poznámku pro tým",
     "addNote": "Přidat poznámku",
     "composerMode": "Typ zprávy",
@@ -199,14 +201,12 @@
     "replyAccount": "Účet pro odpověď",
     "replyPlaceholder": "Napište odpověď zákazníkovi",
     "noReplyTarget": "Není k dispozici zpráva zákazníka, na kterou lze odpovědět",
-    "sendReply": "Odeslat odpověď",
     "replySent": "Odpověď byla odeslána.",
     "replyChanged": "Konverzace se změnila. Před dalším odesláním zkontrolujte poslední zprávu.",
     "replyError": "Odpověď se nepodařilo odeslat. Koncept je uložen.",
     "deliveryUnknown": "Doručení není potvrzeno. Před dalším pokusem zkontrolujte zprávu.",
     "threadingUnavailable": "Na tuto zprávu nelze odpovědět z Nessie. Zkontrolujte historii pošty účtu.",
     "noReplyNeeded": "Odpověď není potřeba",
-    "restoreReplyNeeded": "Obnovit potřebu odpovědi",
     "checkDelivery": "Zkontrolovat doručení",
     "retryFailed": "Upravit a zkusit znovu",
     "delivery": {
@@ -217,6 +217,16 @@
       "failed": "Odeslání selhalo"
     },
     "resolve": "Vyřešit",
+    "assignToMe": "Přiřadit mně",
+    "assignedTo": "Přiřazeno: {{name}}",
+    "replyFirst": "Nejdřív zákazníkovi odpovězte, nebo u jeho zprávy označte, že odpověď není potřeba.",
+    "stateMenu": "Změnit stav",
+    "waitingFor": "čeká {{wait}}",
+    "more": "Další akce",
+    "copyLink": "Kopírovat odkaz",
+    "linkCopied": "Odkaz zkopírován",
+    "assigneeButton": "Přiřazeno: {{name}}",
+    "resizeCustomerDetails": "Změnit šířku podrobností o zákazníkovi",
     "via": "přes {{provider}} · {{channel}}",
     "windowClosed": "Meta už na tuto konverzaci odpověď nepovoluje. Odpovědět můžete, až zákazník znovu napíše. Koncept zůstává uložený.",
     "tooLong": "Odpověď je pro tento kanál příliš dlouhá. Zkraťte ji a odešlete znovu.",
@@ -241,12 +251,141 @@
       "PROVIDER_REJECTED": "{{provider}} tuto zprávu odmítl."
     }
   },
-  "delivery": {
-    "pending": "Čeká",
-    "dispatching": "Odesílá se",
-    "sent": "Odesláno",
-    "delivery_unknown": "Doručení nepotvrzeno",
-    "failed": "Selhalo"
+  "menu": {
+    "openCount_one": "{{count}} otevřená konverzace",
+    "openCount_few": "{{count}} otevřené konverzace",
+    "openCount_other": "{{count}} otevřených konverzací",
+    "openCount": "{{count}} otevřených konverzací",
+    "expand": "Rozbalit {{name}}",
+    "collapse": "Sbalit {{name}}"
+  },
+  "chips": {
+    "label": "Aktivní filtry",
+    "remove": "Odebrat filtr: {{label}}",
+    "team": "Tým {{name}}",
+    "teamUnknown": "Jeden tým",
+    "assignee": "Přiřazeno: {{name}}",
+    "assigneeUnknown": "Přiřazeno jedné osobě",
+    "account": "Účet {{name}}",
+    "accountUnknown": "Jeden účet",
+    "search": "Hledání: {{query}}"
+  },
+  "dashboard": {
+    "title": "Přehled",
+    "allTeams": "Všechny týmy",
+    "teamLabel": "Tým",
+    "chooseTeam": "Vyberte tým",
+    "lastUpdated": "Naposledy aktualizováno {{time}}",
+    "timeZone": "Časové pásmo · {{zone}} ({{offset}})",
+    "updatedLabel": "Naposledy aktualizováno",
+    "refresh": "Obnovit",
+    "refreshing": "Obnovuji…",
+    "lifecycle": {
+      "title": "Životní cyklus",
+      "settings": "Nastavení CRM",
+      "notConfigured": "Připojte CRM a uvidíte fáze životního cyklu",
+      "setUp": "Nastavit CRM",
+      "askAdmin": "Požádejte správce o připojení CRM",
+      "needsTeam": "Vyberte tým a uvidíte jeho fáze životního cyklu",
+      "unavailable": "Fáze životního cyklu teď nejsou z {{provider}} dostupné",
+      "retry": "Zkusit znovu",
+      "loading": "Načítám fáze životního cyklu…",
+      "error": "Fáze životního cyklu se nepodařilo načíst."
+    },
+    "inbox": {
+      "title": "Doručené",
+      "tabsLabel": "Otevřené konverzace",
+      "tabs": {
+        "open": "Otevřené",
+        "assigned": "Přiřazené",
+        "unassigned": "Nepřiřazené"
+      },
+      "empty": "Žádné otevřené konverzace",
+      "connect": "Připojit kanál",
+      "viewAll": "Zobrazit vše",
+      "waiting": "Čeká na odpověď od {{date}}",
+      "customerWroteLast": "Naposledy psal zákazník",
+      "replied": "Odpovězeno",
+      "noMessages": "Zatím žádné zprávy",
+      "loading": "Načítám konverzace…",
+      "error": "Konverzace se nepodařilo načíst."
+    },
+    "members": {
+      "title": "Členové týmu",
+      "allStatuses": "Všechny stavy",
+      "statusLabel": "Stav",
+      "status": {
+        "online": "Online",
+        "away": "Pryč",
+        "offline": "Offline"
+      },
+      "open_one": "{{count}} otevřená konverzace",
+      "open_few": "{{count}} otevřené konverzace",
+      "open_other": "{{count}} otevřených konverzací",
+      "none": "Žádné otevřené konverzace",
+      "empty": "Zatím žádní členové týmu",
+      "loading": "Načítám členy týmu…",
+      "error": "Členy týmu se nepodařilo načíst.",
+      "open": "{{count}} otevřených konverzací",
+      "noMatch": "Tomuto stavu neodpovídají žádní členové týmu"
+    },
+    "conversations": {
+      "title": "Konverzace",
+      "rangeLabel": "Období",
+      "range_one": "Poslední den",
+      "range_few": "Poslední {{count}} dny",
+      "range_other": "Posledních {{count}} dní",
+      "opened": "Otevřené",
+      "closed": "Uzavřené",
+      "openedHelp": "Konverzace zahájené v tomto období",
+      "closedHelp": "Konverzace vyřešené nebo uzavřené pro nečinnost v tomto období",
+      "deltaTitle": "Změna oproti předchozímu stejně dlouhému období",
+      "chartLabel": "Otevřené a uzavřené konverzace po dnech",
+      "loading": "Načítám konverzace…",
+      "error": "Souhrny konverzací se nepodařilo načíst.",
+      "range": "Posledních {{count}} dní"
+    }
+  },
+  "providers": {
+    "email": "E-mail",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "customer": {
+      "facebook": "Zákazník z Facebooku",
+      "instagram": "Zákazník z Instagramu"
+    }
+  },
+  "sort": {
+    "label": "Řazení konverzací",
+    "button": "Řazení: {{order}}",
+    "waiting": "Nejdéle čekající",
+    "newest": "Nejnovější",
+    "oldest": "Nejstarší"
+  },
+  "timeline": {
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "showMore": "Zobrazit více",
+    "showLess": "Zobrazit méně",
+    "deliveryUnknown": "Doručení neznámé",
+    "notSent": "Neodesláno",
+    "needsReply": "Potřebuje odpověď",
+    "copyText": "Kopírovat text",
+    "messageActions": "Akce zprávy",
+    "noteLabel": "Interní poznámka · {{author}} · {{time}}"
+  },
+  "composer": {
+    "fromTo": "Od {{from}} → {{to}}",
+    "chooseStream": "Odpovědět z: {{current}}",
+    "replyPlaceholderSlash": "Napište odpověď… Napište / pro uložené odpovědi",
+    "savedReplies": "Uložené odpovědi",
+    "noteHint": "Uvidí to jen váš tým",
+    "send": "Odeslat",
+    "replyingAs": "Odpovídáte jako {{channel}} ({{provider}}) · komu: {{customer}}",
+    "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
+    "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
+    "counter": "{{used}} / {{max}}"
   },
   "connect": {
     "title": "Připojit Facebook a Instagram",
@@ -346,16 +485,6 @@
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
     "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
   },
-  "providers": {
-    "email": "E-mail",
-    "whatsapp": "WhatsApp",
-    "instagram": "Instagram",
-    "facebook": "Facebook",
-    "customer": {
-      "facebook": "Zákazník z Facebooku",
-      "instagram": "Zákazník z Instagramu"
-    }
-  },
   "attachments": {
     "image": "Fotka",
     "video": "Video",
@@ -379,11 +508,5 @@
     "within_other": "Odpovězte do {{count}} minut",
     "personOnly": "Odpovědět teď může jen člověk — agenti už ne.",
     "within": "Odpovězte do {{count}} minut"
-  },
-  "composer": {
-    "replyingAs": "Odpovídáte jako {{channel}} ({{provider}}) · komu: {{customer}}",
-    "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
-    "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
-    "counter": "{{used}} / {{max}}"
   }
 }

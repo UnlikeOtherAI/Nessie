@@ -8,9 +8,11 @@ import {
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { mapApprovalRequest } from '@nessie/team-admin'
-import { runApprovalEffect } from './approval-effects.js'
+import { approvalResumeNote, deepCrmApprovalPresser, runApprovalEffect } from './approval-effects.js'
 import {
   drainTerminalizedRun,
+  PARKED_RUN_APPROVAL_ACTIONS,
+  resumeDeepCrmRunFromApproval,
   terminalizeExpiredToolApproval,
   terminalizeRejectedToolApproval,
   terminalizeWaitingApprovalRunInTransaction,
@@ -18,6 +20,7 @@ import {
 } from './approval-resume.js'
 
 import { emitAuditEvent } from './audit.js'
+import { deepCrmApproverRefusal } from './deepcrm-readiness.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
 // open — lives in `@nessie/team-admin` so the worker's own doors (the PA
@@ -143,6 +146,24 @@ export const getApprovalRequest = async (
   return approval ? mapApprovalRequest(approval) : null
 }
 
+/** A rejection's follow-up, appended to the resolution note — or its failure, where a person looks. */
+const recordRejectionEffect = async <T extends { id: string; resolutionNote: string | null }>(
+  prisma: PrismaClient,
+  approval: T,
+  effect: () => Promise<string>,
+) => {
+  let entry: string
+  try {
+    entry = `effect: ${await effect()}`
+  } catch (error) {
+    entry = `effect failed: ${error instanceof Error ? error.message : String(error)}`
+  }
+  return prisma.approvalRequest.update({
+    where: { id: approval.id },
+    data: { resolutionNote: approval.resolutionNote ? `${approval.resolutionNote} · ${entry}` : entry },
+  })
+}
+
 export const resolveApprovalRequest = async (
   prisma: PrismaClient,
   approvalId: string,
@@ -179,6 +200,14 @@ export const resolveApprovalRequest = async (
     && approval.requiredApproverUserId !== actorContext.actor.actorId
   ) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+  }
+
+  // DeepCRM decides who may answer each of its elicitations, and the
+  // continuation is signed as the presser: a confirmation is the person the
+  // run acted for; an approval is a different team admin or owner.
+  if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
+    const refusal = deepCrmApproverRefusal(approval, actorContext)
+    if (refusal) return { error: refusal, approval: mapApprovalRequest(approval) }
   }
 
   // When the approval is routed to a role, only an actor holding that role may
@@ -229,7 +258,7 @@ export const resolveApprovalRequest = async (
       where: { id: approvalId, status: 'pending' },
       data: { status: 'expired' },
     })
-    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.toolInvoke) {
+    if (expired.count === 1 && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       await terminalizeExpiredToolApproval(prisma, approval.id)
     }
     return {
@@ -247,7 +276,7 @@ export const resolveApprovalRequest = async (
     id: approvalId,
     status: 'pending',
   }
-  if (approval.action === APPROVAL_ACTIONS.toolInvoke) {
+  if (PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
     resolutionWhere.run = { is: { status: 'waiting_approval' } }
   }
   // A second approver racing the same request sees `count === 0` and is told
@@ -267,7 +296,7 @@ export const resolveApprovalRequest = async (
     const current = await prisma.approvalRequest.findFirst({
       where: { id: approvalId, organizationId: actorContext.tenant.organizationId },
     })
-    if (current?.status === 'pending' && approval.action === APPROVAL_ACTIONS.toolInvoke) {
+    if (current?.status === 'pending' && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       return { error: 'RUN_NOT_WAITING' as const, approval: mapApprovalRequest(current) }
     }
     return {
@@ -312,26 +341,14 @@ export const resolveApprovalRequest = async (
       })
     }
   } else if (updated.action === APPROVAL_ACTIONS.toolInvoke) {
-    try {
-      const terminalized = await terminalizeRejectedToolApproval(prisma, updated.id)
-      const effectNote = terminalized ? 'run rejected' : 'run no longer waiting'
-      const resolutionNote = updated.resolutionNote
-        ? `${updated.resolutionNote} · effect: ${effectNote}`
-        : `effect: ${effectNote}`
-      updated = await prisma.approvalRequest.update({
-        where: { id: approvalId },
-        data: { resolutionNote },
-      })
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      const resolutionNote = updated.resolutionNote
-        ? `${updated.resolutionNote} · effect failed: ${message}`
-        : `effect failed: ${message}`
-      updated = await prisma.approvalRequest.update({
-        where: { id: approvalId },
-        data: { resolutionNote },
-      })
-    }
+    updated = await recordRejectionEffect(prisma, updated, async () =>
+      await terminalizeRejectedToolApproval(prisma, updated.id) ? 'run rejected' : 'run no longer waiting')
+  } else if (updated.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
+    // A rejection resumes the run too: DeepCRM records it, and the model
+    // learns it in the context it was working in.
+    updated = await recordRejectionEffect(prisma, updated, async () => approvalResumeNote(
+      await resumeDeepCrmRunFromApproval(prisma, updated.id, deepCrmApprovalPresser(actorContext)),
+    ))
   }
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'
@@ -398,7 +415,7 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
         if (expiredClaim.count !== 1) return null
       }
 
-      if (approval.action === APPROVAL_ACTIONS.toolInvoke) {
+      if (PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
         return terminalizeWaitingApprovalRunInTransaction(tx, approval.id, 'expired')
       }
       // Existing deferred-effect approvals have no suspended run to close.

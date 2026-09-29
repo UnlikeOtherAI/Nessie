@@ -8,7 +8,12 @@ import {
 } from '@nessie/schemas'
 import { activateAgentTodoTemplate, documentTriggerOnPagePublished } from '@nessie/team-admin'
 import { emitAuditEvent } from './audit.js'
-import { resumeRunFromApproval } from './approval-resume.js'
+import {
+  resumeDeepCrmRunFromApproval,
+  resumeRunFromApproval,
+  type DeepCrmApprovalPresser,
+  type ResumeApprovalResult,
+} from './approval-resume.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
 // The minimal shape runApprovalEffect needs from an approval row — matches
@@ -124,6 +129,31 @@ const runAgentTodoTemplatePublishEffect = async (
   return { note: 'published' }
 }
 
+/** What resuming a parked run did, as the approval's resolution note records it. */
+export const approvalResumeNote = (result: ResumeApprovalResult): string => {
+  switch (result.kind) {
+    case 'resumed':
+      return `resumed run ${result.runId}`
+    case 'run_not_waiting':
+      return 'run no longer waiting'
+    case 'already_resumed':
+      return 'checkpoint was already consumed'
+    case 'busy':
+      return 'thread became busy before resume'
+    case 'invalid_resume_state':
+      return 'resume state is invalid — run not resumed'
+  }
+}
+
+/**
+ * The person who answered a DeepCRM card and their live UOA sign-in, which
+ * the continuation is signed with (the resolve check already required it).
+ */
+export const deepCrmApprovalPresser = (actorContext: AuthorizedActionContext): DeepCrmApprovalPresser => ({
+  userId: actorContext.actor.actorId,
+  identity: actorContext.actionContext.uoaIdentity,
+})
+
 // Runs the side effect an approved ApprovalRequest triggers, dispatched on
 // its `action`. The vocabulary is closed (`APPROVAL_ACTIONS` in
 // `@nessie/schemas`): an action in `EFFECT_FREE_APPROVAL_ACTIONS` is
@@ -144,21 +174,14 @@ export const runApprovalEffect = async (
   actorContext: AuthorizedActionContext,
 ): Promise<ApprovalEffectResult> => {
   switch (approval.action) {
-    case APPROVAL_ACTIONS.toolInvoke: {
-      const result = await resumeRunFromApproval(prisma, approval.id)
-      switch (result.kind) {
-        case 'resumed':
-          return { note: `resumed run ${result.runId}` }
-        case 'run_not_waiting':
-          return { note: 'run no longer waiting' }
-        case 'already_resumed':
-          return { note: 'checkpoint was already consumed' }
-        case 'busy':
-          return { note: 'thread became busy before resume' }
-        case 'invalid_resume_state':
-          return { note: 'resume state is invalid — run not resumed' }
+    case APPROVAL_ACTIONS.toolInvoke:
+      return { note: approvalResumeNote(await resumeRunFromApproval(prisma, approval.id)) }
+    case APPROVAL_ACTIONS.deepCrmToolContinue:
+      return {
+        note: approvalResumeNote(
+          await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext)),
+        ),
       }
-    }
     case APPROVAL_ACTIONS.knowledgePagePublish:
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:

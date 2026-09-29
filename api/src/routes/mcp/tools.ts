@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   AgentToolPolicyTargetSchema,
+  SetAgentToolPolicyEntriesRequestSchema,
   SetAgentToolPolicyEntryRequestSchema,
   SetToolRegistryStatusRequestSchema,
   SetToolRegistryStatusResponseSchema,
@@ -22,6 +23,7 @@ import {
 } from '../../services/tool-grants.js'
 import {
   fromPrismaToolGrantSource,
+  setAgentToolPoliciesForRegistryEntries,
   setToolRegistryEntriesStatus,
 } from '@nessie/mcp-manage'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
@@ -31,6 +33,7 @@ import {
   listAgentToolPolicyTargets,
 } from '../../services/agent-tool-policy.js'
 import { setAgentToolPolicyForRegistryEntry } from '../../services/agent-tool-policy-registry.js'
+import { emitAuditEvent } from '../../services/audit.js'
 
 import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './shared.js'
 
@@ -70,6 +73,8 @@ const ToolPolicyParamsSchema = z.object({
   agentId: z.string().uuid(),
   toolRegistryEntryId: z.string().uuid(),
 })
+
+const AgentParamsSchema = z.object({ agentId: z.string().uuid() })
 
 /**
  * Tool registry entry with its associated grants attached. The admin
@@ -271,6 +276,69 @@ export const registerMcpToolsRoutes = (
       actorContext.actor.actorId,
     )
     return createApiResponse(AgentToolPolicyTargetSchema.array().parse(targets))
+  })
+
+  /**
+   * Several explicit-grant rows for one agent, all or nothing: a DeepCRM group
+   * switch (grants-and-picker.md → "PATCH …/policy-targets/:agentId"). Each
+   * entry is decided by the single-row writer, so a DeepWater row keeps its
+   * guards; a refused entry is named in `details.toolRegistryEntryId` and
+   * nothing is written. Owner-only, as the single-row route.
+   */
+  app.patch('/api/mcp/tools/policy-targets/:agentId', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireOwner(actorContext, reply)) return reply
+
+    const body = parseInput(SetAgentToolPolicyEntriesRequestSchema, request.body, reply)
+    if (!body) return reply
+    const params = parseInput(AgentParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+
+    const ids = body.entries.map((entry) => entry.toolRegistryEntryId)
+    const executorRow = await prisma.toolRegistryEntry.findFirst({
+      where: { id: { in: ids }, organizationId: actorContext.tenant.organizationId, source: 'executor' },
+      select: { id: true },
+    })
+    if (executorRow) {
+      sendApiError(
+        reply,
+        409,
+        'EXECUTOR_LOGICAL_TOOL_MANAGED',
+        'Executor logical tools are managed from the Executors access controls.',
+        undefined,
+        { toolRegistryEntryId: executorRow.id },
+      )
+      return reply
+    }
+
+    try {
+      const target = await setAgentToolPoliciesForRegistryEntries(prisma, {
+        agentId: params.agentId,
+        actorUserId: actorContext.actor.actorId,
+        organizationId: actorContext.tenant.organizationId,
+        entries: body.entries,
+      })
+      await emitAuditEvent(prisma, {
+        actorContext,
+        action: 'agent.tool_policy.batch_set',
+        resourceType: 'agent',
+        resourceId: target.id,
+        outcome: 'success',
+        metadata: { entries: body.entries },
+      })
+      await realtimeHub?.publishWs(
+        [
+          { kind: 'organization', organizationId: actorContext.tenant.organizationId },
+          { kind: 'agent', agentId: target.id },
+        ],
+        { data: { agentId: target.id }, event: 'agent.updated' },
+      )
+      return createApiResponse(AgentToolPolicyTargetSchema.parse(target))
+    } catch (error) {
+      if (sendMcpError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.patch(

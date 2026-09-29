@@ -17,10 +17,6 @@ export type RevealedChannel = {
   channelId: string
   projectId: string
 }
-export type SidebarMenu =
-  | { type: 'channels' }
-  | { type: 'project'; projectId: string }
-  | null
 export type SidebarPerson = {
   dmChannelId?: string
   id: string

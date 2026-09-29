@@ -2,6 +2,7 @@ import type { AppDetailRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
 import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
 import { Pill } from '../../primitives/Pill'
+import { DeepCrmTeamControls } from '../deep-crm/DeepCrmTeamControls'
 import { DeepWaterTeamControls } from '../deep-water/DeepWaterTeamControls'
 import { AppIcon } from './AppIcon'
 import { AppTrustBadge } from './AppTrustBadge'
@@ -9,6 +10,7 @@ import { appCardStatus, appUnavailableExplanation } from './app-card-presentatio
 import {
   appDetailCta,
   appHeroMeta,
+  appIsManagedDeepCrm,
   appProviderLine,
 } from './app-detail-view'
 
@@ -49,7 +51,11 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
   // connected: its own controls take the place of Connect and of the sentence
   // explaining why Connect cannot be pressed.
   const deepWater = app.slug === DEEP_WATER_PRODUCT_SLUG
-  const blocked = deepWater
+  // DeepCRM is turned on by a team's CRM choice, never connected: its hero
+  // says where it stands for this team and offers the repair, not Connect.
+  const deepCrm = appIsManagedDeepCrm(app)
+  const teamManaged = deepWater || deepCrm
+  const blocked = teamManaged
     ? null
     :
     cta.kind === 'disabled'
@@ -98,9 +104,14 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
               <DeepWaterTeamControls />
             </div>
           ) : null}
+          {deepCrm ? (
+            <div className="mt-3">
+              <DeepCrmTeamControls />
+            </div>
+          ) : null}
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {deepWater ? null : cta.kind === 'connect' ? (
+            {teamManaged ? null : cta.kind === 'connect' ? (
               // The one control on this page that acts rather than navigates.
               // It opens the shared review dialog; only its explicit confirm
               // button may begin a connection.

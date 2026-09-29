@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
-import { resolveDisclosureViewer } from '@nessie/runtime'
+import { notificationPreview, resolveDisclosureViewer } from '@nessie/runtime'
 import {
   CONVERSATION_REF_SCHEMA_VERSION,
   ConversationRefMetadataSchema,
@@ -532,7 +532,7 @@ export const runAgentConversationStartTool = async (
         channelId: parseChannelId(destination.id),
         ...(started.opener.basis.length > 0
           ? { restricted: true as const }
-          : { contentPreview: args.message.slice(0, 200) }),
+          : { contentPreview: notificationPreview(args.message, 200) }),
         messageId: started.opener.id,
         role: 'assistant' as const,
         threadId: parseThreadId(conversation.id),

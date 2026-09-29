@@ -160,3 +160,73 @@ runDatabaseTest('a budget alert surfaces while its recipient is an owner, and go
   await prisma.budgetAlert.delete({ where: { id: marker.id } })
   assert.equal(await prisma.userAlert.count({ where: { organizationId: organization.id, userId: owner.id } }), 0)
 })
+
+runDatabaseTest('DeepCRM alerts surface to owners while the team is on DeepCRM and its sync still needs them', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `deepcrm alert visibility ${suffix}` } })
+  const owner = await prisma.user.create({
+    data: { displayName: 'Owner', email: `deepcrm-alert-owner-${suffix}@example.com` },
+  })
+  await prisma.organizationMember.create({
+    data: { organizationId: organization.id, role: 'owner', userId: owner.id },
+  })
+  const project = await prisma.project.create({ data: { name: 'Sales', organizationId: organization.id } })
+  const team = await prisma.team.create({ data: { name: 'Sales', projectId: project.id } })
+  const sync = (health: string) => ({
+    authority: 'comms_crm_authority',
+    sync: { health, healthReason: health === 'ok' ? null : 'uoa_refused', healthRevision: 1 },
+  })
+  const enablement = await prisma.productTeamEnablement.create({
+    data: {
+      enabled: true,
+      metadata: sync('needs_reauthorization'),
+      organizationId: organization.id,
+      productSlug: 'deep-crm',
+      teamId: team.id,
+    },
+  })
+  await prisma.userAlert.createMany({ data: [
+    {
+      eventKey: `deep-crm-tools-changed:${team.id}:build-2`,
+      kind: 'deep_crm_tools_changed',
+      organizationId: organization.id,
+      productTeamEnablementId: enablement.id,
+      userId: owner.id,
+    },
+    {
+      eventKey: `deep-crm-sync:${team.id}:1`,
+      kind: 'deep_crm_sync_health',
+      organizationId: organization.id,
+      productTeamEnablementId: enablement.id,
+      userId: owner.id,
+    },
+  ] })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: owner.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
+  const where = visibleUserAlertWhere({ organizationId: organization.id, userId: owner.id })
+  const visibleKinds = async () =>
+    (await prisma.userAlert.findMany({ where, select: { kind: true } })).map((row) => row.kind).sort()
+  const membership = { organizationId_userId: { organizationId: organization.id, userId: owner.id } }
+
+  assert.deepEqual(await visibleKinds(), ['deep_crm_sync_health', 'deep_crm_tools_changed'])
+
+  // Sync as me repaired it: the sync alert stops surfacing, the grant one stays.
+  await prisma.productTeamEnablement.update({ where: { id: enablement.id }, data: { metadata: sync('ok') } })
+  assert.deepEqual(await visibleKinds(), ['deep_crm_tools_changed'])
+
+  // Granting explicit tools is an owner's: a demoted owner keeps no doorway.
+  await prisma.organizationMember.update({ where: membership, data: { role: 'admin' } })
+  assert.deepEqual(await visibleKinds(), [])
+  await prisma.organizationMember.update({ where: membership, data: { role: 'owner' } })
+
+  // The team left DeepCRM: there is nothing to grant any more.
+  await prisma.productTeamEnablement.update({ where: { id: enablement.id }, data: { enabled: false } })
+  assert.deepEqual(await visibleKinds(), [])
+
+  await prisma.team.delete({ where: { id: team.id } })
+  assert.equal(await prisma.userAlert.count({ where: { organizationId: organization.id, userId: owner.id } }), 0)
+})

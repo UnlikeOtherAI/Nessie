@@ -32,7 +32,7 @@ import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
 export const AGENT_CONVERSATION_START_TOOL_ID = 'agent_conversation_start'
 export const AGENT_CONVERSATIONS_LIST_TOOL_ID = 'agent_conversations_list'
 
-import { AGENT_TRIGGER_INPUT_TYPES } from '@nessie/schemas'
+import { AGENT_TOOL_POLICY_BATCH_LIMIT, AGENT_TRIGGER_INPUT_TYPES } from '@nessie/schemas'
 
 import { AGENT_TRIGGER_CONFIG_PROSE, LIFECYCLE_TOOL_DEFINITIONS } from './builtin-agent-lifecycle-tools.js'
 
@@ -304,8 +304,28 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Set Agent Protected Tool Access',
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
-    description: 'Grant or revoke one protected builtin or connected-app tool using the requester\'s current authority. Inspect the agent and catalogue first. Deep Water research tools are granted through this verb like any other protected tool, one registry id at a time, to any agent the requester may administer; agent_deepwater_access_set is the shortcut that moves the whole ready bundle at once. project_operator is granted the same way: a capability, not a tool, that lets an agent such as a CTO set up projects and flows for the person talking to it, as that person.',
-    parameters: { type: 'object', properties: { agentId: { type: 'string' }, toolRegistryEntryId: { type: 'string' }, enabled: { type: 'boolean' } }, required: ['agentId', 'toolRegistryEntryId', 'enabled'] },
+    description: 'Grant or revoke protected builtin or connected-app tools using the requester\'s current authority. Inspect the agent and catalogue first. Name exactly one of toolRegistryEntryId (one tool) or toolRegistryEntryIds (up to 100 at once, all granted or none — a DeepCRM group, for instance). Deep Water research tools are granted through this verb like any other protected tool, to any agent the requester may administer; agent_deepwater_access_set is the shortcut that moves the whole ready bundle at once. project_operator is granted the same way: a capability, not a tool, that lets an agent such as a CTO set up projects and flows for the person talking to it, as that person.',
+    parameters: {
+      type: 'object',
+      properties: {
+        agentId: { type: 'string' },
+        toolRegistryEntryId: {
+          type: 'string',
+          description: 'One registry id from agent_tool_access_inspect. Omit when giving toolRegistryEntryIds.',
+        },
+        toolRegistryEntryIds: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 1,
+          maxItems: AGENT_TOOL_POLICY_BATCH_LIMIT,
+          description: 'Up to 100 distinct registry ids, written together or not at all. Omit when giving toolRegistryEntryId.',
+        },
+        enabled: { type: 'boolean' },
+      },
+      // Exactly one of the two ids: a top-level oneOf is not accepted by every
+      // provider's schema dialect, so the handler enforces it and says so.
+      required: ['agentId', 'enabled'],
+    },
     safe: false,
   },
   { id: 'agent_tool_access_inspect', category: 'agents', summary: 'Inspect protected tool access for an agent.', label: 'Inspect Agent Protected Tool Access', personalAssistantOnly: true, identityDelegatedOnly: true, description: 'Shows protected builtin and active connector tools, and the project_operator capability with what it lets an agent do, each with its exact registry id and whether the target agent currently has that grant.', parameters: { type: 'object', properties: { agentId: { type: 'string' } }, required: ['agentId'] }, safe: true },

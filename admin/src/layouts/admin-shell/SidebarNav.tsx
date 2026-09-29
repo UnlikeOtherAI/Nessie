@@ -1,23 +1,20 @@
-import { useEffect } from 'react';
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
-import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
+import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useScrollMemory } from '../../hooks/useScrollMemory';
-import { isReactNativeWebView } from '../../lib/native-shell';
-import { SidebarChannelsSection } from './SidebarChannelsSection';
-import { SidebarDmSection } from './SidebarDmSection';
-import { SidebarProjectsSection } from './SidebarProjectsSection';
-import { SidebarStarredSection } from './SidebarStarredSection';
-import { SidebarTreePanel } from '../../components/primitives/SidebarTree';
-import { renderUnreadCount } from './SidebarRow';
-import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
 import { useTranslation } from 'react-i18next';
+import { SidebarMenu } from '../../components/shared/sidebar-menu';
+import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
+import { parseThreadIdFromPath } from '../../lib/channel-route';
+import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
+import { isReactNativeWebView } from '../../lib/native-shell';
+import { useAuthSession } from '../../providers/AuthSessionProvider';
+import { usePresenceLookup } from '../../providers/PresenceProvider';
+import { agentOfRoom, buildChannelsMenuModel } from './channels-menu/buildChannelsMenuModel';
+import { useChannelsMenuExpansion } from './channels-menu/useChannelsMenuExpansion';
 import type {
   CreateChannelTarget,
   RevealedChannel,
   SidebarAgentDm,
   SidebarGroupDm,
-  SidebarMenu,
   SidebarPerson,
   SidebarProductAssistant,
   SidebarProject,
@@ -50,10 +47,8 @@ type SidebarNavProps = {
   personalAssistantUnreadCount: number;
   projectsCollapsed: boolean;
   revealedChannel: RevealedChannel | null;
-  setSidebarMenu: (updater: (current: SidebarMenu) => SidebarMenu) => void;
   sidebarAgentDms: SidebarAgentDm[];
   sidebarGroupDms: SidebarGroupDm[];
-  sidebarMenu: SidebarMenu;
   sidebarProjects: SidebarProject[];
   sidebarProjectsLoaded: boolean;
   sidebarPeople: SidebarPerson[];
@@ -76,58 +71,32 @@ type SidebarNavProps = {
   unreadDirectMessageCount: number;
 };
 
+/**
+ * The Channels menu: what the shell knows, handed to the one sidebar menu as
+ * a model. What the menu holds is `buildChannelsMenuModel`'s, what is open is
+ * `useChannelsMenuExpansion`'s, and how a row is drawn is the component's.
+ */
 export const SidebarNav = (props: SidebarNavProps) => {
-  const { t } = useTranslation('shell');
+  const { t: shell } = useTranslation('shell');
+  const { t: agents } = useTranslation('agents');
+  const { t: common } = useTranslation('common');
+  const { t: conversations } = useTranslation('agentConversations');
   const { pathname } = useLocation();
+  const { token } = useAuthSession();
+  const getPresence = usePresenceLookup();
   const {
-    attentionCountByProjectId,
-    activeDmChannelId,
     channelsCollapsed,
-    currentChannelId,
-    currentProjectId,
     dmCollapsed,
-    onNavigateAgent,
-    onNavigateChannel,
-    onNavigateThreads,
-    onNavigateUnreadMessages,
-    onNavigateDm,
-    onNavigateNewConversation,
-    onNavigateProject,
-    onOpenCreateChannel,
-    onOpenCreateProject,
-    onOpenPersonalAssistant,
-    onOpenProjectSettings,
-    onToggleStar,
-    personalAssistantAgent,
-    personalAssistantBootstrapping,
-    personalAssistantChannelId,
-    personalAssistantUnreadCount,
     projectsCollapsed,
     revealedChannel,
-    setSidebarMenu,
-    sidebarAgentDms,
-    sidebarGroupDms,
-    sidebarMenu,
     sidebarProjects,
     sidebarProjectsLoaded,
-    sidebarPeople,
-    sidebarProductAssistants,
-    starredAgentIds,
-    starredChannelIds,
     starredCollapsed,
-    starredProjectIds,
-    starredUserIds,
-    teamIdByProjectId,
     toggleChannelsCollapsed,
     toggleDmCollapsed,
     toggleProjectsCollapsed,
     toggleStarredCollapsed,
-    unreadCountByChannelId,
-    visibleSidebarProjects,
-    visibleStarredEntries,
-    standaloneChannels,
-    threadsUnreadCount,
-    unreadDirectMessageCount,
+    ...shown
   } = props;
   const nativeTouchShell = isReactNativeWebView();
   // The native creation control floats over this list and tints its sheet with
@@ -136,126 +105,43 @@ export const SidebarNav = (props: SidebarNavProps) => {
   useEffect(() => {
     if (nativeTouchShell) window.dispatchEvent(new Event(NATIVE_LIST_SURFACE_EVENT));
   }, [nativeTouchShell]);
-  // This one channel-list scroller is shared across every route in the
-  // section (channel A -> B never remounts it), so its remembered position
-  // only needs to survive it swapping out for another section's sidebar and
-  // back — a constant key, not a per-route one (docs/navigation/overview.md §4.13).
-  const channelListScroll = useScrollMemory('sidebar:channel-list');
 
-  return (
-    <aside
-      className={[
-        'admin-sidebar-nav flex h-full w-full flex-col overflow-hidden',
-        'border-r border-[color:var(--sep)] bg-[color:var(--sb)]',
-        nativeTouchShell ? 'touch-sidebar' : '',
-      ].join(' ')}
-    >
-      <SidebarTreePanel className="min-h-0 flex-1 overflow-hidden">
-        <div
-          className="admin-sidebar-scroll min-h-0 h-full overflow-y-auto"
-          data-phone-root-scroll
-          onScroll={channelListScroll.onScroll}
-          ref={channelListScroll.ref}
-        >
-        <button
-          aria-current={sidebarAriaCurrent(pathname === '/threads')}
-          className={`admin-sb-item sidebar-threads group ${pathname === '/threads' ? 'active' : ''}`}
-          onClick={onNavigateThreads}
-          type="button"
-        >
-          <span>{t('sidebar.threads')}</span>
-          {renderUnreadCount(threadsUnreadCount)}
-        </button>
-        <button
-          aria-current={sidebarAriaCurrent(pathname === '/unread-messages')}
-          className={[
-            'admin-sb-item sidebar-threads sidebar-unread-messages group',
-            pathname === '/unread-messages' ? 'active' : '',
-          ].join(' ')}
-          onClick={onNavigateUnreadMessages}
-          type="button"
-        >
-          <span>{t('sidebar.unreadMessages')}</span>
-          {renderUnreadCount(unreadDirectMessageCount)}
-        </button>
+  const groups = useMemo(() => ({
+    channels: { collapsed: channelsCollapsed, toggle: toggleChannelsCollapsed },
+    dms: { collapsed: dmCollapsed, toggle: toggleDmCollapsed },
+    projects: { collapsed: projectsCollapsed, toggle: toggleProjectsCollapsed },
+    starred: { collapsed: starredCollapsed, toggle: toggleStarredCollapsed },
+  }), [
+    channelsCollapsed,
+    dmCollapsed,
+    projectsCollapsed,
+    starredCollapsed,
+    toggleChannelsCollapsed,
+    toggleDmCollapsed,
+    toggleProjectsCollapsed,
+    toggleStarredCollapsed,
+  ]);
+  const { collapsedProjectIds, controller } = useChannelsMenuExpansion({
+    groups,
+    pathname,
+    revealedChannel,
+    selectedAgentId: agentOfRoom(shown),
+    sidebarProjects,
+    sidebarProjectsLoaded,
+  });
 
-        <SidebarStarredSection
-          activeDmChannelId={activeDmChannelId}
-          currentChannelId={currentChannelId}
-          currentProjectId={currentProjectId}
-          entries={visibleStarredEntries}
-          sidebarAgentDms={sidebarAgentDms}
-          onNavigateAgent={onNavigateAgent}
-          onNavigateChannel={onNavigateChannel}
-          onNavigateDm={onNavigateDm}
-          onNavigateProject={onNavigateProject}
-          onToggleStar={onToggleStar}
-          personalAssistantChannelId={personalAssistantChannelId}
-          personalAssistantAgentId={personalAssistantAgent?.id}
-          starredCollapsed={starredCollapsed}
-          toggleStarredCollapsed={toggleStarredCollapsed}
-          unreadCountByChannelId={unreadCountByChannelId}
-        />
+  const model = buildChannelsMenuModel({
+    ...shown,
+    collapsedProjectIds,
+    getPresence,
+    pathname,
+    // A picture fills the box the menu keeps for it: 20px, 22px under a finger.
+    picture: nativeTouchShell ? 22 : 20,
+    selectedThreadId: parseThreadIdFromPath(pathname) ?? null,
+    t: { agents, common, conversations, shell },
+    token,
+    touch: nativeTouchShell,
+  });
 
-      <SidebarProjectsSection
-        attentionCountByProjectId={attentionCountByProjectId}
-          currentChannelId={currentChannelId}
-          currentProjectId={currentProjectId}
-          onNavigateChannel={onNavigateChannel}
-          onNavigateProject={onNavigateProject}
-          onOpenCreateChannel={onOpenCreateChannel}
-          onOpenCreateProject={onOpenCreateProject}
-          onOpenProjectSettings={onOpenProjectSettings}
-          onToggleStar={onToggleStar}
-          projectsCollapsed={projectsCollapsed}
-          revealedChannel={revealedChannel}
-          setSidebarMenu={setSidebarMenu}
-          sidebarMenu={sidebarMenu}
-          sidebarProjects={sidebarProjects}
-          sidebarProjectsLoaded={sidebarProjectsLoaded}
-          starredChannelIds={starredChannelIds}
-          starredProjectIds={starredProjectIds}
-          teamIdByProjectId={teamIdByProjectId}
-          toggleProjectsCollapsed={toggleProjectsCollapsed}
-          visibleSidebarProjects={visibleSidebarProjects}
-        />
-
-        <SidebarChannelsSection
-          channelsCollapsed={channelsCollapsed}
-          currentChannelId={currentChannelId}
-          onNavigateChannel={onNavigateChannel}
-          onOpenCreateChannel={onOpenCreateChannel}
-          onToggleStar={onToggleStar}
-          standaloneChannels={standaloneChannels}
-          starredChannelIds={starredChannelIds}
-          toggleChannelsCollapsed={toggleChannelsCollapsed}
-        />
-
-        <SidebarDmSection
-          activeDmChannelId={activeDmChannelId}
-          currentChannelId={currentChannelId}
-          dmCollapsed={dmCollapsed}
-          onNavigateDm={onNavigateDm}
-          onNavigateChannel={onNavigateChannel}
-          onStartNewConversation={onNavigateNewConversation}
-          onOpenPersonalAssistant={onOpenPersonalAssistant}
-          onToggleStar={onToggleStar}
-          personalAssistantAgent={personalAssistantAgent}
-          personalAssistantBootstrapping={personalAssistantBootstrapping}
-          personalAssistantChannelId={personalAssistantChannelId}
-          personalAssistantUnreadCount={personalAssistantUnreadCount}
-          sidebarAgentDms={sidebarAgentDms}
-          sidebarGroupDms={sidebarGroupDms}
-          sidebarPeople={sidebarPeople}
-          sidebarProductAssistants={sidebarProductAssistants}
-          starredAgentIds={starredAgentIds}
-          starredChannelIds={starredChannelIds}
-          starredUserIds={starredUserIds}
-          toggleDmCollapsed={toggleDmCollapsed}
-          unreadCountByChannelId={unreadCountByChannelId}
-        />
-        </div>
-      </SidebarTreePanel>
-    </aside>
-  );
+  return <SidebarMenu expansion={controller} model={model} />;
 };

@@ -93,23 +93,10 @@ export const useSelectCustomerAuthority = () => {
   return useMutation({
     mutationFn: (input: { teamId: string; body: Record<string, unknown> }) =>
       api.put(`/api/comms/crm-authorities/${input.teamId}`, input.body),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
-  })
-}
-
-export const useStartDeepCrmConnection = () => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (teamId: string): Promise<string> => {
-      const instance = await api.post<{ instanceId: string }>(
-        `/api/comms/crm-authorities/${teamId}/deepcrm/connect`, { connect: true },
-      )
-      const start = await api.post<{ authorizationUrl: string }>(
-        `/api/mcp/instances/${instance.instanceId}/oauth/start`, {},
-      )
-      return start.authorizationUrl
-    },
+    // The Customer CRM page names the refusal (`setup-errors.ts`). Declaring
+    // the handler here keeps the app-wide "Something went wrong" toast floor,
+    // which cannot see a per-call handler, from covering that sentence.
+    onError: () => undefined,
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
   })
 }

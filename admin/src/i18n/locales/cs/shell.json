@@ -53,8 +53,10 @@
       "backTeams": "Zpět na týmy",
       "backToolRegistry": "Zpět do registru nástrojů",
       "backYourSettings": "Zpět do nastavení",
-      "backCustomers": "Zpět na zákazníky",
-      "backInbox": "Zpět na Doručené"
+      "backClients": "Zpět na klienty",
+      "backInbox": "Zpět do doručených",
+      "backContacts": "Zpět na kontakty",
+      "backCustomers": "Zpět na zákazníky"
     },
     "projectsRail": "Projekty"
   },
@@ -75,7 +77,9 @@
     "directMessages": "Soukromé zprávy",
     "starred": "Označené hvězdičkou",
     "resize": "Změnit šířku postranního panelu",
-    "you": "vy"
+    "you": "vy",
+    "star": "Přidat {{name}} mezi označené hvězdičkou",
+    "unstar": "Odebrat {{name}} z označených hvězdičkou"
   },
   "create": {
     "title": "Vytvořit",
@@ -195,7 +199,6 @@
     "expandChannels": "Rozbalit kanály v projektu {{name}}",
     "collapseChannels": "Sbalit kanály v projektu {{name}}",
     "actionsFor": "Akce projektu {{name}}",
-    "addChannelLabel": "Přidat nový kanál do projektu",
     "addChannel": "Přidat kanál do projektu",
     "renameIcon": "Změnit název a ikonu",
     "noChannels": "Zatím tu nejsou žádné kanály.",
@@ -301,6 +304,14 @@
     "title": "Stránka nenalezena",
     "description": "Stránka, kterou hledáte, neexistuje nebo byla přesunuta.",
     "backToChannels": "Zpět na kanály"
+  },
+  "routeError": {
+    "updatedTitle": "Nessie má novou verzi",
+    "updatingDescription": "Otevírá se nejnovější verze…",
+    "updatedDescription": "Tato obrazovka patří k novější verzi Nessie. Otevřete ji načtením stránky znovu.",
+    "title": "Něco se pokazilo",
+    "description": "Tuto obrazovku se nepodařilo zobrazit. Načtěte stránku znovu a zkuste to ještě jednou.",
+    "reload": "Načíst znovu"
   },
   "overhaul": {
     "projectSettings": "Nastavení projektu",

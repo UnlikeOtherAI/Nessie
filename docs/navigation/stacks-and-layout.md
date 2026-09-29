@@ -24,10 +24,25 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
 `resolveBack()`, the Back doorway and the native bridge all read one table.
 
 On a phone, a `contextualList` root shows its section menu as the root page and
-has no duplicate drawer. A root whose outlet is the work page, such as Clients
-Inbox at `/comms`, keeps the shared menu drawer mounted for its header doorway.
-The drawer also remains available on detail screens; arriving at an outlet
-root must not make its menu button inert.
+has no duplicate drawer. A root whose outlet is the work page, such as Search,
+keeps the shared menu drawer mounted for its header doorway. The drawer also
+remains available on detail screens; arriving at an outlet root must not make
+its menu button inert.
+
+A section with a menu makes that menu its root rather than hiding it behind the
+drawer, because the iPhone shell draws its own bar and no web header, so the
+drawer's doorway never exists there. Clients is the case that taught this: its
+root was the Inbox, and the iPhone app's Clients tab opened a page with no way
+to reach the menu. `/comms` is now a list root like `/admin` — the Clients menu
+on a phone, forwarding to the Clients Dashboard at `/comms/dashboard` on a wider
+layout — and a conversation is a `splitInline` nested screen under the Inbox, so
+the wide Inbox still draws it beside the list without a push. The conversation
+row is also `parent: 'origin'`: it is opened from the Inbox and from the
+Dashboard's Inbox card, and Back returns to whichever did, with that screen's
+URL state. A menu that becomes a root page
+also takes the shared sidebar shell (`touch-sidebar` in the app, and its
+scroller as `.admin-sidebar-scroll` with `data-phone-root-scroll`), which is
+what the native tab bar and compose button clear and what pull-to-refresh reads.
 
 - **It is total.** There is no catch-all row and no fallback classification.
   `admin/test/navigation-surfaces-total.test.ts` and
@@ -180,6 +195,30 @@ a phone cannot become multi-column by rotating. The shell frame carries
 `data-navigation` with the value. `usePhoneLayout()` survives only as
 `navigation === 'single'`; no page reads a breakpoint to decide its
 container. Pinned by `admin/test/navigation-layout.test.ts`.
+
+The shell's `split` decision does not require every page to fit two content
+columns beside its pinned section menu. `useOptionalColumnFit` measures the
+actual allocation left for a page's optional list and reader, then keeps the
+list beside the reader only when both remain readable. An agent DM uses it for
+its conversations column; Clients Inbox uses it for its queue. On a narrower
+portrait tablet, the Inbox route fills the allocation with the queue and a
+conversation route fills it with the reader. The reader's visible Back control
+calls the same route-back decision as the rest of navigation, retaining URL
+filters and conversation drafts. This changes content composition, never the
+native form-factor layout or the shell's section menu.
+The customer context joins the columns only when that same measured allocation
+fits queue, reader and context together; otherwise the nested context takes
+the full content width. Beside a reader, the queue and the context are
+drag-resizable columns (the shared pill, `ColumnEdgeResizer`) that remember
+their widths. A chosen width narrows to keep the reader at its minimum, and
+the thresholds above still use each column's minimum width
+(`components/features/comms/inbox-columns.ts`). The page keeps
+measuring while that nested route is open, so rotating the tablet restores the
+appropriate composition. On a cold Clients conversation or customer-context
+link, route Back carries only the parent surface's declared linkable Inbox
+filters; when a real predecessor exists — the Inbox or, because the row is
+`parent: 'origin'`, the Clients Dashboard that opened it — the shared ledger
+pops to it exactly.
 
 For an explicitly identified native iPad, the tablet lane uses the available
 width (at least 600px), never the current height. The iOS wrapper shortens its

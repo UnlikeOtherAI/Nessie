@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
 import { listTeamMembers, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 
 const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user'
@@ -41,17 +41,53 @@ export const visibleCommsTeamIds = async (
   return memberships.map((row) => row.teamId)
 }
 
+/** The Clients accounts a set of already-entitled teams owns. */
+export const commsEndpointsForTeams = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  teamIds: string[],
+): Promise<Array<{ id: string; teamId: string }>> => {
+  if (teamIds.length === 0) return []
+  return prisma.commsEndpoint.findMany({
+    where: { organizationId, teamId: { in: teamIds } },
+    select: { id: true, teamId: true },
+    orderBy: { id: 'asc' },
+  })
+}
+
 export const visibleCommsEndpointIds = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
-  if (teamIds.length === 0) return []
-  const endpoints = await prisma.commsEndpoint.findMany({
-    where: { organizationId: actor.tenant.organizationId, teamId: { in: teamIds } },
-    select: { id: true },
-  })
+  const endpoints = await commsEndpointsForTeams(prisma, actor.tenant.organizationId, teamIds)
   return endpoints.map((endpoint) => endpoint.id)
+}
+
+/**
+ * Every active member of one bound team, read live from UOA as the caller.
+ * Nothing here is persisted: names and subjects stay UOA's.
+ */
+export const listActiveUoaTeamMembers = async (
+  target: { externalOrgId: string; externalTeamId: string },
+  actor: AuthorizedActionContext,
+): Promise<TeamMemberRecord[]> => {
+  const members: TeamMemberRecord[] = []
+  let cursor: string | undefined
+  for (let pageNumber = 0; pageNumber < 20; pageNumber += 1) {
+    const page = await listTeamMembers(target, {
+      status: 'ACTIVE',
+      limit: 100,
+      ...(cursor ? { cursor } : {}),
+    }, withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity))
+    members.push(...page.items)
+    if (!page.meta.hasMore) break
+    if (!page.meta.nextCursor || pageNumber === 19) {
+      throw new Error('COMMS_TEAM_ROSTER_INCOMPLETE')
+    }
+    cursor = page.meta.nextCursor
+  }
+  return members
 }
 
 /** Resolve assignable people from the live provider roster in bound tenants. */
@@ -78,25 +114,11 @@ export const eligibleCommsAssignees = async (
     if (organization.externalOrgId) {
       if (!team.externalOrgId || !team.externalTeamId
         || team.externalOrgId !== organization.externalOrgId) return []
-      const target = {
+      const subjects = new Set((await listActiveUoaTeamMembers({
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
-      }
-      const subjects = new Set<string>()
-      let cursor: string | undefined
-      for (let pageNumber = 0; pageNumber < 20; pageNumber += 1) {
-        const page = await listTeamMembers(target, {
-          status: 'ACTIVE',
-          limit: 100,
-          ...(cursor ? { cursor } : {}),
-        }, withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity))
-        for (const member of page.items) subjects.add(member.uoaSub)
-        if (!page.meta.hasMore) break
-        if (!page.meta.nextCursor || pageNumber === 19) {
-          throw new Error('COMMS_TEAM_ROSTER_INCOMPLETE')
-        }
-        cursor = page.meta.nextCursor
-      }
+      }, actor)).map((member) => member.uoaSub))
+
       const users = await prisma.user.findMany({
         where: { uoaSub: { in: [...subjects] } },
         select: { id: true },

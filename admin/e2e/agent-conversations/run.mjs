@@ -703,7 +703,7 @@ const main = async () => {
         // Only a layout that shows both at once can mark the one on screen,
         // and in a DM that list is the sidebar. On a phone the list *is* the
         // screen, so marking Beta there would be a lie.
-        const open = page.locator('[data-testid="agent-session-sidebar-row"][aria-current="true"]')
+        const open = page.locator('[data-testid="agent-session-sidebar-row"][aria-current="page"]')
         await open.waitFor({ timeout: 30_000 })
         assert.ok((await open.innerText()).includes(BETA_QUESTION),
           `the conversation on screen is the marked row (${viewport})`)

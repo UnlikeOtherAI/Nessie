@@ -227,15 +227,19 @@ test('a project section switch replaces and reconciles the view in place', async
 
 test('the project section switch is written with replace, and lives in the sidebar', () => {
   // The per-project section rows (and their `replace`/`projectSections` wiring)
-  // live in ProjectSectionRows.tsx, rendered by ProjectsSidebarNav.tsx (06-F5).
-  const sidebar = readSource('../src/layouts/admin-shell/ProjectSectionRows.tsx')
+  // are built in project-section-items.tsx, for the Projects menu.
+  const sidebar = readSource('../src/layouts/admin-shell/projects-menu/project-section-items.tsx')
   const view = readSource('../src/pages/project/ProjectView.tsx')
 
   // The sections are the project's sidebar subpages. Switching between them
   // inside the project already on screen replaces the entry, so Back leaves the
   // project rather than walking the sections the reader passed through;
   // arriving from another project is a real push.
-  assert.match(sidebar, /replace=\{isCurrentProject\}/)
+  assert.match(sidebar, /replace: isCurrentProject/)
+  assert.match(
+    readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx'),
+    /replace=\{row\.replace\}/,
+  )
   assert.match(sidebar, /projectSections\(/)
   // The header no longer carries a second doorway to the same seven routes.
   assert.doesNotMatch(view, /id: 'project-section'/)

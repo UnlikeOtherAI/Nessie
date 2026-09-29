@@ -54,7 +54,7 @@ test('every doorway into Settings is built by the one helper', () => {
   for (const path of [
     'components/features/projects/ProjectPageHeader.tsx',
     'components/features/projects/project-navigation-tiles.ts',
-    'layouts/admin-shell/ProjectRow.tsx',
+    'layouts/admin-shell/ProjectsSidebarNav.tsx',
     'layouts/admin-shell/useAdminShell.ts',
     'pages/project/ProjectView.tsx',
     'pages/project/BoardSettingsPage.tsx',

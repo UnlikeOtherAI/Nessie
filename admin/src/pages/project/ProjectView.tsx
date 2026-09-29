@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, LayoutGrid, List, Plus, Settings, UsersRound } from 'lucide-react'
+import { Archive, CalendarClock, LayoutGrid, List, PackageCheck, Plus, Settings, UsersRound } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -29,7 +29,7 @@ import { projectSectionIdFromPathname, projectSettingsPath } from '../../navigat
 import { useIterations } from '../../facades/iterations/hooks'
 import { useProjects } from '../../facades/projects/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
-import { usePresentedTask } from '../../facades/tasks/hooks'
+import { useArchiveDoneTasks, usePresentedTask } from '../../facades/tasks/hooks'
 import { Notice } from '../../components/primitives/Notice'
 import { QueryState } from '../../components/shared/QueryState'
 import { useToasts } from '../../providers/ToastProvider'
@@ -128,6 +128,7 @@ export const ProjectView = () => {
   // Only the board section asks: no other tab has a sync row to answer for.
   const { data: boardSources = [] } = useProjectSources(onBoard ? projectId : undefined, board?.id)
   const sourceAction = useSourceAction(projectId ?? '')
+  const archiveDone = useArchiveDoneTasks()
   const { pushToast } = useToasts()
 
   // A card message says only which ticket it refers to. Its live record is the
@@ -227,6 +228,33 @@ export const ProjectView = () => {
       },
     }]
   })
+
+  // Tucking completed work into Archived without cancelling it. Scoped to the
+  // board on screen — a board owns its tickets, so this must not reach the
+  // completed work of a sibling board — and offered only where the board has a
+  // Done column to empty.
+  const archiveItems: PageHeaderMenuItem[] = board && board.columns.some((column) => column.category === 'done')
+    ? [
+        { id: 'archive-separator', kind: 'separator' },
+        ...[
+          { days: null, icon: PackageCheck, id: 'archive-all-done', label: t('board.archiveAllDone') },
+          { days: 7, icon: CalendarClock, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
+        ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
+          disabled: archiveDone.isPending,
+          id,
+          label,
+          onSelect: () =>
+            archiveDone.mutate(
+              { boardId: board.id, olderThanDays: days, projectId },
+              {
+                onError: (cause) =>
+                  pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
+              },
+            ),
+          outlineIcon: icon,
+        })),
+      ]
+    : []
 
   // The board's whole chrome is one row: the assignee filter, everything the
   // board can be configured to show, and New task. What used to be a second
@@ -331,6 +359,7 @@ export const ProjectView = () => {
               label: t('boardView.truncated'),
             } as const]
           : []),
+        ...archiveItems,
       ],
       kind: 'menu',
       // Not "Board": the title already names this board, so a second "Board"

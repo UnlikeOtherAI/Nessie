@@ -110,7 +110,10 @@ dbTest('the draft lands as a hidden system brief that starts one run', async () 
   await withDb(async (prisma) => {
     const result = await continueDesignInChat(prisma, {
       actorContext: actorContext(),
-      body: { formState },
+      body: {
+        formState,
+        messages: [{ role: 'user', content: 'Help me forecast profit from project spreadsheets.' }],
+      },
       slug: AGENT_DESIGNER_SLUG,
     })
 
@@ -134,6 +137,9 @@ dbTest('the draft lands as a hidden system brief that starts one run', async () 
     assert.equal(brief.role, 'system')
     assert.match(brief.content, /Namesday/)
     assert.match(brief.content, /Tell people whose name day it is\./)
+    assert.match(brief.content, /Help me forecast profit from project spreadsheets\./)
+    assert.match(brief.content, /Continue from what/)
+    assert.doesNotMatch(brief.content, /\(empty\)/)
     assert.match(brief.content, /web_search/)
     assert.equal(
       (brief.metadata as { globalAgentDraft?: { source?: string } }).globalAgentDraft?.source,

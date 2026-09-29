@@ -134,6 +134,8 @@ const conversation = (fields) => ({
   state: 'needs_reply', assignedUserId: null, assignedUserLabel: null,
   oldestNeedsReplyAt: fields.latestMessageAt, resolutionOutcome: null, revision: 3,
   automation: automationOff(),
+  // The Inbox row previews the latest message: the customer's, in these fixtures.
+  latestMessage: { kind: 'inbound', preview: fields.topic, occurredAt: fields.latestMessageAt },
   ...fields,
 })
 

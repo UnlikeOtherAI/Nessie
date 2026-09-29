@@ -208,6 +208,9 @@ Error cases:
 - `APPROVAL_ALREADY_RESOLVED` (409) -- already approved/rejected/expired
 - `APPROVAL_EXPIRED` (410) -- TTL reached
 - `NOT_AUTHORIZED_APPROVER` (403) -- caller does not have approval rights
+- `DEEPCRM_SIGN_IN_REQUIRED` (403), `DEEPCRM_APPROVER_MUST_DIFFER` (403),
+  `DEEPCRM_APPROVER_ROLE_REQUIRED` (403) -- a `deepcrm.tool.continue` request
+  the caller may not answer (section 9)
 
 ### `GET /api/approvals/pending/count`
 
@@ -282,6 +285,43 @@ Phase 2 v1 uses simple role-based approver resolution:
 3. The requesting user/agent cannot approve their own request.
 
 Phase 3+ will add explicit approver assignment, delegation, and escalation.
+
+### DeepCRM continuations (`deepcrm.tool.continue`)
+
+A DeepCRM tool that answers `input_required` parks its run on an
+`ApprovalRequest` with action `deepcrm.tool.continue` (the rule in full:
+[`docs/standards/deepcrm.md`](standards/deepcrm.md)). DeepCRM, not Nessie,
+decides who may answer, and the continuation is sent to DeepCRM signed as
+whoever pressed, so this kind has its own approver predicate, checked at
+resolve from the presser's live standing (`deepCrmApproverRefusal`):
+
+| Kind | May press | Refusal |
+|---|---|---|
+| both | a caller whose session carries a UOA sign-in (with a token version) for the request's UOA organisation | 403 `DEEPCRM_SIGN_IN_REQUIRED` (never 401, which the admin's client reads as an expired session) |
+| `confirm` | only the person the run acted for (`requiredApproverUserId`) | 403 `APPROVER_REQUIRED` |
+| `approval` | anyone but the person who asked | 403 `DEEPCRM_APPROVER_MUST_DIFFER` |
+| `approval` | a live UOA team role (or organisation ownership) satisfying the required one: an owner satisfies `admin`, an admin never `owner` | 403 `DEEPCRM_APPROVER_ROLE_REQUIRED` |
+
+The required role is DeepCRM's own, from the elicitation's
+`params._meta["live.deepcrm/required_role"]` (`owner` for erasure and
+suppression removal, else `admin`; `admin` when absent, `owner` when unknown),
+stored as `context.deepCrm.requiredRole`. The run's card and its
+`approval.needed` carry the row's own action, `deepcrm.tool.continue`.
+
+The generic `SELF_APPROVAL` check compares the requesting agent with the
+actor and never blocks a person; the table above is the check that does.
+
+Approved **or** rejected, the effect resumes the parked run
+(`resumeDeepCrmRunFromApproval`): the continuation run's actor context carries
+`approval.approverIdentity` — the presser's UOA identity, captured at resolve
+— beside the one-shot `approvalProof`, and its job payload carries one
+`preparedToolCalls` entry (`approval:<approvalId>`, the frozen arguments) and
+`deepCrmContinuation { approvalId, decision, note }`. The worker runs that call
+before any model turn, consumes the proof once, and re-issues DeepCRM's call
+signed as the presser. A confirmation expires after 14 minutes and an approval
+after 23 hours (inside DeepCRM's own windows); an expired request closes the
+parked run with a line saying nobody decided. Turning DeepCRM off for the team
+expires every pending request with note `team_off`.
 
 ## 10) Frontend integration
 

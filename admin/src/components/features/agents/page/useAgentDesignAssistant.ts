@@ -69,8 +69,19 @@ export const useAgentDesignAssistant = ({
   const continueInChat = useContinueDesignInChat()
   const { pushToast } = useToasts()
   const handleContinueInChat = useCallback(() => {
+    const messages = chat.messages.filter((message) => message.content.trim())
+    const handoffMessages = messages.length > 20
+      ? [messages[0]!, ...messages.slice(-19)]
+      : messages
     continueInChat.mutate(
-      { ...(agentId ? { editingAgentId: agentId } : {}), formState: form.state },
+      {
+        ...(agentId ? { editingAgentId: agentId } : {}),
+        formState: form.state,
+        messages: handoffMessages.map((message) => ({
+          ...message,
+          content: message.content.slice(0, 8000),
+        })),
+      },
       {
         onError: (error) => pushToast({
           body: formErrorMessage(error, i18n.t('assistant.continueFailedBody', { ns: 'agentPage' })),
@@ -79,7 +90,7 @@ export const useAgentDesignAssistant = ({
         onSuccess: (result) => void navigate(`/channels/${result.channelId}`),
       },
     )
-  }, [agentId, continueInChat, form.state, navigate, pushToast])
+  }, [agentId, chat.messages, continueInChat, form.state, navigate, pushToast])
 
   return {
     chat,
