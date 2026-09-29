@@ -468,8 +468,8 @@ export const loadRunContext = async (
     }),
     // Cached with the context for the same reason as the bindings: the live
     // disclosure gate consults it per delta and must not perform IO. Non-null
-    // only when this thread IS an email conversation's operations room, which
-    // is what makes reading that correspondence unprivileged here.
+    // only when this thread IS an email conversation's operations thread, which
+    // is what makes reading that one conversation unprivileged here.
     prisma.emailConversation.findUnique({
       where: { threadId: run.thread.id },
       select: { id: true, mailboxId: true },

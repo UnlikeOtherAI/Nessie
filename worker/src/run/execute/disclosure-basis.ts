@@ -204,6 +204,7 @@ export const recordOrganizationWideRead = (
  */
 export {
   computeReplyBasis,
+  emailConversationScope,
   emailMailboxScope,
   subtractImpliedScopes,
 } from '@nessie/runtime'
@@ -220,7 +221,8 @@ export {
  * correspondence being answered, the room the run answers in (its memories of
  * earlier conversations carry that room's scope) and the agent itself, whose
  * own documents enter every run it makes. Without any one of the three every
- * send would stop.
+ * send would stop. `correspondence` is null when the send answers none — a new
+ * hosted-mail conversation goes to people party to nothing the run read.
  *
  * It reads the sink itself, organisation-wide reads included: another public
  * room or an organisation connector restricts nothing in the room, so it is
@@ -229,10 +231,10 @@ export {
  */
 export const sourcesBeyondOutsideRecipient = (
   sink: Pick<ConsumedSourceSink, 'list' | 'organizationWideReads'>,
-  own: { agentId: string; channelId: string; correspondence: BasisScope },
+  own: { agentId: string; channelId: string; correspondence: BasisScope | null },
 ): BasisScope[] =>
   subtractImpliedScopes([...sink.list(), ...sink.organizationWideReads()], [
-    own.correspondence,
+    ...(own.correspondence ? [own.correspondence] : []),
     { scopeId: own.channelId, scopeType: 'channel' },
     { scopeId: own.agentId, scopeType: 'agent' },
   ])

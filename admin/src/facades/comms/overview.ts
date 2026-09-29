@@ -107,10 +107,11 @@ export const useCommsOverviewTrend = (days: CommsOverviewTrendDays, timeZone: st
   })
 }
 
-export const useCommsOverviewLifecycle = (teamId: string) => {
+export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
   const api = useApiClient()
   return useQuery<CommsOverviewLifecycle>({
     queryKey: customerCommsKeys.overviewLifecycle(teamId),
+    enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
       `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,

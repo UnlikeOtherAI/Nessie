@@ -2,40 +2,37 @@ import {
   useInfiniteQuery, useMutation, useQuery, useQueryClient,
 } from '@tanstack/react-query'
 import {
-  CommsCustomerAuthoritiesSchema, CommsCustomerDirectoryPageSchema,
-  CommsCustomerLinksSchema, CommsCustomerSummarySchema,
+  CommsCustomerAuthoritiesSchema, CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema,
   type CommsCustomerAuthorities as CustomerAuthorities,
   type CommsCustomerDirectoryPage as CustomerPage,
   type CommsCustomerKey as CustomerKey,
-  type CommsCustomerLinks as CustomerLinks,
   type CommsCustomerSummary as CustomerSummary,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { commsCrmKeys } from './keys'
 
-export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage, CustomerLinks }
+export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage }
 
-export const useCustomerAuthorities = (conversationId = '') => {
+export const useCustomerAuthorities = () => {
   const api = useApiClient()
   return useQuery<CustomerAuthorities>({
-    queryKey: commsCrmKeys.authorities(conversationId),
-    queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get(
-      `/api/comms/crm-authorities${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`,
-    )),
+    queryKey: commsCrmKeys.authorities,
+    queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')),
   })
 }
 
-export const useCustomers = (teamId: string, query: string, conversationId = '') => {
+/** One team's CRM records, searched in the CRM itself; the link dialog's chooser. */
+export const useCustomers = (teamId: string, query: string, enabled = true) => {
   const api = useApiClient()
   return useInfiniteQuery<CustomerPage>({
-    queryKey: commsCrmKeys.customers(teamId, query, conversationId),
+    queryKey: commsCrmKeys.customers(teamId, query),
+    enabled,
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => teamId ? lastPage.nextCursor : null,
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams()
       if (teamId) params.set('teamId', teamId)
-      if (conversationId) params.set('conversationId', conversationId)
       if (query.trim()) params.set('query', query.trim())
       if (pageParam) params.set('cursor', String(pageParam))
       return CommsCustomerDirectoryPageSchema.parse(await api.get(
@@ -56,17 +53,6 @@ export const useCustomer = (key: CustomerKey | null) => {
   })
 }
 
-export const useCustomerLinks = (conversationId: string | null) => {
-  const api = useApiClient()
-  return useQuery<CustomerLinks>({
-    queryKey: commsCrmKeys.links(conversationId ?? 'none'),
-    queryFn: async () => CommsCustomerLinksSchema.parse(await api.get(
-      `/api/comms/conversations/${conversationId}/customer-links`,
-    )),
-    enabled: conversationId !== null,
-  })
-}
-
 export const useCreateCustomer = () => {
   const api = useApiClient()
   const queryClient = useQueryClient()
@@ -74,16 +60,6 @@ export const useCreateCustomer = () => {
     mutationFn: (body: { teamId: string; displayName: string; email?: string }) =>
       api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.customersRoot }) },
-  })
-}
-
-export const useLinkCustomer = (conversationId: string) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (key: CustomerKey) =>
-      api.post(`/api/comms/conversations/${conversationId}/customer-links`, { key }),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.links(conversationId) }) },
   })
 }
 
@@ -97,6 +73,6 @@ export const useSelectCustomerAuthority = () => {
     // the handler here keeps the app-wide "Something went wrong" toast floor,
     // which cannot see a per-call handler, from covering that sentence.
     onError: () => undefined,
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authorities }) },
   })
 }

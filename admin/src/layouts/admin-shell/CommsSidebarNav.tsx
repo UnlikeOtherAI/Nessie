@@ -1,7 +1,8 @@
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
-import { useCommsCounts, useCommsTeamOpenCounts } from '../../facades/comms/overview'
+import { useContactCounts } from '../../facades/comms-contacts/hooks'
+import { useCommsCounts, useCommsOverviewLifecycle, useCommsTeamOpenCounts } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
@@ -20,18 +21,26 @@ export const CommsSidebarNav = () => {
   const single = useNavigationLayout() === 'single'
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
-  const { controller, inboxExpanded } = useClientsMenuExpansion(pathname, single)
+  const { contactsExpanded, controller, inboxExpanded } = useClientsMenuExpansion(pathname, single)
   // A team's count is read while its row is on screen: under an open Inbox,
   // and only where there is more than one team to tell apart.
   const teamsListed = inboxExpanded && teams.length > 1
   const teamOpenCounts = useCommsTeamOpenCounts(teamsListed ? teams.map((team) => team.id) : [])
+  // Contacts' rows are read while they are on screen. The stages are the
+  // list's own team's, or the one team with a CRM; the server decides which.
+  const contactCounts = useContactCounts('', contactsExpanded)
+  const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
+  const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
 
   return (
     <SidebarMenu
       expansion={controller}
       model={buildClientsMenuModel({
         accounts: endpoints.filter((endpoint) => endpoint.canRead),
+        contactCounts: contactCounts.data,
         counts: counts.data,
+        lifecycle: lifecycle.data?.state === 'ready'
+          ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
         pathname,
         search,
         single,

@@ -50,7 +50,7 @@ export const CommsReader = ({ id }: { id: string }) => {
               <div className="flex h-14 items-center gap-2 px-[var(--page-gutter)]">
                 <CustomerIdentityTile
                   name={conversation.customerLabel || t('queue.unknownCustomer')}
-                  seed={conversation.customerLabel}
+                  seed={conversation.customerSeed}
                   size={32}
                 />
                 <div className="min-w-0 flex-1">
