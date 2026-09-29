@@ -20,9 +20,11 @@ const isNamedIcon = (leading: SidebarMenuRow['leading']): leading is { icon: Ico
   typeof leading === 'object' && leading !== null && 'icon' in leading
   && typeof (leading as { icon: unknown }).icon === 'string'
 
-const Leading = ({ leading }: { leading: SidebarMenuRow['leading'] }) => (
+const Leading = ({ leading, touch }: { leading: SidebarMenuRow['leading']; touch: boolean }) => (
   <span className="sidebar-menu-lead">
-    {isNamedIcon(leading) ? <Icon name={leading.icon} /> : (leading as ReactNode)}
+    {isNamedIcon(leading)
+      ? <Icon name={leading.icon} size={touch ? 'lg' : 'md'} />
+      : (leading as ReactNode)}
   </span>
 )
 
@@ -51,7 +53,7 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
  * held before it was drawn here.
  */
 export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: SidebarMenuRowShellProps) => {
-  const { expansion, prewarm } = useSidebarMenu()
+  const { expansion, prewarm, touch } = useSidebarMenu()
   const hasDisclosure = rowHasDisclosure(row)
   const current = row.selection === 'current'
   const unread = (row.unread ?? 0) > 0
@@ -64,7 +66,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
 
   const content = (
     <>
-      {shape.leading ? <Leading leading={row.leading} /> : null}
+      {shape.leading ? <Leading leading={row.leading} touch={touch} /> : null}
       <span className="sidebar-menu-label" data-menu-part="label">
         {row.labelNode ?? <span className="truncate">{row.label}</span>}
         {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
