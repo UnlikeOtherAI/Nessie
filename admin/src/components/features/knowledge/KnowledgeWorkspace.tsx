@@ -7,6 +7,7 @@ import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { LOCAL_BACK_PRIORITY } from '../../../navigation/LocalBackContext'
 import { NestedStage, useNestedStageHosted } from '../../../navigation/NestedStage'
+import { useTabParam } from '../../../navigation/useTabParam'
 import { Dialog } from '../../shared/Dialog'
 import { CreateSpaceDialog } from './CreateSpaceDialog'
 import { KnowledgeDocumentPane } from './KnowledgeDocumentPane'
@@ -15,6 +16,8 @@ import { ProductDocumentsView } from './ProductDocumentsView'
 import { QueryState } from '../../shared/QueryState'
 import { useKnowledge } from './KnowledgeProvider'
 import { DocumentsFinder } from './finder/DocumentsFinder'
+import { FINDER_VIEWS } from './finder/finder-view'
+import { useFinderDefaultView } from './finder/useFinderViewMemory'
 import type { FinderScope } from './finder/documents-finder-types'
 import { PageEditor } from './PageEditor'
 import { SpaceSettingsDialog } from './SpaceSettingsDialog'
@@ -50,6 +53,12 @@ export const KnowledgeWorkspace = ({
 }: KnowledgeWorkspaceProps = {}) => {
   const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
+  // Where the Finder opens is decided once, here, and handed to the Finder and
+  // to the document beside it. Both read the view from the address with this
+  // fallback, so they cannot disagree about it while the navigation style is
+  // being written (the address is not).
+  const defaultView = useFinderDefaultView()
+  const [view] = useTabParam('view', FINDER_VIEWS, defaultView)
   const {
     activeProductView,
     selectedSpace,
@@ -149,7 +158,9 @@ export const KnowledgeWorkspace = ({
       breadcrumbPages={breadcrumbPages}
       canWrite={canWrite}
       fullPage={fullPage}
-      onBack={stacked ? undefined : closeDocument}
+      // Tree keeps the hierarchy beside the document, so a Back button in the
+      // document's header would duplicate the navigation already on screen.
+      onBack={stacked || view === 'tree' ? undefined : closeDocument}
       page={current}
       selectedSpaceId={selectedSpaceId}
       spaceName={spaceDisplayName}
@@ -160,6 +171,7 @@ export const KnowledgeWorkspace = ({
     <div className="relative h-full w-full">
       <DocumentsFinder
         canManageSpace={canManage}
+        defaultView={defaultView}
         documentPane={!stacked && documentOpen ? documentPane : undefined}
         onCreateRootFolder={scope.kind === 'org' ? () => setCreateSpaceOpen(true) : undefined}
         onOpenSettings={(folder) => {

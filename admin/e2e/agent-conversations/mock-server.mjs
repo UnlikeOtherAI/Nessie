@@ -91,14 +91,32 @@ const decide = (body, plan) => {
     return { latencyMs: 0, text: completionCheck ? FOLLOW_UP_REVIEW_DONE : '{}' }
   }
 
-  // A tool result came back: the assistant's next turn is its answer about it.
-  // Checked before the start phrase, because the request that carries the
-  // result still carries the user turn that asked for it.
-  if (messages.some((message) => message.role === 'tool')) {
-    return { latencyMs: 0, text: 'Started — see the card.' }
-  }
+  // The assistant's tools arrive through the execution-scoped `tool_catalog`
+  // (docs/standards/personal-assistant-tools.md → "Integration setup on
+  // demand"): an operation is called only after it has been loaded, and a call
+  // to one that is not active answers "Operation is not active." So the ask
+  // takes two turns — load the operation by its exact id, then call it — and
+  // the turn after the call is the answer about it.
+  const called = (toolName) => messages.some((message) => message.role === 'assistant'
+    && Array.isArray(message.tool_calls)
+    && message.tool_calls.some((call) => call?.function?.name === toolName))
+  const toolNames = hasTools
+    ? body.tools.map((tool) => tool?.function?.name ?? tool?.name ?? '')
+    : []
 
-  if (system.includes(CONVERSATION_ROUTING_MARKER) && user.includes(START_PHRASE)) {
+  if (system.includes(CONVERSATION_ROUTING_MARKER) && user.includes(START_PHRASE)
+    && !called('agent_conversation_start')) {
+    if (!toolNames.includes('agent_conversation_start')) {
+      return {
+        latencyMs: 0,
+        text: '',
+        toolCalls: [{
+          arguments: { action: 'load', operationIds: ['agent_conversation_start'] },
+          toolCallId: `mock-conversation-load-${Date.now()}`,
+          toolName: 'tool_catalog',
+        }],
+      }
+    }
     // "…with <agent> about <the job>" — the suite writes the sentence, so this
     // is reading back its own fixed shape, not parsing a person's language.
     const about = user.split(/\babout\b/u).slice(1).join('about').trim()
@@ -115,6 +133,11 @@ const decide = (body, plan) => {
         toolName: 'agent_conversation_start',
       }],
     }
+  }
+
+  // A tool result came back: the assistant's next turn is its answer about it.
+  if (messages.some((message) => message.role === 'tool')) {
+    return { latencyMs: 0, text: 'Started — see the card.' }
   }
 
   // Every other main turn is an echo of what it was asked, which is what makes

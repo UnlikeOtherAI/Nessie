@@ -65,8 +65,8 @@ export const exerciseConversationCard = async ({
   // The assistant was told about the door before it opened it. Read from the
   // request the mock captured, not from the source: a prompt block that stopped
   // being assembled would still be in the file.
-  const assistantRequests = model.requests().filter((request) =>
-    request.messages.some((message) => message.content.includes(ask)))
+  const isAsk = (request) => request.messages.some((message) => message.content.includes(ask))
+  const assistantRequests = model.requests().filter(isAsk)
   assert.ok(assistantRequests.length > 0, 'the assistant’s ask reached the model')
   const first = assistantRequests[0]
   assert.ok(
@@ -74,15 +74,20 @@ export const exerciseConversationCard = async ({
       message.role === 'system' && message.content.includes(CONVERSATION_ROUTING_MARKER)),
     'the assistant’s system prompt carries the conversation-routing block',
   )
+  // Tools reach a run through its execution-scoped `tool_catalog`, so the
+  // operation is offered once it has been loaded: a later request of the same
+  // ask carries it, and it is the model's own load that put it there.
+  const offered = assistantRequests.map((request) => request.toolNames.slice(0, 40))
   assert.ok(
-    first.toolNames.includes('agent_conversation_start'),
-    `the tool was offered in the request: ${JSON.stringify(first.toolNames.slice(0, 40))}`,
+    assistantRequests.some((request) => request.toolNames.includes('agent_conversation_start')),
+    `the tool was offered once loaded: ${JSON.stringify(offered)}`,
   )
   // The block is keyed on the toolset, so an agent without the tool must not
-  // carry it — the target agent's own request is the control.
+  // carry it — the target agent's own request is the control. It is the one
+  // that carries the job and not the assistant's ask.
   const targetRequests = model.requests().filter((request) =>
-    request.messages.some((message) => message.content.includes('pricing page copy'))
-    && !request.toolNames.includes('agent_conversation_start'))
+    !isAsk(request)
+    && request.messages.some((message) => message.content.includes('pricing page copy')))
   if (targetRequests.length > 0) {
     assert.equal(
       targetRequests[0].messages.some((message) =>

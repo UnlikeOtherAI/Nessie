@@ -151,9 +151,20 @@ can point at one with `conversation_reference`; what those write is the
 `metadata.conversationRef` doorway ([agent-cards.md](agent-cards.md)). The
 browser proof is `admin/e2e/agent-conversations/`.
 
-In Channels, an agent DM is the parent of its conversations in the left
-navigation tree, and its children are **the DM's own conversations and nothing
-else**: the list asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
+**Navigation style.** Where the DM's list lives is the reader's choice
+(`User.preferences.navigationStyle`, made in Appearance; absent is Classic;
+[the plan](../plans/2026-09-29-navigation-style-preference.md)). In **Tree** an
+agent DM is the parent of its conversations in the left navigation tree; in
+**Classic** its row is a plain row with nothing under it and the DM lists its
+conversations itself, as described below. Never both: the same list twice is
+the duplicate surface Rule zero refuses. The one row that keeps its tree in
+Classic is a product assistant's (`treeInClassic`): a room cannot place it, so
+its DM page resolves no agent and draws neither the column nor the home, and
+the tree is the only doorway to its conversations and to a new one. The
+converse is a group DM of people and one agent (`conversationListStyle`): the
+menu lists it among the groups, with no agent row that could carry a tree, so
+its page keeps its column or section in Tree too. Either way the list is **the DM's own conversations
+and nothing else**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
 `listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
 works in — the second arm of the list rule, a `#random` it posts jokes to or a
 channel since retired — never appear under the DM as if they were
@@ -161,27 +172,40 @@ conversations, and neither does a conversation with the agent held in another
 room (that room's Conversations tool lists it). A room-scoped list names the
 room's General thread only once something has been said in it: it is there so
 the DM's older messages stay reachable, and an empty one would only be the
-room's name posing as a conversation. The tree shows the newest five
-(`SIDEBAR_CONVERSATION_LIMIT`) and, when there are more, a **Show more** row
-leading to the DM itself, which lists them all. Until the DM holds a
-conversation the tree is its **New conversation** row alone, and that row
-leads to the DM's session home instead of opening an empty thread — the home
-is where a first conversation starts; standing on it already, the press goes
-nowhere. An empty list is an empty page, never a 404, for any agent the reader
+room's name posing as a conversation. The tree opens with what was said in
+the last two days — never fewer than three rows, never more than fifteen
+(`initialTreeReveal`, `sidebar-tree-window.ts`) — and, when more exist, a
+**Load more** row adds ten to whatever is shown, in place, as often as it is
+pressed (`loadMoreStep`). The list is read fifteen rows a page
+(`SIDEBAR_TREE_PAGE_SIZE`, so opening a row is one read), and a press that
+reaches past the rows loaded asks for the next page. "The last two days" is
+measured from when the row was opened, and the window follows what the list
+holds until Load more is pressed, then holds; closing the row forgets it. Until
+the DM holds a conversation the tree is its **New conversation** row alone,
+and that row leads to the DM's session home instead of opening an empty thread
+— the home is where a first conversation starts; standing on it already, the
+press goes nowhere. An empty list is an empty page, never a 404, for any agent the reader
 may be told exists: `listAgentConversationsForUser` and `startAgentConversation`
 ask one question (`isAgentVisibleForConversations` — the agent entitlement, or
 the caller's own DM with the agent), because the entitlement alone refuses
 every system-managed agent and a Personal Assistant DM nobody had talked in
-once read "Couldn't load these conversations". Once it holds a conversation
-the DM lists them on every one of its routes, as a column on the left where the
-conversation keeps a readable width beside it and otherwise as its first
-section, Conversations, which the home opens on — one component,
+once read "Couldn't load these conversations". In Classic, once it holds a
+conversation the DM lists them on every one of its routes, as a column on the
+left where the conversation keeps a readable width beside it and otherwise as
+its first section, Conversations, which the home opens on — one component,
 `AgentConversationBrowser`, with New
-conversation, a server-side search (`?q=`) and 30 rows a page. The placement
-rule, the search and its disclosure boundary are in the plan's "The agent DM's
-own column" ([2026-09-08-agent-conversations.md](../plans/2026-09-08-agent-conversations.md)).
-All of them reuse `AgentConversationList` (`roomId`, `preview` for the tree)
-and its access scoped query. Selecting the agent's bare DM opens its session
+conversation, a server-side search (`?q=`) and 30 rows a page
+(`isConversationsColumnShown`, `isConversationsTabAvailable`). In Tree the page
+draws neither, at any width, and its home says where the list is ("Pick a
+conversation under CTO in the menu"). Tree has no search of its own — the
+column's `?q=` search is Classic's — and Load more reaches every conversation.
+The placement rule, the search and its
+disclosure boundary are in the plan's "The agent DM's own column"
+([2026-09-08-agent-conversations.md](../plans/2026-09-08-agent-conversations.md)).
+The column and the section reuse `AgentConversationList` (`roomId`) and the
+tree reads the same rows through `useAgentConversationRows` (`limit`,
+`pageSize`), so what is listed and in what order cannot differ; all of them use
+the access scoped query. Selecting the agent's bare DM opens its session
 home — New conversation and example requests — and selecting a child opens
 that exact thread. The existing Conversations tool remains a doorway inside
 shared rooms, where agents do not have a dedicated DM row in the sidebar, and
@@ -199,8 +223,10 @@ stored on their membership beside `muted`
 pressing the agent's sidebar entry — every layout's, the phone's list
 included — opens the DM's latest conversation instead of its home: the first
 row of the DM's own list, asked for afresh and skipping a ticket's or a
-document's thread (`useAgentDmEntry`, `useLatestAgentConversation`). With
-nothing said in the DM yet it opens the home. Pressed while already in that
+document's thread (`useAgentDmEntry`, `useLatestAgentConversation`), as one
+page of fifteen under a key of its own (`agentKeys.latestConversation`), so a
+list a reader has paged deep is never re-read page by page for the press to wait
+on. With nothing said in the DM yet it opens the home. Pressed while already in that
 DM, the entry opens the home, which is where the choice is unmade; on a phone,
 Back from the conversation reaches it too. Only the newest press navigates, so
 a slow answer never pulls the reader back from somewhere they went since.

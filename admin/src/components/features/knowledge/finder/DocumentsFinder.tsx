@@ -37,13 +37,12 @@ import {
 import {
   finderBarTitle,
   FINDER_VIEWS,
-  FINDER_VIEW_COOKIE,
-  migrateStoredFinderView,
   type FinderColumnSlot,
   useFinderFolderParam,
   useFinderColumnWidths,
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
+import { useRememberFinderView } from './useFinderViewMemory'
 import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
@@ -61,6 +60,7 @@ import type { DocumentsFinderProps } from './documents-finder-types'
 
 export const DocumentsFinder = ({
   canManageSpace,
+  defaultView,
   spaceDisplayName,
   onCreateRootFolder,
   onOpenSettings,
@@ -88,9 +88,10 @@ export const DocumentsFinder = ({
   const sharedQuery = useSharedWithMe(virtualKind === 'shared-with-me')
 
   // ── View, sort and the open folder, all in the URL ────────────────────────
-  // Read once so the fallback cannot move under the hook that deletes it.
-  const [storedView] = useState(() => migrateStoredFinderView(getCookie(FINDER_VIEW_COOKIE)))
-  const [view, selectView] = useTabParam('view', FINDER_VIEWS, storedView)
+  // The fallback is the workspace's, fixed for as long as it is mounted, so it
+  // cannot move under the hook that deletes a `?view=` equal to it.
+  const rememberView = useRememberFinderView()
+  const [view, selectView] = useTabParam('view', FINDER_VIEWS, defaultView)
   const [storedSort] = useState(() => {
     const stored = getCookie(FINDER_SORT_COOKIE)
     return isFinderSort(stored) ? stored : DEFAULT_FINDER_SORT
@@ -284,7 +285,7 @@ export const DocumentsFinder = ({
     onSelectSort: chooseSort,
     onSelectView: (next) => {
       selectView(next)
-      setCookie(FINDER_VIEW_COOKIE, next)
+      rememberView(next)
     },
     onToggleNeedsReview: setNeedsReviewOnly,
     onUploadFile: uploads.openPicker,

@@ -131,6 +131,14 @@ export const UserPreferencesSchema = z.object({
     'system',
   ]).optional(),
   fontScale: z.enum(['small', 'medium', 'large']).optional(),
+  // Where an agent's conversations and a documents hierarchy are listed.
+  // `classic` keeps them in the page: a conversations column beside an agent
+  // DM, and the Documents Finder's Columns or List. `tree` lists them in the
+  // menu on the left instead: conversations under the agent's row, and the
+  // Finder's Tree. Absent reads as `classic`. Account-level like `theme`, so
+  // it follows the person into every organisation they belong to.
+  // docs/plans/2026-09-29-navigation-style-preference.md
+  navigationStyle: z.enum(['classic', 'tree']).optional(),
 })
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 

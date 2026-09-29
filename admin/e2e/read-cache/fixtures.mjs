@@ -27,7 +27,9 @@ export const channels = [8, 9].map((n) => ({
 }))
 
 // The Channels sidebar's own reads: a starred colleague, an agent DM and its
-// conversations — more than the tree's five, so it offers "Show more".
+// conversations — twenty, four from the last hour and the rest from weeks ago,
+// so the Tree menu opens with four (what was said in the last two days) and
+// offers Load more, and the second press reaches past its first page of fifteen.
 export const sidebar = {
   agentId: uuid(42), dmId: uuid(40), dmThreadId: uuid(41),
   personId: uuid(43), personDmId: uuid(44), personDmThreadId: uuid(45),
@@ -46,16 +48,23 @@ const agent = {
   lastActivityAt: timestamp, todosEnabled: false, createdAt: timestamp, updatedAt: timestamp,
   channelIds: [sidebar.dmId],
 }
-const conversations = Array.from({ length: 7 }, (_, index) => ({
+export const RECENT_CONVERSATIONS = 4
+export const CONVERSATION_COUNT = 20
+const conversations = Array.from({ length: CONVERSATION_COUNT }, (_, index) => ({
   id: uuid(60 + index), agentId: sidebar.agentId, title: `Saved conversation ${index + 1}`,
   titleIsDefault: false, isGeneral: false,
   channel: { id: sidebar.dmId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
-  startedByUserId: ids.user, lastActivityAt: new Date(Date.parse(recent) - index * 60_000).toISOString(),
+  startedByUserId: ids.user,
+  lastActivityAt: new Date(index < RECENT_CONVERSATIONS
+    ? Date.parse(recent) - index * 60_000
+    : Date.now() - (10 + index) * 86_400_000).toISOString(),
   lastMessagePreview: `Preview ${index + 1}`, unreadCount: 0, activeRun: null, lastRunOutcome: null,
   ticket: null, document: null, createdAt: timestamp,
 }))
 
-export const createReadCacheFixtures = () => {
+/** `navigationStyle`: where the reader wants an agent's conversations, as their account says. */
+export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree' } = {}) => {
+  let navigationStyle = initialStyle
   let release
   let barrier = null
   let userId = ids.user
@@ -69,13 +78,19 @@ export const createReadCacheFixtures = () => {
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
     context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
     session: { issuedAt: timestamp, sessionId: uuid(100) },
-    user: { id: userId, displayName: 'Reader', email: 'reader@example.test', roleIds: ['owner'], superAdmin: false },
+    user: {
+      id: userId, displayName: 'Reader', email: 'reader@example.test', roleIds: ['owner'], superAdmin: false,
+      preferences: { navigationStyle },
+    },
   })
   const respond = async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
     calls.push(path)
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/auth/me/preferences' && route.request().method() === 'PATCH') {
+      navigationStyle = route.request().postDataJSON()?.navigationStyle ?? navigationStyle
+    }
     if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return json(me())
     if (path === '/api/auth/providers') return json([])
     if (path.endsWith('/stream')) return route.fulfill({ body: '', contentType: 'text/event-stream' })
@@ -102,10 +117,13 @@ export const createReadCacheFixtures = () => {
     if (path === `/api/agents/${sidebar.agentId}/conversations`) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
+      // The cursor is where the next page starts.
+      const offset = Number(url.searchParams.get('cursor') ?? 0)
       const rows = url.searchParams.get('channelId') === sidebar.dmId ? conversations : []
+      const more = rows.length > offset + limit
       return route.fulfill({ json: {
-        data: rows.slice(0, limit),
-        meta: { hasMore: rows.length > limit, nextCursor: rows.length > limit ? 'next' : null, prevCursor: null },
+        data: rows.slice(offset, offset + limit),
+        meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
       } })
     }
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })

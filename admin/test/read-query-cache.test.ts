@@ -10,6 +10,7 @@ import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
 import { taskKeys } from '../src/facades/tasks/keys.js'
 import { agentKeys } from '../src/facades/agents/keys.js'
+import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window.js'
 import { favoriteKeys } from '../src/facades/favorites/keys.js'
 
 const createStore = () => {
@@ -92,7 +93,7 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
     },
     lastRunOutcome: null, ticket: null, document: null, createdAt: '2026-09-26T00:00:00.000Z',
   }
-  const sidebarKey = agentKeys.roomConversations(agentId, channelId, 5)
+  const sidebarKey = agentKeys.roomConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
   const pages = (page: number) => ({
     data: [conversation], meta: { hasMore: page === 0, nextCursor: page === 0 ? 'next' : null, prevCursor: null },
   })

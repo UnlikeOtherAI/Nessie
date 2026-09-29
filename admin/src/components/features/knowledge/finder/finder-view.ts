@@ -3,6 +3,7 @@ import type { SetURLSearchParams } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import type { NavigationStyle } from '../../../../lib/navigation-style'
 import { getCookie, getStoredJson, setStoredJson } from '../../../../lib/storage'
 import type { ColumnResizeConfig } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { finderText } from './finder-text'
@@ -22,6 +23,12 @@ export type FinderView = (typeof FINDER_VIEWS)[number]
 
 export const DEFAULT_FINDER_VIEW: FinderView = 'columns'
 
+/**
+ * The classic view this device last used, Columns or List. Choosing Tree does
+ * not overwrite it, so a reader who returns to Classic finds the view they
+ * left. (Before the navigation style existed it held Tree too, which
+ * `resolveFinderDefaultView` still honours for someone who has not chosen.)
+ */
 export const FINDER_VIEW_COOKIE = 'knowledgeViewMode'
 
 export const isFinderView = (value: string | null | undefined): value is FinderView =>
@@ -42,6 +49,28 @@ export const migrateStoredFinderView = (stored: string | null | undefined): Find
     default:
       return DEFAULT_FINDER_VIEW
   }
+}
+
+/**
+ * The view the Finder opens in when the address names none, on every host: the
+ * Documents section, and a project's Docs tab, whose tree is published into
+ * the Projects menu.
+ *
+ * The reader's navigation style presets it. Tree opens the Tree view. Classic
+ * opens a classic browser view: the one this device last used when that is
+ * Columns or List, otherwise Columns. Someone who has never chosen a style
+ * (`chosen` undefined) keeps what this device last used, Tree included, as
+ * they did before the preference existed; their first choice, in Appearance or
+ * on the view strip, takes over.
+ */
+export const resolveFinderDefaultView = (input: {
+  chosen: NavigationStyle | undefined
+  stored: string | null | undefined
+}): FinderView => {
+  const remembered = migrateStoredFinderView(input.stored)
+  if (input.chosen === undefined) return remembered
+  if (input.chosen === 'tree') return 'tree'
+  return remembered === 'tree' ? DEFAULT_FINDER_VIEW : remembered
 }
 
 export const finderViewOptions = (): Array<{

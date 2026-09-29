@@ -7,11 +7,16 @@ const source = (relativePath: string): string =>
 
 test('Tree detail omits its redundant Back while other Finder views retain it', () => {
   const pane = source('../src/components/features/knowledge/KnowledgeDocumentPane.tsx')
+  const workspace = source('../src/components/features/knowledge/KnowledgeWorkspace.tsx')
 
-  assert.match(pane, /const detailBack = view === 'tree' \? undefined : onBack/)
-  assert.match(pane, /<FileNodeViewer[\s\S]*?onBack=\{detailBack\}/)
-  assert.match(pane, /<PagePreview[\s\S]*?onBack=\{detailBack\}/)
-  assert.match(pane, /<SpreadsheetPane[\s\S]*?onBack=\{detailBack\}/)
+  // The workspace decides, from the view it also hands the Finder, so the two
+  // cannot read the view differently…
+  assert.match(workspace, /onBack=\{stacked \|\| view === 'tree' \? undefined : closeDocument\}/)
+  // …and the pane hands what it was given to whichever detail it draws.
+  assert.doesNotMatch(pane, /view === 'tree'/)
+  assert.match(pane, /<FileNodeViewer[\s\S]*?onBack=\{onBack\}/)
+  assert.match(pane, /<PagePreview[\s\S]*?onBack=\{onBack\}/)
+  assert.match(pane, /<SpreadsheetPane[\s\S]*?onBack=\{onBack\}/)
 })
 
 test('file detail keeps attachments in the floating bar and makes Edit primary when available', () => {

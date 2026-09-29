@@ -114,6 +114,16 @@
     "default": "Standard",
     "editOrganisationTheme": "Organisationsthema bearbeiten →",
     "setupOrganisationTheme": "Thema in den Farben deiner Organisation einrichten →",
+    "navigationStyle": {
+      "title": "Navigationsstil",
+      "description": "Legt fest, wo Unterhaltungen mit einem Agenten und deine Dokumente aufgelistet werden. Deine Wahl wird in deinem Konto gespeichert.",
+      "classic": "Klassisch",
+      "tree": "Baum",
+      "classicHint": "Unterhaltungen mit einem Agenten stehen in einer Spalte neben dem Chat, Dokumente öffnen sich in Spalten oder als Liste.",
+      "treeHint": "Unterhaltungen stehen unter jedem Agenten im Menü links, Dokumente öffnen sich als Baum. Der Chat hat keine Unterhaltungsspalte.",
+      "saved": "Gespeichert.",
+      "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Versuche es erneut."
+    },
     "theme": {
       "title": "Design",
       "description": "Wähle die Farbpalette der Verwaltung für dein Konto.",

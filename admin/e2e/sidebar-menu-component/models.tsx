@@ -55,8 +55,10 @@ const agent = (label: string, size: number): ReactNode => (
 const project = (emoji: string | null, size: number): ReactNode =>
   <ProjectAvatar avatarEmoji={emoji} size={size} token={null} />
 
-const ready = (items: SidebarMenuItem[], more?: { label: string; to: string }): SidebarMenuChildren =>
-  ({ items, ...(more ? { more } : {}), status: 'ready' })
+const ready = (
+  items: SidebarMenuItem[],
+  more?: { label: string; onPress: () => void; testId?: string },
+): SidebarMenuChildren => ({ items, ...(more ? { more } : {}), status: 'ready' })
 
 const row = (id: string, label: string, extra: Partial<SidebarMenuRow> = {}): SidebarMenuRow =>
   ({ id, kind: 'row', label, onSelect: nothing, ...extra })
@@ -109,7 +111,7 @@ const Conversations: SidebarBranchAdapter<{ delayMs: number; fail?: boolean }> =
     ...CONVERSATIONS.map((title, index) => row(`conversation-${index}`, title, {
       leading: <span />, testId: 'agent-session-sidebar-row', unread: index === 1 ? 2 : 0,
     })),
-  ], { label: 'Show more', to: `/channels/${uuid(31)}` }))
+  ], { label: 'Load more', onPress: nothing, testId: 'agent-conversation-load-more' }))
 }
 
 const channels = ({ picture }: MenuSizes): SidebarMenuModel => ({
