@@ -195,7 +195,7 @@ board's Configure menu opens: Board settings… falls back to it when no board
 is selected, and New board… adds `&create=board`, a one-shot intent that opens
 the create dialog over the list and leaves the address.
 `/projects/:id/boards/:boardId/settings` is one board's settings, with
-`?tab=general|columns|watchers|labels` selected through `useTabParam`. It is
+`?tab=general|columns|watchers|labels|types` selected through `useTabParam`. It is
 reached from the list, from the board and from a board just created, so its
 row is `parent: 'origin'`: Back returns to whichever opened it, and a cold link
 falls back to the project's Settings. There is no board directory route and no

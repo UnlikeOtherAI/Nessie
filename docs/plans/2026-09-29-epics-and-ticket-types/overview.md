@@ -1,7 +1,8 @@
 # Epics and ticket types
 
-**Date:** 2026-09-29 · **Status:** proposed — reviewed by kimix (§8), awaiting
-Ondrej's answers to §2.
+**Date:** 2026-09-29 · **Status:** in delivery — the ticket-types half is
+built (wave A); epics follow (wave B). Reviewed by kimix (§8); §2's questions
+proceed on their defaults.
 
 **Owning surfaces:**
 

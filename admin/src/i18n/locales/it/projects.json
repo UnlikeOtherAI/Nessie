@@ -873,7 +873,7 @@
     "syncFailedNamed": "Impossibile sincronizzare {{name}}",
     "cards": "Schede",
     "lines": "Righe",
-    "linesHelp": "Una riga per scheda: solo titolo e priorità",
+    "linesHelp": "Una riga per scheda: tipo, titolo e priorità",
     "showArchived": "Mostra archiviate",
     "showArchivedHelp": "Aggiungi un’ultima colonna per le attività annullate o non riuscite",
     "members": "Membri: {{count}}",

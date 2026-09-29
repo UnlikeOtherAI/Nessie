@@ -38,7 +38,8 @@ import {
  *   board and its columns picked, not typed; a server refusal on the field it
  *   names (a second trigger on a column that already starts work); and the
  *   typed config a corrected create posts, with the quiet wake's minutes (T3);
- * - the board: "Moving here starts work: <agent>" on the start-work column,
+ * - the board: each ticket's type mark on its card and its line,
+ *   "Moving here starts work: <agent>" on the start-work column,
  *   the agent's avatar and state dot on the cards it works, and the column
  *   menu's "Start work with an agent…", which opens the editor prefilled;
  * - a ticket trigger's page: its board and columns by name, and each delivery
@@ -370,6 +371,11 @@ try {
         await dots.evaluateAll((nodes) => nodes.map((node) => [node.dataset.workStatus, node.getAttribute('aria-label')])),
         [['active', 'CTO · working'], ['failed', 'CTO · stopped — its wakes are used up']],
       )
+      // What each ticket is leads its card: the type's mark, named by the
+      // type; the untyped card draws none.
+      const marks = (selector) => page.locator(selector).evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('aria-label')))
+      assert.deepEqual(await marks('[data-kanban-card] .admin-type-mark'), ['Bug', 'Feature', 'Epic'])
       // The badge sits at the head of its column's track, so every track still
       // starts on one line.
       if (name !== 'phone') {
@@ -416,6 +422,35 @@ try {
       assert.equal(await dialog.getByRole('checkbox', { name: 'Review' }).first().isChecked(), false)
       await assertNoSidewaysScroll(page, `${name} doorway`)
       await page.screenshot({ path: resolve(SHOTS, `board-start-work-${width}.png`) })
+      assert.deepEqual(errors, [], `${name}: no page errors`)
+      await context.close()
+    }
+
+    // 3b. The Lines view: the same marks, one glyph before each title — the
+    // line that chat ticket lists reuse.
+    {
+      const { context, errors, page } = await openPage(browser, options, 'board&view=lines')
+      const line = page.locator('[data-kanban-card][data-kanban-view="lines"]').filter({ hasText: 'Fix login redirect' })
+      await line.waitFor()
+      if (name === 'phone') {
+        // One column a page: page to the typed lines before measuring them.
+        await page.getByRole('button', { name: 'Show page 2' }).click()
+        await page.waitForFunction((column) => {
+          const box = document.querySelector(`[data-kanban-column="${column}"]`)?.getBoundingClientRect()
+          return Boolean(box && box.left >= 0 && box.right <= window.innerWidth + 1)
+        }, DOING)
+      }
+      assert.deepEqual(
+        await page.locator('[data-kanban-view="lines"] .admin-type-mark').evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute('aria-label'))),
+        ['Bug', 'Feature', 'Epic'],
+      )
+      const mark = await line.locator('.admin-type-mark').boundingBox()
+      const title = await line.getByText('Fix login redirect').boundingBox()
+      assert.ok(mark && title && mark.x + mark.width <= title.x, 'the mark comes before the title')
+      assert.ok(mark && title && Math.abs((mark.y + mark.height / 2) - (title.y + title.height / 2)) < 4, 'on its line')
+      await settled(page)
+      await page.screenshot({ path: resolve(SHOTS, `board-lines-${width}.png`) })
       assert.deepEqual(errors, [], `${name}: no page errors`)
       await context.close()
     }

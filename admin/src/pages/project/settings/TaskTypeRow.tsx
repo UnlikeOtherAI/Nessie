@@ -93,49 +93,55 @@ export const TaskTypeRow = ({
 
   return (
     <li className="grid gap-1 py-2" data-type-id={type.id}>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* The count sits under the name, so the controls keep one line from a
+          desktop down to a phone. */}
+      <div className="flex items-center gap-2">
         <TaskTypeMark type={type} />
-        {renaming ? (
-          <Input
-            aria-label={t('taskTypes.nameOf', { name })}
-            autoFocus
-            className="min-w-0 max-w-xs flex-1"
-            maxLength={40}
-            onChange={(event) => setDraftName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                saveName()
-              } else if (event.key === 'Escape') {
-                event.preventDefault()
-                setNameError(null)
-                setRenaming(false)
-              }
-            }}
-            size="compact"
-            value={draftName}
-          />
-        ) : (
-          <button
-            className="min-w-0 truncate rounded px-1 text-left text-sm font-medium text-[color:var(--tx)] enabled:hover:bg-[color:var(--overlay)] disabled:cursor-default"
-            disabled={!canAdminister}
-            onClick={startRenaming}
-            title={canAdminister ? t('taskTypes.rename', { name }) : undefined}
-            type="button"
-          >
-            {name}
-          </button>
-        )}
-        {/* What it is, fixed when it was made: the one part the platform acts on. */}
-        {type.role === 'epic' ? (
-          <span data-type-holds-tickets title={t('taskTypes.roleFixed')}>
-            <Pill size="sm" tone="muted" uppercase={false}>{t('taskTypes.holdsTickets')}</Pill>
-          </span>
-        ) : null}
-        <span className="ml-auto flex flex-wrap items-center gap-1.5">
-          <span className="min-w-[5.5rem] text-right text-xs text-[color:var(--tx3)]">
+        <div className="grid min-w-0 flex-1 justify-items-start">
+          {renaming ? (
+            <Input
+              aria-label={t('taskTypes.nameOf', { name })}
+              autoFocus
+              className="w-full max-w-xs"
+              maxLength={40}
+              onChange={(event) => setDraftName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  saveName()
+                } else if (event.key === 'Escape') {
+                  event.preventDefault()
+                  setNameError(null)
+                  setRenaming(false)
+                }
+              }}
+              size="compact"
+              value={draftName}
+            />
+          ) : (
+            <span className="flex min-w-0 max-w-full items-center gap-1.5">
+              <button
+                className="min-w-0 truncate rounded px-1 text-left text-sm font-medium text-[color:var(--tx)] enabled:hover:bg-[color:var(--overlay)] disabled:cursor-default"
+                disabled={!canAdminister}
+                onClick={startRenaming}
+                title={canAdminister ? t('taskTypes.rename', { name }) : undefined}
+                type="button"
+              >
+                {name}
+              </button>
+              {/* What it is, fixed when it was made: the one part the platform acts on. */}
+              {type.role === 'epic' ? (
+                <span className="flex-none" data-type-holds-tickets title={t('taskTypes.roleFixed')}>
+                  <Pill size="sm" tone="muted" uppercase={false}>{t('taskTypes.holdsTickets')}</Pill>
+                </span>
+              ) : null}
+            </span>
+          )}
+          <span className="px-1 text-xs text-[color:var(--tx3)]">
             {type.taskCount > 0 ? t('taskTypes.ticketCount', { count: type.taskCount }) : t('taskTypes.noTickets')}
           </span>
+        </div>
+        <span className="flex flex-none items-center gap-1.5">
           <ColorSwatchPicker
             disabled={!canAdminister}
             label={t('taskTypes.colourOf', { name })}
