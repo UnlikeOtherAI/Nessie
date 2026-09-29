@@ -10,6 +10,7 @@ import {
   type AuthorizedActionContext,
   type DeepCrmReadiness,
   type DeepCrmReadinessState,
+  type DeepCrmSyncHealthReason,
 } from '@nessie/schemas'
 
 import { findDeepCrmTeamInstance } from './deepcrm-sync.js'
@@ -140,12 +141,15 @@ export const resolveDeepCrmReadiness = async (
   // team that chose DeepCRM before agent tools existed has none of the three.
   const sync = stored.success && instance && enablement?.enabled ? stored.data.sync : null
 
+  // A stored reason is a string (a newer writer may add one); the ones this
+  // block says itself are `DEEP_CRM_SYNC_HEALTH_REASONS`.
+  const NOT_CONFIGURED: DeepCrmSyncHealthReason = 'not_configured'
   let state: DeepCrmReadinessState
   let reason: string | null = sync?.healthReason ?? null
   if (authority?.provider !== 'deepcrm') state = 'not_selected'
   else if (!input.available) {
     state = 'unavailable'
-    reason = 'not_configured'
+    reason = NOT_CONFIGURED
   } else if (!sync) state = 'not_synced'
   else if (sync.health === 'needs_reauthorization') state = 'needs_reauthorization'
   else if (sync.health === 'unavailable') state = 'unavailable'
@@ -158,7 +162,7 @@ export const resolveDeepCrmReadiness = async (
     groupCount: sync?.counts.groups ?? 0,
     lastSyncedAt: sync?.lastSyncedAt ?? null,
     health: {
-      state: reason === 'not_configured' ? 'unavailable' : sync?.health ?? 'ok',
+      state: reason === NOT_CONFIGURED ? 'unavailable' : sync?.health ?? 'ok',
       reason,
       at: sync?.lastAttemptAt ?? null,
     },
