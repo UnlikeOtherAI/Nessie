@@ -49,7 +49,7 @@ export const TABS: TabDef[] = [
   },
   {
     key: 'knowledge',
-    title: 'Knowledge',
+    title: 'Docs',
     path: '/knowledge-base',
     sfSymbol: 'book',
     materialIcon: 'menu-book',

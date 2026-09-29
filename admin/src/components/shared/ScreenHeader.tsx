@@ -11,6 +11,7 @@ import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../navigation/PhoneNavigationButton'
 import { useNativeIOSPhoneApp, useNavigationLayout } from '../../navigation/mobile-shell'
 import { publishScreenTitle, retireScreenTitle } from '../../navigation/screen'
+import { isPhoneTabRoot } from '../../navigation/phone-navigation'
 import { surfaceParent } from '../../navigation/surface-lookup'
 import {
   ResponsivePageHeader,
@@ -129,10 +130,31 @@ export const ScreenHeader = ({
   // itself by that field's value: the bar says which workflow, not "Workflow
   // Designer". The placeholder stands in before the reader has typed one.
   const barTitle = titleInput ? titleInput.value || titleInput.placeholder : title
+  // The native band draws a tab root as the team and account lanes: neither
+  // has a place for a title or an action. The bar therefore takes the header
+  // over only where it has something to show for it. A root that carries
+  // actions keeps drawing them, or its toolbar (the Docs root's New and Sort)
+  // exists nowhere on the iPhone. "Root" is the registry's answer, never
+  // `effectiveBack`: an open menu owns Back, so that would swap the header
+  // away under the tap that opened it.
+  const rootKeepsToolbar = isPhoneTabRoot(pathname) && (actions?.length ?? 0) > 0
+  // Such a root still publishes, or its band would be bare instead of the team
+  // and account lanes, but it publishes no Back and no actions: its toolbar's
+  // menus are the page's own, and a menu opening must not turn the band into
+  // a back lane and turn it back when the menu closes.
   useScreenBarPublisher(
-    { actions: toScreenBarActions(actions), back: effectiveBack, title: barTitle },
+    {
+      actions: rootKeepsToolbar ? [] : toScreenBarActions(actions),
+      back: rootKeepsToolbar ? null : effectiveBack,
+      title: barTitle,
+    },
     nativeBar,
   )
+
+  const nativeBarDrawsHeader = nativeBar && barLayerKey !== null && !rootKeepsToolbar
+  // The native tab bar already switches sections, so a root that keeps its
+  // header does not also offer the drawer menu the web draws beside it.
+  const nativeRootToolbar = nativeBar && barLayerKey !== null && rootKeepsToolbar
 
   const customActions = (actions ?? []).filter(
     (action): action is PageHeaderCustomAction => action.kind === 'custom',
@@ -151,7 +173,7 @@ export const ScreenHeader = ({
 
   // A header with no layer beneath it — a screen rendered outside the stack —
   // has nothing to publish to, so it keeps drawing rather than disappearing.
-  if (nativeBar && barLayerKey !== null) {
+  if (nativeBarDrawsHeader) {
     // The heading stays, and stays an `h1`: the settle focuses it and the
     // live region reads its text content (navigation/settle.ts), both by
     // `querySelector('h1')`. `sr-only` keeps the element and its text while
@@ -218,13 +240,13 @@ export const ScreenHeader = ({
       ) : null}
       eyebrow={eyebrow}
       heading="h1"
-      leading={
+      leading={nativeRootToolbar ? leading : (
         <>
           {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
           {!single && pageBack ? pageBack : null}
           {leading}
         </>
-      }
+      )}
       title={title}
       titleId={titleId}
       titleInput={titleInput}

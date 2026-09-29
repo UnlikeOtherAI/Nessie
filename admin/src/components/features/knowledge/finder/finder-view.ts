@@ -191,8 +191,8 @@ export const finderBarTitle = ({
   spaceName: string | undefined
   virtualKind: 'latest' | 'shared-with-me' | null
 }): string => {
-  if (virtualKind || (!deepestFolderTitle && !spaceName)) return finderText('knowledgeRoot', 'Knowledge')
-  return deepestFolderTitle ?? spaceName ?? finderText('knowledgeRoot', 'Knowledge')
+  if (virtualKind || (!deepestFolderTitle && !spaceName)) return finderText('knowledgeRoot', 'Docs')
+  return deepestFolderTitle ?? spaceName ?? finderText('knowledgeRoot', 'Docs')
 }
 
 // ── Column widths ───────────────────────────────────────────────────────────

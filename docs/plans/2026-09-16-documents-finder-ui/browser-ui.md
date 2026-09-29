@@ -552,9 +552,16 @@ read as a capsule; nothing uses `rounded-xl`.
 
 ## 10. The phone (`single`)
 
-- `/knowledge-base` is the root column full-width, `ScreenHeader` "Documents"
-  with the toolbar's actions in the native bar (`toScreenBarActions`); the
-  View action is absent; Sort stays.
+- `/knowledge-base` is the root column full-width, `ScreenHeader` "Docs" with
+  the toolbar's actions (New, Sort); the View action is absent. On the iPhone
+  shell the native band draws a tab root as the team and account lanes, which
+  have no lane for an action, so the root draws this toolbar itself rather
+  than publishing it to the bar (`ScreenHeader`; native-shell.md §10). Its
+  New offers only "Space…" there.
+- A space is a screen of its own, so the first column of a space carries the
+  same toolbar (New → Folder, Document, Spreadsheet, Upload; Sort; Sharing &
+  settings). On the iPhone shell that column publishes it to the native bar
+  beside its Back, because a screen with a Back has the lanes for it.
 - A root row navigates: Latest → `/knowledge-base/latest` (route push, depth
   1), Shared with me → `/knowledge-base/shared-with-me`, a root folder →
   `/knowledge-base/spaces/:id`. These are real routes, so a surface reached

@@ -17,15 +17,20 @@
 //   2. **Inside the shell** the web header is gone, the `h1` the settle
 //      focuses survives, and `nessie:screen-bar` carries the screen's own
 //      title and Back — including through an edge swipe back to a root.
+//   3. **A root that owns actions keeps them.** The band draws a root as the
+//      team and account lanes, which have no lane for an action, so the Docs
+//      root draws its own toolbar; a space beneath it hands the toolbar back
+//      to the bar.
 import { mkdir, rm } from 'node:fs/promises'
 import { connect } from 'node:net'
+import { fileURLToPath } from 'node:url'
 import { databaseUrl } from '../navigation/lib/config.mjs'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
-import { seedTeam } from '../navigation/lib/seed.mjs'
+import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { clickChannelRow, edgeSwipe, gotoChannels, gotoPath } from '../navigation/lib/page.mjs'
 
-const SHOTS = new URL('../screenshots/ios-nav-bar/', import.meta.url).pathname
+const SHOTS = fileURLToPath(new URL('../screenshots/ios-nav-bar/', import.meta.url))
 
 const reachable = (url) => new Promise((resolve) => {
   let target
@@ -276,6 +281,92 @@ const main = async () => {
       (afterSwipe?.actions ?? []).length === 0,
       JSON.stringify(afterSwipe?.actions?.map((entry) => entry.id)),
     )
+    // ---- 4. A root that owns actions keeps them --------------------------
+    // The band draws a root as the team and account lanes, and neither has a
+    // place for New or Sort, so the Docs root draws its own toolbar. Deciding
+    // that from the published Back regressed once: an open menu owns Back, so
+    // the header swapped itself for the bar's under the tap that opened it and
+    // the menu closed as it opened.
+    const docs = await shell.newPage()
+    await installShell(docs.page)
+    await gotoPath(docs.page, '/knowledge-base')
+    await docs.page.waitForSelector('h1')
+    await docs.page.waitForTimeout(600)
+    const docsRoot = await docs.page.evaluate(() => {
+      const heading = document.querySelector('h1')
+      return {
+        actions: [...new Set([...document.querySelectorAll('header [data-page-header-action]')]
+          .filter((node) => !node.closest('[aria-hidden="true"]'))
+          .map((node) => node.getAttribute('data-page-header-action')))].sort(),
+        doorway: Boolean(document.querySelector('[aria-label="Open navigation"]')),
+        headingVisible: Boolean(heading && !heading.className.includes('sr-only')),
+      }
+    })
+    const docsBar = await lastBar(docs.page)
+    await docs.page.screenshot({ path: `${SHOTS}shell-docs-root.png` })
+    check(
+      'the Docs root draws its own toolbar inside the shell',
+      docsRoot.headingVisible && docsRoot.actions.includes('new') && docsRoot.actions.includes('sort'),
+      JSON.stringify(docsRoot),
+    )
+    check(
+      'the toolbar carries no drawer doorway beside the native tab bar',
+      !docsRoot.doorway,
+      JSON.stringify(docsRoot),
+    )
+    check(
+      'the root still publishes a bar with no Back, so the band keeps its team and account lanes',
+      docsBar?.hasDescriptor === true && docsBar.back === null,
+      JSON.stringify(docsBar),
+    )
+    const newButton = docs.page.getByRole('button', { exact: true, name: 'New' })
+    await newButton.click()
+    await docs.page.waitForTimeout(600)
+    check(
+      'its New menu opens and stays open',
+      (await newButton.getAttribute('aria-expanded')) === 'true'
+        && await docs.page.getByRole('menuitem', { name: /Space/u }).isVisible(),
+      String(await newButton.getAttribute('aria-expanded')),
+    )
+    // A menu is not navigation. Its owner would turn the root's published Back
+    // non-null, and the native band would swap to a back lane while the menu is
+    // open and back again when it closes.
+    const menuBar = await lastBar(docs.page)
+    check(
+      'an open toolbar menu leaves the band on its root lanes',
+      menuBar?.hasDescriptor === true && menuBar.back === null
+        && (menuBar.actions ?? []).length === 0,
+      JSON.stringify(menuBar),
+    )
+    await docs.page.keyboard.press('Escape')
+
+    const spaceName = 'Navigation E2E Space'
+    const spaces = await call('/api/knowledge-base/spaces', { token: seed.token })
+    if (!spaces.some((space) => space.name === spaceName)) {
+      await call('/api/knowledge-base/spaces', {
+        body: { name: spaceName, visibility: 'team' },
+        method: 'POST',
+        token: seed.token,
+      })
+      await docs.page.reload()
+      await docs.page.waitForSelector('h1')
+    }
+    await docs.page.getByText(spaceName, { exact: true }).first().click()
+    await docs.page.waitForFunction(
+      () => window.location.pathname.startsWith('/knowledge-base/spaces/'),
+    )
+    await docs.page.waitForTimeout(900)
+    const spaceBar = await lastBar(docs.page)
+    const spaceBarIds = (spaceBar?.actions ?? []).map((entry) => entry.id)
+    await docs.page.screenshot({ path: `${SHOTS}shell-docs-space.png` })
+    check(
+      'a space hands its New and Sort to the native bar, beside a named Back',
+      Boolean(spaceBar?.back?.label) && spaceBarIds.includes('new') && spaceBarIds.includes('sort'),
+      JSON.stringify(spaceBar),
+    )
+    if (docs.errors.length > 0) console.log(`      page errors: ${docs.errors.slice(0, 3).join(' | ')}`)
+    await docs.close()
+
     if (app.errors.length > 0) console.log(`      page errors: ${app.errors.slice(0, 3).join(' | ')}`)
     await app.close()
     await shell.close()
