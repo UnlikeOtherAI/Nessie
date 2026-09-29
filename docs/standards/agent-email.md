@@ -44,9 +44,14 @@ file is the rule**.
   once made each conversation look like the one being answered, so a run
   woken by one correspondent could mail that correspondent another's
   conversation under `auto_reply` (`worker/test/email-send-gate.test.ts` pins
-  both halves through the real readers). The gate sees only what the sink
-  records: a public room's messages and an organisation-installed connector's
-  output carry no scope, so neither can stop a send. No agent path reads an
+  both halves through the real readers). Another public room's messages,
+  names or files and an organisation-installed connector's output restrict
+  nothing in the room, so they carry no basis scope; the sink records them
+  apart as organisation-wide reads, the gate reads that lane beside the basis,
+  and they ask too ([disclosure-boundaries.md](disclosure-boundaries.md) →
+  "Organisation-wide reads"). The mailbox's own backing room is stored public
+  and is exempt, as the room above must be; the lane is not persisted, so a
+  checkpoint continuation does not inherit it. No agent path reads an
   email attachment yet (`email_read` renders text bodies; `email_send` takes
   no attachments); the first to do so stamps its message's conversation scope.
   A send is `queued` → conditional `sending` → `sent`, with an

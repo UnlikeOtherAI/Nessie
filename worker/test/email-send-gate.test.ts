@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { parseOrganizationId } from '@nessie/schemas'
 
 import { runReplyBasis } from '../src/run/execute/agent-message.js'
 import {
@@ -9,6 +10,8 @@ import {
   emailConversationScope,
 } from '../src/run/execute/disclosure-basis.js'
 import { loadEmailConversationContext } from '../src/run/execute/email-conversation-context.js'
+import { recordMcpSourceScope } from '../src/run/mcp-disclosure.js'
+import { recordMessageChannelRead } from '../src/run/pa-tools/message-search-basis.js'
 import {
   buildEmailSendApprovalHook,
   evaluateEmailSendGate,
@@ -297,6 +300,55 @@ for (const [what, scope] of [
     assert.deepEqual(decision.externalSources, [scope], 'the approver is told what would leave')
   })
 }
+
+// Organisation-wide material restricts nothing in the room, so it never
+// enters the basis — but the recipient is outside the organisation. These go
+// through the real recording paths, which is where the gate used to go blind.
+const room = { id: CHANNEL, organizationId: parseOrganizationId(ORG) }
+const PUBLIC_ROOM = '00000000-0000-4000-8000-000000000010'
+
+test('an unattended reply built from another public room still asks', async () => {
+  const context = makeContext()
+  context.consumedSources.add(emailConversationScope(CONVERSATION))
+  recordMessageChannelRead({ channel: room, consumedSources: context.consumedSources }, [
+    { id: PUBLIC_ROOM, visibility: 'public' },
+  ])
+  assert.deepEqual(context.consumedSources.list(), [emailConversationScope(CONVERSATION)], 'no basis in the room')
+  const decision = await evaluateEmailSendGate(makePrisma({ sendPolicy: 'auto_reply' }), context, {
+    args: { text: 'as announced in #general' },
+    interactive: false,
+  })
+  assert.equal(decision.required, true)
+  assert.equal(decision.reason, 'external_disclosure')
+  assert.deepEqual(decision.externalSources, [{ scopeId: ORG, scopeType: 'organization' }])
+})
+
+test('an unattended reply built from an organisation connector still asks', async () => {
+  const context = makeContext()
+  context.consumedSources.add(emailConversationScope(CONVERSATION))
+  await recordMcpSourceScope({} as never, context.consumedSources, { scopeId: ORG, scopeType: 'organization' }, room)
+  const decision = await evaluateEmailSendGate(makePrisma({ sendPolicy: 'auto_reply' }), context, {
+    args: { text: 'our system says' },
+    interactive: false,
+  })
+  assert.equal(decision.reason, 'external_disclosure')
+  assert.deepEqual(decision.externalSources, [{ scopeId: ORG, scopeType: 'organization' }])
+})
+
+test('the mailbox’s own public room never asks', async () => {
+  // The backing room is stored public. Reading its own history — the run
+  // reports and earlier approvals — must not park every reply.
+  const context = makeContext()
+  context.consumedSources.add(emailConversationScope(CONVERSATION))
+  recordMessageChannelRead({ channel: room, consumedSources: context.consumedSources }, [
+    { id: CHANNEL, visibility: 'public' },
+  ])
+  const decision = await evaluateEmailSendGate(makePrisma({ sendPolicy: 'auto_reply' }), context, {
+    args: { text: 'on it' },
+    interactive: false,
+  })
+  assert.equal(decision.required, false)
+})
 
 test('another agent in the room is not the mailbox’s own agent', async () => {
   const OTHER = '00000000-0000-4000-8000-000000000009'

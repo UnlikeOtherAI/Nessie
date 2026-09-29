@@ -106,7 +106,7 @@ export const evaluateEmailSendGate = async (
   // What the run read that the recipient has no claim to. Computed first
   // because it is reported even when another reason triggers the gate — the
   // approver should see it either way.
-  const externalSources = sourcesBeyondOutsideRecipient(context.consumedSources.list(), {
+  const externalSources = sourcesBeyondOutsideRecipient(context.consumedSources, {
     agentId: context.agent.id,
     channelId: context.channel.id,
     correspondence: answeredConversationId ? emailConversationScope(answeredConversationId) : null,
