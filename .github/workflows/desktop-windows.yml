@@ -443,7 +443,7 @@ jobs:
         shell: pwsh
         run: |
           $env:NESSIE_EXECUTOR_PACKAGED_CLI = '1'
-          & 'desktop/src-tauri/resources/executor-runtime/node.exe' `
+          & 'desktop/src-tauri/resources/executor-runtime/nessie-executor-runtime.exe' `
             --test --import tsx executor/test/control-plane-e2e.test.ts
 
       # Tauri signs what it bundles; the executor package is not a Tauri artifact.
@@ -489,7 +489,7 @@ jobs:
           New-Item -ItemType Directory -Path artifacts/runtime -Force | Out-Null
           Copy-Item desktop/src-tauri/resources/executor-runtime/nessie-executor-native.exe `
             artifacts/runtime/nessie-desktop-executor-native.exe
-          Copy-Item desktop/src-tauri/resources/executor-runtime/node.exe artifacts/runtime/node.exe
+          Copy-Item desktop/src-tauri/resources/executor-runtime/nessie-executor-runtime.exe artifacts/runtime/nessie-executor-runtime.exe
           $executorPackage = Get-ChildItem artifacts -Filter 'NessieExecutor_*_x64.msi' |
             Select-Object -First 1
           $executorPayload = Join-Path $PWD 'executor-payload'
@@ -524,7 +524,7 @@ jobs:
           }
           $failed = @()
           Get-ChildItem artifacts -Include *.exe, *.msi -Recurse -File |
-            Where-Object { $_.Name -ne 'node.exe' } |
+            Where-Object { $_.Name -ne 'nessie-executor-runtime.exe' } |
             ForEach-Object {
             $signature = Get-AuthenticodeSignature $_.FullName
             $subject = $signature.SignerCertificate.Subject
@@ -548,7 +548,7 @@ jobs:
             }
           }
           if ($failed.Count -gt 0) { throw "unsigned or wrongly signed: $($failed -join ', ')" }
-          Get-ChildItem artifacts -Filter node.exe -Recurse -File | ForEach-Object {
+          Get-ChildItem artifacts -Filter nessie-executor-runtime.exe -Recurse -File | ForEach-Object {
             $node = Get-AuthenticodeSignature $_.FullName
             Write-Host "$($_.FullName): $($node.Status) $($node.SignerCertificate.Subject)"
             if ($node.Status -ne 'Valid') {

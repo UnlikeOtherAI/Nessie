@@ -16,7 +16,7 @@ import { packagedNativeHelperPath } from '../src/state-security.js'
  * `nessie-executor-native.exe` beside the Node running the process — and a
  * development Node has neither. Those tests run on Windows the way
  * desktop-windows.yml runs `control-plane-e2e.test.ts`: under the installed
- * package's `node.exe`, or a copy of `node.exe` placed beside a helper built
+ * package's `nessie-executor-runtime.exe`, or a copy of `node.exe` placed beside a helper built
  * with `cargo build --release` in `executor/native`, with the marker set.
  * `pnpm --filter @nessie/executor test` (`scripts/run-tests.mjs`) does the
  * latter by itself whenever that helper is built, for every file that names
@@ -27,18 +27,18 @@ const packagedRuntime = process.platform === 'win32'
   && existsSync(packagedNativeHelperPath())
 
 export const WINDOWS_STATE_HELPER_SKIP: string | false = process.platform === 'win32' && !packagedRuntime
-  ? 'Windows executor state needs the native helper beside node.exe and NESSIE_EXECUTOR_PACKAGED_CLI=1;'
+  ? 'Windows executor state needs the native helper beside the running Node and NESSIE_EXECUTOR_PACKAGED_CLI=1;'
     + ' the package test script reruns this under executor/native/target/release when a helper is built there.'
   : false
 
 /**
  * Windows verifies guest VM artifacts against the installed package's own
- * resources (`resources/guest/…` beside its `node.exe`), which a helper built
+ * resources (`resources/guest/…` beside its `nessie-executor-runtime.exe`), which a helper built
  * on its own does not bring.
  */
 export const WINDOWS_GUEST_RESOURCES_SKIP: string | false = process.platform === 'win32'
   && !(packagedRuntime && existsSync(join(dirname(process.execPath), 'resources', 'guest', 'build-initrd.exe')))
-  ? 'Windows guest VM artifacts are verified against the installed executor package, whose node.exe must run this test.'
+  ? 'Windows guest VM artifacts are verified against the installed executor package, whose nessie-executor-runtime.exe must run this test.'
   : false
 
 const canCreateSymlinks = (): boolean => {

@@ -72,7 +72,7 @@ const LAUNCHER = [
   '# same flag arms the packaged-runtime verification.',
   'NESSIE_EXECUTOR_PACKAGED_CLI=1',
   'export NESSIE_EXECUTOR_PACKAGED_CLI',
-  `exec /${INSTALL_PREFIX}/node /${INSTALL_PREFIX}/nessie-executor.cjs "$@"`,
+  `exec /${INSTALL_PREFIX}/nessie-executor-runtime /${INSTALL_PREFIX}/nessie-executor.cjs "$@"`,
   '',
 ].join('\n')
 

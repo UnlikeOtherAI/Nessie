@@ -27,8 +27,8 @@ fi
 test "$(NODE_OPTIONS=--invalid-option nessie-executor --version)" = "nessie-executor $version"
 useradd --create-home nessie-package-test
 test "$(runuser -u nessie-package-test -- nessie-executor teams --json)" = '[]'
-test "$(stat -c '%U:%G' /usr/lib/nessie-executor/node)" = root:root
-test "$(stat -c '%a' /usr/lib/nessie-executor/node)" = 755
+test "$(stat -c '%U:%G' /usr/lib/nessie-executor/nessie-executor-runtime)" = root:root
+test "$(stat -c '%a' /usr/lib/nessie-executor/nessie-executor-runtime)" = 755
 test -x /usr/lib/nessie-executor/nessie-executor-native
 test -f /usr/lib/systemd/user/nessie-executor@.service
 # A package removal must not erase a user's local state.

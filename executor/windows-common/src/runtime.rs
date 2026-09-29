@@ -25,8 +25,9 @@ use sha2::{Digest, Sha256};
 pub const RUNTIME_FIXED_FILES: [&str; 3] =
     ["nessie-executor.cjs", "manifest.json", "NODE_LICENSE"];
 
-/// The only two names the packaged Node binary may have.
-const NODE_EXECUTABLES: [&str; 2] = ["node", "node.exe"];
+/// The only two names the packaged Node binary may have. Neither is `node`, so
+/// `taskkill /IM node.exe` on a loaded machine spares the executor.
+const NODE_EXECUTABLES: [&str; 2] = ["nessie-executor-runtime", "nessie-executor-runtime.exe"];
 
 /// The only two names the packaged native helper may have.
 const NATIVE_HELPERS: [&str; 2] = ["nessie-executor-native", "nessie-executor-native.exe"];
@@ -155,13 +156,13 @@ mod tests {
     fn intact_runtime(root: &Path) {
         fs::create_dir_all(root).expect("the runtime directory must be creatable");
         fs::write(root.join("nessie-executor.cjs"), b"bundle").expect("bundle");
-        fs::write(root.join("node.exe"), b"node").expect("node");
+        fs::write(root.join("nessie-executor-runtime.exe"), b"node").expect("node");
         fs::write(root.join("nessie-executor-native.exe"), b"helper").expect("helper");
         fs::write(root.join("NODE_LICENSE"), b"licence").expect("licence");
         write_manifest(
             root,
             &format!(
-                r#"{{"executorBundleSha256":"{}","format":1,"nativeHelper":"nessie-executor-native.exe","nativeHelperSha256":"{}","nodeExecutable":"node.exe","nodeSha256":"{}","nodeVersion":"22.0.0"}}"#,
+                r#"{{"executorBundleSha256":"{}","format":1,"nativeHelper":"nessie-executor-native.exe","nativeHelperSha256":"{}","nodeExecutable":"nessie-executor-runtime.exe","nodeSha256":"{}","nodeVersion":"22.0.0"}}"#,
                 digest(b"bundle"),
                 digest(b"helper"),
                 digest(b"node"),
@@ -175,8 +176,17 @@ mod tests {
 
     #[test]
     fn only_the_known_packaged_file_names_are_accepted() {
-        assert_eq!(packaged_name(&NODE_EXECUTABLES, "node.exe").as_deref(), Some("node.exe"));
-        for declared in ["", "Node", "node.bin", "../node", "C:\\Windows\\System32\\cmd.exe"] {
+        let packaged = "nessie-executor-runtime.exe";
+        assert_eq!(packaged_name(&NODE_EXECUTABLES, packaged).as_deref(), Some(packaged));
+        // `node.exe` is the name a blanket kill matches, so it is refused too.
+        for declared in [
+            "",
+            "node",
+            "node.exe",
+            "Nessie-Executor-Runtime.exe",
+            "../nessie-executor-runtime",
+            "C:\\Windows\\System32\\cmd.exe",
+        ] {
             assert_eq!(
                 packaged_name(&NODE_EXECUTABLES, declared),
                 None,
@@ -192,7 +202,7 @@ mod tests {
         let root = directory.path().join("runtime");
         intact_runtime(&root);
         let verified = verify_packaged_runtime(&root).expect("an intact runtime must verify");
-        assert_eq!(verified.node_executable, root.join("node.exe"));
+        assert_eq!(verified.node_executable, root.join("nessie-executor-runtime.exe"));
         assert_eq!(verified.native_helper, root.join("nessie-executor-native.exe"));
         assert_eq!(verified.bundle(), root.join("nessie-executor.cjs"));
     }
@@ -202,9 +212,9 @@ mod tests {
         let directory = tempfile::tempdir().expect("a temporary directory");
         let root = directory.path().join("runtime");
         intact_runtime(&root);
-        // The tamper the acceptance checklist performs by hand: replace node.exe
+        // The tamper the acceptance checklist performs by hand: replace the Node runtime
         // in Program Files as an administrator.
-        fs::write(root.join("node.exe"), b"another node").expect("node");
+        fs::write(root.join("nessie-executor-runtime.exe"), b"another node").expect("node");
         assert_eq!(verify_packaged_runtime(&root), Err(TAMPERED.to_owned()));
     }
 
@@ -228,7 +238,7 @@ mod tests {
         write_manifest(
             &root,
             &format!(
-                r#"{{"executorBundleSha256":"{}","format":1,"nodeExecutable":"node.exe","nodeSha256":"{}","nodeVersion":"22.0.0"}}"#,
+                r#"{{"executorBundleSha256":"{}","format":1,"nodeExecutable":"nessie-executor-runtime.exe","nodeSha256":"{}","nodeVersion":"22.0.0"}}"#,
                 digest(b"bundle"),
                 digest(b"node"),
             ),
@@ -244,14 +254,14 @@ mod tests {
         for manifest in [
             // A path where a file name belongs.
             format!(
-                r#"{{"executorBundleSha256":"{}","format":1,"nativeHelper":"nessie-executor-native.exe","nativeHelperSha256":"{}","nodeExecutable":"..\\node.exe","nodeSha256":"{}"}}"#,
+                r#"{{"executorBundleSha256":"{}","format":1,"nativeHelper":"nessie-executor-native.exe","nativeHelperSha256":"{}","nodeExecutable":"..\\nessie-executor-runtime.exe","nodeSha256":"{}"}}"#,
                 digest(b"bundle"),
                 digest(b"helper"),
                 digest(b"node"),
             ),
             // A format this reader never promised anything about.
             format!(
-                r#"{{"executorBundleSha256":"{}","format":2,"nativeHelper":"nessie-executor-native.exe","nativeHelperSha256":"{}","nodeExecutable":"node.exe","nodeSha256":"{}"}}"#,
+                r#"{{"executorBundleSha256":"{}","format":2,"nativeHelper":"nessie-executor-native.exe","nativeHelperSha256":"{}","nodeExecutable":"nessie-executor-runtime.exe","nodeSha256":"{}"}}"#,
                 digest(b"bundle"),
                 digest(b"helper"),
                 digest(b"node"),

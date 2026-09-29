@@ -1,6 +1,6 @@
 import type { Readable } from 'node:stream'
 import { enableLocalSessionBridge } from './local-session-bridge.js'
-import type { ExecutorRuntime } from './coding-sessions-policy.js'
+import { withBridgeOnRuntime, type ExecutorRuntime } from './coding-sessions-policy.js'
 
 import { executorApi } from './api-client.js'
 import { createExecutorBrowserSessionManager } from './browser-session-manager.js'
@@ -51,7 +51,7 @@ export const serveExecutor = async (
     const browserSessions = createExecutorBrowserSessionManager(stateDir, live)
     const commandSessions = createExecutorCommandSessionManager(stateDir, live)
     const codingSessions = createExecutorCodingSessionManager(stateDir, live)
-    const namedMcpServers = withDaemonSupervisor(live.mcpServers ?? [])
+    const namedMcpServers = withDaemonSupervisor(withBridgeOnRuntime(live.mcpServers ?? [], options.runtime))
     const mcpSessions = createExecutorMcpSessionManager(namedMcpServers, live.descriptor.limits)
     // Coding sessions outlive runs and daemon restarts, so the daemon ends
     // them itself wherever it ends its other sessions.
