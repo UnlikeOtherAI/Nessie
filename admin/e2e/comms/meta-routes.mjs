@@ -71,7 +71,7 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
         status: 'disconnected', repliesEnabled: false, canReply: false, canManageAgents: false,
         canDisconnect: false, connection: { status: 'disconnected', lastVerifiedAt: null },
       })
-      state.setAgents([])
+      state.stopAgent()
       return json(route, { disconnected: true })
     }
     if (rest === 'sync' && method === 'POST') {
@@ -81,20 +81,14 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       state.setEndpoint(id, { syncHealthCode: 'catching_up', health: 'needs_attention' })
       return json(route, { queued: true })
     }
-    if (rest === 'agents' && method === 'GET') return json(route, state.agents())
+    if (rest === 'agent' && method === 'GET') return json(route, state.respondingAgent())
     if (rest === 'agent-candidates' && method === 'GET') return json(route, state.candidates())
-    const agent = rest?.match(/^agents\/([^/]+)$/)
-    if (agent && method === 'PUT') {
+    if (rest === 'agent' && method === 'PUT') {
       const refusal = state.takeAgentRefusal()
       if (refusal) return refuse(route, refusal)
-      const { mode } = JSON.parse(body)
-      state.setAgent(agent[1], mode)
-      return json(route, { agentId: agent[1], mode })
+      return json(route, state.chooseAgent(JSON.parse(body)))
     }
-    if (agent && method === 'DELETE') {
-      state.removeAgent(agent[1])
-      return json(route, { removed: true })
-    }
+    if (rest === 'agent' && method === 'DELETE') return json(route, { stopped: state.stopAgent() })
     return null
   }
 

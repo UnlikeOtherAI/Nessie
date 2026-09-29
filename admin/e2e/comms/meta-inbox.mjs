@@ -81,13 +81,14 @@ export const walkReader = async (h) => {
 
 const LINE = {
   on: 'Auto replies on · Juno',
-  on_draft: 'Juno drafts replies for approval',
+  on_suggest: 'Juno suggests replies for approval',
   working: 'Juno is replying…',
   awaiting_approval: 'Juno drafted a reply',
   paused_by_person: 'Auto replies paused',
   paused_by_agent: 'Juno asked for help: “Customer wants a refund for order 1182 and asked for a manager”',
   paused_limit: 'Auto replies paused: reply limit reached',
-  paused_authority: 'Auto replies paused: nobody who manages this channel has authorized them',
+  trigger_paused: 'Auto replies stopped: The person who set this up no longer manages what it listens to. '
+    + 'Choose the agent again to turn it back on.',
 }
 
 export const walkAgentLine = async (h) => {
@@ -112,13 +113,13 @@ export const walkAgentLine = async (h) => {
     const links = await agentLine(page).getByRole('link').allTextContents()
     const expected = {
       on: [['Take over'], ['Agent activity']],
-      on_draft: [['Take over'], ['Agent activity']],
+      on_suggest: [['Take over'], ['Agent activity']],
       working: [['Take over'], ['Agent activity']],
       awaiting_approval: [[], ['Review']],
       paused_by_person: [['Resume auto replies'], ['Agent activity']],
       paused_by_agent: [['Take over', 'Resume auto replies'], ['Agent activity']],
       paused_limit: [['Take over', 'Resume auto replies'], ['Agent activity']],
-      paused_authority: [[], ['Open channel', 'Agent activity']],
+      trigger_paused: [[], ['Open channel', 'Agent activity']],
     }[state]
     sameJson([buttons, links], expected, `${state} actions`)
     if (expected[0].includes('Take over')) {
@@ -127,7 +128,7 @@ export const walkAgentLine = async (h) => {
     await h.shot('agent-line', state.replaceAll('_', '-'))
   }
   assert(await agentLine(page).getByRole('link', { name: 'Open channel' }).getAttribute('href')
-    === `/comms/accounts/${metaIds.facebook}`, 'paused authority does not open the channel')
+    === `/comms/accounts/${metaIds.facebook}`, 'a stopped trigger does not open the channel')
 
   meta.setAutomation(metaIds.dana, 'awaiting_approval')
   await h.reload()

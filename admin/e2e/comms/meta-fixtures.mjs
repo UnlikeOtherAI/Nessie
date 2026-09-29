@@ -36,26 +36,35 @@ const at = (offsetMs) => new Date(Date.parse(META_NOW) + offsetMs).toISOString()
 
 export const automationOff = () => ({
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
+  triggerNotice: null, triggerHealthReason: null,
 })
 
 const juno = { id: metaIds.juno, name: 'Juno' }
 const activity = { channelId: metaIds.room, threadId: metaIds.thread }
 
+/** One automation state, as the conversation record carries it. */
+const automation = (state, fields = {}) => ({
+  state, agent: juno, mode: 'automatic', detail: null, activity, canResume: false,
+  triggerNotice: null, triggerHealthReason: null, ...fields,
+})
+
 /** The eight automation states, as the conversation record carries them. */
 export const automationStates = {
   off: automationOff(),
-  on: { state: 'on', agent: juno, mode: 'auto', detail: null, activity, canResume: false },
-  on_draft: { state: 'on', agent: juno, mode: 'draft', detail: null, activity, canResume: false },
-  working: { state: 'working', agent: juno, mode: 'auto', detail: null, activity, canResume: false },
-  awaiting_approval: { state: 'awaiting_approval', agent: juno, mode: 'draft', detail: null, activity, canResume: false },
-  paused_by_person: { state: 'paused_by_person', agent: juno, mode: 'auto', detail: null, activity, canResume: true },
-  paused_by_agent: {
-    state: 'paused_by_agent', agent: juno, mode: 'auto',
-    detail: 'Customer wants a refund for order 1182 and asked for a manager',
-    activity, canResume: true,
-  },
-  paused_limit: { state: 'paused_limit', agent: juno, mode: 'auto', detail: null, activity, canResume: true },
-  paused_authority: { state: 'paused_authority', agent: juno, mode: 'auto', detail: null, activity, canResume: false },
+  on: automation('on'),
+  on_suggest: automation('on', { mode: 'suggest' }),
+  working: automation('working'),
+  awaiting_approval: automation('awaiting_approval', { mode: 'suggest' }),
+  paused_by_person: automation('paused_by_person', { canResume: true }),
+  paused_by_agent: automation('paused_by_agent', {
+    detail: 'Customer wants a refund for order 1182 and asked for a manager', canResume: true,
+  }),
+  paused_limit: automation('paused_limit', { canResume: true }),
+  // The channel's trigger was stopped by its health: no responder, the agent still named.
+  trigger_paused: automation('trigger_paused', {
+    mode: null, triggerHealthReason: 'internal_event_authority_lost',
+    triggerNotice: 'The person who chose this agent no longer manages this channel.',
+  }),
 }
 
 /** Reply windows relative to the suite's fixed clock. */
@@ -134,6 +143,15 @@ const conversation = (fields) => ({
   state: 'needs_reply', assignedUserId: null, assignedUserLabel: null,
   oldestNeedsReplyAt: fields.latestMessageAt, resolutionOutcome: null, revision: 3,
   automation: automationOff(),
+  ...fields,
+})
+
+/** A responding agent as the channel page reads it: live, by Alex, its trigger's page readable. */
+export const respondingAgentRecord = (fields) => ({
+  triggerId: `b2000000-0000-4000-8000-${fields.agentId.slice(-12)}`,
+  visibility: 'team', instructions: null, state: 'live', healthReason: null, healthDetail: null,
+  installedBy: { userId: metaIds.user, authorized: true },
+  triggerPath: `/admin/automations/triggers/b2000000-0000-4000-8000-${fields.agentId.slice(-12)}`,
   ...fields,
 })
 
@@ -243,7 +261,8 @@ export const createMetaState = () => {
   let repliesRefusal = null
   let replyRefusal = null
   let agentRefusal = null
-  let agents = []
+  /** The channel's responding agent, as `GET /api/comms/endpoints/:id/agent` answers it. */
+  let respondingAgent = null
   let candidates = [
     { agentId: metaIds.juno, name: 'Juno', visibility: 'team' },
     { agentId: metaIds.mira, name: 'Mira', visibility: 'team' },
@@ -286,10 +305,11 @@ export const createMetaState = () => {
     detail,
     status: () => status,
     session: () => session,
-    // The activity room outlives the agents in it: its history stays readable.
-    agents: () => ({ agents, roomChannelId: endpoints.facebook.roomChannelId }),
+    // The activity room outlives the agent in it: its history stays readable.
+    respondingAgent: () => ({ agent: respondingAgent, roomChannelId: endpoints.facebook.roomChannelId }),
     candidates: () => ({
-      agents: candidates.filter((candidate) => !agents.some((agent) => agent.agentId === candidate.agentId)),
+      agents: candidates.filter((candidate) =>
+        !(respondingAgent?.state === 'live' && respondingAgent.agentId === candidate.agentId)),
     }),
     // Setters a runner uses to move one piece of state.
     setStatus: (next) => { status = { ...status, ...next } },
@@ -304,15 +324,22 @@ export const createMetaState = () => {
     takeReplyRefusal: () => { const refusal = replyRefusal; replyRefusal = null; return refusal },
     setAgentRefusal: (refusal) => { agentRefusal = refusal },
     takeAgentRefusal: () => { const refusal = agentRefusal; agentRefusal = null; return refusal },
-    setAgents: (next) => { agents = next },
-    setAgent: (agentId, mode) => {
+    setRespondingAgent: (next) => { respondingAgent = next },
+    /** A Save: the chosen agent answers, live, in this mode — replacing whoever answered before. */
+    chooseAgent: ({ agentId, mode, instructions }) => {
       const known = candidates.find((candidate) => candidate.agentId === agentId)
-      const current = agents.find((agent) => agent.agentId === agentId)
-      agents = current
-        ? agents.map((agent) => agent.agentId === agentId ? { ...agent, mode, authorized: true } : agent)
-        : [...agents, { agentId, name: known?.name ?? 'Agent', visibility: 'team', mode, authorized: true }]
+      const same = respondingAgent?.agentId === agentId
+      respondingAgent = respondingAgent && same
+        ? { ...respondingAgent, mode, instructions: instructions === undefined ? respondingAgent.instructions : instructions,
+            state: 'live', healthReason: null, healthDetail: null, installedBy: { userId: metaIds.user, authorized: true } }
+        : respondingAgentRecord({ agentId, name: known?.name ?? 'Agent', mode, instructions: instructions ?? null })
+      return respondingAgent
     },
-    removeAgent: (agentId) => { agents = agents.filter((agent) => agent.agentId !== agentId) },
+    stopAgent: () => {
+      if (respondingAgent?.state !== 'live') return false
+      respondingAgent = { ...respondingAgent, state: 'paused' }
+      return true
+    },
     setCandidates: (next) => { candidates = next },
     setEndpoint,
     setConversation: (id, patch) => { conversations.set(id, { ...conversations.get(id), ...patch }) },

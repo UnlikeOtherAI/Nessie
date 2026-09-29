@@ -23,6 +23,7 @@ import { assertNoSidewaysScroll, openDialog, openPage, posted, settled, shot } f
 const CHANNEL_ID = '60000000-0000-4000-8000-000000000002'
 const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const FINANCE = 'finance.research_requested'
+const CLIENTS = 'clients.customer_message'
 const INSTRUCTIONS = 'Research the question and cite the ledger for every figure.'
 
 const optionTexts = (select) => select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.textContent))
@@ -33,9 +34,28 @@ export const internalEventForm = async (browser, { name, options }) => {
   await dialog.getByText('Event', { exact: true }).click()
   const what = dialog.locator('#trigger-internal-event')
   await what.waitFor()
-  assert.deepEqual(await optionTexts(what), ['Finance asks for research', 'Another event (advanced)'],
-    `${name}: the catalogue by label, and the open form last`)
-  assert.equal(await what.inputValue(), FINANCE, `${name}: a new event trigger starts on the catalogue`)
+  assert.deepEqual(await optionTexts(what),
+    ['A customer writes on a Clients channel', 'Finance asks for research', 'Another event (advanced)'],
+    `${name}: the catalogue by label — the shipped Clients event, the example — and the open form last`)
+  assert.equal(await what.inputValue(), CLIENTS, `${name}: a new event trigger starts on the catalogue's first event`)
+
+  // The shipped Clients event's own form: the channels the viewer manages, the mode, the instructions.
+  const channel = dialog.locator('#clients-customer-message-channel')
+  await channel.waitFor()
+  await dialog.getByText('Harbour Books · Facebook').waitFor({ state: 'attached' })
+  assert.deepEqual(await optionTexts(channel), ['Choose a channel', 'Harbour Books · Facebook'],
+    `${name}: a channel the viewer only answers on is not offered`)
+  assert.equal(await dialog.locator('#clients-customer-message-mode').inputValue(), 'suggest',
+    `${name}: an automatic reply is a choice a person makes`)
+  assert.equal(await dialog.locator('#trigger-channel').count(), 0, `${name}: its threads open in the channel's own room`)
+  await channel.selectOption({ label: 'Harbour Books · Facebook' })
+  await dialog.locator('#clients-customer-message-mode').selectOption('automatic')
+  await channel.evaluate((node) => node.scrollIntoView({ block: 'center' }))
+  await settled(page)
+  await assertNoSidewaysScroll(page, `${name} Clients event form`)
+  await page.screenshot({ path: shot('event-clients-form', width) })
+
+  await what.selectOption(FINANCE)
   assert.match(await dialog.getByTestId('internal-event-description').innerText(), /every research request the finance team sends/)
   assert.deepEqual(await optionTexts(dialog.locator('#trigger-channel')), ['engineering'],
     `${name}: an event whose threads open in a project channel offers the public one only`)

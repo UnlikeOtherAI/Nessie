@@ -1,7 +1,7 @@
 // A Facebook channel's page in each state, its Replies switch, its Agents
 // section and Disconnect — the screen and the bodies posted.
 import { assert } from './meta-harness.mjs'
-import { metaIds } from './meta-fixtures.mjs'
+import { metaIds, respondingAgentRecord } from './meta-fixtures.mjs'
 
 const FACEBOOK = `/comms/accounts/${metaIds.facebook}`
 const healthy = {
@@ -21,14 +21,14 @@ const channelStates = async (h) => {
   const { fixture, page } = h
   const meta = fixture.meta
   meta.setEndpoint(metaIds.facebook, healthy)
-  meta.setAgents([])
+  meta.setRespondingAgent(null)
   await h.goto(FACEBOOK)
   await pill(page).getByText('Connected').waitFor()
   await region(page, 'Incoming messages').getByText('Receiving messages').waitFor()
   await region(page, 'Incoming messages').getByText(/Last checked/).waitFor()
   await region(page, 'Replies').getByText("Meta allows a reply for 24 hours after a customer's last message.").waitFor()
   await region(page, 'People with access').getByText('Alex Example · Manager').waitFor()
-  await region(page, 'Agents').getByText('No agents answer this channel yet.').waitFor()
+  await region(page, 'Responding agent').getByText('No agent answers this channel yet.').waitFor()
   await page.getByRole('button', { name: 'Disconnect channel' }).waitFor()
   await h.shot('channel-facebook', 'healthy')
 
@@ -95,61 +95,96 @@ const channelStates = async (h) => {
 const agents = async (h) => {
   const { fixture, page } = h
   const meta = fixture.meta
-  meta.setAgents([])
+  meta.setRespondingAgent(null)
   meta.setEndpoint(metaIds.facebook, healthy)
   await h.goto(FACEBOOK)
-  const section = region(page, 'Agents')
-  await section.getByText('No agents answer this channel yet.').waitFor()
-  await section.getByText('Agents answer as Harbour Books. Anyone on the team can take a conversation over.').waitFor()
+  const section = region(page, 'Responding agent')
+  const chooser = section.getByTestId('choose-responding-agent')
+  const agentRow = section.getByTestId('responding-agent')
+  const agentPuts = () => h.posted('PUT', `/endpoints/${metaIds.facebook}/agent`)
+  await section.getByText('No agent answers this channel yet.').waitFor()
+  await section.getByText('One agent answers as Harbour Books. Anyone on the team can take a conversation over.').waitFor()
+  assert(await chooser.getByRole('combobox', { name: 'Mode' }).inputValue() === 'suggest',
+    'a new agent starts by suggesting')
   await h.shot('channel-agents', 'empty', { scrollTo: section })
 
-  await section.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.mira)
-  await section.getByRole('button', { name: 'Add agent' }).click()
-  await section.getByRole('link', { name: 'Mira' }).waitFor()
-  sameJson(h.posted('PUT', `/agents/${metaIds.mira}`).at(-1), { mode: 'on_request' }, 'adding an agent posts its role')
-  await section.getByText('Reads and drafts when somebody asks it. A person approves anything it sends.').first().waitFor()
+  // Install: Juno replies automatically, with standing instructions.
+  await chooser.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.juno)
+  await chooser.getByRole('combobox', { name: 'Mode' }).selectOption('automatic')
+  await chooser.getByRole('textbox', { name: 'Instructions (optional)' }).fill('Odpovídej česky a stručně 🙂')
+  await chooser.getByRole('button', { name: 'Save' }).click()
+  await agentRow.getByRole('link', { name: 'Juno' }).waitFor()
+  sameJson(agentPuts().at(-1),
+    { agentId: metaIds.juno, mode: 'automatic', instructions: { general: 'Odpovídej česky a stručně 🙂' } },
+    'installing posts the agent, the mode and the instructions')
+  await agentRow.getByText("Replies automatically · Answers new messages on its own. It hands over when it can't help.").waitFor()
+  await agentRow.getByText('Answering').waitFor()
+  assert(await agentRow.getByRole('link', { name: 'Open trigger' }).getAttribute('href')
+    === respondingAgentRecord({ agentId: metaIds.juno }).triggerPath, 'Open trigger opens the trigger\'s page')
   await section.getByRole('link', { name: 'Open agent activity' }).waitFor()
   assert(await section.getByRole('link', { name: 'Open agent activity' }).getAttribute('href') === `/channels/${metaIds.room}`,
     'the activity room link')
-  await h.shot('channel-agents', 'on-request', { scrollTo: section })
+  await h.shot('channel-agents', 'live', { scrollTo: section })
 
-  await section.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.juno)
-  await section.getByRole('combobox', { name: 'Role for the new agent' }).selectOption('draft')
-  await section.getByRole('button', { name: 'Add agent' }).click()
-  await section.getByRole('link', { name: 'Juno' }).waitFor()
-  sameJson(h.posted('PUT', `/agents/${metaIds.juno}`).at(-1), { mode: 'draft' }, 'adding a drafting agent')
-  await section.getByText('Drafts a reply to every new message. A person approves each one.').first().waitFor()
-  await h.shot('channel-agents', 'draft', { scrollTo: section })
+  // Replace: Mira suggests instead; one agent answers.
+  await chooser.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.mira)
+  await chooser.getByRole('combobox', { name: 'Mode' }).selectOption('suggest')
+  await chooser.getByRole('textbox', { name: 'Instructions (optional)' }).fill('')
+  await chooser.getByRole('button', { name: 'Save' }).click()
+  await agentRow.getByRole('link', { name: 'Mira' }).waitFor()
+  sameJson(agentPuts().at(-1), { agentId: metaIds.mira, mode: 'suggest', instructions: null },
+    'replacing posts the new agent; no instructions clears them')
+  await agentRow.getByText('Suggests replies for approval · Drafts a reply to every new message. A person approves each one.').waitFor()
+  assert(await section.getByRole('link', { name: 'Juno' }).count() === 0, 'one responding agent, never two')
+  await h.shot('channel-agents', 'replaced', { scrollTo: section })
 
-  await section.getByRole('combobox', { name: 'Role for Juno' }).selectOption('auto')
-  await section.getByText("Answers new messages on its own. It hands over when it can't help.").waitFor()
-  sameJson(h.posted('PUT', `/agents/${metaIds.juno}`).at(-1), { mode: 'auto' }, 'a role change posts the mode')
-  await h.shot('channel-agents', 'auto', { scrollTo: section })
+  // Stop, then Turn back on with the same values.
+  await agentRow.getByRole('button', { name: 'Stop' }).click()
+  await agentRow.getByText('Stopped by a person').waitFor()
+  sameJson(h.posted('DELETE', `/endpoints/${metaIds.facebook}/agent`).at(-1), { stop: true }, 'the stop body')
+  await agentRow.getByRole('button', { name: 'Turn back on' }).waitFor()
+  await h.shot('channel-agents', 'stopped-by-person', { scrollTo: section })
+  await agentRow.getByRole('button', { name: 'Turn back on' }).click()
+  await agentRow.getByText('Answering').waitFor()
+  sameJson(agentPuts().at(-1), { agentId: metaIds.mira, mode: 'suggest', instructions: null },
+    'turning it back on re-saves the same values')
 
+  // The trigger stopped itself: its health sentence, and Turn back on.
+  meta.setRespondingAgent(respondingAgentRecord({
+    agentId: metaIds.juno, name: 'Juno', mode: 'automatic', state: 'stopped',
+    healthReason: 'internal_event_authority_lost', healthDetail: 'The person who chose this agent no longer manages this channel.',
+    installedBy: { userId: metaIds.user, authorized: false },
+  }))
+  await h.reload()
+  await agentRow.getByText('Stopped: The person who set this up no longer manages what it listens to. '
+    + 'Choose the agent again to turn it back on.').waitFor()
+  await h.shot('channel-agents', 'trigger-stopped', { scrollTo: section })
+  await agentRow.getByRole('button', { name: 'Turn back on' }).click()
+  await agentRow.getByText('Answering').waitFor()
+  sameJson(agentPuts().at(-1), { agentId: metaIds.juno, mode: 'automatic', instructions: null },
+    'turning a stopped trigger back on')
+
+  // Answering, but its installer no longer stands: said before the next wake stops it.
+  meta.setRespondingAgent(respondingAgentRecord({
+    agentId: metaIds.juno, name: 'Juno', mode: 'automatic', installedBy: { userId: metaIds.user, authorized: false },
+  }))
+  await h.reload()
+  await agentRow.getByText(/the person who chose it no longer manages this channel/).waitFor()
+  await h.shot('channel-agents', 'installer-lost', { scrollTo: section })
+
+  // A second live agent refused by the database while the chooser was open.
   meta.setAgentRefusal({ code: 'RESPONDER_EXISTS', status: 409, details: { agentName: 'Juno' } })
-  await section.getByRole('combobox', { name: 'Role for Mira' }).selectOption('auto')
-  await section.getByText('Juno already answers this channel. Change its role first.').waitFor()
-  assert(await section.getByRole('combobox', { name: 'Role for Mira' }).inputValue() === 'on_request',
-    'a refused role stays chosen')
+  await chooser.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.mira)
+  await chooser.getByRole('button', { name: 'Save' }).click()
+  await chooser.getByText('Juno already answers this channel. Stop it first.').waitFor()
   await h.shot('channel-agents', 'responder-exists', { scrollTo: section })
 
-  meta.setAgents([
-    { agentId: metaIds.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: false },
-    { agentId: metaIds.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true },
-  ])
   meta.setCandidates([])
+  meta.setRespondingAgent(null)
   await h.reload()
-  await section.getByText('Paused: the person who set this role no longer manages this channel.').waitFor()
   await section.getByText('No other agents are available.').waitFor()
-  await h.shot('channel-agents', 'unauthorized', { scrollTo: section })
-  await section.getByRole('button', { name: 'Turn back on' }).click()
-  await section.getByText('Paused: the person who set this role').waitFor({ state: 'detached' })
-  sameJson(h.posted('PUT', `/agents/${metaIds.juno}`).at(-1), { mode: 'auto' }, 'turning a role back on re-saves it')
-
-  await section.locator(`[data-agent-id="${metaIds.mira}"]`).getByRole('button', { name: 'Remove' }).click()
-  await section.getByRole('link', { name: 'Mira' }).waitFor({ state: 'detached' })
-  sameJson(h.posted('DELETE', `/agents/${metaIds.mira}`).at(-1), { remove: true }, 'the remove body')
   meta.setCandidates([
+    { agentId: metaIds.juno, name: 'Juno', visibility: 'team' },
     { agentId: metaIds.mira, name: 'Mira', visibility: 'team' },
     { agentId: metaIds.otto, name: 'Otto', visibility: 'team' },
   ])
@@ -166,7 +201,7 @@ const disconnect = async (h) => {
   await confirm.getByRole('button', { name: 'Disconnect channel' }).click()
   await pill(page).getByText('Disconnected').waitFor()
   sameJson(h.posted('POST', `/endpoints/${metaIds.facebook}/disconnect`).at(-1), { confirm: true }, 'the disconnect body')
-  for (const gone of ['Replies', 'Agents']) {
+  for (const gone of ['Replies', 'Responding agent']) {
     assert(await region(page, gone).count() === 0, `${gone} is still offered on a disconnected channel`)
   }
   assert(await page.getByRole('button', { name: 'Disconnect channel' }).count() === 0, 'Disconnect is still offered')
@@ -185,7 +220,10 @@ export const walkChannelPage = async (h) => {
 export const shotChannelPage = async (h) => {
   const { fixture, page } = h
   fixture.meta.setEndpoint(metaIds.facebook, healthy)
-  fixture.meta.setAgents([{ agentId: metaIds.juno, name: 'Juno', visibility: 'team', mode: 'draft', authorized: false }])
+  fixture.meta.setRespondingAgent(respondingAgentRecord({
+    agentId: metaIds.juno, name: 'Juno', mode: 'suggest', state: 'stopped',
+    healthReason: 'internal_event_authority_lost', healthDetail: 'The person who chose this agent no longer manages this channel.',
+  }))
   await h.goto(FACEBOOK)
   await pill(page).waitFor()
   await page.locator(`[data-agent-id="${metaIds.juno}"]`).waitFor()
