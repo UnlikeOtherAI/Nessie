@@ -1,3 +1,4 @@
+import type { ScreenBarLeading } from '@nessie/screen-bar'
 import { androidDockGeometry } from './android-tablet-dock'
 import { getIpadContentTop } from './ipad-native-chrome'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
@@ -76,6 +77,18 @@ export const shouldShowNativeScreenBar = (input: {
   isIpad: boolean
   pastAuthGate: boolean
 }): boolean => !input.isIpad && input.pastAuthGate
+
+/** The floating creation control belongs to the visible Channels menu only. */
+export const shouldShowNativePhoneCreationControl = (input: {
+  bandShowing: boolean
+  isTabRoot: boolean
+  leading: ScreenBarLeading | null
+  section: TabKey
+  showTabBar: boolean
+  split: boolean
+  suspended: boolean
+}): boolean => input.bandShowing && input.showTabBar && !input.split && !input.suspended
+  && input.isTabRoot && input.section === 'channels' && input.leading?.kind === 'team'
 
 export const getNativePhoneHeaderHeight = (landscape: boolean): number =>
   landscape ? NATIVE_PHONE_LANDSCAPE_HEADER_HEIGHT : NATIVE_PHONE_MENU_HEADER_HEIGHT

@@ -123,6 +123,7 @@ import {
   isFullScreenTaskRoute,
   type LastKnownScreen,
   shouldShowNativeScreenBar,
+  shouldShowNativePhoneCreationControl,
 } from './src/lib/native-shell-layout'
 import { tabIndexForSection } from './src/lib/tabs'
 import {
@@ -135,6 +136,7 @@ import {
   NativeCopyProvider,
 } from './src/i18n/native'
 import {
+  currentNativeScreenBar,
   DEFAULT_NATIVE_SCREEN_BAR_STATE,
   reduceNativeScreenBar,
 } from './src/lib/native-screen-bar-state'
@@ -591,8 +593,12 @@ const Shell = (): React.JSX.Element => {
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
-  const showNativePhoneCreationActions = showNativeScreenBar && !splitBar && showBar
-    && isTabRoot && lastKnownScreen.section === 'channels' && !focusedPresentation.creationSuspended
+  const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
+    bandShowing: showNativeScreenBar, isTabRoot,
+    leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
+    section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
+    suspended: focusedPresentation.creationSuspended,
+  })
   // The iPad keeps its list column pinned beside the conversation, so the same
   // creation control belongs to that column rather than to the window. Which
   // section the column belongs to is the column's own answer (`nessie:list-column`),
