@@ -603,7 +603,8 @@ try {
     const page = await open(desktop, 'scenario=settings')
     const tabs = page.getByRole('tablist', { name: 'Board settings' })
     await tabs.waitFor()
-    assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['General', 'Columns', 'Watchers', 'Labels'])
+    // Types is appended after Labels, so every older `?tab=` keeps its place.
+    assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['General', 'Columns', 'Watchers', 'Labels', 'Types'])
     assert.equal(await tabs.getByRole('tab', { name: 'Labels' }).getAttribute('aria-selected'), 'true')
     await page.getByText('Labels belong to this board. A ticket moved to another board keeps its labels by name.').waitFor()
     await page.getByText('12 tickets').waitFor()
