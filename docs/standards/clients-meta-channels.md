@@ -29,6 +29,9 @@ agent a manager added answers them too.
   `CommsStream.customerDisplayName`, never the Page-scoped id; the identity
   key shapes are reserved in
   [the contact identity model](../plans/2026-09-28-comms/contact-identities/identity-model.md) §1.
+  Contact records already type their provider with the one Clients vocabulary
+  (`CommsEndpointProviderSchema`, `packages/schemas/src/comms-provider.ts`), so
+  a Facebook identity needs no schema change when intake starts creating one.
 
 ## Credentials
 
