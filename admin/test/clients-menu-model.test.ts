@@ -73,12 +73,14 @@ test('Clients is Dashboard, Inbox, Contacts and Settings, one after another, und
   assert.equal(model.label, 'Clients')
   assert.equal(model.groups.length, 1, 'nothing is pinned to the foot of the menu')
   assert.equal(model.groups[0]?.header, undefined)
+  // Dashboard and Settings cannot be opened, so they are titles: no mark.
   assert.deepEqual(top(model).map((row) => [row.label, row.to, row.leading]), [
-    ['Dashboard', '/comms/dashboard', { icon: 'dashboard' }],
+    ['Dashboard', '/comms/dashboard', undefined],
     ['Inbox', '/comms/inbox?view=all', { icon: 'inbox' }],
     ['Contacts', '/comms/customers', { icon: 'contacts' }],
-    ['Settings', '/comms/accounts', { icon: 'settings' }],
+    ['Settings', '/comms/accounts', undefined],
   ])
+  assert.deepEqual(top(model).map((row) => row.tone), ['title', undefined, undefined, 'title'])
 })
 
 test('Inbox holds the three views, the teams, the accounts and Mailboxes', () => {

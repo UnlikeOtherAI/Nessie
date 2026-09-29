@@ -197,8 +197,12 @@ export const buildClientsMenuModel = ({
       id: 'clients',
       items: {
         items: [
-          page('dashboard', t.comms('navigation.dashboard'), 'dashboard', '/comms/dashboard',
-            section === 'dashboard'),
+          {
+            ...page('dashboard', t.comms('navigation.dashboard'), 'dashboard', '/comms/dashboard',
+              section === 'dashboard'),
+            leading: undefined,
+            tone: 'title',
+          },
           {
             ...queue(INBOX_EXPANSION_ID, t.comms('navigation.inbox'), { icon: 'inbox' }, { view: 'all' },
               counts?.all),
@@ -236,6 +240,8 @@ export const buildClientsMenuModel = ({
           {
             ...page('settings', t.comms('navigation.settings'), 'settings', '/comms/accounts',
               pathname.startsWith('/comms/accounts')),
+            leading: undefined,
+            tone: 'title',
             children: {
               items: [
                 page('saved-replies', t.savedReplies('title'), 'savedReplies', '/comms/saved-replies',

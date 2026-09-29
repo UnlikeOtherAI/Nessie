@@ -569,13 +569,15 @@ Settled by Ondrej, 2026-09-28:
    mark as it is now beside what the library draws.
 8. Nothing is pinned to the foot of a menu. Clients' Settings follows
    Contacts, and the model has no footer.
-9. Clients has no title: the tab above it already says Clients. Inbox has a
+9. Clients has no title: the tab above it already says Clients. Its
+   Dashboard and Settings, which cannot be opened, are uppercase titles with
+   no mark (`tone: 'title'`). Inbox has a
    chevron. It starts open on Inbox's own routes, and always on a phone; a
    press holds while the reader stays in the section they pressed it in
    (`comms-menu.ts` → `isCommsInboxExpanded`).
-10. The Projects menu lists the projects under no title, as Clients does its
-    rows. "New project" is a row after "Browse all projects", and below
-    Starred a rule keeps the list from reading as more of it.
+10. The Projects menu lists the projects under a "Projects" title that does
+    not fold, as Channels does, so the rows keep Channels' room. "New
+    project" is a row after "Browse all projects".
 11. A row with nothing under it, in a list whose rows carry a mark, draws its
     mark in the chevron's column, centred where a sibling's chevron stands:
     Latest beside My Documents, a project's Overview beside its Boards, a
