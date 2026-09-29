@@ -280,9 +280,9 @@ export const runExecutionAgentLoop = async (
     mcpToolset: input.mcpToolset,
     selectedOperationIds: input.selectedOperationIds,
     recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
-      context.consumedSources, input.mcpToolset.entries, output),
+      context.consumedSources, input.mcpToolset.entries, output, context.channel),
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
-      context.consumedSources, input.mcpToolset.entries, operationIds),
+      context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool',
     }, work),
@@ -313,7 +313,7 @@ export const runExecutionAgentLoop = async (
       const result = catalog.execute(args)
       if (result.success && args.action === 'open' && isConnectorGuidePage(args.capabilityId)) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
-          input.mcpToolset.entries, result.output)
+          input.mcpToolset.entries, result.output, context.channel)
       }
       if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
         && input.catalogGuideSourceUserId) {
@@ -321,7 +321,7 @@ export const runExecutionAgentLoop = async (
       }
       if (result.success && args.action === 'load') {
         await recordMcpLoadedSources(deps.prisma, context.consumedSources,
-          input.mcpToolset.entries, args.operationIds)
+          input.mcpToolset.entries, args.operationIds, context.channel)
       }
       return { inputSummary: summarizeToolInput(args), ...result }
     }
