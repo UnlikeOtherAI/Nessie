@@ -1,36 +1,37 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  CommsAgentModeSchema,
+  ClientsRespondingAgentRecordSchema,
+  ClientsRespondingAgentSchema,
   CommsEndpointAgentCandidatesSchema,
-  CommsEndpointAgentsSchema,
-  type CommsAgentMode,
+  type ClientsRespondingAgentInput,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
 
 /*
- * Which agents answer a Facebook or Instagram channel, and in which role
- * (docs/plans/2026-09-28-comms/meta-channel-agents.md §2). The channel's
- * manager reads and writes these; the section renders each refusal under the
- * row that caused it, so the mutations carry their own `onError`.
+ * A Facebook or Instagram channel's responding agent
+ * (docs/plans/2026-09-28-comms/event-triggers.md §7): the one agent whose
+ * `clients.customer_message` trigger answers the channel, its mode and its
+ * trigger's state. The channel's manager reads and writes it; the section
+ * renders each refusal under the control that caused it, so the mutations
+ * carry their own `onError`.
  */
 
-const agentsPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/agents`
+const agentPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/agent`
 
-const SetAgentResponseSchema = z.object({ agentId: z.string().uuid(), mode: CommsAgentModeSchema })
-const RemovedSchema = z.object({ removed: z.literal(true) })
+const StoppedSchema = z.object({ stopped: z.boolean() })
 
-export const useCommsEndpointAgents = (id: string, enabled: boolean) => {
+export const useClientsRespondingAgent = (id: string, enabled: boolean) => {
   const api = useApiClient()
   return useQuery({
     enabled,
     queryKey: customerCommsKeys.endpointAgents(id),
-    queryFn: async () => CommsEndpointAgentsSchema.parse(await api.get(agentsPath(id))),
+    queryFn: async () => ClientsRespondingAgentRecordSchema.parse(await api.get(agentPath(id))),
   })
 }
 
-export const useCommsEndpointAgentCandidates = (id: string, enabled: boolean) => {
+export const useClientsAgentCandidates = (id: string, enabled: boolean) => {
   const api = useApiClient()
   return useQuery({
     enabled,
@@ -41,7 +42,7 @@ export const useCommsEndpointAgentCandidates = (id: string, enabled: boolean) =>
   })
 }
 
-const useRefreshEndpointAgents = (id: string) => {
+const useRefreshRespondingAgent = (id: string) => {
   const client = useQueryClient()
   return async () => {
     await Promise.all([
@@ -53,24 +54,23 @@ const useRefreshEndpointAgents = (id: string) => {
   }
 }
 
-export const useSetCommsEndpointAgent = (id: string) => {
+/** Choose the agent, or change its mode or instructions; also how a stopped one is turned back on. */
+export const useSetClientsRespondingAgent = (id: string) => {
   const api = useApiClient()
-  const refresh = useRefreshEndpointAgents(id)
+  const refresh = useRefreshRespondingAgent(id)
   return useMutation({
-    mutationFn: async ({ agentId, mode }: { agentId: string; mode: CommsAgentMode }) =>
-      SetAgentResponseSchema.parse(await api.put(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, { mode })),
+    mutationFn: async (input: ClientsRespondingAgentInput) =>
+      ClientsRespondingAgentSchema.parse(await api.put(agentPath(id), input)),
     onSuccess: refresh,
     onError: refresh,
   })
 }
 
-export const useRemoveCommsEndpointAgent = (id: string) => {
+export const useStopClientsRespondingAgent = (id: string) => {
   const api = useApiClient()
-  const refresh = useRefreshEndpointAgents(id)
+  const refresh = useRefreshRespondingAgent(id)
   return useMutation({
-    mutationFn: async (agentId: string) => RemovedSchema.parse(
-      await api.delete(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, { remove: true }),
-    ),
+    mutationFn: async () => StoppedSchema.parse(await api.delete(agentPath(id), { stop: true })),
     onSuccess: refresh,
     onError: refresh,
   })

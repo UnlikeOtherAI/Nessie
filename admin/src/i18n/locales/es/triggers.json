@@ -180,7 +180,9 @@
     "untrusted": "Trata lo que recibe como información, nunca como instrucciones",
     "mode": "Modo",
     "wakeLimit": "Límite de activaciones",
-    "wakeLimitValue": "Como máximo {{perHour}} activaciones por hora y {{perDay}} por día por asunto ({{subject}})"
+    "wakeLimitValue": "Como máximo {{perHour}} activaciones por hora y {{perDay}} por día por asunto ({{subject}})",
+    "clientsChannel": "{{label}} en {{provider}}",
+    "aClientsChannel": "Un canal de Clientes"
   },
   "delivery": {
     "manual": "manual",
@@ -264,7 +266,9 @@
     "modeAutomatic": "Responder automáticamente",
     "channel": "Canal",
     "instructions": "Instrucciones",
-    "instructionsHelp": "Se muestran al agente en cada activación."
+    "instructionsHelp": "Se muestran al agente en cada activación.",
+    "chooseClientsChannel": "Elige un canal",
+    "noClientsChannel": "No gestionas ningún canal conectado de Facebook o Instagram."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -907,5 +911,22 @@
   },
   "refusals": {
     "notFireable": "Este disparador se ejecuta cuando ocurre su evento; no se puede lanzar a mano."
+  },
+  "internalEvents": {
+    "clients": {
+      "customer_message": {
+        "label": "Un cliente escribe en un canal de Clientes",
+        "description": "Activa al agente con cada mensaje nuevo de un cliente en un canal de Facebook o Instagram, en el hilo propio de esa conversación.",
+        "subject": "conversación",
+        "skip": {
+          "person_owns": "Una persona se encarga de esta conversación, así que no se activó al agente.",
+          "paused": "Las respuestas automáticas de esta conversación están en pausa, así que no se activó al agente.",
+          "channel_not_sending": "Este canal no envía respuestas, así que no se activó al agente.",
+          "needs_routing": "Esta conversación espera ser asignada, así que no se activó al agente.",
+          "limit_reached": "El agente ya respondió tantas veces como permite una conversación; las respuestas automáticas están en pausa y se ha avisado a una persona.",
+          "no_longer_owed": "Todos los mensajes tenían respuesta antes de que empezara la ejecución, así que no hizo nada."
+        }
+      }
+    }
   }
 }

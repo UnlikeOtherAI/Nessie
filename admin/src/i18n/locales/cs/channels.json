@@ -640,7 +640,8 @@
       "statusApproved": "Schváleno",
       "statusRejected": "Zamítnuto",
       "statusExpired": "Platnost vypršela",
-      "statusCancelled": "Zrušeno"
+      "statusCancelled": "Zrušeno",
+      "clientsDraft": "Odpověď"
     },
     "documentStream": {
       "errBudget": "Běh dosáhl limitu a dokument se neuložil.",

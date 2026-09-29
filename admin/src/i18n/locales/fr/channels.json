@@ -640,7 +640,8 @@
       "statusApproved": "Approuvée",
       "statusRejected": "Refusée",
       "statusExpired": "Expirée",
-      "statusCancelled": "Annulée"
+      "statusCancelled": "Annulée",
+      "clientsDraft": "La réponse"
     },
     "documentStream": {
       "errBudget": "Le budget du traitement a été atteint avant l’enregistrement du document.",

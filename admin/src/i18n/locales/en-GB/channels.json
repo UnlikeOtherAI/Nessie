@@ -640,7 +640,8 @@
       "statusApproved": "Approved",
       "statusRejected": "Rejected",
       "statusExpired": "Expired",
-      "statusCancelled": "Cancelled"
+      "statusCancelled": "Cancelled",
+      "clientsDraft": "The reply"
     },
     "documentStream": {
       "errBudget": "The run stopped at its budget before the document was saved.",

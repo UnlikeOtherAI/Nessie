@@ -294,41 +294,47 @@
     "submit": "Connecter {{count}} canaux"
   },
   "agents": {
-    "title": "Agents",
-    "intro": "Les agents répondent au nom de {{label}}. Tout membre de l’équipe peut reprendre une conversation.",
+    "title": "Agent qui répond",
+    "intro": "Un agent répond au nom de {{label}}. Tout membre de l’équipe peut reprendre une conversation.",
     "loading": "Chargement des agents…",
     "error": "Impossible de charger les agents.",
     "empty": "Aucun agent ne répond encore sur ce canal.",
     "modes": {
-      "on_request": "Aide sur demande",
-      "draft": "Brouillons à valider",
-      "auto": "Répond automatiquement"
+      "suggest": "Propose des réponses à valider",
+      "automatic": "Répond automatiquement"
     },
     "modeHelp": {
-      "on_request": "Lit et rédige quand on le lui demande. Une personne valide tout ce qu’il envoie.",
-      "draft": "Rédige une réponse à chaque nouveau message. Une personne valide chacune.",
-      "auto": "Répond seul aux nouveaux messages. Il passe la main quand il ne peut pas aider."
+      "suggest": "Rédige une réponse à chaque nouveau message. Une personne valide chacune.",
+      "automatic": "Répond seul aux nouveaux messages. Il passe la main quand il ne peut pas aider."
     },
-    "roleFor": "Rôle de {{agent}}",
-    "unauthorized": "En pause : la personne qui a défini ce rôle ne gère plus ce canal.",
-    "reauthorize": "Réactiver",
     "chooseAgent": "Choisir un agent",
-    "newRole": "Rôle du nouvel agent",
-    "add": "Ajouter l’agent",
     "noCandidates": "Aucun autre agent n’est disponible.",
     "createAgent": "Créez-en un dans Agents",
     "candidatesError": "Impossible de charger les agents disponibles.",
-    "responderExists": "{{agent}} répond déjà sur ce canal. Modifiez d’abord son rôle.",
-    "responderExistsUnnamed": "Un autre agent répond déjà sur ce canal. Modifiez d’abord son rôle.",
+    "responderExists": "{{agent}} répond déjà sur ce canal. Arrêtez-le d’abord.",
+    "responderExistsUnnamed": "Un autre agent répond déjà sur ce canal. Arrêtez-le d’abord.",
     "notEligible": "Cet agent ne peut pas répondre aux clients.",
-    "accessUnavailable": "Impossible d’ajouter des agents à ce canal.",
+    "accessUnavailable": "Les agents ne peuvent pas répondre sur ce canal.",
     "changeError": "Impossible d’enregistrer la modification. Réessayez.",
     "openActivity": "Ouvrir l’activité des agents",
-    "anAgent": "L’agent"
+    "anAgent": "L’agent",
+    "state": {
+      "live": "Répond",
+      "paused": "Arrêté par une personne",
+      "stopped": "Arrêté : {{reason}}",
+      "stoppedUnknown": "son déclencheur ne peut pas s’exécuter."
+    },
+    "installerLost": "Il répond, mais la personne qui l’a choisi ne gère plus ce canal : il s’arrêtera au prochain message. Enregistrez-le à nouveau pour le garder actif.",
+    "turnBackOn": "Réactiver",
+    "openTrigger": "Ouvrir le déclencheur",
+    "stop": "Arrêter",
+    "save": "Enregistrer",
+    "mode": "Mode",
+    "instructions": "Consignes (facultatif)",
+    "instructionsHelp": "Montrées à l’agent chaque fois qu’un client écrit."
   },
   "agentLine": {
     "on": "Réponses automatiques activées · {{agent}}",
-    "onDraft": "{{agent}} rédige des réponses à valider",
     "working": "{{agent}} répond…",
     "awaitingApproval": "{{agent}} a rédigé une réponse",
     "pausedByPerson": "Réponses automatiques en pause",
@@ -336,14 +342,16 @@
     "pausedByAgentNoDetail": "{{agent}} demande de l’aide",
     "pausedLimit": "Réponses automatiques en pause : limite de réponses atteinte",
     "limitDetail": "Un agent envoie au plus {{perHour}} réponses automatiques par heure et {{perDay}} par jour à une même conversation.",
-    "pausedAuthority": "Réponses automatiques en pause : aucun gestionnaire de ce canal ne les a autorisées",
     "takeOver": "Reprendre la main",
     "resume": "Reprendre les réponses automatiques",
     "review": "Vérifier",
     "openChannel": "Ouvrir le canal",
     "activity": "Activité de l’agent",
     "noResponder": "Plus aucun agent ne répond sur ce canal, les réponses automatiques ne peuvent donc pas reprendre.",
-    "changed": "La conversation a changé. Vérifiez le dernier message et réessayez."
+    "changed": "La conversation a changé. Vérifiez le dernier message et réessayez.",
+    "onSuggest": "{{agent}} propose des réponses à valider",
+    "triggerPaused": "Réponses automatiques arrêtées : {{notice}}",
+    "triggerPausedUnknown": "le déclencheur de l’agent ne peut pas s’exécuter."
   },
   "providers": {
     "email": "E-mail",

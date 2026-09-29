@@ -180,7 +180,9 @@
     "untrusted": "To, co přijme, bere jako informaci, nikdy jako pokyn",
     "mode": "Režim",
     "wakeLimit": "Limit probuzení",
-    "wakeLimitValue": "Nejvýše {{perHour}} probuzení za hodinu a {{perDay}} za den pro každý předmět ({{subject}})"
+    "wakeLimitValue": "Nejvýše {{perHour}} probuzení za hodinu a {{perDay}} za den pro každý předmět ({{subject}})",
+    "clientsChannel": "{{label}} na {{provider}}",
+    "aClientsChannel": "Kanál v Klientech"
   },
   "delivery": {
     "manual": "ručně",
@@ -264,7 +266,9 @@
     "modeAutomatic": "Odpovídat automaticky",
     "channel": "Kanál",
     "instructions": "Pokyny",
-    "instructionsHelp": "Agent je uvidí při každém probuzení."
+    "instructionsHelp": "Agent je uvidí při každém probuzení.",
+    "chooseClientsChannel": "Vyberte kanál",
+    "noClientsChannel": "Nespravujete žádný připojený kanál Facebooku ani Instagramu."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -907,5 +911,22 @@
   },
   "refusals": {
     "notFireable": "Tento trigger se spouští, když nastane jeho událost; ručně jej spustit nelze."
+  },
+  "internalEvents": {
+    "clients": {
+      "customer_message": {
+        "label": "Zákazník napíše na kanál v Klientech",
+        "description": "Probudí agenta u každé nové zprávy zákazníka na jednom kanálu Facebooku nebo Instagramu, ve vlastním vlákně dané konverzace.",
+        "subject": "konverzaci",
+        "skip": {
+          "person_owns": "Konverzaci řeší člověk, takže agent nebyl probuzen.",
+          "paused": "Automatické odpovědi v této konverzaci jsou pozastaveny, takže agent nebyl probuzen.",
+          "channel_not_sending": "Tento kanál neposílá odpovědi, takže agent nebyl probuzen.",
+          "needs_routing": "Konverzace čeká na přiřazení, takže agent nebyl probuzen.",
+          "limit_reached": "Agent už odpověděl tolikrát, kolik konverzace dovoluje; automatické odpovědi jsou pozastaveny a člověk dostal upozornění.",
+          "no_longer_owed": "Než běh začal, byly všechny zprávy zodpovězeny, takže nic neudělal."
+        }
+      }
+    }
   }
 }

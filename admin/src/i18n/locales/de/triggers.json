@@ -180,7 +180,9 @@
     "untrusted": "Behandelt Empfangenes als Information, nie als Anweisung",
     "mode": "Modus",
     "wakeLimit": "Weckgrenze",
-    "wakeLimitValue": "Höchstens {{perHour}}-mal pro Stunde und {{perDay}}-mal pro Tag geweckt, je Thema ({{subject}})"
+    "wakeLimitValue": "Höchstens {{perHour}}-mal pro Stunde und {{perDay}}-mal pro Tag geweckt, je Thema ({{subject}})",
+    "clientsChannel": "{{label}} auf {{provider}}",
+    "aClientsChannel": "Ein Clients-Kanal"
   },
   "delivery": {
     "manual": "manuell",
@@ -264,7 +266,9 @@
     "modeAutomatic": "Automatisch antworten",
     "channel": "Kanal",
     "instructions": "Anweisungen",
-    "instructionsHelp": "Wird dem Agenten bei jedem Wecken angezeigt."
+    "instructionsHelp": "Wird dem Agenten bei jedem Wecken angezeigt.",
+    "chooseClientsChannel": "Kanal auswählen",
+    "noClientsChannel": "Kein verbundener Facebook- oder Instagram-Kanal, den Sie verwalten."
   },
   "meta": {
     "bindAgentChannel": "Binde diesen Agenten zuerst an einen Kanal",
@@ -907,5 +911,22 @@
   },
   "refusals": {
     "notFireable": "Dieser Trigger läuft, wenn sein Ereignis eintritt; er kann nicht von Hand ausgelöst werden."
+  },
+  "internalEvents": {
+    "clients": {
+      "customer_message": {
+        "label": "Ein Kunde schreibt auf einem Clients-Kanal",
+        "description": "Weckt den Agenten bei jeder neuen Kundennachricht auf einem Facebook- oder Instagram-Kanal, im eigenen Thread dieser Unterhaltung.",
+        "subject": "Unterhaltung",
+        "skip": {
+          "person_owns": "Eine Person bearbeitet diese Unterhaltung, daher wurde der Agent nicht geweckt.",
+          "paused": "Automatische Antworten auf diese Unterhaltung sind pausiert, daher wurde der Agent nicht geweckt.",
+          "channel_not_sending": "Dieser Kanal sendet keine Antworten, daher wurde der Agent nicht geweckt.",
+          "needs_routing": "Diese Unterhaltung wartet auf ihre Zuordnung, daher wurde der Agent nicht geweckt.",
+          "limit_reached": "Der Agent hat so oft geantwortet, wie eine Unterhaltung es erlaubt; automatische Antworten sind pausiert und eine Person wurde informiert.",
+          "no_longer_owed": "Alle Nachrichten waren beantwortet, bevor der Lauf begann, daher hat er nichts getan."
+        }
+      }
+    }
   }
 }

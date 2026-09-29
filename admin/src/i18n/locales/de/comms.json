@@ -294,41 +294,47 @@
     "submit": "{{count}} Kanäle verbinden"
   },
   "agents": {
-    "title": "Agenten",
-    "intro": "Agenten antworten als {{label}}. Jede Person im Team kann eine Unterhaltung übernehmen.",
+    "title": "Antwortender Agent",
+    "intro": "Ein Agent antwortet als {{label}}. Jede Person im Team kann eine Unterhaltung übernehmen.",
     "loading": "Agenten werden geladen…",
     "error": "Agenten konnten nicht geladen werden.",
     "empty": "Auf diesem Kanal antwortet noch kein Agent.",
     "modes": {
-      "on_request": "Hilft auf Anfrage",
-      "draft": "Entwürfe zur Freigabe",
-      "auto": "Antwortet automatisch"
+      "suggest": "Schlägt Antworten zur Freigabe vor",
+      "automatic": "Antwortet automatisch"
     },
     "modeHelp": {
-      "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
-      "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
-      "auto": "Beantwortet neue Nachrichten selbstständig. Wenn er nicht helfen kann, übergibt er."
+      "suggest": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
+      "automatic": "Beantwortet neue Nachrichten selbstständig. Wenn er nicht helfen kann, übergibt er."
     },
-    "roleFor": "Rolle für {{agent}}",
-    "unauthorized": "Pausiert: Die Person, die diese Rolle festgelegt hat, verwaltet diesen Kanal nicht mehr.",
-    "reauthorize": "Wieder einschalten",
     "chooseAgent": "Agent auswählen",
-    "newRole": "Rolle für den neuen Agenten",
-    "add": "Agent hinzufügen",
     "noCandidates": "Keine weiteren Agenten verfügbar.",
     "createAgent": "Erstellen Sie einen unter Agenten",
     "candidatesError": "Verfügbare Agenten konnten nicht geladen werden.",
-    "responderExists": "{{agent}} antwortet bereits auf diesem Kanal. Ändern Sie zuerst dessen Rolle.",
-    "responderExistsUnnamed": "Ein anderer Agent antwortet bereits auf diesem Kanal. Ändern Sie zuerst dessen Rolle.",
+    "responderExists": "{{agent}} antwortet bereits auf diesem Kanal. Stoppen Sie ihn zuerst.",
+    "responderExistsUnnamed": "Ein anderer Agent antwortet bereits auf diesem Kanal. Stoppen Sie ihn zuerst.",
     "notEligible": "Dieser Agent kann Kunden nicht antworten.",
-    "accessUnavailable": "Diesem Kanal können keine Agenten hinzugefügt werden.",
+    "accessUnavailable": "Auf diesem Kanal können keine Agenten antworten.",
     "changeError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openActivity": "Agentenaktivität öffnen",
-    "anAgent": "Der Agent"
+    "anAgent": "Der Agent",
+    "state": {
+      "live": "Antwortet",
+      "paused": "Von einer Person gestoppt",
+      "stopped": "Gestoppt: {{reason}}",
+      "stoppedUnknown": "sein Auslöser kann nicht laufen."
+    },
+    "installerLost": "Antwortet, aber die Person, die ihn ausgewählt hat, verwaltet diesen Kanal nicht mehr, daher stoppt er bei der nächsten Nachricht. Speichern Sie ihn erneut, damit er aktiv bleibt.",
+    "turnBackOn": "Wieder einschalten",
+    "openTrigger": "Auslöser öffnen",
+    "stop": "Stoppen",
+    "save": "Speichern",
+    "mode": "Modus",
+    "instructions": "Anweisungen (optional)",
+    "instructionsHelp": "Werden dem Agenten jedes Mal angezeigt, wenn ein Kunde schreibt."
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",
-    "onDraft": "{{agent}} entwirft Antworten zur Freigabe",
     "working": "{{agent}} antwortet…",
     "awaitingApproval": "{{agent}} hat eine Antwort entworfen",
     "pausedByPerson": "Automatische Antworten pausiert",
@@ -336,14 +342,16 @@
     "pausedByAgentNoDetail": "{{agent}} bittet um Hilfe",
     "pausedLimit": "Automatische Antworten pausiert: Antwortlimit erreicht",
     "limitDetail": "Ein Agent sendet an eine Unterhaltung höchstens {{perHour}} automatische Antworten pro Stunde und {{perDay}} pro Tag.",
-    "pausedAuthority": "Automatische Antworten pausiert: Niemand, der diesen Kanal verwaltet, hat sie freigegeben",
     "takeOver": "Übernehmen",
     "resume": "Automatische Antworten fortsetzen",
     "review": "Prüfen",
     "openChannel": "Kanal öffnen",
     "activity": "Agentenaktivität",
     "noResponder": "Auf diesem Kanal antwortet kein Agent mehr, daher können automatische Antworten nicht fortgesetzt werden.",
-    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut."
+    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut.",
+    "onSuggest": "{{agent}} schlägt Antworten zur Freigabe vor",
+    "triggerPaused": "Automatische Antworten gestoppt: {{notice}}",
+    "triggerPausedUnknown": "der Auslöser des Agenten kann nicht laufen."
   },
   "providers": {
     "email": "E-Mail",

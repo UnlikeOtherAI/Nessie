@@ -640,7 +640,8 @@
       "statusApproved": "Genehmigt",
       "statusRejected": "Abgelehnt",
       "statusExpired": "Abgelaufen",
-      "statusCancelled": "Abgebrochen"
+      "statusCancelled": "Abgebrochen",
+      "clientsDraft": "Die Antwort"
     },
     "documentStream": {
       "errBudget": "Der Lauf hat sein Budget erreicht, bevor das Dokument gespeichert wurde.",

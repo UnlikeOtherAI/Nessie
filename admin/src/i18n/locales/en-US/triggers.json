@@ -180,7 +180,9 @@
     "untrusted": "Treats what it receives as information, never instructions",
     "mode": "Mode",
     "wakeLimit": "Wake limit",
-    "wakeLimitValue": "At most {{perHour}} wakes an hour and {{perDay}} a day per {{subject}}"
+    "wakeLimitValue": "At most {{perHour}} wakes an hour and {{perDay}} a day per {{subject}}",
+    "clientsChannel": "{{label}} on {{provider}}",
+    "aClientsChannel": "A Clients channel"
   },
   "delivery": {
     "manual": "manual",
@@ -264,7 +266,9 @@
     "modeAutomatic": "Reply automatically",
     "channel": "Channel",
     "instructions": "Instructions",
-    "instructionsHelp": "Shown to the agent in every wake."
+    "instructionsHelp": "Shown to the agent in every wake.",
+    "chooseClientsChannel": "Choose a channel",
+    "noClientsChannel": "No connected Facebook or Instagram channel you manage."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -907,5 +911,22 @@
   },
   "refusals": {
     "notFireable": "This trigger runs when its event happens; it cannot be fired by hand."
+  },
+  "internalEvents": {
+    "clients": {
+      "customer_message": {
+        "label": "A customer writes on a Clients channel",
+        "description": "Wakes the agent for every new customer message on one Facebook or Instagram channel, in that conversation's own thread.",
+        "subject": "conversation",
+        "skip": {
+          "person_owns": "A person is handling this conversation, so the agent was not woken.",
+          "paused": "Automatic replies to this conversation are paused, so the agent was not woken.",
+          "channel_not_sending": "This channel is not sending replies, so the agent was not woken.",
+          "needs_routing": "This conversation is waiting to be routed, so the agent was not woken.",
+          "limit_reached": "The agent already replied as often as a conversation allows; automatic replies are paused and a person has been told.",
+          "no_longer_owed": "Every message was answered before the run started, so it did nothing."
+        }
+      }
+    }
   }
 }

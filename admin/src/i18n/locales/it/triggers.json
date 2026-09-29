@@ -180,7 +180,9 @@
     "untrusted": "Tratta ciò che riceve come informazione, mai come istruzione",
     "mode": "Modalità",
     "wakeLimit": "Limite di risvegli",
-    "wakeLimitValue": "Al massimo {{perHour}} risvegli all’ora e {{perDay}} al giorno per argomento ({{subject}})"
+    "wakeLimitValue": "Al massimo {{perHour}} risvegli all’ora e {{perDay}} al giorno per argomento ({{subject}})",
+    "clientsChannel": "{{label}} su {{provider}}",
+    "aClientsChannel": "Un canale di Clienti"
   },
   "delivery": {
     "manual": "manuale",
@@ -264,7 +266,9 @@
     "modeAutomatic": "Rispondere automaticamente",
     "channel": "Canale",
     "instructions": "Istruzioni",
-    "instructionsHelp": "Mostrate all’agente a ogni risveglio."
+    "instructionsHelp": "Mostrate all’agente a ogni risveglio.",
+    "chooseClientsChannel": "Scegli un canale",
+    "noClientsChannel": "Nessun canale Facebook o Instagram collegato che gestisci."
   },
   "meta": {
     "bindAgentChannel": "Collega prima questo agente a un canale",
@@ -907,5 +911,22 @@
   },
   "refusals": {
     "notFireable": "Questo trigger si attiva quando accade il suo evento; non può essere avviato a mano."
+  },
+  "internalEvents": {
+    "clients": {
+      "customer_message": {
+        "label": "Un cliente scrive su un canale di Clienti",
+        "description": "Risveglia l’agente a ogni nuovo messaggio di un cliente su un canale Facebook o Instagram, nel thread dedicato a quella conversazione.",
+        "subject": "conversazione",
+        "skip": {
+          "person_owns": "Una persona sta gestendo questa conversazione, quindi l’agente non è stato risvegliato.",
+          "paused": "Le risposte automatiche a questa conversazione sono in pausa, quindi l’agente non è stato risvegliato.",
+          "channel_not_sending": "Questo canale non invia risposte, quindi l’agente non è stato risvegliato.",
+          "needs_routing": "Questa conversazione è in attesa di essere assegnata, quindi l’agente non è stato risvegliato.",
+          "limit_reached": "L’agente ha già risposto tutte le volte che una conversazione consente; le risposte automatiche sono in pausa e una persona è stata avvisata.",
+          "no_longer_owed": "Tutti i messaggi avevano già una risposta prima dell’inizio dell’esecuzione, quindi non ha fatto nulla."
+        }
+      }
+    }
   }
 }

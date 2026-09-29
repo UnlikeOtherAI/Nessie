@@ -640,7 +640,8 @@
       "statusApproved": "Approvata",
       "statusRejected": "Rifiutata",
       "statusExpired": "Scaduta",
-      "statusCancelled": "Annullata"
+      "statusCancelled": "Annullata",
+      "clientsDraft": "La risposta"
     },
     "documentStream": {
       "errBudget": "Il processo ha raggiunto il limite prima di salvare il documento.",

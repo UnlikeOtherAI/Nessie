@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
 import { useCommsMutation } from '../../../facades/comms/hooks'
+import { getTriggerHealthMessage } from '../triggers/trigger-presentation'
 
 type Conversation = CommsConversationDetail['conversation']
 
@@ -43,7 +44,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
   const name = agent?.name ?? t('agents.anAgent')
   const sentence = (() => {
     switch (state) {
-      case 'on': return mode === 'draft' ? t('agentLine.onDraft', { agent: name }) : t('agentLine.on', { agent: name })
+      case 'on': return mode === 'suggest' ? t('agentLine.onSuggest', { agent: name }) : t('agentLine.on', { agent: name })
       case 'working': return t('agentLine.working', { agent: name })
       case 'awaiting_approval': return t('agentLine.awaitingApproval', { agent: name })
       case 'paused_by_person': return t('agentLine.pausedByPerson')
@@ -51,7 +52,12 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
         ? t('agentLine.pausedByAgent', { agent: name, detail })
         : t('agentLine.pausedByAgentNoDetail', { agent: name })
       case 'paused_limit': return t('agentLine.pausedLimit')
-      default: return t('agentLine.pausedAuthority')
+      default: return t('agentLine.triggerPaused', {
+        notice: getTriggerHealthMessage({
+          healthReason: conversation.automation.triggerHealthReason,
+          healthDetail: conversation.automation.triggerNotice,
+        }) ?? t('agentLine.triggerPausedUnknown'),
+      })
     }
   })()
   const sentenceTitle = state === 'paused_limit'
@@ -78,7 +84,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
     <div className="mt-2 text-xs" data-automation-state={state} data-testid="agent-line">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span
-          className={`flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 ${state === 'paused_by_agent' || state === 'paused_authority'
+          className={`flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 ${state === 'paused_by_agent' || state === 'trigger_paused'
             ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx2)]'}`}
         >
           <FontAwesomeIcon aria-hidden className="shrink-0 text-[10px]" icon={faRobot} />
@@ -106,7 +112,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
             </button>
           ) : null}
           {review ? <Link className={buttonClass} to={activityPath(review)}>{t('agentLine.review')}</Link> : null}
-          {state === 'paused_authority' ? (
+          {state === 'trigger_paused' ? (
             <Link className="text-[color:var(--lnk)] hover:underline" to={`/comms/accounts/${encodeURIComponent(conversation.endpointId)}`}>
               {t('agentLine.openChannel')}
             </Link>

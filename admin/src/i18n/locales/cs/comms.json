@@ -295,41 +295,47 @@
     "submit": "Připojit {{count}} kanálů"
   },
   "agents": {
-    "title": "Agenti",
-    "intro": "Agenti odpovídají jménem {{label}}. Kdokoli z týmu může konverzaci převzít.",
+    "title": "Odpovídající agent",
+    "intro": "Jménem {{label}} odpovídá jeden agent. Kdokoli z týmu může konverzaci převzít.",
     "loading": "Načítání agentů…",
     "error": "Agenty se nepodařilo načíst.",
     "empty": "Na tomto kanálu zatím neodpovídá žádný agent.",
     "modes": {
-      "on_request": "Pomáhá na požádání",
-      "draft": "Připravuje koncepty ke schválení",
-      "auto": "Odpovídá automaticky"
+      "suggest": "Navrhuje odpovědi ke schválení",
+      "automatic": "Odpovídá automaticky"
     },
     "modeHelp": {
-      "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
-      "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
-      "auto": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
+      "suggest": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
+      "automatic": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
     },
-    "roleFor": "Role pro {{agent}}",
-    "unauthorized": "Pozastaveno: osoba, která tuto roli nastavila, už tento kanál nespravuje.",
-    "reauthorize": "Znovu zapnout",
     "chooseAgent": "Vyberte agenta",
-    "newRole": "Role nového agenta",
-    "add": "Přidat agenta",
     "noCandidates": "Žádní další agenti nejsou k dispozici.",
     "createAgent": "Vytvořte ho v Agentech",
     "candidatesError": "Agenty, které lze přidat, se nepodařilo načíst.",
-    "responderExists": "{{agent}} už na tomto kanálu odpovídá. Nejdřív změňte jeho roli.",
-    "responderExistsUnnamed": "Na tomto kanálu už odpovídá jiný agent. Nejdřív změňte jeho roli.",
+    "responderExists": "{{agent}} už na tomto kanálu odpovídá. Nejdřív ho zastavte.",
+    "responderExistsUnnamed": "Na tomto kanálu už odpovídá jiný agent. Nejdřív ho zastavte.",
     "notEligible": "Tento agent nemůže odpovídat zákazníkům.",
-    "accessUnavailable": "Na tento kanál nelze přidat agenty.",
+    "accessUnavailable": "Na tomto kanálu nemohou odpovídat agenti.",
     "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openActivity": "Otevřít aktivitu agentů",
-    "anAgent": "Agent"
+    "anAgent": "Agent",
+    "state": {
+      "live": "Odpovídá",
+      "paused": "Zastaveno člověkem",
+      "stopped": "Zastaveno: {{reason}}",
+      "stoppedUnknown": "jeho spouštěč nemůže běžet."
+    },
+    "installerLost": "Odpovídá, ale osoba, která ho vybrala, už tento kanál nespravuje, takže se u další zprávy zastaví. Uložte ho znovu, aby zůstal zapnutý.",
+    "turnBackOn": "Znovu zapnout",
+    "openTrigger": "Otevřít spouštěč",
+    "stop": "Zastavit",
+    "save": "Uložit",
+    "mode": "Režim",
+    "instructions": "Pokyny (volitelné)",
+    "instructionsHelp": "Agent je uvidí pokaždé, když zákazník napíše."
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",
-    "onDraft": "{{agent}} připravuje odpovědi ke schválení",
     "working": "{{agent}} odpovídá…",
     "awaitingApproval": "{{agent}}: koncept odpovědi čeká na schválení",
     "pausedByPerson": "Automatické odpovědi pozastaveny",
@@ -337,14 +343,16 @@
     "pausedByAgentNoDetail": "{{agent}} žádá o pomoc",
     "pausedLimit": "Automatické odpovědi pozastaveny: dosažen limit odpovědí",
     "limitDetail": "Agent pošle do jedné konverzace nejvýše {{perHour}} automatických odpovědí za hodinu a {{perDay}} za den.",
-    "pausedAuthority": "Automatické odpovědi pozastaveny: nikdo, kdo tento kanál spravuje, je neschválil",
     "takeOver": "Převzít",
     "resume": "Obnovit automatické odpovědi",
     "review": "Zkontrolovat",
     "openChannel": "Otevřít kanál",
     "activity": "Aktivita agenta",
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
-    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
+    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu.",
+    "onSuggest": "{{agent}} navrhuje odpovědi ke schválení",
+    "triggerPaused": "Automatické odpovědi zastaveny: {{notice}}",
+    "triggerPausedUnknown": "spouštěč agenta nemůže běžet."
   },
   "providers": {
     "email": "E-mail",

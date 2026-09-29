@@ -294,41 +294,47 @@
     "submit": "Collega {{count}} canali"
   },
   "agents": {
-    "title": "Agenti",
-    "intro": "Gli agenti rispondono come {{label}}. Chiunque nel team può prendere in carico una conversazione.",
+    "title": "Agente che risponde",
+    "intro": "Un agente risponde come {{label}}. Chiunque nel team può prendere in carico una conversazione.",
     "loading": "Caricamento degli agenti…",
     "error": "Impossibile caricare gli agenti.",
     "empty": "Nessun agente risponde ancora su questo canale.",
     "modes": {
-      "on_request": "Aiuta su richiesta",
-      "draft": "Bozze da approvare",
-      "auto": "Risponde automaticamente"
+      "suggest": "Propone risposte da approvare",
+      "automatic": "Risponde automaticamente"
     },
     "modeHelp": {
-      "on_request": "Legge e prepara bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia.",
-      "draft": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
-      "auto": "Risponde da solo ai nuovi messaggi. Passa la conversazione quando non può aiutare."
+      "suggest": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
+      "automatic": "Risponde da solo ai nuovi messaggi. Passa la conversazione quando non può aiutare."
     },
-    "roleFor": "Ruolo di {{agent}}",
-    "unauthorized": "In pausa: la persona che ha impostato questo ruolo non gestisce più questo canale.",
-    "reauthorize": "Riattiva",
     "chooseAgent": "Scegli un agente",
-    "newRole": "Ruolo del nuovo agente",
-    "add": "Aggiungi agente",
     "noCandidates": "Non ci sono altri agenti disponibili.",
     "createAgent": "Creane uno in Agenti",
     "candidatesError": "Impossibile caricare gli agenti disponibili.",
-    "responderExists": "{{agent}} risponde già su questo canale. Prima cambiane il ruolo.",
-    "responderExistsUnnamed": "Un altro agente risponde già su questo canale. Prima cambiane il ruolo.",
+    "responderExists": "{{agent}} risponde già su questo canale. Prima fermalo.",
+    "responderExistsUnnamed": "Un altro agente risponde già su questo canale. Prima fermalo.",
     "notEligible": "Questo agente non può rispondere ai clienti.",
-    "accessUnavailable": "Non si possono aggiungere agenti a questo canale.",
+    "accessUnavailable": "Gli agenti non possono rispondere su questo canale.",
     "changeError": "Impossibile salvare la modifica. Riprova.",
     "openActivity": "Apri l'attività degli agenti",
-    "anAgent": "L'agente"
+    "anAgent": "L'agente",
+    "state": {
+      "live": "Sta rispondendo",
+      "paused": "Fermato da una persona",
+      "stopped": "Fermato: {{reason}}",
+      "stoppedUnknown": "il suo trigger non può essere eseguito."
+    },
+    "installerLost": "Risponde, ma la persona che l'ha scelto non gestisce più questo canale, quindi si fermerà al prossimo messaggio. Salvalo di nuovo per tenerlo attivo.",
+    "turnBackOn": "Riattiva",
+    "openTrigger": "Apri il trigger",
+    "stop": "Ferma",
+    "save": "Salva",
+    "mode": "Modalità",
+    "instructions": "Istruzioni (facoltative)",
+    "instructionsHelp": "Mostrate all'agente ogni volta che un cliente scrive."
   },
   "agentLine": {
     "on": "Risposte automatiche attive · {{agent}}",
-    "onDraft": "{{agent}} prepara risposte da approvare",
     "working": "{{agent}} sta rispondendo…",
     "awaitingApproval": "{{agent}} ha preparato una risposta",
     "pausedByPerson": "Risposte automatiche in pausa",
@@ -336,14 +342,16 @@
     "pausedByAgentNoDetail": "{{agent}} ha chiesto aiuto",
     "pausedLimit": "Risposte automatiche in pausa: limite di risposte raggiunto",
     "limitDetail": "Un agente invia al massimo {{perHour}} risposte automatiche all'ora e {{perDay}} al giorno a una stessa conversazione.",
-    "pausedAuthority": "Risposte automatiche in pausa: nessuno che gestisce questo canale le ha autorizzate",
     "takeOver": "Prendi in carico",
     "resume": "Riprendi le risposte automatiche",
     "review": "Rivedi",
     "openChannel": "Apri il canale",
     "activity": "Attività dell'agente",
     "noResponder": "Nessun agente risponde più su questo canale, quindi le risposte automatiche non possono riprendere.",
-    "changed": "La conversazione è cambiata. Controlla l'ultimo messaggio e riprova."
+    "changed": "La conversazione è cambiata. Controlla l'ultimo messaggio e riprova.",
+    "onSuggest": "{{agent}} propone risposte da approvare",
+    "triggerPaused": "Risposte automatiche fermate: {{notice}}",
+    "triggerPausedUnknown": "il trigger dell'agente non può essere eseguito."
   },
   "providers": {
     "email": "Email",

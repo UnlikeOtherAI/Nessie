@@ -115,6 +115,9 @@ export const ApprovalGate = ({
   const headline = readString(context, 'headline')
   const audience = readString(context, 'audience')
   const details = isMailSend ? null : readString(context, 'inputSummary')
+  // A Clients reply's card in its channel's activity room carries the draft:
+  // that room's audience is exactly the people who may read the conversation.
+  const clientsDraft = readString(context, 'clientsDraft')
   const boundaryReason = readString(context, 'boundaryReason')
   const reason = approval.data?.reason
   const canApprove = !isMailSend || Boolean(mailDraft.data)
@@ -170,6 +173,16 @@ export const ApprovalGate = ({
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
           {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
         </p>
+      ) : null}
+      {clientsDraft ? (
+        <figure className="mt-2" data-testid="approval-gate-clients-draft">
+          <figcaption className="text-[11px] font-semibold text-[color:var(--tx3)]">
+            {t('child.approvalGate.clientsDraft')}
+          </figcaption>
+          <blockquote className="mt-1 whitespace-pre-wrap rounded border border-[color:var(--sep)] bg-[color:var(--panel)] p-2 text-sm leading-5 text-[color:var(--tx)] [overflow-wrap:anywhere]">
+            {clientsDraft}
+          </blockquote>
+        </figure>
       ) : null}
       {details ? (
         <div className="mt-2">

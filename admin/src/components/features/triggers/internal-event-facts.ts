@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
+import { useCommsEndpoints } from '../../../facades/comms/hooks'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
+import { providerName } from '../comms/provider-names'
 import {
   internalEventDescription,
   internalEventLabel,
@@ -13,14 +15,24 @@ import {
 /**
  * What an internal event's trigger listens to, named, on its own page — the
  * scope as a person knows it. One reader per scope kind: an organisation-wide
- * event listens to the whole organisation; the Clients binding adds its
- * channel's label and provider here.
+ * event listens to the whole organisation; a Clients channel by its label and
+ * provider, when the viewer can see it, else as "a Clients channel".
  */
 const useInternalEventScopeFacts = (trigger: AgentTriggerRecord): KeyValueItem[] => {
   const { t } = useTranslation('triggers')
+  const { t: tComms } = useTranslation('comms')
   const entry = internalEventOfTrigger(trigger)
-  if (!entry || entry.scope) return []
-  return [{ label: t('facts.listensTo'), value: t('facts.wholeOrganisation') }]
+  const endpoints = useCommsEndpoints({ enabled: entry?.scope?.kind === 'comms_endpoint' })
+  if (!entry) return []
+  if (!entry.scope) return [{ label: t('facts.listensTo'), value: t('facts.wholeOrganisation') }]
+  const ref = trigger.config[entry.scope.configKey]
+  const endpoint = endpoints.data?.endpoints.find((candidate) => candidate.id === ref)
+  return [{
+    label: t('facts.listensTo'),
+    value: endpoint
+      ? t('facts.clientsChannel', { label: endpoint.label, provider: providerName(tComms, endpoint.provider) })
+      : t('facts.aClientsChannel'),
+  }]
 }
 
 /**

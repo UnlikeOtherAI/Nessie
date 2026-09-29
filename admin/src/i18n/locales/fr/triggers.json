@@ -180,7 +180,9 @@
     "untrusted": "Traite ce qu’il reçoit comme une information, jamais comme une consigne",
     "mode": "Mode",
     "wakeLimit": "Limite de réveils",
-    "wakeLimitValue": "Au plus {{perHour}} réveils par heure et {{perDay}} par jour, par sujet ({{subject}})"
+    "wakeLimitValue": "Au plus {{perHour}} réveils par heure et {{perDay}} par jour, par sujet ({{subject}})",
+    "clientsChannel": "{{label}} sur {{provider}}",
+    "aClientsChannel": "Un canal Clients"
   },
   "delivery": {
     "manual": "manuel",
@@ -264,7 +266,9 @@
     "modeAutomatic": "Répondre automatiquement",
     "channel": "Canal",
     "instructions": "Consignes",
-    "instructionsHelp": "Montrées à l’agent à chaque réveil."
+    "instructionsHelp": "Montrées à l’agent à chaque réveil.",
+    "chooseClientsChannel": "Choisir un canal",
+    "noClientsChannel": "Aucun canal Facebook ou Instagram connecté que vous gérez."
   },
   "meta": {
     "bindAgentChannel": "Associez d’abord cet agent à un canal",
@@ -907,5 +911,22 @@
   },
   "refusals": {
     "notFireable": "Ce déclencheur s’exécute quand son événement se produit ; il ne peut pas être lancé à la main."
+  },
+  "internalEvents": {
+    "clients": {
+      "customer_message": {
+        "label": "Un client écrit sur un canal Clients",
+        "description": "Réveille l’agent à chaque nouveau message d’un client sur un canal Facebook ou Instagram, dans le fil propre à cette conversation.",
+        "subject": "conversation",
+        "skip": {
+          "person_owns": "Une personne s’occupe de cette conversation, l’agent n’a donc pas été réveillé.",
+          "paused": "Les réponses automatiques de cette conversation sont en pause, l’agent n’a donc pas été réveillé.",
+          "channel_not_sending": "Ce canal n’envoie pas de réponses, l’agent n’a donc pas été réveillé.",
+          "needs_routing": "Cette conversation attend d’être attribuée, l’agent n’a donc pas été réveillé.",
+          "limit_reached": "L’agent a déjà répondu autant de fois qu’une conversation le permet ; les réponses automatiques sont en pause et une personne a été prévenue.",
+          "no_longer_owed": "Tous les messages avaient reçu une réponse avant le début de l’exécution, elle n’a donc rien fait."
+        }
+      }
+    }
   }
 }

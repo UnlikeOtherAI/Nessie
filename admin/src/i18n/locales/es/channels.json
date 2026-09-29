@@ -640,7 +640,8 @@
       "statusApproved": "Aprobada",
       "statusRejected": "Rechazada",
       "statusExpired": "Caducada",
-      "statusCancelled": "Cancelada"
+      "statusCancelled": "Cancelada",
+      "clientsDraft": "La respuesta"
     },
     "documentStream": {
       "errBudget": "La ejecución alcanzó su límite antes de guardar el documento.",

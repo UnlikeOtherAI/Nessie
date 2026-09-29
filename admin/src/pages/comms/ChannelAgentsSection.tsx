@@ -2,17 +2,23 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import { CommsAgentModeSchema, type CommsAgentMode, type CommsEndpoint, type CommsEndpointAgent } from '@nessie/schemas'
+import {
+  ClientsResponseModeSchema,
+  type ClientsRespondingAgent,
+  type ClientsResponseMode,
+  type CommsEndpoint,
+} from '@nessie/schemas'
+import { getTriggerHealthMessage } from '../../components/features/triggers/trigger-presentation'
 import { AgentVisibilityPill, agentSelectionLabel } from '../../components/shared/AgentVisibilityPill'
 import { QueryState } from '../../components/shared/QueryState'
 import {
-  useCommsEndpointAgentCandidates,
-  useCommsEndpointAgents,
-  useRemoveCommsEndpointAgent,
-  useSetCommsEndpointAgent,
+  useClientsAgentCandidates,
+  useClientsRespondingAgent,
+  useSetClientsRespondingAgent,
+  useStopClientsRespondingAgent,
 } from '../../facades/comms/agents'
 
-const MODES = CommsAgentModeSchema.options
+const MODES = ClientsResponseModeSchema.options
 
 /** A refusal in words, placed under the control that caused it. */
 const useAgentRefusal = () => {
@@ -31,40 +37,45 @@ const useAgentRefusal = () => {
   }
 }
 
-const RoleSelect = ({ disabled, label, onChange, value }: {
-  disabled?: boolean
-  label: string
-  onChange: (mode: CommsAgentMode) => void
-  value: CommsAgentMode
-}) => {
+const buttonClass = 'admin-button admin-button-secondary admin-button-compact'
+
+/** The trigger's state in words: answering, stopped by a person, or stopped by its health and why. */
+const StateLine = ({ agent }: { agent: ClientsRespondingAgent }) => {
   const { t } = useTranslation('comms')
+  if (agent.state === 'live') {
+    return (
+      <p className="text-xs text-[color:var(--tx2)]" data-agent-state="live">
+        {agent.installedBy.authorized ? t('agents.state.live') : t('agents.installerLost')}
+      </p>
+    )
+  }
+  const sentence = agent.state === 'paused'
+    ? t('agents.state.paused')
+    : t('agents.state.stopped', { reason: getTriggerHealthMessage(agent) ?? t('agents.state.stoppedUnknown') })
   return (
-    <select
-      aria-label={label}
-      className="admin-input"
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value as CommsAgentMode)}
-      value={value}
-    >
-      {MODES.map((mode) => <option key={mode} value={mode}>{t(`agents.modes.${mode}`)}</option>)}
-    </select>
+    <p className="text-xs text-[color:var(--warning-text)]" data-agent-state={agent.state}>{sentence}</p>
   )
 }
 
-const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId: string }) => {
+/** The agent answering the channel now: who, how far it goes alone, its trigger's state, and what can be done. */
+const RespondingAgent = ({ agent, endpointId }: { agent: ClientsRespondingAgent; endpointId: string }) => {
   const { t } = useTranslation('comms')
-  const setAgent = useSetCommsEndpointAgent(endpointId)
-  const remove = useRemoveCommsEndpointAgent(endpointId)
+  const save = useSetClientsRespondingAgent(endpointId)
+  const stop = useStopClientsRespondingAgent(endpointId)
   const refusal = useAgentRefusal()
   const [error, setError] = useState('')
-  const busy = setAgent.isPending || remove.isPending
+  const busy = save.isPending || stop.isPending
   const run = async (action: () => Promise<unknown>) => {
     setError('')
     try { await action() } catch (cause) { setError(refusal(cause)) }
   }
-  const choose = (mode: CommsAgentMode) => void run(() => setAgent.mutateAsync({ agentId: agent.agentId, mode }))
+  // Turning it back on chooses it again with the same settings: the person
+  // who presses it becomes the one whose standing each wake re-checks.
+  const turnBackOn = () => void run(() => save.mutateAsync({
+    agentId: agent.agentId, mode: agent.mode, instructions: agent.instructions,
+  }))
   return (
-    <li className="space-y-1 py-3" data-agent-id={agent.agentId}>
+    <div className="space-y-1 py-3" data-agent-id={agent.agentId} data-testid="responding-agent">
       <div className="flex flex-wrap items-center gap-2">
         <AgentVisibilityPill visibility={agent.visibility} />
         <Link
@@ -73,60 +84,50 @@ const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId
         >
           {agent.name}
         </Link>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <div className="min-w-0 flex-1 sm:flex-none">
-            <RoleSelect
-              disabled={busy}
-              label={t('agents.roleFor', { agent: agent.name })}
-              onChange={choose}
-              value={agent.mode}
-            />
-          </div>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={busy}
-            onClick={() => void run(() => remove.mutateAsync(agent.agentId))}
-            type="button"
-          >
-            {t('accounts.remove')}
-          </button>
-        </div>
+        <span className="flex flex-wrap items-center gap-2">
+          {agent.state === 'live' ? null : (
+            <button className={buttonClass} disabled={busy} onClick={turnBackOn} type="button">
+              {t('agents.turnBackOn')}
+            </button>
+          )}
+          {agent.triggerPath ? (
+            <Link className={buttonClass} to={agent.triggerPath}>{t('agents.openTrigger')}</Link>
+          ) : null}
+          {agent.state === 'live' ? (
+            <button className={buttonClass} disabled={busy} onClick={() => void run(() => stop.mutateAsync())} type="button">
+              {t('agents.stop')}
+            </button>
+          ) : null}
+        </span>
       </div>
-      <p className="text-xs text-[color:var(--tx3)]">{t(`agents.modeHelp.${agent.mode}`)}</p>
-      {agent.authorized ? null : (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--warning-text)]">
-          <span>{t('agents.unauthorized')}</span>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={busy}
-            onClick={() => choose(agent.mode)}
-            type="button"
-          >
-            {t('agents.reauthorize')}
-          </button>
-        </div>
-      )}
+      <p className="text-xs text-[color:var(--tx3)]">
+        {t(`agents.modes.${agent.mode}`)} · {t(`agents.modeHelp.${agent.mode}`)}
+      </p>
+      <StateLine agent={agent} />
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-    </li>
+    </div>
   )
 }
 
-const AddAgent = ({ endpointId }: { endpointId: string }) => {
+/** Choose the agent — or keep it and change its mode or instructions — and Save. */
+const ChooseAgent = ({ current, endpointId }: { current: ClientsRespondingAgent | null; endpointId: string }) => {
   const { t } = useTranslation('comms')
-  const candidates = useCommsEndpointAgentCandidates(endpointId, true)
-  const setAgent = useSetCommsEndpointAgent(endpointId)
+  const candidates = useClientsAgentCandidates(endpointId, true)
+  const save = useSetClientsRespondingAgent(endpointId)
   const refusal = useAgentRefusal()
-  const [agentId, setAgentId] = useState('')
-  const [mode, setMode] = useState<CommsAgentMode>('on_request')
+  const [agentId, setAgentId] = useState(current?.agentId ?? '')
+  const [mode, setMode] = useState<ClientsResponseMode>(current?.mode ?? 'suggest')
+  const [instructions, setInstructions] = useState(current?.instructions?.general ?? '')
   const [error, setError] = useState('')
-  const options = candidates.data?.agents ?? []
-  const add = async () => {
+  const options = [
+    ...(current ? [{ agentId: current.agentId, name: current.name, visibility: current.visibility }] : []),
+    ...(candidates.data?.agents ?? []).filter((agent) => agent.agentId !== current?.agentId),
+  ]
+  const submit = async () => {
     if (!agentId) return
     setError('')
     try {
-      await setAgent.mutateAsync({ agentId, mode })
-      setAgentId('')
-      setMode('on_request')
+      await save.mutateAsync({ agentId, mode, instructions: instructions.trim() ? { general: instructions.trim() } : null })
     } catch (cause) { setError(refusal(cause)) }
   }
   if (candidates.isLoading) return null
@@ -142,7 +143,7 @@ const AddAgent = ({ endpointId }: { endpointId: string }) => {
     )
   }
   return (
-    <div className="space-y-1 pt-1">
+    <div className="space-y-2 pt-1" data-testid="choose-responding-agent">
       <div className="flex flex-wrap items-center gap-2">
         {/* `.admin-input` is always 100% wide; its box decides its width. */}
         <div className="min-w-0 flex-[1_1_14rem]">
@@ -160,32 +161,53 @@ const AddAgent = ({ endpointId }: { endpointId: string }) => {
             ))}
           </select>
         </div>
-        <div className="min-w-0 flex-[1_1_10rem] sm:flex-none">
-          <RoleSelect label={t('agents.newRole')} onChange={setMode} value={mode} />
+        <div className="min-w-0 flex-[1_1_12rem] sm:flex-none">
+          <select
+            aria-label={t('agents.mode')}
+            className="admin-input"
+            onChange={(event) => setMode(event.target.value as ClientsResponseMode)}
+            value={mode}
+          >
+            {MODES.map((option) => <option key={option} value={option}>{t(`agents.modes.${option}`)}</option>)}
+          </select>
         </div>
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          disabled={!agentId || setAgent.isPending}
-          onClick={() => void add()}
-          type="button"
-        >
-          {t('agents.add')}
-        </button>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">{t(`agents.modeHelp.${mode}`)}</p>
+      <label className="block space-y-1">
+        <span className="text-xs font-semibold text-[color:var(--tx2)]">{t('agents.instructions')}</span>
+        <textarea
+          className="admin-input min-h-[4.5rem]"
+          maxLength={4000}
+          onChange={(event) => setInstructions(event.target.value)}
+          value={instructions}
+        />
+        <span className="block text-xs text-[color:var(--tx3)]">{t('agents.instructionsHelp')}</span>
+      </label>
+      <div>
+        <button
+          className="admin-button admin-button-primary admin-button-compact"
+          disabled={!agentId || save.isPending}
+          onClick={() => void submit()}
+          type="button"
+        >
+          {t('agents.save')}
+        </button>
+      </div>
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )
 }
 
 /**
- * The agents that answer this channel as the business, and how far each may
- * go alone. A role takes effect as it is chosen, like a person's role above.
+ * The agent that answers this channel as the business: one responding agent,
+ * whose `clients.customer_message` trigger it is, how far it goes alone, and
+ * whether that trigger is on.
  */
 export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
-  const agents = useCommsEndpointAgents(endpoint.id, true)
-  const roomChannelId = agents.data?.roomChannelId ?? endpoint.roomChannelId
+  const record = useClientsRespondingAgent(endpoint.id, true)
+  const roomChannelId = record.data?.roomChannelId ?? endpoint.roomChannelId
+  const agent = record.data?.agent ?? null
   return (
     <section aria-labelledby="comms-channel-agents" className="space-y-2 border-t border-[color:var(--sep)] py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -200,19 +222,20 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
         ) : null}
       </div>
       <p className="text-sm text-[color:var(--tx3)]">{t('agents.intro', { label: endpoint.label })}</p>
-      <QueryState errorLabel={t('agents.error')} loadingLabel={t('agents.loading')} query={agents}>
+      <QueryState errorLabel={t('agents.error')} loadingLabel={t('agents.loading')} query={record}>
         {() => (
           <>
-            {(agents.data?.agents ?? []).length === 0 ? (
-              <p className="text-sm text-[color:var(--tx3)]">{t('agents.empty')}</p>
+            {agent ? (
+              <RespondingAgent agent={agent} endpointId={endpoint.id} />
             ) : (
-              <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('agents.title')}>
-                {(agents.data?.agents ?? []).map((agent) => (
-                  <AgentRow agent={agent} endpointId={endpoint.id} key={agent.agentId} />
-                ))}
-              </ul>
+              <p className="text-sm text-[color:var(--tx3)]">{t('agents.empty')}</p>
             )}
-            <AddAgent endpointId={endpoint.id} />
+            {/* Keyed on the agent's settings: a save elsewhere starts the chooser from what is stored now. */}
+            <ChooseAgent
+              current={agent}
+              endpointId={endpoint.id}
+              key={`${agent?.triggerId ?? 'none'}:${agent?.mode ?? ''}:${agent?.instructions?.general ?? ''}`}
+            />
           </>
         )}
       </QueryState>
