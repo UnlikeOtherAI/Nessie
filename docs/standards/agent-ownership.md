@@ -33,7 +33,15 @@ file is the rule**.
   owner and visibility so delegated private work cannot mint team-visible
   rows. A private agent is created atomically with its exact owner-only
   `agent:{org}:{owner}:{agent}` home DM, and the worker refuses any run outside
-  that home or the agent's own trigger thread before inference. That home's
+  that home or the agent's own trigger thread before inference. Addressing it
+  from New message (`POST /api/channels/conversations`) opens that home, for
+  its live owner alone and at member level (`resolvePrivateAgentConversation`,
+  after the DM-homed system agents), and its record carries `dmAddressable` so
+  the address book offers it to that owner; named with anybody else it is
+  refused in words. The ordinary DM paths bind team-visible agents only: the
+  database refuses every other private binding, and it used to do so after
+  the new room had committed, so a first message to a private agent failed
+  with "Could not start chat." and left an empty room behind. That home's
   channel record names no person on the other side (`dmUserId` is null,
   `isPrivateAgentHomeDmKey`): its key ends in two ids like two people's DM, and
   reading the agent's id as a person's sent the room's title star to a user
