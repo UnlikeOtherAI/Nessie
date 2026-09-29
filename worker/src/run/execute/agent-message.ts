@@ -63,19 +63,28 @@ const inTransaction = async <T>(tx: Tx, work: (inner: Tx) => Promise<T>): Promis
  * and the live-stream gate must ask the same question of the same destination,
  * so the chain is built once rather than restated at each call. In a person's
  * own Personal Assistant DM that person is the whole audience, so what the
- * assistant read of theirs — their mail, their calendar — restricts nothing.
+ * assistant read of theirs — their mail, their calendar, their teams' material
+ * such as DeepCRM — restricts nothing.
  */
-const destinationFor = (context: Pick<RunContext, 'channel' | 'soleReaderUserId'>) => ({
+const destinationFor = (
+  context: Pick<RunContext, 'channel' | 'soleReaderTeamIds' | 'soleReaderUserId'>,
+) => ({
   channelId: context.channel.id,
   organizationId: context.channel.organizationId,
   projectId: context.channel.projectId,
+  soleReaderTeamIds: context.soleReaderTeamIds ?? [],
   soleReaderUserId: context.soleReaderUserId ?? null,
   teamId: context.channel.teamId,
 })
 
 type ReplyDestinationContext = Pick<
   RunContext,
-  'boundAgentIds' | 'channel' | 'consumedSources' | 'emailMailboxId' | 'soleReaderUserId'
+  | 'boundAgentIds'
+  | 'channel'
+  | 'consumedSources'
+  | 'emailMailboxId'
+  | 'soleReaderTeamIds'
+  | 'soleReaderUserId'
 >
 
 /**
