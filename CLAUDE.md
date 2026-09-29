@@ -441,8 +441,9 @@ That standard also covers the instance-level endpoint for separately installed D
   suite over the real `SidebarMenu`, on a desktop and in the phone shell. It
   measures row heights, where a label starts, the chevron's box and centre,
   that no control sits inside another, the order Tab walks a row's controls,
-  one row menu open at a time, and children that load later arriving, failing
-  and being retried. It writes its drawing of all six menus as the `preview`
+  one row menu open at a time, children that load later arriving, failing
+  and being retried, and a list opening and closing by its height frame by frame
+  and settling unclipped. It writes its drawing of all six menus as the `preview`
   capture, so `test:e2e:sidebar-menus:compare before preview --shared` sets
   each beside the real menu.
 - **Ports:** API `5454`, admin `5455` by default. When they are busy — another
