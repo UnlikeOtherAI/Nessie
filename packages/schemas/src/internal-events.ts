@@ -5,6 +5,7 @@ import {
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
   type InternalEventDefinition,
 } from './internal-event-definition.js'
+import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment.js'
 
 /**
  * The internal event catalogue (docs/standards/internal-events.md): the named
@@ -19,11 +20,13 @@ import {
  */
 
 /**
- * The shipped catalogue. Empty until the first consumers bind to it
- * (`clients.customer_message`, `social.page_comment`); every derivation below
- * works with none.
+ * The shipped catalogue: a public comment on a connected Page or Instagram
+ * account (`social.page_comment`). Every derivation below reads it at call
+ * time, so a registered fixture joins it like a shipped entry.
  */
-export const INTERNAL_EVENTS = [] as const satisfies readonly InternalEventDefinition[]
+export const INTERNAL_EVENTS = [
+  SOCIAL_PAGE_COMMENT_EVENT,
+] as const satisfies readonly InternalEventDefinition[]
 
 /** A shipped entry, for the typed payload of a source's fire. */
 export type ShippedInternalEvent = (typeof INTERNAL_EVENTS)[number]

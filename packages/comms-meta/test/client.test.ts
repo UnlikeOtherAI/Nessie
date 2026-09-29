@@ -14,7 +14,7 @@ const assertTransport = (request: CapturedRequest) => {
   assert.deepEqual(request.options, { credentialsPresent: true, maxRedirects: 0 })
 }
 
-test('the sign-in dialog asks for the seven permissions without a Login for Business configuration', () => {
+test('the sign-in dialog asks for the ten permissions without a Login for Business configuration', () => {
   const client = createMetaGraphClient({ config, fetchImpl: fakeGraph([]).fetchImpl })
   const url = new URL(client.buildAuthorizeUrl({
     redirectUri: 'https://api.example.test/api/comms/meta/callback', state: 'state-123',
@@ -25,7 +25,11 @@ test('the sign-in dialog asks for the seven permissions without a Login for Busi
   assert.equal(url.searchParams.get('state'), 'state-123')
   assert.equal(url.searchParams.get('response_type'), 'code')
   assert.equal(url.searchParams.get('scope'), META_LOGIN_PERMISSIONS.join(','))
-  assert.equal(META_LOGIN_PERMISSIONS.length, 7)
+  assert.equal(META_LOGIN_PERMISSIONS.length, 10)
+  // Public comments: reading a Page's, answering and hiding them, and Instagram's.
+  for (const scope of ['pages_read_user_content', 'pages_manage_engagement', 'instagram_manage_comments']) {
+    assert.ok((META_LOGIN_PERMISSIONS as readonly string[]).includes(scope), scope)
+  }
   assert.equal(url.searchParams.has('config_id'), false)
   assert.equal(url.toString().includes(config.appSecret), false)
 })
@@ -177,7 +181,7 @@ test('subscribing, unsubscribing and verifying a Page', async () => {
     (error: unknown) => error instanceof MetaGraphError && error.code === 'PROVIDER_REJECTED')
   const [subscribe, unsubscribe] = graph.requests
   assert.equal(subscribe?.method, 'POST')
-  assert.equal(subscribe?.url.searchParams.get('subscribed_fields'), 'messages,message_echoes')
+  assert.equal(subscribe?.url.searchParams.get('subscribed_fields'), 'messages,message_echoes,feed')
   assert.equal(unsubscribe?.method, 'DELETE')
   assert.equal(unsubscribe?.url.pathname, '/v26.0/101/subscribed_apps')
 })
@@ -240,7 +244,7 @@ test('a token never reaches a requested URL or a thrown error', async () => {
   const echo = (request: CapturedRequest) => json({
     error: { message: `Invalid token ${secret} for ${request.url.toString()}`, code: 190 },
   }, 400)
-  const graph = fakeGraph(Array.from({ length: 12 }, () => echo))
+  const graph = fakeGraph(Array.from({ length: 14 }, () => echo))
   const client = createMetaGraphClient({ config: { ...config, appSecret: secret }, fetchImpl: graph.fetchImpl })
   const page = { pageId: '101', pageToken: secret }
   const calls: Array<() => Promise<unknown>> = [
@@ -254,6 +258,8 @@ test('a token never reaches a requested URL or a thrown error', async () => {
     () => client.sendText({ ...page, provider: 'facebook', customerId: '9001', text: 'hi', humanAgent: false,
       metadata: 'k' }),
     () => client.listConversations({ ...page, provider: 'facebook', conversations: 20, messagesEach: 20 }),
+    () => client.replyToComment({ provider: 'facebook', commentId: '101_202', pageToken: secret, text: 'hi' }),
+    () => client.setCommentHidden({ provider: 'instagram', commentId: '303', pageToken: secret, hidden: true }),
   ]
   for (const call of calls) {
     const error = await call().then(() => null, (thrown: unknown) => thrown)

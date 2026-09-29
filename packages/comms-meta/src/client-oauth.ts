@@ -12,6 +12,13 @@ export const META_LOGIN_PERMISSIONS = [
   'business_management',
   'instagram_basic',
   'instagram_manage_messages',
+  // Public comments (docs/plans/2026-09-28-comms/event-triggers.md §8):
+  // reading a Page's comments, answering and hiding them, and the same on
+  // Instagram. Messaging does not need them; a channel connected without
+  // them reconnects to allow comments.
+  'pages_read_user_content',
+  'pages_manage_engagement',
+  'instagram_manage_comments',
 ] as const
 
 const PAGE_FIELDS = 'id,name,username,access_token,tasks,instagram_business_account{id,username,name}'
