@@ -3,16 +3,26 @@ import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
   buildToolPolicy,
+  combineToolCatalogQueries,
+  deepCrmToolState,
+  useDeepCrmToolSections,
   useDesignerToolCatalog,
   usePersonalAssistantToolCatalog,
+  withDeepCrmSections,
 } from '../../../facades/designer/tool-catalog'
 import { useUpdateAgent } from '../../../facades/agents/hooks'
 import { useIsOwner } from '../../../facades/auth/hooks'
-import { useSetAgentToolPolicyEntry } from '../../../facades/tool-grants/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useRefreshDeepCrmAgentTools } from '../../../facades/integrations/deep-crm-hooks'
+import {
+  useSetAgentToolPolicyEntries,
+  useSetAgentToolPolicyEntry,
+} from '../../../facades/tool-grants/hooks'
 import { useCanEditAgent } from './agent-edit-authority'
 import { ToolPicker } from './designer/ToolPicker'
 import { useDesignerAssistantPanel } from './designer/DesignerAssistantPanelContext'
 import { revealDesignerControl } from './designer/reveal-control'
+import { planToolAccessSave, runToolAccessSave } from './tool-access-save'
 
 /**
  * The agent page's Access › Tools and apps: the single place an agent's tool
@@ -50,22 +60,44 @@ const sortedPolicy = (policy: Record<string, boolean>): string =>
 const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const isOwner = useIsOwner()
+  const refreshDeepCrm = useRefreshDeepCrmAgentTools()
   const toolCatalog = useDesignerToolCatalog(isOwner, isOwner)
-  const { groups, options } = toolCatalog
+  const deepCrm = useDeepCrmToolSections(agent.id)
+  const { options } = toolCatalog
   const [toolState, setToolState] = useState<Record<string, boolean>>(
     () => agent.toolPolicy ?? {},
   )
+  // DeepCRM rows are drawn from the server's verdict, never from the policy (a
+  // stale grant is `true` there and off in a run), so this session's changes
+  // to them are kept apart from the policy draft.
+  const [deepCrmEdits, setDeepCrmEdits] = useState<Record<string, boolean>>({})
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveNotice, setSaveNotice] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
   const updateAgent = useUpdateAgent()
   const setExplicitPolicy = useSetAgentToolPolicyEntry()
+  const setExplicitPolicies = useSetAgentToolPolicyEntries()
   const assistantPanel = useDesignerAssistantPanel()
 
+  const deepCrmKeys = useMemo(() => new Set(deepCrm.options.map((option) => option.key)), [deepCrm.options])
   // Generic agent edits must never carry protected explicit grants. Those go
   // through the owner-only registry writer, which locks and applies a precise
-  // allow or revoke for each descriptor.
+  // allow or revoke for each descriptor. DeepCRM's standard rows are ordinary
+  // keys: they ride in the same PUT as the builtins.
   const genericOptions = useMemo(
-    () => options.filter((option) => !option.protectedExplicit),
-    [options],
+    () => [
+      ...options.filter((option) => !option.protectedExplicit),
+      ...deepCrm.options.filter((option) => option.deepCrm?.access === 'standard'),
+    ],
+    [deepCrm.options, options],
+  )
+  const drawnState = useMemo(
+    () => ({ ...toolState, ...deepCrmToolState(deepCrm.options, deepCrmEdits) }),
+    [deepCrm.options, deepCrmEdits, toolState],
+  )
+  const savedState = useMemo(
+    () => ({ ...(agent.toolPolicy ?? {}), ...deepCrmToolState(deepCrm.options) }),
+    [agent.toolPolicy, deepCrm.options],
   )
   const explicitChanges = useMemo(
     () => options
@@ -74,19 +106,24 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
         !== (agent.toolPolicy?.[option.key] ?? option.defaultEnabled)),
     [agent.toolPolicy, options, toolState],
   )
+  const deepCrmExplicitChanges = useMemo(
+    () => deepCrm.options.filter((option) => option.deepCrm?.access === 'explicit'
+      && !option.locked && drawnState[option.key] !== option.defaultEnabled),
+    [deepCrm.options, drawnState],
+  )
   // Compare over the visible ordinary set only, so unavailable PA-only grants
   // the server keeps do not make the tab look permanently dirty.
   const savedPolicy = useMemo(
-    () => buildToolPolicy(genericOptions, agent.toolPolicy ?? {}),
-    [agent.toolPolicy, genericOptions],
+    () => buildToolPolicy(genericOptions, savedState),
+    [genericOptions, savedState],
   )
   const nextPolicy = useMemo(
-    () => buildToolPolicy(genericOptions, toolState),
-    [genericOptions, toolState],
+    () => buildToolPolicy(genericOptions, drawnState),
+    [genericOptions, drawnState],
   )
+  const policyChanged = sortedPolicy(savedPolicy) !== sortedPolicy(nextPolicy)
   const hasMissingExplicitRegistry = explicitChanges.some((option) => !option.registryEntryId)
-  const dirty = sortedPolicy(savedPolicy) !== sortedPolicy(nextPolicy)
-    || explicitChanges.length > 0
+  const dirty = policyChanged || explicitChanges.length > 0 || deepCrmExplicitChanges.length > 0
 
   const save = () => {
     if (hasMissingExplicitRegistry) {
@@ -94,24 +131,56 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
       return
     }
     setSaveError(null)
-    void (async () => {
-      for (const option of explicitChanges) {
-        if (!option.registryEntryId) {
-          throw new Error(t('tools.missingRegistryEntry', { tool: option.key }))
-        }
-        await setExplicitPolicy.mutateAsync({
-          agentId: agent.id,
-          enabled: toolState[option.key] ?? option.defaultEnabled,
-          toolRegistryEntryId: option.registryEntryId,
+    setSaveNotice(null)
+    setSaving(true)
+    const steps = planToolAccessSave({
+      builtinExplicit: explicitChanges.map((option) => ({
+        enabled: toolState[option.key] ?? option.defaultEnabled,
+        name: option.label,
+        registryEntryId: option.registryEntryId ?? option.key,
+      })),
+      deepCrmExplicit: deepCrmExplicitChanges.map((option) => ({
+        enabled: drawnState[option.key] === true,
+        instanceId: option.deepCrm?.instanceId ?? '',
+        name: option.label,
+        registryEntryId: option.key,
+      })),
+      policy: policyChanged ? nextPolicy : null,
+    })
+    void runToolAccessSave(steps, {
+      setEntries: (entries) => setExplicitPolicies.mutateAsync({ agentId: agent.id, entries }),
+      setEntry: (entry) => setExplicitPolicy.mutateAsync({ agentId: agent.id, ...entry }),
+      setPolicy: (toolPolicy) => updateAgent.mutateAsync({ agentId: agent.id, toolPolicy }),
+    }).then(async (outcome) => {
+      // A standard DeepCRM row moved by the PUT changes the agent-tools
+      // verdict too; the edits are dropped only once the fresh verdict is on
+      // screen, so a saved switch never flicks back for a frame.
+      await refreshDeepCrm()
+      setSaving(false)
+      if (outcome.removed.length > 0) {
+        setSaveNotice(t('deepCrm.removedTools', { tools: outcome.removed.join(', ') }))
+      }
+      if (!outcome.failure) {
+        setDeepCrmEdits({})
+        return
+      }
+      const reason = formErrorMessage(outcome.failure.error, t('tools.saveFailed'))
+      setSaveError(outcome.failure.names.length > 0
+        ? t('deepCrm.saveFailed', {
+          count: outcome.failure.names.length,
+          reason,
+          tools: outcome.failure.names.join(', '),
         })
-      }
-      if (sortedPolicy(savedPolicy) !== sortedPolicy(nextPolicy)) {
-        await updateAgent.mutateAsync({ agentId: agent.id, toolPolicy: nextPolicy })
-      }
-    })().catch((error) => setSaveError(
-      error instanceof Error ? error.message : t('tools.saveFailed'),
-    ))
+        : reason)
+    })
   }
+
+  // One door for every change, whoever makes it: a DeepCRM row goes to the
+  // DeepCRM edits, anything else to the policy draft.
+  const setToolEnabled = useCallback((key: string, enabled: boolean) => {
+    if (deepCrmKeys.has(key)) setDeepCrmEdits((previous) => ({ ...previous, [key]: enabled }))
+    else setToolState((previous) => ({ ...previous, [key]: enabled }))
+  }, [deepCrmKeys])
 
   // The assistant can stagger many toggles across a batch (`index * 650` in
   // `handleAssistantAction` below); every scheduled timer is tracked here so
@@ -131,13 +200,11 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
       revealDesignerControl(`agent-tool-${toolId}`)
       // Let the smooth reveal begin before changing the same switch a person
       // would click. This preserves the visible cause-and-effect relationship.
-      const toggleTimer = window.setTimeout(() => {
-        setToolState((previous) => ({ ...previous, [toolId]: enabled }))
-      }, 180)
+      const toggleTimer = window.setTimeout(() => setToolEnabled(toolId, enabled), 180)
       toolChangeTimers.current.push(toggleTimer)
     }, delay)
     toolChangeTimers.current.push(revealTimer)
-  }, [])
+  }, [setToolEnabled])
 
   const handleAssistantAction = useCallback((name: string, args: Record<string, unknown>) => {
     if (name === 'toggle_tool') {
@@ -162,17 +229,24 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
     return () => assistantPanel?.registerActionHandler(null)
   }, [assistantPanel, handleAssistantAction])
 
+  const pickerGroups = useMemo(
+    () => withDeepCrmSections(toolCatalog.groups, deepCrm.groups),
+    [deepCrm.groups, toolCatalog.groups],
+  )
+  const pending = saving || updateAgent.isPending || setExplicitPolicy.isPending
+    || setExplicitPolicies.isPending
+
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-end gap-3">
         <button
           className="admin-button admin-button-primary flex-shrink-0"
-          disabled={!dirty || toolCatalog.isLoading || hasMissingExplicitRegistry
-            || updateAgent.isPending || setExplicitPolicy.isPending}
+          disabled={!dirty || toolCatalog.isLoading || deepCrm.isLoading || hasMissingExplicitRegistry
+            || pending}
           onClick={save}
           type="button"
         >
-          {updateAgent.isPending ? t('tools.saving') : t('tools.saveChanges')}
+          {pending ? t('tools.saving') : t('tools.saveChanges')}
         </button>
       </div>
       {!isOwner ? (
@@ -181,13 +255,12 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
         </p>
       ) : null}
       {saveError ? <p className="text-sm text-[color:var(--danger)]" role="alert">{saveError}</p> : null}
+      {saveNotice ? <p className="text-sm text-[color:var(--tx2)]" role="status">{saveNotice}</p> : null}
       <ToolPicker
-        groups={groups}
-        onToggle={(toolKey, enabled) =>
-          setToolState((prev) => ({ ...prev, [toolKey]: enabled }))
-        }
-        query={toolCatalog}
-        toolState={toolState}
+        groups={pickerGroups}
+        onToggle={setToolEnabled}
+        query={combineToolCatalogQueries(toolCatalog, deepCrm)}
+        toolState={drawnState}
       />
     </div>
   )
@@ -201,14 +274,15 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
  */
 const AgentToolsReadOnly = ({ agent }: { agent: AgentRecord }) => {
   const toolCatalog = useDesignerToolCatalog(false)
+  const deepCrm = useDeepCrmToolSections(agent.id)
 
   return (
     <ToolPicker
-      groups={toolCatalog.groups}
+      groups={withDeepCrmSections(toolCatalog.groups, deepCrm.groups)}
       onToggle={() => undefined}
-      query={toolCatalog}
+      query={combineToolCatalogQueries(toolCatalog, deepCrm)}
       readOnly
-      toolState={agent.toolPolicy ?? {}}
+      toolState={{ ...(agent.toolPolicy ?? {}), ...deepCrmToolState(deepCrm.options) }}
     />
   )
 }
@@ -223,6 +297,9 @@ const AgentToolsReadOnly = ({ agent }: { agent: AgentRecord }) => {
 const PersonalAssistantTools = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const toolCatalog = usePersonalAssistantToolCatalog(agent.todosEnabled)
+  // Every DeepCRM tool of each team it is set up for: the projection grants
+  // the assistant each new explicit row. Drawn as the server reads it.
+  const deepCrm = useDeepCrmToolSections(agent.id)
 
   return (
     <div className="grid gap-3" data-testid="personal-assistant-tools">
@@ -230,13 +307,14 @@ const PersonalAssistantTools = ({ agent }: { agent: AgentRecord }) => {
         {t(agent.todosEnabled
           ? 'tools.personalAssistantAllTools'
           : 'tools.personalAssistantAllToolsExceptTodos')}
+        {deepCrm.groups.length > 0 ? ` ${t('deepCrm.personalAssistantTools')}` : ''}
       </p>
       <ToolPicker
-        groups={toolCatalog.groups}
+        groups={withDeepCrmSections(toolCatalog.groups, deepCrm.groups)}
         onToggle={() => undefined}
-        query={toolCatalog}
+        query={combineToolCatalogQueries(toolCatalog, deepCrm)}
         readOnly
-        toolState={{}}
+        toolState={deepCrmToolState(deepCrm.options)}
       />
     </div>
   )

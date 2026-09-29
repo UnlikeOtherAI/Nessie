@@ -293,7 +293,8 @@
     "agentsCanUse_other": "{{count}} agents peuvent utiliser cette application",
     "writeFailed": "Impossible de modifier l’accès de cet agent à l’application. Réessayez.",
     "agentsCanUse_few": "{{count}} agents peuvent utiliser cette application",
-    "agentsCanUse_many": "{{count}} agents peuvent utiliser cette application"
+    "agentsCanUse_many": "{{count}} agents peuvent utiliser cette application",
+    "chooseTools": "Choisir les outils"
   },
   "connectFlow": {
     "checkingServer": "Vérification du serveur…",

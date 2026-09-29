@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useNavigate } from 'react-router-dom'
-import { ApprovalGateMetadataSchema } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
 import {
   useApprovalRequest,
@@ -16,6 +16,7 @@ import {
 import { useToasts } from '../../../providers/ToastProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { Dialog } from '../../shared/Dialog'
+import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
@@ -107,6 +108,17 @@ export const ApprovalGate = ({
   const resolveActor = useActorNames({ people: false })
 
   if (!gate) return null
+  // DeepCRM decides who may answer its own requests, and records a note with
+  // the decision: its rows, viewer states and buttons are its own card's.
+  if (gate.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
+    return (
+      <DeepCrmApprovalCard
+        approval={approval.data ?? null}
+        gateStatus={gate.status}
+        isError={approval.isError}
+      />
+    )
+  }
 
   const copy = resolutionKeys[resolution]
   const context = approval.data?.context ?? null

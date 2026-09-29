@@ -818,5 +818,21 @@
         "description": "Buscar en el directorio del equipo y cambiar las preferencias."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Registros de clientes en DeepCRM, en nombre de la persona para la que actúa este agente. Activa un grupo entero o una sola herramienta; cada herramienta es la propia de DeepCRM.",
+    "enableGroup": "Activar todas las herramientas del grupo {{group}}",
+    "disableGroup": "Desactivar todas las herramientas del grupo {{group}}",
+    "groupState": "{{enabled}} de {{total}} herramientas del grupo {{group}} activadas",
+    "groupOwnerOnly_one": "Solo un propietario puede activar la herramienta que necesita el permiso de un propietario.",
+    "groupOwnerOnly_other": "Solo un propietario puede activar las {{count}} herramientas que necesitan el permiso de un propietario.",
+    "explicitCaption": "Desactivada hasta que un propietario la autorice.",
+    "staleGrant": "DeepCRM cambió esta herramienta; autorízala de nuevo.",
+    "personalAssistantTools": "También tiene todas las herramientas de DeepCRM de cada equipo cuyo CRM es DeepCRM.",
+    "saveFailed_one": "No se pudo guardar {{tools}}. {{reason}} No se guardó nada más: pulsa de nuevo Guardar cambios.",
+    "saveFailed_other": "No se pudieron guardar estas {{count}} herramientas: {{tools}}. {{reason}} No se guardó nada más: pulsa de nuevo Guardar cambios.",
+    "removedTools": "DeepCRM eliminó {{tools}}; el resto se guardó.",
+    "groupOwnerOnly": "Solo un propietario puede activar las {{count}} herramientas que necesitan el permiso de un propietario.",
+    "saveFailed": "No se pudieron guardar estas {{count}} herramientas: {{tools}}. {{reason}} No se guardó nada más: pulsa de nuevo Guardar cambios."
   }
 }
