@@ -187,7 +187,13 @@ const BoardPage = () => {
         projectId={PROJECT}
       />
       {addingTo ? (
-        <TaskDialog boardId={BOARD} onClose={() => setAddingTo(null)} open parentTaskId={addingTo} projectId={PROJECT} />
+        <TaskDialog
+          boardId={BOARD}
+          onClose={() => setAddingTo(null)}
+          open
+          parentTaskId={addingTo}
+          projectId={PROJECT}
+        />
       ) : null}
     </div>
   )
