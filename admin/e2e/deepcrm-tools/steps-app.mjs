@@ -56,8 +56,10 @@ const EXPECTED = {
       link: null, note: 'The list will be kept up to date as you.' },
   },
   unavailable_config: {
-    owner: { buttons: [], line: /^Not set up on this Nessie\. DeepCRM needs an app key and UnlikeOtherAI sign-in on the server\.$/u,
-      link: null },
+    owner: {
+      buttons: [], link: null,
+      line: new RegExp('^Not set up on this Nessie\\. DeepCRM needs an app key and UnlikeOtherAI sign-in on the server\\.$', 'u'),
+    },
   },
   unavailable_down: {
     owner: { buttons: ['Refresh tools'], line: /^DeepCRM could not be reached\. The last try was .+\. Agents keep the tools they have\.$/u,
@@ -109,6 +111,13 @@ export const appRefreshAndSync = async (browser, viewport) => {
       { exact: true }).waitFor()
     assert.equal(await buttons(page).first().innerText(), 'Refresh tools')
     await shoot(page, 'app-refresh-error', viewport)
+    // Refresh signs as the presser: a session without a UOA sign-in for the team is told so.
+    await buttons(page).first().click()
+    await page.waitForFunction(() => window.__deepCrmTools?.syncPending === true)
+    await drive(page, 'releaseSync', 'sign-in')
+    await controls(page).getByText('Sign in with UnlikeOtherAI in this team, then try again.', { exact: true })
+      .waitFor()
+    await shoot(page, 'app-refresh-sign-in', viewport)
     await close('app refresh')
   }
   {
@@ -170,7 +179,8 @@ export const crmSettings = async (browser, viewport) => {
     await page.getByRole('button', { name: 'Save CRM choice' }).click()
     const success = page.getByText('DeepCRM is ready for this team.', { exact: false })
     await success.waitFor()
-    assert.match(await success.innerText(), /Agents use it as the person they act for — choose which tools on each agent's Access tab\. Open agents/u)
+    assert.ok((await success.innerText()).includes('Agents use it as the person they act for — choose which tools on each '
+      + 'agent\'s Access tab. Open agents'), 'the line says where tools are chosen')
     assert.equal((await writes(page)).at(-1).path, '/api/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
     await shoot(page, 'crm-settings-saved', viewport)
     await close('crm settings ready')
