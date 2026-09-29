@@ -30,7 +30,10 @@ test('the Projects sidebar draws a project the way the Channels menu lists one',
   const projectsNav = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
   const projectRow = source('layouts/admin-shell/ProjectRow.tsx')
   const projectSectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
-  const channelsMenu = source('layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx')
+  const channelsMenu = [
+    source('layouts/admin-shell/channels-menu/rows.tsx'),
+    source('layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx'),
+  ].join('\n')
 
   // A project is its picture, its name, a chevron, a star and a "⋯" in both.
   // The Channels menu says so as a model the one sidebar menu draws

@@ -95,7 +95,7 @@ const Header = ({
           className="sidebar-menu-control"
           data-menu-part="action"
           disabled={header.action.disabled}
-          onClick={header.action.onPress}
+          onClick={() => header.action?.onPress()}
           title={header.action.label}
           type="button"
         >

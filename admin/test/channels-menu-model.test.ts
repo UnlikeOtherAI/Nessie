@@ -466,7 +466,11 @@ test('the Personal Assistant is called by the interface’s name for it and star
 })
 
 test('before its record has loaded the Personal Assistant is a row with nothing to open or star', () => {
-  const held = row(build({ personalAssistantBootstrapping: true, personalAssistantUnreadCount: 2 }), 'dms', 'assistant')
+  const held = row(
+    build({ personalAssistantBootstrapping: true, personalAssistantUnreadCount: 2 }),
+    'dms',
+    'assistant',
+  )
 
   assert.equal(held.label, 'Personal Assistant')
   assert.equal(held.star, undefined)

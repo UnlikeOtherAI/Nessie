@@ -34,7 +34,7 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
     className="sidebar-menu-control"
     data-menu-part="action"
     disabled={action.disabled}
-    onClick={action.onPress}
+    onClick={() => action.onPress()}
     title={action.label}
     type="button"
   >
@@ -153,7 +153,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
           aria-pressed={row.star.starred}
           className="sidebar-menu-control sidebar-menu-star"
           data-menu-part="star"
-          onClick={row.star.onToggle}
+          onClick={() => row.star?.onToggle()}
           title={row.star.label}
           type="button"
         >

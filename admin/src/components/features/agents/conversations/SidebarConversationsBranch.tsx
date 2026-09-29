@@ -50,7 +50,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   const start = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
   const home = `/channels/${encodeURIComponent(channelId)}`
-  const activeThreadId = selected ? parseThreadIdFromPath(pathname) : null
+  const activeThreadId = selected ? parseThreadIdFromPath(pathname) ?? null : null
   const list = useAgentConversationRows({
     activeThreadId,
     agentId,
