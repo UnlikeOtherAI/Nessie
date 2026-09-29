@@ -477,8 +477,12 @@ export const loadConversation = async (
   // A post shared into this room is the room's to read: someone who reads the
   // room reads it here even when it is beyond their own reach, and its lineage
   // is admitted as shared into this room, so a reply built on it is the room's
-  // too (`roomShareOf`) while the source behind it stays shut.
-  const roomShared = await roomSharedTurns(prisma, input.organizationId, input.viewer, ordered)
+  // too (`roomShareOf`) while the source behind it stays shut. Only for a
+  // person's own turn: a run no person is live in keeps withholding it below,
+  // so a scheduled post never carries a shared post's source anywhere.
+  const roomShared = input.addedRestriction === undefined
+    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, ordered)
+    : new Map<string, string>()
   const sharedIntoRoom = (message: (typeof ordered)[number]): boolean => roomShared.has(message.id)
   const visible = [...partitioned.visible, ...partitioned.withheld.filter(sharedIntoRoom)]
   const stillWithheld = partitioned.withheld.filter((message) => !sharedIntoRoom(message))

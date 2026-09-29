@@ -434,12 +434,14 @@ Facts not restated there:
   (`grantMessageDisclosure`). It still ends when its text changes (the
   content-change trigger) or when its granter can no longer read its sources
   (re-checked on every read). From then on the post is room material:
-  - An agent in that room reads it as the room does. `loadConversation` asks
-    `resolveRoomSharedMessages` which turns in the window are shared into the
-    run's room (a live `channel` grant to it, whose granter still satisfies
-    the whole basis under the author rule) and admits them for any viewer who
-    reads the room — before, a teammate's run saw only a placeholder for the
-    post everyone could read.
+  - An agent answering a person in that room reads it as the room does.
+    `loadConversation` asks `resolveRoomSharedMessages` which turns in the
+    window are shared into the run's room (a live `channel` grant to it, whose
+    granter still satisfies the whole basis under the author rule) and admits
+    them for any viewer who reads the room — before, a teammate's run saw only
+    a placeholder for the post everyone could read. A run no person is live in
+    (`readsRoomHistoryAsRoom`) still withholds them, so a scheduled post never
+    carries a shared post's source out of the room, into search or memory.
   - Their lineage enters the sink through `addRoomSharedTurn`, kept apart from
     what the run read directly. `roomShareOf` (`agent-message.ts`) then decides
     the reply: when everything that restricts it entered only through posts
