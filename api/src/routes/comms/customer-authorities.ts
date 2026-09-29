@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 import { DEEPCRM_CATALOG_ID } from '../../db/seed-connectors.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { loadCommsConversationAccess, visibleCommsTeamIds } from '../../services/comms/access.js'
+import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { withCustomerAuthorityLock } from '../../services/comms/customer-authority-lock.js'
 import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../../services/comms/hubspot-customer.js'
@@ -38,13 +38,15 @@ import {
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const TeamParams = z.object({ teamId: z.string().uuid() })
-const AuthorityQuery = z.object({ conversationId: z.string().uuid().optional() }).strict()
+const AuthorityQuery = z.object({}).strict()
 const SelectBody = z.discriminatedUnion('provider', [
   z.object({
     provider: z.literal('deepcrm'),
     objectType: z.string().regex(/^[a-z][a-z0-9_]*$/),
     displayNameAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/),
     emailAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+    // Without it DeepCRM phone evidence is not evaluated (contact-identities/identity-model.md §5).
+    phoneAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
   }).strict(),
   z.object({
     provider: z.literal('hubspot'),
@@ -93,17 +95,8 @@ export const registerCommsCustomerAuthorityRoutes = (
     if (!actor) return reply
     const query = parseInput(AuthorityQuery, request.query, reply, 'query')
     if (!query) return reply
-    const access = query.conversationId
-      ? await loadCommsConversationAccess(deps.prisma, actor, query.conversationId) : null
-    if (query.conversationId && !access) {
-      return sendApiError(reply, 404, 'CONVERSATION_NOT_FOUND', 'Conversation not found')
-    }
-    const conversationTeamIds = access
-      ? new Set(access.conversation.streams.map((row) => row.stream.endpoint.teamId)) : null
-    const authorities = (await listVisibleCustomerAuthorities(deps.prisma, actor))
-      .filter((row) => !conversationTeamIds || conversationTeamIds.has(row.teamId))
-    const visibleTeamIds = (await visibleCommsTeamIds(deps.prisma, actor))
-      .filter((id) => !conversationTeamIds || conversationTeamIds.has(id))
+    const authorities = await listVisibleCustomerAuthorities(deps.prisma, actor)
+    const visibleTeamIds = await visibleCommsTeamIds(deps.prisma, actor)
     const teams = await deps.prisma.team.findMany({
       where: { id: { in: visibleTeamIds }, project: { organizationId: actor.tenant.organizationId } },
       select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
@@ -112,7 +105,6 @@ export const registerCommsCustomerAuthorityRoutes = (
     return createApiResponse(CommsCustomerAuthoritiesSchema.parse({
       catalogEntryId: DEEPCRM_CATALOG_ID,
       deepCrmAvailable: Boolean(deps.deepCrmMcpIdentity),
-      ...(access ? { canLink: access.permissions.canAssign } : {}),
       teams: teams.map((team) => ({
         id: team.id,
         name: team.name,
@@ -129,6 +121,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         objectType: authority.objectType,
         displayNameAttribute: authority.displayNameAttribute,
         emailAttribute: authority.emailAttribute,
+        phoneAttribute: authority.phoneAttribute,
       })),
     }))
   })
@@ -162,7 +155,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
       select: { id: true, provider: true, providerAccountId: true },
     })
-    const hasLinks = currentAuthority && await deps.prisma.commsCustomerLink.count({
+    const hasLinks = currentAuthority && await deps.prisma.commsContactRecordLink.count({
       where: { authorityId: currentAuthority.id },
     }) > 0
     if (hasLinks && (body.provider !== 'hubspot' || currentAuthority?.provider !== 'hubspot')) {
@@ -191,6 +184,7 @@ export const registerCommsCustomerAuthorityRoutes = (
             objectType: body.objectType,
             displayNameAttribute: body.displayNameAttribute,
             emailAttribute: body.emailAttribute ?? null,
+            phoneAttribute: body.phoneAttribute ?? null,
           },
           viewer: customerViewer(actor, request.id),
           secretResolver,
@@ -246,7 +240,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
         select: { id: true, provider: true, providerAccountId: true },
       })
-      if (prior && await tx.commsCustomerLink.count({ where: { authorityId: prior.id } }) > 0
+      if (prior && await tx.commsContactRecordLink.count({ where: { authorityId: prior.id } }) > 0
         && !(body.provider === 'hubspot' && prior.provider === 'hubspot'
           && prior.providerAccountId !== null && prior.providerAccountId === providerAccountId)) return null
       const authority = await tx.commsCrmAuthority.upsert({
@@ -262,6 +256,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         objectType: body.provider === 'deepcrm' ? body.objectType : null,
         displayNameAttribute: body.provider === 'deepcrm' ? body.displayNameAttribute : null,
         emailAttribute: body.provider === 'deepcrm' ? body.emailAttribute ?? null : null,
+        phoneAttribute: body.provider === 'deepcrm' ? body.phoneAttribute ?? null : null,
       },
       update: {
         externalOrgId: team.externalOrgId,
@@ -272,6 +267,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         objectType: body.provider === 'deepcrm' ? body.objectType : null,
         displayNameAttribute: body.provider === 'deepcrm' ? body.displayNameAttribute : null,
         emailAttribute: body.provider === 'deepcrm' ? body.emailAttribute ?? null : null,
+        phoneAttribute: body.provider === 'deepcrm' ? body.phoneAttribute ?? null : null,
       },
       })
       // The CRM choice is the team's one DeepCRM switch: DeepCRM turns its

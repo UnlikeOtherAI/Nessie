@@ -76,7 +76,8 @@ export const createCommsFixtures = () => {
   let grants = [{ userId: ids.user, displayName: 'Alex Example', role: 'manager' }]
   let conversation = {
     id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
-    customerLabel: 'Casey Morgan', state: 'needs_reply', assignedUserId: null,
+    customerLabel: 'Casey Morgan', contactId: null, customerSeed: 'casey@acme.example',
+    state: 'needs_reply', assignedUserId: null,
     latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
     resolutionOutcome: null, revision: 1,
@@ -234,7 +235,8 @@ export const createCommsFixtures = () => {
           canUpdateState: true, canReply: true,
         },
         streams: [{ id: ids.stream, endpointId: ids.endpoint,
-          subject: 'Launch checklist', customerAddress: 'casey@acme.example' }],
+          subject: 'Launch checklist', customerAddress: 'casey@acme.example', identityId: null }],
+        contact: null,
       },
       messages,
       nextMessagesCursor: 'older-page',

@@ -164,6 +164,18 @@ slice. Both adapters implement all of them; an adapter that cannot (DeepCRM
 without `phoneAttribute`) returns an empty result, never throws for the
 missing mapping.
 
+**As built:** every cookie-authenticated write here refuses an empty body, so
+the body-less actions carry a literal confirmation: `{ unlink: true }`,
+`{ split: true }`, `{ dismiss: true }`, `{ reopen: true }`, `{ unmerge: true }`,
+`{ retry: true }` (`CommsContact*InputSchema`). `CommsCustomerSummarySchema`'s
+`emails` / `phones` and the authority's `phoneAttribute` default to empty and
+null, so a response built before them still parses. `CommsContactUnmergeResultSchema`
+answers `{ restoredContactId, crm, recordLink }` (merge.md §7 As built). The
+retired `CommsCustomerLinkSchema` / `CommsCustomerLinksSchema` and the
+authorities' optional `canLink` stay in `comms-customers.ts` until the admin
+wave removes their last reader: deleting them here would break the admin's
+typecheck from a path this wave does not own. The API serves neither.
+
 ## 2. Routes
 
 | Method and path | Standing | Answers |
@@ -196,6 +208,17 @@ Conversation contracts change in place:
 Every mutation is a human actor (`requireUserActor`) over a mail-mutation
 request (`requireMailMutationRequest`, as `customer-links.ts:67`), and each
 writes its `CommsActivity` row in the same transaction.
+
+**As built:** the list pages by an opaque offset cursor and searches with `q`;
+its Lifecycle view passes the provider's own cursor through and reports a
+`total` only when the provider counts. `GET /api/comms/contacts/search` answers
+`{ contacts }`, and `retry-crm` answers `{ crm }`. The suggestions count in
+`/counts` is the list's own total, so a withheld link claim is never counted
+there either. A conversation's contact comes from the identity of its first
+stream by stream id — the stream `commsConversationSummary`
+(`api/src/services/comms/conversation-summary.ts`) names the customer and the
+network by — so the Inbox row's `provider`, `latestMessage`, `contactId`,
+`customerSeed` and label always describe the same stream.
 
 ## 3. Errors
 
@@ -277,6 +300,10 @@ Idempotency keys: `comms-name-embed:<identityId>:<contentHash>:<model>` and
 the same origin once its vector is written. Both subscriptions sit beside the
 title and embed ones in `worker/src/worker-subscriptions-core.ts:540-575`.
 
+**As built:** `embeddingModel` in the embed payload is optional (suggestions.md
+§6.3 As built), and a job carrying an origin appends `:u:<userId>` to the keys
+above.
+
 ## 7. Retired
 
 - `GET|POST /api/comms/conversations/:id/customer-links`
@@ -289,3 +316,7 @@ title and embed ones in `worker/src/worker-subscriptions-core.ts:540-575`.
   and `CommsCustomersPage.tsx`.
 
 Retired addresses are deleted, not forwarded (`surfaces.ts:99-100`).
+
+**As built:** the routes are gone and `?conversationId=` is refused as an
+unknown query field (400). Until the admin wave lands, the admin's customer
+panel and chooser still call them.
