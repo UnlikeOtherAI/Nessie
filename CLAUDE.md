@@ -394,6 +394,15 @@ That standard also covers the instance-level endpoint for separately installed D
   what a menu holds changed — rows, order, depth, state, controls — while
   spacing and type may move. The plan it serves is
   [`docs/plans/2026-09-28-sidebar-menu-component.md`](docs/plans/2026-09-28-sidebar-menu-component.md).
+- **Sidebar menu component coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component`. A pure fixture
+  suite over the real `SidebarMenu`, on a desktop and in the phone shell. It
+  measures row heights, where a label starts, the chevron's box and centre,
+  that no control sits inside another, the order Tab walks a row's controls,
+  one row menu open at a time, and children that load later arriving, failing
+  and being retried. It writes its drawing of all six menus as the `preview`
+  capture, so `test:e2e:sidebar-menus:compare before preview --shared` sets
+  each beside the real menu.
 - **Ports:** API `5454`, admin `5455` by default. When they are busy — another
   worktree is almost always the reason — give this worktree its own pair with
   `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` (environment, or the repo root

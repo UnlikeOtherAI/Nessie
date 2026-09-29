@@ -97,6 +97,21 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   exception: project pictures, people, agents and user-chosen emoji keep their
   own imagery because they identify an object rather than an action. Menu
   groups keep their headings and `--sep` dividers when their icons change.
+- **One sidebar menu.** A menu in the navy column — a section's list of rows,
+  with or without headers and nesting — is
+  `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
+  model of what its menu holds and a controller that says what is open, and
+  the component alone decides how a row is drawn. A surface writes no sidebar
+  class name and the component has no words of its own. The lengths a row is
+  laid out with are custom properties on `.sidebar-menu`; the native shell
+  changes those and not the rules. Channels, Projects, Admin, Your settings,
+  Clients and the Documents tree are moving onto it one at a time and are
+  still drawn by their own files until they do; the measurements, the model
+  and the order are in
+  [the plan](../plans/2026-09-28-sidebar-menu-component.md).
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
+  the component promises, and `test:e2e:sidebar-menus` sets a menu beside
+  what it was.
 - **One icon library.** Those marks come from
   `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
   registry of names (`registry.ts`), drawn from lucide. A caller names the
