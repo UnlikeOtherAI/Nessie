@@ -63,7 +63,6 @@ export const approvalCards = async (browser, viewport) => {
     for (const line of [
       'APPROVAL NEEDED · DEEPCRM',
       'Approve merging \'Anna Novak\' (B) into \'Anna Nováková\' (A)?',
-      'Requires admin.',
       'Sales Assistant · asked by Ondrej · in DeepCRM for Sales',
       'A team admin or owner other than Ondrej approves this.',
     ]) assert.ok(text.toUpperCase().includes(line.toUpperCase()), `the merge card says "${line}"`)
@@ -71,7 +70,6 @@ export const approvalCards = async (browser, viewport) => {
     assert.equal(await standing(page, 'merge-pending'), 'may_press')
     await merge.getByLabel('Note (optional)').waitFor()
     await assertButtonLayout(page, 'merge-pending', viewport)
-    assert.match(await card(page, 'erase-pending').innerText(), /Requires owner\./u)
     await assertBlocked(page, 'erase-pending', 'Only a team owner other than Ondrej approves this.')
     assert.match(await card(page, 'confirm-pending').innerText(), /CONFIRMATION NEEDED · DEEPCRM/iu)
     await assertBlocked(page, 'confirm-pending', 'Only Ondrej can confirm this.')

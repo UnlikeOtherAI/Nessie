@@ -126,12 +126,13 @@ test('the card the worker posts for a DeepCRM request is DeepCRM\'s, with the ro
   assert.ok(card, 'the DeepCRM card, not the generic tool gate')
   assert.equal(card.getAttribute('data-deep-crm-kind'), 'approval')
   assert.match(doc.body.textContent ?? '', /Approve erasing Anna Novak\?/)
-  assert.match(doc.body.textContent ?? '', /Requires owner\./, 'crm_record_erase is owner-only')
-  assert.match(render(workerCard('deepcrm.tool.continue'), row('admin')).body.textContent ?? '', /Requires admin\./)
+  assert.match(doc.body.textContent ?? '', /Only a team owner other than/, 'crm_record_erase is owner-only')
+  assert.match(render(workerCard('deepcrm.tool.continue'), row('admin')).body.textContent ?? '',
+    /A team admin or owner other than/)
 })
 
 test('a card the previous worker stamped tool.invoke still draws as DeepCRM\'s from the request row', () => {
   const doc = render(workerCard('tool.invoke'), row('owner'))
   assert.ok(doc.querySelector('[data-deep-crm-kind="approval"]'))
-  assert.match(doc.body.textContent ?? '', /Requires owner\./)
+  assert.match(doc.body.textContent ?? '', /Only a team owner other than/)
 })

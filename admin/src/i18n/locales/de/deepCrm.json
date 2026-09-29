@@ -61,8 +61,6 @@
   "approval": {
     "titleApproval": "Freigabe nötig · DeepCRM",
     "titleConfirm": "Bestätigung nötig · DeepCRM",
-    "requiresAdmin": "Erfordert einen Admin.",
-    "requiresOwner": "Erfordert einen Inhaber.",
     "askedBy": "{{agent}} · angefragt von {{requester}} · in DeepCRM für {{team}}",
     "whoAdmin": "Ein Admin oder Inhaber des Teams außer {{name}} gibt dies frei.",
     "whoOwner": "Nur ein Inhaber des Teams außer {{name}} gibt dies frei.",

@@ -62,8 +62,6 @@
   "approval": {
     "titleApproval": "Vyžaduje schválení · DeepCRM",
     "titleConfirm": "Vyžaduje potvrzení · DeepCRM",
-    "requiresAdmin": "Vyžaduje správce.",
-    "requiresOwner": "Vyžaduje vlastníka.",
     "askedBy": "{{agent}} · požádal(a) {{requester}} · v DeepCRM pro {{team}}",
     "whoAdmin": "Schvaluje správce nebo vlastník týmu jiný než {{name}}.",
     "whoOwner": "Schvaluje jen vlastník týmu jiný než {{name}}.",
