@@ -287,8 +287,6 @@ export const toolsChangedLive = async (browser, viewport) => {
     await toolRow(page, 'crm_record_compare').row.waitFor({ timeout: 10_000 })
   } catch {
     const hooks = await page.evaluate(() => window.__deepCrmRealtimeHooks)
-    await shoot(page, 'tools-changed-live-pending', viewport, { fullPage: false })
-    await page.context().close()
     throw new Error('case 46: the open section did not redraw on integration.product.updated '
       + `(${hooks} realtime handler${hooks === 1 ? '' : 's'} mounted from the integrations facades)`)
   }

@@ -103,15 +103,19 @@ restated there:
   button) or `unavailable` (reason `deepcrm_unreachable`, `malformed_list` or
   `deployment_fault` — an operator's or DeepCRM's problem, not a person's),
   with `healthReason` persisted and `healthRevision` bumped on every
-  transition. The worker sweep hands each transition to its
-  `DeepCrmSweepNotifier` after commit with the exactly-once key the
-  `user_alerts (user_id, event_key)` uniqueness enforces:
-  `deep-crm-sync:<teamId>:<healthRevision>` when the sync identity stops
-  verifying, and `deep-crm-tools-changed:<teamId>:<toolListEtag>` when a sync
-  added or reclassified a tool that needs an owner's grant. Both go to the
-  organisation's owners and open `/admin/apps/deep-crm`. `unavailable` raises
-  no alert: agents keep the tools they have, the app page says when DeepCRM was
-  last reached, and the next tick retries. A team in `needs_reauthorization`
-  is skipped until a person presses Sync as me — recovery is explicit, never a
-  side effect of someone signing in.
-
+  transition (`recordDeepCrmSyncAttempt`, `@nessie/mcp-manage`). The sweep and
+  the API's sync route announce through the same `deepcrm-announce.ts`, after
+  commit, to every active **organisation owner**, as bell rows only (no push),
+  exactly once through the `user_alerts (user_id, event_key)` uniqueness:
+  `deep_crm_sync_health` (`deep-crm-sync:<teamId>:<healthRevision>`) on the
+  transition into `needs_reauthorization`, opening `/admin/apps/deep-crm`; and
+  `deep_crm_tools_changed` (`deep-crm-tools-changed:<teamId>:<toolListEtag>`)
+  once per DeepCRM build that added or reclassified tools that wait for an
+  owner's grant, opening `/admin/apps/deep-crm?tab=agents` — a team's first
+  projection tells nobody. Both are revalidated on read against the team's
+  enablement (`visibleUserAlertWhere`), so the sync-health row stops surfacing
+  the moment someone presses Sync as me. `unavailable` raises no alert: agents
+  keep the tools they have, the app page says when DeepCRM was last reached,
+  and the next tick retries. A team in `needs_reauthorization` is skipped
+  until a person presses Sync as me — recovery is explicit, never a side
+  effect of someone signing in.
