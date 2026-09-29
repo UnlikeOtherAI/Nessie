@@ -24,8 +24,15 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Outcome = Record<string, unknown>
 
-/** Backends waiting, directly or behind another waiter, on the holder. */
+/**
+ * Backends waiting, directly or behind another waiter, on the holder. The
+ * holder polls from inside its own transaction, where `pg_stat_activity` is a
+ * snapshot taken at its first read: a writer whose connection opened after it
+ * would never appear, waiting or not. So each poll discards the snapshot
+ * first; `pg_blocking_pids` reads the lock table live.
+ */
 const blockedBehind = async (tx: Prisma.TransactionClient, holderPid: number): Promise<number> => {
+  await tx.$executeRaw(Prisma.sql`SELECT pg_stat_clear_snapshot()`)
   const [row] = await tx.$queryRaw<{ waiting: number }[]>(Prisma.sql`
     WITH RECURSIVE blocked(pid) AS (
       SELECT a.pid FROM pg_stat_activity a WHERE ${holderPid}::int = ANY(pg_blocking_pids(a.pid))
@@ -40,7 +47,7 @@ const blockedBehind = async (tx: Prisma.TransactionClient, holderPid: number): P
 const waitUntilBlocked = async (tx: Prisma.TransactionClient, holderPid: number, count: number) => {
   const deadline = Date.now() + 10_000
   while ((await blockedBehind(tx, holderPid)) < count) {
-    if (Date.now() > deadline) throw new Error(`fewer than ${count} writers ever waited on the project row`)
+    if (Date.now() > deadline) throw new Error(`fewer than ${count} writers ever waited behind the held project row`)
     await new Promise((resolve) => setTimeout(resolve, 20))
   }
 }
@@ -96,10 +103,6 @@ const setup = async (t: { after: (fn: () => Promise<void>) => void }): Promise<C
     await Promise.all([prisma, first, second].map((client) => client.$disconnect()))
   })
   await prisma.$transaction((tx) => seedBoardTaskTypes(tx, s.board))
-  // Connected before the holder takes the row: a client that first connects
-  // while the holder is polling does not get its connection until the holder
-  // lets go, and the writer would never reach the lock it is meant to wait on.
-  await Promise.all([first, second].map((client) => client.$queryRaw(Prisma.sql`SELECT 1`)))
   const types = await listBoardTaskTypes(prisma, s.board.id)
   const keyed = (key: string) => types.find((type) => type.systemNameKey === key)!.id
   return { prisma, first, second, s, types: { bug: keyed('bug'), feature: keyed('feature'), epic: keyed('epic') } }
