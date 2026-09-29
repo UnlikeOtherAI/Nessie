@@ -60,6 +60,11 @@ export function normaliseTools(
     if (t.annotations && typeof t.annotations === 'object') {
       descriptor.annotations = t.annotations as Record<string, unknown>
     }
+    // `Tool._meta` travels as the server sent it: a first-party server's
+    // vendor keys (DeepCRM's group and access class) are the tool's own words.
+    if (t._meta && typeof t._meta === 'object' && !Array.isArray(t._meta)) {
+      descriptor.meta = t._meta as Record<string, unknown>
+    }
     return descriptor
   })
 }

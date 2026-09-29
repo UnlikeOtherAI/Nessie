@@ -50,6 +50,7 @@ import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
 import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
+import { buildDeepCrmRoutingBlock, type DeepCrmRoutingFacts } from './deepcrm-routing.js'
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
@@ -149,6 +150,8 @@ export const buildModelPrompt = (
     emailConversation?: string | null
     /** Structural toolset facts driving the research routing block (§9). */
     routing?: ResearchRoutingFacts
+    /** The DeepCRM tools the toolset assembled, or why it holds none (`deepcrm-routing.ts`). */
+    deepCrm?: DeepCrmRoutingFacts | null
     /** Structural toolset facts driving the mailbox/calendar routing block. */
     mailbox?: MailboxRoutingFacts
     /** Structural toolset facts driving the global-agent handoff block (D8). */
@@ -211,6 +214,7 @@ export const buildModelPrompt = (
         + 'Explore relevant guides before concluding that an action is unavailable.'
       : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
+    buildDeepCrmRoutingBlock(options.deepCrm) ?? '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',

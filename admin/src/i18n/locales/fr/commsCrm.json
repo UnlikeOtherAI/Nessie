@@ -43,7 +43,9 @@
       "signInAgain": "Votre session a expiré. Reconnectez-vous, puis réessayez."
     },
     "phoneAttribute": "Attribut téléphone (facultatif)",
-    "phoneAttributeHelp": "L'attribut qui contient le numéro de téléphone d'un client. Sans lui, les numéros WhatsApp ne sont pas rapprochés des fiches DeepCRM."
+    "phoneAttributeHelp": "L'attribut qui contient le numéro de téléphone d'un client. Sans lui, les numéros WhatsApp ne sont pas rapprochés des fiches DeepCRM.",
+    "deepCrmReadyAgents": "Les agents l’utilisent au nom de la personne pour laquelle ils agissent — choisissez les outils dans l’onglet Accès de chaque agent.",
+    "openAgents": "Ouvrir les agents"
   },
   "detail": {
     "title": "Client",

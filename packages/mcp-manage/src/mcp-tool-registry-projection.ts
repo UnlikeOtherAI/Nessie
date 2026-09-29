@@ -91,10 +91,25 @@ export const mcpToolDescriptorAnnotationsFromMetadata = (
   return canonicalJson(record(annotations)) as Record<string, unknown>
 }
 
+/**
+ * A managed product's own judgement of one tool: whether it needs an explicit
+ * grant, and product facts to keep beside it (DeepCRM's group and access
+ * class). Only managed products pass one; the generic App Store path does not.
+ */
+export type McpToolProjectionClassifier = (descriptor: McpToolDescriptor) => {
+  requiresExplicitGrant: boolean
+  metadata: Record<string, unknown>
+}
+
 const metadataForMcpToolDescriptor = (
   annotations: unknown,
   requiresExplicitGrant: boolean,
+  classified: Record<string, unknown> = {},
 ): Record<string, unknown> => ({
+  // The classifier's facts, without the two keys the exposure gate and the
+  // consent fingerprint read: those come from its verdict and the descriptor.
+  ...Object.fromEntries(Object.entries(classified).filter(([key]) =>
+    key !== 'requiresExplicitGrant' && key !== MCP_TOOL_DESCRIPTOR_ANNOTATIONS_METADATA_KEY)),
   ...(requiresExplicitGrant ? { requiresExplicitGrant: true } : {}),
   [MCP_TOOL_DESCRIPTOR_ANNOTATIONS_METADATA_KEY]: canonicalJson(record(annotations)),
 })
@@ -207,9 +222,15 @@ export const projectMcpToolDescriptors = async (
     organizationId: string
     instance: ProjectionInstance
     descriptors: McpToolDescriptor[]
+    /**
+     * A managed product's classification. When given it decides each row's
+     * explicit-grant marker outright — a tool the product reclassifies moves
+     * both ways — instead of the instance flag and the sticky marker.
+     */
+    classify?: McpToolProjectionClassifier
   },
 ): Promise<void> => {
-  const { organizationId, instance, descriptors } = input
+  const { organizationId, instance, descriptors, classify } = input
   const scopeKey = toRegistryScopeKey(
     organizationId,
     instance.scopeType,
@@ -243,8 +264,11 @@ export const projectMcpToolDescriptors = async (
     const toolId = toRegistryToolId(instance.id, descriptor.name)
     seenToolIds.add(toolId)
     const existing = existingByToolId.get(toolId)
-    const requiresExplicitGrant = instance.requiresExplicitToolGrant === true
-      || (existing ? record(existing.metadata).requiresExplicitGrant === true : false)
+    const classified = classify?.(descriptor)
+    const requiresExplicitGrant = classified
+      ? classified.requiresExplicitGrant
+      : instance.requiresExplicitToolGrant === true
+        || (existing ? record(existing.metadata).requiresExplicitGrant === true : false)
     const drifted = existing
       ? descriptorDiffersFromEntry(descriptor, existing)
       : false
@@ -274,6 +298,7 @@ export const projectMcpToolDescriptors = async (
         metadata: metadataForMcpToolDescriptor(
           descriptor.annotations,
           requiresExplicitGrant,
+          classified?.metadata,
         ) as object,
         source: prismaSource,
         transport: 'mcp',
@@ -301,6 +326,7 @@ export const projectMcpToolDescriptors = async (
         metadata: metadataForMcpToolDescriptor(
           descriptor.annotations,
           requiresExplicitGrant,
+          classified?.metadata,
         ) as object,
         source: prismaSource,
         transport: 'mcp',

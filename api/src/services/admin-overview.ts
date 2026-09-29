@@ -1,9 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import type {
-  AdminOverviewItem,
-  AdminOverviewResponse,
-  AdminOverviewUncheckable,
-  UoaSessionIdentity,
+import {
+  DEEP_CRM_PRODUCT_SLUG,
+  type AdminOverviewItem,
+  type AdminOverviewResponse,
+  type AdminOverviewUncheckable,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import {
@@ -36,7 +37,10 @@ import {
  * - accounts the company holds that need attention, per team and the
  *   organisation's own — an owner or admin, as Company connections;
  * - models turned off but still in use — the organisation's for its owner, a
- *   team's for any owner or admin, as AI models at each scope.
+ *   team's for any owner or admin, as AI models at each scope;
+ * - teams whose DeepCRM tool list stopped refreshing because its sync identity
+ *   no longer verifies — an owner or admin, who may press Sync as me on the
+ *   DeepCRM app page it opens.
  */
 
 export type AdminOverviewViewer = {
@@ -83,6 +87,33 @@ export const readPendingInvitations = async (
     cursor = result.meta.nextCursor
   }
   return { awaitingApproval, capped: true, count }
+}
+
+/**
+ * Teams whose DeepCRM sync is `needs_reauthorization`: their agents keep the
+ * tools they have, but DeepCRM's changes stop arriving until a person presses
+ * Sync as me (capability-health-alerts.md). One names its team.
+ */
+export const deepCrmSyncNeedingReauthorization = async (
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<Extract<AdminOverviewItem, { kind: 'deep_crm_sync_needs_reauthorization' }> | null> => {
+  const teams = await prisma.productTeamEnablement.findMany({
+    where: {
+      organizationId,
+      productSlug: DEEP_CRM_PRODUCT_SLUG,
+      enabled: true,
+      metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
+    },
+    select: { teamId: true },
+  })
+  const [only] = teams
+  if (!only) return null
+  return {
+    count: teams.length,
+    kind: 'deep_crm_sync_needs_reauthorization',
+    ...(teams.length === 1 ? { teamId: only.teamId } : {}),
+  }
 }
 
 /** A provider answer that did not arrive is "could not be checked", never "nothing". */
@@ -141,6 +172,8 @@ export const readAdminOverview = async (
       if (organisationModels) items.push(organisationModels)
     }
     items.push(...await teamModelsDisabledInUse(prisma, organizationId))
+    const deepCrm = await deepCrmSyncNeedingReauthorization(prisma, organizationId)
+    if (deepCrm) items.push(deepCrm)
   }
 
   return { items, unavailable }

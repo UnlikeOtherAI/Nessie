@@ -29,3 +29,13 @@ export const normalizeBuildMeProjectHandoffInput = (
   contextScope: input.contextScope ?? 'active_project',
   intent: input.intent ?? 'project_definition',
 })
+
+/** `POST …/deep-crm/sync`: Refresh, or Sync as me when `adoptIdentity` is true. */
+export const DeepCrmSyncBodySchema = z.object({
+  adoptIdentity: z.boolean().optional(),
+}).strict()
+
+/** `GET …/deep-crm/agent-tools?agentId=` */
+export const DeepCrmAgentToolsQuerySchema = z.object({
+  agentId: z.string().uuid(),
+}).strict()

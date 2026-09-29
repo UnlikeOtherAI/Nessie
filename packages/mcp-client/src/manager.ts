@@ -10,11 +10,18 @@ import type {
   McpEventName,
   McpHealth,
   McpManagerEvent,
+  McpPromptGet,
+  McpResourceRead,
   McpServerCapabilities,
+  McpTask,
+  McpToolCallContinuation,
   McpToolDescriptor,
+  McpToolList,
   McpToolResult,
   Unsubscribe,
 } from './types.js'
+
+type CallOptions = { timeoutMs?: number; abort?: AbortSignal }
 
 type ListenerSet = {
   state: Set<McpEventCallback<'state'>>
@@ -109,13 +116,56 @@ export class McpClientManager {
     return this.requireConnection(id).listTools(true, opts)
   }
 
+  /**
+   * A fresh `tools/list` with the result's own `_meta` (a server's list
+   * version, e.g. DeepCRM's etag). Also refreshes the discovery cache.
+   */
+  async listToolsWithMeta(id: McpConnectionId, opts?: CallOptions): Promise<McpToolList> {
+    return this.requireConnection(id).listToolsWithMeta(opts)
+  }
+
+  /**
+   * `tools/call`. With `continuation`, the MRTR retry of an `input_required`
+   * answer: `inputResponses` and the echoed `requestState` ride beside
+   * `arguments` (MCP 2026-07-28).
+   */
   async callTool(
     id: McpConnectionId,
     name: string,
     args: unknown,
-    opts?: { timeoutMs?: number; abort?: AbortSignal },
+    opts?: CallOptions & { continuation?: McpToolCallContinuation },
   ): Promise<McpToolResult> {
     return this.requireConnection(id).callTool(name, args, opts)
+  }
+
+  /** `tasks/get` — the state of a Task a tool call started. */
+  async getTask(id: McpConnectionId, taskId: string, opts?: CallOptions): Promise<McpTask> {
+    return this.requireConnection(id).getTask(taskId, opts)
+  }
+
+  /** `tasks/result` — the finished Task's original tool result. */
+  async getTaskResult(id: McpConnectionId, taskId: string, opts?: CallOptions): Promise<McpToolResult> {
+    return this.requireConnection(id).getTaskResult(taskId, opts)
+  }
+
+  /** `tasks/cancel` — ask the server to stop a Task. */
+  async cancelTask(id: McpConnectionId, taskId: string, opts?: CallOptions): Promise<McpTask> {
+    return this.requireConnection(id).cancelTask(taskId, opts)
+  }
+
+  /** `resources/read` for one URI. */
+  async readResource(id: McpConnectionId, uri: string, opts?: CallOptions): Promise<McpResourceRead> {
+    return this.requireConnection(id).readResource(uri, opts)
+  }
+
+  /** `prompts/get` for one prompt. */
+  async getPrompt(
+    id: McpConnectionId,
+    name: string,
+    args?: Record<string, string>,
+    opts?: CallOptions,
+  ): Promise<McpPromptGet> {
+    return this.requireConnection(id).getPrompt(name, args, opts)
   }
 
   async health(id: McpConnectionId): Promise<McpHealth> {

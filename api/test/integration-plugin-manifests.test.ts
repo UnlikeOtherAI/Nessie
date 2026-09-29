@@ -9,8 +9,23 @@ import {
 test('first-party integration manifests cover the sibling products', () => {
   assert.deepEqual(
     integrationPluginManifests.map((manifest) => manifest.productSlug).sort(),
-    ['buildme', 'deep-water', 'deepsignal', 'deeptest'],
+    ['buildme', 'deep-crm', 'deep-water', 'deepsignal', 'deeptest'],
   )
+
+  // DeepCRM declares no tools: its tool set is its own tools/list, projected
+  // per team (docs/plans/2026-09-28-deepcrm-agent-tools D1).
+  const deepCrm = getIntegrationPluginManifest('deep-crm')
+  assert.deepEqual(deepCrm?.mcp.tools, [])
+  assert.equal(deepCrm?.mcp.toolBundleRef, null)
+  assert.equal(deepCrm?.mcp.catalogTemplate?.authMethod, 'bearer')
+  assert.equal(deepCrm?.mcp.catalogTemplate?.transport.urlEnv, 'NESSIE_DEEPCRM_MCP_URL')
+  assert.equal(deepCrm?.mcp.catalogTemplate?.transport.statelessMcp, true)
+  assert.equal(
+    getIntegrationPluginManifest('deep-water')?.mcp.catalogTemplate?.transport.statelessMcp,
+    undefined,
+    'no other product opts in to the stateless request metadata',
+  )
+  assert.deepEqual(deepCrm?.usage.costFields, [])
 
   const deepWater = getIntegrationPluginManifest('deep-water')
   assert.equal(deepWater?.mcp.catalogTemplate?.authMethod, 'bearer')

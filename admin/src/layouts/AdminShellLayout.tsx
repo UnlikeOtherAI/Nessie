@@ -60,6 +60,7 @@ import { useAttentionSummary } from '../facades/alerts/hooks';
 import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
 import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
+import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
 import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
 import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
@@ -138,6 +139,8 @@ const AuthenticatedAdminShellLayout = () => {
   // Once for the whole shell: a DeepWater research changed, so every card,
   // list row and brief showing it re-reads it for this viewer. Nothing polls.
   useDeepWaterRunEvents();
+  // And a team's DeepCRM changed: an open Access tab or app page reads it again.
+  useDeepCrmProductEvents();
   const attentionCountByProjectId = new Map<string, number>();
   for (const [projectId, count] of Object.entries(attention.data?.assignedWork.projects ?? {})) {
     attentionCountByProjectId.set(projectId, count);

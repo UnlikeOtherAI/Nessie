@@ -1,7 +1,8 @@
 import type { AppDetailRecord } from '@nessie/schemas'
 import { EmptyState } from '../../shared/EmptyState'
 import { ToolCategoryIcon } from '../../shared/ToolCategoryIcon'
-import { appCapabilityCount, capabilitiesNote } from './app-detail-view'
+import { DeepCrmCapabilityGroups } from '../deep-crm/DeepCrmCapabilityGroups'
+import { appCapabilityCount, appIsManagedDeepCrm, capabilitiesNote } from './app-detail-view'
 import { appText } from '../../../i18n/apps'
 
 type AppCapabilityListProps = {
@@ -12,6 +13,9 @@ type AppCapabilityListProps = {
 // because "is this worth connecting?" is answered by this list — the note above
 // it says which of those two a person is looking at.
 export const AppCapabilityList = ({ app }: AppCapabilityListProps) => {
+  // DeepCRM's manifest lists no tools: its tools are DeepCRM's own list, read
+  // per team, so its About tab draws DeepCRM's groups for the session team.
+  if (appIsManagedDeepCrm(app)) return <DeepCrmCapabilityGroups />
   const count = appCapabilityCount(app)
   const note = capabilitiesNote(app)
 

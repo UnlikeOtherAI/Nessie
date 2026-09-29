@@ -1059,6 +1059,7 @@ enum IntegratedProductCategory {
   security
   development
   project_management
+  crm_sales
 }
 
 enum IntegratedProductAuthMode {
@@ -1655,6 +1656,7 @@ model ProductTeamEnablement {
   team             Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
   product          IntegratedProduct @relation(fields: [productSlug], references: [slug], onDelete: Cascade)
   configuredByUser User?             @relation(fields: [configuredByUserId], references: [id], onDelete: SetNull)
+  alerts           UserAlert[]       @relation("ProductTeamEnablementAlert")
 
   @@unique([organizationId, teamId, productSlug])
   @@index([productSlug, enabled])
@@ -2868,6 +2870,15 @@ enum UserAlertKind {
   /// one row per active owner, pointing at the once-per-period marker. Written
   /// and read in the same deploy for the same reason as the kind above.
   budget_alert
+  /// DeepCRM added tools, or moved one to explicit, that wait for an owner's
+  /// grant: once per DeepCRM build, to the organisation's owners, pointing at
+  /// the team's DeepCRM enablement. Written and read in the same deploy for
+  /// the reason above.
+  deep_crm_tools_changed
+  /// The person a team's DeepCRM tool list is kept up to date as can no longer
+  /// be signed as: once per health revision, to the organisation's owners, and
+  /// shown only while the team's sync still needs Sync as me.
+  deep_crm_sync_health
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -2897,6 +2908,9 @@ model UserAlert {
   localInferenceHostId      String?                  @map("local_inference_host_id") @db.Uuid
   localInferenceBindingId   String?                  @map("local_inference_binding_id") @db.Uuid
   budgetAlertId             String?                  @map("budget_alert_id") @db.Uuid
+  // The team's DeepCRM enablement a `deep_crm_*` alert is about; deleting it
+  // (the team, or the organisation) deletes the row.
+  productTeamEnablementId   String?                  @map("product_team_enablement_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -2929,6 +2943,7 @@ model UserAlert {
   localInferenceHost        LocalInferenceHost?      @relation("LocalInferenceHealthAlert", fields: [localInferenceHostId], references: [id], onDelete: Cascade)
   // The once-per-period marker the bell row reports; deleting it removes the row.
   budgetAlert               BudgetAlert?             @relation("BudgetAlertUserAlert", fields: [budgetAlertId], references: [id], onDelete: Cascade)
+  productTeamEnablement     ProductTeamEnablement?   @relation("ProductTeamEnablementAlert", fields: [productTeamEnablementId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -2943,6 +2958,7 @@ model UserAlert {
   @@index([localInferenceHostId])
   @@index([budgetAlertId])
   @@index([localInferenceBindingId])
+  @@index([productTeamEnablementId])
   @@map("user_alerts")
 }
 

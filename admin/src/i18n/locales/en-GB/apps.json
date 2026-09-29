@@ -293,7 +293,8 @@
     "agentsCanUse_other": "{{count}} agents can use this app",
     "writeFailed": "Could not update this agent’s app access. Please try again.",
     "agentsCanUse_few": "{{count}} agents can use this app",
-    "agentsCanUse_many": "{{count}} agents can use this app"
+    "agentsCanUse_many": "{{count}} agents can use this app",
+    "chooseTools": "Choose tools"
   },
   "connectFlow": {
     "checkingServer": "Checking the server…",

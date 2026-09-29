@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { IntegratedProductResponse } from '@nessie/schemas'
+import { DEEP_CRM_PRODUCT_SLUG, type IntegratedProductResponse } from '@nessie/schemas'
 import { syncExternalOrganizationNames } from './external-organization.js'
 import { syncExternalTeamNames } from './team-target.js'
 import {
@@ -306,6 +306,17 @@ export const setProductTeamEnablement = async (
   return rows[0] ?? null
 }
 
+/**
+ * The `deep-crm` enablement's metadata is its sync state — the sync
+ * identity's UOA subject and credential epoch, and DeepCRM's guide texts.
+ * None of it belongs on the wire: the entry's `crm` block carries everything
+ * a surface may know about the team's DeepCRM.
+ */
+const withoutDeepCrmSyncState = (product: IntegratedProductResponse): IntegratedProductResponse =>
+  product.slug === DEEP_CRM_PRODUCT_SLUG && product.teamEnablement
+    ? { ...product, teamEnablement: { ...product.teamEnablement, metadata: {} } }
+    : product
+
 export const listIntegratedProducts = async (
   prisma: PrismaClient,
   owner: ProductOwner,
@@ -424,5 +435,5 @@ export const listIntegratedProducts = async (
     ORDER BY p.sort_order ASC, p.name ASC
   `)
 
-  return rows.map(mapProductRow)
+  return rows.map(mapProductRow).map(withoutDeepCrmSyncState)
 }

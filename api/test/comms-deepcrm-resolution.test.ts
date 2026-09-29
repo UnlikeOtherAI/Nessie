@@ -29,6 +29,10 @@ const viewer: CustomerViewer = {
 const identity = (headers: DeepCrmMcpIdentityService['humanToolCallHeaders']): DeepCrmMcpIdentityService => ({
   appCredentialHeaders: () => ({ Authorization: 'Bearer dck_test' }),
   humanToolCallHeaders: headers,
+  // A customer screen is a person's own click: the agent and listing calls
+  // must never be reached from it.
+  agentToolCallHeaders: async () => { throw new Error('a customer screen never signs as an agent') },
+  listCallHeaders: async () => { throw new Error('a customer screen reads records, never listings') },
 })
 
 const resolve = (input: { viewer?: CustomerViewer; identity?: DeepCrmMcpIdentityService | null }) =>

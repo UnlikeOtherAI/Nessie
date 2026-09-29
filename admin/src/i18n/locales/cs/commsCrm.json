@@ -43,7 +43,9 @@
       "signInAgain": "Vaše relace skončila. Přihlaste se znovu a zkuste to ještě jednou."
     },
     "phoneAttribute": "Telefonní atribut (volitelné)",
-    "phoneAttributeHelp": "Atribut s telefonním číslem zákazníka. Bez něj se čísla z WhatsAppu nepárují se záznamy v DeepCRM."
+    "phoneAttributeHelp": "Atribut s telefonním číslem zákazníka. Bez něj se čísla z WhatsAppu nepárují se záznamy v DeepCRM.",
+    "deepCrmReadyAgents": "Agenti ho používají jménem osoby, za kterou jednají — nástroje vyberete na kartě Přístup u každého agenta.",
+    "openAgents": "Otevřít agenty"
   },
   "detail": {
     "title": "Zákazník",
