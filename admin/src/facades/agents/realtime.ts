@@ -183,8 +183,10 @@ export const useAgentRealtime = (input: {
         queryKey: taskKeys.checklist(message.data.taskId),
       })
       // An open dialog reads `presented`, its own root: another writer's save
-      // (a person, an agent, a sync) must reach it too.
-      void queryClient.invalidateQueries({ queryKey: taskKeys.presented(message.data.taskId) })
+      // (a person, an agent, a sync) must reach it too — and so must an open
+      // epic's, whose progress counts this ticket. The family, then: only the
+      // dialogs on screen refetch.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.presentedAll })
       return
     }
 

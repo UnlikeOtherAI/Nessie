@@ -24,6 +24,18 @@ type TaskTypeFieldProps = {
   /** Why the field waits: the Create menu has no board until one is chosen. */
   waitingForBoard?: boolean
   value: string | null
+  /**
+   * An epic that holds this many tickets keeps an epic type (H6): the other
+   * types are offered disabled, and the hint says what to do instead.
+   */
+  epicHolds?: number
+  /**
+   * What the chosen type takes the ticket out of: an epic that holds it (H3)
+   * and its sprint (H8), because an epic is in neither.
+   */
+  leaving?: { epicTitle: string | null; sprint: boolean } | null
+  /** A refusal of the save, worded, about this field. */
+  error?: string
 }
 
 /**
@@ -40,14 +52,29 @@ export const TaskTypeField = ({
   projectId,
   waitingForBoard = false,
   value,
+  epicHolds = 0,
+  error,
+  leaving = null,
 }: TaskTypeFieldProps) => {
   const { t } = useTranslation('projects')
   const typesQuery = useBoardTaskTypes(projectId, boardId)
   const types = typesQuery.data ?? []
+  const holdsHint = epicHolds > 0 ? t('taskDialog.typeEpicHolds', { count: epicHolds }) : null
   const options: TaskTypeMenuOption[] = [
-    { glyph: 'minus', label: t('taskDialog.typeNone'), value: NO_TYPE },
-    ...types.map((type) => ({ label: taskTypeName(type, t), type, value: type.id })),
+    { disabled: epicHolds > 0, glyph: 'minus', label: t('taskDialog.typeNone'), title: holdsHint ?? undefined, value: NO_TYPE },
+    ...types.map((type) => ({
+      disabled: epicHolds > 0 && type.role !== 'epic',
+      label: taskTypeName(type, t),
+      title: epicHolds > 0 && type.role !== 'epic' ? holdsHint ?? undefined : undefined,
+      type,
+      value: type.id,
+    })),
   ]
+  const leavingHint = leaving
+    ? leaving.epicTitle !== null
+      ? t(leaving.sprint ? 'taskDialog.typeLeavesEpicAndSprint' : 'taskDialog.typeLeavesEpic', { title: leaving.epicTitle })
+      : leaving.sprint ? t('taskDialog.typeLeavesSprint') : null
+    : null
   const loading = !boardId || typesQuery.isLoading
   const fieldId = 'task-type'
 
@@ -73,6 +100,10 @@ export const TaskTypeField = ({
       />
       {waitingForBoard ? (
         <p className="text-xs text-[color:var(--tx3)]">{t('taskDialog.typeChooseBoard')}</p>
+      ) : null}
+      {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      {holdsHint ?? leavingHint ? (
+        <p className="text-xs text-[color:var(--tx3)]" data-task-type-hint>{holdsHint ?? leavingHint}</p>
       ) : null}
       {typesQuery.isError ? (
         <Notice size="sm" tone="danger">

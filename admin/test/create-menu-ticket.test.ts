@@ -107,11 +107,11 @@ test('the ticket dialog asks where the ticket goes before anything that depends 
   assert.match(
     metaColumn,
     new RegExp(String.raw`destination\.selectProject\(nextProjectId\)\n\s+`
-      + String.raw`patchDraft\(\{ fieldValues: \{\}, labelIds: \[\], typeId: null \}\)`),
+      + String.raw`patchDraft\(\{ fieldValues: \{\}, labelIds: \[\], parentTaskId: null, typeId: null \}\)`),
   )
   assert.match(
     metaColumn,
-    /destination\.selectBoard\(nextBoardId\)\n\s+patchDraft\(\{ labelIds: \[\], typeId: null \}\)/,
+    /destination\.selectBoard\(nextBoardId\)\n\s+patchDraft\(\{ labelIds: \[\], parentTaskId: null, typeId: null \}\)/,
   )
   // Until the Create menu's ticket has a board, its type waits for one.
   assert.match(metaColumn, /boardId=\{pickDestination \? destination\.boardId : labelsBoardId\}/)

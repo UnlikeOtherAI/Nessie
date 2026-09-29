@@ -29,6 +29,9 @@ import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
 import { TaskChecklistTab } from './TaskChecklistTab'
+import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
+import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
+import { taskHierarchyRefusal, type TaskHierarchyRefusal } from './task-hierarchy-errors'
 import type { TaskDraft } from './task-dialog-draft'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
 import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
@@ -52,6 +55,8 @@ type TaskDialogProps = {
   /** The card's current column when details opened from a board. */
   taskColumnId?: string | null
   iterationId?: string
+  /** Create mode: the epic the new ticket goes in (*Add ticket*, the List view's `+`). */
+  parentTaskId?: string
   /** Create mode: the ticket the server just made, before the dialog closes. */
   onCreated?: (task: TaskRecord) => void
 }
@@ -64,6 +69,7 @@ export const TaskDialog = ({
   boardId,
   taskColumnId,
   iterationId,
+  parentTaskId,
   onCreated,
 }: TaskDialogProps) => {
   const { t } = useTranslation('projects')
@@ -89,6 +95,11 @@ export const TaskDialog = ({
   const titleRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false)
+  // An epic's *Add ticket*: this dialog steps to a new ticket of the epic and
+  // back, one modal at a time (a Flow step, never a stacked modal).
+  const [addingToEpic, setAddingToEpic] = useState(false)
+  // An epic rule's refusal, worded beside the field it is about (Type, Epic).
+  const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
   const [dialogTab, setDialogTab] = useTabParam(
     'taskTab',
     TASK_DIALOG_TABS,
@@ -115,21 +126,25 @@ export const TaskDialog = ({
       fieldValues: task?.fieldValues ?? {},
       labelIds: task?.labels.map((label) => label.id) ?? [],
       typeId: task?.type?.id ?? null,
+      parentTaskId: task ? task.parentTaskId : parentTaskId ?? null,
       pendingAttachmentIds: [],
       priority: task?.priority ?? 'medium',
       purpose: task?.purpose ?? '',
       title: task?.title ?? '',
     }),
-    [task, taskColumnId],
+    [parentTaskId, task, taskColumnId],
   )
 
   // Drafts (docs/navigation/overview.md → "Drafts"): a task draft is keyed by the task,
   // so dismissing this dialog — by Escape, the scrim or the close cross — keeps
   // the words instead of asking whether to discard them. A ticket whose
   // destination is chosen here keeps a draft of its own: one begun on a board
-  // carries that board's labels, which mean nothing on another board.
+  // carries that board's labels, which mean nothing on another board. So does
+  // a new ticket of an epic, which a plain *New task* must never reopen.
   const taskDraft = useDraft<TaskDraft>(
-    open ? draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : 'new')) : null,
+    open
+      ? draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new'))
+      : null,
     { initial: baseline },
   )
   const {
@@ -143,6 +158,8 @@ export const TaskDialog = ({
     labelIds = baseline.labelIds,
     // Likewise a draft stored before types existed: the ticket's own type.
     typeId = baseline.typeId,
+    // And before epics: the ticket's own epic.
+    parentTaskId: draftParentId = baseline.parentTaskId,
     pendingAttachmentIds = [],
     priority,
     purpose,
@@ -153,12 +170,21 @@ export const TaskDialog = ({
     (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
     [setDraft],
   )
+  const hierarchy = useTaskDialogHierarchy({
+    projectId: fieldsProjectId,
+    homeBoardId,
+    waitingForBoard: pickDestination && !destination.boardId,
+    task,
+    typeId,
+  })
 
   // The draft hook seeds the fields (from its stored row, else the baseline)
   // whenever the key changes; opening only has to clear the last error.
   useEffect(() => {
     if (!open) return
     setError(null)
+    setFieldRefusal(null)
+    setAddingToEpic(false)
     // `taskTab=checklist` belongs to an existing task. A creation dialog has
     // no checklist yet, so a retained edit URL must not select its empty pane.
     if (!isEdit || !hasExplicitTaskTab) resetDialogTabRef.current('details')
@@ -179,6 +205,17 @@ export const TaskDialog = ({
   }
 
   if (!open) return null
+  if (addingToEpic && task) {
+    return (
+      <TaskDialog
+        boardId={hierarchy.boardId ?? undefined}
+        onClose={() => setAddingToEpic(false)}
+        open
+        parentTaskId={task.id}
+        projectId={task.projectId ?? undefined}
+      />
+    )
+  }
 
   const archived = task ? isArchivedStatus(task.status) : false
   // The server decides; a viewer outside the project reads the ticket only.
@@ -189,6 +226,7 @@ export const TaskDialog = ({
 
   const handleSubmit = async () => {
     setError(null)
+    setFieldRefusal(null)
     const trimmedTitle = title.trim()
     if (!trimmedTitle) return
     const trimmedPurpose = purpose.trim()
@@ -211,6 +249,7 @@ export const TaskDialog = ({
             : {}),
           ...(sameIds(baseline.labelIds, labelIds) ? {} : { labelIds }),
           ...(typeId === baseline.typeId ? {} : { typeId }),
+          ...(draftParentId === baseline.parentTaskId ? {} : { parentTaskId: draftParentId }),
         }
         await updateTask.mutateAsync(update)
         const changed =
@@ -232,13 +271,15 @@ export const TaskDialog = ({
           projectId: fieldsProjectId ?? undefined,
           // Only meaningful together with the project it belongs to.
           ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
-          iterationId: iterationId || undefined,
+          // An epic is created into no sprint (H8): the board's active one stays behind.
+          iterationId: hierarchy.draftIsEpic ? undefined : iterationId || undefined,
           priority,
           dueDate: fromDateInputValue(due),
           assigneeUserId: assigneeUserId ?? undefined,
           assigneeAgentId: assigneeAgentId ?? undefined,
           ...(labelIds.length > 0 ? { labelIds } : {}),
           ...(typeId ? { typeId } : {}),
+          ...(draftParentId ? { parentTaskId: draftParentId } : {}),
           ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
         }
         onCreated?.(await createTask.mutateAsync(create))
@@ -246,7 +287,9 @@ export const TaskDialog = ({
       taskDraft.clear()
       onClose()
     } catch (cause) {
-      setError(formErrorMessage(cause, t('taskDialog.unknownError')))
+      const refusal = taskHierarchyRefusal(cause, t)
+      if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') setFieldRefusal(refusal)
+      else setError(refusal?.message ?? formErrorMessage(cause, t('taskDialog.unknownError')))
     }
   }
 
@@ -352,8 +395,10 @@ export const TaskDialog = ({
           canEdit={canEdit}
           columnId={columnId}
           destination={destination}
-          draft={{ assignee, due, fieldValues, labelIds, priority, typeId }}
+          draft={{ assignee, due, fieldValues, labelIds, parentTaskId: draftParentId, priority, typeId }}
           fieldsProjectId={fieldsProjectId}
+          fieldRefusal={fieldRefusal}
+          hierarchy={hierarchy}
           homeBoardId={homeBoardId}
           isEdit={isEdit}
           onLeave={onClose}
@@ -382,6 +427,16 @@ export const TaskDialog = ({
           {isEdit && task ? (
             <>
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
+              {task.type?.role === 'epic' ? (
+                <TaskEpicChildrenSection
+                  boardId={hierarchy.boardId}
+                  canEdit={canEdit}
+                  epicId={task.id}
+                  onAddTicket={() => setAddingToEpic(true)}
+                  progress={hierarchy.progress}
+                  projectId={task.projectId}
+                />
+              ) : null}
               <TaskAttachmentsSection canEdit={canEdit} taskId={task.id} />
               <TaskCommentsSection
                 canComment={canEdit}
