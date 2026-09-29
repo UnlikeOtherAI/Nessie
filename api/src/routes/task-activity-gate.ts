@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
 import {
+  isTaskHierarchyErrorCode,
   TASK_HIERARCHY_ERROR_CODES,
   taskHierarchyRefusalSentence,
   type AuthorizedActionContext,
@@ -86,9 +87,15 @@ export const sendTaskActivityError = (
   const field = result.field ?? (result.error.startsWith('LABEL_')
     ? 'labelIds'
     : result.error.startsWith('TYPE_') ? 'typeId' : undefined)
+  // A hierarchy refusal names its field in `details` too: the client reads
+  // details, and words the refusal beside that field in its own language.
   const details = result.labelId
     ? { labelId: result.labelId }
-    : result.typeId ? { typeId: result.typeId } : result.count !== undefined ? { count: result.count } : undefined
+    : result.typeId
+      ? { typeId: result.typeId }
+      : isTaskHierarchyErrorCode(result.error)
+        ? { field, ...(result.count === undefined ? {} : { count: result.count }) }
+        : undefined
   const message = result.error === 'EPIC_HAS_CHILDREN' && result.count !== undefined
     ? taskHierarchyRefusalSentence({ error: 'EPIC_HAS_CHILDREN', count: result.count }, { moving: field === 'columnId' })
     : known[1]
