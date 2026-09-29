@@ -25,6 +25,10 @@ type FinderTreePaneProps = {
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
   documentPane?: ReactNode
+  /** The Finder's screen header, over the reading pane rather than the tree. */
+  header?: ReactNode
+  /** The status strip, under the reading pane rather than the tree. */
+  footer?: ReactNode
   onOpenAgent: (space: KnowledgeRootSpace) => void
   virtualListing?: Parameters<typeof FinderTreeVirtualDetail>[0]
 }
@@ -44,6 +48,12 @@ const initialTreeWidth = (): number => {
     : DEFAULT_TREE_WIDTH
 }
 
+/**
+ * Tree view on a split layout. The tree is the screen's menu column, so it
+ * runs the whole height of the Finder beside the rail, as Channels does; the
+ * header, the reading pane and the status strip stack beside it. With the
+ * header and strip spanning both, the tree was a panel boxed in between them.
+ */
 export const FinderTreePane = ({
   activePageId,
   activeRootRowId,
@@ -61,13 +71,15 @@ export const FinderTreePane = ({
   rowsIn,
   selectedSpaceId,
   documentPane,
+  footer,
+  header,
   onOpenAgent,
   virtualListing,
 }: FinderTreePaneProps) => {
   const [width, setWidth] = useState(initialTreeWidth)
 
   return (
-    <div className="flex min-w-0 flex-1" data-knowledge-tree-pane>
+    <div className="flex min-h-0 min-w-0 flex-1" data-knowledge-tree-pane>
       <div className="relative h-full flex-shrink-0" style={{ width }}>
         <FinderTreeSidebar
           activePageId={activePageId}
@@ -97,11 +109,15 @@ export const FinderTreePane = ({
           width={width}
         />
       </div>
-      <div className="min-w-0 flex-1 border-l border-[color:var(--sep)] bg-[color:var(--main)]">
-        <FinderTreeDetail
-          documentPane={documentPane}
-          virtualContent={virtualListing ? <FinderTreeVirtualDetail {...virtualListing} /> : undefined}
-        />
+      <div className="flex min-w-0 flex-1 flex-col border-l border-[color:var(--sep)] bg-[color:var(--main)]">
+        {header}
+        <div className="min-h-0 flex-1">
+          <FinderTreeDetail
+            documentPane={documentPane}
+            virtualContent={virtualListing ? <FinderTreeVirtualDetail {...virtualListing} /> : undefined}
+          />
+        </div>
+        {footer}
       </div>
     </div>
   )
