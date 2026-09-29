@@ -201,7 +201,8 @@ withSeed('a first projection writes DeepCRM\'s rows, classes, the PA\'s grants a
   assert.equal(enablement.externalTeamId, 'uoa-sales')
   const sync = DeepCrmSyncStateSchema.parse(enablement.metadata).sync
   assert.deepEqual(sync.identity, s.identity)
-  assert.deepEqual(sync.counts, { tools: 6, explicit: 3, groups: 5 })
+  // Records, Search, Files and Activities: four of DeepCRM's groups in this list.
+  assert.deepEqual(sync.counts, { tools: 6, explicit: 3, groups: 4 })
   assert.equal(sync.health, 'ok')
   assert.equal(sync.toolListEtag, 'build-6')
   assert.deepEqual(sync.guides.map((guide) => guide.id), ['filtering'])
@@ -402,7 +403,7 @@ withSeed('a DeepWater row in a batch keeps its guards, and the whole batch fails
   await s.prisma.productIntegrationRun.create({
     data: {
       organizationId: s.ids.organization, teamId: s.ids.team, productSlug: 'deep-water', status: 'drafting',
-      originKind: 'agent', originAgentId: s.ids.agentA,
+      originKind: 'agent', originAgentId: s.ids.agentA, originToolCallId: 'call-brief-1',
     },
   })
 

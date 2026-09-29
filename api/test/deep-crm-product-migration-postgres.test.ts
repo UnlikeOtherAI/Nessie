@@ -25,6 +25,20 @@ const migrationSql = readFileSync(resolve(
   '../prisma/migrations/20260929100000_deep_crm_product/migration.sql',
 ), 'utf8')
 
+/**
+ * The migration's statements, one at a time: a prepared statement holds one
+ * command. Statements end at a line-final semicolon; the one inside the setup
+ * hint's text is mid-line.
+ */
+const migrationStatements = migrationSql
+  .split(/;[ \t]*\r?\n/)
+  .map((statement) => statement.split(/\r?\n/).filter((line) => !line.trim().startsWith('--')).join('\n').trim())
+  .filter((statement) => statement.length > 0)
+
+const runMigration = async (prisma: PrismaClient): Promise<void> => {
+  for (const statement of migrationStatements) await prisma.$executeRawUnsafe(statement)
+}
+
 /** The public entry `seedPublicConnectors` writes; present on every seeded install. */
 const ensureCatalogEntry = (prisma: PrismaClient) => prisma.$executeRawUnsafe(`
   INSERT INTO mcp_catalog_entries (id, organization_id, name, label, description, protocol, auth_method,
@@ -37,10 +51,11 @@ const ensureCatalogEntry = (prisma: PrismaClient) => prisma.$executeRawUnsafe(`
 runDatabaseTest('the deep-crm product migration is idempotent and pairs the product with its catalog entry', async () => {
   const prisma = new PrismaClient()
   try {
+    assert.equal(migrationStatements.length, 2, 'the product upsert and the catalog link')
     await ensureCatalogEntry(prisma)
-    await prisma.$executeRawUnsafe(migrationSql)
+    await runMigration(prisma)
     const first = await prisma.integratedProduct.findUniqueOrThrow({ where: { slug: 'deep-crm' } })
-    await prisma.$executeRawUnsafe(migrationSql)
+    await runMigration(prisma)
     const again = await prisma.integratedProduct.findUniqueOrThrow({ where: { slug: 'deep-crm' } })
 
     assert.equal(await prisma.integratedProduct.count({ where: { slug: 'deep-crm' } }), 1)
@@ -67,7 +82,7 @@ runDatabaseTest('a UOA login links the deep-crm product without complaint', asyn
     data: { displayName: 'Ondrej', email: `deep-crm-login-${suffix}@example.test` },
   })
   try {
-    await prisma.$executeRawUnsafe(migrationSql)
+    await runMigration(prisma)
     await syncUoaProductAccountLinks(prisma, {
       email: user.email,
       externalSubject: `uoa|${suffix}`,
