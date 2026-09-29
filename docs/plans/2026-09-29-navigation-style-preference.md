@@ -1,6 +1,6 @@
 # Navigation style — Classic or Tree, one personal choice
 
-Status: planned, 2026-09-29. Ondrej asked for one personal setting that decides
+Status: built, 2026-09-29 (deltas from this plan are in "As built" at the end). Ondrej asked for one personal setting that decides
 where an agent's conversations and a documents hierarchy are listed: inside
 the page (**Classic**, today's column) or inside the menu on the left
 (**Tree**). It is a dropdown at the top of Appearance that saves on change.
@@ -267,3 +267,58 @@ checks are met by the card, the strip and this sentence.
 - **The strip writes the preference.** Two memories of one choice would
   disagree within a day; the URL is the screen's, the preference is the
   person's, and the cookie only remembers which classic view.
+
+## As built
+
+What differs from the plan above, and what was added to prove it.
+
+- **Two hooks, not one.** `useNavigationStyle()` (`facades/auth/hooks.ts`)
+  only reads: the Channels menu, the DM page and the DM entry use it.
+  `useNavigationStyleSetting()` is the control's: `{ chosen, style, setStyle,
+  saving, saved, saveFailed }`, used by Appearance's card and the Finder's view
+  strip. `chosen` is undefined for someone who never chose, which the Finder
+  needs, and `setStyle` writes any change from `chosen`, so a first choice of
+  Classic is recorded rather than left looking like none. The pending value
+  stands only while its write is pending, which is the rollback.
+- **The window follows the list until Load more is pressed.** The plan pinned it
+  at the first settled answer. That would have held the cached page's count
+  against a fresher answer, so the count is recomputed from what the list holds
+  (`initialTreeReveal`, measured from when the row was opened) until the first
+  press, then held at what was shown plus ten. A new conversation only adds to
+  the count; nothing shrinks.
+- **`useAgentConversationRows` takes `limit`** (a number, or a function of the
+  rows loaded) and returns `limit` and `loaded`, in place of `preview`.
+  `AgentConversationList`'s `preview` prop had no caller left and is gone with
+  its "Show more" link row.
+- **Pure pieces, so they can be tested.** `sidebar-tree-window.ts` holds the
+  window, the page size and `loadMoreStep`; `channel-tabs.ts` gained
+  `isConversationsColumnShown` beside `isConversationsTabAvailable`, both taking
+  the style; `dm-conversations-page.ts` maps a style to the page of the DM's list
+  the reader's screen reads. `SIDEBAR_TREE_PAGE_SIZE` lives in the window module,
+  not the branch file, and `SIDEBAR_CONVERSATION_LIMIT` is gone.
+- **`SidebarMenuChildren.more` is a press only.** The link variant had one user,
+  the old "Show more", and is deleted rather than kept beside the new one. The
+  button is `aria-disabled` while busy, not `disabled`, so focus stays on it.
+- **The home's line is `conversationsAt: 'sidebar'`** with `home.descriptionSidebar`
+  ("Pick a conversation under {{name}} in the menu…").
+- **The Finder's view memory is one file.** `useFinderViewMemory.ts` holds
+  `useFinderDefaultView` (the fallback, read once per mount) and
+  `useRememberFinderView` (what a strip choice writes: the style, and the
+  cookie only for a classic view). The local name is `defaultView`, not
+  `storedView`, which would now be a misnomer, and `tab-param.test.ts` pins the
+  new shape. `DocumentsFinder.tsx` sits on the file-length cap, which is why the
+  write-back is a hook and not four lines in it.
+- **Proof.** Unit: `sidebar-tree-window.test.ts`, `finder-default-view.test.ts`,
+  the Tree and Classic rules in `agent-conversations-column.test.ts` and
+  `channels-menu-model.test.ts`, and the API's `preferences-merge.test.ts`.
+  Browser: a new pure fixture suite, `test:e2e:navigation-style`, over the
+  sidebar-menus organisation (whose fixture now takes the preference back through
+  its PATCH route, and dates the CTO's conversations from the real clock: six
+  recent, fourteen old); the fixture-driven `read-cache` suite, which now walks
+  the window, Load more and Tree's and Classic's DM page; and the real-stack
+  `agent-conversations` suite, which reads the sidebar as Tree and walks the
+  column as Classic. `sidebar-menus` was captured before and after and compared.
+  The real-stack suite needs a database and was updated by reading, not run.
+- **Known trade-off.** Tree has no conversation search: the column's `?q=` search
+  is Classic's. Load more reaches every conversation, a search does not exist in
+  the menu.

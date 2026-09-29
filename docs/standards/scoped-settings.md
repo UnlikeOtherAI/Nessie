@@ -14,6 +14,15 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   browser resolving organisation-first with the ordering hardcoded where no
   owner could see or change it. A fifth hand-rolled ordering is the defect, not
   the pattern.
+- **A setting that exists only at the person level is not this cascade's.**
+  Theme, text size and the navigation style (Classic or Tree) live on
+  `User.preferences` and are written through `PATCH /api/auth/me/preferences`:
+  account-level, following the person into every organisation, with nothing
+  above them to lock or inherit. `ScopedSetting` rows carry an organisation on
+  every row, which is the wrong shape for a choice that must not flip when a
+  person switches team
+  ([the reasoning](../plans/2026-09-05-organisation-custom-theme.md)). The day
+  such a setting gains an organisation or team level, it moves here.
 - **A lock may carry no value.** A row that sets only `locked` pins whatever
   resolved above it. That is how a setting whose value lives in its own table —
   the cloud browser's credential rows — is governed by this cascade instead of
