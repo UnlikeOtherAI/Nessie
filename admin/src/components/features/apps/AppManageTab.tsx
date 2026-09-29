@@ -8,6 +8,7 @@ import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-f
 import { useMcpToolRegistry, useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import { Section } from '../../shared/PageBody'
 import { AppLockControl } from './AppLockControl'
+import { appIsManagedDeepCrm } from './app-detail-view'
 
 const linkClass = 'text-[color:var(--lnk)] hover:underline'
 
@@ -90,12 +91,20 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   )
 }
 
-/** Manage: what an organisation's administrators decide about this app. */
+/**
+ * Manage: what an organisation's administrators decide about this app.
+ * DeepCRM offers no review: the team's CRM choice stands in for it and its
+ * projection activates every tool DeepCRM lists, so nothing ever waits there
+ * (team-enablement.md → "The app page"); who holds which tool is the Agents
+ * tab's. Lock is offered as for any managed entry, which refuses.
+ */
 export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
   <div className="grid gap-6" data-testid="app-manage">
-    <Section title={appText('manage.reviewCapabilities')}>
-      <ReviewCapabilities app={app} />
-    </Section>
+    {appIsManagedDeepCrm(app) ? null : (
+      <Section title={appText('manage.reviewCapabilities')}>
+        <ReviewCapabilities app={app} />
+      </Section>
+    )}
     <Section title={appText('manage.lock')}>
       <AppLockControl app={app} />
     </Section>

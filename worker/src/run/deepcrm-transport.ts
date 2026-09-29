@@ -1,5 +1,5 @@
 import { McpError, type McpToolCallContinuation, type McpToolResult } from '@nessie/mcp-client'
-import { applyMcpRequestIdentity, callInstanceTool } from '@nessie/mcp-manage'
+import { applyMcpRequestIdentity, callInstanceTool, DEEP_CRM_REQUIRED_ROLE_META_KEY } from '@nessie/mcp-manage'
 import {
   classifyUoaExchangeFailure,
   UoaDelegatedIdentityError,
@@ -70,6 +70,12 @@ export type DeepCrmInputRequest = {
   message: string
   requestedSchema: Record<string, unknown>
   requestState: string
+  /**
+   * The least team role that may answer an approval, as DeepCRM named it in
+   * `params._meta["live.deepcrm/required_role"]`; null for a confirmation,
+   * which only the person the run acted for answers.
+   */
+  requiredRole: 'owner' | 'admin' | null
 }
 
 /** What DeepCRM answered, read structurally. */
@@ -82,6 +88,18 @@ export type DeepCrmAnswer =
 
 const record = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
+
+/**
+ * Who DeepCRM will accept an approval from. A DeepCRM older than the key sends
+ * none: `admin` is the floor both roles satisfy, and DeepCRM refuses an
+ * admin's continuation of an owner-only change itself. A value this build
+ * does not know asks for the most, never the least.
+ */
+const approvalRequiredRole = (params: Record<string, unknown>): 'owner' | 'admin' => {
+  const role = record(params._meta)?.[DEEP_CRM_REQUIRED_ROLE_META_KEY]
+  if (role === undefined || role === 'admin') return 'admin'
+  return 'owner'
+}
 
 /** DeepCRM's structured answer as the model reads it; the text summary when there is none. */
 const answerText = (result: McpToolResult): string => {
@@ -108,6 +126,7 @@ export const readDeepCrmAnswer = (result: McpToolResult): DeepCrmAnswer => {
         message: typeof params.message === 'string' ? params.message : '',
         requestedSchema: record(params.requestedSchema) ?? {},
         requestState: result.requestState,
+        requiredRole: kind.data === 'approval' ? approvalRequiredRole(params) : null,
       },
     }
   }

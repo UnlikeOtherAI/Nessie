@@ -241,8 +241,11 @@ export const startWorker = async (
     realtimeTransport,
     runnerLabelPrefix,
   })
-  // DeepCRM's tool list, re-read as each team's sync identity every six hours.
-  const deepCrmToolsSweep = startDeepCrmToolsSweep({ connection: deepCrm, pool, prisma })
+  // DeepCRM's tool list, re-read as each team's sync identity every six hours;
+  // what changed is announced on the organisation lane and in the owners' bell.
+  const deepCrmToolsSweep = startDeepCrmToolsSweep({
+    connection: deepCrm, pool, prisma, realtime: realtimeTransport,
+  })
   const deepWater = startDeepWaterWorker({
     abortSignal: abortController.signal,
     embeddingModel: modelClient.embeddingModel ?? null,

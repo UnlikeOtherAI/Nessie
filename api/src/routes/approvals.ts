@@ -33,9 +33,10 @@ const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code: numbe
   ROLE_REQUIRED: { code: 403, message: 'You do not have the required approver role' },
   RUN_NOT_WAITING: { code: 409, message: 'Approval is not ready to resolve' },
   // A DeepCRM card's continuation is signed as whoever presses, so DeepCRM's
-  // own rules decide who may: approvals.md → "Who may press".
+  // own rules decide who may: approvals.md → "Who may press". A 403, not a
+  // 401: the admin's client reads any 401 as its own session expiring.
   DEEPCRM_SIGN_IN_REQUIRED: {
-    code: 401,
+    code: 403,
     message: 'Sign in with UnlikeOtherAI in this team to answer this.',
   },
   DEEPCRM_APPROVER_MUST_DIFFER: {

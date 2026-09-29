@@ -1,11 +1,18 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, writeAuditEntry, type SweepLockPool } from '@nessie/db'
 import {
+  announceDeepCrmNeedsReauthorization,
+  announceDeepCrmToolsSynced,
+  deepCrmSyncHealthAlertKey,
+  deepCrmToolsChangedAlertKey,
+  deepCrmToolsNeedingGrant,
   DeepCrmProjectionError,
-  deepCrmToolClass,
   projectDeepCrmTeamTools,
-  runWithProductTransitionLock,
+  publishDeepCrmProductUpdated,
+  recordDeepCrmSyncAttempt,
+  type DeepCrmAnnounceDeps,
   type DeepCrmProjectionResult,
+  type DeepCrmRealtime,
 } from '@nessie/mcp-manage'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -37,6 +44,8 @@ import { probeDeepCrmTools, type DeepCrmProbe, type DeepCrmProbeResult } from '.
  * else. A person's health transition is classified once, persisted with its
  * reason and revision, and a team whose sync identity stopped verifying is
  * skipped until a person presses Sync as me (capability-health-alerts.md).
+ * The reading, the attempt record and the announcements are the ones the
+ * API's Refresh and Sync as me use (`@nessie/mcp-manage`).
  */
 
 export const DEEP_CRM_TOOLS_SWEEP_LOCK = 'deep-crm-tools-sweep'
@@ -55,43 +64,36 @@ export const resolveDeepCrmSyncIntervalMs = (override?: number): number =>
   positive(override) ?? positive(process.env.NESSIE_DEEPCRM_TOOLS_SYNC_INTERVAL_MS) ?? DEFAULT_SYNC_INTERVAL_MS
 
 /**
- * Where the sweep's outcomes that people must hear about go, after commit.
- * The owners' alerts (once per etag, once per health revision) and the
- * content-free realtime refetch of an open Access tab or app page plug in
- * here; until they exist the default says so in the log. Each event carries
- * its exactly-once key.
+ * Where the sweep's outcomes that people must hear about go, after commit:
+ * the content-free realtime refetch of an open Access tab or app page, and the
+ * owners' alerts — once per etag, once per health revision.
  */
 export type DeepCrmSweepNotifier = {
-  /** Every re-projection; `alertKey` is set when explicit tools were added or reclassified. */
+  /** Every re-projection; `toolsNeedingGrant` rings the owners once for this build. */
   toolsSynced: (event: {
     organizationId: string
     teamId: string
     toolListEtag: string | null
     result: DeepCrmProjectionResult
-    explicitTools: string[]
-    alertKey: string | null
+    toolsNeedingGrant: string[]
+    now: Date
   }) => Promise<void>
   /** The sync identity stopped verifying: once per `healthRevision`. */
-  needsReauthorization: (event: {
-    organizationId: string
-    teamId: string
-    healthRevision: number
-    alertKey: string
-  }) => Promise<void>
+  needsReauthorization: (event: { organizationId: string; teamId: string; healthRevision: number }) => Promise<void>
+  /** Any other health transition (DeepCRM became unreachable, or answered again). */
+  healthChanged: (event: { organizationId: string; teamId: string }) => Promise<void>
 }
 
-const loggingNotifier: DeepCrmSweepNotifier = {
+/** The notifier the worker runs with: the shared announcements the API's sync path uses too. */
+export const deepCrmSweepNotifier = (deps: DeepCrmAnnounceDeps): DeepCrmSweepNotifier => ({
   toolsSynced: async (event) => {
-    if (event.alertKey) {
-      console.warn('[worker.deep-crm-sweep] DeepCRM added or changed tools that need a grant',
-        { teamId: event.teamId, tools: event.explicitTools, alertKey: event.alertKey })
-    }
+    await announceDeepCrmToolsSynced(deps, event)
   },
   needsReauthorization: async (event) => {
-    console.warn('[worker.deep-crm-sweep] the sync identity no longer verifies; Sync as me repairs it',
-      { teamId: event.teamId, alertKey: event.alertKey })
+    await announceDeepCrmNeedsReauthorization(deps, event)
   },
-}
+  healthChanged: (event) => publishDeepCrmProductUpdated(deps.realtime, event),
+})
 
 export type DeepCrmSweepDeps = {
   prisma: PrismaClient
@@ -99,6 +101,8 @@ export type DeepCrmSweepDeps = {
   connection: DeepCrmConnection
   /** The network read; tests inject it. */
   probe?: DeepCrmProbe
+  /** The refetch lane; the default notifier publishes on it. */
+  realtime?: DeepCrmRealtime | null
   notify?: DeepCrmSweepNotifier
   now?: () => Date
   intervalMs?: number
@@ -132,10 +136,6 @@ type TeamToSync = {
   state: DeepCrmSyncState
 }
 
-const enablementKey = (team: Pick<TeamToSync, 'organizationId' | 'teamId'>) => ({
-  organizationId: team.organizationId, teamId: team.teamId, productSlug: DEEP_CRM_PRODUCT_SLUG,
-})
-
 /** Enabled DeepCRM teams whose last attempt is older than the interval and whose sync identity still stands. */
 const dueTeams = async (prisma: PrismaClient, now: Date, intervalMs: number): Promise<TeamToSync[]> => {
   const rows = await prisma.productTeamEnablement.findMany({
@@ -154,57 +154,17 @@ const dueTeams = async (prisma: PrismaClient, now: Date, intervalMs: number): Pr
     .slice(0, DEEP_CRM_TOOLS_SWEEP_BATCH)
 }
 
-const sameIdentity = (left: DeepCrmSyncState['sync']['identity'], right: DeepCrmSyncState['sync']['identity']) =>
-  left.userId === right.userId && left.subject === right.subject
-  && left.tokenVersion === right.tokenVersion && left.capturedAt === right.capturedAt
-
 /**
- * Record an attempt that did not re-project: its time, and the health it
- * found. A transition bumps `healthRevision`. Nothing is written when the sync
- * identity changed meanwhile — a person pressed Sync as me, and this
- * outcome belonged to the identity they replaced.
+ * Record an attempt that did not re-project, through the attempt writer the
+ * API's sync shares. Nothing is written when the sync identity changed
+ * meanwhile — a person pressed Sync as me, and this outcome belonged to the
+ * identity they replaced.
  */
-const recordAttempt = async (
+const recordAttempt = (
   prisma: PrismaClient,
   team: TeamToSync,
   input: { health: DeepCrmSyncHealth; reason: string | null; synced: boolean; now: Date },
-): Promise<{ transitioned: boolean; revision: number } | null> =>
-  runWithProductTransitionLock(prisma, enablementKey(team), async (tx) => {
-    const row = await tx.productTeamEnablement.findUnique({
-      where: { organizationId_teamId_productSlug: enablementKey(team) },
-      select: { metadata: true },
-    })
-    const current = DeepCrmSyncStateSchema.safeParse(row?.metadata)
-    if (!current.success || !sameIdentity(current.data.sync.identity, team.state.sync.identity)) return null
-    const sync = current.data.sync
-    const transitioned = sync.health !== input.health
-    const at = input.now.toISOString()
-    const next: DeepCrmSyncState = {
-      ...current.data,
-      sync: {
-        ...sync,
-        lastAttemptAt: at,
-        ...(input.synced ? { lastSyncedAt: at } : {}),
-        health: input.health,
-        healthReason: input.reason,
-        healthRevision: sync.healthRevision + (transitioned ? 1 : 0),
-      },
-    }
-    await tx.productTeamEnablement.update({
-      where: { organizationId_teamId_productSlug: enablementKey(team) },
-      data: { metadata: DeepCrmSyncStateSchema.parse(next) as unknown as Prisma.InputJsonValue },
-    })
-    return { transitioned, revision: next.sync.healthRevision }
-  })
-
-/** The explicit tools a projection added or reclassified to explicit: the ones that wait for an owner. */
-const newExplicitTools = (result: DeepCrmProjectionResult, probe: DeepCrmProbeResult): string[] => [
-  ...probe.descriptors
-    .filter((descriptor) => result.added.includes(descriptor.name)
-      && deepCrmToolClass(descriptor).access === 'explicit')
-    .map((descriptor) => descriptor.name),
-  ...result.reclassified.filter((change) => change.to === 'explicit').map((change) => change.name),
-]
+) => recordDeepCrmSyncAttempt(prisma, team, { ...input, expectIdentity: team.state.sync.identity })
 
 const auditSync = async (
   prisma: PrismaClient,
@@ -241,7 +201,9 @@ const syncTeam = async (
   now: Date,
 ): Promise<DeepCrmSweepTeamOutcome> => {
   const { prisma, connection } = deps
-  const notifier = deps.notify ?? loggingNotifier
+  const notifier = deps.notify ?? deepCrmSweepNotifier({ prisma, realtime: deps.realtime ?? null })
+  const notified = (what: Promise<void>) =>
+    what.catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { organizationId: team.organizationId, scopeType: 'team', scopeId: team.teamId,
       catalogEntry: { name: DEEP_CRM_PRODUCT_SLUG } },
@@ -250,22 +212,22 @@ const syncTeam = async (
   if (!instance) return { teamId: team.teamId, outcome: 'skipped', reason: 'no_instance' }
   const { identity } = team.state.sync
   const requestId = `${DEEP_CRM_TOOLS_SWEEP_LOCK}:${team.teamId}:${now.getTime()}`
+  const scope = { organizationId: team.organizationId, teamId: team.teamId }
   const unavailable = async (reason: string): Promise<DeepCrmSweepTeamOutcome> => {
     const recorded = await recordAttempt(prisma, team, { health: 'unavailable', reason, synced: false, now })
-    return recorded ? { teamId: team.teamId, outcome: 'unavailable', reason }
-      : { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
+    if (!recorded) return { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
+    // No alert: DeepCRM being down is not a person's remedy. The app page redraws.
+    if (recorded.transitioned) await notified(notifier.healthChanged(scope))
+    return { teamId: team.teamId, outcome: 'unavailable', reason }
   }
   const refused = async (): Promise<DeepCrmSweepTeamOutcome> => {
     const recorded = await recordAttempt(prisma, team, {
       health: 'needs_reauthorization', reason: 'uoa_refused', synced: false, now,
     })
     if (!recorded) return { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
-    const healthKey = recorded.transitioned ? `deep-crm-sync:${team.teamId}:${recorded.revision}` : null
+    const healthKey = recorded.transitioned ? deepCrmSyncHealthAlertKey(team.teamId, recorded.healthRevision) : null
     if (healthKey) {
-      await notifier.needsReauthorization({
-        organizationId: team.organizationId, teamId: team.teamId,
-        healthRevision: recorded.revision, alertKey: healthKey,
-      }).catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
+      await notified(notifier.needsReauthorization({ ...scope, healthRevision: recorded.healthRevision }))
     }
     return { teamId: team.teamId, outcome: 'needs_reauthorization', healthKey }
   }
@@ -284,6 +246,8 @@ const syncTeam = async (
       knownEtag: team.state.sync.toolListEtag,
     })
   } catch (error) {
+    // The shared reading refuses a list that would not project before any guide is read.
+    if (error instanceof DeepCrmProjectionError) return unavailable('malformed_list')
     const failure = classifyDeepCrmCallFailure(error)
     if (failure.kind === 'identity') return refused()
     if (failure.kind === 'fault') {
@@ -292,20 +256,22 @@ const syncTeam = async (
     return unavailable(failure.kind === 'fault' ? 'deployment_fault' : 'deepcrm_unreachable')
   }
 
-  if (probed.guides === null) {
+  if (probed.unchanged) {
     const recorded = await recordAttempt(prisma, team, { health: 'ok', reason: null, synced: true, now })
-    return recorded ? { teamId: team.teamId, outcome: 'unchanged' }
-      : { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
+    if (!recorded) return { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
+    if (recorded.transitioned) await notified(notifier.healthChanged(scope))
+    return { teamId: team.teamId, outcome: 'unchanged' }
   }
+  const fresh = probed
   let result: DeepCrmProjectionResult
   try {
     result = await prisma.$transaction((tx) => projectDeepCrmTeamTools(tx, {
       organizationId: team.organizationId,
       teamId: team.teamId,
       instanceId: instance.id,
-      descriptors: probed.descriptors,
-      toolListEtag: probed.etag,
-      guides: probed.guides ?? [],
+      descriptors: fresh.descriptors,
+      toolListEtag: fresh.toolListEtag,
+      guides: fresh.guides,
       now,
     }), { timeout: 60_000 })
   } catch (error) {
@@ -315,15 +281,14 @@ const syncTeam = async (
     if (!malformed) console.error('[worker.deep-crm-sweep] projection refused', team.teamId, error.code)
     return unavailable(malformed ? 'malformed_list' : 'deployment_fault')
   }
-  await auditSync(prisma, team, { etag: probed.etag, result, requestId })
-  const explicit = newExplicitTools(result, probed)
-  const toolsChangedKey = explicit.length > 0
-    ? `deep-crm-tools-changed:${team.teamId}:${probed.etag ?? now.toISOString()}`
+  await auditSync(prisma, team, { etag: fresh.toolListEtag, result, requestId })
+  const toolsNeedingGrant = deepCrmToolsNeedingGrant(result, fresh.descriptors)
+  const toolsChangedKey = toolsNeedingGrant.length > 0
+    ? deepCrmToolsChangedAlertKey(team.teamId, fresh.toolListEtag ?? now.toISOString())
     : null
-  await notifier.toolsSynced({
-    organizationId: team.organizationId, teamId: team.teamId, toolListEtag: probed.etag, result,
-    explicitTools: explicit, alertKey: toolsChangedKey,
-  }).catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
+  await notified(notifier.toolsSynced({
+    ...scope, toolListEtag: fresh.toolListEtag, result, toolsNeedingGrant, now,
+  }))
   return { teamId: team.teamId, outcome: 'synced', result, toolsChangedKey }
 }
 

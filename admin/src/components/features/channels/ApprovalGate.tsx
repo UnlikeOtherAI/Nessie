@@ -109,8 +109,13 @@ export const ApprovalGate = ({
 
   if (!gate) return null
   // DeepCRM decides who may answer its own requests, and records a note with
-  // the decision: its rows, viewer states and buttons are its own card's.
-  if (gate.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
+  // the decision: its rows, viewer states and buttons are its own card's. The
+  // request row's action decides as well as the card's, because a worker of
+  // the previous build stamped the origin card `tool.invoke`.
+  if (
+    gate.action === APPROVAL_ACTIONS.deepCrmToolContinue
+    || approval.data?.action === APPROVAL_ACTIONS.deepCrmToolContinue
+  ) {
     return (
       <DeepCrmApprovalCard
         approval={approval.data ?? null}

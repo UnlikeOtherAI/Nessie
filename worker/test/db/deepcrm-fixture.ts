@@ -173,12 +173,18 @@ export const personContext = (seed: DeepCrmSeed, extra: Record<string, unknown> 
   ...extra,
 }) as unknown as AuthorizedActionContext
 
-export const approvalAsked = (key: 'approval' | 'confirm', state = 'sealed-1'): McpToolResult => ({
+/** DeepCRM's `input_required`; `requiredRole` is the `_meta` a current DeepCRM names, absent from an older one. */
+export const approvalAsked = (
+  key: 'approval' | 'confirm',
+  state = 'sealed-1',
+  requiredRole?: 'owner' | 'admin',
+): McpToolResult => ({
   isError: false, content: [], resultType: 'input_required', requestState: state,
   inputRequests: {
     [key]: {
       method: 'elicitation/create',
       params: {
+        ...(requiredRole ? { _meta: { 'live.deepcrm/required_role': requiredRole } } : {}),
         mode: 'form',
         message: key === 'approval' ? 'Approve crm_record_delete? Requires an admin.' : 'Archive the "tier" attribute?',
         requestedSchema: key === 'approval'

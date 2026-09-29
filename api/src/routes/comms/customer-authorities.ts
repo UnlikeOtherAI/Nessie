@@ -1,5 +1,9 @@
 import { CommsCustomerAuthoritiesSchema } from '@nessie/schemas'
-import { createMcpSecretResolver, type DeepCrmProjectionResult } from '@nessie/mcp-manage'
+import {
+  createMcpSecretResolver,
+  publishDeepCrmProductUpdated,
+  type DeepCrmProjectionResult,
+} from '@nessie/mcp-manage'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -294,6 +298,9 @@ export const registerCommsCustomerAuthorityRoutes = (
         removedTools: saved.disabled.removedTools, closedRuns: saved.disabled.closedRuns.length,
       })
     }
+    // The team's DeepCRM turned on or off: every open Access tab and app page
+    // in the organisation reads it again (tool-sync.md step 7).
+    if (saved.enabled || saved.disabled) await publishDeepCrmProductUpdated(deps.realtimeHub, scope)
     return createApiResponse({ teamId: saved.authority.teamId, provider: saved.authority.provider })
   })
 }
