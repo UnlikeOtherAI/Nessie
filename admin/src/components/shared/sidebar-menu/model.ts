@@ -74,6 +74,8 @@ export type SidebarMenuExpansion =
     id?: string
     labels: { collapse: string; expand: string }
     mode: 'toggle'
+    /** `end`: the chevron stands after the row's controls, not before its mark. */
+    side?: 'end'
     startsExpanded?: boolean
   }
   /** Always shown, no chevron: a starred project's channels. */

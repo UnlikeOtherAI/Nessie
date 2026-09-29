@@ -111,6 +111,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
             expand: t.conversations('sidebar.expand', { name }),
           },
           mode: 'toggle' as const,
+          side: 'end' as const,
           startsExpanded: selected,
         },
       } : {}),
