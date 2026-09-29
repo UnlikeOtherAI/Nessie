@@ -13,7 +13,7 @@ import { Select } from '../../shared/FormControls'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { PersonAgents } from '../members/PersonAgents'
 
-/** The local install's organisation roles, which only its owner changes. */
+/** The local install's organisation roles, managed by its owners and admins. */
 export const LOCAL_ROLE_OPTIONS = [
   { value: 'owner' },
   { value: 'admin' },

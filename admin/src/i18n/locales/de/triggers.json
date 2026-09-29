@@ -45,7 +45,7 @@
     "trigger": "Auslöser",
     "notFound": "Dieser Auslöser wurde nicht gefunden. Vielleicht wurde er gelöscht.",
     "loadFailed": "Auslöser konnten nicht geladen werden.",
-    "accessDenied": "Dieser Auslöser konnte nicht geöffnet werden. Nur Eigentümer oder Administrator und die Person, die ihn eingerichtet hat, dürfen ihn öffnen.",
+    "accessDenied": "Dieser Auslöser konnte nicht geöffnet werden. Nur Eigentümer, Administratoren und die Person, die ihn eingerichtet hat, dürfen ihn öffnen.",
     "loading": "Auslöser wird geladen…",
     "reauthorizeFailed": "Zeitplan konnte nicht erneut autorisiert werden.",
     "fireFailed": "Auslöser konnte nicht gestartet werden.",

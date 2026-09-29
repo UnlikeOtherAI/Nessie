@@ -33,7 +33,7 @@
     "cloudBrowser": "Cloud-Browser",
     "computerGrant": "Auf welchen Computern es funktionieren darf, wird auf der Registerkarte „Agenten“ jedes Computers ausgewählt.",
     "computersAppsResearch": "Computer, Apps und Forschung",
-    "editDescription": "Schalten Sie Tools und verbundene Apps ein oder aus und speichern Sie dann. Cloud-Browser, Projekte und andere geschützte Tools sind Sache des Eigentümer oder Administrators der Organisation.",
+    "editDescription": "Schalten Sie Tools und verbundene Apps ein oder aus und speichern Sie dann. Cloud-Browser, Projekte und andere geschützte Tools sind Sache der Eigentümer oder Administratoren der Organisation.",
     "emailAddress": "E-Mail-Adresse",
     "noBrowser": "Dieser Agent hat keinen Browser. Ein Organisationsinhaber aktiviert es mit den Browser-Tools unter „Tools und Apps“.",
     "openApps": "Öffnen Sie Apps",
@@ -117,7 +117,7 @@
     "role": "Rolle",
     "rolePlaceholder": "z. B. Assistent, Prüfer, Analyst",
     "todosHelp": "Geben Sie diesem Agenten wiederverwendbare Checklisten, die er abarbeiten kann. Ihre Schritte sind für jeden sichtbar, der den Agenten sehen kann. Halten Sie daher Geheimnisse vor ihnen fern.",
-    "todosOwnerOnly": "Nur ein Organisationsinhaber oder Administratoren kann Aufgaben aktivieren oder deaktivieren."
+    "todosOwnerOnly": "Nur ein Organisationsinhaber oder Administrator kann Aufgaben aktivieren oder deaktivieren."
   },
   "create": {
     "back": "Zurück",

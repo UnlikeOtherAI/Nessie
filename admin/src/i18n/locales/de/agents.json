@@ -16,7 +16,7 @@
     "transferTeam": "Besitz an das Team übertragen",
     "takeOwnership": "Besitz übernehmen",
     "transferBody": "Alle, die über einen Kanal Zugriff auf diesen Agenten haben, können seine Anweisungen, sein Modell, seine Werkzeuge und seine Grenzen bearbeiten.",
-    "claimBody": "Danach können nur Sie und die Eigentümer oder Administrator der Organisation diesen Agenten bearbeiten.",
+    "claimBody": "Danach können nur Sie und die Eigentümer oder Administratoren der Organisation diesen Agenten bearbeiten.",
     "transferTitle": "Besitz von {{name}} an das Team übertragen?",
     "claimTitle": "Besitz von {{name}} übernehmen?"
   },
@@ -249,7 +249,7 @@
     "reauthorize": "Erneut autorisieren",
     "edit": "Bearbeiten",
     "lastRun": "Zuletzt ausgeführt: {{time}}",
-    "ownerCanSee": "Nur ein Organisationsinhaber oder Administratoren kann sehen und ändern, wodurch {{name}} aktiviert wird.",
+    "ownerCanSee": "Nur ein Organisationsinhaber oder Administrator kann sehen und ändern, wodurch {{name}} aktiviert wird.",
     "runPrompt": "{{name}} nach Zeitplan ausführen.",
     "fireFailed": "Konnte nicht gestartet werden.",
     "pauseFailed": "Konnte nicht deaktiviert werden.",
@@ -323,7 +323,7 @@
       "accessHelp": "Projektzugriff wird ausdrücklich gewährt. Geschützte Tools verwaltest du unter Tools und Apps.",
       "protectedHelp": "Tools mit ausdrücklicher Freigabe können nicht im Agenten-Designer geändert werden.",
       "manageIn": "Verwalten unter",
-      "ownerManages": "Ein Organisationsinhaber oder Administratoren verwaltet sie unter Tools.",
+      "ownerManages": "Ein Organisationsinhaber oder Administrator verwaltet sie unter Tools.",
       "executorGrantHelp": "Executor-Aktionen benötigen eine separate, genaue Agent-Executor-Berechtigung.",
       "manageExecutors": "Executors und Zugriff verwalten",
       "enabledCount": "{{enabled}}/{{total}} aktiviert",
@@ -539,7 +539,7 @@
   "todos": {
     "disabledTitle": "Aufgaben sind deaktiviert",
     "disabledOwner": "Aktiviere Aufgaben in den Einstellungen auf der Agentenseite, damit dieser Agent wiederverwendbare Checklisten nutzen kann.",
-    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber oder Administratoren kann sie in den Einstellungen auf der Agentenseite aktivieren.",
+    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber oder Administrator kann sie in den Einstellungen auf der Agentenseite aktivieren.",
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
@@ -653,7 +653,7 @@
       "auto": "Nachrichten werden automatisch gesendet"
     },
     "noAddress": "Noch keine Adresse",
-    "noAddressHelp": "Dieser Agent hat keine E-Mail-Adresse. Ein Organisationsinhaber oder Administratoren kann ihm im Bereich „E-Mail“ des Agenten eine zuweisen.",
+    "noAddressHelp": "Dieser Agent hat keine E-Mail-Adresse. Ein Organisationsinhaber oder Administrator kann ihm im Bereich „E-Mail“ des Agenten eine zuweisen.",
     "filter": "Unterhaltungen filtern",
     "all": "Alle",
     "inbox": "Posteingang",
@@ -832,15 +832,15 @@
     "enableGroup": "Alle Tools der Gruppe {{group}} aktivieren",
     "disableGroup": "Alle Tools der Gruppe {{group}} deaktivieren",
     "groupState": "{{enabled}} von {{total}} Tools der Gruppe {{group}} aktiviert",
-    "groupOwnerOnly_one": "Nur ein Inhaber oder Administrator schaltet das Tool hier, das die Freigabe eines Inhaber oder Administrators braucht.",
-    "groupOwnerOnly_other": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhaber oder Administrators brauchen.",
+    "groupOwnerOnly_one": "Nur ein Inhaber oder Administrator schaltet das Tool hier, das die Freigabe eines Inhabers oder Administrators braucht.",
+    "groupOwnerOnly_other": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers oder Administrators brauchen.",
     "explicitCaption": "Aus, bis ein Inhaber oder Administrator es freigibt.",
     "staleGrant": "DeepCRM hat dieses Tool geändert; geben Sie es erneut frei.",
     "personalAssistantTools": "Er hat außerdem jedes DeepCRM-Tool jedes Teams, dessen CRM DeepCRM ist.",
     "saveFailed_one": "{{tools}} konnte nicht gespeichert werden. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
     "saveFailed_other": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
     "removedTools": "DeepCRM hat {{tools}} entfernt; der Rest wurde gespeichert.",
-    "groupOwnerOnly": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhaber oder Administrators brauchen.",
+    "groupOwnerOnly": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers oder Administrators brauchen.",
     "saveFailed": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern."
   }
 }

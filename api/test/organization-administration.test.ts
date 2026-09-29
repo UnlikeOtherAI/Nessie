@@ -51,7 +51,9 @@ dbTest('live admins can transfer shared agents and enable to-dos, with private a
   try {
     await cleanup()
     await prisma.organization.create({ data: { id: orgId, name: 'Administration role matrix' } })
-    await prisma.user.create({ data: { id: userId, displayName: 'Role matrix' } })
+    await prisma.user.create({ data: {
+      id: userId, displayName: 'Role matrix', email: 'administration-role-matrix@test.local',
+    } })
     await prisma.organizationMember.create({ data: { organizationId: orgId, userId, role: 'owner' } })
     for (const role of ['owner', 'admin', 'member', 'viewer'] as const) {
       await prisma.organizationMember.update({
