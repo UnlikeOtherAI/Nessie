@@ -43,7 +43,11 @@ const repaint = async (context: McpToolContext, project: { id: string; organizat
 }
 
 /** The named board of the project, or its default when none is named. */
-const projectBoard = (context: McpToolContext, projectId: string, boardId: string | undefined): Promise<BoardRef | null> =>
+const projectBoard = (
+  context: McpToolContext,
+  projectId: string,
+  boardId: string | undefined,
+): Promise<BoardRef | null> =>
   context.prisma.board.findFirst({
     where: { projectId, ...(boardId ? { id: boardId } : { isDefault: true }) },
     select: { id: true, projectId: true, organizationId: true },

@@ -127,9 +127,9 @@ const task = (n: number, title: string, columnId: string, extra: Record<string, 
   agentId: null, archivedAt: null, assigneeAgentId: null, assigneeName: null, assigneeUserId: null,
   attachmentCount: 0, boardId: BOARD, columnId, commentCount: 0, createdAt: T0, createdByUserId: null, detail: null,
   dueDate: null, externalLink: null, fieldValues: {}, id: `60000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`,
-  iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null, type: null,
+  iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null,
   position: n, priority: 'medium', projectId: PROJECT, purpose: null, runId: null, status: 'in_progress',
-  storyPoints: null, title, updatedAt: T0, viewerCanEdit: true, ...extra,
+  storyPoints: null, title, type: null, updatedAt: T0, viewerCanEdit: true, ...extra,
 })
 // What each ticket is on the board: its mark leads the card and the line. The
 // last is untyped, and draws none.
