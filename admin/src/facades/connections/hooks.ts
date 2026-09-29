@@ -53,9 +53,9 @@ export const useCommsConnection = (id: string | null) => {
 }
 
 /**
- * Begin an OAuth connect. Returns the provider authorize URL; the caller opens
- * it in a new tab. Never invalidates — the connection appears after the OAuth
- * callback redirects the user back.
+ * Begin an OAuth connect and return the provider authorize URL. The shared
+ * authorization facade launches consent and refreshes native reads on return;
+ * callers that manage their own flow retain ownership of its launch and refresh.
  */
 export type StartCommsConnectionInput = {
   provider: CommsProvider
