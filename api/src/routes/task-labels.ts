@@ -1,10 +1,9 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import {
   CreateTaskLabelBodySchema,
   TaskLabelRecordSchema,
   UpdateTaskLabelBodySchema,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { publishProjectBoardUpdated } from '@nessie/team-admin'
 
@@ -17,74 +16,21 @@ import {
   listProjectLabels,
   updateBoardLabel,
 } from '../services/task-labels.js'
+import { createBoardRouteGate } from './board-route-gate.js'
 import type { RouteDeps } from './types.js'
-
-type LoadedProject = {
-  actorContext: AuthorizedActionContext
-  project: { id: string; organizationId: string }
-}
 
 /**
  * Labels belong to a board. Reading them is reading the project; creating,
  * renaming, recolouring and deleting are changing it (any member, or an
  * organisation owner/admin), one path deeper — the board must be the
- * project's or it is `BOARD_NOT_FOUND`. `GET /api/projects/:projectId/labels`
- * stays as the project-wide read (every board's, each naming its `boardId`).
- * Every change repaints the cards through `board.updated`.
+ * project's or it is `BOARD_NOT_FOUND` (`createBoardRouteGate`).
+ * `GET /api/projects/:projectId/labels` stays as the project-wide read (every
+ * board's, each naming its `boardId`). Every change repaints the cards
+ * through `board.updated`.
  */
 export const registerTaskLabelRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const {
-    prisma,
-    realtimeHub,
-    requireActorContext,
-    requireUserActor,
-    requireProjectModifier,
-    isProjectAccessibleToActor,
-  } = deps
-
-  const loadProject = async (
-    request: FastifyRequest,
-    reply: FastifyReply,
-    options: { modify: boolean },
-  ): Promise<LoadedProject | null> => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return null
-    if (!requireUserActor(actorContext, reply)) return null
-    const { projectId } = request.params as { projectId: string }
-    const project = /^[0-9a-f-]{36}$/i.test(projectId) && (await isProjectAccessibleToActor(actorContext, projectId))
-      ? await prisma.project.findFirst({
-          where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
-          select: { id: true, organizationId: true },
-        })
-      : null
-    if (!project) {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return null
-    }
-    if (options.modify && !(await requireProjectModifier(actorContext, projectId, reply))) return null
-    return { actorContext, project }
-  }
-
-  const loadBoard = async (
-    request: FastifyRequest,
-    reply: FastifyReply,
-    options: { modify: boolean },
-  ): Promise<(LoadedProject & { board: { id: string; projectId: string; organizationId: string } }) | null> => {
-    const loaded = await loadProject(request, reply, options)
-    if (!loaded) return null
-    const { boardId } = request.params as { boardId: string }
-    const board = /^[0-9a-f-]{36}$/i.test(boardId)
-      ? await prisma.board.findFirst({
-          where: { id: boardId, projectId: loaded.project.id },
-          select: { id: true, projectId: true, organizationId: true },
-        })
-      : null
-    if (!board) {
-      sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
-      return null
-    }
-    return { ...loaded, board }
-  }
+  const { prisma, realtimeHub } = deps
+  const { loadBoard, loadProject } = createBoardRouteGate(deps)
 
   const sendLabelError = (
     reply: FastifyReply,

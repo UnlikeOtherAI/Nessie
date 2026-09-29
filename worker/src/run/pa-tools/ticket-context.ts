@@ -261,9 +261,14 @@ export const assertProjectWriteDestination = async (
   }
 }
 
+/**
+ * One ticket as every list an agent reads draws it. The type leads the title
+ * (`[Bug] Login fails`), so a list says what each ticket is without a read
+ * per ticket; an untyped ticket has no prefix.
+ */
 export const ticketLine = (ticket: ProjectTaskRecord): string =>
   [
-    `- ${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}`,
+    `- ${ticket.type ? `[${ticket.type.name}] ` : ''}${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}`,
     `  status=${ticket.status} priority=${ticket.priority}`,
     `  assignee=${ticket.assigneeName ?? 'unassigned'} due=${ticket.dueDate ?? 'none'}`,
   ].join('\n')

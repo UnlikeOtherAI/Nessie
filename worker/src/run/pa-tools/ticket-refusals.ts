@@ -1,0 +1,37 @@
+/**
+ * A shared ticket function's typed refusal, said in words the model can act
+ * on. The route maps the same codes to statuses (`sendTaskActivityError`);
+ * here each one names what to read or do instead, so the agent corrects its
+ * call rather than retrying the same one.
+ */
+
+/** A board source's refusal: its own words already name the remedy. */
+export const throwIfSourceRefused = (outcome: { error?: string; detail?: string }): void => {
+  if (
+    outcome.error === 'SOURCE_READ_ONLY' ||
+    outcome.error === 'SOURCE_REJECTED' ||
+    outcome.error === 'ASSIGNEE_NOT_LINKED' ||
+    outcome.error === 'SOURCE_UNAVAILABLE'
+  ) {
+    throw new Error(outcome.detail ?? 'The source refused that change.')
+  }
+}
+
+/** A label that is not one of the ticket's board's, or belongs to another source. */
+export const throwIfLabelRefused = (outcome: { error?: string }): void => {
+  if (outcome.error === 'LABEL_NOT_ON_BOARD') {
+    throw new Error('That label is not on this ticket\'s board. Read them with ticket_labels_read.')
+  }
+  if (outcome.error === 'LABEL_NOT_IN_TASK_SOURCE') {
+    throw new Error('That label belongs to a different external source than this ticket, so it cannot be set here.')
+  }
+}
+
+/** A type that is not one of the types of the board the ticket is on, or lands on. */
+export const throwIfTypeRefused = (outcome: { error?: string }): void => {
+  if (outcome.error === 'TYPE_NOT_ON_BOARD') {
+    throw new Error(
+      'That type is not one of the types of this ticket\'s board. Read the board\'s types with ticket_board_read.',
+    )
+  }
+}

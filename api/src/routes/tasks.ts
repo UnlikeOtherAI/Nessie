@@ -307,6 +307,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       assigneeAgentId: body.assigneeAgentId,
       ownerUserId: body.ownerUserId,
       labelIds: body.labelIds,
+      typeId: body.typeId,
       attachmentIds: body.attachmentIds,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
@@ -479,6 +480,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       ...(body.storyPoints !== undefined ? { storyPoints: body.storyPoints } : {}),
       ...(body.fieldValues !== undefined ? { fieldValues: body.fieldValues } : {}),
       ...(body.labelIds !== undefined ? { labelIds: body.labelIds } : {}),
+      ...(body.typeId !== undefined ? { typeId: body.typeId } : {}),
       ...(body.attachmentIds !== undefined ? { attachmentIds: body.attachmentIds } : {}),
     }
     if (Object.keys(fields).length === 0) {

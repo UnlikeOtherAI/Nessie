@@ -1,0 +1,21 @@
+import type { AssigneeValue } from '../../../shared/AssigneePicker'
+import type { TaskPriority } from '../../../../facades/tasks/hooks'
+
+// One unsent task, kept whole: partial field state is what a person loses when
+// a dialog is dismissed, so it is what the draft has to hold.
+export type TaskDraft = {
+  assignee: AssigneeValue
+  columnId: string | null
+  detail: string
+  due: string
+  fieldValues: Record<string, unknown>
+  /** The ticket's labels, replace-set on save. */
+  labelIds: string[]
+  /** Create mode: images uploaded into the description before the ticket exists. */
+  pendingAttachmentIds: string[]
+  priority: TaskPriority
+  purpose: string
+  title: string
+}
+
+export type PatchTaskDraft = (patch: Partial<TaskDraft>) => void

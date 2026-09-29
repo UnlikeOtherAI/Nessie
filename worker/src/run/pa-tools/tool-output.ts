@@ -1,5 +1,7 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
 
+import { formatBoardTypeLines } from './ticket-hierarchy-lines.js'
+
 export const MAX_SEARCH_RESULTS = 5
 
 export const truncate = (value: string, maxLength = 220): string =>
@@ -108,9 +110,10 @@ export const buildSnippet = (
 /**
  * A board as the setup tools say it back: its link and id, then every column
  * with its category and id — the ids `ticket_board_column_update`, labels and
- * a ticket trigger's columns take. `project_structure_read`, `project_create`
- * and `ticket_board_create` all answer with it, so a board just made reads
- * the same as one read back.
+ * a ticket trigger's columns take — and its ticket types with their ids, the
+ * `typeId` a ticket takes. `project_structure_read`, `project_create` and
+ * `ticket_board_create` all answer with it, so a board just made reads the
+ * same as one read back.
  */
 export const formatBoardStructureLines = (board: {
   columns: readonly { category: string; id: string; name: string }[]
@@ -118,9 +121,12 @@ export const formatBoardStructureLines = (board: {
   isDefault?: boolean
   name: string
   projectId: string
+  /** Its types, when the caller read them (`withBoardTypes`). */
+  types?: readonly { id: string; name: string; role: string }[]
 }): string[] => [
   `- ${formatBoardMarkdownLink(board)} (boardId=${board.id})` + (board.isDefault ? ' — the default board' : ''),
   ...board.columns.map((column) => `  - ${column.name} (${column.category}) | columnId=${column.id}`),
+  ...(board.types ? formatBoardTypeLines(board.types) : []),
 ]
 
 export const formatSection = (title: string, lines: string[]): string => {

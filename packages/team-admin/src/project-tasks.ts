@@ -24,6 +24,12 @@ import {
   recordAttachmentsAdded,
 } from './task-attachments.js'
 import { applyTaskLabelPlan, type TaskLabelSetError } from './task-labels.js'
+import {
+  catchTaskTypeOffBoard,
+  lockTaskForTypeChange,
+  refuseTaskTypeOffBoard,
+  type TaskTypeSetError,
+} from './task-types.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { dropStalePlacements } from './project-task-move.js'
 import {
@@ -152,6 +158,8 @@ export type CreateProjectTaskInput = {
   assignmentAttention?: ProjectTaskAssignmentAttention
   /** The project's labels to put on the new ticket. */
   labelIds?: readonly string[]
+  /** A type of the board the ticket lands on; absent is "No type". */
+  typeId?: string
   /** The creator's own unlinked uploads (description images) to link to it. */
   attachmentIds?: readonly string[]
   /** Semantic projection claimed while the originating session still exists. */
@@ -165,7 +173,7 @@ export type CreateProjectTaskInput = {
 
 export type ProjectTaskCreateError = {
   error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND'
-} | TaskLabelSetError
+} | TaskLabelSetError | TaskTypeSetError
 
 export const createProjectTask = async (
   prisma: PrismaClient,
@@ -212,6 +220,11 @@ export const createProjectTask = async (
     const missing = labelIds.find((id) => !found.has(id))
     if (missing) return { error: 'LABEL_NOT_ON_BOARD', labelId: missing }
   }
+  // A type, like a label, is the landing board's; checked again under the new
+  // row's locks below, where the default board can no longer change under it.
+  const typeRefusal = await refuseTaskTypeOffBoard(
+    prisma, { projectId: input.projectId ?? null, boardId: input.boardId ?? null }, input.typeId)
+  if (typeRefusal) return typeRefusal
   const unassigned = !input.assigneeUserId && !input.assigneeAgentId
   // A person creating an unassigned ticket straight into a start-work column
   // starts work there, and hands the ticket to its agent (`assignOnPickup`).
@@ -226,11 +239,11 @@ export const createProjectTask = async (
     : null
   const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
-  const task = await prisma.$transaction(async (tx) => {
+  const task = await catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
     const created = await tx.task.create({
       data: {
         organizationId: input.organizationId, projectId: input.projectId ?? null,
-        boardId: input.boardId ?? null,
+        boardId: input.boardId ?? null, typeId: input.typeId ?? null,
         iterationId: input.iterationId ?? null, storyPoints: input.storyPoints ?? null,
         priority: input.priority ?? 'medium', dueDate: input.dueDate ?? null,
         createdByUserId: input.createdByUserId, title: input.title,
@@ -240,6 +253,9 @@ export const createProjectTask = async (
       },
       include: projectTaskInclude,
     })
+    // The insert holds the project row now, so the board the type was checked
+    // against is still the one the ticket landed on.
+    if (input.typeId) await lockTaskForTypeChange(tx, created.id, input.typeId)
     // Where the new ticket landed: creating one straight into a start-work
     // column is a pickup under the same origin rule as moving it there.
     const placement = await resolveProjectTaskDetailPlacement(tx, created)
@@ -251,6 +267,7 @@ export const createProjectTask = async (
         assigneeUserId: input.assigneeUserId ?? null,
         boardId: placement?.boardId ?? null,
         columnId: placement?.columnId ?? null,
+        typeId: input.typeId ?? null,
       },
       scope: { organizationId: input.organizationId, projectId: input.projectId ?? null },
     })
@@ -290,7 +307,8 @@ export const createProjectTask = async (
       })
     }
     return result
-  })
+  }))
+  if ('error' in task) return task
   return mapProjectTaskWithCount(prisma, task)
 }
 

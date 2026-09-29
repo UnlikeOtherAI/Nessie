@@ -6,6 +6,7 @@ import { documentTools } from './tools/documents.js'
 import { labelTools } from './tools/labels.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
 import { taskActivityTools } from './tools/task-activity.js'
+import { taskTypeTools } from './tools/task-types.js'
 import type { McpToolContext, McpToolDefinition } from './tool-context.js'
 
 /**
@@ -21,6 +22,7 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...boardTools(),
   ...taskActivityTools(),
   ...labelTools(),
+  ...taskTypeTools(),
   ...documentTools(),
   ...spreadsheetTools(),
 ]
@@ -58,7 +60,7 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
         'Nessie work surfaces. Boards cover both Nessie-native boards and those '
         + 'mirrored from Linear, Jira, GitHub and Trello — every task says which '
         + 'it is and whether writes through Nessie reach the external system. '
-        + 'A task carries labels, Markdown comments and files; an image in a '
+        + 'A task carries a type of its board, labels, Markdown comments and files; an image in a '
         + 'description or comment is `![alt](/api/attachments/<id>)` after '
         + 'nessie_task_attachment_add. '
         + 'Documents are the knowledge base. Every tool runs as the person who '
