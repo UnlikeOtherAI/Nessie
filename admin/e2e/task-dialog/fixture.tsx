@@ -21,6 +21,7 @@ import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
+import { taskTypeFixture } from './task-types'
 
 /**
  * The ticket dialog over a stubbed API (docs/plans/2026-09-21-ticket-comments-
@@ -31,7 +32,8 @@ import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-wor
  * scenario is chosen with `?scenario=`: `details` (a Linear-mirrored ticket,
  * read & write, with every kind of comment and file, one of them removed),
  * `mirrored-readonly`, `viewer` (`viewerCanEdit: false`), `create`, `settings`
- * (Board → Settings → Labels), `card` and `ticket` (the Create menu's Ticket:
+ * (Board → Settings → Labels), `types` (Board → Settings → Types), `type-field`
+ * (the dialog's Type field, on a Bug: `task-types.ts`), `card` and `ticket` (the Create menu's Ticket:
  * no project given, so the dialog asks for project and board; `&keep=1`
  * reopens it with this device's storage, to prove the choice is remembered). `&work=` gives the ticket an agent's
  * work (`ticketWorkFor`): the chip in the dialog and the dot on the card, in
@@ -59,7 +61,7 @@ try {
   // A draft left by a previous run would change what the dialog shows.
 }
 // A remembered ticket destination belongs to a person, so Ticket signs in too.
-if (scenario === 'settings' || scenario === 'ticket') {
+if (scenario === 'settings' || scenario === 'types' || scenario === 'ticket') {
   // Board settings gates its controls on the session: a stored token makes
   // the provider restore one, and the runner answers `/api/auth/me` as an
   // organisation owner.
@@ -172,7 +174,7 @@ const task: TaskRecord = {
   ownerName: null,
   ownerUserId: null,
   parentTaskId: null,
-  type: null,
+  type: taskTypeFixture.ticketType(scenario),
   priority: 'high',
   projectId: PROJECT,
   purpose: 'Large carts render slowly at checkout.',
@@ -340,6 +342,7 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant') return null
@@ -373,6 +376,7 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {
     const name = String(body?.name)
     const existing = labels.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
@@ -483,7 +487,7 @@ const BackProbe = () => {
 }
 
 const Scenario = () => {
-  if (scenario === 'settings') {
+  if (scenario === 'settings' || scenario === 'types') {
     return (
       <Routes>
         <Route element={<BoardSettingsPage />} path="/projects/:projectId/boards/:boardId/settings" />
@@ -550,8 +554,8 @@ createRoot(document.getElementById('root')!).render(
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <MemoryRouter
-            initialEntries={[scenario === 'settings'
-              ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=labels`
+            initialEntries={[scenario === 'settings' || scenario === 'types'
+              ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : 'labels'}`
               : `/projects/${PROJECT}/board`]}
           >
             {/* The shell's one Back registry, which every overlay registers with. */}

@@ -6,6 +6,7 @@ import { deflateSync } from 'node:zlib'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { runTypeProofs } from './types-run.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -20,7 +21,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * a label list that is the ticket's board's and no other's, and a file removed
  * with a reason that stays on the ticket (board-labels-and-attachment-
  * removal.md §10.5) — and every state is screenshotted under
- * e2e/screenshots/task-dialog/.
+ * e2e/screenshots/task-dialog/. Ticket types — Board → Settings → Types and
+ * the dialog's Type field — are `types-run.mjs` (shots 40–44).
  */
 
 const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
@@ -1000,6 +1002,9 @@ try {
     }
     await context.close()
   }
+
+  // 40–44 — ticket types: Board → Settings → Types and the dialog's Type field.
+  await runTypeProofs({ browser, calls, open, routeBytes, settled, shot })
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {
