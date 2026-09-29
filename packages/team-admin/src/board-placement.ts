@@ -192,6 +192,27 @@ export const resolveTaskHomeBoard = async (
 }
 
 /**
+ * The board a ticket is on as a write about to change it sees it: its row
+ * locked first — the order every task write takes, the project row coming
+ * after through `tasks_protect_archived_board` — then its home board resolved.
+ * A default-board change materialises `boardId: null` tickets under the
+ * project lock, which waits on this row, so the two reads cannot disagree.
+ */
+export const lockTaskHomeBoard = async (
+  tx: Prisma.TransactionClient,
+  taskId: string,
+): Promise<{ boardId: string | null; home: BoardRef | null }> => {
+  const [row] = await tx.$queryRaw<{ project_id: string | null; board_id: string | null }[]>`
+    SELECT project_id, board_id FROM tasks WHERE id = ${taskId}::uuid FOR UPDATE
+  `
+  if (!row) return { boardId: null, home: null }
+  return {
+    boardId: row.board_id,
+    home: await resolveTaskHomeBoard(tx, { projectId: row.project_id, boardId: row.board_id }),
+  }
+}
+
+/**
  * The tasks one board holds.
  *
  * `Task.boardId` names the board; `null` is "the project's default board", so

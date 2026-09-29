@@ -149,6 +149,55 @@ export const PriorityChangedTaskEventPayloadSchema = z
 export type PriorityChangedTaskEventPayload = z.infer<typeof PriorityChangedTaskEventPayloadSchema>
 
 /**
+ * `type_changed`: a ticket's type was set, changed or cleared — `null` is "No
+ * type". History only: no ticket trigger acts on it, so it is never
+ * dispatched. Deleting a type re-points its tickets without writing one per
+ * ticket, the way deleting a label writes no history.
+ */
+export const TypeChangedTaskEventPayloadSchema = z
+  .object({
+    ...authoredEventShape,
+    from: uuid.nullable(),
+    to: uuid.nullable(),
+  })
+  .superRefine((payload, context) => {
+    requireAuthorMatchingOrigin(payload, context)
+    if (payload.from === payload.to) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['to'],
+        message: 'A type_changed event changes the type.',
+      })
+    }
+  })
+export type TypeChangedTaskEventPayload = z.infer<typeof TypeChangedTaskEventPayloadSchema>
+
+/**
+ * `type_rehomed`: a ticket moved to another board, and its type followed it —
+ * to the destination's type of the same name and role, created there when
+ * missing (`rehomeTaskType`). History only, like `type_changed`.
+ */
+export const TypeRehomedTaskEventPayloadSchema = z
+  .object({
+    ...authoredEventShape,
+    fromBoardId: uuid,
+    toBoardId: uuid,
+    from: uuid,
+    to: uuid,
+  })
+  .superRefine((payload, context) => {
+    requireAuthorMatchingOrigin(payload, context)
+    if (payload.fromBoardId === payload.toBoardId || payload.from === payload.to) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['toBoardId'],
+        message: 'A type_rehomed event moves the type to another board.',
+      })
+    }
+  })
+export type TypeRehomedTaskEventPayload = z.infer<typeof TypeRehomedTaskEventPayloadSchema>
+
+/**
  * The ticket-activity rows a work record writes, so the ticket says what its
  * agent's work did and why (docs/standards/ticket-work.md → "What the project
  * sees"). They are history only: none is a type a ticket trigger acts on, so

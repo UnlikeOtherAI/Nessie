@@ -8,15 +8,21 @@ The removal dialog asks what happens to the entire owned ticket pool, including
 tickets hidden by a filter, iteration, render limit, or ticket archive:
 
 - **Delete all tickets:** a second confirmation names the permanent deletion.
-  Delete the board, its local tickets and their dependent records, and disconnect
-  its sources. Never delete issues in Linear or another external provider.
+  Delete the board, its local tickets and their dependent records, its labels
+  and ticket types, and disconnect its sources. Never delete issues in Linear
+  or another external provider.
 - **Archive board:** materialize any default-board ticket ownership, retain the
   board and tickets read-only, pause its sources and disable scoped scheduled
-  work and machine access. Project Settings → Boards → Archived boards is the
-  directory and opens the same board renderer in read-only mode.
+  work and machine access. Its ticket types are frozen with it. Project
+  Settings → Boards → Archived boards is the directory and opens the same board
+  renderer in read-only mode.
 - **Move to another board:** explicitly choose another active board in the
-  project. Move the entire pool and source ownership, preserve ticket statuses
-  and labels, clear obsolete column placements, then remove the old board.
+  project. Move the entire pool and source ownership, preserve ticket
+  statuses, labels and types, clear obsolete column placements, then remove
+  the old board. A type moves by name and role: one the destination already
+  has takes its tickets, any other moves across, suffixed with the old board's
+  name only when the destination holds its name under the other role
+  ([ticket types](ticket-types-and-epics.md) → "Moving and removal").
 
 A project retains at least one active board. Removing or archiving its default
 requires an explicit replacement; a move uses the chosen destination. Archived
@@ -35,8 +41,8 @@ ownership cannot be reconstructed by that migration.
 Removal and inbound item application acquire the project-row lock.
 Application re-reads the live source under the lock, so a stale queued job
 cannot recreate deleted tickets. The database protects archived tickets,
-comments, checklists, placements, imported assets, links, labels and columns against writes from other
-entry points. An archived source stays paused and read-only even if an old
+comments, checklists, placements, imported assets, links, labels, ticket types and columns against
+writes from other entry points. An archived source stays paused and read-only even if an old
 sync completes or a stale client attempts to resume it. The source strip
 includes sources owned by the board even before they have tickets.
 
@@ -54,6 +60,7 @@ The board-lifecycle database suite covers destructive confirmation,
 complete-pool deletion, stale imports, archive immutability, explicit
 destinations, future source imports, and invalid/last-board refusals.
 Existing label and standing-policy suites cover preserved label links and ended
-machine authority. The headless admin test:e2e:board-removal suite covers desktop
+machine authority; the ticket-type database suite covers the move's types by
+name and role, and an archived board's frozen types. The headless admin test:e2e:board-removal suite covers desktop
 and phone selection, cancelling the second confirmation, all three payloads,
 the archived-board doorway and readable ticket snapshot, and explicit source destinations.

@@ -18,22 +18,29 @@ const read = (relativePath: string): string =>
   readFileSync(new URL(`../src/${relativePath}`, import.meta.url), 'utf8')
 
 const dialog = read('components/features/projects/kanban/TaskDialog.tsx')
+// The right column is its own component, split along the seam the grid draws.
+const meta = read('components/features/projects/kanban/TaskDialogMeta.tsx')
 
-const indexOf = (needle: string): number => {
-  const at = dialog.indexOf(needle)
-  assert.notEqual(at, -1, `TaskDialog.tsx renders ${needle}`)
+const indexIn = (source: string, file: string) => (needle: string): number => {
+  const at = source.indexOf(needle)
+  assert.notEqual(at, -1, `${file} renders ${needle}`)
   return at
 }
+const indexOf = indexIn(dialog, 'TaskDialog.tsx')
+const metaIndexOf = indexIn(meta, 'TaskDialogMeta.tsx')
 
 test('the form is three groups in phone order: head, meta, body', () => {
   const head = indexOf('className="task-dialog-head"')
-  const meta = indexOf('className="task-dialog-meta"')
+  const metaGroup = indexOf('<TaskDialogMeta')
   const body = indexOf('className="task-dialog-body"')
-  assert.ok(head < meta && meta < body)
+  assert.ok(head < metaGroup && metaGroup < body)
+  metaIndexOf('className="task-dialog-meta"')
   assert.match(dialog, /'task-dialog-form'/)
   // No second grid of its own: the geometry lives in styles.css.
-  assert.doesNotMatch(dialog, /md:grid-cols-\[1\.7fr_1fr\]/)
-  assert.doesNotMatch(dialog, /md:col-span-2/)
+  for (const source of [dialog, meta]) {
+    assert.doesNotMatch(source, /md:grid-cols-\[1\.7fr_1fr\]/)
+    assert.doesNotMatch(source, /md:col-span-2/)
+  }
 })
 
 test('Documents sits directly under the description, then Attachments, then Comments', () => {
@@ -46,11 +53,10 @@ test('Documents sits directly under the description, then Attachments, then Comm
 })
 
 test('Labels is a field of the meta group, after Column', () => {
-  const meta = indexOf('className="task-dialog-meta"')
-  const column = indexOf('<TaskPlacementField')
-  const labels = indexOf('<TaskLabelsField')
-  const body = indexOf('className="task-dialog-body"')
-  assert.ok(meta < column && column < labels && labels < body)
+  const group = metaIndexOf('className="task-dialog-meta"')
+  const column = metaIndexOf('<TaskPlacementField')
+  const labels = metaIndexOf('<TaskLabelsField')
+  assert.ok(group < column && column < labels)
 })
 
 test('the description is the Markdown field, named Description', () => {
@@ -70,7 +76,7 @@ test('no section in the body draws a bordered box inside the dialog', () => {
 test('Labels are a tab of Board → Settings, and never a section of the project’s', () => {
   // A label belongs to a board (board-labels-and-attachment-removal.md §8.9).
   const board = read('pages/project/BoardSettingsPage.tsx')
-  assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels'\] as const/)
+  assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels', 'types'\] as const/)
   assert.match(board, /\{ label: t\('taskLabels\.title'\), value: 'labels' \}/)
   assert.match(board, /<LabelsSettingsSection\s+boardId=\{board\.id\}/)
   // The project's Settings has no Labels section and no redirect to one: the
@@ -84,7 +90,7 @@ test('Labels are a tab of Board → Settings, and never a section of the project
   assert.doesNotMatch(field, /section=labels/)
   // The field reads and creates on the board, never on the project.
   assert.match(field, /useBoardLabels\(projectId, boardId\)/)
-  assert.match(dialog, /boardId=\{labelsBoardId\}/)
+  assert.match(meta, /boardId=\{labelsBoardId\}/)
 })
 
 test('a card reads a Markdown description as words, not syntax', async () => {

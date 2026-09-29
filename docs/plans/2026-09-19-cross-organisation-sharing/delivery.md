@@ -62,6 +62,12 @@ Ship actor/share-scoped cache invalidation and no-store shared blobs before pilo
 If a resource class cannot pass its gates, report it as unavailable in scope review;
 do not silently call this a full deliverable while required documents are absent.
 
+A board's ticket types are part of the board, like its columns and labels: the
+recipient projection carries each ticket's `type`, and types need no per-type
+allowlist in `BoardSharePublication`. What else that projection carries once
+epics land is in
+[epics and ticket types §6.7](../2026-09-29-epics-and-ticket-types/agents-and-integrations.md).
+
 **Exit:** real source and recipient browser contexts use all doorways, see only
 shared resources, and lose reads on revoke/removal; direct hostile HTTP/MCP calls
 also fail. Source-approved board fields/documents are usable, not API-only.

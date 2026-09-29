@@ -8,6 +8,7 @@ import type { TicketWorkCardRecord } from '@nessie/schemas'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
 import { Pill } from '../../../primitives/Pill'
+import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { ExternalKeyPill } from './ExternalKeyPill'
 import { RemotePersonPill } from './RemotePersonPill'
 import { TaskFieldChips } from './TaskFieldChips'
@@ -70,19 +71,27 @@ export const KanbanCardContent = ({
     [assignees],
   )
 
+  const origin = task.externalLink ? (
+    <ExternalKeyPill
+      externalKey={task.externalLink.externalKey}
+      externalUrl={task.externalLink.externalUrl}
+      provider={task.externalLink.provider}
+    />
+  ) : showProject && projectName ? (
+    <Pill className="justify-self-start" size="sm">
+      {projectName}
+    </Pill>
+  ) : null
+
   return (
     <>
-      {task.externalLink ? (
-        <ExternalKeyPill
-          externalKey={task.externalLink.externalKey}
-          externalUrl={task.externalLink.externalUrl}
-          provider={task.externalLink.provider}
-        />
-      ) : showProject && projectName ? (
-        <Pill className="justify-self-start" size="sm">
-          {projectName}
-        </Pill>
-      ) : null}
+      {/* What the ticket is leads the card, before where it came from. */}
+      {task.type ? (
+        <div className="flex min-w-0 items-center gap-1.5" data-card-top>
+          <TaskTypeMark type={task.type} />
+          {origin}
+        </div>
+      ) : origin}
 
       <div className="break-words text-sm font-semibold leading-snug text-[color:var(--tx)] line-clamp-3">
         {task.title ?? task.purpose ?? t('task.untitled')}
@@ -162,7 +171,8 @@ export const KanbanCardContent = ({
   )
 }
 
-// The `lines` view: the title and the priority signal, nothing else. The full
+// The `lines` view: the priority signal, the type's mark and the title,
+// nothing else — the mark is one glyph that says what the ticket is. The full
 // title stays reachable as a tooltip because one line truncates it.
 export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' | 'work'>) => {
   const { t } = useTranslation('projects')
@@ -174,6 +184,7 @@ export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' |
         icon={faSignal}
         title={t('taskDialog.priority.named', { priority: t(`taskDialog.priority.${task.priority}`) })}
       />
+      {task.type ? <TaskTypeMark type={task.type} /> : null}
       <span
         className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]"
         title={title}

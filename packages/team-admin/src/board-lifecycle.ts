@@ -7,6 +7,7 @@ import { boardTaskPoolWhere } from './board-placement.js'
 import type { BoardMutationError } from './board-structure.js'
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
 import { rehomeBoardLabels } from './task-labels.js'
+import { rehomeBoardTaskTypes } from './task-type-rehome.js'
 
 /**
  * A board's removal is an explicit disposition of its entire owned pool,
@@ -75,7 +76,11 @@ export const removeBoard = async (
         where: { id: boardId }, data: { archivedAt: new Date(), isDefault: false },
       })
     } else if (target) {
+      // The whole pool moves, so its vocabulary moves with it: labels by name,
+      // types by name and role, each onto the target's equivalent when it has
+      // one and across as the same row when it does not.
       await rehomeBoardLabels(tx, board, target)
+      await rehomeBoardTaskTypes(tx, board, target)
       await tx.taskBoardPlacement.deleteMany({ where: { task: pool } })
       await tx.task.updateMany({ where: pool, data: { boardId: target.id } })
       await tx.boardSource.updateMany({

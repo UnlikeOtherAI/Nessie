@@ -11,6 +11,7 @@ import {
 import { TaskExternalLinkRecordSchema } from './board-sources.js'
 import { TaskStatusSchema } from './lifecycle.js'
 import { TaskLabelSummarySchema } from './task-labels.js'
+import { TaskTypeSummarySchema } from './task-types.js'
 import { TimestampSchema } from './schema-primitives.js'
 
 /**
@@ -35,6 +36,13 @@ export const TaskRecordSchema = z.object({
   externalLink: TaskExternalLinkRecordSchema.nullable(),
   agentId: AgentIdSchema.nullable(),
   parentTaskId: TaskIdSchema.nullable(),
+  /**
+   * What the ticket is on its home board; null is "No type". Defaults to null
+   * so a record without it still parses: an admin reading an older API
+   * replica mid-deploy, or a board snapshot the read cache persisted from the
+   * previous build and re-parses on restore.
+   */
+  type: TaskTypeSummarySchema.nullable().default(null),
   runId: RunIdSchema.nullable(),
   status: TaskStatusSchema,
   priority: TaskPrioritySchema,

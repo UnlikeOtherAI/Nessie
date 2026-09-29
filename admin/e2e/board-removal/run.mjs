@@ -41,7 +41,7 @@ const fixture = () => {
       })
       if (url.pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({
         tasks: [{
-          ...Object.fromEntries(['agentId', 'parentTaskId', 'runId', 'dueDate', 'archivedAt', 'purpose',
+          ...Object.fromEntries(['agentId', 'parentTaskId', 'type', 'runId', 'dueDate', 'archivedAt', 'purpose',
             'assigneeUserId', 'assigneeAgentId', 'assigneeName', 'ownerUserId', 'ownerName', 'createdByUserId',
             'iterationId', 'storyPoints', 'externalLink'].map((key) => [key, null])),
           id: '99999999-9999-4999-8999-999999999999', organizationId: ids.organization, projectId: ids.project,

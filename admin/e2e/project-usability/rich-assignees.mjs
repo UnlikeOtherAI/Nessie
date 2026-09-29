@@ -41,6 +41,7 @@ const fixtureTask = ({ board, id, projectId, title, viewer }) => ({
   ownerName: viewer?.displayName ?? null,
   ownerUserId: viewer?.id ?? null,
   parentTaskId: null,
+  type: null,
   position: 0,
   priority: 'medium',
   projectId,

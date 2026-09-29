@@ -268,6 +268,15 @@ That standard also covers the instance-level endpoint for separately installed D
   removal persisting and still downloading — is in the project-usability
   suite's `ticket-activity.mjs`. The rules are in
   [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md).
+  The `types` and `type-field` scenarios pin a board's ticket types at 1280
+  and 390 px (shots 40–44): Board → Settings → Types with a new type's own mark
+  and colour, a taken name refused on the form, a rename, a reorder, a
+  recolour and a delete whose replacement must be chosen first; and the
+  dialog's Type field offering only its board's types, *Manage types…* to that
+  board's tab, a change posted with Save, and the Create menu's ticket reading
+  its chosen board's types — starting over on a new board — or waiting for one.
+  The rules are in
+  [`docs/standards/ticket-types-and-epics.md`](docs/standards/ticket-types-and-epics.md).
 - **Tool screenshot coverage:** run
   `pnpm --filter @nessie/admin test:e2e:tool-screenshots`. A pure fixture suite
   (`NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE`) run manually: a
@@ -371,7 +380,8 @@ That standard also covers the instance-level endpoint for separately installed D
   column refused **on the pickup field** and the typed config the corrected
   create posts (its quiet wake on, off and set, and the hours to wait for an
   offline machine), the board's "Moving here starts work" badge at the head of a
-  track still aligned with its neighbours, card dots and the column menu on
+  track still aligned with its neighbours, each ticket's type mark on its card
+  and its line, card dots and the column menu on
   every column but Done that opens the editor prefilled with its type fixed,
   and a ticket trigger's page
   with its named facts and deliveries in words (a run the standing-policy

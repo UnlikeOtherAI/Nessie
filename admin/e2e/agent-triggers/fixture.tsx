@@ -37,8 +37,9 @@ import '../../src/styles.css'
  * `workflow-page` (the real `WorkflowInstallationDetail`, whose editor is
  * locked to its installation), `ticket` (a ticket trigger refused on a field, then
  * created), `document` (a document trigger refused on its space, then
- * created), `board` (the column badge, card dots and the column menu that
- * opens the editor prefilled), `detail` and `document-detail` (a ticket or
+ * created), `board` (the column badge, card dots, each ticket's type mark —
+ * `&view=lines` for the Lines view — and the column menu that opens the
+ * editor prefilled), `detail` and `document-detail` (a ticket or
  * document trigger's facts and deliveries; a ticket trigger's Machine access
  * section in the state `&access=` names, from `machine-access.tsx`), `docs` (the project's Documents:
  * review badges, and the row menu's "Tell an agent when this changes…";
@@ -135,12 +136,18 @@ const task = (n: number, title: string, columnId: string, extra: Record<string, 
   dueDate: null, externalLink: null, fieldValues: {}, id: `60000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`,
   iterationId: null, labels: [], organizationId: ORG, ownerName: null, ownerUserId: null, parentTaskId: null,
   position: n, priority: 'medium', projectId: PROJECT, purpose: null, runId: null, status: 'in_progress',
-  storyPoints: null, title, updatedAt: T0, viewerCanEdit: true, ...extra,
+  storyPoints: null, title, type: null, updatedAt: T0, viewerCanEdit: true, ...extra,
+})
+// What each ticket is on the board: its mark leads the card and the line. The
+// last is untyped, and draws none.
+const typeOf = (n: number, name: string, icon: string, color: string, role = 'standard') => ({
+  color, icon, id: `60000000-0000-4000-8000-0000000004${String(n).padStart(2, '0')}`, name, role,
+  systemNameKey: name.toLowerCase(),
 })
 const tasks = [
-  task(1, 'Fix login redirect', DOING, { assigneeAgentId: AGENT_ID, assigneeName: 'CTO', commentCount: 2 }),
-  task(2, 'Refactor billing', DOING, { assigneeAgentId: AGENT_ID, assigneeName: 'CTO' }),
-  task(3, 'Tidy the settings page', REVIEW, { status: 'review' }),
+  task(1, 'Fix login redirect', DOING, { assigneeAgentId: AGENT_ID, assigneeName: 'CTO', commentCount: 2, type: typeOf(1, 'Bug', 'bug', '#ef4444') }),
+  task(2, 'Refactor billing', DOING, { assigneeAgentId: AGENT_ID, assigneeName: 'CTO', type: typeOf(2, 'Feature', 'feature', '#22c55e') }),
+  task(3, 'Tidy the settings page', REVIEW, { status: 'review', type: typeOf(3, 'Epic', 'epic', '#8b5cf6', 'epic') }),
   task(4, 'Write the release notes', BACKLOG, { status: 'inbox' }),
 ]
 const ticketWork = {
@@ -317,6 +324,7 @@ const BoardScenario = () => {
         showProject={false}
         tasks={tasks as never}
         ticketWork={ticketWork as never}
+        view={params.get('view') === 'lines' ? 'lines' : 'cards'}
       />
       {column ? (
         <BoardStartWorkDialog boardId={BOARD} column={column} onClose={() => setColumn(null)} projectId={PROJECT} />

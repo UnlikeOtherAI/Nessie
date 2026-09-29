@@ -370,6 +370,10 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       count: async () => (record('board.count'), 0),
       create: async () => (record('board.create'), { id: 'board-1' }),
     },
+    // The new board's ticket types, seeded in the same transaction.
+    taskType: {
+      createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
+    },
     team: {
       create: async ({ data }: { data: Row }) => {
         record('team.create')

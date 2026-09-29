@@ -55,6 +55,7 @@ const MESSAGES: Record<string, [number, string]> = {
   ATTACHMENT_ALREADY_REMOVED: [409, 'That file is already marked as removed.'],
   LABEL_NOT_ON_BOARD: [400, 'That label is not on this ticket\'s board.'],
   LABEL_NOT_IN_TASK_SOURCE: [400, 'That label belongs to a different source than this ticket'],
+  TYPE_NOT_ON_BOARD: [400, 'That type is not one of this ticket\'s board\'s types.'],
   SOURCE_READ_ONLY: [409, 'That source is read only.'],
   SOURCE_REJECTED: [409, 'The provider refused that change.'],
   ASSIGNEE_NOT_LINKED: [409, 'That assignee is not linked to a provider account.'],
@@ -68,12 +69,14 @@ const MESSAGES: Record<string, [number, string]> = {
  */
 export const sendTaskActivityError = (
   reply: FastifyReply,
-  result: { error: string; detail?: string; labelId?: string },
+  result: { error: string; detail?: string; labelId?: string; typeId?: string },
 ): boolean => {
   const known = MESSAGES[result.error]
   if (!known) return false
-  const field = result.error.startsWith('LABEL_') ? 'labelIds' : undefined
-  sendApiError(reply, known[0], result.error, result.detail ?? known[1], field,
-    result.labelId ? { labelId: result.labelId } : undefined)
+  const field = result.error.startsWith('LABEL_')
+    ? 'labelIds'
+    : result.error.startsWith('TYPE_') ? 'typeId' : undefined
+  const details = result.labelId ? { labelId: result.labelId } : result.typeId ? { typeId: result.typeId } : undefined
+  sendApiError(reply, known[0], result.error, result.detail ?? known[1], field, details)
   return true
 }

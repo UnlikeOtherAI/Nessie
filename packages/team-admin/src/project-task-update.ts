@@ -6,6 +6,12 @@ import type { TaskEmbedOrigin, TaskEventOrigin } from '@nessie/schemas'
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { linkUploadsToTask, mapProjectTaskWithCount, recordAttachmentsAdded } from './task-attachments.js'
 import { applyTaskLabelPlan, planTaskLabels, type TaskLabelSetError } from './task-labels.js'
+import {
+  catchTaskTypeOffBoard,
+  lockTaskForTypeChange,
+  refuseTaskTypeOffBoard,
+  type TaskTypeSetError,
+} from './task-types.js'
 import { SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
 import { recordTaskEvent, taskDetailSha256 } from './task-event-dispatch.js'
 import {
@@ -31,6 +37,11 @@ export type ProjectTaskUpdateFields = {
   fieldValues?: Record<string, unknown>
   /** Replace-set of the ticket's labels (`setTaskLabels` semantics). */
   labelIds?: readonly string[]
+  /**
+   * A type of the ticket's home board, or `null` for "No type". Nessie's own
+   * on a mirrored ticket too: it never goes upstream, and sync never writes it.
+   */
+  typeId?: string | null
   /** The actor's own unlinked uploads (description images) to link to the ticket. */
   attachmentIds?: readonly string[]
 }
@@ -61,6 +72,7 @@ export const updateProjectTask = async (
   | { error: 'NOT_FOUND' }
   | TaskFieldError
   | TaskLabelSetError
+  | TaskTypeSetError
   | BoardSourceWriteBackError
 > => {
   const existing = await prisma.task.findFirst({
@@ -89,6 +101,10 @@ export const updateProjectTask = async (
         input.fields.labelIds,
       )
   if (labelPlan && 'error' in labelPlan) return labelPlan
+  // Before any provider write, like the label plan: a refusal never follows a
+  // write that already reached Jira. Checked again under the row lock below.
+  const typeRefusal = await refuseTaskTypeOffBoard(prisma, existing, input.fields.typeId)
+  if (typeRefusal) return typeRefusal
 
   // Custom field values are validated against the project's own definitions
   // before anything is written, so the JSONB column cannot accumulate a key no
@@ -155,7 +171,8 @@ export const updateProjectTask = async (
     }
   }
 
-  const data: Prisma.TaskUpdateInput = {}
+  const data: Prisma.TaskUncheckedUpdateInput = {}
+  if (fields.typeId !== undefined) data.typeId = fields.typeId
   if (fields.title !== undefined) data.title = fields.title
   if (fields.purpose !== undefined) data.purpose = fields.purpose
   if (fields.detail !== undefined) data.detail = fields.detail
@@ -164,7 +181,13 @@ export const updateProjectTask = async (
   if (fields.archivedAt !== undefined) data.archivedAt = fields.archivedAt
   if (fields.storyPoints !== undefined) data.storyPoints = fields.storyPoints
 
-  const task = await prisma.$transaction(async (tx) => {
+  const task = await catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
+    // The ticket's row first, as every task write takes it: a move to another
+    // board holds the same lock, so the type is checked against the board the
+    // write lands on, and `from` is what the ticket really had.
+    const typeChange = fields.typeId !== undefined
+      ? await lockTaskForTypeChange(tx, existing.id, fields.typeId)
+      : null
     if (Object.keys(data).length > 0) {
       await tx.task.update({ where: { id: existing.id }, data })
     }
@@ -176,6 +199,15 @@ export const updateProjectTask = async (
     const scope = { organizationId: existing.organizationId, projectId: existing.projectId }
     if (labelPlan) {
       await applyTaskLabelPlan(tx, labelPlan, { by, origin, ownedWrittenUpstream: labelsWrittenUpstream })
+    }
+    // History only: no ticket trigger acts on a type (TICKET_TRIGGER_EVENT_TYPES).
+    if (typeChange && fields.typeId !== undefined && typeChange.previousTypeId !== fields.typeId) {
+      await recordTaskEvent(tx, {
+        taskId: existing.id,
+        eventType: 'type_changed',
+        payload: { ...(by ? { by } : {}), origin, from: typeChange.previousTypeId, to: fields.typeId },
+        scope,
+      })
     }
     // The description gets a history line at all; the text itself is not
     // copied — only its hashes, so a wake can tell whether what the ticket says
@@ -235,6 +267,7 @@ export const updateProjectTask = async (
       })
     }
     return updated
-  })
+  }))
+  if ('error' in task) return task
   return mapProjectTaskWithCount(prisma, task)
 }

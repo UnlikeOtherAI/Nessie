@@ -6108,6 +6108,39 @@ button.reaction-pill-active:focus-visible {
   color: var(--tx);
 }
 
+/* A ticket type's mark (`TaskTypeMark`): the type's icon on a small rounded
+   square. Its hex is data, carried in `--type` and mixed into the surface as
+   a label's is; the glyph stays `--tx`, so the mark reads on every theme and
+   the colour is never the only thing that tells two types apart. */
+.admin-type-mark {
+  --type: var(--tx3);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--type) 45%, transparent);
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, var(--type) 22%, var(--panel));
+  color: var(--tx);
+}
+
+.admin-type-mark-named {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-type-mark-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The token field: one `.admin-input` box that wraps, the pills inside it and
    the text input after the last one taking what is left of the line. */
 .admin-input.admin-token-input {
@@ -6248,7 +6281,7 @@ button.reaction-pill-active:focus-visible {
   color: var(--tx);
 }
 
-/* LabelColorPicker: the swatch is the colour itself (it is data), framed by a
+/* ColorSwatchPicker: the swatch is the colour itself (it is data), framed by a
    token so a colour close to the panel still reads as a control. */
 .admin-label-swatch-button {
   --label: var(--tx3);
