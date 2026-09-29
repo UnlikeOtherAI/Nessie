@@ -89,7 +89,8 @@ runDatabaseTest('an Instagram comment wakes the agent on the Instagram channel',
 runDatabaseTest('past twelve wakes an hour a post wakes nothing; another post is counted apart', async () => {
   await withSocial(async (fixture) => {
     const triggerId = await fixture.install('suggest')
-    const { perHour } = SOCIAL_PAGE_COMMENT_EVENT.subjectWakeLimits!
+    // The decided limit (event-triggers.md §12), stated here so the entry's own is what is proved.
+    const perHour = 12
     const first = await fixture.pageComment()
     const [thread] = await threadsOf(fixture)
     assert.ok(thread)
@@ -106,6 +107,7 @@ runDatabaseTest('past twelve wakes an hour a post wakes nothing; another post is
     assert.equal(deliveries.at(-1)?.envelope.skipReason, 'wake_limit')
     await fixture.pageComment()
     assert.equal((await deliveriesOf(fixture.prisma, triggerId)).at(-1)?.envelope.outcome, 'started')
+    assert.deepEqual(SOCIAL_PAGE_COMMENT_EVENT.subjectWakeLimits, { perHour, perDay: 40 })
   })
 })
 
