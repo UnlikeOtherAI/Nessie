@@ -18,16 +18,24 @@ const sendButton = (page) => page.locator('button.admin-compose-send')
 
 export const walkInbox = async (h) => {
   const { page } = h
-  await h.goto('/comms')
+  // Clients opens on its Dashboard; the Inbox is its own address.
+  await h.goto('/comms/inbox')
   await page.getByText('Dana Whitfield').first().waitFor()
   await page.getByText('Facebook customer').first().waitFor()
   await page.getByText('Juno asked for help').first().waitFor()
   assert(await page.getByTestId('queue-row-agent').count() >= 3, 'the agent slot is missing from agent-answered rows')
   assert(await page.locator('a[href^="/comms/conversations/"] [data-provider="instagram"]').count() >= 2,
     'the Instagram mark is missing from its rows')
-  const filter = page.getByRole('combobox', { name: 'Account' })
-  assert((await filter.locator('option').allTextContents()).includes('Facebook · Harbour Books'),
-    'the account filter does not name the provider')
+  // The Clients menu's accounts are the Inbox's account filter: a Page's two
+  // accounts share its name, so each row's mark names its network.
+  if (h.viewport === 'desktop') {
+    for (const network of ['Facebook', 'Instagram']) {
+      assert(await page.getByRole('link', { name: new RegExp(`^${network}\\s*Harbour Books`) }).count() === 1,
+        `the ${network} account's menu row does not name its network`)
+    }
+    assert(await page.getByRole('navigation', { name: 'Clients' }).locator('[data-provider="facebook"]').count() === 1,
+      'the Facebook account has no Facebook mark in the menu')
+  }
   await h.shot('inbox', 'providers')
 }
 
@@ -51,7 +59,8 @@ export const walkReader = async (h) => {
   assert(await page.getByRole('tablist').count() === 0, 'an unclaimed conversation offers Reply')
   await h.shot('conversation-facebook', 'reader')
   await page.getByTestId('agent-line').getByRole('button', { name: 'Take over' }).click()
-  await page.getByText('Replying as Harbour Books on Facebook · to Dana Whitfield').waitFor()
+  // The composer's sender line names the customer, never their Page-scoped id.
+  await page.getByText('From Harbour Books → Dana Whitfield').waitFor()
   const windowLine = page.getByTestId('reply-window')
   assert(await windowLine.textContent() === 'Reply by 14:32 tomorrow', `window line: ${await windowLine.textContent()}`)
   assert(/29 September 2026.*14:32/.test(await windowLine.locator('[title]').getAttribute('title')),
@@ -75,7 +84,8 @@ export const walkReader = async (h) => {
   await h.goto(`/comms/conversations/${metaIds.nameless}`)
   await page.getByRole('heading', { name: 'Facebook customer' }).waitFor()
   await page.getByText('Story mention', { exact: true }).waitFor()
-  await page.locator('article').getByText('Facebook customer', { exact: true }).waitFor()
+  // The author is named above the group's bubbles, never by a Page-scoped id.
+  await page.locator('.comms-message-meta').getByText('Facebook customer', { exact: true }).waitFor()
   await h.shot('conversation-facebook', 'unnamed-customer')
 }
 
@@ -91,6 +101,17 @@ const LINE = {
     + 'Choose the agent again to turn it back on.',
 }
 
+/** Whether the reader's assignee menu offers Assign to me, the Inbox's own name for a claim. */
+const offersAssignToMe = async (page) => {
+  await page.getByRole('button', { name: /^Assignee: / }).click()
+  const menu = page.getByRole('menu')
+  await menu.waitFor()
+  const offered = await menu.getByRole('menuitem', { name: 'Assign to me' }).count() > 0
+  await page.keyboard.press('Escape')
+  await menu.waitFor({ state: 'hidden' })
+  return offered
+}
+
 export const walkAgentLine = async (h) => {
   const { fixture, page } = h
   const meta = fixture.meta
@@ -99,7 +120,7 @@ export const walkAgentLine = async (h) => {
   await h.goto(DANA)
   await page.getByRole('heading', { name: 'Dana Whitfield' }).waitFor()
   assert(await agentLine(page).count() === 0, 'an agent line shows while no agent answers')
-  await page.getByRole('button', { name: 'Claim' }).waitFor()
+  assert(await offersAssignToMe(page), 'no agent answers, and the assignee menu does not offer Assign to me')
   await h.shot('agent-line', 'off')
 
   for (const [state, sentence] of Object.entries(LINE)) {
@@ -123,7 +144,7 @@ export const walkAgentLine = async (h) => {
     }[state]
     sameJson([buttons, links], expected, `${state} actions`)
     if (expected[0].includes('Take over')) {
-      assert(await page.getByRole('button', { name: 'Claim' }).count() === 0, `${state}: Claim beside Take over`)
+      assert(!await offersAssignToMe(page), `${state}: Assign to me beside Take over`)
     }
     await h.shot('agent-line', state.replaceAll('_', '-'))
   }

@@ -8,7 +8,10 @@
     "dashboard": "Dashboard",
     "contacts": "Contacts",
     "teams": "Teams",
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "contactsAll": "All",
+    "mergeSuggestions": "Merge suggestions",
+    "lifecycle": "Lifecycle"
   },
   "accounts": {
     "title": "Channels",
@@ -255,6 +258,15 @@
     "openCount_one": "{{count}} open conversation",
     "openCount_other": "{{count}} open conversations",
     "openCount": "{{count}} open conversations",
+    "contactCount_one": "{{count}} contact",
+    "contactCount_other": "{{count}} contacts",
+    "contactCount": "{{count}} contacts",
+    "suggestionCount_one": "{{count}} open merge suggestion",
+    "suggestionCount_other": "{{count}} open merge suggestions",
+    "suggestionCount": "{{count}} open merge suggestions",
+    "stageCount_one": "{{count}} customer in this stage",
+    "stageCount_other": "{{count}} customers in this stage",
+    "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
     "collapse": "Collapse {{name}}"
   },
@@ -267,7 +279,9 @@
     "assigneeUnknown": "Assigned to one person",
     "account": "Account {{name}}",
     "accountUnknown": "One account",
-    "search": "Search: {{query}}"
+    "search": "Search: {{query}}",
+    "contact": "Contact: {{name}}",
+    "contactUnknown": "One contact"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -379,7 +393,6 @@
     "savedReplies": "Saved replies",
     "noteHint": "Only your team sees this",
     "send": "Send",
-    "replyingAs": "Replying as {{channel}} on {{provider}} · to {{customer}}",
     "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
     "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
     "counter": "{{used}} / {{max}}"

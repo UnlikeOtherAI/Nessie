@@ -23,6 +23,7 @@ import {
 import { estimateTokens } from '../context-management.js'
 import { buildChannelLink } from '../pa-tools/tool-output.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { recordOrganizationWideRead } from './disclosure-basis.js'
 import {
   admitPrivateConversationLineage,
   originalHumanAuthorId,
@@ -398,6 +399,12 @@ export const retrieveRelevantHistory = async (
 
     for (const lineage of lineages) {
       await admitPrivateConversationLineage(deps.prisma, context.consumedSources, lineage)
+    }
+    // A passage from another public room adds no channel scope — anyone in
+    // the organisation may read it — but it is organisation-wide material.
+    for (const message of allowed) {
+      if (message.thread.channel.visibility !== 'public') continue
+      recordOrganizationWideRead(context.consumedSources, context.channel, message.thread.channel.id)
     }
     blocks.push(block)
     messageIds.push(...allowed.map((message) => message.id))

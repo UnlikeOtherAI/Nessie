@@ -9,14 +9,17 @@ import { ApiClientProvider } from '@nessie/client-core'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 
+import { commsContactKeys } from '../src/facades/comms-contacts/keys.js'
 import { commsCrmKeys } from '../src/facades/comms-crm/keys.js'
 import { customerCommsKeys } from '../src/facades/comms/keys.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { CommsSidebarNav } from '../src/layouts/admin-shell/CommsSidebarNav.js'
 import { commsInboxPath } from '../src/components/features/comms/inbox-criteria.js'
 import {
+  commsContactsPath,
   commsMenuExpanded,
   commsMenuSection,
+  isCommsContactsRowActive,
   isCommsInboxExpanded,
   isCommsInboxRowActive,
 } from '../src/layouts/admin-shell/comms-menu.js'
@@ -106,7 +109,16 @@ const renderMenu = (path: string, teams: number) => {
     ].slice(0, teams),
     availableMailboxes: [],
   })
-  client.setQueryData(commsCrmKeys.authorities(''), {
+  client.setQueryData(commsContactKeys.counts(''), { all: 12, suggestions: 3 })
+  client.setQueryData(customerCommsKeys.overviewLifecycle(''), {
+    state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
+    stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
+  })
+  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A), {
+    state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
+    stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
+  })
+  client.setQueryData(commsCrmKeys.authorities, {
     catalogEntryId: 'deepcrm',
     teams: [
       { id: TEAM_A, name: 'CS', externalOrgId: null, externalTeamId: null, canConfigure: false },
@@ -132,13 +144,47 @@ test('the phone menu page shows every section with its open counts', () => {
   assert.doesNotMatch(markup, /AI Agents/)
   // No title over the menu: the tab already says Clients.
   assert.doesNotMatch(markup, /data-menu-item="header"/)
-  // Inbox opens and closes by its chevron; Settings always shows its rows.
+  // Inbox and Contacts open and close by their chevrons; Settings always shows its rows.
   assert.match(markup, /aria-expanded="true" aria-label="Collapse Inbox"/)
-  assert.equal((markup.match(/data-menu-part="disclosure"/g) ?? []).length, 1)
+  assert.match(markup, /aria-expanded="true" aria-label="Collapse Contacts"/)
+  assert.equal((markup.match(/data-menu-part="disclosure"/g) ?? []).length, 2)
 })
 
 test('one Clients team lists no Teams group', () => {
   const markup = renderMenu('/comms', 1)
   assert.ok(!markup.includes('>Teams<'))
   assert.ok(markup.includes('>Help email<'))
+})
+
+// contact-identities/surfaces.md §1, delivery.md §4 case 15.
+
+test('Contacts opens its submenu only as the active section on a wide layout, and always on a phone', () => {
+  assert.equal(commsMenuSection('/comms/customers/c1'), 'contacts')
+  assert.equal(commsMenuExpanded('contacts', '/comms/customers', false), true)
+  assert.equal(commsMenuExpanded('contacts', '/comms/customers/c1', false), true)
+  assert.equal(commsMenuExpanded('contacts', '/comms/customers/hubspot/t/r', false), true)
+  assert.equal(commsMenuExpanded('contacts', '/comms/inbox', false), false)
+  assert.equal(commsMenuExpanded('contacts', '/comms/dashboard', false), false)
+  assert.equal(commsMenuExpanded('inbox', '/comms/customers', false), false,
+    'opening Contacts closes the Inbox submenu')
+  assert.equal(commsMenuExpanded('contacts', '/comms', true), true)
+})
+
+test('a Contacts row is current only when the list on screen is its list', () => {
+  const all = { view: 'all' as const }
+  const suggestions = { view: 'suggestions' as const }
+  const lead = { view: 'all' as const, stage: 'lead', team: TEAM_A }
+  assert.equal(isCommsContactsRowActive(all, '/comms/customers', ''), true, 'no view is the All view')
+  assert.equal(isCommsContactsRowActive(all, '/comms/customers', '?view=all&q=ada'), true)
+  assert.equal(isCommsContactsRowActive(all, '/comms/customers', `?view=all&team=${TEAM_B}`), true,
+    'the list\'s own team filter narrows All rather than naming another row')
+  assert.equal(isCommsContactsRowActive(all, '/comms/customers', '?view=suggestions'), false)
+  assert.equal(isCommsContactsRowActive(suggestions, '/comms/customers', '?view=suggestions&status=dismissed'), true)
+  assert.equal(isCommsContactsRowActive(all, '/comms/customers', `?stage=lead&team=${TEAM_A}`), false,
+    'a stage is not the whole list')
+  assert.equal(isCommsContactsRowActive(lead, '/comms/customers', `?view=all&stage=lead&team=${TEAM_A}`), true)
+  assert.equal(isCommsContactsRowActive(lead, '/comms/customers', `?view=all&stage=lead&team=${TEAM_B}`), false,
+    'a stage belongs to one team\'s CRM')
+  assert.equal(isCommsContactsRowActive(all, '/comms/customers/c1', ''), false, 'a contact\'s page is none of the rows')
+  assert.equal(commsContactsPath(lead), `/comms/customers?view=all&stage=lead&team=${TEAM_A}`)
 })

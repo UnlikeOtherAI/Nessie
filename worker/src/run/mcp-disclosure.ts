@@ -1,18 +1,38 @@
 import type { PrismaClient } from '@prisma/client'
-import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
+import { recordOrganizationWideRead, type ConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { McpToolEntry } from './mcp-toolset.js'
 
-/** Record private connector metadata or output before it enters a run. */
+/** The room a run answers in: whose organisation a shared connector reaches. */
+type RunRoom = { id: string; organizationId: string }
+
+/**
+ * Record connector metadata or output before it enters a run.
+ *
+ * A connection installed for the whole organisation (`organization`, or the
+ * org-bound `system` scope), or on one of its public rooms, is readable by
+ * everyone in it, so it restricts no reply inside it; it is recorded as
+ * organisation-wide (`recordOrganizationWideRead`) because an email recipient
+ * is outside it. One on the run's own public room is exempt, like the room's
+ * own history.
+ */
 export const recordMcpSourceScope = async (
   prisma: PrismaClient,
   sink: ConsumedSourceSink | undefined,
   scope: { scopeType: string; scopeId: string },
+  room: RunRoom,
 ): Promise<void> => {
-  if (!sink || scope.scopeType === 'system' || scope.scopeType === 'organization') return
+  if (!sink) return
+  if (scope.scopeType === 'system' || scope.scopeType === 'organization') {
+    recordOrganizationWideRead(sink, room)
+    return
+  }
   if (scope.scopeType === 'channel') {
     const channel = await prisma.channel.findUnique({ where: { id: scope.scopeId },
       select: { type: true, visibility: true } })
-    if (channel?.type === 'standard' && channel.visibility === 'public') return
+    if (channel?.type === 'standard' && channel.visibility === 'public') {
+      recordOrganizationWideRead(sink, room, scope.scopeId)
+      return
+    }
   }
   sink.add(scope)
 }
@@ -60,6 +80,7 @@ export const recordMcpGuidePageSources = async (
   sink: ConsumedSourceSink | undefined,
   entries: readonly McpToolEntry[],
   output: string,
+  room: RunRoom,
 ): Promise<void> => {
   if (!sink) return
   const page = JSON.parse(output) as { capabilityId?: string; operations?: Array<{ id?: string }> }
@@ -73,7 +94,7 @@ export const recordMcpGuidePageSources = async (
     scopes.set(`${entry.scopeType}:${entry.scopeId}`, { scopeType: entry.scopeType,
       scopeId: entry.scopeId })
   }
-  for (const scope of scopes.values()) await recordMcpSourceScope(prisma, sink, scope)
+  for (const scope of scopes.values()) await recordMcpSourceScope(prisma, sink, scope, room)
 }
 
 /** Loading exact schemas also discloses descriptions to the provider context. */
@@ -82,6 +103,7 @@ export const recordMcpLoadedSources = async (
   sink: ConsumedSourceSink | undefined,
   entries: readonly McpToolEntry[],
   operationIds: unknown,
+  room: RunRoom,
 ): Promise<void> => {
   if (!sink || !Array.isArray(operationIds)) return
   const ids = new Set(operationIds.filter((id): id is string => typeof id === 'string'))
@@ -91,5 +113,5 @@ export const recordMcpLoadedSources = async (
     scopes.set(`${entry.scopeType}:${entry.scopeId}`, { scopeType: entry.scopeType,
       scopeId: entry.scopeId })
   }
-  for (const scope of scopes.values()) await recordMcpSourceScope(prisma, sink, scope)
+  for (const scope of scopes.values()) await recordMcpSourceScope(prisma, sink, scope, room)
 }

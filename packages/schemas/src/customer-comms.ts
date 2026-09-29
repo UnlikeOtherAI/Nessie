@@ -1,7 +1,10 @@
 import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
+import { CommsEndpointProviderSchema } from './comms-provider.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
+
+export { CommsEndpointProviderSchema, type CommsEndpointProvider } from './comms-provider.js'
 
 /*
  * Blue-green rule for this file: a field added to a record that already exists
@@ -17,10 +20,6 @@ export const CommsConversationStateSchema = z.enum([
   'closed_inactivity', 'needs_routing',
 ])
 export type CommsConversationState = z.infer<typeof CommsConversationStateSchema>
-
-/** The one provider vocabulary; every Clients record that names a provider uses it. */
-export const CommsEndpointProviderSchema = z.enum(['email', 'whatsapp', 'instagram', 'facebook'])
-export type CommsEndpointProvider = z.infer<typeof CommsEndpointProviderSchema>
 
 /** What arrived beside a message's text — a label, never the bytes. */
 export const CommsAttachmentKindSchema = z.enum([

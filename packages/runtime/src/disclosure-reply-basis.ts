@@ -136,16 +136,28 @@ export const subtractImpliedScopes = (
 }
 
 /**
- * Scope type for a hosted agent mailbox. A read of stored mail stamps
- * `email:{mailboxId}` so the send gate can tell "answered from this
- * correspondence" apart from "answered from a private space and then mailed it
- * outside".
+ * Scope types for a hosted agent mailbox, which let the send gate tell
+ * "answered from this correspondence" apart from "answered from something the
+ * recipient cannot reach".
+ *
+ * A conversation is its own audience: its correspondents may read it, and a
+ * second correspondent in the same mailbox may not. Reading one conversation
+ * therefore stamps `email_conversation:{conversationId}`, and only the listing,
+ * which names every correspondent at once, stamps the mailbox-wide
+ * `email:{mailboxId}`. A single mailbox scope for both made every conversation
+ * look like the one being answered.
  */
 export const EMAIL_SCOPE_TYPE = 'email'
+export const EMAIL_CONVERSATION_SCOPE_TYPE = 'email_conversation'
 
 export const emailMailboxScope = (mailboxId: string): BasisScopeRow => ({
   scopeId: mailboxId,
   scopeType: EMAIL_SCOPE_TYPE,
+})
+
+export const emailConversationScope = (conversationId: string): BasisScopeRow => ({
+  scopeId: conversationId,
+  scopeType: EMAIL_CONVERSATION_SCOPE_TYPE,
 })
 
 /**
@@ -158,13 +170,19 @@ const impliedByDestination = (
   destination: DisclosureDestinationChain,
   boundAgentIds: readonly string[],
   /**
-   * A hosted mailbox whose backing channel this destination *is*. Reading the
-   * conversation an agent is answering is not privileged in the room that
-   * exists to discuss it — without this, every email run would be restricted
-   * relative to its own operations thread, which would suppress its live
+   * The hosted-mail conversation whose operations thread this destination
+   * *is*. Reading the conversation an agent is answering is not privileged in
+   * the thread that exists to discuss it — without this, every email run would
+   * be restricted relative to its own thread, which would suppress its live
    * stream and force an approval on every single reply.
+   *
+   * That one conversation only. Another conversation in the same mailbox, or
+   * the listing, stays in the reply's basis: the next run answering this thread
+   * reads the reply back as its history, and an unstamped reply would hand it
+   * another correspondent's mail to send with nothing left to say where it
+   * came from.
    */
-  impliedEmailMailboxId?: string | null,
+  impliedEmailConversationId?: string | null,
 ): BasisScopeRow[] => [
   { scopeId: destination.organizationId, scopeType: 'organization' },
   { scopeId: destination.projectId, scopeType: 'project' },
@@ -178,8 +196,8 @@ const impliedByDestination = (
     ]
     : []),
   ...boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
-  ...(impliedEmailMailboxId
-    ? [emailMailboxScope(impliedEmailMailboxId)]
+  ...(impliedEmailConversationId
+    ? [emailConversationScope(impliedEmailConversationId)]
     : []),
 ]
 
@@ -196,9 +214,9 @@ export const computeReplyBasis = (
   consumed: readonly BasisScopeRow[],
   destination: DisclosureDestinationChain,
   boundAgentIds: readonly string[],
-  impliedEmailMailboxId?: string | null,
+  impliedEmailConversationId?: string | null,
 ): BasisScopeRow[] =>
   subtractImpliedScopes(
     consumed,
-    impliedByDestination(destination, boundAgentIds, impliedEmailMailboxId),
+    impliedByDestination(destination, boundAgentIds, impliedEmailConversationId),
   )
