@@ -225,7 +225,7 @@ const AuthenticatedAdminShellLayout = () => {
       shellItems,
       rootItemsEnabled: hideTopBar && phoneLayout,
       teamLabel,
-      controls: { team: <TeamSwitcher variant="mobile-header" />, account: <UserMenuTrigger onLogout={shell.logoutAndRedirect} placement="topbar" /> },
+      controls: { team: <TeamSwitcher variant="mobile-header" />, account: <UserMenuTrigger className="inline-flex h-[var(--page-header-action-height)] w-[var(--page-header-action-height)] items-center justify-center" onLogout={shell.logoutAndRedirect} placement="topbar" /> },
     }),
     [
       shell.logoutAndRedirect,
