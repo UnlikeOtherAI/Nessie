@@ -26,7 +26,7 @@ are stable across chapters.
 ## Table of Contents
 
 - **[Data model](data-model.md)** — §3. `TaskType`, the two `Task` columns,
-  the seven hierarchy rules and the lock that keeps them, the migrations, the
+  the eight hierarchy rules and the lock that keeps them, the migrations, the
   wire shapes.
 - **[Services and API](services-and-api.md)** — §4. The two new
   `@nessie/team-admin` modules, every ticket writer's change, routes and gates,
@@ -85,11 +85,14 @@ Established by reading the code:
     and serves six menus only.
   - The board read is capped at 500 cards, a scrum board is narrowed to the
     active iteration, and filters are client-side (`?assignee=`).
-- **T5 — Every ticket write already takes its project row's lock.** The
-  `tasks_protect_archived_board` trigger locks `projects … FOR UPDATE` on every
-  insert, update and delete (`20260927120000_board_lifecycle`), and
-  `protect_archived_board_structure` freezes an archived board's columns,
-  labels and watchers.
+- **T5 — Every ticket write already takes its project row's lock, after its
+  own row.**
+  - An `UPDATE` locks the ticket's row.
+  - Then the `tasks_protect_archived_board` trigger locks
+    `projects … FOR UPDATE`, on every insert, update and delete
+    (`20260927120000_board_lifecycle`).
+  - `protect_archived_board_structure` freezes an archived board's columns,
+    labels and watchers.
 - **T6 — Seven writers, and no per-ticket delete.**
   - The writers are `createProjectTask`, `updateProjectTask`,
     `moveProjectTaskToColumn`, `transitionProjectTask`, `assignProjectTask`,
@@ -128,6 +131,7 @@ Established by reading the code:
 | Moving | A child moved to another board **leaves its epic**, recorded. An epic that holds tickets is **refused**. A type **follows by name and role**, created when missing. | Carry an epic's tickets along; drop the type | The move stays one ticket's move, and nothing is lost silently. The labels rule is extended by role so an epic stays an epic. §2 question 4. |
 | An epic's status | Its own, set by people. Progress is shown as *done / total*. | Derived from its tickets | Status is the lifecycle truth that the worker and ticket work read. A status change nobody made would write a `column_entered` that starts or ends work. |
 | Epics and ticket work | A pickup **skips an epic** (`epic_ticket`) and never assigns one on pickup | Treat an epic like any ticket; a per-trigger type filter | Moving an epic to *In progress* means "under way", not "agent, do all of this". A type filter reopens the one-pickup-per-column rule, so it is a follow-up. |
+| Epics and sprints | An epic is **in no iteration** (H8) | Epics in sprints, their points counted | Its points would count its tickets' work twice. Raised by the review; §2 question 5. |
 | Where the tree lives | A new third board view, **List** (`?view=list`): the whole board as one list, each epic's tickets indented under it, collapsible | A tree inside *Lines*, per column; the Backlog | In Cards and Lines an epic's tickets sit in other columns than the epic, so a tree only reads as one list. §2 question 1. |
 | Collapse memory | Per device, per board, in `localStorage`; every epic starts expanded | The URL; the server | The `agent-conversations-expanded` precedent. Nobody shares a collapse state. |
 | How a type looks | An **icon from a closed set of twelve**, a hex colour (data) and a name, drawn only by `TaskTypeMark` | Colour only; emoji | Colour cannot be the only signal. The icon library is closed, and one mark means no look-alikes (Rule zero §4). |
@@ -158,11 +162,78 @@ Each question has the default the plan proceeds on, so none of them blocks PR A.
    refuse while it holds tickets.* Only agent and MCP tools move tickets across
    boards today, and they can move the tickets first. Carrying them is a
    bounded addition if wanted.
-5. **Do epics belong in sprints?** *Default: an epic is a ticket, so it can
-   sit in an iteration and its story points count there.* The alternative
-   keeps epics out of iterations and out of the burndown.
+5. **Do epics belong in sprints?** *Default, changed by the review: no (H8).*
+   An epic's own points would count its tickets' work twice in the same
+   sprint, and an epic that spans sprints distorts each sprint's scope. So an
+   epic stays out of iterations. Making a sprint's ticket an epic takes it
+   out of its sprint, and on a scrum board an epic shows through its tickets,
+   the List view and the Backlog. The alternative (epics in sprints, with
+   their points counted) is a smaller build but reports the wrong totals.
 6. **Are Bug, Feature and Epic the right seed set?**
 
 ## 8. Review
 
-Recorded after the kimix review (see the commit that adds it).
+**kimix (Kimi K3 through Codex, 2026-09-29).** A command-driven review: 32
+numbered checks against the code, with 33 findings. Its verdict was
+*implementable in substance; approve with changes*.
+
+**Verified against the code** (every cited line checked out):
+
+- the parent column and its April writer (`524470d75` / `a36ad0912`);
+- both archived-board triggers and their lock;
+- the raw board comparison at `project-task-move.ts:210`;
+- `decidePickup` and the three `resolvePickupAssignment` call sites;
+- the labels re-home precedent and the three board creators;
+- Jira's *Type* custom field;
+- the sharing plan's "no cross-board parent rows" rule, which H4 satisfies by
+  construction;
+- `BOARD_VIEWS`, `TABS` and the `max-lines` rule.
+
+It also confirmed four design properties:
+
+- **No new deadlock.** The lock order (row, then project) introduces no new
+  deadlock pair with ticket work, sync or removal.
+- **The migration cannot fail** on projectless, archived or null-board rows.
+- **No unguarded writer re-boards a ticket.** Nothing outside the move, removal
+  and default materialisation changes an existing ticket's board.
+- **The CHECK is safe.** No April link can be a self-link.
+
+**Changed by the review:**
+
+- **The search chain is named** (§4.4). The pickers reuse `GET /api/tasks/search`
+  → `searchTasksForUser` → `searchProjectTasks`. The route today forwards only
+  text and page, so it now forwards the filters. The filters are full-text
+  only, and a semantic request naming one is refused.
+- **The viewer rule is named** (§4.1, §4.4). It is `canUserReadRunDerivedRecord`,
+  which lives in the API's `listBoardTasksForUser`, not in
+  `@nessie/team-admin`. It is passed to `listEpicSummaries` as an `isReadable`
+  callback, as `searchProjectTasks` already takes one.
+- **One remedy for archived April links** (§3.4 step 4). There is no trigger
+  bypass. A link projects only when it names a readable epic of the child's
+  own board, and removal's *move* clears links that leave the pool, so a stale
+  link is inert on every read.
+- **Epics stay out of sprints** (H8, §2 question 5). An epic's points would
+  count its tickets' work twice.
+- **Two tests pinned.** One for the default board changing under a tree, one
+  for removal's *move* with a stale link. The T5 lock-order wording was
+  tightened.
+
+**Checked and rejected:**
+
+- *"Inbound sync re-boards existing tickets"* (its check 24). `applyInboundItem`
+  updates with `base`, which carries no `boardId`. The local `boardId` at
+  `board-source-apply.ts:285-298` only reads the ticket's board for events and
+  labels. kimix withdrew this itself at its check 29.
+- *"`GET /api/tasks/search` does not reach `searchProjectTasks`."* It does,
+  through `searchTasksForUser` (`api/src/services/tasks.ts:126-167`). The real
+  gap was the filters the route drops, and that is fixed above.
+
+**Found while writing and verifying, before the review reported:**
+
+- hierarchy writes lock the ticket row *before* the project row, which is the
+  order every task `UPDATE` already takes;
+- an unreadable epic's id never reaches a reader;
+- new record fields default, so an older API replica mid-deploy and a board
+  snapshot restored from the read cache still parse;
+- the Create menu's dialog reads the destination board's types and epics;
+- the work start re-asks, under the work lock, whether the ticket is an epic.

@@ -52,6 +52,7 @@ line for line on `task-labels.ts`:
   - `createBoard` (`board-structure.ts:200`), whose `board.create` joins the
     seed in a `$transaction`. `copyColumnsFromBoardId` now also copies that
     board's types, so a board made from another starts with its vocabulary.
+    Its source read (`boardInclude`) gains `taskTypes` for that.
 
   Nested creates are not used for this: `TaskType`'s composite board relation
   plus its own project relation is the shape `TaskLabel` never nests either.
@@ -76,7 +77,7 @@ line for line on `task-labels.ts`:
 `parentTaskId` and the only reader that joins children:
 
 - `planTaskHierarchy(db, current, patch)`. An unlocked pre-check of rules
-  H2–H7 (§3.3) against the state after the patch: the ticket's type role after
+  H2–H8 (§3.3) against the state after the patch: the ticket's type role after
   the patch, its parent after the patch, whether it has children, and the
   parent's board, role and openness. It returns a typed error or a plan. It
   runs **before** any provider write-back, the way `planTaskLabels` does, so a
@@ -90,9 +91,11 @@ line for line on `task-labels.ts`:
 - `recordHierarchyEvents(tx, …)` writes `type_changed` / `parent_changed` with
   `taskEventAuthorship`.
 - `listEpicSummaries(db, board, epicIds, { isReadable })` returns
-  `EpicSummary[]`. It loads the epics and their children's
-  `{ id, status, runId }` and asks `isReadable` of each, so a count never
-  reveals a ticket the viewer could not open.
+  `EpicSummary[]`.
+  - It returns only the ids that are epic-role tickets of that board's pool
+    (`boardTaskPoolWhere`), so a stale or foreign id never comes back.
+  - It loads their children's `{ id, status, runId }` and asks `isReadable` of
+    each, so a count never reveals a ticket the viewer could not open.
   - `isReadable` is a callback, the precedent `searchProjectTasks`' own
     `options.isReadable` set. The viewer rule itself —
     `canUserReadRunDerivedRecord` (`api/src/services/run-derived-read.ts`) —
@@ -108,8 +111,9 @@ line for line on `task-labels.ts`:
 | `createProjectTask` (`project-tasks.ts:162`) | Takes `typeId?` and `parentTaskId?`. The type must be on the landing board (`resolveTaskHomeBoard`, else `TYPE_NOT_ON_BOARD`, the `LABEL_NOT_ON_BOARD` shape). The parent goes through `planTaskHierarchy` / `lockAndCheckTaskHierarchy`. `created`'s payload gains `typeId` and `parentTaskId`. A board-unaware writer (agent run, trigger, mailbox) passes neither and writes an untyped, parentless ticket, exactly as today. |
 | `updateProjectTask` (`project-task-update.ts:38`) | Takes `typeId?: string \| null` and `parentTaskId?: string \| null`. `planTaskHierarchy` runs beside `planTaskLabels`, before write-back. Inside the transaction it calls `lockAndCheckTaskHierarchy`, writes, and records `type_changed` / `parent_changed`. Neither goes upstream in v1 (§6.6). |
 | `moveProjectTaskToColumn` (`project-task-move.ts:98`) | A board change is **`resolveTaskHomeBoard(existing).id !== column.board.id`**, not the raw `existing.boardId !== column.board.id` at `:210`. The raw test is true for a null-`boardId` ticket moving between columns of its own default board: harmless for labels, but it would wrongly detach that ticket from its epic. On a real board change, three things happen: <br>• An epic with children is refused `EPIC_HAS_CHILDREN { count }`. <br>• A child leaves its epic: `parentTaskId = null` and `parent_changed { reason: 'moved_board' }`, and the result says so. <br>• `rehomeTaskType` runs beside `rehomeTaskLabels` (`:275`). <br>All of this happens in the move's transaction, under the lock it already takes. |
-| `transitionProjectTask`, `assignProjectTask`, `setProjectTaskIteration`, `archiveProjectDoneTasks` | Unchanged. An epic's status is its own (§1). Archiving a done epic leaves its children where they are, and the list keeps drawing it above them (§5.5). |
-| `removeBoard` (`board-lifecycle.ts:16`) | `move` runs `rehomeBoardTaskTypes` beside `rehomeBoardLabels`. The whole pool moves, so every tree moves intact and H4 still holds. `delete` removes the pool with its types (cascade). `archive` freezes types with the board (§3.4 step 7). |
+| `setProjectTaskIteration` (`project-tasks.ts:459`) | Refuses an epic, `EPIC_NOT_IN_ITERATION` (H8). The Backlog's sprint select and the Personal Assistant's `ticket_iteration_set` both reach this refusal. `createProjectTask` refuses an `iterationId` beside an epic type, and `updateProjectTask` clears the iteration when a ticket becomes an epic. |
+| `transitionProjectTask`, `assignProjectTask`, `archiveProjectDoneTasks` | Unchanged. An epic's status is its own (§1). Archiving a done epic leaves its children where they are, and the list keeps drawing it above them (§5.5). |
+| `removeBoard` (`board-lifecycle.ts:16`) | `move` runs `rehomeBoardTaskTypes` beside `rehomeBoardLabels`. The whole pool moves, so every tree moves intact and H4 still holds. The move also clears any `parentTaskId` that points outside the moved pool. That is a no-op for every tree H4 keeps; it drops a stale April link (§3.4 step 4) before an archived board's tickets become editable again. `delete` removes the pool with its types (cascade). `archive` freezes types with the board (§3.4 step 7). |
 | Inbound sync (`board-source-apply.ts`) | Unchanged in v1. It writes named columns and never `typeId` or `parentTaskId`, so a person's type and epic on a mirrored ticket survive every sync (§6.6). A test pins that. |
 
 There is still no per-ticket delete. Tickets are deleted only by `removeBoard`
@@ -196,16 +200,21 @@ never orphans a live child in v1.
 - `listProjectTasks` (the Backlog's `GET /api/tasks?project=`) returns `type`
   on each record through `projectTaskInclude`, and nothing else changes there.
 - **An id never confirms a ticket exists.** The ticket-activity access rule
-  also covers `parentTaskId`. Suppose a child is readable and its epic is not
-  (a restricted run's ticket, say). Then every read that projects the child —
-  board read, detail, search, the tools — returns `parentTaskId: null` for
-  that viewer, and the child sits at the top level of the viewer's tree. Each
-  read does this with the rule it already holds:
+  also covers `parentTaskId`. A `parentTaskId` projects only when it names a
+  **readable, epic-role ticket of the child's own board**. Anything else
+  projects as null in every read that shows the child — board read, detail,
+  search, the tools — and the child sits at the top level of the viewer's
+  tree. That covers:
+  - an epic the viewer may not read (a restricted run's ticket, say);
+  - a stale April link;
+  - anything a future bug might write.
+
+  Each read does this with the rule it already holds:
   - the board read nulls every `parentTaskId` whose epic did not come back in
     `epics`;
-  - `getTask` and `searchTasksForUser` ask the same
-    `canUserReadRunDerivedRecord` of the parent ids on their page, in one pass
-    over the distinct ids.
+  - `getTask` and `searchTasksForUser` resolve the distinct parent ids on
+    their page through the same `listEpicSummaries`, with the same
+    `canUserReadRunDerivedRecord` callback, once per page.
 
 ### 4.5 History and realtime
 

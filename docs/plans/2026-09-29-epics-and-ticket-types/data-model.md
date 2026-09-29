@@ -110,7 +110,7 @@ model Task {
   `TaskLabelLink` made the same call. The re-home functions (§4.1) and the
   `TYPE_NOT_ON_BOARD` check keep it, and a DB-backed test pins every move path.
 
-### 3.3 The hierarchy — seven rules, one writer
+### 3.3 The hierarchy — eight rules, one writer
 
 These are invariants of the data. The storage layer can enforce only the first
 (the CHECK); `@nessie/team-admin` `task-hierarchy.ts` enforces the rest, and it
@@ -125,6 +125,7 @@ is the only code that writes `parentTaskId` or `typeId` (§4.1).
 | H5 | A new parent is open: not archived, not `failed`/`cancelled`. A child already under an epic that later closes stays under it. | `PARENT_CLOSED` |
 | H6 | A ticket with children keeps an `epic`-role type. | `EPIC_HAS_CHILDREN` (with the count) |
 | H7 | Type and parent need a home board: a projectless task carries neither, and a type is its home board's. | `TYPE_NOT_ON_BOARD`, `PARENT_NOT_FOUND` |
+| H8 | An epic is in no iteration. A sprint's points and burndown count work, and an epic's own points would count its tickets twice. | `EPIC_NOT_IN_ITERATION` when an iteration is set on an epic or an epic is created into one. Making a ticket an epic **clears** its iteration in the same write rather than refusing: the dialog has no sprint field to fix a refusal with. |
 
 H2 and H3 together make depth exactly one: only an epic holds tickets, and an
 epic is never held. H4 is what keeps "one board's work never appears on
@@ -192,11 +193,16 @@ and nothing has written `parent_task_id` since 2026-04-14. In order:
    row passes, because the trigger locks and checks nothing when `project_id` is
    null.
 
-   Before merge, Ondrej runs the count in §7.6 against production (agents may
-   not read production data). The expected answer is zero on archived boards,
-   because a spawn-era task was projectless, and then this exclusion is the
-   whole story. Only a non-zero answer changes step 4: the migration then also
-   clears those rows, under a trigger bypass scoped to that one statement.
+   A link left on an archived board is inert, and needs no bypass:
+   - every read projects a `parentTaskId` only when it names a readable
+     epic-role ticket of the child's own board (§4.4), so it is never shown;
+   - `removeBoard`'s *move* clears any `parentTaskId` that points outside the
+     pool it moves (§4.2), so it is dropped the moment an archived board's
+     tickets could be edited again. For every tree H4 keeps, that is a no-op.
+
+   §7.6 has a count Ondrej can run against production as a sanity check
+   (agents may not read production data). The expected answer is zero, since
+   a spawn-era task was projectless, and either answer needs no change here.
 5. `ALTER TABLE tasks ADD CONSTRAINT tasks_parent_not_self CHECK (parent_task_id IS NULL OR parent_task_id <> id)`.
 6. **Seed every active board** with the three built-in types, in one
    `INSERT … SELECT` over `boards WHERE archived_at IS NULL`:
