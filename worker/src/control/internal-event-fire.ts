@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
-import { Prisma } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
+
+// RED PROOF (temporary, reverted by the next commit): one client outside every source's transaction.
+let outsideTheSource: PrismaClient | undefined
 import {
   INTERNAL_EVENT_DELIVERY_SOURCE,
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
@@ -282,7 +285,9 @@ const fireOne = async (
   live: LiveInternalEventTrigger,
   fire: Fire,
 ): Promise<Delivered> => {
-  const deliveryId = await insertDelivery(tx, live.id, fire)
+  // RED PROOF (temporary, reverted by the next commit): the delivery is written outside the source's transaction.
+  outsideTheSource ??= new PrismaClient()
+  const deliveryId = await insertDelivery(outsideTheSource as unknown as Prisma.TransactionClient, live.id, fire)
   if (!deliveryId) {
     const dedupeKey = internalEventDeliveryKey(fire.entry.name, fire.input.dedupeKey)
     const existing = await tx.agentTriggerDelivery.findUnique({
