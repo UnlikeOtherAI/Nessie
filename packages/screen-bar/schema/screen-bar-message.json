@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "screen-bar-message.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "nessie:screen-bar"
+    },
+    "layerKey": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bar": {
+      "oneOf": [
+        {
+          "$ref": "screen-bar.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "layerKey",
+    "bar"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "layerKey": {
+        "type": "null"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "bar": {
+        "type": "null"
+      }
+    }
+  }
+}

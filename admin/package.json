@@ -134,7 +134,8 @@
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.2.2",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@nessie/screen-bar": "workspace:*"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",
