@@ -3,6 +3,7 @@ import {
   AuthorizedActionContextSchema, TaskSetReceiverSchema, TaskSetSourceSchema,
   type AuthorizedActionContext, type TaskSetDisclosure,
 } from '@nessie/schemas'
+import { resolveSoleReaderScopes, subtractImpliedScopes } from '@nessie/runtime'
 import { assertTaskSetDisclosure, authorizeTaskSetSource, lockTaskSet, validateTaskSetReceiver } from '@nessie/team-admin'
 import { computeReplyBasis } from '../run/execute/disclosure-basis.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
@@ -30,8 +31,16 @@ export const assertTaskSetDeliveryDestination = async (
   })
   const ownerOnly = channel.visibility === 'private' && channel.members.length > 0
     && channel.members.every((member) => member.userId === set.ownerUserId)
-  const basis = ownerOnly ? disclosure.basisScopes.filter((scope) =>
-    scope.scopeType !== 'user' || scope.scopeId !== set.ownerUserId) : disclosure.basisScopes
+  // In a room only its owner reads, the owner's own scope and the teams and
+  // projects they belong to narrow nobody's audience: a set built from a team
+  // document may be handed to their own assistant. The receiver's reply is
+  // stamped against its own room as ever.
+  const basis = ownerOnly
+    ? subtractImpliedScopes(disclosure.basisScopes, [
+      { scopeId: set.ownerUserId, scopeType: 'user' },
+      ...await resolveSoleReaderScopes(prisma, set.organizationId, set.ownerUserId),
+    ])
+    : disclosure.basisScopes
   if (computeReplyBasis(basis, {
     organizationId: channel.organizationId, projectId: channel.projectId, teamId: channel.teamId, channelId: channel.id,
   }, channel.agentBindings.map((binding) => binding.agentId)).length) {
