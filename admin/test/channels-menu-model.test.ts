@@ -65,6 +65,8 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     onOpenPersonalAssistant: record('personalAssistant'),
     onOpenProjectSettings: record('projectSettings'),
     onToggleStar: record('star'),
+    // Tree: an agent's conversations hang under its row. Classic is asserted on its own.
+    navigationStyle: 'tree',
     pathname: '/channels/elsewhere',
     personalAssistantAgent: null,
     personalAssistantBootstrapping: false,
@@ -511,6 +513,23 @@ test('an agent’s conversations hang under its row, remembered by agent', () =>
   const external = row(model, 'dms', 'agent:external')
   assert.equal(external.children, undefined)
   assert.equal(external.expansion, undefined)
+})
+
+test('in Classic an agent’s row is plain, because the DM lists its conversations itself', () => {
+  const model = build({ ...directMessages, currentChannelId: 'dm-cto', navigationStyle: 'classic' })
+  const cto = row(model, 'dms', 'agent:cto')
+
+  assert.equal(cto.children, undefined)
+  assert.equal(cto.expansion, undefined)
+  assert.equal(cto.childrenDomId, undefined)
+  // It is still the row that opens the DM, and it is still the current one.
+  assert.equal(cto.selection, 'current')
+  // The same holds for the Personal Assistant and a product assistant.
+  for (const id of ['assistant:deep-signal']) {
+    const other = row(model, 'dms', id)
+    assert.equal(other.children, undefined, id)
+    assert.equal(other.expansion, undefined, id)
+  }
 })
 
 test('a room holding conversations is the current row until one of them is', () => {

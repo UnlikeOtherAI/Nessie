@@ -8,9 +8,13 @@ type AgentConversationRowsInput = {
   /** The conversation on screen, listed first while nothing has been said in it. */
   activeThreadId: string | null
   agentId: string | undefined
+  /**
+   * How many of the rows loaded so far to list, or a function of them for a
+   * list that decides by what it holds (the Channels menu's recent window).
+   * Absent, every row loaded is listed and the caller pages.
+   */
+  limit?: number | ((loaded: AgentConversationRecord[]) => number) | null
   pageSize?: number
-  /** The newest `limit` rows, with the rest one press away at `moreHref`. */
-  preview: { limit: number; moreHref: string } | null
   refetchInterval?: number | ((conversations: AgentConversationRecord[]) => number)
   /** One room's conversations only; absent, every room's. */
   roomId: string | null
@@ -24,14 +28,14 @@ type AgentConversationRowsInput = {
  * trigger's review threads under Documents, everything else as it comes.
  *
  * The chat column, the agent page, an agent DM's own column and the Channels
- * menu all read this, so what is listed and in what order cannot differ
- * between them.
+ * menu (in Tree) all read this, so what is listed and in what order cannot
+ * differ between them.
  */
 export const useAgentConversationRows = ({
   activeThreadId,
   agentId,
+  limit: requestedLimit = null,
   pageSize,
-  preview,
   refetchInterval,
   roomId,
   search,
@@ -39,7 +43,7 @@ export const useAgentConversationRows = ({
   const query = useAgentConversations(agentId, {
     ...(refetchInterval === undefined ? {} : { refetchInterval }),
     room: roomId
-      ? { channelId: roomId, pageSize: preview?.limit ?? pageSize ?? null, search }
+      ? { channelId: roomId, pageSize: pageSize ?? null, search }
       : null,
   })
   const searching = search.trim().length > 0
@@ -60,7 +64,8 @@ export const useAgentConversationRows = ({
     roomId,
   })
   const rows = standing ? [standing, ...query.data] : query.data
-  const conversations = preview ? rows.slice(0, preview.limit) : rows
+  const limit = typeof requestedLimit === 'function' ? requestedLimit(rows) : requestedLimit
+  const conversations = limit === null ? rows : rows.slice(0, limit)
   const onScreen = (folded: AgentConversationRecord[]) =>
     folded.some((conversation) => conversation.id === activeThreadId)
   const tickets = conversations.filter((conversation) => conversation.ticket)
@@ -70,8 +75,12 @@ export const useAgentConversationRows = ({
     conversations,
     documents,
     documentsOnScreen: onScreen(documents),
-    /** More than the preview shows, or more the server has not sent. */
-    hasMore: preview !== null && (rows.length > preview.limit || query.hasNextPage),
+    /** More than `limit` lists, or more the server has not sent. */
+    hasMore: limit !== null && (rows.length > limit || query.hasNextPage),
+    /** How many rows are listed, when the list is cut; null when it is not. */
+    limit,
+    /** Every row loaded so far, listed or not. */
+    loaded: rows.length,
     others: conversations.filter((conversation) => !conversation.ticket && !conversation.document),
     query,
     searching,

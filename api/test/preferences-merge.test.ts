@@ -129,3 +129,32 @@ test('PATCH /api/auth/me/preferences stores focus mode without replacing other p
   })
   await app.close()
 })
+
+test('PATCH /api/auth/me/preferences stores the navigation style beside the other preferences', async () => {
+  const { app, state } = makeApp({ theme: 'nessie', fontScale: 'large' })
+
+  const response = await app.inject({
+    method: 'PATCH',
+    url: '/api/auth/me/preferences',
+    payload: { navigationStyle: 'tree' },
+  })
+
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(state.stored, { theme: 'nessie', fontScale: 'large', navigationStyle: 'tree' })
+  assert.equal(response.json().data.user.preferences.navigationStyle, 'tree')
+  await app.close()
+})
+
+test('PATCH /api/auth/me/preferences refuses a navigation style it does not know', async () => {
+  const { app, state } = makeApp({ navigationStyle: 'tree' })
+
+  const response = await app.inject({
+    method: 'PATCH',
+    url: '/api/auth/me/preferences',
+    payload: { navigationStyle: 'columns' },
+  })
+
+  assert.equal(response.statusCode, 400)
+  assert.deepEqual(state.stored, { navigationStyle: 'tree' })
+  await app.close()
+})

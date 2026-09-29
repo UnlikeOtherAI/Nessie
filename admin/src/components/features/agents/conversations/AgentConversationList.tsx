@@ -85,11 +85,6 @@ type AgentConversationListProps = {
    * entry and its own column ask for this; absent, every room is listed.
    */
   roomId?: string | null
-  /**
-   * The newest `limit` rows and, when there are more, a "Show more" row that
-   * goes to `moreHref` instead of paging in place.
-   */
-  preview?: { limit: number; moreHref: string } | null
   /** Within `roomId`: what the reader typed into its search; the server narrows by it. */
   search?: string
   /** Within `roomId`: rows per page, when the caller pages in steps of its own. */
@@ -101,8 +96,8 @@ type AgentConversationListProps = {
  * `roomId`, one room's.
  *
  * One component in the chat column, the agent page and an agent DM's own
- * column (`AgentConversationBrowser`). The Channels menu lists the DM's own
- * newest five as rows of its own (`SidebarConversationsBranch`); what is
+ * column (`AgentConversationBrowser`). In Tree the Channels menu lists the DM's
+ * own conversations as rows of its own (`SidebarConversationsBranch`); what is
  * listed and in what order is one hook's for both (`useAgentConversationRows`).
  *
  * Rows are buttons rather than links because the row is a switch between
@@ -124,7 +119,6 @@ export const AgentConversationList = ({
   onSelect,
   pageSize,
   presentation = 'panel',
-  preview = null,
   refetchInterval,
   roomId = null,
   search = '',
@@ -136,16 +130,14 @@ export const AgentConversationList = ({
     conversations,
     documents: documentRows,
     documentsOnScreen,
-    hasMore,
     others: otherRows,
     query,
     searching,
     tickets: ticketRows,
     ticketsOnScreen,
   } = useAgentConversationRows({
-    activeThreadId, agentId, pageSize, preview, refetchInterval, roomId, search,
+    activeThreadId, agentId, pageSize, refetchInterval, roomId, search,
   })
-  const moreHref = preview?.moreHref
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
@@ -311,10 +303,10 @@ export const AgentConversationList = ({
         {/* Counted over the rows loaded so far: more may sit behind "Show older". */}
         <span
           className="font-normal normal-case tracking-normal"
-          title={hasMore || query.hasNextPage
+          title={query.hasNextPage
             ? t('list.loadedSoFar', { value: input.rows.length }) : undefined}
         >
-          {input.rows.length}{hasMore || query.hasNextPage ? '+' : ''}
+          {input.rows.length}{query.hasNextPage ? '+' : ''}
         </span>
       </button>
       {input.open ? (
@@ -345,18 +337,7 @@ export const AgentConversationList = ({
         setOpen: setDocumentsOpen,
         testId: 'agent-conversation-documents',
       })}
-      {moreHref && hasMore ? (
-        <button
-          className="admin-button admin-button-secondary admin-button-compact m-3"
-          data-testid="agent-conversation-show-more"
-          onClick={() => void navigate(moreHref)}
-          type="button"
-          {...prewarmRowHandlers(prewarm, moreHref)}
-        >
-          <span>{t('list.showMore')}</span>
-        </button>
-      ) : null}
-      {!preview && query.hasNextPage ? (
+      {query.hasNextPage ? (
         // The column's pager is one more quiet row, muted like a chat app's
         // "Show more"; it takes its type from the list around it, since the
         // admin's `button { font: inherit }` outranks a size on the button.

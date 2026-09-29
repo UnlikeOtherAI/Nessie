@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
+import type { NavigationStyle } from '../../lib/navigation-style'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAgentDmHasConversations } from './useAgentDmHasConversations'
-import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
+import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
 
 // Which section of a conversation is showing, in one place.
 //
@@ -28,6 +29,12 @@ type ChannelTabInput = {
   isConversationSurface: boolean
   isOwner: boolean
   isPersonalAssistantConversation: boolean
+  /**
+   * Where the reader wants an agent DM's conversations. Classic gives the DM
+   * its own column or section; Tree gives it neither, since the Channels menu
+   * lists them under the agent.
+   */
+  navigationStyle: NavigationStyle
   // Whether the channel and agent reads have landed. Every conditional section
   // is decided from them, so before they do, "unavailable" only means "not
   // known yet" — and rewriting `?tab=` on that would make a deep link to a
@@ -43,11 +50,17 @@ export type ChannelTabState = {
   agentsTabAvailable: boolean
   conversationAgent: AgentRecord | null
   /**
-   * An agent DM whose conversations stand as a column beside it, on every
-   * route, once it holds one; where there is no room, `conversationsTabAvailable`
-   * offers the same list as a section instead.
+   * In Classic, an agent DM whose conversations stand as a column beside it, on
+   * every route, once it holds one; where there is no room,
+   * `conversationsTabAvailable` offers the same list as a section instead. In
+   * Tree neither is drawn.
    */
   conversationsColumnShown: boolean
+  /**
+   * In Tree, an agent DM that holds a conversation: they are listed under the
+   * agent in the Channels menu, which is what its home points at.
+   */
+  conversationsInSidebar: boolean
   conversationsTabAvailable: boolean
   triggersTabAvailable: boolean
   setActiveTab: (tab: ChannelTab) => void
@@ -62,6 +75,7 @@ export const useChannelTab = ({
   isConversationSurface,
   isOwner,
   isPersonalAssistantConversation,
+  navigationStyle,
   participantsSettled,
   personalAssistantAgent,
   threadRoute,
@@ -76,12 +90,15 @@ export const useChannelTab = ({
   const hasConversations = useAgentDmHasConversations({
     agentId: agentDm ? conversationAgent.id : null,
     channelId: agentDm ? activeChannel.id : null,
+    navigationStyle,
   })
-  const conversationsTabAvailable = isConversationsTabAvailable({
+  const conversationsList = {
     agentDm,
     columnFits: conversationsColumnFits,
     hasConversations,
-  })
+    navigationStyle,
+  }
+  const conversationsTabAvailable = isConversationsTabAvailable(conversationsList)
   // Where the list is a tab it is the first one, and the one the DM's home
   // opens on: the home is there to pick a conversation or start one. Inside a
   // conversation the reader came to read it, so it opens on Messages. Every
@@ -155,7 +172,8 @@ export const useChannelTab = ({
     agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
-    conversationsColumnShown: agentDm && conversationsColumnFits === true && hasConversations === true,
+    conversationsColumnShown: isConversationsColumnShown(conversationsList),
+    conversationsInSidebar: navigationStyle === 'tree' && agentDm && hasConversations === true,
     conversationsTabAvailable,
     triggersTabAvailable,
     setActiveTab,

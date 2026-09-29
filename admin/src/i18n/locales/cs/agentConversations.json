@@ -11,6 +11,7 @@
     "talkWith": "{{name}} — konverzace",
     "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
     "descriptionTab": "Vyberte konverzaci v záložce Konverzace nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
+    "descriptionSidebar": "Vyberte konverzaci pod položkou {{name}} v nabídce nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
     "descriptionFirst": "Začněte konverzací. Každá konverzace si uchovává vlastní kontext.",
     "tryAsking": "Zkuste se zeptat",
     "startWithLatest": "Začínat poslední konverzací",
@@ -34,7 +35,8 @@
     "startFailed": "Konverzaci se nepodařilo zahájit.",
     "collapse": "Sbalit konverzace s {{name}}",
     "expand": "Rozbalit konverzace s {{name}}",
-    "newWith": "Nová konverzace s {{name}}"
+    "newWith": "Nová konverzace s {{name}}",
+    "loadMoreWith": "Načíst další konverzace s {{name}}"
   },
   "room": {
     "personalAssistant": "Osobní asistent",
@@ -70,7 +72,8 @@
     "documents": "Dokumenty",
     "loading": "Načítání…",
     "showOlder": "Zobrazit starší",
-    "showMore": "Zobrazit další"
+    "showMore": "Zobrazit další",
+    "loadMore": "Načíst další"
   },
   "card": {
     "hidden": "Konverzace, kterou nemůžete zobrazit.",
