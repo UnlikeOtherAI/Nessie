@@ -97,9 +97,17 @@ runDatabaseTest('a subject past its hourly or daily limit wakes nothing, a fold 
   assert.deepEqual(rechecks, ['m1', 'm2', 'm3'], 'a limited subject costs no hook')
   assert.deepEqual(await written(), before, 'no kickoff, no run, no pending row')
 
-  // The count is one read, through the partial index that holds only counted wakes.
+  // The count is one read, through the partial index that holds only counted
+  // wakes — however many folds and skips a stranger's stream has left on the
+  // trigger, which every index on the trigger alone would read through.
   const counts = log.filter(({ query }) => /count\(\*\)/i.test(query) && /"subject_key" =/.test(query))
   assert.equal(counts.length, 1, counts.map(({ query }) => query).join('\n'))
+  await prisma.$executeRaw(Prisma.sql`
+    INSERT INTO "agent_trigger_deliveries" ("id", "trigger_id", "dedupe_key", "status", "source", "payload", "subject_key")
+    SELECT gen_random_uuid(), ${trigger.id}::uuid, 'stream:' || n, 'delivered', 'internal_event',
+           jsonb_build_object('outcome', CASE WHEN n % 2 = 0 THEN 'folded' ELSE 'skipped' END), ${supplier}
+    FROM generate_series(1, 400) AS n`)
+  await prisma.$executeRawUnsafe('ANALYZE "agent_trigger_deliveries"')
   const plan = await prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe('SET LOCAL enable_seqscan = off')
     const rows = await tx.$queryRawUnsafe<Array<{ 'QUERY PLAN': string }>>(
@@ -110,7 +118,8 @@ runDatabaseTest('a subject past its hourly or daily limit wakes nothing, a fold 
   assert.match(plan, /agent_trigger_deliveries_subject_wake_idx/, plan)
 
   // An hour on, the hour is free and the day holds two counted wakes — the
-  // fold was not one of them, or the day would be full — so a fifth wakes…
+  // fold was not one of them, nor the stream's four hundred, or the day would
+  // be full — so a fifth wakes…
   await prisma.$executeRaw(Prisma.sql`
     UPDATE "agent_trigger_deliveries" SET "created_at" = "created_at" - interval '61 minutes'
     WHERE "trigger_id" = ${trigger.id}::uuid`)
@@ -125,6 +134,7 @@ runDatabaseTest('a subject past its hourly or daily limit wakes nothing, a fold 
   assert.equal(other.outcome, 'started')
   assert.notEqual(other.threadId, threadId)
 
+  await prisma.agentTriggerDelivery.deleteMany({ where: { triggerId: trigger.id, dedupeKey: { startsWith: 'stream:' } } })
   const rows = await deliveriesOf(prisma, trigger.id)
   assert.deepEqual(rows.map((row) => [row.status, row.envelope.outcome, row.envelope.skipReason ?? null]), [
     ['delivered', 'started', null], ['delivered', 'pended', null], ['delivered', 'folded', null],
