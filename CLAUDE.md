@@ -282,7 +282,9 @@ That standard also covers the instance-level endpoint for separately installed D
   ticket* stepping to a new ticket with the epic preset and back; and a
   ticket's Epic field after Type with the board's epics open first, *Open epic*
   pushing the epic's dialog and Back popping to the ticket, and a refusal worded
-  beside the field. The rules are in
+  beside the field. With `&epics=1` the `types` scenario (shots 50–51) makes a
+  new type an epic on the form and replaces an epic type whose epics hold
+  tickets with epic types only. The rules are in
   [`docs/standards/ticket-types-and-epics.md`](docs/standards/ticket-types-and-epics.md).
 - **Board List view coverage:** run
   `pnpm --filter @nessie/admin test:e2e:board-list`. A pure fixture suite

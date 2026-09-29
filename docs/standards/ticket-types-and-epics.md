@@ -457,8 +457,9 @@ function").
   `admin/test/task-types.test.ts`.
 - Browser, headless:
   - `pnpm --filter @nessie/admin test:e2e:task-dialog` — scenarios `types` and
-    `type-field` (shots 40–44) and `epic` and `child` (shots 45–49), at 1280
-    and 390 px;
+    `type-field` (shots 40–44), `epic` and `child` (shots 45–49), and `types`
+    with `&epics=1` — a role chosen on the form, *Holds tickets*, and the
+    epic-only replacement (shots 50–51) — at 1280 and 390 px;
   - `test:e2e:board-list` — the List view at 1280 and 390 px;
   - `test:e2e:agent-triggers` — the marks on the board's cards and lines, the
     epic chip, an epic's progress and its `epic_ticket` work chip;
