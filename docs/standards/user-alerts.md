@@ -16,7 +16,12 @@ local organisation for bell visibility, and are deleted—not read-marked—when
 UOA no longer returns the invite or acceptance succeeds. A budget crossing its
 warning level, or first stopping work, is a `budget_alert` row for every active
 owner, once per budget, period and kind; its rules are in
-[tech-and-run-budgets.md](tech-and-run-budgets.md). The bell stands on the
+[tech-and-run-budgets.md](tech-and-run-budgets.md). A Clients channel that
+needs reconnecting, an agent that handed a customer back, or a customer's
+paused automatic replies is a `clients_attention` row for the channel's
+managers or monitor, shown while they hold a grant and the cause stands, with
+its own `pushClientsAttention` switch; its rules are in
+[capability-health-alerts.md](capability-health-alerts.md). The bell stands on the
 desktop top bar and a phone browser's home header, and the account menu every
 shell opens carries an Alerts row
 ([native-shell.md](../navigation/native-shell.md) §10).
