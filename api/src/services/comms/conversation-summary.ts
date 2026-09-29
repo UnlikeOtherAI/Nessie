@@ -1,5 +1,7 @@
 import type { CommsConversationSummary, CommsEndpoint, CommsLatestMessage } from '@nessie/schemas'
 
+import { commsCustomerSeed } from './overview.js'
+
 type SummaryStream = {
   streamId: string
   stream: { endpointId: string; customerAddress: string; endpoint: { provider: CommsEndpoint['provider'] } }
@@ -26,6 +28,8 @@ export const commsConversationSummary = (
   conversation: SummarySource,
   assignedUserLabel: string | null,
   latestMessage: CommsLatestMessage | null,
+  /** The first stream's contact, when its identity has one (contact-identities/api.md §2). */
+  contact: { id: string; label: string } | null,
 ): CommsConversationSummary => {
   const first = [...conversation.streams].sort((left, right) =>
     left.streamId.localeCompare(right.streamId))[0]!.stream
@@ -35,7 +39,9 @@ export const commsConversationSummary = (
     state: conversation.state,
     endpointId: first.endpointId,
     provider: first.endpoint.provider,
-    customerLabel: first.customerAddress,
+    customerLabel: contact?.label ?? first.customerAddress,
+    contactId: contact?.id ?? null,
+    customerSeed: contact?.id ?? commsCustomerSeed(first.customerAddress),
     latestMessage,
     assignedUserId: conversation.assignedUserId,
     assignedUserLabel,

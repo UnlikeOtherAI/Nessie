@@ -36,6 +36,7 @@ import { fileServiceFor } from '../file-service.js'
 import { createToolImageInference } from './tool-image-inference.js'
 import type { RunInference } from './run-inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
+import { createToolProgressDescriber } from './tool-progress.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
 import {
   claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
@@ -92,7 +93,7 @@ export const runExecutionAgentLoop = async (
     resolvedToolIds: Set<string>
     selectedOperationIds: ReadonlySet<string> | null
     // Durable thought log + coalesced live thinking events for the main agent.
-    // Delegate sub-agents stay silent, exactly as before.
+    // A delegate sub-agent's reasoning stays silent; its tool steps get lines.
     thinkingRecorder: ThinkingRecorder
     toolPolicy: Record<string, boolean> | null
     // Wind-down instruction for the main loop, or null to disable (delegate
@@ -118,6 +119,7 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  const describeTool = createToolProgressDescriber({ catalog, mcpEntries: input.mcpToolset.entries })
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
   const builtinMetaNames = [TOOL_CATALOG_NAME]
@@ -283,6 +285,8 @@ export const runExecutionAgentLoop = async (
       context.consumedSources, input.mcpToolset.entries, output, context.channel),
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
       context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
+    // A sub-agent's calls read in the thought process as the main loop's do.
+    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
     wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool',
     }, work),
@@ -310,7 +314,7 @@ export const runExecutionAgentLoop = async (
           typeof args.cursor === 'number' ? args.cursor : 0)
         return { inputSummary: summarizeToolInput(args), ...result }
       }
-      const result = catalog.execute(args)
+      const { loaded, ...result } = catalog.execute(args)
       if (result.success && args.action === 'open' && isConnectorGuidePage(args.capabilityId)) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output, context.channel)
@@ -319,9 +323,10 @@ export const runExecutionAgentLoop = async (
         && input.catalogGuideSourceUserId) {
         context.consumedSources?.add({ scopeType: 'user', scopeId: input.catalogGuideSourceUserId })
       }
-      if (result.success && args.action === 'load') {
-        await recordMcpLoadedSources(deps.prisma, context.consumedSources,
-          input.mcpToolset.entries, args.operationIds, context.channel)
+      // What the catalog loaded, a whole group included — not what the model named.
+      if (loaded) {
+        await recordMcpLoadedSources(deps.prisma, context.consumedSources, input.mcpToolset.entries, loaded,
+          context.channel)
       }
       return { inputSummary: summarizeToolInput(args), ...result }
     }
@@ -415,7 +420,7 @@ export const runExecutionAgentLoop = async (
     getToolSnapshot: () => catalog.snapshot(),
     getLocalProgramSources: () => [...localPrograms.sources],
     ...createRunLoopLifecycle(deps, payload, context, {
-      crashCheckpoint: input.crashCheckpoint, inference: input.inference,
+      crashCheckpoint: input.crashCheckpoint, describeTool, inference: input.inference,
       invocationSink: input.invocationSink, thinkingRecorder: input.thinkingRecorder, normalizeToolName,
     }),
     executeTool: effects.executeTool,

@@ -287,7 +287,22 @@
       "moved": "přesunut",
       "reassigned": "znovu přiřazen"
     },
-    "ticketChanges": "Úkol {{changes}}"
+    "ticketChanges": "Úkol {{changes}}",
+    "loadFailed": "Tiket se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "dismiss": "Zavřít"
+  },
+  "taskList": {
+    "title": "Tikety",
+    "count": "{{count}} tiketů",
+    "count_one": "{{count}} tiket",
+    "count_few": "{{count}} tikety",
+    "count_other": "{{count}} tiketů",
+    "hidden": "{{count}} tiketů se nezobrazuje — nemáte k nim přístup.",
+    "hidden_one": "{{count}} tiket se nezobrazuje — nemáte k němu přístup.",
+    "hidden_few": "{{count}} tikety se nezobrazují — nemáte k nim přístup.",
+    "hidden_other": "{{count}} tiketů se nezobrazuje — nemáte k nim přístup.",
+    "loadFailed": "Tikety se nepodařilo načíst."
   },
   "files": {
     "title": "Soubory konverzace",

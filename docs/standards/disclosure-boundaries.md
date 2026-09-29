@@ -110,37 +110,61 @@ Facts not restated there:
   comes only from a read the run made or a lineage it was handed: recall and
   an unattended run's room history never produce one on their own (see
   "Assembled context never restricts a reply").
-- **A sole reader's own scope is implied by their DM.** A person's Personal
-  Assistant DM, and a global agent's home, can be read by that one person and
-  nobody else, so their own `user` scope restricts nothing there: a Gmail,
-  calendar or personal-mailbox read answered in that DM carries no basis,
-  streams live, and shows no "sources that aren't available to everyone"
-  notice. The destination chain carries the person as `soleReaderUserId`, and
-  `impliedByDestination` subtracts `user:<them>` like the room's own channel.
-  `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the DM's
-  key names the person (`delegatedSystemDmMemberId`, `pa:{org}:{user}` or
-  `gagent:{slug}:{org}:{user}`), and its live membership is that person alone.
-  Only a delegated system DM can qualify, because nothing adds a member to a
-  system channel: `canModifyChannel` refuses every one, and
-  `createUserForOrganization` (`POST /api/users`) places a new member in
-  standard rooms only — it used to take any requested channel, and without a
-  request the organisation's oldest channel of any kind, which could be
-  somebody's assistant DM. A private room or ordinary DM with one member today
-  can gain a second tomorrow. A run loads it once with its
-  context (`RunContext.soleReaderUserId`), because the stream gate is
-  synchronous; a tool post and a DeepWater origin build their chain through
-  `disclosureDestinationOf`. Only the `user` scope is subtracted — never the
-  person's channel or team reach, so a reply built from a room they later leave
-  is still withheld from them. Nothing that carries content elsewhere is
+- **A sole reader's own scope, teams and projects are implied by their room.**
+  A person's Personal Assistant DM, a global agent's home and a private
+  agent's home can be read by that one person and nobody else, and the agent
+  reads as that person — it sees what they see. So their own `user` scope and
+  every team and project they belong to restrict nothing there: a Gmail,
+  calendar or personal-mailbox read, a team connector's answer such as
+  DeepCRM's, or a project's documents, answered in that room, carries no
+  basis, streams live, and shows no "sources that aren't available to
+  everyone" notice. The PA DM sits on its own system team, so without the
+  team rule every DeepCRM answer there was stamped with the CRM's team and
+  carried the notice. The destination chain carries the person as
+  `soleReaderUserId` and their reach as `soleReaderScopes`, and
+  `impliedByDestination` subtracts `user:<them>` and each of their `team:` and
+  `project:` scopes like the room's own channel — never a `channel:` scope,
+  so a reply built from a private room they later leave is still withheld from
+  them. The reach is resolved when the run starts, the way the read predicate
+  resolves it (`resolveSoleReaderScopes`, UOA's live `/org/me` where UOA is
+  configured); a person UOA cannot vouch for then gets none, which keeps the
+  stricter stamp. The trade-off, accepted: a reply built from a team's or
+  project's material stays readable in that person's own room after they
+  leave the team.
+  `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the
+  room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}` or
+  `gagent:{slug}:{org}:{user}` on a delegated system DM, or
+  `agent:{org}:{owner}:{agent}` on a private agent's home), and its live
+  membership is that person alone. Only a room nobody can join qualifies.
+  Nothing adds a member to a system channel: `canModifyChannel` refuses every
+  one, and `createUserForOrganization` (`POST /api/users`) places a new member
+  in standard rooms only — it used to take any requested channel, and without
+  a request the organisation's oldest channel of any kind, which could be
+  somebody's assistant DM. A private agent's home is held to exactly its owner
+  by the database (`channel_members_private_agent_home_owner_trg`). A private
+  room, an ordinary DM or a DM with a shared agent with one member today can
+  gain a second tomorrow. A run loads both once with its context
+  (`RunContext.soleReaderUserId`, `RunContext.soleReaderScopes`), because the
+  stream gate is synchronous; a tool post and a DeepWater origin build their
+  chain through `disclosureDestinationOf`, which carries no reach and so keeps
+  the stricter stamp. A reply read in a room whose sole reader is the reader
+  never offers the share card (`message-read-model.ts`), whatever it is
+  stamped with: there is nobody else to share it with, which also clears the
+  notice from replies stamped before this rule. Nothing that carries content elsewhere is
   affected: `send_message`, hand-offs, delegation, DeepWater launches,
   documents, tickets and send gates all stamp from the full sink, never from
   the reply's destination-relative basis. `agent_handoff` and
   `agent_conversation_start` separately subtract the requester's whole reach
-  when a new run starts in the requester's own room, and task-set delivery its
-  owner's scope in an owner-only private room; neither is this rule. Replies
+  when a new run starts in the requester's own room; neither is this rule.
+  Task-set delivery into an owner-only private room subtracts the owner's
+  `user` scope and the same team and project reach before its gate
+  (`assertTaskSetDeliveryDestination`); the receiving run's reply is stamped
+  against its own room as ever. Replies
   stamped before it keep their basis (see "Fixing future runs" below). Pinned
   by `packages/runtime/test/disclosure-reply-basis.test.ts`,
+  `api/test/message-read-disclosure.test.ts`,
   `worker/src/run/execute/stream-disclosure-gate.test.ts`,
+  `worker/src/task-sets/finalize.test.ts`,
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.

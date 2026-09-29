@@ -1,0 +1,25 @@
+{
+  "description": "Name pairs for contact identities (docs/plans/2026-09-28-comms/contact-identities/suggestions.md §6.6). `path` says which evidence answers the pair: `exact` is the folded-name equality (no model call), `judge` is the model-judged shortlist, `none` means the pair is never embedded. `verdict` and `reason` are what the mock LLM scenario scripts for a judged pair, and `expected` is what a person would say; the manual real-model script reports disagreement rather than failing. `unrelated` lists names that belong to no pair and must stay outside the shortlist distance of every name here.",
+  "pairs": [
+    { "a": "Jana Nováková", "b": "JANA   NOVÁKOVÁ ", "path": "exact", "expected": "exact_name" },
+    { "a": "Jana Nováková", "b": "Jana Nováková", "path": "exact", "expected": "exact_name", "note": "a is NFD, b is NFC" },
+    { "a": "Straße Müller", "b": "STRASSE MÜLLER", "path": "exact", "expected": "exact_name" },
+    { "a": "Žofie Kučerová", "b": "Zofie Kucerova", "path": "judge", "expected": "same", "verdict": "same", "reason": "The same name with and without Czech diacritics." },
+    { "a": "Ondřej Rafaj", "b": "ondrej rafaj", "path": "judge", "expected": "same", "verdict": "same", "reason": "Identical apart from case and the diacritic on ř." },
+    { "a": "Юлия Петрова", "b": "Yulia Petrova", "path": "judge", "expected": "same", "verdict": "same", "reason": "A Latin transliteration of the Cyrillic name." },
+    { "a": "Kateřina Procházková", "b": "Katherina Prohaskova", "path": "judge", "expected": "same", "verdict": "same", "reason": "A phonetic spelling of the Czech name." },
+    { "a": "Honza Novák", "b": "Jan Novák", "path": "judge", "expected": "same", "verdict": "same", "reason": "Honza is the usual Czech nickname for Jan; the surname matches." },
+    { "a": "Peťa", "b": "Petr Svoboda", "path": "judge", "expected": "unsure", "verdict": "unsure", "reason": "Peťa can be Petr, but a lone diminutive does not identify one person." },
+    { "a": "Pepa z účtárny", "b": "Josef Dvořák", "path": "judge", "expected": "unsure", "verdict": "unsure", "reason": "Pepa is a nickname for Josef, but nothing ties this one to Dvořák." },
+    { "a": "KiloMayo Support", "b": "Kilo Mayo Support", "path": "judge", "expected": "same", "verdict": "same", "reason": "The same account name split into two words." },
+    { "a": "Jana Nováková", "b": "Jana Novotná", "path": "judge", "expected": "not_same", "verdict": "not_same", "reason": "Different surnames: Nováková and Novotná are two families." },
+    { "a": "jana.novakova@example.cz", "aIsKey": true, "b": "Jana Nováková", "path": "none", "expected": "none" }
+  ],
+  "unrelated": [
+    "Martin Horák",
+    "Acme Billing",
+    "Lucie Černá",
+    "Tomáš Beneš",
+    "Support Bot"
+  ]
+}

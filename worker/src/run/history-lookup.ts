@@ -139,8 +139,8 @@ export const runHistoryLookup = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       signal.throwIfAborted()
       if (toolName === TOOL_CATALOG_NAME) {
-        const result = catalog.execute(toolArgs)
-        return { ...result, inputSummary: summarizeToolInput(toolArgs) }
+        const { output, success } = catalog.execute(toolArgs)
+        return { output, success, inputSummary: summarizeToolInput(toolArgs) }
       }
       if (!catalog.isActive(toolName)) {
         return {

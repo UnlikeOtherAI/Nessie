@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import type { McpToolResult } from '@nessie/mcp-client'
 
+import { normaliseCrmPhone } from '../src/services/comms/contacts/normalise.js'
 import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
 import {
   createDeepCrmCustomerProvider, DeepCrmMappingError, prepareDeepCrmCustomerScope,
@@ -191,6 +192,7 @@ test('HubSpot scopes and projects only selected contact fields', async () => {
     key: { provider: 'hubspot', ...scope, recordId: '123' },
     displayName: 'Ada Lovelace', companyLabel: 'Analytical Engines',
     sourceVersion: '2026-09-27T00:00:00Z', fetchedAt: '2026-09-28T12:00:00.000Z',
+    emails: ['ada@example.test'], phones: [],
   })
 })
 
@@ -204,6 +206,146 @@ test('HubSpot account probe reads the portal identity without exposing its token
     },
   })
   assert.equal(portalId, '123456')
+})
+
+// Contact identities (docs/plans/2026-09-28-comms/contact-identities/api.md §1,
+// merge.md §4). No live portal or DeepCRM instance is touched: HubSpot's search
+// filter names and merge path are asserted against this stub and must be
+// confirmed against a real portal before the first pilot merge.
+
+test('a CRM phone is compared in E.164 and never given a country', () => {
+  assert.equal(normaliseCrmPhone('+420 777 123 456'), '+420777123456')
+  assert.equal(normaliseCrmPhone('00420 (777) 123-456'), '+420777123456')
+  assert.equal(normaliseCrmPhone('+1.555.010.9999'), '+15550109999')
+  assert.equal(normaliseCrmPhone('777 123 456'), null, 'no country code, no guess')
+  assert.equal(normaliseCrmPhone('call me'), null)
+})
+
+const hubSpot = (answer: (url: string, body: unknown) => unknown) => {
+  const calls: Array<{ url: string; method: string; body: unknown }> = []
+  const provider = createHubSpotCustomerProvider({
+    ...scope,
+    accessToken: 'test-token',
+    now: () => new Date('2026-09-28T12:00:00Z'),
+    fetchImpl: async (url, init) => {
+      const body = init?.body ? JSON.parse(String(init.body)) as unknown : undefined
+      calls.push({ url: String(url), method: init?.method ?? 'GET', body })
+      return new Response(JSON.stringify(answer(String(url), body)), { status: 200 })
+    },
+  })
+  return { calls, provider }
+}
+
+const hubSpotContact = (id: string, properties: Record<string, string | null>) => ({ id, properties })
+
+test('HubSpot finds a person by email or phone with exact filters and normalises what it returns', async () => {
+  const { calls, provider } = hubSpot(() => ({ results: [
+    hubSpotContact('1', { firstname: 'Jana', lastname: 'Nováková', email: 'Jana@Example.cz', phone: '+420 777 123 456' }),
+    hubSpotContact('2', { firstname: 'Other', email: 'other@example.cz', mobilephone: '+420777999999' }),
+  ] }))
+  const byEmail = await provider.findByIdentity({ email: 'jana@example.cz' })
+  assert.deepEqual(byEmail.map((record) => record.key.recordId), ['1'])
+  assert.deepEqual(byEmail[0]!.emails, ['jana@example.cz'])
+  assert.deepEqual(byEmail[0]!.phones, ['+420777123456'])
+  assert.equal(calls[0]!.url, 'https://api.hubapi.com/crm/objects/2026-09/contacts/search')
+  assert.deepEqual((calls[0]!.body as { filterGroups: unknown }).filterGroups, [
+    { filters: [{ propertyName: 'email', operator: 'EQ', value: 'jana@example.cz' }] },
+  ])
+  const byPhone = await provider.findByIdentity({ phone: '+420777123456' })
+  assert.deepEqual(byPhone.map((record) => record.key.recordId), ['1'])
+  assert.deepEqual((calls[1]!.body as { filterGroups: unknown }).filterGroups, [
+    { filters: [{ propertyName: 'phone', operator: 'EQ', value: '+420777123456' }] },
+    { filters: [{ propertyName: 'mobilephone', operator: 'EQ', value: '+420777123456' }] },
+  ])
+  assert.equal((calls[1]!.body as { limit: number }).limit, 10)
+})
+
+test('HubSpot merges into the kept contact, cannot unmerge, and pages a lifecycle stage', async () => {
+  const { calls, provider } = hubSpot((url) => url.endsWith('/merge')
+    ? hubSpotContact('kept', { firstname: 'Jana' })
+    : { total: 42, results: [hubSpotContact('7', { firstname: 'Lead' })], paging: { next: { after: 'c2' } } })
+  assert.deepEqual(await provider.mergeRecords({ survivorId: 'kept', mergedId: 'gone', reason: 'r' }),
+    { state: 'done', ref: 'kept' })
+  assert.deepEqual(calls[0], {
+    url: 'https://api.hubapi.com/crm/objects/2026-09/contacts/merge',
+    method: 'POST',
+    body: { primaryObjectId: 'kept', objectIdToMerge: 'gone' },
+  })
+  assert.equal(await provider.unmergeRecords({ ref: 'kept', reason: 'r' }), null)
+  const stage = await provider.listByLifecycle({ stage: 'lead', limit: 25 })
+  assert.equal(stage.total, 42)
+  assert.equal(stage.nextCursor, 'c2')
+  assert.deepEqual((calls[1]!.body as { filterGroups: unknown }).filterGroups, [
+    { filters: [{ propertyName: 'lifecyclestage', operator: 'EQ', value: 'lead' }] },
+  ])
+})
+
+const deepCrmAnswering = (answer: (tool: string, args: Record<string, unknown>) => McpToolResult, phone = true) => {
+  const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
+  const provider = createDeepCrmCustomerProvider({
+    ...scope, objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails',
+    ...(phone ? { phoneAttribute: 'phones' } : {}),
+    call: async (tool, args) => {
+      calls.push({ tool, args })
+      return answer(tool, args)
+    },
+  })
+  return { calls, provider }
+}
+
+const ok = (structuredContent: Record<string, unknown>): McpToolResult =>
+  ({ isError: false, content: [], structuredContent })
+const refused = (code: string): McpToolResult =>
+  ({ isError: true, content: [], structuredContent: { code, message: code } })
+
+test('DeepCRM finds by its mapped attributes and skips phone evidence without a phone attribute', async () => {
+  const record = {
+    id: 'rec-1', display_name: 'Jana Nováková',
+    data: { emails: [{ value: 'JANA@example.cz' }], phones: ['+420 777 123 456'] },
+  }
+  const { calls, provider } = deepCrmAnswering(() => ok({ records: [record] }))
+  const found = await provider.findByIdentity({ phone: '+420777123456' })
+  assert.deepEqual(found.map((row) => [row.key.recordId, row.emails, row.phones]),
+    [['rec-1', ['jana@example.cz'], ['+420777123456']]])
+  assert.deepEqual(calls[0], { tool: 'crm_records_query', args: {
+    object_type: 'person', filter: { attribute: 'phones', op: 'eq', value: '+420777123456' }, limit: 10,
+  } })
+  const unmapped = deepCrmAnswering(() => ok({ records: [record] }), false)
+  assert.deepEqual(await unmapped.provider.findByIdentity({ phone: '+420777123456' }), [])
+  assert.equal(unmapped.calls.length, 0, 'an unset mapping asks nothing')
+})
+
+test('DeepCRM merge answers approval, denial and success, and unmerge reports conflicts', async () => {
+  const outcomes: Array<[McpToolResult, unknown]> = [
+    [refused('APPROVAL_REQUIRED'), { state: 'approval_required' }],
+    [ok({ resultType: 'input_required' }), { state: 'approval_required' }],
+    [refused('POLICY_DENIED'), { state: 'denied' }],
+    [ok({ merge_change_id: 'change-1', record: {} }), { state: 'done', ref: 'change-1' }],
+  ]
+  for (const [answer, expected] of outcomes) {
+    const { calls, provider } = deepCrmAnswering(() => answer)
+    const outcome = await provider.mergeRecords({ survivorId: 'keep', mergedId: 'drop', reason: 'Merged' })
+    assert.deepEqual({ state: outcome.state, ...('ref' in outcome ? { ref: outcome.ref } : {}) }, expected)
+    assert.deepEqual(calls[0], { tool: 'crm_merge_records', args: {
+      survivor_id: 'keep', merged_ids: ['drop'], reason: 'Merged',
+    } })
+  }
+  const conflicted = deepCrmAnswering(() => ok({ restored: [], conflicts: [{ kind: 'unique_key', attribute: 'emails' }] }))
+  assert.deepEqual(await conflicted.provider.unmergeRecords({ ref: 'change-1', reason: 'Undo' }), {
+    state: 'conflicts', conflicts: [{ kind: 'unique_key', attribute: 'emails' }],
+  })
+  assert.deepEqual(conflicted.calls[0], { tool: 'crm_unmerge', args: { merge_change_id: 'change-1', reason: 'Undo' } })
+  const restored = deepCrmAnswering(() => ok({ restored: ['drop'], conflicts: [] }))
+  assert.deepEqual(await restored.provider.unmergeRecords({ ref: 'change-1', reason: 'Undo' }), { state: 'restored' })
+})
+
+test('DeepCRM follows a merged record to its visible survivor and hides one it cannot show', async () => {
+  const survivor = deepCrmAnswering(() => ok({
+    record: { id: 'survivor', display_name: 'Jana', data: {} }, redirected_from: 'old',
+  }))
+  assert.equal((await survivor.provider.get('old'))?.key.recordId, 'survivor')
+  const hidden = deepCrmAnswering(() => refused('MERGED'))
+  assert.equal(await hidden.provider.get('old'), null)
 })
 
 const toolError = (code: string): McpToolResult => ({

@@ -71,48 +71,54 @@ export const documentsTreeIcon = (page: Pick<KnowledgePageRecord, 'kind' | 'titl
   return 'fileText'
 }
 
+export type DocumentsTreePagesInput = Pick<
+  DocumentsTreeInput,
+  | 'browseTo'
+  | 'createFolderColumnKey'
+  | 'createFolderPending'
+  | 'desktop'
+  | 'expandedPageIds'
+  | 'onCancelFolder'
+  | 'onOpenDocument'
+  | 'onSubmitFolder'
+  | 'onTogglePage'
+  | 'rowsIn'
+  | 't'
+> & {
+  /** The row on screen: the open document, else the deepest folder browsed to. */
+  selectedPageId: string | undefined
+}
+
+// Every click selects; which click *opens* is the row's gesture, and a click
+// that extends a selection opens nothing (`finderClickOpens`).
+const pressedWith = (desktop: boolean) => (kind: Kind, open: () => void) => (event: MouseEvent<HTMLElement>) => {
+  if (finderClickOpens(event, finderRowOpenGesture(kind, desktop))) open()
+}
+
+const found = (id: string, kind: Kind, variant: 'item' | 'root'): SidebarMenuRow['data'] => ({
+  'data-finder-kind': kind,
+  'data-finder-row': id,
+  'data-finder-tree-row': 'true',
+  'data-finder-variant': variant,
+})
+
+const namedWith = (t: TFunction<'knowledgeFinder'>) => (name: string) => ({
+  collapse: t('collapseRow', { name }),
+  expand: t('expandRow', { name }),
+})
+
 /**
- * What the Documents tree holds: Latest, Shared with me and My Documents,
- * then the projects' spaces, the agents' and the shared ones, with the
- * selected space's folders and documents under it.
+ * A space's folders and documents under `parentPath`, with an open folder's
+ * own rows under it — the rows the Documents tree and a project's Docs row in
+ * the Projects menu both hold.
  *
  * Pressing a row opens it, and a folder's row also opens and closes it; the
  * chevron beside it opens and closes without going anywhere.
  */
-export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuModel => {
-  const { activeRootRowId, openSpaceId, picture, root, selectedSpaceId, t, token } = input
-  const frame = { frame: 'pane', id: 'documents', label: t('documents') } as const
-  const selectedPageId = input.activePageId ?? input.pagePath.at(-1)
-
-  if (!root) {
-    const state: SidebarMenuChildren = input.rootState === 'failed'
-      ? {
-        message: t('couldNotLoadYourDocumentSpaces'),
-        onRetry: input.onRetryRoot,
-        retryLabel: input.retryLabel,
-        status: 'error',
-      }
-      : { label: t('loadingDocuments'), status: 'loading' }
-    return { ...frame, groups: [{ id: 'top', items: state }] }
-  }
-
-  // Every click selects; which click *opens* is the row's gesture, and a
-  // click that extends a selection opens nothing (`finderClickOpens`).
-  const pressed = (kind: Kind, open: () => void) => (event: MouseEvent<HTMLElement>) => {
-    if (finderClickOpens(event, finderRowOpenGesture(kind, input.desktop))) open()
-  }
-
-  const found = (id: string, kind: Kind, variant: 'item' | 'root'): SidebarMenuRow['data'] => ({
-    'data-finder-kind': kind,
-    'data-finder-row': id,
-    'data-finder-tree-row': 'true',
-    'data-finder-variant': variant,
-  })
-
-  const named = (name: string) => ({
-    collapse: t('collapseRow', { name }),
-    expand: t('expandRow', { name }),
-  })
+export const documentsTreePages = (input: DocumentsTreePagesInput) => {
+  const { selectedPageId, t } = input
+  const pressed = pressedWith(input.desktop)
+  const named = namedWith(t)
 
   const newFolder = (columnKey: string): SidebarMenuItem[] =>
     (input.createFolderColumnKey === columnKey
@@ -171,6 +177,35 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       }
     }),
   ]
+
+  return pages
+}
+
+/**
+ * What the Documents tree holds: Latest, Shared with me and My Documents,
+ * then the projects' spaces, the agents' and the shared ones, with the
+ * selected space's folders and documents under it.
+ */
+export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuModel => {
+  const { activeRootRowId, openSpaceId, picture, root, selectedSpaceId, t, token } = input
+  const frame = { frame: 'pane', id: 'documents', label: t('documents') } as const
+  const selectedPageId = input.activePageId ?? input.pagePath.at(-1)
+
+  if (!root) {
+    const state: SidebarMenuChildren = input.rootState === 'failed'
+      ? {
+        message: t('couldNotLoadYourDocumentSpaces'),
+        onRetry: input.onRetryRoot,
+        retryLabel: input.retryLabel,
+        status: 'error',
+      }
+      : { label: t('loadingDocuments'), status: 'loading' }
+    return { ...frame, groups: [{ id: 'top', items: state }] }
+  }
+
+  const pressed = pressedWith(input.desktop)
+  const named = namedWith(t)
+  const pages = documentsTreePages({ ...input, selectedPageId })
 
   /** A space's documents, in whichever state their read is in. */
   const documentsOf = (spaceId: string, failed: string): SidebarMenuChildren => {
@@ -336,4 +371,87 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
   ]
 
   return { ...frame, groups }
+}
+
+export type ProjectDocumentsInput = DocumentsTreePagesInput & {
+  /** Closes the open space by hand. */
+  onCloseSpace: (spaceId: string) => void
+  onRetryPages: () => void
+  onRetrySpaces: () => void
+  /** Opens the space named, or opens it again after it was closed by hand. */
+  onSelectSpace: (spaceId: string) => void
+  /** The space whose documents are drawn: the selected one, unless closed by hand. */
+  openSpaceId: string | undefined
+  /** Where the read of the selected space's documents stands. */
+  pagesState: ReadState
+  retryLabel: string
+  selectedSpaceId: string | undefined
+  /** The project's spaces: its own Documents, and any made for it since. */
+  spaces: ReadonlyArray<{ id: string; name: string }>
+  spacesState: ReadState
+}
+
+/**
+ * A project's documents, as the rows under the project's Docs row in the
+ * Projects menu while its Docs tab is in Tree view. A project with one space
+ * lists that space's folders and documents; one with several lists the
+ * spaces, the selected one open, as the Documents tree does.
+ */
+export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): SidebarMenuChildren => {
+  const { openSpaceId, retryLabel, selectedPageId, selectedSpaceId, spaces, t } = input
+  if (spaces.length === 0) {
+    if (input.spacesState === 'failed') {
+      return { message: t('couldNotLoadYourDocumentSpaces'), onRetry: input.onRetrySpaces, retryLabel, status: 'error' }
+    }
+    if (input.spacesState === 'loading') return { label: t('loadingDocuments'), status: 'loading' }
+    return { items: [{ id: 'empty', kind: 'note', text: t('empty'), tone: 'quiet' }], status: 'ready' }
+  }
+
+  const pages = documentsTreePages(input)
+  const documentsOf = (spaceId: string): SidebarMenuChildren => {
+    // Only the selected space's documents are read; the one about to be
+    // selected is loading until it is.
+    if (input.pagesState === 'loading' || spaceId !== selectedSpaceId) {
+      return { label: t('loadingDocuments'), status: 'loading' }
+    }
+    if (input.pagesState === 'failed') {
+      return { message: t('couldNotLoadYourDocuments'), onRetry: input.onRetryPages, retryLabel, status: 'error' }
+    }
+    const items = pages([], `space:${spaceId}`)
+    return {
+      items: items.length > 0 ? items : [{ id: 'empty', kind: 'note', text: t('empty'), tone: 'quiet' }],
+      status: 'ready',
+    }
+  }
+
+  const [only] = spaces
+  if (only && spaces.length === 1) return documentsOf(only.id)
+
+  const pressed = pressedWith(input.desktop)
+  const named = namedWith(t)
+  return {
+    items: spaces.map((space): SidebarMenuRow => {
+      const expanded = space.id === openSpaceId
+      const open = () => input.onSelectSpace(space.id)
+      return {
+        children: expanded ? documentsOf(space.id) : { items: [], status: 'ready' },
+        data: found(space.id, 'space', 'item'),
+        emphasis: 'strong',
+        expansion: {
+          expanded,
+          labels: named(space.name),
+          mode: 'controlled',
+          onToggle: () => (expanded ? input.onCloseSpace(space.id) : open()),
+        },
+        id: `space:${space.id}`,
+        kind: 'row',
+        label: space.name,
+        labelNode: <MiddleTruncate text={space.name} />,
+        leading: { icon: 'layers' },
+        onSelect: pressed('space', open),
+        selection: space.id === selectedSpaceId ? (selectedPageId ? 'ancestor' : 'current') : undefined,
+      }
+    }),
+    status: 'ready',
+  }
 }

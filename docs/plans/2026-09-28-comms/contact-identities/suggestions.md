@@ -110,6 +110,16 @@ provider's 10 s timeout. A `CustomerProviderError` ends the evaluation
 silently; suggestions are a convenience and an outage must not surface as an
 error on an unrelated screen.
 
+**As built:** HubSpot evidence is evaluated at ingestion for a person's manual
+sync (`POST /api/comms/endpoints/:id/sync`, under the team token). Identities
+the worker's sweep ingests get theirs at the first viewer's read of the contact
+instead: the HubSpot adapter lives in the API and the worker cannot reach it
+without the adapter moving into a shared package, which is a refactor of its
+own. A contact that already holds an active link in the authority is not
+offered a link claim for another record. A record link's creation also turns
+other contacts' open link claims on that record into merge claims with the
+linked contact, marking the link claims `stale`.
+
 ## 3. Prisma
 
 ```prisma
@@ -198,6 +208,11 @@ nullable columns as distinct and would allow duplicates.
 - A pair that has a suggestion row in any status, or a judgement row for the
   current input hash, is never sent to the judge (§6.4).
 
+**As built:** "replaces `evidence`" is per fact: an entry for the same kind and
+the same identities (or record, judgement, run) takes the newer finding, and the
+row's other facts stay. The status is never written on a hit — the guard case 3
+of delivery §4 proves by removing it.
+
 ## 5. Entitlement, and the run-time agent tool
 
 - A row is visible iff its `teamId` is in `visibleCommsTeamIds`
@@ -237,6 +252,10 @@ token; a DeepCRM record's does not, because the job has no per-person DeepCRM
 connection (§2). Identities with no label, or whose label is their own
 address, are never embedded and never judged.
 
+**As built:** the judge input carries no linked HubSpot record's name: the
+worker has no HubSpot reader (§2 above). Names, usernames, channel kinds and
+endpoint labels are as specified.
+
 ### 6.2 The shortlist
 
 Candidates come from a bounded nearest-neighbour search over name embeddings,
@@ -260,6 +279,17 @@ following [embeddings](../../../standards/embeddings.md) exactly:
   wave 1 against the fixture pairs in §6.6: every true pair inside, every
   unrelated pair outside; the chosen value and the fixture are recorded in
   `docs/standards/comms-contacts.md`.
+
+**As built:** a claim may name no model — the worker's sweep has no model
+client — and the embed job then uses the worker's own, pinning it when it
+writes. A viewer's read (§2) claims again a projection that a signing
+deployment skipped for want of an origin (`last_error =
+'uoa_identity_unavailable'`) or that failed, and enqueues the judge directly for
+an indexed name whose shortlist was never walked. A job that carries an origin
+has that user in its idempotency key (`…:u:<userId>`), so the key a sweep's
+origin-less job consumed cannot swallow a viewer's. `NAME_SHORTLIST_MAX_DISTANCE`
+is `0.6`, provisional: it has not been calibrated against the production
+embedding model — see [the standard](../../../standards/comms-contacts.md).
 
 ### 6.3 The judge call
 
@@ -326,6 +356,12 @@ following [embeddings](../../../standards/embeddings.md) exactly:
   Every parsed verdict is persisted as a `CommsContactJudgement`; only `same`
   upserts a suggestion, with evidence `{ kind: 'model_judgement', judgementId, model, reason }`.
 
+**As built:** the judge runs through `runInferenceGraph` with `stream: false`,
+`responseFormat: json_object` and the deployment model config at temperature 0;
+the graph needs an agent id and gets `comms-contact-judge`, as no agent is
+involved. Its attribution is `attributionFromActorContext` over the origin's
+person (or a service actor) with `actorType` set to `user` or `system`.
+
 ### 6.4 Cost bounds
 
 | Bound | Rule |
@@ -335,6 +371,10 @@ following [embeddings](../../../standards/embeddings.md) exactly:
 | Per team | `NAME_JUDGE_TEAM_HOURLY_LIMIT` = 200 judgements per team per rolling hour, counted from `comms_contact_judgements.judged_at`; a job over the limit re-enqueues itself with `delayMs` to the next hour |
 | Per call | `maxOutputTokens` 200; one attempt per queue attempt; the queue's own `maxAttempts` |
 | Marker | `CommsContactIdentity.judgedAt` is set when the identity's shortlist has been walked, so a viewer read enqueues nothing twice |
+
+**As built:** a job over the cap re-enqueues itself with a delay to the moment
+the oldest judgement in the team's rolling hour ages out, under a key suffixed
+`:cap:<that moment>`.
 
 ### 6.5 Labelling and ranking
 
@@ -371,3 +411,9 @@ reports disagreement rather than failing.
 | `KiloMayo Support` | `Kilo Mayo Support` | judge (word split) | `same` |
 | `Jana Nováková` | `Jana Novotná` | judge | `not_same` |
 | `jana.novakova@example.cz` (label = key) | `Jana Nováková` | not embedded | no suggestion |
+
+**As built:** the scripted verdict and reason of each judged pair live in the
+fixture itself; the test turns each into a mock-LLM scenario with
+`parseScenario` and gives every pair a team of its own, so a job's shortlist is
+exactly its pair. `worker/scripts/contact-judge-eval.mjs --judge` is the manual
+real-model run and `--calibrate` measures the shortlist distance.

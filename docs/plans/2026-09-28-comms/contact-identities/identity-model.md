@@ -33,6 +33,11 @@ only structural bridge Instagram supplies is the username, which is why
 `handle` is stored and why [suggestions](suggestions.md) §1 lists it as
 evidence rather than as a key.
 
+**As built:** an Instagram identity's `senderLabel` is the profile name the
+adapter supplies, else its username; the username, lower-cased, is `handle`.
+Without a profile name the username is therefore also the name the exact pass
+compares, beside the `instagram_handle` evidence.
+
 ## 2. Where identities come from
 
 Every stream is created in one place today, the shared-mailbox intake
@@ -80,6 +85,18 @@ After the transaction commits, the intake calls
 `evaluateSuggestionsForIdentity` ([suggestions](suggestions.md) §2) for a
 newly created identity only.
 
+**As built:** `resolveContactIdentity` takes a fifth argument, `names`: the
+caller's embedding model and the sync's origin. The API's manual sync passes
+both; the worker's sweep-driven sync passes neither, so its claim names no
+model and the worker embeds with its own deployment model (and, on a signing
+deployment, skips it until a viewer's read claims it again — suggestions.md
+§6.2). An email label is the display part of `"Name" <address>` with one pair
+of surrounding quotes removed, and a bare address carries none; a sighting
+older than `lastSeenAt` never replaces the name. The intake returns the
+identities it created: the local evidence (§1 of suggestions) runs for every
+created **and relabelled** identity once its thread's transaction commits, and
+the manual-sync route then evaluates HubSpot evidence for the created ones.
+
 ## 3. The contact
 
 A contact groups the identities of one person inside one Clients team. It has
@@ -102,6 +119,15 @@ conversation belong to one contact; the stream-linking operation the
 [architecture](../architecture.md) §2 describes ("a conversation may link
 several streams for the same verified customer") enforces it when it is built.
 Today every conversation has exactly one stream (`comms-mailbox-sync.ts:216-222`).
+
+**As built:** the Inbox list, the conversation detail and the Dashboard queue
+all name a conversation's contact this way, the record's name read through
+the reader of `api/src/services/comms/contacts/record-reader.ts`: a bounded
+map per authority, viewer and record, sixty seconds, living in each route
+factory's closure. A failed or restricted read falls back to the channel's
+name. The conversation detail also carries the full `contact` summary and, as
+the customer panel's read, evaluates the contact's CRM evidence (suggestions
+§2).
 
 ## 4. The record link replaces the per-conversation link
 
@@ -290,6 +316,19 @@ evaluated; the settings page says so beside the field.
 `CommsCustomerLink` and `CommsCustomerVerification` are dropped after the
 backfill below.
 
+**As built:** the identity and the judgement carry `organization` (and the
+identity `team`) relations with `ON DELETE CASCADE`, so an organisation or team
+delete takes them too. The four references that must never dangle but that
+such a delete removes from both ends — identity to contact, stream to identity,
+a merged contact to its survivor, a record link to its authority — are
+`NO ACTION` and declared `DEFERRABLE INITIALLY DEFERRED` in the migration
+rather than `RESTRICT`: checked at commit, once the delete's cascades have run,
+because a `RESTRICT` (or an immediate `NO ACTION`) refused the organisation's
+own delete depending on the order Postgres ran its cascades in.
+`CommsActivity.actorUserId` is nullable — the migration's record of a link it
+could not carry has no person behind it — and the activity scope check now
+admits a row that names only a contact.
+
 ## 6. Migration and backfill
 
 One migration, `api/prisma/migrations/<ts>_comms_contact_identities`, in
@@ -337,6 +376,20 @@ A one-off pass the API runs on first boot after the migration, per team:
 The judge jobs it would need run only on a deployment that does not sign
 Ledger calls; on a signing deployment they wait for a viewer's read
 ([suggestions](suggestions.md) §6.3). No cron is added.
+
+**As built:** `CommsActivityKind` is recreated with its new values rather than
+extended with `ADD VALUE`, because step 3 writes one of them and an added value
+cannot be used in the transaction that added it. A conflict's activity also
+carries `authorityId` and `keptProviderRecordId`; a link whose conversation
+reached no identity is recorded on that conversation with
+`reason: 'migration_no_identity'`. Dropping `comms_customer_links` lists the
+migration in `api/prisma/deploy-incompatible-migrations.json`. The one-off pass
+runs in the post-migrate reconcile job (`api/src/db/reconcile-cli.ts`,
+`reconcileCommsContacts`): it folds names, claims their projections with no
+model and no origin, and evaluates only the teams whose names it just folded —
+local evidence, plus HubSpot's under the team token when the reconcile CLI has
+its CRM reader (the local-mode boot's reconcile evaluates local evidence only).
+A later reconcile folds nothing and so evaluates nothing again.
 
 ## 7. What a screen may read
 

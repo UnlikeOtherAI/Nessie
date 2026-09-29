@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import type { CommsContactJobOrigin } from '@nessie/schemas'
+import {
+  evaluateLocalContactEvidence,
+  resolveContactIdentity,
+} from './comms-contact-identity.js'
 import {
   listConnectedMailThreads,
   readConnectedMailConversation,
@@ -40,6 +45,12 @@ type MailDeps = {
   listThreads?: typeof listConnectedMailThreads
   readThread?: typeof readConnectedMailConversation
   authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
+  /**
+   * What a new sender name's projection needs (contact-identities/
+   * suggestions.md §6.2), from a caller that has it: its embedding model and
+   * the origin of a sync a person started. A sweep has neither.
+   */
+  contactNames?: { embeddingModel: string | null; origin?: CommsContactJobOrigin | undefined }
 }
 
 const assertReadAuthorized = async (deps: MailDeps): Promise<void> => {
@@ -166,6 +177,9 @@ export const syncCommsMailboxEndpoint = async (
     }
     let importedMessages = 0
     let historyTruncated = endpoint.historyTruncated
+    // Identities this sync created, for the provider evidence a caller with a
+    // CRM reader evaluates once the sync is done.
+    const createdIdentityIds: string[] = []
     for (const summary of pages.flatMap((current) => current.items)) {
       await assertAuthorized()
       const remote = await (deps.readThread ?? readConnectedMailConversation)(prisma, actor, {
@@ -175,6 +189,7 @@ export const syncCommsMailboxEndpoint = async (
       }, mailDeps)
       if (remote.earlierMessagesMayExist) historyTruncated = true
       await assertAuthorized()
+      let heardIdentity: { id: string; created: boolean; relabelled: boolean } | null = null
       importedMessages += await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
         await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${endpoint.id}::uuid FOR UPDATE`
@@ -205,14 +220,27 @@ export const syncCommsMailboxEndpoint = async (
           const firstInbound = remote.messages.find((message) =>
             message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
           )
+          const customerAddress = firstInbound?.from
+            ?? remote.messages[0]?.to.find((address) =>
+              address.toLowerCase() !== endpoint.address.toLowerCase(),
+            ) ?? 'Unknown sender'
+          // The channel identity the customer wrote from, created with its
+          // contact on first sight (contact-identities/identity-model.md §2).
+          // 'Unknown sender' has no address and so no identity.
+          const identity = await resolveContactIdentity(tx, {
+            id: endpoint.id,
+            organizationId: input.organizationId,
+            teamId: endpoint.teamId,
+            externalAccountId: endpoint.externalAccountId,
+          }, { provider: 'email', from: customerAddress }, firstInbound?.receivedAt
+            ? new Date(firstInbound.receivedAt) : new Date(), deps.contactNames)
+          heardIdentity = identity
           stream = await tx.commsStream.create({
             data: {
               endpointId: endpoint.id,
               externalStreamId: remote.id,
-              customerAddress: firstInbound?.from
-                ?? remote.messages[0]?.to.find((address) =>
-                  address.toLowerCase() !== endpoint.address.toLowerCase(),
-                ) ?? 'Unknown sender',
+              customerAddress,
+              identityId: identity?.id ?? null,
               subject: remote.messages[0]?.subject ?? summary.subject,
               conversations: { create: {
                 conversation: { create: {
@@ -331,6 +359,16 @@ export const syncCommsMailboxEndpoint = async (
         }
         return added
       })
+      // Assigned inside the transaction callback, which control flow cannot see.
+      const heard = heardIdentity as { id: string; created: boolean; relabelled: boolean } | null
+      if (heard?.created) createdIdentityIds.push(heard.id)
+      if (heard && (heard.created || heard.relabelled)) {
+        // Suggestions are a convenience: a failure here must not fail the
+        // import the transaction above already committed.
+        await evaluateLocalContactEvidence(prisma, heard.id).catch((error: unknown) => {
+          console.warn('[comms] local contact evidence failed after intake', error)
+        })
+      }
     }
     await assertAuthorized()
     const healthOwner = endpoint.monitorUserId === input.actorUserId
@@ -371,6 +409,7 @@ export const syncCommsMailboxEndpoint = async (
       historyTruncated,
       nextCursor: input.history ? page.nextCursor : liveCursor,
       continuationNeeded: !input.history && Boolean(liveCursor),
+      createdIdentityIds,
     }
   } catch (error) {
     const health = error instanceof CommsMailboxReadAuthorizationError

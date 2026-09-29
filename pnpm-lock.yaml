@@ -1039,6 +1039,9 @@ importers:
       cron-parser:
         specifier: ^5.5.0
         version: 5.5.0
+      markdown-it:
+        specifier: ^14.2.0
+        version: 14.2.0
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1055,6 +1058,9 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
+      '@types/markdown-it':
+        specifier: ^14.1.2
+        version: 14.1.2
       '@types/pg':
         specifier: ^8.15.5
         version: 8.20.0

@@ -113,6 +113,30 @@ this standard, not an exception to it.
   about it. Deleting it stays allowed; the research itself is untouched. The
   DeepWater rules are in [`deepwater.md`](deepwater.md) → "Research briefs —
   the admin".
+- **A ticket list is the fourth presentational pointer, and it opens tickets
+  where the reader is.** `Message.metadata.taskListPresentation =
+  {schemaVersion: 1, taskIds}` (`TaskListPresentationSchema`,
+  `packages/schemas/src/task-list-presentation.ts`, `.strict()`, at most 200
+  unique ids) is written **only** by `ticket_list` and `ticket_search` when the
+  agent passes `present: true` (`postTicketListCard`,
+  `worker/src/run/pa-tools/ticket-list-card.ts`), from the rows that call just
+  read and in its order — a model never supplies the ids, so a card cannot
+  show a ticket the tool did not find. Like the search card it is an ordinary
+  assistant message whose `content` is the same list in words; the feed hides
+  that text where it draws the card. It holds no ticket fields: the admin's
+  `TaskListPresentation` reads each page of ten back through `GET
+  /api/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
+  and run-derived disclosure checks), so every row is the ticket as it is now,
+  and a ticket the reader may not see has no row — the card counts the missing
+  ones rather than implying the list is whole. A row is the board's own
+  `TaskLineButton` (the `lines` view's priority signal and title, with no drag
+  handle, because nothing in a conversation moves a ticket). Tapping a row —
+  or the one-ticket `taskPresentation` card, whose renderer shares the rule —
+  opens the board's `TaskDialog` over the conversation through
+  `TicketDialogOverChat`, never a navigation to the board: the same fields,
+  assignee picker and column under the same `viewerCanEdit`, closed by Back or
+  Escape back into the chat. No new grant: an agent that may list tickets may
+  show them, and presenting widens nobody's access.
 - **An action may be a same-app doorway.** An action with `href` is an internal
   router path. It claims the card before navigation, so a draft cannot remain
   open for a stale second choice. A normal `submits: true` action validates the
