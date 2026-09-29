@@ -23,7 +23,10 @@ const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
   unassigned: 'unassigned',
 }
 
-export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
+/** Inbox's row id, which is also the id its open/closed state is asked by. */
+export const INBOX_EXPANSION_ID = 'inbox'
+
+export type ClientsMenuAccount =Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
 
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
@@ -44,9 +47,11 @@ export type ClientsMenuInput = {
  * What the Clients menu holds (docs/plans/2026-09-28-comms/dashboard.md §3):
  * Dashboard, Inbox, Contacts and Settings, one after another — nothing is
  * pinned to the foot of the menu, where a row is a long way from the rows it
- * belongs with. Every row carries its mark, the rows under Inbox and Settings
- * included. A wide layout opens only the active section's rows; on a phone
- * this menu is the Clients tab's page, and every row shows at once.
+ * belongs with — and under no title, because the tab above already says
+ * Clients. Every row carries its mark, the rows under Inbox and Settings
+ * included. A wide layout starts Inbox open only on its own routes; on a phone
+ * this menu is the Clients tab's page, and every row shows at once. Inbox's
+ * chevron opens and closes it either way.
  */
 export const buildClientsMenuModel = ({
   accounts,
@@ -132,18 +137,26 @@ export const buildClientsMenuModel = ({
   return {
     frame: 'aside',
     groups: [{
-      header: { collapsible: false, label: t.comms('navigation.section') },
+      // No title: the tab above already says Clients.
       id: 'clients',
       items: {
         items: [
           page('dashboard', t.comms('navigation.dashboard'), 'dashboard', '/comms/dashboard',
             section === 'dashboard'),
           {
-            ...queue('inbox', t.comms('navigation.inbox'), { icon: 'inbox' }, { view: 'all' }, counts?.all),
+            ...queue(INBOX_EXPANSION_ID, t.comms('navigation.inbox'), { icon: 'inbox' }, { view: 'all' },
+              counts?.all),
             children: { items: underInbox, status: 'ready' },
-            // Open on its own routes, and always on a phone: the route decides,
-            // so there is no chevron to press.
-            expansion: { expanded: commsMenuExpanded('inbox', pathname, single), mode: 'controlled' },
+            // Open on its own routes, and always on a phone, until the reader
+            // presses the chevron (useClientsMenuExpansion).
+            expansion: {
+              labels: {
+                collapse: t.comms('menu.collapse', { name: t.comms('navigation.inbox') }),
+                expand: t.comms('menu.expand', { name: t.comms('navigation.inbox') }),
+              },
+              mode: 'toggle',
+              startsExpanded: commsMenuExpanded('inbox', pathname, single),
+            },
             // While a row beneath it is the page on screen, Inbox is the softer
             // parent and `aria-current` stays with that row.
             selection: section === 'inbox' ? (inboxRowCurrent ? 'ancestor' : 'current') : undefined,

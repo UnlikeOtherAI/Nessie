@@ -45,7 +45,7 @@ export type ProjectsMenuInput = {
 
 /**
  * What the Projects menu holds: Starred, when a project is starred, then
- * Projects with the directory as its last row.
+ * Projects — a title that does not fold — with the directory as its last row.
  *
  * Starring promotes a project out of the list rather than copying it: the
  * Channels menu lifts a starred channel or project the same way, and one
@@ -164,6 +164,9 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
           label: t('projects.newProject'),
           onPress: input.onCreateProject,
         },
+        // The list is the whole menu: folding it away would leave nothing but
+        // Starred, so its title only names it and carries the "+".
+        collapsible: false,
         label: t('navigation.projects'),
       },
       id: 'projects',
