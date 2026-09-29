@@ -2723,10 +2723,12 @@ html[data-desktop-platform='linux'] #root {
   transform: rotate(-90deg);
 }
 
-/* A list decides the room its rows keep before their labels. */
+/* A list decides the room its rows keep before their labels. `--slot-pad` is
+   where the chevron's column starts, whether or not the list has a chevron. */
 .sidebar-menu-list {
   --row-pad: var(--menu-pad-plain);
   --row-min: var(--menu-row-nested);
+  --slot-pad: var(--menu-pad-nested);
   --slot-room: 0px;
   --lead-room: 0px;
   display: flex;
@@ -2738,6 +2740,7 @@ html[data-desktop-platform='linux'] #root {
 .sidebar-menu-list[data-level='0'] {
   --row-pad: 10px;
   --row-min: var(--menu-row);
+  --slot-pad: var(--menu-pad);
 }
 
 .sidebar-menu-list[data-slot='true'] {
@@ -2751,6 +2754,22 @@ html[data-desktop-platform='linux'] #root {
 
 .sidebar-menu-list[data-leading='true'] {
   --lead-room: calc(var(--menu-lead) + var(--menu-gap));
+}
+
+/* A row with nothing under it draws its mark in the chevron's column, centred
+   where a sibling's chevron stands, rather than after an empty column: Latest
+   beside My Documents, a project's Overview beside its Boards. */
+.sidebar-menu-row[data-lead-in-slot='true'] {
+  padding-left: var(--slot-pad);
+}
+
+.sidebar-menu-row[data-lead-in-slot='true'] > .sidebar-menu-press > .sidebar-menu-lead {
+  margin-inline: calc((var(--menu-disclosure) - var(--menu-lead)) / 2);
+}
+
+/* A heading among such rows names them from where their labels start. */
+.sidebar-menu-list[data-leading='true'] > .sidebar-menu-heading {
+  padding-left: calc(var(--slot-pad) + var(--menu-disclosure) + var(--menu-gap));
 }
 
 .sidebar-menu-node {

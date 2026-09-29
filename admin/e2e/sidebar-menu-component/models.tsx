@@ -216,7 +216,6 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
       })]),
     },
     {
-      header: { action: action('new-project', 'New project', 'plus'), collapsible: false, label: 'Projects' },
       id: 'projects',
       items: ready([
         row('delivery', 'Delivery', {
@@ -252,7 +251,9 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
           onSelect: undefined, star: star(false), to: `/projects/${uuid(11)}`,
         }),
         row('directory', 'Browse all projects', { onSelect: undefined, to: '/projects/directory', tone: 'quiet' }),
+        row('new-project', 'New project', { leading: { icon: 'plus' }, tone: 'quiet' }),
       ]),
+      separated: true,
     },
   ],
   id: 'projects',

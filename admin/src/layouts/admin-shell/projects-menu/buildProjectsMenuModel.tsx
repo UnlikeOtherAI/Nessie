@@ -44,8 +44,9 @@ export type ProjectsMenuInput = {
 }
 
 /**
- * What the Projects menu holds: Starred, when a project is starred, then
- * Projects — a title that does not fold — with the directory as its last row.
+ * What the Projects menu holds: Starred, when a project is starred, then the
+ * projects themselves under no title — the tab above already says Projects —
+ * followed by the directory and New project.
  *
  * Starring promotes a project out of the list rather than copying it: the
  * Channels menu lifts a starred channel or project the same way, and one
@@ -141,6 +142,16 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       to: PROJECT_DIRECTORY_PATH,
       tone: 'quiet',
     },
+    // Any member may create a project (in a team they belong to), so the
+    // doorway is offered to everyone the list is shown to.
+    {
+      id: 'new-project',
+      kind: 'row',
+      label: t('projects.newProject'),
+      leading: { icon: 'plus' },
+      onSelect: () => input.onCreateProject(),
+      tone: 'quiet',
+    },
   ]
 
   const groups: SidebarMenuGroup[] = [
@@ -155,22 +166,11 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     }]),
     {
       domId: 'projects-nav-projects',
-      header: {
-        // Any member may create a project (in a team they belong to), so the
-        // doorway is offered to everyone the list is shown to.
-        action: {
-          icon: 'plus',
-          id: 'new-project',
-          label: t('projects.newProject'),
-          onPress: input.onCreateProject,
-        },
-        // The list is the whole menu: folding it away would leave nothing but
-        // Starred, so its title only names it and carries the "+".
-        collapsible: false,
-        label: t('navigation.projects'),
-      },
       id: 'projects',
       items: { items: listed, status: 'ready' },
+      // Under no title of its own, a rule keeps the list from reading as more
+      // of Starred.
+      separated: starredProjects.length > 0,
     },
   ]
 
