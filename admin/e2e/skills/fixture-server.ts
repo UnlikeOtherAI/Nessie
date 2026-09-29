@@ -215,6 +215,8 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/teams') return [{ id: TEAM, name: 'Docs' }]
   if (path === '/api/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
   if (path === '/api/agents') return AGENTS.filter((agent) => !agent.systemManaged).map(agentRecord)
+  // An agent without a mailbox: the API's own 404, which the hook reads as "none".
+  if (/^\/api\/agents\/[^/]+\/mailbox$/.test(path)) throw new ApiClientError('No mailbox', 'MAILBOX_NOT_FOUND', 404)
   const agentRead = path.match(/^\/api\/agents\/([^/]+)$/)
   if (agentRead) return agentRecord(agentById(agentRead[1]!))
   if (path === '/api/personal-assistant') return agentRecord(agentById(PA))
