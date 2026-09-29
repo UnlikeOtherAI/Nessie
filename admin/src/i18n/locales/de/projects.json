@@ -848,7 +848,7 @@
     "syncFailedNamed": "{{name}} konnte nicht synchronisiert werden",
     "cards": "Karten",
     "lines": "Zeilen",
-    "linesHelp": "Eine Zeile pro Karte: nur Titel und Priorität",
+    "linesHelp": "Eine Zeile pro Karte: Typ, Titel und Priorität",
     "showArchived": "Archivierte anzeigen",
     "showArchivedHelp": "Eine letzte Spalte für abgebrochene und fehlgeschlagene Arbeit hinzufügen",
     "members": "Mitglieder: {{count}}",

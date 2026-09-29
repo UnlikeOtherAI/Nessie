@@ -848,7 +848,7 @@
     "syncFailedNamed": "Nepodařilo se synchronizovat {{name}}",
     "cards": "Karty",
     "lines": "Řádky",
-    "linesHelp": "Jedna karta na řádek: jen název a priorita",
+    "linesHelp": "Jedna karta na řádek: typ, název a priorita",
     "showArchived": "Zobrazit archivované",
     "showArchivedHelp": "Přidat poslední sloupec pro zrušené a neúspěšné úkoly",
     "members": "Počet členů: {{count}}",
