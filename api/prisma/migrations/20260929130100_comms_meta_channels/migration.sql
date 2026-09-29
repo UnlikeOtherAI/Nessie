@@ -1,7 +1,7 @@
 -- Facebook and Instagram channels in Clients, and agents on them
 -- (docs/plans/2026-09-28-comms/meta-channels.md §4 and
 -- meta-channel-agents.md §2-§3). The enum values used here were added, alone,
--- by 20260928200000_comms_meta_enum_values.
+-- by 20260929130000_comms_meta_enum_values.
 --
 -- Every column added to an existing table is nullable or defaulted: the
 -- previous release's Prisma client keeps reading these tables during a

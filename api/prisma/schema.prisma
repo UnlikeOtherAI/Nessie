@@ -11037,7 +11037,7 @@ enum CommsCustomerVerification {
 }
 
 /// Two database rules live only in the migration
-/// (`20260928200100_comms_meta_channels`), because Prisma cannot express them:
+/// (`20260929130100_comms_meta_channels`), because Prisma cannot express them:
 /// the partial unique index `comms_endpoints_meta_single_owner` on
 /// (provider, external_account_id) for a `facebook` or `instagram` endpoint
 /// that is not `disconnected` — one owner per Page or Instagram account per
@@ -11309,7 +11309,7 @@ model CommsMetaPageCredential {
 /// account's own comments never wake an agent, whoever wrote them.
 ///
 /// The CHECK `comms_meta_comments_send_chk` lives only in the migration
-/// (`20260928211000_comms_meta_comments`): a Nessie-sent reply (`sendKey`) is
+/// (`20260929141000_comms_meta_comments`): a Nessie-sent reply (`sendKey`) is
 /// the account's own and names who wrote it — its agent, or its person.
 model CommsMetaComment {
   id                String    @id @default(uuid()) @db.Uuid
@@ -11381,7 +11381,7 @@ model CommsMetaConnectSession {
 ///
 /// The partial unique index `comms_endpoint_agent_access_one_responder` on
 /// (endpoint_id) WHERE mode IN ('draft', 'auto') — at most one responder per
-/// channel — lives only in the migration (`20260928200100_comms_meta_channels`),
+/// channel — lives only in the migration (`20260929130100_comms_meta_channels`),
 /// because Prisma cannot express a partial index.
 model CommsEndpointAgentAccess {
   id              String   @id @default(uuid()) @db.Uuid

@@ -308,7 +308,7 @@ model AgentTriggerSubjectThread {
 `CommsEndpoint.agentAccess`, `Agent.commsEndpointAccess`; the doc comment on
 `CommsConversation.automationPausedReason` reads `person`, `agent` or `limit`.
 
-### C§2.2 Migration `20260928210000_internal_event_triggers`
+### C§2.2 Migration `20260929140000_internal_event_triggers`
 
 ```sql
 -- Internal-event triggers (docs/standards/internal-events.md). Every column is
@@ -371,7 +371,7 @@ Three new `health_reason` values, all status `error`, no schema change (the
 column is text): `internal_event_authority_lost`, `internal_event_scope_gone`,
 `internal_event_config_invalid`; `TRIGGER_HEALTH_COPY` gains their sentences (C§9).
 
-### C§2.4 The W1 migration edit — `20260928200100_comms_meta_channels`
+### C§2.4 The W1 migration edit — `20260929130100_comms_meta_channels`
 
 Remove, verbatim: `CREATE TYPE "CommsAgentMode" …`; the `CREATE TABLE
 "comms_endpoint_agent_access" (…)` block; both `CREATE … INDEX` statements on
@@ -380,11 +380,11 @@ it; its three `ADD CONSTRAINT … FOREIGN KEY` statements; and the
 its comment. Keep everything else, the `client_channel` channel-surface arm
 and the `user_alerts` columns included. The header comment gains one line:
 "Agents on a channel are `event` triggers on `clients.customer_message`
-(`20260928210000_internal_event_triggers`); no access table." The migration
+(`20260929140000_internal_event_triggers`); no access table." The migration
 exists only on the integration branch; W4B reruns the whole chain on a
 throwaway database and the upgrade-path check.
 
-### C§2.5 The comment store — `20260928211000_comms_meta_comments` (W4C)
+### C§2.5 The comment store — `20260929141000_comms_meta_comments` (W4C)
 
 ```prisma
 /// A public comment on a connected Facebook Page post or Instagram media,

@@ -100,7 +100,7 @@ with the finance example, a test and preview fixture that is never shipped.
 ## Data model
 
 - **`agent_triggers`** gains `event_name`, `scope_kind`, `scope_ref`,
-  `scope_exclusive` (`20260928210000_internal_event_triggers`), all null or
+  `scope_exclusive` (`20260929140000_internal_event_triggers`), all null or
   false for every other row and all set for a catalogue trigger of type
   `event` (`agent_triggers_internal_event_shape_chk`). `event_name` matches
   the name pattern and `scope_kind` is the closed vocabulary
