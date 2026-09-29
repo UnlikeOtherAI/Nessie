@@ -17,10 +17,11 @@ import type {
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
 import type { PillTone } from '../../primitives/Pill'
-import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { isInternalEventTriggerConfig, TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
+import { internalEventLabel, internalEventOfTrigger } from './internal-event-presentation'
 import { triggerText } from '../../../lib/trigger-text'
 import i18n from '../../../i18n/i18n'
 
@@ -152,12 +153,16 @@ export const getTicketTriggerSummary = (config: unknown): string => {
 
 /**
  * Whether "Run now" is offered. A ticket or document trigger acts on a
- * person's change — a move, a save — and has nothing of its own to run, so the
- * fire route refuses both (`TICKET_TRIGGER_NOT_FIREABLE`,
- * `DOCUMENT_TRIGGER_NOT_FIREABLE`) and no surface offers it.
+ * person's change — a move, a save — and an internal event's trigger on its
+ * event: none has anything of its own to run, so the fire route refuses each
+ * (`TICKET_TRIGGER_NOT_FIREABLE`, `DOCUMENT_TRIGGER_NOT_FIREABLE`,
+ * `INTERNAL_EVENT_TRIGGER_NOT_FIREABLE`) and no surface offers it.
  */
-export const canRunTriggerNow = (trigger: Pick<AgentTriggerRecord, 'status' | 'type'>): boolean =>
+export const canRunTriggerNow = (
+  trigger: Pick<AgentTriggerRecord, 'status' | 'type'> & { config?: AgentTriggerRecord['config'] },
+): boolean =>
   trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
+  && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.
@@ -171,6 +176,11 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   if (trigger.type === 'document_changed') return getDocumentTriggerSummary(trigger.config)
 
   if (trigger.type === 'event') {
+    // A catalogue event reads as its label; one this build no longer knows, by its name.
+    if (isInternalEventTriggerConfig(config)) {
+      const entry = internalEventOfTrigger(trigger)
+      return entry ? internalEventLabel(entry) : String(config.event)
+    }
     const events = Array.isArray(config.events)
       ? config.events.filter(
           (value): value is string => typeof value === 'string' && value.trim().length > 0,
@@ -281,6 +291,9 @@ const TRIGGER_HEALTH_KEYS: Record<string, string> = {
   launch_origin_invalid: 'health.launchOriginInvalid',
   document_trigger_access_lost: 'health.documentTriggerAccessLost',
   document_trigger_config_invalid: 'health.documentTriggerConfigInvalid',
+  internal_event_authority_lost: 'health.internalEventAuthorityLost',
+  internal_event_scope_gone: 'health.internalEventScopeGone',
+  internal_event_config_invalid: 'health.internalEventConfigInvalid',
 }
 
 export const getTriggerHealthMessage = (

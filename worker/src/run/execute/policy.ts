@@ -76,6 +76,9 @@ type ToolDeniedOutputReason =
   // A customer's wake of a Clients channel's agent, reaching for a tool that
   // is neither a Clients tool nor a knowledge read (`clients-reply-setup.ts`).
   | 'clients_reply_confined'
+  // An untrusted internal event's wake reaching for a tool its event's
+  // categories do not name (`internal-event-run-setup.ts`).
+  | 'internal_event_confined'
 
 export const buildToolActorContext = (
   actorContext: AuthorizedActionContext,

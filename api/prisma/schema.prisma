@@ -2775,6 +2775,7 @@ model Thread {
   executorConversationLeases ExecutorConversationLease[]
   ticketWork                 AgentTicketWork[]
   agentReminders             AgentReminder[]
+  internalEventSubjects      AgentTriggerSubjectThread[]
 
   agentCards AgentCard[]
 
@@ -4740,6 +4741,20 @@ model AgentTrigger {
   // matches nothing rather than vanishing with it.
   scopeProjectId           String?                   @map("scope_project_id") @db.Uuid
   scopeBoardId             String?                   @map("scope_board_id") @db.Uuid
+  /// An internal-event trigger's event, scope and exclusivity, written by the
+  /// server from the catalogue and the resolved config; null/false for every
+  /// other row. `scope_ref` has no foreign key: the kind is polymorphic, and a
+  /// scoped object that goes away pauses the trigger at its own lifecycle
+  /// write (docs/standards/internal-events.md). The CHECKs that hold the shape,
+  /// the name pattern and the closed `scope_kind` vocabulary, the partial index
+  /// a fire reads (`agent_triggers_internal_event_live_idx`) and the partial
+  /// unique one live trigger per exclusive scope
+  /// (`agent_triggers_internal_event_one_live`) are in the migration: Prisma
+  /// cannot express them.
+  eventName                String?                   @map("event_name")
+  scopeKind                String?                   @map("scope_kind")
+  scopeRef                 String?                   @map("scope_ref") @db.Uuid
+  scopeExclusive           Boolean                   @default(false) @map("scope_exclusive")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   agent                    Agent?                    @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -4756,6 +4771,7 @@ model AgentTrigger {
   agentTodos               AgentTodo[]
   ticketWork               AgentTicketWork[]
   standingPolicies         ExecutorStandingPolicy[]
+  subjectThreads           AgentTriggerSubjectThread[]
 
   @@index([agentId, createdAt])
   @@index([agentId, enabled, status])
@@ -4785,6 +4801,15 @@ model AgentTriggerDelivery {
   // retryCount < max and nextRetryAt <= now is retryable by the worker poller.
   retryCount               Int                        @default(0) @map("retry_count")
   nextRetryAt              DateTime?                  @map("next_retry_at")
+  /// The typed result an `event_result_submit` wrote, once
+  /// (docs/standards/internal-events.md → "Results").
+  result                   Json?                      @db.JsonB
+  resultAt                 DateTime?                  @map("result_at")
+  /// An internal event's subject, set by its fire: what a wake limit counts
+  /// by. The partial index the count reads
+  /// (`agent_trigger_deliveries_subject_wake_idx`, only the wakes that cost a
+  /// run) is in the migration: Prisma cannot express it.
+  subjectKey               String?                    @map("subject_key")
   createdAt                DateTime                   @default(now()) @map("created_at")
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
   run                      Run?                       @relation("RunTriggerDelivery")
@@ -4797,6 +4822,21 @@ model AgentTriggerDelivery {
   // Retry poller scan: find failed deliveries due for re-attempt (sp-webhook).
   @@index([status, nextRetryAt])
   @@map("agent_trigger_deliveries")
+}
+
+/// One thread per (trigger, subject) for a `per_subject` internal event whose
+/// source keeps no mapping of its own (docs/standards/internal-events.md →
+/// "Threads"). Both keys cascade: the mapping means nothing without either.
+model AgentTriggerSubjectThread {
+  triggerId  String       @map("trigger_id") @db.Uuid
+  subjectKey String       @map("subject_key")
+  threadId   String       @unique @map("thread_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at")
+  trigger    AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  thread     Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@id([triggerId, subjectKey])
+  @@map("agent_trigger_subject_threads")
 }
 
 /// One ticket's work under one `ticket_changed` trigger. A pickup creates it

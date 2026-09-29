@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
+import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
 import { machineAccess } from './machine-access-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
 import {
@@ -55,7 +56,10 @@ import {
  *   no machine to, in words;
  * - the ticket trigger's real page (`trigger-page-run.mjs`): an owner's edit
  *   that would pause live machine access says so above Save and after it, and
- *   the trigger's author, not an owner, reads the page with no controls.
+ *   the trigger's author, not an owner, reads the page with no controls;
+ * - an internal event (`internal-events-run.mjs`): "What happens" offering
+ *   the finance example by label and "Another event (advanced)", its form, a
+ *   refusal on its field, the arm it posts, and its trigger's page.
  *
  * Every state is shot at 1280 and 390 px under e2e/screenshots/agent-triggers/.
  */
@@ -458,6 +462,10 @@ try {
 
     // 9. The ticket trigger's real page: an owner's edit warned before it pauses access, and its author read-only.
     await triggerPage(browser, { name, options })
+
+    // 10. An internal event: "What happens" with the finance example, its form and refusal, and its page.
+    await internalEventForm(browser, { name, options })
+    await internalEventDetail(browser, { name, options })
   }
 
   console.log(`Agent triggers proofs passed; screenshots: ${SHOTS}`)

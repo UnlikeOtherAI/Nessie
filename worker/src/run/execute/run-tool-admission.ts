@@ -1,5 +1,6 @@
 import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
+import { TICKET_WORK_PURPOSE, type InternalEventDefinition } from '@nessie/schemas'
+import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
 import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
@@ -96,8 +97,11 @@ export const holdsProjectWriteTools = (
  * handoff guard refuses the call, so result delivery cannot hide inside a
  * sub-agent), the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant), the Clients tools from
- * an agent with no channel, and everything but the Clients tools and
- * knowledge reads from a customer's wake.
+ * an agent with no channel, everything but the Clients tools and knowledge
+ * reads from a customer's wake, and what an internal event's wake may not
+ * hold — `event_result_submit` from every run but a wake of an event that
+ * takes a result, and everything its entry's categories do not name from an
+ * untrusted event's wake (`internal-event-run-setup.ts`).
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.
@@ -119,6 +123,8 @@ export const resolveWithheldRunToolIds = (input: {
   clientsChannels: boolean
   /** A customer's wake (`clients.reply`): only what `clients-reply-setup.ts` allows. */
   clientsReply?: boolean
+  /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
+  internalEvent?: InternalEventDefinition | null
 }): ReadonlySet<string> => new Set([
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
@@ -128,5 +134,6 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
+  ...withheldForInternalEvent(input.internalEvent ?? null),
 ])
 

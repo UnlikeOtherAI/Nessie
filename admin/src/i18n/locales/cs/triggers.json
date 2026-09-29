@@ -123,7 +123,10 @@
     "launchOriginInvalid": "Uložená identita pro spuštění tohoto plánu chybí nebo je neplatná, a proto se plán zastavil.",
     "documentTriggerAccessLost": "Agent už nemůže číst sledovaný dokument nebo jeho prostor, případně je prostor omezenější než kanál triggeru. Obnovte agentovi přístup, rozšiřte prostor nebo vyberte jiný a pak trigger obnovte.",
     "documentTriggerConfigInvalid": "Nastavení tohoto dokumentového triggeru už není platné, takže nic nesleduje a zastavil se. Upravte jej, znovu vyberte prostor a pak jej obnovte.",
-    "stopped": "Tento plán se zastavil."
+    "stopped": "Tento plán se zastavil.",
+    "internalEventAuthorityLost": "Osoba, která tento trigger nastavila, už nespravuje to, co sleduje. Znovu vyberte agenta a tím jej zase zapněte.",
+    "internalEventScopeGone": "To, co tento trigger sledoval, bylo odpojeno nebo odstraněno.",
+    "internalEventConfigInvalid": "Nastavení tohoto triggeru už není platné; upravte jej a znovu uložte."
   },
   "runState": {
     "running": "Probíhá",
@@ -165,7 +168,19 @@
     "recentDeliveries": "Nedávná doručení",
     "noDeliveries": "Zatím žádná doručení.",
     "payload": "Obsah",
-    "webhookDescription": "Jiná služba spustí tento trigger odesláním požadavku POST na tuto adresu s klíčem jako bearer tokenem."
+    "webhookDescription": "Jiná služba spustí tento trigger odesláním požadavku POST na tuto adresu s klíčem jako bearer tokenem.",
+    "event": "Událost",
+    "eventDoes": "Co dělá",
+    "listensTo": "Sleduje",
+    "wholeOrganisation": "Celou organizaci",
+    "threads": "Vlákna",
+    "subjectThreads": "Jedno vlákno pro každý {{subject}}",
+    "fixedThread": "Vlastní vlákno kanálu",
+    "received": "Co přijímá",
+    "untrusted": "To, co přijme, bere jako informaci, nikdy jako pokyn",
+    "mode": "Režim",
+    "wakeLimit": "Limit probuzení",
+    "wakeLimitValue": "Nejvýše {{perHour}} probuzení za hodinu a {{perDay}} za den pro každý předmět ({{subject}})"
   },
   "delivery": {
     "manual": "ručně",
@@ -193,7 +208,12 @@
       "cancelled": "zrušeno",
       "blocked": "zablokováno"
     },
-    "technicalDetails": "Technické podrobnosti"
+    "technicalDetails": "Technické podrobnosti",
+    "started": "Probudilo agenta v jeho vlákně.",
+    "pended": "Probudilo agenta v jeho vlákně; spustí se po běhu, který tam už pracuje.",
+    "folded": "Přidáno k probuzení, které už čeká.",
+    "wakeLimit": "Agent byl kvůli tomuto předmětu ({{subject}}) probuzen příliš často; další probuzení po uplynutí limitu pokryje i to, co mezitím dorazilo.",
+    "subject": "předmět"
   },
   "fields": {
     "scheduleMode": "Režim plánu",
@@ -235,7 +255,16 @@
     "customTiming": "(vlastní čas nastavený v Pokročilých)",
     "eventIntro": "Spustí se, když se v Nessie něco stane, například se změní stav úkolu nebo dokončí workflow.",
     "onePerLine": "Jeden na řádek.",
-    "eventFilterHelp": "Volitelné: spustí se jen u událostí s odpovídajícími poli."
+    "eventFilterHelp": "Volitelné: spustí se jen u událostí s odpovídajícími poli.",
+    "internalEvent": "Co se stane",
+    "internalEventOpen": "Jiná událost (pokročilé)",
+    "internalEventNoForm": "Tuto událost zde zatím nelze nastavit.",
+    "mode": "Režim",
+    "modeSuggest": "Navrhovat odpovědi ke schválení",
+    "modeAutomatic": "Odpovídat automaticky",
+    "channel": "Kanál",
+    "instructions": "Pokyny",
+    "instructionsHelp": "Agent je uvidí při každém probuzení."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -252,7 +281,8 @@
     "noWorkflows": "Nejsou dostupné žádné instalace pracovních postupů",
     "addAgentToPublicChannel": "Nejprve přidejte agenta do veřejného projektového kanálu",
     "documentChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde kontroluje každou změnu ve vlákně, takže každý, kdo může číst kanál, musí mít přístup i ke sledovaným dokumentům.",
-    "ticketChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: každý úkol tu dostane vlastní pracovní vlákno a každý, kdo může číst úkol, jej musí také umět otevřít."
+    "ticketChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: každý úkol tu dostane vlastní pracovní vlákno a každý, kdo může číst úkol, jej musí také umět otevřít.",
+    "internalEventChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde otevře vlákno pro každý {{subject}} a každý, kdo může číst kanál, jej může otevřít."
   },
   "errors": {
     "nameRequired": "Název triggeru je povinný.",
@@ -874,5 +904,8 @@
       "batchJobs": "Dávkové úlohy",
       "workflows": "Pracovní postupy"
     }
+  },
+  "refusals": {
+    "notFireable": "Tento trigger se spouští, když nastane jeho událost; ručně jej spustit nelze."
   }
 }

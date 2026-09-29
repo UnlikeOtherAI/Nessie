@@ -5,6 +5,10 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   'authorUserId',
   'createdByUserId',
   'createdViaTool',
+  // Whose standing an internal event's recheck asks
+  // (docs/standards/internal-events.md): stamped by the server on every
+  // create, config edit and resume by a person, never given by a client.
+  'installedByUserId',
   'launchOrigin',
 ])
 

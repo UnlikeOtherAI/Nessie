@@ -73,6 +73,10 @@ export const ActionContextSchema = z.object({
   /// to admit the ticket tools and by the wake that folds a second event into
   /// a still-pending kickoff for the same record.
   ticketWorkId: z.string().uuid().optional(),
+  /// The delivery an internal-event run serves (docs/standards/internal-events.md).
+  /// Set only by `fireInternalEvent`; read by run setup for the confinement and
+  /// `event_result_submit`, and by the fold that finds a pending kickoff.
+  internalEventDeliveryId: z.string().uuid().optional(),
 })
 export type ActionContext = z.infer<typeof ActionContextSchema>
 
