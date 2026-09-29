@@ -18,7 +18,6 @@ import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
 import type { BoardTicketWorkRecord } from '../../../../facades/ticket-work/hooks'
 import { ColumnStartsWorkBadge, ColumnWorkMenu } from '../../ticket-work/ColumnStartsWork'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
-import { ArchiveDoneMenu } from './ArchiveDoneMenu'
 import type { BoardView } from './board-view'
 import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
 import { KanbanColumn } from './KanbanColumn'
@@ -56,10 +55,7 @@ type DrawnColumn = {
 
 type KanbanBoardProps = {
   readOnly?: boolean
-  /** The board being drawn; its Done column archives its own tickets only. */
-  boardId?: string
   columns: BoardColumnView[]
-  projectId?: string
   // Already placed by the server: `columnId` is the column this board shows
   // the task in, and null means the Archived strip.
   tasks: BoardTaskRecord[]
@@ -88,9 +84,7 @@ type KanbanBoardProps = {
 
 export const KanbanBoard = ({
   readOnly = false,
-  boardId,
   columns,
-  projectId,
   tasks,
   showProject,
   projectNameById,
@@ -161,13 +155,6 @@ export const KanbanBoard = ({
     return { byColumn: grouped, archived: archivedTasks }
   }, [tasks, columns])
 
-  // Which drawn columns get the Done column's archive doorway. Read from
-  // `columns`, because `drawnColumns` deliberately carries no category.
-  const doneColumnIds = useMemo(
-    () => new Set(columns.filter((column) => column.category === 'done').map((c) => c.id)),
-    [columns],
-  )
-
   const { pickupsByColumn, workByTask } = useMemo(() => {
     const byColumn = new Map<string, NonNullable<typeof ticketWork>['pickups']>()
     for (const pickup of ticketWork?.pickups ?? []) {
@@ -178,8 +165,8 @@ export const KanbanBoard = ({
       workByTask: new Map((ticketWork?.cards ?? []).map((card) => [card.taskId as string, card])),
     }
   }, [ticketWork])
-  // Offered on every column but Done, whose menu archives: a to-do column can
-  // start work too, and the editor explains why an end column cannot.
+  // Offered on every column but Done: a to-do column can start work too, and
+  // the editor explains why an end column cannot.
   const canStartWorkIn = (column: BoardColumnView): boolean =>
     Boolean(onStartWork && ticketWork?.viewerCanCreateTriggers) && column.category !== 'done'
 
@@ -464,9 +451,7 @@ export const KanbanBoard = ({
                       dot={column.dot}
                       droppable={!readOnly}
                       headerAction={readOnly ? undefined :
-                        doneColumnIds.has(column.id) && projectId && boardId ? (
-                          <ArchiveDoneMenu boardId={boardId} projectId={projectId} />
-                        ) : drawn && canStartWorkIn(drawn) ? (
+                        drawn && canStartWorkIn(drawn) ? (
                           <ColumnWorkMenu
                             columnId={column.id}
                             columnName={projectBoardColumnName(drawn, t)}
