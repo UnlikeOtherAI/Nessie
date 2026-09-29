@@ -59,9 +59,25 @@ test('Tree runs its menu column the full height, with the header and strip over 
   // Beside the tree, in order: the header, the reading pane, the strip.
   assert.match(
     pane,
-    /flex-col border-l[^>]*>\n\s*\{header\}\n\s*<div className="min-h-0 flex-1">\n\s*<FinderTreeDetail/,
+    /flex min-w-0 flex-1 flex-col[\s\S]*?\}>\n\s*\{header\}\n\s*<div className="min-h-0 flex-1">\n\s*<FinderTreeDetail/,
   )
   assert.match(pane, /<\/div>\n\s*\{footer\}\n\s*<\/div>/)
+})
+
+test('a project’s Docs tab in Tree draws no tree: its documents are the Projects menu’s Docs row', () => {
+  const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
+  const sections = readSource('../src/layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx')
+
+  assert.match(documents, /projectId=\{scope\.kind === 'project' \? scope\.projectId : undefined\}/)
+  // In a project the pane publishes the rows instead of drawing the tree, and
+  // the reading pane loses the rule it kept beside a tree of its own.
+  assert.match(
+    pane,
+    /\{projectId \? \(\n\s*<ProjectDocumentsMenuPublisher[\s\S]*?\) : \(\n\s*<div[^>]*>\n\s*<FinderTreeSidebar/,
+  )
+  assert.match(pane, /projectId \? '' : 'border-l border-\[color:var\(--sep\)\]'/)
+  assert.match(sections, /const documents = useProjectDocumentsMenu\(params\.projectId\)/)
 })
 
 test('Tree keeps Latest and Shared with me in its detail pane', () => {

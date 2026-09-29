@@ -134,6 +134,8 @@ const conversation = (fields) => ({
   state: 'needs_reply', assignedUserId: null, assignedUserLabel: null,
   oldestNeedsReplyAt: fields.latestMessageAt, resolutionOutcome: null, revision: 3,
   automation: automationOff(),
+  // No Meta customer has a contact yet: the tile's seed is their Page-scoped address.
+  contactId: null, customerSeed: `${fields.provider}-customer-${fields.id.slice(-4)}`,
   // The Inbox row previews the latest message: the customer's, in these fixtures.
   latestMessage: { kind: 'inbound', preview: fields.topic, occurredAt: fields.latestMessageAt },
   ...fields,
@@ -271,10 +273,11 @@ export const createMetaState = () => {
           canReply: summary.assignedUserId === metaIds.user,
         },
         streams: [{
-          id: stream.id, endpointId: stream.endpointId, subject: null,
+          id: stream.id, endpointId: stream.endpointId, subject: null, identityId: null,
           customerAddress: `${stream.provider}-customer-${id.slice(-4)}`, provider: stream.provider,
           customerDisplayName: stream.name, replyWindow: windows.get(id), replyLimit: limit,
         }],
+        contact: null,
       },
       messages: messages.get(id),
     }

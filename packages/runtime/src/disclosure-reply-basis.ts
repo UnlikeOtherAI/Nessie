@@ -31,26 +31,65 @@ export type DisclosureDestinationChain = {
    * nobody else either way. Absent wherever a second reader is possible.
    */
   soleReaderUserId?: string | null
+  /**
+   * That sole reader's team and project scopes when the reply is written
+   * (`resolveSoleReaderScopes`). The agent reads as that person, so a team's
+   * or project's material it reached — a team connector such as DeepCRM, a
+   * project's documents — is material they reach too. Ignored without
+   * `soleReaderUserId`: one member's reach says nothing about a room somebody
+   * else can read. Only `team` and `project` rows count; a private room's
+   * `channel` scope still restricts, so what was built from a room they later
+   * leave is withheld from them.
+   */
+  soleReaderScopes?: readonly BasisScopeRow[]
 }
+
+type SoleReaderChannel = {
+  dmKey?: string | null
+  organizationId: string
+  systemChannelType?: string | null
+}
+
+/**
+ * A private agent's home, `agent:{org}:{owner}:{agent}` on an ordinary DM. The
+ * database holds it to exactly its owner: the deferred constraint trigger
+ * `channel_members_private_agent_home_owner_trg` refuses any other membership
+ * of an `agent:` key.
+ */
+const privateAgentHomeOwnerId = (channel: SoleReaderChannel): string | null => {
+  if (!channel.dmKey || channel.systemChannelType) return null
+  const [kind, organizationId, ownerUserId, agentId, ...rest] = channel.dmKey.split(':')
+  return kind === 'agent' && organizationId === channel.organizationId && ownerUserId && agentId
+    && rest.length === 0
+    ? ownerUserId
+    : null
+}
+
+/**
+ * The person a room's key names as its only possible reader, before its
+ * membership is checked — the Personal Assistant's DM, a global agent's home,
+ * or a private agent's home. Null for every other room, which lets a caller
+ * skip the membership read.
+ */
+export const soleReaderCandidateOf = (channel: SoleReaderChannel): string | null =>
+  delegatedSystemDmMemberId(channel) ?? privateAgentHomeOwnerId(channel)
 
 /**
  * The person who is a channel's whole read audience, or null.
  *
- * Only a delegated system DM qualifies — the Personal Assistant's, or a global
- * agent's home — because nobody can join one: `canModifyChannel` refuses every
- * system channel, a new member is placed in standard rooms only, and bootstrap
- * keeps exactly its owner. Even so the answer needs two proofs: the DM's key
- * names the person, and its live membership is that person alone (`members`
- * needs at most two rows to tell). A DM that has somehow gained a second
- * member keeps every restriction.
+ * Only a room nobody can join qualifies. A delegated system DM — the Personal
+ * Assistant's, or a global agent's home — because `canModifyChannel` refuses
+ * every system channel, a new member is placed in standard rooms only, and
+ * bootstrap keeps exactly its owner. A private agent's home because the
+ * database refuses any other membership. Even so the answer needs two proofs:
+ * the room's key names the person, and its live membership is that person
+ * alone (`members` needs at most two rows to tell). A room that has somehow
+ * gained a second member keeps every restriction.
  */
-export const soleReaderOfChannel = (channel: {
-  dmKey?: string | null
+export const soleReaderOfChannel = (channel: SoleReaderChannel & {
   members: ReadonlyArray<{ userId: string }>
-  organizationId: string
-  systemChannelType?: string | null
 }): string | null => {
-  const owner = delegatedSystemDmMemberId(channel)
+  const owner = soleReaderCandidateOf(channel)
   return owner !== null && channel.members.length === 1 && channel.members[0]?.userId === owner
     ? owner
     : null
@@ -132,7 +171,11 @@ const impliedByDestination = (
   { scopeId: destination.teamId, scopeType: 'team' },
   { scopeId: destination.channelId, scopeType: 'channel' },
   ...(destination.soleReaderUserId
-    ? [{ scopeId: destination.soleReaderUserId, scopeType: 'user' }]
+    ? [
+      { scopeId: destination.soleReaderUserId, scopeType: 'user' },
+      ...(destination.soleReaderScopes ?? []).filter((scope) =>
+        scope.scopeType === 'team' || scope.scopeType === 'project'),
+    ]
     : []),
   ...boundAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
   ...(impliedEmailMailboxId

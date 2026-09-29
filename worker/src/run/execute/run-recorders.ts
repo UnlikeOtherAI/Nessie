@@ -60,9 +60,14 @@ export const createRunRecorders = (
     })()
     return documentDisclosureViewer
   }
+  // The thought log and a document are the run's records, read against its
+  // whole basis — a share into this room lifts neither — so their live lanes
+  // close on the whole basis too, not on what restricts the reply in its room.
+  const restrictedRecord = (): boolean => runReplyIsRestricted(context) || runReplyBasis(context).length > 0
+
   // Durable thought log + coalesced live thinking events.
   const thinkingRecorder = createThinkingRecorder({
-    isRestricted: () => runReplyIsRestricted(context),
+    isRestricted: restrictedRecord,
     prisma: deps.prisma,
     realtimeTransport: deps.realtimeTransport,
     runId: context.run.id,
@@ -75,7 +80,7 @@ export const createRunRecorders = (
     // stamps this execution's token, and every session is opened after it.
     claimToken: () => currentExecutorToken(context.run.id),
     getRestrictionBasis: () => runReplyBasis(context),
-    isRestricted: () => runReplyIsRestricted(context),
+    isRestricted: restrictedRecord,
     loadDocument: async (pageId) => readMarkdownDocument(
       deps.prisma,
       fileServiceFor(deps.prisma),

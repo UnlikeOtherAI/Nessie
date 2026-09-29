@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   computeReplyBasis,
   disclosureDestinationOf,
+  soleReaderCandidateOf,
   soleReaderOfChannel,
 } from '../src/disclosure-reply-basis.js'
 
@@ -50,18 +51,35 @@ test('a key naming another organisation, or of the wrong shape, proves nothing',
   assert.equal(soleReaderOfChannel(paDm({ dmKey: null })), null)
 })
 
-test('only a delegated system DM can have a sole reader', () => {
+test('only a room nobody can join has a sole reader', () => {
   // A private room or an ordinary DM with one member today can gain a second
   // one tomorrow, so its single member proves nothing about its audience.
   for (const systemChannelType of [null, 'external_agent', 'agent_email']) {
     assert.equal(soleReaderOfChannel(paDm({ systemChannelType })), null, String(systemChannelType))
   }
+  // A person's DM with a shared agent: membership is fixed by the API only.
   assert.equal(soleReaderOfChannel({
-    dmKey: `agent:${ORG}:${OWNER}:agent-1`,
+    dmKey: `${ORG}:team-1:${OWNER}:agent:agent-1`,
     members: [{ userId: OWNER }],
     organizationId: ORG,
     systemChannelType: null,
   }), null)
+})
+
+test('a private agent\'s home has its owner as its sole reader', () => {
+  // The database holds an `agent:` home to exactly its owner.
+  const home = {
+    dmKey: `agent:${ORG}:${OWNER}:agent-1`,
+    members: [{ userId: OWNER }],
+    organizationId: ORG,
+    systemChannelType: null,
+  }
+  assert.equal(soleReaderCandidateOf(home), OWNER)
+  assert.equal(soleReaderOfChannel(home), OWNER)
+  assert.equal(soleReaderOfChannel({ ...home, members: [{ userId: OWNER }, { userId: OTHER }] }), null)
+  assert.equal(soleReaderOfChannel({ ...home, dmKey: `agent:other-org:${OWNER}:agent-1` }), null)
+  assert.equal(soleReaderOfChannel({ ...home, dmKey: `agent:${ORG}:${OWNER}:agent-1:extra` }), null)
+  assert.equal(soleReaderOfChannel({ ...home, systemChannelType: 'external_agent' }), null)
 })
 
 test('the sole reader\'s own user scope restricts nothing in their DM', () => {
@@ -86,6 +104,37 @@ test('everything else the sole reader was shown still restricts their DM', () =>
   // leave later must still withhold what was built from it.
   const consumed = [user(OTHER), { scopeId: 'private-room', scopeType: 'channel' }]
   assert.deepEqual(computeReplyBasis([user(OWNER), ...consumed], destination, []), consumed)
+})
+
+test('the sole reader\'s teams and projects restrict nothing in their DM', () => {
+  // The DeepCRM case: a team connector's answer, read as the owner, in the
+  // owner's own assistant DM, which sits on another team's chain.
+  const crmTeam = { scopeId: 'crm-team', scopeType: 'team' }
+  const docsProject = { scopeId: 'docs-project', scopeType: 'project' }
+  const privateRoom = { scopeId: 'private-room', scopeType: 'channel' }
+  const destination = {
+    ...disclosureDestinationOf({ ...paDm(), id: 'pa-channel', projectId: 'project-1', teamId: 'team-1' }),
+    // A channel scope handed in here is ignored: only team and project reach counts.
+    soleReaderScopes: [crmTeam, docsProject, privateRoom],
+  }
+  assert.deepEqual(computeReplyBasis([crmTeam, docsProject, user(OWNER)], destination, []), [])
+  assert.deepEqual(computeReplyBasis([privateRoom], destination, []), [privateRoom])
+  // A team they are not in still restricts.
+  const foreignTeam = { scopeId: 'foreign-team', scopeType: 'team' }
+  assert.deepEqual(computeReplyBasis([crmTeam, foreignTeam], destination, []), [foreignTeam])
+})
+
+test('one member\'s reach implies nothing in a room without a sole reader', () => {
+  const crmTeam = { scopeId: 'crm-team', scopeType: 'team' }
+  const shared = {
+    channelId: 'room',
+    organizationId: ORG,
+    projectId: 'project-1',
+    soleReaderScopes: [crmTeam],
+    soleReaderUserId: null,
+    teamId: 'team-1',
+  }
+  assert.deepEqual(computeReplyBasis([crmTeam], shared, []), [crmTeam])
 })
 
 test('a destination without a sole reader keeps the user scope', () => {

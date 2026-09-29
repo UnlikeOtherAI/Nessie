@@ -37,6 +37,8 @@ export type CommsConversationCriteria = {
   teamId?: string | undefined
   assignee?: string | undefined
   search?: string | undefined
+  /** Only conversations whose streams reached this contact (contact-identities/api.md §2). */
+  contact?: string | undefined
 }
 
 /**
@@ -92,7 +94,17 @@ export const commsConversationWhere = (
       { streams: { some: { stream: { customerDisplayName: {
         contains: criteria.search, mode: 'insensitive',
       } } } } },
+      // The channel identity's own strings: its key, the name it reported and
+      // an Instagram username (contact-identities/surfaces.md §7).
+      { streams: { some: { stream: { identity: { OR: [
+        { senderKey: { contains: criteria.search, mode: 'insensitive' } },
+        { senderLabel: { contains: criteria.search, mode: 'insensitive' } },
+        { handle: { contains: criteria.search, mode: 'insensitive' } },
+      ] } } } } },
     ] })
+  }
+  if (criteria.contact) {
+    and.push({ streams: { some: { stream: { identity: { contactId: criteria.contact } } } } })
   }
   const view = criteria.view ?? 'all'
   if (view === 'mine') and.push({ assignedUserId: scope.actorUserId })

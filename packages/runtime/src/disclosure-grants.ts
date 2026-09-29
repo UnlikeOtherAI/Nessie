@@ -270,9 +270,12 @@ export const grantMessageDisclosure = async (
     }
     assertOriginalPrivateConversationAuthor(message, input.userId)
 
-    // Default to the shortest option: a share should expire unless the granter
-    // deliberately chose otherwise.
-    const duration = input.duration ?? '10m'
+    // A shared reply stays shared with the room it was shared into: the room
+    // reads what was posted, as it would a person's own post. It still ends
+    // when its text changes (the content-change trigger) or when its granter
+    // can no longer read its sources (re-checked on every read). A caller may
+    // still ask for an expiry.
+    const duration = input.duration ?? 'forever'
     const audienceKind = input.audienceKind ?? 'channel'
     const expiresAt = expiryForDuration(duration, new Date())
     const audienceId = input.audienceId ?? message.thread.channelId

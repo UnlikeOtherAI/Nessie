@@ -29,11 +29,20 @@ import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
 import { commsConversationAutomation, loadCommsAutomationContext } from '../services/comms/automation.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
+import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
+import { loadContactLabels, loadContactSummaries } from '../services/comms/contacts/read.js'
+import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
 import { loadCommsLatestMessages } from '../services/comms/message-preview.js'
+import { deepCrmConnectionFor } from './comms/customer-read.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const AssigneesQuerySchema = z.object({ conversationId: z.string().uuid() }).strict()
+/** A conversation's streams, as far as naming its contact needs them. */
+type ContactStreams = { id: string; streams: Array<{ streamId: string; stream: { identityId: string | null } }> }
+
+/** The conversation's contact, derived through its first stream's identity. */
+type ConversationContact = { id: string; label: string } | null
 
 /** A responder or manager grant on every stream: who may handle a conversation, as access.ts decides it. */
 const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>
@@ -52,6 +61,35 @@ export const registerCustomerCommsConversationRoutes = (
   ) => {
     const actor = requireActorContext(request, reply)
     return actor && requireUserActor(actor, reply) ? actor : null
+  }
+  // Contact labels read a linked record's name live, under the viewer
+  // (contact-identities/identity-model.md §3), through a minute-long cache.
+  const contacts = createContactServiceDeps({
+    prisma,
+    encryptionKeyRing: deps.encryptionKeyRing,
+    deepCrm: deepCrmConnectionFor(deps),
+    embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
+  })
+  /**
+   * Each conversation's contact, through the identity of its first stream by
+   * stream id — the stream the summary names the customer by.
+   */
+  const conversationContacts = async (
+    actor: NonNullable<ReturnType<typeof actorFor>>,
+    rows: ContactStreams[],
+  ): Promise<Map<string, ConversationContact>> => {
+    const identityOf = (row: ContactStreams) => [...row.streams]
+      .sort((left, right) => left.streamId.localeCompare(right.streamId))[0]?.stream.identityId ?? null
+    const identityIds = rows.flatMap((row) => identityOf(row) ?? [])
+    const identities = identityIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
+      where: { id: { in: identityIds } }, select: { id: true, contactId: true },
+    })
+    const contactOf = new Map(identities.map((identity) => [identity.id, identity.contactId]))
+    const labels = await loadContactLabels(contacts, actor, [...new Set(contactOf.values())])
+    return new Map(rows.map((row) => {
+      const contactId = contactOf.get(identityOf(row) ?? '')
+      return [row.id, contactId ? { id: contactId, label: labels.get(contactId) ?? '' } : null]
+    }))
   }
 
   app.get('/api/comms/conversations', async (request, reply) => {
@@ -95,12 +133,14 @@ export const registerCustomerCommsConversationRoutes = (
       }),
     ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
+    const rowContacts = await conversationContacts(actor, page)
     const last = page.at(-1)
     return createApiResponse(CommsConversationListResponseSchema.parse({
       conversations: page.map((row) => commsConversationSummary(
         row,
         row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
         latestMessages.get(row.id) ?? null,
+        rowContacts.get(row.id) ?? null,
         commsConversationAutomation(row, automation,
           handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
       )),
@@ -137,10 +177,19 @@ export const registerCustomerCommsConversationRoutes = (
     ])
     const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
     const now = new Date()
+    const contactRef = (await conversationContacts(actor, [conversation])).get(conversation.id) ?? null
+    // Opening the conversation's customer panel is one of the reads that
+    // evaluates CRM evidence and asks the judge (suggestions.md §2).
+    const contactRow = contactRef
+      ? await prisma.commsContact.findUnique({ where: { id: contactRef.id } }) : null
+    const scope = contactRow ? await resolveCommsConversationScope(prisma, actor) : null
+    if (contactRow && !contactRow.mergedIntoId) await evaluateSuggestionsForContact(contacts, actor, contactRow)
+    const contact = contactRow && scope
+      ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
         ...commsConversationSummary(
-          conversation, user?.displayName ?? null, latestMessages.get(conversation.id) ?? null,
+          conversation, user?.displayName ?? null, latestMessages.get(conversation.id) ?? null, contactRef,
           commsConversationAutomation(conversation, automation, permissions.canClaim),
         ),
         sendFenceRevision: conversation.sendFenceRevision,
@@ -152,6 +201,7 @@ export const registerCustomerCommsConversationRoutes = (
           endpointId: stream.endpointId,
           subject: stream.subject,
           customerAddress: stream.customerAddress,
+          identityId: stream.identityId,
           provider: stream.endpoint.provider,
           customerDisplayName: stream.customerDisplayName,
           replyWindow: commsReplyWindow({
@@ -163,6 +213,7 @@ export const registerCustomerCommsConversationRoutes = (
           }),
           replyLimit: commsReplyLimit(stream.endpoint.provider),
         })),
+        contact,
       },
       messages: messagePage.messages,
       ...(messagePage.nextCursor ? { nextMessagesCursor: messagePage.nextCursor } : {}),
