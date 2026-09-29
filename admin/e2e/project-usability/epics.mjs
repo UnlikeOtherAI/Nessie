@@ -161,7 +161,9 @@ const main = async () => {
     }
     await section.getByText('Tickets in this epic · 0 of 2 done').waitFor()
     await shot(page, '01-epic-dialog')
-    const [cardForm, savedCards] = await Promise.all(childTitles.map((title) => waitForTask(token, project.id, board.id, title)))
+    const [cardForm, savedCards] = await Promise.all(
+      childTitles.map((title) => waitForTask(token, project.id, board.id, title)),
+    )
     assert.deepEqual([cardForm.parentTaskId, savedCards.parentTaskId], [epic.id, epic.id], 'both were made in the epic')
     await epicDialog.getByRole('button', { name: 'Close', exact: true }).first().click()
     await epicDialog.waitFor({ state: 'hidden' })

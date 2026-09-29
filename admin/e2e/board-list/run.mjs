@@ -28,7 +28,6 @@ const BOARD = 'b0000000-0000-4000-8000-000000000003'
 const BUG = 'b2000000-0000-4000-8000-000000000001'
 const id = (n) => `b3000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const PAYMENTS = id(1)
-const SEARCH = id(6)
 const ONBOARDING = id(9)
 const REFUNDS = id(13)
 const FOLDS_KEY = `nessie.board.${BOARD}.collapsed-epics`
@@ -256,7 +255,8 @@ const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
   for (const [width, height] of [[1280, 900], [390, 844]]) {
-    const context = await browser.newContext({ hasTouch: width < 768, isMobile: width < 768, viewport: { height, width } })
+    const phone = width < 768
+    const context = await browser.newContext({ hasTouch: phone, isMobile: phone, viewport: { height, width } })
     await context.route('**/api/**', (route) => route.fulfill({
       body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401,
     }))
