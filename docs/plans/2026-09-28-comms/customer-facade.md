@@ -62,7 +62,25 @@ may rotate it after the new token passes a contacts probe and identifies the
 same portal. A different portal remains a CRM authority change and is refused
 while links exist. The token itself never becomes a customer identity.
 
-`/comms/customers` lists/searches and creates customers in the selected CRM.
+`/comms/customers` has a top-right **Add client** action. Its shared dialog
+chooses an entitled configured CRM team, name and optional email (when the
+selected mapping supports it), writes through the existing provider create
+route and opens that exact CRM record. Multiple teams require a choice; a
+single configured team is selected. No configured CRM gives the existing CRM
+settings doorway for administrators or an ask-an-administrator explanation.
+Pending/error states stay in the dialog. No channel identity or CRM profile is
+persisted locally to make a newly created record appear as a channel contact.
+
+The Contacts submenu's **CRM records** doorway opens
+`/comms/customers?view=records`. It uses the same Contacts table with live CRM
+rows across every entitled configured team, including teams without connected
+channels. Search asks the CRM, and further provider pages require an explicit
+team selection. This is the return doorway for clients added before they send
+a message; ordinary **All** still lists people who have written to channels.
+`test:e2e:comms` covers desktop/phone creation, validation, inline refusal,
+pending controls, record navigation/reload and no-authority states.
+
+`/comms/customers?view=records` lists/searches customers in the selected CRM.
 When opened from a conversation, the customer chooser is limited to that
 conversation's endpoint teams. The directory shows the first page across
 all entitled team scopes, then offers each scope's continuation through an
