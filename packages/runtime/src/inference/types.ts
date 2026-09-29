@@ -172,6 +172,13 @@ export type ProviderInvocationRequest = {
   // Stable key grouping requests that share a prefix (system prompt + tools), so
   // providers route them to the same prompt cache for higher hit rates.
   promptCacheKey?: string
+  /**
+   * Message indexes whose last block is a cache breakpoint, placed by the
+   * prompt layout (the anchor, the end of the cross-run prefix). A connector
+   * that speaks a block-marking shape (Anthropic Messages) renders them; the
+   * last message is always marked besides. Key-shaped connectors ignore them.
+   */
+  cacheBreakpoints?: number[]
   // Only sent to the provider when set; OpenAI-compatible connectors add it to
   // the request body as `reasoning_effort`. Other providers ignore it.
   reasoningEffort?: ProviderReasoningEffort
@@ -297,6 +304,8 @@ export type InferenceRequest = {
   metadata?: Record<string, unknown>
   model?: string
   promptCacheKey?: string
+  /** See ProviderInvocationRequest.cacheBreakpoints. */
+  cacheBreakpoints?: number[]
   reasoningEffort?: ProviderReasoningEffort
   requestId?: string
   requestHeaders?: Record<string, string>

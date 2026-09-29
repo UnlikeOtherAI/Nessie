@@ -18,8 +18,14 @@ export type AnthropicPayloadMessage = {
 }
 
 export type AnthropicPayloadOptions = {
-  /** Place the three cache breakpoints (see `toAnthropicPayload`). */
+  /** Place cache breakpoints (see `toAnthropicPayload`). */
   cache?: boolean
+  /**
+   * Indexes of the source messages whose last block is a breakpoint, as the
+   * prompt layout placed them: the anchor and the end of the cross-run prefix.
+   * The final message is marked besides, whatever the list holds.
+   */
+  breakpoints?: readonly number[]
   /**
    * Carry a user turn's images as base64 image blocks. Off for a text-only
    * endpoint (Kimi's coding lane), whose turns stay plain strings.
@@ -34,6 +40,13 @@ const imageBlock = (image: ProviderImage): AnthropicImageBlock => ({
   source: { data: image.dataBase64, media_type: image.mime, type: 'base64' },
   type: 'image',
 })
+
+// The last block a marker can sit on: a thinking block cannot carry one.
+const markLast = (message: AnthropicPayloadMessage): void => {
+  message.content = blocks(message.content)
+  const last = [...message.content].reverse().find((block) => block.type !== 'thinking')
+  if (last) last.cache_control = { type: 'ephemeral' }
+}
 
 const messageContent = (
   message: ProviderMessage,
@@ -67,11 +80,13 @@ const messageContent = (
 // application instructions stay after the answer they are correcting.
 // Native calls/results retain their IDs and block ordering across tool rounds.
 //
-// With `cache`, three breakpoints: the stable first system block, the last
-// block before the first later system entry, and the final message. The
-// middle one is the end of the conversation a run opens with — what follows it
-// is that run's own context, which the next run replaces — so the next run
-// reads the conversation back from the cache and pays only for what is new.
+// With `cache`, the breakpoints are the layout's: the stable first system
+// block, every source message the request names (the end of the conversation
+// a run opens with — what follows it is that run's own context, which the next
+// run replaces — so the next run reads the conversation back from the cache
+// and pays only for what is new), and the final message. A message that was
+// merged into its neighbour of the same role keeps its own block, so what is
+// merged in after a breakpoint cannot join its text.
 export const toAnthropicPayload = (
   messages: ProviderMessage[],
   tools?: ToolSchemaDescriptor[],
@@ -83,49 +98,42 @@ export const toAnthropicPayload = (
 } => {
   const systemParts: string[] = []
   const out: AnthropicPayloadMessage[] = []
-  let boundary: AnthropicBlock | undefined
-  let boundarySought = opts?.cache === true
+  const cache = opts?.cache === true
+  const breakpoints = new Set(cache ? opts?.breakpoints ?? [] : [])
+  const markedSystemParts = new Set<number>()
   const vision = opts?.vision === true
-  for (const message of messages) {
+  messages.forEach((message, index) => {
     if (message.role === 'system' && out.length === 0) {
       systemParts.push(message.content)
-      continue
-    }
-    if (boundarySought && message.role === 'system') {
-      boundarySought = false
-      const before = out.at(-1)
-      if (before) {
-        // Blocks, so what is merged in after this point cannot join its text.
-        before.content = blocks(before.content)
-        boundary = [...before.content].reverse().find((block) => block.type !== 'thinking')
-      }
+      if (breakpoints.has(index)) markedSystemParts.add(systemParts.length - 1)
+      return
     }
     const role = message.role === 'assistant' ? 'assistant' : 'user'
     const content = messageContent(message, vision)
-    if (content.length === 0) continue
-    const last = out.at(-1)
-    if (last?.role === role) {
-      last.content = typeof last.content === 'string' && typeof content === 'string'
-        ? `${last.content}\n\n${content}` : [...blocks(last.content), ...blocks(content)]
-    } else {
-      out.push({ role, content })
+    if (content.length > 0) {
+      const last = out.at(-1)
+      if (last?.role === role) {
+        last.content = typeof last.content === 'string' && typeof content === 'string'
+          ? `${last.content}\n\n${content}` : [...blocks(last.content), ...blocks(content)]
+      } else {
+        out.push({ role, content })
+      }
     }
-  }
+    const tail = out.at(-1)
+    if (breakpoints.has(index) && tail) markLast(tail)
+  })
   if (out[0] && out[0].role !== 'user') out.unshift({ role: 'user', content: '(continue)' })
 
   let system: AnthropicSystem | undefined = systemParts.length ? systemParts.join('\n\n') : undefined
-  if (opts?.cache) {
-    // Cache only the stable first system block; later context is volatile.
+  if (cache) {
+    // The stable first system block is always a breakpoint; later system
+    // context is volatile unless the layout named it.
     system = systemParts.length ? systemParts.map((text, index) => ({
-      type: 'text', text, ...(index === 0 ? { cache_control: { type: 'ephemeral' as const } } : {}),
+      type: 'text', text,
+      ...(index === 0 || markedSystemParts.has(index) ? { cache_control: { type: 'ephemeral' as const } } : {}),
     })) : undefined
-    if (boundary) boundary.cache_control = { type: 'ephemeral' }
     const tail = out.at(-1)
-    if (tail) {
-      tail.content = blocks(tail.content)
-      const last = tail.content.at(-1)
-      if (last && last.type !== 'thinking') last.cache_control = { type: 'ephemeral' }
-    }
+    if (tail) markLast(tail)
   }
   return {
     system, messages: out,
