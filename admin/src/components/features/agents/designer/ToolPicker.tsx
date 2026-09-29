@@ -188,7 +188,15 @@ const ToolRow = ({
             : ''}
         </div>
         {caption ? (
-          <div className="mt-0.5 text-xs text-[color:var(--warning-text)]" id={captionId}>
+          <div
+            className={[
+              'mt-0.5 text-xs',
+              // Waiting for a grant is the ordinary state of an explicit tool;
+              // a grant DeepCRM's change undid is news.
+              tool.deepCrm?.stale ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]',
+            ].join(' ')}
+            id={captionId}
+          >
             {caption}
           </div>
         ) : null}

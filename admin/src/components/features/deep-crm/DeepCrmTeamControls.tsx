@@ -82,7 +82,11 @@ export const DeepCrmTeamControls = ({ surface = 'app' }: {
       data-testid="deep-crm-team-controls"
     >
       <p className="text-sm leading-6 text-[color:var(--tx2)]">
-        <strong className="font-semibold text-[color:var(--tx)]">{copy.headline}</strong>
+        {/* On the app page the line leads with where DeepCRM stands; under
+            the Clients choice it is a sentence among the form's own. */}
+        {surface === 'app'
+          ? <strong className="font-semibold text-[color:var(--tx)]">{copy.headline}</strong>
+          : copy.headline}
         {copy.detail ? ` ${copy.detail}` : null}
       </p>
       {copy.controls.length > 0 ? (
@@ -91,7 +95,8 @@ export const DeepCrmTeamControls = ({ surface = 'app' }: {
             <button
               className={[
                 'admin-button w-full sm:w-auto',
-                control === 'sync_as_me' ? 'admin-button-primary' : 'admin-button-secondary',
+                // The Clients page's primary is Save CRM choice; this repair sits beside it.
+                control === 'sync_as_me' && surface === 'app' ? 'admin-button-primary' : 'admin-button-secondary',
               ].join(' ')}
               data-control={control}
               data-testid="deep-crm-team-control"
