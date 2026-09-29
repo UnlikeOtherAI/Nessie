@@ -66,6 +66,7 @@ const STREAM_FIELDS = ['provider', 'customerDisplayName', 'replyWindow', 'replyL
 const MESSAGE_FIELDS = ['authorKind', 'attachments', 'deletedByCustomer', 'deliveryErrorCode']
 const AUTOMATION_OFF = {
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
+  triggerNotice: null, triggerHealthReason: null,
 }
 
 databaseTest('GET /api/comms/endpoints sends every new endpoint field for email', async () => {

@@ -250,7 +250,9 @@ databaseTest('the list derives automation for every row, and its query count doe
       assert.deepEqual([...new Set(rows.map((row) => row.automation.state))], ['trigger_paused'])
       assert.deepEqual([rows[0]?.automation.agent?.name, rows[0]?.automation.triggerHealthReason],
         ['Juno', 'internal_event_authority_lost'])
-      assert.equal(stopped.queries, small.queries, 'still the same number of queries')
+      // No live trigger row comes back, so Prisma skips that read's agent-name
+      // query: one fewer, never one per row.
+      assert.ok(stopped.queries <= small.queries, `no more queries: ${stopped.queries} against ${small.queries}`)
     } finally {
       await counted.$disconnect()
     }
