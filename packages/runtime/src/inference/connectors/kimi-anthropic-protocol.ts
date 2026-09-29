@@ -103,6 +103,35 @@ export const usageFromAnthropic = (
   }
 }
 
+/**
+ * A `message_delta` reports only what changed — usually the output count,
+ * while the input, cache-read and cache-write counts arrived on
+ * `message_start`. Each field moves only when the delta carried it, and the
+ * total is recomputed from the merged parts unless the delta stated one.
+ */
+export const mergeAnthropicStreamUsage = (
+  current: InvocationUsage,
+  delta: NonNullable<AnthropicMessagesResponse['usage']>,
+): InvocationUsage => {
+  const next = usageFromAnthropic(delta)
+  const carriedInput = delta.input_tokens !== undefined || delta.prompt_tokens !== undefined
+  const carriedOutput = delta.output_tokens !== undefined || delta.completion_tokens !== undefined
+  const carriedCacheRead = delta.cache_read_input_tokens !== undefined || delta.cached_tokens !== undefined
+  const carriedCacheWrite = delta.cache_creation_input_tokens !== undefined
+  const inputTokens = carriedInput ? next.inputTokens : current.inputTokens
+  const outputTokens = carriedOutput ? next.outputTokens : current.outputTokens
+  const cacheReadTokens = carriedCacheRead ? next.cacheReadTokens : current.cacheReadTokens
+  const cacheWriteTokens = carriedCacheWrite ? next.cacheWriteTokens : current.cacheWriteTokens
+  return {
+    inputTokens,
+    outputTokens,
+    ...(cacheReadTokens ? { cacheReadTokens } : {}),
+    ...(cacheWriteTokens ? { cacheWriteTokens } : {}),
+    totalTokens: delta.total_tokens
+      ?? (inputTokens ?? 0) + (cacheReadTokens ?? 0) + (cacheWriteTokens ?? 0) + (outputTokens ?? 0),
+  }
+}
+
 /** Native Messages tool blocks keep provider-issued call IDs. */
 export const nativeToolCallsFromContent = (
   content: AnthropicContentBlock[] | undefined,
@@ -234,14 +263,7 @@ export const collectAnthropicStream = async function* (
           if (parsed.delta.stop_reason) {
             finishReason = normalizeAnthropicFinishReason(parsed.delta.stop_reason)
           }
-          if (parsed.usage) {
-            const next = usageFromAnthropic(parsed.usage)
-            usage = {
-              inputTokens: next.inputTokens ?? usage.inputTokens,
-              outputTokens: next.outputTokens ?? usage.outputTokens,
-              totalTokens: next.totalTokens ?? usage.totalTokens,
-            }
-          }
+          if (parsed.usage) usage = mergeAnthropicStreamUsage(usage, parsed.usage)
           continue
         }
         if (parsed.type === 'error') {
