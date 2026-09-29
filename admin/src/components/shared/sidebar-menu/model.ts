@@ -104,6 +104,11 @@ export type SidebarMenuRow = {
   childrenDomId?: string
   /** A plain tally of what the row opens, in the quiet colour. */
   count?: SidebarMenuCount
+  /**
+   * What something outside the menu finds the row by, on the link or button
+   * that is the row: a Documents row's `data-finder-row`.
+   */
+  data?: Record<`data-${string}`, string>
   disabled?: boolean
   /** A row that stands for a thing holding others: a project, a folder. */
   emphasis?: 'strong'

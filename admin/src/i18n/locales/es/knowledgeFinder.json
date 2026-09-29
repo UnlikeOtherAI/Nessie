@@ -301,6 +301,8 @@
   "uploadingPercent": "Subiendo… {{percent}}%",
   "folderCreateFailed": "No se pudo crear la carpeta",
   "spaces": "Espacios",
+  "expandRow": "Desplegar {{name}}",
+  "collapseRow": "Plegar {{name}}",
   "openFolderTicket": "Abrir la tarea a la que pertenece esta carpeta",
   "storageMayExceed": "Puede que superes el espacio de almacenamiento — quedan {{remaining}}",
   "move": "Mover",
