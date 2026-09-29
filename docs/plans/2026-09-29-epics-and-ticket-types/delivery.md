@@ -77,6 +77,8 @@ Standing rules for every implementer:
 - `kanban/TaskTypeField.tsx` (new), `TaskDialog.tsx` (placement; split
   `TaskDialogMeta.tsx` first if needed)
 - `kanban/KanbanCard.tsx` — marks
+- `pages/project/ProjectBacklogTab.tsx`, `features/search/search-result-items.ts`
+  and its row — the mark
 - `kanban/BoardTypeFilter.tsx`, `board-type-filter.ts` (new)
 - `pages/project/useBoardChrome.ts`, `ProjectView.tsx` — filter in the header
 - `admin/src/i18n/locales/*/projects.json` — all seven
@@ -129,6 +131,10 @@ verification in §7.4, and the PR.
   `query`
 - `worker/src/control/ticket-trigger-dispatch.ts`,
   `ticket-trigger-decision.ts` — the epic fact and skip
+- `worker/src/control/ticket-work.ts` — the start's re-check under the work
+  lock
+- the board read, detail and search projections — `parentTaskId` null when
+  the epic is unreadable
 - `packages/team-admin/src/ticket-work-pickup.ts` — no assignment for an epic
 - tests (below)
 
@@ -219,14 +225,17 @@ and once on the upgrade baseline.
   - context summaries for an out-of-sprint epic and for a parent past the cap;
   - `progress` leaves out `cancelled` and counts an archived `done`;
   - a child the viewer may not read is neither counted nor listed.
-- **Detail.** `parent` is null when the viewer may not read the epic.
+- **Detail.** `parent` is null when the viewer may not read the epic, and so
+  is `parentTaskId` — on the board read, the detail and search alike.
 - **Search.** `isEpic`, `parentTaskId`, `typeId=none`; a filter-only query;
   text with filters; semantic with filters.
 - **Ticket work:**
   - `decidePickup` skips an epic with `epic_ticket`, after the origin rule;
   - dispatch writes the skip delivery;
   - `resolvePickupAssignment` returns none for an epic on move, create and
-    transition.
+    transition;
+  - `startTicketWork` skips a ticket that became an epic after its pickup was
+    decided.
 - **Migration.** April links are cleared (the archived-board row is kept), and
   the CHECK and the index exist.
 - **Tree builder.** Order, context rows, filter expansion, archived last and

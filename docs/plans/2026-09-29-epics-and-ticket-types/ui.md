@@ -173,6 +173,11 @@ after `TicketWorkChip`, before Priority.
 - **`KanbanLineContent`** (`:167-186`) gains the type mark before the title.
   Lines stays "title and the priority signal". A mark is one glyph that answers
   "what is this"; an epic chip would crowd the line it exists to keep short.
+- **The Backlog's `TaskRow`** (`pp/ProjectBacklogTab.tsx:49-84`) and the
+  **Search** result row (`features/search/search-result-items.ts`) gain the
+  mark before the title, and nothing else. "Is it a bug?" is the question a
+  sprint is planned with and a search result is scanned for. The Backlog grows
+  no tree; §2 question 5 decides what an epic is to a sprint.
 
 ### 5.5 The List view — where the tree lives
 
