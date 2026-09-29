@@ -86,12 +86,15 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
       {state.more ? (
         <div
           className="sidebar-menu-row"
+          data-lead-in-slot={shape.leading ? 'true' : undefined}
           data-menu-depth={level}
           data-menu-item="row"
           data-menu-label={state.more.label}
           data-tone="quiet"
         >
-          {shape.slot ? <span aria-hidden="true" className="sidebar-menu-disclosure-space" /> : null}
+          {shape.slot && !shape.leading
+            ? <span aria-hidden="true" className="sidebar-menu-disclosure-space" />
+            : null}
           <Link
             className="sidebar-menu-press"
             data-menu-part="link"
