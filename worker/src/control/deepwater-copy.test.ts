@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { BUILTIN_TOOL_IDS } from '@nessie/runtime'
+
 import {
   blockedNotice,
   completedKickoff,
@@ -57,6 +59,15 @@ test('a summary is never presented as the full report', () => {
   assert.match(reply, /research summary/)
   assert.doesNotMatch(reply, /The full report/)
   assert.match(reply, /end of it is missing/)
+})
+
+test('a finished research tells the woken agent to read the page with a builtin that exists', () => {
+  for (const reportKind of ['full', 'summary', null] as const) {
+    const kickoff = completedKickoff({ sourceCount: 2, pageId: 'page-1', reportKind })
+    const tools = kickoff.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []
+    assert.ok(tools.length > 0, kickoff)
+    for (const tool of tools) assert.ok(BUILTIN_TOOL_IDS.has(tool), `${tool} is no builtin tool: ${kickoff}`)
+  }
 })
 
 test('a turn kickoff names the next tools, or what to do when the planner failed', () => {
