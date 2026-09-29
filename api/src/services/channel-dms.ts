@@ -247,6 +247,9 @@ export const findOrCreateAgentDmChannel = async (
         userId: input.currentUserId,
       },
     }),
+    // Team-visible only. A private agent's one conversation is its owner's
+    // home DM (`resolvePrivateAgentConversation`), and the database refuses to
+    // bind it into this one — after the channel below had already committed.
     prisma.agent.findFirst({
       where: {
         agentKind: 'shared',
@@ -254,6 +257,7 @@ export const findOrCreateAgentDmChannel = async (
         organizationId: input.organizationId,
         surfacePolicy: 'shared',
         systemManaged: false,
+        visibility: 'team',
       },
       select: { id: true, name: true },
     }),
@@ -342,6 +346,8 @@ export const findOrCreatePrivateConversationChannel = async (
       },
       select: { id: true, displayName: true },
     }),
+    // Team-visible only, as for a one-agent DM: a private agent never joins a
+    // group, so naming one is an unavailable recipient, not a database error.
     prisma.agent.findMany({
       where: {
         agentKind: 'shared',
@@ -349,6 +355,7 @@ export const findOrCreatePrivateConversationChannel = async (
         organizationId: input.organizationId,
         surfacePolicy: 'shared',
         systemManaged: false,
+        visibility: 'team',
       },
       select: { id: true, name: true },
     }),
