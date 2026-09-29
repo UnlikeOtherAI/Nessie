@@ -38,7 +38,7 @@ import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
-import { registerCommsCustomerLinkRoutes } from './routes/comms/customer-links.js'
+import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
@@ -182,7 +182,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCommsConnectionRoutes(app, deps)
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
-  registerCommsCustomerLinkRoutes(app, deps)
+  registerCommsContactRoutes(app, deps)
   registerCustomerCommsEndpointRoutes(app, deps)
   registerCommsOverviewRoutes(app, deps)
   registerCustomerCommsConversationRoutes(app, deps)

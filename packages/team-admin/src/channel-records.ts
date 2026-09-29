@@ -14,6 +14,7 @@ import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import { canManageChannelAgents } from './channel-agent-authority.js'
+import { isPrivateAgentHomeDmKey } from './private-agent-home-key.js'
 import { canModifyChannel } from './resource-authority.js'
 
 type ChannelWithProject = Channel & {
@@ -54,6 +55,12 @@ export const resolveDmUserId = (
   userId?: string,
 ): ReturnType<typeof parseUserId> | null => {
   if (channel.type !== 'dm' || channel.systemChannelType || !channel.dmKey || !userId) {
+    return null
+  }
+  // A private agent's home is with an agent, whose id would otherwise be read
+  // as a person's here and send the room's people-only paths (its title star
+  // among them) after somebody who does not exist.
+  if (isPrivateAgentHomeDmKey(channel.dmKey)) {
     return null
   }
 

@@ -350,6 +350,7 @@ export const useAdminShell = () => {
     chatAssistants: productSurfaces.chatAssistants,
     currentChannelId,
     me,
+    starredChannelIds,
     systemAgents,
     users,
   });

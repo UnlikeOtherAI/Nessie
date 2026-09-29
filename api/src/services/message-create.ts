@@ -6,6 +6,7 @@ import {
   followReplyThread,
   listOpenChannelMentionCandidates,
   mergeMentionCandidates,
+  notificationPreview,
   resolveMessageMentions,
   type ReplyRootMetadata,
 } from '@nessie/runtime'
@@ -434,7 +435,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
         rootMessageId,
         organizationId: thread.channel.organizationId,
-        contentSnippet: created.content.slice(0, 140),
+        contentSnippet: notificationPreview(created.content, 140),
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       return {
@@ -518,7 +519,7 @@ export const createThreadMessage = async (
         channelId: thread.channel.id,
         threadId: input.threadId,
         organizationId: thread.channel.organizationId,
-        contentSnippet: created.content.slice(0, 140),
+        contentSnippet: notificationPreview(created.content, 140),
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       // Inside this transaction on purpose: a conversation named by a message

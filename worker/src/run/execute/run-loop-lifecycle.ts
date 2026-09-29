@@ -12,6 +12,7 @@ import { replyDestination } from './reply-delivery.js'
 import type { RunInference } from './run-inference.js'
 import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
+import type { ToolProgressDescriber } from './tool-progress.js'
 import { recordToolEnd } from './tool-events.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -22,6 +23,8 @@ export const createRunLoopLifecycle = (
   context: RunContext,
   input: {
     crashCheckpoint: CrashCheckpointWriter
+    /** What each call reads as in the thought process (`tool-progress.ts`). */
+    describeTool: ToolProgressDescriber
     inference: RunInference
     invocationSink: InvocationRecord[]
     normalizeToolName: (name: string) => string
@@ -90,9 +93,12 @@ export const createRunLoopLifecycle = (
         // The line goes under the offered name, the one a watching call
         // rewrites it by, whatever prefix the provider put on the call, and
         // is keyed by the provider's call id, the one its ToolCall links by.
+        // It says what the call does; the arguments stay on the ToolCall.
+        const offeredName = normalizeToolName(toolName)
         await input.thinkingRecorder.appendToolLine(
-          normalizeToolName(toolName),
+          offeredName,
           providerCallId,
+          input.describeTool(offeredName, _args),
         )
         await setAgentStatus(deps.prisma, context.agent.id, 'executing')
         await publishAgentStatus(deps.realtimeTransport, context, {

@@ -80,12 +80,20 @@ export const listAssignableProjectTaskUsers = async (
 export const listProjectTasks = async (
   prisma: PrismaClient,
   organizationId: string,
-  filters: { assigneeUserId?: string; ownerUserId?: string; status?: TaskStatus; projectId?: string },
+  filters: {
+    assigneeUserId?: string
+    ownerUserId?: string
+    status?: TaskStatus
+    projectId?: string
+    /** Exactly these tickets — a chat ticket list reading back its pointer. */
+    ids?: readonly string[]
+  },
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord[]> => {
   const tasks = await prisma.task.findMany({
     where: {
       organizationId,
+      ...(filters.ids ? { id: { in: [...filters.ids] } } : {}),
       ...(filters.assigneeUserId ? { assigneeUserId: filters.assigneeUserId } : {}),
       ...(filters.ownerUserId ? { ownerUserId: filters.ownerUserId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
