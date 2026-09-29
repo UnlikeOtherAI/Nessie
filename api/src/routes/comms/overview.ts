@@ -1,0 +1,118 @@
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import {
+  CommsConversationCountsQuerySchema,
+  CommsConversationCountsSchema,
+  CommsOverviewLifecycleQuerySchema,
+  CommsOverviewLifecycleSchema,
+  CommsOverviewQueueQuerySchema,
+  CommsOverviewQueueSchema,
+  CommsOverviewTeamQuerySchema,
+  CommsOverviewTeamSchema,
+  CommsOverviewTrendQuerySchema,
+  CommsOverviewTrendSchema,
+} from '@nessie/schemas'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+
+import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import {
+  countOpenCommsConversations,
+  resolveCommsConversationScope,
+} from '../../services/comms/conversation-query.js'
+import { loadCommsOverviewQueue, loadCommsOverviewTeam } from '../../services/comms/overview.js'
+import {
+  createCommsLifecycleReader,
+  type CommsLifecycleReader,
+} from '../../services/comms/overview-lifecycle.js'
+import { isValidTimeZone, loadCommsOverviewTrend } from '../../services/comms/overview-trend.js'
+import type { RouteDeps } from '../types.js'
+import { deepCrmConnectionFor } from './customer-read.js'
+
+/**
+ * The Clients menu counts and the Dashboard's four reads
+ * (docs/plans/2026-09-28-comms/dashboard.md §5). Scope is always the caller's
+ * entitlement — the teams and accounts they may read — never the session's
+ * active team; a `teamId` outside it answers 404.
+ */
+export const registerCommsOverviewRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  lifecycle: CommsLifecycleReader = createCommsLifecycleReader({
+    prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm: deepCrmConnectionFor(deps),
+  }),
+): void => {
+  const { prisma } = deps
+
+  const actorFor = (request: FastifyRequest, reply: FastifyReply) => {
+    const actor = deps.requireActorContext(request, reply)
+    return actor && deps.requireUserActor(actor, reply) ? actor : null
+  }
+  const scopeFor = async (
+    actor: NonNullable<ReturnType<typeof actorFor>>,
+    reply: FastifyReply,
+    teamId: string | undefined,
+  ) => {
+    const scope = await resolveCommsConversationScope(prisma, actor, teamId)
+    if (!scope) sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+    return scope
+  }
+
+  app.get('/api/comms/conversations/counts', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsConversationCountsQuerySchema, request.query, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply, query.teamId)
+    if (!query || !scope) return reply
+    return createApiResponse(CommsConversationCountsSchema.parse(
+      await countOpenCommsConversations(prisma, scope, query.teamId),
+    ))
+  })
+
+  app.get('/api/comms/overview/queue', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsOverviewQueueQuerySchema, request.query, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply, query.teamId)
+    if (!query || !scope) return reply
+    return createApiResponse(CommsOverviewQueueSchema.parse(
+      // parseInput types the schema's input side; the defaults have applied.
+      await loadCommsOverviewQueue(prisma, scope, {
+        tab: query.tab ?? 'open', page: query.page ?? 1, teamId: query.teamId,
+      }),
+
+    ))
+  })
+
+  app.get('/api/comms/overview/team', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsOverviewTeamQuerySchema, request.query, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply, query.teamId)
+    if (!actor || !query || !scope) return reply
+    return createApiResponse(CommsOverviewTeamSchema.parse(
+      await loadCommsOverviewTeam(prisma, actor, scope, query.teamId),
+    ))
+  })
+
+  app.get('/api/comms/overview/trend', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsOverviewTrendQuerySchema, request.query, reply, 'query')
+    if (!actor || !query) return reply
+    if (!isValidTimeZone(query.tz)) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Unknown time zone')
+    }
+    const scope = await scopeFor(actor, reply, query.teamId)
+    if (!scope) return reply
+    return createApiResponse(CommsOverviewTrendSchema.parse(await loadCommsOverviewTrend(
+      prisma, scope, { days: query.days, timeZone: query.tz, teamId: query.teamId },
+    )))
+  })
+
+  app.get('/api/comms/overview/lifecycle', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsOverviewLifecycleQuerySchema, request.query, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply, query.teamId)
+    if (!actor || !query || !scope) return reply
+    return createApiResponse(CommsOverviewLifecycleSchema.parse(
+      await lifecycle(actor, request.id, query.teamId),
+    ))
+  })
+}

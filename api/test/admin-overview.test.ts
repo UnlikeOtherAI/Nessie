@@ -11,6 +11,7 @@ import {
   stoppedSchedules,
   workWaitingForComputers,
 } from '../src/services/admin-overview-counts.js'
+import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
 import {
   externalOrgId,
   json,
@@ -188,6 +189,7 @@ const makePrisma = (reads: Reads): PrismaClient => {
     organization: {
       findUnique: async () => ({ externalOrgId }),
     },
+    productTeamEnablement: { findMany: read('productTeamEnablement.findMany', []) },
     teamInferenceModelAvailability: { findMany: read('teamInferenceModelAvailability.findMany', []) },
   } as unknown as PrismaClient
 }
@@ -272,6 +274,7 @@ test('the provider’s administrator without a local admin role sees only the pr
     // neither was even read.
     assert.equal(reads.includes('agentTrigger.findMany'), false)
     assert.equal(reads.includes('mailboxConnection.findMany'), false)
+    assert.equal(reads.includes('productTeamEnablement.findMany'), false, 'DeepCRM\'s sync is an administrator\'s')
     assert.ok(reads.includes('automaticMembershipRule.findMany'))
     await app.close()
   })
@@ -285,7 +288,10 @@ test('an owner gets every item that is theirs, and nothing shows a zero', async 
     const body = res.json() as Body
     assert.deepEqual(body.data.items, [{ count: 2, kind: 'accounts_need_attention', teamId }])
     assert.deepEqual(body.data.unavailable, [])
-    for (const source of ['agentTrigger.findMany', 'inferenceModel.findMany', 'teamInferenceModelAvailability.findMany']) {
+    for (const source of [
+      'agentTrigger.findMany', 'inferenceModel.findMany', 'teamInferenceModelAvailability.findMany',
+      'productTeamEnablement.findMany',
+    ]) {
       assert.ok(reads.includes(source), source)
     }
     await app.close()
@@ -324,5 +330,30 @@ test('when the standing cannot be checked, a member is told so rather than refus
     const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
     assert.equal(res.statusCode, 503)
     await app.close()
+  })
+})
+
+test('teams whose DeepCRM sync needs a sign-in are counted; one names its team', async () => {
+  const wheres: unknown[] = []
+  const enablements = (teamIds: string[]) => ({
+    productTeamEnablement: {
+      findMany: async (args: { where: unknown }) => {
+        wheres.push(args.where)
+        return teamIds.map((id) => ({ teamId: id }))
+      },
+    },
+  }) as unknown as PrismaClient
+  assert.deepEqual(await deepCrmSyncNeedingReauthorization(enablements([teamId]), organizationId), {
+    count: 1, kind: 'deep_crm_sync_needs_reauthorization', teamId,
+  })
+  assert.deepEqual(await deepCrmSyncNeedingReauthorization(enablements([teamId, OTHER_TEAM]), organizationId), {
+    count: 2, kind: 'deep_crm_sync_needs_reauthorization',
+  })
+  assert.equal(await deepCrmSyncNeedingReauthorization(enablements([]), organizationId), null)
+  assert.deepEqual(wheres[0], {
+    organizationId,
+    productSlug: 'deep-crm',
+    enabled: true,
+    metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
   })
 })

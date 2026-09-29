@@ -77,6 +77,7 @@ export const loadCommsMessagePage = async (
         ? agentLabels.get(message.authorAgentId) ?? message.authorLabel
         : message.authorUserId
           ? labels.get(message.authorUserId) ?? message.authorLabel : message.authorLabel,
+      authorUserId: message.authorUserId,
       deliveryState: message.deliveryState,
       replyDisposition: message.kind !== 'inbound' ? null
         : message.importedAt ? 'imported'

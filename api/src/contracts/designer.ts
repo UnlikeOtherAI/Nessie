@@ -43,12 +43,17 @@ export const DesignerChatBodySchema = z.object({
 })
 
 /**
- * "Continue in chat": the sidebar's draft, handed to the person's own Agent
- * Designer conversation. Only the form — the chat transcript stays with the
- * panel, which is ephemeral by design.
+ * "Continue in chat": the sidebar's request, conversation and unsaved draft,
+ * handed to the person's own Agent Designer conversation. The handoff remains
+ * hidden in that conversation; the model's response is what the person sees.
  */
 export const DesignerContinueBodySchema = z.object({
   formState: DesignerFormStateSchema,
+  // The inline conversation is otherwise lost when the person opens the
+  // persistent Designer DM. Keep the handoff bounded before writing its brief.
+  messages: z.array(DesignerChatMessageSchema.extend({
+    content: z.string().trim().min(1).max(8000),
+  })).max(20).optional(),
   /** Set when the draft is an edit of an existing agent rather than a new one. */
   editingAgentId: z.string().uuid().optional(),
 })

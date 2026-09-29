@@ -8,7 +8,6 @@ import {
   ChannelGlyph,
   ProjectLockMarker,
 } from '../../src/components/shared/RoomVisibilityGlyph'
-import { channelHashClassName } from '../../src/layouts/admin-shell/SidebarRow'
 import type { ChannelRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
@@ -94,7 +93,10 @@ const Row = ({ item }: { item: Case }) => {
       data-testid={`case-${item.id}`}
     >
       <div className="flex items-center gap-2">
-        <ChannelGlyph className={channelHashClassName} visibility={item.channel.visibility} />
+        <ChannelGlyph
+          className="w-[14px] flex-shrink-0 text-center text-base leading-none text-[color:var(--tx3)]"
+          visibility={item.channel.visibility}
+        />
         <span className="text-sm font-semibold text-[color:var(--tx)]">{item.label}</span>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">{item.note}</p>

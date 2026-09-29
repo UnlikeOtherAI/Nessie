@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import {
+  DEEP_CRM_PRODUCT_SLUG,
   DeepWaterAgentAccessResponseSchema,
   IntegratedProductResponseSchema,
   IntegrationPluginManifestSchema,
@@ -26,17 +27,24 @@ import {
   LedgerIdentityConfigurationUnsetError,
   setDeepWaterTeamEnablement,
 } from '../../services/deepwater-activation.js'
+import { withDeepCrmReadiness } from '../../services/deepcrm-readiness.js'
+import type { DeepCrmProbeFn } from '../../services/deepcrm-sync.js'
 import { resolveDeepWaterResearchReadiness } from '../../services/deepwater-research-readiness.js'
 import { getIntegrationPluginManifest } from '../../services/integration-plugin-manifests.js'
 import { listIntegratedProducts, setProductTeamEnablement } from '../../services/integrations.js'
 import { ensurePersonalAssistantBootstrap } from '../../services/personal-assistant.js'
 import type { RouteDeps } from '../types.js'
+import { registerDeepCrmRoutes } from './deep-crm.js'
 import { ProductSlugParamsSchema } from './route-schemas.js'
 
 export const registerIntegrationProductRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
+  // DeepCRM cannot be reached from a test; its sync's probe is the seam.
+  deepCrmProbe?: DeepCrmProbeFn,
 ): void => {
+  // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
+  registerDeepCrmRoutes(app, deps, deepCrmProbe)
   const {
     prisma,
     requireActorContext,
@@ -62,6 +70,21 @@ export const registerIntegrationProductRoutes = (
     return products.map((product) => product.slug === DEEP_WATER_PRODUCT_SLUG ? { ...product, research } : product)
   }
 
+  /**
+   * The readiness blocks of the managed products: `research` on `deep-water`,
+   * `crm` on `deep-crm` — each only inside a team context.
+   */
+  const withTeamReadiness = async <T extends { slug: string }>(
+    products: T[],
+    actorContext: AuthorizedActionContext,
+    teamId: string | null | undefined,
+  ) => withDeepCrmReadiness(
+    prisma,
+    await withResearchReadiness(products, actorContext, teamId),
+    actorContext,
+    { teamId, available: Boolean(deps.deepCrmMcpIdentity) },
+  )
+
   app.get('/api/integrations/products', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -74,7 +97,7 @@ export const registerIntegrationProductRoutes = (
     })
 
     return createApiResponse(IntegratedProductResponseSchema.array().parse(
-      await withResearchReadiness(products, actorContext, actorContext.tenant.teamId),
+      await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
     ))
   })
 
@@ -205,10 +228,20 @@ export const registerIntegrationProductRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    if (!requireOwner(actorContext, reply)) return reply
 
     const params = parseInput(ProductSlugParamsSchema, request.params, reply, 'params')
     if (!params) return reply
+    // DeepCRM has one switch, the team's CRM choice: never a second one here.
+    if (params.productSlug === DEEP_CRM_PRODUCT_SLUG) {
+      sendApiError(
+        reply,
+        409,
+        'DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS',
+        'DeepCRM is chosen as a team\'s CRM in Clients › CRM settings; that choice is what turns it on for agents.',
+      )
+      return reply
+    }
+    if (!requireOwner(actorContext, reply)) return reply
     const body = parseInput(SetProductTeamEnablementRequestSchema, request.body, reply)
     if (!body) return reply
 
@@ -284,7 +317,7 @@ export const registerIntegrationProductRoutes = (
       return reply
     }
 
-    const [withReadiness] = await withResearchReadiness([product], actorContext, teamId)
+    const [withReadiness] = await withTeamReadiness([product], actorContext, teamId)
     return createApiResponse(IntegratedProductResponseSchema.parse(withReadiness))
   })
 }

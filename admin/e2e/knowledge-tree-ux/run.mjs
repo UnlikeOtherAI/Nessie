@@ -30,7 +30,7 @@ const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
 const treeRow = (id, selected = false) => page.locator('[data-knowledge-tree-pane]').last()
-  .locator(`${rowSelector(id)}${selected ? '[aria-selected="true"]' : ''}`)
+  .locator(`${rowSelector(id)}${selected ? '[aria-current="page"]' : ''}`)
 const checked = []
 let nestedDeepLink
 let folderDetailPath
@@ -51,8 +51,9 @@ const selectedContrast = async (row) => row.evaluate((element) => {
     const value = channel / 255
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
   }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0)
-  const background = sample(getComputedStyle(element).backgroundColor)
-  const foreground = sample(getComputedStyle(element.querySelector('.finder-row-title')).color)
+  // The selected slab is the row's; the link or button inside it is what is found.
+  const background = sample(getComputedStyle(element.closest('.sidebar-menu-row')).backgroundColor)
+  const foreground = sample(getComputedStyle(element.querySelector('.sidebar-menu-label')).color)
   const levels = [luminance(background), luminance(foreground)].sort((a, b) => b - a)
   return (levels[0] + 0.05) / (levels[1] + 0.05)
 })
@@ -182,7 +183,7 @@ try {
       assert.ok(await selectedContrast(treeRow(leaf.id)) >= 4.5,
         `${leaf.title}: selected leaf meets readable text contrast`)
       if (kind === 'file' && /\.(?:png|jpe?g|gif|webp|svg|avif|bmp)$/i.test(leaf.title)) {
-        assert.equal(await treeRow(leaf.id).locator('svg[data-icon="file-image"]').count(), 1,
+        assert.equal(await treeRow(leaf.id).locator('svg[data-icon="fileImage"]').count(), 1,
           `${leaf.title}: image has an image icon`)
       }
     }

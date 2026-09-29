@@ -12,6 +12,7 @@ import {
   withActionContext,
   withDelegatedSystemDmIdentity,
   type AuthorizedActionContext,
+  type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
 /**
@@ -63,6 +64,8 @@ export const resumeSuspendedRun = async (
   input: {
     /** Extra fields merged onto the continuation's actor context (an approval proof). */
     actorContextExtra?: Record<string, unknown>
+    /** The decision a DeepCRM approval continuation re-issues its parked call with. */
+    deepCrmContinuation?: RunExecuteJobPayload['deepCrmContinuation']
     /**
      * Pre-claim entitlement gate, evaluated before anything is written.
      *
@@ -77,6 +80,11 @@ export const resumeSuspendedRun = async (
     eventPayload?: Record<string, Prisma.InputJsonValue>
     interactive: boolean
     organizationId: string
+    /**
+     * Calls the continuation makes before it asks the model anything: a
+     * DeepCRM approval's frozen call, `approval:<id>`, re-issued once.
+     */
+    preparedToolCalls?: RunExecuteJobPayload['preparedToolCalls']
     /** The enqueue-time actor context captured when the run suspended. */
     resumeActorContext: AuthorizedActionContext
     /**
@@ -284,6 +292,8 @@ export const resumeSuspendedRun = async (
         ? false : input.interactive,
       messageId: message.id,
       ...(run.promptOverride ? { promptOverride: run.promptOverride } : {}),
+      ...(input.preparedToolCalls ? { preparedToolCalls: input.preparedToolCalls } : {}),
+      ...(input.deepCrmContinuation ? { deepCrmContinuation: input.deepCrmContinuation } : {}),
       // A resolver id that is not a uuid (a service actor) leaves it unset
       // rather than failing the resume; unset never carries a lease.
       ...(pressedBy.success ? { resumedByUserId: pressedBy.data } : {}),

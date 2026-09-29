@@ -53,8 +53,10 @@
       "backTeams": "Retour aux équipes",
       "backToolRegistry": "Retour au registre des outils",
       "backYourSettings": "Retour à vos paramètres",
-      "backCustomers": "Retour aux clients",
-      "backInbox": "Retour à la boîte de réception"
+      "backClients": "Retour aux clients",
+      "backInbox": "Retour à la boîte de réception",
+      "backContacts": "Retour aux contacts",
+      "backCustomers": "Retour aux clients"
     },
     "projectsRail": "Projets"
   },
@@ -75,7 +77,9 @@
     "directMessages": "Messages directs",
     "starred": "Favoris",
     "resize": "Redimensionner la barre latérale",
-    "you": "vous"
+    "you": "vous",
+    "star": "Ajouter {{name}} aux favoris",
+    "unstar": "Retirer {{name}} des favoris"
   },
   "create": {
     "title": "Créer",
@@ -195,7 +199,6 @@
     "expandChannels": "Développer les canaux de {{name}}",
     "collapseChannels": "Réduire les canaux de {{name}}",
     "actionsFor": "Actions du projet {{name}}",
-    "addChannelLabel": "Ajouter un canal au projet",
     "addChannel": "Ajouter un canal au projet",
     "renameIcon": "Modifier le nom et l’icône",
     "noChannels": "Il n’y a pas encore de canaux.",
@@ -301,6 +304,14 @@
     "title": "Page introuvable",
     "description": "La page recherchée n’existe pas ou a été déplacée.",
     "backToChannels": "Retour aux canaux"
+  },
+  "routeError": {
+    "updatedTitle": "Nessie a été mis à jour",
+    "updatingDescription": "Ouverture de la dernière version…",
+    "updatedDescription": "Cet écran fait partie d’une version plus récente de Nessie. Rechargez pour l’ouvrir.",
+    "title": "Un problème est survenu",
+    "description": "Impossible d’afficher cet écran. Rechargez pour réessayer.",
+    "reload": "Recharger"
   },
   "overhaul": {
     "projectSettings": "Paramètres du projet",

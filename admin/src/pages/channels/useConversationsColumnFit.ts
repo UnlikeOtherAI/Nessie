@@ -1,8 +1,6 @@
-import { useLayoutEffect, useState } from 'react'
-
 import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../../components/features/agents/conversations/AgentConversationBrowser'
 import type { NavigationLayout } from '../../navigation/layout'
-import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { decideOptionalColumnFit, useOptionalColumnFit } from '../../navigation/useOptionalColumnFit'
 
 /**
  * The narrowest a conversation may become beside the conversations column —
@@ -38,10 +36,10 @@ export const decideConversationsColumnFit = (input: {
   /** The current answer, kept whenever a reading is not a width. */
   current: boolean | null
 }): boolean | null => {
-  if (input.layout === 'single') return false
-  // A closed panel and a screen mid-transition both measure zero.
-  if (input.width === null || input.width <= 0) return input.current
-  return input.width >= AGENT_CONVERSATIONS_COLUMN_WIDTH + CONVERSATION_MIN_WIDTH_BESIDE_COLUMN
+  return decideOptionalColumnFit({
+    ...input,
+    minimumWidth: AGENT_CONVERSATIONS_COLUMN_WIDTH + CONVERSATION_MIN_WIDTH_BESIDE_COLUMN,
+  })
 }
 
 /**
@@ -53,25 +51,6 @@ export const decideConversationsColumnFit = (input: {
 export const useConversationsColumnFit = (): {
   fits: boolean | null
   ref: (element: HTMLElement | null) => void
-} => {
-  const layout = useNavigationLayout()
-  const [element, setElement] = useState<HTMLElement | null>(null)
-  const [fits, setFits] = useState<boolean | null>(null)
-
-  // A layout effect, so the first reading lands before the first paint and a
-  // wide page never flashes the tab it is about to replace.
-  useLayoutEffect(() => {
-    if (!element || layout === 'single') return undefined
-    const read = () => {
-      const width = element.getBoundingClientRect().width
-      setFits((current) => decideConversationsColumnFit({ current, layout, width }))
-    }
-    read()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(read)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [element, layout])
-
-  return { fits: layout === 'single' ? false : fits, ref: setElement }
-}
+} => useOptionalColumnFit(
+  AGENT_CONVERSATIONS_COLUMN_WIDTH + CONVERSATION_MIN_WIDTH_BESIDE_COLUMN,
+)

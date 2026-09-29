@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next'
-import type { CommsConversationDetail, CommsEndpoint } from '@nessie/schemas'
+import type { CommsConversationDetail } from '@nessie/schemas'
 import { Notice } from '../../primitives/Notice'
-import { customerName, isMetaProvider, providerName } from './provider-names'
+import { customerName } from './provider-names'
 import { describeReplyWindow } from './reply-window'
 
 type Stream = CommsConversationDetail['conversation']['streams'][number]
 
-/** How long this stream may still be answered, on the line under "Replying as". */
-const WindowLine = ({ now, stream }: { now: Date; stream: Stream }) => {
+/**
+ * How long a Facebook or Instagram stream may still be answered, on the line
+ * under the reply card's sender. Email has no window and draws nothing.
+ */
+export const CommsReplyWindowLine = ({ now, stream }: { now: Date; stream: Stream }) => {
   const { t, i18n } = useTranslation('comms')
   const line = describeReplyWindow(stream.replyWindow, now, { locale: i18n.language })
   if (line.kind === 'none' || line.kind === 'closed') return null
@@ -30,40 +33,6 @@ const WindowLine = ({ now, stream }: { now: Date; stream: Stream }) => {
     <p className="mb-2 text-xs text-[color:var(--tx3)]" data-testid="reply-window">
       <span title={line.title}>{by}</span>{personOnly}
     </p>
-  )
-}
-
-/**
- * Who a reply goes out as and who it reaches — and, on Facebook and
- * Instagram, until when Meta still allows it.
- */
-export const CommsReplyContext = ({ endpoint, now, stream }: {
-  endpoint: CommsEndpoint | undefined
-  now: Date
-  stream: Stream
-}) => {
-  const { t } = useTranslation('comms')
-  if (!isMetaProvider(stream.provider)) {
-    return (
-      <p className="mb-2 text-xs text-[color:var(--tx3)] [overflow-wrap:anywhere]">
-        {t('reader.fromTo', {
-          from: endpoint?.address ?? t('queue.accountUnavailable'),
-          to: stream.customerAddress,
-        })}
-      </p>
-    )
-  }
-  return (
-    <>
-      <p className="mb-1 text-xs text-[color:var(--tx3)] [overflow-wrap:anywhere]">
-        {t('composer.replyingAs', {
-          channel: endpoint?.label ?? t('queue.accountUnavailable'),
-          customer: customerName(t, stream.provider, stream.customerDisplayName),
-          provider: providerName(t, stream.provider),
-        })}
-      </p>
-      <WindowLine now={now} stream={stream} />
-    </>
   )
 }
 

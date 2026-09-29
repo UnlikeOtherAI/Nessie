@@ -6,6 +6,7 @@ import {
   isDeepWaterPersonBriefUnlaunched,
   loadDeepWaterOriginDestination,
   lockDeepWaterBriefRun,
+  notificationPreview,
   type BasisScopeRow,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
@@ -150,8 +151,7 @@ export const ensureDeepWaterResearchCard = async (
 }
 
 /** A notice as a lock screen shows it: its words, without markdown link targets. */
-const pushSnippet = (content: string): string =>
-  content.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 140)
+const pushSnippet = (content: string): string => notificationPreview(content, 140)
 
 /**
  * Ring the person a notice is addressed to (amendments N3 B.4), queued in the

@@ -1,0 +1,236 @@
+import type { MouseEvent, ReactNode } from 'react'
+
+import type { IconName } from '../../primitives/icons'
+
+/**
+ * What a surface hands the sidebar menu: what its menu holds, never how a row
+ * is drawn. Spacing, type, controls and the DOM are the component's alone, so
+ * two menus given the same kind of row cannot draw it two ways.
+ * The rules are in docs/plans/2026-09-28-sidebar-menu-component.md.
+ */
+
+export type SidebarMenuId = 'channels' | 'projects' | 'admin' | 'settings' | 'clients' | 'documents'
+
+export type SidebarMenuAction = {
+  disabled?: boolean
+  icon: IconName
+  id: string
+  label: string
+  onPress: () => void
+  tone?: 'default' | 'danger'
+}
+
+export type SidebarMenuCount = {
+  /** What assistive technology reads: "3 open". */
+  label: string
+  /** What is drawn: "3", or "3+" while more may be behind it. */
+  text: string
+}
+
+export type SidebarMenuChildren =
+  | {
+    items: SidebarMenuItem[]
+    /** The rest of a list cut short, one press away. */
+    more?: { label: string; testId?: string; to: string }
+    status: 'ready'
+  }
+  | { label: string; status: 'loading' }
+  | { message: string; onRetry: () => void; retryLabel: string; status: 'error' }
+
+/**
+ * Children that load later. The adapter is a component in the surface's own
+ * folder: it calls its hooks, maps what they return to `SidebarMenuChildren`
+ * and hands that to `children`. It draws nothing itself, and it is mounted
+ * only while its row is open, so opening the row is what fetches.
+ */
+export type SidebarBranchAdapter<Params> = (props: {
+  children: (state: SidebarMenuChildren) => ReactNode
+  params: Params
+}) => ReactNode
+
+export type SidebarMenuBranch = {
+  adapter: SidebarBranchAdapter<unknown>
+  params: unknown
+}
+
+/** A branch, with its adapter's own parameter type checked where it is made. */
+export const sidebarBranch = <Params>(
+  adapter: SidebarBranchAdapter<Params>,
+  params: Params,
+): SidebarMenuBranch => ({ adapter: adapter as SidebarBranchAdapter<unknown>, params })
+
+export const isSidebarBranch = (
+  children: SidebarMenuChildren | SidebarMenuBranch,
+): children is SidebarMenuBranch => 'adapter' in children
+
+/** Having children does not mean having a chevron. */
+export type SidebarMenuExpansion =
+  /**
+   * A chevron button; the reader decides, and the surface's store remembers.
+   * `id` names what is remembered where that is not the row — an agent's
+   * conversations are open or closed wherever the agent is listed.
+   */
+  | {
+    id?: string
+    labels: { collapse: string; expand: string }
+    mode: 'toggle'
+    startsExpanded?: boolean
+  }
+  /** Always shown, no chevron: a starred project's channels. */
+  | { mode: 'open' }
+  /**
+   * The surface decides — by route, by selection. A chevron is drawn only
+   * when `onToggle` says what pressing it does.
+   */
+  | {
+    expanded: boolean
+    labels?: { collapse: string; expand: string }
+    mode: 'controlled'
+    onToggle?: () => void
+  }
+
+export type SidebarMenuRow = {
+  /** Inline, at the row's end: a project's New board. */
+  actions?: SidebarMenuAction[]
+  /** What the row is called where its label alone does not say. */
+  ariaLabel?: string
+  /** An alert behind the row, in the danger colour. */
+  badge?: { count: number; label?: string; testId?: string }
+  children?: SidebarMenuChildren | SidebarMenuBranch
+  /**
+   * The id of the element holding the row's children, where something outside
+   * the menu already finds it by one (`sidebar-project-<id>-channels`).
+   */
+  childrenDomId?: string
+  /** A plain tally of what the row opens, in the quiet colour. */
+  count?: SidebarMenuCount
+  /**
+   * What something outside the menu finds the row by, on the link or button
+   * that is the row: a Documents row's `data-finder-row`.
+   */
+  data?: Record<`data-${string}`, string>
+  disabled?: boolean
+  /** A row that stands for a thing holding others: a project, a folder. */
+  emphasis?: 'strong'
+  /** Required with `children`. */
+  expansion?: SidebarMenuExpansion
+  /** After the label in the quiet colour: "you". */
+  hint?: string
+  /** After the label and its hint, in the label's line: a status emoji. */
+  labelSuffix?: ReactNode
+  id: string
+  kind: 'row'
+  label: string
+  /**
+   * Drawn in the label's place, for a name that shortens itself to fit or
+   * carries a mark of its own. `label` is still the row's name.
+   */
+  labelNode?: ReactNode
+  /** A picture, or the name of a mark. The component owns the box either way. */
+  leading?: ReactNode | { icon: IconName }
+  /** The row's "⋯". */
+  menu?: { items: SidebarMenuAction[]; label: string }
+  /** Exactly one of `to` and `onSelect`. `to` draws a link, `onSelect` a button. */
+  onSelect?: (event: MouseEvent<HTMLElement>) => void
+  /** The path to warm on pointer down, touch start and focus. */
+  prewarm?: string
+  replace?: boolean
+  selection?: 'current' | 'ancestor'
+  star?: { label: string; onToggle: () => void; starred: boolean }
+  testId?: string
+  title?: string
+  to?: string
+  tone?: 'default' | 'quiet'
+  /** After everything else the row says about itself: a draft pill, a spinner. */
+  trailing?: ReactNode
+  unread?: number
+}
+
+/** A nested header that only opens and closes: an agent's Tickets, Documents. */
+export type SidebarMenuFold = {
+  children: SidebarMenuChildren
+  count?: SidebarMenuCount
+  id: string
+  kind: 'fold'
+  label: string
+  startsOpen?: boolean
+  testId?: string
+}
+
+export type SidebarMenuItem =
+  | SidebarMenuRow
+  | SidebarMenuFold
+  /** A label over the rows after it: Clients' Teams, Accounts. */
+  | { id: string; kind: 'heading'; label: string }
+  /** A sentence where rows would be, or beside them: empty, cut short, failed. */
+  | {
+    /** What can be done about it: try again. */
+    action?: { label: string; onPress: () => void }
+    id: string
+    kind: 'note'
+    text: string
+    tone: 'quiet' | 'error'
+  }
+  /** An editor in a row's place: Documents' new folder. */
+  | { id: string; kind: 'field'; render: () => ReactNode }
+
+export type SidebarMenuGroup = {
+  /**
+   * The id of the element holding the group's rows, where something outside
+   * the menu already finds it by one (`sidebar-nav-starred`).
+   */
+  domId?: string
+  /** Absent: rows under no header (Threads, Documents' Latest). */
+  header?: {
+    action?: SidebarMenuAction
+    /** False: a title — Your settings, Clients. */
+    collapsible?: boolean
+    icon?: IconName
+    label: string
+    startsCollapsed?: boolean
+  }
+  id: string
+  items: SidebarMenuChildren
+  /** A rule above the group: Admin's Full refresh. */
+  separated?: boolean
+}
+
+export type SidebarMenuModel = {
+  /** `pane`: the Documents tree, which stands inside its Finder pane. */
+  frame: 'aside' | 'pane'
+  groups: SidebarMenuGroup[]
+  id: SidebarMenuId
+  /** Names the `<nav>`. */
+  label: string
+  /** Remembers where the list was scrolled to across a section change. */
+  scrollKey?: string
+}
+
+/**
+ * What is open, asked of whoever remembers it. Each surface keeps the store
+ * it has — its cookies, its route, its own rules for what opens on arrival —
+ * and answers through this. Ids are a group's (`group:<id>`), a row's or a
+ * fold's. `fallback` is how the thing starts when nothing is remembered of
+ * it; `expanded` is how it stands at the press.
+ */
+export type SidebarMenuExpansionController = {
+  isExpanded: (id: string, fallback: boolean) => boolean
+  toggle: (id: string, expanded: boolean) => void
+}
+
+export const groupExpansionId = (groupId: string): string => `group:${groupId}`
+
+/**
+ * The controller of a menu in which nothing opens or closes by the reader's
+ * hand: its title does not fold and its rows open by route, or always.
+ */
+export const nothingFolds: SidebarMenuExpansionController = {
+  isExpanded: (_id, fallback) => fallback,
+  toggle: () => undefined,
+}
+
+/** What the component offers a surface that holds a ref to it. */
+export type SidebarMenuHandle = {
+  /** Closes an open row menu: a dialog opening, a navigation. */
+  closeMenus: () => void
+}

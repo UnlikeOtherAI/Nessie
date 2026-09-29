@@ -13,6 +13,7 @@ import { ChannelsPage } from './pages/ChannelsPage'
 import { ExternalAuthCompletionPage } from './pages/ExternalAuthCompletionPage'
 import { LoginRoute } from './pages/LoginRoute'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
   AgentDetailPage,
   AgentMailboxPage,
@@ -32,11 +33,13 @@ import {
   ComputersPage,
   ConnectedMailPage,
   CommsPage,
+  CommsDashboardPage,
   CommsAccountsPage,
   CommsConnectMetaPage,
   CommsCustomersPage,
   CommsCustomerDetailPage,
   CommsCrmSettingsPage,
+  CommsSavedRepliesPage,
   ConnectionsPage,
   DocumentWindowPage,
   ExecutorDetailPage,
@@ -90,9 +93,10 @@ import {
   YourComputersPage,
 } from './router-lazy-pages'
 
-// Every route below is imported eagerly except the seven eager names above:
+// Every route below is imported eagerly except the eight eager names above:
 // the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`,
-// `ExternalAuthCompletionPage`), the catch-all, and `ChannelsPage` — the
+// `ExternalAuthCompletionPage`), the catch-all, the error screen
+// (`RouteErrorPage`), and `ChannelsPage` — the
 // first screen almost every session lands on. Everything else is behind
 // `React.lazy` in `router-lazy-pages.ts`, so the entry chunk stops shipping
 // the workflow designer, the agent designer, every settings tab and every
@@ -133,7 +137,7 @@ const RootRouteRedirect = () => {
   )
 }
 
-// `/admin` and `/settings` are list roots (docs/navigation/overview.md §1): on
+// `/admin`, `/settings` and `/comms` are list roots (docs/navigation/overview.md §1): on
 // a phone the section's list is the page, which the shell draws in place of
 // this route's element; a wider layout pins that list beside the detail
 // column, so the route forwards to the list's first page.
@@ -145,6 +149,8 @@ const ContextualListRoute = ({ to }: { to: string }) => {
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    // Eager, like the shell roots: it explains a lazy screen that failed to load.
+    errorElement: <RouteErrorPage />,
     children: [
   {
     path: '/',
@@ -294,7 +300,10 @@ export const router = createBrowserRouter([
         element: lazyElement(KnowledgeBasePage, 'list'),
       },
       // ── Communication ────────────────────────────────────────────────────
-      { path: '/comms', element: lazyElement(CommsPage, 'feed') },
+      { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },
+      { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
+
+      { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },
       { path: '/comms/conversations/:id', element: lazyElement(CommsPage, 'feed') },
       { path: '/comms/conversations/:id/client', element: lazyElement(CommsPage, 'detail') },
       { path: '/comms/accounts', element: lazyElement(CommsAccountsPage, 'list') },
@@ -303,6 +312,7 @@ export const router = createBrowserRouter([
       { path: '/comms/customers', element: lazyElement(CommsCustomersPage, 'list') },
       { path: '/comms/customers/:provider/:teamId/:recordId', element: lazyElement(CommsCustomerDetailPage, 'detail') },
       { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
+      { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {

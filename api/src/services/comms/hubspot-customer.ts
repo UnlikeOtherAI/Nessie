@@ -2,10 +2,12 @@ import { safeFetch } from '@nessie/runtime'
 import type {
   CommsCustomerProviderPage as CustomerPage,
   CommsCustomerSummary as CustomerSummary,
+  CommsLifecycleSummary as LifecycleSummary,
 } from '@nessie/schemas'
 
 import {
   CustomerProviderError,
+  MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
 
@@ -23,6 +25,8 @@ type HubSpotPage = {
 
 const HUBSPOT_API_VERSION = '2026-09'
 const BASE_URL = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}/contacts`
+const LIFECYCLE_PROPERTY_URL =
+  `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/contacts/lifecyclestage`
 const PROPERTIES = ['firstname', 'lastname', 'email', 'company', 'lifecyclestage', 'hubspot_owner_id']
 const MAX_RESPONSE_BYTES = 1_048_576
 
@@ -96,6 +100,35 @@ const requestHubSpot = async (input: {
     throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`)
   }
   return readJson(response)
+}
+
+/** The visible options of HubSpot's `lifecyclestage` property, in display order. */
+const lifecycleOptions = (property: unknown): Array<{ value: string; label: string }> => {
+  if (property === null) {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot has no lifecycle stage property.')
+  }
+  const options = isRecord(property) ? property.options : undefined
+  if (!Array.isArray(options)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid lifecycle property.')
+  }
+  const parsed = options.map((option, index) => {
+    if (!isRecord(option) || typeof option.value !== 'string' || !option.value
+      || typeof option.label !== 'string' || !option.label) {
+      throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid lifecycle stage.')
+    }
+    return {
+      value: option.value,
+      label: option.label,
+      hidden: option.hidden === true,
+      order: typeof option.displayOrder === 'number' ? option.displayOrder : index,
+      index,
+    }
+  }).filter((option) => !option.hidden)
+    .sort((a, b) => a.order - b.order || a.index - b.index)
+  if (parsed.length > MAX_LIFECYCLE_STAGES) {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot lists more lifecycle stages than can be counted.')
+  }
+  return parsed.map(({ value, label }) => ({ value, label }))
 }
 
 /** HubSpot account identity, used to prevent token rotation into another portal. */
@@ -175,8 +208,30 @@ export const createHubSpotCustomerProvider = (input: {
       if (raw === null || (isRecord(raw) && raw.archived === true)) return null
       return summary(raw)
     },
+    async lifecycleSummary(): Promise<LifecycleSummary> {
+      const options = lifecycleOptions(await request(new URL(LIFECYCLE_PROPERTY_URL)))
+      const stages: LifecycleSummary['stages'] = []
+      // One search per stage, in order: HubSpot's search endpoint allows only a
+      // few requests a second per account, so these are never fired at once.
+      for (const option of options) {
+        const payload = await request(new URL(`${BASE_URL}/search`), 'POST', {
+          filterGroups: [{ filters: [{
+            propertyName: 'lifecyclestage', operator: 'EQ', value: option.value,
+          }] }],
+          limit: 1,
+          properties: ['lifecyclestage'],
+        })
+        const total = isRecord(payload) ? payload.total : undefined
+        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
+          throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid stage count.')
+        }
+        stages.push({ key: option.value, label: option.label, count: total })
+      }
+      return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
+    },
     async create({ displayName, email }): Promise<CustomerSummary> {
       const names = displayName.trim().split(/\s+/)
+
       const firstName = names.shift() ?? ''
       const raw = await request(new URL(BASE_URL), 'POST', {
         associations: [],

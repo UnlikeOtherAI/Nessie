@@ -284,7 +284,7 @@ test('routes phone Knowledge selections and Projects rows to stack details', () 
   assert.match(finderNavigation, /withFinderQuery\('\/knowledge-base\/agents', search\)/)
   assert.match(rootColumn, /prewarmRowHandlers\(prewarm, to\)/)
   assert.match(projectsSidebar, /usePhoneLayout/)
-  assert.match(projectsSidebar, /`\/projects\/\$\{project\.id\}\/board`/)
+  assert.match(projectsSidebar, /phoneLayout \? `\/projects\/\$\{projectId\}\/board` : `\/projects\/\$\{projectId\}`/)
 })
 
 test('shares the phone Back control across route headers and channel flows', () => {

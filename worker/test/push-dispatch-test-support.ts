@@ -70,7 +70,13 @@ type FakeState = {
   users?: UserRow[]
   tokens: TokenRow[]
   secrets: SecretRow[]
-  channel: { label: string; teamId?: string; project?: { channelRoot: boolean } } | null
+  channel: {
+    label: string
+    teamId?: string
+    project?: { channelRoot: boolean }
+    systemChannelType?: string | null
+    type?: 'dm' | 'standard'
+  } | null
   message?: FakeMessage | null
   announcementDeliveries?: { recipientUserId: string | null; recipientUoaSub: string | null }[]
   disclosureGrants?: { grantedByUserId: string }[]

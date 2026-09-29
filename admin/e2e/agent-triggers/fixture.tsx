@@ -309,12 +309,10 @@ const BoardScenario = () => {
   return (
     <div className="h-screen p-4">
       <KanbanBoard
-        boardId={BOARD}
         columns={columns}
         onMoveTask={() => {}}
         onOpenTask={() => {}}
         onStartWork={setColumn}
-        projectId={PROJECT}
         projectNameById={{ [PROJECT]: 'Nessie' }}
         showProject={false}
         tasks={tasks as never}

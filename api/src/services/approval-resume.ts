@@ -1,7 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { z } from 'zod'
+import {
+  APPROVAL_ACTIONS,
+  ApprovalContextSchema,
+  ApprovalResumeStateSchema,
+  type ApprovalResumeState,
+  type RunExecuteJobPayload,
+  type UoaSessionIdentity,
+} from '@nessie/schemas'
 import {
   createSystemAuthoredMessage,
   createSystemAuthoredReply,
@@ -9,12 +15,15 @@ import {
 } from '@nessie/team-admin'
 import { ResumeRollback, resumeSuspendedRun, type RunResumeFailure } from './run-resume-core.js'
 
-const ApprovalResumeStateSchema = z.object({
-  actorContext: AuthorizedActionContextSchema,
-  args: z.record(z.unknown()),
-  interactive: z.boolean(),
-  messageId: z.string().min(1),
-}).strict()
+/**
+ * The approval kinds that park a run on a checkpoint: a tool gate, and
+ * DeepCRM's `input_required` answer. Expiry and a cancelled run close both
+ * the same way.
+ */
+export const PARKED_RUN_APPROVAL_ACTIONS: readonly string[] = [
+  APPROVAL_ACTIONS.toolInvoke,
+  APPROVAL_ACTIONS.deepCrmToolContinue,
+]
 
 type ResumeFailure = RunResumeFailure
 
@@ -22,27 +31,46 @@ export type ResumeApprovalResult =
   | { kind: 'resumed'; runId: string; taskId: string }
   | { kind: ResumeFailure }
 
+type ResumedApprovalRow = {
+  continuationToken: string
+  id: string
+  resolutionNote: string | null
+  status: string
+}
+
+/** How one approval kind continues its parked run: the proof it carries, and any call made before a model turn. */
+type ApprovalContinuation = {
+  actorContextExtra: Record<string, unknown>
+  cardStatus: 'approved' | 'rejected'
+  deepCrmContinuation?: RunExecuteJobPayload['deepCrmContinuation']
+  preparedToolCalls?: RunExecuteJobPayload['preparedToolCalls']
+}
+
 /**
- * Create the one fresh run that may consume a tool-gate checkpoint. The
+ * Create the one fresh run that may consume a parked run's checkpoint. The
  * suspended row is terminalized inside the same advisory-locked transaction
  * before the slot probe, so its own `waiting_approval` state cannot deadlock
  * its continuation.
  */
-export const resumeRunFromApproval = async (
+const resumeParkedApprovalRun = async (
   prisma: PrismaClient,
   approvalId: string,
+  select: { action: string; statuses: Array<'approved' | 'rejected'> },
+  continuationFor: (approval: ResumedApprovalRow, resumeState: ApprovalResumeState) => ApprovalContinuation,
 ): Promise<ResumeApprovalResult> => {
   try {
     return await prisma.$transaction(async (tx) => {
       const approval = await tx.approvalRequest.findFirst({
-        where: { action: 'tool.invoke', id: approvalId, status: 'approved' },
+        where: { action: select.action, id: approvalId, status: { in: select.statuses } },
         select: {
           continuationToken: true,
           id: true,
           organizationId: true,
+          resolutionNote: true,
           resolverId: true,
           resumeState: true,
           runId: true,
+          status: true,
         },
       })
       if (!approval?.runId) throw new ResumeRollback('invalid_resume_state')
@@ -64,20 +92,17 @@ export const resumeRunFromApproval = async (
       })
       if (!scoped) throw new ResumeRollback('invalid_resume_state')
 
+      const continuation = continuationFor(approval, resumeState.data)
       const resumed = await resumeSuspendedRun(tx, {
-        // The one-time proof that lets the resumed run re-issue the gated call.
-        actorContextExtra: {
-          approval: {
-            approvalId: approval.id,
-            approvalProof: approval.continuationToken,
-          },
-        },
+        actorContextExtra: continuation.actorContextExtra,
+        ...(continuation.deepCrmContinuation ? { deepCrmContinuation: continuation.deepCrmContinuation } : {}),
         eventPayload: { fromApprovalId: approval.id },
         interactive: resumeState.data.interactive,
         organizationId: approval.organizationId,
+        ...(continuation.preparedToolCalls ? { preparedToolCalls: continuation.preparedToolCalls } : {}),
         queueKeyPrefix: 'run:approval',
         resumeActorContext: resumeState.data.actorContext,
-        // Who approved, who need not be whoever the parked run acted as.
+        // Who decided, who need not be whoever the parked run acted as.
         resumedByUserId: approval.resolverId,
         runId: approval.runId,
         suspendedStatus: 'waiting_approval',
@@ -86,7 +111,7 @@ export const resumeRunFromApproval = async (
 
       await updateApprovalCardsStatus(tx, {
         approvalId: approval.id,
-        status: 'approved',
+        status: continuation.cardStatus,
       })
 
       return { kind: 'resumed' as const, runId: resumed.runId, taskId: resumed.taskId }
@@ -96,6 +121,66 @@ export const resumeRunFromApproval = async (
     throw error
   }
 }
+
+/** An approved tool gate: the continuation carries the one-time proof that lets it re-issue the gated call. */
+export const resumeRunFromApproval = (
+  prisma: PrismaClient,
+  approvalId: string,
+): Promise<ResumeApprovalResult> =>
+  resumeParkedApprovalRun(prisma, approvalId, {
+    action: APPROVAL_ACTIONS.toolInvoke,
+    statuses: ['approved'],
+  }, (approval) => ({
+    actorContextExtra: {
+      approval: { approvalId: approval.id, approvalProof: approval.continuationToken },
+    },
+    cardStatus: 'approved',
+  }))
+
+/** The person who pressed a DeepCRM card, whose sign-in the continuation is signed with. */
+export type DeepCrmApprovalPresser = {
+  userId: string
+  identity: UoaSessionIdentity | undefined
+}
+
+/**
+ * A decided DeepCRM card, approved or rejected: both resume the parked run,
+ * which re-issues the frozen call once, before any model turn, signed as the
+ * presser (approvals.md → "The effect — resume as the presser"). A rejection
+ * is sent too, so DeepCRM records it and the model learns it where it was
+ * working.
+ */
+export const resumeDeepCrmRunFromApproval = (
+  prisma: PrismaClient,
+  approvalId: string,
+  presser: DeepCrmApprovalPresser,
+): Promise<ResumeApprovalResult> =>
+  resumeParkedApprovalRun(prisma, approvalId, {
+    action: APPROVAL_ACTIONS.deepCrmToolContinue,
+    statuses: ['approved', 'rejected'],
+  }, (approval, resumeState) => {
+    const frozen = resumeState.deepCrm
+    if (!frozen || !presser.identity) throw new ResumeRollback('invalid_resume_state')
+    const decision = approval.status === 'approved' ? 'approved' : 'rejected'
+    const note = approval.resolutionNote?.trim().slice(0, 2000)
+    return {
+      actorContextExtra: {
+        approval: {
+          approvalId: approval.id,
+          approvalProof: approval.continuationToken,
+          approverId: presser.userId,
+          approverIdentity: presser.identity,
+        },
+      },
+      cardStatus: decision,
+      deepCrmContinuation: { approvalId: approval.id, decision, ...(note ? { note } : {}) },
+      preparedToolCalls: [{
+        toolCallId: `approval:${approval.id}`,
+        toolName: frozen.exposedName,
+        arguments: frozen.args,
+      }],
+    }
+  })
 
 type TerminalApprovalOutcome = 'rejected' | 'expired'
 
@@ -109,6 +194,29 @@ export type TerminalizedApprovalRun = {
   agentId: string
   principalUserId: string | null
   threadId: string
+}
+
+/** How long each DeepCRM elicitation stays answerable, as its card says (inside DeepCRM's own TTLs). */
+const DEEP_CRM_DECISION_WINDOWS = { approval: '23 hours', confirm: '14 minutes' } as const
+
+/** The line the parked run's conversation reads when nobody resumed it. */
+const terminalNotice = (
+  approval: { action: string; context: unknown; toolName: string },
+  outcome: TerminalApprovalOutcome,
+  reason?: 'team_off',
+): string => {
+  if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
+    const card = ApprovalContextSchema.safeParse(approval.context)
+    const deepCrm = card.success ? card.data.deepCrm : undefined
+    if (reason === 'team_off') {
+      return `DeepCRM was turned off for ${deepCrm?.teamName ?? 'this team'} before anyone decided.`
+    }
+    return `Nobody decided within ${DEEP_CRM_DECISION_WINDOWS[deepCrm?.kind ?? 'approval']} on `
+      + `${approval.toolName}; ask again if it still matters.`
+  }
+  return outcome === 'rejected'
+    ? `Approval was declined for ${approval.toolName}. Reply to continue without that action.`
+    : `Approval expired for ${approval.toolName}. Reply to try again.`
 }
 
 /**
@@ -126,10 +234,13 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
   tx: Prisma.TransactionClient,
   approvalId: string,
   outcome: TerminalApprovalOutcome,
+  reason?: 'team_off',
 ): Promise<TerminalizedApprovalRun | null> => {
   const approval = await tx.approvalRequest.findFirst({
-    where: { action: 'tool.invoke', id: approvalId },
-    select: { agentId: true, id: true, organizationId: true, runId: true, toolName: true },
+    where: { action: { in: [...PARKED_RUN_APPROVAL_ACTIONS] }, id: approvalId },
+    select: {
+      action: true, agentId: true, context: true, id: true, organizationId: true, runId: true, toolName: true,
+    },
   })
   if (!approval?.runId || !approval.toolName) return null
   const run = await tx.run.findFirst({
@@ -149,9 +260,7 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
     status: outcome,
   })
 
-  const content = outcome === 'rejected'
-    ? `Approval was declined for ${approval.toolName}. Reply to continue without that action.`
-    : `Approval expired for ${approval.toolName}. Reply to try again.`
+  const content = terminalNotice({ ...approval, toolName: approval.toolName }, outcome, reason)
   // Follower decision: nobody new. The notice answers a gate the run's own
   // participants are already waiting on, and the server is not a participant
   // — adding a follow here would put the agent's housekeeping in an inbox
@@ -265,7 +374,7 @@ export const expirePendingToolApprovalsForRun = async (
   runId: string,
 ): Promise<void> => {
   const approvals = await prisma.approvalRequest.findMany({
-    where: { action: 'tool.invoke', runId, status: 'pending' },
+    where: { action: { in: [...PARKED_RUN_APPROVAL_ACTIONS] }, runId, status: 'pending' },
     select: { agentId: true, id: true, organizationId: true, toolName: true },
   })
   if (approvals.length === 0) return
@@ -343,4 +452,36 @@ export const expirePendingToolApprovalsForRun = async (
       threadId: run.threadId,
     })
   }
+}
+
+/**
+ * The team's DeepCRM was turned off (its CRM moved to HubSpot): every pending
+ * DeepCRM card of the team is closed as expired with the note `team_off`, and
+ * its parked run ends with the sentence that says why. Runs in the caller's
+ * transaction; the caller drains the returned threads after it commits.
+ */
+export const expirePendingDeepCrmApprovalsForTeam = async (
+  tx: Prisma.TransactionClient,
+  scope: { organizationId: string; teamId: string },
+): Promise<TerminalizedApprovalRun[]> => {
+  const pending = await tx.approvalRequest.findMany({
+    where: {
+      organizationId: scope.organizationId,
+      action: APPROVAL_ACTIONS.deepCrmToolContinue,
+      status: 'pending',
+      context: { path: ['deepCrm', 'teamId'], equals: scope.teamId },
+    },
+    select: { id: true },
+  })
+  const drains: TerminalizedApprovalRun[] = []
+  for (const approval of pending) {
+    const claimed = await tx.approvalRequest.updateMany({
+      where: { id: approval.id, status: 'pending' },
+      data: { status: 'expired', resolutionNote: 'team_off', resolvedAt: new Date() },
+    })
+    if (claimed.count !== 1) continue
+    const drain = await terminalizeWaitingApprovalRunInTransaction(tx, approval.id, 'expired', 'team_off')
+    if (drain) drains.push(drain)
+  }
+  return drains
 }

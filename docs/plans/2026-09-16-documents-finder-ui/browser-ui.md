@@ -106,7 +106,8 @@ today. `PROJECT_INTENT` inherits the two new state names automatically.
   "Showing 50 of more" while a next cursor exists), right `StorageUsageMeter`
   (organisation scope; hidden in project and agent scope). The upload queue
   ([uploads-and-indexing.md](uploads-and-indexing.md) §2) docks into this
-  strip while active. Border-top `--sep`, background `--main`.
+  strip while active. Border-top `--sep`, background `--main`. In Tree it
+  sits under the reading pane only, never under the tree.
 - **Surface class.** The whole Finder region is `bg-[color:var(--main)]`
   with `color: var(--tx)` — the work surface, never `.admin-nav-surface`. The
   design-system rule "a navigational page takes the menus' colour" applies
@@ -228,6 +229,13 @@ listed in [uploads-and-indexing.md](uploads-and-indexing.md) §4 and
 [menus-and-dialogs.md](menus-and-dialogs.md).
 
 ### Tree view (`?view=tree`)
+
+The tree is the screen's menu column. On `split` it runs the Finder's whole
+height beside the rail, as the Channels sidebar does, and the screen header,
+the reading pane and the status strip stack to its right
+(`FinderTreePane`'s `header` and `footer`). Columns and List keep the header
+and the strip across the whole Finder; spanning the tree as well, they box it
+in between two bars and it stops reading as the section's menu.
 
 The tree sidebar's trailing divider can be dragged or resized with arrow keys.
 Its width starts at 280 px, stays between 240 and 720 px, and persists in

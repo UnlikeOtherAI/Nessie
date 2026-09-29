@@ -60,7 +60,10 @@ title is still NULL names it at once with its own first line, clipped to
 `conversationTitle`). That is the interim title: the same transaction enqueues
 `conversation.title` (keyed on the message), and the worker
 (`worker/src/control/conversation-title.ts`) asks the shared model for a name
-of four or five words from that one message, clips it the same way, and swaps
+of four or five words from that one message — a summary of the topic, never
+its opening words — with room for the model to reason before it answers (a
+300-token cap left the reasoning model no answer, so every title stayed the
+copied line), clips it the same way, and swaps
 it in only while the interim title still stands — the guard is the title
 itself, so a rename made meanwhile wins. A conversation started *with* its
 first message (the home's suggestions, `POST …/conversations` with `message`)
@@ -295,8 +298,20 @@ no authority to change saved schedules or instructions.
 
 Thinking surfaces show readable progress rather than argument JSON. Tool lines
 use the tool's display label; full arguments remain on the linked ToolCall for
-audit. Historical tool lines are presented as action labels, and JSON/code blocks
-are omitted from visible reasoning while surrounding prose and screenshot links
+audit. The worker resolves each line from facts the run already holds
+(`worker/src/run/execute/tool-progress.ts`), never by parsing text: a builtin
+reads "Using <label>."; a connected app's call reads "Using <app>: <tool>." —
+the app is its catalog entry's label and the tool its registry row's `label`
+(the server's MCP `Tool.title`, or the name in words, `crm_record_create` →
+"record create", until the server sends one); a `tool_catalog` step reads what
+it does ("Looking through tools.", "Opening DeepCRM tools.", "Loading DeepCRM
+tools.", "Putting tools away."), naming a capability only by the label the
+run's catalog gives it, never an id or argument the model passed. Anything
+else reads "Working with a connected app.". A delegate sub-agent's reasoning
+stays silent, but each of its calls gets a line in the parent run's thought
+process, described the same way. The admin draws these lines as they are.
+Historical tool lines are presented as action labels, and JSON/code blocks are
+omitted from visible reasoning while surrounding prose and screenshot links
 remain. Progress prompts request short, human-readable sentences. These are
 presentation rules, not changes to tool authorization or disclosure gates.
 

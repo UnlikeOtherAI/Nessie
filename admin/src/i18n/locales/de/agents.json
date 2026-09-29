@@ -424,9 +424,9 @@
       "continue": "Im Chat fortfahren",
       "close": "{{name}} schließen",
       "guidedIntro": "Sag mir, was der Agent tun soll, dann erstelle ich den Entwurf.",
-      "guidedDetails": "Ich lege Name, Rolle, Modell, Anweisungen und Tools fest. Unter „Einrichten“ kannst du alles prüfen und anpassen.",
-      "configureIntro": "Ich kann dieses Formular für dich ausfüllen — Name, Rolle, Modell, Systemanweisung und Tools.",
-      "configureDetails": "Sag mir, was der Agent tun soll. Mit „Im Chat fortfahren“ wechseln wir samt Entwurf in deine Unterhaltung mit mir.",
+      "guidedDetails": "Beschreibe die Aufgabe in deinen eigenen Worten. Vor dem Erstellen kannst du den Entwurf unter „Einrichten“ prüfen.",
+      "configureIntro": "Sag mir, was der Agent tun soll, dann bereite ich einen Entwurf vor.",
+      "configureDetails": "Du kannst den Entwurf hier anpassen oder im Chat fortfahren; deine Anfrage und der Entwurf kommen mit.",
       "placeholder": "Beschreibe deinen Agenten…",
       "stop": "Stoppen",
       "send": "Senden",
@@ -826,5 +826,21 @@
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
     }
+  },
+  "deepCrm": {
+    "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",
+    "enableGroup": "Alle Tools der Gruppe {{group}} aktivieren",
+    "disableGroup": "Alle Tools der Gruppe {{group}} deaktivieren",
+    "groupState": "{{enabled}} von {{total}} Tools der Gruppe {{group}} aktiviert",
+    "groupOwnerOnly_one": "Nur ein Inhaber schaltet das Tool hier, das die Freigabe eines Inhabers braucht.",
+    "groupOwnerOnly_other": "Nur ein Inhaber schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers brauchen.",
+    "explicitCaption": "Aus, bis ein Inhaber es freigibt.",
+    "staleGrant": "DeepCRM hat dieses Tool geändert; geben Sie es erneut frei.",
+    "personalAssistantTools": "Er hat außerdem jedes DeepCRM-Tool jedes Teams, dessen CRM DeepCRM ist.",
+    "saveFailed_one": "{{tools}} konnte nicht gespeichert werden. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
+    "saveFailed_other": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
+    "removedTools": "DeepCRM hat {{tools}} entfernt; der Rest wurde gespeichert.",
+    "groupOwnerOnly": "Nur ein Inhaber schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers brauchen.",
+    "saveFailed": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern."
   }
 }

@@ -53,8 +53,10 @@
       "backTeams": "Zurück zu Teams",
       "backToolRegistry": "Zurück zum Tool-Register",
       "backYourSettings": "Zurück zu deinen Einstellungen",
-      "backCustomers": "Zurück zu Kunden",
-      "backInbox": "Zurück zum Posteingang"
+      "backClients": "Zurück zu Klienten",
+      "backInbox": "Zurück zum Posteingang",
+      "backContacts": "Zurück zu Kontakten",
+      "backCustomers": "Zurück zu Kunden"
     },
     "projectsRail": "Projekte"
   },
@@ -75,7 +77,9 @@
     "directMessages": "Direktnachrichten",
     "starred": "Mit Stern markiert",
     "resize": "Seitenleiste vergrößern oder verkleinern",
-    "you": "du"
+    "you": "du",
+    "star": "{{name}} mit Stern markieren",
+    "unstar": "Stern von {{name}} entfernen"
   },
   "create": {
     "title": "Erstellen",
@@ -195,7 +199,6 @@
     "expandChannels": "Kanäle in {{name}} aufklappen",
     "collapseChannels": "Kanäle in {{name}} zuklappen",
     "actionsFor": "Projektaktionen für {{name}}",
-    "addChannelLabel": "Neuen Kanal im Projekt hinzufügen",
     "addChannel": "Kanal zum Projekt hinzufügen",
     "renameIcon": "Name und Symbol ändern",
     "noChannels": "Es gibt noch keine Kanäle.",
@@ -301,6 +304,14 @@
     "title": "Seite nicht gefunden",
     "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "backToChannels": "Zurück zu den Kanälen"
+  },
+  "routeError": {
+    "updatedTitle": "Nessie wurde aktualisiert",
+    "updatingDescription": "Die neueste Version wird geöffnet…",
+    "updatedDescription": "Dieser Bildschirm gehört zu einer neueren Version von Nessie. Laden Sie die Seite neu, um ihn zu öffnen.",
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Dieser Bildschirm konnte nicht angezeigt werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "reload": "Neu laden"
   },
   "overhaul": {
     "projectSettings": "Projekteinstellungen",

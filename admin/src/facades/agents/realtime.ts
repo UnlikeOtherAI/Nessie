@@ -7,6 +7,7 @@ import { agentTodoKeys } from '../agent-todos/keys'
 import { approvalKeys } from '../approvals/keys'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
+import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
@@ -263,6 +264,15 @@ export const useAgentRealtime = (input: {
       void queryClient.invalidateQueries({
         queryKey: projectKeys.labels(message.data.projectId),
       })
+      return
+    }
+
+    // A team's DeepCRM changed (tools re-read, turned on or off, its sync's
+    // health moved). Content-free on the organisation lane, like
+    // `board.updated`: an open Access tab or app page reads again, and that
+    // read is the entitlement check.
+    if (message.event === 'integration.product.updated') {
+      invalidateAfterProductUpdate(queryClient, message.data)
       return
     }
 

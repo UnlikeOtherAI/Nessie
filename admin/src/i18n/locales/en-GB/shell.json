@@ -53,8 +53,10 @@
       "backTeams": "Back to Teams",
       "backToolRegistry": "Back to Tool registry",
       "backYourSettings": "Back to Your settings",
-      "backCustomers": "Back to Customers",
-      "backInbox": "Back to Inbox"
+      "backClients": "Back to Clients",
+      "backInbox": "Back to Inbox",
+      "backContacts": "Back to Contacts",
+      "backCustomers": "Back to Customers"
     },
     "projectsRail": "Projects"
   },
@@ -75,7 +77,9 @@
     "directMessages": "Direct messages",
     "starred": "Starred",
     "resize": "Resize sidebar",
-    "you": "you"
+    "you": "you",
+    "star": "Add {{name}} to Starred",
+    "unstar": "Remove {{name}} from Starred"
   },
   "create": {
     "title": "Create",
@@ -195,7 +199,6 @@
     "expandChannels": "Expand channels in {{name}}",
     "collapseChannels": "Collapse channels in {{name}}",
     "actionsFor": "Project actions for {{name}}",
-    "addChannelLabel": "Add a new channel within this project",
     "addChannel": "Add channel to project",
     "renameIcon": "Rename and icon",
     "noChannels": "There are no channels yet.",
@@ -301,6 +304,14 @@
     "title": "Page not found",
     "description": "The page you were looking for does not exist or has moved.",
     "backToChannels": "Back to channels"
+  },
+  "routeError": {
+    "updatedTitle": "Nessie has been updated",
+    "updatingDescription": "Opening the latest version…",
+    "updatedDescription": "This screen is part of a newer version of Nessie. Reload to open it.",
+    "title": "Something went wrong",
+    "description": "This screen couldn't be shown. Reload to try again.",
+    "reload": "Reload"
   },
   "overhaul": {
     "projectSettings": "Project settings",

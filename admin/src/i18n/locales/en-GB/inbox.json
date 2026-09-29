@@ -89,6 +89,10 @@
       "weekly": "this week",
       "monthly": "this month",
       "yearly": "this year"
-    }
+    },
+    "deepCrmToolsChangedTeam": "DeepCRM added or changed tools for {{team}} that need a grant",
+    "deepCrmToolsChanged": "DeepCRM added or changed tools that need a grant",
+    "deepCrmSyncTeam": "DeepCRM sync for {{team}} needs you to sign in again",
+    "deepCrmSync": "DeepCRM sync needs you to sign in again"
   }
 }

@@ -30,9 +30,11 @@ import apps from './apps.json'
 import browserCloud from './browserCloud.json'
 import announcements from './announcements.json'
 import deepWater from './deepWater.json'
+import deepCrm from './deepCrm.json'
 import workflowTools from './workflowTools.json'
 import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
+import commsSavedReplies from './commsSavedReplies.json'
 import modelTiers from './modelTiers.json'
 import executors from './executors.json'
 import statusSentences from './statusSentences.json'
@@ -70,9 +72,11 @@ export default {
   browserCloud,
   announcements,
   deepWater,
+  deepCrm,
   workflowTools,
   settingsConnections,
   commsCrm,
+  commsSavedReplies,
   modelTiers,
   executors,
   statusSentences,
