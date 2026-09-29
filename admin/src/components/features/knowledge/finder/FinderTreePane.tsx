@@ -7,6 +7,7 @@ import { BrowserColumnResizeHandle } from '../../../shared/column-browser/Column
 import { FinderTreeDetail } from './FinderTreeDetail'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
 import { FinderTreeVirtualDetail } from './FinderTreeVirtualDetail'
+import { ProjectDocumentsMenuPublisher } from './ProjectDocumentsMenuPublisher'
 
 type FinderTreePaneProps = {
   activePageId?: string
@@ -30,6 +31,11 @@ type FinderTreePaneProps = {
   /** The status strip, under the reading pane rather than the tree. */
   footer?: ReactNode
   onOpenAgent: (space: KnowledgeRootSpace) => void
+  /**
+   * A project's Docs tab: the tree is the project's Docs row in the Projects
+   * menu, so the page draws only the reading pane.
+   */
+  projectId?: string
   virtualListing?: Parameters<typeof FinderTreeVirtualDetail>[0]
 }
 
@@ -74,42 +80,63 @@ export const FinderTreePane = ({
   footer,
   header,
   onOpenAgent,
+  projectId,
   virtualListing,
 }: FinderTreePaneProps) => {
   const [width, setWidth] = useState(initialTreeWidth)
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1" data-knowledge-tree-pane>
-      <div className="relative h-full flex-shrink-0" style={{ width }}>
-        <FinderTreeSidebar
+      {projectId ? (
+        <ProjectDocumentsMenuPublisher
           activePageId={activePageId}
-          activeRootRowId={activeRootRowId}
           browseTo={browseTo}
           createFolderColumnKey={createFolderColumnKey}
           createFolderPending={createFolderPending}
           onCancelFolder={onCancelFolder}
-          onSubmitFolder={onSubmitFolder}
           onOpenDocument={onOpenDocument}
-          onOpenRoot={onOpenRoot}
-          onOpenAgent={onOpenAgent}
+          onSubmitFolder={onSubmitFolder}
           pagePath={pagePath}
           pagesQuery={pagesQuery}
-          root={root}
-          rootQuery={rootQuery}
+          projectId={projectId}
           rowsIn={rowsIn}
           selectedSpaceId={selectedSpaceId}
         />
-        <BrowserColumnResizeHandle
-          max={MAX_TREE_WIDTH}
-          min={MIN_TREE_WIDTH}
-          onResize={(next, commit) => {
-            setWidth(next)
-            if (commit) setStoredJson(TREE_WIDTH_KEY, next)
-          }}
-          width={width}
-        />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col border-l border-[color:var(--sep)] bg-[color:var(--main)]">
+      ) : (
+        <div className="relative h-full flex-shrink-0" style={{ width }}>
+          <FinderTreeSidebar
+            activePageId={activePageId}
+            activeRootRowId={activeRootRowId}
+            browseTo={browseTo}
+            createFolderColumnKey={createFolderColumnKey}
+            createFolderPending={createFolderPending}
+            onCancelFolder={onCancelFolder}
+            onSubmitFolder={onSubmitFolder}
+            onOpenDocument={onOpenDocument}
+            onOpenRoot={onOpenRoot}
+            onOpenAgent={onOpenAgent}
+            pagePath={pagePath}
+            pagesQuery={pagesQuery}
+            root={root}
+            rootQuery={rootQuery}
+            rowsIn={rowsIn}
+            selectedSpaceId={selectedSpaceId}
+          />
+          <BrowserColumnResizeHandle
+            max={MAX_TREE_WIDTH}
+            min={MIN_TREE_WIDTH}
+            onResize={(next, commit) => {
+              setWidth(next)
+              if (commit) setStoredJson(TREE_WIDTH_KEY, next)
+            }}
+            width={width}
+          />
+        </div>
+      )}
+      <div className={[
+        'flex min-w-0 flex-1 flex-col bg-[color:var(--main)]',
+        projectId ? '' : 'border-l border-[color:var(--sep)]',
+      ].join(' ').trim()}>
         {header}
         <div className="min-h-0 flex-1">
           <FinderTreeDetail

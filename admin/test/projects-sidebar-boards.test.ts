@@ -41,20 +41,24 @@ test('expanded project state removes deleted projects before persisting', () => 
 })
 
 test('every open/closed state of the Projects menu is written to a store that outlives the tab', () => {
-  // Two id sets of its own — which projects have their sections open, and which
-  // have the boards inside Board *closed* — plus Starred's fold, which is the
-  // shell's starredCollapsed. The Projects title does not fold.
+  // Three id sets of its own — which projects have their sections open, and
+  // which have the boards inside Board, or the documents inside Docs, *closed*
+  // — plus Starred's fold, which is the shell's starredCollapsed. The Projects
+  // title does not fold.
   assert.match(expansion, /EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'/)
   assert.match(expansion, /COLLAPSED_BOARD_PROJECT_IDS_COOKIE = 'projectsNavCollapsedBoardIds'/)
+  assert.match(expansion, /COLLAPSED_DOCS_PROJECT_IDS_COOKIE = 'projectsNavCollapsedDocsIds'/)
   assert.match(expansion, /if \(id === groupExpansionId\('starred'\)\) return !starredCollapsed/)
   assert.doesNotMatch(expansion, /projectsNavCollapsed-|groupExpansionId\('projects'\)/)
-  for (const cookie of ['EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE']) {
+  for (const cookie of [
+    'EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE', 'COLLAPSED_DOCS_PROJECT_IDS_COOKIE',
+  ]) {
     assert.match(expansion, new RegExp(`getCookie\\(${cookie}\\)`), `${cookie} is read at mount`)
     assert.match(expansion, new RegExp(`setCookie\\(\\s*${cookie}`), `${cookie} is written on change`)
   }
-  // Both sets are pruned against the live project list, so neither store grows
+  // Every set is pruned against the live project list, so no store grows
   // without bound as projects come and go.
-  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 2)
+  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 3)
   // The menu asks the store; it keeps nothing of its own about what is open.
   assert.match(sidebar, /<SidebarMenu expansion=\{controller\} model=\{model\} \/>/)
 })
