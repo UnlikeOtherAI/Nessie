@@ -64,7 +64,7 @@ deep.agent.
 | Cache-stable prompt layout: segments with a stability class, the cache key, the breakpoint positions, the skill section (`prompt-layout.ts`) | Building the segments from Nessie's blocks; the connectors rendering markers per request shape; the lanes, including Claude via Ledger's Messages route |
 | The compaction engine behind a pluggable decision interface: candidates, verdict application, the ladder, the pinned slice and trim (`context-pruning.ts`, `context-compaction.ts`) | The items (rows, carried tool work), the decider (Jev), the pin, the note writer, the checkpoint row, its job, disclosure, the event |
 | The generic decision helper: `ChoiceDecider`, `pickOne`, `checkEach`, `rank`, the packer, one limiter and deadline (`decisions.ts`) | The Jev transport: `createJevDecider` over Ledger, the lane, attribution, the exported caps and serializer, the audit shape, every caller |
-| The sticky tool-set rules: seed within budgets, shrink by recency (`tool-set.ts`) | `ToolCatalog`, `Run.activeToolIds`, opening sets on the builtins, the preload sources, the stamp on first call |
+| The sticky tool-set rules: seed within budgets, shrink by recency (`tool-set.ts`) | `ToolCatalog`, `Run.activeToolIds`, opening sets on the builtins, the preload sources and their disclosure check |
 | The closed skill artifact: promotion, sealing, materialization, the `<skill_instructions>` section (exists already) | The skills directory, references, switches, the picker, `skill_load`, `skill_picker_set`, the admin, the audit |
 | — | Run preparation, the preparation record, the quiet line, `rule_check` and its surfaces, flags and rollout |
 
@@ -113,7 +113,7 @@ deep.agent, N is Nessie; the detail behind each is in
    image contract; `Message.updated_at`; the baseline measured first. After D2.
 7. **N4 — Nessie: run preparation, structural.** The step, the record, the
    quiet line, `Run.activeToolIds`, opening sets, the sticky and history
-   sources, the shrink at the seed point, the stamp moved to the first call.
+   sources, the shrink at the seed point, the disclosure check on app groups.
    After N3 and D1.
 8. **N5 — Nessie: Jev in preparation.** The capability questions in the one
    request, the one-on-one fold and its pin, the connected-app `rank` stage.

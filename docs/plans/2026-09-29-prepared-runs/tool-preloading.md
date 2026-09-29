@@ -100,20 +100,36 @@ visibility, exactly as a `load` is.
 
 ## A preload is side-effect free
 
-Today a successful `load` of connected-app operations records those apps'
-source scope on the run (`agent-loop.ts:336-340` → `recordMcpLoadedSources`,
-`worker/src/run/mcp-disclosure.ts:100-117`), and every **call** of one of
-them records it again (`mcp-toolset.ts:343-354`; DeepCRM at
-`deepcrm-call.ts:155-163`). The stamp moves to the first call, where it
-already is: `recordMcpLoadedSources` and its call from the loop go, for a
-model's `load` and for a preload alike, so that loading a schema is never a
-read. Schemas describe operations, not a person's data; what an operation
-returns is what the sink records. An `open` of a connected-app or DeepCRM
-guide page keeps its stamp (`agent-loop.ts:328-331`): a guide is a read the
-model asked for, and a preload never opens. The crash-resume gap — a
-restored set never went through `execute` and re-recorded nothing
-(`tool-catalog.ts:216-225`) — closes with the same change. With that in
-place Jev may preload any app group the agent can use.
+The disclosure rule for connector content does not change. Connector-authored
+text that enters the model's context stamps that connector's source scope on
+the run:
+- a `load`, because the schemas carry the connector's own descriptions
+  (`worker/src/run/execute/agent-loop.ts:336-340` → `recordMcpLoadedSources`,
+  `worker/src/run/mcp-disclosure.ts:100-117`)
+- an `open` of its guide page (`agent-loop.ts:328-331`)
+- every call (`mcp-toolset.ts:343-354`; DeepCRM at `deepcrm-call.ts:155-163`)
+
+A preload is a `load`, so it stamps the same way.
+
+What keeps a preload free of visible effect is what it may choose. Preloading
+never changes who may read the reply, so a connected-app or DeepCRM group
+is preloaded only when its source scope adds nothing to the reply's basis. That
+holds when either:
+- the destination already implies the scope (`subtractImpliedScopes`,
+  `packages/runtime/src/disclosure-reply-basis.ts:118`). Examples: a team
+  connector in a room of that team, or a person's own connector in their DM
+  with the agent.
+- the run's consumed sources already hold it.
+
+Every other app group stays behind the model's own `load`, exactly as today.
+The check is structural: it compares scope rows, never content. It applies to
+every preload source (Jev, sticky, history and skill), and a group it refuses
+is recorded as `dropped: 'disclosure'` in the preparation record.
+
+A crash resume re-records nothing today, because a restored set never went
+through `execute` (`tool-catalog.ts:216-225`). `restore` now re-runs
+`recordMcpLoadedSources` for the restored ids, so a resumed run carries the
+same stamps as the run it continues.
 
 ## Pinned for the run
 
@@ -189,8 +205,10 @@ refusals.
   Set item that searches on its first iteration with no `tool_catalog` call.
 - Mock-LLM: a first turn calling `channel_list` directly succeeds when seeded
   and is refused with "Load channel_list with tool_catalog before calling
-  it." when not; a crash resume keeps the preloaded ids; a load of a
-  connected-app group stamps nothing, the first call stamps the app's scope.
+  it." when not; a crash resume keeps the preloaded ids and re-records their
+  stamps; a team connector's group is preloaded in its team's room, and a
+  personal connector's group is not preloaded in a shared room (it is dropped
+  with `disclosure`, and the reply's basis is unchanged).
 - Cache key: two runs seeded from the same sticky set produce the same
   `promptCacheKey`; a Jev pick that adds a capability changes it exactly
   once, before the first call.
