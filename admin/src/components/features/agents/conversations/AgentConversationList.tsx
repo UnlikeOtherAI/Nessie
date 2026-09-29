@@ -5,8 +5,6 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
-import { useAgentConversations } from '../../../../facades/agents/hooks'
-import { useConversation } from '../../../../facades/threads/conversation'
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { Notice } from '../../../primitives/Notice'
@@ -19,7 +17,7 @@ import {
   formatConversationTime,
 } from './conversation-presentation'
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
-import { unlistedStandingConversation } from './standing-conversation'
+import { useAgentConversationRows } from './useAgentConversationRows'
 
 /**
  * Each presentation's row id. The column's are its own: an agent DM can show
@@ -29,14 +27,12 @@ import { unlistedStandingConversation } from './standing-conversation'
 const ROW_TEST_IDS = {
   column: 'agent-conversation-column-row',
   panel: 'agent-conversation-row',
-  sidebar: 'agent-session-sidebar-row',
 } as const
 
 /** Each presentation's fold toggle (Tickets, Documents). */
 const FOLD_CLASSES = {
   column: 'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[color:var(--tx3)] hover:bg-[color:var(--conversations-row-hover)]',
   panel: 'flex min-h-11 w-full items-center gap-2 border-b border-[color:var(--sep)] px-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)]',
-  sidebar: 'admin-sb-item sidebar-child group text-xs text-[color:var(--tx3)]',
 } as const
 
 /** How often an open list asks again: closely only while a listed row is running. */
@@ -78,12 +74,11 @@ type AgentConversationListProps = {
   /** Selected after the navigation — the panel focuses its composer with it. */
   onSelect?: (conversation: AgentConversationRecord) => void
   /**
-   * `panel` for the rail's column and the agent page, `sidebar` for the
-   * channel tree's compact children, `column` for an agent DM's own column and
-   * its Conversations section: titles alone as quiet rounded rows with no rule
-   * between them, paged by a quiet "Show more" row.
+   * `panel` for the rail's column and the agent page, `column` for an agent
+   * DM's own column and its Conversations section: titles alone as quiet
+   * rounded rows with no rule between them, paged by a quiet "Show more" row.
    */
-  presentation?: 'column' | 'panel' | 'sidebar'
+  presentation?: 'column' | 'panel'
   /**
    * List one room's conversations only — an agent DM's own. The rooms the
    * agent merely works in are not conversations in the DM, so the DM's sidebar
@@ -92,8 +87,7 @@ type AgentConversationListProps = {
   roomId?: string | null
   /**
    * The newest `limit` rows and, when there are more, a "Show more" row that
-   * goes to `moreHref` instead of paging in place: the sidebar's shape, where
-   * the full list is the agent's DM.
+   * goes to `moreHref` instead of paging in place.
    */
   preview?: { limit: number; moreHref: string } | null
   /** Within `roomId`: what the reader typed into its search; the server narrows by it. */
@@ -106,10 +100,10 @@ type AgentConversationListProps = {
  * Every conversation an agent is in that the reader may see — or, with
  * `roomId`, one room's.
  *
- * One component in the chat column, the agent page, an agent DM's own column
- * (`AgentConversationBrowser`) and the Channels sidebar. The sidebar uses
- * compact tree rows and lists only the DM's own newest five (`preview`), with
- * the rest in the DM's column; order and access scope stay shared.
+ * One component in the chat column, the agent page and an agent DM's own
+ * column (`AgentConversationBrowser`). The Channels menu lists the DM's own
+ * newest five as rows of its own (`SidebarConversationsBranch`); what is
+ * listed and in what order is one hook's for both (`useAgentConversationRows`).
  *
  * Rows are buttons rather than links because the row is a switch between
  * conversations rather than a document to open in a new tab; the destination
@@ -138,39 +132,25 @@ export const AgentConversationList = ({
   const { t } = useTranslation('agentConversations')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
-  const query = useAgentConversations(agentId, {
-    ...(refetchInterval === undefined ? {} : { refetchInterval }),
-    room: roomId
-      ? { channelId: roomId, pageSize: preview?.limit ?? pageSize ?? null, search }
-      : null,
+  const {
+    conversations,
+    documents: documentRows,
+    documentsOnScreen,
+    hasMore,
+    others: otherRows,
+    query,
+    searching,
+    tickets: ticketRows,
+    ticketsOnScreen,
+  } = useAgentConversationRows({
+    activeThreadId, agentId, pageSize, preview, refetchInterval, roomId, search,
   })
-  const searching = search.trim().length > 0
-  const compact = presentation === 'sidebar'
-  // The conversation on screen is listed by the server once something has
-  // been said in it. Until then it is only this reader's, and only while they
-  // stand in it — its record is the one the conversation header already read,
-  // so asking costs nothing when it is cached (`standing-conversation.ts`).
-  const activeListed = activeThreadId !== null
-    && query.data.some((conversation) => conversation.id === activeThreadId)
-  const standingRecord = useConversation(activeThreadId ?? undefined, {
-    enabled: activeThreadId !== null && query.isSuccess && !activeListed && !searching,
-  }).data
-  const standing = searching ? null : unlistedStandingConversation({
-    activeThreadId,
-    agentId,
-    listed: query.data,
-    record: standingRecord,
-    roomId,
-  })
-  const rows = standing ? [standing, ...query.data] : query.data
-  const conversations = preview ? rows.slice(0, preview.limit) : rows
-  const hasMore = preview !== null && (rows.length > preview.limit || query.hasNextPage)
   const moreHref = preview?.moreHref
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
   if (query.isPending) {
-    return compact ? null : <Skeleton className="p-3" count={3} variant="list" />
+    return <Skeleton className="p-3" count={3} variant="list" />
   }
 
   if (query.isError) {
@@ -193,7 +173,6 @@ export const AgentConversationList = ({
   }
 
   if (conversations.length === 0) {
-    if (compact) return null
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
         {searching ? t('list.noMatches') : t('list.empty')}
@@ -258,16 +237,13 @@ export const AgentConversationList = ({
         <button
           aria-current={current ? 'true' : undefined}
           className={[
-            compact
-              ? 'admin-sb-item sidebar-child group'
-              : 'flex w-full items-start gap-2 px-3 py-2 text-left transition-colors border-b border-[color:var(--sep)]',
+            'flex w-full items-start gap-2 px-3 py-2 text-left transition-colors border-b border-[color:var(--sep)]',
             current
-              ? compact ? 'active' : 'bg-[color:var(--main-hover)]'
-              : compact ? '' : 'hover:bg-[color:var(--main-hover)] focus-visible:bg-[color:var(--main-hover)]',
+              ? 'bg-[color:var(--main-hover)]'
+              : 'hover:bg-[color:var(--main-hover)] focus-visible:bg-[color:var(--main-hover)]',
             blink === null ? '' : 'admin-attention-pulse',
           ].filter(Boolean).join(' ')}
           data-testid={ROW_TEST_IDS[presentation]}
-          title={compact ? `${conversationDisplayTitle(conversation)} · ${conversationRoomLabel(conversation.channel)}` : undefined}
           onClick={open}
           type="button"
           {...prewarmRowHandlers(prewarm, to)}
@@ -279,7 +255,7 @@ export const AgentConversationList = ({
             a badge that grew the slot would undo the alignment the slot
             exists for.
           */}
-          <span className={compact ? 'flex w-3 flex-shrink-0 justify-center' : 'flex w-6 flex-shrink-0 justify-center pt-1.5'}>
+          <span className="flex w-6 flex-shrink-0 justify-center pt-1.5">
             {running ? (
               <span
                 aria-hidden="true"
@@ -290,14 +266,14 @@ export const AgentConversationList = ({
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={compact ? 'truncate' : 'truncate text-sm font-semibold text-[color:var(--tx)]'}>
+            <span className="truncate text-sm font-semibold text-[color:var(--tx)]">
               {conversationDisplayTitle(conversation)}
             </span>
-            {compact ? null : <span className="truncate text-xs text-[color:var(--tx2)]">
+            <span className="truncate text-xs text-[color:var(--tx2)]">
               {conversationBodyLine(conversation, t('body.noMessagesYet'))}
-            </span>}
+            </span>
           </span>
-          {compact ? null : <span className="flex flex-shrink-0 flex-col items-end gap-1 pt-0.5">
+          <span className="flex flex-shrink-0 flex-col items-end gap-1 pt-0.5">
             {age ? (
               <span className="text-[11px] text-[color:var(--tx3)]">{age}</span>
             ) : null}
@@ -306,7 +282,7 @@ export const AgentConversationList = ({
                 {conversationRoomLabel(conversation.channel)}
               </Pill>
             ) : null}
-          </span>}
+          </span>
           {running ? <span className="sr-only">{t('list.runningNow')}</span> : null}
         </button>
       </div>
@@ -315,10 +291,6 @@ export const AgentConversationList = ({
 
   // Ticket work threads fold under Tickets, document review threads under
   // Documents; everything else lists as before.
-  const ticketRows = conversations.filter((conversation) => conversation.ticket)
-  const documentRows = conversations.filter((conversation) => !conversation.ticket && conversation.document)
-  const otherRows = conversations.filter((conversation) => !conversation.ticket && !conversation.document)
-  const onScreen = (rows: AgentConversationRecord[]) => rows.some((conversation) => conversation.id === activeThreadId)
   const fold = (input: {
     label: string
     open: boolean
@@ -361,30 +333,26 @@ export const AgentConversationList = ({
       {/* A search opens both folds: a match nobody can see is not a match. */}
       {fold({
         label: t('list.tickets'),
-        open: ticketsOpen ?? (searching || onScreen(ticketRows)),
+        open: ticketsOpen ?? (searching || ticketsOnScreen),
         rows: ticketRows,
         setOpen: setTicketsOpen,
         testId: 'agent-conversation-tickets',
       })}
       {fold({
         label: t('list.documents'),
-        open: documentsOpen ?? (searching || onScreen(documentRows)),
+        open: documentsOpen ?? (searching || documentsOnScreen),
         rows: documentRows,
         setOpen: setDocumentsOpen,
         testId: 'agent-conversation-documents',
       })}
       {moreHref && hasMore ? (
         <button
-          className={compact
-            ? 'admin-sb-item sidebar-child group text-[color:var(--tx3)]'
-            : 'admin-button admin-button-secondary admin-button-compact m-3'}
+          className="admin-button admin-button-secondary admin-button-compact m-3"
           data-testid="agent-conversation-show-more"
           onClick={() => void navigate(moreHref)}
           type="button"
           {...prewarmRowHandlers(prewarm, moreHref)}
         >
-          {/* The rows' status gutter, so "Show more" lines up with their titles. */}
-          {compact ? <span aria-hidden="true" className="w-3 flex-shrink-0" /> : null}
           <span>{t('list.showMore')}</span>
         </button>
       ) : null}
