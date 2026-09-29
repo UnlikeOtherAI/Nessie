@@ -1,15 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next'
-import { SidebarMenu, type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu';
+import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu';
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
 import { buildSettingsMenuModel } from './admin-menu/buildSettingsMenuModel';
 import type { SettingsNavViewer } from './settings-nav-items';
-
-// Nothing in this menu opens or closes: its one title does not fold.
-const NOTHING_FOLDS: SidebarMenuExpansionController = {
-  isExpanded: (_id, fallback) => fallback,
-  toggle: () => undefined,
-}
 
 /**
  * The Your settings list: the sidebar column on every `/settings` page, and on
@@ -25,5 +19,5 @@ export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
     [billing.isSuccess],
   );
 
-  return <SidebarMenu expansion={NOTHING_FOLDS} model={buildSettingsMenuModel({ pathname, t, viewer })} />;
+  return <SidebarMenu expansion={nothingFolds} model={buildSettingsMenuModel({ pathname, t, viewer })} />;
 };

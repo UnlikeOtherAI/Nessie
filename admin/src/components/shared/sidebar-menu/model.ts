@@ -215,6 +215,15 @@ export type SidebarMenuExpansionController = {
 
 export const groupExpansionId = (groupId: string): string => `group:${groupId}`
 
+/**
+ * The controller of a menu in which nothing opens or closes by the reader's
+ * hand: its title does not fold and its rows open by route, or always.
+ */
+export const nothingFolds: SidebarMenuExpansionController = {
+  isExpanded: (_id, fallback) => fallback,
+  toggle: () => undefined,
+}
+
 /** What the component offers a surface that holds a ref to it. */
 export type SidebarMenuHandle = {
   /** Closes an open row menu: a dialog opening, a navigation. */

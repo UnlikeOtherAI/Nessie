@@ -34,7 +34,6 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'layouts/admin-shell/TopBar.tsx': 'back and forward',
   'layouts/admin-shell/TopBarSearch.tsx': 'the search glyph',
   'layouts/admin-shell/UserMenuPopover.tsx': 'the account menu',
-  'layouts/admin-shell/nav-icons.tsx': 'Clients; leaves when Clients moves to the menu',
   'layouts/admin-shell/topbar-navigation.tsx': 'the history button',
   'layouts/admin-shell/user-menu/AccountsSection.tsx': 'the account menu',
   'layouts/admin-shell/user-menu/StatusSection.tsx': 'the account menu',
