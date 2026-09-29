@@ -30,6 +30,8 @@ Custom fields are defined, relabelled, described, given additional/relabelled
 choices or archived from `/comms/fields/:kind`. Keys, types and multiplicity
 are immutable. System and mapped identity definitions are protected. Choice
 updates retain provider-specific metadata and hidden/archived options.
+An edit to a label or description leaves the choice configuration untouched;
+adding or relabelling choices also preserves existing choices absent from the form.
 The type picker offers the provider's native types: HubSpot email and URL
 custom properties are native plain text, and DeepCRM has plain text without a
 separate textarea definition. HubSpot record detail uses a batch read so a

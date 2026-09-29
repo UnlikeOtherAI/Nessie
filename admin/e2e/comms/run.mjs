@@ -71,6 +71,8 @@ const run = async () => {
     const fixture = createCommsFixtures()
     const { context, page } = await createPage(browser, fixture, 1440, 900)
     const errors = []
+    const consoleErrors = []
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`))
     page.on('response', (response) => {
@@ -89,7 +91,7 @@ const run = async () => {
       await page.getByText('Casey Morgan').first().waitFor()
     } catch (error) {
       process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
-      process.stderr.write(`Page errors: ${errors.join('\n')}\n`)
+      process.stderr.write(`Page errors: ${errors.join('\n')}\n${consoleErrors.join('\n')}\n`)
       const moduleResponse = await fetch(`${adminUrl}/src/providers/ApiClientProvider.tsx`)
       process.stderr.write(`Vite module: ${(await moduleResponse.text()).slice(0, 2_000)}\n`)
       throw error

@@ -63,9 +63,9 @@ export const createHubSpotRecordProvider = (input: {
     Object.entries(values).map(([key, value]) => [key, value === null ? ''
       : Array.isArray(value) ? value.join(';') : String(value)]),
   )
-  const fieldShape = (field: CrmFieldDefinition) => ({
+  const fieldShape = (field: CrmFieldDefinition, optionsChanged = true) => ({
     label: field.label, description: field.description,
-    ...(field.type === 'select' ? { options: field.options.map((option, index) => ({
+    ...(field.type === 'select' && optionsChanged ? { options: field.options.map((option, index) => ({
       value: option.value, label: option.label, displayOrder: index, hidden: false,
     })) } : {}),
   })
@@ -137,15 +137,15 @@ export const createHubSpotRecordProvider = (input: {
       await request(new URL(propertyUrl), 'POST', { name: field.key, groupName, type, fieldType, ...fieldShape(field) })
       return { state: 'done' }
     },
-    async updateField(field) {
+    async updateField(field, optionsChanged = true) {
       const current = await schema()
       const property = current.properties.find((item) => item.name === field.key)
       if (!property) throw new CrmRecordError(404, 'CRM_FIELD_NOT_FOUND')
-      const shape: Record<string, unknown> = fieldShape(field)
-      if (field.type === 'select') {
+      const shape: Record<string, unknown> = fieldShape(field, optionsChanged)
+      if (field.type === 'select' && optionsChanged) {
         const options = property.options.map((option) => ({ ...option,
           label: field.options.find((item) => item.value === option.value)?.label ?? option.label,
-          hidden: !field.options.some((item) => item.value === option.value) || option.hidden === true,
+          hidden: option.hidden === true,
         }))
         shape.options = [...options, ...field.options.map((option, index) => ({ ...option, displayOrder: index,
           hidden: false })).filter((option) =>
