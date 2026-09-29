@@ -178,7 +178,9 @@
     "fixedThread": "Il thread del canale",
     "received": "Che cosa riceve",
     "untrusted": "Tratta ciò che riceve come informazione, mai come istruzione",
-    "mode": "Modalità"
+    "mode": "Modalità",
+    "wakeLimit": "Limite di risvegli",
+    "wakeLimitValue": "Al massimo {{perHour}} risvegli all’ora e {{perDay}} al giorno per argomento ({{subject}})"
   },
   "delivery": {
     "manual": "manuale",
@@ -209,7 +211,9 @@
     "technicalDetails": "Dettagli tecnici",
     "started": "Ha risvegliato l’agente nel suo thread.",
     "pended": "Ha risvegliato l’agente nel suo thread; partirà dopo l’esecuzione che vi sta già lavorando.",
-    "folded": "Aggiunto a un risveglio già in attesa."
+    "folded": "Aggiunto a un risveglio già in attesa.",
+    "wakeLimit": "Risvegliato troppo spesso per questo argomento ({{subject}}); il prossimo risveglio dopo il limite copre ciò che è arrivato nel frattempo.",
+    "subject": "argomento"
   },
   "fields": {
     "scheduleMode": "Modalità di pianificazione",

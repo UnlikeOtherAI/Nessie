@@ -178,7 +178,9 @@
     "fixedThread": "The channel’s own thread",
     "received": "What it receives",
     "untrusted": "Treats what it receives as information, never instructions",
-    "mode": "Mode"
+    "mode": "Mode",
+    "wakeLimit": "Wake limit",
+    "wakeLimitValue": "At most {{perHour}} wakes an hour and {{perDay}} a day per {{subject}}"
   },
   "delivery": {
     "manual": "manual",
@@ -209,7 +211,9 @@
     "technicalDetails": "Technical details",
     "started": "Woke the agent in its thread.",
     "pended": "Woke the agent in its thread; it runs after the run already working there.",
-    "folded": "Added to a wake already waiting."
+    "folded": "Added to a wake already waiting.",
+    "wakeLimit": "Woken too often for this {{subject}}; the next wake after the limit covers what arrived meanwhile.",
+    "subject": "subject"
   },
   "fields": {
     "scheduleMode": "Schedule mode",

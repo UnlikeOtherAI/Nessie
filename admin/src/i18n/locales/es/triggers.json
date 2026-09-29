@@ -178,7 +178,9 @@
     "fixedThread": "El hilo propio del canal",
     "received": "Qué recibe",
     "untrusted": "Trata lo que recibe como información, nunca como instrucciones",
-    "mode": "Modo"
+    "mode": "Modo",
+    "wakeLimit": "Límite de activaciones",
+    "wakeLimitValue": "Como máximo {{perHour}} activaciones por hora y {{perDay}} por día por asunto ({{subject}})"
   },
   "delivery": {
     "manual": "manual",
@@ -209,7 +211,9 @@
     "technicalDetails": "Detalles técnicos",
     "started": "Despertó al agente en su hilo.",
     "pended": "Despertó al agente en su hilo; se ejecuta después de la ejecución que ya trabaja allí.",
-    "folded": "Añadido a una activación que ya esperaba."
+    "folded": "Añadido a una activación que ya esperaba.",
+    "wakeLimit": "Despertado demasiadas veces para este asunto ({{subject}}); la próxima activación tras el límite cubre lo que llegó mientras tanto.",
+    "subject": "asunto"
   },
   "fields": {
     "scheduleMode": "Modo de programación",

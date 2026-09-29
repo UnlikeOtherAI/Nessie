@@ -1,4 +1,5 @@
 import {
+  INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON,
   InternalEventDeliveryPayloadSchema,
   internalEventByName,
   isInternalEventTriggerConfig,
@@ -63,6 +64,9 @@ export const internalEventDeliveryLine = (payload: unknown): string | null => {
   if (delivery.outcome === 'skipped') {
     const reason = delivery.skipReason ?? ''
     const entry = internalEventByName(delivery.event)
+    if (reason === INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON) {
+      return triggerText('delivery.wakeLimit', { subject: entry ? internalEventSubject(entry) : triggerText('delivery.subject') })
+    }
     const own = entry?.skipReasons[reason]
     if (own) return internalEventText(`internalEvents.${delivery.event}.skip.${reason}`, own)
     const health = HEALTH_KEYS[reason]

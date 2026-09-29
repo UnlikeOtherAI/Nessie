@@ -178,7 +178,9 @@
     "fixedThread": "Der eigene Thread des Kanals",
     "received": "Was es empfängt",
     "untrusted": "Behandelt Empfangenes als Information, nie als Anweisung",
-    "mode": "Modus"
+    "mode": "Modus",
+    "wakeLimit": "Weckgrenze",
+    "wakeLimitValue": "Höchstens {{perHour}}-mal pro Stunde und {{perDay}}-mal pro Tag geweckt, je Thema ({{subject}})"
   },
   "delivery": {
     "manual": "manuell",
@@ -209,7 +211,9 @@
     "technicalDetails": "Technische Details",
     "started": "Hat den Agenten in seinem Thread geweckt.",
     "pended": "Hat den Agenten in seinem Thread geweckt; er läuft nach dem Lauf, der dort bereits arbeitet.",
-    "folded": "Zu einem bereits wartenden Wecken hinzugefügt."
+    "folded": "Zu einem bereits wartenden Wecken hinzugefügt.",
+    "wakeLimit": "Für dieses Thema ({{subject}}) zu oft geweckt; das nächste Wecken nach Ablauf des Limits umfasst, was inzwischen eingegangen ist.",
+    "subject": "Thema"
   },
   "fields": {
     "scheduleMode": "Zeitplanmodus",
