@@ -5,7 +5,7 @@ import {
   BindingSchema,
   RememberLearningClient,
   requestHash,
-  type AdmissionAuthority,
+  type AdmissionAuthority, type Cohort,
 } from '@remember-ninja/learning'
 import {
   createUoaDelegatedIdentityService,
@@ -37,6 +37,8 @@ export type RememberRequestContext = {
   runId: string | null
   destinationId: string
   admission?: AdmissionAuthority
+  cohort?: Cohort
+  forgetAuthorized?: boolean
 }
 
 export const createRememberLearningClient = (
@@ -96,7 +98,8 @@ export const createRememberLearningClient = (
         id: binding.grantId, binding: binding as Prisma.InputJsonObject,
         actorContext: freezeRememberActor(actor) as Prisma.InputJsonObject,
         ...(admission ? { admission: admission as Prisma.InputJsonObject } : {}),
-        request: { endpoint, cohort: value.cohort ?? null } as Prisma.InputJsonObject,
+        request: { endpoint, cohort: value.cohort ?? context.cohort ?? null,
+          forgetAuthorized: endpoint === 'forget' && context.forgetAuthorized === true } as Prisma.InputJsonObject,
         expiresAt: new Date((seconds + 30) * 1000),
       } })
       return {

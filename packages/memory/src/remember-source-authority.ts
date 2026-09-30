@@ -4,7 +4,7 @@ import {
   SourceDecisionSchema, requestHash, type MemorySourceDecision, type SourceAuthorizationRequest,
   type MemoryBinding, type MemorySource,
 } from '@remember-ninja/learning'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { bindingMatchesActor, rememberActorIdentity, RememberAuthorityError,
@@ -40,7 +40,7 @@ export const authorizeRememberSources = async (
   }
   const actor = AuthorizedActionContextSchema.parse(handle.actorContext)
   if (!bindingMatchesActor(input.binding, actor)) throw new RememberAuthorityError('source_handle_identity_mismatch')
-  const value = handle.request as { cohort?: unknown }
+  const value = handle.request as { cohort?: unknown; endpoint?: unknown; forgetAuthorized?: unknown }
   const cohort = value.cohort ? CohortSchema.parse(value.cohort) : null
   if (requestHash(cohort) !== requestHash(input.cohort)) throw new RememberAuthorityError('cohort_mismatch')
   const { userId, identity, teamId } = rememberActorIdentity(actor)
@@ -111,13 +111,24 @@ export const authorizeRememberSources = async (
   const verificationHash = await resolveLearningVerificationHash(prisma, { binding: input.binding,
     actorContext: actor, endpoint: (handle.request as { endpoint?: unknown }).endpoint,
     allowedSources: [...allowed.values()], allowedRevisionIds })
+  let mayForget = false
+  if (value.endpoint === 'forget' && value.forgetAuthorized === true && cohort) {
+    if (cohort.scope === 'personal') mayForget = true
+    else {
+      const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: actor.tenant.organizationId,
+        userId, uoaIdentity: actor.actionContext.uoaIdentity }, dependencies.entitlementDeps)
+      mayForget = decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+        && ['owner', 'admin'].includes(decision.entitlements.organizationRole)
+        && decision.entitlements.teamIds.includes(teamId)
+    }
+  }
   const checkedAt = Math.floor((dependencies.now ?? Date.now)() / 1000)
   const expiresAt = Math.min(Math.floor(handle.expiresAt.getTime() / 1000), checkedAt + 30)
   if (expiresAt <= checkedAt) throw new RememberAuthorityError('source_handle_unavailable')
   return SourceDecisionSchema.parse({
     binding: input.binding, requestHash: input.requestHash, cohort,
     processorId: input.processorId,
-    mayProcess,
+    mayProcess, mayForget,
     allowedRevisionIds, allowedSources: [...allowed.values()],
     checkedAt, expiresAt,
     admission: handle.admission ? AdmissionAuthoritySchema.parse(handle.admission) : null,

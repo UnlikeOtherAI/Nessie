@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 
 import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
+import { registerAgentLearningRoutes } from './routes/agent-learning.js'
 import { registerAgentRoutes } from './routes/agents.js'
 import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
 import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
@@ -292,6 +293,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerModelTierRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
+  registerAgentLearningRoutes(app, deps)
   registerKnowledgeBaseFileRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)
   registerKnowledgeDocumentTriggerRoutes(app, deps)

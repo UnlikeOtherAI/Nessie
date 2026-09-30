@@ -579,3 +579,5 @@ renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
 Independent fixture-only browser evaluation follows [the evaluation contract](docs/testing/learning-browser-evaluation.md); scripted acceptance never certifies model competence.
+
+Personal/shared summary memory controls, remote pairing checks and canonical edit/forget authority follow [learning memory controls](docs/standards/learning-memory-controls.md).
