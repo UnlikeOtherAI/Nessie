@@ -2,6 +2,22 @@
 
 **Status: phases 1 and 2 BUILT (2026-09-02). Phase 3 remains proposed.**
 
+**Current isolation contract (2026-09-30):** a personal subscription belongs to
+one canonical Team and its stable human owner. The account key includes
+organisation, Team, owner, provider and provider account. Every list, link,
+credential read and retirement retains the original verified source; a current
+browser selection, local membership mirror or organisation management role
+cannot grant another person's credential. Provider refresh and vault awaits
+revalidate that original source before publishing or returning bytes. UOA
+remains the membership authority for bound Teams.
+
+The coordinator and vault retirement have separate owning modules. The
+focused package suite passed 30 tests with zero skipped, including original
+source revocation while vault bytes are held and refusal of a mismatched
+personal linking target before provider work. These are trusted admission and
+provider/vault seam tests; PostgreSQL isolation and production promotion require
+the independent full Team-isolation gate.
+
 Phase 1 shipped the framework and the pasted-key adapters (Kimi, GLM): the
 `@nessie/model-subscriptions` package, the four Prisma tables plus
 `Agent.modelSubscriptionId`, the `Run` lane pin and
@@ -325,8 +341,8 @@ deployment/org chain: if `agent.provider` parses as `subscription/<key>`:
 
 1. Load the subscription for `(channel.organizationId, agent.ownerUserId,
    key)` — the **agent owner's** link, never the poster's. Re-derive the
-   owner's live membership (`deactivatedAt: null`) and `status === 'active'`,
-   per the standing "the FK proves existence, never liveness" rule.
+   owner's original verified source and exact Team, and `status === 'active'`.
+   A local SSO membership row is not an authority.
 2. Resolve the credential through the locked coordinator (refresh if near
    expiry), and return `{ baseUrl: adapter.baseUrl, apiKey: accessToken,
    connectorKind, model, providerKey }` — the deployment `NESSIE_MODEL_*`
@@ -713,12 +729,10 @@ now carries the whose-processor dimension and an org policy switch (Sol).
 
 **Rejected, with reasons:**
 
-- *"Live UOA membership must be re-resolved from the UOA API on every
-  subscription use"* (Sol). Overreach: the standing discipline for every
-  gate in the tree (`buildVisibleAgentWhere`, comms sync, trigger sweeps)
-  is the local live-membership row (`deactivatedAt: null`), reconciled from
-  UOA; this gate follows the same predicate. Making one gate call UOA
-  per-run would be a new pattern with its own availability failure mode.
+- The earlier rejection of live UOA membership checks is superseded by the
+  current isolation contract above. Local `OrganizationMember` rows no longer
+  authorize subscription use. The original admission refresh checks UOA and
+  the captured source fence before credential/provider boundaries.
 - *"PKCE/device state in Postgres violates the secret-management rule"*
   (Sol). The rule bars durable secret *values*; one-shot flow state with a
   10-minute TTL is the standing `comms_oauth_states`/`mcp_oauth_states`
