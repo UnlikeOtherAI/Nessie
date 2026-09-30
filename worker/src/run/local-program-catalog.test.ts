@@ -5,6 +5,7 @@ import type { ExecutorMcpTool } from '@nessie/schemas'
 
 import { inspectLocalProgram, localProgramOperation, localProgramServers } from './local-program-catalog.js'
 import type { ExecutorToolset } from './executor-toolset.js'
+import { truncateToolResult } from './tool-util.js'
 
 const source = { server: 'kelpie', executorId: 'machine-1' }
 const tool = (schema: Record<string, unknown>): ExecutorMcpTool => ({
@@ -35,7 +36,10 @@ test('reviewed local programs enter the same bounded guide, descriptor and activ
   assert.equal(inspected.success, true)
   assert.ok(!inspected.output.includes('inputSchema'))
   const [name] = calls.keys()
-  assert.ok(name?.startsWith('local_'))
+  assert.ok(name?.startsWith('nessie_'))
+  // The model must be able to copy the discovered ID through the same
+  // redaction boundary that every tool result crosses before activation.
+  assert.ok(truncateToolResult(inspected.output).includes(name))
   assert.equal(catalog.execute({ action: 'load', operationIds: [name] }).success, true)
   const active = catalog.snapshot()
   assert.deepEqual(active.descriptors.map((item) => item.toolName), ['tool_catalog', name])
@@ -48,6 +52,21 @@ test('reviewed local programs enter the same bounded guide, descriptor and activ
   await inspectLocalProgram(fresh, toolset, new Map(), source, 'restore')
   fresh.restore(active.activeIds)
   assert.deepEqual(fresh.snapshot().activeIds, active.activeIds)
+})
+
+test('local operation IDs survive redaction while credentials in program descriptions remain masked', async () => {
+  const credential = 'sk-proj-' + 'Ab9Xz2Kp7Qr4Lm8Nv3Tw6Yc1Df5Gh0Js'.repeat(3)
+  const offered = { ...tool(schema), name: 'kelpie_get_device_info',
+    description: `Read the device. Credential: ${credential}` }
+  const catalog = new ToolCatalog([])
+  const calls = new Map()
+  const inspected = await inspectLocalProgram(catalog, fixture([offered]), calls, source, 'redaction')
+  const output = truncateToolResult(inspected.output)
+  const [name] = calls.keys()
+  assert.ok(output.includes(name))
+  assert.ok(!output.includes(credential))
+  assert.equal(catalog.execute({ action: 'load', operationIds: [name] }).success, true)
+  assert.equal(calls.get(name)?.tool, offered.name)
 })
 
 test('source and schema revision bind a collision-safe name; giant schema never gets truncated', () => {
