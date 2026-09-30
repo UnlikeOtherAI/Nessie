@@ -79,4 +79,3 @@ export const sourcesForCapture = async (
   )) return [...sources]
   return [...sources, { sourceAuthorUserId: null, sourceChannelId: input.channelId }]
 }
-
