@@ -3173,7 +3173,7 @@ model ThreadStreamEvent {
   eventName      String   @map("event_name")
   data           Json     @db.JsonB
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  idempotencyKey String?  @unique(map: "thread_stream_events_idempotency_key_key") @map("idempotency_key")
+  idempotencyKey String?  @map("idempotency_key")
   thread         Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
 
   @@index([threadId, id], map: "idx_thread_stream_events_replay")
@@ -3182,12 +3182,14 @@ model ThreadStreamEvent {
   // a sequential scan.
   @@index([createdAt])
   @@map("thread_stream_events")
+
+  @@unique([organizationId, teamId, idempotencyKey])
 }
 
 model RealtimeEvent {
   expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
   replayable Boolean @default(true)
-  deliveryKind String @default("durable") @map("delivery_kind")
+  deliveryKind String @default("durable_ws") @map("delivery_kind")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id              BigInt       @id @default(autoincrement())
@@ -3197,13 +3199,15 @@ model RealtimeEvent {
   eventType       String       @map("event_type")
   payload         Json         @db.JsonB
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz()
-  idempotencyKey  String?      @unique(map: "realtime_events_idempotency_key_key") @map("idempotency_key")
+  idempotencyKey  String?      @map("idempotency_key")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([channelId, id], map: "idx_realtime_events_replay")
   @@index([organizationId, recipientUserId, id], map: "idx_realtime_events_user_replay")
   @@index([organizationId, createdAt])
   @@map("realtime_events")
+
+  @@unique([organizationId, teamId, idempotencyKey])
 }
 
 /// Cluster-wide clock for the realtime replay-log retention sweep.
@@ -6495,8 +6499,6 @@ model QueueJob {
   completedAt     DateTime?        @map("completed_at") @db.Timestamptz(6)
   errorMessage    String?          @map("error_message")
   executorCommand ExecutorCommand?
-
-  @@unique([idempotencyKey])
   @@index([status, enqueuedAt])
   /// Partial poll index `idx_queue_jobs_poll` on (topic, status, locked_until)
   /// WHERE status IN ('pending','processing') exists in the DB (created in
@@ -6505,6 +6507,8 @@ model QueueJob {
   /// recreates it idempotently. Prisma may still report it as drift — this is a
   /// known limitation, not a missing index.
   @@map("queue_jobs")
+
+  @@unique([organizationId, teamId, topic, idempotencyKey])
 }
 
 /// A paired user-controlled execution endpoint. It is intentionally separate
