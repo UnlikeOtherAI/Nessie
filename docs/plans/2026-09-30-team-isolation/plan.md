@@ -1,0 +1,366 @@
+# Hard isolation between teams in one organisation
+
+Status: mapping in progress. Implementation is gated on independent Astra and
+Kimix reviews of this plan and its ownership/API/flow inventories. Base revision:
+`9f135a22ca13c2735366fbdc92b43af99a4a1703`.
+
+## Required outcome
+
+Selecting a team selects exactly one product data boundary. Two teams in the
+same UOA organisation must have independent projects, rooms, conversations,
+agents, knowledge, files, memory, boards, runs, approvals, integrations, secrets,
+computers, notifications, search and local browser state. An organisation role
+or membership in both teams does not merge their data. A person changes team
+through the existing verified team switch before accessing the other team's
+content. Public means public within the selected team.
+
+UOA remains the authority for identity, organisation/team membership, roles,
+branding and other organisation policies it owns. Its organisation-level access
+and policy may govern both teams; this is not permission to aggregate their
+product content. There is no additional team picker, isolation dashboard,
+duplicate identity store or new alternate navigation framework.
+
+The existing project/channel/private-conversation restrictions still apply
+inside the team. Team isolation is an additional necessary boundary, not a
+replacement for channel participation, disclosure basis or resource grants.
+
+## Confirmed causes and coverage
+
+- `docs/standards/team-model.md` currently permits organisation-wide public
+  project reads and organisation-admin management of sibling teams. The new
+  requirement supersedes those rules and Rule zero's ambient-context advice for
+  the **team** data boundary. An explicit project filter remains optional inside
+  the selected team.
+- `api/src/services/team-target.ts:createTeamEnvironment` creates the legacy
+  anchor Project before its Team and leaves canonical `Project.teamId` unset.
+- `packages/team-admin/src/resource-authority.ts` and project/channel readers
+  admit organisation roles without first requiring the exact owning team.
+- Personal Assistant and global-agent homes are keyed by organisation and user;
+  system teams and the shared channel root belong to the whole organisation.
+- Disclosure, knowledge/search, communications, accounts and notifications
+  union reach across a person's teams. Shared caches are not the primary cause.
+- The database has 295 Prisma models, no RLS policies, and one unrestricted
+  Prisma pool shared by API and embedded worker. Queue/realtime use native pg
+  connections as well. Production's Postgres bootstrap user also serves as the
+  API/worker database user and can bypass RLS.
+- A read-only observation of production with FullSend selected showed both
+  FullSend and UnlikeOtherAI projects and shared agent conversations. No
+  production data or session was modified for this observation.
+
+The companion [API audit](api-audit.md), [database audit](database-audit.md) and
+[flow audit](flows-audit.md) supply the exact inventories and evidence. The
+database inventory must account for every current Prisma table, native-SQL
+table, view and partition, rather than protecting a handful of examples.
+
+## 1. One admitted team data scope
+
+Introduce the shared, immutable `TeamDataScope` contract in the existing
+database/runtime ownership layer: local organisation ID, real owning team ID,
+principal ID/type and the verified authority needed to admit that exact team.
+The external UOA org/team tuple must match the local bindings exactly.
+
+Admission verifies the session, revocation, exact selected team's binding and
+fresh UOA authorisation. UOA-bound requests may not use stored `TeamMember`,
+`OrganizationMember` or profile mirrors as their membership authority. The
+no-IdP install continues to use its explicit local membership rules. Missing,
+inactive, mismatched or unverified team scope fails closed. An org admin who
+may enter several teams still operates on one selected team at a time.
+
+Root each Fastify request in AsyncLocalStorage before authentication. Set its
+scope once after successful admission, including voice and paired-agent
+credentials on their opted-in routes. Do not use a process-global current team
+or `enterWith` across unrelated requests. A nested operation cannot replace the
+admitted team; a validated team-switch operation completes in the narrow auth
+control plane and produces a new session for the next request.
+
+All shared resource predicates accept the scope or operate with the scoped
+database facade. Require the exact team **before** applying public visibility,
+creator ownership, role checks, disclosure grants or explicit filters. Caller
+supplied team/project/resource IDs do not override the admitted scope. Preserve
+existing indistinguishable 404 refusals for inaccessible resource IDs.
+
+## 2. Canonical ownership and legacy data
+
+Complete the model's ownership inversion. A real Team has its organisation
+binding; every live Project belongs to exactly one real Team. Channels, agents
+and their system homes use that team. The owning team is not a second hierarchy
+or a copy of UOA's labels. UOA organisation/team labels come from UOA's API and
+a bounded non-authoritative cache.
+
+Every content row has an enforceable organisation/team pair. Reuse the existing
+canonical `teamId` where present; add it to content descendants lacking it.
+Materialise the same pair on events, queues, files, secret material and other
+indirect descendants so RLS predicates do not recursively traverse hundreds of
+tables. Enforce every content-to-content relationship with composite keys or
+explicit integrity triggers, including polymorphic references and native-SQL
+writes. A valid own-team row cannot point to a sibling team's parent, source,
+attachment, agent, connector or secret. Team ownership is immutable through
+ordinary application updates.
+
+Backfill only from existing exact bindings and single, consistent parent
+lineage. Run the existing team-shape inspector and an exhaustive ownership
+report first. Multiple candidate owners, orphaned roots, mixed-parent lineage
+and organisation-only historical content are not assigned by name, oldest row,
+creation timestamp, current session or the author's current memberships.
+
+Preserve unresolved legacy bytes/rows in an explicitly recorded quarantine.
+They have no admitted team and no content policy makes them readable. New rows
+must have an owner; an ordinary request cannot create or unquarantine an
+ownerless row. An operator may later record an exact assignment through an
+audited migration utility with a preview, parent consistency checks and atomic
+write. Never copy historical content into both teams, silently choose the first
+team, drop history or expose a compatibility org-wide fallback. Backfill reports
+contain row IDs and structural reasons, not message text, secrets or profiles.
+
+Replace the organisation channel-root/system-team exception with a per-real-team
+root. Code-owned system-agent blueprints are reusable; their persisted instance,
+private home, history, memory and user overlay are per team. Keys include
+organisation, real team, user and blueprint where relevant. Do not keep
+synthetic Teams as a parallel org structure. Proven legacy content is re-homed
+once; ambiguous legacy shared homes are quarantined.
+
+## 3. PostgreSQL RLS and credential separation
+
+Use `ENABLE ROW LEVEL SECURITY` **and** `FORCE ROW LEVEL SECURITY` on every
+team-content table. Both `USING` and `WITH CHECK` require an exact verified
+organisation/team pair. No scope, invalid/expired scope, a different team or
+quarantined ownership yields no rows and denies writes. There is no
+organisation-admin content bypass, default organisation-wide policy, optional
+production enforcement flag or application-settable `system`/`bypass` setting.
+
+Bare arbitrary GUC strings do not prove authorisation. Carry a short-lived
+signed scope assertion into each transaction; PostgreSQL verifies its signature,
+expiry, purpose and exact pair before trusting it. Use the installed pgcrypto
+extension. Keep the verifier key in an owner-only schema/table; a minimal
+`SECURITY DEFINER` verifier has a fixed search path, revoked PUBLIC privileges,
+strict bounded parsing and no arbitrary SQL/content access. The runtime login
+cannot read/change keys, mint assertions in SQL, change policies, assume an
+owner role, create functions or use TRUNCATE. The server signs only scopes that
+its admission path has already verified. Arbitrary SQL cannot switch teams by
+editing `set_config`; an expired assertion is not rescued by stale membership.
+Key installation/rotation uses the separate deploy/migrator path and never logs
+the value. Audience/version/key ID are explicit to permit overlap during key
+rotation; no unverified legacy token format is accepted.
+
+Verify expiry at statement time and compute the authenticated pair once per
+statement, rather than recalculating an HMAC for every returned row. Bound token
+length/shape and use an explicit signing purpose distinct from access JWTs.
+Scope natural uniqueness and idempotency keys by real team; normalise constraint
+errors so RLS-bypassing FK/unique checks cannot confirm a sibling resource.
+
+Separate schema/migration ownership, scoped content runtime, narrow auth/policy
+control plane, and queue/sweep discovery privileges. All serving content roles
+are non-superuser, `NOBYPASSRLS` and non-owners. Their credentials are distinct
+from the bootstrap database credential and never retain migration credentials
+in API/worker containers. Control-plane roles have table/function-specific
+grants and cannot read content. Queue claims and sweeps enumerate only the
+opaque job/record ID, exact org/team and scheduling/lease facts needed to enter
+a team-scoped operation. No user-facing handler accepts a broker identity.
+
+At startup verify role attributes, ownership, grants, RLS/forced-RLS/policy
+coverage, verifier readiness and schema version. Refuse to serve if configured
+with a privileged content login or incomplete protection. Tests must use the
+real restricted role; a superuser-only pass is not RLS evidence.
+
+PostgreSQL documents the owner/superuser bypass and that referential-integrity
+checks bypass RLS, which is why roles and relationship constraints are separate
+requirements: [row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
+and [transaction-local settings](https://www.postgresql.org/docs/17/sql-set.html).
+
+## 4. Prisma and native pg execution
+
+Do not hold a transaction around an HTTP request, SSE connection, model call,
+browser session or whole worker run. AsyncLocalStorage carries authority; each
+database operation opens a short transaction, sets transaction-local verified
+scope, performs the operation on **that transaction's client** and commits or
+rolls back. Pool reuse cannot retain a previous caller's scope.
+
+Own the Prisma facade at `@nessie/db`, where the shared singleton is currently
+constructed. Ordinary delegates, relations, aggregates, counts and raw SQL all
+pass through it. Existing callback transactions set scope once and expose the
+pinned client. Same-scope nested work has an explicit supported contract;
+changing scope inside a transaction is refused. Dispatch directly on the pinned
+transaction delegate, not on a query-extension callback whose query could
+execute on the original pool.
+
+The lock resolves Prisma 6.19.3. Avoid depending on undocumented PrismaPromise
+batch internals: convert the nine production array transactions to callback
+transactions, preserving their atomicity, result shape and options. Verify
+lazy-query construction, rollback, nested transactions, concurrent requests,
+raw queries and pool-size-one reuse against that locked version. No proxy or
+type cast can be accepted without executable tests of the actual Prisma path.
+
+Native pg pools follow the same BEGIN → transaction-local scope → statements →
+COMMIT/ROLLBACK contract on one checked-out connection. Queue claim and LISTEN
+transport use their narrow brokers. Content/event persistence and replay use
+the exact team scope. Existing raw search and maintenance queries receive the
+same enforcement; do not assume Prisma alone covers them.
+
+LISTEN/NOTIFY is not protected by table RLS. The shared notification bus carries
+only opaque event/record IDs and structural org/team routing facts. Persist
+content-bearing transient events (thinking, document/spreadsheet edits and
+presence included) behind the same scoped read, or use an authenticated isolated
+transport with equivalent guarantees; never send plaintext content on a shared
+Postgres channel that any listener can subscribe to. This preserves live-only
+delivery semantics without making the notification bus a content side door.
+
+## 5. API, workers, agent tools and external surfaces
+
+Update shared authority/viewer types before route-by-route propagation, using
+the API inventory to prove every family is covered. Enforce team ownership on
+collections, counts, detail reads, writes, bulk operations, joins, downloads,
+share links and user-visible errors. Organisation-only resource IDs are not
+content authority. Organisation configuration responses allow only intended
+policy/identity fields; no sibling-team content is nested in those responses.
+
+Dispatch each job under its persisted owning team, derived from a validated
+producer/resource and preserved over retries, resume, sub-agents, checkpoints,
+mailbox delivery, workflows and outbox receipts. A broker enumerates work but
+does not run arbitrary content handlers unrestricted. A queue payload cannot
+change the team of its source run/thread/agent. Sweeps enumerate scope/IDs then
+process each item under that exact scope. Detached work must not inherit an
+unrelated request's ALS context.
+
+Personal Assistant tools, ordinary agents, paired agents, voice, external
+harnesses and integrations use the same team boundary as a person's route.
+Disclosure basis and source/destination checks never treat all of a person's
+teams as implied by one DM. Cross-team delegation, sharing and memory reuse are
+refused even if the requester belongs to both. Organisation identity/policy
+reads are explicit, narrow capabilities, never a content fallback.
+
+In particular, remove the sole-reader union/subtraction in
+`disclosure-viewer.ts` and `disclosure-reply-basis.ts` that currently declassifies
+all of a human's teams in a private home. Rewrite the accepted old tradeoff in
+`docs/standards/disclosure-boundaries.md` alongside the implementation.
+
+Search, embeddings/retrieval, knowledge export, attachment/thumbnail/archive
+reads, connected-account caches, CRM/mail, MCP vaults, browser recordings,
+executor sessions and integrated-product handoffs are team scoped at both
+source and sink. Protected downloads/previews/range reads go through the
+authenticated team-scoped API gateway; a client does not receive an external
+storage bearer URL that survives an account/team switch without rechecking
+authority. Reuse the file service's streaming path and existing blob cache.
+Inventory and drain/expire old issued storage capabilities during rollout
+before claiming enforcement. New team data cannot reuse a sibling installation's
+grant/secret by reference.
+Realtime membership, fanout, durable replay and push recipient resolution carry
+the same team pair; reconnect/Last-Event-ID cannot replay a sibling event.
+
+## 6. Browser/native transitions and reachable behaviour
+
+The existing team switch is the doorway. Its selected team applies to the
+sidebar, Projects, Channels, Knowledge, Clients, Admin content, agent homes and
+search. Reuse the existing surfaces and shared native/web navigation contracts.
+No new isolation UI or redundant team selector is needed.
+
+Use one identity/context key containing API origin, human, organisation and real
+team for content-bearing caches, read caches, blobs, recents, drafts, editor
+sessions and optimistic writes. Re-scope queries and streams. Stop the previous
+team's streams, cancel pending reads/writes where safe, and retire old mounted
+overlays/editors when the boundary changes. An old response must not repaint
+the new team's screen. Preserve a draft in its original team's namespace.
+Unscoped persisted recents/drafts are never displayed under the new key. Native
+push/deep links first verify/switch the destination team; a deep link cannot
+paint content from another team while the selected team remains unchanged.
+
+## 7. Durable negative verification
+
+Seed one organisation with teams A and B and another organisation C. Use
+uniquely identifiable sentinel content for every protected ownership root.
+Include a person only in A, a person only in B, the same person in both, an
+organisation owner/admin, a team role, private-channel outsiders and service
+principals. Run in local no-IdP and live-authorisation-stubbed UOA modes with
+real application and PostgreSQL paths; stubs model UOA decisions, not database
+isolation.
+
+Required database cases:
+
+- Role/grant/policy coverage equals the complete classified schema, including
+  new tables and SQL-only relations; unclassified content fails the coverage
+  gate. Runtime cannot own tables, disable RLS or assume a privileged role.
+- No scope, forged/expired/wrong-purpose assertion, malformed IDs, wrong org,
+  wrong team and bare/set-to-another-team GUCs all fail closed.
+- Unfiltered SELECT/count/aggregate/join, relation loads and raw SQL cannot see
+  B in A. INSERT/UPDATE/upsert/delete/bulk operations cannot change B or create
+  mixed-parent rows. Existing unique/FK errors do not become an existence oracle.
+- Real Prisma callback transactions/rollback/nesting and native pg pool reuse
+  pass; concurrent A/B work and exceptions cannot contaminate the next borrower.
+- Ownership migration/upgrade preserves counts/bytes, records ambiguity and
+  leaves quarantined rows unreadable; mixed lineage is refused, not guessed.
+- Jobs, retry/resume, sweeps and realtime preserve scope without an unrestricted
+  content runtime connection.
+
+Required API cases cover every inventory family, not just sidebar endpoints:
+enumeration, search, pagination/cursors, details, write attempts, guessed IDs,
+download/share URLs, system-agent history, connectors/vaults, async runs,
+notifications and replay. The same human/admin active in A gets no B content,
+then obtains only B after a verified switch. UOA revocation fails the next
+request/work admission without reverting to local memberships.
+
+Headless Playwright drives the real locally served admin/API on fixed worktree
+ports and a dedicated database. Capture screenshots of the affected sidebar,
+projects/channels, knowledge/search, Clients and agent histories. Test a switch
+with an open editor, slow response, pending event, recent channel and draft;
+assert both DOM and network payloads contain no other-team sentinel. Return to
+the original team and verify its own draft/history. Test mobile-sized rendering
+and native bridge contracts where altered. Keep these as durable evaluations,
+not a one-off screenshot or response fixture that pretends to be PostgreSQL.
+
+Run tests through Turbo with DATABASE_URL and the required fixture encryption
+ring. Use dedicated disposable migrated databases, reuse the shared Postgres
+container, never migrate/reset the shared development DB. Announce heavy work
+on Resources — Minis; bound concurrency and use Minis for expensive builds if
+Mac memory is pressured. Required GitHub checks and relevant browser flows must
+pass before the single final PR can merge.
+
+## 8. Deployment, rollback and delivery
+
+The ownership/RLS transition is deploy incompatible. Register its migration(s)
+in `api/prisma/deploy-incompatible-migrations.json` so the existing deployment
+drains every old API/worker replica before migration and role changes. Old
+unscoped replicas must not serve concurrently with the protected generation.
+Prepare backups and structural/quarantine reports before enforcement. Use only
+immutable new migrations; no edits to historical migrations or shared state.
+
+Extend existing deploy/local/test provisioning to install distinct runtime and
+control credentials plus verifier keys outside the checkout. The migrator
+applies schema and grants, validates protection, then the protected API/worker
+start and pass health and exact-role probes. No automatic rollback may restore
+an unrestricted old binary over protected data. A failed rollout stays closed
+and reports the failing validation; do not disable RLS to make health green.
+
+Update `brief.md`, team-model, disclosure, global-agents, knowledge/search,
+notifications, account/resource and deployment/testing standards as their
+contracts change. AGENTS.md/CLAUDE.md get one concise isolation signpost, not
+another inline subsystem manual. UOA duplicate-profile/membership projections
+identified by the audit are an existing authority violation: stop using them as
+bound-deployment authorisation or copying labels into the new ownership model;
+record the API-backed removal/migration plan and keep authoritative access live.
+
+Integrate all agent branches in this integration worktree, audit the complete
+brief/manifest, open one final PR, attach it to this task and merge only after
+required green checks and rendered-flow checks. Verify deployment at the exact
+promoted revision and revisit the authenticated production team surfaces without
+altering other tasks' sessions. Report implementation, CI, deployment and live
+proof distinctly. Remove completed task worktrees/branches only after their
+changes and durable review/verification records are safely delivered.
+
+## Implementation tranches after both reviews
+
+1. Database owner: canonical ownership schema, exhaustive table manifest,
+   immutable ownership/quarantine migrations, signed RLS, role/grant integrity,
+   scoped Prisma/native-pg facade and focused actual-Postgres tests.
+2. API/domain owner: verified admission, real-team system homes, shared resource
+   authority and all API/agent-tool source/sink propagation, with negative route
+   tests and scoped provisioning.
+3. Flow owner: UI/native context transitions, cache/recents/drafts/streams,
+   team-bound surface reads and durable dual-team headless browser evaluation.
+4. Integration owner: worker job/sweep/realtime scope propagation, deploy and
+   credential provisioning, standards, cross-tranche integration, adversarial
+   verification, CI/PR/deploy and final live evidence.
+
+Dependent tranches start from the updated integration branch after the schema
+and scope contract lands. Every writing agent uses only its assigned worktree;
+reviewers use separate read-only worktrees. Sub-agent commits are pushed
+immediately and integrated explicitly. No implementation begins while a review
+blocker remains unresolved.
