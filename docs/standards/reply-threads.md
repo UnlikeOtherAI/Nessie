@@ -39,6 +39,20 @@ every acknowledgement. If that newest page is entirely withheld by
 disclosure, the cursor stays at the root — under-marking rather than
 over-marking, the safe direction for a read receipt.
 
+Read badges count live, non-self messages that the chat renders; hidden
+system kickoffs and deleted rows contribute nothing. Visible ticket-work event
+rows remain eligible. The channel, conversation, native push badge and direct-message inbox use
+the same cursor predicate (`packages/team-admin/src/message-unread.ts`), including
+message-id ordering when reply timestamps tie. Opening the main chat reads its
+roots and keeps replies unread; every collapsed reply summary carries its own
+`unreadReplyCount` badge, batched with the message page from the same cursors.
+Opening that reply panel clears only its badge, including live replies under a
+tombstoned root. Successful acknowledgements and
+recipient-private `thread.read` events refresh the channel totals, conversation
+lists/cards, reply summaries and unread DM inbox together. The headless
+`pnpm --filter @nessie/admin test:e2e:unread-badges` evaluation checks chat reads,
+sibling reply badges and Classic/Tree conversation lists on desktop and phone.
+
 ## Container threads as conversations
 
 A `Thread` whose `agent_id` is set is a **conversation with that agent** — a

@@ -1,3 +1,4 @@
+import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
@@ -150,6 +151,7 @@ export const useThreadActivityEvents = (): void => {
       if (frame.event === 'thread.read') {
         const read = parseThreadReadEvent(frame.data)
         if (!read) return
+        invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId)
         let needsRefresh = false
         for (const unreadOnly of [false, true]) {
           const key = threadKeys.activity(unreadOnly)
