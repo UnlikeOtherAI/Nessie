@@ -53,9 +53,13 @@ export class McpProtocolError extends McpError {
 export class McpAuthError extends McpError {
   readonly kind = 'AUTH' as const
 
-  constructor(message: string, options?: { cause?: unknown }) {
+  readonly statusCode: number | null
+
+  constructor(message: string, options?: { cause?: unknown; statusCode?: number }) {
     super(message, options)
+    this.statusCode = options?.statusCode ?? null
   }
+
 }
 
 export class McpNotConnectedError extends McpError {
@@ -77,17 +81,23 @@ export function classifyError(err: unknown): McpError {
   const message = err instanceof Error ? err.message : String(err)
   const lower = message.toLowerCase()
 
+  const shape = err && typeof err === 'object' ? err as { code?: unknown; status?: unknown; statusCode?: unknown } : {}
+  const code = shape.statusCode ?? shape.status ?? shape.code
+  const statusCode = typeof code === 'number' ? code : null
+
   // Auth: HTTP 401/403 surface through the SDK as plain Errors with the code in
   // the message. We also catch UnauthorizedError by name to avoid pulling in
   // SDK internals.
   if (
-    (err instanceof Error && err.name === 'UnauthorizedError')
+    statusCode === 401 || statusCode === 403
+    || (err instanceof Error && err.name === 'UnauthorizedError')
     || lower.includes('401')
     || lower.includes('unauthorized')
     || lower.includes('forbidden')
     || lower.includes('403')
   ) {
-    return new McpAuthError(message, { cause: err })
+    return new McpAuthError(message, { cause: err,
+      statusCode: statusCode ?? undefined })
   }
 
   if (lower.includes('timeout') || lower.includes('timed out')) {
