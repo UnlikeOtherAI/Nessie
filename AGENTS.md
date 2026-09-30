@@ -757,3 +757,8 @@ Existing Codex/Claude session discovery and experimental Queue/Push use the
 existing executor authorization and one default-on local disable switch; see
 [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
+
+Built-in agents keep requester-private checklist inventories in their exact home
+conversations; shared blueprints never own personal working state. Tool catalog
+entries distinguish callable operations from instructional references and refresh
+on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).

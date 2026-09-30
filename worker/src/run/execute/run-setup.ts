@@ -1,3 +1,5 @@
+import { stampAgentTodoRead } from './agent-todo-disclosure.js'
+import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
 import {
   holdsProjectWriteTools, isProjectDelegatedRun, resolveProjectDelegatedToolIds, resolveWithheldRunToolIds,
@@ -20,10 +22,6 @@ import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import { loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
-import {
-  resolveDelegatedRequesterUserId,
-  resolveIdentityDelegatedToolIds,
-} from '../delegated-identity.js'
 import { projectOperatorRunInputOfJob, resolveRunProjectOperatorToolIds } from '../project-operator-admission.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import {
@@ -154,21 +152,7 @@ export const prepareRunExecution = async (
   // D3: the one place the identity-tool admission is decided. Both the schema
   // array below and the per-call gate downstream consume this same set, so a
   // stale schema cannot be exercised and a tool is never offered-then-denied.
-  const identityToolIds = resolveIdentityDelegatedToolIds(
-    {
-      agentKind: context.agent.agentKind,
-      dmKey: context.channel.dmKey,
-      organizationId: context.channel.organizationId,
-      systemChannelType: context.channel.systemChannelType,
-      systemSlug: context.agent.systemSlug,
-    },
-    resolveDelegatedRequesterUserId({
-      actorId: payload.actorContext.actor.actorId,
-      actorType: payload.actorContext.actor.actorType,
-      effectiveUserId: payload.actorContext.actionContext.effectiveUserId,
-      interactive: payload.interactive === true,
-    }),
-  )
+  const identityToolIds = resolveRunIdentityToolIds(context, payload)
   // The third arm: an ordinary agent holding `project_operator`, on a live
   // requester's turn in a channel it is bound to. Never on a trigger, a
   // schedule, ticket work or any other kickoff that carries a purpose.
@@ -182,6 +166,7 @@ export const prepareRunExecution = async (
     }),
     toolPolicy,
   })
+  const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
   const { allowedIds: resolvedToolIds } = resolveAgentTools(
@@ -207,7 +192,7 @@ export const prepareRunExecution = async (
       withheldToolIds: resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',
-        todosEnabled: agentRecord?.todosEnabled ?? false,
+        todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
         clientsChannels,
@@ -257,11 +242,13 @@ export const prepareRunExecution = async (
     }),
     (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
+          ...todoScope,
           agentId: context.agent.id,
           organizationId: context.channel.organizationId,
         })
       : Promise.resolve(null),
   ])
+  if (todoFacts && todoScope) stampAgentTodoRead(context.consumedSources, todoScope)
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.

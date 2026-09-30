@@ -1230,6 +1230,8 @@ model User {
   endedExecutorConversationLeases       ExecutorConversationLease[]            @relation("ExecutorConversationLeaseEndedBy")
   executorCodingSessionCloseRequests    ExecutorCodingSessionCloseRequest[]    @relation("ExecutorCodingSessionCloseRequester")
   createdAgentTodoTemplates             AgentTodoTemplate[]                    @relation("AgentTodoTemplateCreatedBy")
+  personalAgentTodoTemplates AgentTodoTemplate[] @relation("AgentTodoTemplatePrincipal")
+  personalAgentTodos AgentTodo[] @relation("AgentTodoPrincipal")
   createdAgentTodos                     AgentTodo[]                            @relation("AgentTodoCreatedBy")
   createdTaskChecklists                 TaskChecklist[]                        @relation("TaskChecklistCreatedBy")
   agentAppConnectionRequests            AgentAppConnectionRequest[]
@@ -5119,6 +5121,8 @@ model Plan {
 model AgentTodoTemplate {
   id              String                  @id @default(uuid()) @db.Uuid
   organizationId  String                  @map("organization_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String                  @map("agent_id") @db.Uuid
   name            String
   description     String?
@@ -5137,7 +5141,7 @@ model AgentTodoTemplate {
   todos           AgentTodo[]
 
   @@unique([agentId, id])
-  @@index([organizationId, agentId, status])
+  @@index([organizationId, agentId, principalUserId, status], map: "agent_todo_templates_principal_inventory_idx")
   @@index([createdByUserId])
   @@index([proposedByRunId])
   @@map("agent_todo_templates")
@@ -5146,6 +5150,8 @@ model AgentTodoTemplate {
 model AgentTodo {
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String             @map("agent_id") @db.Uuid
   templateId      String?            @map("template_id") @db.Uuid
   templateVersion Int?               @map("template_version")
@@ -5167,7 +5173,7 @@ model AgentTodo {
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
   steps           AgentTodoStep[]
 
-  @@index([organizationId, agentId, status])
+  @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
   @@index([agentId, templateId])
   @@index([createdByUserId])
   @@index([triggerId])

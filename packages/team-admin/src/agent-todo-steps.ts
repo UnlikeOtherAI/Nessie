@@ -1,3 +1,4 @@
+import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   type AgentTodoActorType,
@@ -36,7 +37,7 @@ const withTransaction = async <T>(
 
 export const updateAgentTodoStep = async (
   prisma: PrismaLike,
-  input: StepAddress & {
+  input: StepAddress & AgentTodoScope & {
     actor: { id: string; type: AgentTodoActorType }
     agentId: string
     note?: string | null
@@ -63,6 +64,7 @@ export const updateAgentTodoStep = async (
         agentId: input.agentId,
         id: input.todoId,
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
       },
     })
     if (!todo) {

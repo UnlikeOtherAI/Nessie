@@ -104,7 +104,7 @@ const runAgentTodoTemplatePublishEffect = async (
     select: { agentId: true },
     where: {
       id: parsed.data.templateId,
-      organizationId: actorContext.tenant.organizationId,
+      organizationId: actorContext.tenant.organizationId, principalUserId: null,
     },
   })
   if (!template) return { note: 'template no longer exists' }

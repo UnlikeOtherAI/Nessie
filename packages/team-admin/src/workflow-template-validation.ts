@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { WORKFLOW_TOOL_IDS } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { WORKFLOW_EXECUTABLE_STEP_TYPE_IDS, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { isAgentAccessibleToActor } from './access-checks.js'
 import { collectWorkflowStepReferences, parseWorkflowBindingTemplate } from './workflow-binding-grammar.js'
@@ -19,15 +19,7 @@ export type WorkflowGraphForValidation = { steps: WorkflowStepForValidation[] }
 // This is the complete set of workflow step executors in the worker. It is
 // shared by workflow authoring paths so no caller can save a graph that the
 // execution engine would reject later.
-export const WORKFLOW_EXECUTABLE_STEP_TYPES = new Set([
-  'agent',
-  'agent_task',
-  'environment_launch',
-  'message_send',
-  'tool',
-  'tool_call',
-  'transform',
-])
+export const WORKFLOW_EXECUTABLE_STEP_TYPES: ReadonlySet<string> = new Set(WORKFLOW_EXECUTABLE_STEP_TYPE_IDS)
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
