@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
@@ -9,6 +10,7 @@ import { commsKeys } from './keys'
 
 /** Keep native consent outside the persistent WebView and read the provider's grant on return. */
 export const useAuthorizeCommsConnection = () => {
+  const context = useRef(readTeamContentContext()).current
   const start = useStartCommsConnection()
   const queryClient = useQueryClient()
   const externalAuthorizationStarted = useRef(false)
@@ -16,7 +18,7 @@ export const useAuthorizeCommsConnection = () => {
 
   useEffect(() => {
     const refresh = () => {
-      if (!externalAuthorizationStarted.current) return
+      if (!isCurrentTeamContent(context) || !externalAuthorizationStarted.current) return
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     }
@@ -34,13 +36,15 @@ export const useAuthorizeCommsConnection = () => {
       document.removeEventListener('visibilitychange', onReturn)
       window.removeEventListener(NATIVE_APP_FOREGROUND_EVENT, onNativeReturn)
     }
-  }, [queryClient])
+  }, [context, queryClient])
 
   const authorize = async (input: StartCommsConnectionInput): Promise<void> => {
     setOpening(true)
     try {
       const { authorizeUrl } = await start.mutateAsync(input)
+      if (!isCurrentTeamContent(context)) return
       const destination = await openExternalAuthorizationUrl(authorizeUrl)
+      if (!isCurrentTeamContent(context)) return
       if (destination === 'browser') {
         window.location.assign(authorizeUrl)
       } else {

@@ -1,3 +1,4 @@
+import { scopedContentStorageKey } from './team-content-context'
 import type { MeResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 import { loadStoredAccountSlot, loadStoredToken } from './storage'
@@ -25,9 +26,10 @@ const decodeJwtPayload = (token: string | null): unknown => {
 
 const readLocalStorage = (): Record<string, string> => {
   const entries: Record<string, string> = {}
+  const prefix = scopedContentStorageKey('')
   for (let index = 0; index < localStorage.length; index += 1) {
     const key = localStorage.key(index)
-    if (key) entries[key] = localStorage.getItem(key) ?? ''
+    if (key && prefix && key.startsWith(prefix)) entries[key] = localStorage.getItem(key) ?? ''
   }
   return entries
 }
@@ -45,7 +47,7 @@ const readCookies = (): Record<string, string> => {
 }
 
 /**
- * The signed-in session — token and decoded claims, plus every localStorage and
+ * The signed-in session — token and decoded claims, plus only current-team content storage and
  * cookie value — as pretty JSON, so it can be copied and handed to someone
  * debugging "what I see", or pasted into another device's sign-in screen
  * (`session-debug-import.ts` reads it back).
