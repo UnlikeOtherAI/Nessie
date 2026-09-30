@@ -88,7 +88,10 @@ export const fetchProviderModelList = async (input: {
       throw await providerHttpError({ operation: 'model metadata', provider: input.provider,
         response: new Response(text, { status: response.status }) })
     }
-    const body = JSON.parse(text) as unknown
+    let body: unknown
+    try { body = JSON.parse(text) as unknown } catch {
+      throw new Error('Model metadata response is malformed')
+    }
     return input.format === 'codex' ? parseCodexModelList(body) : parseProviderModelList(body)
   } finally {
     await reader.cancel().catch(() => undefined)

@@ -91,3 +91,10 @@ test('Kimi entitlement failures cannot be mistaken for invalid credentials', () 
   assert.equal(classifyKimiFailure({ status: 401, body: { error: { code: 'invalid_api_key' } } }), 'auth')
   assert.equal(classifyKimiFailure({ status: 401 }), 'unknown')
 })
+
+
+test('Grok routes the exact selected model through its code-owned header', () => {
+  const adapter = requireSubscriptionAdapter('grok')
+  assert.equal(adapter.transportHeaders?.({ accessToken: 'test-only' }, 'new-grok-model')['x-grok-model-override'],
+    'new-grok-model')
+})

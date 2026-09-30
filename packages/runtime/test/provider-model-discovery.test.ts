@@ -90,3 +90,16 @@ test('Codex native account metadata exposes visible models and their reported st
     availability: 'listed', contextWindowTokens: 262144 }])
   assert.throws(() => parseCodexModelList({ models: [{ slug: 'x', visibility: 'list' }] }), /malformed/)
 })
+
+
+test('metadata bounds response bytes and never exposes malformed provider text', async () => {
+  const original = globalThis.fetch
+  try {
+    for (const text of ['credential-bearing-text', 'x'.repeat(1048577)]) {
+      globalThis.fetch = async () => new Response(text)
+      await assert.rejects(fetchProviderModelList({
+        url: 'https://api.kimi.com/coding/v1/models', headers: { 'x-api-key': 'test-only-key' }, provider: 'kimi',
+      }), (error: unknown) => error instanceof Error && !error.message.includes('credential-bearing-text'))
+    }
+  } finally { globalThis.fetch = original }
+})
