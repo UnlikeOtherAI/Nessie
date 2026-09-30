@@ -9,7 +9,8 @@ import { withoutAdmittedTeamScope } from './team-data-scope.js'
 const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority', 'bindVerifiedTeam', 'resolveSelectableTeams',
   'issueScopedSession', 'rotateRefreshFamily', 'beginTeamSwitch', 'consumeTeamSwitch', 'revokeOwnSession', 'revokeOwnFamily',
   'listOwnSessions', 'bootstrapLocalInstall', 'inspectLocalLogin', 'commitLocalLogin', 'changeLocalPassword',
-  'getDirectoryBinding', 'resolveDirectorySubjects', 'getLocalDirectoryProfile', 'setLocalDirectoryProfile',
+  'getDirectoryBinding', 'readCurrentTeamProductMetadata', 'resolveDirectorySubjects',
+  'getLocalDirectoryProfile', 'setLocalDirectoryProfile',
   'setSuperAdmin', 'getSuperAdmin', 'beginPurposeCapability', 'consumePurposeCapability', 'retireExpiredAuthState',
   'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
