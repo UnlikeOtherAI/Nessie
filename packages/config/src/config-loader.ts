@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { API_RATE_LIMIT_DEFAULTS } from './api-rate-limit-contract.js'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -223,37 +224,7 @@ const DEFAULT_CONFIG: NessieConfig = {
     host: '0.0.0.0',
     port: 5454,
     trustedProxyHops: 0,
-    rateLimit: {
-      loginIp: { max: 10, windowMs: 10 * 60_000 },
-      loginAccount: { max: 5, windowMs: 10 * 60_000 },
-      refreshIp: { max: 30, windowMs: 10 * 60_000 },
-      refreshAccount: { max: 20, windowMs: 10 * 60_000 },
-      bootstrapIp: { max: 10, windowMs: 10 * 60_000 },
-      mcpOauthIp: { max: 20, windowMs: 10 * 60_000 },
-      mcpSecretWriteIp: { max: 20, windowMs: 10 * 60_000 },
-      mcpSecretWriteAccount: { max: 10, windowMs: 10 * 60_000 },
-      executorDaemonIp: { max: 60, windowMs: 10 * 60_000 },
-      stepUpIp: { max: 10, windowMs: 10 * 60_000 },
-      stepUpAccount: { max: 5, windowMs: 10 * 60_000 },
-      subscriptionDeviceIp: { max: 240, windowMs: 10 * 60_000 },
-      subscriptionDeviceAccount: { max: 120, windowMs: 10 * 60_000 },
-      voiceTranscriptionIp: { max: 30, windowMs: 10 * 60_000 },
-      voiceTranscriptionAccount: { max: 20, windowMs: 10 * 60_000 },
-      ssoAuthorizeIp: { max: 20, windowMs: 10 * 60_000 },
-      threadMessageIp: { max: 60, windowMs: 60_000 },
-      mailboxDiscoverIp: { max: 30, windowMs: 60_000 },
-      agentWriteIp: { max: 60, windowMs: 60_000 },
-      authMeIp: { max: 600, windowMs: 60_000 },
-      landingTeamsIp: { max: 120, windowMs: 60_000 },
-      hostsTeamIp: { max: 60, windowMs: 60_000 },
-      triggerWebhookIp: { max: 120, windowMs: 60_000 },
-      commsWebhookIp: { max: 600, windowMs: 60_000 },
-      boardSourceWebhookIp: { max: 600, windowMs: 60_000 },
-      agentEmailInboundIp: { max: 600, windowMs: 60_000 },
-      executorDaemonSessionIp: { max: 6_000, windowMs: 60_000 },
-      executorAttachmentIp: { max: 120, windowMs: 60_000 },
-      publicRouteIp: { max: 1_200, windowMs: 60_000 },
-    },
+    rateLimit: API_RATE_LIMIT_DEFAULTS,
     landingOrigins: [],
   },
   github: {
