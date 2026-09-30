@@ -157,7 +157,10 @@ test('real credential producers preserve private person and Team placement acros
         organizationId: org.id, userId: humans[0]!.id, subscriptionId: linked[0]!, providerKey: 'glm',
         bundle: { accessToken: 'late-unpublished-fixture-token' }, identity: { providerAccountId: 'same-provider-account' },
       }))
-      const refused = assert.rejects(pending)
+      // The serving Prisma facade deliberately strips raw database metadata.
+      const refused = assert.rejects(pending, {
+        code: 'P2010', message: 'The scoped database operation was refused.',
+      })
       await started
       try {
         const journal = await fixture.modelSubscriptionVaultTombstone.findFirstOrThrow({
@@ -171,7 +174,11 @@ test('real credential producers preserve private person and Team placement acros
         await fixture.$executeRawUnsafe(`UPDATE security.subscription_credential_origins
           SET reservation_expires_at=clock_timestamp()+interval '300 milliseconds'
           WHERE reservation_id=$1::uuid AND subscription_id=$2::uuid`, journal.mintReservationId, linked[0]!)
-        await fixture.$queryRaw`SELECT pg_sleep(0.4)`
+        await fixture.$queryRaw`SELECT pg_sleep(0.4)::text`
+        const expired = await fixture.$queryRawUnsafe<Array<{ expired: boolean }>>(
+          `SELECT reservation_expires_at<clock_timestamp() AS expired
+            FROM security.subscription_credential_origins WHERE reservation_id=$1::uuid`, journal.mintReservationId)
+        assert.equal(expired[0]?.expired, true)
         const erase = createSubscriptionVaultEraser(dispatch, store)
         await dispatch.runTeamSweep('model_subscription_vault_erasure', erase)
       } finally { resume() }
