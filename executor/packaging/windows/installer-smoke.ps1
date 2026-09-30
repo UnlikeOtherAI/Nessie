@@ -97,6 +97,34 @@ if (-not $run.NessieExecutorTray) {
 }
 
 $trayPath = Join-Path $env:ProgramFiles 'Nessie Executor\nessie-executor-tray.exe'
+# Launching the tray alone never invokes its provenance gate. Exercise the
+# exact CLI path its controls use; a missing compiled-in pin must fail release
+# acceptance even when Authenticode and tray liveness are otherwise valid.
+$probeRoot = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$probeErrors = Join-Path $PWD 'tray-runtime-verification.log'
+New-Item -ItemType Directory -Path $probeRoot | Out-Null
+try {
+  $probe = Start-Process -FilePath $trayPath `
+    -ArgumentList "--verify-runtime `"$probeRoot`"" `
+    -RedirectStandardError $probeErrors -PassThru
+  if (-not $probe.WaitForExit(120000)) {
+    Stop-Process -Id $probe.Id -Force
+    throw 'the tray runtime verification did not finish within two minutes'
+  }
+  if ($RequireSignedService) {
+    if ($probe.ExitCode -ne 0) {
+      Get-Content $probeErrors -ErrorAction SilentlyContinue
+      throw "the signed tray refused its packaged CLI: $($probe.ExitCode)"
+    }
+  } else {
+    $refusal = Get-Content $probeErrors -Raw
+    if ($probe.ExitCode -ne 1 -or $refusal -notmatch 'pinned Windows publisher') {
+      throw 'the unsigned release tray did not refuse unpinned executor controls'
+    }
+  }
+} finally {
+  Remove-Item -LiteralPath $probeRoot -Recurse -Force
+}
 $tray = Start-Process -FilePath $trayPath -PassThru
 try {
   Start-Sleep -Seconds 10

@@ -43,6 +43,13 @@ executors require that user's login environment. Preserve state in the owning
 supervisor's directory: never copy service keys into Desktop or vice versa.
 The tray refuses to silently duplicate an existing Desktop/CLI pairing.
 
+Before a quiet MSI upgrade, quit the standalone executor tray using its menu
+and stop any CLI-owned connections running from that installation. Closing the
+console only hides its window. Restart the tray after installation and verify
+each intended connection is Online. Major upgrades remove the old product
+inside the MSI transaction, so a failed replacement restores its service and
+payload. Pairing state remains outside the installation directory.
+
 To unpair, **Disconnect** or **Delete** in Nessie first. Then stop the owning
 daemon. For the service, an administrator can run `Stop-Service NessieExecutor`
 and uninstall **Nessie Executor** through Installed apps. For Desktop, stop the
@@ -190,8 +197,14 @@ packaged runtime that Tauri's resource manifest requires. Each Cargo command is
 an isolated fail-fast PowerShell step. Windows then builds the unsigned NSIS
 and MSI desktop installers, runs WiX validation, and uses the same install,
 launch, and uninstall smoke script as the release workflow. The standalone
-executor MSI uses the same release service/tray smoke script. Hosted Windows
-runners cannot build the production Linux guest kernel, so the PR job writes a
+executor MSI uses the same release service/tray smoke script. Acceptance
+invokes the installed tray's `--verify-runtime <empty-state-root>`
+mode before checking tray liveness. This runs the console's verified packaged
+CLI path and lists an empty temporary set of teams, without credentials or a
+daemon. Signed releases must succeed; unsigned release builds must refuse the
+missing publisher pin. Signing the MSI and leaving the tray process alive
+alone do not prove that its controls work. Hosted Windows runners cannot build
+the production Linux guest kernel, so the PR job writes a
 hash-verified, deliberately non-bootable fixture that carries the required
 command-line marker. That reaches the real MSI staging, WiX validation, and
 service/tray install–uninstall lifecycle without hiding a release-only kernel

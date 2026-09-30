@@ -129,6 +129,7 @@ before changing their data, publishers, actions or layout.
 ## Build (production / CI)
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
+  Installed tray controls and agent development acceptance follow [local verification](docs/testing/executor-local-verification.md); signature and process liveness alone are insufficient.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle

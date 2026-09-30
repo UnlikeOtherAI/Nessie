@@ -43,6 +43,11 @@ const packageBuildingWorkflows = {
 }
 const script = async (name) => readFile(join(packaging, 'scripts', name), 'utf8')
 
+test('a failed upgrade rolls back removal of the installed executor', () => {
+  const upgrade = authoring.match(/<MajorUpgrade\b[^>]*>/)?.[0]
+  assert.ok(upgrade?.includes('Schedule="afterInstallInitialize"'))
+})
+
 test('the tray build uses the supported no-installer option', () => {
   assert.ok(buildScript.includes("'tauri', 'build', '--no-bundle'"))
   assert.equal(buildScript.includes("'--bundles', 'none'"), false)

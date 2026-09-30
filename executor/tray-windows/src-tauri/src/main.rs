@@ -178,6 +178,22 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 fn main() {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     if let [switch, path] = arguments.as_slice() {
+        if switch == "--verify-runtime" {
+            // Installer acceptance exercises the same provenance and packaged
+            // CLI path as the console, without pairing or starting a daemon.
+            // An empty temporary state root needs no credentials.
+            let result = user_runtime::run(&[
+                "teams".into(), "--json".into(), "--state-root".into(), path.clone(),
+            ], None).and_then(|teams| {
+                if teams.as_array().is_some_and(Vec::is_empty) { Ok(()) }
+                else { Err("Runtime verification requires an empty state root.".into()) }
+            });
+            if let Err(reason) = result {
+                eprintln!("{reason}");
+                std::process::exit(1);
+            }
+            return;
+        }
         if switch == grant::GRANT_SWITCH {
             // The elevated half of pairing: grant one directory, record this
             // account, exit. It shows no window and never becomes the tray.

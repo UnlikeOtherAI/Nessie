@@ -572,6 +572,7 @@ existing executor authorization and one default-on local disable switch; see
 [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 
 Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust.
+Installed tray controls and agent development acceptance follow [local verification](docs/testing/executor-local-verification.md); signature and process liveness alone are insufficient.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)

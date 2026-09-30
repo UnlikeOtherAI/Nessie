@@ -1,5 +1,56 @@
 # Local Windows executor verification
 
+## Agent development acceptance — 2026-09-30
+
+Run acceptance through an authorized agent's normal `tool_catalog` discovery
+and installed executor operations. A shell test over SSH, green package CI,
+or an Online badge alone does not prove that an agent can use the tools.
+No acceptance command may depend on a source checkout, helper script or
+disposable worktree.
+
+For each platform, measure physical RAM and free disk through terminal tools;
+launch the installed Codex interactively with the intended model; exchange a
+greeting, a unique codeword and a second question; exit, paste the exact resume
+command, and verify recall. Exit and close only the test terminals. The POSIX
+terminal is already backed by tmux; Windows uses ConPTY. Treat Codex's signed-in
+welcome screen as onboarding, and read its actual text before inferring an
+authentication failure. Verify both the CLI and shared app-server versions
+when a model is missing or rejected.
+
+Discover the installed Kelpie server separately. List tabs, remember the active
+one, create one test tab at `https://example.com`, verify its title, navigate it
+to `https://example.org`, take a screenshot, close that tab and restore the
+original active tab. Repeat from a fresh CLI/MCP process to verify saved
+approval. Each machine has its own client approval; never copy a connection
+token between hosts.
+
+The live Mac agent completed the Codex sequence on CLI/shared server 0.159.2
+using `gpt-6.1-sol`; saved replies confirmed the codeword and arithmetic answer
+after exact resume, and both test terminals closed. Native Kelpie operations
+also completed through normal catalog discovery using installed CLI 0.1.15,
+without a new approval prompt or helper script.
+
+The Linux verification candidate from [run 36718187442](https://github.com/UnlikeOtherAI/Nessie/actions/runs/36718187442)
+passed build and package install/uninstall checks on all six distribution legs.
+It is verification-signed, not a published production release. Ubuntu's
+installed-package upgrade and full agent acceptance remain pending. Its direct
+Codex 0.159.2 conversation/resume test passed, which does not substitute for
+agent-to-executor acceptance.
+
+Windows signed MSI 0.0.1629 installed after quitting its existing tray/runtime.
+The live console exposed a release-only publisher-pin mismatch: the tray read
+an obsolete thumbprint setting instead of the profile EKU supplied by signing.
+The corrected acceptance smoke invokes the installed tray's verified CLI path,
+so liveness alone cannot hide this failure again. The replacement signed
+package and full Windows agent acceptance must still be verified. Major-upgrade
+removal is transactional; quiet upgrades require quitting the owning tray,
+as described in [Windows Desktop](../running-the-apps/windows-desktop.md).
+
+Production readiness remains gated on those installed-platform tests, normal
+per-client Kelpie approvals, and production signing/publication. Missing Apple
+Developer ID/notarization or Linux release-signing credentials are release
+blockers; verification artifacts must not be relabeled as production releases.
+
 ## Standalone Windows service verification — 2026-09-17
 
 A debug standalone MSI built from the pre-fix `main` source installed

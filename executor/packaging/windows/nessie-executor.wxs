@@ -26,7 +26,10 @@
 
     <!-- Same UpgradeCode, higher version: an upgrade replaces the files and
          re-registers the service, and never touches the state root. -->
-    <MajorUpgrade DowngradeErrorMessage="A newer Nessie Executor is already installed." />
+    <!-- Removing the old product belongs inside the transaction: a failed
+         upgrade must restore its service and payload, not leave neither. -->
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer Nessie Executor is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <!-- A person double-clicking this package sees a product, not Windows
