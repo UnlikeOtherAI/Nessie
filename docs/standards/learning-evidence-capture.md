@@ -37,3 +37,5 @@ With an exclusively owned migrated database exported as `DATABASE_URL`, run
 The focused suite covers multilingual messages, replies and broadcast copies,
 replay, missing historical authority, complete transaction rollback, private and
 shared cohort selection, and a cutover while legacy inference is in flight.
+
+Source retrieval and processor permission use the [signed source callback](remember-source-authority.md).

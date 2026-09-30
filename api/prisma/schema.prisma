@@ -11904,6 +11904,7 @@ model LearningCohort {
   agentId        String   @map("agent_id") @db.Uuid
   mode           String   @default("legacy")
   policyVersion  String   @map("policy_version")
+  processorId    String?  @map("processor_id")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   streams        LearningEvidenceStream[]
@@ -12005,4 +12006,14 @@ model LearningRunMemory {
 
   @@unique([runId, revisionId])
   @@map("learning_run_memories")
+}
+
+/// Replay fence for fixed Remember service proofs. No source bytes or identity copies.
+model LearningAuthorityRequest {
+  jti       String   @id
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("learning_authority_requests")
 }
