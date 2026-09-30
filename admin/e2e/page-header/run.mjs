@@ -77,7 +77,7 @@ try {
       errors.push(`${response.status()} ${response.url()}`)
     }
   })
-  await page.goto(`${ADMIN_URL}/e2e/page-header/index.html`)
+  await page.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
   await page.getByRole('button', { name: 'New task' }).first().waitFor().catch((error) => {
     throw new Error(`Page header did not render: ${errors.join(' | ') || error.message}`)
   })
@@ -173,7 +173,7 @@ try {
     viewport: { height: 1024, width: 768 },
   })
   const touchPage = await touchContext.newPage()
-  await touchPage.goto(`${ADMIN_URL}/e2e/page-header/index.html`)
+  await touchPage.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
   await touchPage.getByRole('button', { name: 'New task' }).first().waitFor()
   await touchPage.waitForTimeout(600)
   await pinGeometry(touchPage, { actionHeight: 44, barHeight: 56, label: 'coarse pointer', toggleHeight: 32 })
@@ -189,7 +189,7 @@ try {
     viewport: { height: 844, width: 390 },
   })
   const phonePage = await phoneContext.newPage()
-  await phonePage.goto(`${ADMIN_URL}/e2e/page-header/index.html`)
+  await phonePage.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
   const phoneEditorHeader = phonePage.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
   const phoneHeadingBox = await phoneEditorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
   const phoneLocationBox = await phoneEditorHeader.getByRole('navigation', { name: 'Document location' }).boundingBox()

@@ -30,3 +30,8 @@ export const shouldInstallNativeBackHandler = (isAndroid: boolean): boolean =>
 // false so the platform default (background/exit) applies.
 export const shouldConsumeNativeBack = (hasBackDepth: boolean): boolean =>
   hasBackDepth
+
+/** Menus consume Back on phone and tablet, even when the current route is a root. */
+export const nativeHardwareBackScript = (hasBackDepth: boolean, menuActive: boolean): string | null =>
+  menuActive ? 'window.__nessieCloseTransientMenus && window.__nessieCloseTransientMenus();'
+    : shouldConsumeNativeBack(hasBackDepth) ? nativeBackScript() : null

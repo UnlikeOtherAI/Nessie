@@ -144,8 +144,14 @@ export const NativePhoneNavigationBridge = () => {
   // cannot name.
   useEffect(() => {
     const target = window as NativePhoneWindow
-    target.__nessieScreenBarBack = performScreenBarBack
-    target.__nessieScreenBarAction = performScreenBarAction
+    target.__nessieScreenBarBack = (layer) => {
+      const closed = (window as Window & { __nessieCloseScreenBarMenu?: () => boolean }).__nessieCloseScreenBarMenu?.()
+      if (!closed) performScreenBarBack(layer)
+    }
+    target.__nessieScreenBarAction = (layer, id, itemId) => {
+      ;(window as Window & { __nessieCloseScreenBarMenu?: () => void }).__nessieCloseScreenBarMenu?.()
+      performScreenBarAction(layer, id, itemId)
+    }
     return () => {
       delete target.__nessieScreenBarAction
       delete target.__nessieScreenBarBack

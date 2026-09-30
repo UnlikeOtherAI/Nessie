@@ -24,18 +24,20 @@ type Props = {
   onIndexChange: (index: number) => void
   onAction: (layerKey: string, id: string, itemId?: string) => void
   onBack: (layerKey: string) => void
+  onMenu: (layerKey: string, menuId: string | null, itemIds?: readonly string[]) => void
   theme: IpadNativeChromeTheme
   dark: boolean
   top: number
   windowWidth: number
   teamAvatarUrl: string | null
   teamName: string | null
+  showTeamName: boolean
 }
 
 /** The tab strip stays native; every other top-row control comes from bars.shell. */
 export const IpadNativeChrome = ({
   activeIndex, account, bar, badgeCounts, insetLeft, insetRight, leadingReservedWidth,
-  onIndexChange, onAction, onBack, theme, dark, top, windowWidth, teamAvatarUrl, teamName,
+  onIndexChange, onAction, onBack, onMenu, theme, dark, top, windowWidth, teamAvatarUrl, teamName, showTeamName,
 }: Props): React.JSX.Element => {
   const [measuredControls, setMeasuredControls] = useState<Partial<Record<IpadTopChromeMode, number>>>({})
   const layout = getIpadTopChromeLayout({
@@ -61,7 +63,8 @@ export const IpadNativeChrome = ({
           <IpadNativeChromeSurface style={{ width: itemRowWidth }} theme={theme}>
             <NativeScreenBarRow accentColor={theme.activeTintColor} account={account} bar={bar}
               dark={dark} headerSurface={theme.backgroundColor} headerText={theme.inactiveTintColor}
-              layerKey={SHELL_LAYER_KEY} onAction={onAction} onBack={onBack} showLeading={false}
+              layerKey={SHELL_LAYER_KEY} onAction={onAction} onBack={onBack} onMenu={onMenu}
+              showLeading={false} showTeamName={false}
               slotBudget={nativeTabletBarSlotBudget(layout.mode)} teamAvatarUrl={teamAvatarUrl}
               teamName={teamName} width={windowWidth} />
           </IpadNativeChromeSurface>
@@ -69,7 +72,7 @@ export const IpadNativeChrome = ({
       </View>
       {bar?.leading?.kind === 'team' && layout.teamWidth !== null ? (
         <IpadNativeTeamSwitcher imageUrl={teamAvatarUrl} left={teamLeft} maxWidth={layout.teamWidth}
-          name={teamName ?? ''} accessibilityLabel={bar.leading.label}
+          name={teamName ?? ''} showName={showTeamName} accessibilityLabel={bar.leading.label}
           onPress={() => onAction(SHELL_LAYER_KEY, 'team', String(getIpadTeamMenuAnchorLeft(teamLeft)))}
           theme={theme} top={top} />
       ) : null}
