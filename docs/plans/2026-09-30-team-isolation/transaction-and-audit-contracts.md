@@ -54,6 +54,21 @@ request always checks again even within that interval.
 The signed tuple is evaluated once through a statement initplan and reused by
 the RLS predicates; it is never trusted across statements or transactions.
 
+Authenticated content transactions use READ COMMITTED only. Convert the
+existing repeatable-read executor-management array transaction to a callback
+under this contract; retain atomic result shape and necessary lock semantics,
+but reject stronger isolation options explicitly rather than silently honoring
+a stale revocation snapshot. Each new statement sees committed session
+revocations and claim-fence replacements. Expiry and authority are checked at
+statement admission; an already executing statement is not retroactively
+revoked. Bound each statement to five seconds and the short transaction to ten
+seconds through server/driver cancellation and transaction-local timeouts.
+Refresh authority again before external delivery or side effects and require
+the still-current job fence or destination selection generation. Model/network
+calls remain outside the content transaction. A two-connection test must commit
+revocation or lease replacement between two statements: the second statement
+in the original transaction is refused.
+
 Same-scope nested work may reuse the pinned transaction and assertion only
 within that transaction. A request to change scope is refused. A retry always
 obtains new transaction facts and a new assertion. Any whole-request or
