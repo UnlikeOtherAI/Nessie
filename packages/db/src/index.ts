@@ -105,3 +105,6 @@ export {
 } from './subscription-credential-mint.js'
 
 export { sweepPendingThreadMessages } from './thread-message-sweep.js'
+export {
+  captureOriginalMcpCredentialUse, assertOriginalMcpCredentialUse, type OriginalMcpCredentialUse,
+} from './original-mcp-credential-use.js'

@@ -937,3 +937,77 @@ the homes for model discovery; this DB correction adds no UI.
 Core38 is a scoped source milestone. Current-main connector recovery and
 personal todo catalogue closure still require core39; backend production
 activation remains held for that closure and historical ownership cutover.
+
+## Original connector rejection and private inventory (core39)
+
+`20260930130030_mcp_credential_recovery_isolation` follows the actual130000
+connector-recovery producer. It closes all305 current models, including the
+two recovery tables and main's personal todo principal/function changes.
+Each credential mint has a permanent private original-source reservation and
+each change to encrypted bytes receives a new server-owned UUID epoch. The
+refresh fence remains a lease. Removing a secret never frees its opaque ref.
+Historical mints, failures, dependencies and recovery cards without proved
+original use remain closed; the migration does not guess an owner from a
+launch-origin JSON object, a latest run or an organisation membership.
+
+`captureOriginalMcpCredentialUse` accepts only the actual instance/reference
+and optional trigger, inside a genuine original human session or original
+configured job. Its closed database projection contains `useReceiptId`,
+`instanceId`, `credentialRef`, `credentialMintId`, `credentialEpoch` and
+`triggerId`. `assertOriginalMcpCredentialUse` requires the original runtime
+brand and rechecks that same stored source, canonical selection and epoch.
+The SDK wraps the projection in its own opaque receipt. Metadata cannot mint
+authority, expose ciphertext or adopt a replacement session or claim.
+
+The zero-input job projection admits only the stored closed `run.execute`
+grammar under the same live claimed row. It proves the actual Run, Task,
+agent ancestry, binding, thread, channel and project and retains only a digest
+of the original executor token. A dedicated private NOLOGIN owner reads that
+one admitted payload/token source and exports only fixed IDs/digest internally.
+It receives `UPDATE(id)` solely for PostgreSQL's actual `FOR SHARE` requirement;
+the ID is immutable and the owner exposes no mutation. Serving/control roles
+cannot inherit that owner, read private receipt ledgers or query the projection.
+Closed-catalogue checks include its role flags and absence of memberships.
+
+Failure and dependency ingress accepts the captured receipt ID, never caller
+source/epoch metadata. PostgreSQL stamps the exact Team, effective human,
+mint, epoch and original authority. A personal credential remains owner-private
+on a shared instance; an API-key audience requires the actual approved
+same-Team placement. The first failure's provenance remains immutable when
+another genuine routine rejects the same bytes. That routine still proves
+its own source, card, dependency and terminal permit.
+
+`prepare_original_mcp_trigger_pause` freezes only the next health revision
+and literal rejection/status for the receipt's exact original configured run.
+The fixed consumer persists failure/card/dependency/ticket/alert effects before
+`pause_original_mcp_trigger`, its final statement. A private backend/xid permit
+admits only that exact active-to-disabled connector rejection, mint/epoch,
+source generation and health revision through commit. Copied permits, another
+job/trigger/xid, unrelated generation changes and later transactions refuse.
+Original BOOT, claim/admission lifetime and source are checked with the current
+database clock after locks and again by the deferred terminal commit guard.
+
+Main's personal todo validator now runs after canonical Team stamping and
+preserves the actual PA/system-agent doorway keys. Both inventory tables and
+their descendants require the original personal principal. Historical unscoped
+built-in inventory remains unreadable and has a private quarantine disposition;
+it is not assigned to a person or turned into shared Team content. Ordinary
+agent inventories retain their existing Team/private-agent entitlement.
+
+The owning surfaces remain Apps and the existing in-conversation reconnect
+card; todos remain in their existing agent conversation. These database
+contracts are machine-only and add no UI or identity authority. Production
+activation still requires the consumer's original-use/terminal orchestration,
+historical owned-data disposition and separately proved provider teardown.
+
+The owned `4ea37cc4` fixture replayed the committed `cf3f243bf` migration
+baseline and the explicit core39 correction in lexical order, with exact
+checksums and five restricted serving/control logins. The DB Turbo isolation
+task passed148/148 with zero skips. Its actual PostgreSQL proof includes all305
+public tables under FORCE RLS, five closed catalogue checks, private peer and
+sibling refusals, immutable first rejection across two genuine routines, and
+natural receipt/claim expiry after observed source/Run lock waits. Database
+typecheck/lint, explicit strict test compilation and focused test lint passed.
+The compiler now refuses any change to the published migration bytes; this
+fixture proof does not establish provider execution or historical production
+activation.
