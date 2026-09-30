@@ -1,3 +1,4 @@
+import { readTeamContentContext, scopedContentStorageKey } from '../team-content-context'
 import i18n from '../../i18n/i18n'
 import {
   CANVAS_PADDING,
@@ -11,40 +12,19 @@ import type {
   WorkflowDesignerDraft,
 } from './types'
 
-// W14: drafts are keyed per template — editing template A then opening
-// "new workflow" (or template B) must not hydrate A's nodes. The legacy
-// global key is imported once into the new-workflow slot and then removed,
-// so in-flight drafts from before the scoping are not destroyed.
-export const workflowDraftStorageKey = (workflowTemplateId?: string) =>
-  `${WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY}.${workflowTemplateId ?? 'new'}`
+// Unowned legacy drafts stay untouched; never import them into the next team.
+export const workflowDraftStorageKey = (workflowTemplateId?: string, context = readTeamContentContext()) =>
+  scopedContentStorageKey(`${WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY}.${workflowTemplateId ?? 'new'}`, context)
 
 export const loadWorkflowDraft = (
   workflowTemplateId?: string,
+  context = readTeamContentContext(),
 ): WorkflowDesignerDraft | null => {
   try {
-    const storageKey = workflowDraftStorageKey(workflowTemplateId)
-    let rawDraft = window.localStorage.getItem(storageKey)
-
-    if (!rawDraft) {
-      // The legacy global draft belonged to the new-workflow flow (template
-      // drafts were not stored at all), so it migrates into the 'new' slot
-      // whichever load runs first — never into a template's slot.
-      const legacyDraft = window.localStorage.getItem(WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY)
-      if (legacyDraft) {
-        window.localStorage.setItem(
-          workflowDraftStorageKey(undefined),
-          legacyDraft,
-        )
-        window.localStorage.removeItem(WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY)
-        if (!workflowTemplateId) {
-          rawDraft = legacyDraft
-        }
-      }
-    }
-
-    if (!rawDraft) {
-      return null
-    }
+    const storageKey = workflowDraftStorageKey(workflowTemplateId, context)
+    if (!storageKey) return null
+    const rawDraft = window.localStorage.getItem(storageKey)
+    if (!rawDraft) return null
 
     const parsedDraft = JSON.parse(rawDraft) as unknown
     if (!isRecord(parsedDraft)) {
@@ -127,13 +107,17 @@ export const loadWorkflowDraft = (
 export const storeWorkflowDraft = (
   draft: WorkflowDesignerDraft,
   workflowTemplateId?: string,
+  context = readTeamContentContext(),
 ) => {
+  const key = workflowDraftStorageKey(workflowTemplateId, context)
+  if (!key) return
   window.localStorage.setItem(
-    workflowDraftStorageKey(workflowTemplateId),
+    key,
     JSON.stringify(draft),
   )
 }
 
-export const clearWorkflowDraft = (workflowTemplateId?: string) => {
-  window.localStorage.removeItem(workflowDraftStorageKey(workflowTemplateId))
+export const clearWorkflowDraft = (workflowTemplateId?: string, context = readTeamContentContext()) => {
+  const key = workflowDraftStorageKey(workflowTemplateId, context)
+  if (key) window.localStorage.removeItem(key)
 }

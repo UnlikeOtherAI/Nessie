@@ -1,3 +1,4 @@
+import { readTeamContentContext } from '../src/lib/team-content-context'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -35,14 +36,14 @@ test('uses the exact reply path for a native desktop notification', async () => 
       threadId: 'thread-1',
     })
     assert.equal(showDesktopNativeNotification({ body: 'Reply ready', path, title: 'Nessie' }), true)
-    assert.deepEqual(notifications, [{ body: 'Reply ready', path, title: 'Nessie' }])
+    assert.deepEqual(notifications, [{ body: 'Reply ready', path, title: 'Nessie', contentGeneration: readTeamContentContext().generation }])
   })
 })
 
 test('only accepts safe Nessie paths from native notification actions', () => {
   assert.equal(
     readDesktopNotificationOpenPath(
-      new CustomEvent(DESKTOP_NOTIFICATION_OPEN_EVENT, { detail: { path: '/channels/channel-1' } }),
+      new CustomEvent(DESKTOP_NOTIFICATION_OPEN_EVENT, { detail: { path: '/channels/channel-1', contentGeneration: readTeamContentContext().generation } }),
     ),
     '/channels/channel-1',
   )
@@ -81,4 +82,13 @@ test('uses one channel, project, and knowledge total for every native badge', ()
     badges: { channels: 5, knowledge: 5, projects: 4 },
     total: 14,
   })
+})
+
+test('a notification action from a retired generation cannot navigate the current team', () => {
+  assert.equal(readDesktopNotificationOpenPath(new CustomEvent(DESKTOP_NOTIFICATION_OPEN_EVENT, {
+    detail: { path: '/channels/private-A', contentGeneration: 'retired-document:4' },
+  })), null)
+  assert.equal(readDesktopNotificationOpenPath(new CustomEvent(DESKTOP_NOTIFICATION_OPEN_EVENT, {
+    detail: { path: '/channels/private-A' },
+  })), null, 'unscoped legacy notification actions fail closed')
 })

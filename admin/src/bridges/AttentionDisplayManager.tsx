@@ -1,3 +1,4 @@
+import { readTeamContentContext } from '../lib/team-content-context'
 import { useEffect } from 'react'
 
 import { useAttentionSummary } from '../facades/alerts/hooks'
@@ -53,6 +54,7 @@ export const AttentionDisplayManager = () => {
   const { data: attention } = useAttentionSummary()
 
   useEffect(() => {
+    const context = readTeamContentContext()
     const counts = focusModeEnabled
       ? { badges: { channels: 0, knowledge: 0, projects: 0 }, total: 0 }
       : attentionBadgeCounts(channels, attention)
@@ -60,12 +62,23 @@ export const AttentionDisplayManager = () => {
       ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(JSON.stringify({
         badges: counts.badges,
         type: 'nessie:attention',
+        contentGeneration: context.generation,
       }))
       return
     }
     if (isDesktopApp()) setDesktopBadgeCount(counts.total)
     else setBrowserBadgeCount(counts.total)
   }, [attention, channels, focusModeEnabled])
+
+  useEffect(() => {
+    const context = readTeamContentContext()
+    const clear = () => {
+      if (isDesktopApp()) setDesktopBadgeCount(0)
+      else setBrowserBadgeCount(0)
+    }
+    context.signal.addEventListener('abort', clear, { once: true })
+    return () => { context.signal.removeEventListener('abort', clear); clear() }
+  }, [])
 
   return null
 }

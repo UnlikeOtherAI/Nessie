@@ -10,7 +10,7 @@ import {
 
 const provisioning = {
   agentName: 'Personal Assistant',
-  apiBaseUrl: 'https://api.nessie.works',
+  contentGeneration: 'document:1', apiBaseUrl: 'https://api.nessie.works',
   installationId: '8f2e6d9a-1c3b-4a5e-9f70-2b6c8d1e4a30',
   refreshAfter: '2026-09-03T11:30:00.000Z',
   token: 'nvc1_abc',

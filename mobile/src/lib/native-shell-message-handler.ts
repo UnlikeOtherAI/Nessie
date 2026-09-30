@@ -28,6 +28,7 @@ import { nativePushPathScript } from './native-shell'
 import { tabIndexForSection, TABS } from './tabs'
 
 type Input = {
+  contentGeneration: string | null
   acknowledgePushPath: (path: string) => boolean
   acknowledgeExternalAuthDelivery: (id: number) => void
   currentPathRef: { current: string | null }
@@ -63,6 +64,7 @@ type Input = {
 export const handleNativeShellMessage = (message: NativeShellMessage, input: Input): void => {
   if (isScreenTransitionMessage(message)) {
     input.startScreenBarTransition({
+      contentGeneration: message.contentGeneration,
       direction: message.direction,
       durationMs: message.durationMs,
       from: message.from,
@@ -75,6 +77,8 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     if (parsed) input.setScreenBar(parsed)
     return
   }
+  if (['nessie:screen', 'nessie:attention', 'nessie:route', 'nessie:back-state'].includes(message.type ?? '')
+    && input.contentGeneration !== null && message.contentGeneration !== input.contentGeneration) return
   if (isScreenMessage(message)) {
     input.screenActiveRef.current = true
     input.setLastKnownScreen({
@@ -102,6 +106,7 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
   // over the credential and never touches the call again, because a locked
   // phone suspends it.
   if (isVoiceCallStartMessage(message)) {
+    if (message.voiceCall.contentGeneration !== input.contentGeneration) return
     input.startNativeVoiceCall(message.voiceCall)
     return
   }

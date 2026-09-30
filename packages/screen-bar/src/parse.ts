@@ -63,7 +63,8 @@ export const parseScreenBar = (value: unknown): ScreenBar | null => {
 }
 
 export const parseScreenBarMessage = (value: unknown): ScreenBarMessage | null => {
-  if (!record(value) || !keys(value, ['type', 'layerKey', 'bar']) || value.type !== 'nessie:screen-bar'
+  if (!record(value) || !keys(value, ['type', 'layerKey', 'bar', 'contentGeneration']) || value.type !== 'nessie:screen-bar'
+    || !id(value.contentGeneration)
     || !(value.layerKey === null || id(value.layerKey))
     || (value.layerKey === null && value.bar !== null)
     || (value.bar !== null && parseScreenBar(value.bar) === null)) return null

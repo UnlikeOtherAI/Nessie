@@ -1,3 +1,4 @@
+import { activateTeamContent, retireTeamContent, scopedContentStorageKey } from '../src/lib/team-content-context'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
@@ -55,18 +56,22 @@ const withStorage = (run: (state: FakeStorage) => void): void => {
     const previous = Object.getOwnPropertyDescriptor(host, 'localStorage')
     Object.defineProperty(host, 'localStorage', { configurable: true, value: localStorage })
     try {
+      activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
       run(state)
     } finally {
+      retireTeamContent()
       if (previous) Object.defineProperty(host, 'localStorage', previous)
       else Reflect.deleteProperty(host, 'localStorage')
     }
     return
   }
 
+  activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage } })
   try {
     run(state)
   } finally {
+    retireTeamContent()
     Reflect.deleteProperty(globalThis, 'window')
   }
 }
@@ -137,7 +142,7 @@ describe('chat tools', () => {
       assert.equal(readOpenChatTool('agent-a'), 'browser')
       // A second agent's rail is its own: no bleed from the first.
       assert.equal(readOpenChatTool('agent-b'), null)
-      assert.equal(state.store.get(chatToolStorageKey('agent-a')), 'browser')
+      assert.equal(state.store.get(scopedContentStorageKey(chatToolStorageKey('agent-a'))!), 'browser')
     })
   })
 
@@ -263,7 +268,7 @@ describe('which agent the column is about', () => {
       // Another room is its own choice: the agents differ, so the preference
       // cannot be shared.
       assert.equal(readChatToolAgentId('channel-b'), null)
-      assert.equal(state.store.get(chatToolAgentStorageKey('channel-a')), 'agent-2')
+      assert.equal(state.store.get(scopedContentStorageKey(chatToolAgentStorageKey('channel-a'))!), 'agent-2')
     })
   })
 

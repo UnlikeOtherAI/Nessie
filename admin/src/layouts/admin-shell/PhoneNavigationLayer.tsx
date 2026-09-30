@@ -1,6 +1,6 @@
 import { NavigationType, UNSAFE_LocationContext } from 'react-router-dom'
-import { adminQueryClient } from '../../providers/QueryProvider'
-import { useCallback, useRef, type ContextType, type ReactNode } from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
+import { useCallback, useContext, useRef, type ContextType, type ReactNode } from 'react'
 import { OverlayLayerProvider } from '../../navigation/overlay-layer'
 import { ScreenBarLayerProvider } from '../../navigation/ScreenBarLayer'
 import { usePullToRefresh } from '../../navigation/pull-to-refresh'
@@ -8,15 +8,6 @@ import { matchSurface } from '../../navigation/surfaces'
 import { phoneTabRootHasContextualList } from '../../navigation/phone-navigation'
 import type { PhoneNavigationDirection } from '../../navigation/phone-navigation'
 import type { PhoneNavigationStackEntry } from './phone-navigation-stack'
-
-// The pull-to-refresh content refresh: re-fetch the mounted queries (the visible
-// page's data, plus any live query the shell keeps warm) on the one app-wide
-// client, without reloading the SPA. The shell, nav and route/scroll stay put —
-// a full reload stays the tablet "Full refresh" button and Cmd/Ctrl-R. Reading
-// the shared client directly, rather than `useQueryClient()`, keeps this
-// navigation-layer component renderable without a provider (its isolation tests
-// mount no data layer), and it is the very instance `QueryProvider` mounts.
-const refreshVisiblePage = (): Promise<unknown> => adminQueryClient.refetchQueries({ type: 'active' })
 
 // What a layer holds: a route's captured subtree, or a nested stage's
 // container that its page fills through a portal.
@@ -101,6 +92,9 @@ const pageClassName = (pathname: string): string =>
       : 'phone-navigation-page'
 
 const RoutedScreen = ({ payload, pathname }: { payload: ScreenPayload; pathname: string }) => {
+  const queryClient = useContext(QueryClientContext)
+  const refreshVisiblePage = useCallback(() => queryClient?.refetchQueries({ type: 'active' })
+    ?? Promise.resolve(), [queryClient])
   const scrollerRef = useRef<HTMLElement | null>(null)
   const indicatorRef = useRef<HTMLDivElement | null>(null)
   const setPageScroller = useCallback((node: HTMLDivElement | null) => {

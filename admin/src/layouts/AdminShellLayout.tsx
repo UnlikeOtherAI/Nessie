@@ -1,3 +1,4 @@
+import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useOutlet } from 'react-router-dom';
@@ -20,6 +21,7 @@ import { PresenceProvider } from '../providers/PresenceProvider';
 import { PushSurfacePresenceHeartbeat } from '../bridges/PushSurfacePresenceHeartbeat';
 import { AttentionDisplayManager } from '../bridges/AttentionDisplayManager';
 import { ToastProvider } from '../providers/ToastProvider';
+import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
@@ -77,12 +79,13 @@ export type { ShellActions } from './admin-shell/types';
 export const AdminShellLayout = () => {
   const { t } = useTranslation('shell');
   const { me, sessionState } = useAuthSession();
+  const contentContext = useTeamContentContext();
 
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
   }
 
-  if (sessionState === 'loading') {
+  if (sessionState === 'loading' || (sessionState === 'authenticated' && !contentContext.key)) {
     return (
       <main
         className={[
@@ -100,6 +103,7 @@ export const AdminShellLayout = () => {
   }
 
   return (
+    <TeamQueryProvider key={contentContext.generation}>
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
           route-history ledger, the shared Back doorway, the web tab bar, and
@@ -108,6 +112,7 @@ export const AdminShellLayout = () => {
         <AuthenticatedAdminShellLayout />
       </PhoneNavigationProvider>
     </LocalBackProvider>
+    </TeamQueryProvider>
   );
 };
 

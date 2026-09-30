@@ -25,7 +25,8 @@ export type VoiceCallControlMessage = NativeShellMessage & {
 const isProvisioning = (value: unknown): value is NativeVoiceCallProvisioning => {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as Record<string, unknown>
-  return typeof candidate['apiBaseUrl'] === 'string'
+  return typeof candidate['contentGeneration'] === 'string'
+    && typeof candidate['apiBaseUrl'] === 'string'
     && typeof candidate['token'] === 'string'
     && typeof candidate['tokenExpiresAt'] === 'string'
     && typeof candidate['refreshAfter'] === 'string'

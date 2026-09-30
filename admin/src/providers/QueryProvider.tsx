@@ -15,18 +15,23 @@ import { notifyMutationError } from './ToastProvider'
  * module-level sink `ToastProvider` registers on mount rather than through
  * context.
  */
-export const adminQueryClient = createQueryClient({
-  onMutationError: (error) => {
-    notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
-  },
-})
+export const createAdminQueryClient = (canNotify: () => boolean = () => true) => {
+  const client = createQueryClient({
+    onMutationError: (error) => {
+      if (!canNotify()) return
+      notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
+    },
+  })
+  // Keep visited screens available independently of their refresh policy.
+  client.setDefaultOptions({
+    ...client.getDefaultOptions(),
+    queries: { ...client.getDefaultOptions().queries, gcTime: 30 * 60 * 1000 },
+  })
 
-// Keep visited screens available while a person works elsewhere in the app.
-// Freshness stays independent: stale reads still refresh in the background.
-adminQueryClient.setDefaultOptions({
-  ...adminQueryClient.getDefaultOptions(),
-  queries: { ...adminQueryClient.getDefaultOptions().queries, gcTime: 30 * 60 * 1000 },
-})
+  return client
+}
+
+export const adminQueryClient = createAdminQueryClient()
 
 export const QueryProvider = ({ children }: PropsWithChildren) => (
   <BaseQueryProvider client={adminQueryClient}>{children}</BaseQueryProvider>

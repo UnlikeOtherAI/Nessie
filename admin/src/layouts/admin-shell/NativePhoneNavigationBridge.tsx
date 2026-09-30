@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../lib/team-content-context'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import { useLocation } from 'react-router-dom'
 import { isReactNativeWebView } from '../../lib/native-shell'
@@ -27,8 +29,8 @@ import { isNativeTabSection, nativeScreenForShell, type NativeTabSection } from 
 type NativePhoneWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieNativeBack?: () => void
-  __nessieScreenBarAction?: (layerKey: string, id: string, itemId?: string) => void
-  __nessieScreenBarBack?: (layerKey: string) => void
+  __nessieScreenBarAction?: (layerKey: string, id: string, itemId?: string, contentGeneration?: string) => void
+  __nessieScreenBarBack?: (layerKey: string, contentGeneration?: string) => void
   __nessieSelectTab?: (path: string) => void
 }
 
@@ -40,6 +42,12 @@ type NativePhoneWindow = Window & {
 // NativeShellBridge keeps owning the plain navigate/transport/theme plumbing;
 // this bridge deliberately touches nothing but phone navigation.
 export const NativePhoneNavigationBridge = () => {
+  const context = useTeamContentContext()
+  useLayoutEffect(() => {
+    ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(JSON.stringify({
+      type: 'nessie:screen-bar', contentGeneration: context.generation, layerKey: null, bar: null,
+    }))
+  }, [context])
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const localBack = useLocalBackSnapshot()?.active ?? null
@@ -67,10 +75,11 @@ export const NativePhoneNavigationBridge = () => {
     ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
       JSON.stringify({
         type: 'nessie:back-state',
+        contentGeneration: context.generation,
         hasBackDepth: nativePhone && hasBack,
       }),
     )
-  }, [hasBack, localBack, nativePhone, location.pathname])
+  }, [context, hasBack, localBack, nativePhone, location.pathname])
 
   // `nessie:screen` — what screen the person is on, so the shell stops
   // re-deriving the tab from a hand-copied prefix list and can name the
@@ -88,9 +97,11 @@ export const NativePhoneNavigationBridge = () => {
     if (sameScreen(postedScreen.current, nativeScreen)) return
     postedScreen.current = nativeScreen
     applyScreen(nativeScreen, isReactNativeWebView()
-      ? (payload) => (window as NativePhoneWindow).ReactNativeWebView?.postMessage(payload)
+      ? (payload) => (window as NativePhoneWindow).ReactNativeWebView?.postMessage(
+        JSON.stringify({ ...JSON.parse(payload), contentGeneration: context.generation }),
+      )
       : null)
-  }, [nativeScreen])
+  }, [context, nativeScreen])
 
   // `nessie:screen-bar` — what the native navigation bar shows for the layer
   // the reader is standing on. Keyed by layer rather than pathname because a
@@ -109,20 +120,21 @@ export const NativePhoneNavigationBridge = () => {
     ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
       JSON.stringify({
         type: 'nessie:screen-bar',
+        contentGeneration: context.generation,
         layerKey: currentKey,
         bar: currentBar,
       }),
     )
-  }, [bar, layerKey, nativeScreenBar])
+  }, [bar, context, layerKey, nativeScreenBar])
 
   const postedShellBar = useRef<ScreenBar | null>(null)
   useEffect(() => {
     if (!isReactNativeWebView() || sameScreenBar(postedShellBar.current, shellBar)) return
     postedShellBar.current = shellBar
     ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
-      JSON.stringify({ type: 'nessie:screen-bar', layerKey: SHELL_LAYER_KEY, bar: shellBar }),
+      JSON.stringify({ type: 'nessie:screen-bar', contentGeneration: context.generation, layerKey: SHELL_LAYER_KEY, bar: shellBar }),
     )
-  }, [shellBar])
+  }, [context, shellBar])
 
   // `nessie:screen-transition` — the bar runs the stack's motion beside it.
   // Announced from the viewport's layout effect as the transition starts,
@@ -133,10 +145,10 @@ export const NativePhoneNavigationBridge = () => {
     if (!nativeScreenBar) return undefined
     return onScreenTransition((transition) => {
       ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(
-        JSON.stringify({ type: 'nessie:screen-transition', ...transition }),
+        JSON.stringify({ type: 'nessie:screen-transition', ...transition, contentGeneration: context.generation }),
       )
     })
-  }, [nativeScreenBar])
+  }, [context, nativeScreenBar])
 
   // The bar's Back is the header's own, not the resolver's, so the native
   // chevron runs the handler the live descriptor carries rather than
@@ -144,11 +156,13 @@ export const NativePhoneNavigationBridge = () => {
   // cannot name.
   useEffect(() => {
     const target = window as NativePhoneWindow
-    target.__nessieScreenBarBack = (layer) => {
+    target.__nessieScreenBarBack = (layer, generation) => {
+      if (generation !== context.generation || !isCurrentTeamContent(context)) return
       const closed = (window as Window & { __nessieCloseScreenBarMenu?: () => boolean }).__nessieCloseScreenBarMenu?.()
       if (!closed) performScreenBarBack(layer)
     }
-    target.__nessieScreenBarAction = (layer, id, itemId) => {
+    target.__nessieScreenBarAction = (layer, id, itemId, generation) => {
+      if (generation !== context.generation || !isCurrentTeamContent(context)) return
       ;(window as Window & { __nessieCloseScreenBarMenu?: () => void }).__nessieCloseScreenBarMenu?.()
       performScreenBarAction(layer, id, itemId)
     }
@@ -156,7 +170,7 @@ export const NativePhoneNavigationBridge = () => {
       delete target.__nessieScreenBarAction
       delete target.__nessieScreenBarBack
     }
-  }, [])
+  }, [context])
 
   // The native entry points are always present while the provider is mounted:
   // hardware Back runs the one shared performBack seam (the later local-Back
@@ -176,6 +190,12 @@ export const NativePhoneNavigationBridge = () => {
       delete target.__nessieSelectTab
     }
   }, [navigation])
+
+  useEffect(() => subscribeTeamContent(() => {
+    ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(JSON.stringify({
+      type: 'nessie:screen-bar', contentGeneration: readTeamContentContext().generation, layerKey: null, bar: null,
+    }))
+  }), [])
 
   return null
 }

@@ -1,3 +1,4 @@
+import { readTeamContentContext } from '../src/lib/team-content-context'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -15,7 +16,7 @@ const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'u
 
 test('the retained desktop path is consumed once and must be an internal path', () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
-  const fake = { __nessieDesktopPendingPath: '/channels/c1' } as Window & { __nessieDesktopPendingPath?: unknown }
+  const fake = { __nessieDesktopPendingPath: { path: '/channels/c1', contentGeneration: readTeamContentContext().generation } } as Window & { __nessieDesktopPendingPath?: unknown }
   Object.defineProperty(globalThis, 'window', { configurable: true, value: fake, writable: true })
   try {
     assert.equal(consumeDesktopPendingPath(), '/channels/c1')
@@ -91,7 +92,7 @@ test('the embedded desktop build pins the production API before packaging', () =
 
 test('the init script retains the path before dispatching, and both consumers exist', () => {
   const init = source('../../desktop/src-tauri/src/desktop_notifications_init.js')
-  const retain = init.indexOf('window.__nessieDesktopPendingPath = path')
+  const retain = init.indexOf('window.__nessieDesktopPendingPath = target')
   const dispatch = init.indexOf('window.dispatchEvent(new CustomEvent(OPEN_EVENT')
   assert.ok(retain !== -1 && dispatch !== -1 && retain < dispatch, 'retained before the event fires')
   assert.match(source('../src/router.tsx'), /readNativePendingPushPath\(\) \?\? consumeDesktopPendingPath\(\)/)
