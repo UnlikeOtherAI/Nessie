@@ -19,6 +19,10 @@ fresh graph checks for 30 seconds; every check consumes one allowance and
 rechecks live UOA/source/destination permissions. No positive ACL decision is
 cached. Every revision is checked against its own personal/shared cohort;
 private sources cannot become shared through a union of allowed sources.
+External semantic ranking has a separate processor consent decision over only
+the permitted graph. Ordinary reads return `mayProcess: false`; a memory-read
+scope never automatically authorizes sending private descriptors to a ranking
+provider. The fixed processor consent resolver must recheck current grants.
 Opaque handles contain attribution only, with no bearer tokens, approval
 proofs, human profiles or retained membership snapshots. Maintenance fence,
 seal and source invalidation use a separate narrowly signed service boundary.
@@ -26,8 +30,11 @@ seal and source invalidation use a separate narrowly signed service boundary.
 The reference-only `LearningEvidenceStream` has a locked per-stream append
 sequence. Source references, frozen attribution, immutable review windows and
 the queue intent commit in the source writer's transaction. PostgreSQL's native
-conflict path handles first-append races. `LearningReview` records durable
-outcomes and advances its acknowledged cursor only after a matching Remember
+conflict path handles first-append races.
+The cohort table's shared lock covers the complete capture transaction,
+including a first configuration insert, so a cutover cannot commit beside an
+old writer's source admission. `LearningReview` records durable outcomes and
+advances its acknowledged cursor only after a matching Remember
 receipt. `LearningRunMemory` contains exact revision/bundle pins and use state,
 not learned Markdown. Canonical source bytes are loaded only after current
 access and exact source-revision checks. Tool previews remain redacted evidence
