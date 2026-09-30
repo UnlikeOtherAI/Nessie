@@ -64,6 +64,20 @@ active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
 without them the dedicated-key startup check fails before those assertions.
 
+Team-isolation suites use `DATABASE_URL` for the restricted content login and
+`MIGRATION_DATABASE_URL` only for offline fixture DDL/seeding. Export the separate
+`AUTH_CONTROL_DATABASE_URL`, `POLICY_CONTROL_DATABASE_URL`,
+`DISPATCH_CONTROL_DATABASE_URL` and `DESCRIPTOR_CONTROL_DATABASE_URL`, plus
+`NESSIE_SCOPE_AUDIENCE`, `NESSIE_SCOPE_SIGNING_KEY_ID` and
+`NESSIE_SCOPE_SIGNING_KEY_FILE`, for their fixed broker/proof paths. These names
+are declared on the uncached Turbo test tasks; absence must fail the isolation
+suite rather than produce skipped database coverage. Signer keys and generated
+fixture credentials live in private files outside the checkout and are removed
+with the disposable fixture. Never print them or pass migration credentials to
+a serving process or tool child. `NESSIE_TEST_DATABASE_ROLE_PREFIX` identifies
+dedicated disposable login roles; tests must not rotate/drop another task's
+cluster-wide login or migrate the shared development database.
+
 ## Browser usability evaluations
 
 Browser UI suites run locally on request, outside the GitHub Actions pipeline.

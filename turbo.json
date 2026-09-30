@@ -69,6 +69,15 @@
       // boundary, or the import correctly fails before the test can run.
       "env": [
         "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
@@ -78,19 +87,52 @@
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL"]
+      "env": [
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX"
+      ]
     },
     "test:task-sets": {
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL"]
+      "env": [
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX"
+      ]
     },
     "test:executor-sessions": {
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL"]
+      "env": [
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX"
+      ]
     },
     "test:terminal": {
       "dependsOn": ["^build"],
@@ -117,6 +159,15 @@
       "cache": false,
       "env": [
         "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
@@ -128,6 +179,15 @@
       "cache": false,
       "env": [
         "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
