@@ -30,93 +30,20 @@ import { runWithDeepWaterTransitionLock } from './deepwater-transition-lock.js'
  * it, the order every DeepWater path uses.
  */
 
-const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-type DeepWaterProjectedBundle = {
-  projectedEntries: Array<{
-    id: string
-    metadata: unknown
-    transportConfig: unknown
-  }>
-  teamId: string
-}
-
-/**
- * The updater builtin is org-wide while the MCP projections are
- * team-specific. Keep that shared allow when another team's exact projection
- * bundle is currently granted to the same agent.
- */
+/** Only the original Team's bundle and an explicit manual grant can own this builtin. */
 export const resolveDeepWaterRevocationPolicyKeys = (input: {
   builtinPolicyKey: string | null
   currentPolicy: Record<string, boolean>
   currentRevocationPolicyKeys: readonly string[]
   currentTeamId: string
-  otherTeamBundles: readonly DeepWaterProjectedBundle[]
 }): string[] => {
   const bundleMarker = deepWaterBundleMarkerKey(input.currentTeamId)
-  const ownsBuiltin = input.currentPolicy[bundleMarker] === true
-  const anotherTeamUsesBuiltin = input.otherTeamBundles.some((bundle) =>
-    bundle.projectedEntries.some(
-      (entry) => input.currentPolicy[entry.id] === true,
-    ))
-  const preserveBuiltin =
-    !ownsBuiltin
+  const preserveBuiltin = input.currentPolicy[bundleMarker] !== true
     || input.currentPolicy[DEEP_WATER_MANUAL_UPDATER_MARKER] === true
-    || hasDeepWaterBundleMarker(input.currentPolicy, bundleMarker)
-    || anotherTeamUsesBuiltin
-
-  return [
-    ...input.currentRevocationPolicyKeys.filter(
-      (policyKey) =>
-        policyKey !== input.builtinPolicyKey || !preserveBuiltin,
-    ),
-    bundleMarker,
-  ]
-}
-
-const loadOtherTeamDeepWaterBundles = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    organizationId: string
-    teamId: string
-  },
-): Promise<DeepWaterProjectedBundle[]> => {
-  const instances = await tx.mcpServerInstance.findMany({
-    where: {
-      organizationId: input.organizationId,
-      scopeId: { not: input.teamId },
-      scopeType: 'team',
-      lifecycleState: 'active',
-      catalogEntry: {
-        name: DEEP_WATER_PRODUCT_SLUG,
-        organizationId: null,
-        visibility: 'public',
-        integratedProducts: {
-          some: { slug: DEEP_WATER_PRODUCT_SLUG },
-        },
-      },
-    },
-    select: {
-      scopeId: true,
-      toolRegistryEntries: {
-        where: {
-          enabled: true,
-          organizationId: input.organizationId,
-          status: 'active',
-        },
-        select: {
-          id: true,
-          metadata: true,
-          transportConfig: true,
-        },
-      },
-    },
-  })
-  return instances.map((instance) => ({
-    projectedEntries: instance.toolRegistryEntries,
-    teamId: instance.scopeId,
-  }))
+  return [...input.currentRevocationPolicyKeys.filter((key) => key !== input.builtinPolicyKey || !preserveBuiltin),
+    bundleMarker]
 }
 
 /**
@@ -223,10 +150,6 @@ export const setDeepWaterAgentAccess = async (
               teamId: input.teamId,
               mode: { kind: 'agent', agentId: input.agentId },
             })
-            const otherTeamBundles = await loadOtherTeamDeepWaterBundles(
-              policyTx,
-              input,
-            )
             const builtinPolicyKey = access.revocationPolicyKeys.includes(
               DEEP_WATER_RUN_UPDATE_TOOL_ID,
             )
@@ -237,7 +160,6 @@ export const setDeepWaterAgentAccess = async (
               currentPolicy,
               currentRevocationPolicyKeys: access.revocationPolicyKeys,
               currentTeamId: input.teamId,
-              otherTeamBundles,
             })
             const entries = await policyTx.toolRegistryEntry.findMany({ where: { id: { in: revokeKeys.filter((key) => UUID_PATTERN.test(key)) }, handlerKind: 'mcp' }, select: { description: true, handlerKind: true, id: true, inputSchema: true, metadata: true, outputSchema: true, toolId: true, transportConfig: true } })
             for (const entry of entries) {

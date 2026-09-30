@@ -1,7 +1,10 @@
-import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { z } from 'zod'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { getAuthControl, TeamScopeError } from '@nessie/db'
 import {
   McpServerAuthConfigSchema,
+  OrganizationIdSchema,
   ORGANIZATION_ADMIN_ROLES,
   type AuthorizedActionContext,
   type McpCatalogAuthMethod,
@@ -47,6 +50,8 @@ export { isUniqueViolation }
 export type McpCatalogEntryRow = {
   id: string
   organizationId: string | null
+  teamId: string | null
+  dataKind: string | null
   name: string
   label: string
   description: string
@@ -108,29 +113,32 @@ export type UpdateCatalogEntryInput = Partial<{
 /** Which slice of the catalog a list request wants. */
 export type CatalogView = 'store' | 'mine' | 'queue' | 'all'
 
-
-/**
- * DB-authoritative admin check for contexts whose JWT roles may be absent or
- * stale (the personal assistant derives its acting-user context in the
- * worker). Falls back to the membership row.
- */
-export const isAdminUser = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> => {
-  const membership = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  if (!membership || membership.deactivatedAt) return false
-  return ORGANIZATION_ADMIN_ROLES.has(membership.role)
+const isOriginalOrganizationAdmin = async (actorContext: AuthorizedActionContext): Promise<boolean> => {
+  const authority = await freshTeamAuthority()
+  return authority.scope.principalKind === 'user'
+    && authority.scope.principalId === actorContext.actor.actorId
+    && authority.scope.organizationId === actorContext.tenant.organizationId
+    && authority.organizationRole !== null && ORGANIZATION_ADMIN_ROLES.has(authority.organizationRole)
 }
 
 /**
- * The instance-wide administrator. `User.superAdmin` is a flag on the user row,
- * deliberately not an organisation membership and not a session claim, so it is
- * read from the database exactly like `isAdminUser` above.
+ * The original admitted person's live role. A local SSO membership mirror or
+ * another roster member's role cannot become their management authority.
+ */
+export const isAdminUser = async (
+  _prisma: PrismaClient,
+  organizationId: string,
+  userId: string,
+): Promise<boolean> => {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId || authority.scope.principalKind !== 'user'
+    || authority.scope.principalId !== userId) return false
+  return authority.organizationRole !== null && ORGANIZATION_ADMIN_ROLES.has(authority.organizationRole)
+}
+
+/**
+ * The original person's instance administration extension, read through its
+ * fixed AUTH purpose. It grants no sibling Team content authority.
  *
  * This exists because "owner of the shared organisation" used to be the only
  * thing in Nessie resembling an instance administrator. With one Organization
@@ -140,15 +148,18 @@ export const isAdminUser = async (
  * role instead of inheriting one from the old flattened model.
  */
 export const isSuperAdminUser = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
 ): Promise<boolean> => {
   if (actorContext.actor.actorType !== 'user') return false
-  const user = await prisma.user.findUnique({
-    where: { id: actorContext.actor.actorId },
-    select: { superAdmin: true },
-  })
-  return user?.superAdmin ?? false
+  const authority = await freshTeamAuthority()
+  if (authority.scope.principalKind !== 'user' || authority.scope.principalId !== actorContext.actor.actorId
+    || authority.scope.organizationId !== actorContext.tenant.organizationId) return false
+  const result = z.object({ superAdmin: z.boolean() }).strict().parse(
+    await getAuthControl().getSuperAdmin(authority.control, {}),
+  )
+  await freshTeamAuthority()
+  return result.superAdmin
 }
 
 export const ensureAuthConfigMatchesMethod = (
@@ -172,19 +183,25 @@ export const ensureAuthConfigMatchesMethod = (
 }
 
 /**
- * Org-scoped by-id read for internal, post-install operations (OAuth handshake,
- * instance probe/health) where access was already established at install time
- * and the organization is trusted. Matches system-wide (`null` org) and
- * same-org entries. User-facing access goes through `getAccessibleCatalogEntry`.
+ * Original-Team by-id read for post-install operations. Private definitions
+ * remain visible only to their original owner; fixed platform descriptors are
+ * the only instance-wide catalogue audience.
  */
 export const getCatalogEntry = async (
   prisma: PrismaClient,
   organizationId: string,
   id: string,
 ): Promise<McpCatalogEntryRow | null> => {
-  return prisma.mcpCatalogEntry.findFirst({
-    where: { id, OR: [{ organizationId: null }, { organizationId }] },
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId) throw new TeamScopeError()
+  const entry = await prisma.mcpCatalogEntry.findFirst({
+    where: { id, ...catalogTenancyWhere({
+      actor: { actorType: 'user', actorId: original.scope.principalId },
+      tenant: { organizationId: OrganizationIdSchema.parse(original.scope.organizationId) },
+    }) },
   })
+  await freshTeamAuthority()
+  return entry
 }
 
 /**
@@ -200,9 +217,10 @@ export const getAccessibleCatalogEntry = async (
   const entry = await prisma.mcpCatalogEntry.findFirst({
     where: { id, ...catalogTenancyWhere(actorContext) },
   })
+  await freshTeamAuthority()
   if (!entry) return null
   const visible =
-    isAdminActor(actorContext)
+    (entry.visibility === 'public' && await isOriginalOrganizationAdmin(actorContext))
     || entry.ownerUserId === actorContext.actor.actorId
     || (entry.visibility === 'public' && entry.status === 'published')
   return visible ? entry : null
@@ -229,13 +247,14 @@ export const canManageEntry = async (
   actorContext: AuthorizedActionContext,
   entry: McpCatalogEntryRow,
 ): Promise<boolean> => {
-  if (entry.ownerUserId !== null && entry.ownerUserId === actorContext.actor.actorId) {
-    return true
-  }
-  if (!isAdminActor(actorContext)) return false
-  if (entry.organizationId === actorContext.tenant.organizationId) return true
-  if (entry.organizationId !== null) return false
-  return isSuperAdminUser(prisma, actorContext)
+  const authority = await freshTeamAuthority()
+  if (authority.scope.principalKind !== 'user' || authority.scope.principalId !== actorContext.actor.actorId
+    || authority.scope.organizationId !== actorContext.tenant.organizationId) throw new TeamScopeError()
+  if (entry.organizationId === null) return entry.dataKind === 'PLATFORM_DESCRIPTOR'
+    && entry.teamId === null && await isSuperAdminUser(prisma, actorContext)
+  if (entry.organizationId !== authority.scope.organizationId || entry.teamId !== authority.scope.teamId) return false
+  if (entry.ownerUserId === authority.scope.principalId) return true
+  return entry.visibility === 'public' && await isOriginalOrganizationAdmin(actorContext)
 }
 
 const requireManageable = async (
@@ -283,7 +302,8 @@ export const updateCatalogEntry = async (
     protocol: input.protocol,
   })
 
-  return prisma.mcpCatalogEntry.update({
+  if (!await requireManageable(prisma, actorContext, id)) return null
+  const updated = await prisma.mcpCatalogEntry.update({
     where: { id },
     data: {
       ...(input.label !== undefined ? { label: input.label } : {}),
@@ -302,6 +322,8 @@ export const updateCatalogEntry = async (
       ...(input.signature !== undefined ? { signature: input.signature } : {}),
     },
   })
+  await freshTeamAuthority()
+  return updated
 }
 
 export const deleteCatalogEntry = async (
@@ -312,12 +334,13 @@ export const deleteCatalogEntry = async (
   const existing = await requireManageable(prisma, actorContext, id)
   if (!existing) return false
   await prisma.mcpCatalogEntry.delete({ where: { id } })
+  await freshTeamAuthority()
   return true
 }
 
 /**
  * Publish a `private` connector (`draft` or legacy private `published` →
- * public `published`) so everyone in its organisation can find and install it.
+ * public `published`) so entitled people in its original Team can find and install it.
  * A pending public submission must instead finish the review flow
  * (`submitForReview` → superuser `approveSubmission`) and is rejected here; an
  * already public published entry is returned unchanged.
@@ -347,10 +370,8 @@ export const publishCatalogEntry = async (
     )
   }
 
-  // Publishing shares the app with the whole organisation: every app is
-  // public within its tenant for now. `visibility` stays a real column
-  // because private apps are planned; until they ship, publish is the one
-  // transition that writes `public`, and the tenancy floor still bounds it.
+  // Publishing changes visibility only inside the original real Team. It
+  // never publishes a sibling Team's private catalogue or credential.
   let count: number
   try {
     ;({ count } = await prisma.mcpCatalogEntry.updateMany({
@@ -411,8 +432,10 @@ export const deprecateCatalogEntry = async (
       `Catalog entry ${id} cannot be deprecated from ${existing.status}`,
     )
   }
-  return prisma.mcpCatalogEntry.update({
+  const retired = await prisma.mcpCatalogEntry.update({
     where: { id },
     data: { status: 'deprecated', moderationState: 'hidden' },
   })
+  await freshTeamAuthority()
+  return retired
 }

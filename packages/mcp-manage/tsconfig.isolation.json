@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "composite": false, "rootDir": "../..", "incremental": false },
+  "include": [
+    "test/shared-team-mcp.actual-postgres.test.ts",
+    "test/mcp-probe-credential.actual-postgres.test.ts",
+    "test/mcp-execution-access.actual-postgres.test.ts",
+    "test/mcp-credential-recovery.actual-postgres.test.ts",
+    "test/mcp-instance-call.test.ts",
+    "test/mcp-tool-access.test.ts"
+  ]
+}

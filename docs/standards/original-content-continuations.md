@@ -26,6 +26,10 @@ subject version or source. Any failed recheck permanently retires that context.
 
 MCP lower-scope credential resolution must use this context. Caller-projected
 agent, channel and project fields are comparisons, never authority.
+The scope loader includes that execution's already entitled canonical channel
+and project even when a public resource has no explicit membership row. Other
+product scopes retain their membership checks; this does not broaden a private
+credential's owner audience.
 
 Discovered MCP registry entries use the canonical
 `organizationId_teamId_scopeKey_toolId` key. Projection derives the Team from
@@ -42,6 +46,33 @@ that lifecycle. Structural presentation checks on row fields do not mint a
 descriptor: the database independently proves its fixed ingress. Installation
 still requires the original organisation's fixed catalogue restriction
 decision; this lifecycle check cannot bypass that policy.
+
+The stored-instance call seam captures the actual selected credential before
+reading plaintext. It retains that opaque use and the original execution
+through DNS, provider connection, tool continuation, response bytes and final
+output. The external-agent driver and Ledger calls also recheck the original
+source around delegated identity signing and result delivery. An unavailable
+credential, retired source or changed byte epoch cannot be translated into a
+successful tool result or a fallback conversation message.
+
+`captureOriginalMcpCredentialUse({instanceId, credentialRef, triggerId?})` pins
+the actual DB-selected credential, permanent mint and current bytes epoch under
+the same genuine human or executable job source. Its empty frozen receipt is
+privately registered; the returned metadata from `assertOriginalMcpCredentialUse`
+does not authorize a replacement. Refresh, pointer replacement, parent/token
+retirement or original source retirement permanently refuses that receipt.
+Failures and trigger dependencies use immutable per-epoch keys, so an old 401
+cannot poison new bytes or disclose a person's private override to other users.
+
+The rejection workflow records the failure and an exact original execution's
+private recovery card, then stages its dependency revision, ticket teardown and
+literal health-alert child. DB39 prepares the actual original trigger's next
+revision; its fixed `pause_original_mcp_trigger(useReceiptId)` is the last SQL
+effect. There is no caller callback, content work, provider effect or source
+refresh after that self-pause. Explicit human health reports choose no recovery
+conversation. Other routines need their own genuine use before pausing; this
+receipt cannot borrow their authorizer. Delivery of the pre-pause health child
+requires a separate fixed rejection-notification handoff and remains unproved.
 
 ## Notification recipients
 

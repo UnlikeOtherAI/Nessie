@@ -13,6 +13,7 @@ import {
   probeConnection,
   resolveInstanceTransport,
   resolveProbeTransport,
+  recheckOriginalProbeTransport,
   type ManagerFactory,
 } from './mcp-instance-probe.js'
 import type { McpInstanceRow } from './mcp-instances.js'
@@ -221,18 +222,21 @@ export const testInstance = async (
   const now = new Date()
 
   const updated = await prisma.$transaction(async (tx) => {
+    await recheckOriginalProbeTransport(transport)
     const live = await lockedBinding(tx)
     if (live.signature !== binding.signature) {
       throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
         'Connector changed while its connection was being tested')
     }
     if (!probe.ok) {
-      return tx.mcpServerInstance.update({
+      const failed = await tx.mcpServerInstance.update({
         where: { id }, data: {
           lifecycleState: 'error', healthFailureCount: { increment: 1 },
           healthLastCheckedAt: now, lastError: probe.error ?? 'unknown error',
         },
       })
+      await recheckOriginalProbeTransport(transport)
+      return failed
     }
     const result = await tx.mcpServerInstance.update({
       where: { id }, data: {
@@ -244,8 +248,10 @@ export const testInstance = async (
     await projectMcpToolDescriptors(tx, {
       organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
     })
+    await recheckOriginalProbeTransport(transport)
     return result
   })
+  await recheckOriginalProbeTransport(transport)
   if (!probe.ok) {
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_FAILED,
       `MCP probe failed: ${probe.error ?? 'unknown error'}`)

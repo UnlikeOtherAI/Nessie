@@ -1,4 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
+import { getAuthControl, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { isAdminRole } from '@nessie/schemas'
 
 import {
   MCP_CREDENTIAL_ERROR_CODES,
@@ -8,7 +11,6 @@ import {
 } from './mcp-credentials.js'
 import { isValidatedMcpApiKeyAuth } from './auth-apply.js'
 import {
-  canManageInstanceScope,
   type McpInstanceRow,
   type McpUserAccess,
 } from './mcp-instances.js'
@@ -55,6 +57,15 @@ export const storeInstanceSecret = async (
     shared?: boolean
   },
 ): Promise<StoreInstanceSecretResult> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.principalKind !== 'user' || original.scope.principalId !== input.userId) {
+    throw new TeamScopeError()
+  }
+  const instance = await prisma.mcpServerInstance.findFirst({ where: { id: input.instance.id,
+    organizationId: original.scope.organizationId, teamId: original.scope.teamId } })
+  if (!instance || instance.scopeType !== input.instance.scopeType || instance.scopeId !== input.instance.scopeId
+    || (instance.scopeType === 'user' && instance.scopeId !== input.userId)) throw new TeamScopeError()
+  if (input.shared && !isAdminRole((await freshTeamAuthority()).organizationRole)) throw new TeamScopeError()
   const secret = input.secret.trim()
   if (!secret) {
     throw new Error('Secret value must not be empty')
@@ -71,25 +82,25 @@ export const storeInstanceSecret = async (
   }
 
   const ref = await secretStore.put({ accessToken: secret })
-  const manageable = canManageInstanceScope(
-    input.access,
-    input.userId,
-    input.instance.scopeType,
-    input.instance.scopeId,
-  )
+  const current = await freshTeamAuthority()
 
   if (input.instance.scopeType === 'user' && input.instance.scopeId === input.userId) {
     await prisma.mcpServerInstance.update({
       where: { id: input.instance.id },
       data: { credentialRef: ref },
     })
+    await freshTeamAuthority()
     return { placement: 'instance', credentialRef: ref }
   }
-  if (input.shared && manageable) {
+  if (input.shared) {
+    if (!isAdminRole(current.organizationRole)) throw new TeamScopeError()
     await prisma.mcpServerInstance.update({
       where: { id: input.instance.id },
       data: { credentialRef: ref },
     })
+    await getAuthControl().publishMcpApiKeySecret((await freshTeamAuthority()).control,
+      { secretRef: ref, instanceId: instance.id })
+    await freshTeamAuthority()
     return { placement: 'shared_default', credentialRef: ref }
   }
   await upsertOverride(prisma, {
@@ -98,5 +109,6 @@ export const storeInstanceSecret = async (
     principalId: input.userId,
     credentialRef: ref,
   })
+  await freshTeamAuthority()
   return { placement: 'user_override', credentialRef: ref }
 }
