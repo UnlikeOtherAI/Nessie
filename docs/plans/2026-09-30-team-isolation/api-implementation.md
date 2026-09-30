@@ -541,3 +541,23 @@ and must be repeated on the integrated committed manifest. Controlled UOA
 transport remains distinct from a live provider or deployed cutover. Local
 bootstrap, alternate credential/source closures, new-Team audit genesis and real
 metadata-purpose bodies remain separate backend prerequisites.
+
+
+### Combined committed switch and Learning-storage baseline
+
+After publishing AUTH21730, own merge `ea7e5f11d` acquired the reviewed
+`07073f31b` Learning-storage/runtime prerequisite while preserving all request
+and credential drafts. A new exclusively owned fixture replayed only that
+committed Git manifest, every immutable SQL migration in lexical order with
+its exact checksum; it used no pending correction overlay. The explicit
+no-IdP test mode was installed separately by the fixture operator.
+
+The complete uncached Turbo authentication task passed 169 assertions across
+six batches (104, 7, 7, 4, 11 and 36), zero failures, cancellations or skips,
+and six successful build/test tasks. All five restricted catalogue checks
+remain closed. The actual HTTP code-login, original cookie refresh and explicit
+same-SID Team switch ran against restricted PostgreSQL with the actual
+compiled BOOT counter. Provider transport was controlled; this proof does not
+claim a full API declaration build, live UOA flow or backend promotion. The
+new-Team audit producer, local bootstrap and remaining source/metadata-purpose
+closures are still outstanding.
