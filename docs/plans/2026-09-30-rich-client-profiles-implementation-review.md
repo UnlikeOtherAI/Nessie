@@ -197,3 +197,143 @@ confirmation, turnover selection on HubSpot, and parent replacement failures.
 The accepted browser and real-provider verification remains required when UI
 integration is ready. This review does not question already-verified HubSpot
 standard object IDs or API paths; its findings concern the local implementation.
+
+## Follow-up at f72496ac8: fixes reviewed, blockers remain
+
+Fetched and integrated `origin/codex/clients-menu-sections` at
+`f72496ac874045e1b8efa3b2f6cb8285e2e1a0d2` into this review worktree. The merge
+commit is `45f54a2cf`; it was pushed immediately. This follow-up changes only
+this report and reviews the committed backend. No runtime tests were run.
+
+### Resolved or substantially improved
+
+- Finding 1: the HubSpot type-selection expression is parenthesized correctly.
+- Finding 2: current-turnover updates have an association path, both relation
+  entry points validate its business/metric semantics, and observation
+  metric/entity edits are restricted. Partial replacement handling remains
+  incomplete as described below.
+- Finding 3: durable pending intent and restart reconciliation now exist, and
+  `replaceSetupId` permits a fresh reviewed setup. This resolves the original
+  unconditional rejection pattern for steps whose live completion can be
+  reconstructed; it does not cover every composite/native side effect yet.
+- Finding 4: pair, label and limit are individual steps; returned label IDs
+  are persisted before subsequent steps. This fixes loss after a later limit
+  or target failure once the label receipt has been saved.
+- Finding 6: sealed canonical record values are revalidated on confirmation,
+  including reference targets; relation confirmation repeats turnover and
+  non-parent replacement checks.
+- Finding 7: generic object definition now has an actor/scope-bound native
+  continuation and verifies the created object afterward.
+- Finding 8: compatibility checks now cover writable/required fields and
+  reference cardinality. Mapping writes and update invariants still have gaps.
+
+### A. P1 — Clean HubSpot setup cannot observe a newly created legal-parent pair
+
+`hubspot-authority.ts:42-48` enumerates pairs from contacts↔companies,
+custom-object schema associations, and already mapped relation IDs. Before the
+legal-parent label exists there is no mapping for companies→companies, and
+companies is not one of `custom`. The `pair` substep creates that standard
+self-pair but returns no ID or catalog-discovery hint (`159-165`). Its next
+fresh catalog therefore still does not query companies→companies. In
+`profile-proposal.ts`, the pair step remains `create`, so setup falls into
+`reconcile_required` after a successful native write. Re-review cannot fix the
+missing catalog discovery.
+
+**Fix:** explicitly discover each proposed mapped role pair, including
+standard self-pairs, as part of the authoritative catalog/proposal. Distinguish
+a missing pair from a denied/unavailable metadata read. A native pair receipt
+can retain its exact from/to object IDs, which are structural configuration.
+Test a fresh HubSpot portal with no prior legal-parent mapping through pair,
+label and limit completion; a fixture that always includes the self-pair will
+miss this failure.
+
+### B. P1 — Required model fields and affiliation places can be removed after creation
+
+`profile-values.ts:12-16` enforces required profile values and an affiliation
+place only when `!input.record`. HubSpot returns `profileRequired`, but
+`provider.ts` and `clients-field-values.ts` still test only `field.required`.
+Thus a model-required, native-optional observation field such as `money`,
+`source` or `basis` can be cleared on update. `source: ''` also passes if the
+native field is optional. The required-model flag used to certify setup is
+not the same constraint enforced on a later write.
+
+On DeepCRM, an affiliation's optional business and location references can
+both be cleared by record update. On either provider the relation API can
+unlink the affiliation's person/place associations without checking the
+resulting affiliation model. Creation validation alone does not maintain the
+promised affiliation.
+
+**Fix:** make effective requiredness explicit in shared validation and enforce
+it on changed required fields on both create and update. Validate the resulting
+business/location choice on record and relation mutations, including inverse
+entry points and continuation. Avoid forcing unrelated edits to disclose
+redacted fields; check relevant changed constraints and refuse unsafe changes.
+Test clear/null/empty-string updates and unlinking the last affiliation place.
+
+### C. P1 — Partial parent and turnover replacements still lack complete reconciliation
+
+`relations.ts:106-120` catches failure of the new-parent link and bumps the
+authority revision, which improves the prior implementation. However the old
+parent unlink is outside that catch. A timeout after an accepted unlink or a
+process exit before the link still leaves no durable intent/result and no
+revision bump. Even the caught path returns only a generic partial error;
+the original replacement cannot resume because its displaced-parent predicate
+now fails. A link timeout is ambiguous: the new parent may already exist.
+
+The new turnover `updateAssociations` has the same boundary. It unlinks the old
+selection and catches a subsequent link error, but no revision invalidation
+or exact observed result reaches the service. Additionally `hubspot.ts:update`
+changes associations before PATCHing ordinary properties; failure of that
+PATCH can leave a changed selection with a generic failure and no invalidation.
+
+**Fix:** retain a scoped structural mutation intent and reconcile the exact
+old/new association states after failure/restart, or implement an equally
+explicit reauthorized recovery contract that exposes the observed state and
+handles ambiguous timeouts. Invalidate after every confirmed partial write.
+Do not label an unknown outcome “removed” or “linked” until re-read. The same
+machinery should own parent and turnover replacements, rather than separate
+incomplete two-call sequences. Test failure/process death after unlink,
+accepted-link timeout, and property-PATCH failure after a turnover change.
+
+### D. P1 — HubSpot composite setup restart loses its presentation intent
+
+The durable `pendingStep` stores only its key and unaffected fingerprint.
+For a new HubSpot currency/location/hours field, the provider creates a native
+string property. Its presentation mapping is added only after the provider
+call returns (`profile-setup.ts:185-193`). If the process exits or the native
+response times out after creation but before that mapping is persisted, the
+next snapshot sees an ordinary text property. It does not recognize the step
+as `existing`, so the restart reconciliation rejects the changed fingerprint.
+A fresh review also sees a type conflict. The saved pending step does not
+currently restore its own intended typed presentation during reconciliation.
+
+**Fix:** persist the structural intended presentation before issuing the native
+write, or reconstruct it from the frozen versioned step after verifying the
+exact newly created property's native shape. Scope that trust to this pending
+operation, not any similarly named existing string property. Test process death
+and timeout immediately after creation of each encoded composite and repeated
+primitive field, before the post-call mapping save.
+
+### E. P2 — Direct mapping writes bypass the new compatibility checks
+
+`profile-setup.ts:verifyMapping` remains an existence check for object/relation
+IDs plus a writable-field check for presentations. The `mapping` endpoint
+persists that result directly; it does not run the revised
+`compatibleProfileField` or validate relation role endpoints/direction. It can
+save `legal_parent` pointing at a person-to-company relation or map multiple
+incompatible roles to the same object. Provider `references()` chooses the
+first matching role, making those aliases ambiguous. The setup proposal's
+better checks do not protect this separate write path.
+
+**Fix:** share semantic mapping validation between review, install and mapping
+writes. Validate role object compatibility, allowed role aliasing, each mapped
+relation's from/to role IDs, cardinality and direction, and the native encoding
+required for a presentation. Permit deliberate partial mappings explicitly;
+do not silently certify a partial map as a complete usable model. Test the
+mapping route itself with swapped endpoints, wrong cardinality and conflicting
+role aliases.
+
+**Follow-up verdict:** retain the design approval, but do not consider these
+backend flows complete until A–E are addressed and the focused provider/service
+cases pass. Existing fixes are meaningful; this list targets remaining concrete
+paths rather than reopening the accepted architecture or unfinished UI.
