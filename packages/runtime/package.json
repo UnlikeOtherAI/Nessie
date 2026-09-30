@@ -27,7 +27,11 @@
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:team-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/team-admission.test.ts test/uoa-live-entitlements.test.ts test/agent-edit-authority.test.ts test/team-isolation-realtime.actual-postgres.test.ts test/team-isolation-queue-subscription.test.ts test/team-isolation-queue.actual-postgres.test.ts test/team-isolation-sweeps.actual-postgres.test.ts test/team-isolation-handoffs.actual-postgres.test.ts test/team-isolation-control-ticks.actual-postgres.test.ts test/team-isolation-runners.actual-postgres.test.ts test/team-isolation-webhook-key-comparison.actual-postgres.test.ts",
     "test:queue-isolation": "node --test --test-concurrency=1 --import tsx test/queue-drain.test.ts test/queue-concurrent-claim.test.ts test/queue-settle-fence.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:deepsignal-isolation": "node --test --test-concurrency=1 --import tsx test/deepsignal-mcp-identity.test.ts test/team-isolation-webhook-key-comparison.actual-postgres.test.ts",
+    "test:auth-retirement-isolation": "node --test --test-concurrency=1 --import tsx test/auth-retirement.actual-postgres.ts",
+    "test:mcp-execution-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-execution.actual-postgres.test.ts",
+    "test:notification-recipient-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/notification-recipient.actual-postgres.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",

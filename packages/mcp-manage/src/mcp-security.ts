@@ -1,8 +1,14 @@
+import { TeamScopeError } from '@nessie/db'
 import {
   assertSafeUrl,
+  currentTeamAuthority,
+  freshTeamAuthority,
+  withTeamAuthority,
   pinnedFetch,
   UrlSafetyError,
   type ResolveHost,
+  recheckOriginalMcpExecution,
+  type OriginalMcpExecution,
 } from '@nessie/runtime'
 import {
   McpTransportConfigSchema,
@@ -148,5 +154,79 @@ export const assertMcpAuthUrlsSafe = async (
   }
   if (config.refreshUrl) {
     await assertMcpUrlSafe(config.refreshUrl, options)
+  }
+}
+
+/** Retain the genuine original source through DNS, provider effects and retained response bytes. */
+export const createOriginalTeamMcpFetch = async (
+  options: McpUrlSafetyOptions & {
+    fetchImpl?: typeof fetch
+    originalExecution?: OriginalMcpExecution
+    /** Additional private target liveness restriction; never a substitute for original admission. */
+    revalidate?: () => Promise<void>
+  } = {},
+): Promise<typeof fetch> => {
+  const original = currentTeamAuthority()
+  if (!original) throw new TeamScopeError()
+  await freshTeamAuthority()
+  const verify = async (): Promise<void> => {
+    await withTeamAuthority(original, async () => {
+      await freshTeamAuthority()
+      if (options.originalExecution) await recheckOriginalMcpExecution(options.originalExecution)
+      await options.revalidate?.()
+    })
+  }
+  const retainResponse = (response: Response): Response => {
+    let retainedBody: ReadableStream<Uint8Array> | undefined
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+    return new Proxy(response, {
+    get: (target, property) => {
+      if (property === 'body' && target.body) {
+        retainedBody ??= new ReadableStream<Uint8Array>({
+          pull: async (controller) => {
+            try {
+              await verify()
+              reader ??= target.body!.getReader()
+              const chunk = await reader.read()
+              await verify()
+              if (chunk.done) controller.close()
+              else controller.enqueue(chunk.value)
+            } catch (error) { controller.error(error) }
+          },
+          cancel: async (reason) => {
+            if (reader) await reader.cancel(reason)
+            else await target.body!.cancel(reason)
+          },
+        }, { highWaterMark: 0 })
+        return retainedBody
+      }
+      if (property === 'clone') return () => retainResponse(target.clone())
+      if (property === 'json' || property === 'text' || property === 'arrayBuffer'
+        || property === 'blob' || property === 'formData') {
+        return async () => {
+          await verify()
+          const bytes = await target[property]()
+          await verify()
+          return bytes
+        }
+      }
+      const value: unknown = Reflect.get(target, property, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+    })
+  }
+  return async (input, init) => {
+    await verify()
+    const response = await pinnedFetch(input, init, {
+      resolveHost: options.resolveHost,
+      fetchImpl: async (url, request) => {
+        await verify()
+        const result = await (options.fetchImpl ?? fetch)(url, request)
+        await verify()
+        return result
+      },
+    })
+    await verify()
+    return retainResponse(response)
   }
 }

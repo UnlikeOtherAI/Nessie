@@ -129,6 +129,28 @@ test('org ownership cannot substitute for missing current membership in the orig
   await assert.rejects(admitter.admit('removed-team'), { code: 'AUTHORITY_REVOKED' })
 })
 
+test('original UOA admission refuses absent or unmodelled current roles and normalizes legacy lead only', async () => {
+  const row = authority()
+  for (const role of [undefined, '', 'viewer', 'custom-superuser']) {
+    const admitter = createTeamSessionAdmitter({ ...live(async () => new Response(JSON.stringify({ org: {
+      org_id: 'external-org', org_role: role, teams: ['external-team-a'],
+    } }))), resolveAuthority: async () => row })
+    await assert.rejects(admitter.authorize('original-session'), { code: 'AUTHORITY_REVOKED' })
+  }
+  const unknownTeam = createTeamSessionAdmitter({ ...live(async () => new Response(JSON.stringify({ org: {
+    org_id: 'external-org', org_role: 'member', teams: ['external-team-a'],
+    team_roles: { 'external-team-a': 'custom-superuser' },
+  } }))), resolveAuthority: async () => row })
+  await assert.rejects(unknownTeam.authorize('original-session'), { code: 'AUTHORITY_REVOKED' })
+  const legacyLead = createTeamSessionAdmitter({ ...live(async () => new Response(JSON.stringify({ org: {
+    org_id: 'external-org', org_role: 'lead', teams: ['external-team-a'],
+    team_roles: { 'external-team-a': 'lead', 'irrelevant-sibling': 'unknown-sibling-role' },
+  } }))), resolveAuthority: async () => row })
+  const result = await legacyLead.authorize('original-session')
+  assert.equal(result.organizationRole, 'admin')
+  assert.equal(result.teamRole, 'admin')
+})
+
 test('UOA outage stays unavailable and never falls back to local mirrored membership', async () => {
   const row = authority({ localOrganizationRole: 'owner' })
   const admitter = createTeamSessionAdmitter({

@@ -102,6 +102,17 @@ instead of the organization's Ledger credits. Rules that must not drift:
   applied only while the failing epoch is still current. Only adapter-defined
   authentication codes reach `needs_reauthorization` — 403 is also entitlement,
   policy and quota, which a relink button cannot fix.
+- **The owner and selected Team are inseparable from the credential.** Even an
+  organisation owner who belongs to both Teams reads only their own plan in
+  the original selected Team. Every vault and provider await rechecks the
+  original admitted source, subscription epoch and actual credential pointer.
+  An explicit link or relink mints a new credential UUID and immutable vault
+  name; refresh retains that exact pointer. Disconnect captures the actual
+  UUID and stored name in a retirement record in the transaction that removes
+  the pointer. Neither a refreshed session nor a replacement credential can
+  inherit an older continuation, and removing an old name cannot erase a
+  concurrently reconnected plan. PostgreSQL permanently reserves retired UUIDs
+  and names, and FORCE RLS also enforces private person and Team placement.
 
 Rationale, field lessons and phasing:
 [docs/plans/2026-09-02-personal-model-subscriptions.md](../plans/2026-09-02-personal-model-subscriptions.md).

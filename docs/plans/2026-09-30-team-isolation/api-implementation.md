@@ -236,3 +236,74 @@ private person/Team separation, unchanged UOA identity storage and restricted
 channel includes. Focused lint passes. Broad Team-admin typecheck is currently
 blocked by the separate worker-owned executor-logical-tools selector update;
 this milestone does not claim complete request or production login wiring.
+
+AUTH215 introduces original-source relying-party cookies. Each private binding
+retains the issued hash, exact SID/generation, stable principal/version, real
+Team, provider and original UOA tuple. A presented cookie is independently
+admitted through AUTH and fresh UOA access before obtaining a twenty-second
+private prepare receipt. The application closure retains that receipt; no
+browser field supplies a family, SID, Team or receipt. Deliberate no-IdP mode
+requires the original local memberships and has no UOA credential mirror.
+
+Rotation takes the same UOA-family then refresh-family locks as credential
+retirement. It rechecks the original session and wall-clock receipt expiry
+after waiting, then performs the deterministic successor CAS. Concurrent
+requests and lost-response retries converge on the active head of that same
+original family. A consumed original receipt permits the bounded request to
+finish after its predecessor retires. It does not adopt a newer login or Team
+selection. Reuse after the sixty-second grace retires only the proved family
+and exact original session; an obsolete selected generation grants no such
+retirement authority.
+
+The protocol stores only token hashes and scoped encrypted UOA refresh material.
+SQL responses contain expiry, replay/depth facts or private receipt metadata;
+no plaintext token, family row, ciphertext or hosted profile is projected. All
+five login classes are denied direct private-table/helper access. The final
+focused cookie proof passes twelve actual PostgreSQL checks with zero skips,
+including real held-lock generation and expiry races, live membership removal,
+explicit local-mode rotation and closed catalogues. The combined original AUTH,
+cookie and canonical-home regression passes 79 actual PostgreSQL checks with
+zero skips. The route lifecycle and explicit switch caller cutover remain
+required before backend deployment.
+
+## Original organisation access policy
+
+AUTH/POLICY216 installs the existing compiled default rule manifest through the
+fixed `ensureOrganizationDefaults(originalControl,{})` operation. Its only
+writer is the genuinely admitted original human owner or admin. It keeps the
+existing organisation advisory lock and stable seed keys, then checks and locks
+that original SID and scope generation before any write. `createdBy` is the
+original stable subject, never a saved membership's owner. A first installation
+creates all 17 rules; subsequent calls restore only the 11 self-healing keys.
+The compiled every-role shorthand becomes explicit owner/admin/member bindings
+in durable organisation policy. Removed new-only defaults remain removed.
+
+An ordinary member can sign in before an administrator's first installation:
+when the organisation has no active policy of any scope, the evaluator uses
+the same compiled baseline without writes or fabricated administrator authority.
+An existing Team policy suppresses that new-organisation baseline, while its
+private rule rows remain inaccessible from siblings. No serving startup global
+reconcile is needed for these defaults.
+
+`getEffectiveOrgPolicy` has the literal `access_decisions` purpose and strict
+resource/action arrays. It returns only `baseline` and coarse decisions with
+approved approval/review enums. Organisation rule IDs, actor bindings, subjects,
+source provenance and Team content never enter that inherited projection. The
+fixed broker evaluates fresh original roles, owner/admin parity for allow, deny
+and approval, bounded UTC time windows and deny precedence. Unsupported or
+malformed conditions refuse. The shared API/assistant evaluator combines this
+projection with ordinary RLS reads of `TEAM_POLICY` and `TEAM_BINDING` in exactly
+the original Team. Cached role arrays and substituted actor IDs provide no
+authority. Its public check/batch signatures are preserved.
+
+The focused proof uses an ordered isolated baseline through core35, AUTH215 and
+control310, plus the new216 migration. Ten focused actual PostgreSQL checks
+with zero skips cover ordinary-member baseline, sibling policy invisibility,
+concurrent owner/admin installation, typed manifests, private Team denies,
+owner/admin approval and deny parity, strict conditions, self-healing boundaries,
+fresh role/membership loss, copied controls and actor substitution, original SID
+generation loss while waiting on the real advisory lock, and all five login
+classes' column/function/catalogue restrictions. The combined AUTH and canonical
+home task passes 89 checks with zero skips; focused source typecheck and lint
+pass. Broader login/refresh/switch
+route cutover remains a separate milestone.

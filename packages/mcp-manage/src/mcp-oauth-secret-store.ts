@@ -8,10 +8,20 @@ import {
   toEncryptionKeyRing,
   AT_REST_SECRET_PURPOSE,
   type EncryptionKeyRingInput,
+  freshTeamAuthority,
+  currentTeamAuthority,
 } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 
-import { assertMcpUrlSafe, pinnedMcpFetch } from './mcp-security.js'
-import type { SecretStore } from './mcp-oauth.js'
+import type { SecretStore } from './mcp-secret-store-contract.js'
+import { createOriginalTeamMcpFetch } from './mcp-security.js'
+import {
+  claimMcpRefreshLease,
+  completeMcpRefreshLease,
+  recheckMcpEncryptedPointer,
+  recheckMcpRefreshLease,
+  releaseMcpRefreshLease,
+} from './mcp-oauth-refresh-lease.js'
 import {
   createLayeredSecretResolver,
   EnvSecretResolver,
@@ -60,12 +70,11 @@ type StoredSecretRow = {
   ref: string
 }
 
-const MCP_SECRET_LOCK_TIMEOUT_MS = 15_000
+const MCP_SECRET_LOCK_TIMEOUT_MS = 10_000
 
 /**
- * Serializes one durable MCP secret across API and worker replicas. The lock is
- * held while a provider can rotate the refresh token, so a maintenance
- * re-encryption cannot win the ciphertext CAS and discard that new credential.
+ * Short local credential re-encryption only. Provider I/O uses a fenced original
+ * refresh lease outside this transaction; maintenance must skip an active lease.
  */
 export const withMcpOAuthSecretLock = async <T>(
   prisma: PrismaClient,
@@ -108,6 +117,7 @@ export const createPgSecretStore = (
   const keyRing = toEncryptionKeyRing(encryption)
   return {
     put: async (input) => {
+      await freshTeamAuthority()
       const ref = `${refPrefix}${crypto.randomBytes(16).toString('hex')}`
       const bundle: StoredBundle = {
         accessToken: input.accessToken,
@@ -131,6 +141,7 @@ export const createPgSecretStore = (
       await prisma.mcpOAuthSecret.create({
         data: { ref, ciphertext, iv, authTag },
       })
+      await freshTeamAuthority()
       return ref
     },
   }
@@ -169,7 +180,7 @@ const refreshBundle = async (
   fetchImpl: typeof fetch,
 ): Promise<StoredBundle | null> => {
   try {
-    await assertMcpUrlSafe(bundle.tokenEndpoint as string)
+    await freshTeamAuthority()
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: bundle.refreshToken as string,
@@ -187,11 +198,13 @@ const refreshBundle = async (
       },
       body,
     })
+    await freshTeamAuthority()
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined)
       return null
     }
     const payload = (await response.json()) as Record<string, unknown>
+    await freshTeamAuthority()
     const accessToken = payload['access_token']
     if (typeof accessToken !== 'string' || accessToken.length === 0) return null
     const refreshToken = payload['refresh_token']
@@ -209,21 +222,11 @@ const refreshBundle = async (
       expiresAt:
         typeof expiresIn === 'number' ? Date.now() + expiresIn * 1000 : undefined,
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     return null
   }
 }
-
-const sameBundle = (left: StoredBundle, right: StoredBundle): boolean =>
-  left.accessToken === right.accessToken
-  && left.clientId === right.clientId
-  && left.clientSecret === right.clientSecret
-  && left.expiresAt === right.expiresAt
-  && left.expiresIn === right.expiresIn
-  && left.refreshToken === right.refreshToken
-  && left.resource === right.resource
-  && left.tokenEndpoint === right.tokenEndpoint
-  && left.tokenType === right.tokenType
 
 const loadBundle = (
   keyRing: ReturnType<typeof toEncryptionKeyRing>,
@@ -249,6 +252,7 @@ const replaceCurrentBundle = async (
       ciphertext: row.ciphertext,
       iv: row.iv,
       authTag: row.authTag,
+      refreshFence: null,
     },
     data,
   })
@@ -268,9 +272,12 @@ export const createPgSecretResolver = (
   options: { fetchImpl?: typeof fetch } = {},
 ): SecretResolver => {
   const keyRing = toEncryptionKeyRing(encryption)
-  const fetchImpl = options.fetchImpl ?? pinnedMcpFetch
+  const fetchImpl = options.fetchImpl
   return {
     resolve: async (ref) => {
+      const original = currentTeamAuthority()
+      if (!original) throw new TeamScopeError()
+      await freshTeamAuthority()
       if (!ref.startsWith('secret_')) return null
       let purpose: string
       try {
@@ -278,54 +285,35 @@ export const createPgSecretResolver = (
       } catch {
         return null
       }
-      return withMcpOAuthSecretLock(prisma, ref, async (tx) => {
-        const row = await tx.mcpOAuthSecret.findUnique({ where: { ref } })
-        if (!row) return null
-        const { bundle, opened } = loadBundle(keyRing, purpose, row)
-
-        if (!shouldRefresh(bundle)) {
+      const row = await prisma.mcpOAuthSecret.findUnique({ where: { ref } })
+      await freshTeamAuthority()
+      if (!row) return null
+      const pointer = { ref: row.ref, ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag }
+      const { bundle, opened } = loadBundle(keyRing, purpose, pointer)
+      if (!shouldRefresh(bundle)) {
+        const installed = await withMcpOAuthSecretLock(prisma, ref, async (tx) => {
           if (opened.needsReencryption) {
             const replacement = encryptWithKeyRing(keyRing, purpose, JSON.stringify(bundle))
-            await replaceCurrentBundle(tx, row, replacement).catch(() => false)
+            if (!await replaceCurrentBundle(tx, pointer, replacement)) throw new TeamScopeError()
+            return { ref, ...replacement }
           }
-          return bundle.accessToken
-        }
-
-        const renewed = await refreshBundle(bundle, fetchImpl)
-        if (!renewed) {
-          // The provider refused the grant. Preserve its currently stored
-          // refresh token, but still migrate its authenticated ciphertext.
-          if (opened.needsReencryption) {
-            const replacement = encryptWithKeyRing(keyRing, purpose, JSON.stringify(bundle))
-            await replaceCurrentBundle(tx, row, replacement).catch(() => false)
-          }
-          return bundle.accessToken
-        }
-
-        const replacement = encryptWithKeyRing(keyRing, purpose, JSON.stringify(renewed))
-        if (await replaceCurrentBundle(tx, row, replacement).catch(() => false)) {
-          return renewed.accessToken
-        }
-
-        // A non-participating writer can still beat the conditional update.
-        // If it merely re-encrypted the exact bundle, retry against its current
-        // envelope so a provider-issued rotating refresh token is not dropped.
-        const current = await tx.mcpOAuthSecret.findUnique({ where: { ref } })
-        if (!current) return null
-        const latest = loadBundle(keyRing, purpose, current)
-        if (sameBundle(latest.bundle, bundle)) {
-          if (await replaceCurrentBundle(tx, current, replacement).catch(() => false)) {
-            return renewed.accessToken
-          }
-          const afterRetry = await tx.mcpOAuthSecret.findUnique({ where: { ref } })
-          if (!afterRetry) return null
-          return loadBundle(keyRing, purpose, afterRetry).bundle.accessToken
-        }
-
-        // A logical credential update wins over this refresh. Do not overwrite
-        // a newer provider token with material minted for the old credential.
-        return latest.bundle.accessToken
-      })
+          return pointer
+        })
+        await recheckMcpEncryptedPointer(prisma, installed, original)
+        return bundle.accessToken
+      }
+      const lease = await claimMcpRefreshLease(prisma, pointer)
+      try {
+        const originalFetch = await createOriginalTeamMcpFetch({ fetchImpl,
+          revalidate: () => recheckMcpRefreshLease(lease) })
+        const renewed = await refreshBundle(bundle, originalFetch)
+        await recheckMcpRefreshLease(lease)
+        const installed = renewed ?? bundle
+        const encrypted = renewed || opened.needsReencryption
+          ? encryptWithKeyRing(keyRing, purpose, JSON.stringify(installed)) : pointer
+        await completeMcpRefreshLease(lease, encrypted)
+        return installed.accessToken
+      } finally { await releaseMcpRefreshLease(lease).catch(() => undefined) }
     },
   }
 }

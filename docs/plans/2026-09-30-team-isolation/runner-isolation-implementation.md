@@ -59,6 +59,30 @@ that handler, copied runtimes, another kind and a retired source remain refused.
 The runtime task passed 73 tests with zero skips after this addition, including
 an actual PostgreSQL original-frame positive and terminal-source denial; the
 five-task runtime type check and focused lint passed. These checks establish the
-private frame and closed DTO contracts. The mechanical SQL actions and expired
-refresh retirement SQL are separate prerequisites still awaiting integration
-and actual database verification; this entry does not claim those actions ran.
+private frame and closed DTO contracts. The mechanical SQL actions remain a
+separate prerequisite; this construction entry does not claim those actions ran.
+
+`20260930131500_expired_original_auth_retirement` installs the closed
+`expired_refresh_retirement` purpose. The genuine original BOOT and tick may
+retire at most one hundred currently expired families per call. The private
+NOLOGIN owner reads scalar family/expiry metadata only, removes the exact
+encrypted upstream handle and private cookie-use receipts, and revokes the
+family's local tokens and push bindings. No family selector, cutoff, token hash,
+encrypted credential or retired identifier is accepted or returned. An expiry
+extension under the original family lock preserves the family.
+
+The shared tick proof now checks elapsed database time after a lock wait,
+including the signed control assertion, original BOOT and exact claimed tick.
+A statement's earlier timestamp cannot keep an expired lease alive. Six actual
+PostgreSQL checks passed with zero skips on the root-owned `79f23255` fixture,
+including natural lease expiry while held on a family lock, retention of live
+own/sibling families, and all five restricted-login catalogue checks. Full
+committed-history replay and serving-process integration remain separate
+verification steps.
+
+The combined original-admission/runtime task on the same fixture passed 75 tests
+with zero skips, and all ten selected Turbo build/type-check/test tasks passed.
+This includes strict current UOA role admission and the existing two-Team queue,
+realtime, runner, source and credential-comparison regressions. Focused lint
+passed. Provider exchanges remain controlled; backend production has not been
+cut over.
