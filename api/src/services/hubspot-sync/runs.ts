@@ -8,6 +8,7 @@ import { syncProviders, validateGroup, type SyncDependencies } from './configura
 import { HUBSPOT_REFERENCE, REFERENCE_ATTRIBUTE, HubSpotSyncError, isActivity } from './protocol.js'
 import { auditSync, connected, withSyncLock, type SyncScope } from './scope.js'
 
+export const SCAN_PAGE_LIMIT = 400
 export const ScanCursor = z
   .object({
     position: z.number().int().nonnegative().default(0),
@@ -136,6 +137,7 @@ export const transitionSyncRun = async (
       (run.state === 'stopped' && !['resume', 'adopt'].includes(action))
     )
       throw new HubSpotSyncError('SYNC_RUN_FINISHED')
+    const cursor = ScanCursor.parse(run.cursor)
     let state = action === 'stop' ? 'stopped' : action === 'apply' ? 'applying' : run.state
     if (action !== 'stop' && stableJson(run.config) !== stableJson(connected(scope).config))
       throw new HubSpotSyncError('CONFIGURATION_CHANGED')
@@ -168,7 +170,7 @@ export const transitionSyncRun = async (
       })
       if (action === 'resume' && !['paused', 'stopped'].includes(run.state))
         throw new HubSpotSyncError('SYNC_NOT_PAUSED')
-      state = ScanCursor.parse(run.cursor).position < runSources(run).length ? 'scanning' : 'review'
+      state = cursor.position < runSources(run).length ? 'scanning' : 'review'
     }
     if (action === 'adopt') {
       await tx.hubspotSyncItem.updateMany({
@@ -179,12 +181,15 @@ export const transitionSyncRun = async (
         },
         data: { state: 'review', decision: Prisma.DbNull, reason: 'adopted_run_review' },
       })
-      state = ScanCursor.parse(run.cursor).position < runSources(run).length ? 'scanning' : 'review'
+      state = cursor.position < runSources(run).length ? 'scanning' : 'review'
     }
     const updated = await tx.hubspotSyncRun.update({
       where: { id },
       data: {
         state,
+        ...((action === 'resume' || action === 'adopt') && cursor.pages >= SCAN_PAGE_LIMIT
+          ? { cursor: { ...cursor, pages: 0 } }
+          : {}),
         ...(action === 'adopt' ? { requesterUserId: scope.actor.actor.actorId } : {}),
         errorCode: null,
         leaseToken: null,

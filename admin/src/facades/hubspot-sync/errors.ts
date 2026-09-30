@@ -72,7 +72,7 @@ const COPY: Record<string, string> = {
   SYNC_PREVIEW_REQUIRED: 'review',
   SYNC_REVIEW_NOT_READY: 'review',
   SYNC_DIRECTIONS_REQUIRED: 'directions',
-  SCAN_INCOMPLETE: 'incomplete',
+  SCAN_INCOMPLETE: 'scanLimit',
   ASSOCIATIONS_INCOMPLETE: 'incomplete',
 }
 export const syncFailureKey = (code: string | null | undefined): string =>

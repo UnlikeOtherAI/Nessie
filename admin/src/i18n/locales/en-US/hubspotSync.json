@@ -184,7 +184,8 @@
     "incomplete": "The provider page limit was reached. This run is incomplete.",
     "rate": "HubSpot is rate limiting requests. Wait briefly, then resume.",
     "approval": "DeepCRM requires its own approval for this change. Complete it there and try again.",
-    "conflict": "Choose which CRM’s value to keep for each conflicting field."
+    "conflict": "Choose which CRM’s value to keep for each conflicting field.",
+    "scanLimit": "The preview has more records to read. Choose Resume to continue from the saved progress."
   },
   "locationParts": {
     "line1": "Street address",

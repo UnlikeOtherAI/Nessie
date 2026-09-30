@@ -2,7 +2,7 @@
 
 **Your settings › HubSpot sync** owns the connection, directions, field
 mappings and reviewed sync runs. **Clients › Settings › CRM** links to the
-same page for its selected team. `/settings/hubspot?team=<team-id>` is the
+same page for its active team. `/settings/hubspot?team=<team-id>` is the
 direct doorway. Teams come from the viewer's live entitlement, not the
 session's ambient team. A team owner or administrator configures and runs
 sync; ordinary members see redacted status.
@@ -88,6 +88,10 @@ email delivery. Sync has no SMTP or send-email path.
 **Sync now** runs through bounded HTTP requests while the owning person's
 page is open. Saved directions do not schedule automatic sync. Closing the
 page leaves durable progress; return to continue or resume a paused run.
+Each source scans at most 400 pages before pausing. **Resume** (or explicit
+adoption) opens the next bounded window at the saved provider cursor, retaining
+the records already read. A large import is never marked complete just because
+that window ended.
 Another entitled administrator can explicitly **Resume as me and review**,
 which invalidates previous unsent approvals and rechecks live records.
 Only one active run exists per connection, and a database lease prevents

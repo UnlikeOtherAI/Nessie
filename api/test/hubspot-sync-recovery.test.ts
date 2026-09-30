@@ -7,7 +7,12 @@ import { saveSyncConfig } from '../src/services/hubspot-sync/configuration.js'
 import { makeBaseline } from '../src/services/hubspot-sync/fields.js'
 import { listSyncItems, reviewSyncItem } from '../src/services/hubspot-sync/preview.js'
 import { stepSyncRun } from '../src/services/hubspot-sync/runner.js'
-import { resolveSyncRun, startSyncRun, transitionSyncRun } from '../src/services/hubspot-sync/runs.js'
+import {
+  SCAN_PAGE_LIMIT,
+  resolveSyncRun,
+  startSyncRun,
+  transitionSyncRun,
+} from '../src/services/hubspot-sync/runs.js'
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
 import { HubSpotSyncError } from '../src/services/hubspot-sync/protocol.js'
 import { record, ring, withSyncFixture } from './hubspot-sync-fixture.js'
@@ -23,6 +28,37 @@ const finishScan = async (f: Fixture, id: string, scope = f.scope) => {
 }
 const code = (expected: string) => (error: unknown) =>
   error instanceof HubSpotSyncError && error.code === expected
+
+dbTest('resuming a bounded scan window retains progress and reads the saved provider cursor', async () =>
+  withSyncFixture(async (f) => {
+    for (let index = 0; index < 26; index += 1) {
+      f.hubspot.table('companies').set(
+        String(index),
+        record('hubspot', String(index), { name: `Company ${index}` }),
+      )
+    }
+    const run = await startSyncRun(f.deps, f.scope)
+    await stepSyncRun(f.deps, f.scope, run.id, null)
+    await stepSyncRun(f.deps, f.scope, run.id, null)
+    const first = (await listSyncItems(f.deps, f.scope, run.id)).items[0]!
+    await f.prisma.hubspotSyncRun.update({
+      where: { id: run.id },
+      data: { cursor: { position: 0, pageCursor: '25', pendingIds: [], pages: SCAN_PAGE_LIMIT } },
+    })
+    const paused = await stepSyncRun(f.deps, f.scope, run.id, null)
+    assert.equal(paused.state, 'paused')
+    assert.equal(paused.errorCode, 'SCAN_INCOMPLETE')
+    await transitionSyncRun(f.deps, f.scope, run.id, 'resume')
+    const resumed = await resolveSyncRun(f.deps, f.scope, run.id)
+    assert.deepEqual(resumed.cursor, { position: 0, pageCursor: '25', pendingIds: [], pages: 0 })
+    assert.equal((await finishScan(f, run.id)).state, 'review')
+    const items = (await listSyncItems(f.deps, f.scope, run.id)).items
+    assert.equal(items.length, 2, 'the first page was restarted or its item was lost')
+    assert.equal(items.find((item) => item.id === first.id)?.state, 'review')
+    assert.equal(items.find((item) => item.source?.id === '25')?.state, 'review')
+    assert.equal(f.hubspot.writes.length + f.deepcrm.writes.length, 0)
+  }),
+)
 
 dbTest('both-way sync propagates a DeepCRM edit once and scans an existing pair only once', async () =>
   withSyncFixture(async (f) => {

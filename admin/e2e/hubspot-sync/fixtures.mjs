@@ -74,7 +74,7 @@ export const createSyncFixture = (input = {}) => {
   let run = null,
     items = [],
     sequence = 0,
-    pauseNextStep = false,
+    pauseNextStep = null,
     refusal = null,
     schemaError = null
   const state = {
@@ -275,9 +275,9 @@ export const createSyncFixture = (input = {}) => {
     }
     if (pathname.endsWith('/step')) {
       if (pauseNextStep) {
-        pauseNextStep = false
         run.state = 'paused'
-        run.errorCode = 'HUBSPOT_RATE_LIMITED'
+        run.errorCode = pauseNextStep
+        pauseNextStep = null
       } else if (run.state === 'scanning') {
         run.state = 'review'
         run.scanned = 2
@@ -352,8 +352,8 @@ export const createSyncFixture = (input = {}) => {
     schemaError: (code) => {
       schemaError = code
     },
-    pauseNext: () => {
-      pauseNextStep = true
+    pauseNext: (code = 'HUBSPOT_RATE_LIMITED') => {
+      pauseNextStep = code
     },
     unknown: () => {
       run.state = 'review'

@@ -142,7 +142,9 @@ or changed mapping invalidates it before writes.
   finish; reconcile its unique reference on resume. Retry timeouts/rate limits
   with bounded Retry-After, never a blind create. Errors and partial coverage
   are reported by category/count; an exhausted page cap means incomplete,
-  never success. Audit transitions/counts/IDs, never tokens or customer text.
+  never success. Explicit Resume opens another bounded window from the saved
+  cursor so large imports can continue. Audit transitions/counts/IDs, never
+  tokens or customer text.
 
 ## Verification and delivery
 
