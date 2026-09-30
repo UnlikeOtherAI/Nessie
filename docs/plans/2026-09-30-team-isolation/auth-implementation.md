@@ -141,3 +141,25 @@ mode uses the fixed local directory projection and limits profiles and roles
 to current-Team members with active local org membership. No hosted local
 profile fallback exists. The restricted PostgreSQL suite now passes 18 tests
 with zero skips, including same-human/org-owner sibling roster exclusion.
+
+## Directory-first scoped sessions
+
+Migration `20260930120900` binds a verified UOA exchange to stable subject,
+organisation and real Team references before any product content is inserted.
+The fixed broker accepts only the original issuer proof and exact external
+pair; it stores no UOA label, profile or membership mirror. A one-use intent
+then creates the SID, selected canonical pair, generation zero and immutable
+original issuer binding. The broker has no Project, Channel or Agent DML.
+
+Product roots must be seeded by the first ordinary admitted request under its
+normal exact-Team assertion and per-Team transaction lock. A crash between
+binding and seeding leaves a valid directory binding that the next admitted
+request can complete. Existing-session refresh and selection CAS are separate
+operations; creating a new SID does not substitute for invalidating a switched
+session's generation.
+
+The restricted PostgreSQL task passes 20 checks with zero skips. New positives
+create two different real Teams for one subject in the same organisation, with
+no root or membership rows from the broker. Reusing an intent, substituting its
+team or adding caller-owned scope fields refuses. This proves broker bootstrap,
+not complete login, serving-route or production coverage.
