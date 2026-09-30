@@ -203,7 +203,7 @@ export const markThreadRead = async (
 
     const latestMessage = input.lastReadMessageId
       ? candidates[0]
-      : candidates.find((message) => canRead(message))
+      : candidates.find((message) => message.id !== root.id && canRead(message))
     if (input.lastReadMessageId && latestMessage && !canRead(latestMessage)) return false
 
     const cursorCandidates = [
