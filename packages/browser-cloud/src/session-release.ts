@@ -100,7 +100,7 @@ export const releaseCloudBrowserSession = async (
         status: 'unknown',
         endedAt: new Date(),
         releasedBy: input.releasedBy,
-        lastError: (error as Error).message.slice(0, 500),
+        lastError: input.releasedBy === 'reaper' ? 'BROWSER_RELEASE_FAILED' : (error as Error).message.slice(0, 500),
       },
     })
     return false
@@ -187,6 +187,7 @@ export const reapExpiredCloudBrowserSessions = async (
     if (await releaseCloudBrowserSession(deps, {
       sessionId: row.id,
       releasedBy: 'reaper',
+      skipCapture: true,
     })) {
       reaped += 1
     }

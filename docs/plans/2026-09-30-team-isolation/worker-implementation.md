@@ -259,3 +259,24 @@ required. In particular, the exact mechanical message-embedding claim and child
 job path needs its own positive restricted-database proof; the repaired CLI's
 source wiring is not that proof. No production or shared development database
 has been changed by this tranche.
+
+
+## Mechanical value closure
+
+`worker/src/sweeps/mechanical-value-contracts.json` records the exact terminal
+values, fixed JSON projections, digest/model rules, close-owner derivation and
+queue/provider effects beside the target graphs. Omitted columns are immutable
+and uncompiled contracts remain refused. Parent equality and a column whitelist
+alone do not admit an arbitrary INSERT or change its permissible values.
+
+Browser expiry skips last-look URL/title/screenshot capture. Those bytes need
+a separately captured original provider/user authority; maintenance cannot
+create that authority. Expiry and context retirement retain fixed failure
+codes instead of provider error text. The PostgreSQL compiler and actual-role
+positive/negative tests still own the final proof of these contracts.
+
+Manifest validation (62 kinds) and focused browser-source/test ESLint pass.
+The new browser expiry transport regressions are wired through the existing
+Turbo `test:team-isolation` task. Their first run stopped in the runtime
+dependency build on two private natural-key selectors changed by core30;
+no browser tests ran and no database/production proof is claimed for them.
