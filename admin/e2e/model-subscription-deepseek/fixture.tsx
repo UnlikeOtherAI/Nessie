@@ -23,11 +23,7 @@ const providers = [
     authStrategy: 'api_key' as const,
     displayName: 'DeepSeek API',
     key: 'deepseek',
-    models: [{
-      description: 'DeepSeek-V4.1-Flash with tool calling.',
-      displayName: 'DeepSeek Flash',
-      model: 'deepseek-flash',
-    }],
+    models: [],
     termsNote:
       'Runs against your own DeepSeek API balance, including topped-up or granted balance, not your organisation’s Ledger credits. Nessie stores the key securely so your agents can use it while you are away.',
   },
@@ -35,10 +31,7 @@ const providers = [
     authStrategy: 'api_key' as const,
     displayName: 'GLM Coding Plan',
     key: 'glm',
-    models: [
-      { description: 'Z.ai’s flagship GLM model.', displayName: 'GLM-4.6', model: 'glm-4.6' },
-      { description: 'Faster, lighter GLM.', displayName: 'GLM-4.5-Air', model: 'glm-4.5-air' },
-    ],
+    models: [],
     termsNote:
       'Runs on your own GLM coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   },
@@ -46,14 +39,7 @@ const providers = [
     authStrategy: 'oauth_device' as const,
     displayName: 'Grok (SuperGrok)',
     key: 'grok',
-    models: [
-      { description: 'xAI’s flagship Grok model.', displayName: 'Grok 4', model: 'grok-4' },
-      {
-        description: 'Fast Grok model for coding.',
-        displayName: 'Grok Code Fast',
-        model: 'grok-code-fast-1',
-      },
-    ],
+    models: [],
     termsNote:
       'Signs in to your own xAI account and runs against your SuperGrok plan’s limits, not your organisation’s credits. xAI may show “Grok Build” on the consent screen, because Nessie uses xAI’s shared sign-in app. Your account needs an eligible subscription.',
   },
@@ -61,11 +47,7 @@ const providers = [
     authStrategy: 'api_key' as const,
     displayName: 'Kimi for Coding',
     key: 'kimi',
-    models: [{
-      description: 'Kimi’s coding-plan model.',
-      displayName: 'Kimi for Coding',
-      model: 'kimi-for-coding',
-    }],
+    models: [],
     termsNote:
       'Runs on your own Kimi for Coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   },
@@ -73,23 +55,20 @@ const providers = [
     authStrategy: 'oauth_device' as const,
     displayName: 'ChatGPT Codex',
     key: 'openai_codex',
-    models: [{
-      description: 'OpenAI’s Codex model.',
-      displayName: 'GPT-5 Codex',
-      model: 'gpt-5-codex',
-    }],
+    models: [],
     termsNote:
       'Signs in to your own ChatGPT account and runs against your plan’s limits, not your organisation’s credits. Nessie keeps its own sign-in, separate from the Codex CLI, so the two never sign each other out. Check that your plan permits use from other tools.',
   },
 ]
 
 const kimiModels = [
-  { model: 'k3', displayName: 'Kimi K3', availability: 'unverified' as const },
-  { model: 'k3-256k', displayName: 'Kimi K3 (256K)', contextWindowTokens: 262144, availability: 'listed' as const },
-  { model: 'kimi-for-coding', displayName: 'Kimi for Coding', availability: 'listed' as const,
-    description: 'Moving coding-plan alias; currently K2.8 Preview.' },
-  { model: 'kimi-for-coding-highspeed', displayName: 'Kimi K2.7 Code HighSpeed',
-    contextWindowTokens: 262144, availability: 'unverified' as const },
+  { model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' as const },
+  { model: 'retired-model-with-dashes', displayName: 'retired-model-with-dashes', availability: 'listed' as const },
+]
+const refreshedModels = [
+  { model: 'kimi-for-coding', displayName: 'Provider Coding Update', availability: 'listed' as const,
+    contextWindowTokens: 1048576 },
+  { model: 'future-model-with-dashes', displayName: 'future-model-with-dashes', availability: 'listed' as const },
 ]
 const kimiId = '00000000-0000-4000-8000-000000000002'
 let refreshCount = 0
@@ -97,8 +76,7 @@ const account = (): ModelSubscription => ({
   id: kimiId, provider: 'kimi', displayName: 'Kimi for Coding', accountLabel: null,
   createdAt: '2026-09-30T00:00:00.000Z', lastUsedAt: null, healthDetail: null,
   healthReason: 'ok', status: 'active', source: 'live', error: null,
-  models: kimiModels.map((row) => row.model === 'k3' && refreshCount > 0
-    ? { ...row, contextWindowTokens: 1048576, availability: 'listed' } : row),
+  models: refreshCount > 0 ? refreshedModels : kimiModels,
 })
 const client = {
   delete: async () => undefined,

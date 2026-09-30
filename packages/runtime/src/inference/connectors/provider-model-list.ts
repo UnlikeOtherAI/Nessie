@@ -17,7 +17,7 @@ const ModelListSchema = z.object({
 // Codex account metadata is native, rather than OpenAI's public API shape.
 const CodexModelListSchema = z.object({ models: z.array(z.object({
   slug: z.string().trim().min(1).max(200),
-  display_name: z.string().min(1).max(200),
+  display_name: z.string().min(1).max(200).optional(),
   description: z.string().max(1000).nullable().optional(),
   visibility: z.enum(['list', 'hide', 'none']),
   context_window: z.number().int().positive().max(10_000_000).nullable().optional(),

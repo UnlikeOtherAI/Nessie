@@ -67,9 +67,8 @@ export type SubscriptionProviderAdapter = {
     /** Code constant. The one allowed origin for this adapter's dispatch. */
     baseUrl: string
   }
-  models: readonly SubscriptionModelOption[]
   /** Account-authenticated, metadata-only discovery at code-owned endpoints. */
-  discoverModels?: (bundle: SubscriptionCredentialBundle) => Promise<SubscriptionModelOption[]>
+  discoverModels: (bundle: SubscriptionCredentialBundle) => Promise<SubscriptionModelOption[]>
   /** Rendered verbatim in the linking UI before a person commits. */
   termsNote: string
   /**

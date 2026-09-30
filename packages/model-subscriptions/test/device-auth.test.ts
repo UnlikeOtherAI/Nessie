@@ -106,7 +106,7 @@ test('DeepSeek uses the personal API balance endpoint and canonical Flash model'
   assert.equal(deepseek.displayName, 'DeepSeek API')
   assert.equal(deepseek.transport.baseUrl, 'https://api.deepseek.com/v1')
   assert.equal(deepseek.transport.runtimeProvider, 'deepseek')
-  assert.deepEqual(deepseek.models.map((model) => model.model), ['deepseek-flash'])
+  assert.equal(typeof deepseek.discoverModels, 'function')
   assert.match(deepseek.termsNote, /own DeepSeek API balance/)
   assert.equal(deepseek.termsNote.includes('Ledger fallback'), false)
 })
