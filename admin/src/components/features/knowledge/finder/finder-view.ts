@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SetURLSearchParams } from 'react-router-dom'
-import type { LucideIcon } from 'lucide-react'
-import { KNOWLEDGE_ICONS } from '../knowledge-icons'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { NavigationStyle } from '../../../../lib/navigation-style'
 import { getCookie, getStoredJson, setStoredJson } from '../../../../lib/storage'
@@ -74,25 +73,25 @@ export const resolveFinderDefaultView = (input: {
 }
 
 export const finderViewOptions = (): Array<{
-  icon: LucideIcon
+  icon: ScreenBarIcon
   label: string
   title: string
   value: FinderView
 }> => [
   {
-    icon: KNOWLEDGE_ICONS.listTree,
+    icon: 'listTree',
     label: finderText('viewTree', 'Tree'),
     title: finderText('viewTreeTitle', 'Browse all folders in one guided tree'),
     value: 'tree',
   },
   {
-    icon: KNOWLEDGE_ICONS.columns,
+    icon: 'columns',
     label: finderText('viewColumns', 'Columns'),
     title: finderText('viewColumnsTitle', 'Browse folders in sliding columns'),
     value: 'columns',
   },
   {
-    icon: KNOWLEDGE_ICONS.list,
+    icon: 'list',
     label: finderText('viewList', 'List'),
     title: finderText('viewListTitle', 'One folder at a time, with size, date and kind'),
     value: 'list',

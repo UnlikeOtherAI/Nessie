@@ -1,9 +1,9 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
 
 export type WorkflowCanvasNodeType = 'agent' | 'tool' | 'transform' | 'trigger'
 
 export type ToolbarMenuItem = {
-  icon: IconDefinition
+  icon: ScreenBarIcon
   key: string
   label: string
   meta?: string
@@ -15,7 +15,7 @@ export type ToolbarMenuItem = {
 export type ToolbarAction = {
   createItem?: ToolbarMenuItem
   emptyLabel: string
-  icon: IconDefinition
+  icon: ScreenBarIcon
   items: ToolbarMenuItem[]
   key: string
   label: string

@@ -1,17 +1,18 @@
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
-import { useScreenBarLayerKey } from '../../navigation/ScreenBarLayer'
-import { useScreenBarPublisher } from '../../navigation/useScreenBar'
-import type { ScreenBarBack } from '../../navigation/screen-bar'
-import { toScreenBarActions } from './screen-bar-actions'
+import { useScreenBarLayer } from '../../navigation/ScreenBarLayer'
+import { useScreenBar } from '../../navigation/useScreenBar'
+import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../navigation/PhoneNavigationButton'
-import { useNativeIOSPhoneApp, useNavigationLayout } from '../../navigation/mobile-shell'
+import { useNativeScreenBar, useNavigationLayout } from '../../navigation/mobile-shell'
 import { publishScreenTitle, retireScreenTitle } from '../../navigation/screen'
-import { isPhoneTabRoot } from '../../navigation/phone-navigation'
+import { isPhoneTabRoot, getPhoneTabRootPath } from '../../navigation/phone-navigation'
+import { useShellState } from '../../providers/ShellStateContext'
+import { shellItemsForRoot } from '../../navigation/shell-items'
 import { surfaceParent } from '../../navigation/surface-lookup'
 import {
   ResponsivePageHeader,
@@ -48,6 +49,10 @@ import {
 
 export type ScreenHeaderProps = {
   actions?: PageHeaderAction[]
+  active?: boolean
+  role?: 'screen' | 'panel'
+  below?: ReactNode
+  titleAside?: ReactNode
   eyebrow?: string
   // The page's own Back. Rendered on a wide layout only when the registry
   // says this screen has a parent — a root never grows one — unless the
@@ -63,7 +68,8 @@ export type ScreenHeaderProps = {
   // and the native shell name it either way — but the bar paints only where
   // it is the screen's own chrome.
   singleLayoutOnly?: boolean
-  subtitle?: ReactNode
+  subtitle?: string
+  subtitleContent?: ReactNode
   tabs?: ReactNode
   title: string
   titleId?: string
@@ -77,6 +83,10 @@ export type ScreenHeaderProps = {
 
 export const ScreenHeader = ({
   actions,
+  active = true,
+  role = 'screen',
+  below: pageBelow,
+  titleAside,
   backLabel,
   eyebrow,
   flowOwnsBack = false,
@@ -84,6 +94,7 @@ export const ScreenHeader = ({
   onBack,
   singleLayoutOnly = false,
   subtitle,
+  subtitleContent,
   tabs,
   title,
   titleId,
@@ -91,15 +102,15 @@ export const ScreenHeader = ({
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
   const location = useLocation()
+  const navigate = useNavigate()
+  const shell = useShellState()
+  const Heading = role === 'panel' ? 'h2' : 'h1'
   const layout = useNavigationLayout()
   const single = layout === 'single'
   const navigation = usePhoneNavigation()
-  // The iOS shell draws this bar natively, so the web must not draw a second
-  // one beneath it. Nothing else changes: mobile Safari at any width, the
-  // Android app, iPad and desktop all read false here and take the path below
-  // unchanged.
-  const nativeBar = useNativeIOSPhoneApp() && single
-  const barLayerKey = useScreenBarLayerKey()
+  // Native phones draw the published chrome. Every browser renders these same items below.
+  const nativeBar = useNativeScreenBar()
+  const { layerKey: barLayerKey, back: stageBack, isStage } = useScreenBarLayer()
   // Subscribing re-runs the published Back when an owner registers or leaves,
   // exactly as the rendered doorway does.
   useLocalBackSnapshot()
@@ -109,9 +120,10 @@ export const ScreenHeader = ({
   // once and the shell reads the one for the live route.
   const pathname = location.pathname
   useEffect(() => {
+    if (role !== 'screen' || !active) return undefined
     publishScreenTitle(pathname, title)
     return () => { retireScreenTitle(pathname, title) }
-  }, [pathname, title])
+  }, [active, pathname, role, title])
 
   // What the native bar publishes as Back is the Back this header would
   // actually run — not the resolver's answer. A Flow that owns its Back
@@ -119,42 +131,28 @@ export const ScreenHeader = ({
   // a designer's edit origin); running the resolver there pops to the section
   // root instead of where the reader came from.
   const resolvedBack = navigation?.resolveBackAction(pathname) ?? null
-  const effectiveBack: ScreenBarBack | null = flowOwnsBack && onBack
+  const effectiveBack = flowOwnsBack && onBack
     ? { label: backLabel ?? t('header.backFrom', { title }), onBack }
-    : resolvedBack
+    : stageBack ?? (resolvedBack
       ? { label: resolvedBack.label, onBack: () => navigation?.performBack() }
-      : null
-  // Only the iOS shell reads this, so only it pays for building it. Every
-  // other surface keeps the render it always had.
+      : null)
   // A screen whose title *is* an editable field (the workflow designer) names
   // itself by that field's value: the bar says which workflow, not "Workflow
   // Designer". The placeholder stands in before the reader has typed one.
   const barTitle = titleInput ? titleInput.value || titleInput.placeholder : title
-  // The native band draws a tab root as the team and account lanes: neither
-  // has a place for a title or an action. The bar therefore takes the header
-  // over only where it has something to show for it. A root that carries
-  // actions keeps drawing them, or its toolbar (the Docs root's New and Sort)
-  // exists nowhere on the iPhone. "Root" is the registry's answer, never
-  // `effectiveBack`: an open menu owns Back, so that would swap the header
-  // away under the tap that opened it.
-  const rootKeepsToolbar = isPhoneTabRoot(pathname) && (actions?.length ?? 0) > 0
-  // Such a root still publishes, or its band would be bare instead of the team
-  // and account lanes, but it publishes no Back and no actions: its toolbar's
-  // menus are the page's own, and a menu opening must not turn the band into
-  // a back lane and turn it back when the menu closes.
-  useScreenBarPublisher(
-    {
-      actions: rootKeepsToolbar ? [] : toScreenBarActions(actions),
-      back: rootKeepsToolbar ? null : effectiveBack,
-      title: barTitle,
-    },
-    nativeBar,
-  )
-
-  const nativeBarDrawsHeader = nativeBar && barLayerKey !== null && !rootKeepsToolbar
-  // The native tab bar already switches sections, so a root that keeps its
-  // header does not also offer the drawer menu the web draws beside it.
-  const nativeRootToolbar = nativeBar && barLayerKey !== null && rootKeepsToolbar
+  const root = role === 'screen' && !isStage && isPhoneTabRoot(pathname) && shell?.rootItemsEnabled
+  const rootIds = shellItemsForRoot(getPhoneTabRootPath(pathname) ?? pathname)
+  const rootShell = root && shell ? {
+    items: shell.shellItems.items.filter((item) => rootIds.includes(item.id as typeof rootIds[number])),
+    handlers: shell.shellItems.handlers,
+  } : undefined
+  const published = toPublishedBar({
+    title: barTitle, subtitle, actions, navigate, onBack: effectiveBack?.onBack ?? null,
+    leading: root ? { kind: 'team', label: shell.teamLabel }
+      : effectiveBack ? { kind: 'back', label: effectiveBack.label } : null,
+  }, rootShell)
+  useScreenBar(published, { active: active && (!singleLayoutOnly || single) })
+  const nativeBarDrawsHeader = nativeBar && active && barLayerKey !== null
 
   const customActions = (actions ?? []).filter(
     (action): action is PageHeaderCustomAction => action.kind === 'custom',
@@ -185,11 +183,11 @@ export const ScreenHeader = ({
     // agent's avatar, a "System managed" note, the workflow-name field and the
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
-    const below = eyebrow || leading || subtitle || tabs || titleInput
+    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
       || customActions.length > 0
     return (
       <>
-        <h1 className="sr-only" id={titleId}>{barTitle}</h1>
+        <Heading className="sr-only" id={titleId}>{barTitle}</Heading>
         {below ? (
           <div className="flex min-w-0 flex-col gap-2 px-4 pb-2 pt-3">
             {titleInput ? (
@@ -214,7 +212,9 @@ export const ScreenHeader = ({
                 ) : null}
               </div>
             ) : null}
-            {subtitle ? <div className="min-w-0">{subtitle}</div> : null}
+            {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
+            {titleAside}
+            {pageBelow}
             {tabs ? <div className="min-w-0">{tabs}</div> : null}
             {customActions.length > 0 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -231,16 +231,21 @@ export const ScreenHeader = ({
 
   return (
     <ResponsivePageHeader
-      actions={actions}
-      below={subtitle || tabs ? (
+      {...pageHeaderPresentation(actions)}
+      items={published.bar.items}
+      handlers={published.handlers}
+      teamLeading={Boolean(root)}
+      below={(!root && subtitle) || subtitleContent || tabs || pageBelow ? (
         <div className="flex min-w-0 flex-col gap-2">
-          {subtitle ? <div className="min-w-0">{subtitle}</div> : null}
+          {!root && subtitle ? <div className="min-w-0">{subtitle}</div> : null}
+          {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
+          {pageBelow}
           {tabs ? <div className="min-w-0">{tabs}</div> : null}
         </div>
       ) : null}
       eyebrow={eyebrow}
-      heading="h1"
-      leading={nativeRootToolbar ? leading : (
+      heading={Heading}
+      leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
         <>
           {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
           {!single && pageBack ? pageBack : null}
@@ -248,9 +253,10 @@ export const ScreenHeader = ({
         </>
       )}
       title={title}
+      titleAside={titleAside}
       titleId={titleId}
       titleInput={titleInput}
-      titleTone="page"
+      titleTone={role === 'panel' ? 'section' : 'page'}
     />
   )
 }

@@ -6,8 +6,7 @@ import { ApiClientError } from '@nessie/client-core'
 import type { DashboardWidgetKind } from '@nessie/schemas'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
-import { PhoneBackButton } from '../../../navigation/PhoneBackButton'
-import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
+import { ScreenHeader } from '../../shared/ScreenHeader'
 import { useDashboard, useDashboardSourceNotes, useSaveLayout } from '../../../facades/dashboards/hooks'
 import { SidePanelShell } from '../channels/side-panel/SidePanelShell'
 import { SkeletonBlock } from '../../primitives/Skeleton'
@@ -87,29 +86,6 @@ export const DashboardWorkspacePanel = ({
     setEditing(true)
   }
 
-  // A `fixed inset-0` panel over the conversation's own layer: it publishes
-  // over the conversation's bar and stops drawing its own header, or the bar
-  // would keep naming the channel underneath it.
-  const { hidden: nativeBarOwnsHeader } = useNativeBarHeader({
-    actions: dashboard.data
-      ? [{
-        checked: null,
-        disabled: editing && saveLayout.isPending,
-        id: 'dashboard-edit-layout',
-        items: null,
-        kind: 'button' as const,
-        label: editing ? (saveLayout.isPending ? t('saving') : t('done')) : t('editLayout'),
-        perform: editing ? saveEditedLayout : beginEditingLayout,
-        primary: true,
-        priority: 100,
-        selected: editing,
-        submit: false,
-        tone: null,
-      }]
-      : [],
-    back: { label: t('backToChannel'), onBack: onClose },
-    title: dashboard.data?.title ?? t('dashboard'),
-  })
 
   return (
     <SidePanelShell
@@ -122,56 +98,19 @@ export const DashboardWorkspacePanel = ({
       resizePanelWithKeyboard={geometry.resizePanelWithKeyboard}
       viewportWidth={geometry.viewportWidth}
     >
-      {nativeBarOwnsHeader ? (
-        // The revision and realtime line is content the bar has no lane for.
-        <p className="shrink-0 truncate px-4 pb-2 pt-3 text-xs text-[color:var(--tx3)]">
-          {dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
-        </p>
-      ) : (
-      <header className="flex shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-        {phoneLayout ? <PhoneBackButton label={t('backToChannel')} onBack={onClose} /> : null}
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold text-[color:var(--tx)]">
-            {dashboard.data?.title ?? t('dashboard')}
-          </h2>
-          <p className="truncate text-xs text-[color:var(--tx3)]">
-            {dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
-          </p>
-        </div>
-        {(() => {
-          const dashboardData = dashboard.data
-          if (!dashboardData) return null
-          return editing ? (
-            <button
-              className="admin-button admin-button-primary text-xs"
-              disabled={saveLayout.isPending}
-              onClick={saveEditedLayout}
-              type="button"
-            >
-              {saveLayout.isPending ? t('saving') : t('done')}
-            </button>
-          ) : (
-            <button
-              className="admin-button admin-button-secondary text-xs"
-              onClick={beginEditingLayout}
-              type="button"
-            >
-              {t('editLayout')}
-            </button>
-          )
-        })()}
-        {phoneLayout ? null : (
-          <button
-            aria-label={t('closeWorkspace')}
-            className="admin-icon-button"
-            onClick={onClose}
-            type="button"
-          >
-            ×
-          </button>
-        )}
-      </header>
-      )}
+      <ScreenHeader
+        role="panel" title={dashboard.data?.title ?? t('dashboard')}
+        subtitle={dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
+        flowOwnsBack onBack={onClose} backLabel={t('backToChannel')}
+        actions={[
+          ...(dashboard.data ? [{
+            id: 'dashboard-edit-layout', disabled: editing && saveLayout.isPending, primary: true, priority: 100,
+            selected: editing, label: editing ? (saveLayout.isPending ? t('saving') : t('done')) : t('editLayout'),
+            onSelect: editing ? saveEditedLayout : beginEditingLayout,
+          }] : []),
+          ...(!phoneLayout ? [{ id: 'dashboard-close', label: t('closeWorkspace'), priority: 10, onSelect: onClose }] : []),
+        ]}
+      />
       <div className="min-h-0 flex-1 overflow-auto p-4">
         {saveError ? (
           <section

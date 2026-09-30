@@ -185,7 +185,7 @@ test('load with a groupId and no operationIds loads that whole group', () => {
 
   const unknown = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'archive' })
   assert.deepEqual(unknown, { output: 'Unknown or unavailable operation group. Open the capability first.',
-    success: false })
+    success: false, correctable: true })
 
   const explicit = new ToolCatalog([grouped('read', 'inbox'), grouped('send', 'outbox')])
   explicit.execute({ action: 'load', groupId: 'inbox', operationIds: ['send'] })
@@ -230,4 +230,29 @@ test('progress lines read a capability\'s label and an operation\'s capability f
   assert.equal(catalog.capabilityLabel('unknown'), null)
   assert.equal(catalog.operationCapabilityId('read'), 'mail')
   assert.equal(catalog.operationCapabilityId('unknown'), null)
+})
+
+
+test('catalogue selection refusals stay correctable without changing authority', () => {
+  const catalog = new ToolCatalog([operation('read'), operation('huge', {
+    type: 'object', properties: { body: { description: 'x'.repeat(50_000) } },
+  })])
+  const before = catalog.snapshot()
+  const calls = [
+    { action: 'load', capabilityId: 'mail' },
+    { action: 'open', capabilityId: 'missing' },
+    { action: 'open', capabilityId: 'mail', groupId: 'missing' },
+    { action: 'load', groupId: 'missing' },
+    { action: 'load', operationIds: ['missing'] },
+    { action: 'load', operationIds: Array.from({ length: 21 }, () => 'read') },
+    { action: 'load', operationIds: ['huge'] },
+    { action: 'invalid' },
+  ]
+  for (const args of calls) {
+    const result = catalog.execute(args)
+    assert.equal(result.success, false)
+    assert.equal(result.correctable, true)
+    assert.deepEqual(catalog.snapshot(), before, 'a refusal grants no operation')
+  }
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['read'] }).success, true)
 })

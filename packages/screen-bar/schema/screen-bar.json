@@ -1,0 +1,1261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "screen-bar.json",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "leading": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "back",
+                "team"
+              ]
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "accessibilityLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "enum": [
+                  "accessRules",
+                  "aiModels",
+                  "announcements",
+                  "appearance",
+                  "apps",
+                  "archive",
+                  "arrowDown",
+                  "arrowLeft",
+                  "arrowRight",
+                  "arrowDownAZ",
+                  "arrowDownWideNarrow",
+                  "arrowLeftRight",
+                  "arrowRightLeft",
+                  "arrowUp",
+                  "arrowUpRight",
+                  "automations",
+                  "barChart",
+                  "book",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "channel",
+                  "check",
+                  "checklist",
+                  "chevronDown",
+                  "chevronRight",
+                  "chevronUp",
+                  "circleAlert",
+                  "circleHelp",
+                  "circleInfo",
+                  "clock",
+                  "cloudUpload",
+                  "code",
+                  "columns",
+                  "computer",
+                  "connections",
+                  "contacts",
+                  "conversations",
+                  "copy",
+                  "credits",
+                  "dashboard",
+                  "database",
+                  "debug",
+                  "download",
+                  "ellipsis",
+                  "expand",
+                  "eye",
+                  "file",
+                  "fileArchive",
+                  "fileAudio",
+                  "fileCode",
+                  "fileImage",
+                  "fileImport",
+                  "fileSpreadsheet",
+                  "fileText",
+                  "fileVideo",
+                  "filter",
+                  "flaskConical",
+                  "folder",
+                  "folderOpen",
+                  "folderPlus",
+                  "gauge",
+                  "grip",
+                  "health",
+                  "history",
+                  "home",
+                  "inbox",
+                  "layers",
+                  "lifecycleStage",
+                  "link",
+                  "list",
+                  "listTree",
+                  "loader",
+                  "lock",
+                  "mail",
+                  "mailboxes",
+                  "merge",
+                  "message",
+                  "minus",
+                  "moon",
+                  "phone",
+                  "play",
+                  "rows",
+                  "calendarClock",
+                  "packageCheck",
+                  "mobilePush",
+                  "note",
+                  "notifications",
+                  "organisation",
+                  "paperclip",
+                  "pencil",
+                  "pencilLine",
+                  "penTool",
+                  "person",
+                  "pieChart",
+                  "plus",
+                  "pricing",
+                  "redo",
+                  "refresh",
+                  "reply",
+                  "rocket",
+                  "ruler",
+                  "savedReplies",
+                  "search",
+                  "security",
+                  "settings",
+                  "shapes",
+                  "share",
+                  "shieldAlert",
+                  "sliders",
+                  "smile",
+                  "spreadsheet",
+                  "sparkles",
+                  "squareCheck",
+                  "star",
+                  "team",
+                  "telemetry",
+                  "thumbsUp",
+                  "tools",
+                  "trash",
+                  "trendingUp",
+                  "unassigned",
+                  "upload",
+                  "userMinus",
+                  "users",
+                  "x",
+                  "zap",
+                  null
+                ]
+              },
+              "priority": {
+                "type": "number"
+              },
+              "collapse": {
+                "enum": [
+                  "auto",
+                  "never"
+                ]
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "tone": {
+                "enum": [
+                  "danger",
+                  null
+                ]
+              },
+              "badge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "button"
+              },
+              "submit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "accessibilityLabel",
+              "icon",
+              "priority",
+              "collapse",
+              "primary",
+              "disabled",
+              "selected",
+              "tone",
+              "badge",
+              "kind",
+              "submit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "accessibilityLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "enum": [
+                  "accessRules",
+                  "aiModels",
+                  "announcements",
+                  "appearance",
+                  "apps",
+                  "archive",
+                  "arrowDown",
+                  "arrowLeft",
+                  "arrowRight",
+                  "arrowDownAZ",
+                  "arrowDownWideNarrow",
+                  "arrowLeftRight",
+                  "arrowRightLeft",
+                  "arrowUp",
+                  "arrowUpRight",
+                  "automations",
+                  "barChart",
+                  "book",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "channel",
+                  "check",
+                  "checklist",
+                  "chevronDown",
+                  "chevronRight",
+                  "chevronUp",
+                  "circleAlert",
+                  "circleHelp",
+                  "circleInfo",
+                  "clock",
+                  "cloudUpload",
+                  "code",
+                  "columns",
+                  "computer",
+                  "connections",
+                  "contacts",
+                  "conversations",
+                  "copy",
+                  "credits",
+                  "dashboard",
+                  "database",
+                  "debug",
+                  "download",
+                  "ellipsis",
+                  "expand",
+                  "eye",
+                  "file",
+                  "fileArchive",
+                  "fileAudio",
+                  "fileCode",
+                  "fileImage",
+                  "fileImport",
+                  "fileSpreadsheet",
+                  "fileText",
+                  "fileVideo",
+                  "filter",
+                  "flaskConical",
+                  "folder",
+                  "folderOpen",
+                  "folderPlus",
+                  "gauge",
+                  "grip",
+                  "health",
+                  "history",
+                  "home",
+                  "inbox",
+                  "layers",
+                  "lifecycleStage",
+                  "link",
+                  "list",
+                  "listTree",
+                  "loader",
+                  "lock",
+                  "mail",
+                  "mailboxes",
+                  "merge",
+                  "message",
+                  "minus",
+                  "moon",
+                  "phone",
+                  "play",
+                  "rows",
+                  "calendarClock",
+                  "packageCheck",
+                  "mobilePush",
+                  "note",
+                  "notifications",
+                  "organisation",
+                  "paperclip",
+                  "pencil",
+                  "pencilLine",
+                  "penTool",
+                  "person",
+                  "pieChart",
+                  "plus",
+                  "pricing",
+                  "redo",
+                  "refresh",
+                  "reply",
+                  "rocket",
+                  "ruler",
+                  "savedReplies",
+                  "search",
+                  "security",
+                  "settings",
+                  "shapes",
+                  "share",
+                  "shieldAlert",
+                  "sliders",
+                  "smile",
+                  "spreadsheet",
+                  "sparkles",
+                  "squareCheck",
+                  "star",
+                  "team",
+                  "telemetry",
+                  "thumbsUp",
+                  "tools",
+                  "trash",
+                  "trendingUp",
+                  "unassigned",
+                  "upload",
+                  "userMinus",
+                  "users",
+                  "x",
+                  "zap",
+                  null
+                ]
+              },
+              "priority": {
+                "type": "number"
+              },
+              "collapse": {
+                "enum": [
+                  "auto",
+                  "never"
+                ]
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "tone": {
+                "enum": [
+                  "danger",
+                  null
+                ]
+              },
+              "badge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "link"
+              },
+              "href": {
+                "type": "string"
+              },
+              "external": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "accessibilityLabel",
+              "icon",
+              "priority",
+              "collapse",
+              "primary",
+              "disabled",
+              "selected",
+              "tone",
+              "badge",
+              "kind",
+              "href",
+              "external"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "accessibilityLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "enum": [
+                  "accessRules",
+                  "aiModels",
+                  "announcements",
+                  "appearance",
+                  "apps",
+                  "archive",
+                  "arrowDown",
+                  "arrowLeft",
+                  "arrowRight",
+                  "arrowDownAZ",
+                  "arrowDownWideNarrow",
+                  "arrowLeftRight",
+                  "arrowRightLeft",
+                  "arrowUp",
+                  "arrowUpRight",
+                  "automations",
+                  "barChart",
+                  "book",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "channel",
+                  "check",
+                  "checklist",
+                  "chevronDown",
+                  "chevronRight",
+                  "chevronUp",
+                  "circleAlert",
+                  "circleHelp",
+                  "circleInfo",
+                  "clock",
+                  "cloudUpload",
+                  "code",
+                  "columns",
+                  "computer",
+                  "connections",
+                  "contacts",
+                  "conversations",
+                  "copy",
+                  "credits",
+                  "dashboard",
+                  "database",
+                  "debug",
+                  "download",
+                  "ellipsis",
+                  "expand",
+                  "eye",
+                  "file",
+                  "fileArchive",
+                  "fileAudio",
+                  "fileCode",
+                  "fileImage",
+                  "fileImport",
+                  "fileSpreadsheet",
+                  "fileText",
+                  "fileVideo",
+                  "filter",
+                  "flaskConical",
+                  "folder",
+                  "folderOpen",
+                  "folderPlus",
+                  "gauge",
+                  "grip",
+                  "health",
+                  "history",
+                  "home",
+                  "inbox",
+                  "layers",
+                  "lifecycleStage",
+                  "link",
+                  "list",
+                  "listTree",
+                  "loader",
+                  "lock",
+                  "mail",
+                  "mailboxes",
+                  "merge",
+                  "message",
+                  "minus",
+                  "moon",
+                  "phone",
+                  "play",
+                  "rows",
+                  "calendarClock",
+                  "packageCheck",
+                  "mobilePush",
+                  "note",
+                  "notifications",
+                  "organisation",
+                  "paperclip",
+                  "pencil",
+                  "pencilLine",
+                  "penTool",
+                  "person",
+                  "pieChart",
+                  "plus",
+                  "pricing",
+                  "redo",
+                  "refresh",
+                  "reply",
+                  "rocket",
+                  "ruler",
+                  "savedReplies",
+                  "search",
+                  "security",
+                  "settings",
+                  "shapes",
+                  "share",
+                  "shieldAlert",
+                  "sliders",
+                  "smile",
+                  "spreadsheet",
+                  "sparkles",
+                  "squareCheck",
+                  "star",
+                  "team",
+                  "telemetry",
+                  "thumbsUp",
+                  "tools",
+                  "trash",
+                  "trendingUp",
+                  "unassigned",
+                  "upload",
+                  "userMinus",
+                  "users",
+                  "x",
+                  "zap",
+                  null
+                ]
+              },
+              "priority": {
+                "type": "number"
+              },
+              "collapse": {
+                "enum": [
+                  "auto",
+                  "never"
+                ]
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "tone": {
+                "enum": [
+                  "danger",
+                  null
+                ]
+              },
+              "badge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "menu"
+              },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "item"
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "enum": [
+                            "accessRules",
+                            "aiModels",
+                            "announcements",
+                            "appearance",
+                            "apps",
+                            "archive",
+                            "arrowDown",
+                            "arrowLeft",
+                            "arrowRight",
+                            "arrowDownAZ",
+                            "arrowDownWideNarrow",
+                            "arrowLeftRight",
+                            "arrowRightLeft",
+                            "arrowUp",
+                            "arrowUpRight",
+                            "automations",
+                            "barChart",
+                            "book",
+                            "bookmark",
+                            "bot",
+                            "calendar",
+                            "channel",
+                            "check",
+                            "checklist",
+                            "chevronDown",
+                            "chevronRight",
+                            "chevronUp",
+                            "circleAlert",
+                            "circleHelp",
+                            "circleInfo",
+                            "clock",
+                            "cloudUpload",
+                            "code",
+                            "columns",
+                            "computer",
+                            "connections",
+                            "contacts",
+                            "conversations",
+                            "copy",
+                            "credits",
+                            "dashboard",
+                            "database",
+                            "debug",
+                            "download",
+                            "ellipsis",
+                            "expand",
+                            "eye",
+                            "file",
+                            "fileArchive",
+                            "fileAudio",
+                            "fileCode",
+                            "fileImage",
+                            "fileImport",
+                            "fileSpreadsheet",
+                            "fileText",
+                            "fileVideo",
+                            "filter",
+                            "flaskConical",
+                            "folder",
+                            "folderOpen",
+                            "folderPlus",
+                            "gauge",
+                            "grip",
+                            "health",
+                            "history",
+                            "home",
+                            "inbox",
+                            "layers",
+                            "lifecycleStage",
+                            "link",
+                            "list",
+                            "listTree",
+                            "loader",
+                            "lock",
+                            "mail",
+                            "mailboxes",
+                            "merge",
+                            "message",
+                            "minus",
+                            "moon",
+                            "phone",
+                            "play",
+                            "rows",
+                            "calendarClock",
+                            "packageCheck",
+                            "mobilePush",
+                            "note",
+                            "notifications",
+                            "organisation",
+                            "paperclip",
+                            "pencil",
+                            "pencilLine",
+                            "penTool",
+                            "person",
+                            "pieChart",
+                            "plus",
+                            "pricing",
+                            "redo",
+                            "refresh",
+                            "reply",
+                            "rocket",
+                            "ruler",
+                            "savedReplies",
+                            "search",
+                            "security",
+                            "settings",
+                            "shapes",
+                            "share",
+                            "shieldAlert",
+                            "sliders",
+                            "smile",
+                            "spreadsheet",
+                            "sparkles",
+                            "squareCheck",
+                            "star",
+                            "team",
+                            "telemetry",
+                            "thumbsUp",
+                            "tools",
+                            "trash",
+                            "trendingUp",
+                            "unassigned",
+                            "upload",
+                            "userMinus",
+                            "users",
+                            "x",
+                            "zap",
+                            null
+                          ]
+                        },
+                        "checked": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "checkbox": {
+                          "type": "boolean"
+                        },
+                        "disabled": {
+                          "type": "boolean"
+                        },
+                        "detail": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "href": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "external": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "label",
+                        "icon",
+                        "checked",
+                        "checkbox",
+                        "disabled",
+                        "detail",
+                        "href",
+                        "external"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "separator"
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "note"
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "accessibilityLabel",
+              "icon",
+              "priority",
+              "collapse",
+              "primary",
+              "disabled",
+              "selected",
+              "tone",
+              "badge",
+              "kind",
+              "entries"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "accessibilityLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "enum": [
+                  "accessRules",
+                  "aiModels",
+                  "announcements",
+                  "appearance",
+                  "apps",
+                  "archive",
+                  "arrowDown",
+                  "arrowLeft",
+                  "arrowRight",
+                  "arrowDownAZ",
+                  "arrowDownWideNarrow",
+                  "arrowLeftRight",
+                  "arrowRightLeft",
+                  "arrowUp",
+                  "arrowUpRight",
+                  "automations",
+                  "barChart",
+                  "book",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "channel",
+                  "check",
+                  "checklist",
+                  "chevronDown",
+                  "chevronRight",
+                  "chevronUp",
+                  "circleAlert",
+                  "circleHelp",
+                  "circleInfo",
+                  "clock",
+                  "cloudUpload",
+                  "code",
+                  "columns",
+                  "computer",
+                  "connections",
+                  "contacts",
+                  "conversations",
+                  "copy",
+                  "credits",
+                  "dashboard",
+                  "database",
+                  "debug",
+                  "download",
+                  "ellipsis",
+                  "expand",
+                  "eye",
+                  "file",
+                  "fileArchive",
+                  "fileAudio",
+                  "fileCode",
+                  "fileImage",
+                  "fileImport",
+                  "fileSpreadsheet",
+                  "fileText",
+                  "fileVideo",
+                  "filter",
+                  "flaskConical",
+                  "folder",
+                  "folderOpen",
+                  "folderPlus",
+                  "gauge",
+                  "grip",
+                  "health",
+                  "history",
+                  "home",
+                  "inbox",
+                  "layers",
+                  "lifecycleStage",
+                  "link",
+                  "list",
+                  "listTree",
+                  "loader",
+                  "lock",
+                  "mail",
+                  "mailboxes",
+                  "merge",
+                  "message",
+                  "minus",
+                  "moon",
+                  "phone",
+                  "play",
+                  "rows",
+                  "calendarClock",
+                  "packageCheck",
+                  "mobilePush",
+                  "note",
+                  "notifications",
+                  "organisation",
+                  "paperclip",
+                  "pencil",
+                  "pencilLine",
+                  "penTool",
+                  "person",
+                  "pieChart",
+                  "plus",
+                  "pricing",
+                  "redo",
+                  "refresh",
+                  "reply",
+                  "rocket",
+                  "ruler",
+                  "savedReplies",
+                  "search",
+                  "security",
+                  "settings",
+                  "shapes",
+                  "share",
+                  "shieldAlert",
+                  "sliders",
+                  "smile",
+                  "spreadsheet",
+                  "sparkles",
+                  "squareCheck",
+                  "star",
+                  "team",
+                  "telemetry",
+                  "thumbsUp",
+                  "tools",
+                  "trash",
+                  "trendingUp",
+                  "unassigned",
+                  "upload",
+                  "userMinus",
+                  "users",
+                  "x",
+                  "zap",
+                  null
+                ]
+              },
+              "priority": {
+                "type": "number"
+              },
+              "collapse": {
+                "enum": [
+                  "auto",
+                  "never"
+                ]
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "tone": {
+                "enum": [
+                  "danger",
+                  null
+                ]
+              },
+              "badge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "toggle"
+              },
+              "checked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "accessibilityLabel",
+              "icon",
+              "priority",
+              "collapse",
+              "primary",
+              "disabled",
+              "selected",
+              "tone",
+              "badge",
+              "kind",
+              "checked"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "accessibilityLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "const": null
+              },
+              "priority": {
+                "type": "number"
+              },
+              "collapse": {
+                "enum": [
+                  "auto",
+                  "never"
+                ]
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "tone": {
+                "enum": [
+                  "danger",
+                  null
+                ]
+              },
+              "badge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "account"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "accessibilityLabel",
+              "icon",
+              "priority",
+              "collapse",
+              "primary",
+              "disabled",
+              "selected",
+              "tone",
+              "badge",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "accessibilityLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "const": null
+              },
+              "priority": {
+                "type": "number"
+              },
+              "collapse": {
+                "enum": [
+                  "auto",
+                  "never"
+                ]
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "tone": {
+                "enum": [
+                  "danger",
+                  null
+                ]
+              },
+              "badge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "focus"
+              },
+              "checked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "accessibilityLabel",
+              "icon",
+              "priority",
+              "collapse",
+              "primary",
+              "disabled",
+              "selected",
+              "tone",
+              "badge",
+              "kind",
+              "checked"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "const": true
+          }
+        },
+        "required": [
+          "primary"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1,
+      "$comment": "Item ids are unique within a bar; entry ids are unique within a menu. The parser enforces this."
+    }
+  },
+  "required": [
+    "title",
+    "subtitle",
+    "leading",
+    "items"
+  ],
+  "additionalProperties": false
+}

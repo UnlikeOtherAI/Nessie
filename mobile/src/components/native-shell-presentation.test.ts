@@ -31,21 +31,16 @@ test('native team presentation carries its public picture and clears invalid val
   assert.equal(cleared.teamAvatarUrl, null)
 })
 
-test('native team presentation keeps the avatar revision across the legacy message', () => {
+test('native team presentation carries and replaces the avatar revision', () => {
   const uploaded = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:team',
-    name: 'Design',
-    teamAvatarUrl: 'https://authentication.example/teams/design/avatar',
-    teamAvatarRevision: 2,
+    type: 'nessie:team', name: 'Design', teamAvatarRevision: 2,
   })
   assert.equal(uploaded.teamAvatarRevision, 2)
-
-  const legacy = reduceNativeShellPresentation(uploaded, {
-    type: 'nessie:workspace',
-    name: 'Design',
-    workspaceAvatarUrl: 'https://authentication.example/teams/design/avatar',
-  })
-  assert.equal(legacy.teamAvatarRevision, 2)
+  assert.equal(reduceNativeShellPresentation(uploaded, {
+    type: 'nessie:team', name: 'Design', teamAvatarRevision: 3,
+  }).teamAvatarRevision, 3)
+  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:workspace' }), false)
+  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:toolbar-state' }), false)
 })
 
 test('native presentation normalizes per-section badge counts and sums an authoritative total', () => {
@@ -224,34 +219,5 @@ test('a list column that claims a section still has to report a real rect', () =
       pinned,
       `expected ${JSON.stringify(malformed)} to be refused`,
     )
-  }
-})
-
-
-// The admin reports the reader's unread alerts on the toolbar state, for a
-// native bell's badge. An admin that predates the field sends none, and a
-// malformed value is no badge rather than one nobody can explain.
-test('toolbar state carries the unread alerts count, defensively', () => {
-  const withAlerts = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:toolbar-state',
-    canBack: true,
-    canForward: false,
-    recentOpen: false,
-    unreadAlerts: 3,
-  })
-  assert.deepEqual(withAlerts.toolbarState, {
-    canBack: true,
-    canForward: false,
-    recentOpen: false,
-    unreadAlerts: 3,
-  })
-
-  for (const unreadAlerts of [undefined, -2, Number.NaN]) {
-    const state = reduceNativeShellPresentation(withAlerts, {
-      type: 'nessie:toolbar-state',
-      canBack: true,
-      ...(unreadAlerts === undefined ? {} : { unreadAlerts }),
-    })
-    assert.equal(state.toolbarState.unreadAlerts, 0, String(unreadAlerts))
   }
 })

@@ -11,7 +11,8 @@ import {
   type ChatToolId,
 } from '../src/components/features/channels/tool-rail/chat-tools'
 import { partitionPageHeaderActions } from '../src/components/shared/responsive-page-header-layout'
-import { toScreenBarActions } from '../src/components/shared/screen-bar-actions'
+import { parseScreenBar } from '@nessie/screen-bar'
+import { toPublishedBar } from '../src/components/shared/screen-bar-actions'
 
 /**
  * Rule zero for the agent tools: on the iOS phone app they had no doorway at
@@ -205,6 +206,7 @@ describe('chat tool doorway', () => {
     }).map((action) => ({
       id: action.id,
       primary: action.primary,
+      collapse: action.collapse,
       priority: action.priority,
       // The measured width of a compact action (`w-11`), which is what these
       // are: two labelled pills squeezed the conversation's own title to zero
@@ -233,17 +235,18 @@ describe('chat tool doorway', () => {
     // The native bar draws a single action beside its `···` circle and picks it
     // with exactly this expression (`partitionNativeScreenBarActions` in the
     // iOS shell); everything else goes into the sheet. Asserted through
-    // `toScreenBarActions` because that is the wire format the bar actually
+    // `toPublishedBar` because that is the wire format the bar actually
     // reads — a flag that did not survive the conversion would be a doorway
     // still buried in a menu.
-    const bar = toScreenBarActions(
-      chatToolHeaderActions({
+    const published = toPublishedBar({ title: 'Channel', leading: null, onBack: null, navigate: () => undefined,
+      actions: chatToolHeaderActions({
         agents: [agent()],
         onOpenTool: () => undefined,
         single: true,
       }),
-    )
-    const inline = bar.find((action) => action.primary && !action.disabled) ?? null
+    })
+    assert.ok(parseScreenBar(published.bar), 'tool menus produce a valid descriptor with at most one primary')
+    const inline = published.bar.items.find((action) => action.primary && !action.disabled) ?? null
 
     assert.equal(inline?.id, `chat-tool-${CHAT_TOOLS[0]?.id ?? ''}`)
     assert.equal(inline?.label, CHAT_TOOLS[0]?.label)

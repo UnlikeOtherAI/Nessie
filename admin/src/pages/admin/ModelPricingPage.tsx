@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { PricingDialog } from '../../components/features/usage/PricingDialog'
 import { Notice } from '../../components/primitives/Notice'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
@@ -14,12 +14,7 @@ import { Row, RowList } from '../../components/shared/RowList'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useIsOwner } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import {
-  useDeletePricingProfile,
-  usePricingProfiles,
-  useRepricePastUsage,
-  useSyncModelServicePricing,
-} from '../../facades/usage/hooks'
+import { useDeletePricingProfile, usePricingProfiles, useRepricePastUsage, useSyncModelServicePricing } from '../../facades/usage/hooks'
 import type { PricingProfile } from '../../facades/usage/types'
 
 const rate = (value: number | null): string => (value == null ? '—' : `$${value}`)
@@ -69,7 +64,7 @@ export const ModelPricingPage = () => {
 
   const actions: PageHeaderAction[] = isOwner
     ? [
-      { icon: faPlus, id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
+      { icon: 'plus', id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
       {
         disabled: sync.isPending,
         id: 'update-published',

@@ -7,11 +7,14 @@ import { waitForStackSettled } from '../lib/freeze.mjs'
 import { gotoPath, shot } from '../lib/page.mjs'
 import { seedKnowledgeNavigation } from '../lib/seed.mjs'
 
+const currentScreen = (page) =>
+  page.locator('[data-phone-navigation-layer="current"]:not([aria-hidden="true"])')
+
 const rootRow = (page, destination) =>
-  page.locator(`[data-finder-row="${destination.id}"]`).first()
+  currentScreen(page).locator(`[data-finder-row="${destination.id}"]`).first()
 
 const pageRow = (page, destination) =>
-  page.locator(`[data-finder-row="${destination.page.id}"]`).first()
+  currentScreen(page).locator(`[data-finder-row="${destination.page.id}"]`).first()
 
 const currentBack = async (page, label) => {
   // `ResponsivePageHeader` has an aria-hidden measurement mirror. Role

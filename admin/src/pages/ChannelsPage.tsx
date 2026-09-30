@@ -14,7 +14,7 @@ import {
 import { useConversation } from '../facades/threads/hooks'
 import { usePersonalAssistantCall, useVoiceCapability } from '../facades/voice/hooks'
 import { useUsers } from '../facades/users/hooks'
-import { useShellActions } from '../layouts/admin-shell/ShellStateContext'
+import { useShellActions } from '../providers/ShellStateContext'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
 import { parseChannelIdFromPath } from '../lib/channel-route'

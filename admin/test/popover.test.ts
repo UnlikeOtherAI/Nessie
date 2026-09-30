@@ -158,7 +158,7 @@ const CONVERTED = [
   'layouts/admin-shell/TeamMenu.tsx',
   'layouts/admin-shell/CreateMenuTrigger.tsx',
   'layouts/admin-shell/AlertsBell.tsx',
-  'components/shared/ResponsivePageHeader.tsx',
+  'components/shared/PageHeaderActionMenu.tsx',
   'components/shared/AssigneePicker.tsx',
   'components/features/channels/ReactionPills.tsx',
   'components/features/channels/ComposerEmojiButton.tsx',
