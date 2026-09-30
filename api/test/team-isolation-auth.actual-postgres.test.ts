@@ -225,7 +225,7 @@ test('fixed authentication protocol and original source authority on restricted 
           tx.query(`INSERT INTO workflow_runs(id,installation_id,organization_id,team_id,
             started_by_actor_type,started_by_actor_id,source_authority_ref,source_authority_fence,updated_at)
             VALUES($1,$2,$3,$4,'user',$5,$6,$7,now())`,
-          [randomUUID(), installation.id, org.id, a.id, user.id, randomUUID(), 'a'.repeat(64)]))), { code: '42501' })
+          [randomUUID(), installation.id, org.id, a.id, user.id, randomUUID(), 'a'.repeat(64)]))), { code: '23514' })
         await assert.rejects(runtime.query('SELECT security.source_snapshot_permitted($1,$2)',
           ['workflow_runs', '{}']), { code: '42501' })
       } finally { await parallelPool.end() }
@@ -447,7 +447,7 @@ test('fixed authentication protocol and original source authority on restricted 
       }) }).admit('fixture current worker receipt')
       const proof = { kind: 'job', receiptId: randomUUID(), fence: '6'.repeat(64), nonce,
         workerBootId: randomUUID(), workerBootToken: '7'.repeat(64) }
-      assert.equal(await getAuthControl().resolveJobAuthority(probe, proof), null)
+      await assert.rejects(getAuthControl().resolveJobAuthority(probe, proof), { code: '42501' })
       await assert.rejects(getAuthControl().resolveJobAuthority(probe, { ...proof, teamId: a.id }), { code: '42501' })
     })
     await t.test('fixed mechanical predicates require a genuine original target and cannot be called by serving logins', async () => {

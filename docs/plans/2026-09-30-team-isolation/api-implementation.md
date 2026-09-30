@@ -193,3 +193,24 @@ changed pointers, reused keys, foreign boots, tampered ticks, raw login refusals
 and original tick expiry just before the broker. The draft SQL and its complete
 purpose proof remain unpublished until the remaining actual actions are implemented;
 this prerequisite does not establish backend deployment readiness.
+
+AUTH214 adds `readCurrentTeamProductMetadata(originalControl, {})` for the
+Team-admin list presenter. It returns only `id`, `organizationId`, UTC
+`createdAt` and `callProvider` from the same original real Team. Supplying a
+Team or organisation selector is refused. Serving code cannot select even
+`Team.id` directly; labels, hosted profiles and membership remain live UOA data.
+The private authority helper verifies the current original session, paired
+credential or fenced human job source before and after the fixed projection.
+
+The existing local directory method additionally accepts `own_local_profile`
+only for a genuine original human session in the explicitly installed no-IdP
+mode. It returns that person's local profile and identity preferences, removing
+product `starred` references. Hosted sessions cannot use this as a fallback;
+product favorites remain subject to their own Team entitlement.
+
+The published metadata milestone passes 60 AUTH checks with zero skips on the
+fresh ordered fixture, including exact output, sibling/probe/input refusal,
+selected-generation and original SID retirement, deliberate local profiles and
+all five restricted login ACLs. DB typecheck passes all four Turbo tasks and
+focused lint passes. This establishes the fixed metadata seam; request, browser
+login/refresh/switch and production caller cutover are still required.
