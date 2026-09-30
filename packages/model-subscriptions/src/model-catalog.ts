@@ -13,7 +13,7 @@ const caches = new WeakMap<SubscriptionCoordinatorDeps['prisma'], Map<string, {
 export const resolveSubscriptionModels = async (
   deps: SubscriptionCoordinatorDeps,
   input: { organizationId: string; subscriptionId: string; expectedOwnerUserId: string; 
-    forceRefresh?: boolean; expectedEpoch?: number },
+    forceRefresh?: boolean; refreshMetadata?: boolean; expectedEpoch?: number },
 ): Promise<SubscriptionModelCatalog> => {
   const subscription = await loadSpendableSubscription(deps, input)
   if (input.expectedEpoch !== undefined && subscription.credentialEpoch !== input.expectedEpoch) {
@@ -29,7 +29,7 @@ export const resolveSubscriptionModels = async (
   if (!cache) { cache = new Map(); caches.set(deps.prisma, cache) }
   let effectiveEpoch = subscription.credentialEpoch
   const key = `${subscription.id}:${effectiveEpoch}`
-  if (input.forceRefresh) cache.delete(key)
+  if (input.forceRefresh || input.refreshMetadata) cache.delete(key)
   let catalog = cache.get(key)
   if (!catalog || catalog.expiresAt <= now) {
     const credential = await resolveSubscriptionCredential(deps, input)

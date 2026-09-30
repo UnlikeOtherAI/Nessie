@@ -203,7 +203,9 @@ test('the card press announces through the API scope rule, not a hand-built pair
   // — `publishMessageReply` runs the announcement through
   // `buildChannelRealtimeScopes`, which drops it. See
   // `agent-card-realtime-scope.test.ts` for the behavioural proof.
-  // The press announces from its post-commit module.
+  // The press announces from its post-commit module. A separate agent.updated
+  // invalidation may reach the organization; it carries only the agent id.
+  // Message content still goes through the channel's disclosure rule.
   const source = readFileSync(
     new URL('../src/services/agent-card-response-announce.ts', import.meta.url),
     'utf8',
@@ -212,8 +214,8 @@ test('the card press announces through the API scope rule, not a hand-built pair
   assert.match(source, /buildChannelRealtimeScopes/)
   assert.doesNotMatch(
     source,
-    /kind: 'organization'/,
-    'the route must not assemble an organization scope of its own',
+    /event: ['"]message\.reply['"]/,
+    'the route must not assemble a message reply of its own',
   )
 })
 

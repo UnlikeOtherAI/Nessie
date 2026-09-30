@@ -1,3 +1,5 @@
+import { completeModelReplacementProbe } from './model-replacement-probe.js'
+import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import {
   failDeepWaterHandoffStart,
   findDeepWaterHandoffRun,
@@ -352,7 +354,7 @@ const runJobUnderFence = async (
           reason: subscriptionLane.reason,
           remedy: subscriptionLane.remedy,
         }),
-        {},
+        { replacementCard: await subscriptionReplacementCard(deps, payload, context, subscriptionLane.replacement) },
       )
       return
     }
@@ -439,6 +441,15 @@ const runJobUnderFence = async (
       threadId: parseThreadId(context.run.threadId),
     })
     streamStarted = true
+
+    if (await completeModelReplacementProbe(executionDeps, payload, context, {
+      metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,
+      ...(options.signal ? { signal: options.signal } : {}),
+      onPlan: (plan) => { planContext = plan },
+    })) {
+      terminalOutcome = 'completed'
+      return
+    }
 
     prompt = await resolveRunKickoffPrompt(deps.prisma, context, {
       actorContext: payload.actorContext,
