@@ -513,6 +513,41 @@ PostgreSQL suites now pass 54 checks with zero skips; schema validation, DB
 lint and typecheck pass. Details and the exact mechanical coverage are in
 [private natural keys](private-natural-keys.md).
 
+Migration `31` corrects the source-proven `CloudBrowserConnection.projectId`
+disposition. This field is an opaque Browserbase project handle sent to that
+provider beside the connection's bound API-key reference; it never points to
+Nessie's `Project`. The corrective compiler checks the exact immutable `28`
+predicate, removes only that false local reference, and retires its false
+reverse Project dependency from `25`. Both earlier migration files remain
+unchanged. Real connection ownership, stable subject, and browser session
+connection/run/thread/agent references keep all their exact-team checks.
+The historical audit manifest retains the original disposition; this correction
+and its source anchors in `schema.prisma`, `browserbase-client.ts` and
+`session-foundation.ts` are the current implementation contract.
+
+Alert reads no longer consult `OrganizationMember` as identity or membership
+authority. Every predicate requires the original branded recipient admission;
+an optional fresh `AdmittedAuthControl` must match that admission's complete
+principal, subject version, SID/generation and organization/team tuple. Ordinary
+source-entitled alerts remain available without a management role. Operational
+alerts admit the recipient's fresh owner or admin role equally. An author's
+role cannot substitute for another recipient's proof. The API's independently
+verified original-recipient relay supplies the production brands; this database
+suite uses a trusted fixture verifier to exercise the predicate and actual
+revocation, rather than claiming a live UOA provider test.
+
+A new independent disposable database,
+`nessie_team_isolation_db_api_0930_68b910d1`, applied every published migration
+through `31`, AUTH `210` and dispatch `301`, then installed its own five
+restricted logins and signing audience. The eight focused database suites passed
+65 checks with zero skips through uncached Turbo at concurrency one. New tests
+retain the opaque provider handle and key reference in both sibling teams,
+reject every foreign session connection/run/thread/agent through Prisma and
+native SQL, and prove independent recipient role parity, absent identity
+mirrors, source deletion and session revocation. This is a fresh-install proof;
+the separately seeded historical upgrade and encrypted-vault purpose checks
+remain part of the required remaining work below.
+
 The remaining foundation work is mandatory: finish the 208 JSON/provenance
 dispositions and reserved future-agent allocation contract; fixed-point offline lineage and
 quarantine propagation; complete role/receipt

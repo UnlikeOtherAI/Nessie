@@ -117,3 +117,46 @@ revokes the recipient's original SID atomically with successor storage: the
 successor remains durably rotated, but no settings request is submitted. The
 focused AUTH task now passes 44 checks with zero skips on its dedicated API
 fixture. This does not claim production request or registration wiring.
+
+Team creation now has a fixed original-authorizer protocol. An interactive
+owner or admin prepares a short-lived, single-use intent before calling UOA.
+The verified UOA creation response may bind only its newly created Team, inside
+the same external organisation, while retaining the original SID, generation,
+stable subject and issuer epoch. An interactive PA job retains its original
+human session. This creates a stable directory reference only: no product
+project, local UOA membership or session retarget. A changed or revoked original
+SID, foreign issuer, substituted tuple or consumed intent refuses the binding.
+Platform super-admin lookup returns only the original person's separate flag.
+
+An explicitly installed no-IdP mode creates a named local Team and its creator's
+local admin membership. AUTH211 corrects the two immutable core16 class-I
+membership predicates: `valid_team_members_references` follows the explicit
+Team to its real, non-system, unbound organisation and stable local User;
+`valid_organization_members_references` follows its explicit unbound
+organisation and local User. Neither invents a content-owner tuple or permits
+UOA-bound local memberships. The existing fixed AUTH intent/RLS still controls
+writes. Only the two private function definitions and required metadata-column
+grants change; the original foundation migration remains immutable.
+
+The focused AUTH task passes 52 checks with zero skips on the dedicated API
+PostgreSQL fixture, including both management roles, original-session races,
+single-use intent replay, explicit local creation and closed login privileges.
+Focused lint passes. The global request, login and refresh callers remain
+pending; this milestone proves the creation protocol, not deployed route wiring.
+
+Notification delivery can now request `readCurrentTeamNotificationRecipient`,
+which returns only preferences and genuine recipient-specific scope/control
+brands. AUTH212 resolves the recipient from the exact consumed registration
+receipt, original SID/generation and rotated family. The relay independently
+checks that recipient's current UOA membership and organisation role, then
+confirms the same original receipt again. The author's role never becomes the
+recipient's management permission. Detached scope renewal captures the original
+author verifier and the same receipt, so it cannot select another session,
+family or registration. It returns no tokens or encrypted credential handles.
+
+The restricted PostgreSQL AUTH task passes 54 checks with zero skips, including
+an admin recipient versus an owner author, recipient demotion, copied-brand
+refusal and original SID revocation during the recipient's independent role
+read. Runtime build and focused lint pass. Callers must enter the returned
+recipient scope and pass its control brand to operational alert visibility;
+worker delivery integration remains pending.

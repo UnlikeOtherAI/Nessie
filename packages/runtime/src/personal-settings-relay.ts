@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto'
 
-import { createAuthControlAdmitter, getAuthControl, TeamScopeError } from '@nessie/db'
+import { createAuthControlAdmitter, getAuthControl, TeamScopeError,
+  type AdmittedAuthControl, type AdmittedTeamScope } from '@nessie/db'
 import type { UserPreferences } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { decryptWithKeyRing, encryptWithKeyRing, type EncryptionKeyRing } from './secret-crypto.js'
-import { freshTeamAuthority } from './team-authority-context.js'
+import { freshTeamAuthority, withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
+import { createTeamSessionAdmitter, type TeamAdmission } from './team-admission.js'
 import { readUoaOrgMe } from './uoa-org-me.js'
 import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import type { UoaOrgRequestDeps } from './uoa-org-request.js'
@@ -27,10 +29,16 @@ export type CurrentPersonalSettings = Readonly<{
   profile: Readonly<{ email: string; displayName: string }>
   preferences: UserPreferences
 }>
+export type CurrentTeamNotificationRecipient = Readonly<{
+  preferences: UserPreferences
+  scope: AdmittedTeamScope
+  authority: AdmittedAuthControl
+}>
 type PersonalSettingsRelay = Readonly<{
   readCurrentPersonalSettings: () => Promise<CurrentPersonalSettings>
   updateCurrentPersonalPreferences: (patch: Record<string, unknown>) => Promise<UserPreferences>
   readCurrentTeamNotificationPreferences: (userId: string) => Promise<UserPreferences | null>
+  readCurrentTeamNotificationRecipient: (userId: string) => Promise<CurrentTeamNotificationRecipient | null>
 }>
 
 /** Startup supplies the real deployment key ring; request bodies cannot select a user, key or issuer. */
@@ -40,7 +48,30 @@ export const createPersonalSettingsRelay = (input: {
   deps?: UoaOrgRequestDeps
 }): PersonalSettingsRelay => {
   const auth = getAuthControl()
-  const relay = async (recipient?: string, patch?: UserPreferences): Promise<CurrentPersonalSettings | null> => {
+  const admitRecipient = async (
+    receipt: z.infer<typeof receiptSchema>, originalAuthor: TeamAdmission,
+  ): Promise<TeamAdmission> => {
+    const proof = Object.freeze({ id: receipt.id, fence: receipt.fence })
+    const admitter = createTeamSessionAdmitter<typeof proof>({
+      ...input.deps, settings: input.settings, uoaConfigured: true,
+      resolveAuthority: async (originalProof) => {
+        if (originalProof !== proof) throw new TeamScopeError('The original recipient receipt is required.')
+        const current = await withoutTeamAuthority(() => withTeamAuthority(originalAuthor, freshTeamAuthority))
+        return auth.beginPurposeCapability(current.control, { purpose: 'admit_push_recipient',
+          receiptId: proof.id, receiptFence: proof.fence,
+        })
+      },
+    })
+    const recipient = await admitter.authorize(proof)
+    if (recipient.scope.principalId !== receipt.userId || recipient.scope.authorityRef !== receipt.sessionId
+      || recipient.scope.authorityFence !== receipt.scopeGeneration
+      || recipient.scope.organizationId !== receipt.organizationId
+      || recipient.scope.teamId !== receipt.teamId) throw new TeamScopeError('The original recipient binding changed.')
+    return recipient
+  }
+  const relay = async (recipient?: string, patch?: UserPreferences, includeRecipient = false): Promise<
+    (CurrentPersonalSettings & { recipientAuthority?: TeamAdmission }) | null
+  > => {
     const original = await freshTeamAuthority()
     const purpose = recipient === undefined ? 'own_uoa_personal_settings' : 'push_recipient_personal_settings'
     if (!original.uoaIdentity || original.scope.principalKind !== 'user') {
@@ -116,7 +147,8 @@ export const createPersonalSettingsRelay = (input: {
       receiptId: receipt.id, receiptFence: receipt.fence,
     })
     if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(confirmed).success) throw new TeamScopeError()
-    return Object.freeze({ profile: successor.profile, preferences })
+    const recipientAuthority = includeRecipient ? await admitRecipient(receipt, original) : undefined
+    return Object.freeze({ profile: successor.profile, preferences, recipientAuthority })
   }
   return Object.freeze({
     readCurrentPersonalSettings: async () => {
@@ -131,6 +163,14 @@ export const createPersonalSettingsRelay = (input: {
     },
     readCurrentTeamNotificationPreferences: async (userId) => {
       try { return (await relay(userId))?.preferences ?? null } catch { return null }
+    },
+    readCurrentTeamNotificationRecipient: async (userId) => {
+      try {
+        const result = await relay(userId, undefined, true)
+        if (!result?.recipientAuthority) return null
+        return Object.freeze({ preferences: result.preferences, scope: result.recipientAuthority.scope,
+          authority: result.recipientAuthority.control })
+      } catch { return null }
     },
   })
 }
@@ -150,3 +190,7 @@ export const updateCurrentPersonalPreferences = (patch: Record<string, unknown>)
   requiredRelay().updateCurrentPersonalPreferences(patch)
 export const readCurrentTeamNotificationPreferences = (userId: string): Promise<UserPreferences | null> =>
   installed ? installed.readCurrentTeamNotificationPreferences(userId) : Promise.resolve(null)
+export const readCurrentTeamNotificationRecipient = (
+  userId: string,
+): Promise<CurrentTeamNotificationRecipient | null> =>
+  installed ? installed.readCurrentTeamNotificationRecipient(userId) : Promise.resolve(null)

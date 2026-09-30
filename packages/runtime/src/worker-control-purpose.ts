@@ -1,0 +1,97 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
+
+import { getDispatchControl, TeamScopeError } from '@nessie/db'
+import { z } from 'zod'
+
+import { bootAdmitter, type PrivateBoot } from './worker-boot-authority.js'
+import { withoutTeamAuthority } from './team-authority-context.js'
+import type { WorkerDispatchRuntime } from './worker-dispatch-contract.js'
+
+const hex = z.string().regex(/^[0-9a-f]{64}$/)
+const TickSchema = z.object({ receiptId: z.string().uuid(), fence: hex, nonce: hex,
+  workerBootId: z.string().uuid(), tickKind: z.string().min(1).max(200) }).strict()
+export type TickClaim = Readonly<z.infer<typeof TickSchema>>
+export type FixedWorkerControlPurpose = 'membershipDomainRevalidate' | 'membershipReconciliationResume'
+  | 'deepSignalKeySeparation' | 'coreCodeDescriptorSeed' | 'registrySync'
+export type WorkerControlTickProof = Readonly<TickClaim & { workerBootToken: string }>
+type TickLifetime = { active: boolean; signal?: AbortSignal }
+type TickFrame = { runtime: WorkerDispatchRuntime; claim: TickClaim; lifetime: TickLifetime }
+const originalTick = new AsyncLocalStorage<TickFrame>()
+
+/** Internal registration: genuine dispatch alone can install a boot and its original claimed ticks. */
+export const createControlTickOperations = (boot: PrivateBoot) => {
+  const broker = getDispatchControl()
+  const admit = bootAdmitter(boot)
+  const claims = new WeakMap<TickClaim, TickLifetime>()
+  let runtime: WorkerDispatchRuntime | undefined
+  const cap = () => admit.admit(null)
+  const input = (claim: TickClaim): WorkerControlTickProof => ({ ...claim, workerBootToken: boot.token })
+  const known = (claim: TickClaim): TickLifetime | undefined => {
+    const lifetime = claims.get(claim)
+    return lifetime?.active && !boot.retired && boot.expiresAt > Date.now() ? lifetime : undefined
+  }
+  const retire = (claim: TickClaim): void => {
+    const lifetime = claims.get(claim)
+    if (lifetime) lifetime.active = false
+    claims.delete(claim)
+  }
+  const validateTick = async (claim: TickClaim): Promise<boolean> => {
+    if (!known(claim)) return false
+    try {
+      const live = await withoutTeamAuthority(async () =>
+        broker.validateControlTick(await cap(), input(claim))) === true
+      if (!live || !known(claim)) { retire(claim); return false }
+      return true
+    } catch { retire(claim); return false }
+  }
+  return Object.freeze({
+    bindRuntime: (value: WorkerDispatchRuntime): void => {
+      if (runtime) throw new TeamScopeError('The original control runtime is already installed.')
+      runtime = value
+    },
+    claimTick: async (kind: string): Promise<TickClaim | null> => {
+      if (boot.retired) return null
+      const value = await withoutTeamAuthority(async () => broker.claimControlTick(await cap(), {
+        workerBootId: boot.id, workerBootToken: boot.token, kind,
+      }))
+      if (value === null || boot.retired) return null
+      const claim = Object.freeze(TickSchema.parse(value))
+      if (claim.workerBootId !== boot.id || claim.tickKind !== kind) throw new TeamScopeError()
+      claims.set(claim, { active: true })
+      return claim
+    },
+    validateTick,
+    renewTick: async (claim: TickClaim): Promise<boolean> => {
+      const lifetime = known(claim)
+      if (!lifetime || lifetime.signal?.aborted) return false
+      try {
+        const live = await withoutTeamAuthority(async () =>
+          broker.renewControlTick(await cap(), input(claim))) === true
+        if (!live || !known(claim)) { retire(claim); return false }
+        return true
+      } catch { retire(claim); return false }
+    },
+    settleTick: async (claim: TickClaim): Promise<boolean> => {
+      if (!known(claim)) return false
+      try {
+        return await withoutTeamAuthority(async () => broker.settleControlTick(await cap(), input(claim))) === true
+      } catch { return false }
+      finally { retire(claim) }
+    },
+    runTick: async <T>(claim: TickClaim, body: () => Promise<T>, signal?: AbortSignal): Promise<T> => {
+      const lifetime = known(claim)
+      if (!runtime || !lifetime || signal?.aborted || !await validateTick(claim)) {
+        throw new TeamScopeError('The original control tick has retired.')
+      }
+      lifetime.signal = signal
+      const frame: TickFrame = { runtime, claim, lifetime }
+      return withoutTeamAuthority(() => originalTick.run(frame, async () => {
+        const result = await body()
+        if (signal?.aborted || !await validateTick(claim)) {
+          throw new TeamScopeError('The original control tick has retired.')
+        }
+        return result
+      }))
+    },
+  })
+}
