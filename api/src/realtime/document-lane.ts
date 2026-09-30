@@ -1,4 +1,5 @@
 import type { RealtimeNotificationPayload } from '@nessie/runtime'
+import { connectionMatchesCurrentScope, type ConnectionTeamBinding } from './connection-state.js'
 
 import { createEntitlementGate } from './delivery-entitlements.js'
 
@@ -23,7 +24,7 @@ type DocumentResponseSink = {
   writableEnded?: boolean
 }
 
-export type DocumentSseConnection = {
+export type DocumentSseConnection = ConnectionTeamBinding & {
   kind: 'document'
   pageId: string
   spaceId: string
@@ -119,15 +120,21 @@ export const createDocumentLane = (input: {
 
   const deliverDocumentNotification = async (
     notification: DocumentNotification,
+    destination?: ConnectionTeamBinding,
   ): Promise<void> => {
     const document = documentOf(notification)
     if (!document) return
     for (const connection of documentConnections) {
+      if (connection.retired || (destination && destination !== connection)
+        || connection.teamScope.organizationId !== notification.organizationId
+        || connection.teamScope.teamId !== notification.teamId
+        || !connectionMatchesCurrentScope(connection)) continue
       if (connection.pageId !== document.pageId) continue
       // Dropped before the entitlement query, not after: a saturated socket
       // cannot be written to either way, and the query is the expensive half.
       if (connection.saturated) continue
       if (!(await canAccessPage(connection))) continue
+      if (!connectionMatchesCurrentScope(connection)) continue
       writeDocumentSseEvent(connection, document)
     }
   }
