@@ -1,6 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
-
-import { createAuthControlAdmitter, getDispatchControl, TeamScopeError } from '@nessie/db'
+import { getDispatchControl, TeamScopeError } from '@nessie/db'
 import { z } from 'zod'
 import type { Pool } from 'pg'
 
@@ -9,10 +7,10 @@ import { assertTeamAdmission, type TeamAdmission } from './team-admission.js'
 import { WorkerTeamClaimProofSchema, type WorkerTeamClaimProof } from './worker-team-authority.js'
 import type { FreshClaimAuthority, WorkerDispatchRuntime } from './worker-dispatch-contract.js'
 import type { QueueJob, QueueJobClaim } from './queue-contract.js'
+import { bootAdmitter, type PrivateBoot } from './worker-boot-authority.js'
+import { createControlTickOperations, type TickClaim } from './worker-control-purpose.js'
 
 const hex = z.string().regex(/^[0-9a-f]{64}$/)
-export const BootSchema = z.object({ id: z.string().uuid(), generation: z.number().int().positive(),
-  expiresAt: z.number().int().positive() }).strict()
 export const ClaimedJobSchema = z.object({ id: z.string().uuid(), topic: z.string().min(1).max(200),
   organizationId: z.string().uuid(), teamId: z.string().uuid(), attempt: z.number().int().positive(),
   receiptId: z.string().uuid(), fence: hex, nonce: hex,
@@ -20,20 +18,6 @@ export const ClaimedJobSchema = z.object({ id: z.string().uuid(), topic: z.strin
 }).strict()
 export const JobContentSchema = z.object({ payload: z.unknown(), enqueuedAt: z.string().datetime(),
   maxAttempts: z.number().int().positive() }).strict()
-export const TickSchema = z.object({ receiptId: z.string().uuid(), fence: hex, nonce: hex,
-  workerBootId: z.string().uuid(), tickKind: z.string().min(1).max(200) }).strict()
-export type TickClaim = Readonly<z.infer<typeof TickSchema>>
-export type PrivateBoot = z.infer<typeof BootSchema> & { token: string; instanceId: string; retired: boolean }
-
-export const hashSecret = (value: string): string => createHash('sha256').update(value).digest('hex')
-export const newSecret = (): string => randomBytes(32).toString('hex')
-
-export const bootAdmitter = (boot: PrivateBoot) => createAuthControlAdmitter({ verify: async () => {
-  if (boot.retired || boot.expiresAt <= Date.now()) throw new TeamScopeError('The worker boot has retired.')
-  return { kind: 'worker_boot', principalId: boot.instanceId, authorityRef: boot.id,
-    authorityFence: String(boot.generation), issuerId: 'dispatch', evidenceDigest: hashSecret(boot.token),
-    expiresAt: Math.min(boot.expiresAt, Date.now() + 30_000) }
-} })
 
 export type ClaimLifetime = FreshClaimAuthority & {
   proof: WorkerTeamClaimProof
@@ -63,11 +47,18 @@ export type DispatchQueueOperations = Readonly<{
   renew(claim: QueueJobClaim, ttlSeconds: number): Promise<boolean>
   settle(claim: QueueJobClaim, outcome: 'done' | 'retry' | 'abandoned' | 'authority_revoked', delayMs?: number): Promise<boolean>
   claimTick(kind: string): Promise<TickClaim | null>
+  validateTick(claim: TickClaim): Promise<boolean>
+  renewTick(claim: TickClaim): Promise<boolean>
   settleTick(claim: TickClaim): Promise<boolean>
+  runTick<T>(claim: TickClaim, body: () => Promise<T>, signal?: AbortSignal): Promise<T>
 }>
 const queueHandles = new WeakMap<WorkerDispatchRuntime, DispatchQueueOperations>()
+const controlBindings = new WeakMap<DispatchQueueOperations, (runtime: WorkerDispatchRuntime) => void>()
 export const installDispatchQueue = (runtime: WorkerDispatchRuntime, operations: DispatchQueueOperations): void => {
   if (queueHandles.has(runtime)) throw new TeamScopeError('The dispatch runtime is already installed.')
+  const bind = controlBindings.get(operations)
+  if (!bind) throw new TeamScopeError('The original control boot is required.')
+  bind(runtime)
   queueHandles.set(runtime, Object.freeze(operations))
 }
 export const dispatchQueue = (runtime: WorkerDispatchRuntime): DispatchQueueOperations => {
@@ -85,7 +76,8 @@ export const createDispatchQueueOperations = (
   const claims = new WeakMap<QueueJobClaim, ClaimLifetime>()
   const bootInput = () => ({ workerBootId: boot.id, workerBootToken: boot.token })
   const cap = () => admit.admit(null)
-  return {
+  const ticks = createControlTickOperations(boot)
+  const operations: DispatchQueueOperations = {
     claim: async (topic, ttlSeconds, scopedPool) => {
       if (boot.retired) return null
       const value = await broker.claimNextJob(await cap(), { ...bootInput(), topic, ttlSeconds })
@@ -133,11 +125,12 @@ export const createDispatchQueueOperations = (
       }
       finally { lifetime.retire(); claims.delete(claim) }
     },
-    claimTick: async (kind) => {
-      if (boot.retired) return null
-      const value = await broker.claimControlTick(await cap(), { ...bootInput(), kind })
-      return value === null ? null : Object.freeze(TickSchema.parse(value))
-    },
-    settleTick: async (claim) => await broker.settleControlTick(await cap(), { ...bootInput(), ...claim }) === true,
+    claimTick: ticks.claimTick,
+    validateTick: ticks.validateTick,
+    renewTick: ticks.renewTick,
+    settleTick: ticks.settleTick,
+    runTick: ticks.runTick,
   }
+  controlBindings.set(operations, ticks.bindRuntime)
+  return operations
 }
