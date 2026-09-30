@@ -19,10 +19,12 @@ stays `navigation.customers` = "Contacts".
 👤 Contacts                        /comms/customers
       All                   1 393  /comms/customers?view=all
       CRM records                  /comms/customers?view=records
-      Merge suggestions         4  /comms/customers?view=suggestions
-      LIFECYCLE          (only when the lifecycle read answers `ready`)
-      New trial                12  /comms/customers?stage=<key>&team=<teamId>
-      Onboarding                8  …
+      ⌄ LIFECYCLE          (only when the lifecycle read answers `ready`)
+          New trial            12  /comms/customers?stage=<key>&team=<teamId>
+          Onboarding            8  …
+  Businesses                       /comms/businesses
+  Locations                        /comms/locations
+  Merge suggestions             4  /comms/customers?view=suggestions
 ```
 
 - Counts come from `GET /api/comms/contacts/counts` ([api](api.md) §2) for
@@ -45,10 +47,15 @@ rather than naming another row; a stage row also matches its team
 (`isCommsContactsRowActive`, `layouts/admin-shell/comms-menu.ts`). The rows
 draw the registry's `users`, `merge` and `lifecycleStage` marks. The rows live
 in the one sidebar menu's model (`buildClientsMenuModel`), and Contacts has
-the chevron Inbox has: both start open on every route, so the two lists can be
-open together, and a press closes only its own until the menu leaves the screen
-(`useClientsMenuExpansion`). The counts and stages are read only while the rows
-are open.
+the chevron Inbox has. Inbox, Contacts and the nested Lifecycle fold default
+open and independently persist both choices across refreshes and remounts
+(`useClientsMenuExpansion`, cookie-backed). Lifecycle stages are indented under
+the fold and their icons use themed colours chosen from CRM stage keys. Stages
+are read while Contacts is open. Contact/suggestion counts remain active while
+the menu is mounted, because Merge suggestions follows Businesses and Locations
+outside Contacts. A confirmed empty open feed mutes its row, preserving the
+clickable doorway to dismissed history. Channels, Saved replies and Customer
+records are configuration destinations under Admin → Clients.
 
 ## 2. The Contacts list, `/comms/customers`
 

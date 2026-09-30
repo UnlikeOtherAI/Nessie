@@ -104,7 +104,7 @@ export const SURFACES: Surface[] = [
   ...createConnectedMailSurfaces(COMMS_ROOT),
 
   // ── Clients ──────────────────────────────────────────────────────────────
-  ...createClientsSurfaces(COMMS_ROOT),
+  ...createClientsSurfaces(COMMS_ROOT, ADMIN_ROOT),
 
   // ── Channels ─────────────────────────────────────────────────────────────
   {

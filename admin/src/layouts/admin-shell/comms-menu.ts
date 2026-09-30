@@ -11,7 +11,7 @@ import {
   type CommsInboxCriteria,
 } from '../../components/features/comms/inbox-criteria'
 
-export type CommsMenuSection = 'dashboard' | 'inbox' | 'contacts' | 'businesses' | 'locations' | 'settings'
+export type CommsMenuSection = 'dashboard' | 'inbox' | 'contacts' | 'businesses' | 'locations'
 
 const under = (pathname: string, prefix: string): boolean =>
   pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -31,12 +31,6 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
   if (under(pathname, '/comms/businesses') || pathname === '/comms/fields/businesses') return 'businesses'
   if (pathname === '/comms/fields/contacts') return 'contacts'
   if (under(pathname, '/comms/customers')) return 'contacts'
-  if (
-    under(pathname, '/comms/accounts') ||
-    under(pathname, '/comms/saved-replies') ||
-    under(pathname, '/comms/crm-settings')
-  )
-    return 'settings'
   return null
 }
 

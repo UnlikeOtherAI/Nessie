@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
 import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
-import type { IconName } from '../../../components/primitives/icons'
+import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
   type SidebarMenuGroup,
@@ -33,6 +33,7 @@ export const INBOX_EXPANSION_ID = groupExpansionId('inbox')
 
 /** Contacts' section id, likewise. */
 export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
+export const LIFECYCLE_EXPANSION_ID = 'lifecycle'
 
 export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
 
@@ -57,22 +58,13 @@ export type ClientsMenuInput = {
   onCreateContact: () => void
   pathname: string
   search: string
-  t: { comms: TFunction<'comms'>; savedReplies: TFunction<'commsSavedReplies'> }
+  t: { comms: TFunction<'comms'> }
   /** Each team's own open conversations; a team whose read has not landed is absent. */
   teamOpenCounts: Readonly<Record<string, number>>
   teams: readonly CommsTeam[]
 }
 
-/**
- * What the Clients menu holds (docs/plans/2026-09-28-comms/dashboard.md §3):
- * Dashboard, Inbox, Contacts and the settings destinations — nothing is
- * pinned to the foot of the menu, where a row is a long way from the rows it
- * belongs with — and under no title, because the tab above already says
- * Clients. Dashboard and Channels are destinations; Inbox and Contacts are
- * the shared menu's uppercase section headers, which only open and close.
- * Both start open, whatever the route, and each one's chevron opens and
- * closes it without touching the other. Contacts' plus opens the creation dialog.
- */
+/** Clients' work destinations; configuration lives in Admin's Clients group. */
 export const buildClientsMenuModel = ({
   accounts,
   contactCounts,
@@ -196,25 +188,32 @@ export const buildClientsMenuModel = ({
       { label: t.comms('menu.contactCount', { count: everyone }), value: everyone },
     ),
     contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
-    contacts(
-      'contacts:suggestions',
-      t.comms('navigation.mergeSuggestions'),
-      'merge',
-      { view: 'suggestions' },
-      { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested },
-    ),
     ...(lifecycle && lifecycle.stages.length > 0
       ? [
-          { id: 'lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
-          ...lifecycle.stages.map((stage) =>
-            contacts(
-              `stage:${stage.key}`,
-              stage.label,
-              'lifecycleStage',
-              { stage: stage.key, team: lifecycle.teamId, view: 'all' },
-              { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
-            ),
-          ),
+          {
+            id: LIFECYCLE_EXPANSION_ID,
+            kind: 'fold' as const,
+            indentChildren: true,
+            label: t.comms('navigation.lifecycle'),
+            startsOpen: true,
+            children: {
+              status: 'ready' as const,
+              items: lifecycle.stages.map((stage) => ({
+                ...contacts(
+                  `stage:${stage.key}`,
+                  stage.label,
+                  'lifecycleStage',
+                  { stage: stage.key, team: lifecycle.teamId, view: 'all' },
+                  { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
+                ),
+                leading: (
+                  <span className="clients-lifecycle-icon" data-stage={stage.key}>
+                    <Icon name="lifecycleStage" />
+                  </span>
+                ),
+              })),
+            },
+          },
         ]
       : []),
   ]
@@ -275,31 +274,19 @@ export const buildClientsMenuModel = ({
       },
     },
     {
-      id: 'settings',
+      id: 'suggestions',
       items: {
-        items: [
-          page(
-            'channels',
-            t.comms('accounts.title'),
-            'channel',
-            '/comms/accounts',
-            pathname.startsWith('/comms/accounts'),
+        items: [{
+          ...contacts(
+            'contacts:suggestions',
+            t.comms('navigation.mergeSuggestions'),
+            'merge',
+            { view: 'suggestions' },
+            { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested },
           ),
-          page(
-            'saved-replies',
-            t.savedReplies('title'),
-            'savedReplies',
-            '/comms/saved-replies',
-            pathname === '/comms/saved-replies',
-          ),
-          page(
-            'customer-records',
-            t.comms('navigation.crmSettings'),
-            'database',
-            '/comms/crm-settings',
-            pathname === '/comms/crm-settings',
-          ),
-        ],
+          // Keep dismissed history reachable even when there is no open work.
+          tone: contactCounts !== undefined && suggested === 0 ? 'quiet' : undefined,
+        }],
         status: 'ready',
       },
     },

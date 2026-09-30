@@ -575,3 +575,8 @@ and accessible name. This applies on iPhone, Android and tablets. The account
 button also belongs only to the Channels menu page; other roots retain their
 own page actions and Recents/Alerts. The floating Channels creation control
 keeps its existing expanding design.
+
+Client configuration pages retain their `/comms/accounts`,
+`/comms/saved-replies` and `/comms/crm-settings` URLs but publish the `admin`
+section, as their navigation registry rows now belong to Admin → Clients.
+Native tab selection follows that descriptor rather than guessing from URLs.

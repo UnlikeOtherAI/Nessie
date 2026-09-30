@@ -201,7 +201,15 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
       </button>
       <SidebarMenuCollapse open={open}>
         {open ? (
-          <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+          fold.indentChildren ? (
+            <div className="sidebar-menu-children" data-parent-slot={shape.slot ? 'true' : undefined}>
+              <SidebarMenuChildrenView
+                id={childrenId} level={shape.level + 1} sectioned={false} state={fold.children}
+              />
+            </div>
+          ) : (
+            <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+          )
         ) : null}
       </SidebarMenuCollapse>
     </div>
