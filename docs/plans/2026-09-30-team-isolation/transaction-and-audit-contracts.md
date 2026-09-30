@@ -44,11 +44,13 @@ fixed, qualified object names and no dynamic SQL.
 
 Expiry is evaluated against the statement time. The assertion's lifetime is at
 most 30 seconds and never exceeds the admitted proof, capability or job lease
-lifetime. Session UOA admission uses the existing bounded live-authorisation
-cache with a maximum 30-second freshness; a team switch, local revocation or
-known UOA revocation invalidates it immediately. A long run/model request/SSE
-does not extend this lifetime: its next database operation obtains fresh
-admission when required. An unavailable authority after expiry fails closed.
+lifetime. Preserve fresh UOA admission on each incoming request, with only the
+existing in-flight deduplication and no result cache across requests. A team
+switch or local/known UOA revocation invalidates an admitted scope immediately.
+A long run/model request/SSE does not extend its proof lifetime: subsequent
+database operations obtain fresh admission at most 30 seconds after their last
+live check. An unavailable authority after expiry fails closed. A newly arriving
+request always checks again even within that interval.
 The signed tuple is evaluated once through a statement initplan and reused by
 the RLS predicates; it is never trusted across statements or transactions.
 
