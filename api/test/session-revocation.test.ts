@@ -17,6 +17,8 @@ const BASE = {
   providerId: 'local',
   providerType: 'local-bootstrap' as const,
   roles: ['member'],
+  sg: '0',
+  tv: 0,
   sub: '00000000-0000-4000-8000-000000000003',
   team: '00000000-0000-4000-8000-000000000004',
 }
@@ -45,15 +47,10 @@ test('a token minted before user-wide revocation is rejected before expiry', () 
   assert.equal(isSessionTokenRevoked(result.claims, 1), true)
 })
 
-test('a token predating the tv claim reads as generation zero', () => {
-  // Tokens issued before this change carry no `tv`, and the column defaults to
-  // 0, so existing sessions keep working until something actually revokes them.
-  const { token } = issueSessionToken(BASE, SECRET, 60)
-  const result = verifySessionToken(token, SECRET)
-  assert.ok(result.ok)
-  assert.equal(result.claims.tv, undefined)
-  assert.equal(isSessionTokenRevoked(result.claims, 0), false)
-  assert.equal(isSessionTokenRevoked(result.claims, 1), true)
+test('missing revocation generations cannot issue authority', () => {
+  const missing = { ...BASE } as Record<string, unknown>
+  delete missing.tv
+  assert.throws(() => issueSessionToken(missing as never, SECRET, 60))
 })
 
 // ─── Raw refresh-family revocation reports its owner ────────────────────────
