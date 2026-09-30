@@ -300,5 +300,53 @@
     "loadFailed": "Impossibile caricare i record CRM.",
     "unavailable": "Record CRM non disponibili per: {{teams}}.",
     "chooseTeamToContinue": "Scegli un team per vedere altre pagine dei suoi record CRM."
+  },
+  "profiles": {
+    "members": {
+      "first": "Nome",
+      "last": "Cognome",
+      "full": "Nome completo",
+      "line1": "Indirizzo, riga 1",
+      "line2": "Indirizzo, riga 2",
+      "city": "Città / località",
+      "region": "Regione",
+      "postal": "Codice postale",
+      "country": "Codice paese",
+      "lat": "Latitudine",
+      "lng": "Longitudine",
+      "amount": "Importo",
+      "currency": "Valuta"
+    },
+    "nullValue": "Null",
+    "setNull": "Imposta su null",
+    "hours": {
+      "timeZone": "Fuso orario",
+      "zoneHelp": "Cambiare il fuso orario mantiene gli orari di apertura locali.",
+      "unknown": "Sconosciuto",
+      "closed": "Chiuso",
+      "all_day": "Aperto 24 ore",
+      "intervals": "Intervalli di apertura",
+      "start": "Apre",
+      "end": "Chiude",
+      "endDay": "Giorno di chiusura",
+      "sameDay": "Stesso giorno",
+      "nextDay": "Giorno successivo",
+      "addInterval": "Aggiungi intervallo",
+      "exceptionHelp": "Gli orari eccezionali sostituiscono l’intero giorno locale, comprese le ore notturne del giorno precedente.",
+      "exceptionDate": "Data",
+      "addException": "Aggiungi eccezione",
+      "removeException": "Rimuovi eccezione",
+      "days": {
+        "mon": "Lunedì",
+        "tue": "Martedì",
+        "wed": "Mercoledì",
+        "thu": "Giovedì",
+        "fri": "Venerdì",
+        "sat": "Sabato",
+        "sun": "Domenica"
+      }
+    },
+    "nestedValue": "Valore annidato",
+    "showMore": "Mostra altri valori"
   }
 }

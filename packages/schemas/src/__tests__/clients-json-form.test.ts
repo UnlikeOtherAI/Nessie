@@ -47,6 +47,8 @@ test('byte bounds, finite numbers, ISO dates and exact nullable enum values are 
   const unrestricted = clientJsonForm({ type: 'object', properties: {} })
   assert.ok(unrestricted)
   assert.equal(clientJsonValueValid(unrestricted, { oversized: 'é'.repeat(40000) }), false)
+  assert.equal(clientJsonValueValid(unrestricted, { retained: NaN }), false)
+  assert.equal(clientJsonValueValid(unrestricted, { retained: undefined }), false)
   const date = clientJsonForm({ type: 'string', format: 'date' })
   assert.ok(date)
   assert.equal(clientJsonValueValid(date, '2026-02-29'), false)

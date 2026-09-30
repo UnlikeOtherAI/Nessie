@@ -6,9 +6,9 @@ export const ClientCurrencySchema = z.string().refine((value) =>
   value === value.toUpperCase() && currencyCode(value) !== undefined, 'Unsupported ISO 4217 currency')
 /** CRM currency values are exact decimals, never binary floats or rounded values. */
 export const ClientMoneySchema = z.object({
-  amount: z.string().max(100).regex(/^-?\d+(\.\d{1,4})?$/),
+  amount: z.string().max(100).regex(/^-?(0|[1-9]\d*)(\.\d{1,4})?$/),
   currency: ClientCurrencySchema,
-}).passthrough()
+}).strict()
 export const ClientPersonalNameSchema = z.object({
   first: z.string().max(120).optional(), last: z.string().max(120).optional(), full: z.string().max(250).optional(),
 }).passthrough().refine((value) => Boolean(value.first || value.last || value.full), 'A name is required')

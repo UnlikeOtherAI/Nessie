@@ -7,7 +7,7 @@ test('money keeps exact decimal strings and uses assigned uppercase currencies',
   for (const amount of ['0', '12000000.0001', '-10.25', '9999999999999999999999.9999']) {
     assert.equal(ClientMoneySchema.parse({ amount, currency: 'GBP' }).amount, amount)
   }
-  for (const amount of ['1.12345', '1e3', 'NaN', '', 12.5]) {
+  for (const amount of ['1.12345', '1e3', 'NaN', '', '01.25', 12.5]) {
     assert.equal(ClientMoneySchema.safeParse({ amount, currency: 'GBP' }).success, false)
   }
   for (const currency of ['ZZZ', 'gbp', 'UKP', '']) {
