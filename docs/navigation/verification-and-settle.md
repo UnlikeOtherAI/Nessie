@@ -225,6 +225,16 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   data-arrival redirects wait throughout the gesture. Changing the current
   layer retires its gesture and inline poses; its pending release cannot
   navigate the new screen. Backgrounding cancels unfinished gesture work.
+  The gesture belongs to the committed router location key as well as its
+  layer: sibling channels reuse a layer, but a tap that changes the history
+  entry still cancels the old swipe and releases its pose and transition guard.
+  A tab tap during a stack transition waits for settlement; repeated taps keep
+  only the latest destination. In particular, a committed swipe holds the guard
+  until browser Back arrives, so its asynchronous pop cannot remove a newly
+  selected tab. The selection reads the current ledger after settlement, and
+  unmounting the account/team's navigation provider retires pending taps.
+  `test:e2e:native-swipe-race` covers partial/full swipes and rapid native tab
+  taps while browser Back is pending in Chromium and WebKit.
 
 - **A navigation arriving mid-slide settles the running slide first**: its
   end pose commits, its released entries drop and its settle runs, then the
