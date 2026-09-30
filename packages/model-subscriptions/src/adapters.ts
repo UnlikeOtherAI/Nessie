@@ -8,6 +8,7 @@ import {
   readIdTokenIdentity,
   XAI_OAUTH_CLIENT_ID,
   XAI_OAUTH_ISSUER,
+  XAI_OAUTH_TOKEN_ENDPOINT,
   type DeviceAuthorizationFlow,
 } from './device-auth.js'
 import {
@@ -439,7 +440,7 @@ const grokAdapter: SubscriptionProviderAdapter = {
   displayName: 'Grok (SuperGrok)',
   key: 'grok',
   discoverModels: async (bundle) => fetchProviderModelList({
-    url: 'https://cli-chat-proxy.grok.com/v1/models',
+    url: 'https://api.x.ai/v1/models',
     headers: { Authorization: `Bearer ${bundle.accessToken}`, 'X-XAI-Token-Auth': 'xai-grok-cli' },
     provider: 'openai-compatible',
   }),
@@ -452,18 +453,15 @@ const grokAdapter: SubscriptionProviderAdapter = {
       bundle,
       clientId: XAI_OAUTH_CLIENT_ID,
       displayName: 'xAI',
-      tokenEndpoint: `${XAI_OAUTH_ISSUER}/oauth/token`,
+      tokenEndpoint: XAI_OAUTH_TOKEN_ENDPOINT,
     }),
   termsNote:
     'Signs in to your own xAI account and runs against your SuperGrok plan’s limits, not your organisation’s credits. xAI may show “Grok Build” on the consent screen, because Nessie uses xAI’s shared sign-in app. Your account needs an eligible subscription.',
   transport: {
-    baseUrl: 'https://cli-chat-proxy.grok.com/v1',
-    runtimeProvider: 'openai-compatible',
+    baseUrl: 'https://api.x.ai/v1',
+    runtimeProvider: 'grok-subscription',
   },
-  transportHeaders: (_bundle, model) => ({
-    'X-XAI-Token-Auth': 'xai-grok-cli',
-    ...(model ? { 'x-grok-model-override': model } : {}),
-  }),
+  transportHeaders: () => ({ 'X-XAI-Token-Auth': 'xai-grok-cli' }),
   verify: async (bundle) =>
     bundle.idToken
       ? readIdTokenIdentity(bundle.idToken, {

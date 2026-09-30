@@ -63,6 +63,7 @@ export type SubscriptionProviderAdapter = {
       | 'kimi'
       | 'deepseek'
       | 'codex-subscription'
+      | 'grok-subscription'
     /** Code constant. The one allowed origin for this adapter's dispatch. */
     baseUrl: string
   }
@@ -75,7 +76,7 @@ export type SubscriptionProviderAdapter = {
    * Extra request headers this provider's backend requires beyond bearer auth.
    * Code-declared per adapter, so no stored record or model output can add one.
    */
-  transportHeaders?: (bundle: SubscriptionCredentialBundle, model?: string) => Record<string, string>
+  transportHeaders?: (bundle: SubscriptionCredentialBundle) => Record<string, string>
   /**
    * Probe the credential and learn whose account it is. Deliberately takes no
    * injectable fetch: every adapter reaches its provider through `safeFetch`,
