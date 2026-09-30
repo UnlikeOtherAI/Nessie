@@ -99,3 +99,27 @@ test('binds memory-consolidation identity keys to the source run and task', () =
     )
   }
 })
+
+test('does not allow source and learner UOA identity to diverge or disappear', () => {
+  const identity = {
+    subject: 'frozen-subject',
+    organizationId: 'frozen-org',
+    teamId: 'frozen-team',
+    tokenVersion: 19,
+  }
+  const admitted = {
+    ...payload,
+    origin: { ...payload.origin, uoaIdentity: identity },
+    source: { ...payload.source, uoaIdentity: identity },
+  }
+  assert.equal(RunMemoryConsolidateJobPayloadSchema.safeParse(admitted).success, true)
+  for (const field of ['subject', 'organizationId', 'teamId', 'tokenVersion'] as const) {
+    assert.equal(RunMemoryConsolidateJobPayloadSchema.safeParse({
+      ...admitted,
+      origin: { ...admitted.origin, uoaIdentity: { ...identity, [field]: field === 'tokenVersion' ? 20 : 'different' } },
+    }).success, false)
+  }
+  assert.equal(RunMemoryConsolidateJobPayloadSchema.safeParse({
+    ...admitted, origin: payload.origin,
+  }).success, false)
+})
