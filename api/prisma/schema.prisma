@@ -5958,6 +5958,8 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
+  /// Captured by the fixed DB ingress validator; never accepted as a caller assertion.
+  apiKeyConfigurationValid Boolean @default(false) @map("api_key_configuration_valid")
   controlProvenanceDigest String? @map("control_provenance_digest")
   dataKind String? @map("data_kind")
   isolationState String @default("sealed") @map("isolation_state")
@@ -8511,6 +8513,10 @@ model CallParticipant {
 /// Rows hold AES-256-GCM ciphertext of the OAuth token bundle keyed by the
 /// opaque `secret_oauth_*` ref handed back to the credential resolution chain.
 model McpOAuthSecret {
+  /// Unplaced credentials belong to their original human. Shared placement is a fixed AUTH command.
+  ownerUserId String? @map("owner_user_id") @db.Uuid
+  credentialAudience String? @map("credential_audience")
+  credentialPlacementId String? @map("credential_placement_id") @db.Uuid
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   organizationId String? @map("organization_id") @db.Uuid
@@ -8611,6 +8617,13 @@ model ProductWebhookSecret {
 /// API/worker process can mint a flow that another process completes; rows
 /// are deleted on first read and expire after 10 minutes.
 model McpOAuthState {
+  /// Immutable original human/session metadata; historical NULL rows remain sealed.
+  actorId String? @map("actor_id") @db.Uuid
+  instanceId String? @map("instance_id") @db.Uuid
+  originalSessionId String? @map("original_session_id") @db.Uuid
+  originalScopeGeneration BigInt? @map("original_scope_generation")
+  originalSubjectVersion BigInt? @map("original_subject_version")
+  clientSecretRef String? @map("client_secret_ref")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   organizationId String? @map("organization_id") @db.Uuid
@@ -8627,6 +8640,8 @@ model McpOAuthState {
 /// secret; when a server issues one anyway it is stored behind an encrypted
 /// `secret_*` ref, never in plaintext.
 model McpOAuthClient {
+  /// Captured only after the closed registration-metadata ingress validates safe fields.
+  registrationMetadataSafe Boolean @default(false) @map("registration_metadata_safe")
   controlProvenanceDigest String? @map("control_provenance_digest")
   dataKind String? @map("data_kind")
   isolationState String @default("sealed") @map("isolation_state")

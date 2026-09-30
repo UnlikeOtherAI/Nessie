@@ -80,7 +80,7 @@ test('private assistant descendants require the original human throughout struct
           surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user', visibility: 'private' } })
         const channel = await db.channel.create({ data: { organizationId: org.id, teamId: team.id,
           projectId: project.id, label: 'Own private room', slug: randomUUID(), type: 'dm', visibility: 'private',
-          dmKey: `agent:${org.id}:${human.id}:${agent.id}` } })
+          systemChannelType: 'personal_assistant', dmKey: `pa:${org.id}:${human.id}` } })
         await db.channelMember.create({ data: { channelId: channel.id, userId: human.id } })
         await db.agentBinding.create({ data: { channelId: channel.id, agentId: agent.id, principalUserId: human.id } })
         const thread = await db.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
