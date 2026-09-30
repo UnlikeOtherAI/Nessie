@@ -34,7 +34,7 @@ export type UoaDelegatedIdentitySettings = {
 export type UoaDelegatedIdentityHeadersOptions = {
   accountLinkProductSlug: string
   audience: string
-  delegationScope: 'ai.invoke' | 'billing.read'
+  delegationScope: 'ai.invoke' | 'billing.read' | 'memory.read' | 'memory.write'
   requireActiveTeam?: boolean
   requireUoaIdentity?: boolean
   toolCallId?: string | null

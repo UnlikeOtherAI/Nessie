@@ -1,0 +1,100 @@
+import type { PrismaClient } from '@prisma/client'
+import {
+  AdmissionAuthoritySchema, BindingSchema, CohortSchema, SourceAuthorizationRequestSchema,
+  SourceDecisionSchema, requestHash, type MemorySourceDecision, type SourceAuthorizationRequest,
+} from '@remember-ninja/learning'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { bindingMatchesActor, rememberActorIdentity, RememberAuthorityError,
+  requireRememberLiveAuthority } from './remember-identity.js'
+import { loadRememberSource, sourceFitsRememberAudience,
+  type ExternalRememberSourceLoader } from './remember-sources.js'
+
+/** Called only after the API verifies the fixed Remember signer and replay-protected request JWT. */
+export const authorizeRememberSources = async (
+  dependencies: {
+    prisma: PrismaClient
+    now?: () => number
+    entitlementDeps?: ResolveLiveEntitlementsDeps
+    liveAuthority?: typeof requireRememberLiveAuthority
+    externalSourceLoader?: ExternalRememberSourceLoader
+  },
+  untrustedRequest: SourceAuthorizationRequest,
+): Promise<MemorySourceDecision> => {
+  const input = SourceAuthorizationRequestSchema.parse(untrustedRequest)
+  const { requestHash: suppliedHash, ...request } = input
+  if (requestHash(request) !== suppliedHash) throw new RememberAuthorityError('request_hash_mismatch')
+  const prisma = dependencies.prisma
+  const now = (dependencies.now ?? Date.now)()
+  const handle = await prisma.learningSourceGrant.findUnique({ where: { id: input.binding.grantId } })
+  if (!handle || handle.checksRemaining <= 0 || handle.expiresAt.getTime() <= now
+    || requestHash(BindingSchema.parse(handle.binding)) !== requestHash(input.binding)) {
+    throw new RememberAuthorityError('source_handle_unavailable')
+  }
+  const actor = AuthorizedActionContextSchema.parse(handle.actorContext)
+  if (!bindingMatchesActor(input.binding, actor)) throw new RememberAuthorityError('source_handle_identity_mismatch')
+  const value = handle.request as { cohort?: unknown }
+  const cohort = value.cohort ? CohortSchema.parse(value.cohort) : null
+  if (requestHash(cohort) !== requestHash(input.cohort)) throw new RememberAuthorityError('cohort_mismatch')
+  const { userId, identity, teamId } = rememberActorIdentity(actor)
+  if (cohort && (cohort.organizationId !== identity.organizationId || cohort.agentId !== input.binding.agentId
+    || (cohort.scope === 'personal' ? cohort.subject !== identity.subject : cohort.teamId !== identity.teamId))) {
+    throw new RememberAuthorityError('cohort_authority_mismatch')
+  }
+  await (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor, dependencies.entitlementDeps)
+  let personalDestination = false
+  if (input.binding.destinationId === `knowledge:${input.binding.agentId}`) {
+    personalDestination = cohort?.scope !== 'shared'
+  } else {
+    const thread = await prisma.thread.findFirst({
+      where: { id: input.binding.destinationId, channel: { organizationId: actor.tenant.organizationId,
+        OR: [{ visibility: 'public' }, { members: { some: { userId } } }] } },
+      select: { startedByUserId: true, channel: { select: {
+        visibility: true, teamId: true, members: { select: { userId: true } },
+      } } },
+    })
+    if (!thread) throw new RememberAuthorityError('destination_unavailable')
+    personalDestination = thread.channel.visibility === 'private'
+      && thread.channel.members.length > 0
+      && thread.channel.members.every((member) => member.userId === userId)
+    if (!personalDestination && thread.channel.teamId !== teamId) {
+      throw new RememberAuthorityError('destination_team_mismatch')
+    }
+  }
+  const consumed = await prisma.learningSourceGrant.updateMany({
+    where: { id: handle.id, checksRemaining: { gt: 0 }, expiresAt: { gt: new Date(now) } },
+    data: { checksRemaining: { decrement: 1 }, lastCheckedAt: new Date(now) },
+  })
+  if (consumed.count !== 1) throw new RememberAuthorityError('source_handle_consumed')
+  const unique = new Map([...input.sources, ...input.revisionSources.flatMap((row) => row.sources)]
+    .map((source) => [requestHash(source), source]))
+  const contents = new Map<string, NonNullable<Awaited<ReturnType<typeof loadRememberSource>>>>()
+  for (const [key, source] of unique) {
+    const content = await loadRememberSource(prisma, source, input.binding, actor, dependencies.externalSourceLoader)
+    if (content) contents.set(key, content)
+  }
+  const fits = (source: typeof input.sources[number], audience: typeof cohort) => {
+    const content = contents.get(requestHash(source))
+    return content && sourceFitsRememberAudience(content, {
+      cohort: audience, localTeamId: teamId, localOrganizationId: actor.tenant.organizationId, personalDestination,
+    })
+  }
+  const allowed = new Map(input.sources.filter((source) => fits(source, cohort))
+    .map((source) => [requestHash(source), source]))
+  const allowedRevisionIds = input.revisionSources.filter((row) => {
+    if (row.cohort.organizationId !== identity.organizationId || row.cohort.agentId !== input.binding.agentId
+      || (row.cohort.scope === 'personal'
+        ? row.cohort.subject !== identity.subject : row.cohort.teamId !== identity.teamId)) return false
+    if (!row.sources.every((source) => fits(source, row.cohort))) return false
+    for (const source of row.sources) allowed.set(requestHash(source), source)
+    return true
+  }).map((row) => row.revisionId)
+  return SourceDecisionSchema.parse({
+    binding: input.binding, requestHash: input.requestHash, cohort,
+    allowedRevisionIds, allowedSources: [...allowed.values()],
+    checkedAt: Math.floor(now / 1000), expiresAt: Math.floor(now / 1000) + 30,
+    admission: handle.admission ? AdmissionAuthoritySchema.parse(handle.admission) : null,
+    // Independent execution evidence is admitted by the evaluation harness, never a caller flag.
+    verificationHash: null,
+  })
+}

@@ -28,7 +28,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
     "@nessie/board-sources": "workspace:*",
@@ -52,6 +52,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@prisma/client": "^6.17.1",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning",
     "cron-parser": "^5.5.0",
     "mammoth": "^1.12.0",
     "pdf-parse": "1.1.1",
