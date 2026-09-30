@@ -113,6 +113,23 @@ instead of the organization's Ledger credits. Rules that must not drift:
   inherit an older continuation, and removing an old name cannot erase a
   concurrently reconnected plan. PostgreSQL permanently reserves retired UUIDs
   and names, and FORCE RLS also enforces private person and Team placement.
+- **Journal before the vault write.** A short original human transaction
+  reserves a database-generated credential UUID and exact name, the current
+  epoch and actual prior pointer, then records its pending erasure journal.
+  External bytes are written outside that transaction. Publication requires
+  the same original session and selected generation, person, Team and epoch,
+  before the five-minute database deadline, including after a lock wait. It
+  consumes only its own mint journal, retires the actual prior pointer and
+  increments the epoch in the product-status transaction. An expired or
+  retired intent cannot publish or reuse its address.
+- **Erasure is repeatable until original writer settlement is proved.** A
+  held mint or refresh write can finish after an earlier erasure. Successful
+  cleanup records the database clock and a ten-minute cooldown for that exact
+  permanently retired address; it leaves the journal open. Deferred cleanup
+  uses the same cooldown and the fixed error text. Time elapsed alone does
+  not prove settlement, so cleanup never derives a name from the current
+  pointer or marks unknown in-flight writers terminal. A future terminal
+  completion requires an independently proved original writer contract.
 
 Rationale, field lessons and phasing:
 [docs/plans/2026-09-02-personal-model-subscriptions.md](../plans/2026-09-02-personal-model-subscriptions.md).

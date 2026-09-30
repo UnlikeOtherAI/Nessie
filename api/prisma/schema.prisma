@@ -10264,8 +10264,11 @@ model ModelSubscriptionCredential {
 /// A vault secret whose PostgreSQL pointer is gone (disconnect, owner
 /// deactivation, organization deletion) and which still has to be deleted from
 /// the vault. Without this, a cascade would strand a live refresh token that
-/// nothing can address any more. Swept idempotently; `deletedAt` closes it.
+/// nothing can address any more. An unproved external writer can finish late,
+/// so each exact retired address remains eligible after a fixed cooldown.
 model ModelSubscriptionVaultTombstone {
+  /// Original pre-publication mint intent; erased only after its private reservation is retired.
+  mintReservationId String? @map("mint_reservation_id") @db.Uuid
   /// Historical retired pointer; captured against a real original-owner subscription at mint.
   subscriptionId String? @map("subscription_id") @db.Uuid
   credentialId String? @map("credential_id") @db.Uuid
@@ -10278,6 +10281,8 @@ model ModelSubscriptionVaultTombstone {
   vaultSecretName String    @map("vault_secret_name")
   attempts        Int       @default(0)
   lastError       String?   @map("last_error")
+  lastErasedAt    DateTime? @map("last_erased_at")
+  nextErasureAt   DateTime? @map("next_erasure_at")
   deletedAt       DateTime? @map("deleted_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
