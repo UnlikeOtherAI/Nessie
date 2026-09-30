@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { Prisma, PrismaClient } from '@prisma/client'
+import { Client } from 'pg'
+
+import {
+  createScopedPgPool, createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
+  TeamScopeError, withAdmittedTeamScope, withScopedPgTransaction,
+  type AdmittedTeamScope, type TeamScopeAdmission,
+  verifyAuditChain, writeAuditEntry,
+} from '../src/index.js'
+
+const required = (key: string): string => {
+  const value = process.env[key]
+  assert.ok(value, `${key} is required; this actual PostgreSQL suite cannot skip.`)
+  return value
+}
+
+test('actual restricted PostgreSQL transaction proof and serving boundaries', async (t) => {
+  const runtimeUrl = required('DATABASE_URL')
+  const migrationUrl = required('MIGRATION_DATABASE_URL')
+  const rolePrefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
+  assert.ok(new URL(runtimeUrl).username.startsWith(rolePrefix))
+  assert.ok(new URL(migrationUrl).username.startsWith(rolePrefix))
+  assert.match(new URL(runtimeUrl).pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
+  assert.equal(new URL(runtimeUrl).pathname, new URL(migrationUrl).pathname)
+  // Privileged fixture writes are confined to the dedicated, explicitly provisioned database.
+  const fixture = new PrismaClient({ datasources: { db: { url: migrationUrl } }, log: [] })
+  const org = await fixture.organization.create({ data: { name: `Isolation fixture ${randomUUID()}` } })
+  const human = await fixture.user.create({ data: { email: `${randomUUID()}@isolation.invalid`, displayName: 'Local fixture' } })
+  const [a, b] = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { name, organizationId: org.id } })))
+  assert.ok(a && b)
+  await fixture.$executeRaw`INSERT INTO security.audit_v2_anchors(organization_id,team_id,chain_version,anchor_digest)
+    VALUES(${org.id}::uuid,${a.id}::uuid,2,encode(public.digest(${randomUUID()},'sha256'),'hex')),
+      (${org.id}::uuid,${b.id}::uuid,2,encode(public.digest(${randomUUID()},'sha256'),'hex'))`
+  const [sa, sb] = await Promise.all([a, b].map((team) => fixture.authSession.create({ data: {
+    id: randomUUID(), userId: human.id, selectedOrganizationId: org.id, selectedTeamId: team.id,
+  } })))
+  assert.ok(sa && sb)
+  const [pa, pb] = await Promise.all([a, b].map((team) => fixture.project.create({ data: {
+    name: `Own project ${team.name}`, organizationId: org.id, teamId: team.id, isolationState: 'active',
+  } })))
+  assert.ok(pa && pb)
+  const sealed = await fixture.project.create({ data: { name: 'Ambiguous historical row', organizationId: org.id, teamId: a.id } })
+  const admitter = createTeamScopeAdmitter({
+    verify: async (proof): Promise<TeamScopeAdmission> => {
+      assert.ok(proof === 'A' || proof === 'B')
+      const team = proof === 'A' ? a : b
+      const session = proof === 'A' ? sa : sb
+      return { organizationId: org.id, teamId: team.id, principalKind: 'user', principalId: human.id,
+        subjectVersion: '0', authorityKind: 'human_session', authorityRef: session.id, authorityFence: '0',
+        externalOrganizationId: null, externalTeamId: null, expiresAt: Date.now() + 30_000 }
+    },
+  })
+  const db = getPrismaClient({ connectionLimit: 1, log: [] })
+  const native = createScopedPgPool(runtimeUrl, { max: 1 })
+  const direct = new Client(runtimeUrl)
+  await direct.connect()
+  try {
+    await db.$connect()
+    await t.test('role flags, FORCE coverage and catalogue are real', async () => {
+      const roles = await direct.query('SELECT rolsuper,rolbypassrls,rolcreaterole FROM pg_roles WHERE rolname=current_user')
+      assert.deepEqual(roles.rows[0], { rolsuper: false, rolbypassrls: false, rolcreaterole: false })
+      const tables = await direct.query(`SELECT count(*)::int AS count FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+        WHERE n.nspname='public' AND c.relkind='r' AND c.relname<>'_prisma_migrations' AND c.relrowsecurity AND c.relforcerowsecurity`)
+      assert.equal(tables.rows[0].count, 296)
+      assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
+      assert.equal((await direct.query('SELECT id FROM public.projects')).rowCount, 0)
+      await assert.rejects(direct.query('SELECT key_material FROM security.scope_signing_keys'), { code: '42501' })
+      await assert.rejects(direct.query('SET ROLE nessie_data_owner'), { code: '42501' })
+      await assert.rejects(direct.query('SELECT security.scope_authority_active($1::jsonb)', ['[]']), { code: '42501' })
+      await assert.rejects(direct.query('SELECT * FROM public.users'), { code: '42501' })
+    })
+    await t.test('missing or forged JavaScript/SQL context cannot authorize content', async () => {
+      assert.throws(() => db.project.findMany(), TeamScopeError)
+      await assert.rejects(native.query('SELECT id FROM projects'), TeamScopeError)
+      assert.throws(() => withAdmittedTeamScope({} as AdmittedTeamScope, () => undefined), TeamScopeError)
+      await direct.query("SELECT set_config('nessie.team_id',$1,false),set_config('nessie.organization_id',$2,false)", [a.id, org.id])
+      assert.equal((await direct.query('SELECT id FROM projects')).rowCount, 0)
+      await direct.query("SET row_security=off")
+      await assert.rejects(direct.query('SELECT id FROM projects'), { code: '42501' })
+      await direct.query('RESET row_security')
+    })
+    await t.test('positive own-team lazy delegates and raw results; siblings and sealed rows are absent', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        const lazy = db.project.findMany({ where: { organizationId: org.id }, select: { id: true } })
+        assert.deepEqual(await lazy, [{ id: pa.id }])
+        assert.equal(await db.project.findUnique({ where: { id: pb.id } }), null)
+        assert.equal(await db.project.findUnique({ where: { id: sealed.id } }), null)
+        const raw = await db.$queryRaw<Array<{ id: string }>>`SELECT id FROM public.projects WHERE organization_id=${org.id}::uuid`
+        assert.deepEqual(raw, [{ id: pa.id }])
+        const created = await db.project.create({ data: { name: 'Derived canonical owner', organizationId: org.id } })
+        assert.equal(created.teamId, a.id)
+        assert.equal(created.isolationState, 'active')
+        assert.throws(() => db.project.create({ data: { name: 'Wrong explicit owner', organizationId: org.id, teamId: b.id } }), TeamScopeError)
+        await assert.rejects(db.$executeRawUnsafe('UPDATE projects SET team_id=$1::uuid WHERE id=$2::uuid', b.id, pa.id))
+      })
+    })
+    await t.test('same-scope nested callbacks use one pinned transaction; stronger isolation and batch are refused', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        await db.$transaction(async (tx) => {
+          const first = await tx.$queryRaw<Array<{ xid: string }>>`SELECT pg_current_xact_id()::text AS xid`
+          await db.$transaction(async (nested) => {
+            const second = await nested.$queryRaw<Array<{ xid: string }>>`SELECT pg_current_xact_id()::text AS xid`
+            assert.equal(first[0]?.xid, second[0]?.xid)
+            assert.equal((await nested.project.findUnique({ where: { id: pa.id } }))?.id, pa.id)
+          })
+          const other = await admitter.admit('B')
+          assert.throws(() => withAdmittedTeamScope(other, () => tx.project.findMany()), TeamScopeError)
+        })
+        await assert.rejects(db.$transaction(async () => undefined, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }), TeamScopeError)
+        await assert.rejects(db.$transaction([db.project.findMany()]), TeamScopeError)
+        assert.throws(() => db.$extends({}), TeamScopeError)
+      })
+    })
+    await t.test('pool1 native positive results preserve values/config/array/callback overloads', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        const result = await native.query('SELECT id FROM projects WHERE id=$1::uuid', [pa.id])
+        assert.deepEqual(result.rows, [{ id: pa.id }])
+        const array = await native.query({ text: 'SELECT id FROM projects WHERE id=$1::uuid', values: [pa.id], rowMode: 'array' })
+        assert.deepEqual(array.rows, [[pa.id]])
+        const callback = await new Promise((resolve, reject) => {
+          native.query('SELECT id FROM projects WHERE id=$1::uuid', [pa.id], (error, value) => error ? reject(error) : resolve(value.rows))
+        })
+        assert.deepEqual(callback, [{ id: pa.id }])
+        assert.throws(() => native.connect(), TeamScopeError)
+        await withScopedPgTransaction(native, scope, async (tx) => {
+          const first = (await tx.query('SELECT pg_current_xact_id()::text AS xid')).rows[0].xid
+          await withScopedPgTransaction(native, scope, async (nested) => {
+            assert.equal((await nested.query('SELECT pg_current_xact_id()::text AS xid')).rows[0].xid, first)
+          })
+        })
+      })
+    })
+    await t.test('saved A proof cannot replay via session-level GUC in later B or another backend', async () => {
+      const scopeA = await admitter.admit('A')
+      const saved = await withAdmittedTeamScope(scopeA, () => withScopedPgTransaction(native, scopeA, async (tx) => {
+        const proof = (await tx.query("SELECT current_setting('nessie.scope_assertion') AS assertion")).rows[0].assertion as string
+        await tx.query("SELECT set_config('nessie.scope_assertion',$1,false)", [proof])
+        return proof
+      }))
+      const scopeB = await admitter.admit('B')
+      await withAdmittedTeamScope(scopeB, () => withScopedPgTransaction(native, scopeB, async (tx) => {
+        assert.equal((await tx.query('SELECT id FROM projects WHERE id=$1::uuid', [pb.id])).rowCount, 1)
+        await tx.query("SELECT set_config('nessie.scope_assertion',$1,true)", [saved])
+        assert.equal((await tx.query('SELECT id FROM projects')).rowCount, 0)
+        assert.equal((await tx.query('UPDATE projects SET name=$1 WHERE id=$2::uuid', ['replay', pa.id])).rowCount, 0)
+      }))
+      await direct.query("SELECT set_config('nessie.scope_assertion',$1,false)", [saved])
+      assert.equal((await direct.query('SELECT id FROM projects')).rowCount, 0)
+    })
+    await t.test('committed session switch is seen by the next statement in the original READ COMMITTED transaction', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, () => withScopedPgTransaction(native, scope, async (tx) => {
+        assert.equal((await tx.query('SELECT id FROM projects WHERE id=$1::uuid', [pa.id])).rowCount, 1)
+        await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: b.id, scopeGeneration: { increment: 1 } } })
+        assert.equal((await tx.query('SELECT id FROM projects')).rowCount, 0)
+      }))
+      await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: a.id, scopeGeneration: 0 } })
+    })
+    await t.test('concurrent A/B requests on pool1 never share tuple or callback state', async () => {
+      await Promise.all(Array.from({ length: 12 }, async (_, i) => {
+        const target = i % 2 === 0 ? 'A' : 'B'
+        const scope = await admitter.admit(target)
+        const own = target === 'A' ? pa : pb
+        const sibling = target === 'A' ? pb : pa
+        await withAdmittedTeamScope(scope, async () => {
+          assert.equal((await db.project.findUnique({ where: { id: own.id } }))?.id, own.id)
+          assert.equal(await db.project.findUnique({ where: { id: sibling.id } }), null)
+          const nativeRows = await native.query('SELECT id FROM projects WHERE id=ANY($1::uuid[])', [[own.id, sibling.id]])
+          assert.deepEqual(nativeRows.rows, [{ id: own.id }])
+        })
+      }))
+    })
+    await t.test('v2 A/B audit appends and verification use independent anchored chains', async () => {
+      await Promise.all(Array.from({ length: 4 }, async (_, i) => {
+        const scope = await admitter.admit(i % 2 === 0 ? 'A' : 'B')
+        await withAdmittedTeamScope(scope, () => writeAuditEntry(db, {
+          organizationId: org.id, actorType: 'user', actorId: human.id, action: 'isolation.proof',
+          resourceType: 'project', resourceId: i % 2 === 0 ? pa.id : pb.id, outcome: 'success', requestId: randomUUID(),
+        }))
+      }))
+      for (const name of ['A', 'B'] as const) {
+        const scope = await admitter.admit(name)
+        await withAdmittedTeamScope(scope, async () => {
+          const verification = await verifyAuditChain(db, org.id)
+          assert.equal(verification.valid, true)
+          assert.equal(verification.checkedCount, 2)
+          assert.equal(verification.teamId, name === 'A' ? a.id : b.id)
+          assert.equal(verification.legacyIndividualHashes?.checkedCount, 0)
+          assert.equal(verification.unchainedCount, 0)
+          const rows = await db.auditLog.findMany({ where: { organizationId: org.id } })
+          assert.equal(rows.length, 2)
+          assert.ok(rows.every((row) => row.chainVersion === 2 && row.teamId === scope.teamId))
+          await assert.rejects(db.$executeRawUnsafe('DELETE FROM audit_logs WHERE organization_id=$1::uuid', org.id))
+        })
+      }
+    })
+  } finally {
+    await direct.end()
+    await native.end()
+    await disconnectPrismaClient()
+    await fixture.$disconnect()
+  }
+})

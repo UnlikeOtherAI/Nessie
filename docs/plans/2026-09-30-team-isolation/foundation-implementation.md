@@ -1,0 +1,187 @@
+# Database foundation implementation and integration contract
+
+Implementation follows the full approved package at `859329d91`, approvals at
+`4e71e1b73`, and the subsequent strict Turbo environment declarations. This is
+an integration milestone, not permission to deploy a partial isolation system.
+The remaining reference, migration-lineage and full upgrade proofs below are
+required before delivery.
+
+## Scope and transaction interfaces
+
+`createTeamScopeAdmitter(trustedAuthority).admit(originalOpaqueProof)` calls the
+authority afresh and produces a frozen, WeakSet-branded `AdmittedTeamScope`.
+The authority returns exact `organizationId`, `teamId`, `principalKind`,
+`principalId`, `subjectVersion`, `authorityKind`, `authorityRef`,
+`authorityFence`, `externalOrganizationId`, `externalTeamId` and `expiresAt`.
+`principalId` is the stable product reference; for human sessions it is `User.id`
+whose external identity is `User.uoaSub`. An admission lasts at most30seconds.
+No request-body tuple, same-human membership of two teams, admin flag or system
+flag admits another team.
+
+`withAdmittedTeamScope(opaqueScope, body)` installs that immutable admission.
+Nested replacement is refused. `withoutAdmittedTeamScope(body)` starts timer,
+dispatcher or fresh-authority work without inheriting a request admission.
+Long model/provider work runs outside a database transaction. Afterwards it
+must obtain fresh authority for its original tuple; expired scopes fail closed.
+Interactive session selection changes invalidate that session's proof. A job
+keeps its persisted original source/authorizer/team and obtains fresh admission
+for that original work; a UI selection never retargets it.
+
+`getPrismaClient()` returns the shared restricted facade. Lazy delegates execute
+on an actual Prisma6.19.3 interactive callback client. Each standalone operation
+gets a short transaction; same-admission nested callback transactions reuse
+the pinned client. Array transactions, stronger isolation, `$extends`, private
+client properties and escaped transaction queries are refused. Ownership
+mismatch is rejected at the facade and again by database guards. Integrity
+errors retain their structural error code with sensitive metadata removed.
+
+`createPgPool()` in `@nessie/runtime` uses the scoped factory. Public `query`
+supports strings/values, query configs, array row mode and callbacks under the
+current admission. Public `connect` and client-submitting query streams are
+refused. `withScopedPgTransaction(pool, opaqueScope, body)` exposes only a
+branded pinned query client, valid until the bounded callback ends. It supports
+same-pool/same-admission nesting. Prisma and native transactions are separate
+driver transactions; their nesting is not an atomic cross-driver unit.
+
+After BEGIN the private signer reads actual database name/OID, backendPID and
+full `pg_current_xact_id()`. It signs a fixed21-string array for purpose
+`nessie.team-data.transaction.v1`, exact audience/tuple/principal/authority/
+fence, expiry, nonce and keyID. PostgreSQL validates those actual transaction
+facts, HMAC and current bounded authority records. A saved session-level GUC
+cannot replay the proof after commit, rollback or checkout to another backend.
+The verifier exposes `security.verified_scope()` JSONB orNULL and
+`security.require_team_scope()` JSONB or SQLSTATE42501. Keys and
+`security.scope_authority_active(jsonb)` are not callable/readable by serving
+roles. READ COMMITTED, five-second statements and ten-second transactions are
+mandatory.
+
+The verifier returns exact camel-case fields listed above. For `job_claim`
+it additionally returns `queueJobId`, `workerBootId`, `claimAttempt`,
+`sourceAuthorityKind`, `sourceAuthorityRef`, `sourceAuthorityFence`, derived
+from the current verified receipt rather than unsigned caller metadata.
+
+## Schema milestone
+
+The immutable core migrations are `20260930100000` through `20260930100800`.
+The approved295 models plus `LocalDirectoryAsset` are mechanically classified
+in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
+tables have nullable canonical owner keys where legacy proof is absent.
+The264 content branches have normal serving DML only for the active exact
+tuple; version-only organisation metadata has no private content branch.
+
+`Team.organizationId` is direct. `Team.projectId` is removed from the serving
+schema and database after its sealed inverse-anchor evidence is recorded in
+`security.migration_receipts`. There is no inverse serving lookup. Projects
+live inside their canonical real team.
+
+`isolationState` defaults to `sealed` on T/M/Q. Existing rows stay sealed;
+normal INSERT guards derive the exact admitted tuple and `active`. Updates
+cannot change owner, state, dataKind or control provenance. All16 mixed tables
+have immutable `dataKind` and `controlProvenanceDigest`; private branches have
+no control provenance. Checked control branches are reached only by fixed
+typed brokers implemented in the dependent API tranche. No raw control row
+enumeration is granted to runtime or LOGIN-inherited control classes.
+
+`AuthSession` gains nullable selected org/team and `scopeGeneration` BigInt.
+`QueueJob` gains canonical owner/dataKind plus `authorizerUserId`,
+`sourceAuthorityKind`, `sourceAuthorityRef`, `sourceAuthorityFence`,
+`claimReceiptId`, `claimFence`; current attempt/status/lease and the private
+receipt must agree. Private `job_claim_receipts` and `worker_boot_receipts`
+carry digest-only authority/fence material; control-tick claims are distinct
+and never create product-data assertions.
+
+`RealtimeEvent` gains `deliveryKind`, `replayable`, `expiresAt`. Rowless
+transient delivery is converted by the runtime tranche to these scoped rows.
+The shared listener forwards only validated metadata before subscriber-scope
+hydration.
+
+`AuditLog` retains every v1 hash input/hash and gains `owningTeamId`,
+`chainVersion`, `chainAnchorDigest`. New appends are v2 and require the exact
+team anchor; runtime cannot update/delete audit rows. The library serializes
+independent org/team/v2 chains. Its verifier reports v2 adjacency separately
+from `legacyIndividualHashes` and `unchainedCount`; a selected-team v1 subset
+is never adjacency-verified. Bounded v2 checks expose `complete=false`.
+
+`LocalDirectoryAsset` is an identity-control store with its own object keys,
+purpose, subject/org, immutable revision and lifecycle. It has no Attachment
+edge. `User.localAvatarAssetId` and `Organization.localBrandAssetId` are the
+new typed references. Deprecated attachment pointers are captured as sealed
+migration locators and cleared, with no content copy. The offline lane must
+still relocate only proven original no-IdP directory uploads. UOA identity and
+directory labels are not required local fields: email/displayName and org/team
+name are nullable so the API authority migration can clear bound mirrors;
+explicit no-IdP records retain their local values.
+
+## Provisioning and roles
+
+Run `pnpm --filter @nessie/db install:team-isolation` as a separate migrator
+process after core migrations and before serving startup. It privately reads
+`MIGRATION_DATABASE_URL`, `DATABASE_URL`, `AUTH_CONTROL_DATABASE_URL`,
+`POLICY_CONTROL_DATABASE_URL`, `DISPATCH_CONTROL_DATABASE_URL`,
+`DESCRIPTOR_CONTROL_DATABASE_URL`, `NESSIE_SCOPE_SIGNING_KEY_FILE`,
+`NESSIE_SCOPE_SIGNING_KEY_ID`, `NESSIE_SCOPE_AUDIENCE`. All URLs must name the
+same database. Serving environments receive no migration URL.
+
+The signer file is exactly64lowercasehex characters for32random bytes, plus
+an optional final newline. A regular0400/0600 file is accepted; group/world
+permissions are refused. The production read-only secret mount is
+`/run/secrets/nessie_scope_signing_key` through the frozen file env name.
+
+The fixed migrator-only signatures are:
+
+```sql
+security.install_scope_deployment(audience text, key_id text, key_material bytea,
+  not_before timestamptz, expires_at timestamptz) RETURNS void
+security.provision_serving_login(login_name name, login_password text,
+  role_class name) RETURNS void
+security.enroll_serving_login(login_name name, role_class name) RETURNS void
+```
+
+The installer creates only missing serving LOGINs from supplied dedicated URLs;
+it never rotates an existing password or elevates an unsafe role. It verifies
+every supplied connection independently. LOGINs must be nonowner,
+NOSUPERUSER/NOBYPASSRLS/NOCREATEROLE/NOCREATEDB/NOREPLICATION and hold exactly
+one approved class. The classes are `nessie_runtime`, `nessie_auth_control`,
+`nessie_policy_control`, `nessie_dispatch_control`, `nessie_descriptor_control`.
+The latter four grant EXECUTE only. Separate NOLOGIN function owners
+`nessie_auth_broker_owner`, `nessie_policy_broker_owner`,
+`nessie_dispatch_broker_owner`, `nessie_descriptor_broker_owner` receive narrow
+function-specific column grants and RLS; serving LOGINs never join them.
+
+`security.protected_catalogue` enumerates every application/internal table,
+sequence and approved function/extension. Table policy/trigger/constraint/
+column/ACL/owner fingerprints and function body/ACL fingerprints are checked
+at startup. New broker migrations register exact function names/signatures
+and refresh only their explicitly changed tables with migrator-only
+`security.record_table_contracts(schema_name name, object_names text[])`.
+Unknown tables/views/functions/extensions or privilege drift refuse startup;
+there is no whole-schema exemption. The actual PostgreSQL catalogue exposed
+two extra legacy search functions and the standalone news version sequence;
+all three have explicit source dispositions and registry entries.
+
+## Evidence and remaining foundation coverage
+
+The dedicated disposable database
+`nessie_team_isolation_db_0930_6d1580b1` was migrated and installed using its
+separate fixture migration credential. All five dedicated serving connections
+passed role checks; actual runtime flags were false for superuser, BYPASSRLS
+and CREATEROLE. No shared login, `nessie_shared` or production database was
+changed. The worktree generated its own Prisma client6.19.3.
+
+Focused actual tests passed10/10 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+all fixed proof/fixture env names, concurrency1. They verify positive scoped
+Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
+denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
+queries, overloads and committed session selection changes. V2 audit tests
+verify independent anchors/chains. Package lint and typecheck are required with
+the same milestone.
+
+The remaining foundation work is mandatory: implement all730+9 declared FK,
+636scalar,208JSON/provenance,50closed union and197 parent consistency
+dispositions; scoped natural uniqueness; fixed-point offline lineage and
+quarantine propagation; native memory conversions; complete role/receipt
+revocation/retry/clone/adversarial tests; real pre-upgrade v1 byte/hash proof in
+the separately authorized disposable `_upgrade` database. API control/cap
+projections and runtime dispatch/realtime proofs are owned by the dependent
+tranches. The full system remains behind the implementation/review/deployment
+gate until those requirements are integrated and verified.
