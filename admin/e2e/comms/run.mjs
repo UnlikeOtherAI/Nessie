@@ -546,8 +546,15 @@ const run = async () => {
     await ios.page.getByText('Casey Morgan').first().waitFor()
     // The native bar's Back is what returns to the menu there.
     await ios.page.waitForFunction(() => window.__nessieScreenBars
-      .some((message) => message.back?.label === 'Back to Clients'))
+      .some((message) => message.bar?.leading?.kind === 'back'
+        && message.bar.leading.label === 'Back to Clients'))
     await shot(ios.page, 'inbox-iphone-app')
+    await ios.page.evaluate(() => {
+      const message = window.__nessieScreenBars.findLast((item) => item.bar?.leading?.label === 'Back to Clients')
+      window.__nessieScreenBarBack(message.layerKey)
+    })
+    await ios.page.waitForURL((url) => url.pathname === '/comms')
+    await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
