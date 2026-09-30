@@ -152,7 +152,8 @@
         "agents": "Agents",
         "organisation": "Organisation",
         "advanced": "Advanced",
-        "personal": "Personal"
+        "personal": "Personal",
+        "clients": "Clients"
       },
       "items": {
         "agents": "Agents",
@@ -176,7 +177,10 @@
         "announcements": "Announcements",
         "systemHealth": "System health",
         "mobilePush": "Mobile push setup",
-        "sessionDebug": "Session debug"
+        "sessionDebug": "Session debug",
+        "clientChannels": "Channels",
+        "savedReplies": "Saved replies",
+        "customerRecords": "Customer records"
       }
     }
   },

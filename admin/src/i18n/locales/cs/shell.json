@@ -152,7 +152,8 @@
         "agents": "Agenti",
         "organisation": "Organizace",
         "advanced": "Pokročilé",
-        "personal": "Osobní"
+        "personal": "Osobní",
+        "clients": "Klienti"
       },
       "items": {
         "agents": "Agenti",
@@ -176,7 +177,10 @@
         "announcements": "Oznámení",
         "systemHealth": "Stav systému",
         "mobilePush": "Nastavení mobilních oznámení",
-        "sessionDebug": "Ladění relace"
+        "sessionDebug": "Ladění relace",
+        "clientChannels": "Kanály",
+        "savedReplies": "Uložené odpovědi",
+        "customerRecords": "Záznamy zákazníků"
       }
     }
   },

@@ -152,7 +152,8 @@
         "agents": "Agenti",
         "organisation": "Organizzazione",
         "advanced": "Avanzate",
-        "personal": "Personale"
+        "personal": "Personale",
+        "clients": "Clienti"
       },
       "items": {
         "agents": "Agenti",
@@ -176,7 +177,10 @@
         "announcements": "Annunci",
         "systemHealth": "Stato del sistema",
         "mobilePush": "Configurazione notifiche mobile",
-        "sessionDebug": "Debug sessione"
+        "sessionDebug": "Debug sessione",
+        "clientChannels": "Canali",
+        "savedReplies": "Risposte salvate",
+        "customerRecords": "Schede clienti"
       }
     }
   },

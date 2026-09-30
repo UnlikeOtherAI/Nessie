@@ -2996,6 +2996,15 @@ html[data-desktop-platform='linux'] #root {
   max-height: 100%;
 }
 
+/* Lifecycle stage keys come from the CRM, never from translated labels. */
+.clients-lifecycle-icon { display: flex; width: 100%; height: 100%; color: var(--info-text); }
+.clients-lifecycle-icon > svg { width: 100%; height: 100%; }
+.clients-lifecycle-icon[data-stage='active'] { color: var(--warning-text); }
+.clients-lifecycle-icon[data-stage='customer'] { color: var(--success-text); }
+.clients-lifecycle-icon[data-stage='partner'] { color: var(--thinking); }
+.clients-lifecycle-icon[data-stage='former'],
+.clients-lifecycle-icon[data-stage='other'] { color: var(--tx3); }
+
 .sidebar-menu-label {
   display: flex;
   min-width: 0;

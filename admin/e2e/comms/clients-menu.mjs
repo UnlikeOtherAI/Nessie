@@ -39,11 +39,43 @@ try {
       assert(headerStyle.length === 2 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
-      const channels = menu.getByRole('link', { name: 'Channels', exact: true })
-      for (const destination of [dashboard, channels]) {
+      for (const destination of [dashboard]) {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
+      const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
+      const lead = menu.locator('a[href*="stage=lead"]')
+      await lead.waitFor()
+      assert(await lead.locator('[data-stage="lead"]').count() === 1, 'Lifecycle stage has no coloured icon')
+      const indentation = await menu.evaluate((nav) => ({
+        category: nav.querySelector('[data-menu-item="fold"]').getBoundingClientRect().left,
+        icon: nav.querySelector('.clients-lifecycle-icon').getBoundingClientRect().left,
+      }))
+      assert(indentation.icon > indentation.category, 'Lifecycle stages are not nested under their category')
+      const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
+        icons.map((icon) => getComputedStyle(icon).color))
+      assert(new Set(colours).size === 2, 'Lead and Customer icons have the same colour')
+      const emptySuggestions = menu.getByRole('link', { name: 'Merge suggestions', exact: true })
+      assert(await emptySuggestions.locator('..').getAttribute('data-tone') === 'quiet',
+        'Empty suggestions are not greyed out')
+      assert(await emptySuggestions.getAttribute('href') === '/comms/customers?view=suggestions',
+        'Empty suggestions lose the doorway to dismissed history')
+      const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
+        rows.map((row) => row.dataset.menuLabel))
+      assert(order.indexOf('Merge suggestions') > order.indexOf('Locations'), 'Suggestions precede client records')
+      for (const name of ['Channels', 'Saved replies', 'Customer records']) {
+        assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
+      }
+      await lifecycle.click()
+      await lead.waitFor({ state: 'detached' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await lifecycle.waitFor()
+      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened Lifecycle')
+      await lifecycle.click()
+      await lead.waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await lead.waitFor()
+      assert(await lifecycle.getAttribute('aria-expanded') === 'true', 'Reload closed Lifecycle')
       await page.mouse.move(width - 30, height - 30)
       await page.screenshot({ path: join(shots, `clients-menu-${width}.png`), fullPage: true })
 
@@ -52,6 +84,9 @@ try {
       await inboxMine.waitFor({ state: 'detached' })
       assert(page.url() === before, 'Folding Inbox navigated')
       assert(await contacts.getAttribute('aria-expanded') === 'true', 'Folding Inbox closed Contacts')
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await inbox.waitFor()
+      assert(await inbox.getAttribute('aria-expanded') === 'false', 'Reload reopened Inbox')
       await inbox.click()
       await inboxMine.waitFor()
 
@@ -60,6 +95,9 @@ try {
       await contactsAll.waitFor({ state: 'detached' })
       assert(page.url() === before, 'Folding Contacts navigated')
       assert(await inbox.getAttribute('aria-expanded') === 'true', 'Folding Contacts closed Inbox')
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await contacts.waitFor()
+      assert(await contacts.getAttribute('aria-expanded') === 'false', 'Reload reopened Contacts')
       await menu.getByRole('button', { name: 'Add contact', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: 'Add client', exact: true })
       await dialog.waitFor()
@@ -74,13 +112,53 @@ try {
       await contacts.click()
       await contactsAll.waitFor()
 
-      for (const [destination, path] of [[dashboard, '/comms/dashboard'], [channels, '/comms/accounts']]) {
+      for (const [destination, path] of [[dashboard, '/comms/dashboard']]) {
         const origin = page.url()
         await destination.click()
         await page.waitForURL((url) => url.pathname === path)
         if (page.url() !== origin) {
           await page.goBack()
           await menu.waitFor()
+        }
+      }
+      // A populated feed remains a Clients destination and opens its own review list.
+      await context.route('**/api/comms/contacts/counts*', (route) => route.fulfill({
+        contentType: 'application/json', body: JSON.stringify({ data: { all: 1, suggestions: 2 } }),
+      }))
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      const suggestions = menu.getByRole('link', { name: /Merge suggestions/ })
+      await suggestions.waitFor()
+      await suggestions.click()
+      await page.waitForURL((url) => url.searchParams.get('view') === 'suggestions')
+      if (width < 768) await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+      await menu.waitFor()
+      await page.goto(`${adminUrl}/admin`, { waitUntil: 'domcontentloaded' })
+      const adminMenu = page.getByRole('navigation', { name: 'Admin', exact: true })
+      await adminMenu.getByRole('button', { name: 'Clients', exact: true }).waitFor()
+      for (const [name, path] of [['Channels', '/comms/accounts'], ['Saved replies', '/comms/saved-replies'],
+        ['Customer records', '/comms/crm-settings']]) {
+        const destination = adminMenu.getByRole('link', { name, exact: true })
+        await destination.waitFor()
+        assert(await destination.getAttribute('href') === path, `${name} has the wrong destination`)
+      }
+      await page.screenshot({ path: join(shots, `admin-clients-${width}.png`), fullPage: true })
+      const adminClients = adminMenu.getByRole('button', { name: 'Clients', exact: true })
+      await adminClients.click()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await adminClients.waitFor()
+      assert(await adminClients.getAttribute('aria-expanded') === 'false', 'Reload reopened Admin Clients')
+      await adminClients.click()
+      // Cold settings links seed Admin beneath the phone detail and select Admin on wider layouts.
+      for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
+        await page.goto(`${adminUrl}${path}`, { waitUntil: 'domcontentloaded' })
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        if (width >= 768) {
+          await adminMenu.waitFor()
+          assert(await adminMenu.locator(`a[href="${path}"]`).getAttribute('aria-current') === 'page',
+            `Cold ${path} did not select its Admin row`)
+        } else {
+          await page.getByRole('button', { name: 'Back to Admin', exact: true }).click()
+          await adminMenu.waitFor()
         }
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)

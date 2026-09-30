@@ -643,3 +643,8 @@ Rejected:
 | kimix: `packages/sign-in-surface` imports lucide | It imports FontAwesome only. Its conclusion, that the package stays outside the library, stands. |
 | kimix: branches as a closed list of kinds the component interprets | It would make the menu import every domain's reads. Adapters keep them in the surface. |
 | Astra: the agent chevron must stay where it is | Put to Ondrej, who chose the shared slot (decision 5). |
+
+Clients' Lifecycle fold opts into `indentChildren` so its stage rows use the
+shared nested-list gutter and guide. Other folds retain their existing layout.
+Clients persists Inbox, Contacts and Lifecycle independently through the
+cookie-backed expansion controller, including both open and closed choices.
