@@ -25,7 +25,8 @@ Every handler receives `runWithFreshClaimAuthority`, which verifies the original
 receipt outside inherited request contexts and then installs its fresh exact
 team authority. Retired claims cannot reuse that closure. Worker sweep targets
 have opaque ids; their physical keys are resolved only in the admitted target
-transaction. A retired boot invalidates outstanding work before bounded shutdown
+transaction. UUID physical keys reach the scoped continuation only after that
+resolution; bigint keys retain an opaque handle and use the fixed resolver. A retired boot invalidates outstanding work before bounded shutdown
 drain. Runner discovery returns coarse capacity descriptors through a fixed
 admitted operation rather than reading global runner metadata or label prefixes.
 
