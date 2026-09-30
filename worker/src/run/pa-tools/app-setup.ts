@@ -66,19 +66,12 @@ const presentCandidate = (row: StoreCatalogRow): AppStoreSafePresentation =>
     serverUnreachable: false,
   }))
 
-const requirePersonalAssistantOfferContext = (
+const requireLiveOfferContext = (
   context: BuiltinToolRuntimeContext,
 ): string => {
   const userId = requireActingUserId(context)
-  if (
-    context.agentKind !== 'personal_assistant'
-    || context.channel.systemChannelType !== 'personal_assistant'
-    || context.run.interactive !== true
-    || context.run.originatingUserId !== userId
-  ) {
-    throw new Error(
-      'App connection requests are available only in the requesting user’s live Personal Assistant conversation.',
-    )
+  if (context.run.interactive !== true || context.run.originatingUserId !== userId) {
+    throw new Error('App connection cards require the requesting person’s live conversation.')
   }
   return userId
 }
@@ -106,21 +99,17 @@ const resolveLiveOfferContext = async (
     }),
     tx.channel.findFirst({
       where: {
-        dmKey: `pa:${context.channel.organizationId}:${userId}`,
         id: context.channel.id,
         organizationId: context.channel.organizationId,
-        systemChannelType: 'personal_assistant',
         members: { some: { userId } },
       },
       select: { members: { select: { userId: true } } },
     }),
     tx.agent.findFirst({
       where: {
-        agentKind: 'personal_assistant',
         bindings: { some: { channelId: context.channel.id } },
         id: context.agentId,
         organizationId: context.channel.organizationId,
-        systemManaged: true,
       },
       select: { id: true },
     }),
@@ -129,8 +118,8 @@ const resolveLiveOfferContext = async (
   if (!membership || membership.deactivatedAt) {
     throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
   }
-  if (!channel || channel.members.length !== 1 || channel.members[0]?.userId !== userId || !agent) {
-    throw new Error('App connection requests are available only in your Personal Assistant conversation.')
+  if (!channel || !agent) {
+    throw new Error('You or this agent no longer have access to this conversation.')
   }
   return { role: membership.role, userId }
 }
@@ -198,7 +187,7 @@ export const runAppConnectRequestTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AppConnectRequestToolInputSchema.parse(input)
   requireUniqueCandidates(args.candidateCatalogEntryIds)
-  const userId = requirePersonalAssistantOfferContext(context)
+  const userId = requireLiveOfferContext(context)
   const runContext = context.runContext
   if (!runContext) {
     throw new Error('Unable to resolve the current conversation.')
@@ -224,6 +213,7 @@ export const runAppConnectRequestTool = async (
       where: {
         agentId: context.agentId,
         requestedByUserId: userId,
+        recoveryCredentialRef: null,
         status: { in: [...SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES] },
         threadId: context.run.threadId,
       },
@@ -251,7 +241,7 @@ export const runAppConnectRequestTool = async (
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
       content: 'Choose an app to connect in the card below.',
-      metadata: card as Prisma.InputJsonValue,
+      metadata: { appSetupCard: card } as Prisma.InputJsonValue,
       role: 'assistant',
       threadId: context.run.threadId,
       ...(runContext.replyRootMessageId

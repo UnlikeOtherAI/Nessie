@@ -152,5 +152,17 @@ test('an active app is ready only while the Personal Assistant keeps its app acc
   assert.equal(ready?.status, 'ready')
   assert.equal(ready?.detail, null)
   assert.equal(revoked?.status, 'awaiting_grant')
-  assert.equal(revoked?.detail, 'Connected, but Personal Assistant access is switched off in App Management.')
+  assert.equal(revoked?.detail, 'Connected, but this agent’s access is switched off in App Management.')
+})
+
+
+test('ordinary and global agents offer cards in their member-accessible conversations', async () => {
+  const ordinary = { ...requestRow, agent: { ...requestRow.agent, agentKind: 'shared', systemManaged: false },
+    thread: { channel: { ...requestRow.thread.channel, dmKey: null, systemChannelType: null,
+      members: [{ userId }, { userId: otherUserId }] } } }
+  assert.equal((await getAppConnectionRequestPresenter(makePrisma(ordinary), actorContextFor(userId), requestId))?.action, 'begin')
+  const revoked = { ...ordinary, thread: { channel: { ...ordinary.thread.channel, members: [{ userId: otherUserId }] } } }
+  assert.equal(await getAppConnectionRequestPresenter(makePrisma(revoked), actorContextFor(userId), requestId), null)
+  const unbound = { ...ordinary, agent: { ...ordinary.agent, bindings: [] } }
+  assert.equal(await getAppConnectionRequestPresenter(makePrisma(unbound), actorContextFor(userId), requestId), null)
 })

@@ -94,13 +94,11 @@ export const DELIVERY_MANAGER_SLUG = 'delivery-manager'
  *   handler requires the PA in its own conversation
  *   (`worker/src/run/pa-tools/presence.ts`), because the verb is about that
  *   agent, not about the person's own reach.
- * - `app_connect_request` requires the requesting user's live PA conversation
- *   (`worker/src/run/pa-tools/app-setup.ts` — its offer cards live there).
  *
  * Widening either is that handler's own change, and removing an id from this
  * set the moment its handler learns the delegated surface is the whole edit.
  */
-const PA_DM_ONLY_HANDLER_TOOL_IDS = new Set(['pa_join_channel', 'app_connect_request'])
+const PA_DM_ONLY_HANDLER_TOOL_IDS = new Set(['pa_join_channel'])
 
 /**
  * The Designer acts with the FULL reach of the person asking (owner decision,

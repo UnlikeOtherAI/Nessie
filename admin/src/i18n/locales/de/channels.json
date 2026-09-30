@@ -577,7 +577,15 @@
       "openSignIn": "Anmeldung öffnen ↗",
       "manageAccess": "App-Zugriff verwalten",
       "connectionDetails": "Verbindungsdetails",
-      "readyToConnect": "Bereit zum Verbinden"
+      "readyToConnect": "Bereit zum Verbinden",
+      "recoveryTitle": "App-Zugriff wiederherstellen",
+      "reconnect": "{{name}} erneut verbinden",
+      "resume": "Fortsetzen und nachholen",
+      "resuming": "Wird fortgesetzt…",
+      "pausedRoutines": "Die Verbindung ist am {{time}} ausgefallen. Pausierte Routinen: {{count}}. Nach dem Verbinden bleiben sie bis zur Fortsetzung pausiert.",
+      "resumed": "Routinen fortgesetzt. Für jede wurde eine Nachholprüfung eingeplant.",
+      "actionFailed": "Die Aktion wurde nicht abgeschlossen. Ihre Routinen bleiben pausiert; prüfen Sie die Verbindung und versuchen Sie es erneut.",
+      "saveKey": "Schlüssel speichern und prüfen"
     },
     "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",
     "restrictedShared": "Diese Antwort basiert auf Quellen, die nicht allen Mitgliedern dieses Kanals zugänglich sind.",

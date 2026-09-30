@@ -1,10 +1,12 @@
 import { AppSetupCardSchema, type AppSetupCardPresenter } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import {
   useAppConnectionRequestCard,
   useBeginAppConnectionRequest,
+  useAppConnectionRecoveryAction,
 } from '../../../facades/app-connection-requests/hooks'
 import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/connect-hooks'
 import { AppIcon } from '../apps/AppIcon'
@@ -45,6 +47,8 @@ export const AppSetupCard = ({
   const requestId = parsed.success ? parsed.data.card.requestId : undefined
   const request = useAppConnectionRequestCard(requestId)
   const begin = useBeginAppConnectionRequest()
+  const recoveryAction = useAppConnectionRecoveryAction()
+  const [secretFailed, setSecretFailed] = useState(false)
   const [blockedAuthorizationUrl, setBlockedAuthorizationUrl] = useState<string | null>(null)
   const launcher = useMemo(
     () => createAppConnectAuthorizationLauncher(window),
@@ -74,6 +78,14 @@ export const AppSetupCard = ({
       card={request.data}
       connectingCatalogEntryId={begin.isPending ? begin.variables?.catalogEntryId : undefined}
       onConnect={connect}
+      actionPending={recoveryAction.isPending}
+      actionError={begin.isError || recoveryAction.isError || secretFailed}
+      onResume={() => requestId && recoveryAction.mutate({ requestId, action: 'resume' })}
+      onSecret={(secret) => {
+        setSecretFailed(false)
+        if (requestId) recoveryAction.mutate({ requestId, action: 'secret', secret },
+          { onError: () => setSecretFailed(true), onSettled: () => recoveryAction.reset() })
+      }}
       requestId={requestId}
       unavailable={request.isError}
       blockedAuthorizationUrl={blockedAuthorizationUrl}
@@ -83,6 +95,7 @@ export const AppSetupCard = ({
 
 export const AppSetupCardView = ({
   card,
+  actionPending, actionError, onResume, onSecret,
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
@@ -90,6 +103,10 @@ export const AppSetupCardView = ({
   unavailable,
 }: {
   card: AppSetupCardPresenter | undefined
+  actionPending?: boolean
+  actionError?: boolean
+  onResume?: () => void
+  onSecret?: (secret: string) => void
   blockedAuthorizationUrl?: string | null
   connectingCatalogEntryId?: string
   onConnect?: (catalogEntryId: string) => void
@@ -97,6 +114,7 @@ export const AppSetupCardView = ({
   unavailable: boolean
 }) => {
   const { t } = useTranslation('channels')
+  const [secret, setSecret] = useState('')
   if (!requestId) return null
   if (unavailable) {
     return (
@@ -114,7 +132,7 @@ export const AppSetupCardView = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-[color:var(--tx)]">{t('child.appSetup.title')}</p>
+          <p className="text-sm font-semibold text-[color:var(--tx)]">{t(card.recovery ? 'child.appSetup.recoveryTitle' : 'child.appSetup.title')}</p>
           <p className="mt-0.5 text-xs text-[color:var(--tx3)]">{t('child.appSetup.forAgent', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })}</p>
         </div>
         <Pill size="sm" tone={statusTone[card.status]}>{t(`child.appSetup.${statusKey[card.status]}`)}</Pill>
@@ -125,6 +143,17 @@ export const AppSetupCardView = ({
           : card.status === 'failed' ? t('child.appSetup.failedDetail')
             : card.status === 'ready' ? t('child.appSetup.readyDetail', { name: card.agent.name })
               : t('child.appSetup.updatingDetail'))}</p>
+      {card.recovery ? (
+        <p className="mt-2 text-sm text-[color:var(--tx2)]" data-testid="app-recovery-status">
+          {card.recovery.resumedAt ? t('child.appSetup.resumed') : t('child.appSetup.pausedRoutines', {
+            count: card.recovery.pausedRoutineCount,
+            time: new Date(card.recovery.failedAt).toLocaleString(),
+          })}
+        </p>
+      ) : null}
+      {actionError ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
+        {t('child.appSetup.actionFailed')}
+      </p> : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {card.candidates.map((candidate) => (
           <div
@@ -139,10 +168,10 @@ export const AppSetupCardView = ({
                 {candidate.authMethod === 'oauth2' ? t('child.appSetup.oauth') : candidate.authMethod === 'none' ? t('child.appSetup.noAuth') : t('child.appSetup.apiKey')}
                 {candidate.capabilityCount === null ? '' : ` · ${t('child.appSetup.capabilities', { count: candidate.capabilityCount })}`}
               </p>
-              {card.action === 'begin' && onConnect ? (
+              {(card.action === 'begin' || card.action === 'reconnect') && onConnect ? (
                 <button
                   className="admin-button admin-button-primary admin-button-compact mt-2"
-                  disabled={Boolean(connectingCatalogEntryId)}
+                  disabled={Boolean(connectingCatalogEntryId) || actionPending}
                   onClick={(event) => {
                     event.stopPropagation()
                     onConnect(candidate.catalogEntryId)
@@ -151,13 +180,33 @@ export const AppSetupCardView = ({
                 >
                   {connectingCatalogEntryId === candidate.catalogEntryId
                     ? t('child.appSetup.starting')
-                    : t('child.appSetup.connect', { name: candidate.displayName })}
+                    : t(card.action === 'reconnect' ? 'child.appSetup.reconnect' : 'child.appSetup.connect', { name: candidate.displayName })}
                 </button>
               ) : null}
             </div>
           </div>
         ))}
       </div>
+      {card.action === 'resume' && onResume ? (
+        <button type="button" className="admin-button admin-button-primary mt-3" disabled={actionPending}
+          onClick={(event) => { event.stopPropagation(); onResume() }}>
+          {t(actionPending ? 'child.appSetup.resuming' : 'child.appSetup.resume')}
+        </button>
+      ) : null}
+      {card.status === 'needs_secret' && onSecret ? (
+        <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => {
+          event.preventDefault(); event.stopPropagation(); const value = secret; setSecret(''); onSecret(value)
+        }}>
+          <label className="min-w-0 flex-1 text-sm text-[color:var(--tx2)]">
+            {t('child.appSetup.apiKey')}
+            <input type="password" autoComplete="off" className="admin-input mt-1 w-full" value={secret}
+              onChange={(event) => setSecret(event.target.value)} disabled={actionPending} required />
+          </label>
+          <button type="submit" className="admin-button admin-button-primary self-end" disabled={actionPending || !secret.trim()}>
+            {t('child.appSetup.saveKey')}
+          </button>
+        </form>
+      ) : null}
       {blockedAuthorizationUrl ? (
         <div
           className="mt-3 rounded-lg border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)] p-3 text-sm text-[color:var(--warning-text)]"
@@ -176,12 +225,12 @@ export const AppSetupCardView = ({
         </div>
       ) : null}
       {card.status === 'awaiting_grant' ? (
-        <a
+        <Link
           className="admin-button admin-button-secondary admin-button-compact mt-3"
-          href="/admin/apps"
+          to="/admin/apps"
         >
           {t('child.appSetup.manageAccess')}
-        </a>
+        </Link>
       ) : null}
       {card.status === 'failed' && card.failureCode ? (
         <details className="mt-3 text-xs text-[color:var(--tx3)]">

@@ -4443,6 +4443,8 @@ model AgentAppConnectionRequest {
   requestedByUserId         String                          @map("requested_by_user_id") @db.Uuid
   candidateCatalogEntryIds  String[]                        @map("candidate_catalog_entry_ids") @db.Uuid
   selectedCatalogEntryId    String?                         @map("selected_catalog_entry_id") @db.Uuid
+  recoveryCredentialRef     String?                         @map("recovery_credential_ref")
+  recoveryResumedAt         DateTime?                       @map("recovery_resumed_at")
   connectionBackend         AgentAppConnectionBackend?      @map("connection_backend")
   mcpInstanceId             String?                         @map("mcp_instance_id") @db.Uuid
   commsConnectionId         String?                         @map("comms_connection_id") @db.Uuid
@@ -4864,6 +4866,7 @@ model AgentTrigger {
   agentTodos               AgentTodo[]
   ticketWork               AgentTicketWork[]
   standingPolicies         ExecutorStandingPolicy[]
+  mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
 
   @@index([agentId, createdAt])
@@ -5897,6 +5900,8 @@ model McpServerInstance {
   toolRegistryEntries    ToolRegistryEntry[]
   productIntegrationRuns ProductIntegrationRun[]
   appConnectionRequests  AgentAppConnectionRequest[]
+  triggerDependencies    AgentTriggerMcpDependency[]
+  credentialFailures     McpCredentialFailure[]
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([catalogEntryId, scopeType, scopeId])
@@ -11891,4 +11896,29 @@ model CommsCustomerImportRow {
 
   @@unique([batchId, ordinal])
   @@map("comms_customer_import_rows")
+}
+
+/// Exact credential used by a saved routine; server-owned, never exposed in DTOs.
+model AgentTriggerMcpDependency {
+  triggerId            String @map("trigger_id") @db.Uuid
+  instanceId           String @map("instance_id") @db.Uuid
+  credentialRef        String @map("credential_ref")
+  pausedHealthRevision Int?   @map("paused_health_revision")
+  trigger              AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  instance             McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@id([triggerId, instanceId])
+  @@index([instanceId, credentialRef])
+  @@map("agent_trigger_mcp_dependencies")
+}
+
+/// A provider rejection belongs to the selected credential, never the shared install.
+model McpCredentialFailure {
+  instanceId    String @map("instance_id") @db.Uuid
+  credentialRef String @map("credential_ref")
+  failedAt      DateTime @default(now()) @map("failed_at")
+  instance      McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@id([instanceId, credentialRef])
+  @@map("mcp_credential_failures")
 }

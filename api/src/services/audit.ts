@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntry } from '@nessie/db'
+import { writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
 import { isSecretKey } from '@nessie/mcp-manage'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
 import type { AuthorizedActionContext, AuditAction, AuditOutcome } from '@nessie/schemas'
@@ -58,11 +58,11 @@ export type AuditEmitInput = {
 }
 
 export const emitAuditEvent = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: AuditEmitInput,
 ): Promise<void> => {
   try {
-    await writeAuditEntry(prisma, {
+    const entry: Parameters<typeof writeAuditEntry>[1] = {
       organizationId: input.actorContext.tenant.organizationId,
       projectId: input.actorContext.tenant.projectId ?? null,
       teamId: input.actorContext.tenant.teamId ?? null,
@@ -91,7 +91,9 @@ export const emitAuditEvent = async (
       requestId: input.actorContext.actionContext.requestId,
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,
-    })
+    }
+    if ('$transaction' in prisma) await writeAuditEntry(prisma, entry)
+    else await writeAuditEntryInTransaction(prisma, entry)
   } catch {
     // Audit emission must never roll back the primary mutation.
     // Log the failure but do not throw.
