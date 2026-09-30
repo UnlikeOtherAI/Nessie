@@ -58,9 +58,20 @@ const REASON = 'HubSpot sync requested and reviewed in Nessie settings'
 export const createDeepCrmSyncProvider = (
   call: (tool: string, args: Record<string, unknown>) => Promise<McpToolResult>,
 ): SyncProvider => {
-  const invoke = async (tool: string, args: Record<string, unknown>): Promise<unknown> => {
+  const invoke = async (
+    tool: string,
+    args: Record<string, unknown>,
+    identifierQuery = false,
+  ): Promise<unknown> => {
     const result = await call(tool, args)
     if (result.isError) {
+      if (
+        identifierQuery &&
+        z.object({ code: z.literal('VALIDATION_FAILED'), detail: z.literal('invalid_value') })
+          .safeParse(result.structuredContent).success
+      ) {
+        throw new HubSpotSyncError('DEEPCRM_IDENTIFIER_INVALID')
+      }
       const code = z.object({ code: z.string().regex(/^[A-Z_]+$/) }).safeParse(result.structuredContent)
       throw new HubSpotSyncError(`DEEPCRM_${code.success ? code.data.code : 'REFUSED'}`)
     }
@@ -88,18 +99,28 @@ export const createDeepCrmSyncProvider = (
       raw: parsed,
     }
   }
-  const query = async (group: HubSpotSyncGroup, cursor?: string, filter?: unknown, attributes?: string[]) => {
+  const query = async (
+    group: HubSpotSyncGroup,
+    cursor?: string,
+    filter?: unknown,
+    attributes?: string[],
+    identifierQuery = false,
+  ) => {
     const kind = isActivity(group) ? { attribute: 'kind', op: 'eq', value: ACTIVITY_KINDS[group] } : null
     const page = Page.parse(
-      await invoke('crm_records_query', {
-        object_type: OBJECT_TYPES[group],
-        limit: 25,
-        ...(attributes
-          ? { attributes: [...new Set([...attributes, ...(isActivity(group) ? ['kind'] : [])])] }
-          : {}),
-        ...(cursor ? { cursor } : {}),
-        ...(filter || kind ? { filter: filter && kind ? { and: [filter, kind] } : (filter ?? kind) } : {}),
-      }),
+      await invoke(
+        'crm_records_query',
+        {
+          object_type: OBJECT_TYPES[group],
+          limit: 25,
+          ...(attributes
+            ? { attributes: [...new Set([...attributes, ...(isActivity(group) ? ['kind'] : [])])] }
+            : {}),
+          ...(cursor ? { cursor } : {}),
+          ...(filter || kind ? { filter: filter && kind ? { and: [filter, kind] } : (filter ?? kind) } : {}),
+        },
+        identifierQuery,
+      ),
     )
     return { records: page.records.map((raw) => record(raw, group)), nextCursor: page.next_cursor }
   }
@@ -146,8 +167,25 @@ export const createDeepCrmSyncProvider = (
     },
     list: (group, _fields, cursor) => query(group, cursor, undefined, []),
     search: (group, text, fields) => query(group, undefined, { text: text.slice(0, 200) }, fields),
-    find: (group, property, value, fields) =>
-      query(group, undefined, { attribute: property, op: 'eq', value }, fields),
+    async find(group, property, value, fields) {
+      const schema = await objectSchema(group)
+      const attribute = schema.attributes.find((attr) => attr.slug === property && !attr.archived_at)
+      if (!attribute) {
+        throw new HubSpotSyncError(
+          schema.attributes.some((attr) => attr.slug === property)
+            ? 'DEEPCRM_ATTRIBUTE_ARCHIVED'
+            : 'DEEPCRM_UNKNOWN_ATTRIBUTE',
+        )
+      }
+      const identifier = ['email', 'domain'].includes(attribute.type)
+      return query(
+        group,
+        undefined,
+        { attribute: property, op: identifier && attribute.is_multi ? 'contains' : 'eq', value },
+        fields,
+        identifier,
+      )
+    },
     async get(group, id) {
       const result = await call('crm_record_get', { id })
       if (
