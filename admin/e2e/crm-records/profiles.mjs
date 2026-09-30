@@ -9,6 +9,11 @@ import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.CRM_PROFILE_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'rich-clients-20260930')
+const shot = async (page, name) => {
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    `Rich profile overflowed horizontally: ${name}`)
+  await page.screenshot({ path: join(shots, name), fullPage: true })
+}
 const field = (scope, name) => scope.getByRole('group', { name: new RegExp(`^${name}\\s*\\*?$`) })
 const headerLink = async (page, name) => {
   const link = page.getByRole('link', { name, exact: true })
@@ -109,7 +114,7 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByRole('status').getByText('Saved in the CRM.', { exact: true }).waitFor()
     if (provider === 'deepcrm') assert.equal(nativeBusiness.values.preferences.native_note, 'preserve-json')
-    await page.screenshot({ path: join(shots, `${provider}-${width}-business.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-business.png`)
 
     const addressDraft = async (id, expected, parentName, nextName) => {
       await page.goto(recordPath('business', id))
@@ -134,9 +139,9 @@ const walk = async (browser, provider, width) => {
     assert.deepEqual(firstValues.opening_hours.weekly.mon.intervals, [{ start: 1200, end: 120, endDayOffset: 1 }])
     assert.deepEqual(firstValues.opening_hours.exceptions, [{ date: '2026-10-05', hours: { state: 'closed', intervals: [] } }])
     await field(page, 'Opening hours').getByLabel(/Time zone/).scrollIntoViewIfNeeded()
-    await page.screenshot({ path: join(shots, `${provider}-${width}-location-hours.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-location-hours.png`)
     await field(page, 'Opening hours').getByLabel(/^Date\s*\*?$/).scrollIntoViewIfNeeded()
-    await page.screenshot({ path: join(shots, `${provider}-${width}-location-closure.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-location-closure.png`)
     const ended = await affiliation(page, 'Bristol manager')
     await page.getByLabel('End date', { exact: true }).first().fill('2026-09-30')
     await page.getByRole('button', { name: 'End affiliation', exact: true }).click()
@@ -155,7 +160,7 @@ const walk = async (browser, provider, width) => {
     for (const name of ['Bristol manager', 'London manager', 'Group adviser'])
       await page.getByRole('link', { name: new RegExp(`^${name}`) }).waitFor()
     assert.equal(fixture.records.get(fixture.objects.affiliation).size, 3, 'Concurrent/history affiliations were overwritten')
-    await page.screenshot({ path: join(shots, `${provider}-${width}-person-affiliations.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-person-affiliations.png`)
     if (provider === 'deepcrm') {
       await section(page, 'Details')
       await field(page, 'Name').getByLabel('First name', { exact: true }).fill('Casey Jean')
@@ -180,7 +185,7 @@ const walk = async (browser, provider, width) => {
     const observation = await submit(page, '2025 reported turnover')
     assert.equal(fixture.records.get(fixture.objects.financial_observation).get(observation).values.money.amount,
       '12345678901234567890.1234')
-    await page.screenshot({ path: join(shots, `${provider}-${width}-financial-observation.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-financial-observation.png`)
     fixture.add('financial_observation', 'previous-turnover', { name: '2024 reported turnover', metric: 'turnover',
       money: { amount: '875000.0001', currency: 'GBP' }, period_start: '2024-01-01', period_end: '2024-12-31',
       observed_on: '2025-09-30', source: '2024 annual accounts', basis: 'reported',
@@ -200,7 +205,7 @@ const walk = async (browser, provider, width) => {
     assert.equal(fixture.records.get(fixture.objects.financial_observation).size, 2)
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('link', { name: /^2025 reported turnover/ }).waitFor()
-    await page.screenshot({ path: join(shots, `${provider}-${width}-selected-turnover.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-selected-turnover.png`)
     await page.getByRole('button', { name: 'Add social profile', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Company LinkedIn')
@@ -222,7 +227,7 @@ const walk = async (browser, provider, width) => {
       assert.equal(nativeBusiness.values.nessie_legal_parent, null)
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByRole('button', { name: 'Resume replacement', exact: true }).waitFor()
-      await page.screenshot({ path: join(shots, 'hubspot-replacement-reload.png'), fullPage: true })
+      await shot(page, 'hubspot-replacement-reload.png')
       await page.getByRole('button', { name: 'Resume replacement', exact: true }).click()
       await page.getByRole('link', { name: /^Another holding/ }).waitFor()
       assert.equal(nativeBusiness.values.nessie_legal_parent.recordId, 'another-holding')
@@ -271,7 +276,7 @@ const walk = async (browser, provider, width) => {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByLabel('Registration', { exact: true }).waitFor()
     assert.equal(await page.getByLabel('Registration', { exact: true }).inputValue(), 'AB26 CRM')
-    await page.screenshot({ path: join(shots, `${provider}-${width}-custom-record.png`), fullPage: true })
+    await shot(page, `${provider}-${width}-custom-record.png`)
 
     fixture.setOtherIdentity(true)
     await page.reload({ waitUntil: 'domcontentloaded' })
