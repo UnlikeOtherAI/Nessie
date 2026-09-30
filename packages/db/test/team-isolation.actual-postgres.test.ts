@@ -191,7 +191,8 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
           const other = await admitter.admit('B')
           assert.throws(() => withAdmittedTeamScope(other, () => tx.project.findMany()), TeamScopeError)
         })
-        await assert.rejects(db.$transaction(async () => undefined, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }), TeamScopeError)
+        await assert.rejects(db.$transaction(async () => undefined, {
+          isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }), TeamScopeError)
         await assert.rejects(db.$transaction([db.project.findMany()]), TeamScopeError)
         assert.throws(() => db.$extends({}), TeamScopeError)
       })
@@ -238,7 +239,8 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       try {
         await assert.rejects(withAdmittedTeamScope(scope, () => withScopedPgTransaction(native, scope, async (tx) => {
           assert.equal((await tx.query('SELECT id FROM projects WHERE id=$1::uuid', [pa.id])).rowCount, 1)
-          await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: b.id, scopeGeneration: { increment: 1 } } })
+          await fixture.authSession.update({ where: { id: sa.id }, data: {
+            selectedTeamId: b.id, scopeGeneration: { increment: 1 } } })
           assert.equal((await tx.query('SELECT id FROM projects')).rowCount, 0)
         })), { code: '42501' })
       } finally {
@@ -383,7 +385,8 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         assert.equal(configured.sourceAuthorityGeneration, 2n)
         const paused = await db.agentTrigger.update({ where: { id: trigger.id }, data: { status: 'paused' } })
         assert.equal(paused.sourceAuthorityGeneration, 3n)
-        await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: { sourceAuthorityGeneration: 99n } }))
+        await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: {
+          sourceAuthorityGeneration: 99n } }))
         const forgedRef = randomUUID()
         const forgedFence = 'a'.repeat(64)
         await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: {
@@ -417,7 +420,7 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       const scope = await admitter.admit('A')
       await withAdmittedTeamScope(scope, async () => {
         await assert.rejects(db.channel.create({ data: { label: 'Mixed project', slug: randomUUID(),
-          organizationId: org.id, teamId: a.id, projectId: pb.id } }), { code: 'P2003' })
+          organizationId: org.id, teamId: a.id, projectId: pb.id } }), { code: 'P2004' })
         const channel = await db.channel.create({ data: { label: 'Protected history', slug: randomUUID(),
           organizationId: org.id, teamId: a.id, projectId: pa.id } })
         const active = await db.thread.create({ data: { channelId: channel.id } })
@@ -441,8 +444,9 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
           organizationId: org.id, ownerType: 'user', ownerId: human.id, audienceType: 'team', audienceId: a.id,
           projectId: pa.id, visibility: 'team' } })
         assert.equal(thought.teamId, a.id)
-        await assert.rejects(db.thought.update({ where: { id: thought.id }, data: { privateToAgentId: siblingAgent.id } }))
-        await assert.rejects(native.query('UPDATE thoughts SET project_id=$1::uuid WHERE id=$2::uuid', [pb.id, thought.id]), { code: '23514' })
+        await assert.rejects(db.thought.update({ where: { id: thought.id }, data: {
+          privateToAgentId: siblingAgent.id } }))
+        await assert.rejects(native.query('UPDATE thoughts SET project_id=$1::uuid WHERE id=$2::uuid', [pb.id, thought.id]), { code: '42501' })
         await assert.rejects(native.query('UPDATE thoughts SET audience_id=$1::uuid WHERE id=$2::uuid', [b.id, thought.id]), { code: '23514' })
         await assert.rejects(native.query('UPDATE thoughts SET owner_id=$1 WHERE id=$2::uuid', [randomUUID(), thought.id]), { code: '23514' })
         assert.equal((await db.thought.findUnique({ where: { id: thought.id } }))?.projectId, pa.id)

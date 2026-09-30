@@ -1,0 +1,3446 @@
+[
+  {
+    "model": "Agent",
+    "table": "agents",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Agent.avatarAttachment",
+      "Agent.localInferenceBindingId",
+      "Agent.parentAgent",
+      "Agent.projectId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentAccessCredential",
+    "table": "agent_access_credentials",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentAccessCredential.projectId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentAppConnectionRequest",
+    "table": "agent_app_connection_requests",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentAppConnectionRequest.agent",
+      "AgentAppConnectionRequest.candidateCatalogEntryIds",
+      "AgentAppConnectionRequest.continuationRun",
+      "AgentAppConnectionRequest.mcpInstance",
+      "AgentAppConnectionRequest.message",
+      "AgentAppConnectionRequest.originRun",
+      "AgentAppConnectionRequest.originTriggerMessage",
+      "AgentAppConnectionRequest.scopeId|channel",
+      "AgentAppConnectionRequest.scopeId|project",
+      "AgentAppConnectionRequest.selectedCatalogEntry",
+      "AgentAppConnectionRequest.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentAuthorizationRequest",
+    "table": "agent_authorization_requests",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentAuthorizationRequest.approvedProjectId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentBinding",
+    "table": "agent_bindings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentBinding.agent",
+      "AgentBinding.channel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentBrowser",
+    "table": "agent_browsers",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentBrowser.agent",
+      "AgentBrowser.connection"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentBrowserLogin",
+    "table": "agent_browser_logins",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentBrowserLogin.agentBrowser"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentBrowserTab",
+    "table": "agent_browser_tabs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentBrowserTab.agentBrowser"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentCard",
+    "table": "agent_cards",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentCard.agent",
+      "AgentCard.channel",
+      "AgentCard.executorAccessChange",
+      "AgentCard.executorWorkspacePromotion",
+      "AgentCard.message",
+      "AgentCard.responseMessage",
+      "AgentCard.resumedByRun",
+      "AgentCard.run",
+      "AgentCard.thread",
+      "AgentCard.waitRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentConversationSuggestions",
+    "table": "agent_conversation_suggestions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentConversationSuggestions.agent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentCoreDocument",
+    "table": "agent_core_documents",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentCoreDocument.agent",
+      "AgentCoreDocument.page"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentCoreDocumentMigration",
+    "table": "agent_core_document_migrations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentCoreDocumentMigration.agent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentDelegation",
+    "table": "agent_delegations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentDelegation.continuationRun",
+      "AgentDelegation.coordinator",
+      "AgentDelegation.outcomeJob",
+      "AgentDelegation.parentRun",
+      "AgentDelegation.relationship",
+      "AgentDelegation.returnThreadId",
+      "AgentDelegation.rootRun",
+      "AgentDelegation.targetAgent",
+      "AgentDelegation.targetRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentHandoffRequest",
+    "table": "agent_handoff_requests",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentHandoffRequest.briefMessage",
+      "AgentHandoffRequest.destinationChannel",
+      "AgentHandoffRequest.destinationThread",
+      "AgentHandoffRequest.fromAgent",
+      "AgentHandoffRequest.originRun",
+      "AgentHandoffRequest.targetAgent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentLocalInferenceBinding",
+    "table": "agent_local_inference_bindings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentLocalInferenceBinding.agentId",
+      "AgentLocalInferenceBinding.hostId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentMailbox",
+    "table": "agent_mailboxes",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentMailbox.agent",
+      "AgentMailbox.channel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentMailboxMessage",
+    "table": "agent_mailbox_messages",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentMailboxMessage.actorId|agent",
+      "AgentMailboxMessage.channelId",
+      "AgentMailboxMessage.fromAgentId",
+      "AgentMailboxMessage.planId",
+      "AgentMailboxMessage.planStepId",
+      "AgentMailboxMessage.taskSet",
+      "AgentMailboxMessage.thread",
+      "AgentMailboxMessage.toAgentId",
+      "AgentMailboxMessage.workflowRunId",
+      "AgentMailboxMessage.workflowStepRunId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentReminder",
+    "table": "agent_reminders",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentReminder.agent",
+      "AgentReminder.createdByRun",
+      "AgentReminder.thread",
+      "AgentReminder.work"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentSpecialist",
+    "table": "agent_specialists",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentSpecialist.coordinator",
+      "AgentSpecialist.specialist"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentSpecialistGraphRevision",
+    "table": "agent_specialist_graph_revisions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentSpecialistGraphRevision.rootAgent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTicketWork",
+    "table": "agent_ticket_work",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTicketWork.agent",
+      "AgentTicketWork.executor",
+      "AgentTicketWork.policy",
+      "AgentTicketWork.project",
+      "AgentTicketWork.startedByEvent",
+      "AgentTicketWork.task",
+      "AgentTicketWork.thread",
+      "AgentTicketWork.trigger"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTodo",
+    "table": "agent_todos",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTodo.activeRun",
+      "AgentTodo.agent",
+      "AgentTodo.template",
+      "AgentTodo.thread",
+      "AgentTodo.trigger"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTodoStep",
+    "table": "agent_todo_steps",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTodoStep.todo",
+      "AgentTodoStep.updatedByActorId|agent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTodoTemplate",
+    "table": "agent_todo_templates",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTodoTemplate.agent",
+      "AgentTodoTemplate.proposedByRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTrigger",
+    "table": "agent_triggers",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTrigger.agent",
+      "AgentTrigger.scopeBoard",
+      "AgentTrigger.scopeProject",
+      "AgentTrigger.scopeRef|comms_endpoint",
+      "AgentTrigger.targetChannel",
+      "AgentTrigger.targetThread",
+      "AgentTrigger.workflowInstallation"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTriggerDelivery",
+    "table": "agent_trigger_deliveries",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTriggerDelivery.trigger"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AgentTriggerSubjectThread",
+    "table": "agent_trigger_subject_threads",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AgentTriggerSubjectThread.thread",
+      "AgentTriggerSubjectThread.trigger"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "AnnouncementDelivery",
+    "table": "announcement_deliveries",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "AnnouncementDelivery.message",
+      "AnnouncementDelivery.reminderMessageId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ApprovalRequest",
+    "table": "approval_requests",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ApprovalRequest.agent",
+      "ApprovalRequest.agentAccessCredential",
+      "ApprovalRequest.channel",
+      "ApprovalRequest.project",
+      "ApprovalRequest.run",
+      "ApprovalRequest.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Attachment",
+    "table": "attachments",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Attachment.emailMessageId",
+      "Attachment.executorCommandId",
+      "Attachment.knowledgePageId",
+      "Attachment.messageId",
+      "Attachment.removedByAgentId",
+      "Attachment.taskCommentId",
+      "Attachment.taskId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Board",
+    "table": "boards",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Board.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardColumn",
+    "table": "board_columns",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardColumn.board"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardSharePublication",
+    "table": "board_share_publications",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardSharePublication.board",
+      "BoardSharePublication.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardSharedField",
+    "table": "board_shared_fields",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardSharedField.fieldDefinition"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardSharedIteration",
+    "table": "board_shared_iterations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardSharedIteration.iteration"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardSharedResource",
+    "table": "board_shared_resources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardSharedResource.page"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardSource",
+    "table": "board_sources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardSource.board",
+      "BoardSource.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardSourceIdentityLink",
+    "table": "board_source_identity_links",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardSourceIdentityLink.agent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardWatchNotification",
+    "table": "board_watch_notifications",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardWatchNotification.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BoardWatcher",
+    "table": "board_watchers",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BoardWatcher.agent",
+      "BoardWatcher.board",
+      "BoardWatcher.channelId",
+      "BoardWatcher.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BrowserCookieImport",
+    "table": "browser_cookie_imports",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BrowserCookieImport.agent",
+      "BrowserCookieImport.executor",
+      "BrowserCookieImport.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BrowserPersonalAccessGrant",
+    "table": "browser_personal_access_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BrowserPersonalAccessGrant.agent",
+      "BrowserPersonalAccessGrant.run",
+      "BrowserPersonalAccessGrant.session",
+      "BrowserPersonalAccessGrant.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Budget",
+    "table": "budgets",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Budget.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BudgetAlert",
+    "table": "budget_alerts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BudgetAlert.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "BudgetReservation",
+    "table": "budget_reservations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "BudgetReservation.run",
+      "BudgetReservation.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Call",
+    "table": "calls",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Call.channel",
+      "Call.createdViaAgent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CallInvite",
+    "table": "call_invites",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CallInvite.call"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CallParticipant",
+    "table": "call_participants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CallParticipant.call"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Channel",
+    "table": "channels",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Channel.project",
+      "reverse_private_binding|AgentBinding"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ChannelMember",
+    "table": "channel_members",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ChannelMember.channel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CloudBrowserConnection",
+    "table": "cloud_browser_connections",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CloudBrowserSession",
+    "table": "cloud_browser_sessions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CloudBrowserSession.agent",
+      "CloudBrowserSession.agentBrowser",
+      "CloudBrowserSession.connection",
+      "CloudBrowserSession.run",
+      "CloudBrowserSession.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsActivity",
+    "table": "comms_activities",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsActivity.actorAgentId",
+      "CommsActivity.conversation",
+      "CommsActivity.endpoint",
+      "CommsActivity.messageId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsConversation",
+    "table": "comms_conversations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsConversation.agentThread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsConversationStream",
+    "table": "comms_conversation_streams",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsConversationStream.conversation",
+      "CommsConversationStream.stream"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsEndpoint",
+    "table": "comms_endpoints",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsEndpoint.mailboxConnection",
+      "CommsEndpoint.roomChannel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsEndpointAgentAccess",
+    "table": "comms_endpoint_agent_access",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsEndpointAgentAccess.agent",
+      "CommsEndpointAgentAccess.endpoint"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsEndpointGrant",
+    "table": "comms_endpoint_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsEndpointGrant.endpoint"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsMessage",
+    "table": "comms_messages",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsMessage.authorAgentId",
+      "CommsMessage.conversation",
+      "CommsMessage.replyToMessageId",
+      "CommsMessage.stream"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsMetaComment",
+    "table": "comms_meta_comments",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsMetaComment.authorAgentId",
+      "CommsMetaComment.endpoint"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "CommsStream",
+    "table": "comms_streams",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "CommsStream.endpoint"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ConnectorUsageEvent",
+    "table": "connector_usage_events",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ConnectorUsageEvent.actorId|agent",
+      "ConnectorUsageEvent.agentId",
+      "ConnectorUsageEvent.channelId",
+      "ConnectorUsageEvent.connectorId",
+      "ConnectorUsageEvent.projectId",
+      "ConnectorUsageEvent.runId",
+      "ConnectorUsageEvent.taskId",
+      "ConnectorUsageEvent.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Dashboard",
+    "table": "dashboards",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Dashboard.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardDataSource",
+    "table": "dashboard_data_sources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardDataSource.latestDatasetId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardDataset",
+    "table": "dashboard_datasets",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardDataset.attachmentId",
+      "DashboardDataset.source"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardDelta",
+    "table": "dashboard_deltas",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardDelta.authorId|agent",
+      "DashboardDelta.dashboard",
+      "DashboardDelta.runId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardEmbedPlacement",
+    "table": "dashboard_embed_placements",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardEmbedPlacement.targetId|knowledge_page_version",
+      "DashboardEmbedPlacement.targetId|message",
+      "DashboardEmbedPlacement.widgetId",
+      "DashboardEmbedPlacement.widgetSnapshotId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardGrant",
+    "table": "dashboard_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardGrant.resourceId|dashboard",
+      "DashboardGrant.resourceId|widget",
+      "DashboardGrant.resourceId|widget_snapshot",
+      "DashboardGrant.subjectId|agent",
+      "DashboardGrant.subjectId|channel",
+      "DashboardGrant.subjectId|knowledge_space",
+      "DashboardGrant.subjectId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardSourceMaterial",
+    "table": "dashboard_source_materials",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardSourceMaterial.originalAttachmentId",
+      "DashboardSourceMaterial.source"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardVersion",
+    "table": "dashboard_versions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardVersion.authorId|agent",
+      "DashboardVersion.dashboard",
+      "DashboardVersion.runId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardWidget",
+    "table": "dashboard_widgets",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardWidget.dashboard",
+      "DashboardWidget.source"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DashboardWidgetSnapshot",
+    "table": "dashboard_widget_snapshots",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DashboardWidgetSnapshot.dashboardId",
+      "DashboardWidgetSnapshot.dataset",
+      "DashboardWidgetSnapshot.widgetId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "DisclosureGrant",
+    "table": "disclosure_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "DisclosureGrant.audienceId|channel",
+      "DisclosureGrant.message"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "EmailConversation",
+    "table": "email_conversations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "EmailConversation.mailbox",
+      "EmailConversation.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "EmailMessage",
+    "table": "email_messages",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "EmailMessage.approvalId",
+      "EmailMessage.conversation",
+      "EmailMessage.mailbox",
+      "EmailMessage.sentByRunId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutionEnvironmentInstance",
+    "table": "execution_environment_instances",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutionEnvironmentInstance.agent",
+      "ExecutionEnvironmentInstance.channelId",
+      "ExecutionEnvironmentInstance.launchedByActorId|agent",
+      "ExecutionEnvironmentInstance.projectId",
+      "ExecutionEnvironmentInstance.run",
+      "ExecutionEnvironmentInstance.template",
+      "ExecutionEnvironmentInstance.workflowRun",
+      "ExecutionEnvironmentInstance.workflowStepRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutionEnvironmentTemplate",
+    "table": "execution_environment_templates",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutionEnvironmentTemplate.channelId",
+      "ExecutionEnvironmentTemplate.createdByActorId|agent",
+      "ExecutionEnvironmentTemplate.projectId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutionLease",
+    "table": "execution_leases",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutionLease.instance"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutionUsageLedger",
+    "table": "execution_usage_ledger",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutionUsageLedger.actorId|agent",
+      "ExecutionUsageLedger.agentId",
+      "ExecutionUsageLedger.channelId",
+      "ExecutionUsageLedger.instance",
+      "ExecutionUsageLedger.projectId",
+      "ExecutionUsageLedger.runId",
+      "ExecutionUsageLedger.template",
+      "ExecutionUsageLedger.workflowRun",
+      "ExecutionUsageLedger.workflowStepRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Executor",
+    "table": "executors",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Executor.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorAgentOperationGrant",
+    "table": "executor_agent_operation_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorAgentOperationGrant.agent",
+      "ExecutorAgentOperationGrant.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorAvailabilityCandidate",
+    "table": "executor_availability_candidates",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorAvailabilityCandidate.agent",
+      "ExecutorAvailabilityCandidate.capabilityRevision",
+      "ExecutorAvailabilityCandidate.executor",
+      "ExecutorAvailabilityCandidate.projectId",
+      "ExecutorAvailabilityCandidate.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorBinding",
+    "table": "executor_bindings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorBinding.capabilityRevision",
+      "ExecutorBinding.executor",
+      "ExecutorBinding.lease",
+      "ExecutorBinding.run",
+      "ExecutorBinding.session",
+      "ExecutorBinding.standingPolicy",
+      "ExecutorBinding.ticketWork"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorCapabilityRevision",
+    "table": "executor_capability_revisions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorCapabilityRevision.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorCodingSessionCloseRequest",
+    "table": "executor_coding_session_close_requests",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorCodingSessionCloseRequest.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorCommand",
+    "table": "executor_commands",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorCommand.binding",
+      "ExecutorCommand.toolCall"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorContinuation",
+    "table": "executor_continuations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorContinuation.binding",
+      "ExecutorContinuation.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorConversationLease",
+    "table": "executor_conversation_leases",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorConversationLease.agent",
+      "ExecutorConversationLease.executor",
+      "ExecutorConversationLease.launchRun",
+      "ExecutorConversationLease.rootMessage",
+      "ExecutorConversationLease.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorDaemonChallenge",
+    "table": "executor_daemon_challenges",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorDaemonChallenge.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorEnrollment",
+    "table": "executor_enrollments",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorEnrollment.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorHostSession",
+    "table": "executor_host_sessions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorHostSession.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorPairingCode",
+    "table": "executor_pairing_codes",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorPairingCode.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorPrivateAssignment",
+    "table": "executor_private_assignments",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorPrivateAssignment.agent",
+      "ExecutorPrivateAssignment.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorProjectAccess",
+    "table": "executor_project_access",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorProjectAccess.executor",
+      "ExecutorProjectAccess.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorSession",
+    "table": "executor_sessions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorSession.executor",
+      "ExecutorSession.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorStandingPolicy",
+    "table": "executor_standing_policies",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorStandingPolicy.agent",
+      "ExecutorStandingPolicy.trigger"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorStandingPolicyDailySpend",
+    "table": "executor_standing_policy_daily_spend",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorStandingPolicyDailySpend.policy"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorStandingPolicyExecutor",
+    "table": "executor_standing_policy_executors",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorStandingPolicyExecutor.executor",
+      "ExecutorStandingPolicyExecutor.policy"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ExecutorTeamAccess",
+    "table": "executor_team_access",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ExecutorTeamAccess.executor"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Favorite",
+    "table": "favorites",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Favorite.targetId|agent",
+      "Favorite.targetId|channel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Feedback",
+    "table": "feedback",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Feedback.attachment"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "GmailDraftAction",
+    "table": "gmail_draft_actions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "GmailDraftAction.messageId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "InferenceResourceAdmission",
+    "table": "inference_resource_admissions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "InferenceResourceAdmission.attemptId",
+      "InferenceResourceAdmission.runId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Iteration",
+    "table": "iterations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Iteration.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgeDocumentEvidence",
+    "table": "knowledge_document_evidence",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgeDocumentEvidence.sourceId|document_version",
+      "KnowledgeDocumentEvidence.sourceId|message",
+      "KnowledgeDocumentEvidence.sourceId|run",
+      "KnowledgeDocumentEvidence.version"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePage",
+    "table": "knowledge_pages",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePage.channelId",
+      "KnowledgePage.parentPage",
+      "KnowledgePage.privateToAgentId",
+      "KnowledgePage.project",
+      "KnowledgePage.publishedVersion",
+      "KnowledgePage.space",
+      "KnowledgePage.taskId",
+      "KnowledgePage.threadId",
+      "reverse_private_binding|AgentCoreDocument",
+      "reverse_private_binding|PersonalAgentCoreOverlay"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageAnnotation",
+    "table": "knowledge_page_annotations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageAnnotation.anchorVersionId",
+      "KnowledgePageAnnotation.authorId|agent",
+      "KnowledgePageAnnotation.delegatedByAgentId",
+      "KnowledgePageAnnotation.page",
+      "KnowledgePageAnnotation.parent",
+      "KnowledgePageAnnotation.resolvedById|agent",
+      "KnowledgePageAnnotation.spaceId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageAnnotationReaction",
+    "table": "knowledge_page_annotation_reactions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageAnnotationReaction.agentId",
+      "KnowledgePageAnnotationReaction.annotation"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageChunk",
+    "table": "knowledge_page_chunks",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageChunk.channelId",
+      "KnowledgePageChunk.page",
+      "KnowledgePageChunk.privateToAgentId",
+      "KnowledgePageChunk.project",
+      "KnowledgePageChunk.taskId",
+      "KnowledgePageChunk.threadId",
+      "KnowledgePageChunk.version"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageLink",
+    "table": "knowledge_page_links",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageLink.sourcePage",
+      "KnowledgePageLink.targetPage"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageShare",
+    "table": "knowledge_page_shares",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageShare.page",
+      "KnowledgePageShare.spaceId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageVersion",
+    "table": "knowledge_page_versions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageVersion.attachmentId",
+      "KnowledgePageVersion.authorId|agent",
+      "KnowledgePageVersion.page"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageVersionBasisScope",
+    "table": "knowledge_page_version_basis_scopes",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageVersionBasisScope.scopeId|agent",
+      "KnowledgePageVersionBasisScope.scopeId|channel",
+      "KnowledgePageVersionBasisScope.scopeId|email",
+      "KnowledgePageVersionBasisScope.scopeId|email_conversation",
+      "KnowledgePageVersionBasisScope.scopeId|project",
+      "KnowledgePageVersionBasisScope.version"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgePageVersionDisclosureSource",
+    "table": "knowledge_page_version_disclosure_sources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgePageVersionDisclosureSource.sourceChannel",
+      "KnowledgePageVersionDisclosureSource.version"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgeSpace",
+    "table": "knowledge_spaces",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgeSpace.channelId",
+      "KnowledgeSpace.ownerAgent",
+      "KnowledgeSpace.privateToAgentId",
+      "KnowledgeSpace.project",
+      "KnowledgeSpace.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "KnowledgeSpaceMember",
+    "table": "knowledge_space_members",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "KnowledgeSpaceMember.agent",
+      "KnowledgeSpaceMember.space"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "LocalInferenceAttempt",
+    "table": "local_inference_attempts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "LocalInferenceAttempt.bindingId",
+      "LocalInferenceAttempt.hostId",
+      "LocalInferenceAttempt.resourceAdmissionId",
+      "LocalInferenceAttempt.runId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "LocalInferenceChallenge",
+    "table": "local_inference_challenges",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "LocalInferenceChallenge.bindingId",
+      "LocalInferenceChallenge.hostId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "LocalInferenceFrame",
+    "table": "local_inference_frames",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "LocalInferenceFrame.attemptId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "LocalInferenceHost",
+    "table": "local_inference_hosts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "LocalInferenceHost.executorId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "LocalInferenceHostSequence",
+    "table": "local_inference_host_sequences",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "LocalInferenceHostSequence.hostId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MailboxConnection",
+    "table": "mailbox_connections",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MailboxConnectionAgentAccess",
+    "table": "mailbox_connection_agent_access",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MailboxConnectionAgentAccess.agent",
+      "MailboxConnectionAgentAccess.connection"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MailboxConnectionCredential",
+    "table": "mailbox_connection_credentials",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MailboxConnectionCredential.connection"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MailboxSendAction",
+    "table": "mailbox_send_actions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MailboxSendAction.connection"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "McpCatalogEntry",
+    "table": "mcp_catalog_entries",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "McpCatalogEntry.iconAttachmentId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "McpServerCredentialOverride",
+    "table": "mcp_server_credential_overrides",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "McpServerCredentialOverride.instance",
+      "McpServerCredentialOverride.principalId|agent",
+      "McpServerCredentialOverride.principalId|channel",
+      "McpServerCredentialOverride.principalId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "McpServerHealth",
+    "table": "mcp_server_health",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "McpServerHealth.catalogEntry"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "McpServerInstance",
+    "table": "mcp_server_instances",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "McpServerInstance.catalogEntry",
+      "McpServerInstance.scopeId|channel",
+      "McpServerInstance.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Message",
+    "table": "messages",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Message.agent",
+      "Message.rootMessage",
+      "Message.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MessageBasisScope",
+    "table": "message_basis_scopes",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MessageBasisScope.message",
+      "MessageBasisScope.scopeId|agent",
+      "MessageBasisScope.scopeId|channel",
+      "MessageBasisScope.scopeId|email",
+      "MessageBasisScope.scopeId|email_conversation",
+      "MessageBasisScope.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MessageConversationReadState",
+    "table": "message_conversation_read_states",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MessageConversationReadState.lastReadMessageId",
+      "MessageConversationReadState.rootMessage"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MessageDisclosureSource",
+    "table": "message_disclosure_sources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MessageDisclosureSource.message",
+      "MessageDisclosureSource.sourceChannel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MessageEmbedding",
+    "table": "message_embeddings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MessageEmbedding.message"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MessageReaction",
+    "table": "message_reactions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MessageReaction.agent",
+      "MessageReaction.message"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "MessageThreadFollow",
+    "table": "message_thread_follows",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "MessageThreadFollow.rootMessage"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "OutcomeJob",
+    "table": "outcome_jobs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "OutcomeJob.approvedSetupRevision",
+      "OutcomeJob.currentSetupRevision",
+      "OutcomeJob.leadAgent",
+      "OutcomeJob.originThread",
+      "OutcomeJob.project",
+      "OutcomeJob.rootRun",
+      "OutcomeJob.savedLeadAgent",
+      "OutcomeJob.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "OutcomeJobAccessBlock",
+    "table": "outcome_job_access_blocks",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "OutcomeJobAccessBlock.agent",
+      "OutcomeJobAccessBlock.delegation",
+      "OutcomeJobAccessBlock.job",
+      "OutcomeJobAccessBlock.resourceId|browser",
+      "OutcomeJobAccessBlock.resourceId|connector_tool",
+      "OutcomeJobAccessBlock.resourceId|executor",
+      "OutcomeJobAccessBlock.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "OutcomeJobArtifact",
+    "table": "outcome_job_artifacts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "OutcomeJobArtifact.job",
+      "OutcomeJobArtifact.producedByAgent",
+      "OutcomeJobArtifact.producedByRun",
+      "OutcomeJobArtifact.resourceId|attachment",
+      "OutcomeJobArtifact.resourceId|document",
+      "OutcomeJobArtifact.resourceId|task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "OutcomeJobConfiguredAgent",
+    "table": "outcome_job_configured_agents",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "OutcomeJobConfiguredAgent.agent",
+      "OutcomeJobConfiguredAgent.job"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "OutcomeJobSetupRevision",
+    "table": "outcome_job_setup_revisions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "OutcomeJobSetupRevision.approvalCard",
+      "OutcomeJobSetupRevision.job",
+      "OutcomeJobSetupRevision.proposedByAgent",
+      "OutcomeJobSetupRevision.proposedByRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "OutcomeJobSpecialist",
+    "table": "outcome_job_specialists",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "OutcomeJobSpecialist.coordinator",
+      "OutcomeJobSpecialist.job",
+      "OutcomeJobSpecialist.setupRevision",
+      "OutcomeJobSpecialist.specialist"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "PageLabel",
+    "table": "page_labels",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "PageLabel.page"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "PersonalAgentCoreOverlay",
+    "table": "personal_agent_core_overlays",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "PersonalAgentCoreOverlay.agent",
+      "PersonalAgentCoreOverlay.page"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Plan",
+    "table": "plans",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Plan.agent",
+      "Plan.channel",
+      "Plan.createdByActorId|agent",
+      "Plan.project",
+      "Plan.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "PlanStep",
+    "table": "plan_steps",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "PlanStep.assignedAgentId",
+      "PlanStep.planId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "PolicyBinding",
+    "table": "policy_bindings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "PolicyBinding.actorId|agent",
+      "PolicyBinding.policyRule"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "PolicyRule",
+    "table": "policy_rules",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "PolicyRule.scopeId|agent",
+      "PolicyRule.scopeId|channel",
+      "PolicyRule.scopeId|project",
+      "PolicyRule.scopeId|tool"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ProductIntegrationRun",
+    "table": "product_integration_runs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ProductIntegrationRun.channel",
+      "ProductIntegrationRun.connector",
+      "ProductIntegrationRun.knowledgePage",
+      "ProductIntegrationRun.message",
+      "ProductIntegrationRun.originAgent",
+      "ProductIntegrationRun.originRun",
+      "ProductIntegrationRun.reportFile",
+      "ProductIntegrationRun.resultMessage",
+      "ProductIntegrationRun.sourcesFile",
+      "ProductIntegrationRun.thread",
+      "ProductIntegrationRun.wakeMessage"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Project",
+    "table": "projects",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Project.avatarAttachment"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ProjectMember",
+    "table": "project_members",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ProjectMember.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "PushDelivery",
+    "table": "push_deliveries",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "PushDelivery.messageId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RealtimeEvent",
+    "table": "realtime_events",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RealtimeEvent.channelId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ResourceLock",
+    "table": "resource_locks",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ResourceLock.agent",
+      "ResourceLock.plan",
+      "ResourceLock.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Run",
+    "table": "runs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Run.agent",
+      "Run.continuationOfRun",
+      "Run.delegationInvocation",
+      "Run.delegationRootRunId",
+      "Run.inferenceResourceAdmissionId",
+      "Run.localInferenceBindingId",
+      "Run.localInferenceHostId",
+      "Run.outcomeJob",
+      "Run.replyRootMessageId",
+      "Run.restartOfRun",
+      "Run.thread",
+      "Run.trigger",
+      "Run.triggerDelivery",
+      "Run.triggerMessage"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunBasisScope",
+    "table": "run_basis_scopes",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunBasisScope.run",
+      "RunBasisScope.scopeId|agent",
+      "RunBasisScope.scopeId|channel",
+      "RunBasisScope.scopeId|email",
+      "RunBasisScope.scopeId|email_conversation",
+      "RunBasisScope.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunCheckpoint",
+    "table": "run_checkpoints",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunCheckpoint.agentId",
+      "RunCheckpoint.consumedByRunId",
+      "RunCheckpoint.rootMessageId",
+      "RunCheckpoint.run",
+      "RunCheckpoint.taskId",
+      "RunCheckpoint.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunCheckpointDisclosureSource",
+    "table": "run_checkpoint_disclosure_sources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunCheckpointDisclosureSource.checkpoint",
+      "RunCheckpointDisclosureSource.sourceChannel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunCoreDocumentSnapshot",
+    "table": "run_core_document_snapshots",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunCoreDocumentSnapshot.run",
+      "RunCoreDocumentSnapshot.version"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunDocumentChunk",
+    "table": "run_document_chunks",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunDocumentChunk.session"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunDocumentSession",
+    "table": "run_document_sessions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunDocumentSession.agentId",
+      "RunDocumentSession.attachmentId",
+      "RunDocumentSession.overrideParentPageId",
+      "RunDocumentSession.overrideSpaceId",
+      "RunDocumentSession.pageId",
+      "RunDocumentSession.parentPageId",
+      "RunDocumentSession.run",
+      "RunDocumentSession.spaceId",
+      "RunDocumentSession.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunThinkingChunk",
+    "table": "run_thinking_chunks",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunThinkingChunk.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunThreadPendingMessage",
+    "table": "run_thread_pending_messages",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunThreadPendingMessage.agent",
+      "RunThreadPendingMessage.channelId",
+      "RunThreadPendingMessage.mailboxMessage",
+      "RunThreadPendingMessage.message",
+      "RunThreadPendingMessage.thread",
+      "RunThreadPendingMessage.todoTemplateId",
+      "RunThreadPendingMessage.trigger",
+      "RunThreadPendingMessage.triggerDelivery"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "RunToolEffect",
+    "table": "run_tool_effects",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "RunToolEffect.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ScopeDisclosureGrant",
+    "table": "scope_disclosure_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ScopeDisclosureGrant.agent",
+      "ScopeDisclosureGrant.destinationChannel",
+      "ScopeDisclosureGrant.sourceScopeId|agent",
+      "ScopeDisclosureGrant.sourceScopeId|channel",
+      "ScopeDisclosureGrant.sourceScopeId|email",
+      "ScopeDisclosureGrant.sourceScopeId|email_conversation",
+      "ScopeDisclosureGrant.sourceScopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Secret",
+    "table": "secrets",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Secret.scopeId|project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "SecretGrant",
+    "table": "secret_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "SecretGrant.principalId|agent",
+      "SecretGrant.principalId|project",
+      "SecretGrant.secret"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "SendAuthorizationGrant",
+    "table": "send_authorization_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "SendAuthorizationGrant.agent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "SpreadsheetHead",
+    "table": "spreadsheet_heads",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "SpreadsheetHead.page",
+      "SpreadsheetHead.snapshotVersionId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "SpreadsheetOpBatch",
+    "table": "spreadsheet_op_batches",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "SpreadsheetOpBatch.actorId|agent",
+      "SpreadsheetOpBatch.agentCredentialId",
+      "SpreadsheetOpBatch.agentId",
+      "SpreadsheetOpBatch.page",
+      "SpreadsheetOpBatch.runId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "StorageUsageEvent",
+    "table": "storage_usage_events",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "StorageUsageEvent.actorId|agent",
+      "StorageUsageEvent.attachmentId",
+      "StorageUsageEvent.projectId",
+      "StorageUsageEvent.spaceId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Task",
+    "table": "tasks",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Task.agent",
+      "Task.assigneeAgent",
+      "Task.board",
+      "Task.iteration",
+      "Task.parentTask",
+      "Task.project",
+      "Task.run",
+      "Task.type"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskBoardPlacement",
+    "table": "task_board_placements",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskBoardPlacement.board",
+      "TaskBoardPlacement.column",
+      "TaskBoardPlacement.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskChecklist",
+    "table": "task_checklists",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskChecklist.sourceTemplateId",
+      "TaskChecklist.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskChecklistStep",
+    "table": "task_checklist_steps",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskChecklistStep.checklist"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskComment",
+    "table": "task_comments",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskComment.authorAgent",
+      "TaskComment.source",
+      "TaskComment.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskEmbedding",
+    "table": "task_embeddings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskEmbedding.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskEvent",
+    "table": "task_events",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskEvent.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskExternalAsset",
+    "table": "task_external_assets",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskExternalAsset.attachmentId",
+      "TaskExternalAsset.source",
+      "TaskExternalAsset.task",
+      "TaskExternalAsset.taskCommentId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskExternalLink",
+    "table": "task_external_links",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskExternalLink.source",
+      "TaskExternalLink.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskFieldDefinition",
+    "table": "task_field_definitions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskFieldDefinition.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskLabel",
+    "table": "task_labels",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskLabel.board",
+      "TaskLabel.project",
+      "TaskLabel.source"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskLabelLink",
+    "table": "task_label_links",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskLabelLink.label",
+      "TaskLabelLink.task"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskSet",
+    "table": "task_sets",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskSet.currentItemId",
+      "TaskSet.executionAgentId",
+      "TaskSet.executionThreadId",
+      "TaskSet.originMessageId",
+      "TaskSet.originThreadId",
+      "TaskSet.outputPageId",
+      "TaskSet.sourceAttachmentId",
+      "TaskSet.sourceVersionId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskSetAttempt",
+    "table": "task_set_attempts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskSetAttempt.item",
+      "TaskSetAttempt.runId",
+      "TaskSetAttempt.taskId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskSetItem",
+    "table": "task_set_items",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskSetItem.currentAttemptId",
+      "TaskSetItem.outputPageId",
+      "TaskSetItem.taskSet"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskSetItemRevision",
+    "table": "task_set_item_revisions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskSetItemRevision.item"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskSetStep",
+    "table": "task_set_steps",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskSetStep.attempt"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TaskType",
+    "table": "task_types",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TaskType.board",
+      "TaskType.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TemporaryContextSession",
+    "table": "temporary_context_sessions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TemporaryContextSession.agentId",
+      "TemporaryContextSession.createdByActorId|agent",
+      "TemporaryContextSession.runId",
+      "TemporaryContextSession.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Thought",
+    "table": "thoughts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Thought.audienceId|channel",
+      "Thought.audienceId|project",
+      "Thought.channelId",
+      "Thought.ownerId|agent",
+      "Thought.privateToAgentId",
+      "Thought.projectId",
+      "Thought.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThoughtAuditLog",
+    "table": "thought_audit_logs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThoughtAuditLog.actorId|agent",
+      "ThoughtAuditLog.thought"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThoughtDisclosureSource",
+    "table": "thought_disclosure_sources",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThoughtDisclosureSource.sourceChannel",
+      "ThoughtDisclosureSource.thought"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThoughtLink",
+    "table": "thought_links",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThoughtLink.source",
+      "ThoughtLink.target"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThoughtReasoning",
+    "table": "thought_reasonings",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThoughtReasoning.actorId|agent",
+      "ThoughtReasoning.thought"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThoughtRecall",
+    "table": "thought_recalls",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThoughtRecall.channelId",
+      "ThoughtRecall.outputAudienceId|channel",
+      "ThoughtRecall.outputAudienceId|project",
+      "ThoughtRecall.thought"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "Thread",
+    "table": "threads",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "Thread.agent",
+      "Thread.channel"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThreadReadState",
+    "table": "thread_read_states",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThreadReadState.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ThreadStreamEvent",
+    "table": "thread_stream_events",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ThreadStreamEvent.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "TokenLedgerEvent",
+    "table": "token_ledger_events",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "TokenLedgerEvent.actorId|agent",
+      "TokenLedgerEvent.agentId",
+      "TokenLedgerEvent.channelId",
+      "TokenLedgerEvent.localInferenceBindingId",
+      "TokenLedgerEvent.localInferenceHostId",
+      "TokenLedgerEvent.projectId",
+      "TokenLedgerEvent.runId",
+      "TokenLedgerEvent.taskId",
+      "TokenLedgerEvent.threadId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ToolCall",
+    "table": "tool_calls",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ToolCall.agentId",
+      "ToolCall.executorBinding",
+      "ToolCall.parentToolCallId",
+      "ToolCall.run"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ToolGrant",
+    "table": "tool_grants",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ToolGrant.agent",
+      "ToolGrant.tool"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "ToolRegistryEntry",
+    "table": "tool_registry_entries",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "ToolRegistryEntry.mcpInstance"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "UserAlert",
+    "table": "user_alerts",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "UserAlert.actorAgent",
+      "UserAlert.approvalRequest",
+      "UserAlert.boardSource",
+      "UserAlert.budgetAlert",
+      "UserAlert.call",
+      "UserAlert.channel",
+      "UserAlert.commsConversation",
+      "UserAlert.commsEndpoint",
+      "UserAlert.knowledgePage",
+      "UserAlert.localInferenceBindingId",
+      "UserAlert.localInferenceHost",
+      "UserAlert.message",
+      "UserAlert.project",
+      "UserAlert.task",
+      "UserAlert.taskSet",
+      "UserAlert.thread",
+      "UserAlert.trigger",
+      "UserAlert.workflowRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "UserPushSurfacePresence",
+    "table": "user_push_surface_presence",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "UserPushSurfacePresence.channel",
+      "UserPushSurfacePresence.knowledgeSpace",
+      "UserPushSurfacePresence.project",
+      "UserPushSurfacePresence.rootMessage",
+      "UserPushSurfacePresence.thread"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "UserStatusRule",
+    "table": "user_status_rules",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "UserStatusRule.agent",
+      "UserStatusRule.channel",
+      "UserStatusRule.project"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "VoiceDeviceCredential",
+    "table": "voice_device_credentials",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "VoiceDeviceCredential.projectId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "VoiceSession",
+    "table": "voice_sessions",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "VoiceSession.agentId",
+      "VoiceSession.channelId",
+      "VoiceSession.threadId",
+      "VoiceSession.transcriptMessageId"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "VoiceToolCall",
+    "table": "voice_tool_calls",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "VoiceToolCall.session"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "WorkflowInstallation",
+    "table": "workflow_installations",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "WorkflowInstallation.channel",
+      "WorkflowInstallation.createdByActorId|agent",
+      "WorkflowInstallation.projectId",
+      "WorkflowInstallation.workflowTemplate"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "WorkflowRun",
+    "table": "workflow_runs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "WorkflowRun.installation",
+      "WorkflowRun.originChannel",
+      "WorkflowRun.originMessage",
+      "WorkflowRun.originThread",
+      "WorkflowRun.parentRun",
+      "WorkflowRun.plan",
+      "WorkflowRun.planStep",
+      "WorkflowRun.replyRootMessage",
+      "WorkflowRun.retriedByActorId|agent",
+      "WorkflowRun.retriedFromWorkflowRun",
+      "WorkflowRun.startedByActorId|agent",
+      "WorkflowRun.trigger",
+      "WorkflowRun.triggerDelivery"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "WorkflowStateEntry",
+    "table": "workflow_state_entries",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "WorkflowStateEntry.workflowInstallation",
+      "WorkflowStateEntry.workflowRun",
+      "WorkflowStateEntry.workflowStepRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "WorkflowStepRun",
+    "table": "workflow_step_runs",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "WorkflowStepRun.agentRun",
+      "WorkflowStepRun.assignedAgent",
+      "WorkflowStepRun.task",
+      "WorkflowStepRun.workflowRun"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  },
+  {
+    "model": "WorkflowTemplate",
+    "table": "workflow_templates",
+    "operations": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "structuralReferences": [
+      "WorkflowTemplate.createdByActorId|agent"
+    ],
+    "privateScope": "original_human_no_service_waiver"
+  }
+]
