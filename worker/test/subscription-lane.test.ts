@@ -4,8 +4,9 @@ import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } fro
 import { ProviderHttpError } from '@nessie/runtime'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import type { PrismaClient } from '@prisma/client'
+import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
 import { applyBudgetGate } from '../src/run/execute/budget-gate.js'
-import { resolveRunSubscriptionBinding } from '../src/run/execute/subscription-binding.js'
+import { resolveRunSubscriptionBinding, subscriptionUnavailableNotice } from '../src/run/execute/subscription-binding.js'
 import type { ExecutionDependencies, RunContext } from '../src/run/execute/types.js'
 
 /**
@@ -186,4 +187,27 @@ test('Kimi model denial records a model restriction without changing account hea
   assert.ok(restriction)
   assert.equal(JSON.stringify(restriction).includes('untrusted diagnostic'), false)
   assert.match(JSON.stringify(restriction), /k3/)
+})
+
+
+test('a model-specific admission refusal points to models rather than account reconnection', () => {
+  const notice = subscriptionUnavailableNotice({ reason: 'K3 is unavailable', isOwnerViewing: true, remedy: 'models' })
+  assert.match(notice, /Refresh models/)
+  assert.doesNotMatch(notice, /Reconnect/)
+})
+
+
+test('every inference stage refuses a credential generation newer than the run pin', async () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  const deps = depsWith({ subscription: { id, provider: 'kimi', status: 'active', credentialEpoch: 8,
+    userId: 'user-1', organizationId: 'org-1' } })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  Object.assign(deps.prisma, {
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+  })
+  await assert.rejects(resolveStageProviderConfig(deps.prisma, {
+    modelConfig: {} as never, organizationId: 'org-1', providerKey: 'subscription/kimi', requestedModel: 'k3',
+    routeSource: 'direct', subscription: { subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: secrets },
+  }), /personal subscription changed/)
 })

@@ -350,6 +350,7 @@ const runJobUnderFence = async (
             context.agent.ownerUserId !== null
             && context.agent.ownerUserId === payload.actorContext.actionContext.effectiveUserId,
           reason: subscriptionLane.reason,
+          remedy: subscriptionLane.remedy,
         }),
         {},
       )
