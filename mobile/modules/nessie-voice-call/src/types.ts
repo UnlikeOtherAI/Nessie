@@ -17,6 +17,7 @@ export type NativeVoiceCallPhase =
   | 'failed'
 
 export type NativeVoiceCallState = {
+  contentGeneration?: string | null
   phase: NativeVoiceCallPhase
   muted: boolean
   /** Present only in `failed`, and already written for a person to read. */
@@ -39,6 +40,7 @@ export type NativeVoiceCallState = {
  * foreground WebView to ask.
  */
 export type NativeVoiceCallProvisioning = {
+  contentGeneration?: string
   /** Absolute origin of the Nessie API — the WebView's own origin is not it. */
   apiBaseUrl: string
   /** The `nvc1_`-prefixed voice-scoped device credential. */

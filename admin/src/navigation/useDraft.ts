@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import i18n from '../i18n/i18n'
 
@@ -21,7 +22,7 @@ export const DRAFT_KEY_PREFIX = 'draft'
 export const draftKey = (
   surface: string,
   entityId: string | null | undefined,
-): string | null => (entityId ? `${DRAFT_KEY_PREFIX}:${surface}:${entityId}` : null)
+): string | null => (entityId ? scopedContentStorageKey(`${DRAFT_KEY_PREFIX}:${surface}:${entityId}`) : null)
 
 const DEFAULT_LOCAL_DEBOUNCE_MS = 300
 const DEFAULT_SERVER_DEBOUNCE_MS = 2000
@@ -123,6 +124,7 @@ export const useDraft = <T,>(
   options: UseDraftOptions<T>,
 ): UseDraftResult<T> => {
   const { initial } = options
+  const contextRef = useRef(readTeamContentContext())
 
   const optionsRef = useRef(options)
   optionsRef.current = options
@@ -193,7 +195,7 @@ export const useDraft = <T,>(
   const sendToServer = useCallback(
     async (value: T, mode: 'auto' | 'flush'): Promise<void> => {
       const serverLane = optionsRef.current.server
-      if (!serverLane || savingRef.current) {
+      if (!isCurrentTeamContent(contextRef.current) || !serverLane || savingRef.current) {
         return
       }
       const signature = signatureOf(value)
@@ -207,10 +209,12 @@ export const useDraft = <T,>(
       setIsSaving(true)
       try {
         await serverLane.save(value)
+        if (!isCurrentTeamContent(contextRef.current)) return
         savedSignatureRef.current = signature
         rejectedSignatureRef.current = null
         setSaveError(null)
       } catch {
+        if (!isCurrentTeamContent(contextRef.current)) return
         rejectedSignatureRef.current = signature
         setSaveError(i18n.t('draft.saveFailed', { ns: 'common' }))
       } finally {

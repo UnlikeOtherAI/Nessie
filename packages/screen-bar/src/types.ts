@@ -45,6 +45,7 @@ export type ScreenBar = {
 
 export type ScreenBarMessage = {
   type: 'nessie:screen-bar'
+  contentGeneration: string
   layerKey: string | null
   bar: ScreenBar | null
 }

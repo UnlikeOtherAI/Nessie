@@ -1,3 +1,4 @@
+import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -101,9 +102,9 @@ export const createAppConnectAuthorizationLauncher = (
   ? createNativeConnectorAuthorizationLauncher(host)
   : createWindowAuthLauncher(host)
 
-const readMarker = (slug: string, now: number) => {
+const readMarker = (key: string | null, now: number) => {
   try {
-    return parseConnectMarker(sessionStorage.getItem(connectMarkerKey(slug)), now)
+    return key ? parseConnectMarker(sessionStorage.getItem(key), now) : null
   } catch {
     // Storage can be unavailable (private mode, blocked cookies). A flow that
     // cannot leave a marker still works; it just looks idle on return.
@@ -179,6 +180,8 @@ export const useAppConnectFlow = (input: {
   slug: string
 }): AppConnectFlow => {
   const { slug } = input
+  const contentContext = useRef(readTeamContentContext()).current
+  const markerKey = scopedContentStorageKey(connectMarkerKey(slug), contentContext)
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const connectApp = useConnectApp(slug)
@@ -206,24 +209,25 @@ export const useAppConnectFlow = (input: {
 
   const forgetMarker = useCallback(() => {
     try {
-      sessionStorage.removeItem(connectMarkerKey(slug))
+      if (markerKey) sessionStorage.removeItem(markerKey)
     } catch {
       // See readMarker: storage is a convenience, never a precondition.
     }
-  }, [slug])
+  }, [markerKey])
 
   const rememberMarker = useCallback(
     (connectionId: string, authorizationUrl: string | null, startedAt: number) => {
       try {
+        if (!markerKey) return
         sessionStorage.setItem(
-          connectMarkerKey(slug),
+          markerKey!,
           serializeConnectMarker({ authorizationUrl, connectionId, startedAt }),
         )
       } catch {
         // See readMarker.
       }
     },
-    [slug],
+    [markerKey],
   )
 
   /**
@@ -317,7 +321,7 @@ export const useAppConnectFlow = (input: {
   // A flow this tab started and walked away from. Without this the page looks
   // idle on return from the provider, which reads as "nothing happened".
   useEffect(() => {
-    const marker = readMarker(slug, Date.now())
+    const marker = readMarker(markerKey, Date.now())
     if (!marker) return
     startedAtRef.current = marker.startedAt
     dispatch({
@@ -326,7 +330,7 @@ export const useAppConnectFlow = (input: {
       type: 'resume',
       waitedMs: Date.now() - marker.startedAt,
     })
-  }, [slug])
+  }, [markerKey])
 
   // ─── Waiting for the provider ─────────────────────────────────────────────
   //

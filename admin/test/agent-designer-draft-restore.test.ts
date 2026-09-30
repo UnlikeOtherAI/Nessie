@@ -1,3 +1,4 @@
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
@@ -41,6 +42,7 @@ test('a stored agent-designer draft is restored on mount, not wiped by the mount
     const { useAgentDesigner } = await import('../src/components/features/agents/designer/useAgentDesigner')
     const { draftKey } = await import('../src/navigation/useDraft')
 
+    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
     const key = draftKey('agent-designer', 'new') as string
     dom.window.localStorage.setItem(key, JSON.stringify({
       effort: 'medium',
@@ -73,9 +75,11 @@ test('a stored agent-designer draft is restored on mount, not wiped by the mount
       const stored = dom.window.localStorage.getItem(key)
       assert.ok(stored && stored.includes('Draft Agent Probe'), `draft still stored: ${stored}`)
     } finally {
+    retireTeamContent()
       await act(async () => root.unmount())
     }
   } finally {
+    retireTeamContent()
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)
       else delete (globalThis as Record<string, unknown>)[key]

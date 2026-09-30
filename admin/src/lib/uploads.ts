@@ -1,3 +1,4 @@
+import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from './team-content-context'
 import { useEffect, useState } from 'react'
 import type { ApiResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
@@ -55,6 +56,7 @@ export const uploadAttachment = async (
   file: File,
   token: string | null,
 ): Promise<AttachmentRecord> => {
+  const context = readTeamContentContext()
   const form = new FormData()
   form.append('file', file)
 
@@ -67,6 +69,7 @@ export const uploadAttachment = async (
     body: form,
     headers,
     method: 'POST',
+    signal: context.signal,
   })
 
   if (!response.ok) {
@@ -75,6 +78,7 @@ export const uploadAttachment = async (
   }
 
   const payload = (await response.json()) as ApiResponse<AttachmentRecord>
+  assertCurrentTeamContent(context)
   return payload.data
 }
 
@@ -87,6 +91,7 @@ const uploadRelayedAvatar = async (
   file: File,
   token: string | null,
 ): Promise<void> => {
+  const context = readTeamContentContext()
   const form = new FormData()
   form.append('file', file)
 
@@ -99,6 +104,7 @@ const uploadRelayedAvatar = async (
     body: form,
     headers,
     method: 'PUT',
+    signal: context.signal,
   })
 
   if (!response.ok) {
@@ -157,11 +163,12 @@ export const useAuthedObjectUrlFromPath = (
       setUrl(cached)
       return () => releaseBlobUrl(cacheKey)
     }
+    const context = readTeamContentContext()
     let cancelled = false
     let held = false
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers })
+    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
       .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
       .then((blob) => {
         // A blob: URL inherits the admin origin, so the blob's MIME type drives
@@ -173,6 +180,7 @@ export const useAuthedObjectUrlFromPath = (
         // Store even when this hook has been torn down: the bytes are paid for,
         // and the store's own reference is released immediately below so the
         // entry is evictable.
+        if (!isCurrentTeamContent(context)) return
         const shared = storeBlobUrl(cacheKey, URL.createObjectURL(typed))
         if (cancelled) {
           releaseBlobUrl(cacheKey)
@@ -225,19 +233,22 @@ export const useAuthedTextFromPath = (
       setState({ text: null, truncated: false, loading: false, error: false })
       return
     }
+    const context = readTeamContentContext()
     let cancelled = false
     setState({ text: null, truncated: false, loading: true, error: false })
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers })
+    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
       .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
       .then(async (blob) => {
         const truncated = blob.size > maxBytes
         const text = await (truncated ? blob.slice(0, maxBytes) : blob).text()
-        if (!cancelled) setState({ text, truncated, loading: false, error: false })
+        if (!cancelled && isCurrentTeamContent(context)) setState({ text, truncated, loading: false, error: false })
       })
       .catch(() => {
-        if (!cancelled) setState({ text: null, truncated: false, loading: false, error: true })
+        if (!cancelled && isCurrentTeamContent(context)) {
+          setState({ text: null, truncated: false, loading: false, error: true })
+        }
       })
     return () => {
       cancelled = true
@@ -257,11 +268,13 @@ export const downloadAuthedPath = async (
   filename: string,
   token: string | null,
 ): Promise<void> => {
+  const context = readTeamContentContext()
   const headers = new Headers()
   if (token) headers.set('authorization', `Bearer ${token}`)
-  const res = await fetch(`${getBaseUrl()}${path}`, { headers })
+  const res = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
   const blob = await res.blob()
+  assertCurrentTeamContent(context)
   const objectUrl = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = objectUrl

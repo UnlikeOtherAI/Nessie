@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 // One `/api/events/stream` connection per signed-in session, fanned out in the
 // client.
 //
@@ -70,13 +71,15 @@ const sessionScopeKey = (token: string): string | null => {
 }
 
 const openConnection = (token: string): ActiveConnection => {
+  const context = readTeamContentContext()
   let cancelled = false
   let controller: AbortController | null = null
 
   // Adopt this token's scope before the first attempt: a different scope
   // inherits nothing and starts cold, a renewal of the same scope resumes
   // after the last delivered event.
-  const scope = sessionScopeKey(token)
+  const tokenScope = sessionScopeKey(token)
+  const scope = tokenScope ? JSON.stringify([context.key, context.generation, tokenScope]) : null
   if (scope !== lastEventScope) {
     lastEventScope = scope
     lastEventId = ''
@@ -113,7 +116,8 @@ const openConnection = (token: string): ActiveConnection => {
         await readSseStream(response.body, async (frame) => {
           // A stopped connection may still flush a frame its successor has
           // already replayed; it must not move the shared cursor back.
-          if (frame.id && !cancelled) {
+          if (cancelled || !isCurrentTeamContent(context)) return
+          if (frame.id) {
             lastEventId = frame.id
           }
           await fanout.deliver(frame, connection)
@@ -140,11 +144,13 @@ const openConnection = (token: string): ActiveConnection => {
     token,
   }
 
+  context.signal.addEventListener('abort', handle.stop, { once: true })
   void runStreamConnectionLoop({
     attempt,
-    isCancelled: () => cancelled,
+    isCancelled: () => cancelled || !isCurrentTeamContent(context),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   }).then(() => {
+    context.signal.removeEventListener('abort', handle.stop)
     // The loop ends only on cancellation or on a response reconnecting cannot
     // fix. Either way this handle is spent, so drop it: the next subscriber to
     // mount opens a fresh connection rather than inheriting a dead one.
