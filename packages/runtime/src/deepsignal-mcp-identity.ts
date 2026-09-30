@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope } from '@nessie/db'
 
 import type { LedgerAttribution } from './ledger.js'
 import {
@@ -290,8 +291,13 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
           'DeepSignal calls require an originating Nessie user.',
         )
       }
-      const [enablement, team] = await Promise.all([
-        prisma.productTeamEnablement.findUnique({
+      const scope = requireAdmittedTeamScope()
+      if (scope.organizationId !== attribution.organizationId || scope.teamId !== attribution.teamId
+        || scope.principalId !== userId || scope.principalKind !== 'user') {
+        throw new DeepSignalMcpIdentityError('DEEPSIGNAL_MCP_TEAM_NOT_ENABLED', 'The originating team authority has changed.')
+      }
+      const team = { externalOrgId: scope.externalOrganizationId, externalTeamId: scope.externalTeamId }
+      const enablement = await prisma.productTeamEnablement.findUnique({
           where: {
             organizationId_teamId_productSlug: {
               organizationId: attribution.organizationId,
@@ -304,19 +310,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
             externalOrgId: true,
             externalTeamId: true,
           },
-        }),
-        prisma.team.findFirst({
-          where: {
-            id: attribution.teamId,
-            members: { some: { userId } },
-            project: { organizationId: attribution.organizationId },
-          },
-          select: {
-            externalOrgId: true,
-            externalTeamId: true,
-          },
-        }),
-      ])
+        })
       if (
         !enablement?.enabled
         || !enablement.externalOrgId
@@ -336,6 +330,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
           where: {
             id: attribution.channelId,
             organizationId: attribution.organizationId,
+            teamId: scope.teamId,
           },
           select: { dmKey: true },
         })
