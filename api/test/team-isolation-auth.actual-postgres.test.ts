@@ -185,6 +185,51 @@ test('fixed authentication protocol and original source authority on restricted 
       await fixture.authSession.update({ where: { id: session.id },
         data: { selectedTeamId: a.id, scopeGeneration: 0n } })
     })
+    await t.test('child creation and launch capture share one exact frozen source under concurrency', async () => {
+      const scope = await scopes.admit('fixture original selected session')
+      const parallelPool = createScopedPgPool(runtimeUrl, { max: 2 })
+      const read = () => withAdmittedTeamScope(scope, () => withScopedPgTransaction(parallelPool, scope, async (tx) =>
+        (await tx.query('SELECT security.capture_queue_source_authority() AS value')).rows[0]?.value))
+      try {
+        const [first, second] = await Promise.all([read(), read()])
+        assert.deepEqual(first, second)
+        const actor = { organizationId: org.id, teamId: a.id, isolationState: 'active',
+          createdByActorType: 'user', createdByActorId: user.id }
+        const template = await fixture.workflowTemplate.create({ data: { ...actor, name: 'Exact source fixture' } })
+        const installation = await fixture.workflowInstallation.create({ data: {
+          ...actor, workflowTemplateId: template.id, workflowTemplateVersion: 1,
+        } })
+        const environment = await fixture.executionEnvironmentTemplate.create({ data: {
+          ...actor, name: 'Exact source fixture', provider: 'docker', mode: 'container',
+        } })
+        const workflowId = randomUUID()
+        const instanceId = randomUUID()
+        await withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope, async (tx) => {
+          const original = (await tx.query('SELECT security.capture_queue_source_authority() AS value')).rows[0]?.value
+          await tx.query(`INSERT INTO workflow_runs(id,installation_id,organization_id,team_id,
+            started_by_actor_type,started_by_actor_id,source_authority_ref,source_authority_fence,updated_at)
+            VALUES($1,$2,$3,$4,'user',$5,$6,$7,now())`,
+          [workflowId, installation.id, org.id, a.id, user.id, original.id, original.fence])
+          const launch = (await tx.query('SELECT security.capture_queue_source_authority() AS value')).rows[0]?.value
+          assert.deepEqual(launch, original)
+          await tx.query(`INSERT INTO execution_environment_instances(id,template_id,organization_id,team_id,
+            workflow_run_id,launched_by_actor_type,launched_by_actor_id,source_authority_ref,source_authority_fence,updated_at)
+            VALUES($1,$2,$3,$4,$5,'user',$6,$7,$8,now())`,
+          [instanceId, environment.id, org.id, a.id, workflowId, user.id, launch.id, launch.fence])
+        }))
+        const child = (await offline.query('SELECT source_authority_ref,source_authority_fence FROM workflow_runs WHERE id=$1',
+          [workflowId])).rows[0]
+        assert.equal(child.source_authority_ref, first.id)
+        assert.equal(child.source_authority_fence, first.fence)
+        await assert.rejects(withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope, (tx) =>
+          tx.query(`INSERT INTO workflow_runs(id,installation_id,organization_id,team_id,
+            started_by_actor_type,started_by_actor_id,source_authority_ref,source_authority_fence,updated_at)
+            VALUES($1,$2,$3,$4,'user',$5,$6,$7,now())`,
+          [randomUUID(), installation.id, org.id, a.id, user.id, randomUUID(), 'a'.repeat(64)]))), { code: '42501' })
+        await assert.rejects(runtime.query('SELECT security.source_snapshot_permitted($1,$2)',
+          ['workflow_runs', '{}']), { code: '42501' })
+      } finally { await parallelPool.end() }
+    })
     const sourceCaps = createAuthControlAdmitter({ verify: async () => ({
       ...admission(), kind: 'interactive_session', uoaOrganizationRole: 'owner',
     }) })
