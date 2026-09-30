@@ -862,7 +862,7 @@
     "processorDescription": "Consenti a Jina di elaborare le ricerche e le descrizioni autorizzate dei ricordi in questo ambito. Le procedure complete restano in Remember.",
     "identityRequired": "Accedi tramite UnlikeOtherAI per attivare l’apprendimento permanente.",
     "search": "Cerca ricordi",
-    "searchConsent": "Attiva la ricerca semantica per trovare i ricordi meno recenti. L’elenco mostra fino a 50 ricordi recenti autorizzati.",
+    "searchConsent": "Sfoglia qui sotto i ricordi a cui hai accesso. Attiva la ricerca semantica per trovare ricordi pertinenti in base al significato.",
     "loadFailed": "Impossibile caricare i ricordi. Controlla la connessione e i permessi.",
     "empty": "Nessun ricordo in questo ambito.",
     "saved": "Ricordi salvati",

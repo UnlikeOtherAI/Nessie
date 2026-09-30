@@ -30,6 +30,11 @@ try {
     await page.getByRole('tab', { name: 'Memories', exact: true }).click()
     await page.getByRole('button', { name: /Personal catalogue procedure/ }).waitFor()
     assert.equal(await page.getByText('Shared catalogue procedure', { exact: true }).count(), 0)
+    assert.equal(await page.getByText('Later personal catalogue procedure', { exact: true }).count(), 0)
+    await page.getByRole('button', { name: 'Load more', exact: true }).click()
+    await page.getByRole('button', { name: /Later personal catalogue procedure/ }).waitFor()
+    assert.ok(state.calls.some(call => call.path.endsWith('/inventory') && call.body.cursor === id(31)))
+    await page.screenshot({ path: resolve(output, `${width}-pagination.png`), fullPage: true })
     await page.getByRole('button', { name: /Personal catalogue procedure/ }).click()
     await page.getByTestId('learning-revision').getByText('FINAL SECTION — do not truncate.').waitFor()
     await page.screenshot({ path: resolve(output, `${width}-inspection.png`), fullPage: true })
@@ -91,7 +96,7 @@ try {
     assert.deepEqual(errors, [])
     assert.deepEqual(state.errors, [])
     assert.ok(state.calls.filter(call => call.path.endsWith('/discover')).every(call => ['personal', 'shared'].includes(call.body.scope)))
-    results.push({ width, passed: true, checks: ['scopes', 'inspection', 'candidate', 'stale-edit', 'source-free-forget',
+    results.push({ width, passed: true, checks: ['scopes', 'pagination', 'inspection', 'candidate', 'stale-edit', 'source-free-forget',
       'reload-back', 'connection-status', 'processor-consent', 'overflow'], authority: 'network fixture; backend authority separately tested' })
     await context.close()
   }

@@ -862,7 +862,7 @@
     "processorDescription": "Allow Jina to process search queries and authorized memory descriptions for this scope. Full procedures stay in Remember.",
     "identityRequired": "Sign in through UnlikeOtherAI to enable permanent learning.",
     "search": "Search memories",
-    "searchConsent": "Enable semantic search to search older memories. The list shows up to 50 recent authorized memories.",
+    "searchConsent": "Browse your authorized memories below. Enable semantic search to find relevant memories by meaning.",
     "loadFailed": "Memories could not be loaded. Check the connection and access.",
     "empty": "No memories in this scope.",
     "saved": "Saved memories",
