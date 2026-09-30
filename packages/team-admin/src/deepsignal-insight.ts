@@ -198,7 +198,7 @@ const deliverToUser = async (
     recipient.activeTeamId,
   )
   const channel = await prisma.channel.findUnique({
-    where: { dmKey },
+    where: { organizationId_teamId_dmKey: { organizationId, teamId: recipient.activeTeamId, dmKey } },
     select: { id: true, archivedAt: true },
   })
   // A linked user without a live channel (deactivated) is skipped, not created —

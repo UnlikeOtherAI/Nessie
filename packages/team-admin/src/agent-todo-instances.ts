@@ -73,7 +73,7 @@ const filterAgentTodoThreadLinks = async (
   const accessibleThreadIds = new Set((await prisma.thread.findMany({
     select: { id: true },
     where: {
-      ...buildAccessibleThreadWhere(visibility),
+      ...await buildAccessibleThreadWhere(visibility),
       id: { in: threadIds },
     },
   })).map((thread) => thread.id))

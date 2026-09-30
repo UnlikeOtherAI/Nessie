@@ -1,4 +1,4 @@
-import { expireDeadQueueJobs } from '@nessie/runtime'
+import { createWorkerMechanicalServices, expireDeadQueueJobs } from '@nessie/runtime'
 import { PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS, sweepExpiredPushSendClaims } from '../control/push-claim-sweep.js'
 import {
   expireStaleControlClaims, reapExpiredCloudBrowserSessions, reconcileTombstonedAgentBrowsers,
@@ -6,7 +6,6 @@ import {
 import {
   expireExecutorConversationLeases, publishExecutorLeaseChanges, publishExpiredExecutorStatuses,
 } from '@nessie/executor-manage'
-import { sweepStaleCommsReplies } from '@nessie/team-admin'
 
 import { reapAbandonedDocumentSessions } from '../control/document-session-reaper.js'
 import { sweepExpiredActiveCalls } from '../control/call-lifecycle.js'
@@ -21,6 +20,7 @@ import type { TeamSweep } from './runtime.js'
 /** Each continuation can inspect only its leased root and the compiled parent graph. */
 export const mechanicalWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSweep[] => {
   const { prisma, realtimeTransport, cloudBrowser, modelClient } = deps
+  const mechanical = createWorkerMechanicalServices(deps.dispatchRuntime)
   return [
     { kind: 'executor_status_expiry', intervalMs: 10_000,
       continueTarget: async (target) => {
@@ -31,10 +31,7 @@ export const mechanicalWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSwee
         await sweepExpiredActiveCalls(prisma, realtimeTransport, new Date(Date.now() - 8 * 60 * 60_000), target.id)
       } },
     { kind: 'workflow_step_reap', intervalMs: 15_000,
-      continueTarget: async (target) => {
-        const { reapStuckWorkflowSteps } = await import('../control/workflow-step-reaper.js')
-        await reapStuckWorkflowSteps(prisma, { limit: 1, stepRunId: target.id })
-      } },
+      continueTarget: async () => { await mechanical.reduceWorkflowStepExpiry() } },
     { kind: 'budget_reservation_settle', intervalMs: 60_000,
       continueTarget: async (target) => { await sweepSettledBudgetReservations(prisma, target.id) } },
     { kind: 'document_session_reap', intervalMs: 60_000,
@@ -58,7 +55,7 @@ export const mechanicalWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSwee
     { kind: 'mailbox_lease_reclaim', intervalMs: 5_000,
       continueTarget: async (target) => { await reclaimExpiredMailboxMessages(prisma, target.id) } },
     { kind: 'stale_comms_reply', intervalMs: 60_000,
-      continueTarget: async (target) => { await sweepStaleCommsReplies(prisma, new Date(), target.id) } },
+      continueTarget: async () => { await mechanical.reduceCommsReplyExpiry() } },
     { kind: 'execution_lease_renew', intervalMs: 30_000,
       continueTarget: async (target) => { await renewExecutionLeases(prisma, { leaseId: target.id }) } },
     { kind: 'push_claim_expiry', intervalMs: PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS,

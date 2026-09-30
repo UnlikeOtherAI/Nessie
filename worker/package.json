@@ -24,7 +24,9 @@
     "test:e2e:mail-agent": "node test-harness/mail-agent-e2e.mjs",
     "test:triggers": "tsx test-harness/trigger-smoke.ts",
     "history:backfill-messages": "tsx src/control/message-embedding-backfill-cli.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:notification-recipient-isolation": "node --test --test-concurrency=1 --import tsx test/attention-dispatch.test.ts test/isolation/notification-recipient.actual-postgres.test.ts",
+    "typecheck:notification-recipient-isolation": "tsc --noEmit -p tsconfig.notification.json"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",

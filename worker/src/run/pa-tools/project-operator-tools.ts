@@ -1,5 +1,4 @@
 import { ensureProjectDocumentsSpace, loadSpaceViewer } from '@nessie/knowledge'
-import { resolveLiveEntitlements } from '@nessie/runtime'
 import { ColumnCategorySchema } from '@nessie/schemas'
 import {
   checkPolicy,
@@ -161,12 +160,6 @@ export const runKbSpaceCreateTool = async (
   const viewer = await loadSpaceViewer(context.prisma, member.organizationId, {
     actorId: member.userId,
     actorType: 'user',
-  }, {
-    liveEntitlements: await resolveLiveEntitlements(context.prisma, {
-      organizationId: member.organizationId,
-      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      userId: member.userId,
-    }),
   })
   if (!project || !viewer.projectIds.has(project.id)) {
     throw new Error('Only a member of that project can give it a document space, and the person you are acting for is not one.')

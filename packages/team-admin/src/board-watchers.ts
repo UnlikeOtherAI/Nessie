@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { BoardWatcherRecord } from '@nessie/schemas'
+import { readTeamPeople, UNAVAILABLE_TEAM_PERSON } from './team-people.js'
 
 /**
  * Who to tell when a ticket on a board changes.
@@ -50,13 +51,12 @@ const toRecord = (row: {
   userId: string | null
   addedByUserId: string
   createdAt: Date
-  user: { displayName: string } | null
-}): BoardWatcherRecord => ({
+}, people: ReadonlyMap<string, { displayName: string }>): BoardWatcherRecord => ({
   id: row.id,
   boardId: row.boardId,
   kind: 'user',
   recipientId: row.userId as string,
-  displayName: row.user?.displayName ?? 'Unknown',
+  displayName: row.userId ? people.get(row.userId)?.displayName ?? UNAVAILABLE_TEAM_PERSON : UNAVAILABLE_TEAM_PERSON,
   addedByUserId: row.addedByUserId as BoardWatcherRecord['addedByUserId'],
   createdAt: row.createdAt.toISOString(),
 })
@@ -71,10 +71,10 @@ export const listBoardWatchers = async (
       organizationId: input.organizationId,
       userId: { not: null },
     },
-    include: { user: { select: { displayName: true } } },
     orderBy: { createdAt: 'asc' },
   })
-  return rows.map(toRecord)
+  const people = await readTeamPeople(input.organizationId)
+  return rows.map((row) => toRecord(row, people))
 }
 
 /**
@@ -101,16 +101,8 @@ export const setBoardWatchers = async (
 
   const userIds = input.watchers.map((watcher) => watcher.id)
   if (userIds.length > 0) {
-    const reachable = await prisma.organizationMember.findMany({
-      where: {
-        organizationId: input.organizationId,
-        userId: { in: userIds },
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    })
-    const found = new Set(reachable.map((row) => row.userId))
-    const missing = userIds.find((id) => !found.has(id))
+    const people = await readTeamPeople(input.organizationId)
+    const missing = userIds.find((id) => !people.has(id))
     if (missing) return { error: 'RECIPIENT_NOT_REACHABLE', recipientId: missing }
   }
 

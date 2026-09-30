@@ -72,7 +72,7 @@ export const loadDocumentReviews = async (
   })
   const threadIds = parsed.flatMap(({ payload }) => (payload.threadId ? [payload.threadId] : []))
   const openable = new Map((threadIds.length === 0 ? [] : await prisma.thread.findMany({
-    where: { id: { in: threadIds }, ...buildViewerThreadWhere(input.viewerUserId, input.organizationId) },
+    where: { id: { in: threadIds }, ...await buildViewerThreadWhere(input.viewerUserId, input.organizationId) },
     select: { id: true, channelId: true },
   })).map((thread) => [thread.id, thread.channelId]))
   return parsed.map(({ row, payload }) => {

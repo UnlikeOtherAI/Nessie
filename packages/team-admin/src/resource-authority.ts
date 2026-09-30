@@ -1,5 +1,6 @@
 import type { Channel, PrismaClient } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 import { isGroupDm } from './channel-records.js'
 import { isProjectAccessibleToUser, type ProjectAccessReader, type ProjectViewer } from './project-structure.js'
@@ -61,26 +62,23 @@ export const canModifyProject = async (
  * Whether a person can edit a project's boards right now — the question a
  * ticket trigger asks of whoever moved, created or commented on a ticket
  * before it lets that start or steer an agent's work
- * (docs/standards/ticket-work.md). `canModifyProject` over the live
- * membership row: a deactivated member, or someone no longer in the
+ * (docs/standards/ticket-work.md). `canModifyProject` over the original
+ * admission: a deactivated member, or someone no longer in the
  * organisation, edits nothing. The worker asks it after the request has gone,
- * so it reads the row; a REST caller also passes the request's own verified
- * role (`isOrganizationAdmin`, see `ChannelModifier`), so a UOA demotion that
- * has not reached the local row yet is not board-editor standing.
+ * so it verifies that same source again. Caller role booleans do not authorize
+ * a board edit or replace the live UOA role.
  */
 export const canMemberEditProjectBoards = async (
   prisma: ProjectAccessReader,
   input: { organizationId: string; userId: string; projectId: string; isOrganizationAdmin?: boolean },
 ): Promise<boolean> => {
-  const member = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  if (!member || member.deactivatedAt) return false
+  const authority = await freshTeamAuthority()
+  if (!authority || authority.scope.principalKind !== 'user' || authority.scope.principalId !== input.userId
+    || authority.scope.organizationId !== input.organizationId) return false
   return canModifyProject(prisma, {
     organizationId: input.organizationId,
     userId: input.userId,
-    isOrganizationAdmin: input.isOrganizationAdmin ?? isAdminRole(member.role),
+    isOrganizationAdmin: isAdminRole(authority.organizationRole),
   }, input.projectId)
 }
 
@@ -88,27 +86,17 @@ export type ChannelModifier = {
   userId: string
   organizationId: string
   channelId: string
-  /**
-   * Organisation owner or admin, as the caller already verified it. A REST
-   * request passes `isAdminActor(actorContext)`: `request-admission.ts` sets
-   * those roles from UOA's live authorization for a bound organisation, so a
-   * demotion or promotion upstream takes effect on the very next request. Left
-   * undefined only by callers with no verified request role (the worker's
-   * assistant tools), which fall back to the `OrganizationMember` row.
-   */
+  /** Presentation context only; the original fresh admission determines standing. */
   isOrganizationAdmin?: boolean
 }
 
 const resolveOrganizationAdmin = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   input: Pick<ChannelModifier, 'isOrganizationAdmin' | 'organizationId' | 'userId'>,
 ): Promise<boolean> => {
-  if (input.isOrganizationAdmin !== undefined) return input.isOrganizationAdmin
-  const orgMember = await prisma.organizationMember.findFirst({
-    where: { organizationId: input.organizationId, userId: input.userId },
-    select: { role: true },
-  })
-  return isAdminRole(orgMember?.role)
+  const authority = await freshTeamAuthority()
+  return !!authority && authority.scope.principalKind === 'user' && authority.scope.principalId === input.userId
+    && authority.scope.organizationId === input.organizationId && isAdminRole(authority.organizationRole)
 }
 
 /**
@@ -124,8 +112,11 @@ export const canModifyChannel = async (
   prisma: PrismaClient,
   input: ChannelModifier,
 ): Promise<{ channel: Channel } | null> => {
+  const authority = await freshTeamAuthority()
+  if (!authority || authority.scope.principalKind !== 'user' || authority.scope.principalId !== input.userId
+    || authority.scope.organizationId !== input.organizationId) return null
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId },
+    where: { id: input.channelId, teamId: authority.scope.teamId },
   })
   // A soft-deleted channel is gone for every caller: nothing renames,
   // unarchives or re-members it until a restore exists.
@@ -188,13 +179,12 @@ export const canModifyChannel = async (
  * ever asked after participation is proven.
  */
 const isLegacyDmManager = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   input: { channel: Channel; channelRole: string | undefined; userId: string },
 ): Promise<boolean> => {
   if (isAdminRole(input.channelRole)) return true
-  const teamMember = await prisma.teamMember.findFirst({
-    where: { teamId: input.channel.teamId, userId: input.userId },
-    select: { role: true },
-  })
-  return isAdminRole(teamMember?.role)
+  const authority = await freshTeamAuthority()
+  return !!authority && authority.scope.teamId === input.channel.teamId
+    && authority.scope.principalKind === 'user' && authority.scope.principalId === input.userId
+    && isAdminRole(authority.teamRole)
 }

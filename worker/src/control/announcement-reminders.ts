@@ -102,7 +102,9 @@ export const handleAnnouncementReminders = async (
         const dmKey = [payload.organizationId, channel.teamId,
           ...[payload.senderUserId, recipientUserId].sort()].join(':')
         const dm = await tx.channel.upsert({
-          where: { dmKey },
+          where: { organizationId_teamId_dmKey: {
+            organizationId: payload.organizationId, teamId: channel.teamId, dmKey,
+          } },
           create: { dmKey, label: 'Direct Message', type: 'dm', visibility: 'private',
             organizationId: payload.organizationId, teamId: channel.teamId,
             projectId: channel.projectId,

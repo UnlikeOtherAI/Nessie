@@ -6,11 +6,8 @@ export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
 import { markRecallsInjected } from '@nessie/memory'
 import { loadActivePersonalBrowserAccessForRun } from '@nessie/browser-cloud'
 import {
-  AGENT_CONVERSATIONS_LIST_TOOL_ID,
-  AGENT_CONVERSATION_START_TOOL_ID,
-  AGENT_HANDOFF_TOOL_ID,
-  CONVERSATION_REFERENCE_TOOL_ID,
-  BUILTIN_TOOL_DEFINITIONS,
+  AGENT_CONVERSATIONS_LIST_TOOL_ID, AGENT_CONVERSATION_START_TOOL_ID,
+  AGENT_HANDOFF_TOOL_ID, CONVERSATION_REFERENCE_TOOL_ID, BUILTIN_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
@@ -294,7 +291,6 @@ export const prepareRunExecution = async (
     deps.prisma,
     payload,
     context.channel.organizationId,
-    liveEntitlements,
   )
   const conversation = await loadConversation(deps.prisma, {
     consumedSources: context.consumedSources,

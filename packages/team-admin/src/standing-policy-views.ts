@@ -25,6 +25,7 @@ import {
 import { isProjectAccessibleToUser } from './project-structure.js'
 import { agentTriggerScopeWhere } from './trigger-lifecycle.js'
 import { ticketWorkThreadTitle } from './ticket-work-thread.js'
+import { readTeamPeople, UNAVAILABLE_TEAM_PERSON } from './team-people.js'
 
 /**
  * What a ticket trigger's Machine access section reads, and the machines its
@@ -54,7 +55,7 @@ const stateOf = (status: string | null): TriggerMachineAccessState => {
 const POLICY_SELECT = {
   authorUserId: true, confirmedAt: true, createdAt: true, endedAt: true, endedReason: true, hostProfile: true,
   id: true, pinnedTerms: true, status: true, suspendedReason: true,
-  endedBy: { select: { displayName: true } },
+  endedByUserId: true,
   executors: { orderBy: { position: 'asc' as const }, select: { executor: { select: { id: true, label: true } } } },
 } as const
 
@@ -91,9 +92,7 @@ export const loadTriggerMachineAccess = async (
   })
   if (!trigger || trigger.type !== 'ticket_changed') return null
   const authorUserId = authorOf(trigger.config)
-  const author = authorUserId
-    ? await prisma.user.findUnique({ where: { id: authorUserId }, select: { displayName: true, id: true } })
-    : null
+  const people = await readTeamPeople(input.organizationId)
   const policies = await prisma.executorStandingPolicy.findMany({
     where: { organizationId: input.organizationId, triggerId: trigger.id },
     orderBy: { createdAt: 'desc' },
@@ -129,7 +128,8 @@ export const loadTriggerMachineAccess = async (
   return {
     triggerId: trigger.id,
     state: stateOf(status),
-    author: author ? { name: author.displayName, userId: author.id } : null,
+    author: authorUserId ? { name: people.get(authorUserId)?.displayName ?? UNAVAILABLE_TEAM_PERSON,
+      userId: authorUserId } : null,
     viewerIsAuthor,
     policy: shown && status ? {
       id: shown.id,
@@ -137,7 +137,7 @@ export const loadTriggerMachineAccess = async (
       suspendedReason: suspended.success ? suspended.data : null,
       endedReason: ended.success ? ended.data : null,
       endedAt: shown.endedAt?.toISOString() ?? null,
-      endedByName: shown.endedBy?.displayName ?? null,
+      endedByName: shown.endedByUserId ? people.get(shown.endedByUserId)?.displayName ?? UNAVAILABLE_TEAM_PERSON : null,
       confirmedAt: shown.confirmedAt?.toISOString() ?? null,
       createdAt: shown.createdAt.toISOString(),
       machineCount: Math.min(2, Math.max(1, shown.executors.length)),

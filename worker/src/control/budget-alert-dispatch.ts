@@ -1,6 +1,8 @@
 import { readWorkerTeamDirectory } from '../authority/team-directory.js'
 import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { budgetPeriodLabel, budgetScopeLabel, formatBudgetSpend, formatPushCopy } from './push-notification-copy.js'
@@ -116,9 +118,12 @@ const writeBudgetAlertRows = async (
   recipientIds: readonly string[],
 ): Promise<number> => {
   if (!payload.periodStart || recipientIds.length === 0) return 0
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== payload.organizationId) throw new TeamScopeError()
   const marker = await prisma.budgetAlert.findUnique({
     where: {
-      scopeType_scopeId_periodStart_kind: {
+      organizationId_teamId_scopeType_scopeId_periodStart_kind: {
+        organizationId: original.organizationId, teamId: original.teamId,
         kind: payload.kind,
         periodStart: new Date(payload.periodStart),
         scopeId: payload.scopeId,
@@ -135,6 +140,7 @@ const writeBudgetAlertRows = async (
       eventKey,
       kind: 'budget_alert' as const,
       organizationId: payload.organizationId,
+      teamId: original.teamId,
       userId,
     })),
     skipDuplicates: true,
