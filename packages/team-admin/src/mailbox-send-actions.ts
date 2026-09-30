@@ -73,12 +73,12 @@ export const MAILBOX_SEND_STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
 
 export const resolveStaleMailboxSendDispatches = async (
   prisma: PrismaClient,
-  deps: { now?: () => Date } = {},
+  deps: { now?: () => Date; actionId?: string } = {},
 ): Promise<Array<{ id: string; organizationId: string; ownerUserId: string; connectionId: string }>> => {
   const now = deps.now?.() ?? new Date()
   const staleAt = new Date(now.getTime() - MAILBOX_SEND_STALE_CLAIM_WINDOW_MS)
   const candidates = await prisma.mailboxSendAction.findMany({
-    where: { state: 'dispatching', claimedAt: { lt: staleAt } },
+    where: { ...(deps.actionId ? { id: deps.actionId } : {}), state: 'dispatching', claimedAt: { lt: staleAt } },
     orderBy: { claimedAt: 'asc' },
     select: { connectionId: true, id: true, organizationId: true, ownerUserId: true },
     take: 50,

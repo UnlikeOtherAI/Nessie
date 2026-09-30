@@ -1,0 +1,73 @@
+# Fixed authentication and original-source implementation
+
+This is an implementation milestone under the approved isolation contracts,
+not a deployment or full API-flow verification claim.
+
+`20260930120000` verifies the separate 27-field control frame after BEGIN.
+The signature binds the exact compiled operation, canonical SQL JSONB input
+digest, deployment audience/key, actual database name/OID, backend PID, full
+transaction ID, original subject/binding/fence, bounded expiry and one-use
+nonce. A consumed nonce authorizes only that fixed transaction and operation.
+`current_control()` additionally checks the private consumed receipt. Reusing
+a GUC after commit, rollback or another backend provides no authority. A
+control assertion cannot become a team-data assertion. The signing key remains
+behind the database package's private executor; no public signer or SQL pool
+is added.
+
+Installed authentication mode is private state, false by default. Only the
+offline installer may call `install_authentication_mode(boolean)`, derived from
+the deliberate local configuration with no SSO/UOA provider. No request flag
+enables local credentials or local profile authority on a hosted installation.
+
+`20260930120100` captures immutable session and alternate-credential UOA epoch
+and binding metadata independently of mutable account links. Private source
+grants retain the exact original team, authorizer, issuing authority and source
+generation. `capture_queue_source_authority()` takes no tuple input: it derives
+the current verified team assertion and returns only the source ID, kind,
+fence and authorizer ID for atomic queue insertion in the same transaction.
+Job and sweep continuations reuse their original grant. Interactive grants
+stop on selected-team/generation change; configured grants retain their original
+team and additionally require the current original source generation and active
+state. Mechanical grants require the compiled selector's current target,
+revision, owner and worker lease, with no fabricated human UOA identity.
+
+`source_authority_record(id,fence)` is callable only by the private dispatch
+owner. It returns the validated original scalar authority and, solely for the
+installed local mode, exact current local organization/team roles. Hosted
+roles remain null and are checked through fresh UOA admission. Local role
+reads are metadata-only private verifier operations, unavailable to serving
+or LOGIN-inherited control roles.
+
+`20260930120200` exposes fixed original session inspection, exact own-session
+revocation and the strict opaque job/sweep receipt probe. Every probe requires
+the original SID and generation; unresolved legacy bindings deny. The claim
+probe accepts only kind, receipt ID, fence, nonce, worker boot ID and secret
+boot token. The dependent dispatch helper validates those receipts. No owner
+tuple from the caller becomes authority, and absent dependent helpers deny.
+
+The actual PostgreSQL suite runs through
+`pnpm exec turbo run test:team-isolation-auth --filter=@nessie/api --concurrency=1`
+against separately provisioned restricted serving logins. Ten checks passed
+with zero skips for catalogue/role closure, genuine fixed RPC metadata,
+one-use nonce, input/purpose/expiry tampering, backend/transaction replay,
+control-to-content substitution, atomic interactive source capture and its
+team-switch invalidation, exact session revocation, and closed claim probes.
+Configured-source lifecycle, live dispatch receipts, the remaining broker
+operations and user-facing route flows still require their dependent tranches
+and dedicated verification.
+
+Shared executor access now requires the current admitted team and original
+human before any creator, owner, project or sharing permission is considered.
+Sharing candidates and policy-author names come from the live team directory;
+hosted identity and membership delegates are not used. Three focused boundary
+checks passed through Turbo, including an organization owner guessing a sibling
+team and attempts to borrow another human's authority.
+
+Worker maintenance helpers accept one exact leased target for executor status
+and conversation leases, cloud browser sessions or personal grants, stale
+control claims, retired agent browsers, communications replies, Gmail and
+mailbox actions, settled reservations and DeepWater runs. Production mechanical
+continuations supply that target inside the original fresh claim authority.
+The existing no-target form is restricted by the ordinary admitted team and
+remains available to explicit within-team calls. Browser personal-grant expiry
+does not discover sessions; session expiry does not expire unrelated grants.
