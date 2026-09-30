@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import { createAuthControlAdmitter, createProductWebhookKeyFingerprint,
   disconnectControlPools, getDispatchControl, type AdmittedAuthControl } from '@nessie/db'
 import { encryptWithKeyRing } from '@nessie/runtime'
@@ -21,8 +23,7 @@ const digest = (value: string): string => createHash('sha256').update(value).dig
 const bootSchema = z.object({ id: z.string().uuid(), generation: z.number().int(), expiresAt: z.number() }).strict()
 
 test('fixed deployment comparison uses the original boot and current tick on restricted PostgreSQL', async (t) => {
-  const url = required('MIGRATION_DATABASE_URL')
-  assert.equal(new URL(url).pathname, '/nessie_team_isolation_db_api_0930_5d2d4476')
+  const url = requireIsolatedAuthFixture().migrationUrl
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
   await offline.connect()

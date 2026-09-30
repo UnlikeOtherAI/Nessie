@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import { createAuthControlAdmitter, disconnectControlPools, getAuthControl, type AuthControlAdmission } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import { Client } from 'pg'
@@ -16,7 +18,7 @@ type Receipt = { id: string; fence: string; familyId: string; familyGeneration: 
   encrypted: { ciphertext: string; iv: string; authTag: string } }
 
 test('fixed family leases preserve original recipient and team authority on PostgreSQL', async (t) => {
-  const url = required('MIGRATION_DATABASE_URL')
+  const url = requireIsolatedAuthFixture().migrationUrl
   assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })

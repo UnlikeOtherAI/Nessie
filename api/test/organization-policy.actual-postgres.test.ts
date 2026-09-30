@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import { disconnectControlPools, disconnectPrismaClient, getOrgPolicy, getPrismaClient, TeamScopeError,
   type AdmittedAuthControl } from '@nessie/db'
 import { freshTeamAuthority, withTeamAuthority, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
@@ -23,8 +25,7 @@ const required = (name: string): string => {
 }
 
 test('inherited organization access policy keeps original Team content and fresh roles on PostgreSQL', async (t) => {
-  const url = required('MIGRATION_DATABASE_URL')
-  assert.equal(new URL(url).pathname, '/nessie_team_isolation_db_api_0930_5d2d4476')
+  const url = requireIsolatedAuthFixture().migrationUrl
   assert.equal(new URL(required('DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)

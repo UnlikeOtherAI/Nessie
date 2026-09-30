@@ -327,3 +327,24 @@ and raw metadata denial for all five serving/control logins. Runtime dependency
 builds and focused lint passed. This completes the DeepSignal startup branch;
 real membership, compiled-descriptor and pinned-registry purpose bodies remain
 separate prerequisites for the full backend deployment.
+
+### Ordered POLICY source prerequisite and portable database proof
+
+A fresh lexical replay exposed that immutable POLICY216 grants and invokes the
+original claim-source verifier first created by immutable302. Three ordered
+corrections preserve both published files: 21530 installs the complete original
+source checks with closed missing-metadata refusal; 30130 retires only the exact
+registered prerequisite definition before302 creates the final typed verifier;
+30230 grants POLICY only private execution and records the final ACL contract.
+Existing final verifiers survive this upgrade byte-for-byte. Serving/control
+logins gain neither direct helper invocation nor metadata-table access.
+
+Full lexical replay from committed HEAD plus these three exact correction files
+passed on a fresh isolated database. The combined API authority, personal
+settings, Team creation, refresh cookies, policy, canonical homes, deployment-key
+and upgrade proof passed 100 actual PostgreSQL assertions, with zero skips. The
+upgrade checks preserve final source bytes/ACLs, prove all five closed catalogues
+and reject fabricated raw source controls. The fixture gate now accepts fresh
+protected Team-test databases only when all six URLs use that same database and
+server with their configured migrator/restricted login prefix; shared databases,
+mixed servers, missing credentials and substituted login names refuse before SQL.
