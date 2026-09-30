@@ -30,6 +30,12 @@ The guard also covers disclosure updates to a deduplicated existing Thought.
 This is machine-only plumbing behind the existing message composer. Remember's
 Knowledge projection is the owning surface for reviewing learned material.
 
+Worker learning and browser evaluation use `createMemoryUtilityInference` from
+`@nessie/worker`. It resolves the deployment utility model, retains the captured
+authorizing context and the learner's system attribution, and meters each
+provider invocation before parsing its response. Personal source-run model
+subscriptions do not become background learning credentials or billing routes.
+
 ## Verification
 
 With an exclusively owned migrated database exported as `DATABASE_URL`, run

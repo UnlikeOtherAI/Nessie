@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
+export { createMemoryUtilityInference, type MemoryInferenceDeps } from './run/memory-inference.js'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
