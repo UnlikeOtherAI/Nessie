@@ -9,7 +9,8 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'In your own built-in agent conversation, saves an active reusable checklist privately for the requester. '
       + 'On an ordinary agent, creates a shared draft and asks an organization owner or admin to review it. '
-      + 'Use only when the current conversation did not draw on restricted material.',
+      + 'Personal templates may reuse only the requester’s own checklist and home conversation material. '
+      + 'Other scoped sources or unknown private authors are refused. Shared proposals require no scoped sources.',
     parameters: {
       type: 'object',
       properties: {
