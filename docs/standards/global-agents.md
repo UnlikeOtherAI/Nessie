@@ -633,3 +633,12 @@ foreign-source text from becoming an owner-stamped fact on a later run. Existing
 same-principal template/to-do claims and status updates without a note remain
 available after other reads. The step-update schema has no title/instruction
 editing or other free-text write surface.
+
+When a private home run is offered any checklist write tool, automatic thought
+and history recall admits only that same intrinsic owner/home lineage, including
+its private authors. Legacy home memories without represented authors are not
+injected. The floor applies to offered tools, including runs that only reuse a
+template or update status, so automatic recall cannot disable a private text
+write before the agent chose a read. Other entitled resources remain reachable
+through explicit tools; those reads retain their provenance and the private
+text guard. Current conversation and checkpoint lineage remain intact.

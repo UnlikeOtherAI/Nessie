@@ -18,11 +18,11 @@ const message = (embedding: {
   status: string
 } | null = null) => ({
   agentId: null,
-  basisScopes: [],
+  basisScopes: [] as Array<{ scopeId: string; scopeType: string }>,
   content: 'Nasazení je hotové, databáze je po migraci.',
   createdAt: new Date('2026-09-08T10:00:00Z'),
   deletedAt: null,
-  disclosureSources: [],
+  disclosureSources: [] as Array<{ sourceChannelId: string; sourceAuthorUserId: string | null }>,
   embedding,
   id: MESSAGE_ID,
   metadata: null,
@@ -121,6 +121,31 @@ test('history recall admits a bounded Czech passage with its full private source
     sourceAuthorUserId: AUTHOR_ID,
     sourceChannelId: CHANNEL_ID,
   }])
+})
+
+test('private checklist history recall excludes foreign and unknown lineage before injection', async () => {
+  const privateTodoScope = { principalUserId: AUTHOR_ID, homeChannelId: CHANNEL_ID }
+  for (const basisScopes of [[], [{ scopeId: 'foreign-project', scopeType: 'project' }]]) {
+    const sink = createConsumedSourceSink()
+    const seed = { ...message(), basisScopes }
+    const result = await retrieveRelevantHistory(historyDeps(seed) as never, context(sink) as never, payload, {
+      prompt: 'Čau, je deploy hotový?', privateTodoScope,
+      viewer: { ...agentViewer, scopes: [...agentViewer.scopes, { scopeId: 'foreign-project', scopeType: 'project' }] },
+    })
+    assert.deepEqual(result.messageIds, basisScopes.length === 0 ? [MESSAGE_ID] : [])
+    assert.deepEqual(sink.privateConversationSources(), basisScopes.length === 0
+      ? [{ sourceChannelId: CHANNEL_ID, sourceAuthorUserId: AUTHOR_ID }] : [])
+    if (basisScopes.length > 0) assert.deepEqual(sink.list(), [])
+  }
+  for (const sourceAuthorUserId of [null, 'another-owner']) {
+    const sink = createConsumedSourceSink()
+    const seed = { ...message(), disclosureSources: [{ sourceChannelId: CHANNEL_ID, sourceAuthorUserId }] }
+    const result = await retrieveRelevantHistory(historyDeps(seed) as never, context(sink) as never, payload, {
+      prompt: 'Čau, je deploy hotový?', viewer: agentViewer, privateTodoScope,
+    })
+    assert.deepEqual(result.messageIds, [])
+    assert.deepEqual(sink.list(), [])
+  }
 })
 
 test('history recall signs its embed with the session identity and degrades when refused', async () => {
