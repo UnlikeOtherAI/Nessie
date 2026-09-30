@@ -6,6 +6,7 @@ const field = (key, label, type = 'text', extra = {}) => ({ key, label, type, de
 
 export const createCrmFixture = (provider) => {
   const base = createCommsFixtures(); const calls = []; let revision = 1; let challenge = null; let refuse = false
+  let ambiguousLegacy = false
   const name = provider === 'hubspot' ? 'firstname' : 'name'
   const fields = {
     contacts: [field(name, 'Name', 'text', { required: true, custom: false, archivable: false }),
@@ -23,6 +24,7 @@ export const createCrmFixture = (provider) => {
     objectType: kind === 'businesses' ? 'company' : 'person', nameField: kind === 'contacts' ? name : 'name',
     authorityVersion: String(revision), schemaVersion: String(revision), canConfigure: true, fields: fields[kind] })
   return { ...base, calls, records, fields, setRefuse: (value) => { refuse = value },
+    setAmbiguousLegacy: (value) => { ambiguousLegacy = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
       if (path === '/api/auth/me') return base.respond({ fulfill: (answer) => {
@@ -32,7 +34,10 @@ export const createCrmFixture = (provider) => {
       if (path === '/api/comms/crm-authorities') return json(route, { catalogEntryId: base.ids.endpoint,
         teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'org-1', externalTeamId: 'external-team', canConfigure: true }],
         authorities: [{ teamId: base.ids.team, externalOrgId: 'org-1', externalTeamId: 'external-team', provider,
-          providerAccountId: '123', objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails', phoneAttribute: null }],
+          providerAccountId: '123', objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails', phoneAttribute: null },
+        ...(ambiguousLegacy ? [{ teamId: '99999999-9999-4999-8999-999999999999', externalOrgId: 'org-1',
+          externalTeamId: 'external-team', provider, providerAccountId: '123', objectType: 'person',
+          displayNameAttribute: 'name', emailAttribute: 'emails', phoneAttribute: null }] : [])],
       })
       if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
       const parts = path.split('/'); const kind = parts[4]; const operation = parts[7]

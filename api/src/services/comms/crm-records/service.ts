@@ -83,7 +83,8 @@ export const createCrmRecordService = (deps: {
     }
     if (result.state === 'done') {
       // Every replica's contact summary cache keys include this revision.
-      await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id }, data: { updatedAt: new Date() } })
+      await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id },
+        data: { updatedAt: new Date(Math.max(Date.now(), authority.updatedAt.getTime() + 1)) } })
       await emitAuditEvent(deps.prisma, { actorContext: { ...actor, tenant: { ...actor.tenant,
         teamId: TeamIdSchema.parse(scope.teamId) } },
         action: ACTIONS[input.operation], resourceType: 'crm_record', resourceId: result.recordId ?? input.recordId,
