@@ -4538,6 +4538,9 @@ enum AgentCardStatus {
 ///
 /// Design: docs/plans/2026-09-01-agent-chat-cards.md
 model AgentCard {
+  /// Fixed ingress projection for metadata-only expiry, never browser-login payload access.
+  maintenanceMetadataCaptured Boolean @default(false) @map("maintenance_metadata_captured")
+  temporaryLoginGrantId String? @map("temporary_login_grant_id") @db.Uuid
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id                String          @id @default(uuid()) @db.Uuid
@@ -10260,6 +10263,10 @@ model ModelSubscriptionCredential {
 /// the vault. Without this, a cascade would strand a live refresh token that
 /// nothing can address any more. Swept idempotently; `deletedAt` closes it.
 model ModelSubscriptionVaultTombstone {
+  /// Historical retired pointer; captured against a real original-owner subscription at mint.
+  subscriptionId String? @map("subscription_id") @db.Uuid
+  credentialId String? @map("credential_id") @db.Uuid
+  retirementCaptured Boolean @default(false) @map("retirement_captured")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id              String    @id @default(uuid()) @db.Uuid
@@ -12591,6 +12598,8 @@ model HubspotSyncItem {
 
 // Owner-private temporary Clients imports. CRM remains the record authority.
 model CommsCustomerImportBatch {
+  /// Boolean presence projection; discovery never reads the encrypted staging column.
+  stagingPresent Boolean @default(false) @map("staging_present")
   isolationState String @default("sealed") @map("isolation_state")
   id                          String                   @id @default(uuid()) @db.Uuid
   organizationId              String                   @map("organization_id") @db.Uuid
