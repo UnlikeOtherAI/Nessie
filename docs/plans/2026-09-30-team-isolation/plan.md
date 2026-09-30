@@ -1,6 +1,6 @@
 # Hard isolation between teams in one organisation
 
-Status: initial mapping complete; review amendments in progress. Implementation is gated on independent Astra and
+Status: complete amended mapping ready for final independent review. Implementation is gated on independent Astra and
 Kimix reviews of this plan and its ownership/API/flow inventories. Base revision:
 `9f135a22ca13c2735366fbdc92b43af99a4a1703`.
 
@@ -60,8 +60,11 @@ table, view and partition, rather than protecting a handful of examples.
 The [transaction and audit contracts](transaction-and-audit-contracts.md) freeze
 the database transaction proof protocol, replay protection and historical
 audit-chain transition. They supersede the initial less specific descriptions
-below. The remaining review amendments freeze every exceptional broker and
-relationship before implementation begins.
+below. The [relationship contract](relation-integrity.md) and its
+[machine-readable manifest](relation-integrity-manifest.json) freeze all 295
+models, 730 Prisma and nine SQL-only foreign keys, 636 indirect references,
+50 discriminated unions and 208 JSON/derived fields. The source-only validator
+checks exact set closure and source anchors; it is not runtime or RLS evidence.
 The [runtime and event contracts](runtime-and-event-contracts.md) fix the
 claim/admission/hydration order, reference-only NOTIFY transport, transient
 retention, scoped replay and external capability delivery.
