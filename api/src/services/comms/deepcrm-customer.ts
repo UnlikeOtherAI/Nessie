@@ -14,38 +14,17 @@ import {
 } from './customer-provider.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
 
+import { createDeepCrmImportProvider } from './deepcrm-import.js'
+import { deepCrmObject as object, deepCrmString as string,
+  deepCrmToolErrorCode as toolErrorCode, deepCrmToolPayload as toolPayload, type DeepCrmObject as JsonObject,
+} from './deepcrm-data.js'
+
 /**
  * The lifecycle attribute of DeepCRM's standard CRM template: a tenant-editable
  * select on the person and company object types. An object type without it
  * cannot be counted by stage, and the dashboard says so instead of guessing.
  */
 const LIFECYCLE_ATTRIBUTE = 'lifecycle_stage'
-
-type JsonObject = Record<string, unknown>
-
-const object = (value: unknown): JsonObject | null =>
-  value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? value as JsonObject : null
-
-const string = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.length > 0 ? value : undefined
-
-/** The error code a DeepCRM tool answered with, when it answered with one. */
-const toolErrorCode = (result: McpToolResult): string | undefined =>
-  result.isError ? string(object(result.structuredContent)?.code) : undefined
-
-const toolPayload = (result: McpToolResult): JsonObject => {
-  const payload = object(result.structuredContent)
-  if (result.isError) {
-    const code = string(payload?.code)
-    throw new CustomerProviderError(
-      code === 'NOT_FOUND' ? 'UNAUTHORIZED' : 'UPSTREAM_ERROR',
-      code ? `DeepCRM declined the customer operation (${code}).` : 'DeepCRM declined the customer operation.',
-    )
-  }
-  if (!payload) throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned no structured result.')
-  return payload
-}
 
 /** The live options of the object type's lifecycle select, in schema order. */
 const lifecycleOptions = (schema: JsonObject): Array<{ id: string; label: string }> => {
@@ -186,6 +165,7 @@ export const createDeepCrmCustomerProvider = (input: {
     return records.map((record) => recordSummary(record, key, at, attributes))
   }
   return {
+    import: createDeepCrmImportProvider(input),
     async prepare(): Promise<void> {
       await prepareDeepCrmCustomerScope({
         objectType: input.objectType,
