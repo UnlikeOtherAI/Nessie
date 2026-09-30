@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101300`.
+The immutable core migrations are `20260930100000` through `20260930101400`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -139,6 +139,19 @@ enumeration is granted to runtime or LOGIN-inherited control classes.
 receipt must agree. Private `job_claim_receipts` and `worker_boot_receipts`
 carry digest-only authority/fence material; control-tick claims are distinct
 and never create product-data assertions.
+
+Configured sources `AgentTrigger`, `WorkflowInstallation`, `OutcomeJob`,
+`TaskSet`, `AgentTodo` and `AgentReminder` have a derived BigInt
+`sourceAuthorityGeneration` starting at1. The fixed reviewed field sets in
+`source-generation-contracts.json` advance it for configuration, target,
+authorizer or pause changes. Scheduler/progress bookkeeping does not. A serving
+caller cannot set the generation. Grant capture/admission compares this
+generation and independently rejects terminal/cancelled sources; an explicit
+authorized resume recaptures the grant.
+
+The pending-thread sweep accepts an exact `pendingSeq` structural marker.
+A sweep assertion without that marker is refused; the selected pair comes only
+from that row, then its authorized thread batch is drained as one unit.
 
 `RealtimeEvent` gains `deliveryKind`, `replayable`, `expiresAt`. Rowless
 transient delivery is converted by the runtime tranche to these scoped rows.
@@ -262,7 +275,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed19/19 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed20/20 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
