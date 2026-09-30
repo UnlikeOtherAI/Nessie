@@ -1,4 +1,5 @@
 import { createWorkerMechanicalServices, expireDeadQueueJobs } from '@nessie/runtime'
+import { createSubscriptionVaultEraser } from '@nessie/model-subscriptions'
 import { PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS, sweepExpiredPushSendClaims } from '../control/push-claim-sweep.js'
 import {
   expireStaleControlClaims, reapExpiredCloudBrowserSessions, reconcileTombstonedAgentBrowsers,
@@ -21,7 +22,10 @@ import type { TeamSweep } from './runtime.js'
 export const mechanicalWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSweep[] => {
   const { prisma, realtimeTransport, cloudBrowser, modelClient } = deps
   const mechanical = createWorkerMechanicalServices(deps.dispatchRuntime)
+  const eraseSubscriptionVault = createSubscriptionVaultEraser(deps.dispatchRuntime, deps.subscriptionSecrets)
   return [
+    { kind: 'model_subscription_vault_erasure', intervalMs: 60_000,
+      continueTarget: eraseSubscriptionVault },
     { kind: 'executor_status_expiry', intervalMs: 10_000,
       continueTarget: async (target) => {
         await publishExpiredExecutorStatuses(prisma, realtimeTransport, new Date(), target.id)

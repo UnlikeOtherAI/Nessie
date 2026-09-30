@@ -348,3 +348,85 @@ and reject fabricated raw source controls. The fixture gate now accepts fresh
 protected Team-test databases only when all six URLs use that same database and
 server with their configured migrator/restricted login prefix; shared databases,
 mixed servers, missing credentials and substituted login names refuse before SQL.
+
+
+## Original process request counters
+
+Immutable control316 replaces serving `RateLimitBucket` access with two fixed
+AUTH operations. `countRequestRateLimit(originalBoot,{bucket,keyHash})` uses
+only the compiled 29-rule manifest and database time, counts atomically across
+replicas, and prunes at most 100 old windows of that same bucket.
+`readRequestRateLimitWindows(originalBoot,{})` returns only numeric aggregates
+for those fixed current windows. Neither operation accepts limits, clocks,
+cutoffs, identities, Team pointers or row IDs. A private NOLOGIN metadata owner
+has no product-content grants; a separate private verifier checks the original
+BOOT ID, generation, worker digest, token evidence and current deployment using
+real elapsed database time before and after waits. Direct serving/control row
+reads and private helper execution are refused.
+
+`ApiRequestRateLimitCounter` is a process-owned callable closure with an optional
+`readWindows` closure. Both acquire only that process's original BOOT privately;
+no serving call receives a BOOT token or generic authority callback.
+`createServerContext({requestRateLimitCounter})` wires this one counter through
+all route guards. The ordinary test application can inject a test counter and
+remains free of BOOT startup. Missing real counter authority returns 503 rather
+than fail-open. Pre-authentication lockout logging contains hash metadata and
+never fabricates a tenant audit author.
+
+The shared configuration manifest retains every existing default. The real
+process must call `assertCompiledApiRateLimits(config.api.rateLimit)` before
+serving; a different configured threshold is an explicit cutover blocker until
+its exact deployment rule contract has been reviewed. Configuration overrides
+must not be ignored silently. Source/HTTP primitives are separately verified;
+this prerequisite does not claim the remaining lifecycle, webhook, push,
+metadata CLI or global request cutover is production-ready.
+
+A fresh full lexical migration replay, including this exact counter migration,
+passed on an exclusively owned fixture. The combined API authority suite passed
+111 actual PostgreSQL checks with zero skips, including concurrent replicas,
+numeric aggregate visibility, all restricted-login ACLs, exact bucket cleanup,
+real HTTP 429/503 responses, and original authority expiry during a row wait.
+Focused API typechecking, config/DB typechecking and touched-source lint passed.
+
+## Actual confidential code-login lifecycle
+
+The production `POST /api/auth/session` UOA branch now calls one original-source
+service: confidential code exchange, live membership and modeled role, direct
+service billing, fixed AUTH stable binding/session issuance, original-Team
+admission, canonical product homes, compiled POLICY defaults for fresh management
+roles, exact original encrypted refresh family, account-slot cookie and live
+`/me`. No User profile, OrganizationMember, TeamMember or ProductAccountLink
+mirror supplies authority or receives a hosted identity copy. Ordinary members
+can sign in before policy installation without obtaining an administrator role.
+
+The JWT carries the original SID, selection generation, push generation and UOA
+subject/epoch. A different selected Team receives independent product roots and
+private PA content for the same person. Repeated sign-in creates another SID
+without duplicating those roots. Origin and slot validation precede code use;
+request Team tuples cannot replace the issuer selection. The JSON response never
+contains issuer refresh material. Loss of the original Team during billing, or
+retirement of the original SID during settings, prevents returning a successful
+sign-in. Unknown live roles and copied exchange DTOs refuse.
+
+Issuer DTO parsing is separated from confidential HTTP exchange and private
+issuer-result provenance. The sign-in capability manifest is a pure compiled
+value, separate from management request readers. Only the actual confidential
+exchange records its short-lived in-memory proof; durable source authority still
+comes from the restricted AUTH broker and independent UOA renewal. An ordinary
+refresh refuses another organization or Team; an explicit issuer switch must
+return its exact requested target. Local passwords are a no-IdP capability only.
+
+The fresh committed316 fixture passed 11 actual PostgreSQL code-login/HTTP
+checks and 10 issuer-protocol checks, with zero skips. Together with existing
+authority checks this was 132 passing assertions. UOA transport was controlled
+at the trusted HTTP seam; the restricted serving/AUTH/POLICY database operations,
+cookie family, RLS negatives and Fastify route were real. This proves source and
+protocol behavior, not a live external-provider or production deployment.
+Touched-source lint, focused issuer-adapter typechecking and the connected
+production sign-in service typecheck passed after the canonical shared-selector
+prerequisites landed. The 21 focused source/protocol checks were repeated on that
+integrated source and passed with zero skips. This focused compile tier does not
+stand for the remaining broad API and route-fixture conversion.
+The remaining refresh/switch routes, credential admissions, local bootstrap,
+webhook/push sources, metadata purposes/CLIs and broad API fixture conversion
+remain required before backend promotion.

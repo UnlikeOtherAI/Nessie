@@ -1024,6 +1024,9 @@ importers:
       '@nessie/config':
         specifier: workspace:*
         version: link:../config
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1037,9 +1040,6 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
-      '@nessie/db':
-        specifier: workspace:*
-        version: link:../db
       '@types/node':
         specifier: ^20.19.24
         version: 20.19.39
@@ -1077,6 +1077,9 @@ importers:
       '@hyzyla/pdfium':
         specifier: ^2.1.13
         version: 2.1.13
+      '@nessie/config':
+        specifier: workspace:*
+        version: link:../config
       '@nessie/db':
         specifier: workspace:*
         version: link:../db
