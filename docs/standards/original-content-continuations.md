@@ -9,9 +9,12 @@ product access or user interface.
 `readOriginalMcpExecution()` accepts no attribution tuple. A genuine current
 `run.execute` claim is required. The factory reads only that claim's scoped
 queue row and validates its compiled payload against the persisted running Run,
-Task, Agent, Channel and Project. It checks current human membership, protected
-project membership, private agent ownership and the agent's actual channel
-binding or bounded parent ancestry.
+Task, Agent, Channel and Project. Human content access follows the canonical
+read contract: a public standard channel and public project require no explicit
+membership; protected content requires membership or the original freshly
+verified organisation owner/admin role. Direct messages and system channels
+retain exact participation, and another person's private agent remains closed.
+The agent must hold its actual channel binding or bounded parent ancestry.
 
 The result is an empty frozen object registered in a private WeakMap.
 `recheckOriginalMcpExecution(context)` returns only the frozen canonical parent
@@ -57,3 +60,8 @@ On 2026-09-30 both suites passed together: 16 tests, zero skips, on a fresh
 ordered fixture through core34, AUTH214 and runner310. This proves the runtime
 contracts; it does not prove connector provider delivery, the pending full SDK
 integration, a browser flow or production deployment.
+
+The subsequent MCP entitlement correction passed ten actual PostgreSQL tests,
+zero skips, including memberless public-channel access, fresh owner/admin
+protected-project parity, ordinary member protected-content denial and direct
+message participation. The original actor's cached role grants nothing.
