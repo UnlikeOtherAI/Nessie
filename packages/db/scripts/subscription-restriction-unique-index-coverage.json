@@ -1,0 +1,13 @@
+[
+  {
+    "model": "ModelSubscriptionModelRestriction",
+    "table": "model_subscription_model_restrictions",
+    "index": "model_subscription_model_restrictions_pkey",
+    "columns": [
+      "subscription_id",
+      "epoch",
+      "model"
+    ],
+    "contract": "immutable_private_subscription_epoch_provider_model_namespace"
+  }
+]
