@@ -156,6 +156,8 @@ export type EffectivePolicy = z.infer<typeof EffectivePolicySchema>
 export const AuditActionSchema = z.enum([
   'comms.crm.record_created', 'comms.crm.record_updated', 'comms.crm.field_defined',
   'comms.crm.field_updated', 'comms.crm.field_archived',
+  'comms.crm.object_defined', 'comms.crm.model_installed', 'comms.crm.model_mapped',
+  'comms.crm.relation_updated',
   'comms.customer_import.staged',
   'comms.customer_import.confirmed',
   'comms.customer_import.page_executed',

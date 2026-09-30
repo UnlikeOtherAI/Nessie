@@ -36,6 +36,14 @@ export const clientImportFixture = (createCommsFixtures, { modelFailure = false,
   let replayWait = null
   let releaseReplay = () => {}
   const calls = []
+  const objectId = 'native-import-contacts'
+  const recordSchema = () => ({ kind: 'contacts', provider: 'deepcrm', teamId: base.ids.team,
+    authorityId: 'import-crm-authority', objectId, objectType: 'contacts', nameField: 'name',
+    authorityVersion: '1', schemaVersion: '1', canConfigure: true,
+    fields: [{ key: 'name', label: 'Name', type: 'text', description: '', multiple: false, required: true,
+      readOnly: false, custom: false, archivable: false, options: [], hasDefault: false },
+    { key: 'preferred_language', label: 'Preferred language', type: 'text', description: '', multiple: false,
+      required: false, readOnly: false, custom: true, archivable: true, options: [], hasDefault: false }] })
   const sources = [{ pageId: base.ids.reply, versionId: base.ids.space, title: 'Saved clients workbook',
     filename: 'clients.xlsx', savedAt: now, native: true }]
   const recordKey = (ordinal) => ({ provider: 'deepcrm', orgId: 'crm-org', teamId: base.ids.team, recordId: `imported-${ordinal}` })
@@ -110,6 +118,12 @@ export const clientImportFixture = (createCommsFixtures, { modelFailure = false,
           provider: 'deepcrm', externalOrgId: 'org', externalTeamId: teamId === base.ids.team ? 'team' : 'sales', providerAccountId: null,
           objectType: 'contacts', displayNameAttribute: 'name', emailAttribute: 'email', phoneAttribute: null })),
       })
+      if (pathname.startsWith('/api/comms/crm-profiles/') && pathname.endsWith('/catalog'))
+        return json(route, { ...recordSchema(),
+          objects: [{ id: objectId, key: 'contacts', label: 'Contacts', nameField: 'name' }], relations: [],
+          mapping: { version: 1, objects: { person: objectId }, relations: {}, presentations: [] },
+          capabilities: Object.fromEntries(['records', 'objectDefinition', 'associationMetadata', 'associationWrite']
+            .map((key) => [key, { state: 'ready' }])) })
       if (/\/comms\/customers\/deepcrm\/[^/]+\/imported-\d+\/fields$/.test(pathname)) {
         return fieldRefused ? fail(route, 'CRM_UNAUTHORIZED', 403) : json(route, { fields: [
           { key: 'preferred_language', label: 'Preferred language', type: 'text', values: ['Czech'] },
@@ -121,14 +135,11 @@ export const clientImportFixture = (createCommsFixtures, { modelFailure = false,
           fetchedAt: now, companyLabel: 'Import example',
           sourceVersion: '1',
         }))
-      if (/\/comms\/crm-records\/contacts\/deepcrm\/[^/]+\/records\/imported-\d+$/.test(pathname)) {
+      const importedRecordPath = new RegExp('/comms/crm-records/contacts/deepcrm/[^/]+'
+        + '/(?:objects/native-import-contacts/)?records/imported-[0-9]+$')
+      if (importedRecordPath.test(pathname)) {
         return fieldRefused ? fail(route, 'CRM_UNAUTHORIZED', 403) : json(route, {
-          schema: { kind: 'contacts', provider: 'deepcrm', teamId: base.ids.team,
-            objectType: 'contacts', nameField: 'name', authorityVersion: '1', schemaVersion: '1', canConfigure: true,
-            fields: [{ key: 'name', label: 'Name', type: 'text', description: '', multiple: false, required: true,
-              readOnly: false, custom: false, archivable: false, options: [], hasDefault: false },
-            { key: 'preferred_language', label: 'Preferred language', type: 'text', description: '', multiple: false,
-              required: false, readOnly: false, custom: true, archivable: true, options: [], hasDefault: false }] },
+          schema: recordSchema(),
           record: { id: pathname.split('/').at(-1), displayName: 'Imported client', version: '1',
             values: { name: 'Imported client', preferred_language: 'Czech' }, redactedKeys: [] },
         })

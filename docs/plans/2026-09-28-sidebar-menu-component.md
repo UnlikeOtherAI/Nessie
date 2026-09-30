@@ -250,8 +250,8 @@ remembered of it.
 | Today | Mode |
 | --- | --- |
 | A project, an agent's conversations, a project's Boards | `toggle` |
-| A Starred project's channels; Clients › Settings' two rows | `open` |
-| Clients › Inbox and Contacts: both start open, on every route | `toggle`, each press held while the menu is on screen |
+| A Starred project's channels | `open` |
+| Clients › Inbox and Contacts section headers | group folds, both initially open; each press held while the menu is on screen |
 | A Documents space: open only while it is the selected one | `controlled`, with chevron |
 | A Documents folder: the row press opens it and toggles it | `toggle`; its `onSelect` also toggles |
 
@@ -443,14 +443,14 @@ over area by area afterwards and does not hold the menu up.
 
 ### What each surface sees
 
-Structure, and what opens when, are untouched everywhere.
+Each surface uses the shared row geometry and its own menu model.
 
 | Surface | Visible change |
 | --- | --- |
 | Channels | The chevron becomes a 22px button. Pictures grow to 20px. Direct messages take the 14px, r8 rows. Projects, shared channels and Direct messages, which start at three different places today, line up. One row height per level on a phone. |
 | Projects | Uppercase headers. Project rows 13 → 14px. Long board names get width back. The chevron keeps its size and takes the Channels position. |
 | Admin, Your settings | Uppercase headers, 14px rows, r8. Your settings' title is a header that does not collapse. |
-| Clients | 14px rows, r8. Inbox's and Settings' nested rows gain the guide line. |
+| Clients | Uppercase Inbox and Contacts section headers with chevrons and a Contacts plus. Dashboard, Channels and the settings destinations are 14px rows, r8. |
 | Documents | The chevron becomes a button of its own beside the row; pressing the row still opens and toggles a folder. Pictures stay 20px; file glyphs go from 15px to 16px. |
 
 Where a label starts, in pixels from the column's left edge:
@@ -577,11 +577,12 @@ Settled by Ondrej, 2026-09-28:
    draw today has a place in it. A mark lucide lacks keeps its present
    drawing, registered under a name. Step 1 delivers a sheet showing each
    mark as it is now beside what the library draws.
-8. Nothing is pinned to the foot of a menu. Clients' Settings follows
-   Contacts, and the model has no footer.
+8. Nothing is pinned to the foot of a menu. Clients' Channels and other
+   settings destinations follow Contacts, and the model has no footer.
 9. Clients has no title: the tab above it already says Clients. Its
-   Dashboard and Settings, which cannot be opened, are uppercase titles with
-   no mark (`tone: 'title'`). Inbox and Contacts each have a chevron. Both
+   Dashboard and Channels are ordinary destinations with their own marks.
+   Inbox and Contacts are uppercase section headers that only fold their lists,
+   with a separate Contacts plus opening the shared creation dialog. Both
    start open on every route, so a reader can have both lists open at once; a
    press closes only its own and holds while the menu is on screen
    (`useClientsMenuExpansion`). Until 2026-09-29 only the section the route

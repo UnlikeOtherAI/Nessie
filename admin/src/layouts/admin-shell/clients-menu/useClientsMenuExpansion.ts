@@ -3,19 +3,17 @@ import { useMemo, useState } from 'react'
 import type { SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
 import { CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID } from './buildClientsMenuModel'
 
-type Pressable = typeof CONTACTS_EXPANSION_ID | typeof INBOX_EXPANSION_ID
-
-const isPressable = (id: string): id is Pressable => id === INBOX_EXPANSION_ID || id === CONTACTS_EXPANSION_ID
+const isPressable = (id: string): boolean => id === INBOX_EXPANSION_ID || id === CONTACTS_EXPANSION_ID
 
 /**
- * What is open in the Clients menu. Inbox and Contacts are the two rows the
+ * What is open in the Clients menu. Inbox and Contacts are the two sections the
  * reader opens and closes, each on its own: both start open wherever the
  * reader is, and one being open never closes the other. A chevron pressed
  * closed stays closed for as long as the menu is on screen, on every route.
- * Settings always shows its two rows, and the menu has no title to fold.
+ * Dashboard, Channels and the other settings destinations do not fold.
  */
 export const useClientsMenuExpansion = () => {
-  const [closed, setClosed] = useState<ReadonlySet<Pressable>>(() => new Set())
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set())
 
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => (isPressable(id) ? !closed.has(id) : fallback),

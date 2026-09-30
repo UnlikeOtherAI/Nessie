@@ -62,7 +62,7 @@ const run = async () => {
       await page.getByRole('heading', { name: 'Team members' }).waitFor()
       await page.getByRole('region', { name: 'Lifecycle', exact: true }).getByText('Lead', { exact: true }).waitFor()
       await shot(page, 'dashboard-desktop')
-      await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: /^Inbox/ }).click()
+      await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/inbox?view=all"]').click()
       await page.waitForURL((url) => url.pathname === '/comms/inbox')
       await page.getByText('Casey Morgan').first().waitFor()
     } catch (error) {
@@ -112,19 +112,19 @@ const run = async () => {
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
-    await page.getByRole('link', { name: 'Contacts', exact: true }).click()
-    await page.waitForURL('**/comms/customers')
+    await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=all"]').click()
+    await page.waitForURL('**/comms/customers?view=all')
     await page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await shot(page, 'customers-desktop')
     const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
-    await desktopMenu.getByRole('link', { name: /^Inbox/ }).click()
+    await desktopMenu.locator('a[href="/comms/inbox?view=all"]').click()
     await page.waitForURL((url) => url.pathname === '/comms/inbox')
     await page.getByText('Select a conversation').waitFor()
-    // All is the current row and Inbox, the section it sits in, is its parent.
-    await desktopMenu
-      .locator('[data-menu-depth="1"] > a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
-    await desktopMenu.locator('[data-menu-state="ancestor"] > a[href="/comms/inbox?view=all"]').waitFor()
+    // All owns selection; the Inbox heading only folds the section.
+    await desktopMenu.locator('a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
+    assert(await desktopMenu.getByRole('button', { name: 'Inbox', exact: true })
+      .getAttribute('aria-expanded') === 'true', 'The active Inbox section was folded')
     assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
       'Contacts stayed current after Inbox')
     // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
@@ -224,7 +224,7 @@ const run = async () => {
       && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
     await shot(page, 'crm-settings-deepcrm-saved')
     // The wide layout's Back follows the navigation registry parent.
-    await page.getByRole('button', { name: 'Back to Clients settings' }).click()
+    await page.getByRole('button', { name: 'Back to Channels' }).click()
     await page.waitForURL('**/comms/accounts')
     await page.getByRole('heading', { level: 1, name: 'Channels' }).waitFor()
     await shot(page, 'crm-settings-back-desktop')
@@ -294,13 +294,13 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).waitFor()
+    await clientsMenu.locator('a[href="/comms/customers?view=all"]').waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).click()
-    await phone.page.waitForURL('**/comms/customers')
+    await clientsMenu.locator('a[href="/comms/customers?view=all"]').click()
+    await phone.page.waitForURL('**/comms/customers?view=all')
     await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
@@ -414,13 +414,15 @@ const run = async () => {
       await reply.waitFor()
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
-      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
+      await tablet.page.locator('#admin-shell-main')
+        .getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
-      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
+      await tablet.page.locator('#admin-shell-main')
+        .getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
         await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
@@ -456,7 +458,7 @@ const run = async () => {
     })
     await ios.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const iosMenu = ios.page.getByRole('navigation', { name: 'Clients' })
-    await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
+    await iosMenu.locator('a[href="/comms/inbox?view=all"]').waitFor()
     // The app injects its tab bar's height (49pt bar + 34pt home indicator);
     // the menu's last rows must end above it, not under the glass.
     await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
@@ -465,7 +467,7 @@ const run = async () => {
     const rowBottom = (await customerRecords.boundingBox()).y + (await customerRecords.boundingBox()).height
     assert(rowBottom <= 844 - 83, `Customer records ends at ${rowBottom}px, under the iPhone tab bar`)
     await shot(ios.page, 'clients-tab-iphone-app')
-    await iosMenu.getByRole('link', { name: /^Inbox/ }).click()
+    await iosMenu.locator('a[href="/comms/inbox?view=all"]').click()
     await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await ios.page.getByText('Casey Morgan').first().waitFor()
     // The native bar's Back is what returns to the menu there.
@@ -477,7 +479,7 @@ const run = async () => {
     await ios.page.evaluate(() => window.__nessieScreenBarBack(
       window.__nessieScreenBars.findLast((bar) => bar.layerKey !== 'shell').layerKey))
     await ios.page.waitForURL((url) => url.pathname === '/comms')
-    await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
+    await iosMenu.locator('a[href="/comms/inbox?view=all"]').waitFor()
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })

@@ -63,11 +63,13 @@ same portal. A different portal remains a CRM authority change and is refused
 while links exist. The token itself never becomes a customer identity.
 
 `/comms/customers` has a top-right **Add client** action. Its shared dialog
-chooses an entitled configured CRM team, name and optional email (when the
-selected mapping supports it), writes through the existing provider create
-route and opens that exact CRM record. Multiple teams require a choice; a
-single configured team is selected. No configured CRM gives the existing CRM
-settings doorway for administrators or an ask-an-administrator explanation.
+asks for a name and optional email (when the active team's mapping supports
+it), writes through the existing provider create route and opens that exact
+CRM record. Creation uses the session's active UOA team without a second team
+picker; directory filters do not change that placement. A different team's CRM
+is never selected as a fallback. No CRM on the active team gives the existing
+CRM settings doorway for that team's administrators or an
+ask-an-administrator explanation.
 Pending/error states stay in the dialog. No channel identity or CRM profile is
 persisted locally to make a newly created record appear as a channel contact.
 
