@@ -104,4 +104,3 @@ export const claimSentMessageEmbedding = async (
     ...(embedding.origin ? { origin: embedding.origin } : {}),
   })
 }
-
