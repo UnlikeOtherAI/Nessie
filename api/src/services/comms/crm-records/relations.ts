@@ -5,6 +5,7 @@ import { ClientRecordReferenceSchema, CrmRelationWriteSchema, clientParentVerdic
   type CrmRelationWrite, type CrmMutationResult } from '@nessie/schemas'
 import { createCrmAuthorityAccess, readProfileMapping, type CrmProfileDeps, type CrmAuthorityScope } from './access.js'
 import { CrmRecordError, type CrmProviderMutation } from './provider.js'
+import { validateProfileValues } from './profile-values.js'
 import type { CrmAuthorityProvider } from './authority-provider.js'
 
 const Pending = z.object({ actorId: z.string(), subject: z.string(), organizationId: z.string(), teamId: z.string(),
@@ -64,6 +65,13 @@ export const createCrmRelationService = (deps: CrmProfileDeps) => {
         await (await provider.record(fromObjectId)).get(fromId)
         await (await provider.record(toObjectId)).get(toId)
         const mapping = readProfileMapping(authority)
+        if (mapping?.relations.current_turnover?.includes(relation.id) && input.operation !== 'unlink') {
+          const source = await (await provider.record(fromObjectId)).get(fromId)
+          await validateProfileValues({ objectId: fromObjectId, record: source,
+            values: { current_turnover: { objectId: toObjectId, recordId: toId } }, mapping, provider })
+        }
+        if (mapping?.relations.observation_entity?.includes(relation.id)) throw new CrmRecordError(403,
+          'CRM_OBSERVATION_IDENTITY_IMMUTABLE')
         const isParent = [...mapping?.relations.legal_parent ?? [], ...mapping?.relations.physical_parent ?? []]
           .includes(relation.id)
         if (isParent) {
@@ -100,8 +108,16 @@ export const createCrmRelationService = (deps: CrmProfileDeps) => {
             toId: input.displacedRecordId!, operation: 'unlink', idempotencyKey: randomUUID() })
           if (removed.state !== 'done') throw new CrmRecordError(409, 'CRM_PARENT_REPLACEMENT_PARTIAL')
         }
-        const mutation = await provider.mutateRelation({ relation, fromObjectId, fromId, toObjectId, toId,
-          operation: input.operation === 'unlink' ? 'unlink' : 'link', idempotencyKey: randomUUID() })
+        let mutation: CrmProviderMutation
+        try { mutation = await provider.mutateRelation({ relation, fromObjectId, fromId, toObjectId, toId,
+          operation: input.operation === 'unlink' ? 'unlink' : 'link', idempotencyKey: randomUUID() }) }
+        catch (error) {
+          if (isParent && input.operation === 'replace_parent' && scope.provider === 'hubspot') {
+            await finish(actor, scope, objectId, recordId, authority, catalog.schemaVersion, { state: 'done' }, input)
+            throw new CrmRecordError(409, 'CRM_PARENT_REPLACEMENT_PARTIAL')
+          }
+          throw error
+        }
         return finish(actor, scope, objectId, recordId, authority, catalog.schemaVersion, mutation, input)
       })
     },
@@ -125,6 +141,28 @@ export const createCrmRelationService = (deps: CrmProfileDeps) => {
         await (await provider.record(objectId)).get(recordId)
         await (await provider.record(pending.write.targetObjectId)).get(pending.write.targetRecordId)
         const mapping = readProfileMapping(authority)
+        const relation = catalog.relations.find((item) => item.id === pending.write.relationId)
+        if (!relation) throw new CrmRecordError(404, 'CRM_RELATION_NOT_FOUND')
+        const fromObject = pending.write.direction === 'from' ? objectId : pending.write.targetObjectId
+        const fromId = pending.write.direction === 'from' ? recordId : pending.write.targetRecordId
+        const toObject = pending.write.direction === 'from' ? pending.write.targetObjectId : objectId
+        const toId = pending.write.direction === 'from' ? pending.write.targetRecordId : recordId
+        if (mapping?.relations.current_turnover?.includes(relation.id) && pending.write.operation !== 'unlink') {
+          await validateProfileValues({ objectId: fromObject, record: await (await provider.record(fromObject)).get(fromId),
+            values: { current_turnover: { objectId: toObject, recordId: toId } }, mapping, provider })
+        }
+        if (mapping?.relations.observation_entity?.includes(relation.id)) throw new CrmRecordError(403,
+          'CRM_OBSERVATION_IDENTITY_IMMUTABLE')
+        const parent = [...mapping?.relations.legal_parent ?? [], ...mapping?.relations.physical_parent ?? []].includes(relation.id)
+        if (!parent && pending.write.operation === 'link' && relation.cardinality !== 'many_to_many') {
+          const sourceProvider = await provider.record(fromObject)
+          const source = await sourceProvider.get(fromId); const schema = await sourceProvider.schema()
+          const field = schema.fields.find((item) => item.relationId === relation.id || item.relationIds?.includes(relation.id))
+          if (relation.cardinality !== 'many_to_one' || !field || field.readOnly || field.multiple
+            || source.redactedKeys.includes(field.key) || source.values[field.key] != null) {
+            throw new CrmRecordError(409, 'CRM_RELATION_REPLACEMENT_REQUIRED')
+          }
+        }
         if ([...mapping?.relations.legal_parent ?? [], ...mapping?.relations.physical_parent ?? []]
           .includes(pending.write.relationId)) {
           const existing = await parentsFor(provider, objectId, recordId, pending.write.relationId)

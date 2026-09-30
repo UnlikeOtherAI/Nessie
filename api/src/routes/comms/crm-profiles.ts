@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { parseInput } from '../../lib/api.js'
 import { createCrmProfileSetupService } from '../../services/comms/crm-records/profile-setup.js'
 import { createCrmRelationService } from '../../services/comms/crm-records/relations.js'
+import { createCrmObjectDefinitionService } from '../../services/comms/crm-records/object-definition.js'
 import type { CrmProfileDeps } from '../../services/comms/crm-records/access.js'
 
 const RecordParams = CrmAuthorityParamsSchema.extend({ objectId: z.string().min(1).max(200),
@@ -21,6 +22,7 @@ export const registerCrmProfileRoutes = (app: FastifyInstance, deps: CrmProfileD
   answer: (reply: FastifyReply, action: () => Promise<unknown>) => Promise<unknown>;
 }) => {
   const setup = createCrmProfileSetupService(deps); const relations = createCrmRelationService(deps)
+  const objects = createCrmObjectDefinitionService(deps)
   const { actorFor, answer } = handlers
   app.get(`${BASE}/catalog`, async (request, reply) => {
     const actor = actorFor(request, reply); const params = parseInput(CrmAuthorityParamsSchema, request.params, reply)
@@ -47,13 +49,19 @@ export const registerCrmProfileRoutes = (app: FastifyInstance, deps: CrmProfileD
       CrmMutationResultSchema.parse(await setup.mapping(actor, scope, input)) },
     { path: 'objects', schema: CrmObjectDefineWriteSchema, run: async (actor: AuthorizedActionContext,
       scope: z.infer<typeof CrmAuthorityParamsSchema>, input: z.infer<typeof CrmObjectDefineWriteSchema>) =>
-      z.object({ state: z.literal('done'), objectId: z.string().optional() }).parse(await setup.defineObject(actor, scope, input)) },
+      CrmMutationResultSchema.parse(await objects.define(actor, scope, input)) },
   ] as const
   for (const mutation of mutations) app.post(`${BASE}/${mutation.path}`, async (request, reply) => {
     const actor = actorFor(request, reply, true); const params = parseInput(CrmAuthorityParamsSchema, request.params, reply)
     const body = parseInput(mutation.schema as z.ZodType<unknown>, request.body, reply)
     if (!actor || !params || !body) return reply
     return answer(reply, () => mutation.run(actor, params, body as never))
+  })
+  app.post(`${BASE}/objects/continue`, async (request, reply) => {
+    const actor = actorFor(request, reply, true); const params = parseInput(CrmAuthorityParamsSchema, request.params, reply)
+    const body = parseInput(CrmContinuationSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    return answer(reply, async () => CrmMutationResultSchema.parse(await objects.confirm(actor, params, body.continuation)))
   })
   const recordBase = `${BASE}/objects/:objectId/records/:recordId`
   app.get(`${recordBase}/relations`, async (request, reply) => {

@@ -1,5 +1,5 @@
 import type { CrmObjectIdentity, CrmRelationIdentity, CrmObjectDefinition, CrmRelatedRecord,
-  CrmCapabilitySchema, ClientProfileMapping } from '@nessie/schemas'
+  CrmCapabilitySchema, ClientProfileMapping, ClientProfileRole } from '@nessie/schemas'
 import type { z } from 'zod'
 import type { McpToolCallContinuation } from '@nessie/mcp-client'
 import type { CrmProviderMutation, CrmRecordProvider } from './provider.js'
@@ -15,7 +15,7 @@ export type CrmAuthorityProvider = {
   record(objectId: string): Promise<CrmRecordProvider>
   defineObject(input: CrmObjectDefinition, idempotencyKey: string): Promise<CrmProviderMutation>
   defineProfileField(objectId: string, field: ProfileFieldSpec, mapping: ClientProfileMapping,
-    idempotencyKey: string): Promise<CrmProviderMutation>
+    idempotencyKey: string, part?: { stage: 'pair' | 'label' | 'limit'; targetRole: ClientProfileRole }): Promise<CrmProviderMutation>
   relations(objectId: string, recordId: string, input: { relationId: string; direction: 'from' | 'to';
     history?: boolean; cursor?: string; limit: number }): Promise<{ records: CrmRelatedRecord[]; nextCursor: string | null }>
   mutateRelation(input: { relation: CrmRelationIdentity; fromObjectId: string; fromId: string;

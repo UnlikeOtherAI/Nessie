@@ -3,7 +3,7 @@ import type { SecretResolver } from '@nessie/mcp-manage'
 import { openSecret, sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { AuthorizedActionContext, CrmRecordKind, CrmFieldDefinition, CrmMutationResult,
   AuditAction, ClientProfileRole } from '@nessie/schemas'
-import { TeamIdSchema } from '@nessie/schemas'
+import { ClientRecordReferenceSchema, TeamIdSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
@@ -28,7 +28,7 @@ const Pending = z.object({
   organizationId: z.string(), actorId: z.string(), subject: z.string(), expires: z.number(),
   authorityVersion: z.string(), schemaVersion: z.string(), operation: z.enum(['create', 'update', 'define',
     'edit', 'archive']),
-  recordId: z.string().optional(), fieldKeys: z.array(z.string()), tool: z.string(), args: z.record(z.unknown()),
+  recordId: z.string().optional(), canonicalValues: z.record(z.unknown()).optional(), fieldKeys: z.array(z.string()), tool: z.string(), args: z.record(z.unknown()),
   requestState: z.string(),
 })
 const PURPOSE = 'comms.crm.confirmation'
@@ -53,7 +53,7 @@ export const createCrmRecordService = (deps: {
       authority.externalTeamId),
   })
   const finish = async (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority,
-    input: { operation: CrmWrite['operation']; schemaVersion: string; fieldKeys: string[]; recordId?: string },
+    input: { operation: CrmWrite['operation']; schemaVersion: string; fieldKeys: string[]; recordId?: string; canonicalValues?: Record<string, unknown> },
     result: CrmProviderMutation): Promise<CrmMutationResult> => {
     if (result.state === 'confirmation') {
       if (scope.provider !== 'deepcrm') throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
@@ -156,7 +156,7 @@ export const createCrmRecordService = (deps: {
           keys = [fieldKey]
         }
         return finish(actor, scope, authority, { operation: input.operation, schemaVersion: schema.schemaVersion,
-          fieldKeys: keys, ...('recordId' in input && input.recordId ? { recordId: input.recordId } : {}) }, result)
+          fieldKeys: keys, ...('values' in input ? { canonicalValues: input.values } : {}), ...('recordId' in input && input.recordId ? { recordId: input.recordId } : {}) }, result)
       })
     },
     async confirm(actor: AuthorizedActionContext, scope: CrmScope, continuation: string): Promise<CrmMutationResult> {
@@ -183,6 +183,24 @@ export const createCrmRecordService = (deps: {
           if (pending.fieldKeys.some((key) => record.redactedKeys.includes(key)
             || schema.fields.find((field) => field.key === key)?.readOnly !== false)) {
             throw new CrmRecordError(403, 'CRM_FIELD_NOT_WRITABLE')
+          }
+        }
+        if (pending.canonicalValues) {
+          const current = pending.operation === 'update' ? await provider.get(pending.recordId!) : undefined
+          validateCrmValues(schema, pending.canonicalValues, current)
+          const authorityProvider = await resolveCrmAuthorityProvider({ authority,
+            viewer: customerViewer(actor, actor.actionContext.requestId), secretResolver: deps.secretResolver,
+            deepCrm: deps.deepCrm })
+          await validateProfileValues({ objectId: schema.objectId, record: current, values: pending.canonicalValues,
+            mapping: readProfileMapping(authority), provider: authorityProvider })
+          for (const field of schema.fields.filter((item) => item.type === 'reference'
+            && Object.hasOwn(pending.canonicalValues!, item.key))) {
+            const value = pending.canonicalValues[field.key]
+            for (const raw of Array.isArray(value) ? value : value ? [value] : []) {
+              const reference = ClientRecordReferenceSchema.parse(raw)
+              const target = await (await authorityProvider.record(reference.objectId)).get(reference.recordId)
+              if (target.id !== reference.recordId) throw new CrmRecordError(409, 'CRM_REFERENCE_CHANGED')
+            }
           }
         }
         if (!provider.continue) throw new CrmRecordError(400, 'CRM_CONFIRMATION_INVALID')

@@ -1,5 +1,6 @@
 import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
+import { ClientRecordReferenceSchema } from '@nessie/schemas'
 import type { ClientProfileMapping, CrmField, CrmRelationIdentity } from '@nessie/schemas'
 import { HUBSPOT_API_VERSION, requestHubSpot } from '../hubspot-request.js'
 import { CustomerProviderError } from '../customer-provider.js'
@@ -74,7 +75,7 @@ export const createHubSpotAuthorityProvider = (input: {
       return [{ key: field.key, label: relations[0]!.label, description: '', type: 'reference' as const,
         multiple: field.multiple ?? false, required: field.required ?? false, readOnly: protectedParent,
         custom: true, archivable: false, options: [], hasDefault: false, relationIds: relations.map((item) => item.id),
-        targetObjectIds: relations.map((item) => item.toObjectId!), immutableOnUpdate: true }]
+        targetObjectIds: relations.map((item) => item.toObjectId!), immutableOnUpdate: field.relation !== 'current_turnover' }]
     })
   }
   const record = async (objectId: string): Promise<ReturnType<typeof createHubSpotRecordProvider>> => {
@@ -84,6 +85,8 @@ export const createHubSpotAuthorityProvider = (input: {
       requiredProperties: custom.find((item) => item.objectTypeId === objectId)?.requiredProperties,
       accessToken: input.accessToken, fetchImpl: input.fetchImpl, mapping: input.mapping,
       referenceFields: await references(objectId),
+      profileRequired: CLIENT_PROFILE_OBJECTS.find((spec) => input.mapping?.objects[spec.role] === objectId)
+        ?.fields.filter((field) => field.required).map((field) => field.key),
       async readReferences(recordId, field) {
         const found: { objectId: string; recordId: string; displayName: string }[] = []
         for (const id of field.relationIds ?? []) {
@@ -99,6 +102,22 @@ export const createHubSpotAuthorityProvider = (input: {
         }
         if (!field.multiple && found.length > 1) throw new CrmRecordError(409, 'CRM_RELATION_CHECK_INCOMPLETE')
         return field.multiple ? found : found[0] ?? null
+      },
+      async updateAssociations(recordId, values) {
+        if (!Object.hasOwn(values, 'current_turnover')) return
+        const field = (await references(objectId)).find((item) => item.key === 'current_turnover')
+        if (!field || field.relationIds?.length !== 1) throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
+        const relation = current.relations.find((item) => item.id === field.relationIds![0])!
+        const source = await (await record(objectId)).get(recordId)
+        if (source.redactedKeys.includes(field.key)) throw new CrmRecordError(403, 'CRM_FIELD_NOT_WRITABLE')
+        const previous = ClientRecordReferenceSchema.safeParse(source.values[field.key])
+        const next = values[field.key] === null ? null : ClientRecordReferenceSchema.parse(values[field.key])
+        if (previous.success && previous.data.recordId === next?.recordId && previous.data.objectId === next.objectId) return
+        if (previous.success) await mutateHubSpotRelation(request, relation, recordId, previous.data.recordId, 'unlink')
+        if (next) {
+          try { await mutateHubSpotRelation(request, relation, recordId, next.recordId, 'link') }
+          catch { throw new CrmRecordError(409, 'CRM_REFERENCE_REPLACEMENT_PARTIAL') }
+        }
       },
       async createAssociations(values) {
         const associations = []
@@ -129,20 +148,23 @@ export const createHubSpotAuthorityProvider = (input: {
       }))
       return { state: 'done', objectId: value.objectTypeId }
     },
-    async defineProfileField(objectId, field, mapping) {
+    async defineProfileField(objectId, field, mapping, _idempotencyKey, part) {
       if (field.type !== 'reference') {
         return (await record(objectId)).defineField({ ...field, type: field.type as import('@nessie/schemas').CrmFieldDefinition['type'],
           description: `${field.label} for this customer record.`, multiple: field.multiple ?? false,
           options: field.options?.map((value) => ({ value, label: value })) ?? [] })
       }
-      const relationIds: string[] = []
-      for (const role of field.targets ?? []) {
-        const target = mapping.objects[role]
-        if (!target) throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
-        // The schema API explicitly defines the object pair, including self-associations.
+      if (!part) return { state: 'done' }
+      const target = mapping.objects[part.targetRole]
+      if (!target) throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
+      if (part.stage === 'pair') {
         await request(new URL(`${schemaBase}/${objectId}/associations`), 'POST', {
-          fromObjectTypeId: objectId, toObjectTypeId: target, name: `nessie_${field.relation}_${target.replace('-', '_')}`,
+          fromObjectTypeId: objectId, toObjectTypeId: target,
+          name: `nessie_${field.relation}_${target.replace('-', '_')}`,
         })
+        return { state: 'done' }
+      }
+      if (part.stage === 'label') {
         const response = z.object({ results: z.array(z.object({ category: z.literal('USER_DEFINED'),
           typeId: z.number(), label: z.string() })) }).parse(await request(new URL(`${origin}/crm/associations`
           + `/${HUBSPOT_API_VERSION}/${objectId}/${target}/labels`), 'POST', {
@@ -150,13 +172,18 @@ export const createHubSpotAuthorityProvider = (input: {
         }))
         if (response.results.length !== 1) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
         const label = response.results[0]!
-        if (!field.multiple) await request(new URL(`${origin}/crm/associations/${HUBSPOT_API_VERSION}`
-          + `/definitions/configurations/${objectId}/${target}/batch/create`), 'POST', {
-          inputs: [{ category: label.category, typeId: label.typeId, maxToObjectIds: 1 }],
-        })
-        relationIds.push(hubSpotRelationId(objectId, target, label.category, label.typeId))
+        return { state: 'done', relationIds: [hubSpotRelationId(objectId, target, label.category, label.typeId)] }
       }
-      return { state: 'done', relationIds }
+      const catalog = await loadCatalog()
+      const relation = catalog.relations.find((item) => mapping.relations[field.relation!]?.includes(item.id)
+        && item.fromObjectId === objectId && item.toObjectId === target)
+      if (!relation) throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
+      const native = hubSpotRelationParts(relation)
+      await request(new URL(`${origin}/crm/associations/${HUBSPOT_API_VERSION}`
+        + `/definitions/configurations/${objectId}/${target}/batch/create`), 'POST', {
+        inputs: [{ category: native.category, typeId: native.typeId, maxToObjectIds: 1 }],
+      })
+      return { state: 'done' }
     },
     async relations(objectId, recordId, query) {
       if (query.history) throw new CrmRecordError(400, 'CRM_HISTORY_UNSUPPORTED')

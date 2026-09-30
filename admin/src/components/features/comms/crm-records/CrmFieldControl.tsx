@@ -1,24 +1,22 @@
-import type { CrmField } from '@nessie/schemas'
+import { clientJsonForm, type CrmField } from '@nessie/schemas'
+import type { CrmScope } from '../../../../facades/comms-crm/records'
+import { CrmReadOnlyValue } from './CrmReadOnlyValue'
+import { CrmCompositeInputs } from './CrmCompositeInputs'
+import { CrmJsonInputs } from './CrmJsonInputs'
+import { CrmOpeningHoursInput } from './CrmOpeningHoursInput'
+import { CrmReferenceInput } from './CrmReferenceInput'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 
-const displayValue = (value: unknown): string => {
-  if (value === null || value === undefined) return ''
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value)
-  if (Array.isArray(value)) return value.map(displayValue).filter(Boolean).join('\n')
-  if (typeof value === 'object') {
-    const object = value as Record<string, unknown>
-    return ['amount', 'currency', 'name', 'city', 'country', 'display_name'].map((key) => displayValue(object[key]))
-      .filter(Boolean).join(' ')
-  }
-  return ''
-}
-export const CrmFieldControl = ({ field, value, onChange, disabled = false, redacted = false }: {
-  field: CrmField; value: unknown; onChange: (value: unknown) => void; disabled?: boolean; redacted?: boolean
+const displayValue = (value: unknown) => value == null ? '' : typeof value === 'object' ? '' : String(value)
+export const CrmFieldControl = ({ field, value, onChange, disabled = false, redacted = false, scope, pickerId = field.key, openPicker, onOpenPicker }: {
+  field: CrmField; value: unknown; onChange: (value: unknown) => void; disabled?: boolean; redacted?: boolean; scope?: CrmScope; pickerId?: string; openPicker?: string | null;
+  onOpenPicker?: (id: string | null) => void
 }) => {
   const { t } = useTranslation('commsCrm')
   const readOnly = field.readOnly || redacted
+  const json = field.type === 'json' ? clientJsonForm(field.config?.schema) : null
   const text = displayValue(value)
   const type = ['number', 'email', 'date', 'datetime', 'url'].includes(field.type)
     ? field.type === 'datetime' ? 'datetime-local' : field.type : field.type === 'phone' ? 'tel' : 'text'
@@ -33,6 +31,7 @@ export const CrmFieldControl = ({ field, value, onChange, disabled = false, reda
       <legend className="mb-2 text-sm font-semibold text-[color:var(--tx)]">{field.label}</legend>
       {values.map((item, index) => <div className="flex items-end gap-2" key={index}>
         <div className="min-w-0 flex-1"><CrmFieldControl disabled={disabled}
+          scope={scope} pickerId={`${pickerId}:${index}`} openPicker={openPicker} onOpenPicker={onOpenPicker}
           field={{ ...field, multiple: false, required: false, label: `${field.label} ${index + 1}` }}
           onChange={(next) => onChange(values.map((entry, position) => position === index ? next : entry))} value={item}
         /></div>
@@ -43,7 +42,8 @@ export const CrmFieldControl = ({ field, value, onChange, disabled = false, reda
       </div>)}
       <button className="admin-button admin-button-secondary justify-self-start" disabled={disabled}
         onClick={() => onChange([...values,
-          field.type === 'boolean' ? false : field.type === 'number' ? 0 : ''])} type="button"
+          field.type === 'boolean' ? false : field.type === 'number' ? 0
+            : ['personal_name', 'location', 'currency', 'json'].includes(field.type) ? {} : null])} type="button"
       >{t('fields.addValue')}</button>
     </fieldset>
   }
@@ -51,8 +51,15 @@ export const CrmFieldControl = ({ field, value, onChange, disabled = false, reda
     || undefined}
     label={field.label} required={field.required && !field.hasDefault}
   >
-    {readOnly ? <p className="min-h-10 py-2 text-sm text-[color:var(--tx2)]">{redacted ? t('fields.restricted')
-      : text || t('fields.managedValue')}</p>
+    {readOnly ? redacted ? <p className="py-2 text-sm text-[color:var(--tx2)]">{t('fields.restricted')}</p>
+      : <CrmReadOnlyValue value={value} />
+      : ['personal_name', 'location', 'currency'].includes(field.type) ? <CrmCompositeInputs disabled={disabled}
+        onChange={onChange} type={field.type as 'personal_name' | 'location' | 'currency'} value={value} />
+      : field.type === 'hours' ? <CrmOpeningHoursInput disabled={disabled} onChange={onChange} value={value} />
+      : field.type === 'json' && json ? <CrmJsonInputs disabled={disabled} node={json} value={value} onChange={onChange} />
+      : field.type === 'reference' && scope && onOpenPicker ? <CrmReferenceInput disabled={disabled} onChange={onChange}
+        onOpen={onOpenPicker} open={openPicker === pickerId} pickerId={pickerId} scope={scope}
+        targets={field.targetObjectIds ?? []} value={value} />
       : field.type === 'boolean' ? <Select disabled={disabled} onChange={(event) =>
         onChange(event.target.value === '' ? null : event.target.value === 'true')}
         value={value === null || value === undefined ? '' : String(value)}
@@ -73,9 +80,10 @@ export const CrmFieldControl = ({ field, value, onChange, disabled = false, reda
         rows={3} value={text}
       /> : <Input disabled={disabled} onChange={(event) => onChange(event.target.value === '' ? null
         : field.type === 'number' ? Number(event.target.value)
-          : field.type === 'datetime' ? new Date(event.target.value).toISOString() : event.target.value)}
+          : field.type === 'datetime' ? Number.isFinite(new Date(event.target.value).getTime())
+            ? new Date(event.target.value).toISOString() : event.target.value : event.target.value)}
         required={field.required && !field.hasDefault} step={field.type === 'number' ? 'any' : undefined}
-        type={type} value={dateValue}
+        inputMode={field.type === 'decimal' ? 'decimal' : undefined} type={type} value={dateValue}
       />}
   </FormField>
 }
