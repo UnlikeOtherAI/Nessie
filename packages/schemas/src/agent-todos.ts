@@ -232,3 +232,9 @@ export const AgentTodoRunResultSchema = z.object({
   threadId: ThreadIdSchema,
 })
 export type AgentTodoRunResult = z.infer<typeof AgentTodoRunResultSchema>
+
+/** Built-in definitions share configuration, never personal working state. */
+export const hasPersonalAgentTodoScope = (agent: {
+  agentKind?: string | null
+  systemSlug?: string | null
+}): boolean => agent.agentKind === 'personal_assistant' || agent.systemSlug != null

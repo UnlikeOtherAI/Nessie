@@ -260,7 +260,17 @@
     "subscriptionsLoading": "Načítání odběrů…",
     "linkTitle": "Propojit {{provider}}",
     "keyLabel": "Klíč předplatného",
-    "disconnectTitle": "Odpojit {{provider}}?"
+    "disconnectTitle": "Odpojit {{provider}}?",
+    "models": "Modely",
+    "listingNotice": "Seznam poskytovatele nezaručuje přístup. Neověřené modely se kontrolují při použití.",
+    "contextTokens": "Kontext {{tokens}} tokenů",
+    "contextUnknown": "Limit kontextu nebyl uveden",
+    "modelListed": "V seznamu poskytovatele",
+    "modelUnavailable": "Pro tento účet nedostupný",
+    "modelUnverified": "Přístup neověřen",
+    "noModels": "Pro tento účet nebyly uvedeny žádné modely.",
+    "refreshModels": "Obnovit modely",
+    "refreshingModels": "Obnovování modelů…"
   },
   "device": {
     "startFailed": "Přihlášení se nepodařilo spustit.",

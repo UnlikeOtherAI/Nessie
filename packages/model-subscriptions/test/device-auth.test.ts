@@ -106,7 +106,7 @@ test('DeepSeek uses the personal API balance endpoint and canonical Flash model'
   assert.equal(deepseek.displayName, 'DeepSeek API')
   assert.equal(deepseek.transport.baseUrl, 'https://api.deepseek.com/v1')
   assert.equal(deepseek.transport.runtimeProvider, 'deepseek')
-  assert.deepEqual(deepseek.models.map((model) => model.model), ['deepseek-flash'])
+  assert.equal(typeof deepseek.discoverModels, 'function')
   assert.match(deepseek.termsNote, /own DeepSeek API balance/)
   assert.equal(deepseek.termsNote.includes('Ledger fallback'), false)
 })
@@ -123,7 +123,7 @@ test('every OAuth adapter can refresh, and dispatches to its own pinned origin',
   }
   assert.equal(
     requireSubscriptionAdapter('grok').transport.baseUrl,
-    'https://cli-chat-proxy.grok.com/v1',
+    'https://api.x.ai/v1',
   )
   assert.equal(
     requireSubscriptionAdapter('openai_codex').transport.runtimeProvider,
@@ -133,6 +133,7 @@ test('every OAuth adapter can refresh, and dispatches to its own pinned origin',
 
 test('Grok carries its own transport header, Codex identifies Nessie as the caller', () => {
   const grok = requireSubscriptionAdapter('grok')
+  assert.equal(grok.transport.runtimeProvider, 'grok-subscription')
   assert.equal(
     grok.transportHeaders?.({ accessToken: 'token' })['X-XAI-Token-Auth'],
     'xai-grok-cli',

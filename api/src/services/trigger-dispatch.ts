@@ -31,8 +31,9 @@ import {
 export type { DispatchTriggerResult } from './trigger-shared.js'
 
 export const dispatchAgentTrigger = async (
-  prisma: PrismaClient,
+  client: PrismaClient,
   input: {
+    transaction?: Prisma.TransactionClient
     actorContext?: AuthorizedActionContext
     dedupeKey?: string
     payload?: unknown
@@ -41,6 +42,9 @@ export const dispatchAgentTrigger = async (
     triggerId: string
   },
 ): Promise<DispatchTriggerResult> => {
+  const prisma = (input.transaction ?? client) as PrismaClient
+  const dispatchTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    input.transaction ? work(input.transaction) : client.$transaction(work)
   // Dedupe keys share one per-trigger namespace, and the scheduler's are
   // predictable: `scheduled:<triggerId>:<next run ISO>`. A caller who supplied
   // that exact string could pre-create the delivery for a future occurrence,
@@ -220,7 +224,7 @@ export const dispatchAgentTrigger = async (
   })
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await dispatchTransaction(async (tx) => {
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
           payload: normalizedPayload,
@@ -355,6 +359,7 @@ export const dispatchAgentTrigger = async (
       trigger: mapTriggerRecord(trigger),
     }
   } catch (error) {
+    if (input.transaction) throw error
     if (
       dedupeKey &&
       error instanceof Prisma.PrismaClientKnownRequestError &&

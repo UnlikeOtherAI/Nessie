@@ -193,3 +193,86 @@ They check before asserting that an unlisted plan is unlinked. The read carries
 no credential or account label into the model and does not choose a billing
 lane. The Personal Assistant hands model changes to the Designer; selection
 remains limited to the person's own ordinary agents.
+
+## Account model discovery
+
+`resolveSubscriptionModels` is the single owner-scoped catalogue used by the
+Connected accounts AI-plan page, Agent Designer picker, selection validation,
+assistant tools and run admission. All five adapters use authenticated provider metadata at their code-owned
+endpoints. Codex uses its native `/models?client_version=0.0.0` contract with
+Nessie’s own client version and the signed-in account header. Its visible native
+model rows are normalized into the shared catalogue, using standard reported
+context rather than a larger optional maximum.
+A provider listing confirms a listed identifier, not successful paid access.
+Missing credential storage makes discovery unavailable; failed discovery returns an explicit
+account error and cannot silently validate a new model selection.
+
+The catalogue caches successful metadata for five minutes, by account and
+credential generation, with a 200-entry bound. Authorization, active status,
+owner membership and model restrictions are re-read on every use. Metadata reads
+use pinned safe fetch, no redirects, a ten-second timeout and a one-MiB response
+limit. No credential or provider diagnostic enters the metadata cache or response.
+`POST /api/model-subscriptions/:id/models/refresh` is owner-scoped, rate-limited,
+and invalidates that generation's metadata. A successful explicit refresh also
+clears its recorded model restrictions so a changed plan can be tried again.
+
+The provider's authenticated model list is authoritative for every connector:
+Kimi, Codex, Grok, DeepSeek and Z.ai. Nessie neither supplements omitted IDs nor
+keeps a fixed fallback catalogue. Provider display names, descriptions and
+capacities pass through; if a display name is absent, show the exact model ID,
+including dashes. No version label is inferred for a moving alias. Refresh
+replaces the catalogue, so additions, removals and empty lists take effect;
+automatic reads fetch again after the five-minute cache expires. A failed
+lookup returns an explicit error rather than a guessed catalogue. The database
+stores selections and provider refusals, never an authoritative model list.
+
+The account page owns model details and Refresh models. Its doorway is the linked
+AI plan under Your settings → Connected accounts → AI plans. The Agent Designer
+picker provides the in-context selection doorway and shows known context and
+unverified access. Exact account IDs distinguish two accounts at one provider.
+
+At run admission, the exact model, account and generation are revalidated and the
+known context capacity is persisted on `Run.modelContextWindowTokens`. Each
+inference stage checks its resolved credential generation against the run pin. If Kimi's
+capacity is unknown, admission uses 262,144 tokens conservatively. Continuations,
+compaction, inline delegates and history lookup use that same pin; a subsequently confirmed lower capacity may shrink it,
+never increase it mid-run. No substring
+model guess grants a one-million-token budget. Kimi's documented overloaded 401
+errors are parsed as protocol diagnostics: a model denial or context restriction
+creates a model-specific, generation-scoped restriction; only an actual credential
+failure requests account reconnection. A failed K3 choice therefore leaves the
+coding alias available. Admission notices point to model refresh or another
+model choice rather than account reconnection for model-specific refusals. Grok discovery uses the same OAuth API origin as its Responses inference
+transport; the exact selected identifier travels in the native request model field.
+
+Codex native metadata contract: [models endpoint](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/endpoint/models.rs)
+and [model schema](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/openai_models.rs).
+
+Focused durable evaluation: export a migrated disposable `DATABASE_URL`, then run
+`pnpm exec turbo run test:model-discovery` with filters for runtime,
+model-subscriptions, team-admin, worker and api. It covers native catalogue parsing,
+cache generations, model-specific refusals, shared selection and run context pins.
+The existing headless `@nessie/admin test:e2e:model-subscription-deepseek` evaluation
+also covers exact model IDs, provider additions/removals, successful refresh and transient refresh failure
+on phone and desktop viewports. These fixtures do not prove a live account's tier.
+
+## Grok OAuth inference
+
+Grok uses the shared subscription Responses transport as `grok-subscription`,
+posting to `https://api.x.ai/v1/responses` with the owner's OAuth bearer token
+and `X-XAI-Token-Auth: xai-grok-cli`. Text, streamed reasoning and function
+calls use the same message/event mapping as Codex, including tool-result replay
+and `store: false`. Grok omits Codex's reasoning-summary request option.
+Device authorization discovers endpoints from `https://auth.x.ai`; the browser
+verification URL may be on `accounts.x.ai`. Refresh uses the discovered contract's
+pinned `https://auth.x.ai/oauth2/token` endpoint.
+
+SuperGrok and linked X Premium+ accounts can sign in, but xAI decides inference
+eligibility and quotas: successful OAuth consent alone does not prove access.
+An inference 403 remains an entitlement/policy failure rather than automatically
+forcing reauthorization or spending Ledger credits. This connector does not
+scrape browser cookies, import another application's grant, or implement xAI
+Realtime voice or provider-hosted code execution/research tools.
+
+Contract references: [xAI OIDC discovery](https://auth.x.ai/.well-known/openid-configuration)
+and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/guides/xai-grok-oauth.md).

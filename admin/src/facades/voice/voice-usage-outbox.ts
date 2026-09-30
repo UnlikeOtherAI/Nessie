@@ -106,6 +106,7 @@ export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamC
     if (!isCurrentTeamContent(context)) return
     try {
       await deps.send(report)
+      if (!isCurrentTeamContent(context)) return
       removeUsageReport(report.voiceSessionId, report.sequence, context)
     } catch (error) {
       if (!isCurrentTeamContent(context)) return
@@ -190,6 +191,7 @@ export const drainTranscriptOutbox = async (deps: {
     if (!isCurrentTeamContent(context)) return
     try {
       await deps.send(entry)
+      if (!isCurrentTeamContent(context)) return
       clearTranscript(entry.voiceSessionId, context)
     } catch (error) {
       if (!isCurrentTeamContent(context)) return

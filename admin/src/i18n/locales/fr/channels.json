@@ -577,7 +577,15 @@
       "openSignIn": "Ouvrir la connexion ↗",
       "manageAccess": "Gérer les accès aux applications",
       "connectionDetails": "Détails de connexion",
-      "readyToConnect": "Prête à connecter"
+      "readyToConnect": "Prête à connecter",
+      "recoveryTitle": "Rétablir l’accès à l’application",
+      "reconnect": "Reconnecter {{name}}",
+      "resume": "Reprendre et rattraper",
+      "resuming": "Reprise…",
+      "pausedRoutines": "La connexion a échoué le {{time}}. Routines en pause : {{count}}. La reconnexion les laisse en pause jusqu’à leur reprise.",
+      "resumed": "Routines reprises. Une vérification de rattrapage est prévue pour chacune.",
+      "actionFailed": "L’action n’a pas abouti. Vos routines restent en pause ; vérifiez la connexion et réessayez.",
+      "saveKey": "Enregistrer et vérifier la clé"
     },
     "restrictedWithheld": "Cette réponse utilise des sources auxquelles vous n’avez pas accès ; elle n’est donc pas affichée.",
     "restrictedShared": "Cette réponse utilise des sources qui ne sont pas accessibles à tous les membres de ce canal.",

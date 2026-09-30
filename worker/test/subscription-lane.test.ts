@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { ProviderHttpError } from '@nessie/runtime'
+import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import type { PrismaClient } from '@prisma/client'
+import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
 import { applyBudgetGate } from '../src/run/execute/budget-gate.js'
-import { resolveRunSubscriptionBinding } from '../src/run/execute/subscription-binding.js'
+import { resolveRunSubscriptionBinding, subscriptionUnavailableNotice } from '../src/run/execute/subscription-binding.js'
 import type { ExecutionDependencies, RunContext } from '../src/run/execute/types.js'
 
 /**
@@ -85,27 +89,33 @@ test('an agent with no owner cannot spend a personal plan', async () => {
   assert.equal(resolution.kind, 'unavailable')
 })
 
-test('a healthy link pins the subscription and its credential generation', async () => {
-  const resolution = await resolveRunSubscriptionBinding(
-    depsWith({
-      subscription: {
-        credentialEpoch: 7,
-        id: '11111111-1111-4111-8111-111111111111',
-        organizationId: 'org-1',
-        provider: 'glm',
-        status: 'active',
-        userId: 'user-1',
-      },
-    }),
-    baseContext({
-      modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
-      provider: 'subscription/glm',
-    }),
-  )
+test('a healthy link pins the subscription and its credential generation', async (t) => {
+  const deps = depsWith({ subscription: {
+    credentialEpoch: 7, id: '11111111-1111-4111-8111-111111111111',
+    organizationId: 'org-1', provider: 'glm', status: 'active', userId: 'user-1',
+  } })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  deps.subscriptionSecrets = secrets
+  Object.assign(deps.prisma, {
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionModelRestriction: { findMany: async () => [] },
+  })
+  const adapter = requireSubscriptionAdapter('glm')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [{ model: 'glm-4.6', displayName: 'glm-4.6', availability: 'listed' }]
+  t.after(() => { adapter.discoverModels = original })
+  const context = baseContext({
+    modelSubscriptionId: '11111111-1111-4111-8111-111111111111', provider: 'subscription/glm',
+  })
+  const resolution = await resolveRunSubscriptionBinding(deps, context)
   assert.equal(resolution.kind, 'subscription')
   if (resolution.kind !== 'subscription') return
   assert.equal(resolution.binding.epoch, 7)
   assert.equal(resolution.binding.ownerUserId, 'user-1')
+  // A successful cached listing cannot authorize a run after credential storage disappears.
+  deps.subscriptionSecrets = null
+  assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
 })
 
 test('the organization budget does not gate a run the organization is not paying for', async () => {
@@ -125,4 +135,85 @@ test('the organization budget does not gate a run the organization is not paying
     { subscriptionPinned: true },
   )
   assert.deepEqual(verdict, { blocked: false, modelOverride: null })
+})
+
+
+test('Kimi admission pins confirmed capacity, conservatively bounds unknown capacity and never grows a resumed pin', async () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  const subscription = { id, credentialEpoch: 7, organizationId: 'org-1', provider: 'kimi',
+    status: 'active', userId: 'user-1' }
+  const deps = depsWith({ subscription })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  deps.subscriptionSecrets = secrets
+  Object.assign(deps.prisma, {
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionModelRestriction: { findMany: async () => [] },
+  })
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  let capacity: number | undefined = 1048576
+  adapter.discoverModels = async () => [{ model: 'k3', displayName: 'K3', contextWindowTokens: capacity }]
+  const context = baseContext({ model: 'k3', modelSubscriptionId: id, provider: 'subscription/kimi' })
+  try {
+    const admitted = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(admitted.kind, 'subscription')
+    if (admitted.kind !== 'subscription') return
+    assert.equal(admitted.binding.contextWindowTokens, 1048576)
+    context.run.modelSubscriptionId = id
+    context.run.modelSubscriptionEpoch = 7
+    context.run.modelContextWindowTokens = 262144
+    const resumed = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(resumed.kind === 'subscription' && resumed.binding.contextWindowTokens, 262144)
+    subscription.credentialEpoch++
+    assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
+    delete context.run.modelSubscriptionId
+    delete context.run.modelSubscriptionEpoch
+    delete context.run.modelContextWindowTokens
+    capacity = undefined
+    const unknown = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(unknown.kind === 'subscription' && unknown.binding.contextWindowTokens, 262144)
+  } finally { adapter.discoverModels = original }
+})
+
+test('Kimi model denial records a model restriction without changing account health', async () => {
+  let restriction: unknown
+  const deps = depsWith()
+  Object.assign(deps.prisma, {
+    modelSubscription: { findUnique: async () => ({ credentialEpoch: 7, status: 'active' }) },
+    modelSubscriptionModelRestriction: { upsert: async (input: unknown) => { restriction = input } },
+  })
+  const context = baseContext({ provider: 'subscription/kimi', model: 'k3' })
+  context.run.modelSubscriptionId = '11111111-1111-4111-8111-111111111111'
+  context.run.modelSubscriptionEpoch = 7
+  await noteSubscriptionFailure(deps, context, {
+    error: new ProviderHttpError('Model refused', { statusCode: 401, providerCode: 'model_access_denied' }),
+    messageText: 'untrusted diagnostic must not be persisted',
+  })
+  assert.ok(restriction)
+  assert.equal(JSON.stringify(restriction).includes('untrusted diagnostic'), false)
+  assert.match(JSON.stringify(restriction), /k3/)
+})
+
+
+test('a model-specific admission refusal points to models rather than account reconnection', () => {
+  const notice = subscriptionUnavailableNotice({ reason: 'K3 is unavailable', isOwnerViewing: true, remedy: 'models' })
+  assert.match(notice, /Refresh models/)
+  assert.doesNotMatch(notice, /Reconnect/)
+})
+
+
+test('every inference stage refuses a credential generation newer than the run pin', async () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  const deps = depsWith({ subscription: { id, provider: 'kimi', status: 'active', credentialEpoch: 8,
+    userId: 'user-1', organizationId: 'org-1' } })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  Object.assign(deps.prisma, {
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+  })
+  await assert.rejects(resolveStageProviderConfig(deps.prisma, {
+    modelConfig: {} as never, organizationId: 'org-1', providerKey: 'subscription/kimi', requestedModel: 'k3',
+    routeSource: 'direct', subscription: { subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: secrets },
+  }), /personal subscription changed/)
 })

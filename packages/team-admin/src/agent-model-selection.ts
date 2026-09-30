@@ -2,6 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import {
   listUserSubscriptions,
+  resolveSubscriptionModels,
+  type SubscriptionSecretStore,
   parseSubscriptionProviderColumn,
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
@@ -36,6 +38,7 @@ import {
  */
 
 export type AgentModelSelectionInput = {
+  subscriptionSecrets?: SubscriptionSecretStore | null
   /** The resulting pair after the write, not the patch. */
   model: string | null | undefined
   provider: string | null | undefined
@@ -175,12 +178,6 @@ export const assertAgentModelSelection = async (
   }
 
   const adapter = requireSubscriptionAdapter(providerKey)
-  if (!adapter.models.some((option) => option.model === model)) {
-    throw new AgentModelSelectionError(
-      AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,
-      `${adapter.displayName} does not offer that model.`,
-    )
-  }
 
   // A subscription is spent by the agent's OWNER, so the owner is who must have
   // linked it. Defaulting to the acting user covers create, where the acting
@@ -211,6 +208,23 @@ export const assertAgentModelSelection = async (
     )
   }
 
+  const assertSubscriptionModel = async (subscriptionId: string) => {
+    let catalog
+    try {
+      catalog = await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
+        subscriptionId, organizationId: input.organizationId, expectedOwnerUserId: ownerUserId,
+      })
+    } catch {
+      throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,
+        `${adapter.displayName} models could not be checked. Refresh models and try again.`)
+    }
+    const option = catalog.models.find((row) => row.model === model)
+    if (!option || option.availability === 'unavailable') {
+      throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,
+        option?.accessReason ?? `${adapter.displayName} does not offer that model for this account.`)
+    }
+  }
+
   // Two linked accounts at one provider must be told apart explicitly. Picking
   // "the most recent" would silently spend the wrong account — the same
   // ambiguity the comms coordinator refuses rather than guesses.
@@ -223,6 +237,7 @@ export const assertAgentModelSelection = async (
         'That personal subscription is not linked to this account.',
       )
     }
+    await assertSubscriptionModel(match.id)
     return { modelSubscriptionId: match.id }
   }
   if (forProvider.length > 1) {
@@ -231,7 +246,9 @@ export const assertAgentModelSelection = async (
       `Choose which ${adapter.displayName} account this agent should use.`,
     )
   }
-  return { modelSubscriptionId: forProvider[0]?.id ?? null }
+  const only = forProvider[0]!
+  await assertSubscriptionModel(only.id)
+  return { modelSubscriptionId: only.id }
 }
 
 export const isLedgerCatalogUnavailable = (error: unknown): boolean =>

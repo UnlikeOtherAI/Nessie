@@ -162,6 +162,7 @@ export const runExecutionAgentLoop = async (
 
   const contextPlan = buildContextPlan({
     model: context.agent.model,
+    contextWindowTokens: context.run.modelContextWindowTokens,
     toolSchemaTokens: catalog.snapshot().schemaTokens,
   })
 
@@ -283,6 +284,7 @@ export const runExecutionAgentLoop = async (
       )
 
   const executeInlineWorker = createInlineWorkerExecutor({
+    contextWindowTokens: context.run.modelContextWindowTokens,
     authorize: authorizeSubAgentTool,
     builtin: builtinToolExecutor,
     channelId: context.channel.id,
@@ -427,6 +429,7 @@ export const runExecutionAgentLoop = async (
     contextPlan,
     contextPlanForTools: (schemaTokens) => buildContextPlan({
       model: context.agent.model, toolSchemaTokens: schemaTokens,
+      contextWindowTokens: context.run.modelContextWindowTokens,
     }),
     getToolSnapshot: () => catalog.snapshot(),
     getLocalProgramSources: () => [...localPrograms.sources],
