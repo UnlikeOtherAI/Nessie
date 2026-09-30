@@ -237,6 +237,15 @@ queue retry. They do not change the already-completed source run. Valid
 candidates continue through the existing fingerprint, capture, enrichment,
 thought-audit and disclosure-source owners; there is no second memory store.
 
+The immutable launch user/team and complete captured UOA subject, organisation,
+team and token version travel through the consolidation source, derived system
+origin and inference actor context. A signed deployment may repair an older
+payload only from one retained `run.execute` admission whose complete source
+scope matches; missing or ambiguous history is blocked, never repaired from a
+current owner or account link. `memory.review.outcome` task events retain build,
+attempt and structured `no_change`, `blocked_identity`, `blocked_authority`,
+`retryable_failure` or `committed` outcomes without copying source text.
+
 ---
 
 ## Stage 4: Retrieval

@@ -167,6 +167,27 @@ test('enqueue persists the origin with a per-source-run idempotency key', async 
   )
 })
 
+test('preserves the exact admitted UOA tuple through source and system origin', () => {
+  const identity = {
+    subject: 'original-subject',
+    organizationId: 'original-uoa-organization',
+    teamId: 'original-uoa-team',
+    tokenVersion: 19,
+  }
+  const payload = RunExecuteJobPayloadSchema.parse({
+    ...sourcePayload,
+    actorContext: {
+      ...sourcePayload.actorContext,
+      actionContext: { ...sourcePayload.actorContext.actionContext, uoaIdentity: identity },
+    },
+  })
+  const background = buildRunMemoryConsolidationJobPayload(payload)
+  assert.deepEqual(background.source.uoaIdentity, identity)
+  assert.deepEqual(background.origin.uoaIdentity, identity)
+  assert.equal(background.origin.userId, USER_ID)
+  assert.equal(background.origin.teamId, LAUNCH_TEAM_ID)
+})
+
 test('enqueue fails closed without a durable launch user or team', async () => {
   for (const actorContext of [
     {
@@ -300,6 +321,42 @@ test('consumer rejects forged system UUIDs before database or model access', asy
   assert.equal(modelCalls, 0)
 })
 
+test('consumer records an attributable blocked identity without attempting inference', async () => {
+  const events: Array<{ data: { payload: unknown; eventType: string } }> = []
+  let inferred = false
+  const prisma = {
+    queueJob: { findMany: async () => [] },
+    taskEvent: { create: async (input: typeof events[number]) => { events.push(input); return {} } },
+  } as unknown as PrismaClient
+  await assert.rejects(executeRunMemoryConsolidationJob({
+    prisma,
+    attempt: 2,
+    requireCapturedIdentity: true,
+    candidateExtractor: async () => { inferred = true; return { candidates: [] } },
+    captureConfig: {
+      pool: createPoolStub(() => { throw new Error('no evidence may be read') }), modelClient: {} as never,
+    },
+  }, buildRunMemoryConsolidationJobPayload(sourcePayload)), /original admitted UOA identity/)
+  assert.equal(inferred, false)
+  assert.equal(events.length, 1)
+  assert.equal(events[0]?.data.eventType, 'memory.review.outcome')
+  assert.equal((events[0]?.data.payload as { outcome: string }).outcome, 'blocked_identity')
+  assert.equal((events[0]?.data.payload as { attempt: number }).attempt, 2)
+})
+
+test('missing evidence has a durable blocked outcome rather than successful learning', async () => {
+  const events: Array<{ data: { payload: unknown } }> = []
+  await executeRunMemoryConsolidationJob({
+    prisma: {
+      taskEvent: { create: async (input: typeof events[number]) => { events.push(input); return {} } },
+    } as never,
+    captureConfig: { pool: createPoolStub(() => ({ rows: [] })), modelClient: {} as never },
+  }, buildRunMemoryConsolidationJobPayload(sourcePayload))
+  const outcome = events[0]?.data.payload as { outcome: string; failureCode: string }
+  assert.equal(outcome.outcome, 'blocked_authority')
+  assert.equal(outcome.failureCode, 'missing_run')
+})
+
 test('consumer bills the launch team under the named system identities', async () => {
   let insertCount = 0
   const modelUsage: LedgerAttribution[] = []
@@ -409,7 +466,7 @@ test('consumer bills the launch team under the named system identities', async (
         },
         pool,
       },
-      prisma: {} as PrismaClient,
+      prisma: { taskEvent: { create: async () => ({}) } } as unknown as PrismaClient,
     },
     payload,
   )

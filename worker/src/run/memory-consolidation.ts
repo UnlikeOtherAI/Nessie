@@ -1,62 +1,24 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   consolidateRunMemories,
-  deriveMemoryConsolidationInferenceOrigin,
   gateCandidateExtraction,
   parseAndVerifyMemoryConsolidationJobPayload,
   type CaptureConfig,
   type ConsolidationCandidateExtractor,
 } from '@nessie/memory'
-import {
-  attributionFromActorContext,
-  LedgerAttributionError,
-  type LedgerIdentityService,
-} from '@nessie/runtime'
-import {
-  MemoryConsolidationSourceSchema,
-  type RunExecuteJobPayload,
-  type RunMemoryConsolidateJobPayload,
-} from '@nessie/schemas'
+import type { LedgerIdentityService } from '@nessie/runtime'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { enqueueQueueJob } from '../queue.js'
 import { createMemoryCandidateExtractor } from './memory-candidate-extraction.js'
+import { restoreMemoryAdmissionIdentity } from './memory-admission-origin.js'
+import { recordMemoryReviewOutcome } from './memory-review-outcome.js'
+
+import { buildRunMemoryConsolidationJobPayload } from './memory-consolidation-payload.js'
+export { buildRunMemoryConsolidationJobPayload } from './memory-consolidation-payload.js'
 
 const TOPIC = 'memory.run.consolidate'
 
 export const MEMORY_CONSOLIDATION_TOPIC = TOPIC
-
-export const buildRunMemoryConsolidationJobPayload = (
-  source: RunExecuteJobPayload,
-): RunMemoryConsolidateJobPayload => {
-  const launch = attributionFromActorContext(source.actorContext)
-  const missing = [
-    !launch.userId ? 'user_id' : null,
-    !launch.teamId ? 'team_id' : null,
-  ].filter((field): field is string => field !== null)
-  if (missing.length > 0) {
-    throw new LedgerAttributionError(missing)
-  }
-  const immutableSource = MemoryConsolidationSourceSchema.parse({
-    agentId: source.agentId,
-    channelId: launch.channelId,
-    organizationId: launch.organizationId,
-    ...(launch.projectId ? { projectId: launch.projectId } : {}),
-    taskId: source.taskId,
-    teamId: launch.teamId,
-    threadId: source.threadId,
-    userId: launch.userId,
-  })
-  const origin = deriveMemoryConsolidationInferenceOrigin({
-    runId: source.runId,
-    source: immutableSource,
-  })
-
-  return parseAndVerifyMemoryConsolidationJobPayload({
-    origin,
-    runId: source.runId,
-    source: immutableSource,
-    taskId: source.taskId,
-  })
-}
 
 export const enqueueRunMemoryConsolidation = async (
   prisma: Pick<PrismaClient, '$executeRaw'>,
@@ -77,10 +39,23 @@ export const executeRunMemoryConsolidationJob = async (
     captureConfig: CaptureConfig
     ledgerIdentity?: LedgerIdentityService | null
     prisma: PrismaClient
+    requireCapturedIdentity?: boolean
+    attempt?: number
   },
   payload: unknown,
 ): Promise<void> => {
-  const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
+  let parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
+  const attempt = deps.attempt ?? 1
+  if (deps.requireCapturedIdentity && !parsed.source.uoaIdentity) {
+    try {
+      parsed = await restoreMemoryAdmissionIdentity(deps.prisma, parsed)
+    } catch (error) {
+      await recordMemoryReviewOutcome(deps.prisma, parsed, {
+        attempt, outcome: 'blocked_identity', failureCode: 'original_admission_unavailable',
+      })
+      throw error
+    }
+  }
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
     deps.captureConfig.decisionClient,
@@ -90,13 +65,26 @@ export const executeRunMemoryConsolidationJob = async (
       { origin: parsed.origin },
     ),
   )
-  const result = await consolidateRunMemories(parsed, {
-    ...deps.captureConfig,
-    extractCandidates,
-  })
-  if (result.skippedReason) {
-    console.warn(
-      `[worker.memory] skipped run memory consolidation for ${parsed.runId}: ${result.skippedReason}`,
-    )
+  try {
+    const result = await consolidateRunMemories(parsed, {
+      ...deps.captureConfig,
+      extractCandidates,
+    })
+    const mismatched = (result.skippedReason?.startsWith('source_') ?? false)
+      || result.skippedReason === 'missing_run'
+      || result.skippedReason === 'missing_memory_scope'
+    const committedCount = result.captured.filter((item) => !item.thought.isDuplicate).length
+    await recordMemoryReviewOutcome(deps.prisma, parsed, {
+      attempt,
+      candidateCount: result.candidateCount,
+      committedCount,
+      ...(result.skippedReason ? { failureCode: result.skippedReason } : {}),
+      outcome: mismatched ? 'blocked_authority' : committedCount ? 'committed' : 'no_change',
+    })
+  } catch (error) {
+    await recordMemoryReviewOutcome(deps.prisma, parsed, {
+      attempt, outcome: 'retryable_failure', failureCode: 'consolidation_failed',
+    })
+    throw error
   }
 }

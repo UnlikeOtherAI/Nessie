@@ -23,6 +23,12 @@ const origin = MemoryConsolidationInferenceOriginSchema.parse({
   agentKind: 'system',
   organizationId: ids[1],
   userId: ids[2],
+  uoaIdentity: {
+    subject: 'frozen-subject',
+    organizationId: 'frozen-uoa-org',
+    teamId: 'frozen-uoa-team',
+    tokenVersion: 19,
+  },
   teamId: ids[3],
   projectId: ids[4],
   channelId: ids[5],
@@ -107,6 +113,7 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   assert.equal(signed, true)
   assert.equal(inferenceInput?.maxOutputTokensOverride, MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS)
   assert.equal(inferenceInput?.reasoningEffort, 'low')
+  assert.deepEqual(inferenceInput?.actorContext?.actionContext.uoaIdentity, origin.uoaIdentity)
   assert.equal(inferenceInput?.tools, undefined)
   assert.equal(inferenceInput?.agent.model, 'utility-model')
   const prompt = JSON.parse(String(inferenceInput?.baseMessages[0]?.content)) as Record<string, unknown>
