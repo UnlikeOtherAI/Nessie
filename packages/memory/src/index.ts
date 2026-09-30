@@ -90,3 +90,14 @@ export {
   forgetMessageThoughts,
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
+export { createRememberLearningClient,
+  type RememberClientDependencies, type RememberRequestContext } from './remember-client.js'
+export { RememberAuthorityError, rememberActorIdentity, rememberAttribution,
+  requireRememberLiveAuthority } from './remember-identity.js'
+export { authorizeRememberSources } from './remember-source-authority.js'
+export { loadRememberSource, rememberMessageRevision, rememberToolRevision, rememberEventRevision,
+  sourceFitsRememberAudience, type RememberSourceContent,
+  type ExternalRememberSourceLoader } from './remember-sources.js'
+export { resolveLearningCohort, type LearningCohortResolution } from './learning-cohort.js'
+export { appendLearningEvidence, captureLearningEvidence, LEARNING_REVIEW_TOPIC,
+  type LearningEvidenceCapture, type LearningReviewQueuePayload } from './learning-evidence.js'

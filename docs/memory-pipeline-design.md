@@ -1,5 +1,41 @@
 # Memory Pipeline Design
 
+## Remember learning cohort boundary
+
+The canonical learned-document protocol is `@remember-ninja/learning`; Nessie
+does not maintain another editable memory copy. The explicit `LearningCohort`
+product setting chooses the capture and recall mode together (`legacy`,
+`remember`, or `disabled`) for a person/agent or a shared team/agent. An enabled
+Remember cohort without a captured UOA identity is unavailable, never a reason
+to use the legacy Thought writer. Core agent documents remain in Nessie.
+
+`@nessie/memory` owns the credential broker and source-policy bridge. Human
+requests use current UOA memory scopes plus an RS256 context binding over the
+exact endpoint/body hash, destination, local references and external identity.
+The source callback at `/api/internal/remember/source-authorize` must verify
+the fixed Remember signer and a fresh, durable single-use proof JTI before
+entering `authorizeRememberSources`. A request-bound grant permits at most 100
+fresh graph checks for 30 seconds; every check consumes one allowance and
+rechecks live UOA/source/destination permissions. No positive ACL decision is
+cached. Every revision is checked against its own personal/shared cohort;
+private sources cannot become shared through a union of allowed sources.
+Opaque handles contain attribution only, with no bearer tokens, approval
+proofs, human profiles or retained membership snapshots. Maintenance fence,
+seal and source invalidation use a separate narrowly signed service boundary.
+
+The reference-only `LearningEvidenceStream` has a locked per-stream append
+sequence. Source references, frozen attribution, immutable review windows and
+the queue intent commit in the source writer's transaction. PostgreSQL's native
+conflict path handles first-append races. `LearningReview` records durable
+outcomes and advances its acknowledged cursor only after a matching Remember
+receipt. `LearningRunMemory` contains exact revision/bundle pins and use state,
+not learned Markdown. Canonical source bytes are loaded only after current
+access and exact source-revision checks. Tool previews remain redacted evidence
+and cannot establish exact executable arguments or browser-task success.
+
+The sections below describe the legacy Thought path for cohorts that have not
+switched. They are not the storage or recall contract for Remember cohorts.
+
 How Nessie extracts, assigns, stores, and retrieves memories — structured around the four pipeline stages where complexity lives, not around features.
 
 Builds on:
