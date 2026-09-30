@@ -55,3 +55,19 @@ team-switch invalidation, exact session revocation, and closed claim probes.
 Configured-source lifecycle, live dispatch receipts, the remaining broker
 operations and user-facing route flows still require their dependent tranches
 and dedicated verification.
+
+Shared executor access now requires the current admitted team and original
+human before any creator, owner, project or sharing permission is considered.
+Sharing candidates and policy-author names come from the live team directory;
+hosted identity and membership delegates are not used. Three focused boundary
+checks passed through Turbo, including an organization owner guessing a sibling
+team and attempts to borrow another human's authority.
+
+Worker maintenance helpers accept one exact leased target for executor status
+and conversation leases, cloud browser sessions or personal grants, stale
+control claims, retired agent browsers, communications replies, Gmail and
+mailbox actions, settled reservations and DeepWater runs. Production mechanical
+continuations supply that target inside the original fresh claim authority.
+The existing no-target form is restricted by the ordinary admitted team and
+remains available to explicit within-team calls. Browser personal-grant expiry
+does not discover sessions; session expiry does not expire unrelated grants.

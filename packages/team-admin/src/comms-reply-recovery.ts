@@ -126,9 +126,11 @@ export const recoverCommsReply = async (
 export const sweepStaleCommsReplies = async (
   prisma: PrismaClient,
   now = new Date(),
+  messageId?: string,
 ): Promise<number> => {
   const candidates = await prisma.commsMessage.findMany({
     where: {
+      ...(messageId ? { id: messageId } : {}),
       kind: 'outbound',
       clientRequestId: { not: null },
       deliveryState: { in: ['pending', 'dispatching'] },
