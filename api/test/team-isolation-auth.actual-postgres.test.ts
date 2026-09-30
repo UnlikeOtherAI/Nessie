@@ -380,6 +380,55 @@ test('fixed authentication protocol and original source authority on restricted 
         await assert.rejects(getAuthControl().getLocalDirectoryProfile(cap, {}), { code: '42501' })
       } finally { await offline.query('SELECT security.install_authentication_mode(false)') }
     })
+    await t.test('directory-first bootstrap creates separate real teams before any product root', async () => {
+      const externalOrg = `new-org-${randomUUID()}`
+      const subject = `new-user-${randomUUID()}`
+      const establish = async (externalTeamId: string) => {
+        const cap = await createAuthControlAdmitter({ verify: async () => ({
+          kind: 'verified_uoa_binding', issuerId: 'nessie.uoa.exchange.v1',
+          authorityRef: randomUUID(), authorityFence: 'a'.repeat(64), externalOrganizationId: externalOrg,
+          externalTeamId, uoaSubject: subject, uoaTokenVersion: '11', uoaOrganizationRole: 'owner',
+          evidenceDigest: 'b'.repeat(64), expiresAt: Date.now() + 30_000,
+        }) }).admit('fixture issuer-verified exchange and fresh UOA access')
+        const bound = await getAuthControl().bindVerifiedTeam(cap, {
+          providerId: 'fixture-uoa', issuerExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        }) as Record<string, string>
+        assert.equal(await fixture.project.count({ where: { organizationId: bound.organizationId } }), 0)
+        assert.equal(await fixture.channel.count({ where: { organizationId: bound.organizationId } }), 0)
+        assert.equal(await fixture.organizationMember.count({ where: { organizationId: bound.organizationId } }), 0)
+        const sessionRecord = await getAuthControl().issueScopedSession(cap, {
+          intentId: bound.intentId, intentFence: bound.intentFence, userAgent: 'fixture',
+        }) as Record<string, unknown>
+        assert.equal(sessionRecord.teamId, bound.teamId)
+        assert.equal(sessionRecord.authorityFence, '0')
+        assert.equal(sessionRecord.principalId, bound.userId)
+        assert.equal(typeof sessionRecord.expiresAt, 'number')
+        await assert.rejects(getAuthControl().issueScopedSession(cap, {
+          intentId: bound.intentId, intentFence: bound.intentFence, userAgent: 'fixture',
+        }), { code: '42501' })
+        const stored = await fixture.team.findUniqueOrThrow({ where: { id: bound.teamId } })
+        assert.equal(stored.systemManaged, false)
+        assert.equal(stored.name, null)
+        return bound
+      }
+      const first = await establish(`new-team-a-${randomUUID()}`)
+      const second = await establish(`new-team-b-${randomUUID()}`)
+      assert.equal(first.organizationId, second.organizationId)
+      assert.equal(first.userId, second.userId)
+      assert.notEqual(first.teamId, second.teamId)
+    })
+    await t.test('bootstrap refuses session probes, tuple injection and a retargeted intent', async () => {
+      const cap = await caps.admit('fixture existing session')
+      await assert.rejects(getAuthControl().bindVerifiedTeam(cap, {
+        providerId: 'fixture', issuerExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      }), { code: '42501' })
+      await assert.rejects(getAuthControl().bindVerifiedTeam(cap, {
+        providerId: 'fixture', issuerExpiresAt: new Date(Date.now() + 3_600_000).toISOString(), teamId: b.id,
+      }), { code: '42501' })
+      await assert.rejects(getAuthControl().issueScopedSession(cap, {
+        intentId: randomUUID(), intentFence: 'a'.repeat(64), userAgent: '',
+      }), { code: '42501' })
+    })
     await t.test('normalised session miss and exact own-session revocation disclose no foreign session', async () => {
       const cap = await caps.admit('fixture original')
       await assert.rejects(getAuthControl().inspectSession(cap, { sessionId: foreignSession.id }), { code: '42501' })

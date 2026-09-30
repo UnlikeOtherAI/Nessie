@@ -27,6 +27,11 @@ test('original source grants cannot revive through lifecycle or metadata writes'
   const session = await fixture.authSession.create({ data: {
     id: randomUUID(), userId: human.id, selectedOrganizationId: org.id, selectedTeamId: team.id,
   } })
+  await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings
+    (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,
+     provider_id,evidence_digest,expires_at)
+    VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
+  session.id, human.id, org.id, team.id, 'a'.repeat(64))
   const scope = await createTeamScopeAdmitter({ verify: async (): Promise<TeamScopeAdmission> => ({
     organizationId: org.id, teamId: team.id, principalId: human.id, principalKind: 'user', subjectVersion: '0',
     authorityKind: 'human_session', authorityRef: session.id, authorityFence: '0',
@@ -51,6 +56,10 @@ test('original source grants cannot revive through lifecycle or metadata writes'
           name: 'Source fixture', provider: 'docker', mode: 'container' } })
         const instance = await db.executionEnvironmentInstance.create({ data: { organizationId: org.id,
           templateId: environment.id, workflowRunId: workflow.id, launchedByActorType: 'user', launchedByActorId: human.id } })
+        assert.ok(workflow.sourceAuthorityRef)
+        assert.match(workflow.sourceAuthorityFence!, /^[0-9a-f]{64}$/)
+        assert.equal(instance.sourceAuthorityRef, workflow.sourceAuthorityRef)
+        assert.equal(instance.sourceAuthorityFence, workflow.sourceAuthorityFence)
         for (const [table, id] of [['workflow_runs', workflow.id], ['execution_environment_instances', instance.id]]) {
           await assert.rejects(db.$executeRawUnsafe(`UPDATE ${table} SET source_authority_ref=$1::uuid,
             source_authority_fence=$2 WHERE id=$3::uuid`, randomUUID(), 'a'.repeat(64), id))
