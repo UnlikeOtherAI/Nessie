@@ -93,7 +93,9 @@ export const resumeAppConnectionRecovery = async (
       const binding = await tx.agentBinding.findFirst({
         where: { agentId: trigger.agentId, channelId: trigger.targetChannelId },
       })
-      const policy = await checkPolicy(client, actor, 'agent', 'invoke', { agentId: trigger.agentId })
+      const policy = await checkPolicy(client, actor, 'agent', 'invoke', {
+        agentId: trigger.agentId, channelId: trigger.targetChannelId,
+      })
       if (!binding || !policy.allowed) refuse('You can no longer run one of these routines.')
       const repaired = await reauthorizeAgentTrigger(client, {
         actorContext: actor, isOrganizationAdmin: isAdminActor(actor),
