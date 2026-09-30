@@ -1,14 +1,13 @@
-import { randomUUID } from 'node:crypto'
 import type { ModelSubscription } from '@prisma/client'
+import { publishModelSubscriptionCredentialMint, reserveModelSubscriptionCredentialMint } from '@nessie/db'
 
 import { requireSubscriptionAdapter } from './adapters.js'
-import { personalSubscriptionAuthority, requireOriginalSubscriptionPointer, requireStore, subscriptionSecretName,
+import { personalSubscriptionAuthority, requireOriginalSubscriptionPointer, requireStore,
   type SubscriptionCoordinatorDeps } from './subscription-authority.js'
-import { retireOriginalSubscriptionCredential } from './subscription-retirement.js'
 import { ModelSubscriptionError, SUBSCRIPTION_ERROR_CODES,
   type SubscriptionAccountIdentity, type SubscriptionCredentialBundle } from './types.js'
 
-/** Link/relink publishes a new credential pointer, leaving old retirement handles harmless. */
+/** Journal the original intent before external bytes; publish its pointer and product state together. */
 export const linkSubscription = async (
   deps: SubscriptionCoordinatorDeps,
   input: {
@@ -48,47 +47,32 @@ export const linkSubscription = async (
   } })
   const prior = await deps.prisma.modelSubscriptionCredential.findUnique({ where: { subscriptionId: original.id } })
   await requireOriginalSubscriptionPointer(deps.prisma, original, prior, false)
-  const id = randomUUID()
-  const name = subscriptionSecretName(original.id, id)
-  let committed = false
-  try {
-    await store.write({ bundle: input.bundle, name })
-    await requireOriginalSubscriptionPointer(deps.prisma, original, prior, false)
-    const subscription = await deps.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`nessie:model-subscription:${original.id}`}))`
-      await requireOriginalSubscriptionPointer(tx, original, prior, false)
-      if (prior) await retireOriginalSubscriptionCredential(tx, original, prior)
-      await tx.modelSubscriptionCredential.create({ data: {
-        id, subscriptionId: original.id, vaultSecretName: name, vaultReference: `vault://model-subscriptions/${name}`,
-        expiresAt: input.bundle.expiresAt === undefined ? null : new Date(input.bundle.expiresAt),
-      } })
-      const updated = await tx.modelSubscription.updateMany({ where: {
-        ...where, id: original.id, credentialEpoch: original.credentialEpoch,
-      }, data: {
-        accountLabel: identity.accountLabel ?? null, credentialEpoch: { increment: 1 }, healthDetail: null,
-        healthReason: 'ok', refreshClaimedAt: null, status: 'active',
-      } })
-      if (updated.count !== 1) {
-        throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING,
-          'That personal subscription needs to be reconnected.')
-      }
-      return tx.modelSubscription.findUniqueOrThrow({ where: { id: original.id } })
+  const mint = await reserveModelSubscriptionCredentialMint(deps.prisma, {
+    subscriptionId: original.id, expectedEpoch: original.credentialEpoch,
+  })
+  await requireOriginalSubscriptionPointer(deps.prisma, original, prior, false)
+  // An interrupted or late write remains addressable by its durable original
+  // journal. Only the fixed metadata eraser can retire it after the DB deadline.
+  await store.write({ bundle: input.bundle, name: mint.vaultSecretName })
+  await requireOriginalSubscriptionPointer(deps.prisma, original, prior, false)
+  const subscription = await deps.prisma.$transaction(async (tx) => {
+    await requireOriginalSubscriptionPointer(tx, original, prior, false)
+    const published = await publishModelSubscriptionCredentialMint(tx, {
+      reservationId: mint.reservationId,
+      expiresAt: input.bundle.expiresAt === undefined ? null : new Date(input.bundle.expiresAt),
     })
-    committed = true
-    await personalSubscriptionAuthority(input.organizationId, input.userId)
-    return { subscription, created: !existing }
-  } catch (error) {
-    // Only the freshly minted, unpublished name is ours to clean up. Never
-    // derive or remove another credential's name after a publication failure.
-    if (!committed) {
-      try {
-        await personalSubscriptionAuthority(input.organizationId, input.userId)
-        const published = await deps.prisma.modelSubscriptionCredential.findUnique({
-          where: { subscriptionId: original.id },
-        })
-        if (!published || published.id !== id) await store.remove(name)
-      } catch { /* An unavailable original source cannot prove the minted pointer is unpublished. */ }
+    const updated = await tx.modelSubscription.updateMany({ where: {
+      ...where, id: published.subscriptionId, credentialEpoch: published.credentialEpoch,
+    }, data: {
+      accountLabel: identity.accountLabel ?? null, healthDetail: null,
+      healthReason: 'ok', refreshClaimedAt: null, status: 'active',
+    } })
+    if (updated.count !== 1) {
+      throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING,
+        'That personal subscription needs to be reconnected.')
     }
-    throw error
-  }
+    return tx.modelSubscription.findUniqueOrThrow({ where: { id: published.subscriptionId } })
+  })
+  await personalSubscriptionAuthority(input.organizationId, input.userId)
+  return { subscription, created: !existing }
 }

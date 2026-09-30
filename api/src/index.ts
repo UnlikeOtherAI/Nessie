@@ -7,6 +7,7 @@ import cors from '@fastify/cors'
 import multipart from '@fastify/multipart'
 import websocket from '@fastify/websocket'
 import Fastify from 'fastify'
+import { disconnectControlPools } from '@nessie/db'
 import {
   createFileService,
   createDeepCrmMcpIdentityServiceFromEnv,
@@ -23,8 +24,8 @@ import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
 import { createLifecycleState, installApiShutdownHandlers } from './lifecycle.js'
 import { createRealtimeHub } from './realtime/hub.js'
-import { runReconcile } from './db/reconcile-cli.js'
-import { startApiMaintenance } from './services/api-maintenance.js'
+import { closeApiProcessResources, startApiProcessControl, type ApiProcessControl } from './services/api-process-control.js'
+import { createRateLimiter } from './services/rate-limit.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { createThoughtService } from './services/thoughts.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
@@ -83,7 +84,7 @@ const createDefaultServerContext = (): ServerContext => {
 }
 
 export const buildApp = async (
-  options: { serverContext?: ServerContext } = {},
+  options: { serverContext?: ServerContext; processControl?: ApiProcessControl } = {},
 ) => {
   const serverContext = options.serverContext ?? createDefaultServerContext()
   const {
@@ -99,9 +100,10 @@ export const buildApp = async (
     requireSuperAdmin,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
-    rateLimiter,
     disconnectPrismaClient,
   } = serverContext
+  const rateLimiter = options.processControl
+    ? createRateLimiter(prisma, undefined, options.processControl.requestRateLimitCounter) : serverContext.rateLimiter
 
   let sharedModelClient: import('@nessie/runtime').ModelClient | null = null
   // Jev on the same Ledger route, for memory capture's extraction gate.
@@ -216,221 +218,205 @@ export const buildApp = async (
   //     separate memory pool was a third pool on the same URL. Multiply by
   //     replica count against Postgres `max_connections`, and size with
   //     NESSIE_DB_POOL_MAX / NESSIE_DB_POOL_MIN.
-  const memoryPool = realtimeHub.pool
-  const messageMemoryCaptureConfig = sharedModelClient
-    ? { pool: memoryPool, modelClient: sharedModelClient, ...(decisionClient ? { decisionClient } : {}) }
-    : null
-  const thoughtService = messageMemoryCaptureConfig
-    ? createThoughtService({
-      pool: memoryPool,
-      captureConfig: messageMemoryCaptureConfig,
-      searchConfig: { pool: memoryPool, modelClient: messageMemoryCaptureConfig.modelClient },
+  app.addHook('onClose', () => closeApiProcessResources(options.processControl, realtimeHub, disconnectPrismaClient))
+
+  try {
+    const memoryPool = realtimeHub.pool
+    const messageMemoryCaptureConfig = sharedModelClient
+      ? { pool: memoryPool, modelClient: sharedModelClient, ...(decisionClient ? { decisionClient } : {}) }
+      : null
+    const thoughtService = messageMemoryCaptureConfig
+      ? createThoughtService({
+        pool: memoryPool,
+        captureConfig: messageMemoryCaptureConfig,
+        searchConfig: { pool: memoryPool, modelClient: messageMemoryCaptureConfig.modelClient },
+      })
+      : null
+
+    if (config.mode !== 'local' && allowedCorsOrigins.size === 0) {
+      app.log.warn('No CORS allowlist configured; browser cross-origin requests will be denied')
+    }
+
+    await app.register(cors, {
+      credentials: true,
+      // @fastify/cors v11 defaults `methods` to the CORS-safelist (GET,HEAD,POST),
+      // which silently 405s every cross-origin PATCH/PUT/DELETE preflight. Pin the
+      // full verb set the API actually serves.
+      methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      origin: createCorsOriginChecker({
+        allowedOrigins: allowedCorsOrigins,
+        mode: config.mode,
+        teamHostBaseDomain,
+      }),
     })
-    : null
+    await app.register(cookie)
+    await app.register(websocket)
+    // File uploads / attachments slice. The ceiling is the configured max upload
+    // (default 5 GiB) so large file nodes can stream through; chat/avatar routes
+    // re-impose a smaller per-route limit via request.file({ limits }).
+    await app.register(multipart, {
+      limits: { fileSize: config.storage.maxUploadBytes, files: 1 },
+    })
 
-  if (config.mode !== 'local' && allowedCorsOrigins.size === 0) {
-    app.log.warn('No CORS allowlist configured; browser cross-origin requests will be denied')
+    // Baseline security response headers on every API response. The API serves
+    // JSON (no HTML document), so there is no CSP here — the admin SPA's CSP lives
+    // at its nginx edge. This does not touch CORS (owned by @fastify/cors above)
+    // and does not run for hijacked SSE streams (which manage their own headers),
+    // so realtime is unaffected. `Cross-Origin-Resource-Policy: cross-origin` is
+    // required so the admin, served from a different origin, can read responses.
+    app.addHook('onSend', async (_request, reply, payload) => {
+      reply.header('X-Content-Type-Options', 'nosniff')
+      reply.header('X-Frame-Options', 'DENY')
+      reply.header('Referrer-Policy', 'no-referrer')
+      reply.header('Cross-Origin-Resource-Policy', 'cross-origin')
+      reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+      reply.removeHeader('X-Powered-By')
+      return payload
+    })
+
+    // Building a route surface creates no deployment authority. The real process
+    // separately owns its original BOOT, mandatory configuration proof and fixed
+    // housekeeping; product roots/defaults require an ordinary admitted caller.
+
+    app.decorateRequest('actorContext', null)
+
+    // Root every Fastify request in its own async context before authentication.
+    // Knowledge routes fill in the authenticated actor later; transactional
+    // provider hooks then inherit it without concurrent requests sharing state.
+    app.addHook('onRequest', (_request, _reply, done) => {
+      runKnowledgeInferenceRequestContext(done)
+    })
+
+    registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
+    registerAccountSlotGuard(app)
+
+    // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
+    // over the shared `RouteDeps` (server context + buildApp-local resources),
+    // replacing the implicit closures these handlers used while inlined here.
+    const fileService = createFileService({
+      prisma,
+      storage: getStorage(config.storage),
+      maxUploadBytes: config.storage.maxUploadBytes,
+      signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
+    })
+    const deepSignalMcpIdentity =
+      options.processControl?.deepSignalMcpIdentity ?? createDeepSignalMcpIdentityServiceFromEnv(prisma)
+    const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
+
+    // Wire the Individual Communications Connector adapters into the shared
+    // registry so the OAuth callback (`connect`) and disconnect paths resolve.
+    const commsProviders = registerCommsConnectorsFromEnv(process.env)
+    console.log(
+      `[api] comms connectors registered: ${
+        commsProviders.length > 0 ? commsProviders.join(', ') : 'none'
+      }`,
+    )
+
+    // Board-source adapters, into the same shared registry the worker uses, so
+    // the OAuth start/callback and the container picker resolve the same
+    // adapters that run the sync.
+    const boardProviders = registerBoardSourceAdaptersFromEnv(process.env)
+    console.log(
+      `[api] board-source adapters registered: ${
+        boardProviders.length > 0 ? boardProviders.join(', ') : 'none'
+      }`,
+    )
+
+    // This server's drain flag: created here, read by the health routes, flipped
+    // by the drain. One per built app, so an embedder hosting two of them drains
+    // them independently (`src/lifecycle.ts`).
+    const lifecycle = createLifecycleState()
+
+    const deps: RouteDeps = {
+      ...serverContext,
+      rateLimiter,
+      lifecycle,
+      realtimeHub,
+      sharedModelClient,
+      messageMemoryCaptureConfig,
+      thoughtService,
+      ledgerIdentity,
+      deepSignalMcpIdentity,
+      deepCrmMcpIdentity,
+      fileService,
+      mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
+        refPrefix: 'secret_mcp_',
+      }),
+      // Personal model subscriptions live in their own vault project, separate
+      // from the general secret store: that folder also holds a person's ordinary
+      // captured secrets, and an identity scoped to it could read them all.
+      subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
+    }
+
+    registerApiRoutes(app, deps)
+
+    // ─── Inference control plane routes ─────────────────────────────────────
+    registerInferenceControlPlaneRoutes(app, {
+      prisma,
+      requireActorContext,
+      requireOrgAdmin,
+    })
+
+    // The owner-facing Models page: Ledger's live catalogue, this organisation's
+    // enable/disable decisions over it, and the reachability test. Same owner
+    // gate as the control plane above; separate module because the source of the
+    // list is Ledger rather than the local rows.
+    registerInferenceModelCatalogRoutes(app, {
+      config: { ...config.model, apiKey: modelApiKey },
+      ledgerIdentity,
+      prisma,
+      requireActorContext,
+      requireOrgAdmin,
+    })
+
+    // ─── MCP universal connector routes (Slice C) ──────────────────────────
+    // Inject a persistent, encrypted SecretStore so completing an OAuth handshake
+    // durably stores the token bundle under the independent encryption key ring
+    // instead of dropping it. `registerMcpRoutes` still enforces the production
+    // guard — a deploy without this store fails loud at startup.
+    registerMcpRoutes(app, {
+      prisma,
+      realtimeHub,
+      config,
+      rateLimiter,
+      requireActorContext,
+      requireOrgAdmin,
+      oauthSecretStore: createPgSecretStore(prisma, encryptionKeyRing),
+      // Probe/test paths resolve credentialRefs through the same layered
+      // resolver the worker uses (encrypted pg store first, env fallback), so
+      // OAuth tokens and assistant-collected secrets work for connection tests.
+      secretResolver: createMcpSecretResolver(prisma, encryptionKeyRing),
+      mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
+        refPrefix: 'secret_mcp_',
+      }),
+    })
+
+    registerToolBundleRoutes(app, {
+      prisma,
+      requireActorContext,
+      requireOrgAdmin,
+    })
+
+    // ─── Platform push-credentials surface (super-admin only) ──────────────
+    // Apple/Google credentials for the central push gateway. Secret bytes are
+    // stored encrypted via the independent encryption key ring and are
+    // write-only; only metadata is ever returned.
+    registerPlatformPushRoutes(app, {
+      prisma,
+      requireActorContext,
+      requireSuperAdmin,
+      encryptionKeyRing,
+    })
+
+    // The hub and the drain flag travel with the app because a drain has to reach
+    // the live connections the hub tracks (Fastify's own close leaves in-flight
+    // requests alone, and an open SSE stream is an in-flight request) and has to
+    // flip the flag the health routes read (`src/lifecycle.ts`).
+    return { app, lifecycle, realtimeHub }
+  } catch (error) {
+    await app.close()
+    throw error
   }
-
-  await app.register(cors, {
-    credentials: true,
-    // @fastify/cors v11 defaults `methods` to the CORS-safelist (GET,HEAD,POST),
-    // which silently 405s every cross-origin PATCH/PUT/DELETE preflight. Pin the
-    // full verb set the API actually serves.
-    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    origin: createCorsOriginChecker({
-      allowedOrigins: allowedCorsOrigins,
-      mode: config.mode,
-      teamHostBaseDomain,
-    }),
-  })
-  await app.register(cookie)
-  await app.register(websocket)
-  // File uploads / attachments slice. The ceiling is the configured max upload
-  // (default 5 GiB) so large file nodes can stream through; chat/avatar routes
-  // re-impose a smaller per-route limit via request.file({ limits }).
-  await app.register(multipart, {
-    limits: { fileSize: config.storage.maxUploadBytes, files: 1 },
-  })
-
-  // Baseline security response headers on every API response. The API serves
-  // JSON (no HTML document), so there is no CSP here — the admin SPA's CSP lives
-  // at its nginx edge. This does not touch CORS (owned by @fastify/cors above)
-  // and does not run for hijacked SSE streams (which manage their own headers),
-  // so realtime is unaffected. `Cross-Origin-Resource-Policy: cross-origin` is
-  // required so the admin, served from a different origin, can read responses.
-  app.addHook('onSend', async (_request, reply, payload) => {
-    reply.header('X-Content-Type-Options', 'nosniff')
-    reply.header('X-Frame-Options', 'DENY')
-    reply.header('Referrer-Policy', 'no-referrer')
-    reply.header('Cross-Origin-Resource-Policy', 'cross-origin')
-    reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
-    reply.removeHeader('X-Powered-By')
-    return payload
-  })
-
-  // Boot connects and listens — nothing else. Policy seeding, the protected-MCP
-  // grant backfill, Personal Assistant default grants and the credential sweep
-  // all used to run here, on every replica, before `listen()`; they now run once
-  // per deploy from `pnpm --filter @nessie/api reconcile`
-  // (docs/standards/horizontal-scaling/overview.md §5).
-
-  app.decorateRequest('actorContext', null)
-
-  // Root every Fastify request in its own async context before authentication.
-  // Knowledge routes fill in the authenticated actor later; transactional
-  // provider hooks then inherit it without concurrent requests sharing state.
-  app.addHook('onRequest', (_request, _reply, done) => {
-    runKnowledgeInferenceRequestContext(done)
-  })
-
-  // Ordering matters and is unchanged: the hub goes first (it stops the LISTEN
-  // client before ending the pool it owns — the same pool `memoryPool` aliases,
-  // so there is no second `end()` here), then Prisma disconnects.
-  app.addHook('onClose', async () => {
-    await realtimeHub.close()
-    await disconnectPrismaClient()
-  })
-
-  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
-  registerAccountSlotGuard(app)
-
-  // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
-  // over the shared `RouteDeps` (server context + buildApp-local resources),
-  // replacing the implicit closures these handlers used while inlined here.
-  const fileService = createFileService({
-    prisma,
-    storage: getStorage(config.storage),
-    maxUploadBytes: config.storage.maxUploadBytes,
-    signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
-  })
-  const deepSignalMcpIdentity =
-    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
-  await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
-  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
-
-  // Wire the Individual Communications Connector adapters into the shared
-  // registry so the OAuth callback (`connect`) and disconnect paths resolve.
-  const commsProviders = registerCommsConnectorsFromEnv(process.env)
-  console.log(
-    `[api] comms connectors registered: ${
-      commsProviders.length > 0 ? commsProviders.join(', ') : 'none'
-    }`,
-  )
-
-  // Board-source adapters, into the same shared registry the worker uses, so
-  // the OAuth start/callback and the container picker resolve the same
-  // adapters that run the sync.
-  const boardProviders = registerBoardSourceAdaptersFromEnv(process.env)
-  console.log(
-    `[api] board-source adapters registered: ${
-      boardProviders.length > 0 ? boardProviders.join(', ') : 'none'
-    }`,
-  )
-
-  // This server's drain flag: created here, read by the health routes, flipped
-  // by the drain. One per built app, so an embedder hosting two of them drains
-  // them independently (`src/lifecycle.ts`).
-  const lifecycle = createLifecycleState()
-
-  const deps: RouteDeps = {
-    ...serverContext,
-    lifecycle,
-    realtimeHub,
-    sharedModelClient,
-    messageMemoryCaptureConfig,
-    thoughtService,
-    ledgerIdentity,
-    deepSignalMcpIdentity,
-    deepCrmMcpIdentity,
-    fileService,
-    mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
-      refPrefix: 'secret_mcp_',
-    }),
-    // Personal model subscriptions live in their own vault project, separate
-    // from the general secret store: that folder also holds a person's ordinary
-    // captured secrets, and an identity scoped to it could read them all.
-    subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
-  }
-
-  registerApiRoutes(app, deps)
-
-  // ─── Inference control plane routes ─────────────────────────────────────
-  registerInferenceControlPlaneRoutes(app, {
-    prisma,
-    requireActorContext,
-    requireOrgAdmin,
-  })
-
-  // The owner-facing Models page: Ledger's live catalogue, this organisation's
-  // enable/disable decisions over it, and the reachability test. Same owner
-  // gate as the control plane above; separate module because the source of the
-  // list is Ledger rather than the local rows.
-  registerInferenceModelCatalogRoutes(app, {
-    config: { ...config.model, apiKey: modelApiKey },
-    ledgerIdentity,
-    prisma,
-    requireActorContext,
-    requireOrgAdmin,
-  })
-
-  // ─── MCP universal connector routes (Slice C) ──────────────────────────
-  // Inject a persistent, encrypted SecretStore so completing an OAuth handshake
-  // durably stores the token bundle under the independent encryption key ring
-  // instead of dropping it. `registerMcpRoutes` still enforces the production
-  // guard — a deploy without this store fails loud at startup.
-  registerMcpRoutes(app, {
-    prisma,
-    realtimeHub,
-    config,
-    rateLimiter,
-    requireActorContext,
-    requireOrgAdmin,
-    oauthSecretStore: createPgSecretStore(prisma, encryptionKeyRing),
-    // Probe/test paths resolve credentialRefs through the same layered
-    // resolver the worker uses (encrypted pg store first, env fallback), so
-    // OAuth tokens and assistant-collected secrets work for connection tests.
-    secretResolver: createMcpSecretResolver(prisma, encryptionKeyRing),
-    mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
-      refPrefix: 'secret_mcp_',
-    }),
-  })
-
-  registerToolBundleRoutes(app, {
-    prisma,
-    requireActorContext,
-    requireOrgAdmin,
-  })
-
-  // ─── Platform push-credentials surface (super-admin only) ──────────────
-  // Apple/Google credentials for the central push gateway. Secret bytes are
-  // stored encrypted via the independent encryption key ring and are
-  // write-only; only metadata is ever returned.
-  registerPlatformPushRoutes(app, {
-    prisma,
-    requireActorContext,
-    requireSuperAdmin,
-    encryptionKeyRing,
-  })
-
-  // The four maintenance sweeps take a session advisory lock on a connection
-  // held for the body's duration, so they need the `pg` pool rather than the
-  // Prisma client they write through — the hub's, not a fourth one on the
-  // same URL (see the connection-ceiling note above).
-  const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {
-    // Browser-cloud still owns its legacy ciphertext migration separately.
-    encryptionSecret: encryptionKeyRing,
-    resolveSecret: (ref) => createMcpSecretResolver(prisma, encryptionKeyRing).resolve(ref),
-  })
-  app.addHook('onClose', () => {
-    stopApiMaintenance()
-  })
-
-  // The hub and the drain flag travel with the app because a drain has to reach
-  // the live connections the hub tracks (Fastify's own close leaves in-flight
-  // requests alone, and an open SSE stream is an in-flight request) and has to
-  // flip the flag the health routes read (`src/lifecycle.ts`).
-  return { app, lifecycle, realtimeHub }
 }
 
 export const startApiServer = async () => {
@@ -447,44 +433,42 @@ export const startApiServer = async () => {
     }
     throw error
   }
-  const { config, logBootstrapUrl, prisma, resolveBootstrapState } = serverContext
-
-  const { app, lifecycle, realtimeHub } = await buildApp({ serverContext })
-  const initialBootstrapState = await resolveBootstrapState()
-  if (initialBootstrapState) {
-    logBootstrapUrl(initialBootstrapState)
+  const { config, logBootstrapUrl, resolveBootstrapState } = serverContext
+  let processControl: ApiProcessControl
+  try { processControl = await startApiProcessControl(serverContext) }
+  catch (error) {
+    try { await disconnectControlPools() }
+    finally { await serverContext.disconnectPrismaClient() }
+    throw error
   }
-
-  // In local mode, start the worker in-process so agents always work. It shares
-  // the API's Prisma client (single pool per process); capture its stop handle so
-  // app shutdown tears the worker down instead of leaking it. Register the onClose
-  // hook BEFORE app.listen() — Fastify rejects addHook once the server is listening.
-  if (config.mode === 'local') {
-    // The one documented exception to "boot connects and listens": local mode is
-    // a single developer instance with no deploy step to hang the reconcile job
-    // off, and it already embeds the worker below for the same reason. Every
-    // other mode runs `pnpm --filter @nessie/api reconcile` after
-    // `migrate deploy` (docs/standards/horizontal-scaling/overview.md §5).
-    await runReconcile(prisma, (message) => {
-      console.log(`[reconcile] ${message}`)
-    })
-    const { startWorker } = await import('@nessie/worker')
-    const embeddedWorker = await startWorker()
-    app.addHook('onClose', async () => {
-      await embeddedWorker.stop()
-    })
-    console.log('[api] embedded worker started (local mode)')
+  let built: Awaited<ReturnType<typeof buildApp>>
+  try { built = await buildApp({ serverContext, processControl }) }
+  catch (error) {
+    await closeApiProcessResources(processControl, undefined, serverContext.disconnectPrismaClient)
+    throw error
   }
+  const { app, lifecycle, realtimeHub } = built
+  try {
+    const initialBootstrapState = await resolveBootstrapState()
+    if (initialBootstrapState) logBootstrapUrl(initialBootstrapState)
 
-  await app.listen({
-    host: config.api.host,
-    port: config.api.port,
-  })
+    // The embedded worker has its own original BOOT and shares this process's
+    // settings relay. Its drain is attached before Fastify starts listening.
+    if (config.mode === 'local') {
+      const { startWorker } = await import('@nessie/worker')
+      const embeddedWorker = await startWorker({ personalSettingsRelay: 'provided' })
+      processControl.attachEmbeddedWorker(embeddedWorker)
+      console.log('[api] embedded worker started (local mode)')
+    }
 
-  // `config` travels with the result because the composition root no longer
-  // keeps one at module scope: the signal handler below needs the shutdown
-  // deadline, and this process's config is only knowable from here.
-  return { app, config, lifecycle, realtimeHub }
+    processControl.startMaintenance()
+    await app.listen({ host: config.api.host, port: config.api.port })
+
+    return { app, config, lifecycle, realtimeHub }
+  } catch (error) {
+    await app.close()
+    throw error
+  }
 }
 
 // Only a standalone API process owns the OS signals — the same guard the worker

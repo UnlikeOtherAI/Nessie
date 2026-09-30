@@ -92,45 +92,53 @@ rows, and the response keeps `deploymentWide` and `thisInstance` apart — a mix
 bag with no labelling is worse than what it replaced, because a reader cannot tell
 which figures to divide by N. Keep a per-process counter only where a fleet-wide
 read cannot reach, like `storeErrors`; a failed read answers `available: false`.
-## 5. Boot connects and listens — nothing else
+## 5. A real process owns its original BOOT; route construction does not
 
-**Seeding, backfills and reconciliation belong to the post-migrate job.**
-`seedDefaultPolicies` used to run on every replica at boot as a
-count-then-create with no lock and no unique constraint on `PolicyRule` (1.4):
-concurrent boots inserted the default set N times per organisation, and
-duplicate rules at equal priority made `resolveDecision` order-dependent — a
-permission answer that depended on row order. Boot also did O(orgs + agents)
-sequential advisory-locked round trips before `listen()` (1.7), so cold start
-scaled with tenant size and simultaneous boots serialised on the locks.
+`startApiServer` constructs `startApiProcessControl` before the HTTP surface.
+This genuine deployment runtime validates the compiled inbound counter rules,
+requires the configured UOA settings relay, and completes mandatory credential
+separation under its own original BOOT. Each process must perform that check;
+a skipped cadence is not validation. The disabled local boundary still executes
+its fixed validation purpose. A startup failure retires the original BOOT and
+closes process resources before any listener can answer.
 
-**Corollary.** Policy seeding, the protected-grant backfill, PA default grants
-and the credential sweep run from `runReconcile`
-(`api/src/db/reconcile-cli.ts`), invoked as
-`pnpm --filter @nessie/api reconcile` after `migrate deploy` — in
-`infrastructure/compose/redeploy.sh`, before the rollout, and in the first-deploy
-sequence. `buildApp` and `startApiServer` do none of it; boot connects,
-validates read-only config and listens.
+`buildApp` builds routes and transport. It creates no BOOT, settings relay,
+maintenance cadence or global reconciliation. Route fixtures may inject a fixed
+counter; real startup binds both the global hook and auth routes to the counter
+closure derived from its genuine runtime. The closure exposes only compiled
+bucket/hash counting and numeric window summaries. It exposes no signer, raw
+connection, configurable threshold, target Team or arbitrary control callback.
+Missing authority refuses requests rather than admitting an uncounted request.
 
-**The one exception is `local` mode**, where `startApiServer` calls
-`runReconcile` before `listen()`. A developer instance has no deploy step to
-hang the job off and is single-instance by construction — it already embeds the
-worker in-process for the same reason. Nothing else may take this exception:
-`hosted` and `selfHosted` run the job from the deploy.
+There is no local-mode global reconciliation exception. Local startup embeds a
+worker with its own BOOT and shares the installed settings relay. The process
+drains maintenance and the embedded worker before retiring its own authority,
+then closes transport and the protected database pools. Route-construction and
+listen failures use the same resource cleanup.
 
-**Whatever must stay at boot takes `pg_advisory_xact_lock` on the organisation
-and is backed by a partial unique index, so the lock is an optimisation and the
-index is the guarantee.** Default policy rules carry a stable
-`PolicyRule.seedKey` (`default:channel:view:allow:*` and friends), written with
-`createMany({ skipDuplicates: true })` and constrained by
-`policy_rules_organization_id_seed_key_key` on `(organization_id, seed_key)`
-`WHERE seed_key IS NOT NULL`. The index is deliberately **not** over the rule's
-semantic columns: a person may legitimately author two rules that differ only in
-`conditions` or `priority`, and `seed_key` is NULL for every rule a person
-wrote, so nothing they author is constrained. The lock is
-`pg_advisory_xact_lock(hashtextextended('policy-seed:' || organizationId, 0))`,
-taken by `seedDefaultPolicies` itself, so the login path — `ensureTeamPrincipal`
-seeding a freshly materialized organisation inside its own transaction — and the
-reconcile job serialise on the same key.
+Housekeeping runs only fixed metadata reducers under the original live tick or
+exact sweep receipt: approvals, agent cards, push presence, local inference,
+import staging and expired authentication state. Timers start outside any human
+authority, do not overlap themselves, and drain on shutdown. They accept no
+caller-selected tenant, owner, cutoff or content body.
+
+Post-migrate reconciliation must compose fixed deployment purposes rather than
+iterate product rows through an ordinary Prisma client. Human defaults and
+agent homes are created inside a genuinely admitted original Team; an ordinary
+member's first sign-in cannot borrow an administrator's source. This process
+change does not establish that the remaining CLI or historical-data cutover is
+ready to deploy.
+
+`api-boot-no-seeding.test.ts` guards the source boundary. The uncached
+`test:process-control-isolation` Turbo task separately exercises real original
+process construction, shared compiled PostgreSQL windows, copied-runtime
+refusal, startup failure and drain retirement with the protected fixture roles.
+Source checks and compilation alone are not that database proof.
+
+The 2026-09-30 process source checkpoint passed its connected type check and
+focused lint. The actual process suite must pass on the complete registered
+current schema before backend delivery; no catalogue exception is permitted
+to turn that prerequisite into a passing startup.
 
 ## 6. `SIGTERM` drains within the configured grace
 

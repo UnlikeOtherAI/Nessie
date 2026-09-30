@@ -27,11 +27,10 @@ export {
   REFRESH_MARGIN_MS,
   resolveSubscriptionCredential,
   subscriptionSecretName,
-  subscriptionTombstoneCount,
-  sweepSubscriptionVaultTombstones,
   type ResolvedSubscriptionCredential,
   type SubscriptionCoordinatorDeps,
 } from './coordinator.js'
+export { createSubscriptionVaultEraser } from './subscription-vault-erasure.js'
 export {
   createInfisicalSubscriptionSecretStore,
   createInMemorySubscriptionSecretStore,
