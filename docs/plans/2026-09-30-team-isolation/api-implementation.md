@@ -214,3 +214,25 @@ selected-generation and original SID retirement, deliberate local profiles and
 all five restricted login ACLs. DB typecheck passes all four Turbo tasks and
 focused lint passes. This establishes the fixed metadata seam; request, browser
 login/refresh/switch and production caller cutover are still required.
+
+Canonical home creation now uses the original real Team's hidden channel-root
+Project, protected by a transaction advisory lock. General and random are
+seeded once per root; archived defaults stay archived. Personal assistants are
+private to the original person within that Team, with a single-owner home,
+default thread and explicit owner binding. Global blueprints repeat per Team,
+with separate private conversations per person. No system Team is fabricated.
+Channel records read product placement without a protected Team join and obtain
+hierarchy labels from UOA's live original-Team descriptor.
+
+Agent mailbox rooms stay in their agent's original Team. Default-domain creation,
+read, update and retirement use the current original authority; owner and admin
+management roles have parity. An externally routable address collision returns
+one unavailable-address refusal with no foreign rows or suggested variants.
+Custom-domain policy admission is still a separate fixed POLICY dependency.
+
+The combined AUTH and home task passes 67 actual PostgreSQL checks with zero
+skips on a fresh ordered fixture through core34, including concurrent roots,
+private person/Team separation, unchanged UOA identity storage and restricted
+channel includes. Focused lint passes. Broad Team-admin typecheck is currently
+blocked by the separate worker-owned executor-logical-tools selector update;
+this milestone does not claim complete request or production login wiring.

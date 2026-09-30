@@ -1,16 +1,8 @@
 /**
  * Nessie's own agents — the Personal Assistant and every global-agent
- * blueprint — ensured for one person in one organisation.
- *
- * Both tiers are one row per organisation, so every team of that organisation
- * has them the moment they exist; what is per person is the home DM each one
- * is reached through. The two ensures always ran together, copied at four
- * login and provisioning sites, and nowhere else — so a person's FIRST entry
- * into an organisation that is not a login (a team switch, a brand-new team or
- * organisation they just created, an accepted invitation, an adopted refresh
- * drift) landed them in an organisation with no Personal Assistant and no
- * Agent Designer until their next interactive sign-in. One function now, so a
- * new entry path cannot bring one tier without the other.
+ * blueprint — ensured under one person's original real-Team admission.
+ * The assistant belongs to that person in that Team. Global blueprints repeat
+ * per Team, and their home conversations repeat per person in that same Team.
  */
 import type { PrismaClient } from '@prisma/client'
 
@@ -18,9 +10,8 @@ import { attemptGlobalAgentsBootstrap } from './global-agents.js'
 import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
 
 /**
- * An organisation and a person, nothing else: the hidden system teams these
- * agents' DMs hang from live under the organisation's channel root
- * (`ensureSystemTeam`), so no team of the person's is involved.
+ * The Team comes only from the independently verified original authority.
+ * Input identifiers cannot select another Team or create a parallel hierarchy.
  */
 export type SystemAgentsBootstrapInput = {
   organizationId: string
