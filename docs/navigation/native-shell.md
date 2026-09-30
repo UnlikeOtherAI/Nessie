@@ -572,7 +572,7 @@ keeps its existing expanding design.
 The hosted admin admits product content under one API origin, human, organization
 and real team. Its `contentGeneration` is a fresh document nonce plus monotonic
 sequence. Screen bars, transitions, screen titles, route reports and attention
-counts carry that generation. Native bar actions, menus and Back return the
+counts carry that generation. Native bar actions, menus, tab selection, creation and hardware Back return the
 originating generation; the web sink rejects retired or missing generations.
 A new generation clears native retained bars, menu state, title, attention and
 any native voice call before replacement content is accepted. The native reducer

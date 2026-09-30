@@ -1,3 +1,4 @@
+import { nativeSelectTabScript } from './src/lib/native-phone-navigation'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   AppState,
@@ -167,6 +168,7 @@ const Shell = (): React.JSX.Element => {
   const phoneBack = useNativePhoneBack(
     shouldInstallNativeBackHandler(IS_ANDROID),
     runScript,
+    screenBarState.contentGeneration,
   )
 
   const cachePushPath = useCallback((path: string): void => {
@@ -204,8 +206,8 @@ const Shell = (): React.JSX.Element => {
     })()
 
   const navigateTo = useCallback((path: string): void => {
-    runScript(`window.__nessieNavigate && window.__nessieNavigate(${JSON.stringify(path)});`)
-  }, [runScript])
+    runScript(nativeSelectTabScript(path, screenBarState.contentGeneration))
+  }, [runScript, screenBarState.contentGeneration])
 
   const sendNativePushRegistration = useCallback((registration: NativePushRegistration): void => {
     runScript(
@@ -364,6 +366,7 @@ const Shell = (): React.JSX.Element => {
   }
 
   const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+    contentGeneration: screenBarState.contentGeneration,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
     dismissNativeMenus,

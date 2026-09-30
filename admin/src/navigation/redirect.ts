@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 import { useCallback } from 'react'
 import { useLocation, useNavigate, type NavigateFunction, type To } from 'react-router-dom'
 import { whenStackSettled } from './transition-state'
@@ -22,7 +23,9 @@ export const deferredRedirect = (
   to: RedirectTarget,
   options?: RedirectOptions,
 ): void => {
+  const context = readTeamContentContext()
   void whenStackSettled().then(() => {
+    if (!isCurrentTeamContent(context)) return
     if (currentKey() !== keyAtCall) return
     void navigate(to, { replace: true, state: options?.state ?? null })
   })

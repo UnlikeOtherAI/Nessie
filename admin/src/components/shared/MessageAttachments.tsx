@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   attachmentPath,
   attachmentThumbnailPath,
-  attachmentUrl,
+  downloadAuthedPath,
   useAuthedObjectUrlFromPath,
   type AttachmentRecord,
 } from '../../lib/uploads'
@@ -128,20 +128,8 @@ const DownloadChip = ({
   const [downloading, setDownloading] = useState(false)
   const handleDownload = () => {
     setDownloading(true)
-    const headers = new Headers()
-    if (token) headers.set('authorization', `Bearer ${token}`)
-    // Raw fetch: the api client unwraps a JSON envelope, and a download needs
-    // the response body as a blob to hand to an object URL.
-    fetch(attachmentUrl(attachment.id), { headers })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
-      .then((blob) => {
-        const objectUrl = URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = objectUrl
-        link.download = attachment.filename
-        link.click()
-        URL.revokeObjectURL(objectUrl)
-      })
+    void downloadAuthedPath(attachmentPath(attachment.id), attachment.filename, token)
+      .catch(() => undefined)
       .finally(() => setDownloading(false))
   }
   return (

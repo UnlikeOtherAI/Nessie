@@ -30,7 +30,10 @@ Browser and Tauri OS notifications use generic text. Notification clicks retain
 their originating generation; retired or legacy unscoped desktop pending paths
 are refused. A permission request that finishes after retirement cannot show its
 notification. Browser title and delayed accessibility announcements are retired
-with the same content context.
+with the same content context. Deferred redirects also retain their original
+generation, even when the URL has not changed. Generic native tab selection,
+creation and hardware Back carry the same source generation; an unavailable
+scoped navigation bridge has no direct-location fallback.
 
 The native screen-bar contract carries `contentGeneration`, with source and sink
 guards and retirement of cached descriptors. Native voice snapshots retain their
@@ -55,7 +58,7 @@ integrated foundation; no server or database is started for this source tranche.
 
 Source verification on the client tranche based on `62b09d0432c68c2235a7dba13ca5adee7faf7d17`:
 
-- Turbo admin tests: 2,963 passed, zero skipped.
+- Turbo admin tests: 2,964 passed, zero skipped.
 - Turbo mobile tests: 201 passed, zero skipped.
 - Turbo screen-bar tests: 4 passed, zero skipped.
 - Turbo admin/mobile typecheck passed with concurrency one.
@@ -64,3 +67,7 @@ Source verification on the client tranche based on `62b09d0432c68c2235a7dba13ca5
 
 These are source-only runs without a database URL: no database-backed suite was
 invoked. SwiftLint is not an iOS compile or installed-device verification.
+
+Designer streaming tool callbacks, browser-canvas frames and input, PDF rendering,
+and attachment downloads also check their originating content lifetime. Retiring
+a team aborts active Designer and canvas transports before callbacks can apply.

@@ -28,10 +28,10 @@ import { isNativeTabSection, nativeScreenForShell, type NativeTabSection } from 
 
 type NativePhoneWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
-  __nessieNativeBack?: () => void
+  __nessieNativeBack?: (generation?: string) => void
   __nessieScreenBarAction?: (layerKey: string, id: string, itemId?: string, contentGeneration?: string) => void
   __nessieScreenBarBack?: (layerKey: string, contentGeneration?: string) => void
-  __nessieSelectTab?: (path: string) => void
+  __nessieSelectTab?: (path: string, generation?: string) => void
 }
 
 // The admin-owned seam between the shared phone navigation ledger and the
@@ -179,8 +179,11 @@ export const NativePhoneNavigationBridge = () => {
   // maps a tab address an older installed app still sends to its section's root.
   useEffect(() => {
     const target = window as NativePhoneWindow
-    target.__nessieNativeBack = () => navigation?.performBack()
-    target.__nessieSelectTab = (path: string) => {
+    target.__nessieNativeBack = (generation) => {
+      if (generation === context.generation && isCurrentTeamContent(context)) navigation?.performBack()
+    }
+    target.__nessieSelectTab = (path: string, generation) => {
+      if (generation !== context.generation || !isCurrentTeamContent(context)) return
       if (typeof path === 'string' && path.startsWith('/')) {
         navigation?.selectTab(nativeTabRoot(path))
       }
@@ -189,7 +192,7 @@ export const NativePhoneNavigationBridge = () => {
       delete target.__nessieNativeBack
       delete target.__nessieSelectTab
     }
-  }, [navigation])
+  }, [context, navigation])
 
   useEffect(() => subscribeTeamContent(() => {
     ;(window as NativePhoneWindow).ReactNativeWebView?.postMessage(JSON.stringify({

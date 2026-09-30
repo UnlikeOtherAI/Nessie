@@ -19,6 +19,7 @@ import { BrowserPreviewStatus } from './browser-preview-status'
 import { BrowserNavigationControls } from './BrowserNavigationControls'
 import { Pill } from '../../primitives/Pill'
 import { getBaseUrl } from '../../../lib/api-client'
+import { isCurrentTeamContent, readTeamContentContext } from '../../../lib/team-content-context'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 type AgentScreenViewerProps = {
   sessionId: string
@@ -88,6 +89,7 @@ export const AgentScreenViewer = ({
 }: AgentScreenViewerProps) => {
   const { t } = useTranslation('browserCloud')
   const { token } = useAuthSession()
+  const context = useRef(readTeamContentContext()).current
   const session = useCloudBrowserSession(sessionId)
   const { refetch: refetchSession } = session
   const resumed = session.data?.runId === null
@@ -132,10 +134,16 @@ export const AgentScreenViewer = ({
       option.width === viewport.width && option.height === viewport.height,
     )?.id ?? null
   useEffect(() => {
-    if (!live || !pageVisible || !token) return undefined
+    if (!isCurrentTeamContent(context) || !live || !pageVisible || !token) return undefined
     const socket = new WebSocket(canvasUrl(sessionId, token))
     canvasSocket.current = socket
+    const retire = () => {
+      if (canvasSocket.current === socket) canvasSocket.current = null
+      socket.close()
+    }
+    context.signal.addEventListener('abort', retire, { once: true })
     socket.addEventListener('message', (event) => {
+      if (!isCurrentTeamContent(context) || canvasSocket.current !== socket) return
       try {
         const payload = JSON.parse(event.data) as {
           imageDataUrl?: unknown
@@ -162,7 +170,7 @@ export const AgentScreenViewer = ({
       } catch { /* malformed frames close into HTTP fallback */ }
     })
     socket.addEventListener('close', (event) => {
-      if (canvasSocket.current === socket) {
+      if (isCurrentTeamContent(context) && canvasSocket.current === socket) {
         canvasSocket.current = null
         setCanvasConnected(false)
         setCanvasFrame(null)
@@ -175,7 +183,9 @@ export const AgentScreenViewer = ({
           setInputStopped(true)
         }
         if (event.code !== 4003 && live && pageVisible && token) {
-          window.setTimeout(() => setCanvasRetry((attempt) => attempt + 1), 1_000)
+          window.setTimeout(() => {
+            if (isCurrentTeamContent(context)) setCanvasRetry((attempt) => attempt + 1)
+          }, 1_000)
         }
         // The socket can discover a lease expiry before the ordinary detail
         // query polls. Refresh it so an expired owner gets Take control rather
@@ -184,10 +194,10 @@ export const AgentScreenViewer = ({
       }
     })
     return () => {
-      if (canvasSocket.current === socket) canvasSocket.current = null
-      socket.close()
+      context.signal.removeEventListener('abort', retire)
+      retire()
     }
-  }, [canvasRetry, live, pageVisible, refetchSession, sessionId, token])
+  }, [canvasRetry, context, live, pageVisible, refetchSession, sessionId, token])
   useEffect(() => {
     if (!countdownFor) return undefined
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
@@ -205,7 +215,7 @@ export const AgentScreenViewer = ({
     take()
   }, [claimOnLive, session.data, take])
   const submit = (input: HumanBrowserInput): void => {
-    if (!canDrive) return
+    if (!isCurrentTeamContent(context) || !canDrive) return
     const socket = canvasSocket.current
     if (socket?.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({ type: 'input', input }))
