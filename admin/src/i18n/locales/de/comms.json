@@ -1,6 +1,7 @@
 {
   "navigation": {
     "businesses": "Unternehmen",
+    "locations": "Standorte",
     "section": "Klienten",
     "inbox": "Posteingang",
     "mailboxes": "Postfächer",
@@ -257,6 +258,7 @@
     }
   },
   "menu": {
+    "addContact": "Kontakt hinzufügen",
     "openCount_one": "{{count}} offene Konversation",
     "openCount_other": "{{count}} offene Konversationen",
     "openCount": "{{count}} offene Konversationen",

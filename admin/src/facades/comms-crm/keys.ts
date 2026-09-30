@@ -5,15 +5,29 @@ export const commsCrmKeys = {
   authorities: ['comms-crm', 'authorities'] as const,
   customersRoot: ['comms-crm', 'customers'] as const,
   customers: (teamId: string, query: string) => ['comms-crm', 'customers', teamId, query] as const,
+  authoritiesFor: (identity: string) => ['comms-crm', 'authorities', identity] as const,
+  customersFor: (identity: string, teamId: string, query: string) => ['comms-crm', 'customers', teamId, query, identity] as const,
+  customersDirectory: (identity: string) => ['comms-crm', 'customers', identity] as const,
+  customerFor: (identity: string, key: Pick<CommsCustomerKey, 'provider' | 'teamId' | 'recordId'> | null) =>
+    ['comms-crm', 'customer', key?.provider, key?.teamId, key?.recordId, identity] as const,
   customerPlaceholder: ['comms-crm', 'customer', 'none'] as const,
   customer: (key: Pick<CommsCustomerKey, 'provider' | 'teamId' | 'recordId'>) =>
     ['comms-crm', 'customer', key.provider, key.teamId, key.recordId] as const,
   recordFields: (identity: string | undefined, kind: CrmRecordKind | undefined,
-    provider: string | undefined, teamId: string | undefined) =>
-    ['comms-crm', 'fields', identity, kind, provider, teamId] as const,
+    provider: string | undefined, teamId: string | undefined, objectId?: string, authorityId?: string,
+    revision?: string) =>
+    ['comms-crm', 'fields', identity, kind, provider, teamId, authorityId, revision, objectId] as const,
   recordDetail: (identity: string | undefined, kind: CrmRecordKind | undefined,
-    provider: string | undefined, teamId: string | undefined, recordId: string) =>
-    ['comms-crm', 'record', identity, kind, provider, teamId, recordId] as const,
+    provider: string | undefined, teamId: string | undefined, recordId: string, objectId?: string,
+    authorityId?: string, revision?: string) =>
+    ['comms-crm', 'record', identity, kind, provider, teamId, authorityId, revision, objectId, recordId] as const,
   recordDirectory: (identity: string | undefined, kind: CrmRecordKind) =>
     ['comms-crm', 'directory', identity, kind] as const,
+  catalog: (identity: string, provider?: string, teamId?: string) =>
+    ['comms-crm', 'catalog', identity, provider, teamId] as const,
+  setup: (identity: string, provider?: string, teamId?: string) =>
+    ['comms-crm', 'setup', identity, provider, teamId] as const,
+  relations: (identity: string, authorityId: string, revision: string, objectId: string,
+    recordId: string, relationId: string, direction: string) =>
+    ['comms-crm', 'relations', identity, authorityId, revision, objectId, recordId, relationId, direction] as const,
 }

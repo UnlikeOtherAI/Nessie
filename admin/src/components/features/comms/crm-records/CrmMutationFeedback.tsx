@@ -3,27 +3,71 @@ import type { useCrmAction } from '../../../../facades/comms-crm/records'
 import { Notice } from '../../../primitives/Notice'
 import { Link } from 'react-router-dom'
 
-export const CrmMutationFeedback = ({ action }: { action: ReturnType<typeof useCrmAction> }) => {
+export const CrmMutationFeedback = ({
+  action,
+  showSaved = true,
+}: {
+  action: ReturnType<typeof useCrmAction>
+  showSaved?: boolean
+}) => {
   const { t } = useTranslation('commsCrm')
-  return <>
-    {action.error ? <Notice role="alert" tone="danger">
-      {t(`fields.errors.${action.error}`, { defaultValue: t('fields.failed') })}
-      {action.error === 'CRM_UNAUTHORIZED' ? <Link className="ml-2 underline" to="/comms/crm-settings">
-        {t('fields.reconnect')}
-      </Link> : null}
-    </Notice> : null}
-    {action.result?.state === 'approval_required' ? <Notice role="alert" tone="warning">
-      {t('fields.approvalRequired')}
-    </Notice> : null}
-    {action.result?.state === 'done' ? <Notice role="status" tone="success">{t('fields.saved')}</Notice> : null}
-    {action.result?.state === 'confirmation' ? <Notice role="status" tone="warning">
-      <p className="mb-4 text-sm text-[color:var(--tx2)]">{action.result.message}</p>
-      <div className="flex justify-end gap-2">
-        <button className="admin-button admin-button-secondary" onClick={action.dismiss} type="button">{t('fields.cancel')}</button>
-        <button className="admin-button admin-button-primary" disabled={action.pending}
-          onClick={() => void action.confirm()} type="button"
-        >{t('fields.confirm')}</button>
-      </div>
-    </Notice> : null}
-  </>
+  return (
+    <>
+      {action.error ? (
+        <Notice role="alert" tone="danger">
+          {t(`fields.errors.${action.error}`, { defaultValue: t('fields.failed') })}
+          {action.error === 'CRM_UNAUTHORIZED' ? (
+            <Link className="ml-2 underline" to="/comms/crm-settings">
+              {t('fields.reconnect')}
+            </Link>
+          ) : null}
+        </Notice>
+      ) : null}
+      {action.result?.state === 'approval_required' ? (
+        <Notice role="alert" tone="warning">
+          {t('fields.approvalRequired')}
+        </Notice>
+      ) : null}
+      {showSaved && action.result?.state === 'done' ? (
+        <Notice role="status" tone="success">
+          {t('fields.saved')}
+        </Notice>
+      ) : null}
+      {action.result?.state === 'partial' ? (
+        <Notice role="alert" tone="warning">
+          <p>{t('profiles.partialReplacement')}</p>
+          <button
+            className="admin-button admin-button-primary mt-3"
+            disabled={action.pending}
+            onClick={() => void action.confirm()}
+            type="button"
+          >
+            {t('profiles.resumeReplacement')}
+          </button>
+        </Notice>
+      ) : null}
+      {action.result?.state === 'confirmation' ? (
+        <Notice role="status" tone="warning">
+          <p className="mb-4 text-sm text-[color:var(--tx2)]">{action.result.message}</p>
+          <div className="flex justify-end gap-2">
+            <button
+              className="admin-button admin-button-secondary"
+              onClick={action.dismiss}
+              type="button"
+            >
+              {t('fields.cancel')}
+            </button>
+            <button
+              className="admin-button admin-button-primary"
+              disabled={action.pending}
+              onClick={() => void action.confirm()}
+              type="button"
+            >
+              {t('fields.confirm')}
+            </button>
+          </div>
+        </Notice>
+      ) : null}
+    </>
+  )
 }

@@ -1,47 +1,227 @@
+import { useState } from 'react'
+import { Notice } from '../../../primitives/Notice'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
-import type { CrmRecordKind } from '@nessie/schemas'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
-import { crmFieldsPath, useCrmRecordDetail } from '../../../../facades/comms-crm/records'
+import {
+  crmFieldsPath,
+  useCrmIdentity,
+  useCrmRecordDetail,
+} from '../../../../facades/comms-crm/records'
+import {
+  crmObjectsPath,
+  crmProfilePath,
+  useCrmCatalog,
+} from '../../../../facades/comms-crm/profiles'
+import { TabBar } from '../../../primitives/TabBar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody } from '../../../shared/PageBody'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
 import { CrmRecordForm } from './CrmRecordForm'
+import { CrmRelatedRecords } from './CrmRelatedRecords'
+import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 
 export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
+  const [saved, setSaved] = useState('')
   const { t } = useTranslation('commsCrm')
-  const { provider, teamId, recordId } = useParams()
+  const identity = useCrmIdentity()
+  const { provider, teamId, objectId, recordId } = useParams()
+  const [params, setParams] = useSearchParams()
   const authorities = useCustomerAuthorities()
   const rows = authorities.data?.authorities ?? []
   const direct = rows.find((row) => row.provider === provider && row.teamId === teamId)
-  const legacy = kind === 'contacts'
-    ? rows.filter((row) => row.provider === provider && row.externalTeamId === teamId) : []
+  const legacy =
+    kind === 'contacts'
+      ? rows.filter((row) => row.provider === provider && row.externalTeamId === teamId)
+      : []
   const authority = direct ?? (legacy.length === 1 ? legacy[0] : undefined)
-  const scope = authority ? { kind, provider: authority.provider, teamId: authority.teamId } : null
+  const authorityScope = authority
+    ? { provider: authority.provider, teamId: authority.teamId }
+    : null
+  const catalog = useCrmCatalog(authorityScope)
+  const actualObject =
+    objectId ?? catalog.data?.mapping?.objects[kind === 'contacts' ? 'person' : 'business']
+  const scope = authority
+    ? {
+        kind,
+        provider: authority.provider,
+        teamId: authority.teamId,
+        ...(catalog.data
+          ? {
+              objectId: actualObject,
+              authorityId: catalog.data.authorityId,
+              authorityVersion: catalog.data.authorityVersion,
+            }
+          : {}),
+      }
+    : null
   const query = useCrmRecordDetail(scope, recordId ?? '')
   const detail = query.isSuccess ? query.data : null
-  // Reading the base contact does not require schema administration/read permission.
-  const base = useCustomer(kind === 'contacts' && scope && query.isError ? {
-    provider: scope.provider, teamId: scope.teamId, recordId: recordId ?? '',
-  } : null)
+  // Basic contact access remains independent when field metadata is refused.
+  const base = useCustomer(
+    kind === 'contacts' && scope && query.isError
+      ? {
+          provider: scope.provider,
+          teamId: scope.teamId,
+          recordId: recordId ?? '',
+        }
+      : null,
+  )
   const summary = query.isError && base.isSuccess ? base.data : null
-  return <div className="flex h-full min-h-0 flex-col">
-    <ScreenHeader actions={scope ? [{ id: 'record-fields', kind: 'link', href: crmFieldsPath(kind, scope.teamId),
-      label: t('fields.title'), priority: 60 }] : undefined}
-      title={detail?.record.displayName ?? summary?.displayName
-        ?? t(kind === 'businesses' ? 'businesses.detail' : 'detail.title')} />
-    <PageBody><QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={authorities}>
-      {() => scope ? <div className="grid gap-4">
-      {summary ? <div className="text-sm text-[color:var(--tx3)]">
-        {summary.emails.map((email) => <p key={email}>{email}</p>)}
-        {summary.phones.map((phone) => <p key={phone}>{phone}</p>)}
-        {summary.companyLabel ? <p>{summary.companyLabel}</p> : null}
-      </div> : null}
-      <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={query}>
-        {() => detail ? <CrmRecordForm key={`${kind}:${scope.provider}:${scope.teamId}:${detail.record.id}`}
-          record={detail.record} schema={detail.schema} /> : null}
-      </QueryState></div> : <EmptyState>{t('detail.unavailable')}</EmptyState>}
-    </QueryState></PageBody>
-  </div>
+  const role = Object.entries(catalog.data?.mapping?.objects ?? {}).find(
+    ([, id]) => id === detail?.schema.objectId,
+  )?.[0]
+  const panels: { value: string; roles?: ClientRelationRole[] }[] = [{ value: 'details' }]
+  if (role === 'business')
+    panels.push(
+      { value: 'structure', roles: ['legal_parent'] },
+      { value: 'locations', roles: ['owned_by', 'operated_by'] },
+      { value: 'people', roles: ['affiliation_business'] },
+    )
+  if (role === 'location')
+    panels.push(
+      { value: 'structure', roles: ['physical_parent', 'owned_by', 'operated_by'] },
+      { value: 'people', roles: ['affiliation_location'] },
+    )
+  if (role === 'person') panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
+  panels.push({ value: 'relationships' })
+  const section = panels.find((panel) => panel.value === params.get('section')) ?? panels[0]!
+  const saveIdentity = `${identity}:${detail?.schema.authorityId}:${detail?.schema.objectId}:${detail?.record.id}`
+  const actions = scope
+    ? [
+        {
+          id: 'record-fields',
+          kind: 'link' as const,
+          href: crmFieldsPath(kind, scope.teamId, detail?.schema.objectId),
+          label: t('fields.title'),
+          priority: 60,
+        },
+        {
+          id: 'profile-model',
+          kind: 'link' as const,
+          href: crmProfilePath(scope),
+          label: t('profiles.setup.title'),
+          priority: 40,
+        },
+      ]
+    : undefined
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <ScreenHeader
+        actions={actions}
+        title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
+      />
+      <PageBody>
+        <QueryState
+          errorLabel={t('fields.loadFailed')}
+          loadingLabel={t('loading')}
+          query={authorities}
+        >
+          {() =>
+            scope ? (
+              <div className="grid gap-4">
+                {summary ? (
+                  <div className="text-sm text-[color:var(--tx3)]">
+                    {summary.emails.map((email) => (
+                      <p key={email}>{email}</p>
+                    ))}
+                    {summary.phones.map((phone) => (
+                      <p key={phone}>{phone}</p>
+                    ))}
+                    {summary.companyLabel ? <p>{summary.companyLabel}</p> : null}
+                  </div>
+                ) : null}
+                <QueryState
+                  errorLabel={t('fields.loadFailed')}
+                  loadingLabel={t('loading')}
+                  query={query}
+                >
+                  {() =>
+                    detail ? (
+                      <>
+                        <TabBar
+                          ariaLabel={t('profiles.sections')}
+                          idPrefix="client-record"
+                          touchTarget
+                          value={section.value}
+                          items={panels.map((panel) => ({
+                            value: panel.value,
+                            label: t(`profiles.sectionsLabels.${panel.value}`),
+                          }))}
+                          onChange={(value) =>
+                            setParams((previous) => {
+                              const next = new URLSearchParams(previous)
+                              next.set('section', value)
+                              next.delete('relationship')
+                              next.delete('related_cursor')
+                              next.delete('related_page')
+                              next.delete('related_trail')
+                              return next
+                            })
+                          }
+                        />
+                        <div
+                          aria-labelledby={`client-record-tab-${section.value}`}
+                          id={`client-record-tabpanel-${section.value}`}
+                          role="tabpanel"
+                        >
+                          {section.value === 'details' ? (
+                            <div className="grid gap-4">
+                              {role === 'affiliation' ? (
+                                <CrmAffiliationEnd schema={detail.schema} record={detail.record} />
+                              ) : null}
+                              {saved === saveIdentity ? (
+                                <Notice tone="success" role="status">
+                                  {t('fields.saved')}
+                                </Notice>
+                              ) : null}
+                              <CrmRecordForm
+                                key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.schema.objectId}:${detail.record.id}:${detail.record.version}`}
+                                onSaved={() => setSaved(saveIdentity)}
+                                onDirty={() => setSaved('')}
+                                record={detail.record}
+                                schema={detail.schema}
+                              />
+                            </div>
+                          ) : catalog.data ? (
+                            <CrmRelatedRecords
+                              key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.schema.objectId}:${detail.record.id}:${section.value}`}
+                              catalog={catalog.data}
+                              schema={detail.schema}
+                              record={detail.record}
+                              relationRoles={section.roles}
+                            />
+                          ) : (
+                            <QueryState
+                              errorLabel={t('fields.loadFailed')}
+                              loadingLabel={t('loading')}
+                              query={catalog}
+                            >
+                              {() => null}
+                            </QueryState>
+                          )}
+                        </div>
+                        {catalog.data ? (
+                          <Link
+                            className="admin-button admin-button-secondary justify-self-start"
+                            to={crmObjectsPath(scope, detail.schema.objectId)}
+                          >
+                            {t('profiles.openDirectory')}
+                          </Link>
+                        ) : null}
+                      </>
+                    ) : null
+                  }
+                </QueryState>
+              </div>
+            ) : (
+              <EmptyState>{t('detail.unavailable')}</EmptyState>
+            )
+          }
+        </QueryState>
+      </PageBody>
+    </div>
+  )
 }
