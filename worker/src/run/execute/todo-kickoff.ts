@@ -70,8 +70,7 @@ export const resolveAgentTodoKickoffPrompt = async (
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { createdAt: true, id: true, title: true },
       where: {
-        ...scope,
-      agentId: context.agent.id,
+        agentId: context.agent.id,
         id: { notIn: todos.map((todo) => todo.id) },
         organizationId: context.channel.organizationId,
         ...agentTodoScopeWhere(scope),
