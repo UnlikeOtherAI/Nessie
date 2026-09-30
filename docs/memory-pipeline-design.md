@@ -608,3 +608,11 @@ Implementation: add `artifact_anchors JSONB` to `thought_artifacts` for storing 
 **Automated sensitivity classification is defence-in-depth, not primary guardrail.** False negative rates of 1-14% depending on model. Use it to *tighten* labels (conservative direction), never to *loosen* them. Channel-level classification (marking a channel as confidential) is more reliable than per-message classification.
 
 **Declassification must be explicit.** "Summarise management discussion into project update" is a declassification event. It must require explicit authority and be logged in the audit trail. The agent should never implicitly declassify by paraphrasing across channels.
+# Remember source provenance
+
+The Remember bridge returns the original private-author lineage with every
+authorized native source. Message lineage includes its own private human author;
+run and tool observations include trigger and checkpoint lineage. A legacy
+channel restriction without a known original author remains explicitly unknown.
+Loaded records carry these restrictions into the consuming run before inference.
+A public derived source with private lineage cannot seed shared learning.
