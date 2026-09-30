@@ -22,6 +22,12 @@ explicit processor consent and horizontal overflow. The read/write-ready respons
 is mocked; this is UI evidence, not proof of a live UOA mapping or deployed service.
 It makes no procedural execution or real-model competence claim.
 
+Both configuration scopes name their local team while canonical revisions name
+the corresponding external team. A live fixture identity change while a personal
+editor is open clears the editor, selected body and old cache view, then fetches
+only the new team's private inventory. This is a controlled component proof,
+not a live UOA team-switch or restricted database test.
+
 Screenshots and a JSON result record default to `e2e/screenshots/learning-controls`.
 Set `LEARNING_E2E_OUTPUT` to a durable external evidence directory before removing
 this worktree. Production bundles omit the fixture; explicitly set
@@ -32,3 +38,7 @@ Both runs passed; inspection, retained-draft dialog and shared outage screenshot
 were visually reviewed. Durable evidence for this run is in
 `/Volumes/External/Projects/nessie-evidence/remember-learning-controls-20260930`.
 Admin type checking and focused fixture/component lint also passed.
+
+The isolation follow-up also passed at both widths on 2026-09-30. Team-switch
+screenshots were visually reviewed; its durable evidence is in
+`/Volumes/External/Projects/nessie-evidence/remember-team-isolation-ui-20260930`.

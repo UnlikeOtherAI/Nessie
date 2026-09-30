@@ -19,11 +19,11 @@ export const authorizeRememberProcessor = async (
   }
   for (const cohort of cohorts.values()) {
     if (cohort.organizationId !== identity.organizationId || cohort.agentId !== input.binding.agentId
-      || (cohort.scope === 'personal' ? cohort.subject !== identity.subject : cohort.teamId !== identity.teamId)) return false
+      || cohort.teamId !== identity.teamId || (cohort.scope === 'personal' && cohort.subject !== identity.subject)) return false
     const configured = await prisma.learningCohort.findFirst({ where: {
       organizationId: actor.tenant.organizationId, agentId: cohort.agentId, scope: cohort.scope,
       userId: cohort.scope === 'personal' ? userId : null,
-      teamId: cohort.scope === 'shared' ? teamId : null,
+      teamId,
       mode: 'remember', processorId: 'jina',
     }, select: { id: true } })
     if (!configured) return false

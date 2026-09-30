@@ -75,6 +75,7 @@ try {
     assert.equal(state.configurations.shared.processorId, 'jina')
     assert.equal(state.configurations.shared.teamId, id(4))
     assert.equal(state.configurations.personal.processorId, null)
+    assert.equal(state.configurations.personal.teamId, id(4))
     for (const [code, message] of [
       ['ready', 'Remember.ninja can read and save memories as you.'],
       ['learning_setup_required', 'Remember.ninja needs to be paired with this Nessie.'],
@@ -86,8 +87,27 @@ try {
       await page.getByText(message, { exact: false }).waitFor()
     }
     await page.screenshot({ path: resolve(output, `${width}-shared-outage.png`), fullPage: true })
+    await page.getByRole('tab', { name: 'Personal', exact: true }).click()
+    await page.getByRole('button', { name: /Personal catalogue procedure/ }).click()
+    await page.getByRole('button', { name: 'Edit memory', exact: true }).click()
+    state.selectedTeam = id(6); state.externalTeam = 'uoa-team-b'
+    await page.evaluate(({ teamId }) => window.dispatchEvent(new CustomEvent('learning-fixture-session', {
+      detail: { user: { id: '00000000-0000-4000-8000-000000000001', email: 'fixture@example.invalid',
+        displayName: 'Fixture', roleIds: ['admin'] }, session: { sessionId: 'fixture', issuedAt: '2026-09-30T00:00:00Z' },
+      context: { organizationId: '00000000-0000-4000-8000-000000000002',
+        projectId: '00000000-0000-4000-8000-000000000003', teamId, bootstrapMode: false },
+      auth: { providerId: 'uoa', providerType: 'oidc', autoRedirectToSso: false } },
+    })), { teamId: id(6) })
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: /Other team private procedure/ }).waitFor()
+    assert.equal(await page.getByTestId('learning-revision').count(), 0, 'Old selected body survives the Team change')
+    assert.equal(await page.getByText('All replacement instructions retained.').count(), 0)
+    await page.getByRole('button', { name: /Other team private procedure/ }).click()
+    await page.getByTestId('learning-revision').getByText('Other team private procedure', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, `${width}-personal-team-switch.png`), fullPage: true })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Page overflows horizontally')
     // Tabs replace history: Back leaves the host, rather than replaying scope changes.
+    state.selectedTeam = id(4); state.externalTeam = 'uoa-team-different-from-local-uuid'
     await page.goto(`${home}?landing=before`)
     await page.goto(`${home}?learningView=memories`)
     await page.getByRole('tab', { name: 'Shared', exact: true }).click()
@@ -97,7 +117,7 @@ try {
     assert.deepEqual(state.errors, [])
     assert.ok(state.calls.filter(call => call.path.endsWith('/discover')).every(call => ['personal', 'shared'].includes(call.body.scope)))
     results.push({ width, passed: true, checks: ['scopes', 'pagination', 'inspection', 'candidate', 'stale-edit', 'source-free-forget',
-      'reload-back', 'connection-status', 'processor-consent', 'overflow'], authority: 'network fixture; backend authority separately tested' })
+      'reload-back', 'connection-status', 'processor-consent', 'personal-team-switch', 'overflow'], authority: 'network fixture; backend authority separately tested' })
     await context.close()
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))

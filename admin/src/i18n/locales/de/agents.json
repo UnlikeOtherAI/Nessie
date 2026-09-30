@@ -851,7 +851,7 @@
     "scope": "Geltungsbereich",
     "personal": "Persönlich",
     "shared": "Geteilt",
-    "personalDescription": "Diese Erinnerungen gehören Ihnen und bleiben privat.",
+    "personalDescription": "Ihre privaten Erinnerungen im Team {{team}}.",
     "sharedDescription": "Geteilte Erinnerungen für {{team}}. Wechseln Sie das Team, um ein anderes zu verwalten.",
     "loading": "Wird geladen…",
     "saveFailed": "Speichern fehlgeschlagen. Prüfen Sie die Verbindung und Ihre Zugriffsrechte und versuchen Sie es erneut.",

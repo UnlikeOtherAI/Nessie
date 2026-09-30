@@ -19,7 +19,7 @@ export const mayWriteLegacyLearning = async (
   if (!channel) return false
   const configs = await client.query<{ agent_id: string; scope: string; mode: string }>(
     `SELECT agent_id,scope,mode FROM learning_cohorts WHERE organization_id=$1::uuid
-     AND agent_id=ANY($2::uuid[]) AND ((scope='personal' AND user_id=$3::uuid AND team_id IS NULL)
+     AND agent_id=ANY($2::uuid[]) AND ((scope='personal' AND user_id=$3::uuid AND team_id=$4::uuid)
      OR (scope='shared' AND user_id IS NULL AND team_id=$4::uuid))`,
     [input.organizationId, input.agentIds, input.userId, channel.team_id])
   return input.agentIds.every(agentId => {

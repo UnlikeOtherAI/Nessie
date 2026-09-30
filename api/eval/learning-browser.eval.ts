@@ -32,7 +32,7 @@ test('independent browser observations bind the real signed callback and reject 
     tenant: { organizationId: org, teamId: team }, actionContext: { requestId: randomUUID(), teamId: team,
       uoaIdentity: { subject: prefix, organizationId: 'evaluation-org', teamId: 'evaluation-team', tokenVersion: 1 } } }
   const revision: MemoryRevision = { recordId: randomUUID(), revisionId: randomUUID(), parentRevisionId: null,
-    cohort: { scope: 'personal', subject: prefix, organizationId: 'evaluation-org', teamId: null, agentId: agent },
+    cohort: { scope: 'personal', subject: prefix, organizationId: 'evaluation-org', teamId: 'evaluation-team', agentId: agent },
     teamId: 'evaluation-team', role: 'procedure', state: 'provisional', support: 'supported',
       execution: 'untested', risk: 'read_only',
     markdown: '# Catalogue navigation\nClear any obsolete search filter, then open the requested record.',

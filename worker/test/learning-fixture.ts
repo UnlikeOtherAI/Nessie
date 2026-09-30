@@ -26,7 +26,7 @@ export const learningFixture = async (t: TestContext) => {
         uoaIdentity: { subject: 'fixture-subject', organizationId: 'fixture-org',
           teamId: 'fixture-team', tokenVersion: 1 } } } })
   const configuration = await prisma.learningCohort.create({ data: { organizationId: native.organizationId,
-    userId: native.ownerId, agentId: native.agentId, scope: 'personal', mode: 'remember', policyVersion: 'fixture-v1' } })
+    userId: native.ownerId, agentId: native.agentId, teamId: native.teamId, scope: 'personal', mode: 'remember', policyVersion: 'fixture-v1' } })
   await prisma.run.update({ where: { id: native.runId }, data: { triggerMessageId: message.id } })
   t.after(async () => {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `learning-review:${configuration.id}:` } } })
@@ -54,7 +54,7 @@ export const learningClient = (handler: (endpoint: LearningEndpoint, body: unkno
 export const fixtureRevision = (agentId: string, sourceId: string): MemoryRevision => {
   const revision: MemoryRevision = {
     recordId: randomUUID(), revisionId: randomUUID(), parentRevisionId: null,
-    cohort: { scope: 'personal', organizationId: 'fixture-org', agentId, subject: 'fixture-subject', teamId: null },
+    cohort: { scope: 'personal', organizationId: 'fixture-org', agentId, subject: 'fixture-subject', teamId: 'fixture-team' },
     teamId: 'fixture-team', role: 'preference', state: 'active', support: 'supported', execution: 'not_required',
     risk: 'read_only', markdown: '# Preference\n' + 'Select the intended account and verify its name.\n'.repeat(20),
     canonicalHash: '', bundleHash: '', descriptor: 'account selection', applicability: 'The requesting person’s browser work',

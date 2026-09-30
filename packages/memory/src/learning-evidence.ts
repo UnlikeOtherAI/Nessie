@@ -47,8 +47,8 @@ export const appendLearningEvidence = async (
   const configuration = await tx.learningCohort.findUniqueOrThrow({ where: { id: selected.configurationId } })
   if (configuration.organizationId !== actor.tenant.organizationId || configuration.agentId !== input.agentId
     || configuration.mode !== 'remember' || configuration.policyVersion !== selected.policyVersion
-    || (configuration.scope === 'personal' ? configuration.userId !== userId
-      : configuration.teamId !== (actor.actionContext.teamId ?? actor.tenant.teamId))) {
+    || configuration.teamId !== (actor.actionContext.teamId ?? actor.tenant.teamId)
+    || (configuration.scope === 'personal' && configuration.userId !== userId)) {
     throw new RememberAuthorityError('cohort_changed')
   }
   if (input.sources.length === 0 || input.sources.length > 100) throw new Error('learning_source_bound_exceeded')

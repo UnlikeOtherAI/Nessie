@@ -59,7 +59,7 @@ export const learningEvaluationSourceLoader = (prisma: PrismaClient): ExternalRe
       || requestHash(proof.observation) !== source.revision) return null
     const cohort = proof.scope === 'personal'
       ? { scope: 'personal', organizationId: identity.organizationId, agentId: binding.agentId,
-        subject: identity.subject, teamId: null }
+        subject: identity.subject, teamId: identity.teamId }
       : { scope: 'shared', organizationId: identity.organizationId, agentId: binding.agentId, subject: null,
         teamId: identity.teamId }
     if (requestHash(cohort) !== proof.cohortHash) return null
@@ -67,6 +67,8 @@ export const learningEvaluationSourceLoader = (prisma: PrismaClient): ExternalRe
       basis: [{ scopeType: proof.scope === 'personal' ? 'user' : 'team',
         scopeId: proof.scope === 'personal' ? userId : teamId }],
       channelId: `evaluation:${proof.id}`, teamId, publicChannel: proof.scope === 'shared',
-      humanAuthorId: proof.scope === 'personal' ? userId : null, disclosureSources: [],
+      humanAuthorId: proof.scope === 'personal' ? userId : null,
+      disclosureSources: proof.scope === 'personal'
+        ? [{ sourceChannelId: `evaluation:${proof.id}`, sourceAuthorUserId: userId }] : [],
     }
   }

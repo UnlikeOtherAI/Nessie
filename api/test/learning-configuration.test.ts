@@ -9,7 +9,7 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 test('configuration validates explicit personal/shared ownership and processor consent', () => {
   assert.equal(LearningConfigurationBodySchema.safeParse({ scope: 'personal', teamId: randomUUID(),
-    mode: 'remember', processorId: null }).success, false)
+    mode: 'remember', processorId: null }).success, true)
   assert.equal(LearningConfigurationBodySchema.safeParse({ scope: 'shared', teamId: null,
     mode: 'remember', processorId: null }).success, false)
   assert.equal(LearningConfigurationBodySchema.safeParse({ scope: 'personal', teamId: null,
@@ -27,12 +27,12 @@ databaseTest('private cutover stays personal, shared changes require management 
     tenant: { organizationId: org.id, projectId: project.id, teamId: team.id },
     actionContext: { requestId: randomUUID(), teamId: team.id } }
   try {
-    const initial = await readLearningConfiguration(prisma, actor, agent.id, 'personal', null)
+    const initial = await readLearningConfiguration(prisma, actor, agent.id, 'personal', team.id)
     assert.equal(initial.configuration.mode, 'legacy')
     assert.equal(initial.identityReady, false)
-    const personal = { scope: 'personal' as const, teamId: null, mode: 'disabled' as const, processorId: null }
+    const personal = { scope: 'personal' as const, teamId: team.id, mode: 'disabled' as const, processorId: null }
     await writeLearningConfiguration(prisma, actor, agent.id, personal)
-    assert.equal((await readLearningConfiguration(prisma, actor, agent.id, 'personal', null)).configuration.mode, 'disabled')
+    assert.equal((await readLearningConfiguration(prisma, actor, agent.id, 'personal', team.id)).configuration.mode, 'disabled')
     await assert.rejects(writeLearningConfiguration(prisma, actor, agent.id, { ...personal, mode: 'remember' }),
       /captured_uoa_identity_required/u)
     await assert.rejects(writeLearningConfiguration(prisma, actor, agent.id, { ...personal, processorId: 'jina' }),

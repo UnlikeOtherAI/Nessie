@@ -120,3 +120,25 @@ test('a provider response arriving after revocation is not returned to the agent
   await f.run(() => assert.rejects(client.call('health', {}), RememberAuthorityError))
   assert.equal(delivered, true)
 })
+
+test('revocation after headers while the response body is pending prevents result delivery', async () => {
+  const f = await fixture()
+  let bodyRead = false
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      bodyRead = true
+      f.revoke()
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({
+        status: 'success', data: { acknowledged: true },
+      })))
+      controller.close()
+    },
+  }, { highWaterMark: 0 })
+  const client = createRememberLearningClient({ settings,
+    prisma: { learningSourceGrant: { create: async () => {} } } as unknown as PrismaClient,
+    delegation: { requestHeaders: async () => ({ 'X-UOA-Delegation': 'fixture-delegation' }) },
+    fetch: async () => { assert.equal(bodyRead, false); return new Response(body) },
+  }, { actorContext: f.actor, agentId: randomUUID(), runId: null, destinationId: 'fixture-destination' })
+  await f.run(() => assert.rejects(client.call('health', {}), RememberAuthorityError))
+  assert.equal(bodyRead, true)
+})

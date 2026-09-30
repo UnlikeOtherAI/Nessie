@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { useEffect, useState } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
@@ -27,12 +28,19 @@ await initializeLocalization()
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing fixture root')
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-createRoot(root).render(<QueryClientProvider client={queries}>
-  <AuthSessionContext.Provider value={auth}>
+const LearningFixture = () => {
+  const [me, setMe] = useState(auth.me)
+  useEffect(() => {
+    const changeSession = (event: Event) => setMe(MeResponseSchema.parse((event as CustomEvent<unknown>).detail))
+    window.addEventListener('learning-fixture-session', changeSession)
+    return () => window.removeEventListener('learning-fixture-session', changeSession)
+  }, [])
+  return <AuthSessionContext.Provider value={{ ...auth, me, applyMeResponse: setMe }}>
     <ApiClientProvider client={createApiClient({ baseUrl: '', token: 'fixture' })}>
       <BrowserRouter><LocalBackProvider><main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
         <AgentKnowledgeTabs agentId={id(5)}><p>Agent documents doorway</p></AgentKnowledgeTabs>
       </main></LocalBackProvider></BrowserRouter>
     </ApiClientProvider>
   </AuthSessionContext.Provider>
-</QueryClientProvider>)
+}
+createRoot(root).render(<QueryClientProvider client={queries}><LearningFixture /></QueryClientProvider>)

@@ -851,7 +851,7 @@
     "scope": "Ámbito de la memoria",
     "personal": "Personal",
     "shared": "Compartido",
-    "personalDescription": "Estos recuerdos te pertenecen y se mantienen privados.",
+    "personalDescription": "Tus recuerdos privados en el equipo {{team}}.",
     "sharedDescription": "Recuerdos compartidos de {{team}}. Cambia de equipo para gestionar otro.",
     "loading": "Cargando…",
     "saveFailed": "No se pudo guardar. Comprueba la conexión a la memoria y tus permisos e inténtalo de nuevo.",

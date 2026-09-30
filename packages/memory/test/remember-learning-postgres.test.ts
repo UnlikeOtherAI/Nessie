@@ -20,7 +20,7 @@ const fixture = () => {
     verification: { challengeId: 'private-proof', proof: 'must-not-be-retained' },
   }
   const cohort: Cohort = { scope: 'personal', organizationId: 'external-org', subject: 'external-subject',
-    agentId: ids.agent, teamId: null }
+    agentId: ids.agent, teamId: 'external-team' }
   return { ids, actor, cohort }
 }
 
@@ -28,7 +28,7 @@ databaseTest('durable capture sequences concurrent windows and rolls queue inten
   const prisma = new PrismaClient()
   const { ids, actor, cohort } = fixture()
   const config = await prisma.learningCohort.create({ data: { organizationId: ids.org, userId: ids.user,
-    agentId: ids.agent, scope: 'personal', mode: 'remember', policyVersion: 'test-policy' } })
+    agentId: ids.agent, teamId: ids.team, scope: 'personal', mode: 'remember', policyVersion: 'test-policy' } })
   const resolution = { mode: 'remember' as const, cohort, configurationId: config.id,
     policyVersion: config.policyVersion, unavailableReason: null }
   const input = (key: string) => ({ actorContext: actor, agentId: ids.agent, threadId: ids.thread,
@@ -83,7 +83,8 @@ databaseTest('bounded request handles freshly check each revision audience on ev
   const input = { ...request, requestHash: requestHash(request) }
   const deps = { prisma, liveAuthority: async () => {}, externalSourceLoader: async () => ({
     source, content: 'private correction', basis: [{ scopeType: 'user' as const, scopeId: ids.user }],
-    channelId: randomUUID(), teamId: ids.team, publicChannel: false, humanAuthorId: ids.user, disclosureSources: [],
+    channelId: source.id, teamId: ids.team, publicChannel: false, humanAuthorId: ids.user,
+    disclosureSources: [{ sourceChannelId: source.id, sourceAuthorUserId: ids.user }],
   }) }
   try {
     const decision = await authorizeRememberSources(deps, input)
