@@ -11,7 +11,8 @@ const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority
   'listOwnSessions', 'bootstrapLocalInstall', 'inspectLocalLogin', 'commitLocalLogin', 'changeLocalPassword',
   'getDirectoryBinding', 'resolveDirectorySubjects', 'getLocalDirectoryProfile', 'setLocalDirectoryProfile',
   'setSuperAdmin', 'getSuperAdmin', 'beginPurposeCapability', 'consumePurposeCapability', 'retireExpiredAuthState',
-  'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority'] as const
+  'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority', 'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
+  'publishHubspotSecret'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
   'getOrgDomainPolicy', 'setOrgDomainPolicy', 'getEffectiveInferencePolicy', 'setOrgInferencePolicy',

@@ -670,3 +670,79 @@ the separately authorized disposable `_upgrade` database. API control/cap
 projections and runtime dispatch/realtime proofs are owned by the dependent
 tranches. The full system remains behind the implementation/review/deployment
 gate until those requirements are integrated and verified.
+
+### Core34 original MCP audiences
+
+`20260930103400_private_mcp_original_audiences` extends the frozen core32
+metadata traversal with intrinsic private catalogue ownership and personal MCP
+instance ownership. Every existing typed edge and cycle bound is retained.
+The private user-credential override on a shared instance has its own owner
+policy. An organisation Owner or Admin cannot read a peer's private catalogue,
+personal instance, override, OAuth state, encrypted credential, derived tool
+registry entry or integration run by knowing its ID. Lower override principals
+still require the existing exact-Team typed Agent/Channel/Project/Team/Org
+reference guards; principal and instance placement cannot be changed later.
+
+OAuth ingress accepts only the source static/dynamic schema, including the
+mandatory original Team and `{kind,ref,fence,subjectVersion}` authority. It
+captures `actorId`, `instanceId`, `originalSessionId`,
+`originalScopeGeneration`, `originalSubjectVersion` and the optional actual
+`clientSecretRef` into immutable scalar metadata. The actor in JSON is
+attribution; it must equal the independently verified original human. Only
+that same original live SID/generation can take the one-shot state. The AUTH
+callback broker must independently re-admit that recorded original before it
+hydrates the payload. A replacement browser for the same person grants nothing.
+No metadata owner gets the payload, PKCE verifier, ciphertext, IV or authentication
+tag. Legacy active state/credential rows without original capture receive a
+quarantine receipt and remain intrinsically unreadable and uncapturable. The
+historical CHECKs are `NOT VALID`; future writes enforce all pins. Offline
+lineage quarantine and separately seeded historical upgrade are still gates.
+
+An encrypted orphan credential captures its original human at insert and stays
+private. Shared publication uses three closed, signed AUTH metadata commands,
+which cannot return credential bytes or choose an arbitrary table/audience:
+
+- `publishMcpApiKeySecret({secretRef,instanceId})`: the live shared instance
+  already references that exact ref, its catalogue has a source-validated API-key
+  configuration and is public/published, and the original human currently has
+  Owner/Admin management permission.
+- `publishMcpTeamClientSecret({secretRef,clientId})`: the actual active
+  `TEAM_CLIENT` registration already references that ref in the same Team and
+  has source-captured safe registration metadata.
+  This is the app client, never a provider user's OAuth token.
+- `publishHubspotSecret({secretRef,connectionId})`: the actual active HubSpot
+  Team connection already references that ref, with current Owner/Admin permission.
+
+The dynamic registration producer already removes `client_secret` and
+`registration_access_token`; its persisted projection is now closed to
+`client_id`, `client_id_issued_at`, `client_secret_expires_at`, `redirect_uris`,
+`client_name`, `grant_types`, `response_types`, `token_endpoint_auth_method`
+and `scope`. DB ingress validates their types and the actual client ID before
+capturing `registrationMetadataSafe`, regardless of the caller's boolean.
+Unknown provider fields and credential keys are refused. Historical metadata
+without this capture remains unreadable; metadata owners receive only the
+captured boolean and never the provider JSON.
+
+Each command independently verifies the original live session and immutable
+mint owner. Publication is pinned to that one target and cannot be moved to a
+new target. Removing the relation removes peer access; an opaque prefix never
+establishes the audience. Browser credentials retain original-person privacy;
+dashboard/push audiences need their own source-proved fixed placement before
+any shared publication. Callback and shared-placement consumers must use the
+same original branded authority; those consumer integrations are separate from
+this database milestone.
+
+The Personal Assistant binding uses the existing canonical
+`pa:<organization>:<person>` room and `system_channel_type=personal_assistant`,
+with exactly one active owner member and `principalUserId` equal to that owner.
+Ordinary private agents retain the exact `agent:<organization>:<owner>:<agent>`
+room and no system type. Both branches require the original human and real Team.
+
+Fresh owned fixture `nessie_team_isolation_db_api_0930_30be2e01` replayed every
+immutable SQL migration in lexical order. The complete DB Turbo isolation suite
+passed 89 assertions with zero skips, including all five serving catalogue
+checks, raw SQL private negatives, shared-placement positives, safe metadata
+ingress, original-state consumption, and the canonical PA binding. Focused
+ESLint, DB Turbo typecheck, Prisma generation and immutable compiler rerun
+passed. This is a fresh baseline proof, not the separately seeded historical
+upgrade or a production deployment claim.
