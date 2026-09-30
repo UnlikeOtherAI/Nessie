@@ -346,12 +346,12 @@ importers:
       pg:
         specifier: ^8.16.3
         version: 8.20.0
-      xlsx:
-        specifier: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
-        version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
       saxes:
         specifier: 6.0.0
         version: 6.0.0
+      xlsx:
+        specifier: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+        version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -401,7 +401,7 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
-        version: 1.29.0(zod@3.25.76)
+        version: 1.29.0(zod@4.6.5)
       '@nessie/local-inference-host':
         specifier: workspace:*
         version: link:../packages/local-inference-host
@@ -971,6 +971,9 @@ importers:
 
   packages/memory:
     dependencies:
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/retrieval':
         specifier: workspace:*
         version: link:../retrieval
@@ -980,6 +983,12 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@prisma/client':
+        specifier: ^6.17.1
+        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@remember-ninja/learning':
+        specifier: github:UnlikeOtherAI/remember.ninja#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1274,8 +1283,8 @@ importers:
   worker:
     dependencies:
       '@deep/agent':
-        specifier: github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent
-        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent
+        specifier: github:UnlikeOtherAI/deep.agent#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent
+        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../packages/agent-mail
@@ -1345,6 +1354,9 @@ importers:
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@remember-ninja/learning':
+        specifier: github:UnlikeOtherAI/remember.ninja#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
       cron-parser:
         specifier: ^5.5.0
         version: 5.5.0
@@ -2198,16 +2210,16 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent':
-    resolution: {commit: 9a746c62674ebd429658f7d5873fab714634e098, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent':
+    resolution: {commit: e324b17b8144deab5d5a1c0992e5a9436bc36edc, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
-  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/identity':
-    resolution: {commit: 9a746c62674ebd429658f7d5873fab714634e098, path: packages/identity, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
+    resolution: {commit: de90582cf450fba20a3c3e2a5d572df7f0512ab8, path: packages/identity, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/memory':
-    resolution: {commit: 9a746c62674ebd429658f7d5873fab714634e098, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#299a460d4afd40e4c4dc645d83a0dd7eae6fc746&path:packages/memory':
+    resolution: {commit: 299a460d4afd40e4c4dc645d83a0dd7eae6fc746, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
   '@dimforge/rapier3d-compat@0.12.0':
@@ -3841,6 +3853,10 @@ packages:
         optional: true
       react-redux:
         optional: true
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning':
+    resolution: {commit: ef302ee5df9d41e1024021170f4061baf4c37d7b, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+    version: 0.1.0
 
   '@rolldown/pluginutils@1.0.0-rc.3':
     resolution: {integrity: sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==}
@@ -9089,6 +9105,12 @@ packages:
     resolution: {integrity: sha512-kCz5k7J7XbJtjABOvkc5lJmkiDh8VhjVCGNiqdKCscmVpdVUpEAyXv1xmCLkQJ5dsHqx3IPO4XW+NTDhU/fatA==}
     engines: {node: '>=10.0.0'}
 
+  xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz:
+    resolution: {tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}
+    version: 0.20.3
+    engines: {node: '>=0.8'}
+    hasBin: true
+
   xml-name-validator@5.0.0:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
     engines: {node: '>=18'}
@@ -9162,12 +9184,11 @@ packages:
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
+  zod@4.6.5:
+    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
+
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
-
-  xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz:
-    resolution: {integrity: sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==, tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}
-    version: 0.20.3
 
 snapshots:
 
@@ -10365,18 +10386,19 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent':
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent':
     dependencies:
-      '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/identity
-      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/memory
+      '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
+      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#299a460d4afd40e4c4dc645d83a0dd7eae6fc746&path:packages/memory
       zod: 3.25.76
 
-  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/identity':
+  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
     dependencies:
       zod: 3.25.76
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#9a746c62674ebd429658f7d5873fab714634e098&path:packages/memory':
+  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#299a460d4afd40e4c4dc645d83a0dd7eae6fc746&path:packages/memory':
     dependencies:
+      '@remember-ninja/learning': git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
       zod: 3.25.76
 
   '@dimforge/rapier3d-compat@0.12.0': {}
@@ -11726,6 +11748,28 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@modelcontextprotocol/sdk@1.29.0(zod@4.6.5)':
+    dependencies:
+      '@hono/node-server': 1.19.14(hono@4.12.19)
+      ajv: 8.18.0
+      ajv-formats: 3.0.1(ajv@8.18.0)
+      content-type: 1.0.5
+      cors: 2.8.6
+      cross-spawn: 7.0.6
+      eventsource: 3.0.7
+      eventsource-parser: 3.0.8
+      express: 5.2.1
+      express-rate-limit: 8.5.2(express@5.2.1)
+      hono: 4.12.19
+      jose: 6.2.3
+      json-schema-typed: 8.0.2
+      pkce-challenge: 5.0.1
+      raw-body: 3.0.2
+      zod: 4.6.5
+      zod-to-json-schema: 3.25.2(zod@4.6.5)
+    transitivePeerDependencies:
+      - supports-color
+
   '@napi-rs/canvas-android-arm64@0.1.100':
     optional: true
 
@@ -12301,6 +12345,10 @@ snapshots:
     optionalDependencies:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning':
+    dependencies:
+      zod: 4.6.5
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 
@@ -18335,6 +18383,8 @@ snapshots:
       simple-plist: 1.3.1
       uuid: 7.0.3
 
+  xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz: {}
+
   xml-name-validator@5.0.0: {}
 
   xml-naming@0.1.0: {}
@@ -18384,12 +18434,16 @@ snapshots:
     dependencies:
       zod: 3.25.76
 
+  zod-to-json-schema@3.25.2(zod@4.6.5):
+    dependencies:
+      zod: 4.6.5
+
   zod-validation-error@4.0.2(zod@3.25.76):
     dependencies:
       zod: 3.25.76
 
   zod@3.25.76: {}
 
-  zwitch@2.0.4: {}
+  zod@4.6.5: {}
 
-  xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz: {}
+  zwitch@2.0.4: {}
