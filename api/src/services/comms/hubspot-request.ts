@@ -3,7 +3,7 @@ import { CustomerProviderError } from './customer-provider.js'
 
 export const HUBSPOT_API_VERSION = '2026-09'
 
-/** Shared, bounded, IP-pinned bearer transport for HubSpot's CRM adapters. */
+/** Shared, bounded, IP-pinned transport for HubSpot CRM and credential exchange. */
 export class HubSpotHttpError extends CustomerProviderError {
   constructor(
     public readonly status: number,
@@ -54,7 +54,7 @@ const readJson = async (response: Response): Promise<unknown> => {
 }
 
 export const requestHubSpot = async (input: {
-  accessToken: string
+  accessToken: string | null
   url: URL
   method?: string
   body?: unknown
@@ -67,7 +67,7 @@ export const requestHubSpot = async (input: {
       {
         method: input.method ?? 'GET',
         headers: {
-          Authorization: `Bearer ${input.accessToken}`,
+          ...(input.accessToken === null ? {} : { Authorization: `Bearer ${input.accessToken}` }),
           ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),

@@ -10,6 +10,7 @@ export class HubSpotSyncError extends Error {
   constructor(
     public readonly code: string,
     public readonly status = 409,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(code)
   }

@@ -90,8 +90,24 @@ const run = async () => {
       )
       await page.getByLabel('This HubSpot portal is dedicated', { exact: false }).check()
       await shot(page, 'connection-desktop')
+      await page.getByLabel('Key type', { exact: true }).selectOption('personal_access_key')
+      const personalKey = page.getByLabel('HubSpot personal access key', { exact: true })
+      assert.equal(await personalKey.getAttribute('type'), 'password')
+      assert.equal(await personalKey.inputValue(), '')
+      await personalKey.fill('fixture-personal-key-never-a-real-token')
+      fixture.refuse('HUBSPOT_RECONNECT_REQUIRED')
+      await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).click()
+      await page.getByText('Connect or reconnect HubSpot with a working key or access token.', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Connected to HubSpot portal 12345.', { exact: true }).count(), 0)
+      await shot(page, 'personal-key-refusal-desktop')
+      fixture.refuse('HUBSPOT_SCOPE_REQUIRED')
+      await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).click()
+      await page.getByText('Grant the token access to the selected CRM objects and properties.', { exact: false }).waitFor()
       await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).click()
       await page.getByText('Connected to HubSpot portal 12345.', { exact: true }).waitFor()
+      const connectionCall = JSON.parse(fixture.calls.filter((call) => call.pathname.endsWith('/connection')).at(-1).body)
+      assert.equal(connectionCall.source, 'personal_access_key')
+      assert.equal(connectionCall.personalAccessKey, 'fixture-personal-key-never-a-real-token')
       await direction(page, 'Contacts', 'Both ways')
       await direction(page, 'Companies', 'To HubSpot')
       await direction(page, 'Email history', 'From HubSpot')
@@ -216,6 +232,20 @@ const run = async () => {
       try {
         await visit(phone.page)
         await phone.page.getByRole('heading', { name: words.title, exact: true }).waitFor()
+        await phone.page.getByRole('button', { name: words.connection.replace, exact: true }).click()
+        await phone.page.getByLabel(words.connection.keyType, { exact: true }).selectOption('personal_access_key')
+        const personalInput = phone.page.getByLabel(words.connection.personalToken, { exact: true })
+        assert.equal(await personalInput.getAttribute('type'), 'password')
+        await personalInput.fill('fixture-personal-key-never-a-real-token')
+        await shot(phone.page, `personal-key-phone-${locale}`)
+        const outsideConnection = await phone.page.locator('form input, form select').evaluateAll((nodes) =>
+          nodes.some((node) => {
+            const box = node.getBoundingClientRect()
+            return box.left < 0 || box.right > innerWidth + 1
+          }),
+        )
+        assert.equal(outsideConnection, false, `${locale} clips the personal-key connection form`)
+        await phone.page.getByRole('button', { name: words.cancel, exact: true }).click()
         await chooseDirection(
           phone.page,
           words.directions.label.replace('{{group}}', words.groups.contacts),
