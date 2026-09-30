@@ -9,6 +9,8 @@ import {
   createScopedPgPool, createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
   TeamScopeError, withAdmittedTeamScope, withScopedPgTransaction, withoutAdmittedTeamScope,
   currentAdmittedTeamScope, refreshAdmittedTeamScope, withRefreshedTeamScope,
+  createAuthControlAdmitter, getAuthControl, getOrgPolicy, getDescriptors,
+  type AdmittedAuthControl,
   type AdmittedTeamScope, type TeamScopeAdmission,
   verifyAuditChain, writeAuditEntry,
 } from '../src/index.js'
@@ -73,6 +75,43 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       await assert.rejects(direct.query('SET ROLE nessie_data_owner'), { code: '42501' })
       await assert.rejects(direct.query('SELECT security.scope_authority_active($1::jsonb)', ['[]']), { code: '42501' })
       await assert.rejects(direct.query('SELECT * FROM public.users'), { code: '42501' })
+    })
+    await t.test('control classes pass the same catalogue and cannot directly read team tables', async () => {
+      for (const role of ['AUTH', 'POLICY', 'DISPATCH', 'DESCRIPTOR']) {
+        const control = new Client(required(`${role}_CONTROL_DATABASE_URL`))
+        await control.connect()
+        try {
+          assert.equal((await control.query('SELECT security.check_closed_catalogue($1) AS safe',
+            [`nessie_${role.toLowerCase()}_control`])).rows[0].safe, true)
+          await assert.rejects(control.query('SELECT id FROM projects'), { code: '42501' })
+          await assert.rejects(control.query('SELECT key_material FROM security.scope_signing_keys'), { code: '42501' })
+        } finally { await control.end() }
+      }
+      for (const handle of [getAuthControl(), getOrgPolicy(), getDescriptors()]) {
+        assert.equal(Object.isFrozen(handle), true)
+        assert.equal('query' in handle || 'connect' in handle || 'sign' in handle, false)
+      }
+      await assert.rejects(getAuthControl().inspectSession({} as AdmittedAuthControl, {}), TeamScopeError)
+      const cap = await createAuthControlAdmitter({ verify: async () => ({
+        kind: 'local_install', issuerId: 'local', evidenceDigest: '0'.repeat(64), expiresAt: Date.now() + 30_000,
+      }) }).admit('trusted fixture')
+      assert.equal(Object.isFrozen(cap), true)
+      await assert.rejects(getAuthControl().bootstrapLocalInstall(cap, { _controlAssertion: 'caller assertion' }))
+    })
+    await t.test('an unregistered callable function in another schema refuses fresh serving startup', async () => {
+      const schema = `nti_probe_${randomUUID().replaceAll('-', '')}`
+      const fresh = createScopedPgPool(runtimeUrl, { max: 1 })
+      try {
+        await fixture.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`)
+        await fixture.$executeRawUnsafe(`CREATE FUNCTION "${schema}".probe() RETURNS int LANGUAGE sql AS 'SELECT 1'`)
+        assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, false)
+        const scope = await admitter.admit('A')
+        await assert.rejects(withAdmittedTeamScope(scope, () => fresh.query('SELECT 1')))
+      } finally {
+        await fixture.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`)
+        await fresh.end()
+      }
+      assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
     })
     await t.test('missing or forged JavaScript/SQL context cannot authorize content', async () => {
       assert.throws(() => db.project.findMany(), TeamScopeError)
