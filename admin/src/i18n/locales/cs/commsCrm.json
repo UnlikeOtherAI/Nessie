@@ -3,7 +3,7 @@
   "settings": {
     "back": "Zpět do nastavení Klientů",
     "title": "CRM zákazníků",
-    "subtitle": "Vyberte jedno CRM pro každý tým.",
+    "subtitle": "Vyberte CRM pro aktuální tým.",
     "team": "Tým",
     "adminRequired": "CRM musí vybrat vlastník nebo správce týmu.",
     "uoaRequired": "Před výběrem DeepCRM propojte tuto organizaci a tým přes UOA.",
@@ -25,7 +25,7 @@
     "deepCrmReady": "DeepCRM je pro tento tým připravené.",
     "saveFailed": "Výběr CRM se nepodařilo uložit.",
     "loadFailed": "Nastavení CRM se nepodařilo načíst.",
-    "noTeams": "Nejsou dostupné žádné přístupné týmy.",
+    "noTeams": "Aktuální tým není dostupný. Přepněte tým a zkuste to znovu.",
     "portalId": "ID portálu HubSpot",
     "errors": {
       "mappingField": "Použijte klíč z DeepCRM: malá písmena, číslice a podtržítka, na začátku písmeno.",
@@ -283,5 +283,28 @@
     "mergedFrom": "Otevřeno z kontaktu, který byl sloučen do tohoto",
     "standing": "Kontakty může sloučit jen správce účtu {{endpoint}}",
     "standingAny": "Kontakty může sloučit jen správce kanálů tohoto kontaktu"
+  },
+  "create": {
+    "title": "Přidat klienta",
+    "team": "Tým",
+    "chooseTeam": "Vyberte tým",
+    "name": "Jméno",
+    "email": "E-mail (nepovinné)",
+    "submit": "Přidat klienta",
+    "pending": "Přidávání…",
+    "cancel": "Zrušit",
+    "required": "Vyberte tým a zadejte jméno.",
+    "failed": "Klienta se nepodařilo přidat. Před dalším pokusem zkontrolujte CRM.",
+    "loadFailed": "Týmy CRM se nepodařilo načíst.",
+    "noCrm": "Před přidáním klientů vyberte pro tým CRM.",
+    "configure": "Nastavit CRM",
+    "askAdmin": "Požádejte vlastníka nebo správce týmu o nastavení CRM."
+  },
+  "records": {
+    "title": "Záznamy CRM",
+    "empty": "Zatím žádné záznamy CRM. Začněte přidáním klienta.",
+    "loadFailed": "Záznamy CRM se nepodařilo načíst.",
+    "unavailable": "Záznamy CRM nejsou dostupné pro: {{teams}}.",
+    "chooseTeamToContinue": "Vyberte tým a zobrazte další stránky jeho záznamů CRM."
   }
 }

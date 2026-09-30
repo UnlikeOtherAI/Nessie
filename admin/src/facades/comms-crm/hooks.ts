@@ -10,6 +10,8 @@ import {
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { usePagedList } from '../pagination/usePagedList'
+import { customerCommsKeys } from '../comms/keys'
 import { commsCrmKeys } from './keys'
 
 export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage }
@@ -59,9 +61,24 @@ export const useCreateCustomer = () => {
   return useMutation({
     mutationFn: (body: { teamId: string; displayName: string; email?: string }) =>
       api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.customersRoot }) },
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview })
+    },
   })
 }
+
+/** Every entitled CRM on page one; continuing requires an explicit team. */
+export const useCustomerDirectory = (teamId: string, query: string) => usePagedList<CustomerSummary, CustomerPage>({
+  backward: 'trail',
+  items: (data) => data.records,
+  meta: (data) => ({ hasMore: Boolean(teamId && data.nextCursor), nextCursor: data.nextCursor, prevCursor: null }),
+  params: { teamId: teamId || undefined, query: query.trim() || undefined },
+  path: '/api/comms/customers',
+  queryKey: commsCrmKeys.customersRoot,
+  schema: CommsCustomerDirectoryPageSchema,
+})
 
 export const useSelectCustomerAuthority = () => {
   const api = useApiClient()

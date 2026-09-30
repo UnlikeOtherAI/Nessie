@@ -85,6 +85,8 @@
     "test:e2e:designer-capabilities": "node --import tsx e2e/designer-capabilities/run.mjs",
     "test:e2e:specialist-teams": "node e2e/specialist-teams/run.mjs",
     "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs",
+    "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
+    "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
     "test:e2e:hubspot-sync": "node e2e/hubspot-sync/run.mjs"
   },
   "dependencies": {
@@ -135,7 +137,8 @@
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.2.2",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@nessie/screen-bar": "workspace:*"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",

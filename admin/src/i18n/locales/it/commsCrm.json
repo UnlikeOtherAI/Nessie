@@ -3,7 +3,7 @@
   "settings": {
     "back": "Torna alle impostazioni Clienti",
     "title": "CRM clienti",
-    "subtitle": "Scegli un CRM per ogni team.",
+    "subtitle": "Scegli un CRM per il team attuale.",
     "team": "Team",
     "adminRequired": "Il titolare o un amministratore del team deve scegliere il CRM.",
     "uoaRequired": "Collega questa organizzazione e il team tramite UOA prima di scegliere DeepCRM.",
@@ -25,7 +25,7 @@
     "deepCrmReady": "DeepCRM è pronto per questo team.",
     "saveFailed": "Impossibile salvare la scelta del CRM.",
     "loadFailed": "Impossibile caricare le impostazioni CRM.",
-    "noTeams": "Nessun team accessibile disponibile.",
+    "noTeams": "Il team attuale non è disponibile. Cambia team e riprova.",
     "portalId": "ID portale HubSpot",
     "errors": {
       "mappingField": "Usa la chiave di DeepCRM: lettere minuscole, numeri e trattini bassi, iniziando con una lettera.",
@@ -279,5 +279,28 @@
     "mergedFrom": "Aperto da un contatto unito a questo",
     "standing": "Solo chi gestisce {{endpoint}} può unire i contatti",
     "standingAny": "Solo chi gestisce i canali di questo contatto può unire i contatti"
+  },
+  "create": {
+    "title": "Aggiungi cliente",
+    "team": "Team",
+    "chooseTeam": "Scegli un team",
+    "name": "Nome",
+    "email": "E-mail (facoltativa)",
+    "submit": "Aggiungi cliente",
+    "pending": "Aggiunta…",
+    "cancel": "Annulla",
+    "required": "Scegli un team e inserisci un nome.",
+    "failed": "Impossibile aggiungere questo cliente. Controlla il CRM prima di riprovare.",
+    "loadFailed": "Impossibile caricare i tuoi team CRM.",
+    "noCrm": "Scegli un CRM per un team prima di aggiungere clienti.",
+    "configure": "Configura CRM",
+    "askAdmin": "Chiedi al proprietario o a un amministratore del team di configurare il CRM."
+  },
+  "records": {
+    "title": "Record CRM",
+    "empty": "Nessun record CRM. Aggiungi un cliente per iniziare.",
+    "loadFailed": "Impossibile caricare i record CRM.",
+    "unavailable": "Record CRM non disponibili per: {{teams}}.",
+    "chooseTeamToContinue": "Scegli un team per vedere altre pagine dei suoi record CRM."
   }
 }

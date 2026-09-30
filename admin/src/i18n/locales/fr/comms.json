@@ -11,7 +11,8 @@
     "accounts": "Comptes",
     "contactsAll": "Tous",
     "mergeSuggestions": "Suggestions de fusion",
-    "lifecycle": "Cycle de vie"
+    "lifecycle": "Cycle de vie",
+    "crmRecords": "Fiches CRM"
   },
   "accounts": {
     "title": "Canaux",

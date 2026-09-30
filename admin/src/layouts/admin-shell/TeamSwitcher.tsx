@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -24,8 +25,6 @@ import { useTransientMenu } from './TransientMenuContext'
 type NativeTeamWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieToggleTeamMenu?: (left?: unknown) => void
-  /** LEGACY_NATIVE_SHELL: pre-rename installed builds. Drop once none remain. */
-  __nessieToggleWorkspaceMenu?: (left?: unknown) => void
 }
 
 /**
@@ -45,6 +44,8 @@ type TeamSwitcherProps = {
 
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { t } = useTranslation('shell')
+  const phoneLayout = usePhoneLayout()
+  const nativeTablet = variant === 'native-bridge' && !phoneLayout
   const { me, refreshSession, sessionMode, token } = useAuthSession()
   const { data: providers = [] } = useAuthProviders()
   const { data: organization } = useCurrentOrganization()
@@ -169,14 +170,8 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       toggleMenu()
     }
     target.__nessieToggleTeamMenu = toggle
-    // The app injects this call by name, and an installed build older than the
-    // workspace->team rename still injects the old one. The admin is loaded
-    // into that build remotely, so without the alias its team button silently
-    // does nothing until the user updates the app. See LEGACY_NATIVE_SHELL.
-    target.__nessieToggleWorkspaceMenu = toggle
     return () => {
       delete target.__nessieToggleTeamMenu
-      delete target.__nessieToggleWorkspaceMenu
     }
   }, [toggleMenu, variant])
 
@@ -193,12 +188,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       teamAvatarUrl: avatarImageUrl,
       teamAvatarRevision: avatarRevision,
     }))
-    // Same reason, in the other direction: an older build recognises only the
-    // old message type and field, and drops anything else, so it would stop
-    // updating its identity bar the moment this deploy lands.
-    bridge?.postMessage(
-      JSON.stringify({ name, type: 'nessie:workspace', workspaceAvatarUrl: avatarImageUrl }),
-    )
+
   }, [active?.avatarImageUrl, active?.label, avatarRevision, variant])
 
   // The switcher is the rail's single team identity control, including
@@ -283,7 +273,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
           aria-hidden
           className="pointer-events-none fixed top-0 z-[69] h-px w-px"
           ref={nativeAnchorRef}
-          style={{ left: nativeAnchorLeft }}
+          style={nativeTablet ? { right: 12 } : { left: nativeAnchorLeft }}
         />
       )}
       <TeamMenu
@@ -302,6 +292,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         ssoProviderId={ssoProviderId}
         token={token}
         teams={teams}
+        placement={nativeTablet ? 'bottom-end' : 'right'}
       />
       <CreateTeamDialog
         canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}

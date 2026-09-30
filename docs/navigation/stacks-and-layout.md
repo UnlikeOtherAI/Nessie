@@ -281,7 +281,7 @@ editor, a dashboard's add-widget panel. It is **one component**,
   and never touches the stages.
 - **Its Back doorway belongs to that visible layer.** A staged Knowledge pane
   receives the action from `ScreenBarLayer`: the iOS phone publishes it into
-  the native bar, while web and Android render it in the pane header. The
+  the native bar on either phone platform, while web and split layouts render it in the pane header. The
   retained route header underneath the stage is deliberately off-screen and
   is never the person's way out.
 - **The page keeps rendering it.** The content goes through a portal into

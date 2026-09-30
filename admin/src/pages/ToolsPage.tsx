@@ -180,7 +180,7 @@ export const ToolsPage = () => {
           is owner-gated. */}
       <ScreenHeader
         eyebrow={t('page.advanced')}
-        subtitle={
+        subtitleContent={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             {t('page.subtitle')}
           </p>

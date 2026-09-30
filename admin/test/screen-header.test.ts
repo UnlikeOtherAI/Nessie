@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
 import { LocalBackProvider } from '../src/navigation/LocalBackContext.js'
-import { ShellStateProvider } from '../src/layouts/admin-shell/ShellStateContext.js'
+import { ShellStateProvider } from '../src/providers/ShellStateContext.js'
 import { PhoneNavigationProvider } from '../src/layouts/admin-shell/PhoneNavigationProvider.js'
 import { ScreenHeader } from '../src/components/shared/ScreenHeader.js'
 import { ColumnBrowserColumn } from '../src/components/shared/column-browser/ColumnBrowserColumn.js'
@@ -63,7 +63,7 @@ const renderHeader = (
               onLogout: () => {},
               onSelectAgent: () => {},
               openDrawer: () => {},
-              showHeaderAccountMenu: false,
+              controls: { team: null, account: null }, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
             },
           },
           createElement(
@@ -105,7 +105,7 @@ test('the subtitle and tabs slots are optional, and render inside the one header
   assert.doesNotMatch(bare, /data-testid="screen-subtitle"/)
 
   const withSlots = renderHeader('/threads', {
-    subtitle: createElement('p', { 'data-testid': 'screen-subtitle' }, 'Everything you follow'),
+    subtitleContent: createElement('p', { 'data-testid': 'screen-subtitle' }, 'Everything you follow'),
     tabs: createElement('div', { 'data-testid': 'screen-tabs' }, 'All'),
     title: 'Threads',
   })
@@ -212,21 +212,16 @@ test('the bridge posts nessie:screen with its six fields off the registry, the r
 const HAND_ROLLED_HEADER_ALLOWLIST = new Map<string, string>([
   ['components/shared/ResponsivePageHeader.tsx', 'the one sanctioned <header> element ScreenHeader composes'],
   ['components/features/settings/AutomaticMembershipDomainRow.tsx', "a roster row's own header grouping a domain and its status pill, not a screen"],
-  ['components/features/browser-cloud/AgentScreenPanel.tsx', "the agent-screen side panel's own h2 bar (an overlay panel, not a route screen)"],
-  ['components/features/agents/conversations/AgentConversationsPanel.tsx', "the conversations side panel's own h2 bar — the same overlay-panel idiom as its sibling AgentScreenPanel, not a route screen"],
   ['components/features/projects/DashboardSectionCard.tsx', "a dashboard card's own header row (h2 SectionLabel), sectioning content inside the card"],
   ['components/features/agents/AgentDetailDrawer.tsx', "a drawer's own header row; the drawer is an overlay, not a route screen"],
-  ['components/features/dashboards/DashboardWorkspacePanel.tsx', "the dashboard workspace side panel's own h2 bar (an overlay panel, not a route screen)"],
   ['components/features/dashboards/WidgetFrame.tsx', "a widget's own title row (h3), sectioning content inside the card"],
   ['components/features/channels/ThoughtProcessDialog.tsx', "a dialog's own header row; the dialog is an overlay, not a route screen"],
   ['components/features/channels/AgentCardMessage.tsx', "a chat message card's own header row, sectioning content inside the bubble"],
   ['components/features/channels/DocumentStreamDialog.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
   ['components/features/channels/ChannelUserInfoDrawer.tsx', "a drawer's own header row; the drawer is an overlay, not a route screen"],
-  ['components/features/channels/thread-panel/ThreadReplyPanel.tsx', "the reply-thread side panel's own header row (the §4 overlay carve-out), not a route screen"],
   ['components/features/channels/ChannelAgentInfoDrawer.tsx', "two drawer header rows; the drawer is an overlay, not a route screen"],
   ['components/shared/AttachmentViewer.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
   ['layouts/admin-shell/TopBar.tsx', "the desktop shell's persistent top bar, chrome above every route rather than a screen"],
-  ['layouts/admin-shell/MobileWebHomeHeader.tsx', "the mobile web root's own chrome header, not a route screen"],
 ])
 
 test('every page header in admin/src is the one ScreenHeader', () => {
@@ -297,7 +292,7 @@ test('a column-browser screen column renders exactly one h1, and a section colum
                 onLogout: () => {},
                 onSelectAgent: () => {},
                 openDrawer: () => {},
-                showHeaderAccountMenu: false,
+                controls: { team: null, account: null }, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '',
               },
             },
             createElement(
@@ -338,68 +333,37 @@ test('a column-browser screen column renders exactly one h1, and a section colum
 // renders an `h1` from user markdown, and dialogs and drawers have honest
 // headers of their own. Gating those would fail on legitimate code and teach
 // people to widen the allowlist.
-test('every screen-level phone header publishes the native bar', () => {
-  // Each of these draws a screen header outside `ScreenHeader` and publishes
-  // through `useNativeBarHeader` instead. The list only ever shrinks: a new
-  // entry means a new way to draw a header, which is the fork Rule zero names.
-  const PUBLISHERS = [
+test('screen bars publish only through the shared header, stage fallback and shell', () => {
+  const publishers = new Set(['components/shared/ScreenHeader.tsx', 'navigation/NestedStage.tsx', 'layouts/AdminShellLayout.tsx'])
+  const found = new Set<string>()
+  for (const file of walk(srcDir)) {
+    const relative = file.slice(srcDir.length + 1)
+    const source = readFileSync(file, 'utf8')
+    if (!/useScreenBar\(/.test(source)) continue
+    assert.ok(publishers.has(relative), `${relative} publishes outside the shared mechanism`)
+    found.add(relative)
+    if (relative !== 'layouts/AdminShellLayout.tsx') {
+      assert.doesNotMatch(source, /useScreenBar\([^;]*layerKey:/, `${relative} overrides its layer`)
+    }
+  }
+  assert.ok(found.has('components/shared/ScreenHeader.tsx'))
+  assert.ok(found.has('navigation/NestedStage.tsx'))
+  for (const relative of [
     'components/features/agents/conversations/AgentConversationsPanel.tsx',
     'components/features/browser-cloud/AgentScreenPanel.tsx',
     'components/features/channels/thread-panel/ThreadReplyPanel.tsx',
     'components/features/dashboards/DashboardWorkspacePanel.tsx',
     'components/features/knowledge/KnowledgePane.tsx',
     'components/shared/column-browser/ColumnBrowserColumn.tsx',
-  ]
-  const allowed = new Set([
-    ...PUBLISHERS,
-    // The shared headers themselves, and the doorway components. The two
-    // screens that used to draw their own header — the conversation-info flow
-    // and the workflow designer — now render `ScreenHeader`, which publishes
-    // for them, so they left the list above rather than being exempted here.
-    'components/shared/ScreenHeader.tsx',
-    'components/shared/ResponsivePageHeader.tsx',
-    'navigation/PhoneNavigationButton.tsx',
-    'navigation/PhoneBackButton.tsx',
-    // A section header *inside* a page, not a screen header: `titleTone
-    //="section"` renders a `SectionLabel as="h2"` with no `h1` and no
-    // doorway, so it names a region rather than a screen and the native bar
-    // has nothing to say about it.
-    'components/features/workflow-designer/WorkflowToolbar.tsx',
-    // Same shape: list view's header in a project's or an agent's Documents
-    // tab, where the Finder has no root column to carry its toolbar. It is
-    // `titleTone="section"` — an `h2` naming the folder, not the screen.
-    'components/features/knowledge/finder/FinderListView.tsx',
-  ])
+  ]) assert.match(readFileSync(`${srcDir}/${relative}`, 'utf8'), /<ScreenHeader\s[^>]*role="panel"/)
+  assert.equal(existsSync(`${srcDir}/navigation/useNativeBarHeader.ts`), false)
+})
 
-  for (const relative of PUBLISHERS) {
-    const source = readFileSync(`${srcDir}/${relative}`, 'utf8')
-    assert.match(
-      source,
-      /useNativeBarHeader\(/,
-      `${relative} draws a screen header but publishes no native bar`,
-    )
-  }
-
-  for (const file of walk(srcDir)) {
-    const relative = file.slice(srcDir.length + 1)
-    if (allowed.has(relative)) continue
-    const source = readFileSync(file, 'utf8')
-    // No exemption for a page that draws its own doorway: a column browser
-    // whose column 0 is the route's screen says `screen`, and that column
-    // renders `ScreenHeader`, which owns the doorway and the publishing.
-    assert.doesNotMatch(
-      source,
-      /<(PhoneBackButton|PhoneNavigationButton)[\s/>]/,
-      `${relative} draws the phone Back doorway outside the shared headers; `
-      + 'publish through useNativeBarHeader and add it to the list above',
-    )
-    assert.doesNotMatch(
-      source,
-      /<ResponsivePageHeader[\s>]/,
-      `${relative} draws a page header outside ScreenHeader; `
-      + 'publish through useNativeBarHeader and add it to the list above',
-    )
-  }
+test('a panel header renders an h2 and never the screen navigation doorway', () => {
+  const markup = renderHeader('/channels', { title: 'Browser', role: 'panel' })
+  assert.match(markup, /<h2[^>]*>Browser<\/h2>/)
+  assert.doesNotMatch(markup, /<h1[\s>]/)
+  assert.doesNotMatch(markup, /aria-label="Open navigation"/)
 })
 
 test('ScreenHeader composes the measured partition rather than forking it', () => {

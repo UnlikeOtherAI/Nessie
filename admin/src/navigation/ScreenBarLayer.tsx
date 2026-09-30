@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import type { ScreenBarBack } from './screen-bar'
+type StageBack = { label: string; onBack: () => void }
 
 // Which stack layer the subtree renders in, so a header can publish its bar
 // under the layer's own identity rather than its pathname (screen-bar.ts).
@@ -14,7 +14,7 @@ export type ScreenBarLayer = {
   // actions but not the way out. A stage knows its label and its unwind; the
   // pane rendering inside it does not, and on a wide layout is deliberately
   // given no `onBack` at all.
-  back: ScreenBarBack | null
+  back: StageBack | null
   // Whether this layer is a nested stage rather than a route's own layer.
   // Some components render in both — the Knowledge browser is the space's root
   // listing in the route layer *and* the live pane inside an open folder
@@ -38,7 +38,7 @@ export const ScreenBarLayerProvider = ({
   isStage = false,
   layerKey,
 }: {
-  back?: ScreenBarBack | null
+  back?: StageBack | null
   children: ReactNode
   isStage?: boolean
   layerKey: string | null

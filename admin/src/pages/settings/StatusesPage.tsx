@@ -1,7 +1,7 @@
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { useNavigate } from 'react-router-dom'
 import { useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses } from '../../facades/statuses/hooks'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
@@ -92,7 +92,7 @@ export const StatusesPage = () => {
       priority: 40,
     },
     {
-      icon: faPlus,
+      icon: 'plus',
       id: 'new-status',
       label: t('statuses.newStatus'),
       onSelect: () => setCreateOpen(true),

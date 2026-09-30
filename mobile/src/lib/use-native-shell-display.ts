@@ -1,0 +1,74 @@
+import { useEffect } from 'react'
+import { AppState, Dimensions, Platform, useWindowDimensions } from 'react-native'
+import * as ScreenOrientation from 'expo-screen-orientation'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { setNativeFullScreen } from '../../modules/nessie-immersive'
+import { useIosKeyboardOverlap } from './ios-keyboard-overlap'
+import { useAndroidKeyboardOpen } from './android-keyboard'
+import type { NativeShellInfo } from './native-shell'
+import { isLandscape, supportsLargeDisplayRotation } from './phone-orientation'
+
+const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
+const IS_ANDROID = Platform.OS === 'android'
+
+/** Native display changes never remount the persistent WebView. */
+export const useNativeShellDisplay = () => {
+  const insets = useSafeAreaInsets()
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions()
+  // The physical screen changes when a foldable opens or closes. Window size
+  // alone would mistake a split-screen tablet for a phone.
+  const screenDimensions = Dimensions.get('screen')
+  const displayCanRotate = supportsLargeDisplayRotation({
+    height: screenDimensions.height,
+    isPad: IS_IPAD,
+    width: screenDimensions.width,
+  })
+  const largePhoneLandscape = Platform.OS === 'ios' && !IS_IPAD && displayCanRotate && isLandscape({
+    height: windowHeight,
+    width: windowWidth,
+  })
+  const nativeFormFactor: NativeShellInfo['formFactor'] = IS_IPAD ? 'ipad'
+    : largePhoneLandscape ? 'large-phone-landscape' : 'phone'
+  // Android's own orientation question, asked of the window rather than the
+  // screen so a split-screen or freeform host is answered honestly. It is a
+  // separate flag from `largePhoneLandscape`, which gates the iOS two-column
+  // lane only: here the window shape decides how much height the dock spends.
+  const androidLandscape = IS_ANDROID && isLandscape({
+    height: windowHeight,
+    width: windowWidth,
+  })
+  useEffect(() => {
+    if (IS_IPAD) return
+    // Reapply the native lock when a foldable switches between cover and inner display.
+    const orientation = displayCanRotate
+      ? ScreenOrientation.unlockAsync()
+      : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
+    void orientation.catch(() => undefined)
+  }, [displayCanRotate])
+
+  // Android draws Nessie over the whole screen — no status bar across the top,
+  // no system taskbar across the bottom — rather than merely under them. The
+  // screen's shape is the signal to ask again: Android forgets a hidden-bars
+  // request across a configuration change, which is exactly when these numbers
+  // move, and it forgets it again on the way back from the background.
+  const androidScreenShape = IS_ANDROID ? `${windowWidth}x${windowHeight}` : ''
+  useEffect(() => {
+    if (androidScreenShape === '') return undefined
+    setNativeFullScreen(true)
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') setNativeFullScreen(true)
+    })
+    return () => subscription.remove()
+  }, [androidScreenShape])
+
+  const keyboardOverlap = useIosKeyboardOverlap(windowWidth, windowHeight)
+  const keyboardOpen = keyboardOverlap > 0
+  const androidKeyboardOpen = useAndroidKeyboardOpen()
+
+  return {
+    androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
+    largePhoneLandscape, nativeFormFactor, screenDimensions, windowHeight, windowWidth,
+  }
+}
+
+export type NativeShellDisplay = ReturnType<typeof useNativeShellDisplay>

@@ -28,8 +28,8 @@ const shell = (page, platform) => page.addInitScript((platform) => {
  * Back the way each shell presses it, then wait for the address it lands on.
  *
  * The iPhone bar shows its chevron only once `nessie:screen-bar` arrives with
- * a `back` for the layer the reader stands on, and `__nessieScreenBarBack`
- * runs the Back of whatever descriptor is live at that instant — so it is
+ * a Back leading control for the layer the reader stands on, and
+ * `__nessieScreenBarBack(layerKey)` runs that layer's live Back — so it is
  * pressed no sooner than that message, for the layer the last transition
  * moved to. A layer's header publishes its Back a render after the layer
  * becomes current; pressed in between (WebKit's timing allows it), the call
@@ -41,12 +41,12 @@ const back = async (page, platform, expectedPath) => {
     await page.waitForFunction(() => {
       const bar = window.__nessieScreenBarMessages.at(-1)
       const transition = window.__navigationTransitions.at(-1)
-      return Boolean(bar?.back) && (!transition || bar.layerKey === transition.to)
+      return bar?.bar?.leading?.kind === 'back' && (!transition || bar.layerKey === transition.to)
     })
   }
   await page.evaluate((platform) => {
     if (platform === 'android') window.__nessieNativeBack()
-    else window.__nessieScreenBarBack()
+    else window.__nessieScreenBarBack(window.__nessieScreenBarMessages.at(-1).layerKey)
   }, platform)
   await page.waitForURL((url) => url.pathname === expectedPath)
   await settle(page)

@@ -17,9 +17,7 @@ import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import type { AvatarSources } from '../../../shared/UserAvatar'
-import { usePhoneLayout } from '../../../../navigation/mobile-shell'
-import { PhoneBackButton } from '../../../../navigation/PhoneBackButton'
-import { useNativeBarHeader } from '../../../../navigation/useNativeBarHeader'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ChannelComposer } from '../ChannelComposer'
 import { ChannelMessageFeed } from '../ChannelMessageFeed'
 import { buildFeedItems } from '../channel-feed'
@@ -58,20 +56,6 @@ interface ThreadReplyPanelProps {
 const channelLabel = (channel: ChannelRecord): string =>
   channel.type === 'dm' ? channel.label : `#${channel.label}`
 
-const BackArrow = () => (
-  <svg
-    aria-hidden="true"
-    fill="none"
-    height="18"
-    stroke="currentColor"
-    strokeWidth="2"
-    viewBox="0 0 24 24"
-    width="18"
-  >
-    <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
 // Right-hand reply-thread panel (#233): one component whose classes adapt at
 // the breakpoints — in-flow third pane at >=1280px (drag-resizable via the
 // left-edge separator), fixed overlay with scrim at 900–1279px, full-screen
@@ -94,7 +78,7 @@ export const ThreadReplyPanel = ({
   token,
 }: ThreadReplyPanelProps) => {
   const { t, i18n } = useTranslation('channels')
-  const phoneLayout = usePhoneLayout()
+  const { t: commonT } = useTranslation('common')
   const {
     activeThreadId,
     closeThread,
@@ -232,15 +216,6 @@ export const ThreadReplyPanel = ({
     <ExecutorLeaseIndicator agents={leaseAgents} rootMessageId={openRootMessageId} threadId={activeThreadId} />
   ) : null
 
-  // A real depth-2 route drawn as a full-screen overlay over the conversation's
-  // own layer, so on the iOS shell it publishes over the conversation's bar and
-  // stops drawing its own header — otherwise the bar would keep naming the
-  // channel underneath, with the channel's actions attached to it.
-  const { hidden: nativeBarOwnsHeader } = useNativeBarHeader({
-    actions: [],
-    back: { label: 'Back to channel', onBack: closeThread },
-    title: root?.requiresConfirmation ? 'Announcement' : 'Thread',
-  })
 
   return (
     <>
@@ -255,39 +230,10 @@ export const ThreadReplyPanel = ({
         resizePanelWithKeyboard={resizePanelWithKeyboard}
         viewportWidth={viewportWidth}
       >
-        {nativeBarOwnsHeader ? (
-          // The subtitle is content, not chrome, and the native bar has no lane
-          // for it: it stays with the page.
-          <div className="flex-shrink-0 truncate px-4 pb-2 pt-3 text-xs text-[color:var(--tx3)]">
-            {channelLabel(activeChannel)}
-          </div>
-        ) : (
-        <header className="flex flex-shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-          {phoneLayout ? (
-            // The route-level control sits behind this full-screen overlay, so
-            // the thread itself owns the shared phone Back doorway.
-            <PhoneBackButton label={t('thread.backToChannel')} onBack={closeThread} />
-          ) : (
-            <button
-              aria-label={t('thread.backToChannel')}
-              className="admin-button admin-button-secondary flex h-8 w-8 shrink-0 items-center justify-center px-0"
-              onClick={closeThread}
-              title={t('thread.backToChannel')}
-              type="button"
-            >
-              <BackArrow />
-            </button>
-          )}
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-[var(--tx)]">
-              {root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
-            </h2>
-            <div className="truncate text-xs text-[color:var(--tx3)]">
-              {channelLabel(activeChannel)}
-            </div>
-          </div>
-        </header>
-        )}
+        <ScreenHeader role="panel" flowOwnsBack onBack={closeThread}
+          backLabel={commonT('threadPanel.backToChannel')}
+          title={commonT(root?.requiresConfirmation ? 'threadPanel.announcement' : 'threadPanel.thread')}
+          subtitle={channelLabel(activeChannel)} />
 
         {rootQuery.isLoading ? (
           <div className="p-5 text-sm text-[color:var(--tx3)]">{t('thread.loading')}</div>

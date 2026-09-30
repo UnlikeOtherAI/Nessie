@@ -25,5 +25,6 @@ test('Knowledge uses the shared Lucide outline system on every surface', () => {
 
   const views = readFileSync(`${knowledgeRoot}/finder/finder-view.ts`, 'utf8')
   const roots = readFileSync(`${knowledgeRoot}/finder/FinderRootColumn.tsx`, 'utf8')
-  for (const source of [views, roots]) assert.match(source, /KNOWLEDGE_ICONS/)
+  assert.match(views, /icon: ScreenBarIcon/)
+  assert.match(roots, /KNOWLEDGE_ICONS/)
 })

@@ -1,18 +1,10 @@
-import type { LucideIcon } from 'lucide-react'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
 import type {
   PageHeaderAction,
   PageHeaderButtonAction,
   PageHeaderMenuItem,
 } from '../../../shared/ResponsivePageHeader'
-import { KNOWLEDGE_ICONS } from '../knowledge-icons'
-import {
-  composeFinderSort,
-  finderSortLabel,
-  finderSortDirection,
-  finderSortKey,
-  type FinderSort,
-  type FinderSortKey,
-} from './finder-sort'
+import { composeFinderSort, finderSortLabel, finderSortDirection, finderSortKey, type FinderSort, type FinderSortKey } from './finder-sort'
 import { finderViewOptions, type FinderView } from './finder-view'
 import { newFileTypeItems } from './new-file-types'
 import { finderText } from './finder-text'
@@ -92,12 +84,12 @@ export type FinderToolbarInput = {
 }
 
 const SORT_KEYS: FinderSortKey[] = ['name', 'modified', 'created', 'size', 'kind']
-const SORT_OUTLINE_ICONS: Record<FinderSortKey, LucideIcon> = {
-  name: KNOWLEDGE_ICONS.arrowDownAZ,
-  modified: KNOWLEDGE_ICONS.clock,
-  created: KNOWLEDGE_ICONS.calendar,
-  size: KNOWLEDGE_ICONS.ruler,
-  kind: KNOWLEDGE_ICONS.shapes,
+const SORT_OUTLINE_ICONS: Record<FinderSortKey, ScreenBarIcon> = {
+  name: 'arrowDownAZ',
+  modified: 'clock',
+  created: 'calendar',
+  size: 'ruler',
+  kind: 'shapes',
 }
 
 const sortMenuItems = (
@@ -111,7 +103,7 @@ const sortMenuItems = (
       checked: candidate === key,
       id: `sort-${candidate}`,
       label: finderSortLabel(candidate),
-      outlineIcon: SORT_OUTLINE_ICONS[candidate],
+      icon: SORT_OUTLINE_ICONS[candidate],
       // Re-picking the key you are on flips the direction, which is what a
       // column header does and what a person expects from a sort menu.
       onSelect: () =>
@@ -130,14 +122,14 @@ const sortMenuItems = (
       id: 'sort-ascending',
       label: finderText('ascending', 'Ascending'),
       onSelect: () => onSelectSort(composeFinderSort(key, 'asc')),
-      outlineIcon: KNOWLEDGE_ICONS.arrowUp,
+      icon: 'arrowUp' as const,
     },
     {
       checked: direction === 'desc',
       id: 'sort-descending',
       label: finderText('descending', 'Descending'),
       onSelect: () => onSelectSort(composeFinderSort(key, 'desc')),
-      outlineIcon: KNOWLEDGE_ICONS.arrowDown,
+      icon: 'arrowDown' as const,
     },
   ]
 }
@@ -153,12 +145,12 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     // makes the person answer the same question twice.
     ...(writable || input.isRootColumn
       ? [{
-          outlineIcon: KNOWLEDGE_ICONS.plus,
+          icon: 'plus' as const,
           id: 'new',
           items: [
             ...(writable || input.isRootColumn
               ? [{
-                  outlineIcon: KNOWLEDGE_ICONS.folderPlus,
+                  icon: 'folderPlus' as const,
                   id: 'new-folder',
                   // At the Knowledge root there is no space to create a folder
                   // in. The row being added is a space, which needs a visibility
@@ -198,7 +190,7 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
       : []),
     {
       disabled: input.isVirtualColumn,
-      outlineIcon: KNOWLEDGE_ICONS.arrowDownWideNarrow,
+      icon: 'arrowDownWideNarrow' as const,
       id: 'sort',
       items: sortMenuItems(input.sort, input.onSelectSort),
       kind: 'menu',
@@ -213,11 +205,11 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     },
     ...(input.showViewAction
       ? [{
-          outlineIcon: selectedView?.icon,
+          icon: selectedView?.icon,
           id: 'view',
           items: views.map((option) => ({
             checked: option.value === input.view,
-            outlineIcon: option.icon,
+            icon: option.icon,
             id: option.value,
             label: option.label,
             onSelect: () => input.onSelectView(option.value),
@@ -244,7 +236,7 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     ...(input.canManageSpace
       ? [{
           compact: true,
-          outlineIcon: KNOWLEDGE_ICONS.sliders,
+          icon: 'sliders' as const,
           id: 'sharing-settings',
           label: finderText('sharingAndSettings', 'Sharing & settings'),
           onSelect: input.onOpenSettings,

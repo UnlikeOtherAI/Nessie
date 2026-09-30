@@ -1,6 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema,
+  MAX_PAGE_LIMIT,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -18,7 +19,7 @@ const ListQuery = z.object({
   teamId: z.string().uuid().optional(),
   query: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().max(2048).optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(25),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25),
 }).strict()
 
 const CustomerParams = z.object({

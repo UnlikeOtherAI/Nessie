@@ -1,16 +1,9 @@
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faTrash } from '@fortawesome/free-solid-svg-icons'
+
 import { useNavigate, useParams } from 'react-router-dom'
-import {
-  useActivateStatus,
-  useCreateStatusSchedule,
-  useDeleteStatus,
-  useDeleteStatusSchedule,
-  useStatuses,
-  useUpdateStatus,
-} from '../../facades/statuses/hooks'
+import { useActivateStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
@@ -116,7 +109,7 @@ export const StatusDetailPage = () => {
 
   const actions: PageHeaderAction[] = [
     {
-      icon: faTrash,
+      icon: 'trash',
       id: 'delete-status',
       label: deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus'),
       onSelect: () => setConfirmingDelete(true),

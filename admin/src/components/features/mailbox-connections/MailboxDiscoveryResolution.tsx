@@ -4,7 +4,6 @@ import type { FormEvent } from 'react'
 import type {
   MailboxConnectionScope,
   MailboxDiscoveryResult,
-  TeamRecord,
 } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
 import {
@@ -31,14 +30,12 @@ type MailboxDiscoveryResolutionProps = {
   onLabelChange: (value: string) => void
   onManual: () => void
   onPasswordChange: (value: string) => void
-  onTeamChange: (value: string) => void
   password: string
   pending: boolean
   result: MailboxDiscoveryResult | null
   scope: MailboxConnectionScope
   screen: MailboxOnboardingStep
   teamId: string
-  teams: TeamRecord[]
   technicalDetails: string[]
 }
 
@@ -95,14 +92,12 @@ export const MailboxDiscoveryResolution = ({
   onLabelChange,
   onManual,
   onPasswordChange,
-  onTeamChange,
   password,
   pending,
   result,
   scope,
   screen,
   teamId,
-  teams,
   technicalDetails,
 }: MailboxDiscoveryResolutionProps) => {
   const { t } = useTranslation('mailConnections')
@@ -214,10 +209,7 @@ export const MailboxDiscoveryResolution = ({
       <MailboxConnectionIdentityFields
         label={label}
         onLabelChange={onLabelChange}
-        onTeamChange={onTeamChange}
         scope={scope}
-        teamId={teamId}
-        teams={teams}
       />
       <label className="grid gap-1 text-sm">
         <span className="text-[color:var(--tx2)]">{t('setup.password')}</span>

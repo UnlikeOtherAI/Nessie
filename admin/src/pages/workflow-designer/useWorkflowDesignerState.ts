@@ -1,31 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MutableRefObject, RefObject } from 'react'
-import {
-  faBolt,
-  faPlus,
-  faRobot,
-  faScrewdriverWrench,
-  faShuffle,
-} from '@fortawesome/free-solid-svg-icons'
+import { faShuffle } from '@fortawesome/free-solid-svg-icons'
 import { useAgents } from '../../facades/agents/hooks'
 import { useChannels } from '../../facades/channels/hooks'
 import { useTools } from '../../facades/tools/hooks'
-import {
-  CANVAS_NODE_INSERT_OFFSET,
-  CANVAS_NODE_INSERT_STEPS,
-  DEFAULT_WORKFLOW_NAME,
-  WORKFLOW_TOOL_NODE_IDS,
-  WORKFLOW_TRIGGER_TYPE_LABELS,
-} from '../../lib/workflow-designer/constants'
+import { CANVAS_NODE_INSERT_OFFSET, CANVAS_NODE_INSERT_STEPS, DEFAULT_WORKFLOW_NAME, WORKFLOW_TOOL_NODE_IDS, WORKFLOW_TRIGGER_TYPE_LABELS } from '../../lib/workflow-designer/constants'
 import { getCanvasInsertionPoint } from '../../lib/workflow-designer/geometry'
 import { formatJson, readJsonObject } from '../../lib/workflow-designer/json'
 import { getLinearWorkflowNodes } from '../../lib/workflow-designer/canvas-structure'
-import {
-  getWorkflowNodeInitialConfig,
-  getWorkflowNodeLabel,
-  getWorkflowNodeMeta,
-} from '../../lib/workflow-designer/node-sources'
+import { getWorkflowNodeInitialConfig, getWorkflowNodeLabel, getWorkflowNodeMeta } from '../../lib/workflow-designer/node-sources'
 import type {
   ToolbarAction,
   ToolbarMenuItem,
@@ -175,14 +159,14 @@ export const useWorkflowDesignerState = ({
     return [
       {
         createItem: {
-          icon: faPlus,
+          icon: 'plus',
           key: 'new-trigger',
           label: t('newTrigger'),
         },
         emptyLabel: t('noTriggersShort'),
-        icon: faBolt,
+        icon: 'zap',
         items: triggerNodeSources.map((source) => ({
-          icon: faBolt,
+          icon: 'zap',
           key: source.sourceId,
           label: source.label,
           meta: source.meta,
@@ -194,15 +178,15 @@ export const useWorkflowDesignerState = ({
       },
       {
         createItem: {
-          icon: faPlus,
+          icon: 'plus',
           key: 'new-tool',
           label: t('newTool'),
         },
         emptyLabel: t('noTools'),
-        icon: faScrewdriverWrench,
+        icon: 'tools',
   faShuffle,
         items: toolNodeSources.map((source) => ({
-          icon: faScrewdriverWrench,
+          icon: 'tools',
   faShuffle,
           key: source.sourceId,
           label: source.label,
@@ -215,9 +199,9 @@ export const useWorkflowDesignerState = ({
       },
       {
         emptyLabel: '',
-        icon: faShuffle,
+        icon: 'arrowRightLeft',
         items: transformNodeSources.map((source) => ({
-          icon: faShuffle,
+          icon: 'arrowRightLeft',
           key: source.sourceId,
           label: source.label,
           meta: source.meta,
@@ -229,16 +213,16 @@ export const useWorkflowDesignerState = ({
       },
       {
         createItem: {
-          icon: faPlus,
+          icon: 'plus',
           key: 'new-agent',
           label: t('newAgent'),
           state: { returnTo },
           to: '/admin/agents/new',
         },
         emptyLabel: t('noAgents'),
-        icon: faRobot,
+        icon: 'bot',
         items: topLevelAgentSources.map((source) => ({
-          icon: faRobot,
+          icon: 'bot',
           key: source.sourceId,
           label: source.label,
           meta: source.meta,

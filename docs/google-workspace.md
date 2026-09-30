@@ -17,6 +17,13 @@ Google confirms consent; a requested permission is not shown as granted until
 Google returns it. This page covers the supported capability catalog, not
 unimplemented services such as Drive.
 
+On iPhone and iPad, **Grant all permissions**, **Grant selected permissions**,
+individual **Grant** / **Ask again**, and **Sign in again** open the system browser
+through the existing connector-authorization bridge. Nessie keeps the same page
+open underneath and refreshes accounts and permissions when the app returns to
+the foreground. Cancelling consent leaves the provider's current grant intact.
+Browser web keeps the provider round-trip in the current tab.
+
 ### Google scopes are a capability catalog, and the checks fail closed
 
 `packages/schemas/src/google-capabilities.ts` is the single source of truth for
@@ -86,3 +93,10 @@ renders the in-chat card both ways — **Connect Google** for a person with no
 Google account, the permission request otherwise — and follows Connect Google
 to the first-connection picker. Provider requests are intercepted; the suite
 never grants real Google permissions.
+
+The same suite exercises iPhone and iPad bridge hosts: all and selected first
+grants, existing-account all and individual grants, declined-permission retries,
+reauthorization, cancellation, and foreground refresh from provider results.
+It asserts that consent is sent through `nessie:connector-authorization` while
+the embedded page stays on its original route. This is a headless bridge fixture,
+not a real Google consent or physical-device delivery test.

@@ -1,3 +1,4 @@
+import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar'
 import {
   isNativeShellPresentationMessage,
   nativeAttentionTotal,
@@ -14,11 +15,9 @@ import { isVoiceCallControlMessage, isVoiceCallStartMessage } from './native-voi
 import {
   isAuthGateRoute,
   type LastKnownScreen,
-  type NativeScreenBar,
   type NativeScreenBarTransition,
 } from './native-shell-layout'
 import {
-  isScreenBarMessage,
   isScreenMessage,
   isScreenTransitionMessage,
 } from './native-shell-message'
@@ -40,6 +39,7 @@ type Input = {
   lastKnownScreen: LastKnownScreen
   markBooted: () => void
   noteBackState: (hasBackDepth: boolean) => void
+  noteTransientMenu: (active: boolean) => void
   openConnectorAuthorization: (url: string) => void
   openExternalUrl: (url: string) => void
   reconcileNativeAttention: (total: number) => Promise<void>
@@ -54,7 +54,7 @@ type Input = {
   setCurrentPath: (path: string) => void
   setIndex: (value: number | ((current: number) => number)) => void
   setLastKnownScreen: (screen: LastKnownScreen) => void
-  setScreenBar: (bar: NativeScreenBar | null) => void
+  setScreenBar: (message: ScreenBarMessage) => void
   startScreenBarTransition: (transition: NativeScreenBarTransition) => void
   triggerHaptic: (kind: HapticKind) => void
 }
@@ -70,14 +70,9 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     })
     return
   }
-  if (isScreenBarMessage(message)) {
-    input.setScreenBar({
-      actions: message.actions,
-      back: message.back ? { label: message.back.label } : null,
-      hasDescriptor: message.hasDescriptor,
-      layerKey: message.layerKey ?? null,
-      title: message.title,
-    })
+  if (message.type === 'nessie:screen-bar') {
+    const parsed = parseScreenBarMessage(message)
+    if (parsed) input.setScreenBar(parsed)
     return
   }
   if (isScreenMessage(message)) {
@@ -157,8 +152,9 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     }
     return
   }
-  if (message.type === 'nessie:transient-menu' && message.active) {
-    input.dismissNativeMenus()
+  if (message.type === 'nessie:transient-menu') {
+    input.noteTransientMenu(Boolean(message.active))
+    if (message.active) input.dismissNativeMenus()
     return
   }
   if (message.type === 'nessie:back-state') {

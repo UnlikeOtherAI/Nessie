@@ -3,7 +3,7 @@
   "settings": {
     "back": "Retour aux paramètres Clients",
     "title": "CRM clients",
-    "subtitle": "Choisissez un CRM pour chaque équipe.",
+    "subtitle": "Choisissez un CRM pour l’équipe actuelle.",
     "team": "Équipe",
     "adminRequired": "Le propriétaire ou un administrateur de l’équipe doit choisir le CRM.",
     "uoaRequired": "Connectez cette organisation et cette équipe via UOA avant de choisir DeepCRM.",
@@ -25,7 +25,7 @@
     "deepCrmReady": "DeepCRM est prêt pour cette équipe.",
     "saveFailed": "Impossible d’enregistrer le choix du CRM.",
     "loadFailed": "Impossible de charger les paramètres du CRM.",
-    "noTeams": "Aucune équipe accessible.",
+    "noTeams": "L’équipe actuelle n’est pas disponible. Changez d’équipe et réessayez.",
     "portalId": "ID du portail HubSpot",
     "errors": {
       "mappingField": "Utilisez la clé DeepCRM : lettres minuscules, chiffres et tirets bas, en commençant par une lettre.",
@@ -279,5 +279,28 @@
     "mergedFrom": "Ouvert depuis un contact fusionné dans celui-ci",
     "standing": "Seul un gestionnaire de {{endpoint}} peut fusionner des contacts",
     "standingAny": "Seul un gestionnaire des canaux de ce contact peut fusionner des contacts"
+  },
+  "create": {
+    "title": "Ajouter un client",
+    "team": "Équipe",
+    "chooseTeam": "Choisir une équipe",
+    "name": "Nom",
+    "email": "E-mail (facultatif)",
+    "submit": "Ajouter un client",
+    "pending": "Ajout…",
+    "cancel": "Annuler",
+    "required": "Choisissez une équipe et saisissez un nom.",
+    "failed": "Impossible d’ajouter ce client. Vérifiez le CRM avant de réessayer.",
+    "loadFailed": "Impossible de charger vos équipes CRM.",
+    "noCrm": "Choisissez un CRM pour une équipe avant d’ajouter des clients.",
+    "configure": "Configurer le CRM",
+    "askAdmin": "Demandez au propriétaire ou à un administrateur de l’équipe de configurer le CRM."
+  },
+  "records": {
+    "title": "Fiches CRM",
+    "empty": "Aucune fiche CRM. Ajoutez un client pour commencer.",
+    "loadFailed": "Impossible de charger les fiches CRM.",
+    "unavailable": "Fiches CRM indisponibles pour : {{teams}}.",
+    "chooseTeamToContinue": "Choisissez une équipe pour consulter les pages suivantes de ses fiches CRM."
   }
 }

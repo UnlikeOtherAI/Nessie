@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { TaskTypeSummary } from '@nessie/schemas'
 
-import { ICONS } from '../../components/primitives/icons'
 import type { PageHeaderMenuAction, PageHeaderMenuItem } from '../../components/shared/page-header-action-types'
 import { TASK_TYPE_ICON_MARKS } from '../../components/shared/task-type-icon-marks'
 import { taskTypeName } from '../../components/shared/task-type-presentation'
@@ -34,21 +33,21 @@ export const boardTypeFilterAction = (input: {
       id: 'type-filter-all',
       label: t('boardTypeFilter.allTypes'),
       onSelect: () => onChange(ALL_TYPES),
-      outlineIcon: ICONS.layers,
+      icon: 'layers',
     },
     {
       checked: value === NO_TYPE,
       id: 'type-filter-none',
       label: t('boardTypeFilter.noType'),
       onSelect: () => onChange(NO_TYPE),
-      outlineIcon: ICONS.minus,
+      icon: 'minus',
     },
     ...types.map((type) => ({
       checked: value === type.id,
       id: `type-filter-${type.id}`,
       label: taskTypeName(type, t),
       onSelect: () => onChange(type.id),
-      outlineIcon: ICONS[TASK_TYPE_ICON_MARKS[type.icon]],
+      icon: TASK_TYPE_ICON_MARKS[type.icon],
     })),
     ...(onManage
       ? [
@@ -66,7 +65,7 @@ export const boardTypeFilterAction = (input: {
     label,
     // Rows without a heading: the heading would only repeat the label.
     menuStyle: 'sidebar',
-    outlineIcon: selectedType ? ICONS[TASK_TYPE_ICON_MARKS[selectedType.icon]] : ICONS.layers,
+    icon: selectedType ? TASK_TYPE_ICON_MARKS[selectedType.icon] : 'layers',
     priority: 85,
     selected: value !== ALL_TYPES,
     title: t('boardTypeFilter.label'),
