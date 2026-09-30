@@ -11,6 +11,7 @@ import {
 import type {
   RunnerCapacity, WorkerDispatchOptions, WorkerDispatchRuntime, WorkerSweepTarget,
 } from './worker-dispatch-contract.js'
+import { resolveAdmittedSweepTargetKey } from './worker-dispatch-target.js'
 
 const SweepRowSchema = z.object({ id: z.string().uuid(), organizationId: z.string().uuid(), teamId: z.string().uuid(),
   revision: z.string().min(1).max(200), receiptId: z.string().uuid(), sourceVariant: z.string().min(1).max(200),
@@ -96,10 +97,18 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
         }, SWEEP_TTL_SECONDS * 1_000 / 3))
         renewal.unref()
         const work = withoutTeamAuthority(async () => {
-          try { await handler(target, lifetime) }
+          try {
+            await lifetime.runWithFreshClaimAuthority(async () => {
+              const key = await resolveAdmittedSweepTargetKey(kind, row.receiptId)
+              const scopedTarget = z.string().uuid().safeParse(key).success
+                ? Object.freeze({ ...target, id: key }) : target
+              await handler(scopedTarget, lifetime)
+            })
+          }
           finally {
             clearInterval(renewal)
-            await broker.settleSweepClaim(await cap(), { ...lifetime.proof }).catch(() => undefined)
+            await withoutTeamAuthority(async () => broker.settleSweepClaim(await cap(), { ...lifetime.proof }))
+              .catch(() => undefined)
             lifetime.retire(); lifetimes.delete(lifetime); sweeps.delete(lifetime)
           }
         })
