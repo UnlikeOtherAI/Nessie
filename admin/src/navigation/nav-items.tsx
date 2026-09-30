@@ -37,7 +37,6 @@ export type NavItem = {
   to: string;
   isActive: (pathname: string) => boolean;
   icon: (props: { className?: string }) => ReactNode;
-  showInMobileTab?: boolean;
 };
 
 const svgProps = {
@@ -133,7 +132,6 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/comms',
     isActive: (pathname) => pathname.startsWith('/comms') || pathname.startsWith('/mail'),
     icon: CommsIcon,
-    showInMobileTab: false,
   },
   {
     id: 'projects',
