@@ -111,6 +111,9 @@ importers:
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet
+      '@remember-ninja/learning':
+        specifier: github:UnlikeOtherAI/remember.ninja#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
       '@sentry/browser':
         specifier: 11.0.0
         version: 11.0.0
@@ -325,6 +328,9 @@ importers:
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@remember-ninja/learning':
+        specifier: github:UnlikeOtherAI/remember.ninja#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
       '@unlikeotherai/billing-statement-protocol':
         specifier: workspace:*
         version: link:../packages/billing-statement-protocol
@@ -343,6 +349,9 @@ importers:
       fastify:
         specifier: ^5.8.4
         version: 5.8.4
+      jose:
+        specifier: ^6.2.3
+        version: 6.2.3
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -987,8 +996,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1355,8 +1364,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning
       cron-parser:
         specifier: ^5.5.0
         version: 5.5.0
@@ -3853,6 +3862,10 @@ packages:
         optional: true
       react-redux:
         optional: true
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning':
+    resolution: {commit: 21a2b93a9164132494ba6cbb6a581e46fa1cd8ac, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+    version: 0.1.0
 
   '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning':
     resolution: {commit: ef302ee5df9d41e1024021170f4061baf4c37d7b, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
@@ -12345,6 +12358,10 @@ snapshots:
     optionalDependencies:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning':
+    dependencies:
+      zod: 4.6.5
 
   '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning':
     dependencies:

@@ -74,8 +74,8 @@ databaseTest('bounded request handles freshly check each revision audience on ev
     operation: 'memory.read', bodyHash: requestHash({ endpoint: 'discover', body: {} }), grantId: randomUUID() }
   await prisma.learningSourceGrant.create({ data: { id: binding.grantId, binding: binding as Prisma.InputJsonObject,
     actorContext: freezeRememberActor(actor) as Prisma.InputJsonObject, request: { endpoint: 'discover', cohort: null },
-    checksRemaining: 2, expiresAt: new Date(Date.now() + 30_000) } })
-  const request = { binding, cohort: null, sources: [], revisionSources: [
+    checksRemaining: 3, expiresAt: new Date(Date.now() + 30_000) } })
+  const request = { binding, cohort: null, processorId: null, sources: [], revisionSources: [
     { revisionId: 'personal-version', cohort, sources: [source] },
     { revisionId: 'shared-version', cohort: { ...cohort, scope: 'shared' as const,
       subject: null, teamId: 'external-team' }, sources: [source] },
@@ -90,6 +90,15 @@ databaseTest('bounded request handles freshly check each revision audience on ev
     assert.deepEqual(decision.allowedRevisionIds, ['personal-version'])
     assert.deepEqual(decision.allowedSources, [source])
     assert.equal(decision.verificationHash, null)
+    assert.equal(decision.mayProcess, false)
+    const processorRequest = { ...request, processorId: 'registered-jina' }
+    const processor = await authorizeRememberSources({ ...deps, authorizeProcessor: async (accepted) => {
+      assert.equal(accepted.processorId, 'registered-jina')
+      assert.deepEqual(accepted.revisionSources.map((row) => row.revisionId), ['personal-version'])
+      assert.deepEqual(accepted.sources, [source])
+      return true
+    } }, { ...processorRequest, requestHash: requestHash(processorRequest) })
+    assert.equal(processor.mayProcess, true)
     const revoked = await authorizeRememberSources({ ...deps, externalSourceLoader: async () => null }, input)
     assert.deepEqual(revoked.allowedRevisionIds, [])
     await assert.rejects(authorizeRememberSources(deps, input), /source_handle_unavailable/)

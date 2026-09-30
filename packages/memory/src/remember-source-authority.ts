@@ -2,9 +2,11 @@ import type { PrismaClient } from '@prisma/client'
 import {
   AdmissionAuthoritySchema, BindingSchema, CohortSchema, SourceAuthorizationRequestSchema,
   SourceDecisionSchema, requestHash, type MemorySourceDecision, type SourceAuthorizationRequest,
+  type MemoryBinding, type MemorySource,
 } from '@remember-ninja/learning'
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { bindingMatchesActor, rememberActorIdentity, RememberAuthorityError,
   requireRememberLiveAuthority } from './remember-identity.js'
 import { loadRememberSource, sourceFitsRememberAudience,
@@ -18,6 +20,9 @@ export const authorizeRememberSources = async (
     entitlementDeps?: ResolveLiveEntitlementsDeps
     liveAuthority?: typeof requireRememberLiveAuthority
     externalSourceLoader?: ExternalRememberSourceLoader
+    authorizeProcessor?: (input: { processorId: string; binding: MemoryBinding;
+      sources: readonly MemorySource[]; revisionSources: SourceAuthorizationRequest['revisionSources'];
+      actorContext: AuthorizedActionContext }) => Promise<boolean>
   },
   untrustedRequest: SourceAuthorizationRequest,
 ): Promise<MemorySourceDecision> => {
@@ -91,6 +96,13 @@ export const authorizeRememberSources = async (
   }).map((row) => row.revisionId)
   return SourceDecisionSchema.parse({
     binding: input.binding, requestHash: input.requestHash, cohort,
+    processorId: input.processorId,
+    mayProcess: input.processorId !== null && allowed.size > 0
+      && Boolean(dependencies.authorizeProcessor
+        && await dependencies.authorizeProcessor({ processorId: input.processorId, binding: input.binding,
+          sources: [...allowed.values()],
+          revisionSources: input.revisionSources.filter((row) => allowedRevisionIds.includes(row.revisionId)),
+          actorContext: actor })),
     allowedRevisionIds, allowedSources: [...allowed.values()],
     checkedAt: Math.floor(now / 1000), expiresAt: Math.floor(now / 1000) + 30,
     admission: handle.admission ? AdmissionAuthoritySchema.parse(handle.admission) : null,
