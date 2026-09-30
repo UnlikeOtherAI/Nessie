@@ -13,6 +13,7 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
+    "test:team-isolation": "node --test --test-concurrency=1 --import tsx test/subscription-pointer.actual-postgres.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@nessie/db": "workspace:*",
     "@types/node": "^20.19.24"
   }
 }
