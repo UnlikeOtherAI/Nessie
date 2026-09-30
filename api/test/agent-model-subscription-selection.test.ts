@@ -141,7 +141,7 @@ const discoveryFixture = async (prisma: PrismaClient, subscriptionId: string, t:
   const store = createInMemorySubscriptionSecretStore()
   const name = `model-fixture-${randomUUID()}`
   await store.write({ name, bundle: { accessToken: 'test-only-key' } })
-  await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name } })
+  await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name, vaultReference: name } })
   const adapter = requireSubscriptionAdapter('kimi')
   const original = adapter.discoverModels
   adapter.discoverModels = async () => [{ model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' }]
