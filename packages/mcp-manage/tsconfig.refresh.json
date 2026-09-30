@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "composite": false, "rootDir": "../..", "incremental": false },
+  "include": [
+    "src/mcp-oauth-secret-store.ts",
+    "src/mcp-oauth-refresh-lease.ts",
+    "src/mcp-secret-store-contract.ts",
+    "src/mcp-security.ts",
+    "test/mcp-secret-refresh.actual-postgres.test.ts"
+  ]
+}

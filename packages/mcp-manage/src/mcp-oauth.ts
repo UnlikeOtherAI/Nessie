@@ -1,3 +1,4 @@
+import type { SecretStore } from './mcp-secret-store-contract.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
@@ -81,19 +82,7 @@ export * from './mcp-oauth-state.js'
  * bundle so the resolver can renew expired access tokens without any extra
  * lookups. Production deployments MUST inject the encrypted Postgres store.
  */
-export type SecretStore = {
-  put: (input: {
-    accessToken: string
-    refreshToken?: string
-    expiresIn?: number
-    tokenType?: string
-    /** Refresh metadata (dynamic OAuth). */
-    tokenEndpoint?: string
-    clientId?: string
-    clientSecret?: string
-    resource?: string
-  }) => Promise<string>
-}
+export type { SecretStore } from './mcp-secret-store-contract.js'
 
 /** Test-only stub: mints refs, drops the material. */
 export const inMemorySecretStoreStub = (): SecretStore => {
