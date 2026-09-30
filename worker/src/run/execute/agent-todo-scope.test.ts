@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunAgentTodoScope } from './delegated-run-scopes.js'
+import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
 import type { RunContext } from './types.js'
 
 const actor = (userId: string): AuthorizedActionContext => ({
@@ -19,6 +20,8 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer', 'delivery-mana
         dmKey: slug ? `gagent:${slug}:org:alice` : 'pa:org:alice' },
     } as RunContext
     assert.deepEqual(resolveRunAgentTodoScope(context, actor('alice')), { principalUserId: 'alice' })
+    assert.deepEqual(privateTodoRecallScopeForTools(resolveRunAgentTodoScope(context, actor('alice')),
+      'home', new Set(['todo_start'])), { principalUserId: 'alice', homeChannelId: 'home' })
     assert.equal(resolveRunAgentTodoScope(context, actor('bob')), null)
     assert.equal(resolveRunAgentTodoScope(context, undefined), null)
     assert.equal(resolveRunAgentTodoScope({ ...context,
