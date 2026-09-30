@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { safeFetch } from '@nessie/runtime'
+import { safeFetch, fetchKimiModelList, fetchProviderModelList, KIMI_CODING_MODELS } from '@nessie/runtime'
 import {
   createCodexDeviceFlow,
   createGrokDeviceFlow,
@@ -8,6 +8,7 @@ import {
   readIdTokenIdentity,
   XAI_OAUTH_CLIENT_ID,
   XAI_OAUTH_ISSUER,
+  XAI_OAUTH_TOKEN_ENDPOINT,
   type DeviceAuthorizationFlow,
 } from './device-auth.js'
 import {
@@ -69,6 +70,17 @@ export const classifyOpenAiShapedFailure = (input: {
   return 'unknown'
 }
 
+/** Kimi overloads 401 for model/plan restrictions. Unknown 401s do not revoke a grant. */
+export const classifyKimiFailure = (input: { status: number; body?: unknown }): SubscriptionFailureKind => {
+  const code = readProviderCode(input.body)
+  if (code === 'model_access_denied' || code === 'model_context_restricted' || code === 'model_not_found') {
+    return 'entitlement'
+  }
+  if (code === 'invalid_api_key' || code === 'invalid_token' || code === 'unauthorized') return 'auth'
+  if (input.status === 401) return 'unknown'
+  return classifyOpenAiShapedFailure(input)
+}
+
 const readProviderCode = (body: unknown): string | null => {
   if (!body || typeof body !== 'object') return null
   const error = (body as { error?: unknown }).error
@@ -98,7 +110,7 @@ const verifyByModelList = async (
 ): Promise<SubscriptionAccountIdentity> => {
   const url = input.url
     ? new URL(input.url)
-    : new URL(input.path ?? '/models', `${input.baseUrl.replace(/\/+$/, '')}/`)
+    : new URL(input.path ?? 'models', `${input.baseUrl.replace(/\/+$/, '')}/`)
   let response: Response
   try {
     response = await safeFetch(
@@ -142,29 +154,25 @@ const verifyByModelList = async (
  */
 const kimiAdapter: SubscriptionProviderAdapter = {
   authStrategy: 'api_key',
-  classifyFailure: classifyOpenAiShapedFailure,
+  classifyFailure: classifyKimiFailure,
   displayName: 'Kimi for Coding',
   key: 'kimi',
-  models: [
-    {
-      description: 'Kimi’s coding-plan model.',
-      displayName: 'Kimi for Coding',
-      model: 'kimi-for-coding',
-    },
-  ],
+  models: KIMI_CODING_MODELS,
+  discoverModels: async (bundle) => fetchKimiModelList('https://api.kimi.com/coding', {
+    'x-api-key': bundle.accessToken, 'anthropic-version': '2023-06-01',
+  }),
   termsNote:
     'Runs on your own Kimi for Coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   transport: {
     baseUrl: 'https://api.kimi.com/coding',
     runtimeProvider: 'kimi',
   },
-  // The coding endpoint speaks Anthropic Messages and exposes no model list, so
-  // the key is accepted on shape here and proven by its first real dispatch,
-  // which fails closed with a named remedy rather than a silent wrong answer.
-  verify: async (bundle) => ({
-    accountLabel: maskApiKey(bundle.accessToken),
-    providerAccountId: fingerprintApiKey(bundle.accessToken),
-  }),
+  verify: async (bundle) => {
+    await fetchKimiModelList('https://api.kimi.com/coding', {
+      'x-api-key': bundle.accessToken, 'anthropic-version': '2023-06-01',
+    })
+    return { accountLabel: maskApiKey(bundle.accessToken), providerAccountId: fingerprintApiKey(bundle.accessToken) }
+  },
 }
 
 /**
@@ -177,6 +185,10 @@ const glmAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'GLM Coding Plan',
   key: 'glm',
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: 'https://api.z.ai/api/coding/paas/v4/models',
+    headers: { Authorization: `Bearer ${bundle.accessToken}` }, provider: 'openai-compatible',
+  }),
   models: [
     { description: 'Z.ai’s flagship GLM model.', displayName: 'GLM-4.6', model: 'glm-4.6' },
     { description: 'Faster, lighter GLM.', displayName: 'GLM-4.5-Air', model: 'glm-4.5-air' },
@@ -184,12 +196,12 @@ const glmAdapter: SubscriptionProviderAdapter = {
   termsNote:
     'Runs on your own GLM coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   transport: {
-    baseUrl: 'https://api.z.ai/api/paas/v4',
+    baseUrl: 'https://api.z.ai/api/coding/paas/v4',
     runtimeProvider: 'openai-compatible',
   },
   verify: async (bundle) =>
     verifyByModelList({
-      baseUrl: 'https://api.z.ai/api/paas/v4',
+      baseUrl: 'https://api.z.ai/api/coding/paas/v4',
       bundle,
       displayName: 'Z.ai',
     }),
@@ -210,6 +222,10 @@ const deepseekAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'DeepSeek API',
   key: 'deepseek',
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: DEEPSEEK_MODELS_URL,
+    headers: { Authorization: `Bearer ${bundle.accessToken}` }, provider: 'deepseek',
+  }),
   models: [
     {
       description: 'DeepSeek-V4.1-Flash with tool calling.',
@@ -354,6 +370,11 @@ const codexAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'ChatGPT Codex',
   key: 'openai_codex',
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: 'https://chatgpt.com/backend-api/codex/models?client_version=0.0.0', format: 'codex',
+    headers: { Authorization: `Bearer ${bundle.accessToken}`, ...codexAdapter.transportHeaders!(bundle) },
+    provider: 'codex-subscription',
+  }),
   models: [
     { description: 'OpenAI’s Codex model.', displayName: 'GPT-5 Codex', model: 'gpt-5-codex' },
   ],
@@ -418,6 +439,11 @@ const grokAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'Grok (SuperGrok)',
   key: 'grok',
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: 'https://api.x.ai/v1/models',
+    headers: { Authorization: `Bearer ${bundle.accessToken}`, 'X-XAI-Token-Auth': 'xai-grok-cli' },
+    provider: 'openai-compatible',
+  }),
   models: [
     { description: 'xAI’s flagship Grok model.', displayName: 'Grok 4', model: 'grok-4' },
     { description: 'Fast Grok model for coding.', displayName: 'Grok Code Fast', model: 'grok-code-fast-1' },
@@ -427,13 +453,13 @@ const grokAdapter: SubscriptionProviderAdapter = {
       bundle,
       clientId: XAI_OAUTH_CLIENT_ID,
       displayName: 'xAI',
-      tokenEndpoint: `${XAI_OAUTH_ISSUER}/oauth/token`,
+      tokenEndpoint: XAI_OAUTH_TOKEN_ENDPOINT,
     }),
   termsNote:
     'Signs in to your own xAI account and runs against your SuperGrok plan’s limits, not your organisation’s credits. xAI may show “Grok Build” on the consent screen, because Nessie uses xAI’s shared sign-in app. Your account needs an eligible subscription.',
   transport: {
-    baseUrl: 'https://cli-chat-proxy.grok.com/v1',
-    runtimeProvider: 'openai-compatible',
+    baseUrl: 'https://api.x.ai/v1',
+    runtimeProvider: 'grok-subscription',
   },
   transportHeaders: () => ({ 'X-XAI-Token-Auth': 'xai-grok-cli' }),
   verify: async (bundle) =>

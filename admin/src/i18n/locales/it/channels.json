@@ -577,7 +577,15 @@
       "openSignIn": "Apri accesso ↗",
       "manageAccess": "Gestisci accesso alle app",
       "connectionDetails": "Dettagli connessione",
-      "readyToConnect": "Pronta per la connessione"
+      "readyToConnect": "Pronta per la connessione",
+      "recoveryTitle": "Ripristina l’accesso all’app",
+      "reconnect": "Riconnetti {{name}}",
+      "resume": "Riprendi e recupera",
+      "resuming": "Ripresa…",
+      "pausedRoutines": "La connessione è fallita il {{time}}. Routine in pausa: {{count}}. La riconnessione le lascia in pausa finché non le riprendi.",
+      "resumed": "Routine riprese. È stata accodata una verifica di recupero per ciascuna.",
+      "actionFailed": "L’azione non è stata completata. Le routine restano in pausa; controlla la connessione e riprova.",
+      "saveKey": "Salva e verifica la chiave"
     },
     "restrictedWithheld": "Questa risposta usa fonti a cui non hai accesso, quindi non viene mostrata.",
     "restrictedShared": "Questa risposta usa fonti non disponibili a tutti i membri di questo canale.",

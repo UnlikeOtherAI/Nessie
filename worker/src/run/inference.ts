@@ -117,6 +117,7 @@ export const buildDirectRoute = (
     runtimeProvider
     && runtimeProvider !== 'openai-compatible'
     && runtimeProvider !== 'codex-subscription'
+    && runtimeProvider !== 'grok-subscription'
       ? resolveModelName(runtimeProvider, input.model ?? modelConfig.modelName)
       : input.model?.trim() || modelConfig.modelName
 

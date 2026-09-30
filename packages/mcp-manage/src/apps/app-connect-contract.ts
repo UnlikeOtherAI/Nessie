@@ -58,7 +58,7 @@ export const chooseConnectStep = (
 ): ConnectStep => {
   if (authMethod === 'oauth2') return reauthorize || !hasCredential ? 'oauth' : 'probe'
   if (authMethod === 'none') return 'probe'
-  return hasCredential ? 'probe' : 'secret'
+  return hasCredential && !reauthorize ? 'probe' : 'secret'
 }
 
 export type RefreshCapabilitiesResult = {

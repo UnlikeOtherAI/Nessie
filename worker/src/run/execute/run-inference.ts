@@ -226,6 +226,7 @@ export const createRunInference = (
         modelConfig: runtimeModelConfig,
         subscription: options.subscription
           ? {
+            epoch: options.subscription.epoch,
             ownerUserId: options.subscription.ownerUserId,
             secretStore: deps.subscriptionSecrets ?? null,
             subscriptionId: options.subscription.subscriptionId,

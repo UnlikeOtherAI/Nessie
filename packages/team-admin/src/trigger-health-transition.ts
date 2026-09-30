@@ -34,7 +34,7 @@ export type TriggerHealthTransition = {
 
 export const recordTriggerHealthFailureInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: { error: ClassifiedTriggerHealthError; triggerId: string },
+  input: { error: ClassifiedTriggerHealthError; triggerId: string; onlyActive?: boolean },
 ): Promise<TriggerHealthTransition | null> => {
   const status: TriggerHealthStatus = input.error.isReauthorizable ? 'needs_reauthorization' : 'error'
   // One conditional statement, not a read followed by a write: the revision
@@ -52,6 +52,7 @@ export const recordTriggerHealthFailureInTransaction = async (
         "health_revision" = "health_revision" + 1,
         "status" = ${status}::"AgentTriggerStatus"
       WHERE "id" = ${input.triggerId}::uuid
+        AND (${input.onlyActive !== true} OR ("enabled" = true AND "status" = 'active'::"AgentTriggerStatus"))
         AND (
           "status" <> ${status}::"AgentTriggerStatus"
           OR "health_reason" IS DISTINCT FROM ${input.error.reason}

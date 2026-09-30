@@ -47,7 +47,7 @@ test('http: 401 surfaces as AUTH error', async () => {
   try {
     await assert.rejects(
       () => mgr.open({ transport: 'http', url: fake.url, fetchImpl: globalThis.fetch }),
-      (err: unknown) => err instanceof McpAuthError && err.kind === 'AUTH',
+      (err: unknown) => err instanceof McpAuthError && err.kind === 'AUTH' && err.statusCode === 401,
     )
 
     // Same server, correct header — should succeed.

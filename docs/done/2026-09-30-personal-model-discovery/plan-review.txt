@@ -1,0 +1,30 @@
+I've read the plan and traced every claim against the current code. Verdict below.
+
+**CHANGES_REQUIRED**
+
+The plan's direction is sound and matches the code's shape — fixed `adapter.models` arrays really do feed the serializer (`api/src/routes/model-subscriptions.ts:103`), the picker options, the PA account read (`worker/src/run/pa-tools/account-connections.ts:50`), and the validator's `UNKNOWN_MODEL` check (`packages/team-admin/src/agent-model-selection.ts:170`); worker context planning really is model-name prefix lookup (`worker/src/run/execute/agent-loop.ts:162`). But six gaps must be written into the plan before implementation.
+
+**Safe network access — unspecified, and current code violates the standard the plan must name**
+- The plan says "code-owned endpoints" but never requires `safeFetch`/pinned fetch. The adapter contract makes this explicit for `verify` (`packages/model-subscriptions/src/types.ts` — "no test seam can become a way around IP pinning"), yet the Kimi connector's metadata reader uses raw `fetch` (`packages/runtime/src/inference/connectors/kimi.ts:73`). The plan must state the shared runtime reader goes through `safeFetch`, and what happens to that existing raw `fetch`.
+
+**Failure classification — plan cites Kimi's error reference but never fixes the actual mismatch**
+- `kimiAdapter.classifyFailure` is the OpenAI-shaped classifier (`packages/model-subscriptions/src/adapters.ts:144`) despite Kimi speaking Anthropic Messages with its own documented codes. The plan must require a Kimi-specific classifier keyed on those structured codes.
+- `noteSubscriptionFailure` extracts status by regex over message text and never passes `body` to `classifyFailure` (`worker/src/run/execute/subscription-health.ts:12`) — the structured `providerCode` that `ProviderHttpError` already captures is discarded. Thread it through; delete the regex.
+
+**Model-scoped restriction mechanics missing**
+- "Kimi model restrictions must not mark the entire credential invalid" is aspirational: `recordSubscriptionFailure` only has per-link health kinds. State where a per-model rejection is recorded and surfaced, or implementers will reuse link health and flip a good credential to `needs_reauthorization`.
+
+**Execution behaviour for advertised-but-unconfirmed Kimi IDs is unhandled**
+- `fetchModelCapability` throws "configured model was not found in model metadata" when the live listing omits the model (`packages/runtime/src/inference/connectors/kimi.ts:104`) — exactly the case the plan creates by advertising documented IDs absent from `/v1/models`. State that metadata absence degrades to a conservative snapshot and the run proceeds, with provider-side rejection at invoke time classified per above.
+
+**Validator behaviour under discovery uncertainty undefined**
+- The write-time validator is currently synchronous against a fixed array. The plan forbids both empty-successful inventory and arbitrary model IDs, but never says what a write does when the listing fetch fails: does the unverified catalogue remain selectable (run-time gate stays the enforcement), or does the write refuse? Pick one and write it down.
+
+**Smaller required additions**
+- One reader, not two: the connector's `fetchModelCapability` and the new discovery reader must share one normalizer (Rule 4); name the owning package.
+- Codex: state explicitly it stays a documented, unverified catalogue.
+- Pin capability at run admission alongside the existing subscription binding, so a mid-run relink can't shift compaction thresholds; say whether delegation lanes (`worker/src/run/delegate.ts:214`, `history-lookup.ts:169`) inherit it.
+- Verification list should add: validator-under-uncertainty, per-model restriction not flipping link health, and updating the `admin/e2e` fixtures that consume `adapter.models`.
+- Finish list omits the doc updates AGENTS.md requires (the 2026-09-02 spec, and `docs/standards/tech-and-run-budgets.md` for the context-planning change).
+
+What's already good and needs no change: epoch-keyed five-minute caches align with `credentialEpoch` and the coordinator's serialization; liveness re-derivation before cache read matches `loadSpendableSubscription`; the home/doorway story (account detail + Refresh, Settings/New agent pickers, no forked surface) satisfies Rule zero; and the honest separation of fixture passing from live 1M-entitlement proof is exactly right.

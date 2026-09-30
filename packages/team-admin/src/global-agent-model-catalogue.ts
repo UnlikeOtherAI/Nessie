@@ -57,6 +57,8 @@ export const modelPairParameterLine = (): string =>
 const describeOwnPlan = (option: AgentModelOption): string =>
   bullet(
     `provider ${option.provider}, model ${option.model} — ${option.displayName}`
+    + (option.contextWindowTokens ? `; context ${option.contextWindowTokens} tokens` : '; context unknown')
+    + (option.modelAvailability === 'unverified' ? '; access unverified' : '')
     + (option.accountLabel
       ? ` (account ${option.accountLabel}; modelSubscriptionId ${option.modelSubscriptionId})`
       : ''),
@@ -73,14 +75,16 @@ const ownPlansSection = (plans: AgentModelOption[]): string[] => {
       .map((adapter) => adapter.displayName)
       .join(', ')
     return [
-      'This person has linked no plan of their own. A person links one — '
+      'No selectable personal models appear in this catalogue. Check account_connections_list or Connected accounts '
+      + 'before concluding no plan is linked: discovery can fail for a linked account. A person links one — '
       + `${providers} — under Your settings › Connected accounts › AI plans (/settings/accounts?tab=ai), `
       + 'and it then appears here for the agents they own. The key or sign-in goes '
       + 'only into that settings form, never into this chat.',
     ]
   }
   return [
-    `This person's own linked plans (${plans.length}) — a personal model connection, `
+    `This person's own linked plans (${new Set(plans.map((plan) => plan.modelSubscriptionId ?? plan.provider)).size})`
+    + ' — a personal model connection, '
     + 'not a connector. The pair goes only on an agent this person owns, which then '
     + 'runs on their plan instead of the organisation\'s credits: put an agent on one '
     + 'when they ask for it, never as a default nobody chose. Written exactly as listed:',
