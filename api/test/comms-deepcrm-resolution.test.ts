@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { UoaDelegatedIdentityError, type DeepCrmMcpIdentityService } from '@nessie/runtime'
 
 import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { createDeepCrmHumanCall } from '../src/services/comms/deepcrm-human-call.js'
 import {
   resolveCustomerProvider, type CustomerAuthority, type CustomerViewer,
 } from '../src/services/comms/customer-provider-resolution.js'
@@ -48,6 +49,41 @@ const resolve = (input: { viewer?: CustomerViewer; identity?: DeepCrmMcpIdentity
 
 const refusedWith = (code: CustomerProviderError['code']) => (error: unknown) =>
   error instanceof CustomerProviderError && error.code === code
+
+test('the shared human transport refuses an unbound UOA team before asking for delegation', () => {
+  let asked = false
+  const connection = { mcpUrl: 'https://api.deepcrm.live/mcp', identity: identity(async () => {
+    asked = true
+    return {}
+  }) }
+  for (const team of [{ externalOrgId: null, externalTeamId: 'uoa-team' },
+    { externalOrgId: 'uoa-org', externalTeamId: null }]) {
+    assert.throws(() => createDeepCrmHumanCall({ viewer, team, connection }), refusedWith('UNAVAILABLE'))
+  }
+  assert.equal(asked, false)
+})
+
+test('a continued CRM call asks for the same current human and exact external team', async () => {
+  const asked: Parameters<DeepCrmMcpIdentityService['humanToolCallHeaders']>[0][] = []
+  const call = createDeepCrmHumanCall({ viewer,
+    team: { externalOrgId: 'uoa-org', externalTeamId: 'uoa-crm-team' },
+    connection: { mcpUrl: 'https://api.deepcrm.live/mcp', identity: identity(async (input) => {
+      asked.push(input)
+      throw new UoaDelegatedIdentityError('UOA_TOKEN_EXCHANGE_FAILED', 'stop before the network', {
+        kind: 'unreachable',
+      })
+    }) },
+  })
+  const args = { object_type: 'company', attribute: 'income' }
+  await assert.rejects(call('crm_attribute_archive', args, {
+    requestState: 'opaque-state', inputResponses: { confirm: { action: 'accept', content: { confirmed: true } } },
+  }), refusedWith('UNAVAILABLE'))
+  assert.deepEqual(asked, [{
+    identity: { subject: 'uoa-user', tokenVersion: 7 },
+    team: { externalOrgId: 'uoa-org', externalTeamId: 'uoa-crm-team' },
+    audience: 'https://api.deepcrm.live/mcp', tool: 'crm_attribute_archive', args, requestId: 'request-1',
+  }])
+})
 
 test('an instance without Nessie\'s DeepCRM app key says DeepCRM is unavailable', async () => {
   await assert.rejects(resolve({ identity: null }), refusedWith('UNAVAILABLE'))

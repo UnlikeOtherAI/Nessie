@@ -174,6 +174,10 @@ export const AuditActionSchema = z.enum([
   // DeepCRM's agent tools for a team (docs/plans/2026-09-28-deepcrm-agent-tools):
   // turned on or off by the team's Clients CRM choice, and re-projected from
   // DeepCRM's `tools/list`, with counts and tool names — never a schema.
+  'integration.hubspot_sync.changed',
+  'integration.hubspot_sync.run',
+  'integration.hubspot_sync.reviewed',
+  'integration.hubspot_sync.applied',
   'integration.deepcrm.enabled',
   'integration.deepcrm.disabled',
   'integration.deepcrm.tools_synced',

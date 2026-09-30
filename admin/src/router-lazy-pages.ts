@@ -206,6 +206,7 @@ export const StatusesPage = lazy(() =>
 export const StatusDetailPage = lazy(() =>
   import('./pages/settings/StatusDetailPage').then((m) => ({ default: m.StatusDetailPage })),
 )
+export const HubSpotSyncPage = lazy(() => import('./pages/settings/HubSpotSyncPage').then((m) => ({ default: m.HubSpotSyncPage })))
 export const ConnectionsPage = lazy(() =>
   import('./pages/settings/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })),
 )

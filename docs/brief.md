@@ -21,6 +21,14 @@ Settings for setup; knowledge and agent tools stay in their existing homes.
 The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
 user-job audit, independent reviews and their concrete corrections.
 
+The customer-data scope includes reviewed HubSpot ↔ DeepCRM sync from
+Your settings, with a Clients CRM doorway, per-object directions and explicit
+field mappings. Existing names/companies are reviewed before pairing; HubSpot
+email history belongs only in DeepCRM activities. Runs act through the
+current person's open page and retain resumable progress, rather than an
+automatic schedule. [HubSpot sync](hubspot-sync.md) owns the contract and
+provider limits.
+
 ## Knowledge-work cooperation direction (2026-09-28)
 
 The [cooperation plan](plans/2026-09-28-outcome-led-agent-cooperation.md)
