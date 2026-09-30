@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
+import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 
 type UnreadMessageRow = { unread_count: bigint | number }
 
@@ -22,20 +23,11 @@ const unreadMessageCount = async (
     LEFT JOIN "channel_members" cm
       ON cm.channel_id = c.id
       AND cm.user_id = ${input.userId}::uuid
-    LEFT JOIN "thread_read_states" trs
-      ON trs.thread_id = t.id
-      AND trs.user_id = ${input.userId}::uuid
-    LEFT JOIN "message_conversation_read_states" mcrs
-      ON mcrs.user_id = ${input.userId}::uuid
-      AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
+    ${messageReadStateJoins(input.userId)}
     WHERE c.organization_id = ${input.organizationId}::uuid
       AND c.archived_at IS NULL
       AND (c.visibility = 'public' OR cm.id IS NOT NULL)
-      AND (m.user_id IS NULL OR m.user_id <> ${input.userId}::uuid)
-      AND (
-        COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
-        OR m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at)
-      )
+      AND ${unreadMessagePredicate(input.userId)}
   `)
   const count = rows[0]?.unread_count ?? 0
   return typeof count === 'bigint' ? Number(count) : count
