@@ -66,6 +66,7 @@ export type SubscriptionProviderAdapter = {
       | 'kimi'
       | 'deepseek'
       | 'codex-subscription'
+      | 'grok-subscription'
     /** Code constant. The one allowed origin for this adapter's dispatch. */
     baseUrl: string
   }

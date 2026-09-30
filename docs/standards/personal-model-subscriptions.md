@@ -182,3 +182,24 @@ They check before asserting that an unlisted plan is unlinked. The read carries
 no credential or account label into the model and does not choose a billing
 lane. The Personal Assistant hands model changes to the Designer; selection
 remains limited to the person's own ordinary agents.
+
+## Grok OAuth inference
+
+Grok uses the shared subscription Responses transport as `grok-subscription`,
+posting to `https://api.x.ai/v1/responses` with the owner's OAuth bearer token
+and `X-XAI-Token-Auth: xai-grok-cli`. Text, streamed reasoning and function
+calls use the same message/event mapping as Codex, including tool-result replay
+and `store: false`. Grok omits Codex's reasoning-summary request option.
+Device authorization discovers endpoints from `https://auth.x.ai`; the browser
+verification URL may be on `accounts.x.ai`. Refresh uses the discovered contract's
+pinned `https://auth.x.ai/oauth2/token` endpoint.
+
+SuperGrok and linked X Premium+ accounts can sign in, but xAI decides inference
+eligibility and quotas: successful OAuth consent alone does not prove access.
+An inference 403 remains an entitlement/policy failure rather than automatically
+forcing reauthorization or spending Ledger credits. This connector does not
+scrape browser cookies, import another application's grant, or implement xAI
+Realtime voice or provider-hosted code execution/research tools.
+
+Contract references: [xAI OIDC discovery](https://auth.x.ai/.well-known/openid-configuration)
+and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/guides/xai-grok-oauth.md).

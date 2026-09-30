@@ -16,12 +16,13 @@ const DEFAULT_MODEL_BY_PROVIDER: Record<ModelProvider, string> = {
 /**
  * Providers this worker can actually dispatch to. Wider than the deployment
  * `ModelProvider` union: `openai-compatible` carries Ledger's arbitrary service
- * ids, and `codex-subscription` exists only on a personal-subscription lane.
+ * ids, and Responses subscription connectors exist only on personal lanes.
  */
 export type RunnableProvider =
   | ModelProvider
   | 'openai-compatible'
   | 'codex-subscription'
+  | 'grok-subscription'
 
 export type ResolvedProviderConfig = {
   apiKey: string
@@ -71,6 +72,7 @@ export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | 
   if (normalized === 'codex-subscription') {
     return 'codex-subscription'
   }
+  if (normalized === 'grok-subscription') return 'grok-subscription'
   return null
 }
 
@@ -79,7 +81,7 @@ export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | 
  * have a default model and a legacy environment key.
  *
  * `openai-compatible` is excluded because Ledger supplies its model id, and
- * `codex-subscription` because it only ever exists on a personal-subscription
+ * the Responses subscription connectors because they only exist on a personal
  * lane, which returns above with its own credential and model.
  */
 const isDeploymentProvider = (
@@ -88,6 +90,7 @@ const isDeploymentProvider = (
   provider !== null
   && provider !== 'openai-compatible'
   && provider !== 'codex-subscription'
+  && provider !== 'grok-subscription'
 
 export const resolveModelName = (
   provider: ModelProvider,
