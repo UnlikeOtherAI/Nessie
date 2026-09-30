@@ -829,6 +829,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@nessie/config':
+        specifier: workspace:*
+        version: link:../config
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
@@ -839,6 +842,9 @@ importers:
         specifier: ^8.16.3
         version: 8.20.0
     devDependencies:
+      '@nessie/retrieval':
+        specifier: workspace:*
+        version: link:../retrieval
       '@types/pg':
         specifier: ^8.15.5
         version: 8.20.0
@@ -972,6 +978,9 @@ importers:
 
   packages/memory:
     dependencies:
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/retrieval':
         specifier: workspace:*
         version: link:../retrieval
