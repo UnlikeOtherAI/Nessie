@@ -265,3 +265,45 @@ explicit local-mode rotation and closed catalogues. The combined original AUTH,
 cookie and canonical-home regression passes 79 actual PostgreSQL checks with
 zero skips. The route lifecycle and explicit switch caller cutover remain
 required before backend deployment.
+
+## Original organisation access policy
+
+AUTH/POLICY216 installs the existing compiled default rule manifest through the
+fixed `ensureOrganizationDefaults(originalControl,{})` operation. Its only
+writer is the genuinely admitted original human owner or admin. It keeps the
+existing organisation advisory lock and stable seed keys, then checks and locks
+that original SID and scope generation before any write. `createdBy` is the
+original stable subject, never a saved membership's owner. A first installation
+creates all 17 rules; subsequent calls restore only the 11 self-healing keys.
+The compiled every-role shorthand becomes explicit owner/admin/member bindings
+in durable organisation policy. Removed new-only defaults remain removed.
+
+An ordinary member can sign in before an administrator's first installation:
+when the organisation has no active policy of any scope, the evaluator uses
+the same compiled baseline without writes or fabricated administrator authority.
+An existing Team policy suppresses that new-organisation baseline, while its
+private rule rows remain inaccessible from siblings. No serving startup global
+reconcile is needed for these defaults.
+
+`getEffectiveOrgPolicy` has the literal `access_decisions` purpose and strict
+resource/action arrays. It returns only `baseline` and coarse decisions with
+approved approval/review enums. Organisation rule IDs, actor bindings, subjects,
+source provenance and Team content never enter that inherited projection. The
+fixed broker evaluates fresh original roles, owner/admin parity for allow, deny
+and approval, bounded UTC time windows and deny precedence. Unsupported or
+malformed conditions refuse. The shared API/assistant evaluator combines this
+projection with ordinary RLS reads of `TEAM_POLICY` and `TEAM_BINDING` in exactly
+the original Team. Cached role arrays and substituted actor IDs provide no
+authority. Its public check/batch signatures are preserved.
+
+The focused proof uses an ordered isolated baseline through core35, AUTH215 and
+control310, plus the new216 migration. Ten focused actual PostgreSQL checks
+with zero skips cover ordinary-member baseline, sibling policy invisibility,
+concurrent owner/admin installation, typed manifests, private Team denies,
+owner/admin approval and deny parity, strict conditions, self-healing boundaries,
+fresh role/membership loss, copied controls and actor substitution, original SID
+generation loss while waiting on the real advisory lock, and all five login
+classes' column/function/catalogue restrictions. The combined AUTH and canonical
+home task passes 89 checks with zero skips; focused source typecheck and lint
+pass. Broader login/refresh/switch
+route cutover remains a separate milestone.

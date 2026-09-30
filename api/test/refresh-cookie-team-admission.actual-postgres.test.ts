@@ -22,7 +22,7 @@ const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 test('refresh cookies retain the original real Team, SID and consumed receipt on PostgreSQL', async (t) => {
   const url = required('MIGRATION_DATABASE_URL')
   assert.ok(['/nessie_team_isolation_db_api_0930_3971ad18', '/nessie_team_isolation_db_api_0930_5e4dfd6d',
-    '/nessie_team_isolation_db_0930_6d1580b1'].includes(new URL(url).pathname),
+    '/nessie_team_isolation_db_0930_6d1580b1', '/nessie_team_isolation_db_api_0930_5d2d4476'].includes(new URL(url).pathname),
   'Use an explicitly reserved isolated original-cookie fixture.')
   assert.equal(new URL(required('DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
