@@ -15,7 +15,9 @@ export const CommsCustomerFieldSchema = z.object({
   values: z.array(z.string().max(4000)).max(100),
 }).strict()
 export type CommsCustomerField = z.infer<typeof CommsCustomerFieldSchema>
-export const CommsCustomerFieldsResponseSchema = z.object({ fields: z.array(CommsCustomerFieldSchema).max(1000) }).strict()
+export const CommsCustomerFieldsResponseSchema = z.object({
+  fields: z.array(CommsCustomerFieldSchema).max(1000),
+}).strict()
 export type CommsCustomerFieldsResponse = z.infer<typeof CommsCustomerFieldsResponseSchema>
 
 export const CommsCustomerSummarySchema = z.object({

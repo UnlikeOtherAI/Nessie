@@ -1425,6 +1425,7 @@ model Organization {
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
   commsCrmAuthorities CommsCrmAuthority[]
+  commsCustomerImports CommsCustomerImportBatch[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
@@ -11755,4 +11756,56 @@ model CommsContactMerge {
   @@index([survivorId, mergedAt])
   @@index([mergedId])
   @@map("comms_contact_merges")
+}
+
+// Owner-private temporary Clients imports. CRM remains the record authority.
+model CommsCustomerImportBatch {
+  id                          String                   @id @default(uuid()) @db.Uuid
+  organizationId              String                   @map("organization_id") @db.Uuid
+  ownerSubject                String                   @map("owner_subject")
+  teamId                      String                   @map("team_id") @db.Uuid
+  authorityId                 String                   @map("authority_id") @db.Uuid
+  authorityUpdatedAt          DateTime                 @map("authority_updated_at")
+  provider                    CommsCrmProvider
+  state                       String                   @default("source")
+  source                      Json
+  sourceAttachmentId          String?                  @map("source_attachment_id") @db.Uuid
+  sourceAttachmentFingerprint String?                  @map("source_attachment_fingerprint")
+  sourceHash                  String                   @map("source_hash")
+  stagingCiphertext           String?                  @map("staging_ciphertext") @db.Text
+  mappingHash                 String?                  @map("mapping_hash")
+  schemaHash                  String?                  @map("schema_hash")
+  totalRows                   Int                      @default(0) @map("total_rows")
+  leaseToken                  String?                  @map("lease_token") @db.Uuid
+  leaseUntil                  DateTime?                @map("lease_until")
+  startedAt                   DateTime?                @map("started_at")
+  completedAt                 DateTime?                @map("completed_at")
+  noticeCode                  String?                  @map("notice_code")
+  expiresAt                   DateTime                 @map("expires_at")
+  createdAt                   DateTime                 @default(now()) @map("created_at")
+  updatedAt                   DateTime                 @updatedAt @map("updated_at")
+  organization                Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rows                        CommsCustomerImportRow[]
+
+  @@index([organizationId, ownerSubject, createdAt(sort: Desc)])
+  @@index([expiresAt])
+  @@map("comms_customer_import_batches")
+}
+
+model CommsCustomerImportRow {
+  id             String                   @id @default(uuid()) @db.Uuid
+  batchId        String                   @map("batch_id") @db.Uuid
+  ordinal        Int
+  outcome        String
+  code           String?
+  propertyKey    String?                  @map("property_key")
+  recordKey      Json?                    @map("record_key")
+  idempotencyKey String                   @map("idempotency_key")
+  argumentsHash  String?                  @map("arguments_hash")
+  startedAt      DateTime?                @map("started_at")
+  finishedAt     DateTime?                @map("finished_at")
+  batch          CommsCustomerImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, ordinal])
+  @@map("comms_customer_import_rows")
 }

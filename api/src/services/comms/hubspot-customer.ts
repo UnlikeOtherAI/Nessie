@@ -11,6 +11,8 @@ import {
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
+import { requestHubSpot } from './hubspot-request.js'
+import { createHubSpotImportProvider } from './hubspot-import.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
 
 type HubSpotRecord = {
@@ -32,38 +34,6 @@ const LIFECYCLE_PROPERTY_URL =
 const PROPERTIES = [
   'firstname', 'lastname', 'email', 'phone', 'mobilephone', 'company', 'lifecyclestage', 'hubspot_owner_id',
 ]
-const MAX_RESPONSE_BYTES = 1_048_576
-
-const readJson = async (response: Response): Promise<unknown> => {
-  const reader = response.body?.getReader()
-  if (!reader) throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an empty response.')
-  const chunks: Uint8Array[] = []
-  let size = 0
-  try {
-    while (true) {
-      const next = await reader.read()
-      if (next.done) break
-      size += next.value.byteLength
-      if (size > MAX_RESPONSE_BYTES) {
-        await reader.cancel()
-        throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot response exceeded the customer page limit.')
-      }
-      chunks.push(next.value)
-    }
-    const bytes = new Uint8Array(size)
-    let offset = 0
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset)
-      offset += chunk.byteLength
-    }
-    return JSON.parse(new TextDecoder().decode(bytes)) as unknown
-  } catch (error) {
-    if (error instanceof CustomerProviderError) throw error
-    throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned invalid JSON.')
-  } finally {
-    reader.releaseLock()
-  }
-}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -73,37 +43,6 @@ const parseRecord = (value: unknown): HubSpotRecord => {
     throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid contact.')
   }
   return value as HubSpotRecord
-}
-
-const requestHubSpot = async (input: {
-  accessToken: string
-  url: URL
-  method?: string
-  body?: unknown
-  fetchImpl: typeof safeFetch
-}): Promise<unknown> => {
-  let response: Response
-  try {
-    response = await input.fetchImpl(input.url, {
-      method: input.method ?? 'GET',
-      headers: {
-        Authorization: `Bearer ${input.accessToken}`,
-        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      },
-      ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
-      signal: AbortSignal.timeout(10000),
-    }, { credentialsPresent: true, maxRedirects: 0 })
-  } catch {
-    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is unavailable.')
-  }
-  if (response.status === 401 || response.status === 403) {
-    throw new CustomerProviderError('UNAUTHORIZED', 'HubSpot access needs reconnection or permission.')
-  }
-  if (response.status === 404) return null
-  if (!response.ok) {
-    throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`)
-  }
-  return readJson(response)
 }
 
 /** The visible options of HubSpot's `lifecyclestage` property, in display order. */
@@ -196,6 +135,7 @@ export const createHubSpotCustomerProvider = (input: {
     }
   }
   return {
+    import: createHubSpotImportProvider({ orgId: input.orgId, teamId: input.teamId, request }),
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       const url = new URL(query ? `${BASE_URL}/search` : BASE_URL)
       let payload: unknown
