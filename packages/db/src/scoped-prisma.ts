@@ -4,7 +4,10 @@ import { Prisma, PrismaClient } from '@prisma/client'
 
 import { assertDatabaseServingRole } from './serving-role-guard.js'
 import { tenantModels } from './tenant-models.js'
-import { requireAdmittedTeamScope, TeamScopeError, type AdmittedTeamScope } from './team-data-scope.js'
+import {
+  assertAdmittedTeamScope, requireAdmittedTeamScope, TeamScopeError, withPinnedTeamTransaction,
+  type AdmittedTeamScope,
+} from './team-data-scope.js'
 import { installTransactionScope } from './transaction-scope-proof.js'
 
 export type DbClientOptions = { connectionLimit?: number; log?: Prisma.LogLevel[] }
@@ -66,7 +69,15 @@ const scopedUnit = async <T>(
   return raw.$transaction(async (tx) => {
     await installTransactionScope((sql, values) => tx.$queryRawUnsafe<unknown[]>(sql, ...(values ?? [])), scope)
     const unit: Unit = { scope, client: tx, active: true }
-    try { return await transactions.run(unit, () => body(tx)) } finally { unit.active = false }
+    try {
+      return await withPinnedTeamTransaction(async () => {
+        const result = await transactions.run(unit, () => body(tx))
+        assertAdmittedTeamScope(scope)
+        if (requireAdmittedTeamScope() !== scope) throw new TeamScopeError('A callback changed its admission.')
+        await tx.$queryRawUnsafe('SELECT security.require_team_scope()')
+        return result
+      })
+    } finally { unit.active = false }
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, maxWait: options?.maxWait ?? 5_000,
     timeout: Math.min(options?.timeout ?? 10_000, 10_000) }).catch(normalizeIntegrityError)
 }
