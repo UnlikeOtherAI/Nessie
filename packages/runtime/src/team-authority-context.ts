@@ -33,3 +33,7 @@ export const freshTeamAuthority = async (): Promise<TeamAdmission> => {
 }
 
 export const currentTeamAuthority = (): TeamAdmission | undefined => authorities.getStore()
+
+/** Detached lifetime work must exit both contexts before verifying its captured original proof. */
+export const withoutTeamAuthority = <T>(body: () => T): T =>
+  authorities.exit(() => withoutAdmittedTeamScope(body))
