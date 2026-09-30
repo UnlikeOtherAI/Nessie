@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101700`.
+The immutable core migrations are `20260930100000` through `20260930101800`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -212,6 +212,23 @@ transient delivery is converted by the runtime tranche to these scoped rows.
 The shared listener forwards only validated metadata before subscriber-scope
 hydration.
 
+Memory writes, lifecycle operations and search/recall bookkeeping use the same
+branded pinned native client; no memory caller acquires a raw connection or
+issues its own BEGIN. Model embedding/extraction runs outside transactions,
+with fresh original-proof admission before inference and again before the
+short persistence unit. Same-scope nested lexical/search transactions reuse
+one client. Precomputed vectors avoid repeat inference; null retains the
+hybrid lexical fallback.
+
+The memory audience SQL helpers use only the signed team admission and scoped
+product channel/project resource memberships. They never read TeamMember,
+OrganizationMember, local directory rows or the retired inverse team/project
+link. Organisation/team memory wording remains an exact-team row. Private
+resource audience containment requires the destination's complete, non-empty
+product membership constellation to be a subset of the source; unknown or
+wider recipients refuse. Public product resources follow their admitted-team
+visibility. No helper enumerates an org/team membership directory.
+
 `AuditLog` retains every v1 hash input/hash and gains `owningTeamId`,
 `chainVersion`, `chainAnchorDigest`. New appends are v2 and require the exact
 team anchor; runtime cannot update/delete audit rows. The library serializes
@@ -255,6 +272,14 @@ security.enroll_serving_login(login_name name, role_class name) RETURNS void
 ```
 
 The installer creates only missing serving LOGINs from supplied dedicated URLs;
+it also calls the AUTH migration's fixed migrator-only
+`security.install_authentication_mode(boolean)`. The Boolean is derived from
+canonical `@nessie/config`: mode `local`, no enabled SSO provider and absent
+`UOA_DOMAIN`/`UOA_CONFIG_URL`. `NESSIE_CONFIG_PATH` selects the same canonical
+configuration source; callers cannot supply an auth-mode override. The installer
+refuses if the required AUTH migration is absent. Explicit local fixture
+installation passed with all five restricted connections, without changing
+existing passwords.
 it never rotates an existing password or elevates an unsafe role. It verifies
 every supplied connection independently. LOGINs must be nonowner,
 NOSUPERUSER/NOBYPASSRLS/NOCREATEROLE/NOCREATEDB/NOREPLICATION and hold exactly
@@ -336,7 +361,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed21/21 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed33/33 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
@@ -357,6 +382,33 @@ dependent exists, preserving both active and historical rows.
 The source-generation test preserves scheduler bookkeeping, advances only
 reviewed config/pause fields and rejects arbitrary generation and original
 authority ref/fence tampering through both Prisma and native SQL.
+Migration `20260930101900` also advances the generation on reviewed pause,
+resume and terminal resurrection transitions. Task-set progress, reminder
+firing and todo completion retain their original generation; reopening them
+requires a new generation. DeepCRM excludes only its ten reviewed health,
+timestamp, counts and guide paths. Its complete identity, authority and every
+unrecognized metadata field remain configuration. Ticket `executor_id`
+remains a configuration field until a separately reviewed, fenced machine
+placement transition proves the original source and candidate capability.
+Policy bindings have disjoint branches: team actors require a team policy;
+organization access bindings require the exact organization policy and a
+closed role or UOA subject. Fixed policy operations validate that subject's
+live organization authority, and serving content queries cannot read it.
+Migration `20260930102000` adds immutable source-authority snapshots to
+`WorkflowRun` and `ExecutionEnvironmentInstance`. The same private mandatory
+snapshot predicate checks their original source at creation; changing either
+captured reference or fence through Prisma/native writes fails. Unproven
+snapshots fail closed. The dispatch continuation uses these child snapshots,
+and cannot adopt a mutable installation's latest grant. The separate push
+send key now includes the exact team, and actual same-key A/B insert/retry
+tests pass independently.
+The native memory suite proves positive own-team lexical results, persisted
+recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
+private-channel recipient containment, no pinned transaction during inference,
+fresh original-proof admission after expiry, and no persistence after session
+revocation during model IO. The test uses the canonical embedding dimension.
+Package DB/memory lint and typecheck pass after the approved shared runtime
+admission prerequisite `c0dbc90f7`.
 Package lint and typecheck pass.
 
 The remaining foundation work is mandatory: implement all730+9 declared FK,
