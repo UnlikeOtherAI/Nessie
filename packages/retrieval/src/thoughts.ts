@@ -47,7 +47,7 @@ export type SearchThoughtCandidatesInput = {
 
 export type SearchThoughtCandidatesInScopesInput = {
   query: string
-  queryEmbedding: number[]
+  queryEmbedding: number[] | null
   organizationId: string
   audienceTypes: string[]
   audienceIds: string[]
