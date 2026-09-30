@@ -66,7 +66,7 @@
     "retire_team_project_anchor": {
       "class": "bounded_control_reference",
       "mechanism": "DROP_LEGACY_EDGE_AFTER_AUDITED_INVERSION",
-      "rule": "Team.projectId is obsolete opposite-direction anchor. Use only migrator structural report, preserve immutable provenance ledger; remove after Project.teamId canonical ownership is proven. No application read/include/inference from this edge and no synthetic Team survives as directory entry."
+      "rule": "Team.projectId is obsolete opposite-direction anchor, never serving fallback. Offline only, an unset Project.teamId may be assigned from exactly one non-system real Team claiming that project, independently verified direct org/external binding (explicit local authority for no-IdP), no canonical/project/source conflict, and complete conjunctive lineage agreement. Multiple/conflicting claims quarantine and neither wins. Record immutable provenance receipt then remove inverse edge; no synthetic Team remains directory authority."
     },
     "retire_identity_content_asset": {
       "class": "bounded_control_reference",
@@ -2601,7 +2601,8 @@
     "unknown": "sealed unreadable legacy NULL/quarantine; fixed-point descendants incl cache/export/bytes; cycles require independently proved root",
     "mutation": "immutable migration+audited offline assignment under revision recheck; no content copies; no normal quarantine clear/kind reclass/ownership reassignment",
     "audit": "hashed v1 body unchanged, owningTeamId sidecar only; versioned team-v2 protocol parent-owned",
-    "assets": "exclusive proven no-IdP original directory upload relocates once to typed separate LocalDirectoryAsset; shared/team/unknown pointer quarantines; no UOA image mirrors"
+    "assets": "exclusive proven no-IdP original directory upload relocates once to typed separate LocalDirectoryAsset; shared/team/unknown pointer quarantines; no UOA image mirrors",
+    "legacyInverseProof": "Offline-only unique non-system real Team.projectId claim plus independent org/external binding, no canonical/source conflicts and complete lineage agreement may prove unset Project.teamId; multiply claimed/conflicting quarantine. Serving never uses inverse anchor."
   },
   "defaults": {
     "guardStatus": "all guard/function/validator and new keys in this planning manifest are NOT_IMPLEMENTED",

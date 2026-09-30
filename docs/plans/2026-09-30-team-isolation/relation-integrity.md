@@ -122,8 +122,15 @@ migrations are not edited. The operation is named
    Seal/check the original audit chain under its separate integrity role.
    Record exact source SHA, schema/manifest digest and migration revision.
 2. Root ownership requires one proven canonical real-team binding and structural
-   origin, including the exact UOA external pair when bound. Team.projectId is
-   a retired inverse anchor, never a fallback. Synthetic system-home placement,
+   origin, including the exact UOA external pair when bound. Serving code never
+   uses Team.projectId after cutover. Offline only, the legacy inverse anchor
+   may prove an unset Project.teamId when exactly one non-system real Team
+   claims that project, its direct org and external binding are independently
+   verified (explicit local authority for no-IdP), no canonical/project/source
+   proof conflicts, and the complete lineage agrees. Conflicting or multiply
+   claimed anchors quarantine; neither candidate wins. This repairs the proven
+   provisioning omission without a runtime compatibility fallback.
+   Synthetic system-home placement,
    creator subject, current membership/session, name/slug, oldest/first team or
    an org ID alone cannot assign unknown content.
 3. Resolve every present structural parent/source under its exact contract.
