@@ -6,6 +6,12 @@ specialist; implementation and actual-source proofs remain pending. Reserved mig
 learning correction `20260930170030_learning_team_isolation` and frozen
 compiler prerequisites. No generic resume or tuple-admission API is proposed.
 
+The owner confirmed the existing issuer DTO on 30 September: only
+`TeamAuthorityRecordSchema`, resolved from the durable original source. The
+actual configured issuer is `createTeamJobAdmitter`; it additionally requires
+its current fenced admission confirmation. `createTeamSessionAdmitter` handles
+the separate interactive source. A callback cannot choose either source tuple.
+
 ## Original capture
 
 Before the outbound Remember request, refresh the currently installed branded
@@ -64,7 +70,7 @@ record. Proposed logical output:
 ```ts
 type OriginalLearningContinuation = Readonly<{
   kind: "interactive_source" | "configured_source";
-  originalSource: VerifiedOriginalSource; // Existing fixed issuer DTO.
+  originalSource: TeamAuthorityRecord; // Fixed broker result validated by the existing schema.
   grantId: string;
   grantEpoch: number;
   callbackJti: string;
@@ -73,9 +79,9 @@ type OriginalLearningContinuation = Readonly<{
 }>;
 ```
 
-`VerifiedRememberSourceProof` and `VerifiedOriginalSource` names describe required
-opaque boundaries, not existing exports. Their exact implementation/DTO must be
-approved with the isolation owner. Do not implement structural casts or parse a
+`VerifiedRememberSourceProof` describes the required private opaque boundary,
+not an existing export. `TeamAuthorityRecord` is the confirmed existing broker
+DTO; only the fixed original-source continuation may produce it. Do not implement structural casts or parse a
 `TeamAuthorityRecord` supplied in a callback body as a replacement.
 
 The existing original-source issuer re-admits this result with fresh live UOA
