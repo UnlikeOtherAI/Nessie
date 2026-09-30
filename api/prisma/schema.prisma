@@ -5631,6 +5631,8 @@ model WorkflowStateEntry {
 }
 
 model WorkflowRun {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id                            String                         @id @default(uuid()) @db.Uuid
@@ -5764,6 +5766,8 @@ model ExecutionEnvironmentTemplate {
 }
 
 model ExecutionEnvironmentInstance {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
   isolationState String @default("sealed") @map("isolation_state")
   id                  String                             @id @default(uuid()) @db.Uuid
   templateId          String                             @map("template_id") @db.Uuid
@@ -8924,7 +8928,7 @@ model PushSendClaim {
 
   // Named explicitly: the generated name would exceed Postgres' 63-character
   // identifier limit and be silently truncated.
-  @@unique([organizationId, notificationKey, endpointKey], map: "push_send_claims_notification_endpoint_key")
+  @@unique([organizationId, teamId, notificationKey, endpointKey], map: "push_send_claims_notification_endpoint_key")
   @@index([claimedAt])
   @@map("push_send_claims")
 }
