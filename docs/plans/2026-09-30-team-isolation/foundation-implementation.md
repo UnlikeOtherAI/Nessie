@@ -262,7 +262,14 @@ and `getAuthControl()`, `getOrgPolicy()`, `getDescriptors()`,
 method accepts `(brandedAdmission, closedInput)`; handles are frozen and
 expose no query, connection or signing operation. The adapter verifies the
 original opaque proof outside inherited team ALS. Probe kinds confer no
-content authority. Each fixed call uses its dedicated class connection,
+content authority. `policy_source` is a separate organisation-only control
+relay: exact original policy grant, stable principal/version, required owner/
+admin role and issuer `nessie.org-policy.relay.v1`; team/external-team are NULL.
+Hosted org/UOA subject/epoch are present together, while explicit installed
+local policy relays keep all three NULL. Other admissions still require paired
+org/team bindings. This kind cannot become a team assertion or capture queue
+authority; fixed policy RPCs check the original relay grant/tick separately.
+Each fixed call uses its dedicated class connection,
 READ COMMITTED, actual transaction facts, a fresh nonce, and the existing
 private deployment key. The private executor signs the approved27-string
 control frame with fixed class purpose/operation and SQL-jsonb input digest.
