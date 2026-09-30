@@ -31,7 +31,7 @@ export const normalizeLegacyCompactionNotes = (messages: ProviderMessage[]): Pro
       return message
     }
     const normalized = buildCompactedMessages(
-        { elder: [], previousNote: null, system: [], tail: [] },
+        { elder: [], kept: [], previousNote: null, system: [], tail: [] },
         message.content.slice(COMPACTION_NOTE_MARKER.length).trim(),
       )[0]!
     return deriveProviderInputComponent(message, normalized, 'compaction')
