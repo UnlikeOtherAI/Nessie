@@ -157,3 +157,21 @@ import requires a service/private-app connection with the required read
 permissions; adding a scope to the current personal key is not proof that its
 pipeline restriction is repaired. No HubSpot writes or customer deletions
 are authorised. At this checkpoint, no customer records have been imported.
+
+## Company preview after promotion
+
+PR #1041 was promoted at `36ee8fdbc14ba1b2a2fefba2323ae3f012ccb04a`.
+Resuming the existing preview through the human settings page succeeded and
+advanced beyond 200 company records. Every new pair remains in review, with
+zero handled records and no customer writes.
+
+The matching model test answers, but each suggestion call consumes the entire
+250-token completion allowance without usable JSON. The reviewed diagnosis
+and purpose-specific allowance repair are recorded in
+[the matching output review](../reviews/2026-09-30-hubspot-matching-output-budget.md).
+
+A fresh native-validator census now reads 3,351 source companies: 1,566 lack
+domains, and 160 canonical domain collision groups cover 624 companies.
+Contacts still number 2,661, with 1,268 missing both first and last names.
+DeepCRM requires a populated person name. Those source gaps need review;
+names must not be invented and shared domains must not collapse source IDs.

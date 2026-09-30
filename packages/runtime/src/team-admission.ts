@@ -23,6 +23,7 @@ import {
 
 const boundedText = z.string().min(1).max(200)
 const decimal = z.string().regex(/^\d+$/)
+const uoaRole = z.enum(['owner', 'admin', 'member', 'lead']).transform((role) => role === 'lead' ? 'admin' : role)
 
 /** A fixed AUTH/dispatch broker result; never parsed from a request body. */
 export const TeamAuthorityRecordSchema = z.object({
@@ -149,16 +150,19 @@ const liveRoles = async <TProof>(
   const parsed = z.object({
     org: z.object({
       org_id: boundedText,
-      org_role: boundedText,
+      org_role: uoaRole,
       teams: z.array(boundedText),
       team_roles: z.record(boundedText).optional(),
     }).passthrough(),
   }).passthrough().safeParse(payload)
   if (!parsed.success || parsed.data.org.org_id !== identity.organizationId
     || !parsed.data.org.teams.includes(identity.teamId)) denied()
+  const selectedRole = parsed.data.org.team_roles?.[identity.teamId]
+  const teamRole = selectedRole === undefined ? null : uoaRole.safeParse(selectedRole)
+  if (teamRole && !teamRole.success) denied()
   return {
     organizationRole: parsed.data.org.org_role,
-    teamRole: parsed.data.org.team_roles?.[identity.teamId] ?? null,
+    teamRole: teamRole?.success ? teamRole.data : null,
   }
 }
 

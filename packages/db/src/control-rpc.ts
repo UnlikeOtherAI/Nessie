@@ -16,6 +16,7 @@ const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority
   'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
   'publishHubspotSecret'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
+  'ensureOrganizationDefaults',
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
   'getOrgDomainPolicy', 'setOrgDomainPolicy', 'getEffectiveInferencePolicy', 'setOrgInferencePolicy',
   'evaluateOrgRunAdmission', 'evaluateOrgRunContinuation', 'evaluateOrgStorageAdmission'] as const

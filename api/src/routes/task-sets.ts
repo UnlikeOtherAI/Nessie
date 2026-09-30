@@ -16,7 +16,8 @@ const Params = z.object({ id: z.string().uuid() })
 const ItemParams = Params.extend({ itemId: z.string().uuid() })
 
 export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const service = { prisma: deps.prisma, modelConfig: deps.config.model, ledgerIdentity: deps.ledgerIdentity }
+  const service = { subscriptionSecrets: deps.subscriptionSecrets, prisma: deps.prisma,
+    modelConfig: deps.config.model, ledgerIdentity: deps.ledgerIdentity }
   const route = (
     method: 'GET' | 'POST' | 'PATCH', url: string,
     handler: Parameters<FastifyInstance['route']>[0]['handler'],

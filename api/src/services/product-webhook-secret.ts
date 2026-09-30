@@ -46,6 +46,9 @@ const assertWebhookSecretIsIndependent = (
   env: NodeJS.ProcessEnv = process.env,
 ): void => {
   if (input.productSlug !== 'deepsignal') return
+  if (!input.secret || input.secret !== input.secret.trim()) {
+    throw new Error('The webhook signing secret must use its exact canonical bytes.')
+  }
   const reservedNames = [
     DEEPSIGNAL_MCP_CREDENTIAL_REF,
     'LEDGER_PROXY_TOKEN',
@@ -54,7 +57,7 @@ const assertWebhookSecretIsIndependent = (
     'NESSIE_AUTH_SECRET',
   ]
   const reused = reservedNames.some((name) => {
-    const value = env[name]?.trim()
+    const value = env[name]
     return Boolean(value && sameSecret(value, input.secret))
   })
   if (reused) throw new ProductWebhookSecretError()

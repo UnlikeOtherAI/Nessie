@@ -83,7 +83,7 @@ export type AgentToolCatalogEntry = {
    * that channel's project; everywhere else the tool is simply absent.
    */
   projectChannelOnly?: boolean
-  /** True only while the agent's `todosEnabled` is on. */
+  /** Requires enabled to-dos; built-in agents additionally require the requester's private home. */
   requiresTodos?: boolean
   summary: string
   /**

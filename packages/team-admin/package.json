@@ -14,7 +14,8 @@
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:team-isolation": "node --test --test-concurrency=1 --import tsx test/shared-team-domain.actual-postgres.test.ts"
+    "test:team-isolation": "node --test --test-concurrency=1 --import tsx test/shared-team-domain.actual-postgres.test.ts",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts"
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",

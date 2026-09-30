@@ -781,3 +781,81 @@ recorded the exact SQL checksums. The complete DB Turbo isolation suite passed
 Prisma generation, focused ESLint, DB Turbo typecheck and the immutable
 compiler rerun passed. This does not satisfy the separately seeded historical
 upgrade or production deployment gates.
+
+## Fixed original-receipt maintenance (dispatch311)
+
+These commands are machine-only. The owning surface is the worker's existing
+fixed sweep dispatcher; API timer and worker startup wiring consume the same
+private original sweep frame. Every call requires the already admitted original
+receipt, nonce, BOOT proof, lease and target revision. Public consumer closures
+accept no target, person, Team, table, credential or replacement body. The private
+frame signs the literal operation; a different operation or added input refuses.
+
+The NOLOGIN dispatch broker receives explicit scalar column grants for the
+following fixed reductions, without private content SELECT permission:
+
+| Handle | Literal sweep kind | Fixed effect |
+| --- | --- | --- |
+| `reduceApprovalExpiry` | `api_approval_expiry` | Expire the original approval; fail only its parked supported continuation and task; release an idle waiting agent. |
+| `reduceAgentCardExpiry` | `api_agent_card_expiry` | Expire the original card. Its captured temporary grant may revoke the exact grant, cancel its original waiting run and clear that session's capability. |
+| `reducePushPresenceExpiry` | `api_push_presence_expiry` | Delete only the original heartbeat older than 90 seconds. |
+| `reduceLocalInferenceExpiry` | `api_local_inference_expiry` | Expire the original overdue attempt or erase its retained terminal/acknowledged rows. |
+| `reduceWorkflowStepExpiry` | `workflow_step_reap` | Apply the existing literal lease/deadline failure, skip pending siblings and fail that parent run. |
+| `reduceCommsReplyExpiry` | `stale_comms_reply` | Resolve the original outbound claim against exact connection/request send-action metadata, without sending anything. |
+| `reduceImportStagingExpiry` | `import_staging_expiry` | Null only the expired, unleased staged ciphertext and lease; retain every immutable source pin. |
+| `readVaultTombstoneErasure` | `model_subscription_vault_erasure` | Return only the actual captured retired handle after matching its permanent origin and refusing every live matching pointer. |
+| `completeVaultTombstoneErasure` | `model_subscription_vault_erasure` | Consume the original read receipt with the closed outcome `deleted` or `deferred`. |
+
+Approval context, continuation payloads, card specs, browser provider metadata,
+local inference bytes, message bodies and attachments, workflow inputs/graphs/
+outputs, staging ciphertext and credential values cannot be read by control
+logins or these functions. Structural write guards permit only the closed
+table/column/value reduction under that same backend and transaction receipt;
+all other fields must remain identical. Service scopes receive no private
+content exemption. Embedding remains closed until its independent original
+content source and sink contract is proved.
+
+Lifetime checks use the current database clock after the original Team and
+target locks. A lease that expires while waiting cannot authorize a reduction
+using the statement's earlier timestamp. Approval cleanup also preserves an
+archived board's task snapshot while reducing its original live runtime rows.
+
+Temporary browser expiry sets `releasing`, revokes the exact grant and clears
+the connection capability/origin gate. Actual pinned provider `endSession`
+must still run through a separately proved original source and sink before
+the session may become `released`; this metadata command cannot declare remote
+teardown successful or export a free provider tuple. Approval notices and card
+messages similarly require their own original content source and sink.
+
+Communication recovery never resends. An actually sent email action must match
+both the original connection and request ID before it can mark that exact
+inbound claim replied. Failed sends release only that same claim. Dispatching,
+unknown, detached and mismatched actions retain their original claims, while
+newer explicit resolved/snoozed/closed states retain their send fence. Meta
+pending messages fail after two minutes; dispatching messages become unknown.
+Terminal sent messages cannot be demoted by an older receipt.
+
+Vault erasure keeps the original read digest privately in its receipt and
+rechecks BOOT lifetime, lease, original target revision, permanent UUID/handle
+origin and absence of a live pointer after the external await. Reconnect owns
+a new credential UUID and handle. Completion accepts no handle or provider
+error text; deferred erasure records only the literal `Vault erasure deferred`.
+The separate durable pre-publication mint reservation correction is required
+to recover a process crash after external bytes are written but before the
+new credential pointer is published.
+
+Fresh owned fixture `nessie_team_isolation_db_api_0930_5f308709` replayed every
+immutable baseline migration plus dispatch311 in lexical order and recorded
+their exact SQL checksums. The complete DB Turbo isolation suite passed 117
+assertions with zero skips, including all five closed-catalogue checks. Natural
+three-second leases were held behind both the original Team lock and the exact
+sweep-target row lock; each expired command refused and preserved its bytes.
+DB Turbo typecheck, strict test typecheck, focused ESLint and the immutable
+compiler rerun passed. This remains a fresh baseline proof; separately seeded
+historical upgrade, provider teardown and production deployment remain required.
+The worker dependency build stopped on the existing executor-manage tool-registry
+unique key, which still omitted `teamId`; no rebuilt worker is claimed here.
+
+The dispatch311 generator uses its sealed operations and graph snapshots under
+`packages/db/scripts/maintenance-baseline`; later selector corrections may
+extend the current manifest without changing the published311 SQL bytes.

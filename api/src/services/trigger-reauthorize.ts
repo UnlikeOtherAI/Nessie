@@ -1,3 +1,4 @@
+import { areTriggerMcpCredentialsRecovered } from '@nessie/mcp-manage'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   captureScheduledLaunchOrigin,
@@ -63,6 +64,7 @@ export const reauthorizeAgentTrigger = async (
      * caller's own team. Owner-only and never implicit: re-pointing a
      * schedule's team silently would move its billing attribution.
      */
+    expectedHealthRevision?: number
     takeOver?: boolean
     triggerId: string
   },
@@ -73,6 +75,7 @@ export const reauthorizeAgentTrigger = async (
       config: true,
       enabled: true,
       healthReason: true,
+      healthRevision: true,
       id: true,
       status: true,
       targetChannelId: true,
@@ -132,6 +135,11 @@ export const reauthorizeAgentTrigger = async (
       403,
     )
   }
+
+  if (trigger.healthReason === 'connector_credential_rejected'
+    && !await areTriggerMcpCredentialsRecovered(prisma, {
+      triggerId: trigger.id, userId: actorUserId, organizationId: input.actorContext.tenant.organizationId,
+    })) return failure('TRIGGER_NOT_REAUTHORIZABLE', 'Reconnect this routine’s connected apps before resuming.', 409)
 
   const captured = captureScheduledLaunchOrigin({
     actorContext: input.actorContext,
@@ -250,7 +258,8 @@ export const reauthorizeAgentTrigger = async (
       schedulerClaimId: null,
       status: 'active',
     },
-    where: { id: trigger.id, status: 'needs_reauthorization' },
+    where: { id: trigger.id, status: 'needs_reauthorization',
+      healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason },
   })
   if (claimed.count === 0) {
     return failure(

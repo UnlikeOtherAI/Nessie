@@ -577,7 +577,15 @@
       "openSignIn": "Open sign-in ↗",
       "manageAccess": "Manage app access",
       "connectionDetails": "Connection details",
-      "readyToConnect": "Ready to connect"
+      "readyToConnect": "Ready to connect",
+      "recoveryTitle": "Recover app access",
+      "reconnect": "Reconnect {{name}}",
+      "resume": "Resume and catch up",
+      "resuming": "Resuming…",
+      "pausedRoutines": "Connection failed at {{time}}. Paused routines: {{count}}. Reconnecting leaves them paused until you resume.",
+      "resumed": "Routines resumed. One catch-up has been queued for each.",
+      "actionFailed": "The action did not finish. Your routines remain paused; check the connection and try again.",
+      "saveKey": "Save and verify key"
     },
     "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
     "restrictedShared": "This reply used sources that aren’t available to everyone who can read this channel.",

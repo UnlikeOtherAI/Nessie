@@ -1,8 +1,8 @@
 import type { AgentModelOption } from '../../../../lib/api-client'
 
 export const modelOptionKey = (
-  option: Pick<AgentModelOption, 'localInferenceHostId' | 'model' | 'provider'>,
-): string => `${option.provider} ${option.model} ${option.localInferenceHostId ?? ''}`
+  option: Pick<AgentModelOption, 'localInferenceHostId' | 'modelSubscriptionId' | 'model' | 'provider'>,
+): string => `${option.provider} ${option.model} ${option.localInferenceHostId ?? option.modelSubscriptionId ?? ''}`
 
 /**
  * Which purse an option spends. Absent means the deployment's Ledger credits —
