@@ -44,6 +44,7 @@ org/team pairs as authority, or caller-supplied JSON to be returned verbatim.
 | descriptors / nessie_descriptor_control | Reviewed code/verified registry import, public news, fixed capacity/transport/provider maintenance functions. | Reclassifying team rows by publish flag, secret bytes in DTOs, installing team tools as global descriptors. |
 | nessie_budget_predicate_owner, NOLOGIN | Only fixed org spend/storage enforcement functions; specific column grants and purpose RLS described below. | Role membership/SET ROLE for serving roles; arbitrary SQL, totals/history/IDs as output. |
 | Other NOLOGIN function owners | Only the private table/column access required by the named operation. PUBLIC execute/schema privileges revoked and search_path fixed. | Shared universal security-definer owner or content-wide SELECT. |
+| nessie_directory_asset_owner, NOLOGIN | Fixed no-IdP localDirectoryAssets operations on dedicated local identity/brand bytes, purpose/owner checked against current authentication proof. | Attachment access, UOA profile persistence, serving-role membership/SET ROLE, generic blob keys or org-public team media. |
 | Migration/offline audit integrity role | Offline migration and the separately frozen audit integrity reader. | API/session/org-admin access to legacy audit rows or migration privileges. |
 
 The application dependency surface is explicit: contentDb, authControl, orgPolicy,
@@ -534,6 +535,7 @@ public descriptor/operational seed.
 | reconcile_protected_grants C | api/src/db/reconcile-cli.ts:71-77 | Exact team/agent migration envelope -> scoped protected tool-grant validation; no unscoped Agent.toolPolicy scan. Historical lineage repair is offline migrator only. |
 | reconcile_pa_grants C | api/src/db/reconcile-cli.ts:79-83 | Exact per-team blueprint/PA instance/version -> scoped default grant seed; no org/user shared PA row. |
 | reconcile_contacts C | api/src/db/reconcile-cli.ts:102-107 | Exact team/source migration envelope -> scoped contacts/CRM disclosure read, name folding and projection. Unresolved lineage backfill is offline migrator only. |
+| local_directory_asset_gc I/O | Planned dedicated local identity/brand store only | Fixed expired/retired local directory asset IDs/purpose/owner/revision -> delete own separately stored object after active-pointer recheck. No team Attachment lookup or arbitrary supplied storage key. |
 
 The table includes background intervals living outside worker-sweeps.ts; moving
 one into a timer module cannot grant extra privileges. Registry sync currently
@@ -629,8 +631,8 @@ admit a broader catalog or skip live grant/source revision checks.
 | Existing table(s) | Fixed target function / DTO | Authority and forbidden fields |
 |---|---|---|
 | User | resolveStableSubjectRef; getLiveUoaProfile -> stable ID plus bounded UOA-owned display/avatar URL projection. | Verified same subject or explicit live UOA roster policy. No local email/name/avatar/password authority; stable ref only persisted for UOA. |
-| Organization / Team | getLiveDirectoryBrand -> stable binding + live UOA name/slug/palette/logo URL/address. | Directory grants nothing. Remove deprecated User.avatarAttachment and Organization.logoAttachment pointers; never dereference team Attachment from a control asset request. |
-| Local no-IdP branding | getCodeBrand -> static deployment/code brand/icon only. | Remove custom local-image attachment route until a separate typed control-asset purpose/capability lane exists; do not invent an unscoped attachment exception. |
+| Organization / Team | getLiveDirectoryBrand -> stable binding + live UOA name/slug/palette/logo URL/address. | Directory grants nothing. Clear deprecated User.avatarAttachment and Organization.logoAttachment pointers; UOA-bound rows use live UOA URLs only and never dereference team Attachment. |
+| LocalDirectoryAsset (planned) / local_directory_assets | localDirectoryAssets.create/replace/read/delete -> current local_profile or local_org_brand reference/revision and authenticated image gateway. | Exact no-IdP subject/organisation ownership and closed purpose contract below; separate object namespace with no Attachment FK/dereference. No profile bytes persisted for UOA-bound identities/orgs. Existing local uploader/brand surfaces are preserved. |
 | OrganizationMember / TeamMember | liveUoaRoster relay; local install explicit membership methods only. | No durable UOA membership authority or include(content). Member UOA DTO exposes only identity/role allowed by UOA, no team activity/hints. |
 | DeviceToken / WebPushSubscription / PushRegistrationGeneration | registerOwnTransport / selectOwnVerifiedTeam / rotateOwnRegistration / revokeOwnTransport -> owned slot/status/version and selection generation. | Stable subject/session + provider proof; one verified selected org/team per installation. Internal endpoint/token secrets never list output. Registration or selection change invalidates old send claims immediately; content hydrates only under current selected scope. |
 | VoiceInstallation | registerOwnVoiceInstallation / revokeOwnVoiceInstallation -> own opaque ID/platform/status. | Same subject/device proof only; labels/settings live in team extension, no calls/transcripts nested. |
@@ -655,6 +657,60 @@ admin proof and calls UOA addTeamMember; preserve that authority while freezing
 control projections. Failure/revocation pauses rather than inventing backend
 membership authority. Org access governance may list/select target UOA teams;
 that directory exception never lists their projects or historical product state.
+
+## Dedicated local directory assets
+
+Preserve the existing no-IdP local avatar and organisation-brand capability through
+a coherent control asset store, rather than deleting the feature or opening an
+Attachment exception. UOA continues to own its identity/branding: use its live
+profile/brand URLs/references and do not download/persist those image bytes or
+copy its fields into this store.
+
+Planned LocalDirectoryAsset / local_directory_assets is an identity/control
+table, not T content. Closed immutable purpose = local_profile | local_org_brand.
+Columns: id, organizationId, userId, purpose, opaque storageKey, mimeType,
+byteSize, contentDigest, width, height, revision, createdAt, retiredAt,
+deleteAfter. There is no AttachmentId, Project/Team/Channel/Message ref,
+filename/path, arbitrary metadataJson or caller-selected storage key.
+local_profile requires userId; local_org_brand requires userId null. Both
+require a proven no-IdP organisation with Organization.externalOrgId null.
+The profile subject must be a local identity, not a UOA relying-party subject.
+Kind/owner/purpose cannot be changed by replace.
+
+Replace the deprecated pointers with User.localAvatarAssetId and
+Organization.localBrandAssetId. Integrity validation checks organisation,
+subject ownership and exact purpose; UOA-bound owners require these refs null.
+Org/user pointers must refer to the current revision of their own purpose.
+No content relationship may target a LocalDirectoryAsset as a general file.
+The namespace is generated by the service in shared durable storage outside all
+checkouts; it is disjoint from team uploads and public platform-news images.
+No content-hash dedup/guess resolves a team Attachment into a directory image.
+
+| Fixed asset operation | Authority / closed input | Output / enforcement |
+|---|---|---|
+| localDirectoryAssets.create | Current verified no-IdP session proof, purpose and bounded decoded image bytes. Own stable local subject for local_profile; current local org owner for local_org_brand. | Generates object key/row ID/revision and atomically installs only the owned directory pointer. Reuses existing supported image limits/formats/decoder checks and metadata stripping; no arbitrary URL fetch or original path. |
+| localDirectoryAssets.replace | Same authority + currently owned asset ID and expected revision + image bytes. | New immutable version/key; CAS owned pointer and retire former row. Cannot adopt an existing team upload, another subject's image or another org asset. |
+| localDirectoryAssets.read | Current authenticated directory/roster entitlement for exact local org/subject, or the existing configured local-install public sign-in-brand context for that one org-brand purpose. | Existing gateway streams only the current published identity/brand bytes; no raw storage bearer URL, revisions/history/list/search or team Attachment lookup. Public sign-in context cannot name arbitrary org/profile/asset IDs. |
+| localDirectoryAssets.delete | Own no-IdP subject or current no-IdP local org owner, owned pointer and expected revision. | Atomically clears that one pointer and retires its separate object; fixed later GC accepts only recorded expired/retired IDs and checks no active pointer. |
+
+Authentication proof is verified server-side against current session/revocation
+and explicit local no-IdP role authority; request userId/orgId/owner flags never
+authorise it. NOLOGIN directory-asset owner has only LocalDirectoryAsset columns
+and the exact local-auth/owner/pointer fields needed by these functions, no
+Attachment/storage-ledger or content table privileges. Serving/auth roles have
+EXECUTE only on named checked functions, no direct enumeration or SET ROLE.
+Roster output is identity-only and never exposes file metadata/history.
+The existing profile/avatar/branding controls and IdentityTile consume the
+dedicated gateway; no new product surface or alternate uploader is introduced.
+
+Migration proves original directory-upload purpose and exact local identity/org
+owner before moving an asset once to the separate namespace, updating its
+purpose-checked pointer and clearing the Attachment pointer. A team file merely
+reused as an avatar/logo is not proof: ambiguous/mixed lineage quarantines,
+including byte/source pointers, until audited explicit ownership resolution.
+Do not publish/copy a team object as a directory asset or assign it by name,
+author/current membership or content hash. Preserve old bytes and migration
+evidence; old download capabilities are revoked/drained by the parent rollout.
 
 ## Verification and delivery dependencies
 
@@ -696,8 +752,12 @@ These checks are required before either exceptional protocol is considered done:
   attempt arbitrary filters/target team/metadata projection/SQL fails.
   Org total used/reserved/remaining bytes/tokens/USD never appears in user DTO,
   alert, exception, refusal message or logs; team summaries remain accurate.
-- Assets: UOA avatar/org logo cannot resolve own/sibling team Attachment by ID;
-  code local-brand asset only. Public news image cannot point at team bytes.
+- Assets: UOA avatar/org logo cannot resolve own/sibling team Attachment by ID
+  or persist profile/brand bytes. Positive no-IdP create/replace/read/delete and
+  existing avatar/brand rendered flows remain usable through LocalDirectoryAsset;
+  wrong subject/org/purpose/revision, UOA owner, guessed inactive image, arbitrary
+  blob key and team-file pointer are refused. Public news image cannot point at
+  team bytes; local sign-in-brand getter cannot fetch profile/team media.
 - API/browser/async matrix in the parent flow audit exercises every positive
   A/B path and indistinguishable sibling refusals, offline outboxes, SSE replay,
   caches/drafts and actual downloaded bytes. Green mocked tests alone do not
