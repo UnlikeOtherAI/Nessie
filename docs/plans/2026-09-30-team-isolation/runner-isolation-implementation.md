@@ -50,3 +50,15 @@ retired-function refusal; focused lint passed. The private purpose bodies still
 refuse missing SQL actions, missing manifests and an uninstalled registry
 importer. This construction proof does not claim those remaining actions are
 implemented or deployed.
+
+Mechanical services use the same genuine runtime and a private frame installed
+only around the actual claimed sweep handler. The frozen public functions accept
+no target, Team, user or proof. Each matches its fixed kind and consumes the
+original claim's freshly renewed authority, receipt and fence. Callers outside
+that handler, copied runtimes, another kind and a retired source remain refused.
+The runtime task passed 73 tests with zero skips after this addition, including
+an actual PostgreSQL original-frame positive and terminal-source denial; the
+five-task runtime type check and focused lint passed. These checks establish the
+private frame and closed DTO contracts. The mechanical SQL actions and expired
+refresh retirement SQL are separate prerequisites still awaiting integration
+and actual database verification; this entry does not claim those actions ran.

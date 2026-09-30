@@ -12,7 +12,8 @@ const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority
   'getDirectoryBinding', 'readCurrentTeamProductMetadata', 'resolveDirectorySubjects',
   'getLocalDirectoryProfile', 'setLocalDirectoryProfile',
   'setSuperAdmin', 'getSuperAdmin', 'beginPurposeCapability', 'consumePurposeCapability', 'retireExpiredAuthState',
-  'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority', 'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
+  'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority',
+  'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
   'publishHubspotSecret'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
@@ -28,7 +29,9 @@ const dispatchMethods = ['registerWorkerBoot', 'heartbeatWorkerBoot', 'revokeWor
   'settleControlTick', 'claimSweepPage',
   'resolveCurrentSweepClaim', 'admitCurrentSweepClaim', 'renewSweepClaim', 'settleSweepClaim', 'claimReplayPruneCadence',
   'claimReplayExpiryBatch', 'finishReplayPruneCadence', 'registerOwnRunner', 'heartbeatOwnRunner',
-  'listCapacityForAdmittedExecution', 'expireStaleRunner'] as const
+  'listCapacityForAdmittedExecution', 'expireStaleRunner', 'reduceApprovalExpiry', 'reduceAgentCardExpiry',
+  'reducePushPresenceExpiry', 'reduceLocalInferenceExpiry', 'reduceWorkflowStepExpiry', 'reduceCommsReplyExpiry',
+  'reduceImportStagingExpiry', 'readVaultTombstoneErasure', 'completeVaultTombstoneErasure'] as const
 type Input = Record<string, unknown>
 type ControlOperation = (cap: AdmittedAuthControl, input: Input) => Promise<unknown>
 type Handle<Names extends string> = Readonly<Record<Names, ControlOperation>>
