@@ -3,11 +3,12 @@
 Status: integration blocked; PR 1052 remains draft. This is a review of branch
 code, not a claim about production data access. The parallel **Nessie: Team
 isolation** work owns the admission, database and migration foundations. Its
-contracts were reviewed at `cc77447b6`; its owner confirmed pushed integration
-`16aeac149` on 30 September 2026. The memory task owns the eight-table schema,
-owner derivation, composite integrity, immutable correction migration and
-restricted-role tests. The isolation database specialist reviews the ownership
-ledger before SQL is edited; migration order is coordinated before publication.
+contracts were reviewed at `cc77447b6`; the reviewed DB39/API317 prerequisites
+through `ee4d69f46` are integrated on 30 September 2026. The memory task owns the
+eight-table schema, owner derivation, composite integrity, immutable correction
+migration and restricted-role tests. The isolation owner and database specialist
+approved the ownership ledger and AUTH220 boundary before SQL was edited;
+migration order is coordinated before publication.
 Do not copy uncommitted work or introduce a competing admission mechanism.
 
 ## Required boundary
@@ -43,7 +44,7 @@ The learning classifier selects a proposed kind, never disclosure authority.
 | Personal canonical cohort | The pinned canonical contract requires exact team in both scopes; legacy remote personal RLS still checks organisation and subject only. | Fence record/review ownership and all derived natural keys by team; seal unproven historical owners. |
 | Personal source/destination | Source, destination, cohort and processor checks require the exact team in both scopes; inherited private authors and basis restrictions remain independent. | Preserve these rules in the pending database and callback continuation. |
 | Remote SQL authority | Remember `learningTransaction` accepts plain identifiers and mutable `app.learning_*` settings; `maintenance=true` bypasses audience policies. | Verified original admission, transaction-bound signed proof, restricted serving credentials and fixed maintenance capabilities. Mutable scope settings cannot confer authority. |
-| Nessie persistence | Eight new learning tables lack complete canonical team ownership, composite lineage and closed-catalog classification. | Add each table/index/function to the isolation manifests and enforce exact-team parent/reference integrity. |
+| Nessie persistence | The eight-table correction now enforces exact Team ownership, private source lineage and closed-catalog classification under restricted PostgreSQL. | Preserve the immutable correction and finish original-source callback admission before release. |
 | Original request/job | The outbound broker now compares attribution to the original branded `TeamAdmission`, refreshes its proof, and refuses changed local/external team, principal or subject version. Cross-replica callback admission remains pending. | Complete the fixed original-grant continuation; stored actor JSON cannot confer authority. |
 | Directory lookup | The bridge no longer reads `Team` or reconstructs identity from a directory. | Retain the original-admission contract; the model removes the inverse relation and forbids serving `SELECT Team`. |
 | Callback and maintenance | Signed HTTP bodies provide request binding but the callback/service paths are not admitted fixed database purposes. | Original source-grant continuation, replay fence and narrowly classified callback/sweep capabilities; no organisation-wide content bypass. |
@@ -116,8 +117,8 @@ whole catalogue snapshot or widen runtime privileges/fingerprints to admit new
 tables. Until the prerequisite branch is integrated, code that requires these
 exports cannot be claimed compiled or isolation-tested in this worktree.
 The cross-replica continuation seam is specified in the separate
-[AUTH220 proposal](2026-09-30-original-learning-callback.md); it requires review
-before any new fixed SQL purpose is implemented.
+[approved AUTH220 boundary](2026-09-30-original-learning-callback.md).
+It remains an implementation and verification gate.
 
 ## Acceptance evidence
 
@@ -189,5 +190,44 @@ separately owned MCP foundation type errors (awaited channel predicate, retired
 Team relation and team-scoped OAuth unique selector). Admin type checking and
 focused source lint pass. A clean isolated Git consumer of deep.agent
 `d330b6a` prepares its pinned transitive packages and preserves both the required
-personal team and final result guard. AUTH220, eight-table correction and remote transaction authority
-remain unimplemented release blockers. No production pairing was configured.
+personal team and final result guard. No production pairing was configured.
+
+## Scoped storage checkpoint
+
+`20260930170030_learning_team_isolation` follows the actual learning table
+producers. Its compiler extends only the eight approved model classifications;
+historical compilers and migration bytes stay unchanged. Seven content tables
+receive forced RLS, exact Team ownership, original private-person predicates,
+immutable source/parent fields and composite native-parent references. Historical
+rows remain sealed because actor or binding JSON cannot prove their original
+admission. Active natural keys exclude sealed history. Native source events
+must belong to the original stream's thread; a readable unrelated source cannot
+substitute. Run pins derive the actual run's agent and current original person.
+Shared configuration cannot publish a private Personal Assistant.
+
+Fixture run, conversation and browser identifiers are explicitly named fixture
+fields, without native foreign keys. They cannot certify a production run.
+Callback replay accounting is broker-only metadata, unavailable to runtime ORM
+or direct runtime SQL. Source-grant JSON remains private content; its original
+authority metadata comes from the signed current transaction, never its JSON.
+Generic runtime updates cannot reset a grant's check budget.
+
+The entire lexical migration sequence applies to a new exclusive PostgreSQL
+fixture. All five restricted serving-role and protected-catalogue checks pass.
+The full database isolation regression passes 148 tests with zero skips; the
+recovery case retains its ten-second transaction bound. An earlier timeout left
+claimable fixture jobs, so the definitive run uses a new database rather than
+mutating the queue or relaxing the limit. Seven additional actual PostgreSQL
+learning tests pass with zero skips, covering Team/person
+visibility, source-thread substitution, immutable proof/pin fields, private
+assistant publication refusal, replay-table denial and committed session
+revocation. These use actual local fixture sessions and restricted credentials;
+they do not prove live UOA, historical personal-row recovery, the cross-replica
+callback or remote Remember SQL isolation. AUTH220 and remote transaction
+authority remain release blockers; PR1052 stays draft.
+
+After dependency relinking, memory and its database/runtime dependencies pass
+lint and type checking. The 14 focused memory boundary tests pass without skips.
+Prisma generation, migration immutability checks, focused changed-file lint and
+compiler idempotency pass. These results belong to this storage checkpoint, not
+to the pending AUTH220 or live pairing path.

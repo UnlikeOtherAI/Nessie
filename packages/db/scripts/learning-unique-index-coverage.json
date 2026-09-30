@@ -1,0 +1,223 @@
+[
+  {
+    "model": "LearningCohort",
+    "table": "learning_cohorts",
+    "index": "learning_cohort_original_key",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "user_id",
+      "agent_id",
+      "scope"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningEvidenceEvent",
+    "table": "learning_evidence_events",
+    "index": "learning_event_original_owner_key",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "user_id",
+      "event_key"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningRunMemory",
+    "table": "learning_run_memories",
+    "index": "learning_run_original_revision_key",
+    "columns": [
+      "run_id",
+      "revision_id"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningEvaluationProof",
+    "table": "learning_evaluation_proofs",
+    "index": "learning_fixture_original_body_key",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "user_id",
+      "body_hash"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningEvaluationProof",
+    "table": "learning_evaluation_proofs",
+    "index": "learning_fixture_original_run_key",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "user_id",
+      "fixture_run_id"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningEvaluationProof",
+    "table": "learning_evaluation_proofs",
+    "index": "learning_fixture_original_conversation_key",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "user_id",
+      "fixture_conversation_id"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningEvaluationProof",
+    "table": "learning_evaluation_proofs",
+    "index": "learning_fixture_original_browser_key",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "user_id",
+      "fixture_browser_session_id"
+    ],
+    "predicate": "isolation_state='active'",
+    "contract": "active_original_owner_key"
+  },
+  {
+    "model": "LearningCohort",
+    "table": "learning_cohorts",
+    "index": "learning_reference_learning_cohorts",
+    "columns": [
+      "id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "predicate": null,
+    "contract": "immutable_original_owner_reference"
+  },
+  {
+    "model": "LearningEvidenceStream",
+    "table": "learning_evidence_streams",
+    "index": "learning_reference_learning_evidence_streams",
+    "columns": [
+      "id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "predicate": null,
+    "contract": "immutable_original_owner_reference"
+  },
+  {
+    "model": "LearningCohort",
+    "table": "learning_cohorts",
+    "index": "learning_cohorts_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningEvidenceStream",
+    "table": "learning_evidence_streams",
+    "index": "learning_evidence_streams_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningEvidenceEvent",
+    "table": "learning_evidence_events",
+    "index": "learning_evidence_events_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningSourceGrant",
+    "table": "learning_source_grants",
+    "index": "learning_source_grants_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningReview",
+    "table": "learning_reviews",
+    "index": "learning_reviews_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningRunMemory",
+    "table": "learning_run_memories",
+    "index": "learning_run_memories_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningAuthorityRequest",
+    "table": "learning_authority_requests",
+    "index": "learning_authority_requests_pkey",
+    "columns": [
+      "jti"
+    ],
+    "contract": "fixed_issuer_callback_replay_namespace"
+  },
+  {
+    "model": "LearningEvaluationProof",
+    "table": "learning_evaluation_proofs",
+    "index": "learning_evaluation_proofs_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_original_row_uuid"
+  },
+  {
+    "model": "LearningEvidenceStream",
+    "table": "learning_evidence_streams",
+    "index": "learning_evidence_streams_cohort_id_user_id_thread_id_key",
+    "columns": [
+      "cohort_id",
+      "user_id",
+      "thread_id"
+    ],
+    "contract": "immutable_original_parent_namespace"
+  },
+  {
+    "model": "LearningEvidenceEvent",
+    "table": "learning_evidence_events",
+    "index": "learning_evidence_events_stream_id_sequence_key",
+    "columns": [
+      "stream_id",
+      "sequence"
+    ],
+    "contract": "immutable_original_parent_namespace"
+  },
+  {
+    "model": "LearningReview",
+    "table": "learning_reviews",
+    "index": "learning_reviews_stream_id_after_sequence_through_sequence__key",
+    "columns": [
+      "stream_id",
+      "after_sequence",
+      "through_sequence",
+      "policy_version"
+    ],
+    "contract": "immutable_original_parent_namespace"
+  }
+]

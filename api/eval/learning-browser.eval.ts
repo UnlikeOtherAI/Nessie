@@ -124,8 +124,8 @@ test('independent browser observations bind the real signed callback and reject 
     const modelVerification = { ...passing, verificationId: modelId, runId: modelRun,
       outcomeEvidence: [{ kind: 'artifact' as const, id: modelId, rootId: modelId, epoch: 0, revision: modelHash }] }
     const template = await prisma.learningEvaluationProof.findUniqueOrThrow({ where: { id: passing.verificationId } })
-    await prisma.learningEvaluationProof.create({ data: { ...template, id: modelId, runId: modelRun,
-      conversationId: randomUUID(), browserSessionId: randomUUID(),
+    await prisma.learningEvaluationProof.create({ data: { ...template, id: modelId, fixtureRunId: modelRun,
+      fixtureConversationId: randomUUID(), fixtureBrowserSessionId: randomUUID(),
       bodyHash: requestHash({ endpoint: 'verify', body: modelVerification }),
       verification: modelVerification as Prisma.InputJsonObject, observation: modelObservation,
         observationHash: modelHash } })

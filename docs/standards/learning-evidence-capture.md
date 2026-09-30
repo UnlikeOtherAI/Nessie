@@ -30,6 +30,16 @@ The guard also covers disclosure updates to a deduplicated existing Thought.
 This is machine-only plumbing behind the existing message composer. Remember's
 Knowledge projection is the owning surface for reviewing learned material.
 
+The scoped storage correction gives every active learning row one exact Team.
+Personal streams, events, reviews and run pins retain their original person;
+shared configuration does not publish private assistant evidence. Native
+source events must belong to their original thread, and parent/source fields
+are immutable. Historical rows without verified original authority stay sealed.
+Opaque browser evaluation IDs are fixture identifiers, not native run/thread
+references. Callback replay is fixed broker metadata with no runtime table CRUD.
+The callback continuation and remote SQL admission remain separate release
+gates; see [the integration gate](../plans/2026-09-30-remember-team-isolation.md).
+
 Worker learning and browser evaluation use `createMemoryUtilityInference` from
 `@nessie/worker`. It resolves the deployment utility model, retains the captured
 authorizing context and the learner's system attribution, and meters each

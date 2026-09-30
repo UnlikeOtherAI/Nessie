@@ -61,7 +61,11 @@ test('private namespaces and upserts remain functional under exact-Team FORCE RL
       const additional = ['subscription-restriction-unique-index-coverage.json', 'mcp-recovery-unique-index-coverage.json']
         .flatMap((file) => JSON.parse(readFileSync(new URL(`../scripts/${file}`, import.meta.url), 'utf8')) as IndexContract[])
       assert.equal(additional.length, 6)
-      const contracts = [...historic, ...extension, ...additional]
+      const learning = JSON.parse(readFileSync(
+        new URL('../scripts/learning-unique-index-coverage.json', import.meta.url), 'utf8',
+      )) as IndexContract[]
+      assert.equal(learning.length, 20)
+      const contracts = [...historic, ...extension, ...additional, ...learning]
       const expected = contracts.flatMap((item) => item.replacement
         ? item.replacement.map((replacement) => ({
           table: item.table, index: replacement.index, columns: replacement.columns,

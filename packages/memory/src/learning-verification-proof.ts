@@ -27,7 +27,7 @@ export const resolveLearningVerificationHash = async (
   const observation = proof.observation as { outcome?: unknown; caseId?: unknown; arm?: unknown;
     checkerVersion?: unknown; interventions?: unknown; environmentFingerprint?: unknown;
     executorKind?: unknown }
-  if (!parsed.success || parsed.data.verificationId !== proof.id || parsed.data.runId !== proof.runId
+  if (!parsed.success || parsed.data.verificationId !== proof.id || parsed.data.runId !== proof.fixtureRunId
     || parsed.data.kind !== 'held_out_evaluation' || parsed.data.checkerVersion !== FIXTURE_CHECKER
     || observation.executorKind !== 'model'
     || parsed.data.outcomeEvidence.length !== 1

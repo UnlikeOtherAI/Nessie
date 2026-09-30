@@ -1,7 +1,7 @@
 # AUTH220: original learning callback continuation proposal
 
-Status: proposed strict boundary; await the team-isolation owner and database
-specialist's review before editing SQL. Reserved migration:
+Status: strict boundary approved by the team-isolation owner and database
+specialist; implementation and actual-source proofs remain pending. Reserved migration:
 `20260930170040_original_learning_callback_continuation`, after the scoped
 learning correction `20260930170030_learning_team_isolation` and frozen
 compiler prerequisites. No generic resume or tuple-admission API is proposed.
