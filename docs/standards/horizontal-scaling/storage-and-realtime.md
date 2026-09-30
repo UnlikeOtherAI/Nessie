@@ -247,16 +247,23 @@ COMMIT or ROLLBACK itself, so a crashed publisher cannot wedge a scope.
 `BEGIN`, `pg_advisory_xact_lock(hashtextextended(<scope>, 0))`, the INSERT, the
 `pg_notify` carrying the returned id, `COMMIT` — `ROLLBACK` on any error, the
 client always released
-(`packages/runtime/src/realtime-publish.ts`). The scope is the span of the
-watermark it protects, not a global lock: `realtime:thread:<threadId>` for the
-SSE lane (`ThreadSseConnection.lastSequence`) and
-`realtime:org:<organizationId>` for the WS lane
-(`UserSseConnection.lastEventId`, which replays one organization's events for
-one user). The **transport is the only writer** for both lanes — the api hub
+(`packages/runtime/src/realtime-durable-publish.ts`). The lock includes the
+canonical organisation/team pair plus `thread:<threadId>` for the SSE lane
+(`ThreadSseConnection.lastSequence`) or `user-events` for the WS lane
+(`UserSseConnection.lastEventId`, which replays only the selected team's events
+for one authorized user). The **transport is the only writer** for both lanes — the api hub
 does not persist through Prisma, because a Prisma insert cannot join that
 transaction or take that lock; `api/src/services/realtime-events.ts` is replay
-reads only. An **ephemeral** publish (`publishSseEphemeral`) writes no row and
-moves no watermark, so it is a plain `NOTIFY` with no lock.
+reads only. Ephemeral publications persist a scoped sixty-second transient row,
+announce only its reference in the same transaction, and move no durable
+watermark. Document diffs remain intact in that row.
+
+The notification has exactly version, event ID, organisation, real team and
+storage lane. The private dispatch listener never hydrates globally. The hub
+matches the immutable subscriber owner and refreshes its original verified
+authority before resolving the row. Channel, private-home, resource and
+disclosure checks remain additional delivery gates; recipient equality and
+organisation roles cannot skip the team boundary.
 
 With the lock in place a notification at or below a connection's watermark can
 only be the same event delivered twice — a LISTEN reconnect, or an old
@@ -271,7 +278,10 @@ keepalives hide the drop from that replica's clients, whose own next reconnect
 was the only rescue. The hub answers the transport's post-reconnect hook through
 the one hydration path a fresh connection takes
 (`api/src/realtime/connection-hydration.ts`); one still hydrating is skipped, a
-WebSocket has no watermark, a failure is logged not rethrown.
+WebSocket has no watermark. A failed or retired generation is closed and its
+buffer discarded. Reference queues and hydration buffers are bounded; overflow
+announces `realtime.gap` and closes that generation without silently advancing
+its cursor.
 
 **A silent replay cap is a gap the client cannot detect** (2.9): `Last-Event-ID`
 moves on, later live events carry it past what was withheld, and replay is `id >
@@ -285,8 +295,8 @@ sweep retains both logs on one window, cadence row and leader; 2.3 left
 **Resuming a stream is not the same as replaying every row, and the difference
 has to be stated or it gets mistaken for data loss.** A reconnect with a
 `Last-Event-ID` replays `thread_stream_events` from that watermark — except for
-five event types the hub deliberately skips: `stream.start`,
-`stream.reasoning`, `stream.thinking.tool`, `stream.delta` and
+six event types the hub deliberately skips: `stream.start`,
+`stream.reasoning`, `stream.thinking.tool`, `stream.thinking.status`, `stream.delta` and
 `stream.document.delta` (`connection-hydration.ts`). Those are a live preview of
 state that is durable somewhere else, and re-sending them to a client that
 reconnected after the run ended paints a pending bubble over a finished answer.
@@ -303,25 +313,14 @@ smoke's check (c) asserts both halves; asserting only the first would let a real
 loss hide behind the exclusion, and asserting neither — demanding every row come
 back — is what made that check look permanently broken.
 
-**A notification must be inert to the build it is replacing.** Deploys are
-blue-green, so a replica running the previous image LISTENs on the same channel
-for the length of a swap and receives everything a new one publishes. Its
-fan-out runs in an *unawaited* promise and reads three fields unchecked —
-`kind`; then `eventId`, and if that is a string it dereferences `message`; then
-`scopes.filter`, once per WebSocket connection — so a `TypeError` there is an
-unhandled rejection, and Node 22 ends the process. A new envelope shape
-therefore carries nothing at its top level that an older listener dereferences.
-The compact `sse-ref`/`ws-ref` forms keep everything they carry under `ref` and
-hold an empty `scopes` beside it, so the old fan-out finds no event id, never
-reaches `message`, matches no connection and delivers nothing; the row is
-committed either way and the client's next reconnect replays it. Widen a
-notification payload the same way, and remove such a shim only once no deployed
-replica predates the shape.
+**The isolation cutover drains old content-bearing listeners.** The ownership
+and RLS migrations are deploy-incompatible: old API/worker generations stop
+before migration and metadata-only publication. They cannot serve alongside
+the signed-scope generation. Subsequent compatible deployments may use the
+normal health-gated swap; unknown or extended wire shapes are refused.
 
-**Every door to `pg_notify` measures the cap; no lane raises over it** (2.7).
-With a committed row an oversized envelope falls back to its `*-ref` form and
-the listener re-reads the row; rowless (`publishSseEphemeral`, a ws publication
-naming no organization, the revocation) it is dropped and logged, which those
-lanes already survive by re-read. The re-read costs a round trip, so resolution
-is serialised on the transport, or an oversized event lands behind a smaller one
-published later and a forward-only watermark skips it for good.
+Every product `pg_notify` validates the exact reference and owner inside the
+pinned transaction. The application wire limit is 1,024 bytes; actual references
+are below 300 bytes regardless of content size. Per-subscriber serialization
+preserves hydration order without borrowing another subscriber's proof. Session
+revocations use the fixed authentication boundary, never the product wire.

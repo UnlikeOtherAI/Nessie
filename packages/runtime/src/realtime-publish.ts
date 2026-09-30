@@ -1,477 +1,145 @@
-import type { Pool, PoolClient } from 'pg'
-import { SseEventSchema, type SseEvent, type WsScope } from '@nessie/schemas'
+import type { Pool } from 'pg'
+import { requireAdmittedTeamScope, type ScopedPgClient } from '@nessie/db'
+import { DocumentSseEventSchema, SseEventSchema, WsEventSchema, WsScopeSchema, type SseEvent, type WsScope } from '@nessie/schemas'
 
+export const REALTIME_CHANNEL = 'nessie_realtime'
+export const NOTIFY_PAYLOAD_LIMIT_BYTES = 1_024
+type Owner = { organizationId: string; teamId: string }
+
+/** The entire product wire protocol. No audience, source name or content crosses LISTEN. */
+export type RealtimeNotificationEnvelope = Owner & { v: 1; eventId: string; lane: 'thread' | 'event' }
 export type ThreadStreamEventRow = {
-  created_at: Date
-  data: unknown
-  event_name: SseEvent['event']
-  // `thread_stream_events.id` is `bigint`, and node-postgres hands `int8` back
-  // as a *string* — there is no global type parser for it. `mapThreadStreamEvent`
-  // is the one place that converts, and it must: the hub compares
-  // `connection.lastSequence >= notification.sequence` and then assigns the
-  // arriving value into the watermark, so a string on either side turns the
-  // comparison lexicographic — `'999999' >= '1000000'` is true, and the stream
-  // stalls at every power of ten until the client reconnects.
-  id: string
-  thread_id: string
+  created_at: Date; data: unknown; event_name: SseEvent['event']; id: string; thread_id: string
+  organization_id: string; team_id: string
 }
-
-export type ThreadStreamEvent = {
-  data: SseEvent['data']
-  event: SseEvent['event']
-  sequence: number
-  threadId: string
-  ts: string
+export type ThreadStreamEvent = Owner & {
+  data: SseEvent['data']; event: SseEvent['event']; sequence: number; threadId: string; ts: string
 }
-
-export type WsEventMessage = {
-  data: unknown
-  event: string
-  ts: string
-  type: 'event'
-}
-
+export type WsEventMessage = { data: unknown; event: string; ts: string; type: 'event' }
 export type RealtimeNotificationPayload =
-  | ({
-      kind: 'sse'
-      /**
-       * Notify-only: no `thread_stream_events` row exists, so `sequence` is a
-       * placeholder the hub must not surface as an SSE `id:` or store as a
-       * connection watermark. Reconnecting clients repair over REST instead.
-       */
-      ephemeral?: boolean
-    } & ThreadStreamEvent)
-  | {
-      /**
-       * Id of the `realtime_events` row the publisher persisted before
-       * notifying. Absent only when the publisher is an older build mid
-       * rolling deploy: listeners then fan out live without replay
-       * bookkeeping for that one event.
-       */
-      eventId?: string
-      kind: 'ws'
-      message: WsEventMessage
-      scopes: WsScope[]
-    }
-  | {
-      /**
-       * A control message between replicas, never delivered to a client: the
-       * replica that revoked a login session tells the others to drop that
-       * `sid` from their revocation caches at once, instead of each waiting
-       * out its own TTL. Nothing is persisted — a replica that was not
-       * listening converges on its TTL, which stays the backstop.
-       *
-       * The shape is not free, for the same reason a ref envelope's is not (see
-       * `RealtimeNotificationEnvelope`). Nessie deploys blue-green, so for the
-       * length of the swap that ships this, a replica running a build with no
-       * knowledge of `'auth'` is LISTENing on the same channel and receives it;
-       * that build is already deployed and cannot be given a guard. It reads
-       * `kind` — not `'sse'`, so it falls through — finds no `eventId`, so it
-       * builds no replay event and never reaches `message`, and then enters its
-       * WebSocket loop, whose first act is `scopes.filter`. It does that in an
-       * *unawaited* promise, so a TypeError there is an unhandled rejection,
-       * which terminates the process on Node 22. Logging out is not a rare
-       * event: without the field below, the first person to sign out during the
-       * swap would kill every old replica holding a socket, and the admin
-       * always holds one.
-       */
-      kind: 'auth'
-      sessionId: string
-      /**
-       * Always empty — the same compatibility shim the ref envelopes carry, and
-       * the only field a listener that predates `'auth'` dereferences without
-       * checking on the path an unknown kind takes. It makes that listener's
-       * WebSocket loop filter an empty array, match no connection and send
-       * nothing, rather than throw. Nothing is lost: this build's fan-out
-       * answers the `auth` branch and returns long before that loop. Do not
-       * remove until every deployed replica understands `kind: 'auth'`.
-       */
-      scopes: []
-    }
-  | {
-      /**
-       * The per-document live lane: a spreadsheet's op batches and presence
-       * frames, addressed by `pageId` rather than by a ws scope. Nothing on it
-       * is durable — a client that missed an event repairs over REST — so it
-       * carries no `eventId` and writes no row.
-       *
-       * Inert to a previous-build replica by exactly the construction `sse-ref`
-       * and `auth` use, and for the same reason: during a blue-green swap a
-       * replica running the build before this one is LISTENing on the same
-       * channel and hands whatever arrives to a fan-out that reads `kind`
-       * (not `'sse'`, so it falls through), then `eventId` (absent, so it
-       * builds no replay event and never dereferences `message`), then
-       * `scopes.filter` for every WebSocket connection — in an *unawaited*
-       * promise, where a TypeError is an unhandled rejection that ends the
-       * process on Node 22. Every payload the lane carries therefore lives
-       * under `document`, a key that build never reads, and `scopes` is
-       * present and empty so the filter it does reach matches nobody.
-       *
-       * **Do not flatten `document.*` to the top level** until no deployed
-       * replica predates it (Phase 5 records the earliest safe date).
-       */
-      kind: 'document'
-      document: {
-        pageId: string
-        organizationId: string
-        /** A `DocumentSseEventName`; validated by `DocumentSseEventSchema` at publish time. */
-        event: string
-        data: unknown
-        ts: string
-      }
-      /** Always empty — the compatibility shim described above. */
-      scopes: []
-    }
-
-/**
- * What actually travels over NOTIFY. A `*-ref` variant carries the row id in
- * place of the payload; `resolveRealtimeNotification` reads the row back and
- * hands a plain `RealtimeNotificationPayload` to the fan-out, so nothing above
- * the transport ever meets one. See `notifyWithinTransaction` for why an
- * oversized payload has to be announced this way rather than raise.
- *
- * The shape of a ref envelope is not free. Nessie deploys blue-green, so for
- * the length of a swap a replica running the *previous* build is LISTENing on
- * the same channel and receives these. That build parses any valid JSON and
- * hands the result straight to its fan-out, which reads three fields without
- * checking them: `kind`; then `eventId`, and if that is a string it immediately
- * dereferences `message`; then, for every WebSocket connection, `scopes.filter`.
- * It does that work in an *unawaited* promise, so a TypeError there is an
- * unhandled rejection, which terminates the process on Node 22 — one long
- * assistant reply from a new replica would kill every old replica holding a
- * socket, and the admin always holds one.
- *
- * A ref envelope is therefore built to be **inert** to that build rather than
- * to rely on it being tolerant; it is already deployed and cannot be changed.
- *   - Everything the ref form actually carries lives under `ref`, a key the old
- *     fan-out never reads. It finds no `eventId`, so it builds no replay event
- *     and never reaches `message`.
- *   - `scopes` is present and empty, so the WebSocket loop it does reach
- *     filters an empty array, matches no connection and sends nothing.
- * Nothing is lost for those clients: the row is committed, and their next
- * reconnect replays it. Neither `ref` nor the empty `scopes` may be flattened
- * or dropped until every deployed replica understands the ref form.
- */
-export type RealtimeNotificationEnvelope =
-  | RealtimeNotificationPayload
-  | {
-      kind: 'sse-ref'
-      ref: {
-        /** `thread_stream_events.id` of the row to re-read. */
-        sequence: number
-        threadId: string
-      }
-      /** Always empty — the compatibility shim described above. */
-      scopes: []
-    }
-  | {
-      kind: 'ws-ref'
-      ref: {
-        /** `realtime_events.id` of the row to re-read. */
-        eventId: string
-        /**
-         * Delivery scopes are not a column on `realtime_events` — only
-         * `channel_id` and `recipient_user_id` are, which cannot express an agent
-         * or dashboard scope — so they ride the notification even in the compact
-         * form. They are a handful of ids, orders of magnitude below the payload
-         * the compact form exists to leave behind.
-         */
-        scopes: WsScope[]
-      }
-      /** Always empty — the compatibility shim described above. */
-      scopes: []
-    }
-
-/**
- * The only two places a ref envelope is constructed, so the compatibility shim
- * above cannot be forgotten at one call site and present at another.
- */
-export const buildSseRefEnvelope = (input: {
-  sequence: number
-  threadId: string
-}): RealtimeNotificationEnvelope => ({
-  kind: 'sse-ref',
-  ref: { sequence: input.sequence, threadId: input.threadId },
-  scopes: [],
-})
-
-export const buildWsRefEnvelope = (input: {
-  eventId: string
-  scopes: WsScope[]
-}): RealtimeNotificationEnvelope => ({
-  kind: 'ws-ref',
-  ref: { eventId: input.eventId, scopes: input.scopes },
-  scopes: [],
-})
-
-/**
- * The one place a `document` envelope is built, so the compatibility shim
- * (`scopes: []`, everything under `document`) cannot be present at one call
- * site and forgotten at another.
- */
-export const buildDocumentEnvelope = (input: {
-  pageId: string
-  organizationId: string
-  event: string
-  data: unknown
-  ts?: string
-}): Extract<RealtimeNotificationPayload, { kind: 'document' }> => ({
-  kind: 'document',
-  document: {
-    pageId: input.pageId,
-    organizationId: input.organizationId,
-    event: input.event,
-    data: input.data,
-    ts: input.ts ?? new Date().toISOString(),
-  },
-  scopes: [],
-})
-
-/**
- * A `sheet.ops` event carries the batch's diffs inline **only when the whole
- * envelope fits under the NOTIFY cap**; otherwise `diffs` is null and the
- * client fetches that `seq` from the catch-up route. A 2 000-cell paste is
- * ~15 KB of diffs and takes the second path; a single-cell edit is ~50 bytes
- * and rides inline.
- *
- * One function decides, so the cap check cannot be forgotten: `notifyEnvelope`
- * would otherwise drop the whole event in silence (it has no ref form to fall
- * back to) and the client would sit on a `seq` gap until its 250 ms repair
- * timer fired.
- */
-export const buildSheetOpsEvent = <T extends { diffs: string | null }>(
-  input: { pageId: string; organizationId: string; batch: T },
-): { envelope: Extract<RealtimeNotificationPayload, { kind: 'document' }>; inlined: boolean } => {
-  const withDiffs = buildDocumentEnvelope({
-    pageId: input.pageId,
-    organizationId: input.organizationId,
-    event: 'sheet.ops',
-    data: input.batch,
-  })
-  if (Buffer.byteLength(JSON.stringify(withDiffs), 'utf8') <= NOTIFY_PAYLOAD_LIMIT_BYTES) {
-    return { envelope: withDiffs, inlined: true }
-  }
-  return {
-    envelope: buildDocumentEnvelope({
-      pageId: input.pageId,
-      organizationId: input.organizationId,
-      event: 'sheet.ops',
-      data: { ...input.batch, diffs: null },
-      ts: withDiffs.document.ts,
-    }),
-    inlined: false,
-  }
+  | (Owner & { kind: 'sse'; ephemeral?: boolean } & ThreadStreamEvent)
+  | (Owner & { eventId: string; kind: 'ws'; message: WsEventMessage; scopes: WsScope[]; ephemeral?: boolean })
+  | (Owner & { kind: 'document'; document: {
+      pageId: string; organizationId: string; event: string; data: unknown; ts: string
+    }; scopes: [] })
+export type RealtimeReplayEvent = Owner & {
+  id: bigint; channelId: string | null; eventType: string; payload: unknown; createdAt: Date
+  recipientUserId: string | null; scopes: WsScope[]
 }
-
-export type RealtimeReplayEvent = {
-  id: bigint
-  channelId: string | null
-  eventType: string
-  payload: unknown
-  createdAt: Date
-  recipientUserId: string | null
-}
-
-/**
- * One page of user-lane replay, and whether it is the whole of it.
- *
- * `truncated` is the gap signal (horizontal-scaling audit 2.9). The cap used to
- * be applied silently, and a silent cap is worse than a small one: the client
- * moves its `Last-Event-ID` to the last row it received and believes it has
- * caught up, while the connection stays open and every later live event carries
- * the watermark further past the events the cap withheld. Replay cannot bring
- * those back afterwards — it is `id > watermark` — so the only recovery is for
- * the client to re-read state over REST, and it can only choose to do that if
- * it is told.
- */
-export type RealtimeReplayPage = {
-  events: RealtimeReplayEvent[]
-  truncated: boolean
-}
-
+export type RealtimeReplayPage = { events: RealtimeReplayEvent[]; truncated: boolean }
+export type ThreadReplayPage = { events: ThreadStreamEvent[]; truncated: boolean }
 export type RealtimeEventRow = {
-  id: bigint | number
-  organization_id: string
-  channel_id: string | null
-  recipient_user_id: string | null
-  event_type: string
-  payload: unknown
-  created_at: Date
+  id: bigint | number | string; organization_id: string; team_id: string; channel_id: string | null
+  recipient_user_id: string | null; event_type: string; payload: unknown; created_at: Date
+  delivery_kind: string; replayable: boolean; expires_at: Date | null
 }
 
-export const mapThreadStreamEvent = (row: ThreadStreamEventRow): ThreadStreamEvent => ({
-  data: SseEventSchema.parse({
-    event: row.event_name,
-    data: row.data,
-  }).data,
-  event: row.event_name,
-  sequence: Number(row.id),
-  threadId: row.thread_id,
-  ts: row.created_at.toISOString(),
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const parseRealtimeNotification = (wire: string): RealtimeNotificationEnvelope | null => {
+  if (wire.length > NOTIFY_PAYLOAD_LIMIT_BYTES) return null
+  try {
+    const value = JSON.parse(wire) as Partial<RealtimeNotificationEnvelope>
+    if (!value || typeof value !== 'object' || Array.isArray(value)
+      || Object.keys(value).sort().join(',') !== 'eventId,lane,organizationId,teamId,v'
+      || value.v !== 1 || !['thread', 'event'].includes(value.lane ?? '')
+      || typeof value.eventId !== 'string' || !/^[1-9]\d{0,18}$/.test(value.eventId)
+      || BigInt(value.eventId) > 9223372036854775807n
+      || typeof value.organizationId !== 'string' || !uuid.test(value.organizationId)
+      || typeof value.teamId !== 'string' || !uuid.test(value.teamId)) return null
+    return value as RealtimeNotificationEnvelope
+  } catch { return null }
+}
+export const buildSseRefEnvelope = (input: { sequence: number }): RealtimeNotificationEnvelope => {
+  const scope = requireAdmittedTeamScope()
+  return { v: 1, lane: 'thread', eventId: String(input.sequence), organizationId: scope.organizationId, teamId: scope.teamId }
+}
+export const buildWsRefEnvelope = (input: { eventId: string }): RealtimeNotificationEnvelope => {
+  const scope = requireAdmittedTeamScope()
+  return { v: 1, lane: 'event', eventId: input.eventId, organizationId: scope.organizationId, teamId: scope.teamId }
+}
+export const buildDocumentEnvelope = (input: {
+  pageId: string; organizationId: string; event: string; data: unknown; ts?: string
+}): Extract<RealtimeNotificationPayload, { kind: 'document' }> => {
+  const scope = requireAdmittedTeamScope()
+  if (input.organizationId !== scope.organizationId) throw new Error('Document event owner does not match its admission.')
+  const parsed = DocumentSseEventSchema.parse({ event: input.event, data: input.data })
+  return { kind: 'document', organizationId: scope.organizationId, teamId: scope.teamId, scopes: [],
+    document: { pageId: input.pageId, organizationId: scope.organizationId,
+      event: parsed.event, data: parsed.data, ts: input.ts ?? new Date().toISOString() } }
+}
+/** Diffs are persisted intact; the wire carries only the resulting row reference. */
+export const buildSheetOpsEvent = <T extends { diffs: string | null }>(input: {
+  pageId: string; organizationId: string; batch: T
+}): { envelope: Extract<RealtimeNotificationPayload, { kind: 'document' }>; inlined: boolean } => ({
+  envelope: buildDocumentEnvelope({ ...input, event: 'sheet.ops', data: input.batch }), inlined: true,
 })
-
-export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent => ({
-  id: BigInt(row.id),
-  channelId: row.channel_id,
-  eventType: row.event_type,
-  payload: row.payload,
-  createdAt: row.created_at,
-  recipientUserId: row.recipient_user_id,
-})
-
-/**
- * Announce a publication that has **no durable row**: an ephemeral thread
- * event, a ws publication whose scopes name no organization, the cross-replica
- * session revocation.
- *
- * It goes through the same size guard as a durable publish, because the cap is
- * a property of `pg_notify` and not of the lane using it. What differs is the
- * fallback: there is no row to announce by id, so an oversized rowless payload
- * is dropped rather than raised. Dropping is the outcome these lanes are
- * already built for — an ephemeral document delta is dropped under
- * backpressure too and the client rebuilds from
- * `GET /api/threads/:threadId/document-streams/:sessionId`, and a revocation
- * converges on its cache TTL. Raising is the outcome none of them are built
- * for: it fails the caller's operation (audit 2.7 is exactly that failure on
- * the durable lane) over an announcement that was never the authority.
- */
-export const notifyRealtime = async (
-  pool: Pool,
-  channel: string,
-  payload: RealtimeNotificationPayload,
-): Promise<void> => {
-  await notifyEnvelope(pool, channel, payload)
-}
-
-/**
- * Postgres caps a NOTIFY payload at 8000 bytes and raises above it. Inside this
- * transaction that raise would take the INSERT down with it — and `stream.done`
- * carries the whole assistant reply, which has no bound (horizontal-scaling
- * audit 2.7), so it is reachable in ordinary use. Before the publish became one
- * transaction the row was already committed when the notify threw, so the
- * caller's operation still succeeded and the content stayed reachable — on the
- * thread lane, because the message is a durable row a REST bootstrap re-reads.
- * Not by reconnect replay: replay is `id > watermark`, so the first later event
- * delivered on that connection carries the watermark past the one that was
- * never announced. Losing the row instead would be a straight regression.
- *
- * So the payload is measured first — in bytes, because the cap is bytes and a
- * reply full of non-ASCII counts for more than its length — and an oversized
- * one is announced by row id alone. The row commits either way and the listener
- * re-reads it (`resolveRealtimeNotification`). The margin below 8000 leaves the
- * compact envelope room and keeps the check clear of the terminator Postgres
- * counts for itself.
- *
- * The same cap binds the rowless lanes, which have no ref form to fall back to
- * — `notifyRealtime` says what each of those recovers by instead.
- */
-export const NOTIFY_PAYLOAD_LIMIT_BYTES = 7_000
-
-/**
- * Anything that can run one parameterised statement: a `Pool` or a `PoolClient`
- * already inside a transaction. Named structurally because the cap check is the
- * same either way and only the caller knows which door it is holding.
- */
-type NotifyQuerier = {
-  query: (sql: string, values: unknown[]) => Promise<unknown>
-}
-
-/**
- * The one door to `pg_notify` for every realtime lane, durable or not, so the
- * cap is measured in exactly one place.
- *
- * `compact` is the ref form when the caller has a committed row to point at,
- * and absent when it has none. Both fall back to sending nothing rather than
- * raising — see `notifyWithinTransaction` and `notifyRealtime` for what each
- * lane recovers by instead.
- */
-const notifyEnvelope = async (
-  querier: NotifyQuerier,
-  channel: string,
-  payload: RealtimeNotificationEnvelope,
-  compact?: () => RealtimeNotificationEnvelope,
-): Promise<void> => {
-  const full = JSON.stringify(payload)
-  const body =
-    Buffer.byteLength(full, 'utf8') <= NOTIFY_PAYLOAD_LIMIT_BYTES || !compact
-      ? full
-      : JSON.stringify(compact())
-
-  if (Buffer.byteLength(body, 'utf8') > NOTIFY_PAYLOAD_LIMIT_BYTES) {
-    // With a row: not reachable unless the scope list alone is enormous, and
-    // the row is committed regardless — so stay silent rather than raise and
-    // destroy it. No connection is told, and reconnect replay returns the event
-    // only while no later event has carried that connection's watermark past it
-    // (`id > watermark`). What does recover the content is the durable row
-    // itself: on the thread lane a REST bootstrap re-reads the message. The
-    // WebSocket lane has no such re-read, so there the live event is simply
-    // missed.
-    //
-    // Without a row there is nothing to announce by id at all, which is why
-    // this is a log rather than a silent return: the lane's own recovery (a
-    // document-stream bootstrap, a cache TTL) is what closes it, and an
-    // operator has no other way to learn the announcement never went out.
-    console.warn(
-      '[realtime] notification over the pg_notify cap was dropped',
-      { bytes: Buffer.byteLength(body, 'utf8'), kind: payload.kind, refForm: Boolean(compact) },
-    )
-    return
+export const mapThreadStreamEvent = (row: ThreadStreamEventRow): ThreadStreamEvent => {
+  const sequence = Number(row.id)
+  if (!Number.isSafeInteger(sequence) || sequence <= 0) throw new Error('The thread event cursor is outside its protocol bound.')
+  return {
+  organizationId: row.organization_id, teamId: row.team_id,
+  data: SseEventSchema.parse({ event: row.event_name, data: row.data }).data,
+  event: row.event_name, sequence, threadId: row.thread_id, ts: row.created_at.toISOString(),
   }
-
-  await querier.query('SELECT pg_notify($1, $2)', [channel, body])
 }
-
+const storedWsEvent = (row: RealtimeEventRow): { message: WsEventMessage; scopes: WsScope[] } => {
+  const payload = row.payload as { message?: unknown; scopes?: unknown }
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.scopes)) {
+    throw new Error('The scoped event has an invalid stored envelope.')
+  }
+  return { message: WsEventSchema.parse(payload.message),
+    scopes: WsScopeSchema.array().min(1).max(64).parse(payload.scopes) }
+}
+export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent => {
+  const payload = storedWsEvent(row)
+  return { id: BigInt(row.id), organizationId: row.organization_id, teamId: row.team_id,
+    channelId: row.channel_id, eventType: row.event_type, payload: payload.message,
+    createdAt: row.created_at, recipientUserId: row.recipient_user_id, scopes: payload.scopes }
+}
 export const notifyWithinTransaction = async (
-  client: PoolClient,
-  channel: string,
-  payload: RealtimeNotificationEnvelope,
-  compact: () => RealtimeNotificationEnvelope,
+  client: ScopedPgClient, channel: string, envelope: RealtimeNotificationEnvelope,
 ): Promise<void> => {
-  await notifyEnvelope(client, channel, payload, compact)
+  const scope = requireAdmittedTeamScope()
+  const body = JSON.stringify(envelope)
+  if (channel !== REALTIME_CHANNEL || !parseRealtimeNotification(body)
+    || envelope.organizationId !== scope.organizationId || envelope.teamId !== scope.teamId) {
+    throw new Error('The product notification is not an exact scoped reference.')
+  }
+  await client.query('SELECT pg_notify($1,$2)', [REALTIME_CHANNEL, body])
 }
-
-/**
- * Turn what arrived on the wire back into a payload the fan-out understands,
- * reading the row when only its id travelled. `null` means the row is gone —
- * pruned, or its transaction rolled back after the notify was already queued —
- * and there is nothing to deliver.
- */
+/** Only a subscriber's admitted transaction may turn metadata into content. */
 export const resolveRealtimeNotification = async (
-  pool: Pool,
-  envelope: RealtimeNotificationEnvelope,
+  pool: Pool, envelope: RealtimeNotificationEnvelope,
 ): Promise<RealtimeNotificationPayload | null> => {
-  if (envelope.kind === 'sse-ref') {
+  const scope = requireAdmittedTeamScope()
+  if (envelope.organizationId !== scope.organizationId || envelope.teamId !== scope.teamId) return null
+  if (envelope.lane === 'thread') {
     const result = await pool.query<ThreadStreamEventRow>(
-      `
-        SELECT id, thread_id, event_name, data, created_at
-        FROM thread_stream_events
-        WHERE id = $1::bigint
-      `,
-      [envelope.ref.sequence],
+      `SELECT id,organization_id,team_id,thread_id,event_name,data,created_at FROM thread_stream_events
+       WHERE id=$1::bigint AND organization_id=$2::uuid AND team_id=$3::uuid`,
+      [envelope.eventId, scope.organizationId, scope.teamId],
     )
-    const row = result.rows[0]
-    return row ? { kind: 'sse', ...mapThreadStreamEvent(row) } : null
+    return result.rows[0] ? { kind: 'sse', ...mapThreadStreamEvent(result.rows[0]) } : null
   }
-
-  if (envelope.kind === 'ws-ref') {
-    const result = await pool.query<RealtimeEventRow>(
-      `
-        SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
-        FROM realtime_events
-        WHERE id = $1::bigint
-      `,
-      [envelope.ref.eventId],
-    )
-    const row = result.rows[0]
-    return row
-      ? {
-          eventId: BigInt(row.id).toString(),
-          kind: 'ws',
-          message: row.payload as WsEventMessage,
-          scopes: envelope.ref.scopes,
-        }
-      : null
+  const result = await pool.query<RealtimeEventRow>(
+    `SELECT id,organization_id,team_id,channel_id,recipient_user_id,event_type,payload,created_at,
+       delivery_kind,replayable,expires_at FROM realtime_events
+     WHERE id=$1::bigint AND organization_id=$2::uuid AND team_id=$3::uuid
+       AND (expires_at IS NULL OR expires_at>statement_timestamp())`,
+    [envelope.eventId, scope.organizationId, scope.teamId],
+  )
+  const row = result.rows[0]
+  if (!row) return null
+  if (row.delivery_kind === 'transient_document' || row.delivery_kind === 'transient_sse') {
+    const payload = row.payload as RealtimeNotificationPayload
+    if (payload.organizationId !== scope.organizationId || payload.teamId !== scope.teamId
+      || (row.delivery_kind === 'transient_document' ? payload.kind !== 'document' : payload.kind !== 'sse')) return null
+    if (payload.kind === 'document') DocumentSseEventSchema.parse({ event: payload.document.event, data: payload.document.data })
+    else if (payload.kind === 'sse') SseEventSchema.parse({ event: payload.event, data: payload.data })
+    return payload
   }
-
-  return envelope
+  if (row.delivery_kind !== 'durable_ws' && row.delivery_kind !== 'transient_ws') return null
+  const payload = storedWsEvent(row)
+  return { ...payload, organizationId: scope.organizationId, teamId: scope.teamId,
+    eventId: String(row.id), kind: 'ws', ephemeral: !row.replayable }
 }

@@ -114,6 +114,21 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       }
       assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
     })
+    await t.test('index, default and column-only privilege drift refuse the closed catalogue', async () => {
+      const index = `nti_index_${randomUUID().replaceAll('-', '')}`
+      const probes = [
+        [`CREATE INDEX "${index}" ON projects(name)`, `DROP INDEX "${index}"`],
+        ["ALTER TABLE projects ALTER COLUMN name SET DEFAULT 'unexpected'", 'ALTER TABLE projects ALTER COLUMN name DROP DEFAULT'],
+        ['GRANT SELECT(email) ON users TO nessie_runtime', 'REVOKE SELECT(email) ON users FROM nessie_runtime'],
+      ]
+      for (const [change, restore] of probes) {
+        try {
+          await fixture.$executeRawUnsafe(change!)
+          assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, false)
+        } finally { await fixture.$executeRawUnsafe(restore!) }
+        assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
+      }
+    })
     await t.test('missing or forged JavaScript/SQL context cannot authorize content', async () => {
       assert.throws(() => db.project.findMany(), TeamScopeError)
       await assert.rejects(native.query('SELECT id FROM projects'), TeamScopeError)
@@ -326,6 +341,24 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
           }
         })
       }
+    })
+    await t.test('configured source generations track configuration rather than scheduler bookkeeping', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        const agent = await db.agent.create({ data: { name: 'Source authority fixture', organizationId: org.id,
+          teamId: a.id, projectId: pa.id } })
+        const trigger = await db.agentTrigger.create({ data: { agentId: agent.id, type: 'scheduled', config: {} } })
+        assert.equal(trigger.sourceAuthorityGeneration, 1n)
+        const bookkeeping = await db.agentTrigger.update({ where: { id: trigger.id }, data: {
+          lastFiredAt: new Date(), nextRunAt: new Date(Date.now() + 60_000),
+        } })
+        assert.equal(bookkeeping.sourceAuthorityGeneration, 1n)
+        const configured = await db.agentTrigger.update({ where: { id: trigger.id }, data: { config: { version: 2 } } })
+        assert.equal(configured.sourceAuthorityGeneration, 2n)
+        const paused = await db.agentTrigger.update({ where: { id: trigger.id }, data: { status: 'paused' } })
+        assert.equal(paused.sourceAuthorityGeneration, 3n)
+        await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: { sourceAuthorityGeneration: 99n } }))
+      })
     })
     await t.test('mixed references fail and own cascades preserve sealed historical dependents', async () => {
       const scope = await admitter.admit('A')
