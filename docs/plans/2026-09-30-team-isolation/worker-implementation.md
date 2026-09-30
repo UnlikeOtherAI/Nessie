@@ -30,6 +30,10 @@ comparison, DeepWater identity/purpose and delivery block, spreadsheet engine
 compatibility and configured mail retention are scoped checks.
 
 Configured human work needs a private, immutable authorizer/source envelope.
+Configured anchors use their dedicated `source_authority_generation` plus the
+captured ref/fence. Children retain their own immutable original grant snapshot;
+they never inherit a mutable parent's latest grant. `targetRevisionColumns`
+records row lifecycle progress separately from that configured source fence.
 `authorizerColumn` alone is not live authority. An absent envelope is refused;
 the broker must never read an old config/metadata identity blob and infer an
 actor. The API tranche supplies live UOA/source admission. DeepCRM's last
