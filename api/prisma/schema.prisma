@@ -11516,6 +11516,7 @@ model CommsCrmAuthority {
   // Product-owned role references and structural setup receipts only. No CRM values or definition copies.
   profileModel      Json?            @map("profile_model")
   profileSetup      Json?            @map("profile_setup")
+  relationWrite     Json?            @map("relation_write")
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
 

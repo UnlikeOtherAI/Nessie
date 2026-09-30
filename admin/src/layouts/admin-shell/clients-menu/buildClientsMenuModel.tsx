@@ -2,10 +2,7 @@ import type { CommsContactCounts, CommsEndpoint } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
-import {
-  commsInboxPath,
-  type CommsInboxCriteria,
-} from '../../../components/features/comms/inbox-criteria'
+import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
 import type { IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
@@ -94,9 +91,9 @@ export const buildClientsMenuModel = ({
 
   // A plain tally, said only when there is something to count.
   const open = (value: number | undefined): SidebarMenuRow['count'] =>
-    (value && value > 0
+    value && value > 0
       ? { label: t.comms('menu.openCount', { count: value }), text: String(value) }
-      : undefined)
+      : undefined
 
   const queue = (
     id: string,
@@ -130,39 +127,56 @@ export const buildClientsMenuModel = ({
   })
 
   const underInbox: SidebarMenuItem[] = [
-    ...VIEWS.map((view) => queue(`view:${view}`, t.comms(`views.${view}`), { icon: VIEW_ICONS[view] },
-      { view }, counts?.[view])),
+    ...VIEWS.map((view) =>
+      queue(`view:${view}`, t.comms(`views.${view}`), { icon: VIEW_ICONS[view] }, { view }, counts?.[view]),
+    ),
     // One team is the whole Inbox: a list of one says nothing the Inbox has not.
     ...(teams.length > 1
       ? [
-        { id: 'teams', kind: 'heading' as const, label: t.comms('navigation.teams') },
-        ...teams.map((team) => queue(`team:${team.id}`, team.name, { icon: 'team' },
-          { team: team.id, view: 'all' }, teamOpenCounts[team.id])),
-      ]
+          { id: 'teams', kind: 'heading' as const, label: t.comms('navigation.teams') },
+          ...teams.map((team) =>
+            queue(
+              `team:${team.id}`,
+              team.name,
+              { icon: 'team' },
+              { team: team.id, view: 'all' },
+              teamOpenCounts[team.id],
+            ),
+          ),
+        ]
       : []),
     ...(accounts.length > 0
       ? [
-        { id: 'accounts', kind: 'heading' as const, label: t.comms('navigation.accounts') },
-        ...accounts.map((account) => queue(
-          `account:${account.id}`,
-          account.label,
-          // A network's own mark says whose the account is, and names it for
-          // assistive tech: a Page's Facebook and Instagram accounts share its
-          // name. Email has no mark of its own and takes the library's envelope.
-          account.provider === 'email'
-            ? { icon: 'mail' }
-            : <CommsProviderMark labelled provider={account.provider} size={16} />,
-          { endpoint: account.id, view: 'all' },
-        )),
-      ]
+          { id: 'accounts', kind: 'heading' as const, label: t.comms('navigation.accounts') },
+          ...accounts.map((account) =>
+            queue(
+              `account:${account.id}`,
+              account.label,
+              // A network's own mark says whose the account is, and names it for
+              // assistive tech: a Page's Facebook and Instagram accounts share its
+              // name. Email has no mark of its own and takes the library's envelope.
+              account.provider === 'email' ? (
+                { icon: 'mail' }
+              ) : (
+                <CommsProviderMark labelled provider={account.provider} size={16} />
+              ),
+              { endpoint: account.id, view: 'all' },
+            ),
+          ),
+        ]
       : []),
     page('mailboxes', t.comms('navigation.mailboxes'), 'mailboxes', '/mail', onMail),
   ]
 
   // Contacts' own lists: everyone, the merge suggestions, and one team's
   // lifecycle stages (contact-identities/surfaces.md §1).
-  const contacts = (id: string, label: string, icon: IconName, target: CommsContactsRow,
-    count?: { label: string; value: number }): SidebarMenuRow => ({
+  const contacts = (
+    id: string,
+    label: string,
+    icon: IconName,
+    target: CommsContactsRow,
+    count?: { label: string; value: number },
+  ): SidebarMenuRow => ({
     count: count && count.value > 0 ? { label: count.label, text: String(count.value) } : undefined,
     id,
     kind: 'row',
@@ -174,18 +188,34 @@ export const buildClientsMenuModel = ({
   const everyone = contactCounts?.all ?? 0
   const suggested = contactCounts?.suggestions ?? 0
   const underContacts: SidebarMenuItem[] = [
-    contacts('contacts:all', t.comms('navigation.contactsAll'), 'users', { view: 'all' },
-      { label: t.comms('menu.contactCount', { count: everyone }), value: everyone }),
+    contacts(
+      'contacts:all',
+      t.comms('navigation.contactsAll'),
+      'users',
+      { view: 'all' },
+      { label: t.comms('menu.contactCount', { count: everyone }), value: everyone },
+    ),
     contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
-    contacts('contacts:suggestions', t.comms('navigation.mergeSuggestions'), 'merge', { view: 'suggestions' },
-      { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested }),
+    contacts(
+      'contacts:suggestions',
+      t.comms('navigation.mergeSuggestions'),
+      'merge',
+      { view: 'suggestions' },
+      { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested },
+    ),
     ...(lifecycle && lifecycle.stages.length > 0
       ? [
-        { id: 'lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
-        ...lifecycle.stages.map((stage) => contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
-          { stage: stage.key, team: lifecycle.teamId, view: 'all' },
-          { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count })),
-      ]
+          { id: 'lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
+          ...lifecycle.stages.map((stage) =>
+            contacts(
+              `stage:${stage.key}`,
+              stage.label,
+              'lifecycleStage',
+              { stage: stage.key, team: lifecycle.teamId, view: 'all' },
+              { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
+            ),
+          ),
+        ]
       : []),
   ]
   const groups: SidebarMenuGroup[] = [
@@ -193,7 +223,13 @@ export const buildClientsMenuModel = ({
       id: 'top',
       items: {
         items: [
-          page('dashboard', t.comms('navigation.dashboard'), 'dashboard', '/comms/dashboard', section === 'dashboard'),
+          page(
+            'dashboard',
+            t.comms('navigation.dashboard'),
+            'dashboard',
+            '/comms/dashboard',
+            section === 'dashboard',
+          ),
         ],
         status: 'ready',
       },
@@ -218,19 +254,51 @@ export const buildClientsMenuModel = ({
     },
     {
       id: 'businesses',
-      items: { items: [page('businesses', t.comms('navigation.businesses'), 'organisation',
-        '/comms/businesses', section === 'businesses')], status: 'ready' },
+      items: {
+        items: [
+          page(
+            'businesses',
+            t.comms('navigation.businesses'),
+            'organisation',
+            '/comms/businesses',
+            section === 'businesses',
+          ),
+          page(
+            'locations',
+            t.comms('navigation.locations'),
+            'organisation',
+            '/comms/locations',
+            pathname === '/comms/locations',
+          ),
+        ],
+        status: 'ready',
+      },
     },
     {
       id: 'settings',
       items: {
         items: [
-          page('channels', t.comms('accounts.title'), 'channel', '/comms/accounts',
-            pathname.startsWith('/comms/accounts')),
-          page('saved-replies', t.savedReplies('title'), 'savedReplies', '/comms/saved-replies',
-            pathname === '/comms/saved-replies'),
-          page('customer-records', t.comms('navigation.crmSettings'), 'database', '/comms/crm-settings',
-            pathname === '/comms/crm-settings'),
+          page(
+            'channels',
+            t.comms('accounts.title'),
+            'channel',
+            '/comms/accounts',
+            pathname.startsWith('/comms/accounts'),
+          ),
+          page(
+            'saved-replies',
+            t.savedReplies('title'),
+            'savedReplies',
+            '/comms/saved-replies',
+            pathname === '/comms/saved-replies',
+          ),
+          page(
+            'customer-records',
+            t.comms('navigation.crmSettings'),
+            'database',
+            '/comms/crm-settings',
+            pathname === '/comms/crm-settings',
+          ),
         ],
         status: 'ready',
       },

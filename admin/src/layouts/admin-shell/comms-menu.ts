@@ -11,20 +11,32 @@ import {
   type CommsInboxCriteria,
 } from '../../components/features/comms/inbox-criteria'
 
-export type CommsMenuSection = 'dashboard' | 'inbox' | 'contacts' | 'businesses' | 'settings'
+export type CommsMenuSection = 'dashboard' | 'inbox' | 'contacts' | 'businesses' | 'locations' | 'settings'
 
 const under = (pathname: string, prefix: string): boolean =>
   pathname === prefix || pathname.startsWith(`${prefix}/`)
 
 export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
+  if (under(pathname, '/comms/locations')) return 'locations'
+  if (
+    under(pathname, '/comms/profile-model') ||
+    under(pathname, '/comms/objects') ||
+    under(pathname, '/comms/records') ||
+    pathname === '/comms/fields/objects'
+  )
+    return 'businesses'
   if (under(pathname, '/comms/dashboard')) return 'dashboard'
-  if (under(pathname, '/comms/inbox') || under(pathname, '/comms/conversations')
-    || under(pathname, '/mail')) return 'inbox'
+  if (under(pathname, '/comms/inbox') || under(pathname, '/comms/conversations') || under(pathname, '/mail'))
+    return 'inbox'
   if (under(pathname, '/comms/businesses') || pathname === '/comms/fields/businesses') return 'businesses'
   if (pathname === '/comms/fields/contacts') return 'contacts'
   if (under(pathname, '/comms/customers')) return 'contacts'
-  if (under(pathname, '/comms/accounts') || under(pathname, '/comms/saved-replies')
-    || under(pathname, '/comms/crm-settings')) return 'settings'
+  if (
+    under(pathname, '/comms/accounts') ||
+    under(pathname, '/comms/saved-replies') ||
+    under(pathname, '/comms/crm-settings')
+  )
+    return 'settings'
   return null
 }
 
@@ -33,11 +45,7 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
  * its queue — the Inbox itself or a conversation opened from it, carrying the
  * same criteria. "Open, assigned to Jakub" is not the All row.
  */
-export const isCommsInboxRowActive = (
-  row: CommsInboxCriteria,
-  pathname: string,
-  search: string,
-): boolean => {
+export const isCommsInboxRowActive = (row: CommsInboxCriteria, pathname: string, search: string): boolean => {
   if (!under(pathname, '/comms/inbox') && !under(pathname, '/comms/conversations')) return false
   const current = commsInboxCriteria(search)
   const target = commsInboxCriteria(commsInboxPath(row).split('?')[1] ?? '')
@@ -61,11 +69,20 @@ export const commsContactsPath = (row: CommsContactsRow): string => {
  * team filter, which narrows them rather than naming another row. A contact's
  * page is none of these lists, so no list destination is current there.
  */
-export const isCommsContactsRowActive = (row: CommsContactsRow, pathname: string, search: string): boolean => {
+export const isCommsContactsRowActive = (
+  row: CommsContactsRow,
+  pathname: string,
+  search: string,
+): boolean => {
   if (pathname !== '/comms/customers') return false
   const params = new URLSearchParams(search)
-  const view = params.get('view') === 'suggestions' ? 'suggestions' : params.get('view') === 'records' ? 'records' : 'all'
-  const stage = view === 'all' ? params.get('stage') ?? '' : ''
+  const view =
+    params.get('view') === 'suggestions'
+      ? 'suggestions'
+      : params.get('view') === 'records'
+        ? 'records'
+        : 'all'
+  const stage = view === 'all' ? (params.get('stage') ?? '') : ''
   if (view !== row.view || stage !== (row.stage ?? '')) return false
   return !row.stage || (params.get('team') ?? '') === (row.team ?? '')
 }
