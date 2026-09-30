@@ -8,11 +8,13 @@ import {
   createTeamCredentialAdmitter,
   createTeamJobAdmitter,
   createTeamSessionAdmitter,
+  createTeamSweepAdmitter,
   TeamAdmissionError,
   type TeamAuthorityRecord,
 } from '../src/team-admission.js'
 import { freshTeamAuthority, withTeamAuthority } from '../src/team-authority-context.js'
 import { resolveLiveEntitlements } from '../src/uoa-live-entitlements.js'
+import { createWorkerTeamAuthorityRuntime } from '../src/worker-team-authority.js'
 
 const key = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = {
@@ -183,4 +185,34 @@ test('domain authority rejects forged admissions and refreshes the original sess
     current = { ...row, authorityFence: '8', teamId: randomUUID() }
     await assert.rejects(freshTeamAuthority(), TeamScopeError)
   })
+})
+
+test('mechanical sweep authority retains the real external team without manufacturing a human UOA subject', async () => {
+  const row = authority({ authorityKind: 'sweep_claim', sourceMode: 'mechanical', principalKind: 'service',
+    uoaSubject: null, uoaTokenVersion: null })
+  const sweeps = createTeamSweepAdmitter({ settings: null, uoaConfigured: true,
+    resolveAuthority: async () => row,
+    confirmLiveAuthority: async (_proof, current, identity, role, _expiry, control) => {
+      assert.equal(current.externalTeamId, 'external-team-a')
+      assert.equal(identity, null)
+      assert.equal(role, null)
+      assert.equal(control.kind, 'sweep_receipt')
+      assert.equal(control.uoaSubject, null)
+      return true
+    },
+  })
+  const result = await sweeps.authorize('opaque-fixed-target-receipt')
+  assert.equal(result.scope.externalTeamId, 'external-team-a')
+  assert.equal(result.scope.principalKind, 'service')
+  assert.equal(result.scope.authorityKind, 'sweep_claim')
+})
+
+test('the worker composition refuses caller owner tuples and disjoint/invalid receipt proofs before broker I/O', async () => {
+  const runtime = createWorkerTeamAuthorityRuntime()
+  const valid = { kind: 'job', receiptId: randomUUID(), fence: 'a'.repeat(64), nonce: 'b'.repeat(64),
+    workerBootId: randomUUID(), workerBootToken: 'c'.repeat(64) }
+  for (const proof of [null, { ...valid, kind: 'system' }, { ...valid, organizationId: randomUUID() },
+    { ...valid, nonce: '' }, { ...valid, workerBootToken: 'forged' }]) {
+    await assert.rejects(runtime.authorizeClaim(proof), { code: 'AUTHORITY_REVOKED' })
+  }
 })

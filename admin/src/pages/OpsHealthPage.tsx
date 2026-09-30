@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../providers/useContentMutation'
 import { useTranslation } from 'react-i18next'
 import { Pill, type PillTone } from '../components/primitives/Pill'
 import { SectionLabel } from '../components/primitives/SectionLabel'

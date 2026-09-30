@@ -1,3 +1,5 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { bindServiceToWorkerClaims } from '../authority/claim-services.js'
 import type { PrismaClient } from '@prisma/client'
 import type { Prisma } from '@prisma/client'
 import { dispatchEmailArrivals } from './comms-arrival-triggers.js'
@@ -95,18 +97,13 @@ const loadConnection = (prisma: PrismaClient, connectionId: string) =>
  * keep importing into Nessie long after their access was revoked.
  */
 const isConnectionOwnerActive = async (
-  prisma: PrismaClient,
-  connection: { organizationId: string; ownerUserId: string },
+  _prisma: PrismaClient,
+  connection: { organizationId: string; teamId: string | null; ownerUserId: string },
 ): Promise<boolean> => {
-  const membership = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: connection.organizationId,
-      userId: connection.ownerUserId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  return membership !== null
+  if (!connection.teamId) return false
+  const { scope } = await freshTeamAuthority()
+  return scope.organizationId === connection.organizationId && scope.teamId === connection.teamId
+    && scope.principalKind === 'user' && scope.principalId === connection.ownerUserId
 }
 
 /**
@@ -194,7 +191,7 @@ const runSyncPhase = async (
 
   let connector
   try {
-    connector = resolveConnector(connection.provider)
+    connector = bindServiceToWorkerClaims(resolveConnector(connection.provider), { network: true })
   } catch (error) {
     if (error instanceof ConnectorNotRegisteredError) {
       await prisma.commsSyncJob.update({
@@ -345,6 +342,7 @@ export const executeCommsIncrementalSyncJob = (
 export const executeCommsIncrementalSweepJob = async (
   deps: Pick<CommsSyncDeps, 'prisma'>,
   payload: CommsIncrementalSweepJobPayload,
+  connectionId?: string,
 ): Promise<void> => {
   const polling = listIncrementalPollingConnectors().find(
     (connector) => connector.provider === payload.provider,
@@ -356,7 +354,7 @@ export const executeCommsIncrementalSweepJob = async (
       provider: payload.provider,
       status: 'active',
       initialSyncCompletedAt: { not: null },
-      ...(payload.afterId ? { id: { gt: payload.afterId } } : {}),
+      ...(connectionId ? { id: connectionId } : payload.afterId ? { id: { gt: payload.afterId } } : {}),
     },
     orderBy: { id: 'asc' },
     // Read one extra row so a full page only queues a continuation when a
@@ -374,7 +372,7 @@ export const executeCommsIncrementalSweepJob = async (
     })
   }
   const last = connections.at(-1)
-  if (candidates.length > limit && last) {
+  if (!connectionId && candidates.length > limit && last) {
     await enqueueQueueJob(deps.prisma, {
       topic: COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC,
       payload: {
@@ -398,13 +396,14 @@ export const executeCommsIncrementalSweepJob = async (
 export const renewCommsSubscriptions = async (
   deps: CommsSyncDeps,
   payload: CommsSubscriptionsRenewJobPayload,
+  subscriptionId?: string,
 ): Promise<void> => {
   const { prisma, encryptionSecret } = deps
   const withinMs = payload.withinMs ?? DEFAULT_RENEW_WINDOW_MS
   const threshold = new Date(Date.now() + withinMs)
 
   const due = await prisma.commsSubscription.findMany({
-    where: { status: 'active', expiresAt: { lte: threshold } },
+    where: { status: 'active', expiresAt: { lte: threshold }, ...(subscriptionId ? { id: subscriptionId } : {}) },
     include: { connection: { include: { credential: true } } },
   })
 
@@ -421,7 +420,9 @@ export const renewCommsSubscriptions = async (
       continue
     }
     try {
-      const connector = resolveConnector(connection.provider as CommsProviderId)
+      const connector = bindServiceToWorkerClaims(
+        resolveConnector(connection.provider as CommsProviderId), { network: true },
+      )
       const context = toConnectorContext(connection, encryptionSecret)
       const descriptors = await connector.renewSubscriptions(context)
       await recordSubscriptions(prisma, connection, descriptors)

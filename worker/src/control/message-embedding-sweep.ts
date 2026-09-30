@@ -3,9 +3,9 @@ import { claimMessageEmbeddingInTransaction } from '@nessie/db'
 
 type PendingMessage = { content: string; id: string; organizationId: string }
 
-// The claim lives in `@nessie/db` so a send can claim inside its own
-// transaction with the sender's identity. The sweep has no session, so its
-// claims carry no origin and are skipped by a signing deployment's embed job.
+// The shared claim runs in the same pinned transaction as its enqueue. A send
+// retains its human source; the fixed sweep retains only its exact mechanical
+// projection target and cannot supply a replacement identity or team.
 const claimMessageEmbedding = async (
   prisma: PrismaClient,
   input: PendingMessage & { embeddingModel: string },
@@ -13,13 +13,14 @@ const claimMessageEmbedding = async (
   prisma.$transaction((tx) => claimMessageEmbeddingInTransaction(tx, input))
 
 /**
- * One cluster-wide bounded pass. A durable pending row is the claim: after one
+ * One admitted-team pass; production supplies the exact leased message ID.
+ * A durable pending row is the claim: after one
  * replica schedules the matching hash/model job, later passes skip it while the
  * queue owns bounded retries. Changed sources form a new claim and job key.
  */
 export const sweepMessageEmbeddings = async (
   prisma: PrismaClient,
-  input: { embeddingModel: string; limit?: number },
+  input: { embeddingModel: string; limit?: number; messageId?: string },
 ): Promise<number> => {
   const limit = Math.min(Math.max(input.limit ?? 100, 1), 500)
   const rows = await prisma.$queryRaw<PendingMessage[]>(Prisma.sql`
@@ -29,6 +30,7 @@ export const sweepMessageEmbeddings = async (
     JOIN channels c ON c.id = t.channel_id
     LEFT JOIN message_embeddings me ON me.message_id = m.id
     WHERE m.deleted_at IS NULL
+      ${input.messageId ? Prisma.sql`AND m.id = ${input.messageId}::uuid` : Prisma.empty}
       AND m.role IN ('user', 'assistant')
       AND (
         me.id IS NULL
@@ -51,6 +53,7 @@ export const sweepMessageEmbeddings = async (
 export const reapDeletedMessageEmbeddings = async (
   prisma: PrismaClient,
   limit = 100,
+  embeddingId?: string,
 ): Promise<number> => {
   const boundedLimit = Math.min(Math.max(limit, 1), 500)
   return prisma.$executeRaw(Prisma.sql`
@@ -58,7 +61,8 @@ export const reapDeletedMessageEmbeddings = async (
       SELECT me.id
       FROM message_embeddings me
       LEFT JOIN messages m ON m.id = me.message_id
-      WHERE m.id IS NULL OR m.deleted_at IS NOT NULL
+      WHERE (m.id IS NULL OR m.deleted_at IS NOT NULL)
+        ${embeddingId ? Prisma.sql`AND me.id = ${embeddingId}::uuid` : Prisma.empty}
       ORDER BY me.updated_at, me.id
       LIMIT ${boundedLimit}
     )

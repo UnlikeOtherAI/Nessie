@@ -234,7 +234,7 @@ export const fireTicketWorkReminder = async (
  */
 export const sweepDueAgentReminders = async (
   prisma: PrismaClient,
-  input: { limit: number; now?: Date; seam?: TicketWorkSeam },
+  input: { limit: number; now?: Date; seam?: TicketWorkSeam; reminderId?: string },
 ): Promise<void> => {
   const now = input.now ?? new Date()
   const due = await prisma.$queryRaw<DueReminder[]>(Prisma.sql`
@@ -242,6 +242,7 @@ export const sweepDueAgentReminders = async (
     FROM agent_reminders r
     LEFT JOIN agent_ticket_work w ON w.id = r.work_id
     WHERE r.status = 'pending'
+      ${input.reminderId ? Prisma.sql`AND r.id = ${input.reminderId}::uuid` : Prisma.empty}
       AND r.due_at <= ${now}
       AND NOT EXISTS (
         SELECT 1 FROM agent_trigger_deliveries d

@@ -1,3 +1,4 @@
+import { readWorkerPersonNames, readWorkerTeamDescriptor } from '../../authority/team-directory.js'
 import { Prisma } from '@prisma/client'
 import { buildPrefixTsQuery } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -120,12 +121,7 @@ export const runTeamSearchTool = async (
         label: true,
         type: true,
         visibility: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        project: { select: { name: true } },
         threads: {
           orderBy: { createdAt: 'asc' },
           take: 1,
@@ -148,13 +144,8 @@ export const runTeamSearchTool = async (
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
+            project: { select: { name: true } },
               },
-            },
-          },
         },
       },
       take,
@@ -181,22 +172,12 @@ export const runTeamSearchTool = async (
                 id: true,
                 label: true,
                 visibility: true,
-                team: {
-                  select: {
-                    name: true,
-                    project: { select: { name: true } },
-                  },
-                },
-              },
+                project: { select: { name: true } },
+                      },
             },
           },
         },
-        user: {
-          select: {
-            displayName: true,
-            id: true,
-          },
-        },
+        userId: true,
         agent: {
           select: {
             name: true,
@@ -230,15 +211,16 @@ export const runTeamSearchTool = async (
     metadata: message.metadata,
     onBehalfOfUserId: message.onBehalfOfUserId,
     role: message.role,
-    userId: message.user?.id ?? null,
+    userId: message.userId,
   })))
 
+  const team = await readWorkerTeamDescriptor()
   const lines: string[] = []
 
   const channelLines = channels.map((channel, index) => {
     const thread = channel.threads[0]
     return [
-      `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id} | visibility=${channel.visibility} | type=${channel.type}`,
+      `${index + 1}. ${formatChannelRef({ ...channel, team: { name: team.name } })} | channelId=${channel.id} | visibility=${channel.visibility} | type=${channel.type}`,
       thread
         ? `   threadId=${thread.id}${thread.title ? ` | thread="${thread.title}"` : ''}`
         : '   threadId=none',
@@ -247,19 +229,20 @@ export const runTeamSearchTool = async (
   })
   const threadLines = threads.map((thread, index) =>
     [
-      `${index + 1}. ${formatChannelRef(thread.channel)} / ${thread.title ?? '(untitled)'} | threadId=${thread.id}`,
+      `${index + 1}. ${formatChannelRef({ ...thread.channel, team: { name: team.name } })} / ${thread.title ?? '(untitled)'} | threadId=${thread.id}`,
       `   channelId=${thread.channel.id} | visibility=${thread.channel.visibility}`,
       `   link=${buildChannelLink(thread.channel.id)}`,
     ].join('\n'),
   )
+  const names = await readWorkerPersonNames(messages.flatMap((message) => message.userId ? [message.userId] : []))
   const messageLines = messages.map((message, index) =>
     formatMessageLine({
       author:
-        message.user?.displayName ??
+        (message.userId ? names.get(message.userId) : undefined) ??
         message.agent?.name ??
         'Unknown',
       channelId: message.thread.channel.id,
-      channelLabel: formatChannelRef(message.thread.channel),
+      channelLabel: formatChannelRef({ ...message.thread.channel, team: { name: team.name } }),
       createdAt: message.createdAt.toISOString(),
       messageId: message.id,
       rootMessageId: message.rootMessageId,
@@ -342,13 +325,8 @@ export const runAuthoredMessageSearchTool = async (
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
+            project: { select: { name: true } },
               },
-            },
-          },
         },
         },
       },
@@ -366,11 +344,12 @@ export const runAuthoredMessageSearchTool = async (
     })),
   )
 
+  const team = await readWorkerTeamDescriptor()
   const messageLines = messages.map((message, index) =>
     formatMessageLine({
       author: 'You',
       channelId: message.thread.channel.id,
-      channelLabel: formatChannelRef(message.thread.channel),
+      channelLabel: formatChannelRef({ ...message.thread.channel, team: { name: team.name } }),
       createdAt: message.createdAt.toISOString(),
       messageId: message.id,
       rootMessageId: message.rootMessageId,

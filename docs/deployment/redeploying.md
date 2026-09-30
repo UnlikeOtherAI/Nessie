@@ -116,6 +116,11 @@ deploy unless it is malformed.
 
 Before images, migrations, or a replacement container start, `redeploy.sh`
 runs `ensure-encryption-key-ring.sh` against the host-only Compose `.env`.
+It then prepares separate restricted runtime, migration and gateway environments
+and durable scope keys through `prepare-team-isolation.py`. The database owner
+password stays in the bootstrap/migration lane. See
+[team isolation deployment](team-isolation.md) for login classes, private state,
+Compose requirements and the ordered backup/drain/capability-expiry cutover.
 For an older host it generates a distinct at-rest root, writes an active opaque
 version and retains the old signing root only as `NESSIE_ENCRYPTION_LEGACY_KEY`;
 it never prints either value. A partial ring fails the deploy before migrations.
@@ -271,11 +276,10 @@ Consequences worth knowing:
   schema. Fix and roll forward, or restore the database backup before starting
   the previous release.
 - **The reconcile job runs between the migrations and the swap**, as a one-shot
-  `$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile`.
-  It seeds each organisation's default policy rules, backfills protected-MCP
-  tool grants and Personal Assistant default grants, and sweeps expired refresh
-  credentials — work every API replica used to do at boot, before it started
-  serving. Boot now connects and listens
+  `$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api reconcile`.
+  It uses fixed policy/auth operations and per-team continuations for defaults
+  and grants. Descriptor seeds use the restricted maintenance process too.
+  Global lineage backfills belong to the offline migration lane. Boot connects and listens
   ([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md) §5), so
   **skipping this step leaves a new organisation with no policy rules and
   deny-by-default answers.** Every step is idempotent and the job prints the

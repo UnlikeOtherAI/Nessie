@@ -3,14 +3,14 @@
 // NativePhoneNavigationBridge publishes:
 //   window.__nessieSelectTab(path)  — native tab bar taps (select/reselect)
 //   window.__nessieNativeBack()     — Android hardware Back
-// __nessieSelectTab falls back to the generic __nessieNavigate (a plain push)
-// when the bridge has not mounted yet, so a very early tap still navigates.
+// A tap keeps the generation of the native surface that produced it.
+// Before the shared bridge mounts it is ignored; there is no unscoped fallback.
 
-export const nativeSelectTabScript = (path: string): string =>
-  `window.__nessieSelectTab ? window.__nessieSelectTab(${JSON.stringify(path)}) : (window.__nessieNavigate ? window.__nessieNavigate(${JSON.stringify(path)}) : (window.location.href = ${JSON.stringify(path)}));`
+export const nativeSelectTabScript = (path: string, contentGeneration: string | null = null): string =>
+  `window.__nessieSelectTab && window.__nessieSelectTab(${JSON.stringify(path)}, ${JSON.stringify(contentGeneration)});`
 
-export const nativeBackScript = (): string =>
-  'window.__nessieNativeBack && window.__nessieNativeBack();'
+export const nativeBackScript = (contentGeneration: string | null = null): string =>
+  `window.__nessieNativeBack && window.__nessieNativeBack(${JSON.stringify(contentGeneration)});`
 
 // Every Android form factor installs the hardware Back listener — a phone,
 // an Android tablet, everything. It used to install only when the iOS-only
@@ -32,6 +32,8 @@ export const shouldConsumeNativeBack = (hasBackDepth: boolean): boolean =>
   hasBackDepth
 
 /** Menus consume Back on phone and tablet, even when the current route is a root. */
-export const nativeHardwareBackScript = (hasBackDepth: boolean, menuActive: boolean): string | null =>
+export const nativeHardwareBackScript = (
+  hasBackDepth: boolean, menuActive: boolean, contentGeneration: string | null = null,
+): string | null =>
   menuActive ? 'window.__nessieCloseTransientMenus && window.__nessieCloseTransientMenus();'
-    : shouldConsumeNativeBack(hasBackDepth) ? nativeBackScript() : null
+    : shouldConsumeNativeBack(hasBackDepth) ? nativeBackScript(contentGeneration) : null

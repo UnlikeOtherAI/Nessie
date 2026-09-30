@@ -1,3 +1,4 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
 import { Prisma, type ChannelSystemType } from '@prisma/client'
 import { deepCrmArgumentsSha256, notificationPreview } from '@nessie/runtime'
 import {
@@ -79,19 +80,11 @@ const isRunOwnDispatch = async (ctx: DeepCrmCallContext, toolCallId: string): Pr
  * other than the person it is for. Who may press is decided at resolve time
  * from the presser's live UOA team role; this only rings the bell.
  */
-const teamApproverUserIds = async (ctx: DeepCrmCallContext, requesterUserId: string): Promise<string[]> => {
-  const members = await ctx.prisma.teamMember.findMany({
-    where: {
-      teamId: ctx.team.teamId,
-      user: {
-        organizationMembers: {
-          some: { organizationId: ctx.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
-        },
-      },
-    },
-    select: { userId: true },
-  })
-  return [...new Set(members.map((member) => member.userId))].filter((userId) => userId !== requesterUserId)
+const teamApproverUserIds = async (_ctx: DeepCrmCallContext, requesterUserId: string): Promise<string[]> => {
+  const members = await readWorkerTeamDirectory()
+  return members.filter((member) => member.userId !== requesterUserId
+    && (member.teamRole === 'owner' || member.teamRole === 'admin'))
+    .map((member) => member.userId)
 }
 
 /**

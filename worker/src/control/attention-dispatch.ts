@@ -3,6 +3,8 @@ import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nes
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
 import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import { isActiveWorkerTeamMember, readWorkerPersonNames } from '../authority/team-directory.js'
+import { readWorkerNotificationPreferences } from '../authority/notification-recipients.js'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
@@ -36,13 +38,10 @@ const TERMINAL_TASK_STATUSES = new Set(['done', 'cancelled'])
 type AttentionAlert = NonNullable<Awaited<ReturnType<AttentionDispatchPrisma['userAlert']['findFirst']>>>
 
 const isActiveMember = async (
-  prisma: AttentionDispatchPrisma,
+  _prisma: AttentionDispatchPrisma,
   organizationId: string,
   userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findFirst({
-  where: { organizationId, userId, deactivatedAt: null },
-  select: { id: true },
-}))
+): Promise<boolean> => isActiveWorkerTeamMember(organizationId, userId)
 
 const resolveAttention = async (
   prisma: AttentionDispatchPrisma,
@@ -66,12 +65,11 @@ const resolveAttention = async (
   const alert = await prisma.userAlert.findFirst({
     where: { id: payload.alertId, readAt: null },
     include: {
-      actorUser: { select: { displayName: true } },
       call: {
         select: {
           channel: { select: { id: true, label: true } },
           id: true,
-          startedBy: { select: { displayName: true } },
+          startedById: true,
         },
       },
       knowledgePage: {
@@ -84,10 +82,13 @@ const resolveAttention = async (
       task: {
         select: { archivedAt: true, assigneeUserId: true, id: true, projectId: true, status: true, title: true },
       },
-      user: { select: { preferences: true } },
     },
   })
   if (!alert || !await isActiveMember(prisma, alert.organizationId, alert.userId)) return null
+  const preferences = await readWorkerNotificationPreferences(alert.userId)
+  if (!preferences) return null
+  const names = await readWorkerPersonNames([alert.actorUserId, alert.call?.startedById]
+    .filter((id): id is string => Boolean(id)))
 
   if (alert.kind === 'task_assigned') {
     if (!alert.task || !alert.task.projectId || alert.task.assigneeUserId !== alert.userId
@@ -97,7 +98,7 @@ const resolveAttention = async (
       select: { id: true },
     })
     if (!projectMembership) return null
-    const assigner = alert.actorUser?.displayName ?? 'Someone'
+    const assigner = alert.actorUserId ? names.get(alert.actorUserId) ?? 'Unavailable person' : 'Someone'
     const copyValues: Record<string, string | number> = { actor: assigner }
     if (alert.task.title) copyValues.title = alert.task.title
     return {
@@ -106,7 +107,7 @@ const resolveAttention = async (
       bodyCopyKey: alert.task.title ? 'workAssignedBody' : 'workAssignedUntitledBody',
       copyValues,
       collapseId: `task:${alert.task.id}`,
-      preferences: alert.user.preferences,
+      preferences,
       preferenceKind: 'assignedWork',
       surface: { kind: 'project_board', projectId: alert.task.projectId },
       title: 'Work assigned to you',
@@ -153,7 +154,7 @@ const resolveAttention = async (
       memberUserIds: page.space.members.flatMap((member) => member.userId ? [member.userId] : []),
     }, viewer)
     if (!readable || !versions.every((version) => canReadKnowledgePageVersion(version, disclosureViewer))) return null
-    const publisher = alert.actorUser?.displayName ?? 'Someone'
+    const publisher = alert.actorUserId ? names.get(alert.actorUserId) ?? 'Unavailable person' : 'Someone'
     const projectDestination = projectMembership
       ? `/projects/${page.projectId}/docs?spaceId=${page.spaceId}&pageId=${page.id}`
       : `/knowledge-base?spaceId=${page.spaceId}&pageId=${page.id}`
@@ -163,7 +164,7 @@ const resolveAttention = async (
       bodyCopyKey: 'knowledgePublishedBody',
       copyValues: { actor: publisher, title: page.title },
       collapseId: `knowledge:${page.id}`,
-      preferences: alert.user.preferences,
+      preferences,
       preferenceKind: 'publishedKnowledge',
       surface: { kind: 'knowledge_space', spaceId: page.spaceId },
       title: 'New knowledge published',
@@ -175,13 +176,14 @@ const resolveAttention = async (
   if (alert.kind === 'call_missed') {
     const call = alert.call
     if (!call || !alert.channelId || !alert.threadId) return null
+    const caller = names.get(call.startedById) ?? 'Unavailable person'
     return {
       alert,
-      body: `${call.startedBy.displayName} called in ${call.channel.label}`,
+      body: `${caller} called in ${call.channel.label}`,
       bodyCopyKey: 'missedCallBody',
-      copyValues: { actor: call.startedBy.displayName, channel: call.channel.label },
+      copyValues: { actor: caller, channel: call.channel.label },
       collapseId: `call:${call.id}`,
-      preferences: alert.user.preferences,
+      preferences,
       preferenceKind: 'incomingCalls',
       surface: { kind: 'channel', channelId: call.channel.id, rootMessageId: null, threadId: alert.threadId },
       title: 'Missed call',
@@ -219,6 +221,8 @@ export const handleAttentionDispatch = async (
     title: resolved.title,
   }
   return deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: resolved.preferenceKind, revalidateRecipient: async (userId) =>
+      (await resolveAttention(deps.prisma, payload))?.alert.userId === userId },
     apnsCreds,
     fcmCreds,
     ...(deps.senders ? { senders: deps.senders } : {}),

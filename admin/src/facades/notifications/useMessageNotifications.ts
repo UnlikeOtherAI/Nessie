@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChannelRecordSchema } from '@nessie/schemas'
 import i18n from '../../i18n/i18n'
@@ -376,6 +377,7 @@ export const useMessageNotifications = (input: {
   }, [enabled])
 
   const handleMessageCreated = useCallback(async (payload: MessageCreatedPayload): Promise<void> => {
+    const context = readTeamContentContext()
     const latest = latestRef.current
     let channel = resolveChannel(payload, latest.channelLookup)
 
@@ -391,6 +393,7 @@ export const useMessageNotifications = (input: {
       }
     }
 
+    if (!isCurrentTeamContent(context)) return
     const channelId = payload.channelId ?? channel?.id
 
     if (payload.threadId) {
@@ -427,7 +430,7 @@ export const useMessageNotifications = (input: {
       latest.currentUserId,
       (threadId) => apiClient.get(`/api/threads/${threadId}/messages?limit=50`),
     )
-    if (authoredByCurrentUser) {
+    if (!isCurrentTeamContent(context) || authoredByCurrentUser) {
       return
     }
 

@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +10,9 @@ import {
 import { useTransientMenu } from './TransientMenuContext'
 
 type NativeMenuWindow = Window & {
-  __nessieScreenBarMenu?: (layerKey: string, menuId: string | null, itemIds?: readonly string[]) => void
+  __nessieScreenBarMenu?: (
+    layerKey: string, menuId: string | null, itemIds?: readonly string[], contentGeneration?: string,
+  ) => void
   __nessieCloseScreenBarMenu?: () => boolean
 }
 
@@ -28,9 +31,11 @@ export const NativeScreenBarMenu = () => {
   const dismiss = useCallback(() => { close(); setRequest(null) }, [close])
 
   useLayoutEffect(() => {
+    const context = readTeamContentContext()
     const target = window as NativeMenuWindow
     target.__nessieCloseScreenBarMenu = () => { dismiss(); return isOpen }
-    target.__nessieScreenBarMenu = (layerKey, menuId, itemIds) => {
+    target.__nessieScreenBarMenu = (layerKey, menuId, itemIds, generation) => {
+      if (generation !== context.generation || !isCurrentTeamContent(context)) return
       const next = nativeScreenBarMenuRequest(layerKey, menuId, itemIds)
       if (!next) return
       if (isOpen && request?.layerKey === layerKey && request.menuId === menuId

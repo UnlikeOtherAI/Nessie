@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
 import {
   createMentionUserAlerts,
   followReplyThread,
@@ -137,18 +138,19 @@ export const createMessageMentionAlerts = async (
 
   let mentionedUserIds: string[]
   try {
-    // The same audience a person's send resolves against: members, plus every
-    // active organisation member in an open channel. A non-member of a private
+    // The same audience a person's send resolves against: members, plus the
+    // live exact-team roster in an open channel. A non-member of a private
     // channel is never addressed, so they get no alert and no follow.
-    const [members, channel] = await Promise.all([
+    const [members, channel, directory] = await Promise.all([
       deps.prisma.channelMember.findMany({
         where: { channelId: input.channelId },
-        select: { user: { select: { id: true, displayName: true } } },
+        select: { userId: true },
       }),
       deps.prisma.channel.findUnique({
         where: { id: input.channelId },
         select: { systemChannelType: true, type: true, visibility: true },
       }),
+      readWorkerTeamDirectory(),
     ])
     const openCandidates = channel
       ? await listOpenChannelMentionCandidates(deps.prisma, {
@@ -158,10 +160,7 @@ export const createMessageMentionAlerts = async (
       : []
     mentionedUserIds = resolveMessageMentions(input.content, {
       members: mergeMentionCandidates(
-        members.map((member) => ({
-          userId: member.user.id,
-          displayName: member.user.displayName,
-        })),
+        directory.filter(({ userId }) => members.some((member) => member.userId === userId)),
         openCandidates,
       ),
     }).userIds

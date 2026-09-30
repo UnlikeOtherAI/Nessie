@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { ExecutorHostSessionListSchema, ExecutorSessionSharesSchema } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'

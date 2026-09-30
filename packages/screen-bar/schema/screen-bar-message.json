@@ -6,6 +6,10 @@
     "type": {
       "const": "nessie:screen-bar"
     },
+    "contentGeneration": {
+      "type": "string",
+      "minLength": 1
+    },
     "layerKey": {
       "oneOf": [
         {
@@ -30,6 +34,7 @@
   },
   "required": [
     "type",
+    "contentGeneration",
     "layerKey",
     "bar"
   ],

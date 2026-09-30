@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { createAgentSpecialistsApi } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { specialistTeamKeys } from './keys'

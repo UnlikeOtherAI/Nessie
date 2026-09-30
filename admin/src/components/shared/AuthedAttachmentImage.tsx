@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { INLINE_ATTACHMENT_PATH } from '@nessie/schemas'
@@ -44,11 +45,12 @@ export const useAuthedImage = (
       setState({ key: cacheKey, status: 'ready', url: cached })
       return () => releaseBlobUrl(cacheKey)
     }
+    const context = readTeamContentContext()
     let cancelled = false
     let held = false
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers })
+    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
       .then(async (response) => {
         if (!response.ok) {
           if (!cancelled) {
@@ -61,6 +63,7 @@ export const useAuthedImage = (
           return
         }
         const blob = await response.blob()
+        if (!isCurrentTeamContent(context)) return
         const shared = storeBlobUrl(cacheKey, URL.createObjectURL(blob))
         if (cancelled) {
           releaseBlobUrl(cacheKey)

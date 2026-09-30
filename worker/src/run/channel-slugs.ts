@@ -1,11 +1,7 @@
 export type ChannelSlugSource = {
   label: string
   slug?: string | null
-  team?: {
-    project?: {
-      name: string
-    } | null
-  } | null
+  project?: { name: string } | null
 }
 
 export const toChannelSlug = (value: string): string =>
@@ -21,7 +17,7 @@ export const getChannelSlug = (channel: ChannelSlugSource): string =>
   channel.slug ?? toChannelSlug(channel.label)
 
 export const getScopedChannelSlug = (channel: ChannelSlugSource): string => {
-  const projectSlug = toChannelSlug(channel.team?.project?.name ?? '')
+  const projectSlug = toChannelSlug(channel.project?.name ?? '')
   const channelSlug = getChannelSlug(channel)
   return projectSlug ? `${projectSlug}/${channelSlug}` : channelSlug
 }

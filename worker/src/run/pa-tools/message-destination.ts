@@ -1,3 +1,5 @@
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
+import { readWorkerTeamDirectory, readWorkerTeamDescriptor } from '../../authority/team-directory.js'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import {
   parseChannelId,
@@ -113,30 +115,21 @@ const resolveDmChannel = async (
     throw new Error('targetUserId must refer to another user.')
   }
 
-  const memberCount = await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: { in: [input.currentUserId, input.targetUserId] },
-    },
-  })
-  if (memberCount < 2) {
-    throw new Error('Both users must belong to the organization.')
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== input.organizationId || scope.teamId !== input.teamId) {
+    throw new TeamScopeError('The message destination differs from its original team.')
   }
-
-  const targetUser = await prisma.user.findUnique({
-    where: { id: input.targetUserId },
-    select: { displayName: true },
-  })
-  const team = await prisma.team.findUnique({
-    where: { id: input.teamId },
-    select: {
-      projectId: true,
-      project: { select: { organizationId: true } },
-    },
-  })
-  if (!team || team.project.organizationId !== input.organizationId) {
-    throw new Error('Unable to resolve a team context for DM creation.')
+  const team = await readWorkerTeamDescriptor()
+  const roster = await readWorkerTeamDirectory()
+  const targetUser = roster.find((person) => person.userId === input.targetUserId)
+  if (!targetUser || !roster.some((person) => person.userId === input.currentUserId)) {
+    throw new Error('Both users must belong to this team.')
   }
+  const project = await prisma.project.findFirst({
+    where: { organizationId: input.organizationId, teamId: input.teamId, channelRoot: true },
+    select: { id: true },
+  })
+  if (!project) throw new Error("The team's channel home is unavailable.")
 
   const dmKey = [
     input.organizationId,
@@ -151,7 +144,7 @@ const resolveDmChannel = async (
         label: targetUser?.displayName ?? 'Direct Message',
         type: 'dm',
         organizationId: input.organizationId,
-        projectId: team.projectId,
+        projectId: project.id,
         teamId: input.teamId,
         visibility: 'private',
         dmKey,
@@ -166,19 +159,14 @@ const resolveDmChannel = async (
       select: {
         id: true,
         label: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        project: { select: { name: true } },
       },
     })
 
     return {
       channelId: channel.id,
       channelLabel: channel.label,
-      channelScope: formatChannelScope(channel),
+      channelScope: formatChannelScope({ ...channel, team }),
     }
   } catch (error) {
     if (
@@ -191,18 +179,13 @@ const resolveDmChannel = async (
         select: {
           id: true,
           label: true,
-          team: {
-            select: {
-              name: true,
-              project: { select: { name: true } },
-            },
+          project: { select: { name: true } },
           },
-        },
       })
       return {
         channelId: channel.id,
         channelLabel: channel.label,
-        channelScope: formatChannelScope(channel),
+        channelScope: formatChannelScope({ ...channel, team }),
       }
     }
 
@@ -230,6 +213,10 @@ export const resolveMessageDestination = async (
 }> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
+  const team = await readWorkerTeamDescriptor()
+  if (team.organizationId !== organizationId) {
+    throw new TeamScopeError('The message destination differs from its original organization.')
+  }
   const explicitDestinationCount = [
     input.threadId ? 1 : 0,
     input.channelId ? 1 : 0,
@@ -241,7 +228,7 @@ export const resolveMessageDestination = async (
   }
 
   if (input.targetUserId) {
-    const teamId = context.actorContext.tenant.teamId
+    const teamId = requireAdmittedTeamScope().teamId
     if (!teamId) {
       throw new Error('Unable to resolve a team context for DM creation.')
     }
@@ -285,12 +272,7 @@ export const resolveMessageDestination = async (
         label: true,
         type: true,
         systemChannelType: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        project: { select: { name: true } },
       },
     })
 
@@ -312,7 +294,7 @@ export const resolveMessageDestination = async (
       ),
       channelId: channel.id,
       channelLabel: channel.label,
-      channelScope: formatChannelScope(channel),
+      channelScope: formatChannelScope({ ...channel, team }),
       channelType: channel.type,
       systemChannelType: channel.systemChannelType,
       threadId,
@@ -335,13 +317,8 @@ export const resolveMessageDestination = async (
             label: true,
             type: true,
             systemChannelType: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
+            project: { select: { name: true } },
               },
-            },
-          },
         },
       },
     })
@@ -358,7 +335,7 @@ export const resolveMessageDestination = async (
       ),
       channelId: thread.channel.id,
       channelLabel: thread.channel.label,
-      channelScope: formatChannelScope(thread.channel),
+      channelScope: formatChannelScope({ ...thread.channel, team }),
       channelType: thread.channel.type,
       systemChannelType: thread.channel.systemChannelType,
       threadId: thread.id,
@@ -382,13 +359,8 @@ export const resolveMessageDestination = async (
           label: true,
           type: true,
           systemChannelType: true,
-          team: {
-            select: {
-              name: true,
-              project: { select: { name: true } },
-            },
+          project: { select: { name: true } },
           },
-        },
       },
     },
   })
@@ -405,7 +377,7 @@ export const resolveMessageDestination = async (
     ),
     channelId: thread.channel.id,
     channelLabel: thread.channel.label,
-    channelScope: formatChannelScope(thread.channel),
+    channelScope: formatChannelScope({ ...thread.channel, team }),
     channelType: thread.channel.type,
     systemChannelType: thread.channel.systemChannelType,
     threadId: thread.id,

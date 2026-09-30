@@ -1,0 +1,29 @@
+import { createReadQueryCache } from '../lib/read-query-cache'
+import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
+import { createAdminQueryClient } from './QueryProvider'
+import { projectCachedRead } from './read-cache-policy'
+
+/** One generation owns its cache, including every outstanding optimistic mutation. */
+export const createTeamQueryState = () => {
+  const context = readTeamContentContext()
+  const client = createAdminQueryClient(() => isCurrentTeamContent(context))
+  const cache = createReadQueryCache({
+    queryClient: client,
+    project: projectCachedRead,
+    storage: () => ({
+      getItem: (key) => {
+        const scoped = scopedContentStorageKey(key, context)
+        return scoped ? window.localStorage.getItem(scoped) : null
+      },
+      setItem: (key, value) => {
+        const scoped = scopedContentStorageKey(key, context)
+        if (scoped && isCurrentTeamContent(context)) window.localStorage.setItem(scoped, value)
+      },
+      removeItem: (key) => {
+        const scoped = scopedContentStorageKey(key, context)
+        if (scoped) window.localStorage.removeItem(scoped)
+      },
+    }),
+  })
+  return { cache, client, context }
+}

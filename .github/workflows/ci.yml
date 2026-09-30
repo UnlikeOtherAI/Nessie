@@ -472,6 +472,10 @@ jobs:
         id: scope
         run: node scripts/ci-scope.mjs
 
+      - name: Verify deployment credential separation
+        if: steps.scope.outputs.upgrade == '1'
+        run: python3 -m unittest discover -s infrastructure/compose -p 'test_prepare_team_isolation.py'
+
       - name: Setup pnpm
         if: steps.scope.outputs.upgrade == '1'
         uses: pnpm/action-setup@v4

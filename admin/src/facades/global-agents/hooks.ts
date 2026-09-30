@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { ChannelRecord, GlobalAgentHomeResponse } from '../../lib/api-client'
 import { channelKeys } from '../channels/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'

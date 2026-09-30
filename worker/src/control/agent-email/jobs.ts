@@ -62,6 +62,7 @@ export const processAgentEmailSendJob = async (
 export const processAgentEmailRetentionJob = async (
   deps: AgentEmailJobDeps,
   payload: AgentEmailRetentionJobPayload,
+  emailMessageId?: string,
 ): Promise<void> => {
   await sweepInboundRetention(
     {
@@ -70,8 +71,9 @@ export const processAgentEmailRetentionJob = async (
       transport: deps.transport,
     },
     payload.limit,
+    emailMessageId,
   )
   // Rides the same sweep: a send whose worker died mid-claim would otherwise
   // sit in `sending` forever, telling nobody whether it went out.
-  await sweepStuckSends(deps.prisma)
+  await sweepStuckSends(deps.prisma, new Date(), emailMessageId)
 }

@@ -8,11 +8,8 @@ import {
   shouldInstallNativeBackHandler,
 } from './native-phone-navigation'
 
-// The native tab bar drives the admin's shared select/reselect ledger when the
-// phone bridge is mounted, and degrades step by step when it is not: first the
-// generic __nessieNavigate push, then a plain location change — an early tap
-// can never become a silent no-op.
-test('nativeSelectTabScript prefers the bridge callback, then __nessieNavigate, then location', () => {
+// Tab selection requires the scoped bridge; a missing bridge grants no fallback navigation.
+test('nativeSelectTabScript carries its generation and has no unscoped fallback', () => {
   const calls: Array<{ args: unknown[]; fn: string }> = []
   const window: Record<string, unknown> = {
     __nessieSelectTab: (...args: unknown[]) => calls.push({ args, fn: '__nessieSelectTab' }),
@@ -23,16 +20,16 @@ test('nativeSelectTabScript prefers the bridge callback, then __nessieNavigate, 
     void new Function('window', `with (window) { ${script} }`)(window)
   }
 
-  run(nativeSelectTabScript('/projects'))
-  assert.deepEqual(calls, [{ args: ['/projects'], fn: '__nessieSelectTab' }])
+  run(nativeSelectTabScript('/projects', 'document:1'))
+  assert.deepEqual(calls, [{ args: ['/projects', 'document:1'], fn: '__nessieSelectTab' }])
 
   delete window.__nessieSelectTab
   run(nativeSelectTabScript('/knowledge-base'))
-  assert.deepEqual(calls[1], { args: ['/knowledge-base'], fn: '__nessieNavigate' })
+  assert.equal(calls.length, 1)
 
   delete window.__nessieNavigate
   run(nativeSelectTabScript('/search'))
-  assert.equal((window.location as { href: string }).href, '/search')
+  assert.equal((window.location as { href: string }).href, '')
 })
 
 test('nativeSelectTabScript quotes the path safely', () => {

@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { type PrismaClient } from '@prisma/client'
-import { DEFAULT_LEASE_TTL_MS, DEFAULT_RUNNER_STALE_MS, selectRunner } from './leases.js'
+import type { WorkerCapacityDescriptor } from '../../sweeps/runtime.js'
+import { DEFAULT_LEASE_TTL_MS } from './leases.js'
 import { mergeMetadata } from './metadata.js'
 import type { ProvisioningContext, TerminationContext } from './types.js'
 
 export const loadProvisioningContext = async (
   prisma: PrismaClient,
   instanceId: string,
-  runnerLabelPrefix: string,
+  capacity: readonly WorkerCapacityDescriptor[],
 ): Promise<ProvisioningContext | null> => {
   const now = new Date()
 
@@ -47,27 +48,11 @@ export const loadProvisioningContext = async (
       return null
     }
 
-    const runner = await selectRunner(tx, {
-      organizationId: instance.organizationId,
-      provider: instance.template.provider,
-      runnerLabelPrefix,
-    })
+    const suitable = capacity.filter((row) => row.provider === instance.template.provider
+      && row.available && row.modes.includes(instance.template.mode))
+    const runner = suitable.find((row) => row.local)
     if (!runner) {
-      const remoteRunner = await tx.executionRunner.findFirst({
-        where: {
-          provider: instance.template.provider,
-          status: 'active',
-          heartbeatAt: {
-            gt: new Date(Date.now() - DEFAULT_RUNNER_STALE_MS),
-          },
-          OR: [{ organizationId: instance.organizationId }, { organizationId: null }],
-        },
-        select: { id: true },
-      })
-
-      if (remoteRunner) {
-        throw new Error('EXECUTION_RUNNER_NOT_LOCAL')
-      }
+      if (suitable.length > 0) throw new Error('EXECUTION_RUNNER_NOT_LOCAL')
 
       await tx.executionEnvironmentInstance.update({
         where: { id: instance.id },
@@ -89,7 +74,7 @@ export const loadProvisioningContext = async (
         lastHeartbeatAt: now,
         metadata: mergeMetadata(instance.metadata, {
           runnerId: runner.id,
-          runnerLabel: runner.label,
+          workerBootId: runner.workerBootId,
         }),
       },
     })

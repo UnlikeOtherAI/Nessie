@@ -13,7 +13,9 @@ export type NativePhoneBack = {
 // Android hardware Back first closes any open web menu, on phones and tablets.
 // Otherwise the latest screen/back report selects the shared route Back; a root
 // with no open menu yields to the platform default. iOS has no hardware key.
-export const useNativePhoneBack = (enabled: boolean, runScript: RunScript): NativePhoneBack => {
+export const useNativePhoneBack = (
+  enabled: boolean, runScript: RunScript, contentGeneration: string | null,
+): NativePhoneBack => {
   const hasBackDepthRef = useRef(false)
   const menuActiveRef = useRef(false)
   const noteTransientMenu = useCallback((active: boolean) => { menuActiveRef.current = active }, [])
@@ -25,14 +27,14 @@ export const useNativePhoneBack = (enabled: boolean, runScript: RunScript): Nati
   useEffect(() => {
     if (!enabled) return undefined
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      const script = nativeHardwareBackScript(hasBackDepthRef.current, menuActiveRef.current)
+      const script = nativeHardwareBackScript(hasBackDepthRef.current, menuActiveRef.current, contentGeneration)
       if (script === null) return false
       menuActiveRef.current = false
       runScript(script)
       return true
     })
     return () => subscription.remove()
-  }, [enabled, runScript])
+  }, [contentGeneration, enabled, runScript])
 
   return { noteBackState, noteTransientMenu }
 }

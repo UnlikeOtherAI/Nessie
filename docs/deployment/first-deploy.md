@@ -51,27 +51,22 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    model/tool API keys. The example file has the exact shape; do not reuse the
    signing secret as the encryption root.
 
-4. **Build, migrate, start** (see `redeploy.sh` for the scripted version):
+4. **Build, migrate, start through the same deployment boundary**:
    ```sh
    cd /srv/nessie
-   bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose/.env
-   docker compose -f infrastructure/compose/docker-compose.prod.yml up -d nessie-postgres
-   docker compose -f infrastructure/compose/docker-compose.prod.yml build nessie-api nessie-admin nessie-web
-   docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
-   docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-   docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
-   docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
-   docker compose -f infrastructure/compose/docker-compose.prod.yml up -d
+   chmod 600 infrastructure/compose/.env
+   bash infrastructure/compose/redeploy.sh
    ```
    The production Dockerfiles run package lint before building. A lint failure
    is a build failure.
 
-   The `reconcile` step seeds each organisation's default policy rules and
-   backfills the protected-MCP and Personal Assistant tool grants. The API used
+   Require Docker Compose 2.30+ and retain the generated private deployment state
+   outside the checkout. The migration process alone receives database owner
+   credentials; serving processes use restricted team-scoped connections and
+   fixed brokers. See [team isolation deployment](team-isolation.md).
+
+   The `reconcile` step uses fixed policy/auth operations and per-team
+   continuations for protected-MCP and Personal Assistant grants. The API used
    to do this at boot on every replica; it now connects and listens and nothing
    else ([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md)
    §5), so **without this step the first organisation has no policy rules and

@@ -60,7 +60,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   it. There is one unversioned shape and no legacy projection or adapter.
 
   ```ts
-  { type: 'nessie:screen-bar', layerKey: string | null, bar: ScreenBar | null }
+  { type: 'nessie:screen-bar', contentGeneration: string, layerKey: string | null, bar: ScreenBar | null }
   // ScreenBar: { title, subtitle, leading: back | team | null, items }
   // Items: button | link | menu | toggle | account | focus
   ```
@@ -566,3 +566,24 @@ and accessible name. This applies on iPhone, Android and tablets. The account
 button also belongs only to the Channels menu page; other roots retain their
 own page actions and Recents/Alerts. The floating Channels creation control
 keeps its existing expanding design.
+
+### Team content generations
+
+The hosted admin admits product content under one API origin, human, organization
+and real team. Its `contentGeneration` is a fresh document nonce plus monotonic
+sequence. Screen bars, transitions, screen titles, route reports and attention
+counts carry that generation. Native bar actions, menus, tab selection, creation and hardware Back return the
+originating generation; the web sink rejects retired or missing generations.
+A new generation clears native retained bars, menu state, title, attention and
+any native voice call before replacement content is accepted. The native reducer
+rejects earlier generations and accepts a different document only after WebView
+`document-start`. Existing `shell` layer identity stays unchanged.
+
+Native voice provisioning carries the same generation. The Swift controller
+retains it in every call snapshot, so an old live ticker cannot hydrate a new
+team. A snapshot without a matching generation is idle in the new surface.
+Admin and mobile generation support must ship coherently: old unscoped native
+bar callbacks are refused, never treated as current. This is a presentation
+boundary; server authorization and installation push selection remain separately
+authoritative. See [client isolation](../plans/2026-09-30-team-isolation/client-implementation.md)
+for verification and remaining integration requirements.

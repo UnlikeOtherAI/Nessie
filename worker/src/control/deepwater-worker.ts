@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import {
   claimDueDeepWaterWatchRuns,
   findUnconfirmedDeepWaterBriefs,
@@ -22,6 +21,8 @@ import {
   type DeepWaterRunDeliverJobPayload,
 } from '@nessie/schemas'
 
+import { startClaimedTeamSweeps, type WorkerDispatchRuntime } from '../sweeps/runtime.js'
+
 import { runDeepWaterTransaction, type DeepWaterRealtime } from './deepwater-announce.js'
 import { runDeepWaterBriefAction } from './deepwater-brief-action.js'
 import { startIdentityChangedNotice, startUnconfirmedKickoff, startUnconfirmedNotice } from './deepwater-copy.js'
@@ -38,8 +39,8 @@ import { runDeepWaterWatch, watchDeepWaterRun, type DeepWaterWatchDeps } from '.
  * the watch sweep that claims open runs every few seconds and is the backstop
  * for those events (Water plan amendments-fable F1), the reap of briefs Ledger
  * never confirmed (N5a), and the jobs they enqueue. Each sweep
- * runs under its own advisory lock, so one replica claims at a time; the
- * claim itself is `FOR UPDATE SKIP LOCKED`, so even two would not collide.
+ * receives one current source receipt from the fixed broker and continues only
+ * that original team and authorizer; no timer retains product authority.
  */
 
 /** How often due runs are claimed: the fastest watch cadence (F1). */
@@ -55,7 +56,7 @@ export type DeepWaterWorkerDeps = {
   fileService: Pick<FileService, 'store' | 'delete' | 'openStream'>
   ledgerIdentity: LedgerIdentityService | null
   embeddingModel: string | null
-  pool: SweepLockPool
+  dispatchRuntime: WorkerDispatchRuntime
   prisma: PrismaClient
   realtime: DeepWaterRealtime
   subscribe: PgQueueProvider['subscribe']
@@ -119,8 +120,10 @@ export const retryDeepWaterDelivery = async (
 }
 
 /** One pass of the reap: every brief DeepWater never confirmed within the window. */
-export const reapUnconfirmedDeepWaterBriefs = async (deps: DeepWaterWatchDeps, limit = CLAIM_BATCH): Promise<void> => {
-  for (const target of await findUnconfirmedDeepWaterBriefs(deps.prisma, { limit })) {
+export const reapUnconfirmedDeepWaterBriefs = async (
+  deps: DeepWaterWatchDeps, limit = CLAIM_BATCH, runId?: string,
+): Promise<void> => {
+  for (const target of await findUnconfirmedDeepWaterBriefs(deps.prisma, { limit, ...(runId ? { runId } : {}) })) {
     await reapOne(deps, target)
   }
 }
@@ -158,25 +161,13 @@ export const startDeepWaterWorker = (deps: DeepWaterWorkerDeps): { stop: () => v
     { signal: deps.abortSignal },
   )
 
-  const watchTimer = setInterval(() => {
-    if (deps.abortSignal.aborted) return
-    void withSweepLock(deps.pool, 'deep-water-watch', () =>
-      deps.prisma.$transaction((tx) => claimDueDeepWaterWatchRuns(tx, { limit: CLAIM_BATCH })))
-      .catch((error: unknown) => console.error('[worker.deep-water-watch] failed', error))
-  }, WATCH_SWEEP_MS)
-  watchTimer.unref()
-
-  const reapTimer = setInterval(() => {
-    if (deps.abortSignal.aborted) return
-    void withSweepLock(deps.pool, 'deep-water-reap', () => reapUnconfirmedDeepWaterBriefs(callDeps))
-      .catch((error: unknown) => console.error('[worker.deep-water-reap] failed', error))
-  }, REAP_SWEEP_MS)
-  reapTimer.unref()
-
-  return {
-    stop: () => {
-      clearInterval(watchTimer)
-      clearInterval(reapTimer)
-    },
-  }
+  const stop = startClaimedTeamSweeps(deps.dispatchRuntime, [
+    { kind: 'deepwater_watch_due', intervalMs: WATCH_SWEEP_MS,
+      continueTarget: async (target) => {
+        await deps.prisma.$transaction((tx) => claimDueDeepWaterWatchRuns(tx, { limit: 1, runId: target.id }))
+      } },
+    { kind: 'deepwater_unconfirmed_reap', intervalMs: REAP_SWEEP_MS,
+      continueTarget: (target) => reapUnconfirmedDeepWaterBriefs(callDeps, 1, target.id) },
+  ], deps.abortSignal)
+  return { stop }
 }

@@ -126,9 +126,10 @@ export const releaseBudgetReservation = async (
  */
 export const deleteSettledBudgetReservations = async (
   prisma: AdmissionPrismaClient,
+  reservationId?: string,
 ): Promise<number> => {
   const { count } = await prisma.budgetReservation.deleteMany({
-    where: { run: { status: { in: [...TERMINAL_RUN_STATUSES] } } },
+    where: { ...(reservationId ? { id: reservationId } : {}), run: { status: { in: [...TERMINAL_RUN_STATUSES] } } },
   })
   return count
 }

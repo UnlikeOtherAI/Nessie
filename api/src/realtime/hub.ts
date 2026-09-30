@@ -5,6 +5,7 @@ import {
   PgRealtimeTransport,
   parseLastRealtimeEventId,
   type ThreadStreamEvent,
+  type RealtimeNotificationEnvelope,
   type WsEventMessage,
 } from '@nessie/runtime'
 import type { DocumentSseEventName, SseEvent, WsScope } from '@nessie/schemas'
@@ -23,6 +24,10 @@ import {
   type WsConnection,
 } from './notification-delivery.js'
 import type { RealtimeFanOutLogger } from './watermark.js'
+import {
+  captureConnectionTeam, connectionMatchesCurrentScope, retireRealtimeConnection, runInConnectionTeam,
+  type ConnectionTeamBinding,
+} from './connection-state.js'
 
 // The delivery-time authorization and the connection registries live in
 // `./notification-delivery.js`; re-exported here because the hub is this
@@ -65,6 +70,8 @@ export const createRealtimeHub = async (input: {
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
   const {
     deliverNotification,
+    canReplayThread,
+    canReplayUserEvent,
     documentConnections,
     threadSseConnections,
     userSseConnections,
@@ -87,6 +94,8 @@ export const createRealtimeHub = async (input: {
       threadSseConnections,
       transport,
       userSseConnections,
+      canReplayThread,
+      canReplayUserEvent,
     })
 
   // A dropped LISTEN re-listens by itself, which restores future notifications
@@ -95,7 +104,29 @@ export const createRealtimeHub = async (input: {
   // fetches what the gap swallowed (horizontal-scaling audit 2.2). This is the
   // half that closes it — every registered connection is re-read from its own
   // watermark as soon as the LISTEN comes back.
-  await transport.listen(deliverNotification, {
+  const deliverReference = async (reference: RealtimeNotificationEnvelope): Promise<void> => {
+    const connections = [...threadSseConnections, ...userSseConnections, ...wsConnections, ...documentConnections]
+    for (const connection of connections) {
+      if (connection.retired || connection.teamScope.organizationId !== reference.organizationId
+        || connection.teamScope.teamId !== reference.teamId) continue
+      if (connection.queuedReferences >= 128) { retireConnection(connection, 'replay_gap'); continue }
+      connection.queuedReferences += 1
+      // Order each subscriber's hydrate/delivery independently. A slow subscriber
+      // does not grant another viewer's proof or delay another team's connection.
+      connection.deliveryChain = connection.deliveryChain.then(() => runInConnectionTeam(connection, async () => {
+        const event = await transport.resolve(reference)
+        if (event && connectionMatchesCurrentScope(connection)) await deliverNotification(event, connection)
+      })).catch(() => retireConnection(connection)).finally(() => { connection.queuedReferences -= 1 })
+    }
+  }
+  const retireConnection = (connection: ConnectionTeamBinding, reason?: string): void => {
+    retireRealtimeConnection(connection, reason)
+    threadSseConnections.delete(connection as ThreadSseConnection)
+    userSseConnections.delete(connection as UserSseConnection)
+    wsConnections.delete(connection as WsConnection)
+    documentConnections.delete(connection as DocumentSseConnection)
+  }
+  await transport.listen(deliverReference, {
     onListenRecovered: resyncRegisteredConnections,
   })
 
@@ -106,9 +137,10 @@ export const createRealtimeHub = async (input: {
   ): Promise<ThreadSseConnection> => {
     const parsedLastEventId = Number(lastEventId ?? '0')
     const connection: ThreadSseConnection = {
+      ...captureConnectionTeam(typeof request === 'string' ? undefined : request),
       kind: 'thread',
       channelId: null,
-      lastSequence: Number.isFinite(parsedLastEventId) ? parsedLastEventId : 0,
+      lastSequence: Number.isSafeInteger(parsedLastEventId) && parsedLastEventId >= 0 ? parsedLastEventId : 0,
       pending: [],
       hydrating: true,
       response,
@@ -116,7 +148,8 @@ export const createRealtimeHub = async (input: {
       threadId: typeof request === 'string' ? request : request.threadId,
       viewer:
         typeof request === 'string'
-          ? null
+          ? (() => { const scope = captureConnectionTeam().teamScope
+              return { organizationId: scope.organizationId, userId: scope.principalId } })()
           : { organizationId: request.organizationId, userId: request.userId },
     }
     threadSseConnections.add(connection)
@@ -125,7 +158,7 @@ export const createRealtimeHub = async (input: {
       await hydrateThreadConnection(connection)
       return connection
     } catch (error) {
-      threadSseConnections.delete(connection)
+      retireConnection(connection)
       throw error
     }
   }
@@ -136,6 +169,7 @@ export const createRealtimeHub = async (input: {
     lastEventId?: string,
   ): Promise<UserSseConnection> => {
     const connection: UserSseConnection = {
+      ...captureConnectionTeam(request),
       kind: 'user',
       channelIds: new Set(request.channelIds),
       hydrating: true,
@@ -153,7 +187,7 @@ export const createRealtimeHub = async (input: {
       await hydrateUserConnection(connection)
       return connection
     } catch (error) {
-      userSseConnections.delete(connection)
+      retireConnection(connection)
       throw error
     }
   }
@@ -183,6 +217,7 @@ export const createRealtimeHub = async (input: {
       // open (the bootstrap carries `headSeq`, so anything delivered below it
       // is discarded and a gap is filled from the catch-up route).
       const connection: DocumentSseConnection = {
+        ...captureConnectionTeam(request),
         kind: 'document',
         pageId: request.pageId,
         spaceId: request.spaceId,
@@ -196,6 +231,7 @@ export const createRealtimeHub = async (input: {
       return connection
     },
     removeDocumentConnection: (connection: DocumentSseConnection): void => {
+      connection.retired = true
       documentConnections.delete(connection)
     },
     publishDocumentEphemeral: (
@@ -206,6 +242,10 @@ export const createRealtimeHub = async (input: {
     ): Promise<{ inlined: boolean }> =>
       transport.publishDocumentEphemeral(pageId, organizationId, event, data),
     close: async (): Promise<void> => {
+      const connections = [...threadSseConnections, ...userSseConnections, ...wsConnections, ...documentConnections]
+      for (const connection of connections) {
+        retireConnection(connection)
+      }
       threadSseConnections.clear()
       userSseConnections.clear()
       wsConnections.clear()
@@ -225,21 +265,25 @@ export const createRealtimeHub = async (input: {
      */
     closeLiveConnections: (): void => {
       for (const connection of threadSseConnections) {
+        connection.retired = true
         endSseConnectionForShutdown(connection.response)
       }
       threadSseConnections.clear()
 
       for (const connection of userSseConnections) {
+        connection.retired = true
         endSseConnectionForShutdown(connection.response)
       }
       userSseConnections.clear()
 
       for (const connection of documentConnections) {
+        connection.retired = true
         endSseConnectionForShutdown(connection.response)
       }
       documentConnections.clear()
 
       for (const connection of wsConnections) {
+        connection.retired = true
         try {
           connection.close(1012, 'restart')
         } catch {
@@ -253,6 +297,7 @@ export const createRealtimeHub = async (input: {
     // URL — see the connection-ceiling note in `api/src/index.ts`.
     pool,
     removeSseConnection: (connection: SseConnection): void => {
+      connection.retired = true
       if (connection.kind === 'thread') {
         threadSseConnections.delete(connection)
         return
@@ -260,13 +305,6 @@ export const createRealtimeHub = async (input: {
 
       userSseConnections.delete(connection)
     },
-    /**
-     * Tell every replica to forget one revoked `sid` now. The caller has
-     * already written the durable revocation and invalidated its own cache;
-     * this only removes the other replicas' TTL wait.
-     */
-    publishSessionRevocation: (sessionId: string): Promise<void> =>
-      transport.publishSessionRevocation(sessionId),
     publishSse: async (
       threadId: string,
       event: SseEvent['event'],
@@ -289,6 +327,7 @@ export const createRealtimeHub = async (input: {
       },
     ): WsConnection => {
       const connection: WsConnection = {
+        ...captureConnectionTeam(input),
         close: input.close,
         organizationId: input.organizationId,
         scopes: [],
@@ -299,11 +338,12 @@ export const createRealtimeHub = async (input: {
       return connection
     },
     removeWsConnection: (connection: WsConnection): void => {
+      connection.retired = true
       wsConnections.delete(connection)
     },
     setWsScopes: (connection: WsConnection, scopes: WsScope[]): void => {
+      if (!connectionMatchesCurrentScope(connection)) throw new Error('The subscription generation is no longer active.')
       connection.scopes = scopes
     },
   }
 }
-

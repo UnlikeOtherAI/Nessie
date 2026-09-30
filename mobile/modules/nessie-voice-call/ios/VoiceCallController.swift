@@ -2,6 +2,7 @@ import Foundation
 
 /// What the JS side sees of a call.
 struct VoiceCallSnapshot {
+    var contentGeneration: String?
     var phase: String
     var muted: Bool
     var error: String?
@@ -11,6 +12,7 @@ struct VoiceCallSnapshot {
     var assistantSpeaking: Bool
 
     static let idle = VoiceCallSnapshot(
+        contentGeneration: nil,
         phase: "idle",
         muted: false,
         error: nil,
@@ -22,6 +24,7 @@ struct VoiceCallSnapshot {
 
     var dictionary: [String: Any] {
         [
+            "contentGeneration": contentGeneration as Any? ?? NSNull(),
             "phase": phase,
             "muted": muted,
             "error": error as Any? ?? NSNull(),
@@ -66,13 +69,15 @@ final class VoiceCallController {
     /// The state a freshly loaded JS bundle reads before it can subscribe.
     nonisolated static var currentSnapshot: [String: Any] { latestVoiceCallSnapshot.read() }
 
+    private var contentGeneration: String?
     private var coordinator: AgentCallCoordinator?
     private var session: VoiceCallSession?
 
     private init() {}
 
     func start(provisioning: [String: Any]) async throws {
-        guard let credential = Self.credential(from: provisioning) else {
+        guard let credential = Self.credential(from: provisioning),
+              let generation = provisioning["contentGeneration"] as? String, !generation.isEmpty else {
             throw NessieVoiceApiError.notProvisioned
         }
         // The WebView is the *initial* provisioning path only: from here the
@@ -82,6 +87,7 @@ final class VoiceCallController {
             throw AgentCallCoordinator.CoordinatorError.callAlreadyActive
         }
 
+        contentGeneration = generation
         let agentName = provisioning["agentName"] as? String ?? "Personal Assistant"
         let api = NessieVoiceApi(credential: credential)
         let session = VoiceCallSession(api: api, agentName: agentName)
@@ -118,6 +124,7 @@ final class VoiceCallController {
         case .ending: phase = "ending"
         }
         return VoiceCallSnapshot(
+            contentGeneration: contentGeneration,
             phase: phase,
             muted: coordinator.isMuted,
             error: coordinator.lastError,
@@ -148,6 +155,7 @@ final class VoiceCallController {
         coordinator?.onChange = nil
         session = nil
         coordinator = nil
+        contentGeneration = nil
     }
 
     private static func credential(from provisioning: [String: Any]) -> VoiceDeviceCredential? {

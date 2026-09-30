@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useTeamSwitchNavigation } from './navigation'
 import { teamProvisioningKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'

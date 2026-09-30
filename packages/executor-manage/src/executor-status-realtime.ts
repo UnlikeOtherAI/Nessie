@@ -54,9 +54,11 @@ export const publishExpiredExecutorStatuses = async (
   prisma: PrismaClient,
   transport: StatusTransport,
   now = new Date(),
+  executorId?: string,
 ): Promise<void> => {
   const stale = await prisma.executor.findMany({
     where: {
+      ...(executorId ? { id: executorId } : {}),
       removedAt: null,
       OR: [
         { status: 'online', OR: [{ lastSeenAt: null }, { lastSeenAt: { lt: executorHeartbeatCutoff(now) } }] },

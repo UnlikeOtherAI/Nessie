@@ -1,3 +1,4 @@
+import { findWorkerTeamMember, readWorkerPersonNames } from '../../authority/team-directory.js'
 import { randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -117,13 +118,11 @@ const windowWords = (provider: AgentClientChannel['provider'], lastInboundAt: Da
 }
 
 const handledBy = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   conversation: AgentConversation['conversation'],
 ): Promise<string> => {
   if (conversation.assignedUserId) {
-    const person = await prisma.user.findUnique({
-      where: { id: conversation.assignedUserId }, select: { displayName: true },
-    })
+    const person = await findWorkerTeamMember(conversation.assignedUserId)
     return `${person?.displayName ?? 'a person'}, a person — do not reply`
   }
   if (conversation.automationPausedAt) {
@@ -172,13 +171,11 @@ const authorNames = async (prisma: PrismaClient, rows: readonly Row[]): Promise<
   const userIds = [...new Set(rows.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))]
   const agentIds = [...new Set(rows.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
   const [users, agents] = await Promise.all([
-    userIds.length
-      ? prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } })
-      : [],
+    readWorkerPersonNames(userIds),
     agentIds.length ? prisma.agent.findMany({ where: { id: { in: agentIds } }, select: { id: true, name: true } }) : [],
   ])
   return new Map([
-    ...users.map((user) => [`user:${user.id}`, user.displayName] as const),
+    ...[...users].map(([userId, name]) => [`user:${userId}`, name] as const),
     ...agents.map((agent) => [`agent:${agent.id}`, agent.name] as const),
   ])
 }

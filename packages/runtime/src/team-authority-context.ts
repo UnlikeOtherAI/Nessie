@@ -25,10 +25,15 @@ export const freshTeamAuthority = async (): Promise<TeamAdmission> => {
   if (a.organizationId !== b.organizationId || a.teamId !== b.teamId || a.principalId !== b.principalId
     || a.principalKind !== b.principalKind || a.subjectVersion !== b.subjectVersion
     || a.authorityKind !== b.authorityKind || a.authorityRef !== b.authorityRef
-    || a.authorityFence !== b.authorityFence) {
+    || a.authorityFence !== b.authorityFence || a.externalOrganizationId !== b.externalOrganizationId
+    || a.externalTeamId !== b.externalTeamId) {
     throw new TeamScopeError('The original team authority has changed.')
   }
   return fresh
 }
 
 export const currentTeamAuthority = (): TeamAdmission | undefined => authorities.getStore()
+
+/** Detached lifetime work must exit both contexts before verifying its captured original proof. */
+export const withoutTeamAuthority = <T>(body: () => T): T =>
+  authorities.exit(() => withoutAdmittedTeamScope(body))
