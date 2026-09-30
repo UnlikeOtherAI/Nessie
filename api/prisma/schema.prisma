@@ -12700,6 +12700,185 @@ model CommsCustomerImportRow {
   @@map("comms_customer_import_rows")
 }
 
+/// Product-only pilot configuration: one atomic reader/writer selection.
+/// This stores stable local references, never human profiles or membership.
+model LearningCohort {
+  isolationState String @default("sealed") @map("isolation_state")
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  teamId         String?  @map("team_id") @db.Uuid
+  scope          String
+  agentId        String   @map("agent_id") @db.Uuid
+  mode           String   @default("legacy")
+  policyVersion  String   @map("policy_version")
+  processorId    String?  @map("processor_id")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  streams        LearningEvidenceStream[]
+
+  @@index([organizationId, agentId, scope])
+  @@map("learning_cohorts")
+}
+
+/// Append sequence and acknowledged cursor survive realtime/queue retention.
+model LearningEvidenceStream {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId          String? @map("team_id") @db.Uuid
+  id              String                  @id @default(uuid()) @db.Uuid
+  organizationId  String                  @map("organization_id") @db.Uuid
+  userId          String                  @map("user_id") @db.Uuid
+  agentId         String                  @map("agent_id") @db.Uuid
+  threadId        String                  @map("thread_id") @db.Uuid
+  cohortId        String                  @map("cohort_id") @db.Uuid
+  cohort          LearningCohort          @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  nextSequence    BigInt                  @default(0) @map("next_sequence")
+  reviewedThrough BigInt                  @default(0) @map("reviewed_through")
+  events          LearningEvidenceEvent[]
+  reviews         LearningReview[]
+
+  @@unique([cohortId, userId, threadId])
+  @@map("learning_evidence_streams")
+}
+
+/// Source references only. Canonical source bytes are loaded after live ACL checks.
+model LearningEvidenceEvent {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  id             String                 @id @default(uuid()) @db.Uuid
+  streamId       String                 @map("stream_id") @db.Uuid
+  sequence       BigInt
+  eventKey       String                 @map("event_key")
+  kind           String
+  sourceKind     String                 @map("source_kind")
+  sourceId       String                 @map("source_id") @db.Uuid
+  sourceRevision String                 @map("source_revision")
+  sourceRootId   String                 @map("source_root_id")
+  sourceEpoch    Int                    @map("source_epoch")
+  sourceAnchor   String?                @map("source_anchor")
+  actorContext   Json                   @map("actor_context")
+  runId          String?                @map("run_id") @db.Uuid
+  taskId         String?                @map("task_id") @db.Uuid
+  createdAt      DateTime               @default(now()) @map("created_at")
+  stream         LearningEvidenceStream @relation(fields: [streamId], references: [id], onDelete: Cascade)
+
+  @@unique([streamId, sequence])
+  @@unique([organizationId, teamId, userId, eventKey], map: "learning_event_original_owner_key")
+  @@map("learning_evidence_events")
+}
+
+/// Opaque, expiring request handles are durable across API replicas. The bound
+/// actor assertion contains no bearer token; fresh callback checks are bounded.
+model LearningSourceGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  agentId String? @map("agent_id") @db.Uuid
+  originalAuthorityKind String? @map("original_authority_kind")
+  originalAuthorityRef String? @map("original_authority_ref") @db.Uuid
+  originalAuthorityFence String? @map("original_authority_fence")
+  originalSubjectVersion BigInt? @map("original_subject_version")
+  originalExpiresAt DateTime? @map("original_expires_at") @db.Timestamptz(6)
+  id           String    @id @default(uuid()) @db.Uuid
+  binding      Json
+  actorContext Json      @map("actor_context")
+  admission    Json?
+  request      Json
+  expiresAt    DateTime  @map("expires_at")
+  checksRemaining Int @default(100) @map("checks_remaining")
+  lastCheckedAt DateTime? @map("last_checked_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("learning_source_grants")
+}
+
+/// A durable queue decision and immutable reference window, never a transcript.
+model LearningReview {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  id              String                 @id @default(uuid()) @db.Uuid
+  streamId        String                 @map("stream_id") @db.Uuid
+  afterSequence   BigInt                 @map("after_sequence")
+  throughSequence BigInt                 @map("through_sequence")
+  manifestHash    String                 @map("manifest_hash")
+  policyVersion   String                 @map("policy_version")
+  status          String                 @default("pending")
+  attempt         Int                    @default(0)
+  failureCode     String?                @map("failure_code")
+  receiptId       String?                @map("receipt_id")
+  workerBuild     String?                @map("worker_build")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  stream          LearningEvidenceStream @relation(fields: [streamId], references: [id], onDelete: Cascade)
+
+  @@unique([streamId, afterSequence, throughSequence, policyVersion])
+  @@map("learning_reviews")
+}
+
+/// Exact pins survive compaction/resume; canonical instruction bytes stay in Remember.
+model LearningRunMemory {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  agentId String? @map("agent_id") @db.Uuid
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  runId          String   @map("run_id") @db.Uuid
+  revisionId     String   @map("revision_id")
+  bundleHash     String   @map("bundle_hash")
+  contextTokens  Int      @map("context_tokens")
+  state          String   @default("injected")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([runId, revisionId])
+  @@map("learning_run_memories")
+}
+
+/// Replay fence for fixed Remember service proofs. No source bytes or identity copies.
+model LearningAuthorityRequest {
+  jti       String   @id
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("learning_authority_requests")
+}
+
+/// Immutable independent fixture observations; no transcript or canonical learned body.
+model LearningEvaluationProof {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  id               String   @id @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  agentId          String   @map("agent_id") @db.Uuid
+  scope            String
+  ownerHash        String   @map("owner_hash")
+  cohortHash       String   @map("cohort_hash")
+  bodyHash         String   @map("body_hash")
+  fixtureRunId     String   @map("fixture_run_id") @db.Uuid
+  fixtureConversationId String @map("fixture_conversation_id") @db.Uuid
+  fixtureBrowserSessionId String @map("fixture_browser_session_id") @db.Uuid
+  verification     Json
+  observation      Json
+  observationHash  String   @map("observation_hash")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, agentId])
+  @@unique([organizationId, teamId, userId, bodyHash], map: "learning_fixture_original_body_key")
+  @@unique([organizationId, teamId, userId, fixtureRunId], map: "learning_fixture_original_run_key")
+  @@unique([organizationId, teamId, userId, fixtureConversationId], map: "learning_fixture_original_conversation_key")
+  @@unique([organizationId, teamId, userId, fixtureBrowserSessionId], map: "learning_fixture_original_browser_key")
+  @@map("learning_evaluation_proofs")
+}
 
 
 
