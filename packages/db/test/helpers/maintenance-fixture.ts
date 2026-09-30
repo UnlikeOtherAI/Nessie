@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { PrismaClient } from '@prisma/client'
+import { Client } from 'pg'
+import { createAuthControlAdmitter, createTeamScopeAdmitter, disconnectControlPools, disconnectPrismaClient,
+  getDispatchControl, getPrismaClient, withAdmittedTeamScope, type AuthControlAdmission,
+  type TeamScopeAdmission } from '../../src/index.js'
+
+const required = (key: string): string => {
+  const value = process.env[key]
+  assert.ok(value, `${key} required; metadata maintenance cannot skip.`)
+  return value
+}
+const digest = (value: string): string => createHash('sha256').update(value).digest('hex')
+type Target = { receiptId: string; fence: string; nonce: string; workerBootId: string;
+  organizationId: string; teamId: string; sourceVariant: string }
+export type MaintenanceProof = Readonly<{ kind: 'sweep'; receiptId: string; fence: string; nonce: string;
+  workerBootId: string; workerBootToken: string }>
+
+export const createMaintenanceFixture = async () => {
+  const runtime = new URL(required('DATABASE_URL')), migration = new URL(required('MIGRATION_DATABASE_URL'))
+  const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
+  assert.ok(runtime.username.startsWith(prefix) && migration.username.startsWith(prefix))
+  assert.equal(runtime.pathname, migration.pathname)
+  assert.match(runtime.pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
+  const fixture = new PrismaClient({ datasources: { db: { url: migration.toString() } }, log: [] })
+  const org = await fixture.organization.create({ data: { name: `Maintenance ${randomUUID()}` } })
+  const humans = await Promise.all([0, 1].map(() => fixture.user.create({ data: {
+    email: `${randomUUID()}@metadata-maintenance.invalid`, displayName: 'Local fixture',
+  } })))
+  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { name,
+    organizationId: org.id } })))
+  const identity = (proof: number) => ({ human: humans[proof === 1 ? 1 : 0]!, team: teams[proof === 2 ? 1 : 0]! })
+  const sessions = await Promise.all([0, 1, 2].map((proof) => {
+    const { human, team } = identity(proof)
+    return fixture.authSession.create({ data: { id: randomUUID(), userId: human.id,
+      selectedOrganizationId: org.id, selectedTeamId: team.id } })
+  }))
+  for (const proof of [0, 1, 2]) {
+    const { human, team } = identity(proof)
+    await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings
+      (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,provider_id,evidence_digest,expires_at)
+      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
+    sessions[proof]!.id, human.id, org.id, team.id, 'b'.repeat(64))
+  }
+  const admitter = createTeamScopeAdmitter({ verify: async (proof): Promise<TeamScopeAdmission> => {
+    assert.ok(proof === 0 || proof === 1 || proof === 2)
+    const { human, team } = identity(proof)
+    return { organizationId: org.id, teamId: team.id, principalId: human.id, principalKind: 'user',
+      subjectVersion: '0', authorityKind: 'human_session', authorityRef: sessions[proof]!.id, authorityFence: '0',
+      externalOrganizationId: null, externalTeamId: null, expiresAt: Date.now() + 30_000 }
+  } })
+  const scoped = async <T>(proof: number, body: () => Promise<T>): Promise<T> =>
+    withAdmittedTeamScope(await admitter.admit(proof), async () => await body())
+  const db = getPrismaClient({ connectionLimit: 1 }), broker = getDispatchControl()
+  const startup = Symbol('private fixture deployment'), bootProof = Symbol('private fixture boot')
+  const audience = required('NESSIE_SCOPE_AUDIENCE'), token = randomBytes(32).toString('hex'), worker = randomUUID()
+  let boot: { id: string; generation: number; expiresAt: number } | undefined
+  const originalTargets = new Map<object, Target>()
+  const availableTargets = new Map<string, Target>()
+  const controls = createAuthControlAdmitter({ verify: async (proof): Promise<AuthControlAdmission> => {
+    if (proof === startup) return { kind: 'deployment_service', issuerId: 'nessie.deployment.service.v1',
+      evidenceDigest: digest(audience), expiresAt: Date.now() + 30_000 }
+    assert.ok(boot)
+    if (proof === bootProof) return { kind: 'worker_boot', issuerId: 'dispatch', authorityRef: boot.id,
+      authorityFence: String(boot.generation), principalId: worker, evidenceDigest: digest(token),
+      expiresAt: Math.min(boot.expiresAt, Date.now() + 30_000) }
+    const target = proof && typeof proof === 'object' ? originalTargets.get(proof) : undefined
+    assert.ok(target, 'Only the original reply registered by this fixture can be admitted.')
+    return { kind: 'sweep_receipt', issuerId: 'dispatch', authorityRef: target.receiptId, authorityFence: target.fence,
+      organizationId: target.organizationId, teamId: target.teamId, principalId: worker, subjectVersion: '0',
+      evidenceDigest: digest(target.nonce), expiresAt: Math.min(boot.expiresAt, Date.now() + 30_000) }
+  } })
+  boot = await broker.registerWorkerBoot(await controls.admit(startup), {
+    workerInstanceId: worker, token,
+  }) as typeof boot
+  assert.ok(boot)
+  const claim = async (kind: string, key: string, ttlSeconds = 120) => {
+    boot = await broker.heartbeatWorkerBoot(await controls.admit(bootProof), {
+      workerBootId: boot!.id, workerBootToken: token,
+    }) as typeof boot
+    assert.ok(boot)
+    const targets = await broker.claimSweepPage(await controls.admit(bootProof), {
+      workerBootId: boot.id, workerBootToken: token, kind, ttlSeconds,
+    }) as Target[]
+    for (const target of targets) availableTargets.set(target.receiptId, target)
+    const own = await fixture.$queryRawUnsafe<{ id: string }[]>(`SELECT id FROM security.sweep_claim_receipts
+      WHERE organization_id=$1::uuid AND kind=$2 AND target_key=$3 AND worker_boot_id=$4::uuid
+       AND settled_at IS NULL ORDER BY issued_at DESC LIMIT 1`, org.id, kind, key, boot.id)
+    const target = own[0] ? availableTargets.get(own[0].id) : undefined
+    assert.ok(target, `Owned ${kind} target must be claimed.`)
+    assert.equal(target.organizationId, org.id)
+    const proof: MaintenanceProof = Object.freeze({ kind: 'sweep', receiptId: target.receiptId, fence: target.fence,
+      nonce: target.nonce, workerBootId: boot.id, workerBootToken: token })
+    originalTargets.set(proof, target)
+    assert.equal(await broker.admitCurrentSweepClaim(await controls.admit(proof), { ...proof }), true)
+    return { proof, cap: () => controls.admit(proof), target,
+      settle: async () => broker.settleSweepClaim(await controls.admit(bootProof), { ...proof }) }
+  }
+  const native = new Client({ connectionString: required('DISPATCH_CONTROL_DATABASE_URL') })
+  await native.connect()
+  return { fixture, db, broker, org, humans, teams, sessions, scoped, identity, claim, native,
+    close: async () => { await native.end(); await disconnectControlPools();
+      await disconnectPrismaClient();
+      await fixture.$disconnect() } }
+}
+
+export type MaintenanceFixture = Awaited<ReturnType<typeof createMaintenanceFixture>>
+
+export const preparePrivateMaintenanceHome = async (f: MaintenanceFixture, proof: number) =>
+  f.scoped(proof, async () => {
+  const { human, team } = f.identity(proof)
+  const project = await f.db.project.create({ data: { organizationId: f.org.id, name: 'Private maintenance task' } })
+  const agent = await f.db.agent.create({ data: { organizationId: f.org.id, ownerUserId: human.id,
+    name: 'Private maintenance assistant', visibility: 'private', surfacePolicy: 'dm_only',
+    agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user' } })
+  const channel = await f.db.channel.create({ data: { organizationId: f.org.id, teamId: team.id, projectId: project.id,
+    label: 'Own maintenance room', slug: randomUUID(), type: 'dm', visibility: 'private',
+    dmKey: `pa:${f.org.id}:${human.id}`, systemChannelType: 'personal_assistant' } })
+  await f.db.channelMember.create({ data: { channelId: channel.id, userId: human.id } })
+  await f.db.agentBinding.create({ data: { channelId: channel.id, agentId: agent.id, principalUserId: human.id } })
+  const thread = await f.db.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
+  const message = await f.db.message.create({ data: { threadId: thread.id, userId: human.id,
+    role: 'user', content: 'Original private maintenance source' } })
+  const run = await f.db.run.create({ data: { agentId: agent.id, threadId: thread.id, principalUserId: human.id } })
+  return { project, agent, channel, thread, message, run }
+})

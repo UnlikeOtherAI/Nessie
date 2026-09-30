@@ -22,7 +22,7 @@ type IdentityLink = {
   uoaTokenVersion: number | null
 }
 
-type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
+type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink'>
 
 export type UoaDelegatedIdentitySettings = {
   authBaseUrl: string
