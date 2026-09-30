@@ -1,8 +1,8 @@
 name: Install dependencies
-description: Install dependencies with the scoped Deep.Agent read token.
+description: Install the private Deep.Agent and Remember learning dependencies.
 inputs:
   deep-agent-read-token:
-    description: Fine-grained Contents:read token for UnlikeOtherAI/deep.agent.
+    description: Contents:read token for UnlikeOtherAI/deep.agent and UnlikeOtherAI/remember.ninja.
     required: true
 runs:
   using: composite

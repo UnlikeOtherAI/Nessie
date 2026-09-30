@@ -98,6 +98,24 @@ live in `executor/windows-common`; run its tests as well as each native host.
 
 Prisma migration folders under `api/prisma/migrations/` are immutable once committed: never rename, renumber, delete, or edit one. `pnpm lint:migrations` (part of root `pnpm lint`) enforces this against the merge-base and warns on non-`CONCURRENTLY` index creation on `messages`/`task_events`/`runs`/`audit_logs`. The `upgrade-path` CI job restores the checked-in baseline fixture (`api/prisma/upgrade-fixtures/baseline.sql.gz`, regenerable via `scripts/generate-upgrade-fixture.mjs`) and proves `prisma migrate deploy` from HEAD converges it; see [docs/deployment.md](../deployment.md) "Supported upgrade paths".
 
+## Private agent and learning packages
+
+Nessie pins Deep.Agent and the canonical Remember learning contract to immutable
+Git commits. Both repositories are private. CI and Docker use the externally
+managed `DEEP_AGENT_READ_TOKEN`, which requires Contents:Read for
+`UnlikeOtherAI/deep.agent` and `UnlikeOtherAI/remember.ninja`. Adding the second
+repository to the wrapper does not expand a token's permissions; its owner must
+include both repositories when issuing or rotating that credential.
+
+`scripts/with-deep-agent-token.sh` rewrites only these two repositories' SSH
+addresses to HTTPS for the install process and its nested package preparations.
+It clears inherited credential helpers and authorization headers, supplies the
+credential only through temporary askpass, and removes that helper on exit.
+Never embed the token in package manifests, lockfiles, Git configuration or
+build layers. The existing BuildKit secret provides it to Docker installs.
+The wrapper test verifies both SSH address forms, unrelated-repository isolation
+and credential cleanup.
+
 ## Package-manager distribution
 
 Homebrew CLI and app casks, signed APT/RPM repositories and WinGet use immutable, publisher-verified artifacts. Build candidates separately from publication; see [package distribution](../releasing-executor-packages.md).
