@@ -12,11 +12,20 @@ import { installTransactionScope } from './transaction-scope-proof.js'
 import { upsertInScopedTransaction } from './scoped-upsert.js'
 
 export type DbClientOptions = { connectionLimit?: number; log?: Prisma.LogLevel[] }
-type Unit = { scope: AdmittedTeamScope; client: Prisma.TransactionClient; active: boolean }
+type Unit = { scope: AdmittedTeamScope; client: Prisma.TransactionClient; active: boolean; explicit: boolean }
 const transactions = new AsyncLocalStorage<Unit>()
 let raw: PrismaClient | undefined
 let serving: PrismaClient | undefined
 let startup: Promise<void> | undefined
+
+/** An effect permit must share the caller's explicit, original content transaction. */
+export const assertExplicitAdmittedTeamTransaction = (): void => {
+  const scope = requireAdmittedTeamScope()
+  const unit = transactions.getStore()
+  if (!unit?.active || !unit.explicit || unit.scope !== scope) {
+    throw new TeamScopeError('An explicit original admitted content transaction is required.')
+  }
+}
 
 const normalizeIntegrityError = (error: unknown): never => {
   if (error instanceof Prisma.PrismaClientUnknownRequestError) {
@@ -62,6 +71,7 @@ const checkOwner = (model: string, args: unknown, scope: AdmittedTeamScope): voi
 const scopedUnit = async <T>(
   scope: AdmittedTeamScope, body: (tx: Prisma.TransactionClient) => Promise<T>,
   options?: { isolationLevel?: string; maxWait?: number; timeout?: number },
+  explicit = false,
 ): Promise<T> => {
   refuseIsolation(options)
   if (requireAdmittedTeamScope() !== scope) throw new TeamScopeError('A query cannot move between admissions.')
@@ -74,7 +84,7 @@ const scopedUnit = async <T>(
   await (startup ??= assertDatabaseServingRole(raw))
   return raw.$transaction(async (tx) => {
     await installTransactionScope((sql, values) => tx.$queryRawUnsafe<unknown[]>(sql, ...(values ?? [])), scope)
-    const unit: Unit = { scope, client: tx, active: true }
+    const unit: Unit = { scope, client: tx, active: true, explicit }
     try {
       return await withPinnedTeamTransaction(async () => {
         const result = await transactions.run(unit, () => body(tx))
@@ -113,7 +123,7 @@ const facade = (): PrismaClient => new Proxy({} as PrismaClient, {
     ) => {
       if (typeof callback !== 'function') throw new TeamScopeError('Use a callback transaction; batch promises are unavailable.')
       const scope = requireAdmittedTeamScope()
-      return scopedUnit(scope, async () => callback(facade()), options)
+      return scopedUnit(scope, async () => callback(facade()), options, true)
     }
     if (property === '$connect') return async () => {
       if (!raw) throw new Error('Prisma is unavailable.')

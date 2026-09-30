@@ -33,7 +33,23 @@ This checkpoint was rehearsed on committed base `ea864b3cc`, the explicit frozen
 draft39 digest
 `b8d6fcb2ead6391e8590bee63c1c80ea8ab26fbba8d634c4e16a6ab0404cbfe6`
 and the candidate `20260930131650_original_sweep_control_delegation` correction.
-The evolved, published39 baseline must receive a fresh lexical replay and the
-same actual tests before the integrated backend release. Historical ownership
-activation, recipient-commit serialization, provider teardown and production
-cutover remain separate release requirements.
+## Committed lexical replay
+
+At integration commit `ee4d69f46`, the official fixture provisioner replayed the
+complete immutable migration manifest, including published39, AUTH217, AUTH219,
+POLICY317 and the sweep delegation correction. The exclusive fixture
+`nessie_team_isolation_db_api_0930_15303781` used no draft SQL overlays. The
+model producer suite passed six assertions and the replay suite passed seven,
+both with zero skips. Connected model/runtime type checks passed all six tasks.
+The 13 process-control assertions above retain their earlier rehearsal tier;
+they have not yet been rerun on this committed baseline.
+
+The explicit content-transaction guard passed five actual PostgreSQL assertions
+on that same fresh committed fixture. They cover absent admission, implicit
+queries, an actual nested callback, a genuinely admitted sibling Team and a
+callback escaping beyond commit. DB and runtime builds, focused lint and
+connected type checks passed. This establishes the private original callback
+boundary; it does not establish the pending dual-source notification permit.
+
+Historical ownership activation, recipient-commit serialization, provider
+teardown and production cutover remain separate release requirements.
