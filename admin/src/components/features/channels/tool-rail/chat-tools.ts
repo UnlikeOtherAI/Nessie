@@ -1,3 +1,4 @@
+import { scopedContentStorageKey } from '../../../../lib/team-content-context'
 /**
  * The tools the agents in a room put within reach.
  *
@@ -216,7 +217,8 @@ export const parseOpenChatTool = (stored: string | null): ChatToolId | null =>
 export const readOpenChatTool = (agentId: string | null): ChatToolId | null => {
   if (agentId === null) return null
   try {
-    return parseOpenChatTool(window.localStorage.getItem(chatToolStorageKey(agentId)))
+    const key = scopedContentStorageKey(chatToolStorageKey(agentId))
+    return key ? parseOpenChatTool(window.localStorage.getItem(key)) : null
   } catch {
     // Storage blocked (private window, embedded WebView): the rail simply
     // starts closed rather than failing to render.
@@ -227,8 +229,10 @@ export const readOpenChatTool = (agentId: string | null): ChatToolId | null => {
 export const writeOpenChatTool = (agentId: string | null, tool: ChatToolId | null): void => {
   if (agentId === null) return
   try {
-    if (tool === null) window.localStorage.removeItem(chatToolStorageKey(agentId))
-    else window.localStorage.setItem(chatToolStorageKey(agentId), tool)
+    const key = scopedContentStorageKey(chatToolStorageKey(agentId))
+    if (!key) return
+    if (tool === null) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, tool)
   } catch {
     // A preference that cannot be stored is still honoured for this session.
   }
@@ -269,7 +273,8 @@ export const selectedChatToolAgent = (
 export const readChatToolAgentId = (channelId: string | null): string | null => {
   if (channelId === null) return null
   try {
-    return window.localStorage.getItem(chatToolAgentStorageKey(channelId))
+    const key = scopedContentStorageKey(chatToolAgentStorageKey(channelId))
+    return key ? window.localStorage.getItem(key) : null
   } catch {
     // Storage blocked: the column simply opens on the first bound agent.
     return null
@@ -279,7 +284,8 @@ export const readChatToolAgentId = (channelId: string | null): string | null => 
 export const writeChatToolAgentId = (channelId: string | null, agentId: string): void => {
   if (channelId === null) return
   try {
-    window.localStorage.setItem(chatToolAgentStorageKey(channelId), agentId)
+    const key = scopedContentStorageKey(chatToolAgentStorageKey(channelId))
+    if (key) window.localStorage.setItem(key, agentId)
   } catch {
     // A preference that cannot be stored is still honoured for this session.
   }

@@ -1,3 +1,5 @@
+import { createAuthSessionApi } from '@nessie/client-core'
+import { getBaseUrl } from '../../lib/api-client'
 import {
   useMutation,
   useQuery,
@@ -56,11 +58,10 @@ export const useIsOrganizationAdmin = (): boolean =>
   isOrganizationAdminSession(useAuthSession().me)
 
 export const useAuthProviders = () => {
-  const apiClient = useApiClient()
 
   return useQuery<AuthProviderDescriptor[]>({
     queryKey: authKeys.providers,
-    queryFn: () => apiClient.get('/api/auth/providers'),
+    queryFn: () => createAuthSessionApi(getBaseUrl()).fetchProviders(),
     staleTime: 60_000,
   })
 }

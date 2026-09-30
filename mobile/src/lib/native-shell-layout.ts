@@ -61,6 +61,7 @@ export const DEFAULT_LAST_KNOWN_SCREEN: LastKnownScreen = {
 
 /** A stack transition the bar runs alongside — see native-shell-message.ts. */
 export type NativeScreenBarTransition = {
+  contentGeneration: string
   direction: 'back' | 'forward'
   durationMs: number
   from: string

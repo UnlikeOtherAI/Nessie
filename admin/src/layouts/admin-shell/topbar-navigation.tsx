@@ -1,3 +1,4 @@
+import { readTeamContentContext } from '../../lib/team-content-context'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useChannels } from '../../facades/channels/hooks'
@@ -6,6 +7,7 @@ import { useTransientMenu } from './TransientMenuContext'
 import { useTranslation } from 'react-i18next'
 
 export const useRecordRecentChannelVisits = () => {
+  const context = useRef(readTeamContentContext()).current
   const location = useLocation()
   const { data: channels = [] } = useChannels()
 
@@ -13,8 +15,8 @@ export const useRecordRecentChannelVisits = () => {
     const match = location.pathname.match(/^\/channels\/([^/]+)/)
     if (!match) return
     const channel = channels.find((entry) => entry.id === match[1])
-    if (channel) recordRecentChannel({ id: channel.id, label: channel.label })
-  }, [location.pathname, channels])
+    if (channel) recordRecentChannel({ id: channel.id, label: channel.label }, context)
+  }, [context, location.pathname, channels])
 }
 
 type RecentChannelsControlProps = {
