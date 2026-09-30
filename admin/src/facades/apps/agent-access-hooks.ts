@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { useIsOwner } from '../auth/hooks'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
 
 import {
@@ -21,7 +21,7 @@ import { APPS_QUERY_KEY } from './hooks'
  * already in use by the Tools page. This facade wires that route to this
  * surface; it does not restate it.
  *
- * Both reads are owner-only endpoints, so a member's queries stay disabled and
+ * Both reads are organisation-management endpoints, so a member's queries stay disabled and
  * the tab falls back to the server's own `agentsWithAccess` list, which
  * `/api/apps/:slug` already scopes by the same entitlement rule as
  * `GET /api/agents`.
@@ -41,7 +41,7 @@ export type AppAgentAccessSource = {
 }
 
 export const useAppAgentAccessSource = (): AppAgentAccessSource => {
-  const canManage = useIsOwner()
+  const canManage = useIsOrganizationAdmin()
   const toolsQuery = useMcpToolRegistry({}, canManage)
   const targetsQuery = useAgentToolPolicyTargets(canManage)
 

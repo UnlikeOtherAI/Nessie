@@ -58,7 +58,7 @@ export const checkMailbox = async (
     ? pass('tools', 'Agent’s own tools', 'mailbox_tools_on', `${agent.name}’s mailbox tools are on.`)
     : fail('tools', 'Agent’s own tools', 'mailbox_tools_off',
       `${agent.name}’s mailbox tools are off, so it cannot reach any mailbox.`,
-      viewer.isOwner
+      viewer.isOrganizationAdmin
         ? { code: 'turn_on_tools', href: agentToolsHref(agent.id), label: 'Turn on its mailbox tools' }
         : { code: 'ask_owner', href: null, label: 'Ask an organisation owner to turn them on' }))
 

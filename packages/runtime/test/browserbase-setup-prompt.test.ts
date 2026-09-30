@@ -78,13 +78,13 @@ test('an agent holding the grant verb is not told to send owners to the Access t
   // The account connection is a masked credential the person supplies; that
   // half never became the agent's to do.
   assert.match(prompt, /account connection is theirs to make/)
-  assert.doesNotMatch(prompt, /An owner must explicitly grant the named agent the browser tools/)
+  assert.doesNotMatch(prompt, /An organisation owner or admin must explicitly grant the named agent the browser tools/)
 })
 
 test('without the grant verb the owner surface stays the only truthful path', () => {
   const prompt = buildBrowserbaseSetupPrompt({ hasCardTool: true })
 
-  assert.match(prompt, /An owner must explicitly grant the named agent the browser tools/)
+  assert.match(prompt, /An organisation owner or admin must explicitly grant the named agent the browser tools/)
   assert.doesNotMatch(prompt, /you grant to the named agent with `agent_tool_access_set`/)
 })
 

@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -14,7 +15,6 @@ import {
 import {
   AgentMessagePageSchema,
   AgentRunFailuresResponseSchema,
-  isAdminActor,
   parseAgentId,
 } from '@nessie/schemas'
 import { canReadSpace, readCanonicalAgentCore, writeCanonicalAgentCore } from '@nessie/knowledge'
@@ -114,7 +114,6 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
     realtimeHub,
     requireActorContext,
     requireOrgAdmin,
-    requireOwner,
     isAgentAccessibleToActor,
     createAgentVisibilityScope,
   } = deps
@@ -139,7 +138,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
     // entitled to place. The route that acts on the list agrees (the binding
     // routes below take `requireOrgAdmin`), which is the pairing Rule zero
     // asks for — a picker must offer what the route accepts.
-    const isOwner = isAdminActor(actorContext)
+    const isOrganizationAdmin = isAdminActor(actorContext)
     // `?scope=all` opts the Agents page into the read-only system tier (the
     // Personal Assistant and other `systemManaged` agents) so it can group them
     // under its Personal / Global tabs. Every other caller omits it and gets the
@@ -150,7 +149,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      isOwner,
+      isOrganizationAdmin,
       includeSystemManaged,
     )
     return createApiResponse(AgentRecordSchema.array().parse(agents))
@@ -162,7 +161,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
   app.get('/api/agents/paused-private-count', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const count = await countPausedPrivateAgents(
       prisma,
@@ -233,12 +232,12 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
     // agent configuration and therefore follows the owner-only update route.
     // Refuse the protected input instead of silently dropping it so callers
     // can distinguish an authorization failure from an ordinary disabled agent.
-    if (body.todosEnabled === true && !actorContext.actor.roles?.includes('owner')) {
+    if (body.todosEnabled === true && !isAdminActor(actorContext)) {
       sendApiError(
         reply,
         403,
         'AGENT_TODOS_OWNER_REQUIRED',
-        'Only organization owners can enable to-dos for an agent.',
+        'Only organization owners or admins can enable to-dos for an agent.',
       )
       return reply
     }

@@ -245,9 +245,9 @@ export const routeApp = (
     encryptionKeyRing: 'isolated-test-encryption-key',
     requireActorContext: () => actor,
     requireUserActor: () => true,
-    requireOwner: (context: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
-      if (context.actor.roles?.includes('owner')) return true
-      reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner access required' } })
+    requireOrgAdmin: (context: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+      if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
+      reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } })
       return false
     },
     parseHeaderValue: (value: string | undefined) => value,

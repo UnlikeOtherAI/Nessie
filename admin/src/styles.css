@@ -2282,6 +2282,7 @@ html[data-desktop-platform='linux'] #root {
 .mobile-tabbar-item {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -2310,11 +2311,36 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .mobile-tabbar-label {
+  max-width: calc(100% - 8px);
+  overflow: hidden;
   font-size: 10px;
   line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mobile-tabbar-item.active .mobile-tabbar-label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.mobile-tabbar-measure {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  display: flex;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mobile-tabbar-measure .mobile-tabbar-item {
+  flex: none;
+  min-width: 64px;
+  padding-inline: 8px;
+}
+
+.mobile-tabbar-measure .mobile-tabbar-label {
+  max-width: none;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -2770,6 +2796,13 @@ html[data-desktop-platform='linux'] #root {
   margin-left: var(--menu-indent);
 }
 
+/* Folds place their chevron after the list's reserved disclosure column.
+   Keep their guide one pixel right of that chevron's centre, like row branches. */
+.sidebar-menu-node[data-indent-fold='true'] {
+  --menu-indent: calc(var(--row-pad) + var(--slot-room) + 6px);
+  --menu-indent-nested: calc(var(--row-pad) + var(--slot-room) + 6px);
+}
+
 /* A list under a chevron opens and closes by its height. The grid's one row
    goes between none and its own, which animates a height nobody measured, so
    rows that arrive while it opens are followed. It is clipped only while it
@@ -2969,6 +3002,15 @@ html[data-desktop-platform='linux'] #root {
   max-width: 100%;
   max-height: 100%;
 }
+
+/* Lifecycle stage keys come from the CRM, never from translated labels. */
+.clients-lifecycle-icon { display: flex; width: 100%; height: 100%; color: var(--info-text); }
+.clients-lifecycle-icon > svg { width: 100%; height: 100%; }
+.clients-lifecycle-icon[data-stage='active'] { color: var(--warning-text); }
+.clients-lifecycle-icon[data-stage='customer'] { color: var(--success-text); }
+.clients-lifecycle-icon[data-stage='partner'] { color: var(--thinking); }
+.clients-lifecycle-icon[data-stage='former'],
+.clients-lifecycle-icon[data-stage='other'] { color: var(--tx3); }
 
 .sidebar-menu-label {
   display: flex;

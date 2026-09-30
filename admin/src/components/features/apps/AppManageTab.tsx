@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AppDetailRecord } from '@nessie/schemas'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { appText } from '../../../i18n/apps'
 import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-filter'
@@ -20,8 +20,8 @@ const linkClass = 'text-[color:var(--lnk)] hover:underline'
  * The registry route is the owner's, so an admin is told who reviews.
  */
 const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
-  const isOwner = useIsOwner()
-  const registry = useMcpToolRegistry({ status: 'pending_review' }, isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const registry = useMcpToolRegistry({ status: 'pending_review' }, isOrganizationAdmin)
   const setStatus = useSetToolRegistryStatus()
   const [error, setError] = useState<string | null>(null)
   const connectionIds = useMemo(() => new Set(app.connections.map((connection) => connection.id)), [app.connections])
@@ -30,7 +30,7 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
     [connectionIds, registry.data],
   )
 
-  if (!isOwner) {
+  if (!isOrganizationAdmin) {
     return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.ownerOnly')}</p>
   }
   if (registry.isPending) return <p className="text-sm text-[color:var(--tx3)]">{appText('manage.checking')}</p>

@@ -30,7 +30,7 @@ import { useTools } from '../tools/hooks'
  * shape even though it is a builtin.
  *
  * This hook merges the builtin descriptor feed (`/api/tools`, any actor) with
- * the connector registry (`/api/mcp/tools`, owner only) into one option list
+ * the connector registry (`/api/mcp/tools`, owner or admin only) into one option list
  * carrying the correct policy key and default per tool.
  */
 

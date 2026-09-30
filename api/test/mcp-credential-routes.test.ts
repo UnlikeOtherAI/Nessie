@@ -108,7 +108,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     config,
     rateLimiter,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     secretResolver: {} as never,
   })
   await app.ready()

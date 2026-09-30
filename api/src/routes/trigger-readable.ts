@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, canMemberEditProjectBoards, installHooksFor } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -32,7 +34,7 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     const scope = { organizationId: actorContext.tenant.organizationId, triggerId }
     const row = await deps.prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
     if (!row) return null
-    if (actorContext.actor.roles?.includes('owner')) {
+    if (isAdminActor(actorContext)) {
       const record = mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)
       return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? { record, scope } : null
     }

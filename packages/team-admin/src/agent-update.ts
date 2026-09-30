@@ -333,7 +333,7 @@ export const updateAgentRecord = async (
 /**
  * An agent's portrait follows the same edit authority as the rest of its
  * configuration — the live owner of a private or person-owned agent, anyone
- * entitled to a team-owned one, plus organization owners.
+ * entitled to a team-owned one, plus organization owners and admins.
  */
 export const updateAgentAvatar = async (
   prisma: PrismaClient,

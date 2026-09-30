@@ -218,7 +218,7 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
 dbTest('each account count is what Company connections lists as needing attention at that scope', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject, prisma) => {
     const { body } = await inject()
-    const viewer = { isManager: true, isOwner: true, organizationId: orgId, userId: ownerId }
+    const viewer = { isManager: true, isOrganizationAdmin: true, organizationId: orgId, userId: ownerId }
     const scopes = [
       { key: designId, scope: { kind: 'team', teamId: designId } },
       { key: salesId, scope: { kind: 'team', teamId: salesId } },
@@ -234,7 +234,7 @@ dbTest('each account count is what Company connections lists as needing attentio
   })
 })
 
-dbTest('an admin is told what an admin can act on; the organisation’s models are the owner’s', async () => {
+dbTest('an admin is told the same operational items as an owner', async () => {
   await withApp(actorFor(adminId, 'admin'), async (inject) => {
     const { body, status } = await inject()
     assert.equal(status, 200)
@@ -243,8 +243,9 @@ dbTest('an admin is told what an admin can act on; the organisation’s models a
       'accounts_need_attention',
       'accounts_need_attention',
       'models_disabled_in_use',
+      'models_disabled_in_use',
     ])
-    // The one models item an admin sees is a team's, which AI models answers them at.
+    assert.deepEqual(body.data.items.at(-2), { agents: 2, kind: 'models_disabled_in_use', models: 1 })
     assert.deepEqual(body.data.items.at(-1), { agents: 1, kind: 'models_disabled_in_use', models: 1, teamId: salesId })
   })
 })

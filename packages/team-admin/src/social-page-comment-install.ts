@@ -90,7 +90,7 @@ export const socialPageCommentInstallHooks: InternalEventInstallHooks = {
       where: {
         organizationId: trigger.organizationId,
         deactivatedAt: null,
-        ...(managers.length > 0 ? { userId: { in: managers.map((grant) => grant.userId) } } : { role: 'owner' }),
+        ...(managers.length > 0 ? { userId: { in: managers.map((grant) => grant.userId) } } : { role: { in: ['owner', 'admin'] } }),
       },
       select: { userId: true },
     })

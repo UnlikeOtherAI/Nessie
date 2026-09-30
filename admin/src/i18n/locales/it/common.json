@@ -226,7 +226,7 @@
       "conflictingTokens": "Questi dati della sessione contengono token di accesso in conflitto."
     }
   },
-  "ownerAccessRequired": "È richiesto l’accesso come proprietario",
+  "adminAccessRequired": "È richiesto l’accesso come proprietario o amministratore",
   "superAdminAccessRequired": "È richiesto l’accesso come amministratore dell’istanza",
   "required": "Obbligatorio",
   "textPreview": {

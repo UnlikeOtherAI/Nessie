@@ -58,7 +58,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     readWebhookApiKey,
     isJsonContentType,
     readFirstHeader,
@@ -209,7 +209,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

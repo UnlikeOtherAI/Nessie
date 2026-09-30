@@ -44,7 +44,7 @@ const loginRequestLine = (facts: BrowserbaseSetupPromptFacts): string => {
       + 'Do not substitute card_post, prose, or a fabricated permission card.'
   }
   return 'Temporary personal browser access is unavailable because `browser_login_request` is not in your toolset. '
-    + 'Explain that the owner must explicitly enable `browser_login_request` at Admin › Advanced › Tool registry '
+    + 'Explain that an organisation owner or admin must explicitly enable `browser_login_request` at Admin › Advanced › Tool registry '
     + '(`/admin/advanced/tools`). Do not substitute card_post, prose, or a fabricated permission card.'
 }
 
@@ -78,7 +78,7 @@ export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts):
   'Only when a connection is missing, needs repair, or the person asks to change it, offer setup. '
     + 'For a personal Browserbase account, go to Your settings › Connected accounts › Browsers '
     + '(`/settings/accounts?tab=browsers`). '
-    + 'An owner can set up a shared organisation account at Admin › Company connections '
+    + 'An organisation owner or admin can set up a shared organisation account at Admin › Company connections '
     + '(`/admin/connections`). Do not send people to Apps.',
   facts.hasCardTool
     ? 'You can ask for a Browserbase API key only through a masked card secret field with '
@@ -98,12 +98,12 @@ export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts):
     ? 'A Browserbase account connection is separate from cloud-browser access for an agent. '
       + 'A missing account connection is theirs to make through the masked card or settings surface above; the browser tools '
       + 'themselves you grant to the named agent with `agent_tool_access_set`, which is refused '
-      + 'unless the person asking is an organisation owner. The grant does not wait for the account: '
+      + 'unless the person asking is an organisation owner or admin. The grant does not wait for the account: '
       + 'grant the tools now and they work the moment an account is connected — say so, rather than '
-      + 'holding the agent back for a key. Do not send an owner to the Tool registry '
+      + 'holding the agent back for a key. Do not send an owner or admin to the Tool registry '
       + 'for that grant, and never claim it is done before the tool returns.'
     : 'A Browserbase account connection is separate from cloud-browser access for an agent. '
-      + 'An owner must explicitly grant the named agent the browser tools at Admin › Advanced › Tool registry '
+      + 'An organisation owner or admin must explicitly grant the named agent the browser tools at Admin › Advanced › Tool registry '
       + '(`/admin/advanced/tools`); the Personal Assistant can offer an `agent_handoff` to Agent Designer '
       + 'to arrange the grant, including for the Personal Assistant itself. '
       + 'Never enable or imply that grant yourself.',

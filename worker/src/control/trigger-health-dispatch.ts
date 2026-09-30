@@ -119,9 +119,9 @@ const loadTriggerContext = async (
  *
  * Triggers are owner-managed end to end — creating, listing, and the Triggers
  * page itself all require owner — so the creator of a schedule was an owner when
- * they made it, and owners are exactly the set who can both see the failure and
+ * they made it, and owners and admins can both see the failure and
  * repair it. Notifying a since-demoted creator would send them to a page that
- * answers "Owner access required", which is a worse outcome than not notifying
+ * answers "Owner or admin access required", which is a worse outcome than not notifying
  * them: an alert whose link is a wall trains people to ignore alerts.
  */
 const resolveRecipientUserIds = async (
@@ -142,7 +142,7 @@ const resolveRecipientUserIds = async (
  * names (`healthRecipients`, docs/standards/internal-events.md → "Hooks") —
  * the managers of a Clients channel, with the channel on the alert and its
  * page as the link — because a person who installed it without owning the
- * organisation could never reach the owner-only Triggers page. Every other
+ * organisation could never reach the organisation-management Triggers page. Every other
  * trigger, and an event with no such hook, is told as above.
  */
 const resolveRecipients = async (

@@ -1,5 +1,7 @@
 {
   "navigation": {
+    "businesses": "Empresas",
+    "locations": "Ubicaciones",
     "section": "Clientes",
     "inbox": "Bandeja de entrada",
     "mailboxes": "Buzones",
@@ -256,6 +258,7 @@
     }
   },
   "menu": {
+    "addContact": "Añadir contacto",
     "openCount_one": "{{count}} conversación abierta",
     "openCount_other": "{{count}} conversaciones abiertas",
     "openCount": "{{count}} conversaciones abiertas",

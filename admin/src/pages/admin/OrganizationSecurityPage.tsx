@@ -1,7 +1,7 @@
 import { TabBar } from '../../components/primitives/TabBar'
 import { AUDIT_FILTER_PARAMS, AUDIT_PAGE_PARAMS } from '../../components/features/audit/audit-filters'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { AuditLogPage } from '../AuditLogPage'
 import { OrganizationPairedAgentsPage } from '../settings/OrganizationPairedAgentsPage'
@@ -27,8 +27,8 @@ const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS] as const
  * list, Allow pairing and revocation as before — so it is the tab they land on.
  */
 export const OrganizationSecurityPage = () => {
-  const isOwner = useIsOwner()
-  const [activeTab, setActiveTab] = useTabParam('tab', SECURITY_TABS, isOwner ? 'audit' : 'programs', {
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const [activeTab, setActiveTab] = useTabParam('tab', SECURITY_TABS, isOrganizationAdmin ? 'audit' : 'programs', {
     clears: TAB_OWNED_PARAMS,
   })
   const host: SettingsTabHostProps = {

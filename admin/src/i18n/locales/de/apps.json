@@ -332,7 +332,7 @@
     "eyebrow": "Agenten"
   },
   "manage": {
-    "ownerOnly": "Nur ein Organisationsinhaber prüft neue Funktionen.",
+    "ownerOnly": "Nur ein Organisationsinhaber oder Administrator prüft neue Funktionen.",
     "checking": "Neue Funktionen werden geprüft…",
     "checkFailed": "Neue Funktionen konnten nicht geprüft werden.",
     "nothingWaiting": "Es wartet nichts auf Prüfung.",

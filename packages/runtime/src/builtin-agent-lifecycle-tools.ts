@@ -39,7 +39,7 @@ const updateLifecycleTool = LIFECYCLE_TOOL_DEFINITIONS.find((tool) => tool.id ==
 // unbinding and deleting agents stay the Designer's.
 updateLifecycleTool.projectOperator = true
 updateLifecycleTool.description = `${updateLifecycleTool.summary} It acts as the person asking you, with exactly `
-  + 'their rights: organisation owners only. An agent working in a project channel may change only triggers '
+  + 'their rights: organisation owners and admins only. An agent working in a project channel may change only triggers '
   + 'in that project, of itself or an agent in one of its channels.'
 updateLifecycleTool.parameters.properties = {
   triggerId: { type: 'string' },

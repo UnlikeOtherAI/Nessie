@@ -51,7 +51,7 @@ const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Pr
   })
 }
 
-type Viewer = { isOrganizationAdmin: boolean; isOwner: boolean }
+type Viewer = { isOrganizationAdmin: boolean }
 
 const mount = async (dom: JSDOM, viewer: Viewer, entry: string) => {
   const React = await import('react')
@@ -94,31 +94,30 @@ const mount = async (dom: JSDOM, viewer: Viewer, entry: string) => {
   }
 }
 
-test('an admin lands on a team, written into the address, with the organisation disabled and why', async () => {
+test('an admin lands on the organisation, with the same scope choices as an owner', async () => {
   await withDom(async (dom) => {
     const view = await mount(
       dom,
-      { isOrganizationAdmin: true, isOwner: false },
+      { isOrganizationAdmin: true },
       '/admin/models?model=gpt&cursor=abc&page=2',
     )
     try {
-      // The landing is the working team, and the address now names it — a
-      // replace, so Back leaves the page rather than returning to a bare one.
-      assert.equal(view.scope(), `team:${SALES.id}`)
-      assert.equal(view.router.state.historyAction, 'REPLACE')
+      // Management entitlement wins over the session's preferred team.
+      assert.equal(view.scope(), null)
       assert.equal(view.status(), 'ready')
-      // The page's filter stays; a list page that belonged to no team goes.
+      // With no scope change, the page's existing filters stay.
       const params = new URLSearchParams(view.router.state.location.search)
       assert.equal(params.get('model'), 'gpt')
-      assert.equal(params.get('cursor'), null)
-      assert.equal(params.get('page'), null)
+      assert.equal(params.get('cursor'), 'abc')
+      assert.equal(params.get('page'), '2')
 
       const [organisation, design, sales] = view.radios()
       assert.equal(organisation?.textContent, 'Organisation')
-      assert.equal(organisation?.disabled, true)
-      assert.match(organisation?.title ?? '', /Only the organisation owner/)
+      assert.equal(organisation?.disabled, false)
+      assert.equal(organisation?.title ?? '', '')
       assert.equal(design?.disabled, false)
-      assert.equal(sales?.getAttribute('aria-checked'), 'true')
+      assert.equal(organisation?.getAttribute('aria-checked'), 'true')
+      assert.equal(sales?.disabled, false)
     } finally {
       await view.unmount()
     }
@@ -128,7 +127,7 @@ test('an admin lands on a team, written into the address, with the organisation 
 test('a team the page does not offer is an error on screen, and the address is left alone', async () => {
   await withDom(async (dom) => {
     const foreign = 'team:33333333-3333-4333-8333-333333333333'
-    const view = await mount(dom, { isOrganizationAdmin: true, isOwner: true }, `/admin/models?scope=${foreign}`)
+    const view = await mount(dom, { isOrganizationAdmin: true }, `/admin/models?scope=${foreign}`)
     try {
       assert.equal(view.status(), 'unknown')
       assert.equal(view.scope(), foreign)
@@ -144,7 +143,7 @@ test('changing scope keeps the page’s filters and drops the old scope’s list
   await withDom(async (dom) => {
     const view = await mount(
       dom,
-      { isOrganizationAdmin: true, isOwner: true },
+      { isOrganizationAdmin: true },
       '/admin/models?model=gpt&cursor=abc&direction=forward&page=2',
     )
     try {

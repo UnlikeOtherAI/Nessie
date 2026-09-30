@@ -11,7 +11,7 @@ import {
   withDeepCrmSections,
 } from '../../../facades/designer/tool-catalog'
 import { useUpdateAgent } from '../../../facades/agents/hooks'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRefreshDeepCrmAgentTools } from '../../../facades/integrations/deep-crm-hooks'
 import {
@@ -59,9 +59,9 @@ const sortedPolicy = (policy: Record<string, boolean>): string =>
 
 const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const refreshDeepCrm = useRefreshDeepCrmAgentTools()
-  const toolCatalog = useDesignerToolCatalog(isOwner, isOwner)
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin)
   const deepCrm = useDeepCrmToolSections(agent.id)
   const { options } = toolCatalog
   const [toolState, setToolState] = useState<Record<string, boolean>>(
@@ -81,7 +81,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
 
   const deepCrmKeys = useMemo(() => new Set(deepCrm.options.map((option) => option.key)), [deepCrm.options])
   // Generic agent edits must never carry protected explicit grants. Those go
-  // through the owner-only registry writer, which locks and applies a precise
+  // through the organisation-management registry writer, which locks and applies a precise
   // allow or revoke for each descriptor. DeepCRM's standard rows are ordinary
   // keys: they ride in the same PUT as the builtins.
   const genericOptions = useMemo(
@@ -249,7 +249,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
           {pending ? t('tools.saving') : t('tools.saveChanges')}
         </button>
       </div>
-      {!isOwner ? (
+      {!isOrganizationAdmin ? (
         <p className="text-xs text-[color:var(--tx3)]">
           {t('tools.protectedAccessOwnerOnly')}
         </p>

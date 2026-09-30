@@ -16,6 +16,8 @@ import { isAnnouncementAdministrator } from './channel-announcement-authority.js
 import { canManageChannelAgents } from './channel-agent-authority.js'
 import { isPrivateAgentHomeDmKey } from './private-agent-home-key.js'
 import { canModifyChannel } from './resource-authority.js'
+import { loadChannelUnreadCount } from './message-unread.js'
+export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
 
 type ChannelWithProject = Channel & {
   project?: {
@@ -27,11 +29,6 @@ type ChannelWithProject = Channel & {
     name: string
     externalTeamId?: string | null
   }
-}
-
-type ThreadUnreadRow = {
-  thread_id: string
-  unread_count: bigint | number
 }
 
 type ThreadLastMessageRow = {
@@ -126,104 +123,11 @@ export const loadTeamProjectScope = async (
   }
 }
 
-/**
- * Unread per thread, over whichever threads the caller's filter names.
- *
- * One statement of the rule, two ways in: by thread id (the channel list,
- * which already holds them) and by channel (one room's badge). A reply panel
- * is an exact conversation, not the container thread, so each message resolves
- * its root — a top-level post is its own root — and reads that root's cursor
- * first. The old container cursor remains a deployment-safe baseline for roots
- * that have not been opened since this more precise model shipped.
- */
-const loadUnreadCounts = async (
-  prisma: PrismaClient,
-  threadFilter: Prisma.Sql,
-  userId: string,
-): Promise<Map<string, number>> => {
-  const rows = await prisma.$queryRaw<ThreadUnreadRow[]>(Prisma.sql`
-    SELECT
-      t.id AS thread_id,
-      COUNT(m.id) FILTER (
-        WHERE COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
-          OR m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at)
-      ) AS unread_count
-    FROM "threads" t
-    LEFT JOIN "thread_read_states" trs
-      ON trs.thread_id = t.id
-      AND trs.user_id = ${userId}::uuid
-    LEFT JOIN "messages" m
-      ON m.thread_id = t.id
-      AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
-    LEFT JOIN "message_conversation_read_states" mcrs
-      ON mcrs.user_id = ${userId}::uuid
-      AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
-    WHERE ${threadFilter}
-    GROUP BY t.id
-  `)
-
-  return new Map(
-    rows.map((row) => [
-      row.thread_id,
-      typeof row.unread_count === 'bigint'
-        ? Number(row.unread_count)
-        : row.unread_count,
-    ]),
-  )
-}
-
-export const loadUnreadCountsByThread = async (
-  prisma: PrismaClient,
-  threadIds: string[],
-  userId: string,
-): Promise<Map<string, number>> => {
-  if (threadIds.length === 0) {
-    return new Map()
-  }
-  return loadUnreadCounts(
-    prisma,
-    Prisma.sql`t.id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})`,
-    userId,
-  )
-}
-
-/**
- * Everything unread in a channel, across every thread of it.
- *
- * A conversation is a thread in the room, so the sidebar's badge counts the
- * room and not only its General thread — otherwise a job an agent is doing
- * inside a conversation makes no mark anywhere a person looks. Thread
- * visibility *is* channel visibility (`buildViewerThreadWhere`), so a viewer
- * who can see the channel can see all of its threads and no further filter is
- * owed here.
- *
- * Shared with the channel list on purpose: the admin patches its cached list
- * in place from single-record responses, so a second rule here would blank a
- * badge the moment anyone renamed or joined a channel.
- */
-export const loadChannelUnreadCount = async (
-  prisma: PrismaClient,
-  channelId: string,
-  userId: string,
-): Promise<number> => {
-  const counts = await loadUnreadCounts(
-    prisma,
-    Prisma.sql`t.channel_id = ${channelId}::uuid`,
-    userId,
-  )
-  let total = 0
-  for (const count of counts.values()) total += count
-  return total
-}
-
 // Last activity per thread: `MAX(created_at)` over the thread's messages, the
 // honest source for "when did this room last say anything". It is deliberately
-// a *separate* aggregate from loadUnreadCountsByThread — that query walks only
-// the unread tail (its predicates live in the JOIN's ON clause for exactly that
-// reason), and folding a full-history MAX into it would make it scan work it
-// currently avoids. Here the messages (thread_id, created_at) index serves each
-// group from its tail. Tombstoned messages still count, matching the unread
-// computation: a deleted message is an event the room saw.
+// a *separate* aggregate from loadUnreadCountsByThread: recency includes the
+// entire history while unread counts apply each root's cursor. Tombstoned
+// messages still count for recency: deletion does not undo activity.
 export const loadLastMessageAtByThread = async (
   prisma: PrismaClient,
   threadIds: string[],
@@ -260,8 +164,7 @@ export const loadLastMessageAtByThread = async (
 // row per thread of up to `AGENT_CONVERSATION_CANDIDATE_LIMIT` channels. One
 // grouped query is a fixed cost whatever a room's thread count is. Tombstoned
 // messages are excluded here (a deleted message is not activity a room should
-// be ranked by); the per-thread aggregate counts them, matching its own unread
-// computation.
+// be ranked by); the per-thread aggregate retains them for recency.
 export const loadLastMessageAtByChannel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   channelIds: string[],

@@ -1,3 +1,4 @@
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
@@ -51,7 +52,7 @@ export const approvalVisibilityWhere = (
 ): Prisma.ApprovalRequestWhereInput => {
   const userId = actorContext.actor.actorId
   const ordinaryVisibility: Prisma.ApprovalRequestWhereInput =
-    actorContext.actor.roles?.includes('owner')
+    isAdminActor(actorContext)
       ? {}
       : {
           OR: [
@@ -244,7 +245,9 @@ export const resolveApprovalRequest = async (
     })
     if (
       !membership
-      || !actorContext.actor.roles?.includes(approval.requiredApproverRole)
+      || !(isAdminRole(approval.requiredApproverRole)
+        ? isAdminActor(actorContext)
+        : actorContext.actor.roles?.includes(approval.requiredApproverRole))
     ) {
       return { error: 'ROLE_REQUIRED' as const, approval: mapApprovalRequest(approval) }
     }

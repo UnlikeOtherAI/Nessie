@@ -304,7 +304,7 @@ runDatabaseTest(
         actor: { actorId: stranger.id, actorType: "user", roles: ["member"] },
         tenant: { organizationId: organization.id },
       }),
-      requireOwner: () => true,
+      requireOrgAdmin: () => true,
       requireUserActor: () => true,
     } as never);
     const foreign = await strangerApp.inject({
@@ -340,7 +340,7 @@ runDatabaseTest(
     registerBrowserCloudRoutes(requesterApp, {
       ...deps,
       requireActorContext: () => actorContext,
-      requireOwner: () => true,
+      requireOrgAdmin: () => true,
       requireUserActor: () => true,
     } as never);
     assert.equal(

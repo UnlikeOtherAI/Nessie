@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import i18n from '../../../../i18n/i18n'
 import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../../facades/agents/hooks'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
 import { buildRunLimits, readAgentRunLimits, runLimitsToForm } from '../../../../facades/designer/run-limits'
@@ -62,11 +62,11 @@ export const useAgentConfigForm = ({
   coreDocuments,
   initialVisibility,
 }: AgentConfigFormInput) => {
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const isEdit = Boolean(agent)
   // A new agent's tools are part of this form; an edit keeps the catalogue so
   // the assistant is told the policy the agent actually has.
-  const toolCatalog = useDesignerToolCatalog(isOwner)
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin)
   const modelOptionsQuery = useAgentModelOptions(agent?.id)
   const allModelOptions = modelOptionsQuery.data
   // Native consent names an existing person-owned agent, so a new agent starts

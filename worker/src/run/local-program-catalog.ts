@@ -20,8 +20,9 @@ export const localProgramOperation = (
   const schemaRevision = digest({ description: tool.description, inputSchema: tool.inputSchema })
   const identity = digest({ ...source, tool: tool.name, schemaRevision })
   // OpenAI-compatible function names are limited to 64 characters. The
-  // readable prefix is only a hint; the 128-bit digest binds the full source.
-  const toolName = `local_${segment(source.server, 8)}_${segment(tool.name, 12)}`
+  // nessie_ identifies a public operation to secret redaction; the full name
+  // uses at most 61 characters. The 128-bit digest binds the full source.
+  const toolName = `nessie_${segment(source.server, 8)}_${segment(tool.name, 12)}`
     + `_${identity.slice(0, 32)}`
   return {
     operation: {

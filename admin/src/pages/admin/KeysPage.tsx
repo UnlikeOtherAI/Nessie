@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { useAdminScope } from '../../components/features/settings/useAdminScope'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import { useIsOrganizationAdmin, useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { SecretsPanel } from '../settings/SecretsPanel'
 import { keyScopeOptions } from './scope-entitlements'
@@ -14,17 +14,16 @@ import { keyScopeOptions } from './scope-entitlements'
  * Keys: the organisation's credentials, which every team and person inherits,
  * and each team's own over them — one page with a scope switch, the same
  * `SecretsPanel` at either level. Saving or revoking a key above a person's own
- * is the owner's, so nobody else is offered a scope here; the keys that reach
+ * is for organisation owners and admins; the keys that reach
  * them are on their own Saved keys page.
  */
 export const KeysPage = () => {
   const { t } = useTranslation('operations')
-  const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const teams = useTeams()
   const options = useMemo(
-    () => (teams.data ? keyScopeOptions({ isOrganizationAdmin, isOwner }, teams.data) : null),
-    [isOrganizationAdmin, isOwner, teams.data],
+    () => (teams.data ? keyScopeOptions({ isOrganizationAdmin }, teams.data) : null),
+    [isOrganizationAdmin, teams.data],
   )
   const { resolution, strip } = useAdminScope({
     ariaLabel: t('adminPages.whoseKeys'),
