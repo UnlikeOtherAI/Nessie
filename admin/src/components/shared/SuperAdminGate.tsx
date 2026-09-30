@@ -5,18 +5,18 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
  * "Instance super-admin access required" — one sentence, one derivation,
- * mirroring `OwnerGate.tsx`'s shape one tier up.
+ * mirroring `OrganizationAdminGate.tsx`'s shape one tier up.
  *
  * System health (`/admin/advanced/health`) reads deployment-wide worker, queue and dead-job state that has no
  * tenant column, so it is gated on the named instance-wide role rather than
  * on being an owner of some organisation. Before this, `OpsHealthPage` asked
  * that question inline (`me?.user.superAdmin ?? false`) with its own bespoke
  * refusal markup — the exact "is this person an owner" duplication
- * `OwnerGate` was built to end, repeating one tier up
+ * `OrganizationAdminGate` was built to end, repeating one tier up
  * (docs/plans/2026-09-05-admin-architecture-review/audit/05-pages-routing.md
  * F6).
  *
- * Like `OwnerGate`, this is a *render* gate, not an authorization boundary: a
+ * Like `OrganizationAdminGate`, this is a *render* gate, not an authorization boundary: a
  * page that gates its queries with `enabled: isSuperAdmin` keeps doing so
  * through `useIsSuperAdmin()`, and the server re-checks either way.
  */

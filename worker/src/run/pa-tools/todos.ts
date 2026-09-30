@@ -118,21 +118,21 @@ export const runTodoTemplateProposeTool = async (
     },
     reason: `Agent-proposed to-do template: ${args.name}`,
     // Approval visibility can include a member. The required role is what
-    // mirrors the owner-only direct template-authoring route.
-    requiredApproverRole: 'owner',
+    // mirrors the organisation-administrator direct template-authoring route.
+    requiredApproverRole: 'admin',
     requester: { agentId: context.agentId },
     runId: context.run.id,
   })
-  // The creator already rang the owners (they answer this, so they are told —
+  // The creator already rang the administrators (they answer this, so they are told —
   // without the bell a proposal sat behind the Approvals badge until somebody
   // happened to look, and expired if nobody did). The badge is gone with the
   // page behind it, so the card is now the whole surface: in this room for an
-  // owner who is in it, and in the assistant conversation of every owner who
+  // administrator who is in it, and in the assistant conversation of each one who
   // is not.
   await openApprovalCard(context, {
     agentId: context.agentId,
     approverUserIds: approvers,
-    content: `I have drafted a to-do template, **${args.name}**, and it needs an owner's approval before it can be used.`,
+    content: `I have drafted a to-do template, **${args.name}**, and it needs an organisation administrator’s approval before it can be used.`,
     gate: {
       action: APPROVAL_ACTIONS.agentTodoTemplatePublish,
       approvalId: approval.id,
@@ -146,7 +146,7 @@ export const runTodoTemplateProposeTool = async (
 
   return {
     inputSummary: `template=${JSON.stringify(args.name)}`,
-    outputPreview: `Template proposal submitted for owner review (approval ${approval.id}).`,
+    outputPreview: `Template proposal submitted for administrator review (approval ${approval.id}).`,
     toolName: 'todo_template_propose',
   }
 }

@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 
 import { hashPassword } from '../auth/password.js'
@@ -15,7 +17,7 @@ import {
   resolveUoaAvatarSubject,
   UoaAvatarUnavailableError,
 } from '../services/uoa-avatar.js'
-import { LAST_OWNER_ERROR } from '../services/organization-owner-lock.js'
+import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
   uoaIdentityDirectory,
   type UoaIdentityDirectory,
@@ -26,20 +28,17 @@ import {
   getOrganizationUserRecord,
   listUoaUsersForOrganization,
   listUsersForOrganization,
-  setOrganizationMemberDeactivated,
   toMemberDirectoryView,
   UoaIdentityMappingError,
-  updateOrganizationMemberRole,
 } from '../services/users.js'
+import {
+  setOrganizationMemberDeactivated,
+  updateOrganizationMemberRole,
+} from '../services/local-organization-membership.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import type { RouteDeps } from './types.js'
-
-// The membership mutators throw LAST_OWNER_ERROR from inside their transaction
-// (after an atomic, row-locked owner-count check); translate it to a 400.
-const isLastOwnerError = (error: unknown): boolean =>
-  error instanceof Error && error.message === LAST_OWNER_ERROR
 
 export const registerUserRoutes = (
   app: FastifyInstance,
@@ -49,7 +48,7 @@ export const registerUserRoutes = (
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     resolveMembershipRole,
     MEMBERSHIP_ROLES,
   } = deps
@@ -58,7 +57,7 @@ export const registerUserRoutes = (
    * The organisation's people directory. Any authenticated member may read it,
    * because every doorway that addresses a person — the DM `+` picker, the
    * sidebar, search, @mentions, project and watcher pickers — is built on it.
-   * The response is shaped by the caller's role: an owner receives the
+   * The response is shaped by the caller's role: an owner or admin receives the
    * management record, everyone else the directory view
    * (`toMemberDirectoryView`), which drops deactivated people and their
    * deactivation timestamp and narrows `channelIds` to channels the viewer
@@ -70,9 +69,9 @@ export const registerUserRoutes = (
       return reply
     }
 
-    const isOwnerActor = actorContext.actor.roles?.includes('owner') === true
+    const isOrganizationAdmin = isAdminActor(actorContext)
     const shapeForActor = (users: UserRecord[]): UserRecord[] =>
-      isOwnerActor ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
+      isOrganizationAdmin ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
 
     const organizationId = actorContext.tenant.organizationId
     const organization = await prisma.organization.findUnique({
@@ -124,7 +123,7 @@ export const registerUserRoutes = (
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -156,6 +155,11 @@ export const registerUserRoutes = (
     const role = resolveMembershipRole(body.role)
     if (!role) {
       sendApiError(reply, 400, 'INVALID_ROLE', `role must be one of: ${MEMBERSHIP_ROLES.join(', ')}`)
+      return reply
+    }
+
+    if (role === 'owner') {
+      sendApiError(reply, 400, 'OWNER_ROLE_RESERVED', 'Ownership changes only through handover.')
       return reply
     }
 
@@ -217,7 +221,7 @@ export const registerUserRoutes = (
   app.patch('/api/users/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
@@ -246,15 +250,12 @@ export const registerUserRoutes = (
       return reply
     }
 
-    // The last-active-owner guard is enforced atomically inside the service
-    // transaction (row-locked) and surfaces as LAST_OWNER_ERROR.
     try {
-      await updateOrganizationMemberRole(prisma, { organizationId, userId, role })
+      await updateOrganizationMemberRole(prisma, {
+        actorUserId: actorContext.actor.actorId, organizationId, userId, role,
+      })
     } catch (error) {
-      if (isLastOwnerError(error)) {
-        sendApiError(reply, 400, 'LAST_OWNER', 'Cannot demote the last active owner')
-        return reply
-      }
+      if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
     const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
@@ -264,7 +265,7 @@ export const registerUserRoutes = (
   app.post('/api/users/:userId/deactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
@@ -283,7 +284,6 @@ export const registerUserRoutes = (
       return reply
     }
 
-    // Last-active-owner guard is enforced atomically inside the service.
     try {
       await setOrganizationMemberDeactivated(prisma, {
         actorUserId: actorContext.actor.actorId,
@@ -293,10 +293,7 @@ export const registerUserRoutes = (
         userId,
       })
     } catch (error) {
-      if (isLastOwnerError(error)) {
-        sendApiError(reply, 400, 'LAST_OWNER', 'Cannot deactivate the last active owner')
-        return reply
-      }
+      if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
     const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
@@ -306,7 +303,7 @@ export const registerUserRoutes = (
   app.post('/api/users/:userId/reactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply

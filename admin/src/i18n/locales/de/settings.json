@@ -74,7 +74,7 @@
     "mentions": "Erwähnungen",
     "mentionsDescription": "Nachrichten, die dich ausdrücklich mit @ erwähnen.",
     "budgetAlerts": "Budgetwarnungen",
-    "budgetAlertsDescription": "Operative Budgetwarnungen und Sperren für Organisationsinhaber.",
+    "budgetAlertsDescription": "Operative Budgetwarnungen und Sperren für Organisationsinhaber oder Administratoren.",
     "scheduledFailures": "Fehler geplanter Aufgaben",
     "scheduledFailuresDescription": "Eine geplante Aufgabe wurde angehalten und benötigt Aufmerksamkeit.",
     "clientsAttention": "Klienten, die Aufmerksamkeit brauchen",
@@ -520,7 +520,8 @@
     "secretKey": "Geheimnisschlüssel",
     "value": "Wert",
     "chooseProject": "Projekt auswählen…",
-    "lockCopy": "Überschreibt alle darunterliegenden Werte im Bereich {{scope}}.",
+    "lockLabel": "Überschreiben verhindern",
+    "lockCopy": "Wenn aktiviert, können gleichnamige Schlüssel auf spezifischeren Ebenen diesen Schlüssel nicht überschreiben.",
     "scopes": {
       "personal": "Persönlich",
       "project": "Projekt",
@@ -574,7 +575,7 @@
     "copyFailed": "{{label}} konnte nicht kopiert werden",
     "copiedMessage": "{{label}} in die Zwischenablage kopiert.",
     "useEverywhere": "Überall verwenden",
-    "withheldScope": "Als eigenes Geheimnis gespeichert. Nur Organisationsinhaber können ein Geheimnis für {{scopes}} speichern.",
+    "withheldScope": "Als eigenes Geheimnis gespeichert. Nur Organisationsinhaber oder Administratoren können ein Geheimnis für {{scopes}} speichern.",
     "statuses": {
       "active": "Aktiv",
       "expired": "Abgelaufen",
@@ -1056,11 +1057,18 @@
     "onlyOrgAdminPolicy": "Nur Administratoren der Organisation können diese Richtlinie einsehen oder ändern.",
     "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
     "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
-    "ownerModels": "Nur der Eigentümer der Organisation wählt ihre Modelle aus.",
+    "ownerModels": "Nur der Eigentümer oder Administrator der Organisation wählt ihre Modelle aus.",
     "adminsTeamModels": "Nur Eigentümer und Administratoren der Organisation können die Modellauswahl eines Teams einschränken.",
-    "ownerKeys": "Nur der Eigentümer der Organisation verwaltet Schlüssel.",
+    "ownerKeys": "Nur der Eigentümer oder Administrator der Organisation verwaltet Schlüssel.",
     "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
-    "ownerLocalPeople": "Nur der Eigentümer der Organisation verwaltet die Personen dieser Installation.",
+    "ownerLocalPeople": "Nur der Eigentümer oder Administrator der Organisation verwaltet die Personen dieser Installation.",
     "adminsPeople": "Nur Administratoren der Organisation können alle ihre Mitglieder sehen."
+  },
+  "ownership": {
+    "action": "Eigentum übertragen",
+    "title": "{{name}} zum Eigentümer machen?",
+    "body": "{{name}} wird Eigentümer der Organisation. Sie werden Administrator und behalten dieselben Verwaltungsrechte.",
+    "confirm": "Eigentum übertragen",
+    "failed": "Das Eigentum konnte nicht übertragen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
   }
 }

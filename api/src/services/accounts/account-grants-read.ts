@@ -179,7 +179,7 @@ const readAppGrants = async (
   // A shared connection is granted per agent, one policy entry per
   // capability it provides — the app page's own switch, and owner-only as
   // the route that writes it is.
-  if (!viewer.isOwner) return null
+  if (!viewer.isOrganizationAdmin) return null
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   const targets = await listAgentToolPolicyTargets(prisma, viewer.organizationId, viewer.userId)
   return {

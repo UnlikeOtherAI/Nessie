@@ -24,8 +24,8 @@ type CreateSecretDialogProps = {
   projects: ProjectRecord[]
   /** The organisation or team the page is standing in. Unused at personal scope. */
   scopeId: string
-  /** From `useIsOwner`: every scope above personal is an organisation owner's alone. */
-  viewerIsOwner: boolean
+  /** From `useIsOrganizationAdmin`: owners and admins may write shared scopes. */
+  viewerIsOrganizationAdmin: boolean
 }
 
 /** The scopes each page may create into. A page never writes above its own level. */
@@ -42,7 +42,7 @@ export const SECRET_CREATION_SCOPES: Record<SecretPageScope, readonly SecretScop
  */
 export const secretCreationScopes = (
   pageScope: SecretPageScope,
-  viewer: { viewerIsOwner: boolean },
+  viewer: { viewerIsOrganizationAdmin: boolean },
 ): readonly SecretScopeType[] =>
   SECRET_CREATION_SCOPES[pageScope].filter((scope) => secretScopeWritable(scope, viewer))
 
@@ -92,7 +92,7 @@ export const buildSecretCreateInput = ({
  *
  * A level never offers a scope above its own: Keys at the organisation's scope
  * writes organisation secrets, at a team's scope that team's, and Saved keys a
- * person's own (or, for an organisation owner, a project's). That is why there
+ * person's own (or, for an organisation owner or admin, a project's). That is why there
  * is no scope picker on Keys — the scope switch *is* the scope, which is also
  * why the organisation's table dropped the Scope column. Nor does it offer a
  * scope the viewer's role may not write (`secretCreationScopes`); the page
@@ -107,10 +107,10 @@ export const CreateSecretDialog = ({
   pending,
   projects,
   scopeId: pageScopeId,
-  viewerIsOwner,
+  viewerIsOrganizationAdmin,
 }: CreateSecretDialogProps) => {
   const { t } = useTranslation('settings')
-  const scopes = secretCreationScopes(pageScope, { viewerIsOwner })
+  const scopes = secretCreationScopes(pageScope, { viewerIsOrganizationAdmin })
   // What this page writes but the viewer may not, said where the choice would be.
   const withheld = SECRET_CREATION_SCOPES[pageScope].filter((scope) => !scopes.includes(scope))
   const defaultScope = scopes[0] as SecretScopeType
@@ -232,12 +232,12 @@ export const CreateSecretDialog = ({
           <div className="flex items-start gap-3">
             <Switch
               checked={locked}
-              label={t(`secrets.lockLabel.${scopeType}`)}
+              label={t('secrets.lockLabel')}
               onChange={setLocked}
             />
             <div className="grid gap-0.5 text-sm">
-              <span className="text-[color:var(--tx2)]">{t(`secrets.lockLabel.${scopeType}`)}</span>
-              <span className="text-[color:var(--tx3)]">{t(`secrets.lockCopy.${scopeType}`)}</span>
+              <span className="text-[color:var(--tx2)]">{t('secrets.lockLabel')}</span>
+              <span className="text-[color:var(--tx3)]">{t('secrets.lockCopy')}</span>
             </div>
           </div>
         ) : null}

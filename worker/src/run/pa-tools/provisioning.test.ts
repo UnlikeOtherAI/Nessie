@@ -488,7 +488,7 @@ test('agent_list gives an owner unbound agents too, and narrows on a named one',
   assert.doesNotMatch(result.outputPreview, /Release Reporter/)
 })
 
-test('agent_bind_channel refuses a non-owner and never writes a binding', async () => {
+test('agent_bind_channel refuses a non-manager and never writes a binding', async () => {
   let upserts = 0
   const context = buildContext('member', {
     channel: {
@@ -517,7 +517,7 @@ test('agent_bind_channel refuses a non-owner and never writes a binding', async 
     }),
   )
 
-  assert.match(message, /Only an organisation owner can bind an agent to a channel/)
+  assert.match(message, /Only an organisation owner or admin can bind an agent to a channel/)
   assert.match(message, /your role is "member"/)
   assert.equal(upserts, 0)
 })
@@ -600,9 +600,9 @@ test('agent_bind_channel honours an explicit policy deny for an owner', async ()
   assert.equal(upserts, 0)
 })
 
-test('agent_trigger_create refuses a non-owner before touching the agent', async () => {
+test('agent_trigger_create refuses a non-manager before touching the agent', async () => {
   let agentReads = 0
-  const context = buildContext('admin', {
+  const context = buildContext('member', {
     agent: {
       count: async () => {
         agentReads += 1
@@ -619,14 +619,14 @@ test('agent_trigger_create refuses a non-owner before touching the agent', async
     }),
   )
 
-  assert.match(message, /Only an organisation owner can create a trigger on an agent/)
+  assert.match(message, /Only an organisation owner or admin can create a trigger on an agent/)
   assert.equal(agentReads, 0)
 })
 
-test('agent_trigger_create stamps launchOrigin with the creator and their UOA team', async () => {
+test('agent_trigger_create preserves an admin creator and their UOA team in launchOrigin', async () => {
   const created: Array<Record<string, unknown>> = []
   const context = buildContext(
-    'owner',
+    'admin',
     {
       agent: {
         count: async () => 1,

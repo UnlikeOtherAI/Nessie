@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
 import {
@@ -32,7 +33,7 @@ import type { RouteDeps } from './types.js'
  * by ambient session scope.
  */
 export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   const readiness = () => resolveAgentMailReadiness(deps.config.email)
 
@@ -61,7 +62,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const state = readiness()
-    const isOwner = actorContext.actor.roles?.includes('owner') ?? false
+    const isOrganizationAdmin = isAdminActor(actorContext)
     if (state.ready) {
       // A member learns only that hosted email exists — they have no write path
       // that needs the operator's configuration, and only an owner can claim an
@@ -69,7 +70,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply.send(
         createApiResponse({
           available: true,
-          ...(isOwner
+          ...(isOrganizationAdmin
             ? { customDomains: state.config.customDomains, domain: state.config.domain }
             : {}),
         }),
@@ -78,7 +79,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     return reply.send(
       createApiResponse({
         available: false,
-        ...(isOwner ? { missing: state.missing, reason: state.reason } : {}),
+        ...(isOrganizationAdmin ? { missing: state.missing, reason: state.reason } : {}),
       }),
     )
   })
@@ -87,7 +88,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   app.post('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const state = readiness()
     if (!state.ready) {
@@ -144,7 +145,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   app.patch('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { agentId } = request.params as { agentId: string }
     const body = parseInput(UpdateAgentMailboxBodySchema, request.body, reply)
@@ -179,7 +180,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   app.delete('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { agentId } = request.params as { agentId: string }
     const existing = await loadAgentMailbox(prisma, {

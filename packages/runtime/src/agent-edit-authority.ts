@@ -1,5 +1,6 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
+
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { isAgentAccessibleToActor } from './agent-access.js'
@@ -45,7 +46,6 @@ export type AgentOwnershipState = 'private' | 'person_owned' | 'team_owned' | 's
 export type AgentEditAuthority = {
   canEdit: boolean
   isLiveOwner: boolean
-  isOrgOwner: boolean
   isOrgAdmin: boolean
   ownership: AgentOwnershipState
   refusal?: { code: AgentEditAuthorityErrorCode; message: string }
@@ -67,17 +67,17 @@ export const resolveAgentEditAuthority = async (
   const deny = (
     code: AgentEditAuthorityErrorCode,
     message: string,
-    parts: Pick<AgentEditAuthority, 'isLiveOwner' | 'isOrgOwner' | 'isOrgAdmin'>,
+    parts: Pick<AgentEditAuthority, 'isLiveOwner' | 'isOrgAdmin'>,
   ): AgentEditAuthority => ({ canEdit: false, ownership, refusal: { code, message }, ...parts })
   if (ownership === 'system') return deny(
     AGENT_EDIT_AUTHORITY_ERROR_CODES.SYSTEM_IMMUTABLE,
     'This agent is managed by Nessie itself and cannot be edited.',
-    { isLiveOwner: false, isOrgOwner: false, isOrgAdmin: false },
+    { isLiveOwner: false, isOrgAdmin: false },
   )
   if (agent.organizationId !== actor.organizationId) return deny(
     AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED,
     'This agent belongs to another team.',
-    { isLiveOwner: false, isOrgOwner: false, isOrgAdmin: false },
+    { isLiveOwner: false, isOrgAdmin: false },
   )
   const entitlements = verifiedEntitlements ?? await resolveLiveEntitlements(prisma, {
     organizationId: actor.organizationId,
@@ -91,7 +91,7 @@ export const resolveAgentEditAuthority = async (
   ) return deny(
     AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
     'Your access to this team is not active, so you cannot edit agents in it.',
-    { isLiveOwner: false, isOrgOwner: false, isOrgAdmin: false },
+    { isLiveOwner: false, isOrgAdmin: false },
   )
   const membership = entitlements.kind === 'local'
     ? await prisma.organizationMember.findUnique({
@@ -102,16 +102,13 @@ export const resolveAgentEditAuthority = async (
   if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt)) return deny(
     AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
     'Your access to this team is not active, so you cannot edit agents in it.',
-    { isLiveOwner: false, isOrgOwner: false, isOrgAdmin: false },
+    { isLiveOwner: false, isOrgAdmin: false },
   )
-  const isOrgOwner = entitlements.kind === 'uoa'
-    ? entitlements.organizationRole === 'owner'
-    : membership?.role === 'owner'
   const isOrgAdmin = entitlements.kind === 'uoa'
     ? isAdminRole(entitlements.organizationRole)
     : isAdminRole(membership?.role)
   const isLiveOwner = agent.ownerUserId === actor.userId
-  const parts = { isLiveOwner, isOrgOwner, isOrgAdmin }
+  const parts = { isLiveOwner, isOrgAdmin }
   if (ownership === 'private') return isLiveOwner
     ? { canEdit: true, ownership, ...parts }
     : deny(AGENT_EDIT_AUTHORITY_ERROR_CODES.PRIVATE_OWNER_ONLY,
@@ -119,7 +116,7 @@ export const resolveAgentEditAuthority = async (
   if (ownership === 'person_owned') return isLiveOwner || isOrgAdmin
     ? { canEdit: true, ownership, ...parts }
     : deny(AGENT_EDIT_AUTHORITY_ERROR_CODES.OWNER_ONLY,
-      'This agent is owned by another person; ask them or an organisation owner to change it.', parts)
+      'This agent is owned by another person; ask them or an organisation owner or admin to change it.', parts)
   if (isOrgAdmin) return { canEdit: true, ownership, ...parts }
   const entitled = await isAgentAccessibleToActor(prisma as PrismaClient, {
     actionContext: { requestId: `agent-edit-authority:${agent.id}`, ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}) },
@@ -162,19 +159,19 @@ export const assertAgentFieldAuthority = async (
   const authority = await assertAgentEditAuthority(prisma, actor, agent, verifiedEntitlements)
   const changesOwnership = patch.ownerUserId !== undefined
     && (patch.ownerUserId ?? null) !== agent.ownerUserId
-  if (changesOwnership && !(authority.isLiveOwner || authority.isOrgOwner)) {
+  if (changesOwnership && !(authority.isLiveOwner || authority.isOrgAdmin)) {
     throw new AgentEditAuthorityError(
       AGENT_EDIT_AUTHORITY_ERROR_CODES.OWNERSHIP_FORBIDDEN,
       patch.ownerUserId === null
-        ? 'Only this agent’s owner or an organisation owner can release it to the team.'
-        : 'Only this agent’s owner or an organisation owner can change who owns it.',
+        ? 'Only this agent’s owner or an organisation owner or admin can release it to the team.'
+        : 'Only this agent’s owner or an organisation owner or admin can change who owns it.',
     )
   }
   const changesTodos = patch.todosEnabled !== undefined && patch.todosEnabled !== agent.todosEnabled
-  if (changesTodos && !authority.isOrgOwner) {
+  if (changesTodos && !authority.isOrgAdmin) {
     throw new AgentEditAuthorityError(
       AGENT_EDIT_AUTHORITY_ERROR_CODES.TODOS_OWNER_REQUIRED,
-      'Only organisation owners can turn an agent’s to-dos on or off.',
+      'Only organisation owners or admins can turn an agent’s to-dos on or off.',
     )
   }
   return authority

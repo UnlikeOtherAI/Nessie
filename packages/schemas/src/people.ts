@@ -56,16 +56,13 @@ export type LocalPerson = {
   userId: string
 }
 
-/**
- * What the local roster lets the caller do. Every local membership write is the
- * owner's (`requireOwner` on each route), so an administrator reads the same
- * roster with these off and the screen says who can.
- */
+/** Owners and admins manage people equally; only an owner may hand over ownership. */
 export type LocalRosterPermissions = {
   addMember: boolean
   addToTeam: boolean
   changeActivation: boolean
   changeRole: boolean
+  transferOwnership: boolean
 }
 
 /** The team a team-scoped roster is, named so the screen never guesses. */

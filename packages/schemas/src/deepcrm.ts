@@ -143,7 +143,7 @@ export type DeepCrmSyncState = z.infer<typeof DeepCrmSyncStateSchema>
 export const DeepCrmAgentToolsResponseSchema = z.object({
   agentId: z.string().uuid(),
   agentKind: z.enum(['personal_assistant', 'shared']),
-  /** The caller is an organisation owner: explicit rows may be written. */
+  /** The caller is an organisation owner or admin: explicit rows may be written. */
   viewerCanGrant: z.boolean(),
   /** The caller may edit the agent: standard rows may be switched. */
   viewerCanEdit: z.boolean(),

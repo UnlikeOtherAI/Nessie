@@ -719,7 +719,7 @@
       "deep-water": {
         "name": "Recherche DeepWater",
         "about": "Une recherche approfondie qui définit d’abord le brief avec vous et revient à la conversation d’origine.",
-        "company": "Un propriétaire l’active ci-dessous pour chaque équipe, puis l’accorde aux agents.",
+        "company": "Un propriétaire ou administrateur l’active ci-dessous pour chaque équipe, puis l’accorde aux agents.",
         "project": "Non proposé : la recherche est activée pour toute une équipe.",
         "you": "Rien à connecter. Demandez une recherche dans une conversation une fois que votre équipe l’a activée."
       },

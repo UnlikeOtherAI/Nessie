@@ -95,7 +95,7 @@ export const buildApp = async (
     teamHostBaseDomain,
     authenticateRequest,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     requireSuperAdmin,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
@@ -359,7 +359,7 @@ export const buildApp = async (
   registerInferenceControlPlaneRoutes(app, {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
   })
 
   // The owner-facing Models page: Ledger's live catalogue, this organisation's
@@ -371,7 +371,7 @@ export const buildApp = async (
     ledgerIdentity,
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
   })
 
   // ─── MCP universal connector routes (Slice C) ──────────────────────────
@@ -385,7 +385,7 @@ export const buildApp = async (
     config,
     rateLimiter,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     oauthSecretStore: createPgSecretStore(prisma, encryptionKeyRing),
     // Probe/test paths resolve credentialRefs through the same layered
     // resolver the worker uses (encrypted pg store first, env fallback), so
@@ -399,7 +399,7 @@ export const buildApp = async (
   registerToolBundleRoutes(app, {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
   })
 
   // ─── Platform push-credentials surface (super-admin only) ──────────────

@@ -48,12 +48,12 @@ export const registerMcpCredentialRoutes = (
   app: FastifyInstance,
   ctx: McpSubRegistrarContext,
 ): void => {
-  const { prisma, requireActorContext, requireOwner, config, rateLimiter } = ctx
+  const { prisma, requireActorContext, requireOrgAdmin, config, rateLimiter } = ctx
 
   app.get('/api/mcp/instances/:instanceId/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { instanceId } = request.params as { instanceId: string }
     const instance = await getInstance(
@@ -72,7 +72,7 @@ export const registerMcpCredentialRoutes = (
   app.put('/api/mcp/instances/:instanceId/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     // Secret writes are brute-force/oracle-sensitive: cap per IP and per owner.
     if (!(await guardMcpSecretWrite(rateLimiter, config.api.rateLimit, request, reply, actorContext))) {
       return reply
@@ -174,7 +174,7 @@ export const registerMcpCredentialRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
-      if (!requireOwner(actorContext, reply)) return reply
+      if (!requireOrgAdmin(actorContext, reply)) return reply
       // Secret writes are brute-force/oracle-sensitive: cap per IP and per owner.
       if (!(await guardMcpSecretWrite(rateLimiter, config.api.rateLimit, request, reply, actorContext))) {
         return reply

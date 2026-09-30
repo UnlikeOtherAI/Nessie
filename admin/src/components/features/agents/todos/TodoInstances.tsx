@@ -16,7 +16,7 @@ import { useToasts } from '../../../../providers/ToastProvider'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { TodoInstanceCard } from './TodoInstanceCard'
 
 type TodoInstancesProps = {
@@ -33,7 +33,7 @@ export const TodoInstances = ({
   const { t } = useTranslation('agents')
   const { me } = useAuthSession()
   const todos = query.data ?? []
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const { pushToast } = useToasts()
   const createTodo = useCreateAgentTodo()
   const updateStep = useUpdateAgentTodoStep()
@@ -173,7 +173,7 @@ export const TodoInstances = ({
                   <TodoInstanceCard
                     agent={agent}
                     currentUserId={me?.user.id}
-                    isOwner={isOwner}
+                    isOrganizationAdmin={isOrganizationAdmin}
                     key={todo.id}
                     onCancel={cancel}
                     onRun={run}
@@ -191,7 +191,7 @@ export const TodoInstances = ({
                   <TodoInstanceCard
                     agent={agent}
                     currentUserId={me?.user.id}
-                    isOwner={isOwner}
+                    isOrganizationAdmin={isOrganizationAdmin}
                     key={todo.id}
                     onCancel={cancel}
                     onRun={run}

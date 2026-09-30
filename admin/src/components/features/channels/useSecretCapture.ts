@@ -37,7 +37,7 @@ export type SecretCapture = {
  */
 export const secretCaptureProjectId = (
   room: ChannelRecord | null,
-  viewer: { viewerIsOwner: boolean },
+  viewer: { viewerIsOrganizationAdmin: boolean },
 ): string | null =>
   room
   && secretScopeWritable('project', viewer)

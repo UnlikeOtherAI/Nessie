@@ -33,7 +33,7 @@
     "cloudBrowser": "Navegador en la nube",
     "computerGrant": "En la pestaña Agentes de cada computadora se elige en qué computadoras puede funcionar.",
     "computersAppsResearch": "Computadoras, aplicaciones e investigación.",
-    "editDescription": "Active o desactive las herramientas y aplicaciones conectadas y luego guarde. El navegador en la nube, el proyecto y otras herramientas protegidas son responsabilidad del propietario de la organización.",
+    "editDescription": "Active o desactive las herramientas y aplicaciones conectadas y luego guarde. El navegador en la nube, el proyecto y otras herramientas protegidas son responsabilidad del propietario o administrador de la organización.",
     "emailAddress": "Dirección de correo electrónico",
     "noBrowser": "Este agente no tiene navegador. El propietario de una organización activa una con las herramientas del navegador en Herramientas y aplicaciones.",
     "openApps": "Abrir aplicaciones",
@@ -117,7 +117,7 @@
     "role": "Rol",
     "rolePlaceholder": "p. ej., asistente, revisor, analista",
     "todosHelp": "Entregue a este agente listas de verificación reutilizables con las que pueda trabajar. Sus pasos son visibles para todos los que pueden ver al agente, así que mantén los secretos fuera de ellos.",
-    "todosOwnerOnly": "Solo el propietario de una organización puede activar o desactivar las tareas pendientes."
+    "todosOwnerOnly": "Solo el propietario o administrador de una organización puede activar o desactivar las tareas pendientes."
   },
   "create": {
     "back": "Volver",

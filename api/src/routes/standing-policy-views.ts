@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
   endStandingPolicyByPerson,
@@ -7,7 +8,6 @@ import {
 import {
   EndStandingPolicyResponseSchema,
   ExecutorStandingPolicyListResponseSchema,
-  isAdminActor,
   StandingPolicyMachineOptionsResponseSchema,
   TriggerMachineAccessViewSchema,
 } from '@nessie/schemas'
@@ -54,7 +54,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
       organizationId: actor.tenant.organizationId, triggerId, viewerUserId: actor.actor.actorId,
     }) : null
-    if (!view || (!view.viewerIsAuthor && !actor.actor.roles?.includes('owner'))) {
+    if (!view || (!view.viewerIsAuthor && !isAdminActor(actor))) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }

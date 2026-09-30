@@ -94,7 +94,7 @@ export const healthAlertRecipients = async (
     prisma.organizationMember.findMany({
       where: {
         organizationId: source.organizationId,
-        role: 'owner',
+        role: { in: ['owner', 'admin'] },
         deactivatedAt: null,
       },
       select: { userId: true },

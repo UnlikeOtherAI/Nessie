@@ -60,7 +60,7 @@ runDatabaseTest('each operator verb acts as the person asking, and is refused be
   // team_create is an organisation owner's.
   assert.match(
     await refusal(runTeamCreateTool(await asMember(), { name: 'Squad', projectId: s.projectId })),
-    /^Only an organisation owner can create a team/,
+    /^Only an organisation owner or admin can create a team/,
   )
 
   // channel_create: the owner's, protected when nothing was asked for; not in a
@@ -126,19 +126,19 @@ runDatabaseTest('each operator verb acts as the person asking, and is refused be
   // Workflows: an owner's; the trigger records who set it up.
   assert.match(
     await refusal(runWorkflowCreateTool(await asMember(), { graph: GRAPH, name: 'x' })),
-    /^Only an organisation owner can create a workflow/,
+    /^Only an organisation owner or admin can create a workflow/,
   )
   const workflow = await runWorkflowCreateTool(await asOwner(), { graph: GRAPH, name: 'Nightly check' })
   const workflowTemplateId = /workflowTemplateId=([0-9a-f-]{36})/.exec(workflow.outputPreview)![1]!
   assert.match(
     await refusal(runWorkflowInstallTool(await asMember(), { workflowTemplateId })),
-    /^Only an organisation owner can install a workflow/,
+    /^Only an organisation owner or admin can install a workflow/,
   )
   const installed = await runWorkflowInstallTool(await asOwner(), { workflowTemplateId })
   const workflowInstallationId = /workflowInstallationId=([0-9a-f-]{36})/.exec(installed.outputPreview)![1]!
   assert.match(
     await refusal(runWorkflowTriggerCreateTool(await asMember(), { type: 'manual', workflowInstallationId })),
-    /^Only an organisation owner can create a workflow trigger/,
+    /^Only an organisation owner or admin can create a workflow trigger/,
   )
   // An installation in no channel is a workflow admin's to run.
   assert.match(
@@ -276,7 +276,7 @@ runDatabaseTest('a ticket trigger the operator sets up stays in its project and 
   )
   assert.match(
     await refusal(runAgentTriggerUpdateTool(await operatorContext(prisma, s, s.memberId), { name: 'x', triggerId: rows[0]!.id })),
-    /^Only an organisation owner can update an agent’s trigger/,
+    /^Only an organisation owner or admin can update an agent’s trigger/,
   )
   // Nor change another project's trigger, even from a run the CTO is in there.
   const foreign = await prisma.agentTrigger.create({

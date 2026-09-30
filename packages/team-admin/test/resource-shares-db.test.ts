@@ -230,7 +230,10 @@ runDatabaseTest('offer creation refuses expiry crossed during policy evaluation'
   const seeded = await seed(prisma)
   t.after(() => cleanup(prisma, seeded).then(() => prisma.$disconnect()))
   const actors = await loadActors(prisma, seeded)
-  const expiresAt = new Date(Date.now() + 30)
+  // Creation qualifies expiry against PostgreSQL, including when the shared
+  // test database is on a different LAN host with a slightly different clock.
+  const [clock] = await prisma.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`
+  const expiresAt = new Date(clock.now.getTime() + 30)
 
   await assert.rejects(
     createResourceShare(prisma, {

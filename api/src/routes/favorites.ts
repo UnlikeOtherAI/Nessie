@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 
 import { FavoriteRecordSchema, FavoriteTargetParamsSchema } from '../contracts/favorites.js'
@@ -35,7 +37,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     try {
       const favorite = await setFavorite(prisma, {
-        includeAllOrgChannels: actorContext.actor.roles?.includes('owner') ?? false,
+        includeAllOrgChannels: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         targetId: params.targetId,
         targetType: params.targetType,
@@ -60,7 +62,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!params) return reply
 
     await unsetFavorite(prisma, {
-      includeAllOrgChannels: actorContext.actor.roles?.includes('owner') ?? false,
+      includeAllOrgChannels: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       targetId: params.targetId,
       targetType: params.targetType,

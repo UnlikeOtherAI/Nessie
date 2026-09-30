@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DeepWaterBriefView } from '@nessie/schemas'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useDeepWaterViewerScope } from '../../../facades/deep-water/hooks'
 import { deepWaterKeys } from '../../../facades/deep-water/keys'
 import {
@@ -63,7 +63,7 @@ export const BriefWorkspace = ({
   const start = useStartResearchBrief(brief.id)
   const cancel = useCancelResearchRun()
   const cancelId = useIntentActionId()
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const {
     changed,
     dismissChanged,
@@ -130,7 +130,7 @@ export const BriefWorkspace = ({
       typed: text === draft.message.trim() }
     reply.mutate({ actionId, ...body }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'reply', viewerIsOwner)
+        const failure = briefActionFailure(error, 'reply', viewerIsOrganizationAdmin)
         replyId.settle(failure.retrySameAction)
         setReplyError(failure.message)
         if (failure.refetch) refetchBrief()
@@ -155,7 +155,7 @@ export const BriefWorkspace = ({
     const sent = { actionId, edits, kind: 'start' as const, message: '', revision: brief.revision, typed: false }
     start.mutate({ actionId, ...body }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'start', viewerIsOwner)
+        const failure = briefActionFailure(error, 'start', viewerIsOrganizationAdmin)
         startId.settle(failure.retrySameAction)
         setStartError(failure.message)
         if (failure.refetch) refetchBrief()
@@ -172,7 +172,7 @@ export const BriefWorkspace = ({
     const actionId = cancelId.take({ cancel: brief.id })
     cancel.mutate({ actionId, runId: brief.id }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'cancel', viewerIsOwner)
+        const failure = briefActionFailure(error, 'cancel', viewerIsOrganizationAdmin)
         cancelId.settle(failure.retrySameAction)
         setStartError(failure.message)
       },

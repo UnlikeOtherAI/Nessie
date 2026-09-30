@@ -13,9 +13,9 @@ import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
-import { OwnerGate } from '../components/shared/OwnerGate'
+import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
 import { downloadAuditExport, useAuditLog, useAuditVerification } from '../facades/audit/hooks'
-import { useIsOwner } from '../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -29,8 +29,8 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
 export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('operations')
   // Still the page's own flag: every read below stays disabled for a
-  // non-owner, exactly as before OwnerGate wrapped the render.
-  const isOwner = useIsOwner()
+  // non-owner, exactly as before OrganizationAdminGate wrapped the render.
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const { token } = useAuthSession()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -39,7 +39,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
   })
   const filters = readAuditFilters(searchParams, outcome)
   const params = auditQueryParams(filters)
-  const rows = useAuditLog(params, isOwner)
+  const rows = useAuditLog(params, isOrganizationAdmin)
 
   const [verifyRequested, setVerifyRequested] = useState(false)
   const verification = useAuditVerification(verifyRequested)
@@ -77,7 +77,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
       <ScreenHeader
-        actions={isOwner ? [
+        actions={isOrganizationAdmin ? [
           {
             compact: compactActions,
             disabled: verification.isFetching,
@@ -104,13 +104,13 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
         tabs={host?.tabs}
         title={host?.title ?? t('audit.title')}
       />
-      <OwnerGate>
+      <OrganizationAdminGate>
         <PageBody>
           <AuditVerificationResult verification={verification} />
           <FormError>{exportError}</FormError>
           <Section title={t('audit.events')}>
             <AuditFilters
-              enabled={isOwner}
+              enabled={isOrganizationAdmin}
               filters={filters}
               onChange={(name, value) => rewrite((current) => withAuditFilter(current, name, value))}
               onClear={() => rewrite(withoutAuditFilters)}
@@ -148,7 +148,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
             </QueryState>
           </Section>
         </PageBody>
-      </OwnerGate>
+      </OrganizationAdminGate>
     </section>
   )
 }

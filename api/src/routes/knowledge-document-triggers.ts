@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import type { KnowledgePageRecord } from '@nessie/knowledge'
 import { SpaceDocumentTriggersRecordSchema } from '@nessie/schemas'
@@ -17,7 +18,7 @@ import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps 
  * owner-only Triggers routes: the row badge *"Reviewed by CTO · v5"* for each
  * listed page a document trigger has reviewed, the review thread only for a
  * viewer who may open it, and whether "Tell an agent when this changes…" is
- * offered — the Triggers routes' own `requireOwner`, asked on the server.
+ * offered — the Triggers routes' own `requireOrgAdmin`, asked on the server.
  */
 
 const MAX_PAGE_IDS = 100
@@ -70,7 +71,7 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
       viewerUserId: actorContext.actor.actorId,
     })
     return createApiResponse(SpaceDocumentTriggersRecordSchema.parse({
-      viewerCanCreateTriggers: actorContext.actor.roles?.includes('owner') === true,
+      viewerCanCreateTriggers: isAdminActor(actorContext),
       projectId: space.projectId,
       reviews,
     }))

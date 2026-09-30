@@ -80,7 +80,7 @@ const makeMemberApp = () => {
   registerIntegrationProductRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context, reply) => {
+    requireOrgAdmin: (_context, reply) => {
       void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
       return false
     },
@@ -157,7 +157,7 @@ test('disabled integration still reports a retained bundle as revocable', async 
   registerIntegrationProductRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
   try {
@@ -311,7 +311,7 @@ const makeOwnerBootstrapApp = () => {
   registerIntegrationProductRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
   return {

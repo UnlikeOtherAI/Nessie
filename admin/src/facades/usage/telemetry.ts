@@ -10,7 +10,7 @@ import type {
 } from './types'
 
 // Advanced › Telemetry's reads: the breakdowns an owner opens when a number on
-// Usage and limits needs explaining. Owner-only, like every ledger read, so
+// Usage and limits needs explaining. Organisation-management, like every ledger read, so
 // each is gated on `enabled`.
 
 /** The token ledger grouped by `model`, `provider`, `channelId` or `runId`. */

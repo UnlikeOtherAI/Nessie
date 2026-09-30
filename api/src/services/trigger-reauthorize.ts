@@ -57,7 +57,7 @@ export const reauthorizeAgentTrigger = async (
   prisma: PrismaClient,
   input: {
     actorContext: AuthorizedActionContext
-    isOwner: boolean
+    isOrganizationAdmin: boolean
     /**
      * Take ownership of somebody else's schedule, re-pointing it at the
      * caller's own team. Owner-only and never implicit: re-pointing a
@@ -125,10 +125,10 @@ export const reauthorizeAgentTrigger = async (
 
   const actorUserId = input.actorContext.actor.actorId
   const isCreator = storedOrigin.userId === actorUserId
-  if (!isCreator && !input.isOwner) {
+  if (!isCreator && !input.isOrganizationAdmin) {
     return failure(
       'TRIGGER_REAUTHORIZE_FORBIDDEN',
-      'Only the person who created this schedule, or an organization owner, can reauthorize it.',
+      'Only the person who created this schedule, or an organization owner or admin, can reauthorize it.',
       403,
     )
   }
@@ -163,10 +163,10 @@ export const reauthorizeAgentTrigger = async (
   const sameTeam =
     captured.launchOrigin.organizationId === storedOrigin.organizationId
     && captured.launchOrigin.teamId === storedOrigin.teamId
-  if (input.takeOver && !input.isOwner) {
+  if (input.takeOver && !input.isOrganizationAdmin) {
     return failure(
       'TRIGGER_REAUTHORIZE_FORBIDDEN',
-      'Only an organization owner can take over a schedule, because doing so '
+      'Only an organization owner or admin can take over a schedule, because doing so '
       + 'moves which team it is attributed to.',
       403,
     )
