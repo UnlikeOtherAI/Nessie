@@ -79,7 +79,7 @@ file is the rule**.
   idempotent catch-up per routine in the same transaction. Deliberate pauses
   and other failures stay stopped. Existing routines acquire dependencies on
   their first actual call after this upgrade. Implementation contract:
-  [conversational recovery](../plans/2026-09-30-connector-recovery.md);
+  [conversational recovery](../done/2026-09-30-connector-recovery.md);
   [durable evaluation](../testing/app-connection-recovery.md).
 - **A lock reaches everyone its holder reaches, so the entry's reach decides
   who may set which lock.** Locking stops members connecting an app
