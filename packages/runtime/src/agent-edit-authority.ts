@@ -4,7 +4,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { isAgentAccessibleToActor } from './agent-access.js'
-import { resolveLiveEntitlements, type LiveEntitlements } from './uoa-live-entitlements.js'
+import { resolveLiveEntitlements } from './uoa-live-entitlements.js'
+import { currentTeamAuthority } from './team-authority-context.js'
 
 export const AGENT_EDIT_AUTHORITY_ERROR_CODES = {
   CORE_CANONICAL_WRITE_REQUIRED: 'AGENT_CORE_CANONICAL_WRITE_REQUIRED',
@@ -61,7 +62,6 @@ export const resolveAgentEditAuthority = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   actor: AgentEditActor,
   agent: EditableAgentRow,
-  verifiedEntitlements?: LiveEntitlements,
 ): Promise<AgentEditAuthority> => {
   const ownership = agentOwnershipState(agent)
   const deny = (
@@ -79,7 +79,14 @@ export const resolveAgentEditAuthority = async (
     'This agent belongs to another team.',
     { isLiveOwner: false, isOrgAdmin: false },
   )
-  const entitlements = verifiedEntitlements ?? await resolveLiveEntitlements(prisma, {
+  const original = currentTeamAuthority()?.scope
+  if (!original || original.principalKind !== 'user' || original.principalId !== actor.userId
+    || original.organizationId !== actor.organizationId) return deny(
+    AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
+    'Your access to this team is not active, so you cannot edit agents in it.',
+    { isLiveOwner: false, isOrgAdmin: false },
+  )
+  const entitlements = await resolveLiveEntitlements(prisma as PrismaClient, {
     organizationId: actor.organizationId,
     uoaIdentity: actor.uoaIdentity,
     userId: actor.userId,
@@ -93,20 +100,7 @@ export const resolveAgentEditAuthority = async (
     'Your access to this team is not active, so you cannot edit agents in it.',
     { isLiveOwner: false, isOrgAdmin: false },
   )
-  const membership = entitlements.kind === 'local'
-    ? await prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: { organizationId_userId: { organizationId: actor.organizationId, userId: actor.userId } },
-    })
-    : null
-  if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt)) return deny(
-    AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
-    'Your access to this team is not active, so you cannot edit agents in it.',
-    { isLiveOwner: false, isOrgAdmin: false },
-  )
-  const isOrgAdmin = entitlements.kind === 'uoa'
-    ? isAdminRole(entitlements.organizationRole)
-    : isAdminRole(membership?.role)
+  const isOrgAdmin = isAdminRole(entitlements.organizationRole)
   const isLiveOwner = agent.ownerUserId === actor.userId
   const parts = { isLiveOwner, isOrgAdmin }
   if (ownership === 'private') return isLiveOwner
@@ -122,7 +116,7 @@ export const resolveAgentEditAuthority = async (
     actionContext: { requestId: `agent-edit-authority:${agent.id}`, ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}) },
     actor: { actorId: actor.userId, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: actor.organizationId },
-  } as AuthorizedActionContext, agent.id, entitlements)
+  } as AuthorizedActionContext, agent.id)
   return entitled ? { canEdit: true, ownership, ...parts } : deny(
     AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED,
     'This agent is team-owned, but you cannot reach it from any channel you can see.', parts)
@@ -138,9 +132,8 @@ export const assertAgentEditAuthority = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   actor: AgentEditActor,
   agent: EditableAgentRow,
-  verifiedEntitlements?: LiveEntitlements,
 ): Promise<AgentEditAuthority> => {
-  const authority = await resolveAgentEditAuthority(prisma, actor, agent, verifiedEntitlements)
+  const authority = await resolveAgentEditAuthority(prisma, actor, agent)
   if (!authority.canEdit && authority.refusal) {
     throw new AgentEditAuthorityError(authority.refusal.code, authority.refusal.message)
   }
@@ -154,9 +147,8 @@ export const assertAgentFieldAuthority = async (
   actor: AgentEditActor,
   agent: EditableAgentRow & { todosEnabled: boolean },
   patch: AgentEditPatch,
-  verifiedEntitlements?: LiveEntitlements,
 ): Promise<AgentEditAuthority> => {
-  const authority = await assertAgentEditAuthority(prisma, actor, agent, verifiedEntitlements)
+  const authority = await assertAgentEditAuthority(prisma, actor, agent)
   const changesOwnership = patch.ownerUserId !== undefined
     && (patch.ownerUserId ?? null) !== agent.ownerUserId
   if (changesOwnership && !(authority.isLiveOwner || authority.isOrgAdmin)) {

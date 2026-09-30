@@ -60,7 +60,12 @@ Use `redeploy.sh` through the exact-SHA deployment gate described in
    existing named object-storage volume.
 5. Run immutable Prisma migrations only in `nessie-migrate`, then the fixed
    `pnpm --filter @nessie/db install:team-isolation` installer with the migration
-   URL, the five restricted URLs and the private scope-key reference.
+   URL, the five restricted URLs and the private scope-key reference. Run
+   `pnpm --filter @nessie/api attest:product-webhook-keys` in that same offline
+   service. It authenticates only active, verified real-Team DeepSignal webhook
+   pointers, re-encrypts retired envelopes under the configured active ring and
+   seals a purpose-derived equality fingerprint against the exact encrypted row.
+   An unknown owner, missing key or corrupt envelope cannot become serving data.
 6. Seed attested descriptors and reconcile approved per-team continuations using
    `nessie-maintenance`, which receives restricted credentials only.
 7. Restore healthy object storage, start the compatible serving generation and
@@ -85,3 +90,12 @@ key before serving starts, invalidating old transaction and delivery proofs.
 Do not copy a fixture's credentials into production. Inspect and preserve legacy
 ownership/quarantine reports privately; logs and deployment summaries contain
 structural identifiers and counts only, never historical content or credentials.
+
+Webhook equality metadata lives in a private FORCE-RLS table. Its key is derived
+with a fixed domain from the protected deployment scope key; neither key leaves
+the signer. Normal writes attest the final encrypted pointer in their original
+scoped transaction. The fixed startup purpose returns one Boolean and rejects
+missing, stale or matching fingerprints; it cannot return credential rows or
+decrypt every Team's vault. A signer rotation requires offline re-attestation
+before serving starts. The command emits counts only and requires an explicit
+migration login distinct from all five serving logins.

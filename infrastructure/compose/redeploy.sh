@@ -181,6 +181,9 @@ $COMPOSE run --rm --no-deps nessie-migrate sh -c \
 echo "==> Installing and verifying restricted serving roles and scope deployment"
 $COMPOSE run --rm --no-deps nessie-migrate pnpm --filter @nessie/db install:team-isolation
 
+echo "==> Attesting verified encrypted Team webhook pointers"
+$COMPOSE run --rm --no-deps nessie-migrate pnpm --filter @nessie/api attest:product-webhook-keys
+
 # The App Store's first-party rows are seeded by migration, but their curated
 # copy, categories, trust and Featured flags — and the two curated connectors
 # (context7, deep-agent-crawl) — come from these seeds. Both are idempotent
