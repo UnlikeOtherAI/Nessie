@@ -19,6 +19,11 @@ test('actual restricted PostgreSQL authenticates only the original encrypted Tea
   const rows: ProductWebhookSecret[] = []
   let originalWire = ''
   try {
+    await t.test('comparison rejects whitespace normalization instead of sealing different credential bytes', async () => {
+      for (const secret of ['', ' leading', 'trailing ', '\tkey', 'key\n']) {
+        await assert.rejects(createProductWebhookKeyFingerprint(secret), /Invalid webhook comparison input/)
+      }
+    })
     await t.test('normal scoped writes seal separate encrypted pointers in sibling Teams', async () => {
       for (const index of [0, 1] as const) rows.push(await f.runTeam(index, () => f.db.$transaction(async (tx) => {
         const encrypted = encryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.productWebhook, secrets[index]!)

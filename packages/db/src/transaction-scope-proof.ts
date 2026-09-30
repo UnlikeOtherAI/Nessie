@@ -28,7 +28,9 @@ const loadSigningKey = async (): Promise<SigningKey> => {
 export const productWebhookKeyFingerprint = async (secret: string): Promise<{
   comparisonKeyVersion: string; fingerprint: string
 }> => {
-  if (!secret || Buffer.byteLength(secret) > 65536) throw new Error('Invalid webhook comparison input.')
+  if (!secret || secret !== secret.trim() || Buffer.byteLength(secret) > 65536) {
+    throw new Error('Invalid webhook comparison input.')
+  }
   const signing = await (keyPromise ??= loadSigningKey())
   const comparisonKey = createHmac('sha256', signing.key)
     .update('nessie.product-webhook-key-comparison-key.v1\0').digest()

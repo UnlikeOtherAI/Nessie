@@ -1,15 +1,9 @@
-import crypto from 'node:crypto'
-
 import type { PrismaClient } from '@prisma/client'
-import { requireAdmittedTeamScope } from '@nessie/db'
 
 import type { LedgerAttribution } from './ledger.js'
-import {
-  AT_REST_SECRET_PURPOSE,
-  decryptWithKeyRing,
-  toEncryptionKeyRing,
-  type EncryptionKeyRingInput,
-} from './secret-crypto.js'
+import { freshTeamAuthority } from './team-authority-context.js'
+import { createWorkerControlServices } from './worker-control-purpose.js'
+import type { WorkerDispatchRuntime } from './worker-dispatch-contract.js'
 import {
   createUoaDelegatedIdentityService,
   loadUoaDelegatedIdentitySettings,
@@ -28,8 +22,6 @@ type DeepSignalIdentityPrisma = Pick<
   | 'channel'
   | 'productAccountLink'
   | 'productTeamEnablement'
-  | 'productWebhookSecret'
-  | 'team'
 >
 
 export type DeepSignalMcpIdentityService = {
@@ -38,7 +30,7 @@ export type DeepSignalMcpIdentityService = {
     attribution: LedgerAttribution,
     options: { audience: string; toolCallId: string },
   ) => Promise<Record<string, string>>
-  validateStoredCredentialSeparation: () => Promise<void>
+  validateStoredCredentialSeparation: (runtime: WorkerDispatchRuntime) => Promise<void>
 }
 
 export class DeepSignalMcpIdentityError extends Error {
@@ -148,7 +140,7 @@ export const findReusedEnvCredential = (
 }
 
 const assertAppKey = (env: NodeJS.ProcessEnv): boolean => {
-  const appKey = envValue(env, DEEPSIGNAL_MCP_CREDENTIAL_REF)
+  const appKey = env[DEEPSIGNAL_MCP_CREDENTIAL_REF]
   if (!appKey) {
     if (requiresHostedAuth(env)) {
       throw new DeepSignalMcpIdentityError(
@@ -158,7 +150,7 @@ const assertAppKey = (env: NodeJS.ProcessEnv): boolean => {
     }
     return false
   }
-  if (!/^dsk_[A-Za-z0-9_-]{24,}$/u.test(appKey)) {
+  if (appKey !== appKey.trim() || !/^dsk_[A-Za-z0-9_-]{24,}$/u.test(appKey)) {
     throw new DeepSignalMcpIdentityError(
       'DEEPSIGNAL_MCP_APP_KEY_INVALID',
       'The DeepSignal MCP application key has an invalid format.',
@@ -174,12 +166,6 @@ const assertAppKey = (env: NodeJS.ProcessEnv): boolean => {
   return true
 }
 
-const sameSecret = (left: string, right: string): boolean => {
-  const leftDigest = crypto.createHash('sha256').update(left).digest()
-  const rightDigest = crypto.createHash('sha256').update(right).digest()
-  return crypto.timingSafeEqual(leftDigest, rightDigest)
-}
-
 /**
  * Build the strict DeepSignal caller identity once per process.
  *
@@ -191,7 +177,6 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   prisma: DeepSignalIdentityPrisma,
   env: NodeJS.ProcessEnv = process.env,
   options: {
-    encryptionKeyRing?: EncryptionKeyRingInput
     fetchImpl?: typeof fetch
     now?: () => number
   } = {},
@@ -209,52 +194,23 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   }
   if (!hasAppKey) return null
 
-  const appKey = envValue(env, DEEPSIGNAL_MCP_CREDENTIAL_REF)!
-  const {
-    encryptionKeyRing: configuredEncryptionKeyRing,
-    ...delegatedOptions
-  } = options
+  const appKey = env[DEEPSIGNAL_MCP_CREDENTIAL_REF]!
   const delegated = createUoaDelegatedIdentityService({
     prisma,
     settings,
-    ...delegatedOptions,
+    ...options,
   })
   return {
     credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
-    async validateStoredCredentialSeparation() {
-      const rows = await prisma.productWebhookSecret.findMany({
-        where: { productSlug: DEEPSIGNAL_PRODUCT_SLUG },
-        select: { authTag: true, ciphertext: true, iv: true },
-      })
-      if (rows.length === 0) return
-
-      if (!configuredEncryptionKeyRing) {
-        throw new DeepSignalMcpIdentityError(
-          'DEEPSIGNAL_MCP_WEBHOOK_SECRET_CHECK_FAILED',
-          'Cannot verify DeepSignal webhook-key separation without the at-rest encryption key ring.',
-        )
+    async validateStoredCredentialSeparation(runtime) {
+      if (process.env[DEEPSIGNAL_MCP_CREDENTIAL_REF] !== appKey) {
+        throw new DeepSignalMcpIdentityError('DEEPSIGNAL_MCP_WEBHOOK_SECRET_CHECK_FAILED',
+          'The original deployment DeepSignal credential has changed.')
       }
-      const encryptionKeyRing = toEncryptionKeyRing(configuredEncryptionKeyRing)
-      for (const row of rows) {
-        let webhookSecret: string
-        try {
-          webhookSecret = decryptWithKeyRing(
-            encryptionKeyRing,
-            AT_REST_SECRET_PURPOSE.productWebhook,
-            row,
-          ).plaintext
-        } catch {
-          throw new DeepSignalMcpIdentityError(
-            'DEEPSIGNAL_MCP_WEBHOOK_SECRET_CHECK_FAILED',
-            'A stored DeepSignal webhook secret could not be verified.',
-          )
-        }
-        if (sameSecret(appKey, webhookSecret)) {
-          throw new DeepSignalMcpIdentityError(
-            'DEEPSIGNAL_MCP_APP_KEY_REUSED',
-            'The DeepSignal MCP application key must be distinct from every stored webhook secret.',
-          )
-        }
+      await createWorkerControlServices(runtime).deepSignalKeySeparation()
+      if (process.env[DEEPSIGNAL_MCP_CREDENTIAL_REF] !== appKey) {
+        throw new DeepSignalMcpIdentityError('DEEPSIGNAL_MCP_WEBHOOK_SECRET_CHECK_FAILED',
+          'The original deployment DeepSignal credential has changed.')
       }
     },
     async requestHeaders(attribution, options) {
@@ -291,7 +247,8 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
           'DeepSignal calls require an originating Nessie user.',
         )
       }
-      const scope = requireAdmittedTeamScope()
+      const authority = await freshTeamAuthority()
+      const scope = authority.scope
       if (scope.organizationId !== attribution.organizationId || scope.teamId !== attribution.teamId
         || scope.principalId !== userId || scope.principalKind !== 'user') {
         throw new DeepSignalMcpIdentityError('DEEPSIGNAL_MCP_TEAM_NOT_ENABLED', 'The originating team authority has changed.')
@@ -311,6 +268,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
             externalTeamId: true,
           },
         })
+      await freshTeamAuthority()
       if (
         !enablement?.enabled
         || !enablement.externalOrgId
@@ -334,6 +292,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
           },
           select: { dmKey: true },
         })
+        await freshTeamAuthority()
         const expectedDmKey =
           team?.externalTeamId
             ? `extagent:${DEEPSIGNAL_PRODUCT_SLUG}:${attribution.organizationId}:${userId}:${team.externalTeamId}`
@@ -346,7 +305,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
         }
       }
       try {
-        return await delegated.requestHeaders(attribution, {
+        const headers = await delegated.requestHeaders(attribution, {
           accountLinkProductSlug: DEEPSIGNAL_PRODUCT_SLUG,
           audience,
           delegationScope: 'ai.invoke',
@@ -354,6 +313,8 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
           requireUoaIdentity: true,
           toolCallId: options.toolCallId,
         })
+        await freshTeamAuthority()
+        return headers
       } catch (error) {
         if (!(error instanceof UoaDelegatedIdentityError)) throw error
         if (
