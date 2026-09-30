@@ -70,56 +70,64 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
   }, BOOT_HEARTBEAT_MS))
   heartbeat.unref()
 
-  const runtime = Object.freeze<WorkerDispatchRuntime>({
-    runTeamSweep: async (kind, handler) => {
-      if (boot.retired) return
-      const rows = z.array(SweepRowSchema).max(100).parse(await withoutTeamAuthority(async () =>
+  const runSweepPage = async (
+    kind: string, handler: Parameters<WorkerDispatchRuntime['runTeamSweep']>[1], replay = false,
+  ): Promise<void> => {
+    if (boot.retired) return
+    const rows = z.array(SweepRowSchema).max(100).parse(replay
+      ? await runOriginalControlTickAction(runtime, 'realtime_replay_prune', (original, proof) =>
+        broker.claimReplayExpiryBatch(original, { ...proof }))
+      : await withoutTeamAuthority(async () =>
         broker.claimSweepPage(await cap(), { ...bootInput(), kind, ttlSeconds: SWEEP_TTL_SECONDS })))
-      for (const row of rows) {
-        if (boot.retired) break
-        const target: WorkerSweepTarget = Object.freeze({ id: row.id, organizationId: row.organizationId,
-          teamId: row.teamId, revision: row.revision, receiptId: row.receiptId, sourceVariant: row.sourceVariant })
-        let forget = (): void => undefined
-        const lifetime = createClaimLifetime({ kind: 'sweep', receiptId: row.receiptId, fence: row.fence,
-          nonce: row.nonce, workerBootId: boot.id, workerBootToken: boot.token },
-        options.authorizeClaim, boot, () => forget())
-        forget = track(lifetime)
-        let lost = false
-        let renewalBusy = false
-        const renewal = withoutTeamAuthority(() => setInterval(() => {
-          if (renewalBusy || lost || boot.retired) return
-          renewalBusy = true
-          void withoutTeamAuthority(async () => {
-            const fresh = await options.authorizeClaim(lifetime.proof)
-            const renewed = await broker.renewSweepClaim(fresh.control,
-              { ...lifetime.proof, ttlSeconds: SWEEP_TTL_SECONDS })
-            if (renewed !== true) {
-              throw new TeamScopeError('The original sweep receipt expired.')
-            }
-          }).catch(() => { lost = true; lifetime.retire() }).finally(() => { renewalBusy = false })
-        }, SWEEP_TTL_SECONDS * 1_000 / 3))
-        renewal.unref()
-        const work = withoutTeamAuthority(async () => {
-          try {
-            await lifetime.runWithFreshClaimAuthority(async () => {
-              const key = await resolveAdmittedSweepTargetKey(kind, row.receiptId)
-              const scopedTarget = z.string().uuid().safeParse(key).success
-                ? Object.freeze({ ...target, id: key }) : target
-              const authority = Object.freeze({ runWithFreshClaimAuthority: lifetime.runWithFreshClaimAuthority })
-              await withOriginalSweep(runtime, kind, lifetime, () => handler(scopedTarget, authority))
-            })
+    for (const row of rows) {
+      if (boot.retired) break
+      const target: WorkerSweepTarget = Object.freeze({ id: row.id, organizationId: row.organizationId,
+        teamId: row.teamId, revision: row.revision, receiptId: row.receiptId, sourceVariant: row.sourceVariant })
+      let forget = (): void => undefined
+      const lifetime = createClaimLifetime({ kind: 'sweep', receiptId: row.receiptId, fence: row.fence,
+        nonce: row.nonce, workerBootId: boot.id, workerBootToken: boot.token },
+      options.authorizeClaim, boot, () => forget())
+      forget = track(lifetime)
+      let lost = false
+      let renewalBusy = false
+      const renewal = withoutTeamAuthority(() => setInterval(() => {
+        if (renewalBusy || lost || boot.retired) return
+        renewalBusy = true
+        void withoutTeamAuthority(async () => {
+          const fresh = await options.authorizeClaim(lifetime.proof)
+          const renewed = await broker.renewSweepClaim(fresh.control,
+            { ...lifetime.proof, ttlSeconds: SWEEP_TTL_SECONDS })
+          if (renewed !== true) {
+            throw new TeamScopeError('The original sweep receipt expired.')
           }
-          finally {
-            clearInterval(renewal)
-            await withoutTeamAuthority(async () => broker.settleSweepClaim(await cap(), { ...lifetime.proof }))
-              .catch(() => undefined)
-            lifetime.retire(); lifetimes.delete(lifetime); sweeps.delete(lifetime)
-          }
-        })
-        sweeps.set(lifetime, work)
-        await work
-      }
-    },
+        }).catch(() => { lost = true; lifetime.retire() }).finally(() => { renewalBusy = false })
+      }, SWEEP_TTL_SECONDS * 1_000 / 3))
+      renewal.unref()
+      const work = withoutTeamAuthority(async () => {
+        try {
+          await lifetime.runWithFreshClaimAuthority(async () => {
+            const key = await resolveAdmittedSweepTargetKey(kind, row.receiptId)
+            const scopedTarget = Object.freeze({ ...target, id: key })
+            const authority = Object.freeze({ runWithFreshClaimAuthority: lifetime.runWithFreshClaimAuthority })
+            await withOriginalSweep(runtime, kind, lifetime, () => handler(scopedTarget, authority))
+          })
+        }
+        finally {
+          clearInterval(renewal)
+          await withoutTeamAuthority(async () => broker.settleSweepClaim(await cap(), { ...lifetime.proof }))
+            .catch(() => undefined)
+          lifetime.retire(); lifetimes.delete(lifetime); sweeps.delete(lifetime)
+        }
+      })
+      sweeps.set(lifetime, work)
+      await work
+    }
+  }
+
+  const runtime: WorkerDispatchRuntime = Object.freeze<WorkerDispatchRuntime>({
+    runTeamSweep: (kind, handler): Promise<void> => kind === 'realtime_replay_prune'
+      ? runtime.runControlTick(kind, () => runSweepPage(kind, handler, true))
+      : runSweepPage(kind, handler),
     runControlTick: async (kind, handler) => {
       const claim = await withoutTeamAuthority(() => queue.claimTick(kind))
       if (!claim) return
