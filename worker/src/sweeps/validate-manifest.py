@@ -1,0 +1,73 @@
+"""Source closure only. Real broker privileges, claims and RLS require PostgreSQL tests."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+MANIFEST = ROOT / "worker/src/sweeps/manifest.json"
+
+
+def validate() -> None:
+    schema = (ROOT / "api/prisma/schema.prisma").read_text()
+    tables = {}
+    for _, body in re.findall(r"^model (\w+) \{(.*?)^\}", schema, re.M | re.S):
+        table = re.search(r'@@map\("(.*?)"\)', body)
+        if not table:
+            continue
+        columns = {}
+        for line in body.splitlines():
+            words = line.split()
+            if len(words) < 2 or words[0].startswith(("/", "@")) or "@relation" in line:
+                continue
+            if words[1].rstrip("?").endswith("[]"):
+                continue
+            mapped = re.search(r'@map\("(.*?)"\)', line)
+            columns[mapped[1] if mapped else words[0]] = words[1].rstrip("?")
+        tables[table[1]] = columns
+
+    plan = (ROOT / "docs/plans/2026-09-30-team-isolation/control-plane-contracts.md").read_text()
+    section = plan.split("This is the exhaustive startup/timer operation list")[1].split(
+        "The table includes background")[0]
+    expected = set(re.findall(r"^\| ([a-z_]+) [A-Z/]+ \|", section, re.M))
+    manifest = json.loads(MANIFEST.read_text())
+    entries = manifest["operations"]
+    kinds = [entry["kind"] for entry in entries]
+    assert manifest["version"] == 1
+    assert len(kinds) == len(set(kinds)) == 62
+    assert set(kinds) == expected
+
+    def check_columns(table: str, names: list[str]) -> None:
+        assert table in tables, f"Unknown sweep table: {table}"
+        for name in names:
+            assert name in tables[table], f"Unknown sweep column: {table}.{name}"
+            assert tables[table][name] not in {"Json", "Bytes"}, f"Payload projection: {table}.{name}"
+
+    for entry in entries:
+        assert entry["lane"] in {"team", "organization", "identity", "descriptor", "control"}
+        assert 1 <= entry["defaultLimit"] <= entry["maxLimit"] <= 50
+        authority = entry["authority"]
+        assert authority["mode"] in {
+            "mechanical", "configured_human", "worker_boot", "organization_identity",
+            "organization_policy_service", "identity_service", "public_descriptor_service",
+            "vault_service", "deployment_configuration", "install_capability", "local_directory_service",
+        }
+        if entry["table"] is None:
+            assert entry.get("noDatabaseRead") and entry.get("noTargetPage")
+            continue
+        names = [entry["key"], *entry["candidateColumns"], *authority["sourceFenceColumns"]]
+        if authority["authorizerColumn"]:
+            names.append(authority["authorizerColumn"])
+        check_columns(entry["table"], names)
+        for join in entry["joins"]:
+            check_columns(join["table"], join["columns"])
+        if entry["lane"] == "team":
+            check_columns(entry["table"], ["organization_id", "team_id", "isolation_state"])
+        if authority["mode"] == "configured_human":
+            assert authority["requiresAuthorizerEnvelope"], f"Unproven configured authorizer: {entry['kind']}"
+        for pending in entry.get("requiredStructuralEnvelope", []):
+            assert re.fullmatch(r"[a-z][a-z0-9_]+", pending)
+
+
+if __name__ == "__main__":
+    validate()
+    print("Sweep source closure passed: 62 kinds; exact schema columns; no JSON/byte projections.")
