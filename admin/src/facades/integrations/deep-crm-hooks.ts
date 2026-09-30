@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmAgentToolsResponseSchema,

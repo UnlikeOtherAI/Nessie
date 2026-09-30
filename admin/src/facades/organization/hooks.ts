@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { OrganizationTheme } from '@nessie/schemas'
 import type { OrganizationSummary } from '../../lib/api-client'
 import { organizationKeys } from './keys'

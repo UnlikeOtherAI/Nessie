@@ -1,6 +1,5 @@
-import {
-  type InfiniteData, keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient,
-} from '@tanstack/react-query'
+import { type InfiniteData, keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useMemo } from 'react'
 import type { AgentConversationRecord, RenameThreadBody } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../lib/api-client'

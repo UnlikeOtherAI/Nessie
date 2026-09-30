@@ -1,5 +1,5 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { useLocation, useNavigate, type NavigateFunction, type To } from 'react-router-dom'
 import { whenStackSettled } from './transition-state'
 
@@ -33,15 +33,17 @@ export const deferredRedirect = (
 
 export const useRedirect = (): ((to: RedirectTarget, options?: RedirectOptions) => void) => {
   const navigate = useNavigate()
+  const context = useRef(readTeamContentContext()).current
   const location = useLocation()
   const key = location.key
   return useCallback(
     (to: RedirectTarget, options?: RedirectOptions) => {
+      if (!isCurrentTeamContent(context)) return
       // The key captured at call time is compared against the key the
       // router reports when the wait ends; a navigation in between wins.
       deferredRedirect(navigate, key, () => latestKey.current, to, options)
     },
-    [key, navigate],
+    [context, key, navigate],
   )
 }
 

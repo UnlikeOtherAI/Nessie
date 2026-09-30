@@ -1,7 +1,8 @@
 import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { AppDetailRecord, McpServerScopeType } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
