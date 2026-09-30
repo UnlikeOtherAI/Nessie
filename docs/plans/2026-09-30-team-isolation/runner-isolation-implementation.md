@@ -39,3 +39,14 @@ actual database proofs with controlled provider and source tests. All five
 restricted-role catalogue checks, the focused lint and the runtime Turbo type
 check passed. Full integrated login, migration, maintenance, native delivery and
 production cutover verification remain required before backend deployment.
+
+`createWorkerControlServices` now accepts only the genuine registered dispatch
+runtime and returns five frozen, zero-argument fixed-purpose functions. Each
+consumes its own original claimed tick; the package entry point exposes no
+callback, signer or proof supplier. DeepSignal comparison can privately renew
+only that same boot's control admission. The runtime task again passed all 73
+tests with zero skips, including copied-runtime, unknown-purpose, wrong-tick and
+retired-function refusal; focused lint passed. The private purpose bodies still
+refuse missing SQL actions, missing manifests and an uninstalled registry
+importer. This construction proof does not claim those remaining actions are
+implemented or deployed.
