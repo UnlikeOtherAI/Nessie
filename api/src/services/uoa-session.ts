@@ -3,10 +3,12 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
 import {
   resolveExternalTeamSelection,
-  resolveIdentityDisplayName,
   type ExternalAuthIdentity,
   type ExternalAuthTeam,
 } from './identity-display.js'
+import { decodeUoaAccessTokenClaims, readUoaTokenString, resolveUoaIdentityFromAccessToken }
+  from './uoa-session-identity.js'
+export { resolveUoaIdentityFromAccessToken } from './uoa-session-identity.js'
 import {
   UOA_SIGN_IN_THEMES,
   clientHash,
@@ -49,6 +51,22 @@ export type UoaSessionExchange = {
   teamDirectory?: UoaTeamDirectory
 }
 
+// Local issuer-result provenance never coordinates replicas; durable admission is rechecked by AUTH and UOA.
+// eslint-disable-next-line no-restricted-syntax -- Private issuer-result provenance; AUTH owns durable admission.
+const exchangeLifetimes = new WeakMap<object, Readonly<{ accessExpiresAt: number; refreshExpiresAt: number }>>()
+/** Metadata exists only for a completed authenticated issuer exchange, never a reconstructed DTO. */
+export const verifiedUoaExchangeLifetime = (exchange: UoaSessionExchange) => {
+  const lifetime = exchangeLifetimes.get(exchange)
+  if (!lifetime || lifetime.accessExpiresAt <= Date.now() || lifetime.refreshExpiresAt <= Date.now()) {
+    throw new Error('The original verified UnlikeOtherAI exchange is unavailable.')
+  }
+  return lifetime
+}
+const retainVerifiedExchange = (original: UoaSessionExchange, complete: UoaSessionExchange): UoaSessionExchange => {
+  exchangeLifetimes.set(complete, verifiedUoaExchangeLifetime(original))
+  return complete
+}
+
 export class UoaSessionRefreshError extends Error {
   constructor(
     message: string,
@@ -68,106 +86,6 @@ export type UoaTeamSwitchTarget = {
 
 export const UOA_TEAM_SWITCH_GRANT =
   'urn:unlikeotherai:params:oauth:grant-type:team-switch'
-const trimString = (value: unknown): string | undefined => {
-  if (typeof value !== 'string') {
-    return undefined
-  }
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
-}
-
-const stringArray = (value: unknown): string[] => {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  return value
-    .map(trimString)
-    .filter((item): item is string => Boolean(item))
-}
-
-const stringRecord = (value: unknown): Record<string, string> => {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return {}
-  }
-
-  const entries = Object.entries(value)
-    .map(([key, item]) => [trimString(key), trimString(item)] as const)
-    .filter((entry): entry is readonly [string, string] => Boolean(entry[0]) && Boolean(entry[1]))
-  return Object.fromEntries(entries)
-}
-
-const decodeJwtClaims = (token: string): Record<string, unknown> => {
-  const segment = token.split('.')[1]
-  if (!segment) {
-    throw new Error('[uoa] access token is not a JWT')
-  }
-  return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8')) as Record<string, unknown>
-}
-
-const parseUoaTeam = (claims: Record<string, unknown>): ExternalAuthTeam | undefined => {
-  const orgClaim = claims.org
-  const activeClaim = claims.active
-  const org = orgClaim && typeof orgClaim === 'object' && !Array.isArray(orgClaim)
-    ? orgClaim as Record<string, unknown>
-    : undefined
-  const active = activeClaim && typeof activeClaim === 'object' && !Array.isArray(activeClaim)
-    ? activeClaim as Record<string, unknown>
-    : undefined
-
-  const team: ExternalAuthTeam = {
-    teamIds: stringArray(org?.teams),
-    teamRoles: stringRecord(org?.team_roles),
-  }
-  const activeOrgId = trimString(active?.orgId)
-  const activeTeamId = trimString(active?.teamId)
-  const orgId = trimString(org?.org_id)
-  const orgRole = trimString(org?.org_role)
-
-  if (activeOrgId) team.activeOrgId = activeOrgId
-  if (activeTeamId) team.activeTeamId = activeTeamId
-  if (orgId) team.orgId = orgId
-  if (orgRole) team.orgRole = orgRole
-
-  if (
-    !team.activeOrgId &&
-    !team.activeTeamId &&
-    !team.orgId &&
-    !team.orgRole &&
-    team.teamIds.length === 0 &&
-    Object.keys(team.teamRoles).length === 0
-  ) {
-    return undefined
-  }
-  return team
-}
-
-export const resolveUoaIdentityFromAccessToken = (accessToken: string): ExternalAuthIdentity => {
-  const claims = decodeJwtClaims(accessToken)
-  const email = trimString(claims.email)?.toLowerCase() ?? ''
-  if (!email) {
-    throw new Error('[uoa] access token did not carry an email claim')
-  }
-  const name = trimString(claims.name)
-  const preferredUsername = trimString(claims.preferred_username)
-
-  const identity: ExternalAuthIdentity = {
-    displayName: resolveIdentityDisplayName(email, [name, preferredUsername]),
-    email,
-  }
-  const tokenVersion = claims.tv
-  if (tokenVersion !== undefined) {
-    if (typeof tokenVersion !== 'number' || !Number.isSafeInteger(tokenVersion) || tokenVersion < 0) {
-      throw new Error('[uoa] access token carried an invalid tv claim')
-    }
-    identity.uoaTokenVersion = tokenVersion
-  }
-  const externalSubject = trimString(claims.sub)
-  const team = parseUoaTeam(claims)
-  if (externalSubject) identity.externalSubject = externalSubject
-  if (team) identity.team = team
-  return identity
-}
-
 const parsePositiveSeconds = (value: unknown, field: string): number => {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
     throw new Error(`[uoa] token response carried an invalid ${field}`)
@@ -180,17 +98,17 @@ const parseUoaSessionExchange = (
   settings: UoaSettings,
   configUrl: string,
 ): { accessToken: string; exchange: UoaSessionExchange } => {
-  const accessToken = trimString(payload.access_token)
-  const refreshToken = trimString(payload.refresh_token)
+  const accessToken = readUoaTokenString(payload.access_token)
+  const refreshToken = readUoaTokenString(payload.refresh_token)
   if (!accessToken || !refreshToken || payload.token_type !== 'Bearer') {
     throw new Error('[uoa] token response missing a required token field')
   }
-  parsePositiveSeconds(payload.expires_in, 'expires_in')
+  const accessSeconds = parsePositiveSeconds(payload.expires_in, 'expires_in')
   const refreshTokenExpiresInSeconds = parsePositiveSeconds(
     payload.refresh_token_expires_in,
     'refresh_token_expires_in',
   )
-  const claims = decodeJwtClaims(accessToken)
+  const claims = decodeUoaAccessTokenClaims(accessToken)
   const identity = resolveUoaIdentityFromAccessToken(accessToken)
   const selectedTeam = resolveExternalTeamSelection(identity.team)
   if (
@@ -204,7 +122,7 @@ const parseUoaSessionExchange = (
   ) {
     throw new Error('[uoa] token response carried an incomplete session proof')
   }
-  return { accessToken, exchange: {
+  const exchange: UoaSessionExchange = {
     accessToken,
     configUrl,
     identity: {
@@ -216,7 +134,14 @@ const parseUoaSessionExchange = (
     refreshToken,
     refreshTokenExpiresInSeconds,
     teamDirectory: { entries: [], pendingInvites: [] },
-  } }
+  }
+  const now = Date.now()
+  const accessExpiresAt = Math.min(now + accessSeconds * 1000,
+    typeof claims.exp === 'number' && Number.isSafeInteger(claims.exp) ? claims.exp * 1000 : Infinity)
+  if (accessExpiresAt <= now) throw new Error('[uoa] issuer access token expired')
+  exchangeLifetimes.set(exchange, Object.freeze({ accessExpiresAt,
+    refreshExpiresAt: now + refreshTokenExpiresInSeconds * 1000 }))
+  return { accessToken, exchange }
 }
 
 // Both UOA login calls carry credentials and must never follow a redirect: the
@@ -345,7 +270,7 @@ export const exchangeUoaSession = async (
   }
 
   const parsed = parseUoaSessionExchange((await response.json()) as UoaTokenResponse, settings, configUrl)
-  return {
+  return retainVerifiedExchange(parsed.exchange, {
     ...parsed.exchange,
     teamDirectory: await fetchUoaTeamDirectory(
       settings,
@@ -353,7 +278,7 @@ export const exchangeUoaSession = async (
       parsed.accessToken,
       options ?? input,
     ),
-  }
+  })
 }
 
 export const exchangeUoaCode = async (
@@ -370,7 +295,7 @@ export const exchangeUoaCode = async (
 const upstreamErrorCode = async (response: Response): Promise<string | undefined> => {
   try {
     const payload = await response.json() as { code?: unknown; error?: unknown }
-    return trimString(payload.code) ?? trimString(payload.error)
+    return readUoaTokenString(payload.code) ?? readUoaTokenString(payload.error)
   } catch {
     return undefined
   }
@@ -455,37 +380,22 @@ export const refreshUoaSession = async (input: {
   }
   const refreshed = parsedRefresh.exchange
   const selected = resolveExternalTeamSelection(refreshed.identity.team)
-  // Subject equality and a non-regressing epoch are the two facts that prove
-  // the successor is the same person's credential; both stay strict.
-  //
-  // The successor's TEAM is deliberately not compared on an ordinary
-  // refresh. UOA can commit a team change on its own side, and with a
-  // silent switch in the product a drifted team is the ordinary way a
-  // committed switch surfaces on the next refresh — refusing it would make a
-  // *successful* switch look like a logout. Team is not an identity
-  // claim, so adopting it substitutes nothing: the caller re-derives the local
-  // binding from the successor's own team and fails closed if it does not
-  // map. An explicit switch keeps exact-target equality (requirement 2d): that
-  // request named a team, so anything else is a refusal.
-  const expectedTeam = input.teamSwitch
+  // An ordinary refresh retains its original exact Team. Only the explicit
+  // issuer Team-switch grant can select its separately verified target.
+  const expectedTeam = input.teamSwitch ?? input.expectedIdentity
   if (
     input.expectedIdentity.tokenVersion === null
     || refreshed.identity.externalSubject !== input.expectedIdentity.subject
     || refreshed.identity.uoaTokenVersion < input.expectedIdentity.tokenVersion
-    || (
-      expectedTeam
-      && (
-        selected.organizationId !== expectedTeam.organizationId
-        || selected.teamId !== expectedTeam.teamId
-      )
-    )
+    || selected.organizationId !== expectedTeam.organizationId
+    || selected.teamId !== expectedTeam.teamId
   ) {
     throw new UoaSessionRefreshError(
       '[uoa] refresh response changed the bound session identity',
       true,
     )
   }
-  return {
+  return retainVerifiedExchange(refreshed, {
     ...refreshed,
     teamDirectory: await fetchUoaTeamDirectory(
       settings,
@@ -493,5 +403,5 @@ export const refreshUoaSession = async (input: {
       parsedRefresh.accessToken,
       input,
     ),
-  }
+  })
 }
