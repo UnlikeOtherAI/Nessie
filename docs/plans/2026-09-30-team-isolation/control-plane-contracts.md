@@ -554,6 +554,10 @@ Each expiry receipt retains the exact original tick id/fence/nonce digest.
 An ordinary sweep-page entry cannot claim replay without that tick. The expiry
 selector retains older branches unchanged, adds the thread-stream lane and
 includes durable realtime rows whose explicit expiry is NULL.
+The append-only `20260930131650_original_sweep_control_delegation` correction
+delegates ordinary sweep kinds to their original compiled RPC, which consumes
+the exact transaction-bound control nonce once. The wrapper validates a replay
+refusal locally; it never makes the nonce reusable or skips original admission.
 claimReplayExpiryBatch returns only bounded original claim metadata: opaque
 target/receipt ids, exact org/Team, lane, revision, fence, nonce and BOOT id.
 Its physical key is resolved only after admission. The discovery owner has no
