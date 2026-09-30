@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { requireAdmittedTeamScope, visibleUserAlertWhere } from '@nessie/db'
 import { currentTeamAuthority, freshTeamAuthority, runWithCurrentTeamNotificationRecipient,
+  recheckCurrentTeamNotificationRecipient,
   type CurrentTeamNotificationRecipient } from '@nessie/runtime'
 
 import { notificationRecipientFixture } from './helpers/notification-recipient-fixture.js'
@@ -26,10 +27,13 @@ test('notification content uses only the original AUTH212 recipient and original
   try {
     await t.test('recipient frame reads its own private row and fresh admin role; the author owner cannot', async () => {
       const projection = await capture()
+      assert.deepEqual(Reflect.ownKeys(projection).sort(), ['authority', 'preferences', 'scope'])
       await f.run(async () => {
+        await assert.rejects(recheckCurrentTeamNotificationRecipient())
         assert.equal((await freshTeamAuthority()).organizationRole, 'owner')
         assert.equal(await f.db.agent.findUnique({ where: { id: ownPrivate.id } }), null)
         const value = await runWithCurrentTeamNotificationRecipient(projection, async (current) => {
+          await recheckCurrentTeamNotificationRecipient()
           assert.equal(requireAdmittedTeamScope().principalId, f.recipient.userId)
           assert.equal(currentTeamAuthority()!.scope.authorityRef, f.recipient.sid)
           assert.equal((await freshTeamAuthority()).organizationRole, 'admin')
@@ -39,6 +43,7 @@ test('notification content uses only the original AUTH212 recipient and original
           return (await f.db.agent.findUniqueOrThrow({ where: { id: ownPrivate.id } })).name
         })
         assert.equal(value, ownPrivate.name)
+        await assert.rejects(recheckCurrentTeamNotificationRecipient())
         assert.equal(requireAdmittedTeamScope().principalId, f.author.userId)
       })
     })
@@ -64,11 +69,15 @@ test('notification content uses only the original AUTH212 recipient and original
     await t.test('recipient role is independently refreshed and a role change after body prevents disclosure', async () => {
       const projection = await capture()
       f.setRecipientRole('member')
-      await f.run(() => runWithCurrentTeamNotificationRecipient(projection, async (current) => {
+      await assert.rejects(() => f.run(() => runWithCurrentTeamNotificationRecipient(projection, async () => {
+        assert.fail('A role change cannot adopt an earlier registered recipient projection.')
+      })))
+      const memberProjection = await capture()
+      await f.run(() => runWithCurrentTeamNotificationRecipient(memberProjection, async (current) => {
         assert.equal(current.authority.uoaOrganizationRole, 'member')
         assert.equal((await freshTeamAuthority()).organizationRole, 'member')
       }))
-      await assert.rejects(() => f.run(() => runWithCurrentTeamNotificationRecipient(projection, async () => {
+      await assert.rejects(() => f.run(() => runWithCurrentTeamNotificationRecipient(memberProjection, async () => {
         f.setRecipientRole('admin')
         return 'HELD-RECIPIENT-ROLE-SENTINEL'
       })))

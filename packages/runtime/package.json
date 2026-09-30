@@ -31,7 +31,9 @@
     "test:deepsignal-isolation": "node --test --test-concurrency=1 --import tsx test/deepsignal-mcp-identity.test.ts test/team-isolation-webhook-key-comparison.actual-postgres.test.ts",
     "test:auth-retirement-isolation": "node --test --test-concurrency=1 --import tsx test/auth-retirement.actual-postgres.ts",
     "test:replay-prune-isolation": "node --test --test-concurrency=1 --import tsx test/worker-dispatch-physical-key.test.ts test/replay-expiry.actual-postgres.test.ts",
+    "test:notification-transaction-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/explicit-team-transaction.actual-postgres.ts",
     "test:mcp-execution-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-execution.actual-postgres.test.ts",
+    "test:mcp-credential-use-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-credential-use.actual-postgres.test.ts",
     "test:notification-recipient-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/notification-recipient.actual-postgres.test.ts",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts"
   },
