@@ -149,20 +149,33 @@ export const originGateFor = async (
 ): Promise<OriginGateState | null> => (await entryFor(deps, sessionId))?.originGate ?? null
 
 /**
- * Mirror an in-process gate change to the row, so the next worker to claim
- * this run gates on what this one learned. Skipped when nothing changed.
+ * Write a gate change using the caller's database connection. The receipt
+ * marks the socket cache durable only after that connection's transaction
+ * commits; a rollback must leave the change eligible for another write.
  */
+export const writeOriginGate = async (
+  deps: SessionPoolDeps,
+  sessionId: string,
+  gate: OriginGateState,
+): Promise<() => void> => {
+  const serialised = serialiseOriginGate(gate)
+  const encoded = JSON.stringify(serialised)
+  const entry = pool.get(sessionId)
+  if (entry?.persistedGate === encoded) return () => undefined
+  await persistOriginGate(deps.prisma, { sessionId, originGate: serialised })
+  return () => {
+    if (entry && pool.get(sessionId) === entry) entry.persistedGate = encoded
+  }
+}
+
+/** Mirror a gate outside a transaction, confirming its completed write. */
 export const saveOriginGate = async (
   deps: SessionPoolDeps,
   sessionId: string,
   gate: OriginGateState,
 ): Promise<void> => {
-  const serialised = serialiseOriginGate(gate)
-  const encoded = JSON.stringify(serialised)
-  const entry = pool.get(sessionId)
-  if (entry?.persistedGate === encoded) return
-  await persistOriginGate(deps.prisma, { sessionId, originGate: serialised })
-  if (entry) entry.persistedGate = encoded
+  const confirm = await writeOriginGate(deps, sessionId, gate)
+  confirm()
 }
 
 /**

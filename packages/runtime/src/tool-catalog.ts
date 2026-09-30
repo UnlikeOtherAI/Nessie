@@ -25,7 +25,13 @@ export type CatalogGuide = {
  * records what entered the context from the catalog's own answer, not from
  * the model's arguments.
  */
-export type ToolCatalogResult = { output: string; success: boolean; loaded?: string[] }
+export type ToolCatalogResult = {
+  output: string
+  success: boolean
+  loaded?: string[]
+  /** Selection errors can be corrected without counting a service failure. */
+  correctable?: true
+}
 
 export type ToolCatalogSnapshot = {
   revision: string
@@ -252,7 +258,7 @@ export class ToolCatalog {
       const entries = this.capabilities.get(capabilityId) ?? []
       const reference = this.guides.get(capabilityId)
       if (!entries.length && !reference) {
-        return { output: 'Unknown or unavailable capability. List capabilities first.', success: false }
+        return { output: 'Unknown or unavailable capability. List capabilities first.', success: false, correctable: true }
       }
       const groupId = typeof args['groupId'] === 'string' ? args['groupId'] : null
       const groups = new Map<string, { label: string; count: number }>()
@@ -263,7 +269,7 @@ export class ToolCatalog {
           count: (group?.count ?? 0) + 1 })
       }
       if (groupId && !groups.has(groupId)) {
-        return { output: UNKNOWN_GROUP, success: false }
+        return { output: UNKNOWN_GROUP, success: false, correctable: true }
       }
       const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
         : entries.filter((entry) => !entry.groupId)
@@ -301,11 +307,11 @@ export class ToolCatalog {
       if (action === 'load' && ids.length === 0) {
         // A group is a selection too: all of it when it fits, else the same
         // budget refusal with the group's operations as the choices.
-        if (typeof args['groupId'] !== 'string') return { output: LOAD_NEEDS_SELECTION, success: false }
+        if (typeof args['groupId'] !== 'string') return { output: LOAD_NEEDS_SELECTION, success: false, correctable: true }
         const group = this.groupOperationIds(args['groupId'], capabilityId)
-        return group.length ? this.load(group) : { output: UNKNOWN_GROUP, success: false }
+        return group.length ? this.load(group) : { output: UNKNOWN_GROUP, success: false, correctable: true }
       }
-      if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false }
+      if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false, correctable: true }
       const unknown = ids.filter((id) => !this.operations.has(id))
       if (unknown.length) {
         const shown: string[] = []
@@ -316,7 +322,7 @@ export class ToolCatalog {
           shown.push(label)
         }
         return { output: JSON.stringify({ unknown: shown, unknownCount: unknown.length,
-          omittedCount: unknown.length - shown.length }), success: false }
+          omittedCount: unknown.length - shown.length }), success: false, correctable: true }
       }
       if (action === 'release') {
         for (const id of ids) this.active.delete(id)
@@ -329,7 +335,7 @@ export class ToolCatalog {
       return this.load(ids)
     }
     return { output: 'Use list, open with capabilityId, load with operationIds or a groupId, '
-      + 'or release with operationIds.', success: false }
+      + 'or release with operationIds.', success: false, correctable: true }
   }
 
   /** A group's operations, inside `capabilityId` when the call named one. */
@@ -357,7 +363,7 @@ export class ToolCatalog {
         budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
         activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }
       return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
-        ? refusal : compact), success: false }
+        ? refusal : compact), success: false, correctable: true }
     }
     for (const id of ids) this.active.add(id)
     const state = this.snapshot()

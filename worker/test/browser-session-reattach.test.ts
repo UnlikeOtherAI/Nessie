@@ -12,6 +12,7 @@ import {
   acquireCdp,
   originGateFor,
   saveOriginGate,
+  writeOriginGate,
 } from '../src/run/browser-cloud/session-pool.js'
 import type { RunContext } from '../src/run/execute/types.js'
 
@@ -103,6 +104,7 @@ const fakeCdp = (): CdpClient => ({
   call: async () => ({}),
   pageSessionId: () => 'page-1',
   attachToPage: async () => 'page-1',
+  activatePage: async () => undefined,
   targets: async () => [],
   close: () => undefined,
   closed: new Promise<void>(() => undefined),
@@ -186,4 +188,23 @@ test('the act gate escalates when no gate can be read, instead of passing', asyn
 
   assert.equal(verdict?.escalate, true, 'an unreadable gate must ask a person, not wave it through')
   assert.equal(verdict?.requiredApproverUserId, USER_ID)
+})
+
+test('a rolled-back gate write is not remembered as durable in the socket cache', async () => {
+  __testing.pool.clear()
+  const { prisma, writes } = fakePrisma(activeRow())
+  await acquireCdp({ prisma, connect: async () => fakeCdp() }, SESSION_ID)
+  const gate = await originGateFor({ prisma }, SESSION_ID)
+  if (!gate) assert.fail('the pool must rebuild the gate from the row')
+  gate.currentUrl = 'https://vendor.example.org/form'
+
+  // A transaction writes the row but then rolls back, so its receipt is not
+  // confirmed. The same state must still be written on the next attempt.
+  await writeOriginGate({ prisma }, SESSION_ID, gate)
+  assert.equal(writes.length, 1)
+  const confirm = await writeOriginGate({ prisma }, SESSION_ID, gate)
+  assert.equal(writes.length, 2)
+  confirm()
+  await saveOriginGate({ prisma }, SESSION_ID, gate)
+  assert.equal(writes.length, 2, 'a committed state costs no further write')
 })
