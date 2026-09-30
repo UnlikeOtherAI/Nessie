@@ -1,4 +1,4 @@
-import type { PoolClient } from 'pg'
+import type { ScopedPgClient } from '@nessie/db'
 
 export type PrivateConversationSource = {
   sourceAuthorUserId: string | null
@@ -39,7 +39,7 @@ export const uniquePrivateConversationSources = (
 }
 
 export const insertThoughtDisclosureSources = async (
-  client: PoolClient,
+  client: ScopedPgClient,
   input: {
     organizationId: string
     sources: readonly PrivateConversationSource[]
