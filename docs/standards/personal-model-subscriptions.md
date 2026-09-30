@@ -243,6 +243,15 @@ automatic reads fetch again after the five-minute cache expires. A failed
 lookup returns an explicit error rather than a guessed catalogue. The database
 stores selections and provider refusals, never an authoritative model list.
 
+Model refusals are private subscription data even though they contain metadata.
+`ModelSubscriptionModelRestriction` inherits the real Team and original person
+from its subscription and accepts only its current published credential epoch.
+Raw SQL and Prisma enforce the same owner rule; another administrator in that
+Team cannot read or alter the refusal. Relinking hides the prior epoch and
+permits a fresh refusal for the same provider model. Historical activation
+requires the actual private parent, current epoch and permanent published
+credential origin; unresolved parent or epoch lineage stays quarantined.
+
 The account page owns model details and Refresh models. Its doorway is the linked
 AI plan under Your settings → Connected accounts → AI plans. The Agent Designer
 picker provides the in-context selection doorway and shows known context and
