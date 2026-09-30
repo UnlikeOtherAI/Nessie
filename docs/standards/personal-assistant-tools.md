@@ -530,3 +530,11 @@ operations are callable; reference parts are instructions. Follow `nextCursor`
 until null to inspect a complete guide. Dynamic operation changes rebuild the
 initial capability directory and reject an invalid or over-budget batch without
 partially installing it. See [personal checklist scope](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Runs with resolved to-do tools receive one capability pointer in the existing
+bounded to-do facts block: "When work needs tracking across steps or turns, or
+follows a reusable routine, open the To-dos capability through `tool_catalog` to
+discover available lists, templates, and operations." This applies to every
+admitted agent; withheld runs receive neither the pointer nor the facts.
+The model judges relevance. Full instructions and schemas remain on demand in
+the catalogue; the pointer adds no tool authority or task-management operations.
