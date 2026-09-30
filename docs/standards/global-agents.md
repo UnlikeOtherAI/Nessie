@@ -625,3 +625,11 @@ Checklist tools are withheld in shared rooms or without a matching principal.
 Global agents still cannot create schedules; existing PA schedules require their
 validated personal execution origin. The To-dos tab in each private conversation
 reuses the same instance, template editor and progress-card surfaces.
+
+
+Model-authored private standalone checklist titles/steps and step notes use the
+same intrinsic owner/home source predicate as personal templates. This prevents
+foreign-source text from becoming an owner-stamped fact on a later run. Existing
+same-principal template/to-do claims and status updates without a note remain
+available after other reads. The step-update schema has no title/instruction
+editing or other free-text write surface.

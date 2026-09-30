@@ -148,3 +148,11 @@ Kimix also identified the missing user subscription on the activity socket;
 the authenticated user's scope now joins its subscription union. A follow-up
 migration preserves the existing composite foreign-key failure when the agent
 parent is missing or belongs to another organisation.
+
+
+Model-authored private standalone checklist titles/steps and step notes use the
+same intrinsic owner/home source predicate as personal templates. This prevents
+foreign-source text from becoming an owner-stamped fact on a later run. Existing
+same-principal template/to-do claims and status updates without a note remain
+available after other reads. The step-update schema has no title/instruction
+editing or other free-text write surface.
