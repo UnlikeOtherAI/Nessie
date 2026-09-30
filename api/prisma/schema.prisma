@@ -9646,6 +9646,21 @@ model ModelSubscription {
   @@map("model_subscriptions")
 }
 
+/// Provider-rejected models, scoped to a linked account and credential generation.
+/// Metadata only. A model denial does not invalidate the entire account.
+model ModelSubscriptionModelRestriction {
+  subscriptionId String @map("subscription_id") @db.Uuid
+  epoch Int
+  model String @db.VarChar(200)
+  reason String @db.VarChar(500)
+  contextWindowTokens Int? @map("context_window_tokens")
+  createdAt DateTime @default(now()) @map("created_at")
+  subscription ModelSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, epoch, model])
+  @@map("model_subscription_model_restrictions")
+}
+
 /// The vault pointer for a subscription. Deliberately holds NO ciphertext:
 /// `docs/secret-management-spec.md` bars new secret-capture flows from putting
 /// values in PostgreSQL, so the token bundle lives in the vault and this row
@@ -11901,20 +11916,7 @@ model CommsCustomerImportRow {
 }
 
 
-/// Provider-rejected models, scoped to a linked account and credential generation.
-/// Metadata only. A model denial does not invalidate the entire account.
-model ModelSubscriptionModelRestriction {
-  subscriptionId String @map("subscription_id") @db.Uuid
-  epoch Int
-  model String @db.VarChar(200)
-  reason String @db.VarChar(500)
-  contextWindowTokens Int? @map("context_window_tokens")
-  createdAt DateTime @default(now()) @map("created_at")
-  subscription ModelSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
-  @@id([subscriptionId, epoch, model])
-  @@map("model_subscription_model_restrictions")
-}
 
 /// Exact credential used by a saved routine; server-owned, never exposed in DTOs.
 model AgentTriggerMcpDependency {
