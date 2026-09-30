@@ -1,8 +1,10 @@
 import {
   resolveInstanceMcpTransport,
+  managedCatalogDescriptorWhere,
   type SecretResolver,
 } from '@nessie/mcp-manage'
-import { DEEPSIGNAL_MCP_CREDENTIAL_REF } from '@nessie/runtime'
+import { DEEPSIGNAL_MCP_CREDENTIAL_REF, recheckOriginalMcpExecution,
+  type OriginalMcpCredentialUse, type OriginalMcpExecution } from '@nessie/runtime'
 import type {
   McpTransportConfig,
   RunExecuteJobPayload,
@@ -10,6 +12,8 @@ import type {
 
 import { readConversationId } from './external-conversation-store.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
+import { requireMcpExecutionForToolset } from './mcp-original-execution.js'
+import { assertExecutionMcpCredential } from './mcp-execution-credential.js'
 
 const DEEPSIGNAL_SLUG = 'deepsignal'
 
@@ -20,19 +24,15 @@ export type ExternalTarget = {
   transport: McpTransportConfig
   conversationId: string | null
   threadMetadata: unknown
+  originalExecution: OriginalMcpExecution
+  originalCredentialUse: OriginalMcpCredentialUse | null
 }
 
 export type ExternalTargetResolution =
   | { kind: 'ready'; target: ExternalTarget }
   | { kind: 'needs_setup'; slug: string; label: string; summary: string }
 
-const effectiveUserIdOf = (payload: RunExecuteJobPayload): string | null =>
-  payload.actorContext.actionContext.effectiveUserId
-  ?? (payload.actorContext.actor.actorType === 'user'
-    ? payload.actorContext.actor.actorId
-    : null)
-
-/** dmKey shape: `extagent:<slug>:<orgId>:<userId>`. */
+/** The slug is attribution only; the canonical original parents authorize this DM. */
 const productSlugFromDmKey = (dmKey: string | null): string | null => {
   if (!dmKey) return null
   const parts = dmKey.split(':')
@@ -50,16 +50,22 @@ export const resolveExternalConversationTarget = async (
   context: RunContext,
   secretResolver: SecretResolver,
 ): Promise<ExternalTargetResolution | null> => {
+  const originalExecution = await requireMcpExecutionForToolset(undefined, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id,
+    channelId: context.channel.id, runId: payload.runId,
+  })
+  const parents = await recheckOriginalMcpExecution(originalExecution)
   const channel = await deps.prisma.channel.findUnique({
     where: { id: context.channel.id },
     select: { dmKey: true, label: true },
   })
+  await recheckOriginalMcpExecution(originalExecution)
   const slug = productSlugFromDmKey(channel?.dmKey ?? null)
   if (!slug) {
     return null
   }
   const label = channel?.label?.trim() || slug
-  const userId = effectiveUserIdOf(payload)
+  const userId = parents.userId
   if (!userId) {
     return { kind: 'needs_setup', slug, label, summary: 'No signed-in user for this conversation.' }
   }
@@ -67,18 +73,15 @@ export const resolveExternalConversationTarget = async (
   const instance = await deps.prisma.mcpServerInstance.findFirst({
     where: {
       organizationId: context.channel.organizationId,
+      teamId: parents.teamId,
       scopeType: 'user',
       scopeId: userId,
-      catalogEntry: {
-        name: slug,
-        visibility: 'public',
-        ...(slug === DEEPSIGNAL_SLUG
-          ? { integratedProducts: { some: { slug: DEEPSIGNAL_SLUG } } }
-          : {}),
-      },
+      catalogEntry: slug === DEEPSIGNAL_SLUG ? managedCatalogDescriptorWhere(DEEPSIGNAL_SLUG)
+        : { name: slug, visibility: 'public' },
     },
     select: { credentialRef: true, id: true },
   })
+  await recheckOriginalMcpExecution(originalExecution)
   if (!instance) {
     return {
       kind: 'needs_setup',
@@ -108,7 +111,9 @@ export const resolveExternalConversationTarget = async (
       organizationId: context.channel.organizationId,
     },
     secretResolver,
+    originalExecution,
   )
+  await recheckOriginalMcpExecution(originalExecution)
   if (!resolved) {
     return {
       kind: 'needs_setup',
@@ -141,6 +146,7 @@ export const resolveExternalConversationTarget = async (
     where: { id: context.run.threadId },
     select: { metadata: true },
   })
+  await assertExecutionMcpCredential(originalExecution, resolved.originalCredentialUse)
 
   return {
     kind: 'ready',
@@ -151,6 +157,8 @@ export const resolveExternalConversationTarget = async (
       transport: resolved.transport,
       conversationId: readConversationId(thread?.metadata, slug),
       threadMetadata: thread?.metadata ?? null,
+      originalExecution,
+      originalCredentialUse: resolved.originalCredentialUse,
     },
   }
 }

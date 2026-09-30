@@ -155,9 +155,9 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   `standard → explicit`), `needsReauthorization` with the revision it bumped to,
   and `healthChanged` for any other transition (DeepCRM became unreachable, or
   answered again). The default notifier and the API's sync route call the same
-  `deepcrm-announce.ts` functions. Two bell kinds, one row per active
-  **organisation owner**, exactly once through the existing
-  `user_alerts (user_id, event_key)` uniqueness, bell rows only (no push):
+  `deepcrm-announce.ts` functions. Two bell kinds, one row per same-Team
+  **registered organisation owner/admin**, exactly once through the existing
+  `user_alerts (team_id, user_id, event_key)` uniqueness, bell rows only (no push):
   - `deep_crm_tools_changed`, keyed `deep-crm-tools-changed:<teamId>:<etag>`
     (the sync's time when DeepCRM sent no etag) — once per DeepCRM build that
     brought tools waiting for a grant; it opens
@@ -169,7 +169,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
     `/admin/apps/deep-crm`, where Sync as me is.
   Both point at the team's enablement and are revalidated on read
   (`visibleUserAlertWhere`): they surface only while the recipient is still an
-  owner and the team is still on DeepCRM, and the sync-health row stops
+  owner/admin and the team is still on DeepCRM, and the sync-health row stops
   surfacing the moment someone presses Sync as me. `unavailable` rings nobody:
   agents keep the tools they have and the app page says when DeepCRM was last
   reached. Admin › Overview counts teams in `needs_reauthorization`
@@ -179,9 +179,10 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   health that moved) and every sweep projection or health transition publish
   `integration.product.updated { productSlug: 'deep-crm', teamId }`
   (`publishDeepCrmProductUpdated`) in the ordinary realtime envelope on the
-  **organisation** lane — there is no team lane, and the payload names only the
-  team: every refetch it causes is the viewer-scoped read, which is the
-  permission check. The admin handles it twice over — the activity socket's
+  organisation routing lane inside the **original Team** envelope. The payload
+  Team must equal the original admitted Team; the transport also preserves its
+  original connection/registration generation. A sibling Team receives no event.
+  Every refetch remains entitled to that viewer. The admin handles it twice over — the activity socket's
   organisation subscription (`facades/agents/realtime.ts`) and the shell's
   event stream (`useDeepCrmProductEvents`, `facades/integrations/deep-crm-events.ts`,
   mounted once in `AdminShellLayout`) — both invalidating the same DeepCRM
@@ -189,6 +190,16 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   read, the tool groups and the tool registry), so an open
   Access tab or app page shows a new tool and loses a retired one without a
   reload. Reading it twice costs one refetch, never a wrong screen.
+
+The roster comes from the live original-Team directory. A roster entry or the
+sync author's role does not authorize an alert: AUTH212 must independently admit
+that recipient's actual registered SID, scope generation and family, with their
+fresh organisation management role. Missing registration has no identity fallback.
+The fixed alert writer opens its restricted transaction under that recipient and
+rechecks both captured originals and the captured recipient role before and after
+the INSERT. Held retirement at that check rolls back the row. Serializing an
+author retirement after the last check against the recipient commit requires the
+separate fixed AUTH221 delivery lock; a post-body refusal alone is not that proof.
 
 ## Grants: per tool or per group, through the one writer
 

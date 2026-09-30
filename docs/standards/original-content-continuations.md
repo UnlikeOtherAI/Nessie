@@ -92,6 +92,14 @@ visibility. A copied projection, another author, sibling-Team registration,
 successor SID or generation, retired source, or a role change during the body
 prevents the private result from returning. Failure retires the projection.
 
+`recheckCurrentTeamNotificationRecipient()` takes no input and is available only
+inside that actual registered callback. It preserves the privately captured
+author, recipient and initial recipient role. The fixed DeepCRM writer uses it
+around its INSERT inside the recipient's actual restricted transaction. A held
+retirement detected there rolls back persisted alerts. This check does not
+serialize a later author retirement against commit: the separate AUTH221 opaque
+delivery receipt lock is required for that stronger guarantee.
+
 Delivery callers must retain the same projection and compare prepared content
 again before sending; looking up a new recipient session cannot authorize an
 old payload. Standalone and embedded worker composition must install the actual
@@ -125,3 +133,14 @@ all five serving/control catalogue logins pass. Eighteen connected compiler
 tasks and focused source lint also pass. This is shared SDK and deterministic
 provider-boundary evidence; it does not prove full worker startup, live-provider
 delivery, browser behavior or production deployment.
+
+The worker continuation checkpoint also passes its complete declaration build
+and source/test typechecks: 63 selected Turbo tasks. Its focused actual
+PostgreSQL proofs pass 18 assertions with zero skips: seven fixed startup
+configuration checks, ten original registered DeepCRM recipient checks and one
+private checklist workflow with owner/peer and disclosure assertions. Held
+post-INSERT author receipt, recipient SID, generation and role retirement leave
+no persisted alert. This is rollback evidence at the held recheck; the stronger
+commit-serialized delivery guarantee still needs AUTH221. The compiled worker
+artifact is rebuilt, but these checks do not prove the full legacy unit suite,
+an installed descriptor startup positive, live provider execution or deployment.

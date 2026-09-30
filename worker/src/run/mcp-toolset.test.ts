@@ -470,7 +470,7 @@ test('managed DeepWater resolves only Nessie\'s product-bound Ledger app API key
 test('private same-name catalogs are not treated as managed DeepWater', () => {
   assert.equal(
     isManagedDeepWaterCatalog({
-      integratedProducts: [],
+      organizationId: 'org-1', dataKind: 'TEAM_CATALOG_ENTRY', controlProvenanceDigest: null,
       name: 'deep-water',
       visibility: 'private',
     }),
@@ -478,7 +478,7 @@ test('private same-name catalogs are not treated as managed DeepWater', () => {
   )
   assert.equal(
     isManagedDeepWaterCatalog({
-      integratedProducts: [{ slug: 'deep-water' }],
+      organizationId: null, dataKind: 'PLATFORM_DESCRIPTOR', controlProvenanceDigest: 'a'.repeat(64),
       name: 'deep-water',
       visibility: 'public',
     }),
