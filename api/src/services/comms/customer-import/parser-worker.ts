@@ -173,6 +173,12 @@ try {
     .some(cell => cell && typeof cell === 'object' && (cell.f || cell.F)));
   const cached = hasFormulas ? XLSX.read(content, { ...readOptions, cellFormula: false, sheetStubs: false }) : null;
   const emptyFormulaCaches = new Map();
+  const spreadsheetNamespaces = new Set([
+    'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+    'http://purl.oclc.org/ooxml/spreadsheetml/main',
+    'http://schemas.microsoft.com/office/excel/2006/main',
+    'http://schemas.microsoft.com/office/excel/2006/2',
+  ]);
   const xmlEvents = (xml, onOpen, onClose) => {
     const parser = new SaxesParser({ xmlns: true });
     parser.on('doctype', () => fail('INVALID_SOURCE', 'Workbook XML document types are unsupported.'));
@@ -188,7 +194,8 @@ try {
       const relationships = archiveXml.get('xl/_rels/workbook.xml.rels');
       let target;
       if (relationships && metadata?.id) xmlEvents(relationships, tag => {
-        if (tag.local === 'Relationship' && tag.attributes.Id?.value === metadata.id
+        if (tag.local === 'Relationship' && tag.uri === 'http://schemas.openxmlformats.org/package/2006/relationships'
+          && tag.attributes.Id?.value === metadata.id
           && tag.attributes.TargetMode?.value !== 'External') target = tag.attributes.Target?.value;
       });
       const path = typeof target === 'string' ? posix.normalize(target.startsWith('/') ? target.slice(1) : 'xl/' + target) : null;
@@ -198,10 +205,11 @@ try {
           cell && typeof cell === 'object' && (cell.f || cell.F) && cell.v === '' ? [key] : []));
         let cell = null; const stack = [];
         xmlEvents(xml, tag => {
-          if (tag.local === 'c') cell = tag.attributes.r?.value ?? null;
-          if (tag.local === 'v' && stack.at(-1) === 'c' && cell && needed.has(cell)) present.add(cell);
-          stack.push(tag.local);
-        }, tag => { stack.pop(); if (tag.local === 'c') cell = null; });
+          if (tag.local === 'c' && spreadsheetNamespaces.has(tag.uri)) cell = tag.attributes.r?.value ?? null;
+          if (tag.local === 'v' && spreadsheetNamespaces.has(tag.uri)
+            && stack.at(-1)?.local === 'c' && stack.at(-1)?.uri === tag.uri && cell && needed.has(cell)) present.add(cell);
+          stack.push({ local: tag.local, uri: tag.uri });
+        }, tag => { stack.pop(); if (tag.local === 'c' && spreadsheetNamespaces.has(tag.uri)) cell = null; });
       }
       emptyFormulaCaches.set(name, present);
     }
