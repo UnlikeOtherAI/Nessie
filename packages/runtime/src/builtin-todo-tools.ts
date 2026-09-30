@@ -4,10 +4,11 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'todo_template_propose',
     category: 'todos',
-    summary: 'Propose a reusable to-do template for administrator review.',
+    summary: 'Save a private reusable checklist or propose a shared template for review.',
     label: 'Propose To-do Template',
     description:
-      'Creates an agent-authored draft checklist and asks an organization owner or admin to review it. '
+      'In your own built-in agent conversation, saves an active reusable checklist privately for the requester. '
+      + 'On an ordinary agent, creates a shared draft and asks an organization owner or admin to review it. '
       + 'Use only when the current conversation did not draw on restricted material.',
     parameters: {
       type: 'object',

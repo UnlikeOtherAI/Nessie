@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UseQueryResult } from '@tanstack/react-query'
-import type { AgentTodoRecord, AgentTodoStepStatus, AgentTodoTemplateRecord } from '@nessie/schemas'
+import { hasPersonalAgentTodoScope, type AgentTodoRecord, type AgentTodoStepStatus, type AgentTodoTemplateRecord } from '@nessie/schemas'
 
 import {
   useCancelAgentTodo,
@@ -45,7 +45,9 @@ export const TodoInstances = ({
     [templates],
   )
   const [templateId, setTemplateId] = useState('')
-  const runnableChannels = channels.filter((channel) => agent.channelIds.includes(channel.id))
+  const runnableChannels = channels.filter((channel) => agent.channelIds.includes(channel.id)
+    && (!hasPersonalAgentTodoScope(agent) || channel.systemChannelType ===
+      (agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'system_agent')))
   const [runChannelId, setRunChannelId] = useState('')
 
   useEffect(() => {

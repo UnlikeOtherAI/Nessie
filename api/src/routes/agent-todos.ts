@@ -1,8 +1,6 @@
-import { isAdminActor } from '@nessie/schemas'
-
+import { loadAvailableAgent, publishTodoUpdate, requireInstanceActor, requireTemplateActor } from './agent-todo-access.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { publishAgentTodoUpdated, startAgentTodoRun } from '@nessie/team-admin'
+import { startAgentTodoRun } from '@nessie/team-admin'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import { z } from 'zod'
 
@@ -45,65 +43,6 @@ import {
 } from '../services/agent-todos.js'
 import type { RouteDeps } from './types.js'
 
-type AvailableAgent = {
-  agentId: string
-  organizationId: string
-  ownerUserId: string | null
-}
-
-const publishTodoUpdate = async (
-  deps: RouteDeps,
-  agent: AvailableAgent,
-  todoId: string,
-): Promise<void> => {
-  await publishAgentTodoUpdated(deps.realtimeHub, {
-    agentId: agent.agentId,
-    organizationId: agent.organizationId,
-    todoId,
-  })
-}
-
-const loadAvailableAgent = async (
-  deps: RouteDeps,
-  actorContext: AuthorizedActionContext,
-  agentId: string,
-  reply: FastifyReply,
-): Promise<AvailableAgent | null> => {
-  // To-dos deliberately inherit the one agent entitlement predicate. When the
-  // visibility proposal changes that predicate, every route here changes with
-  // it and no parallel to-do visibility rule can drift (plan §4).
-  if (!(await deps.isAgentAccessibleToActor(actorContext, agentId))) {
-    sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return null
-  }
-
-  const agent = await deps.prisma.agent.findFirst({
-    select: { id: true, organizationId: true, ownerUserId: true, todosEnabled: true },
-    where: {
-      id: agentId,
-      organizationId: actorContext.tenant.organizationId,
-    },
-  })
-  if (!agent) {
-    sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return null
-  }
-  if (!agent.todosEnabled) {
-    sendApiError(
-      reply,
-      409,
-      'AGENT_TODOS_DISABLED',
-      'To-dos are disabled for this agent.',
-    )
-    return null
-  }
-  return {
-    agentId: agent.id,
-    organizationId: actorContext.tenant.organizationId,
-    ownerUserId: agent.ownerUserId,
-  }
-}
-
 const sendAgentTodoError = (reply: FastifyReply, error: unknown): boolean => {
   if (!(error instanceof AgentTodoError)) return false
   const status = error.code === AGENT_TODO_ERROR_CODES.NOT_FOUND
@@ -112,42 +51,6 @@ const sendAgentTodoError = (reply: FastifyReply, error: unknown): boolean => {
     ? 404
     : 409
   sendApiError(reply, status, error.code, error.message)
-  return true
-}
-
-const requireInstanceActor = async (
-  deps: RouteDeps,
-  actorContext: AuthorizedActionContext,
-  agent: AvailableAgent,
-  todoId: string,
-  reply: FastifyReply,
-): Promise<boolean> => {
-  const todo = await deps.prisma.agentTodo.findFirst({
-    select: { createdByUserId: true },
-    where: {
-      agentId: agent.agentId,
-      id: todoId,
-      organizationId: agent.organizationId,
-    },
-  })
-  if (!todo) {
-    sendApiError(reply, 404, AGENT_TODO_ERROR_CODES.NOT_FOUND, 'To-do not found.')
-    return false
-  }
-
-  const actorId = actorContext.actor.actorId
-  const allowed = isAdminActor(actorContext)
-    || todo.createdByUserId === actorId
-    || agent.ownerUserId === actorId
-  if (!allowed) {
-    sendApiError(
-      reply,
-      403,
-      'AGENT_TODO_ACTION_FORBIDDEN',
-      'Only the to-do creator, an organization owner or admin, or the agent steward can change it.',
-    )
-    return false
-  }
   return true
 }
 
@@ -188,7 +91,7 @@ export const registerAgentTodoRoutes = (
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-    if (!agent || !deps.requireOrgAdmin(actorContext, reply)) return reply
+    if (!agent || !requireTemplateActor(deps, actorContext, agent, reply)) return reply
     const body = parseInput(CreateAgentTodoTemplateBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -218,7 +121,7 @@ export const registerAgentTodoRoutes = (
       )
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-      if (!agent || !deps.requireOrgAdmin(actorContext, reply)) return reply
+      if (!agent || !requireTemplateActor(deps, actorContext, agent, reply)) return reply
       const body = parseInput(UpdateAgentTodoTemplateBodySchema, request.body, reply)
       if (!body) return reply
 
@@ -245,8 +148,7 @@ export const registerAgentTodoRoutes = (
       } catch (error) {
         if (error instanceof AgentTodoError && error.code === AGENT_TODO_ERROR_CODES.TEMPLATE_CHANGED) {
           const current = await getAgentTodoTemplate(deps.prisma, {
-            agentId: agent.agentId,
-            organizationId: agent.organizationId,
+            ...agent,
             templateId: params.templateId,
           })
           sendRevisionConflict(reply, error.code, error.message, current?.version ?? version)
@@ -281,7 +183,7 @@ export const registerAgentTodoRoutes = (
       )
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-      if (!agent || !deps.requireOrgAdmin(actorContext, reply)) return reply
+      if (!agent || !requireTemplateActor(deps, actorContext, agent, reply)) return reply
       if (!parseInput(EmptyAgentTodoBodySchema, request.body ?? {}, reply)) return reply
 
       const template = await archiveAgentTodoTemplate(deps.prisma, {
@@ -423,9 +325,8 @@ export const registerAgentTodoRoutes = (
       { claimThreadRunOrPend, enqueueRunExecution },
       {
         actorContext,
-        agentId: agent.agentId,
+        ...agent,
         channelId: body.channelId,
-        organizationId: agent.organizationId,
         todoId: params.todoId,
       },
     )

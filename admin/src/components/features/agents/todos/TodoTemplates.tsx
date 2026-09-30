@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UseQueryResult } from '@tanstack/react-query'
-import type { AgentTodoTemplateRecord, AgentTodoTemplateStepInput } from '@nessie/schemas'
+import { hasPersonalAgentTodoScope, type AgentTodoTemplateRecord, type AgentTodoTemplateStepInput } from '@nessie/schemas'
 
 import {
   useArchiveAgentTodoTemplate,
@@ -14,6 +14,7 @@ import { useToasts } from '../../../../providers/ToastProvider'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { QueryState } from '../../../shared/QueryState'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { holdsTriggers } from '../../triggers/trigger-holders'
 import { TodoTemplateEditor } from './TodoTemplateEditor'
 import { TodoTemplateCard } from './TodoTemplateCard'
 import { useChannels } from '../../../../facades/channels/hooks'
@@ -27,6 +28,8 @@ type TodoTemplatesProps = {
 export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent)
+  const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
   const templates = query.data ?? []
   const { pushToast } = useToasts()
   const createTemplate = useCreateAgentTodoTemplate()
@@ -34,7 +37,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
   const archiveTemplate = useArchiveAgentTodoTemplate()
   const approvals = useApprovalRequests()
   const { data: channels = [] } = useChannels()
-  const { data: triggers = [] } = useAgentTriggers(agent.id, isOrganizationAdmin)
+  const { data: triggers = [] } = useAgentTriggers(agent.id, canSchedule)
   const [editingTemplate, setEditingTemplate] = useState<AgentTodoTemplateRecord | null | undefined>()
 
   const refuseOwnerAction = () => {
@@ -98,13 +101,13 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
         <div>
           <SectionLabel>{t('todos.templates.title')}</SectionLabel>
           <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-            {t('todos.templates.description')}
+            {t(hasPersonalAgentTodoScope(agent) ? 'todos.templates.privateDescription' : 'todos.templates.description')}
           </p>
         </div>
         <button
           className="admin-button admin-button-primary"
           onClick={() => {
-            if (isOrganizationAdmin) setEditingTemplate(null)
+            if (canManageTemplates) setEditingTemplate(null)
             else refuseOwnerAction()
           }}
           type="button"
@@ -125,7 +128,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
       <QueryState
         className="py-4"
         emptyLabel={
-          isOrganizationAdmin
+          canManageTemplates
             ? t('todos.templates.emptyOwner')
             : t('todos.templates.emptyMember')
         }
@@ -138,7 +141,8 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
           <div className="grid gap-3">
             {templates.map((template) => (
               <TodoTemplateCard
-                isOrganizationAdmin={isOrganizationAdmin}
+                canManageTemplates={canManageTemplates}
+                canSchedule={canSchedule}
                 agent={agent}
                 channels={channels}
                 key={template.id}

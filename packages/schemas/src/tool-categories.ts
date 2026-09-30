@@ -191,7 +191,9 @@ export const TOOL_CATEGORIES = [
     operatingGuide: [
       'Start a checklist when the work has several concrete steps, then inspect its current items before advancing them.',
       'Keep status tied to actual completed work; do not mark an item done merely because it was planned.',
-      'For example, start a three-item checklist and complete each item after its corresponding action succeeds.',
+      'Use todo_start for an internal checklist, todo_step_update for persisted progress, and todo_template_propose for reuse. '
+        + 'Private built-in agent templates belong only to the requester; ordinary shared templates need administrator review. '
+        + 'Batch jobs (task_set_*) and executable workflows do not substitute for internal checklists.',
     ],
     id: 'todos',
     label: 'To-dos',

@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { getGlobalAgentBlueprint } from '@nessie/team-admin'
+import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-adapter.js'
+import { resolveAgentTools, type AgentKind } from './tool-policy.js'
+
+const registry = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+const personas: Array<{ name: string; kind: AgentKind; slug?: string }> = [
+  { name: 'ordinary agent', kind: 'shared' },
+  { name: 'Personal Assistant', kind: 'personal_assistant' },
+  { name: 'Agent Designer', kind: 'shared', slug: 'agent-designer' },
+  { name: 'Dashboard Designer', kind: 'shared', slug: 'dashboard-designer' },
+]
+
+for (const persona of personas) test(`${persona.name}: every admitted builtin is discoverable and individually loadable`, () => {
+  const blueprint = getGlobalAgentBlueprint(persona.slug)
+  const { allowedIds } = resolveAgentTools(registry, BUILTIN_TOOL_DEFINITIONS,
+    blueprint?.toolPolicy ?? null, null, persona.kind, {
+      liveRequester: true, agentSystemSlug: persona.slug,
+      identityToolIds: new Set(blueprint?.identityToolIds ?? []),
+    })
+  const builtins = BUILTIN_TOOL_DEFINITIONS.filter((tool) => allowedIds.has(tool.id))
+  const catalog = createRunToolCatalog({ builtins, executorDescriptors: [], mcpToolset: { entries: [] } as never })
+  const seen = new Set<string>()
+  let cursor: number | null = 0
+  const capabilities: string[] = []
+  while (cursor !== null) {
+    const answer = catalog.execute({ action: 'list', cursor })
+    assert.equal(answer.success, true)
+    const page = JSON.parse(answer.output)
+    capabilities.push(...page.capabilities.map((entry: { id: string }) => entry.id))
+    assert.ok(page.nextCursor === null || page.nextCursor > cursor)
+    cursor = page.nextCursor
+  }
+  for (const capabilityId of capabilities) {
+    cursor = 0
+    while (cursor !== null) {
+      const answer = catalog.execute({ action: 'open', capabilityId, cursor })
+      assert.equal(answer.success, true)
+      const page = JSON.parse(answer.output)
+      for (const entry of page.operations) if (entry.kind === 'operation') seen.add(entry.id)
+      assert.ok(page.nextCursor === null || page.nextCursor > cursor)
+      cursor = page.nextCursor
+    }
+  }
+  assert.deepEqual(seen, allowedIds)
+  for (const operation of builtinCatalogOperations(builtins)) {
+    const id = operation.descriptor.toolName
+    const answer = catalog.execute({ action: 'load', operationIds: [id] })
+    assert.equal(answer.success, true, `${id}: ${answer.output}`)
+    assert.deepEqual(catalog.snapshot().activeIds, [id])
+    assert.deepEqual(catalog.snapshot().descriptors[1], operation.descriptor)
+    assert.equal(catalog.execute({ action: 'release', operationIds: [id] }).success, true)
+  }
+  const withheld = BUILTIN_TOOL_DEFINITIONS.filter((tool) => !allowedIds.has(tool.id))
+  for (const tool of withheld) {
+    assert.equal(catalog.hasOperation(tool.id), false)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [tool.id] }).success, false)
+  }
+})

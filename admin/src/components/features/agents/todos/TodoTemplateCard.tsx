@@ -9,7 +9,8 @@ import { ScheduledTodoTemplate } from './ScheduledTodoTemplate'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
 
 type TodoTemplateCardProps = {
-  isOrganizationAdmin: boolean
+  canManageTemplates: boolean
+  canSchedule: boolean
   agent: AgentRecord
   channels: ChannelRecord[]
   onArchive: (template: AgentTodoTemplateRecord) => void
@@ -26,7 +27,8 @@ type TodoTemplateCardProps = {
  * full text stays reachable through the row's title attribute and the editor.
  */
 export const TodoTemplateCard = ({
-  isOrganizationAdmin,
+  canManageTemplates,
+  canSchedule,
   agent,
   channels,
   onArchive,
@@ -38,7 +40,7 @@ export const TodoTemplateCard = ({
 }: TodoTemplateCardProps) => {
   const { t } = useTranslation('agents')
   const ownerAction = (action: () => void) => {
-    if (isOrganizationAdmin) action()
+    if (canManageTemplates) action()
     else onRefuseOwnerAction()
   }
 
@@ -104,7 +106,7 @@ export const TodoTemplateCard = ({
         </table>
       </ExpandableTable>
 
-      {template.status === 'active' && isOrganizationAdmin ? (
+      {template.status === 'active' && canSchedule ? (
         <div className="border-t border-[color:var(--sep)] px-4 py-2.5">
           <ScheduledTodoTemplate agent={agent} channels={channels} templateId={template.id} trigger={trigger} />
         </div>

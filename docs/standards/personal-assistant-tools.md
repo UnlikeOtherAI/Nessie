@@ -60,11 +60,12 @@ file is the rule**.
   explicit-grant builtin still waits for an explicit per-agent allow there
   (`isWithheldFromPersonalAssistantPresence`) — a sub-agent's limits, and the
   second decision a resource keeps for itself (a connected mailbox's access
-  row, which `setMailboxAgentAccess` refuses a system agent). To-dos stay off:
-  a to-do list belongs to one agent, the PA is one agent row shared by every
-  person in the organisation, and `loadAgentTodoPromptFacts` would put one
-  person's open to-dos into another's prompt, so its `todosEnabled` stays
-  false until to-dos are scoped per person. The PA's Access list
+  row, which `setMailboxAgentAccess` refuses a system agent). To-dos are enabled in the requester's exact private home. Instances,
+  templates, prompt facts and realtime delivery carry that trusted principal;
+  another member or administrator cannot read or mutate them. Shared-room PA
+  presence receives no checklist tools. Personal templates save active without
+  organisation publication; shared-agent proposals still need admin approval.
+  The PA's Access list
   (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,
   every row on and no switch, and says "every built-in tool": connectors,
   machines and connected-mailbox reach are decided elsewhere. Admin › Tools
@@ -517,3 +518,9 @@ the model can open the guide, choose available operations, or release schemas
 and try again. They do not count as service failures in the tool circuit
 breaker. Three malformed loads must never disable the discovery gateway for
 the rest of a run; refusals still activate no operation and grant no authority.
+
+Catalog guides label each entry `operation`, `group`, or `reference`. Only
+operations are callable; reference parts are instructions. Follow `nextCursor`
+until null to inspect a complete guide. Dynamic operation changes rebuild the
+initial capability directory and reject an invalid or over-budget batch without
+partially installing it. See [personal checklist scope](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
