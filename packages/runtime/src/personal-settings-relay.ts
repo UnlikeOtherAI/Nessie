@@ -1,0 +1,147 @@
+import { createHash } from 'node:crypto'
+
+import { createAuthControlAdmitter, getAuthControl, TeamScopeError } from '@nessie/db'
+import type { UserPreferences } from '@nessie/schemas'
+import { z } from 'zod'
+
+import { decryptWithKeyRing, encryptWithKeyRing, type EncryptionKeyRing } from './secret-crypto.js'
+import { freshTeamAuthority } from './team-authority-context.js'
+import { readUoaOrgMe } from './uoa-org-me.js'
+import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
+import type { UoaOrgRequestDeps } from './uoa-org-request.js'
+import { assertVerifiedUoaSessionSuccessor, parsePersonalPreferencesPatch, readOrUpdateUoaPersonalSettings,
+  renewOriginalUoaSession } from './uoa-relying-session.js'
+
+const receiptSchema = z.object({ id: z.string().uuid(), fence: z.string().regex(/^[0-9a-f]{64}$/),
+  expiresAt: z.number().int().positive(), familyId: z.string().uuid(), familyGeneration: z.number().int().nonnegative(),
+  predecessorHash: z.string().regex(/^[0-9a-f]{64}$/), userId: z.string().uuid(), sessionId: z.string().uuid(),
+  scopeGeneration: z.string().regex(/^\d+$/), organizationId: z.string().uuid(), teamId: z.string().uuid(),
+  configUrl: z.string().url(), identity: z.object({ subject: z.string().min(1).max(200),
+    organizationId: z.string().min(1).max(200), teamId: z.string().min(1).max(200),
+    tokenVersion: z.number().int().nonnegative(),
+  }).strict(), encrypted: z.object({ ciphertext: z.string().min(1).max(65536),
+    iv: z.string().regex(/^[0-9a-f]{24}$/), authTag: z.string().regex(/^[0-9a-f]{32}$/),
+  }).strict(),
+}).strict()
+export type CurrentPersonalSettings = Readonly<{
+  profile: Readonly<{ email: string; displayName: string }>
+  preferences: UserPreferences
+}>
+type PersonalSettingsRelay = Readonly<{
+  readCurrentPersonalSettings: () => Promise<CurrentPersonalSettings>
+  updateCurrentPersonalPreferences: (patch: Record<string, unknown>) => Promise<UserPreferences>
+  readCurrentTeamNotificationPreferences: (userId: string) => Promise<UserPreferences | null>
+}>
+
+/** Startup supplies the real deployment key ring; request bodies cannot select a user, key or issuer. */
+export const createPersonalSettingsRelay = (input: {
+  keyRing: EncryptionKeyRing
+  settings: UoaDelegatedIdentitySettings
+  deps?: UoaOrgRequestDeps
+}): PersonalSettingsRelay => {
+  const auth = getAuthControl()
+  const relay = async (recipient?: string, patch?: UserPreferences): Promise<CurrentPersonalSettings | null> => {
+    const original = await freshTeamAuthority()
+    const purpose = recipient === undefined ? 'own_uoa_personal_settings' : 'push_recipient_personal_settings'
+    if (!original.uoaIdentity || original.scope.principalKind !== 'user') {
+      throw new TeamScopeError('The original own UnlikeOtherAI session is required.')
+    }
+    const raw = await auth.beginPurposeCapability(original.control, { purpose,
+      ...(recipient === undefined ? {} : { userId: z.string().uuid().parse(recipient) }),
+    })
+    if (raw === null) return null
+    const receipt = receiptSchema.parse(raw)
+    if (receipt.organizationId !== original.scope.organizationId || receipt.teamId !== original.scope.teamId
+      || (recipient === undefined ? receipt.userId !== original.scope.principalId : receipt.userId !== recipient)
+      || receipt.expiresAt <= Date.now()) throw new TeamScopeError('The original family binding changed.')
+    const opened = decryptWithKeyRing(input.keyRing, 'uoa.refresh', receipt.encrypted)
+    if (createHash('sha256').update(opened.plaintext).digest('hex') !== receipt.predecessorHash) {
+      throw new TeamScopeError('The original encrypted family is unavailable.')
+    }
+    const successor = await renewOriginalUoaSession(input.settings, { configUrl: receipt.configUrl,
+      identity: receipt.identity, refreshToken: opened.plaintext,
+    }, input.deps)
+    // The recipient is checked with that recipient's issuer-verified identity.
+    // The author's original proof is independently refreshed before the receipt is consumed.
+    const [fresh, live] = await Promise.all([
+      freshTeamAuthority(), readUoaOrgMe(input.settings, successor.identity, input.deps),
+    ])
+    const membership = z.object({ org: z.object({ org_id: z.string(), teams: z.array(z.string()) }).passthrough(),
+    }).passthrough().parse(live)
+    if (membership.org.org_id !== successor.identity.organizationId
+      || !membership.org.teams.includes(successor.identity.teamId) || receipt.expiresAt <= Date.now()) {
+      throw new TeamScopeError('The original recipient is no longer a member of this team.')
+    }
+    const encrypted = encryptWithKeyRing(input.keyRing, 'uoa.refresh', successor.refreshToken)
+    const successorHash = createHash('sha256').update(successor.refreshToken).digest('hex')
+    const controls = createAuthControlAdmitter({ verify: async (proof) => {
+      if (proof !== successor) throw new TeamScopeError('An issuer-verified original successor is required.')
+      assertVerifiedUoaSessionSuccessor(successor)
+      const current = await freshTeamAuthority()
+      if (current.scope.authorityRef !== fresh.scope.authorityRef
+        || current.scope.authorityFence !== fresh.scope.authorityFence) throw new TeamScopeError()
+      return { kind: 'verified_uoa_binding', issuerId: 'nessie.uoa.family-use.v1',
+        authorityRef: receipt.id, authorityFence: receipt.fence,
+        externalOrganizationId: successor.identity.organizationId, externalTeamId: successor.identity.teamId,
+        uoaSubject: successor.identity.subject, uoaTokenVersion: String(successor.identity.tokenVersion),
+        evidenceDigest: createHash('sha256').update(JSON.stringify([receipt.id, receipt.fence,
+          current.control.evidenceDigest, successorHash, successor.identity])).digest('hex'),
+        expiresAt: Math.min(Date.now() + 30_000, receipt.expiresAt, current.scope.expiresAt,
+          successor.accessTokenExpiresAt),
+      }
+    } })
+    const cap = await controls.admit(successor)
+    const consumed = z.object({ consumed: z.literal(true), familyGeneration: z.number().int().positive() }).strict()
+      .parse(await auth.consumePurposeCapability(cap, { purpose, receiptId: receipt.id, receiptFence: receipt.fence,
+        refreshTokenHash: successorHash, encrypted, refreshTokenExpiresAt: successor.refreshTokenExpiresAt,
+      }))
+    if (consumed.familyGeneration !== receipt.familyGeneration + 1) throw new TeamScopeError()
+    // Persist the encrypted successor before using the ephemeral access token.
+    const preferences = await readOrUpdateUoaPersonalSettings(input.settings, successor, patch, input.deps)
+    const [current, currentRecipient] = await Promise.all([
+      freshTeamAuthority(), readUoaOrgMe(input.settings, successor.identity, input.deps),
+    ])
+    const liveRecipient = z.object({ org: z.object({ org_id: z.string(), teams: z.array(z.string()) }).passthrough(),
+    }).passthrough().parse(currentRecipient)
+    if (liveRecipient.org.org_id !== successor.identity.organizationId
+      || !liveRecipient.org.teams.includes(successor.identity.teamId)) {
+      throw new TeamScopeError('The original recipient is no longer a member of this team.')
+    }
+    const confirmed = await auth.beginPurposeCapability(current.control, { purpose,
+      receiptId: receipt.id, receiptFence: receipt.fence,
+    })
+    if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(confirmed).success) throw new TeamScopeError()
+    return Object.freeze({ profile: successor.profile, preferences })
+  }
+  return Object.freeze({
+    readCurrentPersonalSettings: async () => {
+      const result = await relay()
+      if (!result) throw new TeamScopeError('The original own refresh family is unavailable.')
+      return result
+    },
+    updateCurrentPersonalPreferences: async (patch) => {
+      const result = await relay(undefined, parsePersonalPreferencesPatch(patch))
+      if (!result) throw new TeamScopeError('The original own refresh family is unavailable.')
+      return result.preferences
+    },
+    readCurrentTeamNotificationPreferences: async (userId) => {
+      try { return (await relay(userId))?.preferences ?? null } catch { return null }
+    },
+  })
+}
+
+let installed: PersonalSettingsRelay | undefined
+export const installPersonalSettingsRelay = (input: Parameters<typeof createPersonalSettingsRelay>[0]): void => {
+  if (installed) throw new Error('The personal settings relay is already installed.')
+  installed = createPersonalSettingsRelay(input)
+}
+const requiredRelay = (): PersonalSettingsRelay => {
+  if (!installed) throw new TeamScopeError('The original personal settings relay is unavailable.')
+  return installed
+}
+export const readCurrentPersonalSettings = (): Promise<CurrentPersonalSettings> =>
+  requiredRelay().readCurrentPersonalSettings()
+export const updateCurrentPersonalPreferences = (patch: Record<string, unknown>): Promise<UserPreferences> =>
+  requiredRelay().updateCurrentPersonalPreferences(patch)
+export const readCurrentTeamNotificationPreferences = (userId: string): Promise<UserPreferences | null> =>
+  installed ? installed.readCurrentTeamNotificationPreferences(userId) : Promise.resolve(null)
