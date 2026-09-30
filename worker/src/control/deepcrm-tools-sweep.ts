@@ -46,6 +46,7 @@ import { probeDeepCrmTools, type DeepCrmProbe, type DeepCrmProbeResult } from '.
  */
 
 export const DEEP_CRM_TOOLS_SWEEP_BATCH = 50
+const DEEP_CRM_SWEEP_COMPONENT = 'deepcrm_tools_due'
 
 const DEFAULT_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000
 const DEFAULT_TICK_MS = 30 * 60 * 1000
@@ -174,7 +175,7 @@ const auditSync = async (
     organizationId: team.organizationId,
     teamId: team.teamId,
     actorType: 'system',
-    actorId: DEEP_CRM_TOOLS_SWEEP_LOCK,
+    actorId: DEEP_CRM_SWEEP_COMPONENT,
     action: 'integration.deepcrm.tools_synced',
     resourceType: 'product_team_enablement',
     resourceId: team.teamId,
@@ -209,7 +210,7 @@ const syncTeam = async (
   })
   if (!instance) return { teamId: team.teamId, outcome: 'skipped', reason: 'no_instance' }
   const { identity } = team.state.sync
-  const requestId = `${DEEP_CRM_TOOLS_SWEEP_LOCK}:${team.teamId}:${now.getTime()}`
+  const requestId = `${DEEP_CRM_SWEEP_COMPONENT}:${team.teamId}:${now.getTime()}`
   const scope = { organizationId: team.organizationId, teamId: team.teamId }
   const unavailable = async (reason: string): Promise<DeepCrmSweepTeamOutcome> => {
     const recorded = await recordAttempt(prisma, team, { health: 'unavailable', reason, synced: false, now })

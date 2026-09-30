@@ -19,8 +19,8 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
     await prisma.$disconnect()
   })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  const team = await prisma.team.create({ data: { organizationId: org.id, name: 'Team' } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, teamId: team.id, name: 'Project' } })
   const channel = await prisma.channel.create({ data: {
     organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Private', slug: 'private', visibility: 'private',
     members: { create: { userId: user.id } },

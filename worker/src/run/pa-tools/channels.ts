@@ -1,4 +1,4 @@
-import { isActiveWorkerTeamMember } from '../../authority/team-directory.js'
+import { isActiveWorkerTeamMember, readWorkerTeamDescriptor } from '../../authority/team-directory.js'
 import { ChannelDecisionPolicySchema, ChannelIdSchema, type ChannelRecord } from '@nessie/schemas'
 import {
   ChannelDecisionPolicyError,
@@ -25,10 +25,10 @@ import { clampLimit, formatChannelRef, formatSection, truncate } from './tool-ou
 
 // The shared writes answer with the flat channel record; the assistant's
 // formatters read the nested channel/team shape.
-const toChannelRef = (channel: ChannelRecord) => ({
+const toChannelRef = (channel: ChannelRecord, team: { name: string }) => ({
   label: channel.label,
   slug: channel.slug,
-  team: { name: channel.teamName },
+  team,
   project: { name: channel.projectName },
 })
 
@@ -39,6 +39,7 @@ export const runChannelListTool = async (
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
   const take = clampLimit(input.limit, 20)
+  const team = await readWorkerTeamDescriptor()
 
   const channels = await context.prisma.channel.findMany({
     where: {
@@ -58,7 +59,6 @@ export const runChannelListTool = async (
       decisionPolicy: true,
       agentBindings: { select: { agentId: true, principalUserId: true } },
       project: { select: { name: true } },
-      team: { select: { name: true } },
     },
     take,
   })
@@ -71,7 +71,7 @@ export const runChannelListTool = async (
   else recordChannelDirectoryRead(context, channels)
 
   const lines = channels.map((channel, index) =>
-    `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id} | visibility=${channel.visibility}`
+    `${index + 1}. ${formatChannelRef({ ...channel, team })} | channelId=${channel.id} | visibility=${channel.visibility}`
     + ` | slug=${getScopedChannelSlug(channel)}`
     + ` | archived=${channel.archivedAt ? 'yes' : 'no'}`
     + (channel.topic ? ` | topic="${channel.topic}"` : ''),
@@ -101,6 +101,7 @@ export const runChannelFindTool = async (
   const take = clampLimit(input.limit, 10)
   const scopedTarget = parseScopedChannelTarget(query)
   const querySlug = scopedTarget?.channelSlug ?? toChannelSlug(query)
+  const team = await readWorkerTeamDescriptor()
 
   const channels = (await context.prisma.channel.findMany({
     // The visibility predicate is itself an `OR`; spreading it beside the
@@ -126,7 +127,6 @@ export const runChannelFindTool = async (
       type: true,
       visibility: true,
       project: { select: { name: true } },
-      team: { select: { name: true } },
     },
     take,
   })).filter(
@@ -145,7 +145,8 @@ export const runChannelFindTool = async (
 
   const lines = channels.map(
     (channel) =>
-      `${formatChannelRef(channel)} | channelId=${channel.id} | slug=${getScopedChannelSlug(channel)} | visibility=${channel.visibility}`,
+      `${formatChannelRef({ ...channel, team })} | channelId=${channel.id}`
+      + ` | slug=${getScopedChannelSlug(channel)} | visibility=${channel.visibility}`,
   )
 
   return {
@@ -222,7 +223,7 @@ export const runChannelUpdateTool = async (
   // The echo is the channel's directory entry, plus only what this call wrote:
   // a topic, description or policy the model did not send is the room's
   // members' own text, and echoing it would be a content read.
-  const channelRef = toChannelRef(channel)
+  const channelRef = toChannelRef(channel, await readWorkerTeamDescriptor())
   recordChannelDirectoryRead(context, [{ id: channel.id, type: channel.type, visibility: channel.visibility }])
   const written = (value: string | null | undefined): string =>
     value ? `"${truncate(value, 120)}"` : '(none)'
@@ -271,11 +272,12 @@ export const runChannelArchiveTool = async (
   if (!channel) {
     throw new Error('Channel not found or insufficient permissions to manage it.')
   }
+  const channelRef = toChannelRef(channel, await readWorkerTeamDescriptor())
 
   return {
     inputSummary: `channelId=${input.channelId} archived=${archived}`,
     outputPreview:
-      `${channel.archivedAt ? 'Archived' : 'Unarchived'} channelId=${channel.id} | ${formatChannelRef(toChannelRef(channel))}`,
+      `${channel.archivedAt ? 'Archived' : 'Unarchived'} channelId=${channel.id} | ${formatChannelRef(channelRef)}`,
     toolName: 'channel_archive',
   }
 }
@@ -298,7 +300,6 @@ export const runChannelJoinTool = async (
       visibility: true,
       archivedAt: true,
       project: { select: { name: true } },
-      team: { select: { name: true } },
     },
   })
   if (!channel || channel.organizationId !== organizationId) {
@@ -317,10 +318,11 @@ export const runChannelJoinTool = async (
     create: { channelId: input.channelId, userId },
     update: {},
   })
+  const team = await readWorkerTeamDescriptor()
 
   return {
     inputSummary: `channelId=${input.channelId}`,
-    outputPreview: `Joined channelId=${input.channelId} | ${formatChannelRef(channel)}`,
+    outputPreview: `Joined channelId=${input.channelId} | ${formatChannelRef({ ...channel, team })}`,
     toolName: 'channel_join',
   }
 }

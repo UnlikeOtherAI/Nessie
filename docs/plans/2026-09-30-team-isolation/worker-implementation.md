@@ -98,8 +98,8 @@ continuation. Control timers retain no team or worker claim context.
 The dedicated `test:team-isolation` worker task includes eight lifetime cases,
 two timer cases and an actual restricted PostgreSQL facade test. The database
 case uses a private migration-only fixture for construction and the normal
-restricted role for serving. It proves worker facade scope renewal, sibling
-team denial and revoked writes; real queue/sweep receipt admission still needs
+restricted role for serving. It is designed to check worker facade scope renewal,
+sibling team denial and revoked writes; real queue/sweep receipt admission still needs
 the integrated broker tests. This strict fixture task requires its explicit
 private fixture variables and cannot silently skip. It is separate from the
 ordinary CI database fixture suite.
@@ -160,6 +160,43 @@ land before the worker rebuild and focused task can complete. Meaningful claim r
 two-team sweep, resume/retry and external-delivery tests, worker rebuild and
 the parent integrated verification are outstanding. No production or shared
 development database has been changed by this tranche.
+
+## Notification and identity boundaries
+
+Worker recipient and profile reads use the shared live exact-team directory.
+People search has no positive roster cache or persisted profile fallback;
+bound teams refuse missing or unavailable SSO authority. Original author roles
+cannot become recipient roles. Departed authors have an unavailable-person label.
+Project and channel references use the admitted team's live descriptor and the
+canonical `Project.teamId` owner.
+
+Every native endpoint, native retry and browser endpoint repeats original claim,
+recipient access and current notification-preference checks. Message previews
+and localized copy render from the preference projection obtained for that
+attempt. Recipient settings must come from the recipient's own registered UOA
+authority through the fixed shared broker. An author's settings are never a
+recipient projection; missing or revoked recipient authority prevents delivery.
+The worker does not persist a UOA settings mirror.
+
+Silent call cancellation uses a separate fixed target assertion. It reads no
+human roster, profile or preferences and cannot render a profile-based payload.
+Its runtime and database permission must bind the original cancellation topic,
+exact closed call, revision and invite recipient before endpoint effects.
+Push-send claims now use the native organization, team, notification and endpoint
+compound key for insert, conflict, release and completion.
+
+Lease expiry enqueues the fixed workflow completion intent only in the pinned
+transaction that actually made the instance terminal. `workflow.environment.finish`
+accepts only an instance ID. Its newly admitted human job compares the instance
+and workflow's immutable captured source and exact step link before finishing,
+and repeats that closure before a generative followup. The mechanical cleanup
+does not load workflow configuration or synthesize an authorizer.
+
+Focused ESLint covers the changed worker source and ported live-directory tests.
+The worker rebuild still stops on pending shared control, recipient projection
+and fixed effect exports, plus shared canonical-team projection errors. The
+worker tests have not executed through their required Turbo prerequisite builds;
+no worker PostgreSQL or provider test pass is claimed for this milestone.
 
 
 The compiled mechanical graph now also covers exact execution-lease renewal,

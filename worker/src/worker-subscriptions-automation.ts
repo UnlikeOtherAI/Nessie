@@ -15,6 +15,8 @@ import { runDeepSignalInsightFanout } from './control/deepsignal-insight.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from './control/execution.js'
 import { dispatchEventTriggers, dispatchWebhookTrigger } from './control/triggers.js'
 import { executeWorkflowRun } from './control/workflows.js'
+import { finishWorkflowEnvironment, WORKFLOW_ENVIRONMENT_FINISH_TOPIC,
+  WorkflowEnvironmentFinishPayloadSchema } from './control/execution/workflow-environment-finish.js'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
 
 export const registerAutomationSubscriptions = (deps: WorkerCoreSubscriptionDeps): void => {
@@ -94,6 +96,13 @@ subscribe(
   {
     signal: abortSignal,
   },
+)
+subscribe(
+  WORKFLOW_ENVIRONMENT_FINISH_TOPIC,
+  async (job) => {
+    await finishWorkflowEnvironment(prisma, WorkflowEnvironmentFinishPayloadSchema.parse(job.payload))
+  },
+  { signal: abortSignal },
 )
 subscribe(
   'execution.environment.allocate',

@@ -45,7 +45,7 @@ export const configuredWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSwee
     { kind: 'board_source_due', intervalMs: 30_000,
       continueTarget: async (target) => {
         for (const source of await sweepDueBoardSources(prisma, { limit: 1, sourceId: target.id })) {
-          await enqueueBoardSourceSync(prisma, 'incremental', source.sourceId, source.claimedAt)
+          await enqueueBoardSourceSync(prisma, { sourceId: source.sourceId }, source.claimedAt)
         }
       } },
     { kind: 'failed_trigger_delivery', intervalMs: 15_000,

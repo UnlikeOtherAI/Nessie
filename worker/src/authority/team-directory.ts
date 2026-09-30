@@ -1,9 +1,12 @@
 import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
-import { readCurrentTeamDirectory } from '@nessie/runtime'
+import { readCurrentTeamDirectory, readCurrentTeamDescriptor, type UoaOrgRequestDeps } from '@nessie/runtime'
 import { runWorkerExternalOperation } from './claim-context.js'
 
 /** Directory material comes from the live exact-team authority, never product User rows. */
-export const readWorkerTeamDirectory = () => runWorkerExternalOperation(() => readCurrentTeamDirectory())
+export const readWorkerTeamDirectory = (deps: UoaOrgRequestDeps = {}) =>
+  runWorkerExternalOperation(() => readCurrentTeamDirectory(deps))
+
+export const readWorkerTeamDescriptor = () => runWorkerExternalOperation(() => readCurrentTeamDescriptor())
 
 export const findWorkerTeamMember = async (userId: string) =>
   (await readWorkerTeamDirectory()).find((member) => member.userId === userId) ?? null
