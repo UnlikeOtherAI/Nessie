@@ -43,3 +43,8 @@ Migration `20260930103600_original_mcp_refresh_lease` adds only the paired lease
 metadata, a fixed clock guard and the refreshed catalogue fingerprints. Final
 verification replays the complete committed lexical history into a fresh
 dedicated database and runs the same uncached proof again.
+
+The 2026-09-30 committed-history replay passed all fourteen actual PostgreSQL
+checks with zero skips. The source and test compiler and focused lint passed;
+every runtime and control catalogue remained closed. This verifies the database
+and controlled provider boundary, rather than a deployed worker or live account.
