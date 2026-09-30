@@ -3,6 +3,7 @@ import type { SecretResolver } from '@nessie/mcp-manage'
 import { openSecret, sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { AuthorizedActionContext, CrmRecordKind, CrmFieldDefinition, CrmMutationResult,
   AuditAction } from '@nessie/schemas'
+import { TeamIdSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
@@ -83,7 +84,8 @@ export const createCrmRecordService = (deps: {
     if (result.state === 'done') {
       // Every replica's contact summary cache keys include this revision.
       await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id }, data: { updatedAt: new Date() } })
-      await emitAuditEvent(deps.prisma, { actorContext: { ...actor, tenant: { ...actor.tenant, teamId: scope.teamId } },
+      await emitAuditEvent(deps.prisma, { actorContext: { ...actor, tenant: { ...actor.tenant,
+        teamId: TeamIdSchema.parse(scope.teamId) } },
         action: ACTIONS[input.operation], resourceType: 'crm_record', resourceId: result.recordId ?? input.recordId,
         outcome: 'success', metadata: { teamId: scope.teamId, kind: scope.kind, provider: scope.provider,
           fieldKeys: input.fieldKeys } })
@@ -127,7 +129,7 @@ export const createCrmRecordService = (deps: {
         if (schema.schemaVersion !== input.schemaVersion) throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
         const provider = await providerFor(actor, scope, authority)
         let result: CrmProviderMutation; let keys: string[]
-        if (input.operation === 'create' || input.operation === 'update') {
+        if ('values' in input) {
           const current = input.operation === 'update'
             && input.recordId ? await provider.get(input.recordId) : undefined
           if (input.operation === 'update' && (!current || current.version !== input.version)) {
