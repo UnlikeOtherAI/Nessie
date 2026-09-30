@@ -156,3 +156,16 @@ foreign-source text from becoming an owner-stamped fact on a later run. Existing
 same-principal template/to-do claims and status updates without a note remain
 available after other reads. The step-update schema has no title/instruction
 editing or other free-text write surface.
+
+## Live recall regression and correction
+
+After deployment, PA completed two of three tasks, saved an active private
+template and reused it in another conversation with fresh pending steps. Agent
+Designer also saved a private checklist/template. Dashboard Designer discovered
+and loaded all three tools but its first write was refused: automatic thought
+recall had injected other home/DM sources into a clean first-turn task before
+the agent chose a read. Kimix approved extending the established offered-write
+recall floor to private checklist tools. Automatic thought and history recall
+now uses the same intrinsic owner/home and private-author predicate before
+injection, excluding legacy home thoughts without represented authors. Chosen
+reads and durable conversation/checkpoint lineage keep their restrictions.
