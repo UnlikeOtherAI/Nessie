@@ -7,11 +7,12 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
 
 /** The same handover confirmation for provider and local membership. */
-export const OwnershipTransferDialog = ({ blocking = false, memberId, name, onClose, open }: {
+export const OwnershipTransferDialog = ({ blocking = false, memberId, name, onClose, onTransferred, open }: {
   blocking?: boolean
   memberId: string
   name: string
   onClose: () => void
+  onTransferred?: () => void
   open: boolean
 }) => {
   const { t } = useTranslation('settings')
@@ -38,6 +39,7 @@ export const OwnershipTransferDialog = ({ blocking = false, memberId, name, onCl
     } finally {
       setRefreshing(false)
       onClose()
+      onTransferred?.()
     }
   }
   return <ConfirmDialog

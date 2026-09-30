@@ -7,6 +7,7 @@ const timestamp = '2026-09-29T09:00:00.000Z'
 /** The real application, with only HTTP controlled; role identity remains truthful. */
 export const administrationFixture = (role, { source = 'local', rejectTransfer = false } = {}) => {
   let liveRole = role
+  let memberRole = 'member'
   const base = createReadCacheFixtures({ navigationStyle: 'classic' })
   const manager = role === 'owner' || role === 'admin'
   const writes = []
@@ -27,7 +28,7 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
       ? { userId, uoaSub: subject(userId), displayName: name, email: `${name.replaceAll(' ', '').toLowerCase()}@example.test`, orgRole, status: 'ACTIVE', teams: [] }
       : { userId, displayName: name, email: `${name.replaceAll(' ', '').toLowerCase()}@example.test`, orgRole, status: 'ACTIVE', teams: [] }
     if (path === '/api/people') return route.fulfill({ json: {
-      data: { source, items: [person(ids.user, 'Reader', liveRole), person(ids.owner, 'Olivia Owner', 'owner'), person(ids.member, 'Mia Member', 'member')],
+      data: { source, items: [person(ids.user, 'Reader', liveRole), person(ids.owner, 'Olivia Owner', 'owner'), person(ids.member, 'Mia Member', memberRole)],
         permissions: source === 'provider'
           ? { addMember: manager, changeMemberRole: manager, removeMember: manager,
               deactivateMember: manager, reactivateMember: manager,
@@ -39,6 +40,7 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
     if (path === '/api/organization/ownership-transfer') {
       if (liveRole !== 'owner' || rejectTransfer) return route.fulfill({ status: 403, json: { error: { code: 'OWNER_REQUIRED', message: 'Only the current owner can hand over ownership.' } } })
       writes.push({ method, path, body: request.postDataJSON() }); liveRole = 'admin'
+      memberRole = 'owner'
       return json({ transferred: true })
     }
     if (path === '/api/settings/scoped') return json({ settings: [] })
