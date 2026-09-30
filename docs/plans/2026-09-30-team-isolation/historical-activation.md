@@ -21,8 +21,8 @@ Neither boot nor the serving reconciliation CLI may scan and assign history.
 
 Freeze the exact source revision, pre-cutover schema revision, reviewed
 relation manifest, current ownership catalogue and extension manifests. The
-historical manifest has739 declared/SQL FK dispositions,636 undeclared scalar
-dispositions,50 closed unions and208 JSON/vector dispositions. Current named
+historical manifest has 739 declared/SQL FK dispositions, 636 undeclared scalar
+dispositions, 50 closed unions and 208 JSON/vector dispositions. Current named
 extensions include CRM/import, private credential provenance, personal todo
 principals and subscription restrictions; their published corrections remain
 unchanged. Future learning models require their own reviewed extension before
@@ -93,6 +93,22 @@ Empty per-Team system homes may be created from code-owned blueprints only
 after the real binding is admitted. Old synthetic homes and unknown histories
 remain sealed. Safe ordinary project/channel/message/document history keeps
 its original IDs and body bytes exactly once in its proven Team.
+
+The offline solver in `packages/db/scripts/lineage/solve.ts` implements the
+conjunctive ownership and private-audience decision over a frozen metadata
+snapshot. Its iterative cycle condensation handles large source graphs without
+recursive stack growth. Decisions are immutable and deterministic; they retain
+the original revision and root-proof digests for later preview validation. It
+has no database writer, serving export or permission to accept a root as true.
+Registered source extraction, independent root verification and atomic apply
+remain separate required boundaries.
+
+The current committed schema replay plus the solver passes 158 checks with
+zero skips on an owned fresh PostgreSQL fixture. Solver cases include rooted
+and rootless cycles, conflicting owners, missing and quarantined sources,
+private-to-shared refusal, unsupported provenance and a 12,000-row cycle. This
+proves the algorithm and current restricted catalogue; it does not constitute
+the independently seeded historical database activation below.
 
 ## Historical audit and bytes
 
