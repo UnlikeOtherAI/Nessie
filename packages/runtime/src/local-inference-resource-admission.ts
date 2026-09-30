@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import { requireAdmittedTeamScope } from '@nessie/db'
 
 type Tx = Prisma.TransactionClient
 export type LocalInferenceAdmissionRef = { admissionId: string; fence: string; resourceId: string }
@@ -20,7 +21,10 @@ export const reserveLocalInferenceResource = async (
   if (!resource) return { kind: 'waiting', reason: 'resource_missing' }
   if (resource.pausedAt) return { kind: 'waiting', reason: 'resource_paused' }
   if (resource.healthReason) return { kind: 'waiting', reason: 'termination_uncertain' }
-  const existing = await tx.inferenceResourceAdmission.findUnique({ where: { reservationKey: input.reservationKey } })
+  const scope = requireAdmittedTeamScope()
+  const existing = await tx.inferenceResourceAdmission.findUnique({ where: { organizationId_teamId_reservationKey: {
+    organizationId: scope.organizationId, teamId: scope.teamId, reservationKey: input.reservationKey,
+  } } })
   if (existing) {
     if (existing.resourceId !== input.resourceId || existing.runId !== (input.runId ?? null)) {
       throw new Error('Inference resource reservation identity conflict.')

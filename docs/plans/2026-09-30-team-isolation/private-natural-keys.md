@@ -38,6 +38,14 @@ authority checks continue to apply. No mechanical scope gains INSERT permission.
 Native SQL with an explicit conflict target must match the active predicate and
 complete owning key. Native `ON CONFLICT DO NOTHING` has the same scoped indexes.
 
+Runtime private budget upserts and local-inference reservation lookups now use
+the original branded admission's organization and Team in those selectors.
+Budget updates retain immutable ownership. Organization budget configuration
+requires the fixed policy broker; the ordinary private CRUD function refuses it.
+The integration runtime dependency/type checks pass after these two conversions.
+The API organization-policy caller and the remaining selector consumers still
+need their separate full-route verification.
+
 Private user browser connections and mailboxes retain both canonical Team
 and stable subject. The historical browser `organization` scope label stays
 within that real team. Person settings have Team plus user; only the fixed
