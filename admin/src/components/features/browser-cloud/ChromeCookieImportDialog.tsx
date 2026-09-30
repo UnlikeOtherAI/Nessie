@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { useMutation } from '../../../providers/useContentMutation'
 import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'

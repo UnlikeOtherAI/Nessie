@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 // One `/api/activity` WebSocket per signed-in tab, fanned out in the client.
 //
 // The socket is scoped: a subscriber says which organisation, channels and
@@ -156,6 +157,7 @@ const scheduleReconnect = (): void => {
 }
 
 function connect(): void {
+  const context = readTeamContentContext()
   const token = activeToken
   if (!token || subscribers.size === 0) return
   // A still-connecting socket is forcibly torn down so we don't wait out the
@@ -175,6 +177,10 @@ function connect(): void {
 
   const opened = new WebSocket(resolveWebSocketUrl(token))
   socket = opened
+  const retire = () => {
+    if (socket === opened) { activeToken = null; teardown() }
+  }
+  context.signal.addEventListener('abort', retire, { once: true })
 
   // Force teardown if the handshake never completes — otherwise a stuck
   // CONNECTING socket can pin us for the browser default (~minutes).
@@ -196,6 +202,7 @@ function connect(): void {
   })
 
   opened.addEventListener('message', (event) => {
+    if (socket !== opened || !isCurrentTeamContent(context)) return
     const parsed = WsServerMessageSchema.safeParse(
       JSON.parse((event as MessageEvent).data as string),
     )
@@ -210,6 +217,7 @@ function connect(): void {
   })
 
   opened.addEventListener('close', () => {
+    context.signal.removeEventListener('abort', retire)
     if (socket !== opened) return
     if (pingInterval !== undefined) {
       clearInterval(pingInterval)

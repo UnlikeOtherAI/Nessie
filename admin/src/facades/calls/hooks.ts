@@ -4,7 +4,8 @@ import {
   type CallInviteUpdatedEvent,
   type CallUpdatedEvent,
 } from '@nessie/schemas'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
 import type { CallRecord } from '../../lib/api-client'
 import { callKeys } from './keys'

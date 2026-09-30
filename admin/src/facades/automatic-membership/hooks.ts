@@ -16,7 +16,8 @@
  * every mutation invalidates and re-reads rather than guessing.
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { AutomaticMembershipResponse } from '@nessie/schemas'
 
 import { automaticMembershipKeys } from './keys'
