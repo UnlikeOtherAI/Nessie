@@ -366,6 +366,19 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         const paused = await db.agentTrigger.update({ where: { id: trigger.id }, data: { status: 'paused' } })
         assert.equal(paused.sourceAuthorityGeneration, 3n)
         await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: { sourceAuthorityGeneration: 99n } }))
+        const forgedRef = randomUUID()
+        const forgedFence = 'a'.repeat(64)
+        await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: {
+          sourceAuthorityRef: forgedRef, sourceAuthorityFence: forgedFence,
+        } }))
+        await assert.rejects(native.query(`UPDATE agent_triggers SET source_authority_ref=$1::uuid,
+          source_authority_fence=$2 WHERE id=$3::uuid`, [forgedRef, forgedFence, trigger.id]), { code: '23514' })
+        await assert.rejects(db.agentTrigger.create({ data: { agentId: agent.id, type: 'scheduled', config: {},
+          sourceAuthorityRef: forgedRef, sourceAuthorityFence: forgedFence } }))
+        const unchanged = await db.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+        assert.equal(unchanged.sourceAuthorityRef, null)
+        assert.equal(unchanged.sourceAuthorityFence, null)
+        assert.equal(unchanged.sourceAuthorityGeneration, 3n)
       })
     })
     await t.test('mixed references fail and own cascades preserve sealed historical dependents', async () => {
