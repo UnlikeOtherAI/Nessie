@@ -116,7 +116,7 @@ const describeTool = (entry: AgentToolCatalogEntry): string =>
     `${entry.key} (${entry.label}) — ${entry.summary} `
     + `[${entry.allowMode ? 'off by default; set true' : 'on by default; set false to remove'}`
     + `${entry.projectChannelOnly ? '; works only in the project channels it is bound to' : ''}`
-    + `${entry.requiresTodos ? '; needs todosEnabled' : ''}]`,
+    + `${entry.requiresTodos ? '; needs enabled to-dos; built-in agents use requester-private home inventory' : ''}]`,
   )
 
 const RESTRICTION_LABEL: Record<AgentToolRestriction, string> = {

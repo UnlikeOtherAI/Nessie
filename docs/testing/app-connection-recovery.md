@@ -1,0 +1,35 @@
+# Conversational connection recovery evaluation
+
+The Apps page owns connections; the card is the doorway in an ordinary agent's
+conversation. Sign-in repairs credentials. Resuming saved work is a separate
+explicit press.
+
+Export a dedicated migrated `DATABASE_URL`, then run through Turbo:
+
+```sh
+pnpm exec turbo run test:app-recovery --filter=@nessie/api --filter=@nessie/worker --concurrency=2
+pnpm exec turbo run test --filter=@nessie/mcp-client --filter=@nessie/mcp-manage --filter=@nessie/team-admin --concurrency=2
+```
+
+The real database suite covers exact-credential isolation on a shared instance,
+deliberate pauses, concurrent failure and offer dedupe, ordinary-agent card
+metadata, wrong-user reads and secret presses, revoked agent binding, channel-scoped invocation denial, replacement
+key submission, failed health probes, explicit resume and concurrent catch-up
+idempotency. The worker checks live-turn admission and existing tool dispatch;
+the client HTTP fake proves that a provider 401 retains its numeric status.
+403 and prose errors do not trigger credential recovery.
+
+Run the headless browser journey on this worktree's unused port pair:
+
+```sh
+NESSIE_API_PORT=5486 NESSIE_ADMIN_PORT=5487 pnpm --filter @nessie/admin test:e2e:app-connection-recovery
+```
+
+The fixture drives the real card and query/mutation hooks with controlled API
+responses. It verifies masked key entry, key clearing after failure, a failed
+resume keeping work paused, explicit successful resume, phone overflow and
+phone/desktop rendering. It starts its own hot-reload server and refuses to
+adopt another checkout's server. Screenshots default to
+`/tmp/nessie-connector-recovery-evidence`; set `NESSIE_RECOVERY_EVIDENCE` to a
+path outside the disposable worktree. This is controlled-provider proof, not
+live Linear OAuth or physical-device proof.

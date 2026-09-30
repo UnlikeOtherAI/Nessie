@@ -67,6 +67,7 @@ const createPersonalAssistantAgentData = (
   role: config?.role ?? current?.role ?? 'assistant',
   surfacePolicy: PERSONAL_ASSISTANT_SURFACE_POLICY,
   systemManaged: true,
+  todosEnabled: true,
   systemPrompt: config?.systemPrompt ?? current?.systemPrompt ?? null,
   toolPolicy: config?.toolPolicy ?? current?.toolPolicy ?? undefined,
 })

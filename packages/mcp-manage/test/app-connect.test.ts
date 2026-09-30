@@ -66,8 +66,8 @@ test('chooseConnectStep: a credentialled server asks for its key exactly once', 
     // Once a key exists the probe runs, so a wrong key fails visibly at the
     // server instead of looping back to the same dialog forever.
     assert.equal(chooseConnectStep(method, true), 'probe')
-    // Reconnect re-authorises OAuth only; there is nothing to re-authorise here.
-    assert.equal(chooseConnectStep(method, true, true), 'probe')
+    // Reconnect asks for a replacement key after a rejected credential.
+    assert.equal(chooseConnectStep(method, true, true), 'secret')
   }
 })
 

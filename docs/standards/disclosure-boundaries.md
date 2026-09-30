@@ -328,6 +328,19 @@ Facts not restated there:
   `worker/src/run/mcp-disclosure.test.ts` and
   `worker/src/run/execute/history-recall.test.ts`, and at the send gate by
   `worker/test/email-send-gate.test.ts`.
+- **Recall under private checklist writes follows their intrinsic source floor.**
+  A run in its requester's exact built-in home, offered `todo_start`,
+  `todo_step_update` or `todo_template_propose`, automatically recalls only the
+  owner's user scope and current home, with known owner authors there. Both
+  thought and history readers judge complete lineage before injection using
+  the private text write predicate. A legacy home-channel thought missing its
+  private authors is refused. The bounded deeper search and recall ledger
+  record only retained items. This offered-tool floor applies even to template
+  reuse/status-only turns and independently of the destination-containment
+  deployment toggle: automatic context cannot disable an offered private write.
+  Explicit reads, conversation history and checkpoints keep their existing
+  provenance; a chosen foreign read still blocks private checklist text and
+  templates. Ordinary/shared runs retain their existing recall rules.
 - **Recall under a project write is narrower than containment.** Containment
   admits the destination's team and channel audiences, which a reply may carry
   but the project write gate (`assertProjectWriteDestination`,

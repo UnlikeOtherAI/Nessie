@@ -190,6 +190,7 @@ export const runAgentCreateTool = async (
   let modelSubscriptionId: string | null = null
   if (args.model !== undefined || args.provider !== undefined) {
     const selection = await assertAgentModelSelection(context.prisma, {
+      subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL

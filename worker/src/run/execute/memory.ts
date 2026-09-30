@@ -21,7 +21,8 @@ import {
 import type { ExecutionDependencies, RetrievedMemory, RunContext } from './types.js'
 import { addedReplyRestriction } from './agent-message.js'
 import { markUnknownPrivateConversationScopes } from './private-conversation-lineage.js'
-import type { ConsumedSourceSink } from './disclosure-basis.js'
+import type { ConsumedSourceSink, PrivateConversationSource } from './disclosure-basis.js'
+import { hasIntrinsicPrivateTodoSources, type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import type { PrismaClient } from '@prisma/client'
 
 const MAX_MEMORY_RESULTS = 5
@@ -36,7 +37,7 @@ const MAX_MEMORY_CONTEXT_LENGTH = 220
  * by a private DM, while material the room may read sat just below the cut.
  * Such a run searches this many times deeper and keeps at most the normal
  * count of what survives. A fixed multiple, so the search stays bounded; a
- * delegate in its own home judges nothing and searches at the normal depth.
+ * unconstrained delegate searches at the normal depth.
  */
 export const CONTAINED_RECALL_DEPTH = 3
 
@@ -152,6 +153,16 @@ export const thoughtLineageScopes = (lineage: ThoughtDisclosureLineage): ScopeRe
   ...lineage.sources.map((source) => ({ scopeId: source.sourceChannelId, scopeType: 'channel' })),
 ]
 
+/** A legacy home-channel thought without its author would add unknown lineage on admission. */
+export const thoughtLineagePrivateSources = (
+  lineage: ThoughtDisclosureLineage,
+  privateScope?: PrivateTodoRecallScope,
+): readonly PrivateConversationSource[] => lineage.audienceType === 'channel'
+  && lineage.audienceId === privateScope?.homeChannelId
+  && !lineage.sources.some((source) => source.sourceChannelId === lineage.audienceId)
+  ? [...lineage.sources, { sourceChannelId: lineage.audienceId, sourceAuthorUserId: null }]
+  : lineage.sources
+
 /**
  * A contained run that holds project-delegated write tools recalls only what
  * every project reader already has (`constrainScopesToProjectWrite`).
@@ -183,14 +194,20 @@ export const requiresProjectWriteRecallContainment = (
  * the room may read, from any conversation, is still recalled. A run lent
  * project writes takes the narrower floor of what every project reader has,
  * because the write gate refuses even the room's own team and channel. A
- * delegate in its own home is not contained and takes everything it reaches.
+ * delegate home offered private checklist writes instead takes only intrinsic
+ * owner/home lineage, so platform recall cannot disable those writes.
  */
 export const recallLineageGate = (
   facts: DelegatedRunFacts,
   context: Parameters<typeof addedReplyRestriction>[0],
   holdsProjectWriteTools: boolean,
-  containmentEnabled = isContainmentEnabled(),
-): ((scopes: readonly ScopeRef[]) => boolean) | null => {
+  options: { containmentEnabled?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
+): ((scopes: readonly ScopeRef[], sources?: readonly PrivateConversationSource[]) => boolean) | null => {
+  const { privateTodoScope } = options
+  if (privateTodoScope) {
+    return (scopes, sources = []) => hasIntrinsicPrivateTodoSources(privateTodoScope, scopes, sources)
+  }
+  const containmentEnabled = options.containmentEnabled ?? isContainmentEnabled()
   if (!requiresMemoryDestinationContainment(facts, containmentEnabled)) return null
   if (holdsProjectWriteTools) {
     return (scopes) => isWithinProjectWriteScopes(scopes, context.channel)
@@ -241,8 +258,8 @@ export const retrieveRelevantMemories = async (
   payload: RunExecuteJobPayload,
   prompt: string,
   liveEntitlements?: LiveEntitlements,
-  /** Whether the run was lent a project-delegated tool that writes. */
-  options: { holdsProjectWriteTools?: boolean } = {},
+  /** Offered write capabilities set an automatic-recall floor. */
+  options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
 ): Promise<SearchResult[]> => {
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId
@@ -296,8 +313,8 @@ export const retrieveRelevantMemories = async (
     // destination room's own scope chain already implies, so cross-scope material
     // never enters the run — and therefore cannot reach the transcript, the
     // realtime wire, consolidated memory, or any artifact derived from the run.
-    // A delegate in its own home is exempt: it acts as that person, in a DM
-    // whose only human is that person, and their private memories are the point.
+    // A delegate home is exempt from destination containment. Offered private
+    // checklist writes still judge full lineage below so recall cannot disable them.
     // See docs/plans/2026-08-11-disclosure-boundaries-build.md.
     const destination = {
       channelId: context.channel.id,
@@ -313,6 +330,7 @@ export const retrieveRelevantMemories = async (
       delegationFacts,
       context,
       options.holdsProjectWriteTools === true,
+      { privateTodoScope: options.privateTodoScope },
     )
     const scopes = projectWrite
       ? constrainScopesToProjectWrite(reachableScopes, destination)
@@ -334,7 +352,8 @@ export const retrieveRelevantMemories = async (
       if (retained.length === 0) return retained
       const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
       const lineages = lineageGate
-        ? loaded.filter((lineage) => lineageGate(thoughtLineageScopes(lineage)))
+        ? loaded.filter((lineage) => lineageGate(thoughtLineageScopes(lineage),
+          thoughtLineagePrivateSources(lineage, options.privateTodoScope)))
         : loaded
       // In rank order, so a deeper contained search still hands the model no
       // more than the normal count, and only those enter the basis.

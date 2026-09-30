@@ -577,7 +577,15 @@
       "openSignIn": "Abrir inicio de sesión ↗",
       "manageAccess": "Gestionar acceso a aplicaciones",
       "connectionDetails": "Detalles de conexión",
-      "readyToConnect": "Lista para conectar"
+      "readyToConnect": "Lista para conectar",
+      "recoveryTitle": "Restablecer acceso a la aplicación",
+      "reconnect": "Reconectar {{name}}",
+      "resume": "Reanudar y recuperar",
+      "resuming": "Reanudando…",
+      "pausedRoutines": "La conexión falló el {{time}}. Rutinas en pausa: {{count}}. Tras reconectar, seguirán en pausa hasta que las reanudes.",
+      "resumed": "Rutinas reanudadas. Se ha programado una comprobación de recuperación para cada una.",
+      "actionFailed": "La acción no se completó. Tus rutinas siguen en pausa; revisa la conexión e inténtalo de nuevo.",
+      "saveKey": "Guardar y verificar clave"
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",
     "restrictedShared": "Esta respuesta usó fuentes que no están disponibles para todas las personas que leen este canal.",
