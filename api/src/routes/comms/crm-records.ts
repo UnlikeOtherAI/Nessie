@@ -16,7 +16,8 @@ import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read
 const ListParams = z.object({ kind: CrmRecordKindSchema }).strict()
 const ListQuery = z.object({ teamId: z.string().uuid().optional(), query: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().max(2048).optional(),
-    limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25) }).strict()
+  direction: z.literal('forward').optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25) }).strict()
 const FieldParams = CrmScopeParamsSchema.extend({ fieldKey: z.string().min(1).max(200) })
 const BASE = '/api/comms/crm-records/:kind/:provider/:teamId'
 
