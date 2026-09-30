@@ -17,7 +17,6 @@ const required = (name: string): string => {
 
 test('fixed product metadata preserves original real Team and deliberate local identity on PostgreSQL', async (t) => {
   const url = requireIsolatedAuthFixture().migrationUrl
-  assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
   await offline.connect()

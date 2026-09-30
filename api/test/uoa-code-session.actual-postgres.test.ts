@@ -15,8 +15,10 @@ import { Client } from 'pg'
 import { verifySessionToken } from '../src/auth/session.js'
 import { registerAccountSlotGuard } from '../src/lib/refresh-cookie.js'
 import { registerAuthLoginRoute } from '../src/routes/auth-login.js'
+import { registerAuthRefreshRoute } from '../src/routes/auth-refresh.js'
 import { createRateLimiter } from '../src/services/rate-limit.js'
 import { createSessionTeamAdmission } from '../src/services/session-team-admission.js'
+import { loadPersonalAssistantState } from '../src/services/personal-assistant-state.js'
 import { establishUoaCodeSession } from '../src/services/uoa-code-session.js'
 import { exchangeUoaSession, verifiedUoaExchangeLifetime } from '../src/services/uoa-session.js'
 import { createOriginalApiBootFixture } from './original-api-boot-fixture.js'
@@ -67,6 +69,7 @@ test('actual confidential UOA code login creates only original Team product home
   let codeExchanges = 0
   let afterBilling: (() => Promise<void>) | undefined
   let afterSettings: (() => Promise<void>) | undefined
+  let afterRenewal: (() => Promise<void>) | undefined
   let locale = 'cs'
   const profile = (person: string) => ({ email: `${person}@fixture.example`, name: `Live ${person}` })
   const access = (person: string, teamId: string) => `${encode({ alg: 'HS256' })}.${encode({
@@ -94,6 +97,7 @@ test('actual confidential UOA code login creates only original Team product home
           assert.equal(body.code_verifier, 'fixture-original-code-verifier')
           codeTargets.delete(body.code!)
         } else {
+          await afterRenewal?.()
           refreshTargets.delete(body.refresh_token!)
         }
         const refresh = `fixture-uoa-refresh-${randomUUID()}`
@@ -102,6 +106,13 @@ test('actual confidential UOA code login creates only original Team product home
           refresh_token: refresh, expires_in: 300, refresh_token_expires_in: 3600 })
       }
       if (path === '/org/me') return Response.json(live())
+      const descriptorTeam = teams.find((id) => path === `/org/organisations/${encodeURIComponent(org)}`
+        + `/teams/${encodeURIComponent(id)}`)
+      if (descriptorTeam) {
+        assert.equal(headers.get('authorization'), `Bearer ${clientHash}`)
+        assert.ok(headers.get('x-uoa-subject-assertion'))
+        return Response.json({ id: descriptorTeam, orgId: org, name: `Team ${teams.indexOf(descriptorTeam) + 1}` })
+      }
       if (path === '/billing/v1/service-access/confirm') {
         const body = JSON.parse(String(init?.body)) as { organisation_id: string; team_id: string; user_id: string }
         assert.equal(body.organisation_id, org)
@@ -208,6 +219,20 @@ test('actual confidential UOA code login creates only original Team product home
       assert.equal(await fixture.agent.count({ where: { teamId: team.id, ownerUserId: user.id,
         agentKind: 'personal_assistant' } }), 1)
       assert.ok(settingsReads > 0)
+      const admitted = await createSessionTeamAdmission(authSecret, deps)(result.token)
+      await withTeamAuthority(admitted.authority, async () => {
+        const state = await loadPersonalAssistantState(prisma, { actor: { actorId: result.claims.sub,
+          actorType: 'user', roles: ['admin'] }, tenant: { organizationId: result.claims.org,
+          teamId: result.claims.team, projectId: result.claims.proj }, actionContext: {} } as never, deps)
+        assert.equal(state?.channel.teamId, result.claims.team)
+        assert.equal(state?.channel.projectId, result.claims.proj)
+        assert.equal(state?.channel.teamName, 'Team 1')
+        assert.equal(state?.agent?.agentKind, 'personal_assistant')
+        assert.equal(typeof state?.agent?.todosEnabled, 'boolean')
+        assert.equal(await loadPersonalAssistantState(prisma, { actor: { actorId: randomUUID(),
+          actorType: 'user', roles: ['owner'] }, tenant: { organizationId: result.claims.org },
+        actionContext: {} } as never), null)
+      })
     })
     await t.test('another Team for the same person receives independent product roots and no sibling content', async () => {
       const first = sessions[0]!
@@ -250,6 +275,9 @@ test('actual confidential UOA code login creates only original Team product home
       registerAuthLoginRoute(app, { authSecret, config, prisma, encryptionKeyRing: encryption,
         authAdmissionDependencies: deps, rateLimiter, allowedCorsOrigins: new Set([`https://${domain}`]),
       } as never, async () => { throw new Error('The legacy refresh issuer must not run for UOA.') })
+      registerAuthRefreshRoute(app, { authSecret, config, prisma, encryptionKeyRing: encryption,
+        authAdmissionDependencies: deps, rateLimiter, allowedCorsOrigins: new Set([`https://${domain}`]),
+      } as never)
       const rawCode = `http-code-${randomUUID()}`
       codeTargets.set(rawCode, { subject, teamId: teams[0]! })
       const body = { providerId: provider.providerId, code: rawCode, codeVerifier: 'fixture-original-code-verifier',
@@ -285,6 +313,62 @@ test('actual confidential UOA code login creates only original Team product home
         assert.match(setCookie, /SameSite=Lax/)
         assert.equal(response.body.includes('fixture-uoa-refresh'), false)
         assert.equal(codeExchanges, before + 1)
+        const firstCookie = setCookie.split(';')[0]!
+        const refresh = (value: string, payload: Record<string, unknown> = {}, extra: Record<string, string> = {}) =>
+          app.inject({ method: 'POST', url: '/api/auth/refresh', payload,
+            headers: { cookie: value, origin: `https://${domain}`, 'x-nessie-account-slot': '0123456789abcdef',
+              ...extra }, remoteAddress: '203.0.113.241' })
+        const readsBeforeRefusals = settingsReads
+        assert.equal((await refresh(firstCookie, { teamId: sessions[1]!.claims.team })).statusCode, 400)
+        assert.equal((await refresh(firstCookie, {}, { origin: 'https://foreign-origin.example' })).statusCode, 403)
+        assert.equal((await refresh(firstCookie, {}, { 'x-nessie-account-slot': 'bad-slot' })).statusCode, 400)
+        assert.equal((await refresh(firstCookie, {}, { 'x-nessie-account-slot': 'fedcba9876543210' })).statusCode, 401)
+        assert.equal(settingsReads, readsBeforeRefusals)
+        const renewed = await refresh(firstCookie)
+        assert.equal(renewed.statusCode, 200, renewed.body)
+        const renewedData = renewed.json().data
+        const renewedJwt = verifySessionToken(renewedData.token, authSecret)
+        assert.equal(renewedJwt.ok, true)
+        if (!renewedJwt.ok) throw new Error('The actual original refresh token was refused.')
+        assert.equal(renewedJwt.claims.sid, verified.claims.sid)
+        assert.equal(renewedJwt.claims.sg, verified.claims.sg)
+        assert.equal(renewedJwt.claims.pv, verified.claims.pv)
+        assert.equal(renewedJwt.claims.team, verified.claims.team)
+        assert.equal(renewedJwt.claims.providerId, provider.providerId)
+        assert.equal(renewedData.me.context.teamId, verified.claims.team)
+        assert.equal(renewed.body.includes('fixture-uoa-refresh'), false)
+        const secondCookie = String(renewed.headers['set-cookie']).split(';')[0]!
+        assert.notEqual(secondCookie, firstCookie)
+        const unknown = await refresh(`nessie_refresh_0123456789abcdef=${'x'.repeat(43)}`)
+        assert.equal(unknown.statusCode, 401)
+        assert.equal(unknown.headers['set-cookie'], undefined)
+        let began!: () => void
+        let release!: () => void
+        const started = new Promise<void>((resolve) => { began = resolve })
+        const held = new Promise<void>((resolve) => { release = resolve })
+        afterRenewal = async () => { began(); await held }
+        const racing = refresh(secondCookie)
+        try {
+          await Promise.race([started, new Promise<never>((_, reject) => {
+            setTimeout(() => reject(new Error('The original refresh must reach its held issuer boundary.')), 5000)
+          })])
+          const simultaneous = await refresh(secondCookie)
+          assert.equal(simultaneous.statusCode, 503, simultaneous.body)
+          assert.equal(simultaneous.headers['set-cookie'], undefined)
+        } finally { afterRenewal = undefined; release() }
+        const winning = await racing
+        assert.equal(winning.statusCode, 200, winning.body)
+        const thirdCookie = String(winning.headers['set-cookie']).split(';')[0]!
+        const retry = await refresh(secondCookie)
+        assert.equal(retry.statusCode, 200, retry.body)
+        assert.equal(String(retry.headers['set-cookie']).split(';')[0], thirdCookie)
+        afterSettings = async () => { await offline.query('UPDATE public.auth_sessions SET revoked_at=now() WHERE id=$1',
+          [verified.claims.sid]) }
+        const retired = await refresh(thirdCookie)
+        afterSettings = undefined
+        assert.equal(retired.statusCode, 401, retired.body)
+        assert.equal(retired.headers['set-cookie'], undefined)
+        await assert.rejects(createSessionTeamAdmission(authSecret, deps)(renewedData.token))
         assert.equal(rateLimiter.snapshot().storeErrors, 0)
         assert.equal(errors.length, 0)
         assert.equal(await fixture.user.count({ where: { uoaSub: subject } }), 1)
@@ -294,6 +378,10 @@ test('actual confidential UOA code login creates only original Team product home
           ['auth.login.ip', rateLimitKeyHash('auth.login.ip', 'ip:203.0.113.240')])
         await offline.query('DELETE FROM public.rate_limit_buckets WHERE bucket=$1 AND key_hash=$2',
           ['auth.login.account', rateLimitKeyHash('auth.login.account', 'account:local@example.com')])
+        await offline.query('DELETE FROM public.rate_limit_buckets WHERE bucket=$1 AND key_hash=$2',
+          ['auth.refresh.ip', rateLimitKeyHash('auth.refresh.ip', 'ip:203.0.113.241')])
+        await offline.query('DELETE FROM public.rate_limit_buckets WHERE bucket=$1 AND key_hash=$2',
+          ['auth.refresh.account', rateLimitKeyHash('auth.refresh.account', `account:${sessions[0]!.claims.sub}`)])
         await offline.query('DELETE FROM security.worker_boot_receipts WHERE id=$1', [boot.bootId])
       }
     })

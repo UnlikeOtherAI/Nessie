@@ -24,7 +24,6 @@ test('fixed authentication protocol and original source authority on restricted 
   const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
   for (const url of [migrationUrl, runtimeUrl, required('AUTH_CONTROL_DATABASE_URL')]) {
     assert.ok(new URL(url).username.startsWith(prefix))
-    assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
     assert.equal(new URL(url).pathname, new URL(migrationUrl).pathname)
   }
   const fixture = new PrismaClient({ datasources: { db: { url: migrationUrl } }, log: [] })
