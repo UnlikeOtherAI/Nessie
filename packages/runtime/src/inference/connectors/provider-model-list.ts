@@ -6,8 +6,8 @@ import { providerHttpError } from './connector-invocations.js'
 const ModelListSchema = z.object({
   data: z.array(z.object({
     id: z.string().trim().min(1).max(200),
-    display_name: z.string().min(1).max(200).optional(),
-    description: z.string().max(1000).optional(),
+    display_name: z.string().trim().max(200).nullish(),
+    description: z.string().max(1000).nullish(),
     context_length: z.number().int().positive().max(10_000_000).optional(),
     max_input_tokens: z.number().int().positive().max(10_000_000).optional(),
     max_output_tokens: z.number().int().positive().max(10_000_000).optional(),
@@ -17,7 +17,7 @@ const ModelListSchema = z.object({
 // Codex account metadata is native, rather than OpenAI's public API shape.
 const CodexModelListSchema = z.object({ models: z.array(z.object({
   slug: z.string().trim().min(1).max(200),
-  display_name: z.string().min(1).max(200).optional(),
+  display_name: z.string().trim().max(200).nullish(),
   description: z.string().max(1000).nullable().optional(),
   visibility: z.enum(['list', 'hide', 'none']),
   context_window: z.number().int().positive().max(10_000_000).nullable().optional(),
@@ -41,7 +41,7 @@ export const parseProviderModelList = (body: unknown): SubscriptionModelOption[]
     const context = row.context_length ?? row.max_input_tokens
     models.set(row.id, SubscriptionModelOptionSchema.parse({
       availability: 'listed',
-      displayName: row.display_name ?? row.id,
+      displayName: row.display_name || row.id,
       model: row.id,
       ...(row.description ? { description: row.description } : {}),
       ...(context ? { contextWindowTokens: context } : {}),
