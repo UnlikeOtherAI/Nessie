@@ -21,10 +21,15 @@ const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescri
   'resolveIssuerClient', 'getInstanceBrand', 'setInstanceBrand', 'getPublicNews', 'publishPublicNews',
   'readTransportConfiguration', 'writeTransportConfiguration', 'readCapacityConfiguration',
   'writeCapacityConfiguration'] as const
+const dispatchMethods = ['registerWorkerBoot', 'heartbeatWorkerBoot', 'revokeWorkerBoot', 'claimNextJob', 'resolveCurrentClaim',
+  'admitCurrentClaim', 'renewClaim', 'settleClaim', 'claimControlTick', 'settleControlTick', 'claimSweepPage',
+  'resolveCurrentSweepClaim', 'admitCurrentSweepClaim', 'renewSweepClaim', 'settleSweepClaim', 'claimReplayPruneCadence',
+  'claimReplayExpiryBatch', 'finishReplayPruneCadence', 'registerOwnRunner', 'heartbeatOwnRunner',
+  'listCapacityForAdmittedExecution', 'expireStaleRunner'] as const
 type Input = Record<string, unknown>
 type ControlOperation = (cap: AdmittedAuthControl, input: Input) => Promise<unknown>
 type Handle<Names extends string> = Readonly<Record<Names, ControlOperation>>
-type Class = 'auth' | 'policy' | 'descriptor'
+type Class = 'auth' | 'policy' | 'descriptor' | 'dispatch'
 const pools = new Map<Class, Pool>()
 const startups = new Map<Class, Promise<void>>()
 
@@ -99,6 +104,7 @@ const handle = <Names extends string>(role: Class, names: readonly Names[]): Han
 export const getAuthControl = (): Handle<typeof authMethods[number]> => handle('auth', authMethods)
 export const getOrgPolicy = (): Handle<typeof policyMethods[number]> => handle('policy', policyMethods)
 export const getDescriptors = (): Handle<typeof descriptorMethods[number]> => handle('descriptor', descriptorMethods)
+export const getDispatchControl = (): Handle<typeof dispatchMethods[number]> => handle('dispatch', dispatchMethods)
 
 export const disconnectControlPools = async (): Promise<void> => {
   const existing = [...pools.values()]
