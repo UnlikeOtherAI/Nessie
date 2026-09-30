@@ -758,3 +758,5 @@ existing executor authorization and one default-on local disable switch; see
 Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
 
 Independent fixture-only browser evaluation follows [the evaluation contract](docs/testing/learning-browser-evaluation.md); scripted acceptance never certifies model competence.
+
+Personal/shared summary memory controls, remote pairing checks and canonical edit/forget authority follow [learning memory controls](docs/standards/learning-memory-controls.md).

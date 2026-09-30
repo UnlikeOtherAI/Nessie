@@ -8,6 +8,7 @@ import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
+import { AgentKnowledgeTabs } from './AgentKnowledgeTabs'
 
 const ProjectedCoreDocuments = ({
   documents,
@@ -80,7 +81,7 @@ const AgentDocumentsTeam = ({
   )
 }
 
-export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
+const AgentDocumentsContent = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const documentsQuery = useAgentDocuments(agent.id)
 
@@ -122,4 +123,7 @@ export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
     </QueryState>
   )
 }
+
+export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) =>
+  <AgentKnowledgeTabs agentId={agent.id}><AgentDocumentsContent agent={agent} /></AgentKnowledgeTabs>
 import { useTranslation } from 'react-i18next'
