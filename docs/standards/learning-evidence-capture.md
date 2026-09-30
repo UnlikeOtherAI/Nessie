@@ -123,3 +123,5 @@ for private correction receipts, failed-run atomic capture, executor fencing,
 whole-version recall, compaction, withdrawal and queued legacy-job cutover.
 These tests use an isolated real PostgreSQL database and scripted canonical
 client/model fixtures; they do not certify a live provider or a live website.
+
+Source retrieval and processor permission use the [signed source callback](remember-source-authority.md).
