@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 
 import {
   type BudgetLevel,
@@ -118,14 +119,22 @@ export const setBudgetConfig = async (
   },
 ): Promise<BudgetStatus> => {
   const { organizationId, scopeType, scopeId, storageLimitBytes, ...rest } = input
+  const scope = requireAdmittedTeamScope()
+  if (organizationId !== scope.organizationId || scopeType === 'organization') {
+    throw new TeamScopeError('A private budget requires the original team; organization policy uses its fixed broker.')
+  }
   const storageData = {
     storageLimitBytes: storageLimitBytes == null ? null : BigInt(storageLimitBytes),
   }
   const row = toBudgetRow(
     await prisma.budget.upsert({
-      where: { scopeType_scopeId: { scopeType, scopeId } },
-      create: { organizationId, scopeType, scopeId, ...rest, ...storageData },
-      update: { organizationId, ...rest, ...storageData },
+      where: { organizationId_teamId_scopeType_scopeId: {
+        organizationId: scope.organizationId, teamId: scope.teamId, scopeType, scopeId,
+      } },
+      create: {
+        organizationId: scope.organizationId, teamId: scope.teamId, scopeType, scopeId, ...rest, ...storageData,
+      },
+      update: { ...rest, ...storageData },
     }),
   )
   return statusForRow(prisma, row)
