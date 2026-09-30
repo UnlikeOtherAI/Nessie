@@ -107,7 +107,7 @@ cursor continuation and verify the HTTP path with the entitled database fixture.
 This repairs the doorway used to inspect imported customers without introducing
 a second pager or changing entitlement. The seven accessible HubSpot groups
 contain 14,105 non-archived records according to the live search totals.
-The portal's company currency is CZK. A complete read of all 1,441 deal
+The portal's account currency is CZK. A complete read of all 1,441 deal
 currency properties confirms CZK on every deal, including thirteen distinct
 pipeline/stage combinations. Import mappings must preserve those stages.
 
@@ -127,3 +127,33 @@ Notes, People and Tasks for KiloMayo. Its Companies editor reports no visible
 records. These live reads verify destination access, not a completed import.
 Durable local logs and screenshots live outside the disposable worktrees in
 `~/.nessie/testing/kilomayo-hubspot-import-20260930/`.
+
+## Live connection and matching repair
+
+PR #1037 was merged and promoted to production. The real KiloMayo team is
+connected to portal 49235508 through the masked personal-key form. The company
+sync reference was prepared, and five explicit company field mappings were
+saved for HubSpot-to-DeepCRM import. Industry and lifecycle options preserve
+the source labels; existing choices were retained. The one populated company
+annual-revenue amount declares USD in `hs_annual_revenue_currency_code`, so
+that mapping uses USD independently of the account/deal currency.
+
+The company preview read its first page of 25 HubSpot IDs, then paused with
+`DEEPCRM_VALIDATION_FAILED` before the first customer write. The native query
+compiler confirms that multi domains/emails require exact element membership
+rather than scalar equality. The reviewed repair is recorded in
+[the identifier query review](../reviews/2026-09-30-hubspot-identifier-query.md).
+Dirty identifiers remain in per-record review instead of ending the scan.
+
+The complete readable source census is contacts 2,661; companies 3,350;
+deals 1,441; tasks 4,035; notes 1,080; calls 150; meetings 1,388. It totals
+14,105 non-archived records. Company domains include 148 duplicate groups
+covering 568 source companies; a shared domain must never collapse those IDs.
+
+Deal objects/properties are readable, but both the legacy and current
+`2026-09` pipelines endpoints return HTTP 403 with an explicit refusal of
+user-level OAuth tokens. Tickets and emails also remain unreadable. A full
+import requires a service/private-app connection with the required read
+permissions; adding a scope to the current personal key is not proof that its
+pipeline restriction is repaired. No HubSpot writes or customer deletions
+are authorised. At this checkpoint, no customer records have been imported.

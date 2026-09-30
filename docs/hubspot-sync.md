@@ -76,6 +76,12 @@ can produce model suggestions. Every new pair still requires a person's
 choice. Incomplete search or unavailable model suggestions never prove
 that a customer is new.
 
+Identifier searches follow DeepCRM's live field cardinality: multi email/domain
+fields use exact canonical element membership; scalar fields use equality.
+A malformed email/domain keeps that source record in review with an incomplete
+search, while the preview continues. Schema, access and other provider failures
+still pause the run. A shared domain never automatically links records.
+
 Compare the live records and choose **Link these records**, search for
 another name/company, use an exact record ID, **Create a separate record**,
 or **Skip**. Linking pairs records; it does not merge or delete them.

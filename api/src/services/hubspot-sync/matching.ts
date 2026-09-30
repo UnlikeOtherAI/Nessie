@@ -4,7 +4,7 @@ import type { HubSpotSyncField, HubSpotSyncGroup } from '@nessie/schemas'
 
 import { fieldValue } from './fields.js'
 import { withCompanyContext } from './company-context.js'
-import { otherSide, type SchemaField, type SyncProvider, type SyncRecord } from './protocol.js'
+import { HubSpotSyncError, otherSide, type SchemaField, type SyncPage, type SyncProvider, type SyncRecord } from './protocol.js'
 import type { SyncScope } from './scope.js'
 
 const QueryAnswer = z.object({ queries: z.array(z.string().min(1).max(200)).min(1).max(3) }).strict()
@@ -39,12 +39,24 @@ export const findSyncCandidates = async (input: {
     const identifiers = fieldValue(input.source, field, input.schemas[input.source.side])
     for (const identifier of (Array.isArray(identifiers) ? identifiers : []).slice(0, 5)) {
       if (typeof identifier !== 'string') continue
-      const page = await input.destination.find(
-        input.group,
-        destinationSide === 'deepcrm' ? field.deepcrm : field.hubspot[0]!,
-        identifier.toLowerCase(),
-        targetFields,
-      )
+      let page: SyncPage
+      try {
+        page = await input.destination.find(
+          input.group,
+          destinationSide === 'deepcrm' ? field.deepcrm : field.hubspot[0]!,
+          identifier.toLowerCase(),
+          targetFields,
+        )
+      } catch (error) {
+        if (
+          destinationSide === 'deepcrm' &&
+          error instanceof HubSpotSyncError &&
+          error.code === 'DEEPCRM_IDENTIFIER_INVALID'
+        ) {
+          return { candidates: [...byId.values()].slice(0, 10), reason: 'candidate_search_incomplete' }
+        }
+        throw error
+      }
       for (const record of page.records) byId.set(record.id, record)
       if (page.nextCursor)
         return { candidates: [...byId.values()].slice(0, 10), reason: 'candidate_search_incomplete' }
