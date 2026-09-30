@@ -3,6 +3,7 @@ import test from 'node:test'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { createDeepCrmImportProvider, deepCrmImportProperties } from '../src/services/comms/deepcrm-import.js'
 import { createHubSpotImportProvider, hubSpotImportProperties } from '../src/services/comms/hubspot-import.js'
+import { createHubSpotCustomerProvider } from '../src/services/comms/hubspot-customer.js'
 import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
 import { CustomerImportWriteError } from '../src/services/comms/customer-import/write-errors.js'
 
@@ -132,3 +133,21 @@ for (const status of [400, 403, 409, 500]) {
       && error.code === (status === 409 ? 'CRM_DUPLICATE' : status < 500 ? 'CRM_CREATE_REFUSED' : 'WRITE_UNCERTAIN'))
   })
 }
+
+test('the shared HubSpot transport preserves definite import refusals and uncertain server errors', async () => {
+  for (const status of [400, 403, 409, 500]) {
+    const provider = createHubSpotCustomerProvider({
+      orgId: 'org', teamId: 'team', accessToken: 'fixture-key',
+      fetchImpl: async (url, init) => {
+        assert.equal(new URL(String(url)).origin, 'https://api.hubapi.com')
+        assert.equal(init?.method, 'POST')
+        return new Response('{}', { status })
+      },
+    })
+    assert.ok(provider.import)
+    await assert.rejects(provider.import.createRecord({ values: {}, idempotencyKey: 'stable' }),
+      (error: unknown) => error instanceof CustomerImportWriteError
+        && error.definite === (status < 500)
+        && error.code === (status === 409 ? 'CRM_DUPLICATE' : status < 500 ? 'CRM_CREATE_REFUSED' : 'WRITE_UNCERTAIN'))
+  }
+})

@@ -18,7 +18,11 @@ export const resolveCrmRecordProvider = async (input: {
   }
   const objectType = input.kind === 'businesses' ? 'company' : input.authority.objectType
   if (!objectType) throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
-  return createDeepCrmRecordProvider({ objectType, call: createDeepCrmHumanCall(input),
+  return createDeepCrmRecordProvider({ objectType, call: createDeepCrmHumanCall({
+    viewer: input.viewer,
+    team: { externalOrgId: input.authority.externalOrgId, externalTeamId: input.authority.externalTeamId },
+    connection: input.deepCrm,
+  }),
     protectedFields: [input.authority.displayNameAttribute, input.authority.emailAttribute,
       input.authority.phoneAttribute]
       .filter((value): value is string => Boolean(value)) })

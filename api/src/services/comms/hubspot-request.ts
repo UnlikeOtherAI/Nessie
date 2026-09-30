@@ -3,6 +3,20 @@ import { CustomerProviderError } from './customer-provider.js'
 
 export const HUBSPOT_API_VERSION = '2026-09'
 
+/** Shared, bounded, IP-pinned bearer transport for HubSpot's CRM adapters. */
+export class HubSpotHttpError extends CustomerProviderError {
+  constructor(
+    public readonly status: number,
+    public readonly retryAfterSeconds?: number,
+  ) {
+    super(
+      status === 401 || status === 403 ? 'UNAUTHORIZED' : 'UPSTREAM_ERROR',
+      `HubSpot request failed (${status}).`,
+      status,
+    )
+  }
+}
+
 const MAX_RESPONSE_BYTES = 1_048_576
 
 const readJson = async (response: Response): Promise<unknown> => {
@@ -17,7 +31,10 @@ const readJson = async (response: Response): Promise<unknown> => {
       size += next.value.byteLength
       if (size > MAX_RESPONSE_BYTES) {
         await reader.cancel()
-        throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot response exceeded the customer page limit.')
+        throw new CustomerProviderError(
+          'INVALID_RESPONSE',
+          'HubSpot response exceeded the customer page limit.',
+        )
       }
       chunks.push(next.value)
     }
@@ -45,24 +62,34 @@ export const requestHubSpot = async (input: {
 }): Promise<unknown> => {
   let response: Response
   try {
-    response = await input.fetchImpl(input.url, {
-      method: input.method ?? 'GET',
-      headers: {
-        Authorization: `Bearer ${input.accessToken}`,
-        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    response = await input.fetchImpl(
+      input.url,
+      {
+        method: input.method ?? 'GET',
+        headers: {
+          Authorization: `Bearer ${input.accessToken}`,
+          ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        },
+        ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
+        signal: AbortSignal.timeout(10000),
       },
-      ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
-      signal: AbortSignal.timeout(10000),
-    }, { credentialsPresent: true, maxRedirects: 0 })
+      { credentialsPresent: true, maxRedirects: 0 },
+    )
   } catch {
     throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is unavailable.')
   }
+  if (response.status === 429) {
+    throw new HubSpotHttpError(
+      429,
+      Math.min(60, Math.max(1, Number(response.headers.get('retry-after')) || 5)),
+    )
+  }
   if (response.status === 401 || response.status === 403) {
-    throw new CustomerProviderError('UNAUTHORIZED', 'HubSpot access needs reconnection or permission.', response.status)
+    throw new HubSpotHttpError(response.status)
   }
   if (response.status === 404) return null
   if (!response.ok) {
-    throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`, response.status)
+    throw new HubSpotHttpError(response.status)
   }
   return response.status === 204 ? null : readJson(response)
 }

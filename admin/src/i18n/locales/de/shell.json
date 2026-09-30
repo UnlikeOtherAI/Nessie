@@ -330,7 +330,8 @@
       "keys": "Gespeicherte Schlüssel",
       "usage": "Nutzung",
       "security": "Sicherheit",
-      "google": "Google"
+      "google": "Google",
+      "hubspot": "HubSpot-Synchronisierung"
     }
   },
   "accounts": {
