@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { teamKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { uploadTeamAvatar } from '../../lib/uploads'

@@ -1,11 +1,9 @@
 import { createAuthSessionApi } from '@nessie/client-core'
 import { getBaseUrl } from '../../lib/api-client'
-import {
-  useMutation,
-  useQuery,
+import { useQuery,
   useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query'
+  type QueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useCallback, useEffect } from 'react'
 import type { MeResponse, SessionSummary, UserPreferences } from '@nessie/schemas'
 import type { AuthProviderDescriptor } from '../../lib/api-client'

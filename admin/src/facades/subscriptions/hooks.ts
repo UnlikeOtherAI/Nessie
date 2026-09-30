@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { agentKeys } from '../agents/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { subscriptionKeys } from './keys'

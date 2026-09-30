@@ -58,7 +58,7 @@ integrated foundation; no server or database is started for this source tranche.
 
 Source verification on the client tranche based on `62b09d0432c68c2235a7dba13ca5adee7faf7d17`:
 
-- Turbo admin tests: 2,964 passed, zero skipped.
+- Turbo admin tests: 2,965 passed, zero skipped.
 - Turbo mobile tests: 201 passed, zero skipped.
 - Turbo screen-bar tests: 4 passed, zero skipped.
 - Turbo admin/mobile typecheck passed with concurrency one.
@@ -71,3 +71,12 @@ invoked. SwiftLint is not an iOS compile or installed-device verification.
 Designer streaming tool callbacks, browser-canvas frames and input, PDF rendering,
 and attachment downloads also check their originating content lifetime. Retiring
 a team aborts active Designer and canvas transports before callbacks can apply.
+
+All admin mutation hooks now use the content-aware mutation adapter. It fences
+hook-level and per-call success/error/settled callbacks and refuses stale mutation
+initiation; absent error handlers remain absent so default error reporting keeps
+working. Toast producers and redirects also retain their source context. The
+adapter observes selection changes for UOA directory controls outside the keyed
+product subtree; product observers themselves are remounted per generation.
+The audited asynchronous mutation callbacks only invalidate their captured query
+client, so they cannot mutate the replacement cache after awaiting invalidation.

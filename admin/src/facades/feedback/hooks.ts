@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { CreateFeedbackRequest, FeedbackRecord } from '../../lib/api-client'
 import { feedbackKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'

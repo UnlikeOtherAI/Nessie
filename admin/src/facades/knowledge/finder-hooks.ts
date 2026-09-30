@@ -1,11 +1,9 @@
 import { useCallback } from 'react'
-import {
-  keepPreviousData,
+import { keepPreviousData,
   useInfiniteQuery,
-  useMutation,
   useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+  useQueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   KnowledgeItemInfo,
   KnowledgeRoot,
