@@ -5,6 +5,12 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+- **App connection offers belong to all agents.** `app_search` and the live-turn
+  `app_connect_request` use the Apps catalogue; a card grants nothing. Its
+  authenticated presses reuse connection services and recheck the intended
+  person's access. Rejected credentials also produce server-authored recovery
+  cards for ordinary agents and their saved routines. See
+  [the Apps standard](app-store.md).
 - **A personal-assistant tool that does what a person does by clicking calls
   the same function that person's button calls, and mirrors that route's
   authorization exactly — no weaker, no stronger.** The provisioning builtins in

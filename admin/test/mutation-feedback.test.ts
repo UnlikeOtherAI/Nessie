@@ -62,7 +62,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
   'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
-  'components/features/channels/AppSetupCard.tsx': REASON,
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,

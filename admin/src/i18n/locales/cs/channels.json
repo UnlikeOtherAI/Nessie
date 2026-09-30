@@ -579,7 +579,15 @@
       "openSignIn": "Otevřít přihlášení ↗",
       "manageAccess": "Spravovat přístup k aplikacím",
       "connectionDetails": "Podrobnosti připojení",
-      "readyToConnect": "Připraveno k připojení"
+      "readyToConnect": "Připraveno k připojení",
+      "recoveryTitle": "Obnovit přístup k aplikaci",
+      "reconnect": "Znovu připojit {{name}}",
+      "resume": "Obnovit a doplnit zmeškané kontroly",
+      "resuming": "Obnovování…",
+      "pausedRoutines": "Připojení selhalo {{time}}. Pozastavené rutiny: {{count}}. Po opětovném připojení zůstanou pozastavené, dokud je neobnovíte.",
+      "resumed": "Rutiny byly obnoveny. Pro každou byla zařazena jedna doplňující kontrola.",
+      "actionFailed": "Akce nebyla dokončena. Rutiny zůstávají pozastavené; zkontrolujte připojení a zkuste to znovu.",
+      "saveKey": "Uložit a ověřit klíč"
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",
     "restrictedShared": "Tato odpověď využila zdroje, které nejsou dostupné všem čtenářům tohoto kanálu.",

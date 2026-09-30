@@ -251,7 +251,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
-    [...live, 'agent_design_discover'].sort(),
+    [...live, 'agent_design_discover', 'app_connect_request'].sort(),
   )
   // Designer discovery also needs a live requester, but never opens the PA arm.
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
@@ -317,3 +317,12 @@ test('the Personal Assistant keeps the workflow verbs on its own arm, on its own
     assert.equal(scheduled.has(toolId), false, `${toolId} on a schedule`)
   }
 })
+
+ test('every agent kind can offer app cards only on a live requester turn', () => {
+  for (const kind of ['shared', 'personal_assistant'] as const) {
+    assert.equal(allowed('app_connect_request', { liveRequester: true }, null, kind), true)
+    assert.equal(allowed('app_connect_request', {}, null, kind), false)
+    assert.equal(allowed('app_connect_request', { liveRequester: true }, { app_connect_request: false }, kind),
+      kind === 'personal_assistant')
+  }
+ })
