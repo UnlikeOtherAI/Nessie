@@ -45,6 +45,12 @@ test('fixed authentication protocol and original source authority on restricted 
   const foreignSession = await fixture.authSession.create({ data: {
     id: randomUUID(), userId: sibling.id, selectedOrganizationId: org.id, selectedTeamId: a.id,
   } })
+  const connections = await Promise.all([a, b].map((team) => fixture.commsConnection.create({ data: {
+    organizationId: org.id, teamId: team.id, isolationState: 'active', ownerUserId: user.id,
+    provider: 'google', externalTenantId: `tenant-${randomUUID()}`, externalUserId: `provider-${randomUUID()}`,
+  } })))
+  const [source, foreignSource] = connections
+  assert.ok(source && foreignSource)
   await offline.query(`INSERT INTO security.session_authority_bindings(session_id,scope_generation,principal_id,
     subject_version,organization_id,team_id,external_org_id,external_team_id,uoa_subject,uoa_token_version,
     provider_id,evidence_digest,expires_at) VALUES($1,0,$2,0,$3,$4,$5,$6,$7,7,'fixture',$8,now()+interval '1 hour')`,
@@ -178,6 +184,71 @@ test('fixed authentication protocol and original source authority on restricted 
         (tx) => tx.query('SELECT security.capture_queue_source_authority()'))))
       await fixture.authSession.update({ where: { id: session.id },
         data: { selectedTeamId: a.id, scopeGeneration: 0n } })
+    })
+    const sourceCaps = createAuthControlAdmitter({ verify: async () => ({
+      ...admission(), kind: 'interactive_session', uoaOrganizationRole: 'owner',
+    }) })
+    const capture = async (id: string, generation: string) => getAuthControl().captureSourceAuthority(
+      await sourceCaps.admit('fixture fresh original subject'),
+      { kind: 'comms_connection', sourceId: id, sourceGeneration: generation },
+    ) as Promise<{ id: string; kind: string; fence: string; authorizerUserId: string } | null>
+    const sourceActive = async (id: string, fence: string) => (await offline.query(
+      'SELECT security.source_authority_active($1,$2,$3,$4,$5,$6,$7) AS active',
+      [id, fence, org.id, a.id, 'user', user.id, '0'],
+    )).rows[0].active as boolean
+    let configured: NonNullable<Awaited<ReturnType<typeof capture>>>
+    await t.test('fixed configured capture binds exact original source generation and retries idempotently', async () => {
+      const result = await capture(source.id, '1')
+      assert.ok(result)
+      configured = result
+      assert.equal(result.kind, 'comms_connection')
+      assert.equal(result.authorizerUserId, user.id)
+      assert.deepEqual(await capture(source.id, '1'), result)
+      assert.deepEqual(await Promise.all([capture(source.id, '1'), capture(source.id, '1')]), [result, result])
+      assert.equal(await sourceActive(result.id, result.fence), true)
+      const row = (await offline.query('SELECT * FROM security.source_authority_grants WHERE id=$1', [result.id])).rows[0]
+      assert.equal(row.source_ref, source.id)
+      assert.equal(row.source_generation, '1')
+      assert.equal(row.team_id, a.id)
+      assert.equal(row.issuing_authority_ref, session.id)
+      assert.equal(row.uoa_token_version, '7')
+    })
+    await t.test('same human and organization owner cannot capture sibling sources or inject scope metadata', async () => {
+      assert.equal(await capture(foreignSource.id, '1'), null)
+      assert.equal(await capture(randomUUID(), '1'), null)
+      assert.equal(await capture(source.id, '2'), null)
+      await assert.rejects(getAuthControl().captureSourceAuthority(await sourceCaps.admit('fixture original'), {
+        kind: 'comms_connection', sourceId: source.id, sourceGeneration: '1', teamId: b.id,
+      }), { code: '42501' })
+      await assert.rejects(runtime.query('SELECT security.configured_source_metadata($1,$2)',
+        ['comms_connection', source.id]), { code: '42501' })
+      const scope = await scopes.admit('fixture original session')
+      await assert.rejects(withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope, (tx) =>
+        tx.query('UPDATE comms_connections SET source_authority_ref=$1,source_authority_fence=$2 WHERE id=$3',
+          [randomUUID(), '8'.repeat(64), source.id]))), { code: '23514' })
+    })
+    await t.test('configured work keeps its original team across selection change and source reconfiguration', async () => {
+      await fixture.authSession.update({ where: { id: session.id },
+        data: { selectedTeamId: b.id, scopeGeneration: 1n } })
+      assert.equal(await sourceActive(configured.id, configured.fence), true)
+      await assert.rejects(capture(source.id, '1'), { code: '42501' })
+      await fixture.authSession.update({ where: { id: session.id },
+        data: { selectedTeamId: a.id, scopeGeneration: 0n } })
+      const scope = await scopes.admit('fixture original selected session')
+      await withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope, (tx) =>
+        tx.query("UPDATE comms_connections SET status='disconnected' WHERE id=$1", [source.id])))
+      assert.equal(await sourceActive(configured.id, configured.fence), false)
+      assert.equal(await capture(source.id, '2'), null)
+      await withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope, (tx) =>
+        tx.query("UPDATE comms_connections SET status='active' WHERE id=$1", [source.id])))
+      assert.equal(await sourceActive(configured.id, configured.fence), false, 'resume cannot revive an old generation')
+      const replacement = await capture(source.id, '3')
+      assert.ok(replacement)
+      assert.notEqual(replacement.id, configured.id)
+      assert.equal(await sourceActive(replacement.id, replacement.fence), true)
+      await fixture.authSession.update({ where: { id: session.id }, data: { revokedAt: new Date() } })
+      assert.equal(await sourceActive(replacement.id, replacement.fence), false)
+      await fixture.authSession.update({ where: { id: session.id }, data: { revokedAt: null } })
     })
     await t.test('normalised session miss and exact own-session revocation disclose no foreign session', async () => {
       const cap = await caps.admit('fixture original')
