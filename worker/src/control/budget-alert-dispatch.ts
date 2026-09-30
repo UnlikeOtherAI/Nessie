@@ -1,3 +1,5 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -55,18 +57,12 @@ export type BudgetAlertDispatchDeps = {
  * excluded.
  */
 const resolveRecipientUserIds = async (
-  prisma: BudgetAlertDispatchPrisma,
-  payload: BudgetAlertDispatchJobPayload,
+  _prisma: BudgetAlertDispatchPrisma,
+  _payload: BudgetAlertDispatchJobPayload,
 ): Promise<string[]> => {
-  const orgMembers = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: payload.organizationId,
-      deactivatedAt: null,
-      role: 'owner',
-    },
-    select: { userId: true },
-  })
-  return orgMembers.map((member) => member.userId)
+  const members = await readWorkerTeamDirectory()
+  return members.filter((member) => member.organizationRole === 'owner' || member.organizationRole === 'admin')
+    .map((member) => member.userId)
 }
 
 const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
@@ -165,10 +161,7 @@ export const handleBudgetAlertDispatch = async (
     return summary
   }
 
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: candidateIds } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(candidateIds)
   const now = deps.now?.() ?? new Date()
   const recipientIds = users
     .filter((user) => !shouldSuppressPushForPreferences(user.preferences, now, 'budgetAlerts'))
@@ -178,6 +171,8 @@ export const handleBudgetAlertDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: 'budgetAlerts', revalidateRecipient: async (userId) =>
+      (await resolveRecipientUserIds(deps.prisma, payload)).includes(userId) },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,

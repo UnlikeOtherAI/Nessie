@@ -1,3 +1,5 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -54,20 +56,10 @@ export const resolveWorkflowFailureRecipientIds = async (
     return []
   }
 
+  const liveIds = new Set((await readWorkerTeamDirectory()).map((member) => member.userId))
   const candidateIds = new Set<string>()
-
-  if (installation.createdByActorType === 'user') {
-    const creatorMembership = await prisma.organizationMember.findFirst({
-      where: {
-        organizationId: payload.organizationId,
-        userId: installation.createdByActorId,
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    })
-    if (creatorMembership) {
-      candidateIds.add(creatorMembership.userId)
-    }
+  if (installation.createdByActorType === 'user' && liveIds.has(installation.createdByActorId)) {
+    candidateIds.add(installation.createdByActorId)
   }
 
   if (installation.channelId) {
@@ -80,7 +72,7 @@ export const resolveWorkflowFailureRecipientIds = async (
     }
   }
 
-  return [...candidateIds]
+  return [...candidateIds].filter((id) => liveIds.has(id))
 }
 
 const buildWorkflowFailurePayload = (
@@ -129,10 +121,7 @@ export const handleWorkflowRunFailureDispatch = async (
     return summary
   }
 
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: candidateIds } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(candidateIds)
   const recipientIds = users.map((user) => user.id)
   if (recipientIds.length === 0) {
     return summary
@@ -168,6 +157,8 @@ export const handleWorkflowRunFailureDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: 'assignedWork', revalidateRecipient: async (userId) =>
+      (await resolveWorkflowFailureRecipientIds(deps.prisma, payload)).includes(userId) },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,

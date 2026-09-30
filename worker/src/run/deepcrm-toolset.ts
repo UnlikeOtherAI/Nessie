@@ -1,4 +1,5 @@
-import { readWorkerPersonNames } from '../authority/team-directory.js'
+import { readWorkerPersonNames, readWorkerTeamDescriptor } from '../authority/team-directory.js'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { deepCrmToolClassFromMetadata } from '@nessie/mcp-manage'
 import {
@@ -133,11 +134,16 @@ export const prepareDeepCrmRun = async (
     })
     : null
   const teamIds = [...new Set(input.rows.map((row) => row.teamId))].sort()
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== input.organizationId || teamIds.some((teamId) => teamId !== scope.teamId)) {
+    throw new TeamScopeError('The DeepCRM catalogue is outside the original team.')
+  }
+  const descriptor = teamIds.length === 0 ? null : await readWorkerTeamDescriptor()
   const enablements = teamIds.length === 0 ? [] : await prisma.productTeamEnablement.findMany({
     where: { organizationId: input.organizationId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true,
       teamId: { in: teamIds } },
     select: {
-      teamId: true, externalOrgId: true, externalTeamId: true, metadata: true, team: { select: { name: true } },
+      teamId: true, externalOrgId: true, externalTeamId: true, metadata: true,
     },
   })
   const { actor } = actorContext
@@ -154,10 +160,13 @@ export const prepareDeepCrmRun = async (
   const teams = new Map<string, TeamState>()
   for (const enablement of enablements) {
     const instanceId = input.rows.find((row) => row.teamId === enablement.teamId)?.instanceId
-    if (!instanceId || !enablement.externalOrgId || !enablement.externalTeamId) continue
+    if (!instanceId || !descriptor || enablement.teamId !== descriptor.id
+      || enablement.externalOrgId !== descriptor.externalOrgId
+      || enablement.externalTeamId !== descriptor.externalTeamId
+      || !enablement.externalOrgId || !enablement.externalTeamId) continue
     const team = { externalOrgId: enablement.externalOrgId, externalTeamId: enablement.externalTeamId }
     teams.set(enablement.teamId, {
-      teamId: enablement.teamId, teamName: enablement.team.name, instanceId, ...team,
+      teamId: enablement.teamId, teamName: descriptor.name, instanceId, ...team,
       guides: guidesOf(enablement.metadata),
       resolution: identity ? resolveDeepCrmPerson(actorContext, team) : { refusal: 'unavailable' },
     })

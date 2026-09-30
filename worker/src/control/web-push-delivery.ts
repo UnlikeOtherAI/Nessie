@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
 import {
   WebPushClient,
   type PushPayload,
@@ -8,6 +9,10 @@ import {
   type WebPushTarget,
 } from '@nessie/push'
 import { safeFetch, UrlSafetyError, type SafeFetchOptions } from '@nessie/runtime'
+import { runWorkerExternalOperation } from '../authority/claim-context.js'
+import { preparePushRecipient, type PushRecipientAdmission,
+  type PushRecipientSettings } from './push-recipient-admission.js'
+import { renderPushPayload, type PushPayloadSource } from './push-payload.js'
 
 import {
   claimPushSend,
@@ -38,7 +43,7 @@ import {
 /** Minimal Prisma surface this helper touches — keeps tests light. */
 export type WebPushDeliveryPrisma = Pick<
   PrismaClient,
-  '$executeRaw' | 'webPushSubscription' | 'pushDelivery'
+  '$executeRaw' | '$queryRaw' | 'webPushSubscription' | 'pushDelivery'
 >
 
 /** Web Push sender, injected so tests can stub it (default: real network). */
@@ -56,12 +61,15 @@ export type WebPushDeliverySummary = {
 
 export type DeliverWebPushInput = {
   prisma: WebPushDeliveryPrisma
+  admission: PushRecipientAdmission
+  now: () => Date
   creds: WebPushCredentials
   recipientIds: string[]
   /** The base notification already built for native delivery (title/body/data). */
   payload: PushPayload
-  /** Optional per-recipient copy prepared by the shared delivery core. */
-  payloadByRecipient?: ReadonlyMap<string, PushPayload>
+  /** Optional copy rendered from the recipient settings admitted for this attempt. */
+  payloadForLocale?: PushPayloadSource['payloadForLocale']
+  payloadForPreferences?: PushPayloadSource['payloadForPreferences']
   organizationId: string
   /** Optional source message; null for non-message notifications (budget alerts). */
   messageId: string | null
@@ -156,6 +164,10 @@ export const deliverWebPush = async (
   const deadSubscriptionIds: string[] = []
 
   for (const subscription of subscriptions) {
+    const prepareRecipient = (): Promise<PushRecipientSettings | null> => preparePushRecipient(
+      input.prisma, subscription.userId, input.admission, input.now(),
+    )
+    if (!await prepareRecipient()) continue
     // The duplicate gate: claimed before the credentialed POST, so a
     // redelivered job loses the claim and skips this endpoint instead of
     // showing the same notification twice. A loser is not a failure.
@@ -173,7 +185,12 @@ export const deliverWebPush = async (
     }
     let result: PushResult
     try {
-      result = await send(
+      const settings = await prepareRecipient()
+      if (!settings) {
+        await releasePushSendClaim(input.prisma, claimRef)
+        continue
+      }
+      result = await runWorkerExternalOperation(() => send(
         input.creds,
         {
           endpoint: subscription.endpoint,
@@ -181,12 +198,13 @@ export const deliverWebPush = async (
           auth: subscription.auth,
         },
         buildWebPayload(
-          input.payloadByRecipient?.get(subscription.userId) ?? input.payload,
+          renderPushPayload(input, settings),
           input.deepLinkUrl,
           subscription.userId,
         ),
-      )
+      ))
     } catch (err) {
+      if (err instanceof TeamScopeError) throw err
       // A guard failure means we simply do NOT POST (SSRF-safe either way). Do
       // not prune on it: the SSRF guard throws the same error for a genuinely
       // blocked host and for a transient DNS hiccup, so pruning would silently
@@ -227,6 +245,7 @@ export const deliverWebPush = async (
         },
       })
     } catch (err) {
+      if (err instanceof TeamScopeError) throw err
       console.error('[web-push-delivery] delivery log failed', {
         subscriptionId: subscription.id,
         err,

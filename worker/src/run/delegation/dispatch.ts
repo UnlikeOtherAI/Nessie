@@ -128,7 +128,7 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   } else if (target.visibility === 'private') {
     if (!target.ownerUserId) throw new InvalidDelegationTargetError('The private specialist has no active owner.')
     const teamId = target.teamId ?? origin.channel.teamId
-    if (!await tx.team.count({ where: { id: teamId, project: { organizationId: record.organizationId } } })) {
+    if (!await tx.team.count({ where: { id: teamId, organizationId: record.organizationId } })) {
       throw new InvalidDelegationTargetError('The private specialist needs a valid home team before it can work.')
     }
     channelId = await ensurePrivateAgentHome(tx, {

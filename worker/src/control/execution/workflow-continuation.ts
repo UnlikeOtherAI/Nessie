@@ -30,6 +30,7 @@ export const maybeContinueWorkflowForInstance = async (
   input: {
     instance: WorkflowLinkedInstance
     output?: Record<string, unknown>
+    revalidateSource?: () => Promise<void>
     success: boolean
     summary?: string
   },
@@ -38,6 +39,7 @@ export const maybeContinueWorkflowForInstance = async (
     return
   }
 
+  await input.revalidateSource?.()
   const workflow = await loadWorkflowGraph(prisma, input.instance.workflowRunId)
   if (!workflow) {
     return
@@ -47,6 +49,7 @@ export const maybeContinueWorkflowForInstance = async (
   // that terminalizes the run fires workflow.run.completed / .failed.
   // `applied: false` (concurrent terminalization) also reports
   // continueWorkflow: false, so the continuation enqueue stays skipped.
+  await input.revalidateSource?.()
   const result = await finishWorkflowStepRun(prisma, workflow, {
     output: input.output,
     stepRunId: input.instance.workflowStepRunId,
@@ -58,6 +61,7 @@ export const maybeContinueWorkflowForInstance = async (
     return
   }
 
+  await input.revalidateSource?.()
   await enqueueQueueJob(prisma, {
     idempotencyKey: `workflow-run:continue:${input.instance.workflowRunId}:${input.instance.workflowStepRunId}`,
     payload: {

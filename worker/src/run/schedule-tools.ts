@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { readWorkerTeamDescriptor } from '../authority/team-directory.js'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import {
@@ -133,6 +134,7 @@ const resolveNamedChannelTarget = async (
   target: string,
   userId: string | null,
 ): Promise<ChannelTargetRow> => {
+  const team = await readWorkerTeamDescriptor()
   const scopedTarget = parseScopedChannelTarget(target)
   const channelSlug = scopedTarget?.channelSlug ?? toChannelSlug(target.replace(/^#/, ''))
   const candidates = await context.prisma.channel.findMany({
@@ -153,7 +155,6 @@ const resolveNamedChannelTarget = async (
       label: true,
       slug: true,
       project: { select: { name: true } },
-      team: { select: { name: true } },
     },
   })
 
@@ -164,15 +165,16 @@ const resolveNamedChannelTarget = async (
           && toChannelSlug(channel.project.name ?? '') === scopedTarget.projectSlug,
       )
     : candidates
+  const described = matches.map((channel) => ({ ...channel, team }))
 
   if (matches.length === 1) {
-    return matches[0]!
+    return described[0]!
   }
 
   if (matches.length > 1) {
     throw new Error(
       `Channel "${target}" is ambiguous. Use channelId or a scoped slug:\n`
-      + matches.map(formatChannelTarget).join('\n'),
+      + described.map(formatChannelTarget).join('\n'),
     )
   }
 
