@@ -40,6 +40,24 @@ test('original source grants cannot revive through lifecycle or metadata writes'
       const channel = await db.channel.create({ data: { organizationId: org.id, teamId: team.id,
         projectId: project.id, label: 'Lifecycle', slug: randomUUID() } })
       const thread = await db.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
+      await t.test('workflow and environment children refuse source substitution and unproven snapshots', async () => {
+        const actor = { organizationId: org.id, createdByActorType: 'user', createdByActorId: human.id }
+        const template = await db.workflowTemplate.create({ data: { ...actor, name: 'Source fixture' } })
+        const installation = await db.workflowInstallation.create({ data: { ...actor,
+          workflowTemplateId: template.id, workflowTemplateVersion: 1, projectId: project.id, channelId: channel.id } })
+        const workflow = await db.workflowRun.create({ data: { organizationId: org.id, installationId: installation.id,
+          startedByActorType: 'user', startedByActorId: human.id } })
+        const environment = await db.executionEnvironmentTemplate.create({ data: { ...actor,
+          name: 'Source fixture', provider: 'docker', mode: 'container' } })
+        const instance = await db.executionEnvironmentInstance.create({ data: { organizationId: org.id,
+          templateId: environment.id, workflowRunId: workflow.id, launchedByActorType: 'user', launchedByActorId: human.id } })
+        for (const [table, id] of [['workflow_runs', workflow.id], ['execution_environment_instances', instance.id]]) {
+          await assert.rejects(db.$executeRawUnsafe(`UPDATE ${table} SET source_authority_ref=$1::uuid,
+            source_authority_fence=$2 WHERE id=$3::uuid`, randomUUID(), 'a'.repeat(64), id))
+        }
+        await assert.rejects(db.workflowRun.create({ data: { organizationId: org.id, installationId: installation.id,
+          startedByActorType: 'user', startedByActorId: human.id, sourceAuthorityRef: randomUUID(), sourceAuthorityFence: 'a'.repeat(64) } }))
+      })
       await t.test('task set progress preserves generation; pause and resume revoke the captured generation', async () => {
         const task = await db.taskSet.create({ data: { organizationId: org.id, ownerUserId: human.id,
           executionAgentId: agent.id, executionThreadId: thread.id, name: 'Tasks', objective: 'Fixture', instructions: 'Fixture',
