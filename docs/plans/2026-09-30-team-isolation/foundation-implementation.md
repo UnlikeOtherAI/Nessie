@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101400`.
+The immutable core migrations are `20260930100000` through `20260930101500`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -152,6 +152,15 @@ authorized resume recaptures the grant.
 The pending-thread sweep accepts an exact `pendingSeq` structural marker.
 A sweep assertion without that marker is refused; the selected pair comes only
 from that row, then its authorized thread batch is drained as one unit.
+
+Only the exact dispatch NOLOGIN owner may update queue lifecycle metadata
+without a team frame. The owner guard first checks immutable owner/state/kind/
+provenance, then requires installed
+`security.dispatch_queue_transition_permitted(old_row jsonb,new_row jsonb)`
+to prove the fixed current operation, worker/nonce/fence and closed changed
+columns. Missing or false predicates refuse. INSERT/content/source/payload
+changes have no such branch. The dispatch migration supplies this predicate
+and its exact metadata grants; LOGIN classes gain no table access.
 
 `RealtimeEvent` gains `deliveryKind`, `replayable`, `expiresAt`. Rowless
 transient delivery is converted by the runtime tranche to these scoped rows.
