@@ -597,3 +597,20 @@ it is not live SSO, a full API declaration build or backend promotion. New
 no-IdP installation itself remains in 218/318, distinct from AUTH211 creation by an
 already authenticated local administrator. Original request/credential routes
 and real metadata-purpose bodies still gate the complete backend cutover.
+
+### Committed genesis and reviewed connector baseline
+
+Own merge `657b790f6` acquired the reviewed `b1cc57150` original-switch and
+`e5fdee4bf` connector source prerequisites while preserving pending credential
+and request drafts. A fresh exclusively owned fixture then replayed only that
+committed Git migration manifest, in lexical order with exact checksums. It
+used no SQL correction overlay or diagnostic import. Explicit isolated no-IdP
+mode was installed by the fixture operator after replay.
+
+The complete Turbo authentication task passed 181 assertions across six batches
+(116, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips and six
+successful tasks. This confirms the actual new-Team genesis and original
+code-login, refresh and switch proofs on the reviewed committed baseline. It
+does not establish live-provider, full API declaration or backend deployment
+proof. First no-IdP bootstrap, alternate request/credential sources and real
+metadata-purpose closures remain separate prerequisites.
