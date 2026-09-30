@@ -176,7 +176,11 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
   const open = expansion.isExpanded(fold.id, fold.startsOpen ?? false)
   const childrenId = domId(menuId, `${fold.id}-children`)
   return (
-    <div className="sidebar-menu-node" data-testid={fold.testId}>
+    <div
+      className="sidebar-menu-node"
+      data-indent-fold={fold.indentChildren ? 'true' : undefined}
+      data-testid={fold.testId}
+    >
       <button
         aria-controls={childrenId}
         aria-expanded={open}

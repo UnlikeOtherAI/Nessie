@@ -47,11 +47,26 @@ try {
       const lead = menu.locator('a[href*="stage=lead"]')
       await lead.waitFor()
       assert(await lead.locator('[data-stage="lead"]').count() === 1, 'Lifecycle stage has no coloured icon')
-      const indentation = await menu.evaluate((nav) => ({
-        category: nav.querySelector('[data-menu-item="fold"]').getBoundingClientRect().left,
-        icon: nav.querySelector('.clients-lifecycle-icon').getBoundingClientRect().left,
-      }))
-      assert(indentation.icon > indentation.category, 'Lifecycle stages are not nested under their category')
+      const indentation = await lifecycle.evaluate((fold) => {
+        const chevron = fold.querySelector('.sidebar-menu-chevron').getBoundingClientRect()
+        const guide = fold.parentElement.querySelector('.sidebar-menu-children')
+        const stage = guide.querySelector('.clients-lifecycle-icon').getBoundingClientRect()
+        const stageLabel = guide.querySelector('[data-menu-part="label"]').getBoundingClientRect()
+        const foldLabel = fold.querySelector('[data-menu-part="label"]').getBoundingClientRect()
+        return {
+          chevronCentre: chevron.left + chevron.width / 2,
+          guideLeft: guide.getBoundingClientRect().left,
+          guideBorder: getComputedStyle(guide).borderLeftWidth,
+          iconLeft: stage.left,
+          labelLeft: stageLabel.left,
+          foldLabelLeft: foldLabel.left,
+        }
+      })
+      assert(Math.abs(indentation.guideLeft - indentation.chevronCentre - 1) < 1,
+        `Lifecycle guide is not beneath its chevron: ${JSON.stringify(indentation)}`)
+      assert(indentation.guideBorder === '1px', 'Lifecycle guide is missing')
+      assert(indentation.iconLeft > indentation.chevronCentre && indentation.labelLeft > indentation.foldLabelLeft,
+        'Lifecycle stages are not indented under their category')
       const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
         icons.map((icon) => getComputedStyle(icon).color))
       assert(new Set(colours).size === 2, 'Lead and Customer icons have the same colour')

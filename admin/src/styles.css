@@ -2796,6 +2796,13 @@ html[data-desktop-platform='linux'] #root {
   margin-left: var(--menu-indent);
 }
 
+/* Folds place their chevron after the list's reserved disclosure column.
+   Keep their guide one pixel right of that chevron's centre, like row branches. */
+.sidebar-menu-node[data-indent-fold='true'] {
+  --menu-indent: calc(var(--row-pad) + var(--slot-room) + 6px);
+  --menu-indent-nested: calc(var(--row-pad) + var(--slot-room) + 6px);
+}
+
 /* A list under a chevron opens and closes by its height. The grid's one row
    goes between none and its own, which animates a height nobody measured, so
    rows that arrive while it opens are followed. It is clipped only while it
