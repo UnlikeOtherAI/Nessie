@@ -1,3 +1,4 @@
+import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import type {
   ReportVoiceUsageResponse,
   SubmitVoiceTranscriptResponse,
@@ -29,7 +30,11 @@ const NATIVE_INSTALLATION_STORAGE_KEY = 'nessie.voice.native-installation-id'
 
 export type VoiceApi = ReturnType<typeof createVoiceApi>
 
-export const createVoiceApi = (apiClient: ApiClient) => ({
+export const createVoiceApi = (apiClient: ApiClient) => {
+  const context = readTeamContentContext()
+  const installationKey = scopedContentStorageKey(INSTALLATION_STORAGE_KEY, context)
+  const nativeInstallationKey = scopedContentStorageKey(NATIVE_INSTALLATION_STORAGE_KEY, context)
+  return ({
   /**
    * Returns this browser's installation id, registering one on first use.
    *
@@ -38,13 +43,13 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
    * is cached locally, and a stale one is re-registered rather than trusted.
    */
   ensureInstallation: async (): Promise<string> => {
-    const cached = readCachedInstallationId(INSTALLATION_STORAGE_KEY)
+    const cached = readCachedInstallationId(installationKey)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
       '/api/voice/installations',
       { platform: 'web', label: describeBrowser() },
     )
-    writeCachedInstallationId(INSTALLATION_STORAGE_KEY, installation.id)
+    writeCachedInstallationId(installationKey, installation.id)
     return installation.id
   },
 
@@ -60,13 +65,13 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     platform: VoiceInstallationPlatform,
     label: string,
   ): Promise<string> => {
-    const cached = readCachedInstallationId(NATIVE_INSTALLATION_STORAGE_KEY)
+    const cached = readCachedInstallationId(nativeInstallationKey)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
       '/api/voice/installations',
       { platform, label },
     )
-    writeCachedInstallationId(NATIVE_INSTALLATION_STORAGE_KEY, installation.id)
+    writeCachedInstallationId(nativeInstallationKey, installation.id)
     return installation.id
   },
 
@@ -82,7 +87,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
 
   forgetInstallation: (): void => {
     try {
-      window.localStorage.removeItem(INSTALLATION_STORAGE_KEY)
+      if (installationKey) window.localStorage.removeItem(installationKey)
     } catch {
       // Nothing to forget if the store is unavailable.
     }
@@ -169,19 +174,20 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     )
     return page.replies
   },
-})
+  })
+}
 
-const readCachedInstallationId = (key: string): string | null => {
+const readCachedInstallationId = (key: string | null): string | null => {
   try {
-    return window.localStorage.getItem(key)
+    return key ? window.localStorage.getItem(key) : null
   } catch {
     return null
   }
 }
 
-const writeCachedInstallationId = (key: string, id: string): void => {
+const writeCachedInstallationId = (key: string | null, id: string): void => {
   try {
-    window.localStorage.setItem(key, id)
+    if (key) window.localStorage.setItem(key, id)
   } catch {
     // A private-mode browser re-registers next call; that is a wasted row,
     // not a failure, and the per-user cap still bounds it.
