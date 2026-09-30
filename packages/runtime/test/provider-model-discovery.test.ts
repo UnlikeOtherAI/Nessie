@@ -38,9 +38,11 @@ test('model listing rejects malformed capacities and does not fabricate unknown 
     { data: [{ id: 'x', context_length: -1 }] }, { data: [{ id: 'x', max_output_tokens: '100' }] }]) {
     assert.throws(() => parseProviderModelList(value), /malformed/)
   }
-  assert.deepEqual(parseProviderModelList({ data: [{ id: 'new-model' }] }), [{
-    model: 'new-model', displayName: 'new-model', availability: 'listed',
-  }])
+  for (const display_name of [undefined, null, '', '   ']) {
+    assert.deepEqual(parseProviderModelList({ data: [{ id: 'new-model', display_name, description: null }] }), [{
+      model: 'new-model', displayName: 'new-model', availability: 'listed',
+    }])
+  }
 })
 
 test('metadata uses pinned safe fetch with no redirect following or credential-bearing diagnostics', async () => {
