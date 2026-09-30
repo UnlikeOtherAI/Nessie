@@ -152,7 +152,7 @@ export const AppSetupCardView = ({
         </p>
       ) : null}
       {actionError ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
-        {t('child.appSetup.actionFailed')}
+        {t(card.recovery ? 'child.appSetup.actionFailed' : 'child.appSetup.failedDetail')}
       </p> : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {card.candidates.map((candidate) => (
