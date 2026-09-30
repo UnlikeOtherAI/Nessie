@@ -52,7 +52,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@prisma/client": "^6.17.1",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#6fc7abc5a887ca7e02388d4e5ec86638b106c7a1&path:packages/learning",
     "cron-parser": "^5.5.0",
     "mammoth": "^1.12.0",
     "pdf-parse": "1.1.1",
