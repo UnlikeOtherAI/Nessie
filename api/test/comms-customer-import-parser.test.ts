@@ -97,6 +97,23 @@ test('empty string formula caches are verified structurally; absent caches never
   assert.deepEqual(missing[0]?.rows[1]?.issues, [{ column: 0, code: 'UNCACHED_FORMULA' }])
 })
 
+test('empty formula cache proof respects spreadsheet namespaces rather than XML tag prefixes', async () => {
+  const workbook = XLSX.utils.book_new(), sheet = XLSX.utils.aoa_to_sheet([['Formula'], ['']])
+  sheet.A2 = { t: 's', v: '', f: 'IF(TRUE,"","")' }
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Strings')
+  const zip = new AdmZip(XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Buffer)
+  const path = 'xl/worksheets/sheet1.xml', xml = zip.readAsText(path)
+  zip.updateFile(path, Buffer.from(xml.replace('<v></v>', '<x:v xmlns:x="urn:unrelated"></x:v>')))
+  const foreign = await parseCustomerImportWorkbook(zip.toBuffer(), 'foreign-namespace.xlsx')
+  assert.equal(foreign[0]?.rows[1]?.values[0], null)
+  assert.deepEqual(foreign[0]?.rows[1]?.issues, [{ column: 0, code: 'UNCACHED_FORMULA' }])
+  zip.updateFile(path, Buffer.from(xml.replace('<v></v>',
+    '<x:v xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"></x:v>')))
+  const genuine = await parseCustomerImportWorkbook(zip.toBuffer(), 'prefixed-cache.xlsx')
+  assert.equal(genuine[0]?.rows[1]?.values[0], '')
+  assert.deepEqual(genuine[0]?.rows[1]?.issues, [])
+})
+
 test('encrypted ZIP flags and ZIP64 extra fields are refused before the workbook reader', async () => {
   const raw = XLSX.write(book(), { type: 'buffer', bookType: 'xlsx' }) as Buffer
   const encrypted = Buffer.from(raw), central = encrypted.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]))

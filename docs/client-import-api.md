@@ -61,8 +61,10 @@ suite generates and parses each claimed workbook format. Formulas/macros/links
 are never evaluated. Formula-disabled comparison reads distinguish fabricated
 parser placeholders from saved cached values, including a genuine cached zero.
 Empty XLSX string formula caches are additionally verified from the bounded ZIP
-worksheet XML using its workbook relationship; document types are refused. An
-empty formula cache that another format cannot prove is an explicit
+worksheet XML using its workbook relationship; document types are refused.
+An unrelated XML namespace cannot prove a cached value: the relationship and
+cell/value namespaces must match the pinned reader's supported spreadsheet format.
+An empty formula cache that another format cannot prove is an explicit
 `UNCACHED_FORMULA` issue. Export plain values, recalculate and save as XLSX, or
 ignore that column. No evaluator or guessed replacement value is used.
 
