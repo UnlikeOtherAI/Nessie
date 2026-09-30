@@ -1,14 +1,19 @@
 import { z } from 'zod'
 
-export const CrmRecordKindSchema = z.enum(['contacts', 'businesses'])
+export const CrmRecordKindSchema = z.enum(['contacts', 'businesses', 'objects'])
 export const CrmFieldTypeSchema = z.enum([
   'text', 'textarea', 'number', 'boolean', 'date', 'datetime', 'email', 'phone', 'url', 'select', 'unsupported',
+  'personal_name', 'location', 'currency', 'hours', 'json', 'reference', 'decimal',
 ])
 export const CrmFieldOptionSchema = z.object({ value: z.string().min(1).max(200), label: z.string().min(1).max(200) })
 export const CrmFieldSchema = z.object({
   key: z.string(), label: z.string(), description: z.string(), type: CrmFieldTypeSchema,
   multiple: z.boolean(), required: z.boolean(), readOnly: z.boolean(), custom: z.boolean(),
   archivable: z.boolean(), options: z.array(CrmFieldOptionSchema), hasDefault: z.boolean(),
+  config: z.record(z.unknown()).optional(), group: z.string().optional(), groupLabel: z.string().optional(),
+  targetObjectIds: z.array(z.string()).optional(), relationId: z.string().optional(),
+  relationIds: z.array(z.string()).optional(),
+  immutableOnUpdate: z.boolean().optional(),
 })
 export const CrmRecordSchema = z.object({
   id: z.string(), displayName: z.string(), version: z.string().nullable(),
@@ -17,16 +22,19 @@ export const CrmRecordSchema = z.object({
 export const CrmObjectSchema = z.object({
   kind: CrmRecordKindSchema, teamId: z.string(), provider: z.enum(['deepcrm', 'hubspot']),
   objectType: z.string(), nameField: z.string(), authorityVersion: z.string(), schemaVersion: z.string(),
+  authorityId: z.string(), objectId: z.string(),
   canConfigure: z.boolean(), fields: z.array(CrmFieldSchema),
 })
 export const CrmDirectorySchema = z.object({
-  records: z.array(CrmRecordSchema.extend({ teamId: z.string(), provider: z.enum(['deepcrm', 'hubspot']) })),
+  records: z.array(CrmRecordSchema.extend({ teamId: z.string(), provider: z.enum(['deepcrm', 'hubspot']),
+    objectId: z.string(), authorityId: z.string(), authorityVersion: z.string() })),
   scopes: z.array(z.object({ teamId: z.string(), status: z.string(), nextCursor: z.string().nullable() })),
   nextCursor: z.string().nullable(),
 })
 export const CrmRecordDetailSchema = z.object({ schema: CrmObjectSchema, record: CrmRecordSchema })
 export const CrmScopeParamsSchema = z.object({
   kind: CrmRecordKindSchema, provider: z.enum(['deepcrm', 'hubspot']), teamId: z.string().uuid(),
+  objectId: z.string().min(1).max(200).optional(),
 }).strict()
 export const CrmRecordParamsSchema = CrmScopeParamsSchema.extend({ recordId: z.string().min(1).max(200) })
 export const CrmWriteScopeSchema = z.object({ authorityVersion: z.string(), schemaVersion: z.string() })
@@ -39,6 +47,7 @@ export const CrmFieldDefinitionSchema = z.object({
   description: z.string().max(2000).default(''),
   type: CrmFieldTypeSchema.exclude(['unsupported']), multiple: z.boolean().default(false),
   options: z.array(CrmFieldOptionSchema).max(200).default([]),
+  config: z.record(z.unknown()).optional(), targetObjectIds: z.array(z.string().min(1).max(200)).max(20).optional(),
 }).strict()
 export const CrmFieldWriteSchema = CrmWriteScopeSchema.extend({ field: CrmFieldDefinitionSchema }).strict()
 export const CrmFieldArchiveSchema = CrmWriteScopeSchema.extend({ confirmed: z.literal(true) }).strict()

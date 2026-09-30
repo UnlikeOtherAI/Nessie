@@ -20,9 +20,11 @@ export const CrmRelationIdentitySchema = z.object({
 /** These are role references and presentation choices, never copies of CRM definitions or records. */
 export const ClientProfileMappingSchema = z.object({
   version: z.literal(1), objects: z.record(ClientProfileRoleSchema, z.string().min(1).max(200)),
-  relations: z.record(ClientRelationRoleSchema, z.string().min(1).max(200)),
+  relations: z.record(ClientRelationRoleSchema, z.array(z.string().min(1).max(200)).min(1).max(20)),
   presentations: z.array(z.object({ objectId: z.string(), fieldKey: z.string(),
-    type: z.enum(['hours', 'decimal', 'json']), model: z.enum(['opening_hours', 'address', 'money']).optional(),
+    type: z.enum(['hours', 'decimal', 'json', 'location', 'currency', 'personal_name', 'email', 'phone', 'url', 'text']),
+    multiple: z.boolean().optional(),
+    model: z.enum(['opening_hours', 'address', 'money']).optional(),
   })).max(200).default([]),
 }).strict()
 export const CrmCatalogSchema = z.object({

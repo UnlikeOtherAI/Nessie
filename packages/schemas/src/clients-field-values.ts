@@ -5,8 +5,12 @@ import { clientJsonForm, clientJsonValueValid } from './clients-json-form.js'
 
 export type ClientFieldShape = {
   type: string; multiple: boolean; required: boolean;
-  options: { value: string }[]; config?: Record<string, unknown>
+  options: { value: string }[]; config?: Record<string, unknown>; targetObjectIds?: string[]
 }
+export const ClientRecordReferenceSchema = z.object({
+  objectId: z.string().min(1).max(200), recordId: z.string().min(1).max(200),
+  displayName: z.string().max(4000).optional(),
+}).strict()
 export const clientFieldValueValid = (field: ClientFieldShape, value: unknown): boolean => {
   if (value === null) return !field.required
   const values = field.multiple ? value : [value]
@@ -17,6 +21,10 @@ export const clientFieldValueValid = (field: ClientFieldShape, value: unknown): 
     if (field.type === 'currency') return ClientMoneySchema.safeParse(item).success
       && (!field.config?.fixedCurrency || (item as { currency: string }).currency === field.config.fixedCurrency)
     if (field.type === 'hours') return ClientOpeningHoursSchema.safeParse(item).success
+    if (field.type === 'reference') {
+      const parsed = ClientRecordReferenceSchema.safeParse(item)
+      return parsed.success && Boolean(field.targetObjectIds?.includes(parsed.data.objectId))
+    }
     if (field.type === 'json') {
       const node = clientJsonForm(field.config?.schema)
       return node !== null && clientJsonValueValid(node, item)
@@ -25,7 +33,6 @@ export const clientFieldValueValid = (field: ClientFieldShape, value: unknown): 
     if (field.type === 'boolean') return typeof item === 'boolean'
     if (field.type === 'unsupported' || typeof item !== 'string' || item.length > 4000
       || (field.required && !item.trim())) return false
-    if (field.type === 'reference') return item.length > 0 && item.length <= 200
     if (field.type === 'decimal') return /^-?(0|[1-9]\d*)(\.\d{1,4})?$/.test(item) && item.length <= 100
     if (field.type === 'email') return z.string().email().safeParse(item).success
     if (field.type === 'url') return z.string().url().safeParse(item).success
@@ -41,6 +48,6 @@ export const clientCompositeTypes = ['personal_name', 'location', 'currency', 'h
 /** A malformed/redacted composite is readable but cannot safely be round-tripped by the form. */
 export const clientFieldValueEditable = (field: ClientFieldShape, value: unknown): boolean => {
   if (field.type === 'json' && !clientJsonForm(field.config?.schema)) return false
-  return !clientCompositeTypes.some((type) => type === field.type) || value == null
+  return ![...clientCompositeTypes, 'number', 'reference', 'decimal'].some((type) => type === field.type) || value == null
     || clientFieldValueValid({ ...field, required: false }, value)
 }

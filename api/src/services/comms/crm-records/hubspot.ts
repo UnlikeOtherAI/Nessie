@@ -1,5 +1,5 @@
 import { safeFetch } from '@nessie/runtime'
-import { CrmRecordSchema, type CrmField, type CrmFieldDefinition, type CrmRecordKind } from '@nessie/schemas'
+import { CrmRecordSchema, type CrmField, type CrmFieldDefinition, type ClientProfileMapping } from '@nessie/schemas'
 import { z } from 'zod'
 import { HUBSPOT_API_VERSION, requestHubSpot } from '../hubspot-request.js'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
@@ -14,18 +14,20 @@ const Property = z.object({ name: z.string(), label: z.string(), description: z.
 }).passthrough()
 const Record = z.object({ id: z.string(), properties: z.record(z.string().nullable()),
   updatedAt: z.string().optional(), archived: z.boolean().optional() })
-const KIND = { contacts: 'contacts', businesses: 'companies' } as const
 const TYPES: Readonly<Record<string, CrmField['type']>> = {
   string: 'text', number: 'number', bool: 'boolean', date: 'date', datetime: 'datetime', enumeration: 'select',
 }
 const PROTECTED = ['firstname', 'lastname', 'email', 'phone', 'mobilephone', 'name', 'domain']
 
 export const createHubSpotRecordProvider = (input: {
-  kind: CrmRecordKind; accessToken: string; fetchImpl?: typeof safeFetch
-}): CrmRecordProvider => {
-  const objectType = KIND[input.kind]
-  const objectUrl = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}/${objectType}`
-  const propertyUrl = `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/${objectType}`
+  objectId: string; objectType: string; nameField: string; requiredProperties?: string[];
+  accessToken: string; fetchImpl?: typeof safeFetch; mapping?: ClientProfileMapping | null;
+  referenceFields?: CrmField[]; readReferences?: (id: string, field: CrmField) => Promise<unknown>;
+  createAssociations?: (values: Record<string, unknown>) => Promise<unknown[]>;
+}): CrmRecordProvider & { summary(id: string): Promise<ReturnType<typeof CrmRecordSchema.parse>> } => {
+  const objectType = input.objectType
+  const objectUrl = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}/${encodeURIComponent(input.objectId)}`
+  const propertyUrl = `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/${encodeURIComponent(input.objectId)}`
   const request = (url: URL, method = 'GET', body?: unknown) => requestHubSpot({
     url, method, body, accessToken: input.accessToken, fetchImpl: input.fetchImpl ?? safeFetch,
   })
@@ -33,36 +35,54 @@ export const createHubSpotRecordProvider = (input: {
     const response = z.object({ results: z.array(Property) }).parse(await request(new URL(propertyUrl)))
     const properties = response.results.filter((property) => !property.archived)
     const fields: CrmField[] = properties.map((property) => {
-      const type = ['file', 'html'].includes(property.fieldType) ? 'unsupported' : property.name === 'email' ? 'email'
+      const presentation = input.mapping?.presentations.find((item) => item.objectId === input.objectId
+        && item.fieldKey === property.name && property.type === 'string')
+      const type = presentation?.type ?? ['file', 'html'].includes(property.fieldType) ? 'unsupported' : property.name === 'email' ? 'email'
         : property.fieldType === 'phonenumber' || ['phone', 'mobilephone'].includes(property.name) ? 'phone'
           : property.fieldType === 'textarea' ? 'textarea' : TYPES[property.type] ?? 'unsupported'
       return { key: property.name, label: property.label, description: property.description, type,
-        multiple: property.fieldType === 'checkbox',
-          required: property.name === (input.kind === 'contacts' ? 'firstname' : 'name'),
+        multiple: presentation?.multiple ?? property.fieldType === 'checkbox',
+        group: property.groupName,
+        required: property.name === input.nameField || input.requiredProperties?.includes(property.name) === true,
         readOnly: property.calculated === true || property.fieldType === 'calculation_equation'
           || property.modificationMetadata?.readOnlyValue === true
           || type === 'unsupported',
         custom: property.hubspotDefined !== true,
         archivable: property.hubspotDefined !== true && property.modificationMetadata?.readOnlyDefinition !== true
           && !PROTECTED.includes(property.name),
-        options: property.options.filter((option) => !option.hidden)
+        config: {}, options: property.options.filter((option) => !option.hidden)
           .map((option) => ({ value: option.value, label: option.label })), hasDefault: false }
     })
-    return { objectType, nameField: input.kind === 'contacts' ? 'firstname' : 'name',
-      schemaVersion: schemaFingerprint(properties), fields, properties }
+    fields.push(...input.referenceFields ?? [])
+    return { objectId: input.objectId, objectType, nameField: input.nameField,
+      schemaVersion: schemaFingerprint({ properties, fields }), fields, properties }
   }
   const record = (raw: unknown) => {
     const parsed = Record.parse(raw)
     if (parsed.archived) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
-    const displayName = input.kind === 'contacts'
-      ? [parsed.properties.firstname, parsed.properties.lastname].filter(Boolean).join(' ') : parsed.properties.name
+    const displayName = input.objectId === '0-1'
+      ? [parsed.properties.firstname, parsed.properties.lastname].filter(Boolean).join(' ') : parsed.properties[input.nameField]
     return CrmRecordSchema.parse({ id: parsed.id, displayName: displayName || parsed.id,
       version: parsed.updatedAt ?? null, values: parsed.properties, redactedKeys: [] })
   }
-  const propertyValues = (values: Record<string, unknown>) => Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, value === null ? ''
-      : Array.isArray(value) ? value.join(';') : String(value)]),
-  )
+  const propertyValues = async (values: Record<string, unknown>) => {
+    const current = await schema()
+    return Object.fromEntries(Object.entries(values).filter(([key]) =>
+      !input.referenceFields?.some((field) => field.key === key)).map(([key, value]) => {
+      const field = current.fields.find((item) => item.key === key)
+      const encoded = field && (['personal_name', 'location', 'currency', 'hours', 'json'].includes(field.type)
+        || (field.multiple && field.type !== 'select'))
+      return [key, value === null ? '' : encoded ? JSON.stringify(value)
+        : Array.isArray(value) ? value.join(';') : String(value)]
+    }))
+  }
+  const summary = async (id: string) => {
+    const url = new URL(`${objectUrl}/${encodeURIComponent(id)}`)
+    url.searchParams.set('properties', input.objectId === '0-1' ? 'firstname,lastname' : input.nameField)
+    const raw = await request(url)
+    if (!raw) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+    return record(raw)
+  }
   const fieldShape = (field: CrmFieldDefinition, optionsChanged = true) => ({
     label: field.label, description: field.description,
     ...(field.type === 'select' && optionsChanged ? { options: field.options.map((option, index) => ({
@@ -70,10 +90,10 @@ export const createHubSpotRecordProvider = (input: {
     })) } : {}),
   })
   return {
-    schema,
+    schema, summary,
     async list({ query, cursor, limit }) {
       const url = new URL(query ? `${objectUrl}/search` : objectUrl)
-      const properties = input.kind === 'contacts' ? ['firstname', 'lastname'] : ['name', 'domain']
+      const properties = input.objectId === '0-1' ? ['firstname', 'lastname'] : [input.nameField].filter(Boolean)
       let response: unknown
       if (query) response = await request(url, 'POST', { query, limit, properties,
         ...(cursor ? { after: cursor } : {}) })
@@ -92,40 +112,53 @@ export const createHubSpotRecordProvider = (input: {
       const current = await schema()
       // A portal can have hundreds of properties; keep them out of the URL.
       const response = await request(new URL(`${objectUrl}/batch/read`), 'POST', {
-        inputs: [{ id }], properties: current.fields.map((field) => field.key),
+        inputs: [{ id }], properties: current.properties.map((property) => property.name),
       })
       const value = z.object({ results: z.array(Record) }).parse(response).results.find((item) => item.id === id)
       if (!value) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
       const found = record(value)
       for (const field of current.fields) {
+        if (field.type === 'reference' && input.readReferences) {
+          try { found.values[field.key] = await input.readReferences(id, field) }
+          catch { delete found.values[field.key]; found.redactedKeys.push(field.key) }
+          continue
+        }
         const value = found.values[field.key]
         if (value === '' || value === null || value === undefined) { found.values[field.key] = null; continue }
-        if (field.multiple && typeof value === 'string') found.values[field.key] = value.split(';')
-        else if (field.type === 'number') found.values[field.key] = Number(value)
+        if (['personal_name', 'location', 'currency', 'hours', 'json'].includes(field.type)
+          || (field.multiple && field.type !== 'select')) {
+          try { found.values[field.key] = JSON.parse(String(value)) as unknown }
+          catch { /* Preserve malformed native values for the read-only renderer. */ }
+        } else if (field.multiple && typeof value === 'string') found.values[field.key] = value.split(';')
+        else if (field.type === 'number') {
+          const numeric = Number(value)
+          if (Number.isFinite(numeric) && String(numeric) === String(value)) found.values[field.key] = numeric
+        }
         else if (field.type === 'boolean') found.values[field.key] = value === 'true'
         else if (['date', 'datetime'].includes(field.type) && typeof value === 'string' && /^\d+$/.test(value)) {
           const date = new Date(Number(value))
           if (!Number.isFinite(date.getTime())) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
-          found.values[field.key] = date.toISOString()
+          found.values[field.key] = field.type === 'date' ? date.toISOString().slice(0, 10) : date.toISOString()
         }
       }
       return found
     },
     async create(values) {
-      const created = record(await request(new URL(objectUrl), 'POST', { properties: propertyValues(values) }))
+      const created = record(await request(new URL(objectUrl), 'POST', { properties: await propertyValues(values),
+        ...(input.createAssociations ? { associations: await input.createAssociations(values) } : {}) }))
       return { state: 'done', recordId: created.id }
     },
     async update(id, values) {
-      await request(new URL(`${objectUrl}/${encodeURIComponent(id)}`), 'PATCH', { properties: propertyValues(values) })
+      await request(new URL(`${objectUrl}/${encodeURIComponent(id)}`), 'PATCH', { properties: await propertyValues(values) })
       return { state: 'done' }
     },
     async defineField(field) {
-      if (['email', 'url'].includes(field.type) || (field.multiple && field.type !== 'select')) {
+      if (field.type === 'reference' || field.type === 'json') {
         throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
       }
       const groups = z.object({ results: z.array(z.object({ name: z.string() })) })
         .parse(await request(new URL(`${propertyUrl}/groups`)))
-      const groupName = groups.results.find((group) => group.name === `${objectType === 'contacts' ? 'contact' : 'company'}information`)
+      const groupName = groups.results.find((group) => group.name === `${input.objectId === '0-1' ? 'contact' : input.objectId === '0-2' ? 'company' : objectType}information`)
         ?.name ?? groups.results[0]?.name
       if (!groupName) throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
       const type = field.type === 'select' ? 'enumeration' : field.type === 'boolean' ? 'bool'
