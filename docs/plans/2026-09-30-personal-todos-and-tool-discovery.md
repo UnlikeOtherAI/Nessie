@@ -115,6 +115,8 @@ or authority container. Keep specialist-only and resource-level authorization;
 - Dashboard outputs belong to projects and inherit their audience. There is no
   personal-dashboard mode today; a private conversation does not change this.
   This change does not create such a mode or promise private project outputs.
+- Exhaustive catalog regression tests enumerate every registered global blueprint,
+  alongside PA and ordinary agents, and load every admitted builtin individually.
 - Dynamic catalog addition updated operations but left the initial gateway
   capability directory stale. Add/drop now refreshes that directory. Invalid
   or over-budget batches install nothing, and guide entries explicitly label
