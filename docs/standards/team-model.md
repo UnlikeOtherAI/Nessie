@@ -71,23 +71,30 @@ This is the part that trips everyone, so read it once and it will stop biting:
   name it sits on.
 - Older docs and comments say "UOA team". That means UOA team. Same thing.
 
-**The exceptions**, which are Team and Project rows that are not user
-teams or user projects, and which fact 3's absolute does not cover: the
-`channelRoot` Project that holds organisation-wide channels, and
-`systemManaged` Teams (the root's own, the Personal Assistant's, the global
-agents', and the external-agent surfaces'). **Every system team hangs from the
-channel-root project** (`ensureSystemTeam`,
-[packages/team-admin/src/system-teams.ts](../../packages/team-admin/src/system-teams.ts)),
-the one project no person can delete. They used to hang from the project of
-whichever user team happened to seed them first, and deleting that project
-soft-deleted every member's Personal Assistant and Agent Designer DM with it —
-and nothing healed them. The root's own team is resolved **by name**
-(`STANDALONE_CHANNEL_TEAM_NAME`) for exactly this reason: "any system team
-under the root" would hand standalone channels to the Personal Assistant's
-team. Migration `20260926170000_system_teams_under_channel_root` moved the
-existing rows and restored the DMs a deletion had taken; the ensure paths move
-a straggler and clear a deletion stamp on the next bootstrap
-(`api/test/system-teams-db.test.ts`).
+**Product homes stay inside a real team.** Every project, including the hidden
+`channelRoot` project for standalone channels and system DMs, belongs to exactly
+one canonical Team. `ensureSharedChannelRootInTransaction` serializes resolution
+inside the caller's actual transaction and seeds `general` and `random` only
+when that Team root has never held a standard channel; archived channels count.
+`ensureSystemTeam` resolves that original Team and its root. Names and lock labels
+never select a Team or create a synthetic copy of the UOA hierarchy.
+
+A Personal Assistant is private to one person in one real Team. Its agent key is
+`(organizationId, teamId, ownerUserId)` and its DM key is
+`(organizationId, teamId, dmKey)`. Global code blueprints produce one agent per
+real Team and a distinct private home DM per person in that Team. Mailbox rooms
+use their agent's Project or that same Team's root. An organisation owner/admin
+still needs the original admission for the Team holding the mailbox; a routable
+mail address grants no content authority and a collision exposes no foreign
+rows or suggested names.
+
+These rules supersede the old synthetic System Team placement from migration
+`20260926170000_system_teams_under_channel_root`; that migration is immutable
+history. The API home proof runs through the focused AUTH Turbo task on a
+reserved migrated fixture using restricted serving/control roles. The home
+sub-suite resolves the home and MCP fingerprint exports to their production source
+functions so it executes the reserved TypeScript implementations while dependent canonical selectors are
+being integrated; declaration compilation remains a separate required gate.
 
 ## Vocabulary
 

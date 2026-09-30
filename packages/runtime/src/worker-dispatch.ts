@@ -13,6 +13,7 @@ import type {
   RunnerCapacity, WorkerDispatchOptions, WorkerDispatchRuntime, WorkerSweepTarget,
 } from './worker-dispatch-contract.js'
 import { resolveAdmittedSweepTargetKey } from './worker-dispatch-target.js'
+import { withOriginalSweep } from './worker-sweep-authority.js'
 
 const SweepRowSchema = z.object({ id: z.string().uuid(), organizationId: z.string().uuid(), teamId: z.string().uuid(),
   revision: z.string().min(1).max(200), receiptId: z.string().uuid(), sourceVariant: z.string().min(1).max(200),
@@ -105,7 +106,7 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
               const scopedTarget = z.string().uuid().safeParse(key).success
                 ? Object.freeze({ ...target, id: key }) : target
               const authority = Object.freeze({ runWithFreshClaimAuthority: lifetime.runWithFreshClaimAuthority })
-              await handler(scopedTarget, authority)
+              await withOriginalSweep(runtime, kind, lifetime, () => handler(scopedTarget, authority))
             })
           }
           finally {
