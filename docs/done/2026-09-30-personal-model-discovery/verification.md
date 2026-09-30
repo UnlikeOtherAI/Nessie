@@ -15,11 +15,13 @@ one catalogue service; Kimi's documented omitted IDs carry explicit uncertainty.
   diagnostic hardening; that change was checked separately below.
 - `test:model-discovery` through Turbo: runtime, subscriptions, team-admin, worker
   and API all passed. Final metadata hardening was rechecked with runtime 12 and
-  subscriptions 13 tests; team-admin 37, worker 20 and API 7 passed. Database-backed
+  subscriptions 13 tests; team-admin 37, worker 24 and API 7 passed. Database-backed
   API cases checked shared discovery, exact account selection, model restriction
   and ownership. Worker cases checked confirmed/unknown capacity, resumed pins,
   stale generations at admission and every inference stage, model-only failure
-  handling and the model-refresh notice. The worker was rebuilt.
+  handling and the model-refresh notice. Expanded worker evaluation also covers
+  the assistant account report and the private/shared Designer catalogue against
+  PostgreSQL, including one account with four model choices. The worker was rebuilt.
 - Headless Chromium through the existing admin evaluation: all five provider
   doorways, four Kimi selections, provider-confirmed 1M refresh, transient refresh
   failure preserving the catalogue, and phone/desktop rendering passed.

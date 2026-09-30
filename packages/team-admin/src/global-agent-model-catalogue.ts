@@ -83,7 +83,8 @@ const ownPlansSection = (plans: AgentModelOption[]): string[] => {
     ]
   }
   return [
-    `This person's own linked plans (${plans.length}) — a personal model connection, `
+    `This person's own linked plans (${new Set(plans.map((plan) => plan.modelSubscriptionId ?? plan.provider)).size})`
+    + ' — a personal model connection, '
     + 'not a connector. The pair goes only on an agent this person owns, which then '
     + 'runs on their plan instead of the organisation\'s credits: put an agent on one '
     + 'when they ask for it, never as a default nobody chose. Written exactly as listed:',
