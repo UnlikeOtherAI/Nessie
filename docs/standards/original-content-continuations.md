@@ -27,6 +27,12 @@ subject version or source. Any failed recheck permanently retires that context.
 MCP lower-scope credential resolution must use this context. Caller-projected
 agent, channel and project fields are comparisons, never authority.
 
+Discovered MCP registry entries use the canonical
+`organizationId_teamId_scopeKey_toolId` key. Projection derives the Team from
+the freshly verified original admission, compares the supplied organisation,
+and stamps new entries as `TEAM_TOOL`. A caller cannot choose a sibling Team by
+changing a connector scope string.
+
 ## Notification recipients
 
 `readCurrentTeamNotificationRecipient(userId)` uses the fixed AUTH212 family and
@@ -65,3 +71,10 @@ The subsequent MCP entitlement correction passed ten actual PostgreSQL tests,
 zero skips, including memberless public-channel access, fresh owner/admin
 protected-project parity, ordinary member protected-content denial and direct
 message participation. The original actor's cached role grants nothing.
+
+The current shared MCP source graph passes 18 selected Turbo typecheck tasks
+and focused registry-projection lint. This is compilation evidence only. The
+fresh integration database's frozen catalogue guard currently refuses newer
+unregistered schema producers; full SDK installation and startup positives
+require their immutable isolation corrections and the fixed catalogue
+restriction decision.
