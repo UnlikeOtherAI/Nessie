@@ -18,7 +18,12 @@
     "tokenHint": "Použijte klíč služby nebo token soukromé aplikace s přístupem k vybraným objektům CRM.",
     "dedicated": "Tento portál HubSpot je vyhrazen tomuto týmu a jeho členové smějí přistupovat k zákaznickým datům v něm.",
     "reuse": "Použít připojení z Klientů",
-    "connect": "Připojit HubSpot"
+    "connect": "Připojit HubSpot",
+    "keyType": "Typ klíče",
+    "bearerKey": "Klíč služby nebo token soukromé aplikace",
+    "personalKey": "Osobní přístupový klíč",
+    "personalToken": "Osobní přístupový klíč HubSpotu",
+    "personalKeyHint": "Použijte osobní klíč z vývojářských nastavení HubSpotu. Může číst pouze data CRM povolená jeho oprávněními."
   },
   "directions": {
     "title": "Směry synchronizace",
@@ -153,7 +158,7 @@
     "setup": "Tuto akci musí provést přihlášený vlastník nebo správce týmu.",
     "uoa": "Před synchronizací připojte tým k UnlikeOtherAI.",
     "deepcrm": "Na této instanci Nessie je třeba nakonfigurovat DeepCRM.",
-    "connection": "Připojte nebo znovu připojte HubSpot platným přístupovým tokenem.",
+    "connection": "Připojte HubSpot znovu pomocí platného klíče nebo přístupového tokenu.",
     "portal": "Propojené záznamy patří jinému portálu HubSpot. Ponechte původní portál.",
     "scopes": "Udělte tokenu přístup k vybraným objektům a vlastnostem CRM. Obsah e-mailů vyžaduje sales-email-read.",
     "fields": "Přidejte do DeepCRM požadovanou šablonu objektu a obnovte mapování. Historie e-mailů vyžaduje systémovou šablonu aktivit.",

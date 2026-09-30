@@ -18,7 +18,12 @@
     "tokenHint": "Use a service key or private-app token with access to the CRM objects you choose.",
     "dedicated": "This HubSpot portal is dedicated to this team, and its members may access the customer data in it.",
     "reuse": "Use the connection from Clients",
-    "connect": "Connect HubSpot"
+    "connect": "Connect HubSpot",
+    "keyType": "Key type",
+    "bearerKey": "Service key or private-app token",
+    "personalKey": "Personal access key",
+    "personalToken": "HubSpot personal access key",
+    "personalKeyHint": "Use the personal key from HubSpot developer settings. It can read only the CRM data its permissions allow."
   },
   "directions": {
     "title": "Sync directions",
@@ -153,7 +158,7 @@
     "setup": "A signed-in team owner or admin must do this.",
     "uoa": "Connect this team to UnlikeOtherAI before syncing.",
     "deepcrm": "DeepCRM needs to be configured on this Nessie instance.",
-    "connection": "Connect or reconnect HubSpot with a working access token.",
+    "connection": "Connect or reconnect HubSpot with a working key or access token.",
     "portal": "Paired records belong to a different HubSpot portal. Keep the original portal.",
     "scopes": "Grant the token access to the selected CRM objects and properties. Email content needs sales-email-read.",
     "fields": "Add the required object template in DeepCRM, then reload field mappings. Email history needs the system activity template.",

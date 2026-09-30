@@ -18,7 +18,12 @@
     "tokenHint": "Usa una chiave di servizio o un token di app privata con accesso agli oggetti CRM scelti.",
     "dedicated": "Questo portale HubSpot è riservato a questo team e i suoi membri possono accedere ai dati dei clienti che contiene.",
     "reuse": "Usa la connessione di Clienti",
-    "connect": "Collega HubSpot"
+    "connect": "Collega HubSpot",
+    "keyType": "Tipo di chiave",
+    "bearerKey": "Chiave di servizio o token di app privata",
+    "personalKey": "Chiave di accesso personale",
+    "personalToken": "Chiave di accesso personale HubSpot",
+    "personalKeyHint": "Usa la chiave personale delle impostazioni sviluppatore HubSpot. Può leggere solo i dati CRM consentiti dalle sue autorizzazioni."
   },
   "directions": {
     "title": "Direzioni di sincronizzazione",
@@ -153,7 +158,7 @@
     "setup": "Deve farlo un proprietario o amministratore del team che abbia effettuato l’accesso.",
     "uoa": "Collega questo team a UnlikeOtherAI prima di sincronizzare.",
     "deepcrm": "DeepCRM deve essere configurato su questa istanza Nessie.",
-    "connection": "Collega o ricollega HubSpot con un token di accesso valido.",
+    "connection": "Collega o ricollega HubSpot con una chiave o un token di accesso valido.",
     "portal": "I record collegati appartengono a un altro portale HubSpot. Mantieni il portale originale.",
     "scopes": "Concedi al token accesso agli oggetti e alle proprietà CRM selezionati. Il contenuto e-mail richiede sales-email-read.",
     "fields": "Aggiungi il modello di oggetto richiesto in DeepCRM, poi ricarica le corrispondenze. La cronologia e-mail richiede il modello di attività di sistema.",

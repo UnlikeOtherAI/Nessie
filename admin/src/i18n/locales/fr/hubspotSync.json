@@ -18,7 +18,12 @@
     "tokenHint": "Utilisez une clé de service ou un jeton d’application privée donnant accès aux objets CRM sélectionnés.",
     "dedicated": "Ce portail HubSpot est réservé à cette équipe, dont les membres peuvent accéder aux données clients qu’il contient.",
     "reuse": "Utiliser la connexion de Clients",
-    "connect": "Connecter HubSpot"
+    "connect": "Connecter HubSpot",
+    "keyType": "Type de clé",
+    "bearerKey": "Clé de service ou jeton d’application privée",
+    "personalKey": "Clé d’accès personnelle",
+    "personalToken": "Clé d’accès personnelle HubSpot",
+    "personalKeyHint": "Utilisez la clé personnelle des paramètres développeur HubSpot. Elle ne peut lire que les données CRM autorisées par ses permissions."
   },
   "directions": {
     "title": "Sens de synchronisation",
@@ -153,7 +158,7 @@
     "setup": "Cette action exige un propriétaire ou administrateur d’équipe connecté.",
     "uoa": "Connectez cette équipe à UnlikeOtherAI avant de synchroniser.",
     "deepcrm": "DeepCRM doit être configuré sur cette instance Nessie.",
-    "connection": "Connectez ou reconnectez HubSpot avec un jeton d’accès valide.",
+    "connection": "Connectez ou reconnectez HubSpot avec une clé ou un jeton d’accès valide.",
     "portal": "Les données liées appartiennent à un autre portail HubSpot. Conservez le portail d’origine.",
     "scopes": "Autorisez le jeton à accéder aux objets et propriétés CRM sélectionnés. Les e-mails nécessitent sales-email-read.",
     "fields": "Ajoutez le modèle d’objet requis dans DeepCRM, puis rechargez les correspondances. L’historique d’e-mail nécessite le modèle système d’activité.",

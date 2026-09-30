@@ -10,7 +10,8 @@ sync; ordinary members see redacted status.
 ## Connect and choose data
 
 The page can reuse a team's existing HubSpot connection from Clients, or
-accept a dedicated HubSpot service key/private-app access token. It verifies
+accept a dedicated HubSpot service key/private-app access token. Choose
+**Personal access key** in **Key type** to use a personal key instead. It verifies
 the portal and contact read access before storing an encrypted secret. The
 token must have object and property access for every enabled group; email
 content additionally requires `sales-email-read`. A successful initial
@@ -19,9 +20,19 @@ permission is reported when preparing fields, previewing or transferring.
 The portal confirmation matters: its customer data is shared with this
 team, rather than governed by each person's DeepCRM record permissions.
 
+Personal keys use HubSpot's fixed `localdevauth` JSON exchange rather than
+being sent as CRM bearers. The key remains encrypted under the sync reference;
+derived access tokens stay in a bounded process cache and renew on their next
+use within a minute of expiry. Refused exchanges are not cached. The returned
+portal must match the saved connection on every provider resolution. This
+supports the permissions granted to that key; it does not add email or ticket
+access. HubSpot recommends service keys for durable data integrations.
+
 Clients, spreadsheet import and sync share one bounded HubSpot bearer
-transport. It preserves upstream HTTP status for definite write refusals,
+transport, also used by the personal-key exchange. It preserves upstream HTTP status for definite write refusals,
 while sync can pause on rate limits and treat an ambiguous delivery separately.
+Connection probes report HubSpot reconnect, missing-scope and rate-limit
+repairs separately from the person's Nessie/DeepCRM access.
 
 The existing instance-level DeepCRM MCP configuration and the current
 person's UOA delegation supply DeepCRM access. This page does not install
