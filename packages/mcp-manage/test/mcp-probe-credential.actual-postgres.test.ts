@@ -11,6 +11,7 @@ import { discoverAppCapabilities } from '../src/apps/app-capabilities.js'
 import { recordAppHealth } from '../src/apps/app-health.js'
 import { probeConnection, resolveProbeTransport } from '../src/mcp-instance-probe.js'
 import { healthcheckInstance, testInstance } from '../src/mcp-instance-testing.js'
+import { callInstanceTool, resolveInstanceMcpTransport } from '../src/mcp-instance-call.js'
 import { createPgSecretResolver, createPgSecretStore } from '../src/mcp-oauth-secret-store.js'
 import { withSharedTeamFixture } from '../../team-admin/test/shared-team-postgres-fixture.js'
 
@@ -29,6 +30,7 @@ const fakeManager = (input: {
 } = {}): McpClientManager => ({
   open: input.open ?? (async () => 'original-probe-connection'),
   listTools: input.listTools ?? (async () => descriptors),
+  callTool: async () => ({ content: [{ type: 'text', text: 'ORIGINAL-TEARDOWN-RESULT-SENTINEL' }] }),
   serverCapabilities: () => ({ resources: true, prompts: false }),
   listResources: async () => [{ uri: 'fixture:private-resource' }],
   listPrompts: async () => assert.fail('An unadvertised listing must not be sent.'),
@@ -128,6 +130,38 @@ test('actual selected probe credentials keep their original private epoch throug
       assert.deepEqual(stored.discoveredTools, [])
       assert.equal(await f.fixture.toolRegistryEntry.count({ where: { organizationId: own.organizationId,
         toolId: `mcp:${current.instance.id}:fixture_probe` } }), 0)
+    })
+    await t.test('retiring selected bytes during teardown refuses every late connection result', async () => {
+      for (const reader of ['probe', 'capabilities', 'tool'] as const) {
+        const current = await connection(), reached = deferred(), release = deferred()
+        let closes = 0, closeAll = 0
+        const managerFactory = () => fakeManager({ close: async () => {
+          closes += 1; reached.resolve(); await release.promise
+        }, closeAll: async () => { closeAll += 1 } })
+        const pending = f.run(0, 0, async () => {
+          if (reader === 'tool') {
+            const resolved = await resolveInstanceMcpTransport(f.db, current.instance.id, {
+              userId: f.people[0]!.id, organizationId: own.organizationId,
+            }, resolver)
+            assert.ok(resolved?.originalCredentialUse)
+            return callInstanceTool({ transport: resolved.transport,
+              originalCredentialUse: resolved.originalCredentialUse,
+              toolName: 'fixture_probe', args: {}, managerFactory })
+          }
+          const transport = await resolveProbeTransport(current.instance, current.entry, resolver)
+          return reader === 'probe' ? probeConnection(transport, managerFactory)
+            : discoverAppCapabilities(transport, { managerFactory })
+        })
+        const refused = assert.rejects(pending, TeamScopeError)
+        try {
+          await Promise.race([reached.promise, pending])
+          const encrypted = encryptWithKeyRing(toEncryptionKeyRing('original-probe-fixture-only'),
+            AT_REST_SECRET_PURPOSE.mcpOauth, JSON.stringify({ accessToken: 'RETIRED-DURING-TEARDOWN-SENTINEL' }))
+          await f.run(0, 0, () => f.db.mcpOAuthSecret.update({ where: { ref: current.ref }, data: encrypted }))
+        } finally { release.resolve() }
+        await refused
+        assert.equal(closes, 1); assert.equal(closeAll, 1)
+      }
     })
     await t.test('provider failure prose is neither returned nor persisted as shared health', async () => {
       const current = await connection()
