@@ -60,3 +60,23 @@ live UOA organisation role, expiry no later than 30 seconds and a one-use UUID.
 `verified_scope()` never accepts it. Private control nonce records and explicit
 installed no-IdP mode remain forced-RLS control state. A serving process cannot
 choose an operation or sign a frame through a generic pool or signer export.
+
+The API session primitive `createSessionTeamAdmission` now verifies the actual
+local HS256 token before creating a fixed `session_probe`, resolves the exact
+SID/generation through AUTH, checks live UOA access to that original external
+Team and resolves the same original proof again. The token requires a valid
+SID, selected generation (`sg`) and subject version (`tv`); missing generations,
+extra segments, algorithm substitutions and malformed claims refuse. Role
+claims do not supply live authority. The issuer consumes an existing genuine
+human-session admission and verifies its Project inside that same real Team;
+it no longer creates unscoped session rows or reads identity/membership mirrors.
+
+The focused AUTH task now passes 30 checks with zero skips: 26 actual restricted
+PostgreSQL checks and four token-contract checks. Session positives use the
+real fixed AUTH role plus a pinned injected UOA response. Selection changes
+and SID revocation during the live read invalidate the original proof, and a
+same-human organization owner cannot substitute a sibling Team. Runtime build
+and focused lint pass. These are admission-primitive proofs; the global request
+hook, directory-first login/refresh/switch callers and account profile/settings
+relay are still being wired, so this milestone is not serving-route or login
+completion.
