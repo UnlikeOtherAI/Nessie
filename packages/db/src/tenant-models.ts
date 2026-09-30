@@ -310,4 +310,12 @@ export const tenantModels: Readonly<Record<string, TenantModel>> = Object.freeze
   CommsCustomerImportRow: {"table":"comms_customer_import_rows","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   AgentTriggerMcpDependency: {"table":"agent_trigger_mcp_dependencies","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   McpCredentialFailure: {"table":"mcp_credential_failures","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningCohort: {"table":"learning_cohorts","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningEvidenceStream: {"table":"learning_evidence_streams","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningEvidenceEvent: {"table":"learning_evidence_events","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningSourceGrant: {"table":"learning_source_grants","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningReview: {"table":"learning_reviews","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningRunMemory: {"table":"learning_run_memories","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  LearningAuthorityRequest: {"table":"learning_authority_requests","class":"I"},
+  LearningEvaluationProof: {"table":"learning_evaluation_proofs","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
 })

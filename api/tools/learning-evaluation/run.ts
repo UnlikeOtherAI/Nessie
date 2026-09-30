@@ -19,11 +19,11 @@ export const runLearningFixtureEvaluation = async (deps: {
   })
   if (materialised.status !== 'materialised') throw new Error('evaluation_bundle_not_materialised')
   assertFixtureMaterialisation(request, materialised)
-  const { actor, identity } = rememberActorIdentity(deps.actorContext)
+  const { actor, identity, teamId, userId } = rememberActorIdentity(deps.actorContext)
   const revision = materialised.revision
   const cohort = revision.cohort
   if (cohort.organizationId !== identity.organizationId || cohort.agentId !== deps.agentId
-    || (cohort.scope === 'personal' ? cohort.subject !== identity.subject : cohort.teamId !== identity.teamId)) {
+    || cohort.teamId !== identity.teamId || (cohort.scope === 'personal' && cohort.subject !== identity.subject)) {
     throw new Error('evaluation_cohort_mismatch')
   }
   const runId = randomUUID()
@@ -56,8 +56,9 @@ export const runLearningFixtureEvaluation = async (deps: {
   await deps.prisma.learningEvaluationProof.create({ data: {
     id: verificationId, organizationId: actor.tenant.organizationId, agentId: deps.agentId, scope: cohort.scope,
     ownerHash: evaluationOwnerHash(deps.actorContext, deps.agentId), cohortHash: requestHash(cohort),
-    bodyHash: requestHash({ endpoint: 'verify', body: verification }), runId,
-    conversationId: observed.conversationId, browserSessionId: observed.browserSessionId,
+    teamId, userId: cohort.scope === 'personal' ? userId : null,
+    bodyHash: requestHash({ endpoint: 'verify', body: verification }), fixtureRunId: runId,
+    fixtureConversationId: observed.conversationId, fixtureBrowserSessionId: observed.browserSessionId,
     verification: verification as Prisma.InputJsonObject,
     observation: observation as unknown as Prisma.InputJsonObject, observationHash,
   } })

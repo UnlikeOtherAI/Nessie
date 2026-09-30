@@ -69,7 +69,7 @@ export const appendLearningEvidence = async (
   if (!stream) throw new Error('learning_stream_unavailable')
   const eventKey = `${selected.configurationId}:${input.eventKey}`
   const existing = await tx.learningEvidenceEvent.findFirst({
-    where: { eventKey: `${eventKey}:0` }, select: { id: true },
+    where: { streamId: stream.id, eventKey: `${eventKey}:0` }, select: { id: true },
   })
   if (existing) return { reviewId: null, mode: selected.mode }
   const current = await tx.learningEvidenceStream.findUniqueOrThrow({ where: { id: stream.id } })
