@@ -24,7 +24,9 @@ export interface TeamScopeAuthority {
 }
 
 const admitted = new WeakSet<object>()
+const sources = new WeakMap<object, { authority: TeamScopeAuthority; proof: unknown }>()
 const context = new AsyncLocalStorage<AdmittedTeamScope>()
+const pinned = new AsyncLocalStorage<{ active: boolean }>()
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const authorityKinds = new Set(['human_session', 'agent_credential', 'voice_credential', 'job_claim'])
 
@@ -66,6 +68,7 @@ export const createTeamScopeAdmitter = (authority: TeamScopeAuthority): {
       externalOrganizationId: verified.externalOrganizationId, externalTeamId: verified.externalTeamId,
       expiresAt: verified.expiresAt }) as AdmittedTeamScope
     admitted.add(scope)
+    sources.set(scope, { authority, proof })
     return scope
   },
 })
@@ -88,3 +91,32 @@ export const withAdmittedTeamScope = <T>(scope: AdmittedTeamScope, body: () => T
 
 /** Timer/dispatcher scheduling starts without an inherited request admission. */
 export const withoutAdmittedTeamScope = <T>(body: () => T): T => context.exit(body)
+
+/** Package-internal lifetime marker shared by both pinned driver boundaries. */
+export const withPinnedTeamTransaction = async <T>(body: () => Promise<T>): Promise<T> => {
+  const marker = { active: true }
+  try { return await pinned.run(marker, body) } finally { marker.active = false }
+}
+
+/** Recheck the original capability outside ALS and a transaction; only expiry may change. */
+export const refreshAdmittedTeamScope = async (original: AdmittedTeamScope): Promise<AdmittedTeamScope> => {
+  if (!original || !admitted.has(original) || pinned.getStore()?.active) throw new TeamScopeError()
+  const inherited = currentAdmittedTeamScope()
+  if (inherited && inherited !== original) throw new TeamScopeError('Renewal cannot replace another admission.')
+  const source = sources.get(original)
+  if (!source) throw new TeamScopeError('The original trusted authority is unavailable.')
+  const renewed = await withoutAdmittedTeamScope(() => createTeamScopeAdmitter(source.authority).admit(source.proof))
+  for (const field of Object.keys(original) as Array<keyof TeamScopeAdmission>) {
+    if (field !== 'expiresAt' && original[field] !== renewed[field]) {
+      throw new TeamScopeError('Renewal changed the original authority, owner, principal or fence.')
+    }
+  }
+  return renewed
+}
+
+export const withRefreshedTeamScope = async <T>(
+  original: AdmittedTeamScope, body: (scope: AdmittedTeamScope) => Promise<T>,
+): Promise<T> => {
+  const renewed = await refreshAdmittedTeamScope(original)
+  return withoutAdmittedTeamScope(() => withAdmittedTeamScope(renewed, () => body(renewed)))
+}

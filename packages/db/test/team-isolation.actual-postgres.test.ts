@@ -7,7 +7,8 @@ import { Client } from 'pg'
 
 import {
   createScopedPgPool, createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
-  TeamScopeError, withAdmittedTeamScope, withScopedPgTransaction,
+  TeamScopeError, withAdmittedTeamScope, withScopedPgTransaction, withoutAdmittedTeamScope,
+  currentAdmittedTeamScope, refreshAdmittedTeamScope, withRefreshedTeamScope,
   type AdmittedTeamScope, type TeamScopeAdmission,
   verifyAuditChain, writeAuditEntry,
 } from '../src/index.js'
@@ -145,23 +146,98 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         return proof
       }))
       const scopeB = await admitter.admit('B')
-      await withAdmittedTeamScope(scopeB, () => withScopedPgTransaction(native, scopeB, async (tx) => {
+      await assert.rejects(withAdmittedTeamScope(scopeB, () => withScopedPgTransaction(native, scopeB, async (tx) => {
         assert.equal((await tx.query('SELECT id FROM projects WHERE id=$1::uuid', [pb.id])).rowCount, 1)
         await tx.query("SELECT set_config('nessie.scope_assertion',$1,true)", [saved])
         assert.equal((await tx.query('SELECT id FROM projects')).rowCount, 0)
         assert.equal((await tx.query('UPDATE projects SET name=$1 WHERE id=$2::uuid', ['replay', pa.id])).rowCount, 0)
-      }))
+      })), { code: '42501' })
       await direct.query("SELECT set_config('nessie.scope_assertion',$1,false)", [saved])
       assert.equal((await direct.query('SELECT id FROM projects')).rowCount, 0)
     })
     await t.test('committed session switch is seen by the next statement in the original READ COMMITTED transaction', async () => {
       const scope = await admitter.admit('A')
-      await withAdmittedTeamScope(scope, () => withScopedPgTransaction(native, scope, async (tx) => {
+      try {
+        await assert.rejects(withAdmittedTeamScope(scope, () => withScopedPgTransaction(native, scope, async (tx) => {
+          assert.equal((await tx.query('SELECT id FROM projects WHERE id=$1::uuid', [pa.id])).rowCount, 1)
+          await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: b.id, scopeGeneration: { increment: 1 } } })
+          assert.equal((await tx.query('SELECT id FROM projects')).rowCount, 0)
+        })), { code: '42501' })
+      } finally {
+        await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: a.id, scopeGeneration: 0 } })
+      }
+    })
+    await t.test('native pinned callbacks cannot use a different, missing or ended admission', async () => {
+      const scopeA = await admitter.admit('A')
+      const scopeB = await admitter.admit('B')
+      await withAdmittedTeamScope(scopeB, async () => {
+        await assert.rejects(withScopedPgTransaction(native, scopeA, async () => undefined), TeamScopeError)
+      })
+      let escaped: (() => unknown) | undefined
+      await withAdmittedTeamScope(scopeA, () => withScopedPgTransaction(native, scopeA, async (tx) => {
         assert.equal((await tx.query('SELECT id FROM projects WHERE id=$1::uuid', [pa.id])).rowCount, 1)
-        await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: b.id, scopeGeneration: { increment: 1 } } })
-        assert.equal((await tx.query('SELECT id FROM projects')).rowCount, 0)
+        assert.throws(() => withoutAdmittedTeamScope(() => tx.query('SELECT 1')), TeamScopeError)
+        assert.throws(() => withoutAdmittedTeamScope(() => withAdmittedTeamScope(scopeB, () => tx.query('SELECT 1'))), TeamScopeError)
+        escaped = () => tx.query('SELECT 1')
       }))
-      await fixture.authSession.update({ where: { id: sa.id }, data: { selectedTeamId: a.id, scopeGeneration: 0 } })
+      await withAdmittedTeamScope(scopeA, async () => assert.throws(() => escaped?.(), TeamScopeError))
+    })
+    await t.test('expired admissions roll back outer Prisma and native callbacks before commit', async () => {
+      for (const kind of ['prisma', 'native']) {
+        const ordinary = await admitter.admit('A')
+        const short = await createTeamScopeAdmitter({ verify: async () => ({ ...ordinary, expiresAt: Date.now() + 800 }) }).admit('short')
+        const id = randomUUID()
+        await assert.rejects(withAdmittedTeamScope(short, async () => {
+          if (kind === 'prisma') {
+            await db.$transaction(async (tx) => {
+              await tx.project.create({ data: { id, name: 'Must roll back', organizationId: org.id } })
+              await tx.$queryRawUnsafe('SELECT pg_sleep(1)')
+            })
+          } else {
+            await withScopedPgTransaction(native, short, async (tx) => {
+              await tx.query('INSERT INTO projects(id,name,organization_id,updated_at) VALUES($1::uuid,$2,$3::uuid,now())', [id, 'Must roll back', org.id])
+              await tx.query('SELECT pg_sleep(1)')
+            })
+          }
+        }), (error) => error instanceof TeamScopeError
+          || (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2010'))
+        assert.equal(await fixture.project.findUnique({ where: { id } }), null)
+      }
+    })
+    await t.test('refresh verifies the original capability outside ALS and preserves every fixed field', async () => {
+      const ordinary = await admitter.admit('A')
+      let calls = 0
+      let altered: Partial<TeamScopeAdmission> = {}
+      const proof = Object.freeze({ original: randomUUID() })
+      const renewal = createTeamScopeAdmitter({ verify: async (received) => {
+        assert.equal(received, proof)
+        assert.equal(currentAdmittedTeamScope(), undefined)
+        calls += 1
+        return { ...ordinary, ...altered, expiresAt: Date.now() + 30_000 }
+      } })
+      const original = await renewal.admit(proof)
+      await withAdmittedTeamScope(original, () => withRefreshedTeamScope(original, async (fresh) => {
+        assert.notEqual(fresh, original)
+        assert.equal(currentAdmittedTeamScope(), fresh)
+        assert.equal((await db.project.findUnique({ where: { id: pa.id } }))?.id, pa.id)
+        await db.$transaction(async () => {
+          await assert.rejects(refreshAdmittedTeamScope(fresh), TeamScopeError)
+        })
+        await withScopedPgTransaction(native, fresh, async () => {
+          await assert.rejects(refreshAdmittedTeamScope(fresh), TeamScopeError)
+        })
+      }))
+      assert.equal(calls, 2)
+      for (const change of [{ teamId: b.id }, { authorityFence: '1' }, { principalId: randomUUID() }, { subjectVersion: '1' }]) {
+        altered = change
+        await assert.rejects(refreshAdmittedTeamScope(original), TeamScopeError)
+      }
+      let shortCalls = 0
+      const short = await createTeamScopeAdmitter({ verify: async () => ({ ...ordinary,
+        expiresAt: Date.now() + (++shortCalls === 1 ? 2 : 30_000) }) }).admit(proof)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      const renewed = await refreshAdmittedTeamScope(short)
+      assert.ok(renewed.expiresAt > Date.now())
     })
     await t.test('concurrent A/B requests on pool1 never share tuple or callback state', async () => {
       await Promise.all(Array.from({ length: 12 }, async (_, i) => {
