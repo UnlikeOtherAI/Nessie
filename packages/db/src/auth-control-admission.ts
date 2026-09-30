@@ -2,6 +2,7 @@ import { TeamScopeError, withoutAdmittedTeamScope } from './team-data-scope.js'
 
 export type AuthControlAdmissionKind = 'interactive_session' | 'session_probe' | 'verified_uoa_binding'
   | 'local_install' | 'refresh_family' | 'credential_bearer' | 'job_receipt' | 'local_login'
+  | 'deployment_service' | 'worker_boot' | 'sweep_receipt' | 'credential_authority'
 export type AuthControlAdmission = Readonly<{
   kind: AuthControlAdmissionKind
   principalId?: string | null
@@ -28,7 +29,8 @@ export interface AuthControlAuthority {
 
 const admissions = new WeakSet<object>()
 const kinds = new Set<AuthControlAdmissionKind>(['interactive_session', 'session_probe', 'verified_uoa_binding',
-  'local_install', 'refresh_family', 'credential_bearer', 'job_receipt', 'local_login'])
+  'local_install', 'refresh_family', 'credential_bearer', 'job_receipt', 'local_login',
+  'deployment_service', 'worker_boot', 'sweep_receipt', 'credential_authority'])
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const nullableFields = ['principalId', 'subjectVersion', 'organizationId', 'teamId', 'authorityRef', 'authorityFence',
   'externalOrganizationId', 'externalTeamId', 'uoaSubject', 'uoaTokenVersion', 'uoaOrganizationRole'] as const
@@ -64,15 +66,27 @@ export const createAuthControlAdmitter = (authority: AuthControlAuthority): {
   if ((clean.organizationId === null) !== (clean.teamId === null)
     || (clean.externalOrganizationId === null) !== (clean.externalTeamId === null)
     || (clean.uoaSubject === null) !== (clean.uoaTokenVersion === null)) throw new TeamScopeError()
-  if (['interactive_session', 'session_probe', 'job_receipt'].includes(candidate.kind)
+  if (['interactive_session', 'session_probe', 'job_receipt', 'sweep_receipt', 'credential_authority'].includes(candidate.kind)
     && ['principalId', 'subjectVersion', 'organizationId', 'teamId', 'authorityRef', 'authorityFence']
       .some((field) => clean[field] === null)) throw new TeamScopeError()
   if (candidate.kind === 'session_probe' && clean.uoaOrganizationRole !== null) throw new TeamScopeError()
+  if (candidate.kind === 'credential_authority' && !['agent_credential', 'voice_credential'].includes(candidate.issuerId)) {
+    throw new TeamScopeError()
+  }
   if (candidate.kind === 'verified_uoa_binding'
     && ['externalOrganizationId', 'externalTeamId', 'uoaSubject', 'uoaTokenVersion', 'authorityRef', 'authorityFence']
       .some((field) => clean[field] === null)) throw new TeamScopeError()
   if (['local_install', 'local_login', 'credential_bearer'].includes(candidate.kind)
     && nullableFields.some((field) => clean[field] !== null)) throw new TeamScopeError()
+  if (candidate.kind === 'deployment_service'
+    && (candidate.issuerId !== 'nessie.deployment.service.v1'
+      || nullableFields.some((field) => clean[field] !== null))) throw new TeamScopeError()
+  if (candidate.kind === 'worker_boot') {
+    if (candidate.issuerId !== 'dispatch' || !clean.principalId || !clean.authorityRef
+      || !/^\d+$/.test(String(clean.authorityFence))
+      || nullableFields.filter((field) => !['principalId', 'authorityRef', 'authorityFence'].includes(field))
+        .some((field) => clean[field] !== null)) throw new TeamScopeError()
+  }
   const cap = Object.freeze(clean) as AdmittedAuthControl
   admissions.add(cap)
   return cap
