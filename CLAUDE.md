@@ -536,7 +536,7 @@ That standard also covers the instance-level endpoint for separately installed D
   stall fails the run. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md)
   before changing deployment automation.
-- **Product data requires an admitted real-team scope and restricted database credentials; migration credentials never reach serving processes.** Read [team isolation deployment](docs/deployment/team-isolation.md) before changing database credentials, scope keys or cutover automation.
+- **Product data requires an admitted real-team scope and restricted database credentials; migration credentials never reach serving processes.** Read [team isolation deployment](docs/deployment/team-isolation.md) before changing database credentials, scope keys or cutover automation, and use the [restricted fixture proofs](docs/standards/testing.md) for queue claim and revocation checks.
 - **Worktrees are mandatory** and the main checkout stays on `main`. **`main` is
   protected — every change lands through a pull request and only a green one can
   merge**, but no human approval is needed: merge as soon as CI passes. Full
