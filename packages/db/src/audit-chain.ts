@@ -1,16 +1,17 @@
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope, TeamScopeError } from './team-data-scope.js'
 
-// Tamper-evident audit trail: every AuditLog row is linked into a per-organization
-// SHA-256 hash chain. Each entry stores `entryHash = sha256(canonicalJson(fields,
+// New AuditLog rows link into independent exact-team v2 SHA-256 chains.
+// Historical v1 bytes and organisation-wide links remain unchanged.
+// Each entry stores `entryHash = sha256(canonicalJson(fields,
 // prevHash))`, where `prevHash` is the previous chained entry's `entryHash` for
-// the same organization (null for the first / genesis entry). Rewriting or
+// the same v2 team (null for the first / genesis entry). Rewriting or
 // deleting any historical entry breaks every hash after it, and the verify walk
 // detects the first break.
 //
-// Per-org chains keep tenants isolated and avoid a single global write
-// bottleneck. Writes for one organization are serialized with a
+// Writes for one org/team/v2 chain are serialized with a
 // transaction-scoped PostgreSQL advisory lock so the "read tip → hash → insert"
 // step cannot interleave.
 //
@@ -100,9 +101,18 @@ export const buildCanonicalAuditPayload = (
 export const computeEntryHash = (payload: Record<string, unknown>): string =>
   createHash('sha256').update(stableStringify(payload)).digest('hex')
 
-const acquireOrgAuditLock = async (
+export const buildCanonicalAuditPayloadV2 = (
+  input: AuditEntryInput,
+  meta: { createdAt: Date; prevHash: string | null; owningTeamId: string; chainAnchorDigest: string },
+): Record<string, unknown> => ({
+  ...buildCanonicalAuditPayload({ ...input, teamId: meta.owningTeamId }, meta),
+  chainVersion: 2, owningTeamId: meta.owningTeamId, chainAnchorDigest: meta.chainAnchorDigest,
+})
+
+const acquireTeamAuditLock = async (
   tx: Prisma.TransactionClient,
   organizationId: string,
+  teamId: string,
 ): Promise<void> => {
   // Transaction-scoped advisory lock keyed on the organization id, matching the
   // established pattern (agent-tool-policy, deepwater-activation, etc.). It
@@ -110,7 +120,7 @@ const acquireOrgAuditLock = async (
   // fork the chain.
   await tx.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(
-      hashtextextended(${`audit_chain:${organizationId}`}, 0)
+      hashtextextended(${`audit_chain:v2:${organizationId}:${teamId}`}, 0)
     )
   `)
 }
@@ -127,10 +137,18 @@ export const writeAuditEntryInTransaction = async (
   tx: Prisma.TransactionClient,
   input: AuditEntryInput,
 ): Promise<void> => {
-  await acquireOrgAuditLock(tx, input.organizationId)
+  const scope = requireAdmittedTeamScope()
+  if (input.organizationId !== scope.organizationId || (input.teamId && input.teamId !== scope.teamId)) {
+    throw new TeamScopeError('An audit event must belong to the admitted team.')
+  }
+  await acquireTeamAuditLock(tx, scope.organizationId, scope.teamId)
+  const anchors = await tx.$queryRaw<Array<{ digest: string }>>`SELECT security.audit_v2_anchor() AS digest`
+  const chainAnchorDigest = anchors[0]?.digest
+  if (!chainAnchorDigest) throw new Error('The team audit genesis is unavailable.')
 
   const tip = await tx.auditLog.findFirst({
-    where: { organizationId: input.organizationId, entryHash: { not: null } },
+    where: { organizationId: scope.organizationId, owningTeamId: scope.teamId, chainVersion: 2,
+      entryHash: { not: null } },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: { entryHash: true, createdAt: true },
   })
@@ -146,14 +164,17 @@ export const writeAuditEntryInTransaction = async (
     tip ? Math.max(Date.now(), tip.createdAt.getTime() + 1) : Date.now(),
   )
   const entryHash = computeEntryHash(
-    buildCanonicalAuditPayload(input, { createdAt, prevHash }),
+    buildCanonicalAuditPayloadV2(input, { createdAt, prevHash, owningTeamId: scope.teamId, chainAnchorDigest }),
   )
 
   await tx.auditLog.create({
     data: {
       organizationId: input.organizationId,
       projectId: input.projectId ?? null,
-      teamId: input.teamId ?? null,
+      teamId: scope.teamId,
+      owningTeamId: scope.teamId,
+      chainVersion: 2,
+      chainAnchorDigest,
       channelId: input.channelId ?? null,
       actorType: input.actorType,
       actorId: input.actorId,
@@ -183,6 +204,11 @@ export type AuditChainVerification = {
   valid: boolean
   checkedCount: number
   firstBreak?: { id: string; reason: string }
+  legacyIndividualHashes?: { valid: boolean; checkedCount: number; firstBreak?: { id: string; reason: string } }
+  unchainedCount?: number
+  chainVersion?: 2
+  teamId?: string
+  complete?: boolean
 }
 
 type AuditChainRow = {
@@ -205,6 +231,9 @@ type AuditChainRow = {
   createdAt: Date
   prevHash: string | null
   entryHash: string | null
+  chainVersion: number
+  owningTeamId: string | null
+  chainAnchorDigest: string | null
 }
 
 const rowToInput = (row: AuditChainRow): AuditEntryInput => ({
@@ -240,17 +269,49 @@ export const verifyAuditChain = async (
   organizationId: string,
   options: { pageSize?: number; maxEntries?: number } = {},
 ): Promise<AuditChainVerification> => {
+  const scope = requireAdmittedTeamScope()
+  if (organizationId !== scope.organizationId) throw new TeamScopeError('An audit check requires the admitted org.')
   const pageSize = Math.min(Math.max(options.pageSize ?? 500, 1), 2000)
   const maxEntries = options.maxEntries ?? Number.POSITIVE_INFINITY
 
   let checkedCount = 0
   let expectedPrevHash: string | null = null
   let cursor: { createdAt: Date; id: string } | null = null
+  const legacyIndividualHashes: NonNullable<AuditChainVerification['legacyIndividualHashes']> = {
+    valid: true, checkedCount: 0,
+  }
+  let legacyCursor: { createdAt: Date; id: string } | undefined
+  for (;;) {
+    const historical = await prisma.auditLog.findMany({
+      where: { organizationId, owningTeamId: scope.teamId, chainVersion: 1, entryHash: { not: null },
+        ...(legacyCursor ? { OR: [{ createdAt: { gt: legacyCursor.createdAt } },
+          { createdAt: legacyCursor.createdAt, id: { gt: legacyCursor.id } }] } : {}) },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: pageSize,
+    })
+    for (const row of historical) {
+      if (computeEntryHash(buildCanonicalAuditPayload(rowToInput(row), {
+        createdAt: row.createdAt, prevHash: row.prevHash,
+      })) !== row.entryHash) {
+        legacyIndividualHashes.valid = false
+        legacyIndividualHashes.firstBreak ??= { id: row.id, reason: 'entry_hash_mismatch' }
+      }
+      legacyIndividualHashes.checkedCount += 1
+      legacyCursor = { createdAt: row.createdAt, id: row.id }
+    }
+    if (historical.length < pageSize) break
+  }
+  const unchainedCount = await prisma.auditLog.count({ where: { organizationId, owningTeamId: scope.teamId,
+    entryHash: null } })
+  const context = { legacyIndividualHashes, unchainedCount, chainVersion: 2 as const, teamId: scope.teamId }
+  const anchors = await prisma.$queryRaw<Array<{ digest: string }>>`SELECT security.audit_v2_anchor() AS digest`
+  const anchor = anchors[0]?.digest
 
   for (;;) {
     const rows: AuditChainRow[] = await prisma.auditLog.findMany({
       where: {
         organizationId,
+        owningTeamId: scope.teamId,
+        chainVersion: 2,
         entryHash: { not: null },
         ...(cursor
           ? {
@@ -268,9 +329,13 @@ export const verifyAuditChain = async (
     if (rows.length === 0) break
 
     for (const row of rows) {
+      if (row.chainAnchorDigest !== anchor || row.owningTeamId !== scope.teamId || row.teamId !== scope.teamId) {
+        return { valid: false, checkedCount, ...context, firstBreak: { id: row.id, reason: 'genesis_scope_mismatch' } }
+      }
       if (row.prevHash !== expectedPrevHash) {
         return {
           valid: false,
+          ...context,
           checkedCount,
           firstBreak: {
             id: row.id,
@@ -280,14 +345,17 @@ export const verifyAuditChain = async (
       }
 
       const recomputed = computeEntryHash(
-        buildCanonicalAuditPayload(rowToInput(row), {
+        buildCanonicalAuditPayloadV2(rowToInput(row), {
           createdAt: row.createdAt,
           prevHash: row.prevHash,
+          owningTeamId: scope.teamId,
+          chainAnchorDigest: row.chainAnchorDigest ?? '',
         }),
       )
       if (recomputed !== row.entryHash) {
         return {
           valid: false,
+          ...context,
           checkedCount,
           firstBreak: { id: row.id, reason: 'entry_hash_mismatch' },
         }
@@ -298,12 +366,12 @@ export const verifyAuditChain = async (
       cursor = { createdAt: row.createdAt, id: row.id }
 
       if (checkedCount >= maxEntries) {
-        return { valid: true, checkedCount }
+        return { valid: true, checkedCount, complete: false, ...context }
       }
     }
 
     if (rows.length < pageSize) break
   }
 
-  return { valid: true, checkedCount }
+  return { valid: true, checkedCount, complete: true, ...context }
 }
