@@ -135,6 +135,7 @@ export const sourceFitsRememberAudience = (
   content: RememberSourceContent,
   input: { cohort: Cohort | null; localTeamId: string; localOrganizationId: string; personalDestination: boolean },
 ): boolean => {
+  if (content.teamId !== input.localTeamId) return false
   if (input.personalDestination && input.cohort?.scope !== 'shared') return true
   // Shared learning is derived only from evidence that the whole team may read.
   // An exact-content disclosure route can be added through the existing approval machinery.

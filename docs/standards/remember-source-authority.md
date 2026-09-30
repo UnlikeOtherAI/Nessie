@@ -1,5 +1,10 @@
 # Remember source callback authority
 
+This callback is held behind the
+[team-isolation integration gate](../plans/2026-09-30-remember-team-isolation.md).
+The signed HTTP envelope below is not a replacement for the parallel task's
+original admitted database scope and fixed callback authority.
+
 `POST /api/internal/remember/source-authorize` is a machine-only boundary. Its
 `public` route flag bypasses global human-session middleware; it does not grant
 access. The route requires `X-Remember-Source-Request`, an RS256 JWT issued by the
