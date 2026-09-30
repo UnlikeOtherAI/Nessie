@@ -1,4 +1,4 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, isOwnerActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   PeopleQuerySchema,
@@ -63,7 +63,7 @@ const pageQuery = (query: PeopleQuery) => ({
   ...(query.limit ? { limit: query.limit } : {}),
 })
 
-/** What a local roster lets its caller do: every local membership write is the owner's. */
+/** Local management parity, with ownership handover reserved to the current owner. */
 const localPermissions = (
   actorContext: AuthorizedActionContext,
   scope: 'organization' | 'team',
@@ -74,6 +74,7 @@ const localPermissions = (
     addToTeam: owner && scope === 'team',
     changeActivation: owner && scope === 'organization',
     changeRole: owner && scope === 'organization',
+    transferOwnership: isOwnerActor(actorContext) && scope === 'organization',
   }
 }
 

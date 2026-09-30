@@ -149,7 +149,7 @@ dbTest('the organisation’s people, each with their own teams and never a syste
     assert.equal(mia?.orgRole, 'member')
     assert.deepEqual(mia?.teams, [{ id: designId, name: `Design ${suite}`, role: 'admin' }])
     assert.deepEqual(body.data.permissions, {
-      addMember: true, addToTeam: false, changeActivation: true, changeRole: true,
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true, transferOwnership: true,
     })
   })
 })
@@ -167,7 +167,7 @@ dbTest('an administrator reads the roster with the same management permissions a
     const { body, status } = await inject('/api/people')
     assert.equal(status, 200)
     assert.deepEqual(body.data.permissions, {
-      addMember: true, addToTeam: false, changeActivation: true, changeRole: true,
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true, transferOwnership: false,
     })
   })
 })

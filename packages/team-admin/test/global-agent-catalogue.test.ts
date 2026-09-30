@@ -597,17 +597,17 @@ test('the browser grant follows the same verb, and the account connection stays 
   assert.match(rendered, /browser tools themselves you grant to the named agent/)
   assert.doesNotMatch(
     rendered,
-    /An owner must explicitly grant the named agent the browser tools/,
+    /An organisation owner or admin must explicitly grant the named agent the browser tools/,
   )
 })
 
 test('a face without the grant verbs keeps pointing at the administration surfaces', () => {
   const rendered = block({ catalogue: catalogue({ restricted: [deepWaterEntry] }) })
-  assert.match(rendered, /deep_water_run_update — owner approval required/)
+  assert.match(rendered, /deep_water_run_update — organisation owner or admin approval required/)
   assert.match(rendered, /granted from the administration surfaces/)
   assert.match(
     rendered,
-    /An owner must explicitly grant the named agent the browser tools/,
+    /An organisation owner or admin must explicitly grant the named agent the browser tools/,
   )
   // Naming a verb this run cannot call would be the mirror image of the bug.
   assert.doesNotMatch(rendered, /agent_tool_access_set\(agentId/)

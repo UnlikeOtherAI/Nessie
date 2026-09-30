@@ -1,10 +1,12 @@
-import { createReadCacheFixtures, ids } from '../read-cache/fixtures.mjs'
+import { createReadCacheFixtures, ids as baseIds } from '../read-cache/fixtures.mjs'
 
+const ids = { ...baseIds, owner: '11111111-1111-4111-8111-000000000301', member: '11111111-1111-4111-8111-000000000302' }
 export { ids }
 const timestamp = '2026-09-29T09:00:00.000Z'
 
 /** The real application, with only HTTP controlled; role identity remains truthful. */
-export const administrationFixture = (role) => {
+export const administrationFixture = (role, { source = 'local', rejectTransfer = false } = {}) => {
+  let liveRole = role
   const base = createReadCacheFixtures({ navigationStyle: 'classic' })
   const manager = role === 'owner' || role === 'admin'
   const writes = []
@@ -17,9 +19,28 @@ export const administrationFixture = (role) => {
     reads.push(path)
     const json = (data) => route.fulfill({ json: { data } })
     if (path === '/api/organizations/current') return json({
-      id: ids.org, name: 'Parity organisation', nameManagedExternally: false,
+      id: ids.org, name: 'Parity organisation', nameManagedExternally: source === 'provider',
       logoAttachmentId: null, theme: null, administration: { status: manager ? 'allowed' : 'forbidden' },
     })
+    const subject = (userId) => `subject-${userId}`
+    const person = (userId, name, orgRole) => source === 'provider'
+      ? { userId, uoaSub: subject(userId), displayName: name, email: `${name.replaceAll(' ', '').toLowerCase()}@example.test`, orgRole, status: 'ACTIVE', teams: [] }
+      : { userId, displayName: name, email: `${name.replaceAll(' ', '').toLowerCase()}@example.test`, orgRole, status: 'ACTIVE', teams: [] }
+    if (path === '/api/people') return route.fulfill({ json: {
+      data: { source, items: [person(ids.user, 'Reader', liveRole), person(ids.owner, 'Olivia Owner', 'owner'), person(ids.member, 'Mia Member', 'member')],
+        permissions: source === 'provider'
+          ? { addMember: manager, changeMemberRole: manager, removeMember: manager,
+              deactivateMember: manager, reactivateMember: manager,
+              viewMemberEmail: manager, transferOwnership: liveRole === 'owner', orgRoleOptions: ['admin', 'member', 'viewer'] }
+          : { addMember: manager, addToTeam: false, changeRole: manager, changeActivation: manager, transferOwnership: liveRole === 'owner' } },
+      meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 3 },
+    } })
+    if (path.includes('/api/organization/members/') && path.endsWith('/teams')) return json({ items: [], permissions: { changeTeamAccess: manager } })
+    if (path === '/api/organization/ownership-transfer') {
+      if (liveRole !== 'owner' || rejectTransfer) return route.fulfill({ status: 403, json: { error: { code: 'OWNER_REQUIRED', message: 'Only the current owner can hand over ownership.' } } })
+      writes.push({ method, path, body: request.postDataJSON() }); liveRole = 'admin'
+      return json({ transferred: true })
+    }
     if (path === '/api/settings/scoped') return json({ settings: [] })
     if (path === '/api/mailbox-connections') return json({ connections: [] })
     if (path === '/api/inference/model-tiers/settings') return json({
@@ -55,7 +76,7 @@ export const administrationFixture = (role) => {
       get(target, property) {
         if (property === 'fulfill') return (options) => {
           if (path === '/api/auth/me' && options.json?.data?.user) {
-            options.json.data.user.roleIds = [role]
+            options.json.data.user.roleIds = [liveRole]
           }
           return target.fulfill(options)
         }

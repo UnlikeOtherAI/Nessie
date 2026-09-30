@@ -117,6 +117,7 @@ export const listOrganisationMembers = async (
       deactivateMember: permissions?.deactivateMember === true,
       reactivateMember: permissions?.reactivateMember === true,
       viewMemberEmail: permissions?.viewMemberEmail === true,
+      transferOwnership: permissions?.transferOwnership === true,
       ...(Array.isArray(permissions?.orgRoleOptions)
         ? {
             orgRoleOptions: permissions.orgRoleOptions.flatMap((role) =>
@@ -238,4 +239,15 @@ export const updateOrganisationMemberRole = async (
     { method: 'PUT', body: { role } },
     deps,
   )
+}
+
+/** Ownership is a separate provider transaction, never an ordinary role edit. */
+export const transferOrganisationOwnership = async (
+  orgId: string,
+  uoaSub: string,
+  deps: UoaRosterDeps = {},
+): Promise<void> => {
+  await rosterRequest(requireSettings(), `${orgPath({ externalOrgId: orgId })}/transfer-ownership`, {
+    method: 'POST', body: { newOwnerId: uoaSub, previousOwnerRole: 'admin' },
+  }, deps)
 }

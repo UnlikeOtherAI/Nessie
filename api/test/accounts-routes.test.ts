@@ -113,7 +113,7 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   const browser = teamAccounts.find((account) => account.id === `browser:${h.ids.browserTeam}`)!
   assert.equal(browser.scope, 'team')
   assert.equal(browser.integration, 'cloud-browser')
-  assert.deepEqual(browser.actions, ['reconnect', 'disconnect'])
+  assert.deepEqual(browser.actions, ['disconnect'], 'an active connection offers disconnect; reconnect appears when attention is needed')
 
   const organisation = AccountListResponseSchema.parse(
     (await get(h, '/api/accounts?scope=organisation')).body.data,

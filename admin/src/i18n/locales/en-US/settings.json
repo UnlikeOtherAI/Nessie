@@ -1063,5 +1063,12 @@
     "adminsConnections": "Only organization owners and admins manage company connections.",
     "ownerLocalPeople": "Only the organization owner or admin manages the people on this install.",
     "adminsPeople": "Only organization administrators see everyone in it."
+  },
+  "ownership": {
+    "action": "Hand over ownership",
+    "title": "Make {{name}} the owner?",
+    "body": "{{name}} will become the organization owner. You will become an Admin and keep the same management access.",
+    "confirm": "Hand over ownership",
+    "failed": "Ownership could not be handed over. Refresh the page and try again."
   }
 }
