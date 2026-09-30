@@ -26,7 +26,7 @@ export interface WorkerDispatchRuntime {
   registerOwnRunner(input: { provider: 'docker' | 'gcloud'; available: boolean; modes: readonly string[] }): Promise<void>
   heartbeatOwnRunner(): Promise<void>
   expireStaleRunner(): Promise<void>
-  listCapacityForAdmittedExecution(input: { provider: 'docker' | 'gcloud'; instanceId?: string }):
+  listCapacityForAdmittedExecution(input: { provider: 'docker' | 'gcloud'; instanceId: string }):
     Promise<readonly RunnerCapacity[]>
   close(): Promise<void>
 }

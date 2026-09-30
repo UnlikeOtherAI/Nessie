@@ -36,6 +36,7 @@ test('actual restricted PostgreSQL exact mechanical targets and terminal transac
     await t.test('a fixed expiry claim hydrates only its exact target and no sibling or same-team rows', async () => {
       const received = new Set<string>()
       await dispatch!.runTeamSweep('push_claim_expiry', async (target, authority) => {
+        assert.deepEqual(Object.keys(authority), ['runWithFreshClaimAuthority'])
         const index = f.teams.findIndex((team) => team.id === target.teamId)
         assert.ok(index === 0 || index === 1)
         assert.equal(target.id, claims[index]!.id)
