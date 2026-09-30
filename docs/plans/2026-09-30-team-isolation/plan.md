@@ -1,6 +1,6 @@
 # Hard isolation between teams in one organisation
 
-Status: mapping in progress. Implementation is gated on independent Astra and
+Status: initial mapping complete; review amendments in progress. Implementation is gated on independent Astra and
 Kimix reviews of this plan and its ownership/API/flow inventories. Base revision:
 `9f135a22ca13c2735366fbdc92b43af99a4a1703`.
 
@@ -51,6 +51,12 @@ The companion [API audit](api-audit.md), [database audit](database-audit.md) and
 [flow audit](flows-audit.md) supply the exact inventories and evidence. The
 database inventory must account for every current Prisma table, native-SQL
 table, view and partition, rather than protecting a handful of examples.
+
+The [transaction and audit contracts](transaction-and-audit-contracts.md) freeze
+the database transaction proof protocol, replay protection and historical
+audit-chain transition. They supersede the initial less specific descriptions
+below. The remaining review amendments freeze every exceptional broker and
+relationship before implementation begins.
 
 Freeze the inventory's mixed/non-content exceptions as follows. Unlisted fields
 and operations remain team content or denied; no class permits a generic
@@ -161,6 +167,14 @@ editing `set_config`; an expired assertion is not rescued by stale membership.
 Key installation/rotation uses the separate deploy/migrator path and never logs
 the value. Audience/version/key ID are explicit to permit overlap during key
 rotation; no unverified legacy token format is accepted.
+
+Each assertion also binds the PostgreSQL database/audience, backend PID and full
+transaction ID obtained after BEGIN on the pinned connection. The verifier
+compares PostgreSQL's own values; another GUC cannot supply them. A captured A
+assertion is invalid in a later B transaction even on the same pooled backend.
+Sign a fresh assertion for every transaction/retry, never extend stale
+admission, and enforce session/capability revocation and fenced job claims as
+specified in the transaction contract.
 
 Verify expiry at statement time and compute the authenticated pair once per
 statement, rather than recalculating an HMAC for every returned row. Bound token
