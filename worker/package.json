@@ -24,7 +24,8 @@
     "test:triggers": "tsx test-harness/trigger-smoke.ts",
     "knowledge:backfill-markdown": "tsx src/control/knowledge-markdown-backfill-cli.ts",
     "history:backfill-messages": "tsx src/control/message-embedding-backfill-cli.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/subscription-lane.test.ts src/run/context-compaction.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",

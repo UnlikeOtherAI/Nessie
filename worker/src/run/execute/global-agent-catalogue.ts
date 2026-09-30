@@ -1,3 +1,4 @@
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -38,6 +39,7 @@ export const loadGlobalAgentCatalogueBlock = async (
   prisma: PrismaClient,
   context: RunContext,
   input: {
+    subscriptionSecrets?: SubscriptionSecretStore | null
     actorContext: AuthorizedActionContext
     ledgerIdentity: LedgerIdentityService | null
     resolvedToolIds: ReadonlySet<string>
@@ -85,6 +87,7 @@ export const loadGlobalAgentCatalogueBlock = async (
     // advises everyone and holds no write verb, so whose plan is linked is
     // nobody's business there.
     listAgentModelOptionsForUser(prisma, {
+      subscriptionSecrets: input.subscriptionSecrets,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }

@@ -574,3 +574,6 @@ Executor CLI packages, Homebrew app casks and WinGet manifests follow [package d
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
+
+Personal AI-plan model discovery, owner-scoped refresh and run context pins follow
+[personal model subscriptions](docs/standards/personal-model-subscriptions.md#account-model-discovery).

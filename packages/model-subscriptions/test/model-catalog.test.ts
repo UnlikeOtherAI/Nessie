@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import type { PrismaClient } from '@prisma/client'
+import { resolveSubscriptionModels,
+  readSubscriptionModels,
+  recordSubscriptionModelRestriction } from '../src/model-catalog.js'
+import { createInMemorySubscriptionSecretStore } from '../src/secret-store.js'
+import { requireSubscriptionAdapter, classifyKimiFailure } from '../src/adapters.js'
+
+const fixture = async () => {
+  const row = { id: randomUUID(), userId: 'owner', organizationId: 'org', provider: 'kimi', status: 'active', credentialEpoch: 1 }
+  const restrictions: Array<{
+    subscriptionId: string; epoch: number; model: string; reason: string; contextWindowTokens: number | null
+  }> = []
+  const membership = { deactivatedAt: null as Date | null }
+  const prisma = {
+    modelSubscription: { findFirst: async () => row, findUnique: async () => row },
+    organizationMember: { findUnique: async () => membership },
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-bundle' }) },
+    modelSubscriptionModelRestriction: {
+      findMany: async ({ where }: { where: { epoch: number } }) => restrictions.filter((r) => r.epoch === where.epoch),
+      deleteMany: async () => { restrictions.length = 0 },
+      upsert: async ({ create }: { create: typeof restrictions[number] }) => { restrictions.push(create) },
+    },
+  } as unknown as PrismaClient
+  const store = createInMemorySubscriptionSecretStore()
+  await store.write({ name: 'test-bundle', bundle: { accessToken: 'test-only-key' } })
+  let time = 0
+  const deps = { prisma, secretStore: store, now: () => new Date(time) }
+  const input = { organizationId: 'org', subscriptionId: row.id, expectedOwnerUserId: 'owner' }
+  return { row, membership, restrictions, deps, input, advance: () => { time += 300_001 } }
+}
+
+test('discovery caches metadata per account/epoch, retries failures and rechecks ownership before a cache hit', async () => {
+  const f = await fixture()
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  let calls = 0
+  let fail = false
+  adapter.discoverModels = async () => {
+    calls++
+    if (fail) throw new Error('credential-bearing-provider-text')
+    return [{ model: 'k3', displayName: 'Kimi K3', contextWindowTokens: 1_048_576, availability: 'listed' }]
+  }
+  try {
+    assert.equal((await resolveSubscriptionModels(f.deps, f.input)).models[0]?.contextWindowTokens, 1_048_576)
+    await resolveSubscriptionModels(f.deps, f.input)
+    assert.equal(calls, 1)
+    await assert.rejects(resolveSubscriptionModels(f.deps, { ...f.input, expectedOwnerUserId: 'another-user' }))
+    f.membership.deactivatedAt = new Date()
+    await assert.rejects(resolveSubscriptionModels(f.deps, f.input))
+    f.membership.deactivatedAt = null
+    f.row.credentialEpoch++
+    await resolveSubscriptionModels(f.deps, f.input)
+    assert.equal(calls, 2)
+    f.advance(); fail = true
+    const unread = await readSubscriptionModels(f.deps, f.input)
+    assert.equal(unread.source, 'unavailable')
+    assert.equal(JSON.stringify(unread).includes('credential-bearing'), false)
+    await assert.rejects(resolveSubscriptionModels(f.deps, f.input))
+    fail = false
+    await resolveSubscriptionModels(f.deps, f.input)
+    assert.equal(calls, 5)
+  } finally { adapter.discoverModels = original }
+})
+
+test('model restrictions do not disable the account and refresh clears only this generation', async () => {
+  const f = await fixture()
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [{ model: 'k3', displayName: 'Kimi K3', availability: 'listed' }]
+  try {
+    await resolveSubscriptionModels(f.deps, f.input)
+    await recordSubscriptionModelRestriction(f.deps, { subscriptionId: f.row.id, epoch: 1, model: 'k3' })
+    assert.equal(f.row.status, 'active')
+    assert.equal((await resolveSubscriptionModels(f.deps, f.input)).models[0]?.availability, 'unavailable')
+    await resolveSubscriptionModels(f.deps, { ...f.input, forceRefresh: true })
+    assert.equal(f.restrictions.length, 0)
+    await recordSubscriptionModelRestriction(f.deps, { subscriptionId: f.row.id, epoch: 0, model: 'k3' })
+    assert.equal(f.restrictions.length, 0)
+    await recordSubscriptionModelRestriction(f.deps, { subscriptionId: f.row.id, epoch: 1, model: 'k3', contextWindowTokens: 262_144 })
+    const model = (await resolveSubscriptionModels(f.deps, f.input)).models[0]
+    assert.equal(model?.contextWindowTokens, 262_144)
+    assert.equal(model?.availability, 'listed')
+  } finally { adapter.discoverModels = original }
+})
+
+test('Kimi entitlement failures cannot be mistaken for invalid credentials', () => {
+  assert.equal(classifyKimiFailure({ status: 401, body: { error: { code: 'model_access_denied' } } }), 'entitlement')
+  assert.equal(classifyKimiFailure({ status: 401, body: { error: { code: 'invalid_api_key' } } }), 'auth')
+  assert.equal(classifyKimiFailure({ status: 401 }), 'unknown')
+})

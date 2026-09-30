@@ -1,3 +1,4 @@
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import type { LedgerIdentityService } from '@nessie/runtime'
@@ -10,6 +11,7 @@ import { ledgerAgentModelCatalogRequestHeaders } from './ledger-agent-model-cata
 import { assertTaskSetActor, TaskSetError } from './task-set-access.js'
 
 export type TaskSetModelDeps = {
+  subscriptionSecrets?: SubscriptionSecretStore | null
   prisma: PrismaClient
   modelConfig: ModelConfig
   ledgerIdentity: LedgerIdentityService | null
@@ -50,6 +52,7 @@ export const listTaskSetProcessors = async (
   let hosted: TaskSetProcessorOption[] = []
   try {
     const result = await listAgentModelOptionsForUser(deps.prisma, {
+      subscriptionSecrets: deps.subscriptionSecrets,
       config: deps.modelConfig, organizationId: actor.tenant.organizationId, userId,
       teamId: actor.tenant.teamId,
       requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
@@ -98,6 +101,7 @@ export const resolveTaskSetProcessor = async (
   }
   if (processor.localInferenceBindingId) throw new TaskSetError('TASK_SET_PROCESSOR', 'Invalid processor binding.')
   await assertAgentModelSelection(deps.prisma, {
+    subscriptionSecrets: deps.subscriptionSecrets,
     ...processor, actingUserId: userId, ownerUserId: userId,
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
     config: deps.modelConfig,

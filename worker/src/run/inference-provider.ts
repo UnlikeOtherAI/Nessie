@@ -172,6 +172,7 @@ export const resolveStageProviderConfig = async (
         expectedOwnerUserId: input.subscription.ownerUserId,
         organizationId: input.organizationId,
         subscriptionId: input.subscription.subscriptionId,
+        model: input.requestedModel,
       },
     )
     return {

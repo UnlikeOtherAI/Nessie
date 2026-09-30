@@ -1,3 +1,4 @@
+import type { SubscriptionModelOption } from '@nessie/schemas'
 import type { ModelSubscriptionProvider } from '@prisma/client'
 
 /**
@@ -43,11 +44,7 @@ export type SubscriptionAccountIdentity = {
   accountLabel?: string
 }
 
-export type SubscriptionModelOption = {
-  model: string
-  displayName: string
-  description?: string
-}
+export type { SubscriptionModelOption } from '@nessie/schemas'
 
 /**
  * A provider adapter. Everything a subscription needs to be linked, verified,
@@ -69,14 +66,16 @@ export type SubscriptionProviderAdapter = {
     /** Code constant. The one allowed origin for this adapter's dispatch. */
     baseUrl: string
   }
-  models: SubscriptionModelOption[]
+  models: readonly SubscriptionModelOption[]
+  /** Account-authenticated, metadata-only discovery at code-owned endpoints. */
+  discoverModels?: (bundle: SubscriptionCredentialBundle) => Promise<SubscriptionModelOption[]>
   /** Rendered verbatim in the linking UI before a person commits. */
   termsNote: string
   /**
    * Extra request headers this provider's backend requires beyond bearer auth.
    * Code-declared per adapter, so no stored record or model output can add one.
    */
-  transportHeaders?: (bundle: SubscriptionCredentialBundle) => Record<string, string>
+  transportHeaders?: (bundle: SubscriptionCredentialBundle, model?: string) => Record<string, string>
   /**
    * Probe the credential and learn whose account it is. Deliberately takes no
    * injectable fetch: every adapter reaches its provider through `safeFetch`,

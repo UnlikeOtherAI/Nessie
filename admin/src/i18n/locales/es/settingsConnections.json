@@ -260,7 +260,17 @@
     "subscriptionsLoading": "Cargando suscripciones…",
     "linkTitle": "Vincular {{provider}}",
     "keyLabel": "Clave de suscripción",
-    "disconnectTitle": "¿Desconectar {{provider}}?"
+    "disconnectTitle": "¿Desconectar {{provider}}?",
+    "models": "Modelos",
+    "listingNotice": "La lista del proveedor no garantiza el acceso. Los modelos sin verificar se comprueban al usarlos.",
+    "contextTokens": "{{tokens}} tokens de contexto",
+    "contextUnknown": "Límite de contexto no indicado",
+    "modelListed": "En la lista del proveedor",
+    "modelUnavailable": "No disponible para esta cuenta",
+    "modelUnverified": "Acceso sin verificar",
+    "noModels": "No se indicaron modelos para esta cuenta.",
+    "refreshModels": "Actualizar modelos",
+    "refreshingModels": "Actualizando modelos…"
   },
   "device": {
     "startFailed": "No se pudo iniciar el inicio de sesión.",

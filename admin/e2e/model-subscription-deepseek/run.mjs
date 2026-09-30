@@ -45,11 +45,26 @@ try {
   await page.getByText('Your subscriptions').waitFor()
   await page.getByText('DeepSeek API', { exact: true }).waitFor()
   await page.getByText('DeepSeek Flash', { exact: true }).waitFor()
+  await page.keyboard.press('Escape')
+  const account = page.getByRole('region', { name: 'Linked Kimi account' })
+  await account.getByText('Kimi K3', { exact: true }).waitFor()
+  await account.getByText('Kimi K2.7 Code HighSpeed', { exact: true }).waitFor()
+  await account.getByRole('button', { name: 'Refresh models', exact: true }).click()
+  await account.getByText(/1,048,576/).waitFor()
+  await account.getByRole('button', { name: 'Refresh models', exact: true }).click()
+  await account.getByText('Models could not be checked. Try again.').waitFor()
+  for (const name of ['Kimi K3', 'Kimi K3 (256K)', 'Kimi for Coding', 'Kimi K2.7 Code HighSpeed']) {
+    await page.locator('#deepseek-agent-model').click()
+    await page.getByRole('option').filter({ has: page.getByText(name, { exact: true }) }).click()
+    assert.match(await page.locator('#deepseek-agent-model').inputValue(), new RegExp(name.replace(/[()]/g, '\\$&')))
+  }
   assert.deepEqual(errors, [], errors.join(' | '))
 
   await mkdir(screenshots, { recursive: true })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-deepseek-connection.png') })
-  console.log(`personal DeepSeek subscription verification passed: ${screenshots}`)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'desktop-kimi-models.png') })
+  console.log(`personal Kimi and DeepSeek subscription verification passed: ${screenshots}`)
 } finally {
   await context.close()
   await browser.close()
