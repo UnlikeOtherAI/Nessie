@@ -1,4 +1,5 @@
 import { isActiveWorkerTeamMember } from '../../authority/team-directory.js'
+import { resolveActingMember } from './access.js'
 import { Prisma } from '@prisma/client'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import {
@@ -140,6 +141,8 @@ export const runAgentHandoffTool = async (
   const args = AgentHandoffToolInputSchema.parse(input)
   const blueprint = resolveTargetBlueprint(args.target)
   const requesterUserId = requireRequestingHuman(context)
+  const requester = await resolveActingMember(context)
+  if (requester.userId !== requesterUserId) throw new Error('The requester differs from the original claim.')
 
   const runContext = context.runContext
   if (!runContext) {
@@ -193,7 +196,7 @@ export const runAgentHandoffTool = async (
         ...context.actorContext.actor,
         actorId: requesterUserId,
         actorType: 'user' as const,
-        roles: [membership.role],
+        roles: [requester.role],
       },
     },
     {

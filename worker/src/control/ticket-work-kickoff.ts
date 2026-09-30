@@ -79,6 +79,7 @@ export type TicketWorkKickoffFacts = {
     priority: string
     externalKey: string | null
     assignee: string | null
+    assigneeUserId?: string | null
   }
   board: { name: string; columns: (Column & { role: ColumnRole })[] } | null
   column: Column | null
@@ -87,6 +88,7 @@ export type TicketWorkKickoffFacts = {
     stateReason: string | null
     startedAt: Date
     startedBy: string | null
+    startedByUserId?: string | null
     endedAt: Date | null
     wakeNumber: number
     wakeLimit: number
@@ -329,7 +331,7 @@ export const loadTicketWorkKickoffFacts = async (
       agentId: true,
       awaitingAnswerAt: true,
       reminders: { where: { status: 'pending' }, orderBy: { dueAt: 'asc' }, take: 1, select: { dueAt: true, note: true } },
-      startedBy: { select: { displayName: true } },
+      startedByUserId: true,
       task: {
         select: {
           id: true,
@@ -340,7 +342,7 @@ export const loadTicketWorkKickoffFacts = async (
           boardId: true,
           archivedAt: true,
           externalLink: { select: { externalKey: true } },
-          assignee: { select: { displayName: true } },
+          assigneeUserId: true,
           assigneeAgent: { select: { name: true } },
         },
       },
@@ -360,7 +362,8 @@ export const loadTicketWorkKickoffFacts = async (
       title: work.task.title,
       priority: work.task.priority,
       externalKey: work.task.externalLink?.externalKey ?? null,
-      assignee: work.task.assignee?.displayName ?? work.task.assigneeAgent?.name ?? null,
+      assignee: work.task.assigneeAgent?.name ?? (work.task.assigneeUserId ? 'A team member' : null),
+      assigneeUserId: work.task.assigneeUserId,
     },
     board: board ? { name: board.name, columns: columnRoles(board.columns, config.stored) } : null,
     column: board?.columns.find((entry) => entry.id === placement?.columnId) ?? null,
@@ -368,7 +371,8 @@ export const loadTicketWorkKickoffFacts = async (
       status: work.status,
       stateReason: work.stateReason,
       startedAt: work.startedAt,
-      startedBy: work.startedBy?.displayName ?? null,
+      startedBy: work.startedByUserId ? 'A team member' : null,
+      startedByUserId: work.startedByUserId,
       endedAt: work.endedAt,
       wakeNumber: input.wakeNumber,
       wakeLimit: config.limits.wakesPerTicket,

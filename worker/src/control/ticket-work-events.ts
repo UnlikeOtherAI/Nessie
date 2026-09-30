@@ -258,9 +258,10 @@ const describeTaskEvent = async (
     case 'unassigned': {
       const task = await loader.prisma.task.findUnique({
         where: { id: input.taskId },
-        select: { assignee: { select: { displayName: true } }, assigneeAgent: { select: { name: true } } },
+        select: { assigneeUserId: true, assigneeAgent: { select: { name: true } } },
       })
-      const now = task?.assignee?.displayName ?? task?.assigneeAgent?.name ?? 'nobody'
+      const person = task?.assigneeUserId ? await findWorkerTeamMember(task.assigneeUserId) : null
+      const now = person?.displayName ?? task?.assigneeAgent?.name ?? 'nobody'
       return { text: `${author.name} changed the assignee; the ticket is now assigned to ${now}.`, summary: `${author.name} changed the assignee` }
     }
     default:

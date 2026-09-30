@@ -6,6 +6,7 @@ import {
   publishCallTransitionRealtime,
 } from '@nessie/team-admin'
 import { publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
+import { readWorkerPersonNames } from '../authority/team-directory.js'
 import { buildRealtimeScopesForChannel } from '../run/pa-tools/message-destination.js'
 
 const lockCall = async (tx: Prisma.TransactionClient, callId: string): Promise<void> => {
@@ -22,6 +23,9 @@ export const handleCallRingTimeout = async (
   realtimeTransport: PgRealtimeTransport,
   callId: string,
 ): Promise<boolean> => {
+  const caller = await prisma.call.findUnique({ where: { id: callId }, select: { startedById: true } })
+  if (!caller) return false
+  const names = await readWorkerPersonNames([caller.startedById])
   const missed = await prisma.$transaction(async (tx) => {
     await lockCall(tx, callId)
     const call = await tx.call.findUnique({
@@ -30,7 +34,7 @@ export const handleCallRingTimeout = async (
         channelId: true,
         id: true,
         invites: { select: { id: true, state: true, userId: true } },
-        startedBy: { select: { displayName: true, id: true } },
+        startedById: true,
         status: true,
       },
     })
@@ -54,7 +58,7 @@ export const handleCallRingTimeout = async (
       where: { id: call.channelId },
       select: { id: true, organizationId: true, systemChannelType: true },
     })
-    const content = `Missed call from ${call.startedBy.displayName}`
+    const content = `Missed call from ${names.get(call.startedById) ?? 'Unavailable person'}`
     const message = await tx.message.create({
       data: {
         content,
@@ -66,7 +70,7 @@ export const handleCallRingTimeout = async (
     })
     await tx.userAlert.createMany({
       data: missedInviteeIds.map((userId) => ({
-        actorUserId: call.startedBy.id,
+        actorUserId: call.startedById,
         callId,
         channelId: call.channelId,
         eventKey: `call:${callId}:missed:${userId}`,

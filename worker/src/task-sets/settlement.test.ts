@@ -162,7 +162,11 @@ databaseTest('a persisted pending outcome settles after restart and the confirme
   await sweepTaskSets(scopedSweep as unknown as PrismaClient)
   const due = await second.taskSet.findUniqueOrThrow({ where: { id: set.id } })
   assert.ok(due.nextAttemptAt.getTime() <= Date.now())
-  assert.ok(await second.queueJob.findUnique({ where: { idempotencyKey: `task-set:${set.id}:${due.revision}` } }))
+  assert.ok(due.teamId)
+  assert.ok(await second.queueJob.findUnique({ where: { organizationId_teamId_topic_idempotencyKey: {
+    organizationId: due.organizationId, teamId: due.teamId, topic: 'task_set.execute',
+    idempotencyKey: `task-set:${set.id}:${due.revision}`,
+  } } }))
   await executeTaskSet(settlementOnlyDeps(second), set.id)
 
   const saved = await second.taskSet.findUniqueOrThrow({ where: { id: set.id } })

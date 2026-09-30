@@ -50,7 +50,7 @@ export const mechanicalWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSwee
           ? { limit: 1, personalGrantId: target.id } : { limit: 1, sessionId: target.id })
       } },
     { kind: 'browser_control_expiry', intervalMs: 30_000,
-      continueTarget: async (target) => { await expireStaleControlClaims(prisma, target.id) } },
+      continueTarget: async (target) => { await expireStaleControlClaims(prisma, new Date(), target.id) } },
     { kind: 'deleted_agent_browser_reconcile', intervalMs: 30_000,
       continueTarget: async (target) => {
         await reconcileTombstonedAgentBrowsers(cloudBrowser, { limit: 1, agentBrowserId: target.id })
