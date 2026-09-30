@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ensureExecutorLogicalTools, executorLogicalToolDefinitions } from '@nessie/executor-manage'
+import { ensureBuiltinToolRegistered } from '@nessie/team-admin'
 import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import { currentTeamAuthority, freshTeamAuthority, readCurrentTeamNotificationRecipient,
   runWithCurrentTeamNotificationRecipient, withoutTeamAuthority } from '@nessie/runtime'
 import { captureNotificationRecipientContent } from '../../src/authority/notification-recipient-content.js'
 import { resolveAttention } from '../../src/control/attention-dispatch.js'
+import { loadPushBadgeCount } from '../../src/control/push-badge.js'
 import { notificationWorkerFixture } from '../helpers/notification-worker-fixture.js'
 
 const deferred = () => {
@@ -46,6 +49,11 @@ test('actual claimed notification keeps original author and independently regist
             const content = captureNotificationRecipientContent()
             assert.throws(() => content.prisma.agent.update, TeamScopeError)
             assert.throws(() => content.prisma.$transaction, TeamScopeError)
+            assert.throws(() => content.prisma.$queryRaw, TeamScopeError)
+            assert.throws(() => content.prisma.$executeRaw, TeamScopeError)
+            assert.equal(Object.getPrototypeOf(content.prisma), null)
+            assert.equal(Object.getOwnPropertyDescriptor(content.prisma.agent, 'update'), undefined)
+            assert.equal(Object.getPrototypeOf(content.prisma.agent), null)
             return (await content.prisma.agent.findUniqueOrThrow({ where: { id: ownPrivate.id } })).name
           })
           assert.equal(value, ownPrivate.name)
@@ -68,6 +76,45 @@ test('actual claimed notification keeps original author and independently regist
           assert.equal(await resolveAttention(f.prisma, { alertId: f.alert.id }, initial.recipient), null)
           await f.fixture.projectMember.create({ data: { organizationId: f.org.id, teamId: f.teams[0]!.id,
             isolationState: 'active', projectId: f.project.id, userId: f.recipient.userId } })
+        })
+      })
+      await t.test('a genuine current-human badge read does not require a worker claim', async () => {
+        await f.runAs(f.recipient, async () => {
+          assert.equal((await freshTeamAuthority()).scope.authorityKind, 'human_session')
+          assert.throws(captureNotificationRecipientContent, TeamScopeError)
+          assert.equal(await loadPushBadgeCount(f.db, { organizationId: f.org.id, userId: f.recipient.userId }), 1)
+          await assert.rejects(loadPushBadgeCount(f.db, {
+            organizationId: f.org.id, userId: f.author.userId,
+          }), TeamScopeError)
+        })
+      })
+      await t.test('builtin and executor registry keys remain exact original Team and idempotent', async () => {
+        const sibling = await f.establish('canonical-key-sibling', f.teams[1]!)
+        const keys = new Map<string, string>()
+        for (const [person, team] of [[f.author, f.teams[0]!], [sibling, f.teams[1]!]] as const) {
+          await f.runAs(person, async () => {
+            await ensureBuiltinToolRegistered(f.db, f.org.id, 'project_list')
+            const executor = await ensureExecutorLogicalTools(f.db, f.org.id)
+            assert.equal(executor.size, executorLogicalToolDefinitions().length)
+            const own = await f.db.toolRegistryEntry.findUniqueOrThrow({
+              where: { organizationId_teamId_scopeKey_toolId: {
+                organizationId: f.org.id, teamId: team.id, scopeKey: 'builtin', toolId: 'project_list',
+              } },
+            })
+            assert.equal(own.dataKind, 'TEAM_TOOL')
+            assert.equal(own.teamId, team.id)
+            keys.set(team.id, own.id)
+            assert.deepEqual(await ensureExecutorLogicalTools(f.db, f.org.id), executor)
+            await assert.rejects(ensureExecutorLogicalTools(f.db, f.teams[1]!.id), TeamScopeError)
+          })
+        }
+        assert.notEqual(keys.get(f.teams[0]!.id), keys.get(f.teams[1]!.id))
+        await f.run(async () => {
+          const guessed = { organizationId_teamId_scopeKey_toolId: {
+            organizationId: f.org.id, teamId: f.teams[1]!.id, scopeKey: 'builtin', toolId: 'project_list',
+          } }
+          assert.equal(await f.db.toolRegistryEntry.findUnique({ where: guessed }), null)
+          await assert.rejects(f.db.toolRegistryEntry.update({ where: guessed, data: { label: 'SIBLING-WRITE' } }))
         })
       })
       await t.test('a copied recipient and same-org sibling registration cannot authorize the worker', async () => {
@@ -138,5 +185,8 @@ test('actual claimed notification keeps original author and independently regist
         await f.fixture.authSession.update({ where: { id: f.author.sid }, data: { revokedAt: new Date() } })
         release.resolve(); await refused
       })
-    } finally { await f.close() }
+    } finally {
+      await f.fixture.toolRegistryEntry.deleteMany({ where: { organizationId: f.org.id } })
+      await f.close()
+    }
   })

@@ -83,6 +83,8 @@ export const startWorker = async (
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
   const standalone = options.standalone ?? isMainModule()
+  // Set only during real process composition, from the validated config.
+  process.env.NESSIE_MODE ??= config.mode
   // Explicit process composition: the API installs its relay before embedding
   // this worker. A standalone process owns the same genuine runtime installer.
   if (options.personalSettingsRelay !== 'provided') {
@@ -96,15 +98,18 @@ export const startWorker = async (
   })
   const controlServices = createWorkerControlServices(dispatchRuntime)
   try {
-    if (config.mode !== 'local' || process.env.DEEPSIGNAL_MCP_APP_KEY?.trim()) {
-      let checked = false
-      await dispatchRuntime.runControlTick('deepsignal_key_separation', async () => {
-        await controlServices.deepSignalKeySeparation()
-        checked = true
-      })
-      if (!checked) throw new Error('The original worker DeepSignal startup check did not run.')
-    }
-    await dispatchRuntime.runControlTick('core_code_descriptor_seed', controlServices.coreCodeDescriptorSeed)
+    let separationChecked = false
+    await dispatchRuntime.runControlTick('deepsignal_key_separation', async () => {
+      await controlServices.deepSignalKeySeparation()
+      separationChecked = true
+    })
+    if (!separationChecked) throw new Error('The original worker DeepSignal startup check did not run.')
+    let descriptorsInstalled = false
+    await dispatchRuntime.runControlTick('core_code_descriptor_seed', async () => {
+      await controlServices.coreCodeDescriptorSeed()
+      descriptorsInstalled = true
+    })
+    if (!descriptorsInstalled) throw new Error('The compiled worker manifest installation was not confirmed.')
   } catch (error) {
     await dispatchRuntime.close()
     throw error

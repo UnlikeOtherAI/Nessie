@@ -69,16 +69,26 @@ recipient content facade preserve that recipient's original SID, generation,
 roles and private principal through content reads. The ordinary claim-bound
 Prisma facade still enters the author and is never used to disclose recipient
 content. Copied projections, unrelated human frames, sibling registrations and
-retired callbacks cannot use the facade. Every retained title/body/badge and
-provider revalidation checks both original author and recipient sources.
+retired callbacks cannot use the facade. Its empty proxy targets expose no raw
+SQL, underlying client, prototype or unguarded delegate method. The badge is a
+fixed zero-input compiled read closure, independently protected across awaits.
+Every retained title/body/badge and provider revalidation checks both original
+author and recipient sources. The existing current-human badge API does not
+require a worker claim; its exact original person and Team remain mandatory.
 
 ## Worker startup and maintenance
 
 Worker and backfill startup create a genuine dispatch runtime before fixed
-control services. Configured DeepSignal checks execute the per-boot
+control services. DeepSignal checks execute the per-boot
 deepsignal_key_separation tick, and startup refuses if that action did not run.
-An unconfigured local install omits that check. Core descriptors use the actual
-installed code manifest through core_code_descriptor_seed. Membership domain
+An explicitly disabled local configuration requires the same fixed action;
+whitespace or a missing production credential refuses. A startup never skips
+that original tick based on a trimmed environment value. Core descriptors use the actual
+installed code manifest through core_code_descriptor_seed. A shared cadence
+that did not execute the action cannot prove installation; startup refuses
+unless a real compiled manifest installation is confirmed. The current worker
+conservatively refuses a skipped shared descriptor cadence; a completed prior
+tick is not itself proof of the current manifest. Membership domain
 revalidation/reconciliation and registry sync retain their literal original
 tick kinds. Maintenance never substitutes the newest SID or another Team's
 claim. Runner capacity requires the exact admitted execution instance.
@@ -109,7 +119,10 @@ held actual/provider results over original revocation plus a valid replacement
 session. The canonical domain and registered-recipient milestone passed both eight-check
 actual PostgreSQL suites with zero skips on the owned committed-history fixture
 524530c1. All 31 worker/dependency typecheck tasks and focused scoped lint passed.
-The worker and all 30 build dependencies were rebuilt successfully in the
+The follow-up recipient suite passes ten tests with zero skips, including its
+actual PostgreSQL original-human badge read, fixed-read facade/reflection
+refusals, exact builtin/executor registry keys, idempotent retries and sibling
+read/write denials. The worker and all 30 build dependencies were rebuilt successfully in the
 working tree; remaining MCP drafts are recorded separately from this milestone. MCP public-descriptor restriction
 projection remains a connected control prerequisite; its protected table is
 never widened or ignored to make custom installs pass. A local fixture or pushed milestone is not production deployment or a live

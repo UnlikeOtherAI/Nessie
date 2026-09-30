@@ -10,7 +10,6 @@ import { runWorkerExternalOperation } from '../authority/claim-context.js'
 import { captureNotificationRecipientContent } from '../authority/notification-recipient-content.js'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
-import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import {
@@ -21,7 +20,7 @@ import {
   type PushSenders,
 } from './push-delivery-core.js'
 
-export type AttentionDispatchPrisma = PushDeliveryPrisma & PushBadgePrisma & Pick<
+export type AttentionDispatchPrisma = PushDeliveryPrisma & Pick<
   PrismaClient, 'knowledgePageVersion' | 'projectMember' | 'userAlert'
 >
 
@@ -205,8 +204,7 @@ export const resolveAttention = async (
         const content = captureNotificationRecipientContent()
         const resolved = await loadRecipientAttention(content.prisma, payload, current, content.run)
         if (!resolved) return null
-        const badge = await loadPushBadgeCount(content.prisma, { organizationId: locator.organizationId,
-          userId: locator.userId, authority: current.authority })
+        const badge = await content.readBadge()
         const stillVisible = await content.prisma.userAlert.findFirst({
           where: { ...visibleUserAlertWhere({ organizationId: locator.organizationId,
             userId: locator.userId, authority: current.authority }), id: payload.alertId, readAt: null },
