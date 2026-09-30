@@ -10,6 +10,7 @@ export class HubSpotHttpError extends CustomerProviderError {
     super(
       status === 401 || status === 403 ? 'UNAUTHORIZED' : 'UPSTREAM_ERROR',
       `HubSpot request failed (${status}).`,
+      status,
     )
   }
 }

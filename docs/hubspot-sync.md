@@ -19,6 +19,10 @@ permission is reported when preparing fields, previewing or transferring.
 The portal confirmation matters: its customer data is shared with this
 team, rather than governed by each person's DeepCRM record permissions.
 
+Clients, spreadsheet import and sync share one bounded HubSpot bearer
+transport. It preserves upstream HTTP status for definite write refusals,
+while sync can pause on rate limits and treat an ambiguous delivery separately.
+
 The existing instance-level DeepCRM MCP configuration and the current
 person's UOA delegation supply DeepCRM access. This page does not install
 another OAuth flow or change Clients' choice of CRM. Generic Apps connections

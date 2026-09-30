@@ -1,6 +1,6 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
-  CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema,
+  CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema, CommsCustomerFieldsResponseSchema,
   MAX_PAGE_LIMIT,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -48,13 +48,14 @@ export const deepCrmConnectionFor = (deps: RouteDeps): DeepCrmConnection => ({
   identity: deps.deepCrmMcpIdentity ?? null,
 })
 
-export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: RouteDeps,
+  resolveProvider: typeof resolveCustomerProvider = resolveCustomerProvider): void => {
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   const deepCrm = deepCrmConnectionFor(deps)
   const providerFor = (
     authority: Parameters<typeof resolveCustomerProvider>[0]['authority'],
     viewer: Parameters<typeof resolveCustomerProvider>[0]['viewer'],
-  ) => resolveCustomerProvider({ authority, viewer, secretResolver, deepCrm })
+  ) => resolveProvider({ authority, viewer, secretResolver, deepCrm })
 
   app.get('/api/comms/customers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -104,6 +105,26 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
       const customer = await provider.get(params.recordId)
       if (!customer) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
       return createApiResponse(CommsCustomerSummarySchema.parse(customer))
+    } catch (error) {
+      if (sendCustomerProviderError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.get('/api/comms/customers/:provider/:teamId/:recordId/fields', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(CustomerParams, request.params, reply, 'params')
+    if (!params) return reply
+    const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
+      .find((row) => row.provider === params.provider && (row.externalTeamId ?? row.teamId) === params.teamId)
+    if (!authority) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
+    try {
+      const provider = await providerFor(authority, customerViewer(actor, request.id))
+      if (!await provider.get(params.recordId)) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
+      if (!provider.import?.readFields) return sendApiError(reply, 503, 'CRM_UNAVAILABLE', 'Live CRM fields are unavailable.')
+      const fields = await provider.import.readFields(params.recordId)
+      return createApiResponse(CommsCustomerFieldsResponseSchema.parse({ fields }))
     } catch (error) {
       if (sendCustomerProviderError(reply, error)) return reply
       throw error

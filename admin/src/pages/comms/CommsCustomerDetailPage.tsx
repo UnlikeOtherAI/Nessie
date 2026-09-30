@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
+import { CustomerFields } from '../../components/features/comms/CustomerFields'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -25,14 +26,16 @@ export const CommsCustomerDetailPage = () => {
     <PageBody>
       <div className="w-full">
         <QueryState query={customer} loadingLabel={t('loading')} errorLabel={t('detail.unavailable')}>
-          {() => currentCustomer ? <div className="admin-card grid gap-3 p-5 text-sm text-[var(--tx2)]">
+          {() => currentCustomer ? <><div className="admin-card grid gap-3 p-5 text-sm text-[var(--tx2)]">
             <p className="text-[var(--tx3)]">{t('detail.recordOnly')}</p>
             <p>{currentCustomer.companyLabel ?? t('detail.noCompany')}</p>
             {currentCustomer.lifecycle ? <p>{t('detail.lifecycle')}: {currentCustomer.lifecycle}</p> : null}
             {currentCustomer.ownerLabel ? <p>{t('detail.owner')}: {currentCustomer.ownerLabel}</p> : null}
             <p>{t('detail.provider')}: {t(currentCustomer.key.provider === 'deepcrm'
               ? 'settings.deepCrm' : 'settings.hubSpot')}</p>
-          </div> : null}
+          </div>
+            <CustomerFields recordKey={currentCustomer.key} />
+          </> : null}
         </QueryState>
       </div>
     </PageBody>
