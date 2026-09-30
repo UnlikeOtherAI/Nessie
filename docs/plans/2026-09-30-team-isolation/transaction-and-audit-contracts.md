@@ -64,8 +64,14 @@ statement admission; an already executing statement is not retroactively
 revoked. Bound each statement to five seconds and the short transaction to ten
 seconds through server/driver cancellation and transaction-local timeouts.
 Refresh authority again before external delivery or side effects and require
-the still-current job fence or destination selection generation. Model/network
-calls remain outside the content transaction. A two-connection test must commit
+the still-current job fence or destination selection generation. Model calls,
+provider dials and unbounded network work remain outside the content transaction.
+The existing bounded browser-control gesture lock may hold its exact scoped
+transaction for one CDP gesture within the ten-second transaction limit: fresh
+authority is checked before the gesture, the locked session/grant belongs to
+the admitted team, and subsequent persistence/response rechecks the current
+scope/fence. This preserves control-transfer serialization without permitting a
+whole browser session or model turn transaction. A two-connection test must commit
 revocation or lease replacement between two statements: the second statement
 in the original transaction is refused.
 

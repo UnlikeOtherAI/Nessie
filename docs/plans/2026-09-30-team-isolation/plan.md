@@ -4,6 +4,11 @@ Status: initial mapping complete; review amendments in progress. Implementation 
 Kimix reviews of this plan and its ownership/API/flow inventories. Base revision:
 `9f135a22ca13c2735366fbdc92b43af99a4a1703`.
 
+The implementation baseline has been refreshed to main
+`6a87572c46534da46e9d2090b8e9dd204679c5bb`. The schema, API and database audit
+counts are unchanged. Supplemental native menu/authorization-return and browser
+control contracts below cover the intervening application changes.
+
 ## Required outcome
 
 Selecting a team selects exactly one product data boundary. Two teams in the
@@ -336,6 +341,14 @@ Voice transcript outboxes, OAuth continuation markers and diagnostic storage
 exports use this same key. A retry drains only its original admitted scope;
 discarding a failed transcript does not silently move it into the new team.
 Unscoped legacy outboxes are held separately until their ownership is proven.
+The newer `useAuthorizeCommsConnection` native foreground callback also captures
+the originating context generation; a late provider return cannot refresh or
+complete another team's connection flow. Native screen-bar/menu requests carry
+the context generation as well as live layer/owner IDs, and a team change
+retires the previous menu/Back/overlay state through the existing framework.
+The new `test:e2e:team-destinations` fixture is useful for placement controls but
+its intercepted mutations are not server/RLS proof; the isolation evaluation
+still uses the real API and restricted PostgreSQL paths.
 
 An installation's verified selected org/team and selection generation determine
 its push/badge scope. Badges count only that selected team's unread items. Push
