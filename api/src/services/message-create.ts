@@ -10,25 +10,27 @@ import {
   resolveMessageMentions,
   type ReplyRootMetadata,
 } from '@nessie/runtime'
-import { claimMessageEmbeddingInTransaction } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
   type AgentMention,
   type AuthorizedActionContext,
-  type MessageEmbedOrigin,
 } from '@nessie/schemas'
 import {
   enqueueTicketWorkThreadMessage,
   nameConversationFromMessage,
-  type ConversationTitleOrigin,
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
 import { canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert } from './channel-posting-policy.js'
 import { listAnnouncementRecipients, persistAnnouncementAudience } from './announcement-audience.js'
-import { findPendingAgentInvites, resolveAgentMentionsForSend,
-  type ChannelAgent } from './message-agent-mentions.js'
+import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-agent-mentions.js'
+import { appendHumanMessageLearning, structuralLearningAgentIds } from './message-learning-capture.js'
+import { claimSentMessageEmbedding, conversationTitleOrigin,
+  type CreateThreadMessageResult, type MessageEmbeddingRequest } from './message-send-context.js'
+export { messageEmbeddingForSender } from './message-send-context.js'
+export type { CreateThreadMessageResult, MessageEmbeddingRequest } from './message-send-context.js'
+
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 
 // ─── Message creation: a person's send ─────────────────────────────────────
@@ -60,103 +62,6 @@ const findMessageByClientKey = async (
 // would read as "your message failed".
 const isDuplicateClientKey = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-
-export type CreateThreadMessageResult =
-  | {
-      // The exact message this thread already holds for the caller's
-      // idempotency key. A retried send lands here instead of creating a
-      // second copy; the route replays the original response shape.
-      kind: 'replayed'
-      message: MessageWithReactions
-    }
-  | {
-      kind: 'created'
-      message: MessageWithReactions
-      channelAgents: ChannelAgent[]
-      // Direct @mentions (excluding the author) that received a durable alert.
-      alertedUserIds: string[]
-      // Agents @mentioned in the message that are not members of the channel.
-      // They are NOT dispatched; the client offers to invite them.
-      pendingAgentInvites: { id: string; name: string }[]
-      // Structured agent mentions retained from the validated message.
-      agentMentions?: AgentMention[]
-      // Set when the message is a reply: the root id plus its post-bookkeeping
-      // metadata, so the route can publish `message.reply.meta` without a
-      // re-read.
-      replyRoot?: { rootMessageId: string; metadata: ReplyRootMetadata }
-      // Slack-parity "Also send to #channel": the top-level copy of a reply.
-      broadcastMessage?: MessageWithReactions
-      // Set only when this message named its conversation (the first top-level
-      // user message in an agent thread still carrying the default title), so
-      // the client can show the new name without a re-read. Additive: absent on
-      // every other send.
-      conversationTitle?: string
-    }
-  | {
-      kind: 'thread_not_found'
-    }
-  | {
-      // rootMessageId did not reference a top-level message in this thread.
-      kind: 'invalid_root'
-    }
-  | {
-      // A mention was not an agent identity the sender may address here.
-      // Never treat client-provided ids as an authority.
-      kind: 'invalid_agent_mention'
-    }
-
-/**
- * Who a conversation's short title is made for: the person sending, with the
- * session identity a signed Ledger call needs. A send with no user session
- * behind it still names the conversation; the model is then asked only where
- * Ledger does not sign (`executeConversationTitleJob`).
- */
-const conversationTitleOrigin = (
-  actorContext: AuthorizedActionContext | undefined,
-): ConversationTitleOrigin | undefined => {
-  const uoaIdentity = actorContext?.actionContext.uoaIdentity
-  return actorContext && uoaIdentity && actorContext.actor.actorType === 'user'
-    ? { userId: actorContext.actor.actorId, uoaIdentity }
-    : undefined
-}
-
-/** The embedding claim a send makes, when the deployment embeds at all. */
-export type MessageEmbeddingRequest = { model: string; origin?: MessageEmbedOrigin }
-
-/**
- * A person's send claims its own embedding while their session exists. The
- * sweep that would otherwise claim it has no session, and a signing deployment
- * refuses an embed without the sender's UOA identity.
- */
-export const messageEmbeddingForSender = (
-  sharedModelClient: { embeddingModel: string } | null | undefined,
-  actorContext: AuthorizedActionContext,
-): MessageEmbeddingRequest | undefined => {
-  if (!sharedModelClient) return undefined
-  const uoaIdentity = actorContext.actionContext.uoaIdentity
-  return {
-    model: sharedModelClient.embeddingModel,
-    ...(uoaIdentity && actorContext.actor.actorType === 'user'
-      ? { origin: { userId: actorContext.actor.actorId, uoaIdentity } }
-      : {}),
-  }
-}
-
-const claimSentMessageEmbedding = async (
-  tx: Prisma.TransactionClient,
-  embedding: MessageEmbeddingRequest | undefined,
-  message: { content: string; id: string },
-  organizationId: string,
-): Promise<void> => {
-  if (!embedding) return
-  await claimMessageEmbeddingInTransaction(tx, {
-    content: message.content,
-    embeddingModel: embedding.model,
-    id: message.id,
-    organizationId,
-    ...(embedding.origin ? { origin: embedding.origin } : {}),
-  })
-}
 
 export const createThreadMessage = async (
   prisma: PrismaClient,
@@ -320,6 +225,13 @@ export const createThreadMessage = async (
     await enqueueTicketWorkThreadMessage(tx, { organizationId: thread.channel.organizationId, messageId })
   }
 
+  const learningAgentIds = structuralLearningAgentIds(thread.agentId, resolvedChannelAgents, input.userId)
+  const captureLearning = (tx: Prisma.TransactionClient, created: MessageWithReactions) =>
+    appendHumanMessageLearning(tx, { actorContext: input.actorContext, authorship: input.authorship,
+      agentIds: learningAgentIds, message: created, threadId: input.threadId,
+      userId: input.userId, organizationId: thread.channel.organizationId,
+      teamId: thread.channel.teamId, visibility: thread.channel.visibility })
+
   let message: MessageWithReactions
   let alertedUserIds: string[] = []
   let broadcastMessage: MessageWithReactions | undefined
@@ -395,6 +307,7 @@ export const createThreadMessage = async (
           include: messageInclude,
         })
         : undefined
+      await captureLearning(tx, created)
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
       if (broadcast) {
@@ -488,6 +401,7 @@ export const createThreadMessage = async (
         },
         include: messageInclude,
       })
+      await captureLearning(tx, created)
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
       await followReplyThread(tx, {
@@ -572,6 +486,7 @@ export const createThreadMessage = async (
     kind: 'created',
     message,
     channelAgents: resolvedChannelAgents,
+    learningAgentIds,
     alertedUserIds,
     pendingAgentInvites,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
