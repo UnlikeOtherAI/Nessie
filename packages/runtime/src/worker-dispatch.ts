@@ -1,0 +1,149 @@
+import { createHash } from 'node:crypto'
+
+import { createAuthControlAdmitter, getDispatchControl, TeamScopeError } from '@nessie/db'
+import { z } from 'zod'
+
+import { currentTeamAuthority, withoutTeamAuthority } from './team-authority-context.js'
+import {
+  BootSchema, bootAdmitter, createClaimLifetime, createDispatchQueueOperations,
+  installDispatchQueue, newSecret, type ClaimLifetime, type PrivateBoot,
+} from './worker-dispatch-state.js'
+import type {
+  RunnerCapacity, WorkerDispatchOptions, WorkerDispatchRuntime, WorkerSweepTarget,
+} from './worker-dispatch-contract.js'
+
+const SweepRowSchema = z.object({ id: z.string().uuid(), organizationId: z.string().uuid(), teamId: z.string().uuid(),
+  revision: z.string().min(1).max(200), receiptId: z.string().uuid(), sourceVariant: z.string().min(1).max(200),
+  fence: z.string().regex(/^[0-9a-f]{64}$/), nonce: z.string().regex(/^[0-9a-f]{64}$/),
+  workerBootId: z.string().uuid() }).strict()
+const CapacitySchema = z.array(z.object({ id: z.string().uuid(), provider: z.enum(['docker', 'gcloud']),
+  available: z.boolean(), modes: z.array(z.string().min(1).max(100)).max(32), workerBootId: z.string().uuid(),
+  local: z.boolean() }).strict()).max(100)
+const SWEEP_TTL_SECONDS = 120
+const BOOT_HEARTBEAT_MS = 20_000
+const CLOSE_GRACE_MS = 60_000
+
+/** Registers one private deployment boot. Neither its token nor a tuple-based signer escapes. */
+export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions): Promise<WorkerDispatchRuntime> => {
+  if (!z.string().uuid().safeParse(options.workerInstanceId).success || typeof options.authorizeClaim !== 'function') {
+    throw new TeamScopeError('A fixed worker identity and original-proof verifier are required.')
+  }
+  const audience = process.env.NESSIE_SCOPE_AUDIENCE
+  if (!audience || !process.env.NESSIE_SCOPE_SIGNING_KEY_FILE || !process.env.DISPATCH_CONTROL_DATABASE_URL) {
+    throw new TeamScopeError('The separated deployment authority is not configured.')
+  }
+  const token = newSecret()
+  const startup = Symbol('deployment-worker-start')
+  const deployments = createAuthControlAdmitter({ verify: async (proof) => {
+    if (proof !== startup) throw new TeamScopeError('Deployment startup authority is private.')
+    return { kind: 'deployment_service', issuerId: 'nessie.deployment.service.v1',
+      evidenceDigest: createHash('sha256').update(audience).digest('hex'), expiresAt: Date.now() + 30_000 }
+  } })
+  const broker = getDispatchControl()
+  const registered = BootSchema.parse(await withoutTeamAuthority(async () => broker.registerWorkerBoot(
+    await deployments.admit(startup), { workerInstanceId: options.workerInstanceId, token })))
+  const boot: PrivateBoot = { ...registered, token, instanceId: options.workerInstanceId, retired: false }
+  const admit = bootAdmitter(boot)
+  const bootInput = () => ({ workerBootId: boot.id, workerBootToken: boot.token })
+  const cap = () => admit.admit(null)
+  const lifetimes = new Set<ClaimLifetime>()
+  const sweeps = new Map<ClaimLifetime, Promise<void>>()
+  const track = (lifetime: ClaimLifetime): (() => void) => {
+    lifetimes.add(lifetime)
+    return () => { lifetimes.delete(lifetime) }
+  }
+  const queue = createDispatchQueueOperations(boot, options.authorizeClaim, track)
+  let heartbeatBusy = false
+  const heartbeat = withoutTeamAuthority(() => setInterval(() => {
+    if (boot.retired || heartbeatBusy) return
+    heartbeatBusy = true
+    void withoutTeamAuthority(async () => {
+      const refreshed = BootSchema.parse(await broker.heartbeatWorkerBoot(await cap(), bootInput()))
+      if (refreshed.id !== boot.id || refreshed.generation !== boot.generation) throw new TeamScopeError()
+      boot.expiresAt = refreshed.expiresAt
+    }).catch(() => { boot.retired = true; for (const lifetime of lifetimes) lifetime.retire() })
+      .finally(() => { heartbeatBusy = false })
+  }, BOOT_HEARTBEAT_MS))
+  heartbeat.unref()
+
+  const runtime = Object.freeze<WorkerDispatchRuntime>({
+    runTeamSweep: async (kind, handler) => {
+      if (boot.retired) return
+      const rows = z.array(SweepRowSchema).max(100).parse(await withoutTeamAuthority(async () =>
+        broker.claimSweepPage(await cap(), { ...bootInput(), kind, ttlSeconds: SWEEP_TTL_SECONDS })))
+      for (const row of rows) {
+        if (boot.retired) break
+        const target: WorkerSweepTarget = Object.freeze({ id: row.id, organizationId: row.organizationId,
+          teamId: row.teamId, revision: row.revision, receiptId: row.receiptId, sourceVariant: row.sourceVariant })
+        let forget = (): void => undefined
+        const lifetime = createClaimLifetime({ kind: 'sweep', receiptId: row.receiptId, fence: row.fence,
+          nonce: row.nonce, workerBootId: boot.id, workerBootToken: boot.token },
+        options.authorizeClaim, boot, () => forget())
+        forget = track(lifetime)
+        let lost = false
+        let renewalBusy = false
+        const renewal = withoutTeamAuthority(() => setInterval(() => {
+          if (renewalBusy || lost || boot.retired) return
+          renewalBusy = true
+          void withoutTeamAuthority(async () => {
+            const fresh = await options.authorizeClaim(lifetime.proof)
+            const renewed = await broker.renewSweepClaim(fresh.control,
+              { ...lifetime.proof, ttlSeconds: SWEEP_TTL_SECONDS })
+            if (renewed !== true) {
+              throw new TeamScopeError('The original sweep receipt expired.')
+            }
+          }).catch(() => { lost = true; lifetime.retire() }).finally(() => { renewalBusy = false })
+        }, SWEEP_TTL_SECONDS * 1_000 / 3))
+        renewal.unref()
+        const work = withoutTeamAuthority(async () => {
+          try { await handler(target, lifetime) }
+          finally {
+            clearInterval(renewal)
+            await broker.settleSweepClaim(await cap(), { ...lifetime.proof }).catch(() => undefined)
+            lifetime.retire(); lifetimes.delete(lifetime); sweeps.delete(lifetime)
+          }
+        })
+        sweeps.set(lifetime, work)
+        await work
+      }
+    },
+    runControlTick: async (kind, handler) => {
+      const claim = await withoutTeamAuthority(() => queue.claimTick(kind))
+      if (!claim) return
+      try { await withoutTeamAuthority(handler) }
+      finally { await queue.settleTick(claim) }
+    },
+    registerOwnRunner: async (input) => {
+      await withoutTeamAuthority(async () => broker.registerOwnRunner(await cap(), { ...bootInput(), ...input }))
+    },
+    heartbeatOwnRunner: async () => {
+      await withoutTeamAuthority(async () => broker.heartbeatOwnRunner(await cap(), bootInput()))
+    },
+    expireStaleRunner: async () => {
+      await withoutTeamAuthority(async () => broker.expireStaleRunner(await cap(), bootInput()))
+    },
+    listCapacityForAdmittedExecution: async (input): Promise<readonly RunnerCapacity[]> => {
+      const original = currentTeamAuthority()
+      if (!original) throw new TeamScopeError('Capacity discovery requires an admitted execution.')
+      const fresh = await withoutTeamAuthority(() => original.refresh())
+      return Object.freeze(CapacitySchema.parse(await broker.listCapacityForAdmittedExecution(fresh.control, input)))
+    },
+    close: async () => {
+      if (boot.retired) { clearInterval(heartbeat); return }
+      clearInterval(heartbeat)
+      const closing = await cap()
+      boot.retired = true
+      for (const lifetime of lifetimes) lifetime.retire()
+      await withoutTeamAuthority(() => broker.revokeWorkerBoot(closing, bootInput()))
+      let deadline: ReturnType<typeof setTimeout> | undefined
+      try {
+        await Promise.race([Promise.allSettled([...sweeps.values()]),
+          new Promise<void>((resolve) => { deadline = setTimeout(resolve, CLOSE_GRACE_MS) })])
+      } finally { if (deadline) clearTimeout(deadline); lifetimes.clear() }
+    },
+  })
+  installDispatchQueue(runtime, queue)
+  return runtime
+}
+
+export * from './worker-dispatch-contract.js'
