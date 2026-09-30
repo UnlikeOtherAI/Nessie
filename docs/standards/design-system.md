@@ -527,6 +527,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   tokens. The admin, whose body never scrolls, never sets `flow`.
 
 Clients' Lifecycle category uses the shared sidebar fold with indented children.
+An indented fold aligns its guide one pixel right of its own chevron centre,
+including the list's reserved disclosure column; its stage rows sit beyond that guide.
 Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
 lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
 customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
