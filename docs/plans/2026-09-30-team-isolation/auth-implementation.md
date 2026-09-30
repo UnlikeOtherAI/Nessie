@@ -163,3 +163,10 @@ create two different real Teams for one subject in the same organisation, with
 no root or membership rows from the broker. Reusing an intent, substituting its
 team or adding caller-owned scope fields refuses. This proves broker bootstrap,
 not complete login, serving-route or production coverage.
+
+Fresh admission accepts only UOA's modeled current organisation and selected-Team
+roles: owner, admin and member. The legacy lead value maps to admin. A missing or
+unknown organisation role, or an unknown selected-Team role, refuses admission;
+an omitted Team role cannot elevate the caller. Unrelated sibling role labels
+do not affect the exact selected Team. This applies on every original-source
+refresh rather than only at the initial code exchange.

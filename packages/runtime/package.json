@@ -29,6 +29,7 @@
     "test:queue-isolation": "node --test --test-concurrency=1 --import tsx test/queue-drain.test.ts test/queue-concurrent-claim.test.ts test/queue-settle-fence.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:deepsignal-isolation": "node --test --test-concurrency=1 --import tsx test/deepsignal-mcp-identity.test.ts test/team-isolation-webhook-key-comparison.actual-postgres.test.ts",
+    "test:auth-retirement-isolation": "node --test --test-concurrency=1 --import tsx test/auth-retirement.actual-postgres.ts",
     "test:mcp-execution-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-execution.actual-postgres.test.ts",
     "test:notification-recipient-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/notification-recipient.actual-postgres.test.ts"
   },
