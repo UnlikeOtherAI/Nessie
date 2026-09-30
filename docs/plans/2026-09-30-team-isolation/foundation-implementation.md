@@ -459,6 +459,42 @@ pair and actual target metadata, and never returns queue payload or accepts a
 caller-selected table/path. Missing, sibling, malformed or extra references
 fail. The root dispatch suite owns positive claimed-job routing evidence.
 
+Migration `20260930102600` replaces organization-wide home keys with canonical
+real-team keys. Each team has one active channel root. App blueprint instances
+use `(organizationId,teamId,systemSlug)`, and private DM homes use
+`(organizationId,teamId,dmKey)`. Personal assistants are separately owned by
+`(organizationId,teamId,ownerUserId)` and active system assistants require an
+explicit owner. Existing assistant surface/delegation invariants remain in
+force. `27` narrowly replaces the legacy check that prohibited every system
+agent owner: only a strict private personal assistant may combine a system
+kind with a human owner. A restrictive agent policy checks the original stable
+user principal for private agents and personal assistants on every operation.
+A sibling human in the same team cannot read a personal assistant's content,
+and a private assistant cannot be promoted to shared visibility. Mechanical
+service scopes receive no private-agent content exception; fixed broker
+metadata remains limited to its declared target fields. The SQL indexes cover active rows so sealed historical homes retain
+their bytes and cannot suppress a newly admitted team home. Prisma exposes the
+new complete composite selectors; home provisioning uses exact scoped lookup
+and locked create/update, and native conflict targets must include the active
+predicate. There is no organization-wide home or synthetic-team fallback.
+Actual tests create roots, app homes and personal assistants in both sibling
+teams for the same human, and a separate personal assistant for another human
+in the same team. Exact-team duplicates fail and sibling IDs remain absent.
+The same-team other human cannot read, update or delete the original private
+assistant, even with its known ID. The five actual PostgreSQL suites pass
+47 checks with zero skips after these migrations.
+
+`28` aligns all nine retired local-membership projection checks with the stable
+`User.id` foreign keys already installed by `10`. Canonical Prisma relations
+also point to that stable subject, so relation reads cannot revive a local
+membership mirror. The original audit manifest retains its historical edge
+IDs and explicit `legacy_member_projection` disposition. The corrective
+compiler validates each exact previous predicate and replaces only those nine
+Boolean validators; live membership continues to come from fresh admission.
+There is no content-to-OrganizationMember/TeamMember authority path. The
+shared stewardship predicate uses product owner IDs without consulting local
+membership liveness; restrictive RLS checks the original admitted user.
+
 The native memory suite proves positive own-team lexical results, persisted
 recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
 private-channel recipient containment, no pinned transaction during inference,
@@ -468,9 +504,9 @@ Package DB/memory lint and typecheck pass after the approved shared runtime
 admission prerequisite `c0dbc90f7`.
 Package lint and typecheck pass.
 
-The remaining foundation work is mandatory: implement all730+9 declared FK,
-636scalar,208JSON/provenance,50closed union and197 parent consistency
-dispositions; scoped natural uniqueness; fixed-point offline lineage and
+The remaining foundation work is mandatory: finish the 208 JSON/provenance
+dispositions and reserved future-agent allocation contract; close all scoped
+natural uniqueness; fixed-point offline lineage and
 quarantine propagation; complete role/receipt
 revocation/retry/clone/adversarial tests; real pre-upgrade v1 byte/hash proof in
 the separately authorized disposable `_upgrade` database. API control/cap
