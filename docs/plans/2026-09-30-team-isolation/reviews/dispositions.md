@@ -4,6 +4,10 @@ No implementation is authorized by a pending or partially resolved review.
 Both reviewers must approve the complete amended package before product code,
 migrations or implementation tests begin.
 
+Astra's [complete final report](astra-final.md) approves package
+`859329d912b04464c078d3386cdd41cbcb5ce922` at the planning level. The independent
+Kimix final review is still pending. This record is not implementation evidence.
+
 ## Initial reviews
 
 Astra reviewed `8d369a386` against baseline `9f135a22c` and returned
