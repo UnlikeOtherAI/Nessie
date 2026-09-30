@@ -20,6 +20,9 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
+API declaration builds use a bounded 5 GiB compiler heap; see
+[build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+
 The dictator Mac already has Android's SDK and Android Studio's bundled Java;
 use [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator)
 before installing either or treating `/usr/bin/java` failure as a missing runtime.
