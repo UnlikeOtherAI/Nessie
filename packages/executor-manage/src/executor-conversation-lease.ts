@@ -449,9 +449,11 @@ export const expireExecutorConversationLeases = async (
   prisma: PrismaClient,
   now = new Date(),
   limit = 100,
+  leaseId?: string,
 ): Promise<ExecutorLeaseRef[]> => {
   const expired = await prisma.executorConversationLease.findMany({
     where: {
+      ...(leaseId ? { id: leaseId } : {}),
       endedAt: null,
       OR: [{ idleExpiresAt: { lte: now } }, { absoluteExpiresAt: { lte: now } }],
     },

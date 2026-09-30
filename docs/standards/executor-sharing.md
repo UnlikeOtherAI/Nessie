@@ -1,5 +1,13 @@
 # Executor sharing
 
+Executor reads and sharing mutations first require the exact admitted real
+team. A membership, project grant, private assignment or organization role
+may refine access within that team; it never expands access to a sibling team.
+Hosted sharing candidates and display names come from the current live UOA
+team directory. Stored SSO OrganizationMember/TeamMember rows and User profile
+mirrors do not authorize or hydrate the sharing panel. Departed identities are
+shown as unavailable; no sibling directory fallback is used.
+
 The executor detail page (a computer's page, `?tab=`) owns **Overview**,
 **Agents**, **Sharing**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
 project's Settings › Computers. Reuse these surfaces; do not add a review queue.
@@ -52,7 +60,7 @@ launch leases and unattended ticket policies retain their separate rules.
   access to a personal executor.
 
 All membership checks are live. Inventory and realtime presence share the same
-entitlement; an ambient session team never hides an otherwise entitled machine.
+entitlement within the exact admitted team.
 The project page explicitly filters that inventory by project and whole-team
 shares. Sharing candidates belong to the connection's team. Private projects
 are offered only to their members. Removing access fences existing commands and
