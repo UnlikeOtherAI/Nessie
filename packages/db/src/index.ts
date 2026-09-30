@@ -80,7 +80,6 @@ export {
   isThreadRunSlotBusy,
   lockThreadRunSlot,
   purposeDrainsAlone,
-  sweepPendingThreadMessages,
   type ThreadRunClaimOutcome,
 } from './thread-serialization.js'
 
@@ -99,3 +98,5 @@ export {
 } from './team-data-scope.js'
 export { createScopedPgPool, withScopedPgTransaction, type ScopedPgClient } from './scoped-pg.js'
 export { assertDatabaseServingRole } from './serving-role-guard.js'
+
+export { sweepPendingThreadMessages } from './thread-message-sweep.js'
