@@ -233,7 +233,7 @@ the DeepWater lock generalised with the slug in its key):
 7. After commit: publish `integration.product.updated { productSlug: 'deep-crm', teamId }`
    on the team's realtime lane (content-free), so an open Access tab or app
    page refetches; and, when `reclassified` or `added` contains an explicit
-   tool, raise **one** `UserAlert` per organisation owner keyed
+   tool, raise **one** `UserAlert` per same-Team registered organisation owner/admin keyed
    `deep-crm-tools-changed:<teamId>:<toolListEtag>` — "DeepCRM added or
    changed tools that need a grant" — opening `/admin/apps/deep-crm?tab=agents`.
    Exactly once per etag transition (`capability-health-alerts.md`).
@@ -266,7 +266,7 @@ Outcomes:
   says "DeepCRM could not be reached at <time>"); the next tick retries.
 - UOA refuses the sync identity (`classifyUoaExchangeFailure` → `identity`:
   the person left the team, signed in again, was deactivated) →
-  `health: 'needs_reauthorization'`, one alert to owners keyed
+  `health: 'needs_reauthorization'`, one alert to same-Team registered organisation owners/admins keyed
   `deep-crm-sync:<teamId>:<healthRevision>`, projection stays, the sweep skips
   the team until a person presses Sync as me. Agents keep working: their
   calls sign as their own person.
