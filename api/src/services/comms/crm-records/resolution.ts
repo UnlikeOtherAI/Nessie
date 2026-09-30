@@ -19,7 +19,11 @@ export const resolveCrmAuthorityProvider = async (input: CrmProviderResolution) 
     if (!accessToken) throw new CustomerProviderError('UNAVAILABLE', 'HubSpot needs reconnection.')
     return createHubSpotAuthorityProvider({ accessToken, mapping })
   }
-  return createDeepCrmAuthorityProvider({ call: createDeepCrmHumanCall(input), mapping,
+  return createDeepCrmAuthorityProvider({ call: createDeepCrmHumanCall({
+    viewer: input.viewer,
+    team: { externalOrgId: input.authority.externalOrgId, externalTeamId: input.authority.externalTeamId },
+    connection: input.deepCrm,
+  }), mapping,
     protectedFields: [input.authority.displayNameAttribute, input.authority.emailAttribute,
       input.authority.phoneAttribute].filter((value): value is string => Boolean(value)) })
 }

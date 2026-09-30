@@ -331,7 +331,8 @@
       "keys": "Uložené klíče",
       "usage": "Využití",
       "security": "Zabezpečení",
-      "google": "Google"
+      "google": "Google",
+      "hubspot": "Synchronizace HubSpotu"
     }
   },
   "accounts": {

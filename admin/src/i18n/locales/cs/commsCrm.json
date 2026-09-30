@@ -45,7 +45,8 @@
     "phoneAttribute": "Telefonní atribut (volitelné)",
     "phoneAttributeHelp": "Atribut s telefonním číslem zákazníka. Bez něj se čísla z WhatsAppu nepárují se záznamy v DeepCRM.",
     "deepCrmReadyAgents": "Agenti ho používají jménem osoby, za kterou jednají — nástroje vyberete na kartě Přístup u každého agenta.",
-    "openAgents": "Otevřít agenty"
+    "openAgents": "Otevřít agenty",
+    "hubSpotSync": "Synchronizace HubSpotu"
   },
   "detail": {
     "title": "Zákazník",
@@ -739,7 +740,7 @@
       },
       "capabilityStates": {
         "unconfigured": "Toto připojení CRM není nastaveno.",
-        "unauthorized": "Váš účet CRM nemá oprávnění k této operaci.",
+        "unauthorized": "Toto připojení CRM nemá oprávnění k této operaci.",
         "unavailable": "CRM není dostupné. Zkuste to znovu.",
         "unsupported": "Tento účet CRM tuto operaci nepodporuje."
       }
