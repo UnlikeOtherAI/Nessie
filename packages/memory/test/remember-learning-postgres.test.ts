@@ -83,7 +83,7 @@ databaseTest('bounded request handles freshly check each revision audience on ev
   const input = { ...request, requestHash: requestHash(request) }
   const deps = { prisma, liveAuthority: async () => {}, externalSourceLoader: async () => ({
     source, content: 'private correction', basis: [{ scopeType: 'user' as const, scopeId: ids.user }],
-    channelId: randomUUID(), teamId: ids.team, publicChannel: false, humanAuthorId: ids.user,
+    channelId: randomUUID(), teamId: ids.team, publicChannel: false, humanAuthorId: ids.user, disclosureSources: [],
   }) }
   try {
     const decision = await authorizeRememberSources(deps, input)

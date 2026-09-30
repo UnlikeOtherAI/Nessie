@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { requestHash, type Cohort, type MemoryBinding, type MemorySource } from '@remember-ninja/learning'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
-  type BasisScopeRow } from '@nessie/runtime'
+  type BasisScopeRow, type MessagePrivateConversationSource } from '@nessie/runtime'
 import { RunIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { rememberActorIdentity } from './remember-identity.js'
 
@@ -13,6 +13,8 @@ export type RememberSourceContent = {
   teamId: string
   publicChannel: boolean
   humanAuthorId: string | null
+  /** Original private authors, including inherited run/checkpoint lineage. */
+  disclosureSources: readonly MessagePrivateConversationSource[]
 }
 export type ExternalRememberSourceLoader = (input: {
   source: MemorySource; binding: MemoryBinding; actorContext: AuthorizedActionContext;
@@ -67,9 +69,14 @@ export const loadRememberSource = async (
       agentId: binding.agentId, channelId: channel.id, messageId: message.id,
       basis: message.basisScopes, disclosureSources: message.disclosureSources,
     }))) return null
+    const disclosureSources = [...message.disclosureSources]
+    if (channel.visibility !== 'public' && !disclosureSources.some((item) => item.sourceChannelId === channel.id)) {
+      disclosureSources.push({ sourceChannelId: channel.id,
+        sourceAuthorUserId: message.role === 'user' ? message.userId : null })
+    }
     return { source, content: message.content, basis: message.basisScopes, channelId: channel.id,
       teamId: channel.teamId, publicChannel: channel.visibility === 'public',
-      humanAuthorId: message.role === 'user' ? message.userId : null }
+      humanAuthorId: message.role === 'user' ? message.userId : null, disclosureSources }
   }
   if (source.kind === 'tool_call' || source.kind === 'run_event') {
     const tool = source.kind === 'tool_call' ? await prisma.toolCall.findUnique({
@@ -90,16 +97,35 @@ export const loadRememberSource = async (
     const run = await prisma.run.findFirst({
       where: { id: runId, thread: { channel: { organizationId: actor.tenant.organizationId } } },
       select: { basisScopes: { select: { scopeId: true, scopeType: true } },
-        triggerMessage: { select: { basisScopes: { select: { scopeId: true, scopeType: true } } } },
+        checkpoint: { select: { disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } } } },
+        triggerMessage: { select: { userId: true, role: true,
+          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+          basisScopes: { select: { scopeId: true, scopeType: true } } } },
         thread: { select: { channel: { select: channelSelect } } } },
     })
     if (!run?.thread) return null
     const channel = run.thread.channel
+    const basis = [...run.basisScopes, ...run.triggerMessage?.basisScopes ?? []]
+    const disclosureSources = [...run.triggerMessage?.disclosureSources ?? [],
+      ...run.checkpoint?.disclosureSources ?? []]
+    if (channel.visibility !== 'public' && run.triggerMessage?.role === 'user') {
+      disclosureSources.push({ sourceChannelId: channel.id, sourceAuthorUserId: run.triggerMessage.userId })
+    }
+    // Legacy channel restrictions without author provenance remain explicitly unknown.
+    for (const scope of basis.filter((row) => row.scopeType === 'channel')) {
+      if (!disclosureSources.some((item) => item.sourceChannelId === scope.scopeId)) {
+        disclosureSources.push({ sourceChannelId: scope.scopeId, sourceAuthorUserId: null })
+      }
+    }
+    if (channel.visibility !== 'public'
+      && !disclosureSources.some((item) => item.sourceChannelId === channel.id)) {
+      disclosureSources.push({ sourceChannelId: channel.id, sourceAuthorUserId: null })
+    }
     return { source, content: tool ? JSON.stringify({ tool: tool.toolName, success: tool.success,
       inputSummary: tool.inputSummary, outputPreview: tool.outputPreview,
       limitation: 'Redacted lifecycle preview; exact arguments and task completion are not established.' })
       : JSON.stringify({ eventType: event!.eventType, payload: event!.payload }),
-    basis: [...run.basisScopes, ...run.triggerMessage?.basisScopes ?? []], channelId: channel.id,
+    basis, channelId: channel.id, disclosureSources,
     teamId: channel.teamId, publicChannel: channel.visibility === 'public', humanAuthorId: null }
   }
   return external ? external({ source, binding, actorContext }) : null
@@ -112,7 +138,8 @@ export const sourceFitsRememberAudience = (
   if (input.personalDestination && input.cohort?.scope !== 'shared') return true
   // Shared learning is derived only from evidence that the whole team may read.
   // An exact-content disclosure route can be added through the existing approval machinery.
-  return content.publicChannel && content.teamId === input.localTeamId && content.basis.every((scope) =>
+  return content.disclosureSources.length === 0 && content.publicChannel
+    && content.teamId === input.localTeamId && content.basis.every((scope) =>
     (scope.scopeType === 'organization' && scope.scopeId === input.localOrganizationId)
     || (scope.scopeType === 'team' && scope.scopeId === input.localTeamId))
 }
