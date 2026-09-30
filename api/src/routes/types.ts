@@ -6,6 +6,7 @@ import type {
   FileService,
   LedgerIdentityService,
   ModelClient,
+  TeamAdmissionDependencies,
 } from '@nessie/runtime'
 import type { CaptureConfig } from '@nessie/memory'
 import type { LifecycleState } from '../lifecycle.js'
@@ -28,6 +29,8 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  */
 export type RouteDeps = ServerContext & {
   prisma: PrismaClient
+  /** Trusted server transport only; request data never supplies admission facts. */
+  authAdmissionDependencies?: Omit<TeamAdmissionDependencies<string>, 'resolveAuthority' | 'confirmLiveAuthority'>
   /**
    * This server's own shutdown state, read by the health routes: once a drain
    * starts, `/api/health/ready` answers 503 and the load balancer stops sending

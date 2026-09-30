@@ -3,7 +3,7 @@ import crypto from 'node:crypto'
 import {
   NESSIE_UOA_ORG_CAPABILITIES,
   NESSIE_UOA_ROLE_GRANTS,
-} from './uoa-organization-administration.js'
+} from './uoa-organization-capabilities.js'
 
 import { loadUoaSettings, type UoaSettings } from '@nessie/team-admin'
 
