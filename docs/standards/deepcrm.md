@@ -389,3 +389,11 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 | Approval predicate and effect | `api/src/services/approvals.ts`, `approval-resume.ts`, `deepcrm-readiness.ts` |
 | Toolset, dispatch, approvals, catalog, routing, sweep | `worker/src/run/deepcrm-*.ts`, `worker/src/run/tool-catalog-adapter.ts`, `worker/src/run/execute/deepcrm-routing.ts`, `worker/src/control/deepcrm-tools-*.ts` |
 | Picker, app page, Clients line, approval card, live redraw | `admin/src/components/features/agents/designer/ToolPicker.tsx`, `admin/src/components/features/deep-crm/`, `admin/src/facades/integrations/deep-crm-hooks.ts`, `deep-crm-events.ts` |
+
+Clients → CRM settings configures the authenticated active team
+(`me.context.teamId`), without a second destination picker. The entitled
+authorities read must contain that exact team; absence never selects another
+team. Changing the shell team or authenticated account/organization resets
+the form's mapping edits, service token
+and saved feedback before the new team's choice is shown. The API still checks
+that team's configuration authority on every save.
