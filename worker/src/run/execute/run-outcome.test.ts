@@ -34,7 +34,8 @@ test('an unrecovered empty provider response terminalizes the run as failed', as
       },
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    run: { findFirst: async () => null, findUniqueOrThrow: async () => ({ tasks: [] }),
+      update: async ({ data }: { data: { status?: string } }) => { statuses.push(data.status ?? '') } },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }

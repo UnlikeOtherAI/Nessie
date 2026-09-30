@@ -41,7 +41,8 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
       },
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    run: { findFirst: async () => null, update: async () => undefined,
+      findUniqueOrThrow: async () => ({ tasks: [] }) },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
@@ -161,7 +162,8 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
       },
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    run: { findFirst: async () => null, update: async () => undefined,
+      findUniqueOrThrow: async () => ({ tasks: [] }) },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
@@ -286,7 +288,8 @@ test('an invalid private placement fails without speaking into the shared destin
     $executeRaw: async () => undefined,
     message: { create: async (input: unknown) => { messages.push(input); return {} } },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    run: { findFirst: async () => null, update: async () => undefined,
+      findUniqueOrThrow: async () => ({ tasks: [] }) },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
@@ -374,7 +377,8 @@ test('an interactive failure is written to the worker log the message points at'
       }),
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    run: { findFirst: async () => null, update: async () => undefined,
+      findUniqueOrThrow: async () => ({ tasks: [] }) },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }

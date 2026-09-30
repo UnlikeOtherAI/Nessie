@@ -18,14 +18,16 @@ export const resolveOutputAdmission = (input: {
   maxRunTokens?: number
   messages: ProviderMessage[]
   toolSchemaTokens: number
+  additionalInputTokens?: number
 }): OutputAdmission => {
   const transcriptTokens = estimateMessagesTokens(input.messages)
-  const projectedInputTokens = transcriptTokens + input.toolSchemaTokens
+  const fixedInputTokens = input.toolSchemaTokens + (input.additionalInputTokens ?? 0)
+  const projectedInputTokens = transcriptTokens + fixedInputTokens
   const remainingRunTokens = typeof input.maxRunTokens === 'number'
     ? Math.max(0, input.maxRunTokens - input.effectiveTokensUsed - projectedInputTokens)
     : undefined
   const remainingAfterToolSchemas = typeof input.maxRunTokens === 'number'
-    ? Math.max(0, input.maxRunTokens - input.effectiveTokensUsed - input.toolSchemaTokens)
+    ? Math.max(0, input.maxRunTokens - input.effectiveTokensUsed - fixedInputTokens)
     : undefined
   const desiredOutputTokens = input.maxOutputTokens === undefined
     ? undefined

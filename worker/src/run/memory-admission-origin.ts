@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { buildRunMemoryConsolidationJobPayload } from './memory-consolidation-payload.js'
 import {
   RunExecuteJobPayloadSchema,
+  type RunExecuteJobPayload,
   type RunMemoryConsolidateJobPayload,
 } from '@nessie/schemas'
 
@@ -12,6 +13,20 @@ export class MemoryAdmissionIdentityUnavailableError extends Error {
     super('Memory learning requires the original admitted UOA identity')
     this.name = 'MemoryAdmissionIdentityUnavailableError'
   }
+}
+
+export const loadOriginalRunAdmission = async (
+  prisma: Pick<PrismaClient, 'queueJob'>,
+  runId: string,
+): Promise<RunExecuteJobPayload> => {
+  const admissions = await prisma.queueJob.findMany({
+    where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
+    select: { payload: true }, take: 2,
+  })
+  if (admissions.length !== 1) throw new MemoryAdmissionIdentityUnavailableError()
+  const admitted = RunExecuteJobPayloadSchema.safeParse(admissions[0]?.payload)
+  if (!admitted.success || admitted.data.runId !== runId) throw new MemoryAdmissionIdentityUnavailableError()
+  return admitted.data
 }
 
 /**
@@ -25,18 +40,11 @@ export const restoreMemoryAdmissionIdentity = async (
   payload: RunMemoryConsolidateJobPayload,
 ): Promise<RunMemoryConsolidateJobPayload> => {
   if (payload.source.uoaIdentity) return payload
-  const admissions = await prisma.queueJob.findMany({
-    where: { topic: 'run.execute', payload: { path: ['runId'], equals: payload.runId } },
-    select: { payload: true },
-    take: 2,
-  })
-  // Multiple admissions need an explicit historical audit, not a best guess.
-  if (admissions.length !== 1) throw new MemoryAdmissionIdentityUnavailableError()
-  const admitted = RunExecuteJobPayloadSchema.safeParse(admissions[0]?.payload)
-  if (!admitted.success || !admitted.data.actorContext.actionContext.uoaIdentity) {
+  const admitted = await loadOriginalRunAdmission(prisma, payload.runId)
+  if (!admitted.actorContext.actionContext.uoaIdentity) {
     throw new MemoryAdmissionIdentityUnavailableError()
   }
-  const original = buildRunMemoryConsolidationJobPayload(admitted.data)
+  const original = buildRunMemoryConsolidationJobPayload(admitted)
   const fields = [
     'agentId', 'organizationId', 'userId', 'teamId', 'projectId',
     'channelId', 'threadId', 'taskId',

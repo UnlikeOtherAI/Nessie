@@ -26,7 +26,10 @@ const createPrismaFake = (
   const update: Call[] = []
   const updateMany: Call[] = []
   const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
+    $executeRaw: async () => 0,
     run: {
+      findUniqueOrThrow: async () => ({ tasks: [] }),
       update: async (args: Call) => {
         update.push(args)
         return {}

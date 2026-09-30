@@ -67,9 +67,19 @@ const createPoolStub = (
     sql: string,
     params: unknown[] | undefined,
   ) => QueryResult | Promise<QueryResult>,
+  mode?: 'remember' | 'disabled',
 ): Pool => {
   const query = async (sql: string, params?: unknown[]) => {
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') {
+      return { rows: [] }
+    }
+    if (sql.includes('SELECT c.team_id,c.visibility::text FROM threads')) {
+      return { rows: [{ team_id: PA_SYSTEM_TEAM_ID, visibility: 'private' }] }
+    }
+    if (sql.includes('FROM learning_cohorts') && mode) {
+      return { rows: [{ agent_id: PA_AGENT_ID, scope: 'personal', mode }] }
+    }
+    if (sql.includes('FROM learning_cohorts') || sql === 'LOCK TABLE learning_cohorts IN SHARE MODE') {
       return { rows: [] }
     }
     return handler(sql, params)
@@ -355,6 +365,23 @@ test('missing evidence has a durable blocked outcome rather than successful lear
   const outcome = events[0]?.data.payload as { outcome: string; failureCode: string }
   assert.equal(outcome.outcome, 'blocked_authority')
   assert.equal(outcome.failureCode, 'missing_run')
+})
+
+test('queued legacy jobs cannot infer or write after a Remember or disabled cutover', async () => {
+  for (const mode of ['remember', 'disabled'] as const) {
+    const outcomes: unknown[] = []
+    let modelCalled = false
+    await executeRunMemoryConsolidationJob({
+      prisma: { taskEvent: { create: async ({ data }: { data: { payload: unknown } }) => {
+        outcomes.push(data.payload)
+      } } } as never,
+      candidateExtractor: async () => { modelCalled = true; throw new Error('Legacy extraction prohibited') },
+      captureConfig: { pool: createPoolStub(() => { throw new Error('Legacy source read prohibited') }, mode),
+        modelClient: {} as never },
+    }, buildRunMemoryConsolidationJobPayload(sourcePayload))
+    assert.equal(modelCalled, false)
+    assert.equal((outcomes[0] as { failureCode: string }).failureCode, 'legacy_writer_disabled_by_cohort')
+  }
 })
 
 test('consumer bills the launch team under the named system identities', async () => {

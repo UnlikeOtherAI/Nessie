@@ -4,6 +4,7 @@ import {
   type RunCompletionFollowupJobPayload,
 } from '@nessie/schemas'
 import { LedgerAttributionError } from '@nessie/runtime'
+import { resolveLearningCohort } from '@nessie/memory'
 
 import { enqueueRunMemoryConsolidation } from '../memory-consolidation.js'
 import { createMessageMentionAlerts } from '../mention-alerts.js'
@@ -154,7 +155,9 @@ export const executeRunCompletionFollowup = async (
   })
 
   try {
-    await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
+    const cohort = await resolveLearningCohort(deps.prisma, { actorContext: payload.source.actorContext,
+      agentId: payload.source.agentId, threadId: payload.source.threadId })
+    if (cohort.mode === 'legacy') await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
   } catch (error) {
     // A run without the user/team attribution memory capture requires can
     // never become eligible on replay. Queue/storage failures are transient:

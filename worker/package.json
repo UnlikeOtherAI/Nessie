@@ -15,7 +15,7 @@
     "lint": "eslint src --max-warnings 0",
     "test": "pnpm run test:unit && pnpm run test:db",
     "test:unit": "node --test --test-concurrency=4 --import tsx \"test/*.test.ts\" \"src/**/*.test.ts\"",
-    "test:learning": "node --test --test-concurrency=1 --import tsx \"test/memory-*.test.ts\" \"src/run/memory-*.test.ts\"",
+    "test:learning": "node --test --test-concurrency=1 --import tsx \"test/memory-*.test.ts\" \"src/run/memory-*.test.ts\" \"test/learning-*.test.ts\" \"test/db/learning-*.test.ts\" \"test/db/google-card-disclosure.test.ts\" \"test/db/personal-assistant-own-mail-disclosure.test.ts\"",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx \"src/task-sets/*.test.ts\"",
     "test:db": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"test/db/*.test.ts\"",
     "test:load": "tsx test-harness/load.ts",

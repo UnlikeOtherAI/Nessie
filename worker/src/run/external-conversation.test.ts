@@ -70,6 +70,7 @@ const makeHarness = (opts: HarnessOptions = {}) => {
   ])
 
   const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     $executeRaw: async (query: unknown) => {
       captured.queueJobs.push(query)
       return 1
@@ -83,6 +84,7 @@ const makeHarness = (opts: HarnessOptions = {}) => {
       return [{ prior_status: 'pending' }]
     },
     run: {
+      findUniqueOrThrow: async () => ({ tasks: [] }),
       // Both doors record the status. `updateRunStatus` writes through the
       // conditional `updateMany` when a claim holds the run in the surrounding
       // job's context, and through the plain `update` otherwise — which is this
