@@ -17,7 +17,7 @@ import {
   resolveUoaAvatarSubject,
   UoaAvatarUnavailableError,
 } from '../services/uoa-avatar.js'
-import { LAST_OWNER_ERROR } from '../services/organization-owner-lock.js'
+import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
   uoaIdentityDirectory,
   type UoaIdentityDirectory,
@@ -28,20 +28,17 @@ import {
   getOrganizationUserRecord,
   listUoaUsersForOrganization,
   listUsersForOrganization,
-  setOrganizationMemberDeactivated,
   toMemberDirectoryView,
   UoaIdentityMappingError,
-  updateOrganizationMemberRole,
 } from '../services/users.js'
+import {
+  setOrganizationMemberDeactivated,
+  updateOrganizationMemberRole,
+} from '../services/local-organization-membership.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import type { RouteDeps } from './types.js'
-
-// The membership mutators throw LAST_OWNER_ERROR from inside their transaction
-// (after an atomic, row-locked owner-count check); translate it to a 400.
-const isLastOwnerError = (error: unknown): boolean =>
-  error instanceof Error && error.message === LAST_OWNER_ERROR
 
 export const registerUserRoutes = (
   app: FastifyInstance,
@@ -161,6 +158,11 @@ export const registerUserRoutes = (
       return reply
     }
 
+    if (role === 'owner') {
+      sendApiError(reply, 400, 'OWNER_ROLE_RESERVED', 'Ownership changes only through handover.')
+      return reply
+    }
+
     // Where the new member lands has to come from the caller's own session. The
     // fixed-UUID fallbacks that used to stand in here were the same literal for
     // every tenant, so a session with no project/team context wrote membership
@@ -248,15 +250,12 @@ export const registerUserRoutes = (
       return reply
     }
 
-    // The last-active-owner guard is enforced atomically inside the service
-    // transaction (row-locked) and surfaces as LAST_OWNER_ERROR.
     try {
-      await updateOrganizationMemberRole(prisma, { organizationId, userId, role })
+      await updateOrganizationMemberRole(prisma, {
+        actorUserId: actorContext.actor.actorId, organizationId, userId, role,
+      })
     } catch (error) {
-      if (isLastOwnerError(error)) {
-        sendApiError(reply, 400, 'LAST_OWNER', 'Cannot demote the last active owner')
-        return reply
-      }
+      if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
     const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
@@ -285,7 +284,6 @@ export const registerUserRoutes = (
       return reply
     }
 
-    // Last-active-owner guard is enforced atomically inside the service.
     try {
       await setOrganizationMemberDeactivated(prisma, {
         actorUserId: actorContext.actor.actorId,
@@ -295,10 +293,7 @@ export const registerUserRoutes = (
         userId,
       })
     } catch (error) {
-      if (isLastOwnerError(error)) {
-        sendApiError(reply, 400, 'LAST_OWNER', 'Cannot deactivate the last active owner')
-        return reply
-      }
+      if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
     const updated = await getOrganizationUserRecord(prisma, organizationId, userId)

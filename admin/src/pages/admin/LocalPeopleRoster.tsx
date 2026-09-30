@@ -127,6 +127,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
               {roster.items.map((person) => (
                 <LocalPersonRow
                   canManage={permissions?.changeRole === true}
+                  canTransferOwnership={permissions?.transferOwnership === true}
                   isSelf={person.userId === me.user.id}
                   key={person.userId}
                   ownedAgents={scope === 'organization' ? agentsByUserId.get(person.userId) ?? [] : undefined}

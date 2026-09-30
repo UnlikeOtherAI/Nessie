@@ -128,8 +128,8 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
   assert.equal(alert?.deepCrmTeamName, 'Sales EMEA', 'the bell names the team by the name it has now')
   assert.doesNotThrow(() => UserAlertRecordSchema.parse(alert))
   const adminBell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.admin.id })
-  assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), false,
-    'granting explicit tools is an owner\'s, so an admin is not told')
+  assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), true,
+    'owners and admins both receive the protected-tool management doorway')
 
   // The About tab: the same rows by DeepCRM group, in DeepCRM's order, no agent.
   const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })

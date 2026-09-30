@@ -1063,5 +1063,12 @@
     "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
     "ownerLocalPeople": "Uživatele v této instalaci spravuje jen vlastník nebo správce organizace.",
     "adminsPeople": "Všechny uživatele organizace vidí jen její správci."
+  },
+  "ownership": {
+    "action": "Předat vlastnictví",
+    "title": "Předat vlastnictví uživateli {{name}}?",
+    "body": "{{name}} se stane vlastníkem organizace. Vy se stanete administrátorem se stejnými oprávněními ke správě.",
+    "confirm": "Předat vlastnictví",
+    "failed": "Vlastnictví se nepodařilo předat. Obnovte stránku a zkuste to znovu."
   }
 }

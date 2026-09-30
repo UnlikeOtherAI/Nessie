@@ -185,6 +185,7 @@ export const AuditActionSchema = z.enum([
   'user.deleted',
   'user.role_changed',
   'organization.updated',
+  'organization.ownership_transferred',
 
   // Automatic team access after sign-in, by DNS-verified email domain
   // (docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md).

@@ -1063,5 +1063,12 @@
     "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
     "ownerLocalPeople": "Solo il proprietario o amministratore dell’organizzazione gestisce le persone di questa installazione.",
     "adminsPeople": "Solo gli amministratori dell’organizzazione possono vedere tutti i suoi membri."
+  },
+  "ownership": {
+    "action": "Trasferisci la proprietà",
+    "title": "Rendere {{name}} il proprietario?",
+    "body": "{{name}} diventerà il proprietario dell’organizzazione. Diventerai amministratore e manterrai gli stessi permessi di gestione.",
+    "confirm": "Trasferisci la proprietà",
+    "failed": "Non è stato possibile trasferire la proprietà. Aggiorna la pagina e riprova."
   }
 }

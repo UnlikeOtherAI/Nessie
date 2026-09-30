@@ -95,6 +95,7 @@ import { registerKnowledgeTransferRoutes } from './routes/knowledge-transfers.js
 import { registerLedgerRoutes } from './routes/ledger.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
+import { registerOrganizationOwnershipRoutes } from './routes/organization-ownership.js'
 import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
 import { registerPeopleRoutes } from './routes/people.js'
 import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
@@ -234,6 +235,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAlertRoutes(app, deps)
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
+  registerOrganizationOwnershipRoutes(app, deps)
   registerPeopleRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)

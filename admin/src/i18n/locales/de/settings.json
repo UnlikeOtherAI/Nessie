@@ -1063,5 +1063,12 @@
     "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
     "ownerLocalPeople": "Nur der Eigentümer oder Administrator der Organisation verwaltet die Personen dieser Installation.",
     "adminsPeople": "Nur Administratoren der Organisation können alle ihre Mitglieder sehen."
+  },
+  "ownership": {
+    "action": "Eigentum übertragen",
+    "title": "{{name}} zum Eigentümer machen?",
+    "body": "{{name}} wird Eigentümer der Organisation. Sie werden Administrator und behalten dieselben Verwaltungsrechte.",
+    "confirm": "Eigentum übertragen",
+    "failed": "Das Eigentum konnte nicht übertragen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
   }
 }
