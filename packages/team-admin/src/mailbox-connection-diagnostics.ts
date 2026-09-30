@@ -231,4 +231,3 @@ export const isCredentialRejection = (error: unknown): boolean =>
   && error !== null
   && 'kind' in error
   && (error as { kind?: string }).kind === 'auth'
-

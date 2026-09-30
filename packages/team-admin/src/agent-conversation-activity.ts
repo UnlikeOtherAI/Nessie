@@ -221,4 +221,3 @@ export const loadLastRunOutcomes = async (
   for (const row of rows) outcomes.set(row.thread_id, row.status)
   return outcomes
 }
-
