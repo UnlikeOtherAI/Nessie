@@ -61,6 +61,62 @@ test('MCP execution uses only its original claimed job and live canonical parent
           assert.equal((await recheckOriginalMcpExecution(context!)).taskId, task.id)
         })
       })
+      await t.test('a live member may execute in its public Team channel and public project without joining', async () => {
+        await f.offlineFixture.organizationMember.update({ where: { organizationId_userId: {
+          organizationId: f.organization.id, userId: f.human.id,
+        } }, data: { role: 'member' } })
+        await f.run(async () => {
+          await f.db.channelMember.deleteMany({ where: { channelId: own.channel.id, userId: f.human.id } })
+          await f.db.projectMember.deleteMany({ where: { projectId: own.project.id, userId: f.human.id } })
+        })
+        await claim.authority.runWithFreshClaimAuthority(async () => {
+          context = await readOriginalMcpExecution()
+          assert.equal((await recheckOriginalMcpExecution(context)).channelId, own.channel.id)
+        })
+      })
+      await t.test('protected content follows live organisation admin parity; direct messages retain participation', async () => {
+        const role = (value: 'admin' | 'owner' | 'member') => f.offlineFixture.organizationMember.update({
+          where: { organizationId_userId: { organizationId: f.organization.id, userId: f.human.id } },
+          data: { role: value },
+        })
+        try {
+          await f.offlineFixture.project.update({ where: { id: own.project.id }, data: { visibility: 'protected' } })
+          await claim.authority.runWithFreshClaimAuthority(async () => {
+            await assert.rejects(() => readOriginalMcpExecution())
+          })
+          for (const administrator of ['admin', 'owner'] as const) {
+            await role(administrator)
+            await claim.authority.runWithFreshClaimAuthority(async () => {
+              context = await readOriginalMcpExecution()
+              assert.equal((await recheckOriginalMcpExecution(context)).projectId, own.project.id)
+            })
+          }
+          await f.offlineFixture.project.update({ where: { id: own.project.id }, data: { visibility: 'public' } })
+          await f.offlineFixture.channel.update({ where: { id: own.channel.id }, data: { visibility: 'protected' } })
+          await role('member')
+          await claim.authority.runWithFreshClaimAuthority(async () => {
+            await assert.rejects(() => readOriginalMcpExecution())
+          })
+          await role('admin')
+          await claim.authority.runWithFreshClaimAuthority(async () => { context = await readOriginalMcpExecution() })
+          await f.offlineFixture.channel.update({ where: { id: own.channel.id },
+            data: { type: 'dm', visibility: 'private' } })
+          await claim.authority.runWithFreshClaimAuthority(async () => {
+            await assert.rejects(() => recheckOriginalMcpExecution(context!))
+            await assert.rejects(() => readOriginalMcpExecution())
+          })
+          await f.run(() => f.db.channelMember.create({ data: { channelId: own.channel.id, userId: f.human.id } }))
+          await claim.authority.runWithFreshClaimAuthority(async () => {
+            context = await readOriginalMcpExecution()
+            assert.equal((await recheckOriginalMcpExecution(context)).channelId, own.channel.id)
+          })
+        } finally {
+          await role('admin')
+          await f.offlineFixture.project.update({ where: { id: own.project.id }, data: { visibility: 'public' } })
+          await f.offlineFixture.channel.update({ where: { id: own.channel.id }, data: { type: 'standard', visibility: 'public' } })
+          await f.run(() => f.db.projectMember.create({ data: { projectId: own.project.id, userId: f.human.id } }))
+        }
+      })
       await t.test('a sibling Team or a new source cannot adopt the original context', async () => {
         assert.ok(context)
         const otherTask = await f.runTeam(1, async () => {

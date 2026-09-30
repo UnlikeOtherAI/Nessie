@@ -1,5 +1,5 @@
 import { getPrismaClient, TeamScopeError } from '@nessie/db'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { isAdminRole, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { currentTeamAuthority, freshTeamAuthority, withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
 import type { TeamAdmission } from './team-admission.js'
@@ -57,6 +57,7 @@ const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'
           visibility: true, ownerUserId: true, deletedAt: true } },
         thread: { select: { id: true, channel: { select: {
           id: true, organizationId: true, teamId: true, deletedAt: true, archivedAt: true,
+          type: true, systemChannelType: true, visibility: true,
           projectId: true, members: { where: { userId: userId ?? scope.principalId }, select: { id: true } },
           project: { select: { id: true, organizationId: true, teamId: true, deletedAt: true,
             visibility: true, members: { where: { userId: userId ?? scope.principalId }, select: { id: true } } } },
@@ -74,14 +75,17 @@ const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'
   const agent = run.agent
   const channel = run.thread.channel
   const project = channel.project
+  const administrator = isAdminRole(authority.organizationRole)
+  const standardChannelAccess = channel.type === 'standard' && channel.systemChannelType === null
+    && (channel.visibility === 'public' || administrator)
   if (agent.deletedAt || channel.deletedAt || channel.archivedAt || project.deletedAt
     || [agent, channel, project].some((parent) => parent.organizationId !== scope.organizationId
       || parent.teamId !== scope.teamId)
     || (task.projectId !== null && task.projectId !== project.id)
     || (run.principalUserId !== null && run.principalUserId !== userId)
     || (agent.visibility === 'private' && (userId === null || agent.ownerUserId !== userId))
-    || (userId !== null && (channel.members.length === 0
-      || (project.visibility === 'protected' && project.members.length === 0)))) {
+    || (userId !== null && ((!standardChannelAccess && channel.members.length === 0)
+      || (project.visibility === 'protected' && project.members.length === 0 && !administrator)))) {
     throw new TeamScopeError('MCP execution requires current entitlement to its exact original parents.')
   }
   // A specialist may inherit its actual parent's channel binding. Every hop
@@ -107,6 +111,10 @@ const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'
     await freshTeamAuthority()
   }
   if (!bound) throw new TeamScopeError('The original agent no longer reaches this channel.')
+  const after = await freshTeamAuthority()
+  if (after.organizationRole !== authority.organizationRole) {
+    throw new TeamScopeError('The original role changed while execution parents were read.')
+  }
   return { executorToken: run.executorToken, parents: Object.freeze({ organizationId: scope.organizationId,
     teamId: scope.teamId, userId, agentId: agent.id, channelId: channel.id,
     projectId: project.id, runId: payload.runId, taskId: task.id }) }
