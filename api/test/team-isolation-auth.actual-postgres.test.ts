@@ -316,6 +316,12 @@ test('fixed authentication protocol and original source authority on restricted 
       assert.equal(await getAuthControl().resolveJobAuthority(probe, proof), null)
       await assert.rejects(getAuthControl().resolveJobAuthority(probe, { ...proof, teamId: a.id }), { code: '42501' })
     })
+    await t.test('fixed mechanical predicates require a genuine original target and cannot be called by serving logins', async () => {
+      const sql = 'SELECT security.api_mechanical_row_permitted($1,$2,$3,$4) AS allowed'
+      const values = ['{}', 'agent_cards', 'update', '{}']
+      assert.equal((await offline.query(sql, values)).rows[0].allowed, false)
+      for (const client of [runtime, control]) await assert.rejects(client.query(sql, values), { code: '42501' })
+    })
   } finally {
     await disconnectControlPools()
     await pool.end()

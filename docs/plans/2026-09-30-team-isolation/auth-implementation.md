@@ -111,3 +111,15 @@ The restricted PostgreSQL suite passes fourteen tests with zero skips, including
 concurrent capture and a workflow/environment child plus same-transaction launch
 using the same frozen source. Broker-supplied snapshots refuse fabricated grants;
 the runtime cannot invoke the private predicate directly.
+
+`20260930120700` supplies fixed conjunctions for the six API mechanical graph
+kinds. The dispatch compiler must invoke `api_mechanical_row_permitted` after
+the structural path, and `api_mechanical_update_permitted` after the exact
+write-column check. Missing or NULL results deny. Only the private dispatch
+owner can invoke them. The temporary-login path validates its strict card
+grant reference and exact run, agent, thread and recipient; status changes
+are closed expiry/cancellation/release transitions. Every insert stays closed
+until its literal notice, task-event or code-grant shape has its own predicate.
+The executable API graphs are in `worker/src/sweeps/mechanical-graphs.json`;
+source closure validates all actual table/column names. Positive target-claim
+and provider delivery proof still depend on the dispatch graph migration.
