@@ -89,7 +89,7 @@ export {
   createAuthControlAdmitter, type AuthControlAdmission, type AdmittedAuthControl, type AuthControlAuthority,
   type AuthControlAdmissionKind,
 } from './auth-control-admission.js'
-export { getAuthControl, getOrgPolicy, getDescriptors, disconnectControlPools } from './control-rpc.js'
+export { getAuthControl, getOrgPolicy, getDescriptors, getDispatchControl, disconnectControlPools } from './control-rpc.js'
 export {
   createTeamScopeAdmitter, withAdmittedTeamScope, withoutAdmittedTeamScope,
   refreshAdmittedTeamScope, withRefreshedTeamScope,
