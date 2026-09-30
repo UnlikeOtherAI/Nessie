@@ -40,6 +40,7 @@ import type { RunInference } from './run-inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
+import { bindToolDispatchToWorkerClaims } from '../../authority/tool-dispatch.js'
 import {
   claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
 } from './prepared-card-call.js'
@@ -161,6 +162,7 @@ export const runExecutionAgentLoop = async (
 
   const contextPlan = buildContextPlan({
     model: context.agent.model,
+    contextWindowTokens: context.run.modelContextWindowTokens,
     toolSchemaTokens: catalog.snapshot().schemaTokens,
     additionalInputTokens: context.learningGuidance?.inputTokens() ?? 0,
   })
@@ -287,6 +289,7 @@ export const runExecutionAgentLoop = async (
     }
 
   const executeInlineWorker = createInlineWorkerExecutor({
+    contextWindowTokens: context.run.modelContextWindowTokens,
     authorize: authorizeSubAgentTool,
     builtin: builtinToolExecutor,
     channelId: context.channel.id,
@@ -403,14 +406,14 @@ export const runExecutionAgentLoop = async (
   // `builtinMetaNames` is left out because the gateway only rewrites the
   // run's own view of its tool list. The claim is
   // decided on the name dispatch resolves, so `default.<tool>` is claimed too.
-  const effects = createToolEffectLedger(deps.prisma, {
+  const effects = bindToolDispatchToWorkerClaims(createToolEffectLedger(deps.prisma, {
     isExternalDispatch: (name) => localPrograms.calls.has(name) || externalDispatchPredicate({
       executorToolset: input.executorToolset,
       mcpView,
     })(name),
     normalizeToolName,
     runId: context.run.id,
-  }, mainDispatch)
+  }, mainDispatch))
 
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({
@@ -432,6 +435,7 @@ export const runExecutionAgentLoop = async (
     contextPlanForTools: (schemaTokens) => buildContextPlan({
       model: context.agent.model, toolSchemaTokens: schemaTokens,
       additionalInputTokens: context.learningGuidance?.inputTokens() ?? 0,
+      contextWindowTokens: context.run.modelContextWindowTokens,
     }),
     additionalInputTokens: () => context.learningGuidance?.inputTokens() ?? 0,
     getToolSnapshot: () => catalog.snapshot(),

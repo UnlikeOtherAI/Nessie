@@ -1,3 +1,4 @@
+import { bindServiceToWorkerClaims } from '../authority/claim-services.js'
 import { createHash, randomUUID } from 'node:crypto'
 
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
@@ -25,7 +26,7 @@ import { buildWebhookCallback, type BoardSourceSyncDeps } from './board-source-s
  */
 export const renewBoardSourceWebhooks = async (
   deps: BoardSourceSyncDeps,
-  input: { withinMs: number },
+  input: { withinMs: number; sourceId?: string },
 ): Promise<{ renewed: number }> => {
   const { prisma } = deps
   if (!deps.publicApiUrl) return { renewed: 0 }
@@ -33,6 +34,7 @@ export const renewBoardSourceWebhooks = async (
   const due = await prisma.boardSource.findMany({
     where: {
       webhookExpiresAt: { not: null, lte: new Date(Date.now() + input.withinMs) },
+      ...(input.sourceId ? { id: input.sourceId } : {}),
       healthState: { notIn: ['paused', 'owner_inactive'] },
     },
     take: 50,
@@ -42,7 +44,9 @@ export const renewBoardSourceWebhooks = async (
   for (const source of due) {
     let adapter
     try {
-      adapter = resolveBoardSourceAdapter(source.provider)
+      adapter = bindServiceToWorkerClaims(resolveBoardSourceAdapter(source.provider), {
+      network: true, lifecycleMethods: ['parseWebhook', 'verifyWebhook'],
+    })
     } catch (cause) {
       if (cause instanceof AdapterNotRegisteredError) continue
       throw cause

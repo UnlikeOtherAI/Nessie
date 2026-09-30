@@ -1,9 +1,11 @@
+import { readTeamContentContext } from '../../lib/team-content-context'
 import { buildChannelMessagePath } from '@nessie/schemas'
 import { isDesktopApp } from '../../lib/desktop'
 
 export const DESKTOP_NOTIFICATION_OPEN_EVENT = 'nessie:desktop-notification-open'
 
 type DesktopNativeNotificationInput = {
+  contentGeneration?: string
   body: string
   path: string
   title: string
@@ -36,7 +38,8 @@ export const showDesktopNativeNotification = (input: DesktopNativeNotificationIn
   if (!isDesktopApp()) return false
   const notify = (window as DesktopNotificationWindow).__nessieDesktopNotify
   if (typeof notify !== 'function') return false
-  void Promise.resolve(notify(input)).catch(() => undefined)
+  const notification = { ...input, contentGeneration: readTeamContentContext().generation }
+  void Promise.resolve(notify(notification)).catch(() => undefined)
   return true
 }
 
@@ -65,6 +68,7 @@ export const setDesktopBadgeCount = (count: number): boolean => {
 export const readDesktopNotificationOpenPath = (event: Event): string | null => {
   const detail = (event as CustomEvent<unknown>).detail
   if (typeof detail !== 'object' || detail === null || !('path' in detail)) return null
+  if (!('contentGeneration' in detail) || detail.contentGeneration !== readTeamContentContext().generation) return null
   const path = detail.path
   return isInternalPath(path) ? path : null
 }

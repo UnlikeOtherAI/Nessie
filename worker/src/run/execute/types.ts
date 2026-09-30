@@ -238,6 +238,7 @@ export type RunContext = {
     /** Pinned subscription lane, when this run was admitted on one. */
     modelSubscriptionId?: string | null
     modelSubscriptionEpoch?: number | null
+    modelContextWindowTokens?: number | null
   }
   task: {
     id: string

@@ -70,6 +70,7 @@ before changing their data, publishers, actions or layout.
   run that promotes nothing says so in its title and summary. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md) before
   changing deployment automation.
+- **Product data requires an admitted real-team scope and restricted database credentials; migration credentials never reach serving processes.** Read [team isolation deployment](docs/deployment/team-isolation.md) before changing database credentials, scope keys or cutover automation, and use the [restricted fixture proofs](docs/standards/testing.md) for queue claim and revocation checks.
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
 - **Build:** Install a release on the named device.
 - **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS distribution awaits the approved Apple account.
@@ -568,7 +569,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **The App Store (`/admin/apps`).** One row is one app on `McpCatalogEntry`; the store
   reads a decision rather than re-deriving one, and connect orchestrates the
-  existing OAuth/instance machinery.
+  existing OAuth/instance machinery; all agents can offer private connection and
+  explicit routine-recovery cards in their conversations.
   Read [`docs/standards/app-store.md`](docs/standards/app-store.md)
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
@@ -579,6 +581,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
   The separately installed DeepCRM endpoint is an instance-level setting documented there.
+  Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner
@@ -639,7 +642,8 @@ pinned at run admission and never falls back to Ledger, token values live in a
 dedicated vault project, and organisation budgets deliberately do not gate it.
 Codex and Grok link through Nessie's own server-side device-code sign-in —
 never an import of a vendor CLI's grant — and a first link is confirmed
-against the account that actually signed in.
+against the account that actually signed in. Account model discovery, refresh,
+model-specific access restrictions and run context pins share the contract below.
 Read [`docs/standards/personal-model-subscriptions.md`](docs/standards/personal-model-subscriptions.md)
 before writing code here.
 
@@ -762,3 +766,8 @@ Independent fixture-only browser evaluation follows [the evaluation contract](do
 Personal/shared summary memory controls, remote pairing checks and canonical edit/forget authority follow [learning memory controls](docs/standards/learning-memory-controls.md).
 
 Permanent learning controls browser checks follow [learning controls evaluation](docs/testing/learning-controls-e2e.md).
+Built-in agents keep requester-private checklist inventories in their exact home
+conversations; shared blueprints never own personal working state. Automatic
+recall and private checklist writes share the intrinsic owner/home source boundary.
+Tool catalog entries distinguish callable operations from instructional references and refresh
+on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).

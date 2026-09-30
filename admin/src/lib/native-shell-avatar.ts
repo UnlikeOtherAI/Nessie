@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from './team-content-context'
 import { useEffect, useState } from 'react'
 
 /**
@@ -26,8 +27,9 @@ export const useDataUrl = (objectUrl: string | null): string | null => {
       setDataUrl(null)
       return
     }
+    const context = readTeamContentContext()
     let cancelled = false
-    fetch(objectUrl)
+    fetch(objectUrl, { signal: context.signal })
       .then((response) => response.blob())
       .then(
         (blob) =>
@@ -39,10 +41,10 @@ export const useDataUrl = (objectUrl: string | null): string | null => {
           }),
       )
       .then((result) => {
-        if (!cancelled) setDataUrl(result)
+        if (!cancelled && isCurrentTeamContent(context)) setDataUrl(result)
       })
       .catch(() => {
-        if (!cancelled) setDataUrl(null)
+        if (!cancelled && isCurrentTeamContent(context)) setDataUrl(null)
       })
     return () => {
       cancelled = true

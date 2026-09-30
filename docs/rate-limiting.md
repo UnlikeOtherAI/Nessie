@@ -1,7 +1,9 @@
 # Rate Limiting & Brute-Force Protection
 
-> Status: implemented (issue #211; consolidated in the 2026-09-05 API
-> architecture review, FO3-3 / FO3-6 / FO3-7 / FO4-1).
+> Team isolation cutover: fixed original-process counter and aggregate brokers
+> are verified on restricted PostgreSQL. Production process wiring and deployment
+> configuration inspection remain prerequisites; the browser release does not
+> promote this backend foundation.
 
 For the auth-specific rules — which routes are public, how the global hook
 decides, what a self-guarding handler adds — see
@@ -13,8 +15,9 @@ decides, what a self-guarding handler adds — see
 There is exactly one rate limiter in the API: the Postgres-backed fixed-window
 counter store in `api/src/services/rate-limit.ts` (`RateLimiter`), constructed
 once in `createServerContext` and threaded through `RouteDeps` and the MCP
-registrar context. (The worker paces its own *outbound* calls to UOA on the
-same table and the same statement; that is §5, not a second limiter.)
+registrar context. Inbound counters use the API process's original BOOT and fixed AUTH brokers.
+The worker's outbound UOA pacing (§5) requires its own original governance
+source; it cannot borrow the inbound BOOT counter or serving table grants.
 
 There used to be two. A hard-coded in-process `Map` in `api/src/lib/rate-limit.ts`
 covered four routes with its own thresholds, its own per-replica store and its
@@ -26,28 +29,25 @@ are buckets in the table below (`threadMessageIp`, `agentWriteIp`,
 - **Storage**: `rate_limit_buckets` (migration
   `20260724120000_auth_rate_limit_buckets`) — one row per
   `(bucket, key_hash, window_start)` with an atomic upsert-increment, safe
-  across replicas and restarts. The statement itself lives in
-  `packages/db/src/rate-limit-window.ts`, not here: it is shared with the
-  worker's outbound pacer (§5), so the two move the same rows with the same SQL
-  instead of drifting. There is no Redis in this stack; Postgres is
-  the only shared store and the endpoints in question already touch it per
-  request. Windows are fixed rather than sliding so each identity costs one
-  row per live window; ~2% of hits sweep rows from expired windows **within
-  their own bucket** (buckets run on different windows, so a short-window
-  sweep must never touch a longer bucket's live rows), keeping the table
-  bounded by active keys with no background job.
+  across replicas and restarts. `auth_count_request_rate_limit` in immutable
+  `20260930131600_original_boot_request_counters` checks the signed original
+  API BOOT, generation, worker evidence and live deployment before counting and
+  after lock waits. Its input is exactly `{bucket,keyHash}`. SQL chooses the
+  reviewed rule and its window from the real database clock. Crossing a window
+  during a row wait rolls back with `40001`; an optional bounded retry retains
+  the same original BOOT. Each count erases at most 100 expired rows of its own
+  compiled bucket. Serving and control logins cannot read or mutate the table.
 - **Key hashing**: store keys are `sha256(bucket:identity)` — raw IPs and user
   ids are never persisted in the counters table. The bucket name lives only in
   the store key, the audit `resourceId` and the ops-health breakdown, never in
-  the rule. Rules are plain `{max, windowMs}` thresholds so they load verbatim
-  from config.
-- **One pairing table**: `RATE_LIMIT_BUCKETS` and `rateLimitFor` in
-  `api/src/routes/auth-rate-limit.ts` are the single place a bucket name is
-  paired with its `config.api.rateLimit.<name>` rule. Every guard resolves its
-  pair through `rateLimitFor(config, name)` (or `rateLimitForRules`, for the
-  one guard handed `config.api.rateLimit` rather than the whole config), so a
-  bucket without a matching rule is a compile error rather than a call site
-  quietly borrowing an unrelated rule.
+  the rule. The fixed broker never accepts a caller-selected limit,
+  clock or cutoff.
+- **One pairing table**: `API_RATE_LIMIT_CONTRACT` in `@nessie/config` owns all
+  29 bucket names and preserved thresholds. The config loader, schema and route
+  pairing use this manifest; actual PostgreSQL proof checks the exact SQL
+  manifest against it. `assertCompiledApiRateLimits` refuses a configuration
+  override at process startup. Overrides cannot silently disappear or weaken
+  the fixed broker.
 - **Client IP**: always Fastify's resolved `request.ip`, which honours
   `X-Forwarded-For` only up to `NESSIE_API_TRUSTED_PROXY_HOPS` hops
   (`createFastifyTrustProxyConfig`, wired in `api/src/index.ts`). Forwarded
@@ -67,20 +67,22 @@ are buckets in the table below (`threadMessageIp`, `agentWriteIp`,
 - **Audit**: a lockout emits exactly one `auth.rate_limit.lockout` audit event
   (`outcome: denied`) per bucket per window — on the transition, i.e. the hit
   that pushes the bucket's counter to `max + 1`. Requests rejected while the
-  bucket is already locked out emit nothing: unauthenticated events serialize
-  on the zero-org audit advisory lock, so per-request emission would make a
-  flood of rejections costlier than acceptances and drown the audit table.
-  Authenticated routes emit through the standard `emitAuditEvent` chokepoint
-  under the caller's org hash chain; unauthenticated routes (pre-login,
-  refresh, OAuth callback) have no caller org, so the event is written under
-  the synthetic zero-UUID system org with the true identity only as a hash in
-  metadata.
+  bucket is already locked out emit nothing. Authenticated routes use the
+  original Team audit source. A pre-login IP, account hint or cookie tuple
+  grants no tenant audit authority: pre-authentication transitions enter the
+  process log with hashed identity metadata, never a synthetic organisation.
 - **Ops visibility**: cumulative `checks` / `limited` / `storeErrors` /
   `limitedByBucket` counters are exposed on `GET /api/ops/health`
   (`rateLimit`). They are per-process since boot.
-- **Fail-open**: any store error (DB outage, missing migration) logs a loud
-  `[rate-limit] FAIL-OPEN` line, increments `storeErrors`, and allows the
-  request — availability beats lockout.
+- **Fleet visibility**: `auth_read_request_rate_limit_windows(originalBoot,{})`
+  returns numeric current-window aggregates for the compiled buckets only.
+  It exposes no hashes, row IDs, raw identities or Team data. A second process
+  sees the first process's counted hits. An unavailable original source returns
+  an unavailable summary, without fabricated zeros.
+- **Unavailable counter**: an absent, retired or expired original BOOT, missing
+  broker, malformed result or database outage refuses the request with
+  `RATE_LIMIT_UNAVAILABLE` 503 and increments the process's `storeErrors`.
+  Store failure never grants a request.
 
 Machine pairing is deliberately stricter: its eight-digit code is protected by
 additional **fail-closed** counters in `executor-pairing-codes.ts`, backed by the
@@ -123,10 +125,12 @@ streaming endpoints carry no limits.
 ## 3) Buckets
 
 Every rule is `{max, windowMs}` under `api.rateLimit` in `nessie.config.json`.
-Each is independently overridable with the `NESSIE_RATE_LIMIT_<NAME>_MAX` and
-`NESSIE_RATE_LIMIT_<NAME>_WINDOW_MS` environment variables listed below (e.g.
-`NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_MAX=3`) — see also the configuration reference
-in [deployment/configuration.md](deployment/configuration.md).
+The loader still recognizes the named environment settings below, but the
+isolated backend refuses values that differ from the compiled manifest. Before
+backend promotion, inspect only these nonsecret settings and the corresponding
+configuration rules. A nondefault deployment needs an exact reviewed protected
+rule-install contract; arbitrary caller limits are not an alternative. See
+[deployment/configuration.md](deployment/configuration.md).
 
 Applied by the handler:
 
@@ -190,10 +194,10 @@ deliberately:
   keyed off the client IP only (the upstream identity is unknown until the
   exchange succeeds), and refresh tokens use their own separate buckets.
 
-Tune the tradeoff with `NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_MAX` /
-`NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_WINDOW_MS` (raising the max or shortening the
-window makes a forced lockout harder) and `NESSIE_RATE_LIMIT_LOGIN_IP_*`
-(raising the attacker-side cost per lockout).
+Changing this tradeoff requires a reviewed deployment rule contract. The loader
+recognizes `NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_MAX`,
+`NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_WINDOW_MS` and `NESSIE_RATE_LIMIT_LOGIN_IP_*`,
+but the isolated backend refuses an override until the compiled broker agrees.
 ## 5) The worker's outbound pacer shares the store
 
 `RateLimiter` is the only limiter on **inbound** requests. There is one more
@@ -203,11 +207,13 @@ worker paces its own calls **to** UnlikeOtherAI
 organisation and 20/s for the whole deployment, so a reconciliation walking a
 fifty-thousand-member roster does not become a thundering herd against UOA.
 
-It is not a second limiter. Both go through `@nessie/db`'s
-`rate-limit-window.ts`, which owns the `rate_limit_buckets` statement and the
-bucket-scoped prune; only the policy differs, and the two policies are named:
+The API's inbound broker and the outbound pacer use distinct source authorities
+and bucket rules. The existing outbound implementation is in `@nessie/db`'s
+`rate-limit-window.ts`; it requires a fixed original governance-source broker
+before the backend isolation cutover. Ordinary serving credentials cannot use
+that deployment metadata table. The two policies remain:
 
-| | `countRateLimitHit` (API guard) | `takeRateLimitSlot` (worker pacer) |
+| | `auth_count_request_rate_limit` (API guard) | `takeRateLimitSlot` (worker pacer) |
 |---|---|---|
 | Counts | every attempt, refused ones included | only admitted calls (`DO UPDATE … WHERE count < max`) |
 | Why | the lockout audit reads the counter, so a flood must be visible in it | the pacer polls while it waits and must not spend the slots it is waiting for |

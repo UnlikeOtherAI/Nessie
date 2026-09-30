@@ -1125,11 +1125,24 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  // Product stewardship references stable subjects; UOA decides live membership.
+  ownedAgents Agent[] @relation("AgentOwner")
+  modelSubscriptionSubjects ModelSubscription[] @relation("ModelSubscriptionOwner")
+  scopedSettingSubjects ScopedSetting[] @relation("ScopedSettingOwner")
+  cloudBrowserConnectionSubjects CloudBrowserConnection[] @relation("CloudBrowserConnectionOwner")
+  browserPersonalGrantSubjects BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantMember")
+  browserCookieImportSubjects BrowserCookieImport[] @relation("BrowserCookieImportActor")
+  agentBrowserSubjects AgentBrowser[] @relation("AgentBrowserPrincipal")
+  agentBrowserLoginSubjects AgentBrowserLogin[] @relation("AgentBrowserLoginMember")
+  mailboxConnectionSubjects MailboxConnection[] @relation("MailboxConnectionOwner")
+  localAvatarAsset LocalDirectoryAsset? @relation("CurrentLocalAvatar", fields: [localAvatarAssetId], references: [id], onDelete: Restrict)
+  localDirectoryAssets LocalDirectoryAsset[] @relation("LocalAssetUser")
+  localAvatarAssetId String? @unique @map("local_avatar_asset_id") @db.Uuid
   newsReadState                         PlatformNewsReadState?
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  email                                 String                                 @unique
+  email                                 String?                                 @unique
   // Stable UnlikeOtherAI subject (`sub`) — THE principal key for UOA SSO
   // resolution. Nullable: local/password accounts and generic OIDC principals
   // never carry one, and a UOA row whose backfill was ambiguous stays NULL
@@ -1144,7 +1157,7 @@ model User {
   // value: a row the provider has not named carries its email address until it
   // does. Dropping the columns for UOA deployments is Phase 3's later step (see
   // docs/plans/2026-08-14-uoa-sso-gap-analysis.md).
-  displayName                           String                                 @map("display_name")
+  displayName                           String?                                 @map("display_name")
   passwordHash                          String?                                @map("password_hash")
   // Provider-supplied avatar (e.g. the Google OIDC `picture` claim) — part of the
   // same mirror. `avatarAttachmentId` is a locally uploaded picture, reachable
@@ -1230,6 +1243,8 @@ model User {
   endedExecutorConversationLeases       ExecutorConversationLease[]            @relation("ExecutorConversationLeaseEndedBy")
   executorCodingSessionCloseRequests    ExecutorCodingSessionCloseRequest[]    @relation("ExecutorCodingSessionCloseRequester")
   createdAgentTodoTemplates             AgentTodoTemplate[]                    @relation("AgentTodoTemplateCreatedBy")
+  personalAgentTodoTemplates AgentTodoTemplate[] @relation("AgentTodoTemplatePrincipal")
+  personalAgentTodos AgentTodo[] @relation("AgentTodoPrincipal")
   createdAgentTodos                     AgentTodo[]                            @relation("AgentTodoCreatedBy")
   createdTaskChecklists                 TaskChecklist[]                        @relation("TaskChecklistCreatedBy")
   agentAppConnectionRequests            AgentAppConnectionRequest[]
@@ -1349,6 +1364,9 @@ model RefreshToken {
 /// rotation revokes predecessor rows sharing the sid, so revocation state
 /// there cannot outlive a rotation (docs/plans/2026-08-13, Sol M-07).
 model AuthSession {
+  scopeGeneration BigInt @default(0) @map("scope_generation")
+  selectedTeamId String? @map("selected_team_id") @db.Uuid
+  selectedOrganizationId String? @map("selected_organization_id") @db.Uuid
   id         String    @id @db.Uuid
   userId     String    @map("user_id") @db.Uuid
   createdAt  DateTime  @default(now()) @map("created_at")
@@ -1421,6 +1439,9 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  localBrandAsset LocalDirectoryAsset? @relation("CurrentLocalBrand", fields: [localBrandAssetId], references: [id], onDelete: Restrict)
+  localDirectoryAssets LocalDirectoryAsset[] @relation("LocalAssetOrganization")
+  localBrandAssetId String? @unique @map("local_brand_asset_id") @db.Uuid
   hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
   commsEndpoints CommsEndpoint[]
@@ -1440,7 +1461,7 @@ model Organization {
   // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
   // the team directory carries it, placeholder
   // `Organisation ${externalOrgId.slice(0, 8)}` at first provisioning.
-  name                                  String
+  name                                  String?
   // Stable UnlikeOtherAI organisation id this Organization mirrors 1:1.
   // Null = a local-mode organization (bootstrap / no-SSO installs, and the
   // generic-OIDC shared organization).
@@ -1643,6 +1664,8 @@ model IntegratedProduct {
 }
 
 model ProductAccountLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String                   @id @default(uuid()) @db.Uuid
   organizationId    String                   @map("organization_id") @db.Uuid
   userId            String                   @map("user_id") @db.Uuid
@@ -1662,12 +1685,16 @@ model ProductAccountLink {
   product      IntegratedProduct @relation(fields: [productSlug], references: [slug], onDelete: Cascade)
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, userId, productSlug])
+  @@unique([organizationId, teamId, userId, productSlug], map: "nessie_team_key_831b2604b3fa7c3880c8")
   @@index([productSlug, status])
   @@map("product_account_links")
 }
 
 model ProductTeamEnablement {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
   teamId             String   @map("team_id") @db.Uuid
@@ -1692,6 +1719,10 @@ model ProductTeamEnablement {
 }
 
 model ProductIntegrationRun {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
   id                String                      @id @default(uuid()) @db.Uuid
   organizationId    String                      @map("organization_id") @db.Uuid
   teamId            String                      @map("team_id") @db.Uuid
@@ -1804,27 +1835,12 @@ model OrganizationMember {
   createdAt                   DateTime                     @default(now()) @map("created_at")
   organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user                        User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Agents this member stewards. Tenancy only — a retained deactivated row
-  /// still satisfies the FK, so readers re-derive liveness.
-  ownedAgents                 Agent[]                      @relation("AgentOwner")
-  /// Personal model subscriptions this member has linked. Same tenancy-only
-  /// contract as `ownedAgents`: liveness is re-derived, never assumed.
-  modelSubscriptions          ModelSubscription[]          @relation("ModelSubscriptionOwner")
-  /// Personal Browserbase connections. Tenancy only, exactly as `ownedAgents`.
-  cloudBrowserConnections     CloudBrowserConnection[]     @relation("CloudBrowserConnectionOwner")
-  scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
-  agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
-  agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
-  /// Personal SMTP/IMAP mailboxes. Tenancy only, exactly as `ownedAgents`.
-  mailboxConnections          MailboxConnection[]          @relation("MailboxConnectionOwner")
-  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantMember")
-
   @@unique([organizationId, userId])
   @@map("organization_members")
 }
 
 model Project {
+  isolationState String @default("sealed") @map("isolation_state")
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
@@ -1857,7 +1873,6 @@ model Project {
   team                     Team?                     @relation("ProjectOwningTeam", fields: [teamId], references: [id], onDelete: Restrict)
   channels                 Channel[]
   members                  ProjectMember[]
-  teams                    Team[]
   plans                    Plan[]
   approvalRequests         ApprovalRequest[]
   statusRules              UserStatusRule[]
@@ -1895,6 +1910,8 @@ model Project {
 /// fields per project" means, it is where an external source lands its fields,
 /// and it keeps a task's fields stable across every board of that project.
 model TaskFieldDefinition {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String        @id @default(uuid()) @db.Uuid
   projectId      String        @map("project_id") @db.Uuid
   organizationId String        @map("organization_id") @db.Uuid
@@ -1929,6 +1946,8 @@ model TaskFieldDefinition {
 /// returns its tickets to the project's default board through Task.boardId's
 /// SetNull relation rather than deleting the work.
 model Board {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String     @id @default(uuid()) @db.Uuid
   projectId      String     @map("project_id") @db.Uuid
   organizationId String     @map("organization_id") @db.Uuid
@@ -2041,6 +2060,9 @@ model ResourceShare {
 /// One publication policy per board. Its revision changes in the same
 /// transaction as any allowed field, iteration, or page/folder edge.
 model BoardSharePublication {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   boardId              String   @id @map("board_id") @db.Uuid
   projectId            String   @map("project_id") @db.Uuid
   sourceOrganizationId String   @map("source_organization_id") @db.Uuid
@@ -2064,6 +2086,9 @@ model BoardSharePublication {
 /// ids from TaskFieldDefinition.options; the publication service validates the
 /// closed list because those options currently live in JSON.
 model BoardSharedField {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   boardId              String   @map("board_id") @db.Uuid
   projectId            String   @map("project_id") @db.Uuid
   sourceOrganizationId String   @map("source_organization_id") @db.Uuid
@@ -2083,6 +2108,9 @@ model BoardSharedField {
 /// Iterations a board-only recipient may see and assign. The definition stays
 /// project-owned and is never copied into the recipient organisation.
 model BoardSharedIteration {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   boardId              String   @map("board_id") @db.Uuid
   projectId            String   @map("project_id") @db.Uuid
   sourceOrganizationId String   @map("source_organization_id") @db.Uuid
@@ -2101,6 +2129,9 @@ model BoardSharedIteration {
 /// authorization follows current KnowledgePage ancestry; descendants are not
 /// snapshotted here.
 model BoardSharedResource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   boardId              String   @map("board_id") @db.Uuid
   projectId            String   @map("project_id") @db.Uuid
   sourceOrganizationId String   @map("source_organization_id") @db.Uuid
@@ -2120,6 +2151,8 @@ model BoardSharedResource {
 /// A watcher follows the tickets owned by this board. Exactly one of `userId`
 /// / `agentId` is set.
 model BoardWatcher {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   boardId        String   @map("board_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
@@ -2159,6 +2192,9 @@ model BoardWatcher {
 /// `applyInboundItem` already computes, so this claims exactly what changed
 /// rather than "something about this task".
 model BoardWatchNotification {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id          String   @id @default(uuid()) @db.Uuid
   taskId      String   @map("task_id") @db.Uuid
   fingerprint String
@@ -2172,6 +2208,8 @@ model BoardWatchNotification {
 }
 
 model BoardColumn {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String         @id @default(uuid()) @db.Uuid
   boardId        String         @map("board_id") @db.Uuid
   organizationId String         @map("organization_id") @db.Uuid
@@ -2202,6 +2240,9 @@ model BoardColumn {
 /// placed. Absent means "wherever the status says" — see
 /// `resolveBoardPlacement` in @nessie/team-admin. Written only by a move.
 model TaskBoardPlacement {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   taskId    String   @map("task_id") @db.Uuid
   boardId   String   @map("board_id") @db.Uuid
   columnId  String   @map("column_id") @db.Uuid
@@ -2233,6 +2274,8 @@ model TaskBoardPlacement {
 
 /// One person's delegated authority at one provider, reusable across projects.
 model BoardSourceConnection {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String                      @id @default(uuid()) @db.Uuid
   organizationId    String                      @map("organization_id") @db.Uuid
   ownerUserId       String                      @map("owner_user_id") @db.Uuid
@@ -2255,7 +2298,7 @@ model BoardSourceConnection {
   credential   BoardSourceConnectionCredential?
   sources      BoardSource[]
 
-  @@unique([organizationId, ownerUserId, provider, externalAccountId, externalTenantId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalAccountId, externalTenantId], map: "nessie_team_key_a05b1017a3b5ea33f175")
   @@index([organizationId, ownerUserId])
   @@map("board_source_connections")
 }
@@ -2264,6 +2307,9 @@ model BoardSourceConnection {
 /// comms connector and the MCP secret store use. Never returned by any route;
 /// decrypted only in `loadBoardSourceCredential`.
 model BoardSourceConnectionCredential {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                     String    @id @default(uuid()) @db.Uuid
   connectionId           String    @unique @map("connection_id") @db.Uuid
   accessTokenCiphertext  String    @map("access_token_ciphertext")
@@ -2286,6 +2332,8 @@ model BoardSourceConnectionCredential {
 /// re-authorization must come back as — so a re-auth cannot silently re-point
 /// a connection at a different account.
 model BoardSourceOAuthState {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   token          String              @id
   organizationId String              @map("organization_id") @db.Uuid
   userId         String              @map("user_id") @db.Uuid
@@ -2301,6 +2349,11 @@ model BoardSourceOAuthState {
 /// One external container — a Jira project, a Linear team, a Trello board, a
 /// GitHub repository or Projects v2 board — feeding one Nessie project.
 model BoardSource {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String               @id @default(uuid()) @db.Uuid
   boardId        String?              @map("board_id") @db.Uuid
   projectId      String               @map("project_id") @db.Uuid
@@ -2376,6 +2429,8 @@ model BoardSource {
 /// The external identity of a mirrored task, and the fingerprints echo
 /// suppression compares.
 model TaskExternalLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   taskId         String @unique @map("task_id") @db.Uuid
@@ -2428,6 +2483,8 @@ enum TaskExternalAssetStatus {
 /// A ticket's labels are its home board's (`Task.boardId ?? default board`)
 /// and follow it by name when it moves to another board.
 model TaskLabel {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   /// Denormalised from the board and pinned to it by the composite FK below.
@@ -2471,6 +2528,8 @@ model TaskLabel {
 /// kept by the writer (`task-types.ts`), and follows a moved ticket by name
 /// and role (docs/standards/ticket-types-and-epics.md).
 model TaskType {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
   /// Denormalised from the board and pinned to it by the composite FK below.
@@ -2507,6 +2566,9 @@ model TaskType {
 }
 
 model TaskLabelLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   taskId    String   @map("task_id") @db.Uuid
   labelId   String   @map("label_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
@@ -2524,6 +2586,8 @@ model TaskLabelLink {
 /// author no identity link resolves, which then carries the provider's own
 /// display data. Soft-deleted: `deletedAt` set, `body` blanked.
 model TaskComment {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                       String    @id @default(uuid()) @db.Uuid
   organizationId           String    @map("organization_id") @db.Uuid
   taskId                   String    @map("task_id") @db.Uuid
@@ -2559,6 +2623,8 @@ model TaskComment {
 /// `attachmentId` is the stored copy (app-enforced pointer, like every other
 /// Attachment link); null while `pending`/`failed`, always null for `link`.
 model TaskExternalAsset {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String                  @id @default(uuid()) @db.Uuid
   organizationId String                  @map("organization_id") @db.Uuid
   taskId         String                  @map("task_id") @db.Uuid
@@ -2593,6 +2659,8 @@ model TaskExternalAsset {
 /// provider's own data about its own user, kept only so the mapping table can
 /// name who is still unmapped.
 model BoardSourceIdentityLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                  String              @id @default(uuid()) @db.Uuid
   organizationId      String              @map("organization_id") @db.Uuid
   provider            BoardSourceProvider
@@ -2613,12 +2681,14 @@ model BoardSourceIdentityLink {
   user         User?        @relation("BoardSourceIdentityLinkUser", fields: [userId], references: [id], onDelete: Cascade)
   agent        Agent?       @relation("BoardSourceIdentityLinkAgent", fields: [agentId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, provider, externalTenantKey, externalUserId])
+  @@unique([organizationId, teamId, provider, externalTenantKey, externalUserId], map: "nessie_team_key_a3c6bf6232d688d7275e")
   @@index([organizationId, userId])
   @@map("board_source_identity_links")
 }
 
 model Iteration {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                    String                 @id @default(uuid()) @db.Uuid
   projectId             String                 @map("project_id") @db.Uuid
   organizationId        String                 @map("organization_id") @db.Uuid
@@ -2644,6 +2714,9 @@ model Iteration {
 }
 
 model ProjectMember {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String     @id @default(uuid()) @db.Uuid
   projectId String     @map("project_id") @db.Uuid
   userId    String     @map("user_id") @db.Uuid
@@ -2657,6 +2730,7 @@ model ProjectMember {
 }
 
 model Team {
+  organizationId String? @map("organization_id") @db.Uuid
   hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
   commsEndpoints CommsEndpoint[]
@@ -2665,8 +2739,7 @@ model Team {
   commsContactIdentities CommsContactIdentity[]
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
-  projectId                String                    @map("project_id") @db.Uuid
+  name                     String?
   systemManaged            Boolean                   @default(false) @map("system_managed")
   callProvider             String                    @default("google_meet") @map("call_provider")
   // Slack-style team binding. When this Nessie team represents a UOA
@@ -2680,7 +2753,6 @@ model Team {
   externalOrgId            String?                   @map("external_org_id")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
-  project                  Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   members                  TeamMember[]
   channels                 Channel[]
   plans                    Plan[]
@@ -2704,6 +2776,8 @@ model Team {
 /// the source of the deployment catalogue, and organization availability is
 /// evaluated separately as the non-bypassable upper bound.
 model TeamInferenceModelAvailability {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
   id               String   @id @default(uuid()) @db.Uuid
   teamId           String   @map("team_id") @db.Uuid
   provider         String
@@ -2734,6 +2808,7 @@ model TeamMember {
 }
 
 model Channel {
+  isolationState String @default("sealed") @map("isolation_state")
   id                                    String                                 @id @default(uuid()) @db.Uuid
   label                                 String
   slug                                  String?
@@ -2745,7 +2820,7 @@ model Channel {
   visibility                            ChannelVisibility                      @default(public)
   adminOnlyPosting                      Boolean                                @default(false) @map("admin_only_posting")
   mandatoryAnnouncements                Boolean                                @default(false) @map("mandatory_announcements")
-  dmKey                                 String?                                @unique @map("dm_key")
+  dmKey                                 String?                                @map("dm_key")
   // sp-channels: channel lifecycle metadata + soft-archive
   topic                                 String?
   description                           String?
@@ -2790,10 +2865,14 @@ model Channel {
 
   @@index([organizationId, type])
   @@index([projectId])
+  @@unique([organizationId, teamId, dmKey])
   @@map("channels")
 }
 
 model ChannelMember {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String     @id @default(uuid()) @db.Uuid
   channelId String     @map("channel_id") @db.Uuid
   userId    String     @map("user_id") @db.Uuid
@@ -2813,6 +2892,9 @@ model ChannelMember {
 }
 
 model Thread {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                         String                      @id @default(uuid()) @db.Uuid
   channelId                  String                      @map("channel_id") @db.Uuid
   title                      String?
@@ -2870,6 +2952,9 @@ model Thread {
 }
 
 model ThreadReadState {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id         String   @id @default(uuid()) @db.Uuid
   threadId   String   @map("thread_id") @db.Uuid
   userId     String   @map("user_id") @db.Uuid
@@ -2890,6 +2975,9 @@ model ThreadReadState {
 // ThreadReadState remains the migration baseline for roots that have not yet
 // been explicitly acknowledged under this precise model.
 model MessageConversationReadState {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   rootMessageId     String   @map("root_message_id") @db.Uuid
   userId            String   @map("user_id") @db.Uuid
@@ -2975,6 +3063,8 @@ enum UserAlertKind {
 // same alerts substrate. A muted channel still gets the row — mute suppresses
 // the push, never the durable alert.
 model UserAlert {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                        String                   @id @default(uuid()) @db.Uuid
   organizationId            String                   @map("organization_id") @db.Uuid
   userId                    String                   @map("user_id") @db.Uuid
@@ -3040,7 +3130,7 @@ model UserAlert {
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
-  @@unique([userId, eventKey])
+  @@unique([organizationId, teamId, userId, eventKey], map: "nessie_team_key_76210e10599054aaf62c")
   @@index([userId, readAt, createdAt])
   @@index([organizationId, userId, createdAt])
   @@index([userId, kind, projectId, readAt, createdAt])
@@ -3061,6 +3151,9 @@ model UserAlert {
 // signed in to Nessie. Its UOA subject is a stable reference, not a local
 // identity/profile or membership authority. Exactly one recipient key is set.
 model AnnouncementDelivery {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                  String    @id @default(uuid()) @db.Uuid
   messageId           String    @map("message_id") @db.Uuid
   recipientUserId     String?   @map("recipient_user_id") @db.Uuid
@@ -3081,12 +3174,15 @@ model AnnouncementDelivery {
 }
 
 model ThreadStreamEvent {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             BigInt   @id @default(autoincrement())
   threadId       String   @map("thread_id") @db.Uuid
   eventName      String   @map("event_name")
   data           Json     @db.JsonB
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  idempotencyKey String?  @unique(map: "thread_stream_events_idempotency_key_key") @map("idempotency_key")
+  idempotencyKey String?  @map("idempotency_key")
   thread         Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
 
   @@index([threadId, id], map: "idx_thread_stream_events_replay")
@@ -3095,9 +3191,16 @@ model ThreadStreamEvent {
   // a sequential scan.
   @@index([createdAt])
   @@map("thread_stream_events")
+
+  @@unique([organizationId, teamId, idempotencyKey])
 }
 
 model RealtimeEvent {
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  replayable Boolean @default(true)
+  deliveryKind String @default("durable_ws") @map("delivery_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              BigInt       @id @default(autoincrement())
   organizationId  String       @map("organization_id") @db.Uuid
   channelId       String?      @map("channel_id") @db.Uuid
@@ -3105,13 +3208,15 @@ model RealtimeEvent {
   eventType       String       @map("event_type")
   payload         Json         @db.JsonB
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz()
-  idempotencyKey  String?      @unique(map: "realtime_events_idempotency_key_key") @map("idempotency_key")
+  idempotencyKey  String?      @map("idempotency_key")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([channelId, id], map: "idx_realtime_events_replay")
   @@index([organizationId, recipientUserId, id], map: "idx_realtime_events_user_replay")
   @@index([organizationId, createdAt])
   @@map("realtime_events")
+
+  @@unique([organizationId, teamId, idempotencyKey])
 }
 
 /// Cluster-wide clock for the realtime replay-log retention sweep.
@@ -3148,6 +3253,8 @@ enum UserPresenceManualState {
 }
 
 model UserPresence {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   userId         String                   @id @map("user_id") @db.Uuid
   organizationId String                   @map("organization_id") @db.Uuid
   // Dead, and retained only until every replica has stopped writing it. No
@@ -3187,6 +3294,8 @@ enum PushSurfaceKind {
 }
 
 model UserPushSurfacePresence {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String           @id @default(uuid()) @db.Uuid
   userId            String           @map("user_id") @db.Uuid
   organizationId    String           @map("organization_id") @db.Uuid
@@ -3208,7 +3317,7 @@ model UserPushSurfacePresence {
   project           Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   knowledgeSpace    KnowledgeSpace?  @relation(fields: [knowledgeSpaceId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, clientId])
+  @@unique([organizationId, teamId, userId, clientId], map: "nessie_team_key_8416f761deb36ba0eabb")
   @@index([organizationId, userId, surfaceKind, channelId, lastSeenAt], map: "idx_push_presence_channel")
   @@index([organizationId, userId, surfaceKind, channelId, threadId, lastSeenAt], map: "idx_push_presence_thread")
   @@index([organizationId, userId, surfaceKind, channelId, threadId, rootMessageId, lastSeenAt], map: "idx_push_presence_reply_root")
@@ -3219,6 +3328,8 @@ model UserPushSurfacePresence {
 }
 
 model UserStatus {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String               @id @default(uuid()) @db.Uuid
   organizationId    String               @map("organization_id") @db.Uuid
   userId            String               @map("user_id") @db.Uuid
@@ -3242,6 +3353,9 @@ model UserStatus {
 }
 
 model UserStatusSchedule {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String                 @id @default(uuid()) @db.Uuid
   statusId  String                 @map("status_id") @db.Uuid
   kind      UserStatusScheduleKind
@@ -3263,6 +3377,9 @@ model UserStatusSchedule {
 }
 
 model UserStatusRule {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id           String              @id @default(uuid()) @db.Uuid
   statusId     String              @map("status_id") @db.Uuid
   scope        UserStatusRuleScope @default(fallback)
@@ -3287,6 +3404,9 @@ model UserStatusRule {
 }
 
 model Message {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   // One validated channel-classification outcome, reused on queue redelivery.
   channelDecision Json? @map("channel_decision") @db.JsonB
   id                          String                         @id @default(uuid()) @db.Uuid
@@ -3361,6 +3481,9 @@ model Message {
 /// holds no transcript copy: all recall text is loaded from Message again after
 /// the candidate and disclosure checks succeed.
 model MessageEmbedding {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             String                 @id @default(uuid()) @db.Uuid
   messageId      String                 @unique @map("message_id") @db.Uuid
   contentHash    String                 @map("content_hash")
@@ -3383,6 +3506,8 @@ model MessageEmbedding {
 /// anti-join instead of joining back through runs. Zero rows = unrestricted,
 /// which is the overwhelming majority. Source of truth is `RunBasisScope`.
 model MessageBasisScope {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   messageId      String       @map("message_id") @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -3402,6 +3527,8 @@ model MessageBasisScope {
 /// older checkpoint is deliberately not repaired from the channel scope: resume
 /// records it as unknown and keeps exports closed.
 model RunCheckpointDisclosureSource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   checkpointId       String        @map("checkpoint_id") @db.Uuid
   organizationId     String        @map("organization_id") @db.Uuid
@@ -3421,6 +3548,8 @@ model RunCheckpointDisclosureSource {
 /// Durable original-author provenance for a recalled thought. Absence is legacy
 /// uncertainty and is intentionally represented as an unknown source at recall.
 model ThoughtDisclosureSource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   thoughtId          String       @map("thought_id") @db.Uuid
   organizationId     String       @map("organization_id") @db.Uuid
@@ -3445,6 +3574,8 @@ model ThoughtDisclosureSource {
 /// tool post preserves the original author's authority instead of substituting
 /// the agent owner or another channel member.
 model MessageDisclosureSource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   messageId          String       @map("message_id") @db.Uuid
   organizationId     String       @map("organization_id") @db.Uuid
@@ -3468,6 +3599,8 @@ model MessageDisclosureSource {
 /// Evaluated at read time against the granter's live membership, so a grant goes
 /// inert when its granter loses access and revocation needs no propagation.
 model DisclosureGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId  String       @map("organization_id") @db.Uuid
   messageId       String       @map("message_id") @db.Uuid
@@ -3494,6 +3627,8 @@ model DisclosureGrant {
 /// into D. `expiresAt` is chosen by the granter from a tier-capped duration
 /// menu; null means "until revoked", which the most private tiers cannot select.
 model ScopeDisclosureGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId       String       @map("organization_id") @db.Uuid
   sourceScopeType      String       @map("source_scope_type")
@@ -3522,6 +3657,8 @@ model ScopeDisclosureGrant {
 /// `RunCheckpoint.runId` is unique, so checkpoints inherit it without a table of
 /// their own.
 model RunBasisScope {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   runId          String       @map("run_id") @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -3538,6 +3675,9 @@ model RunBasisScope {
 }
 
 model MessageThreadFollow {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String   @id @default(uuid()) @db.Uuid
   rootMessageId String   @map("root_message_id") @db.Uuid
   userId        String   @map("user_id") @db.Uuid
@@ -3551,6 +3691,9 @@ model MessageThreadFollow {
 }
 
 model MessageReaction {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id               String   @id @default(uuid()) @db.Uuid
   messageId        String   @map("message_id") @db.Uuid
   agentId          String?  @map("agent_id") @db.Uuid
@@ -3572,6 +3715,8 @@ model MessageReaction {
 }
 
 model Favorite {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String             @id @default(uuid()) @db.Uuid
   organizationId String             @map("organization_id") @db.Uuid
   userId         String             @map("user_id") @db.Uuid
@@ -3581,12 +3726,13 @@ model Favorite {
   organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, organizationId, targetType, targetId])
+  @@unique([organizationId, teamId, userId, targetType, targetId], map: "nessie_team_key_999f666c5e5291131163")
   @@index([organizationId, targetType, targetId])
   @@map("favorites")
 }
 
 model Agent {
+  isolationState String @default("sealed") @map("isolation_state")
   conversationSuggestions AgentConversationSuggestions[]
   id                             String                          @id @default(uuid()) @db.Uuid
   name                           String
@@ -3595,7 +3741,7 @@ model Agent {
   agentKind                      AgentKind                       @default(shared) @map("agent_kind")
   systemManaged                  Boolean                         @default(false) @map("system_managed")
   /// The global-agent blueprint this row instantiates ('agent-designer', ...).
-  /// One row per organisation per slug, and a database CHECK requires
+  /// One row per real team per slug, and a database CHECK requires
   /// `systemManaged` + a non-null `organizationId` alongside it, so a cross-org
   /// or user-authored row carrying a slug cannot exist. This is the
   /// discriminator `ensureGlobalAgent` keys on — never the display name, which
@@ -3643,18 +3789,12 @@ model Agent {
   parentAgentId                  String?                         @map("parent_agent_id") @db.Uuid
   /// Stewardship — the person this agent belongs to, their "virtual employee".
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.
-  /// NULL means unowned (org-level), which is a rendered category, not an error.
+  /// NULL means a shared instance within its real team.
   ///
-  /// The composite relation to OrganizationMember enforces TENANCY at the
-  /// storage boundary: the owner must be a member of THIS agent's organization,
-  /// which a bare User FK cannot express and which matters because
-  /// `spawn_subtask` writes agents outside the shared creation chokepoint.
-  /// It does NOT prove the membership is live — deactivated rows are retained
-  /// deliberately — so every read re-derives `deactivatedAt: null` instead of
-  /// trusting the pointer. See docs/plans/2026-08-29-people-and-their-agents.md.
+  /// User.id is a stable subject reference. The row owns an exact real team;
+  /// fresh admission, rather than a local membership mirror, grants access.
   ownerUserId                    String?                         @map("owner_user_id") @db.Uuid
-  /// Intentionally nullable and without an Organization FK: system / personal-
-  /// assistant agents may be global (no owning org). Do not "fix" to required.
+  /// Nullable only for sealed historical rows. Every active instance owns one org/team.
   organizationId                 String?                         @map("organization_id") @db.Uuid
   projectId                      String?                         @map("project_id") @db.Uuid
   teamId                         String?                         @map("team_id") @db.Uuid
@@ -3718,11 +3858,8 @@ model Agent {
   handoffsMade                   AgentHandoffRequest[]           @relation("AgentHandoffFromAgent")
   handoffsReceived               AgentHandoffRequest[]           @relation("AgentHandoffTargetAgent")
   organization                   Organization?                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  // NoAction, not the Prisma default SetNull: on a COMPOSITE foreign key
-  // SET NULL blanks every referencing column, which would wipe the agent's
-  // organizationId along with its owner. organization_members rows are never
-  // deleted (deactivation is a reversible flag), so this never fires.
-  ownerMembership                OrganizationMember?             @relation("AgentOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  // Retain the stable subject while owned product history exists.
+  ownerUser User? @relation("AgentOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_4c4f11f6f1ad1829be24")
   /// SetNull, not Cascade: disconnecting a subscription must never delete the
   /// agent. The run-time gate then fails closed on the dangling selection and
   /// names the remedy, which is the behaviour a person expects.
@@ -3747,7 +3884,7 @@ model Agent {
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAgentAuthor")
 
   @@unique([organizationId, id])
-  @@unique([organizationId, systemSlug])
+  @@unique([organizationId, teamId, systemSlug])
   @@index([organizationId])
   @@index([organizationId, projectId])
   @@index([avatarAttachmentId])
@@ -3761,6 +3898,8 @@ model Agent {
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.
 model AgentSpecialist {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                       String   @id @default(uuid()) @db.Uuid
   organizationId           String   @map("organization_id") @db.Uuid
   coordinatorAgentId       String   @map("coordinator_agent_id") @db.Uuid
@@ -3784,6 +3923,8 @@ model AgentSpecialist {
 
 /// Chat stores only the revision id; every read rechecks each saved node.
 model AgentSpecialistGraphRevision {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   rootAgentId    String   @map("root_agent_id") @db.Uuid
@@ -3799,6 +3940,10 @@ model AgentSpecialistGraphRevision {
 /// One durable assignment; both reusable specialists and temporary workers
 /// return through this lifecycle. A continuation keeps its invocation pointer.
 model AgentDelegation {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                       String    @id @default(uuid()) @db.Uuid
   organizationId           String    @map("organization_id") @db.Uuid
   rootRunId                String    @map("root_run_id") @db.Uuid
@@ -3811,7 +3956,7 @@ model AgentDelegation {
   relationshipId           String?   @map("relationship_id") @db.Uuid
   kind                     String
   status                   String    @default("queued")
-  correlationKey           String    @unique @map("correlation_key")
+  correlationKey           String @map("correlation_key")
   depth                    Int
   brief                    String
   actorContext             Json      @map("actor_context")
@@ -3845,12 +3990,18 @@ model AgentDelegation {
   @@index([parentRunId, deliveredAt])
   @@index([relationshipId, status])
   @@index([targetRunId])
+  @@unique([organizationId, teamId, correlationKey], map: "nessie_team_key_3d18ec5bc5de9501bca7")
   @@map("agent_delegations")
 }
 
 /// One requested outcome across runs, access waits and team revisions. A Task
 /// remains an optional ticket; its board lifecycle does not govern this job.
 model OutcomeJob {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                  String    @id @default(uuid()) @db.Uuid
   organizationId      String    @map("organization_id") @db.Uuid
   requesterUserId     String    @map("requester_user_id") @db.Uuid
@@ -3896,6 +4047,9 @@ model OutcomeJob {
 /// A proposed setup is immutable. Approval points at this exact revision,
 /// preventing a model-authored or stale proposal from silently changing scope.
 model OutcomeJobSetupRevision {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id               String    @id @default(uuid()) @db.Uuid
   outcomeJobId     String    @map("outcome_job_id") @db.Uuid
   revision         Int
@@ -3922,6 +4076,8 @@ model OutcomeJobSetupRevision {
 
 /// Job-only enlistment never changes the reusable AgentSpecialist graph.
 model OutcomeJobSpecialist {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                     String   @id @default(uuid()) @db.Uuid
   outcomeJobId           String   @map("outcome_job_id") @db.Uuid
   organizationId         String   @map("organization_id") @db.Uuid
@@ -3952,6 +4108,9 @@ model OutcomeJobSpecialist {
 /// Stable proposed-key reservation makes agent creation retryable after a
 /// crash between the ordinary create-agent service and membership wiring.
 model OutcomeJobConfiguredAgent {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   outcomeJobId    String   @map("outcome_job_id") @db.Uuid
   proposedKey     String   @map("proposed_key")
@@ -3968,6 +4127,8 @@ model OutcomeJobConfiguredAgent {
 /// Exact missing access for one unfinished operation; resolution only opens a
 /// continuation claim after live authorization is checked again.
 model OutcomeJobAccessBlock {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String    @id @default(uuid()) @db.Uuid
   outcomeJobId    String    @map("outcome_job_id") @db.Uuid
   organizationId  String    @map("organization_id") @db.Uuid
@@ -4001,6 +4162,8 @@ model OutcomeJobAccessBlock {
 /// Typed reference to a durable result. Resource ACL and disclosure remain
 /// authoritative when a viewer opens the referenced document or attachment.
 model OutcomeJobArtifact {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String    @id @default(uuid()) @db.Uuid
   outcomeJobId    String    @map("outcome_job_id") @db.Uuid
   organizationId  String    @map("organization_id") @db.Uuid
@@ -4022,6 +4185,10 @@ model OutcomeJobArtifact {
 }
 
 model InferenceProvider {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                        String                       @id @default(uuid()) @db.Uuid
   organizationId            String                       @map("organization_id") @db.Uuid
   providerKey               String                       @map("provider_key")
@@ -4053,6 +4220,10 @@ model InferenceProvider {
 }
 
 model InferenceCredentialBinding {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String             @id @default(uuid()) @db.Uuid
   organizationId    String             @map("organization_id") @db.Uuid
   providerId        String             @map("provider_id") @db.Uuid
@@ -4072,6 +4243,10 @@ model InferenceCredentialBinding {
 }
 
 model InferenceModel {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String                    @id @default(uuid()) @db.Uuid
   organizationId     String                    @map("organization_id") @db.Uuid
   providerId         String                    @map("provider_id") @db.Uuid
@@ -4099,6 +4274,10 @@ model InferenceModel {
 }
 
 model InferenceRoutingProfile {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                    String                   @id @default(uuid()) @db.Uuid
   organizationId        String                   @map("organization_id") @db.Uuid
   label                 String
@@ -4132,7 +4311,7 @@ model InferenceRoutingProfile {
   revisions             InferenceRoutingProfileRevision[]
   outcomeJobSpecialists OutcomeJobSpecialist[]
 
-  @@unique([organizationId, label])
+  @@unique([organizationId, teamId, label], map: "nessie_team_key_e80e5ecede646e73eeed")
   @@index([organizationId, enabled, lifecycleStatus])
   @@index([organizationId, exposure, lifecycleStatus])
   @@map("inference_routing_profiles")
@@ -4141,6 +4320,10 @@ model InferenceRoutingProfile {
 /// Immutable operator curation snapshot. Active jobs pin this revision while
 /// live provider/model disablement and grants continue to apply immediately.
 model InferenceRoutingProfileRevision {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   profileId      String   @map("profile_id") @db.Uuid
@@ -4160,10 +4343,13 @@ model InferenceRoutingProfileRevision {
 }
 
 model AgentBinding {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   agentId         String   @map("agent_id") @db.Uuid
   channelId       String   @map("channel_id") @db.Uuid
-  // Non-null only for the per-user presence of the organization-singleton PA.
+  // Non-null only for the original human presence of their real Team PA.
   // The partial database indexes retain pair uniqueness for ordinary bindings
   // and key presences by (agent, channel, principal).
   principalUserId String?  @map("principal_user_id") @db.Uuid
@@ -4177,6 +4363,9 @@ model AgentBinding {
 }
 
 model Run {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   // Pinned classifier instructions survive restart and queue replay.
   promptOverride String? @map("prompt_override")
   id                                  String                          @id @default(uuid()) @db.Uuid
@@ -4236,6 +4425,7 @@ model Run {
   // back to the organization's Ledger route.
   modelSubscriptionId                 String?                         @map("model_subscription_id") @db.Uuid
   modelSubscriptionEpoch              Int?                            @map("model_subscription_epoch")
+  modelContextWindowTokens             Int?                            @map("model_context_window_tokens")
   /// Immutable local lane pin, written at admission.  These nullable fields
   /// are expand/contract compatible: legacy and old writers see no local run.
   localInferenceBindingId              String?                         @map("local_inference_binding_id") @db.Uuid
@@ -4351,6 +4541,11 @@ enum AgentCardStatus {
 ///
 /// Design: docs/plans/2026-09-01-agent-chat-cards.md
 model AgentCard {
+  /// Fixed ingress projection for metadata-only expiry, never browser-login payload access.
+  maintenanceMetadataCaptured Boolean @default(false) @map("maintenance_metadata_captured")
+  temporaryLoginGrantId String? @map("temporary_login_grant_id") @db.Uuid
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String          @id @default(uuid()) @db.Uuid
   organizationId    String          @map("organization_id") @db.Uuid
   channelId         String          @map("channel_id") @db.Uuid
@@ -4433,6 +4628,8 @@ model AgentCard {
 }
 
 model AgentAppConnectionRequest {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                        String                          @id @default(uuid()) @db.Uuid
   organizationId            String                          @map("organization_id") @db.Uuid
   threadId                  String                          @map("thread_id") @db.Uuid
@@ -4443,6 +4640,8 @@ model AgentAppConnectionRequest {
   requestedByUserId         String                          @map("requested_by_user_id") @db.Uuid
   candidateCatalogEntryIds  String[]                        @map("candidate_catalog_entry_ids") @db.Uuid
   selectedCatalogEntryId    String?                         @map("selected_catalog_entry_id") @db.Uuid
+  recoveryCredentialRef     String?                         @map("recovery_credential_ref")
+  recoveryResumedAt         DateTime?                       @map("recovery_resumed_at")
   connectionBackend         AgentAppConnectionBackend?      @map("connection_backend")
   mcpInstanceId             String?                         @map("mcp_instance_id") @db.Uuid
   commsConnectionId         String?                         @map("comms_connection_id") @db.Uuid
@@ -4497,6 +4696,8 @@ model AgentAppConnectionRequest {
 /// `(requestedByUserId, targetSlug)` — the `AgentAppConnectionRequest`
 /// precedent — so no unique constraint is needed and history is retained.
 model AgentHandoffRequest {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                   String    @id @default(uuid()) @db.Uuid
   organizationId       String    @map("organization_id") @db.Uuid
   requestedByUserId    String    @map("requested_by_user_id") @db.Uuid
@@ -4539,6 +4740,8 @@ model AgentHandoffRequest {
 // `consumedByRunId` (set-once); see
 // docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §5.
 model RunCheckpoint {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String                          @id @default(uuid()) @db.Uuid
   organizationId     String                          @map("organization_id") @db.Uuid
   runId              String                          @unique @map("run_id") @db.Uuid
@@ -4611,6 +4814,9 @@ model RunCheckpoint {
 /// on every terminal and suspended transition, in the same chokepoint that
 /// sheds crash state. The FK cascade is the backstop for a deleted run.
 model RunToolEffect {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id           String    @id @default(uuid()) @db.Uuid
   runId        String    @map("run_id") @db.Uuid
   /// The provider's tool-call id, unique within the run — the same key the
@@ -4648,6 +4854,8 @@ model RunToolEffect {
 /// tool-call *index* restarts at 0 for every HTTP attempt and cannot correlate
 /// a retried or re-issued call with the handler that later executes it.
 model RunDocumentSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   runId          String @map("run_id") @db.Uuid
   threadId       String @map("thread_id") @db.Uuid
@@ -4708,6 +4916,9 @@ model RunDocumentSession {
 /// streams, so a reconnecting or late-joining client can bootstrap. Working
 /// data — pruned once the session has been terminal for a week.
 model RunDocumentChunk {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        BigInt   @id @default(autoincrement())
   sessionId String   @map("session_id") @db.Uuid
   /// Offset of this chunk within the decoded markdown, in UTF-16 code units.
@@ -4722,6 +4933,9 @@ model RunDocumentChunk {
 }
 
 model RunThinkingChunk {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id         BigInt               @id @default(autoincrement())
   runId      String               @map("run_id") @db.Uuid
   kind       RunThinkingChunkKind
@@ -4748,6 +4962,11 @@ model RunThinkingChunk {
 // excluded from model context — repeated system kickoffs coalesce to the
 // latest, which is intended (each is a self-contained "check for work" nudge).
 model RunThreadPendingMessage {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   // BIGSERIAL primary key doubles as the strict arrival ordering for batching.
   seq               BigInt                @id @default(autoincrement())
   agentId           String                @map("agent_id") @db.Uuid
@@ -4795,6 +5014,12 @@ model RunThreadPendingMessage {
 }
 
 model AgentTrigger {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                       String                    @id @default(uuid()) @db.Uuid
   agentId                  String?                   @map("agent_id") @db.Uuid
   workflowInstallationId   String?                   @map("workflow_installation_id") @db.Uuid
@@ -4864,6 +5089,7 @@ model AgentTrigger {
   agentTodos               AgentTodo[]
   ticketWork               AgentTicketWork[]
   standingPolicies         ExecutorStandingPolicy[]
+  mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
 
   @@index([agentId, createdAt])
@@ -4882,6 +5108,11 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                       String                     @id @default(uuid()) @db.Uuid
   triggerId                String                     @map("trigger_id") @db.Uuid
   dedupeKey                String?                    @map("dedupe_key")
@@ -4921,6 +5152,9 @@ model AgentTriggerDelivery {
 /// source keeps no mapping of its own (docs/standards/internal-events.md →
 /// "Threads"). Both keys cascade: the mapping means nothing without either.
 model AgentTriggerSubjectThread {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   triggerId  String       @map("trigger_id") @db.Uuid
   subjectKey String       @map("subject_key")
   threadId   String       @unique @map("thread_id") @db.Uuid
@@ -4946,6 +5180,11 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id               String                  @id @default(uuid()) @db.Uuid
   organizationId   String                  @map("organization_id") @db.Uuid
   /// SetNull, so the record and its audit outlive a deleted trigger. The
@@ -5054,6 +5293,12 @@ model AgentTicketWork {
 /// `agent_reminders_one_pending_per_work` allows one pending reminder per work
 /// record.
 model AgentReminder {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String           @id @default(uuid()) @db.Uuid
   agentId         String           @map("agent_id") @db.Uuid
   threadId        String           @map("thread_id") @db.Uuid
@@ -5083,6 +5328,7 @@ model AgentReminder {
 }
 
 model Plan {
+  isolationState String @default("sealed") @map("isolation_state")
   id                 String         @id @default(uuid()) @db.Uuid
   organizationId     String         @map("organization_id") @db.Uuid
   projectId          String?        @map("project_id") @db.Uuid
@@ -5113,8 +5359,12 @@ model Plan {
 }
 
 model AgentTodoTemplate {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String                  @id @default(uuid()) @db.Uuid
   organizationId  String                  @map("organization_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String                  @map("agent_id") @db.Uuid
   name            String
   description     String?
@@ -5133,15 +5383,22 @@ model AgentTodoTemplate {
   todos           AgentTodo[]
 
   @@unique([agentId, id])
-  @@index([organizationId, agentId, status])
+  @@index([organizationId, agentId, principalUserId, status], map: "agent_todo_templates_principal_inventory_idx")
   @@index([createdByUserId])
   @@index([proposedByRunId])
   @@map("agent_todo_templates")
 }
 
 model AgentTodo {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String             @map("agent_id") @db.Uuid
   templateId      String?            @map("template_id") @db.Uuid
   templateVersion Int?               @map("template_version")
@@ -5163,7 +5420,7 @@ model AgentTodo {
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
   steps           AgentTodoStep[]
 
-  @@index([organizationId, agentId, status])
+  @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
   @@index([agentId, templateId])
   @@index([createdByUserId])
   @@index([triggerId])
@@ -5173,6 +5430,9 @@ model AgentTodo {
 }
 
 model AgentTodoStep {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                 String              @id @default(uuid()) @db.Uuid
   todoId             String              @map("todo_id") @db.Uuid
   sequence           Int
@@ -5193,6 +5453,9 @@ model AgentTodoStep {
 }
 
 model PlanStep {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String         @id @default(uuid()) @db.Uuid
   planId          String         @map("plan_id") @db.Uuid
   assignedAgentId String?        @map("assigned_agent_id") @db.Uuid
@@ -5213,6 +5476,10 @@ model PlanStep {
 }
 
 model AgentMailboxMessage {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                  String               @id @default(uuid()) @db.Uuid
   organizationId      String               @map("organization_id") @db.Uuid
   planId              String?              @map("plan_id") @db.Uuid
@@ -5271,6 +5538,8 @@ model AgentMailboxMessage {
 }
 
 model WorkflowTemplate {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                             String                 @id @default(uuid()) @db.Uuid
   organizationId                 String                 @map("organization_id") @db.Uuid
   name                           String
@@ -5298,6 +5567,10 @@ model WorkflowTemplate {
 }
 
 model WorkflowInstallation {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
   id                      String                     @id @default(uuid()) @db.Uuid
   workflowTemplateId      String                     @map("workflow_template_id") @db.Uuid
   workflowTemplateVersion Int                        @map("workflow_template_version")
@@ -5331,6 +5604,8 @@ model WorkflowInstallation {
 }
 
 model WorkflowStateEntry {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                     String               @id @default(uuid()) @db.Uuid
   organizationId         String               @map("organization_id") @db.Uuid
   workflowInstallationId String               @map("workflow_installation_id") @db.Uuid
@@ -5359,6 +5634,10 @@ model WorkflowStateEntry {
 }
 
 model WorkflowRun {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                            String                         @id @default(uuid()) @db.Uuid
   installationId                String                         @map("installation_id") @db.Uuid
   organizationId                String                         @map("organization_id") @db.Uuid
@@ -5422,6 +5701,9 @@ model WorkflowRun {
 }
 
 model WorkflowStepRun {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                    String                        @id @default(uuid()) @db.Uuid
   workflowRunId         String                        @map("workflow_run_id") @db.Uuid
   stepKey               String                        @map("step_key")
@@ -5459,6 +5741,7 @@ model WorkflowStepRun {
 }
 
 model ExecutionEnvironmentTemplate {
+  isolationState String @default("sealed") @map("isolation_state")
   id                 String                         @id @default(uuid()) @db.Uuid
   organizationId     String                         @map("organization_id") @db.Uuid
   projectId          String?                        @map("project_id") @db.Uuid
@@ -5486,6 +5769,9 @@ model ExecutionEnvironmentTemplate {
 }
 
 model ExecutionEnvironmentInstance {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
   id                  String                             @id @default(uuid()) @db.Uuid
   templateId          String                             @map("template_id") @db.Uuid
   organizationId      String                             @map("organization_id") @db.Uuid
@@ -5544,6 +5830,9 @@ model ExecutionRunner {
 }
 
 model ExecutionLease {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             String                       @id @default(uuid()) @db.Uuid
   instanceId     String                       @map("instance_id") @db.Uuid
   runnerId       String                       @map("runner_id") @db.Uuid
@@ -5563,6 +5852,7 @@ model ExecutionLease {
 }
 
 model ExecutionUsageLedger {
+  isolationState String @default("sealed") @map("isolation_state")
   id                String                       @id @default(uuid()) @db.Uuid
   instanceId        String                       @map("instance_id") @db.Uuid
   templateId        String                       @map("template_id") @db.Uuid
@@ -5596,6 +5886,8 @@ model ExecutionUsageLedger {
 }
 
 model ResourceLock {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String           @id @default(uuid()) @db.Uuid
   organizationId String           @map("organization_id") @db.Uuid
   planId         String?          @map("plan_id") @db.Uuid
@@ -5617,6 +5909,10 @@ model ResourceLock {
 }
 
 model ToolRegistryEntry {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id               String                  @id @default(uuid()) @db.Uuid
   organizationId   String?                 @map("organization_id") @db.Uuid
   scopeKey         String                  @map("scope_key")
@@ -5662,7 +5958,7 @@ model ToolRegistryEntry {
   grants       ToolGrant[]
   organization Organization?      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, scopeKey, toolId], map: "tool_registry_entries_org_scope_tool_key")
+  @@unique([organizationId, teamId, scopeKey, toolId], map: "nessie_team_key_a6a4238f3a5492b816af")
   @@index([organizationId, enabled])
   @@index([builtin, enabled])
   @@index([organizationId, source])
@@ -5675,6 +5971,12 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
+  /// Captured by the fixed DB ingress validator; never accepted as a caller assertion.
+  apiKeyConfigurationValid Boolean @default(false) @map("api_key_configuration_valid")
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                     String               @id @default(uuid()) @db.Uuid
   organizationId         String?              @map("organization_id") @db.Uuid
   name                   String
@@ -5719,8 +6021,9 @@ model McpCatalogEntry {
   // `name` is mutable and only unique among *public* entries, so it cannot
   // address an app in a URL. `slug` is the immutable public identity behind
   // `/admin/apps/:slug`: set once at creation, never rewritten by registry sync, and
-  // globally unique when present so a deep link survives every rename.
-  slug              String?                  @unique
+  // unique inside the owning real team for private connectors. Verified public
+  // descriptors retain their separate fixed public slug namespace in SQL.
+  slug              String?
   /// Curated overrides. Registry sync writes `upstream`, never these — that
   /// separation is what lets a sync run at any time without clobbering copy a
   /// human wrote. Readers fall back: displayName ?? label.
@@ -5795,6 +6098,7 @@ model McpCatalogEntry {
   // registry_name uniqueness is a PARTIAL index (WHERE registry_name IS NOT
   // NULL) — hand-authored connectors leave it null and must stay unconstrained,
   // which `@@unique` cannot express. Declared in the migration.
+  @@unique([organizationId, teamId, slug], map: "nessie_team_key_5ae7103aab658d880057")
   @@map("mcp_catalog_entries")
 }
 
@@ -5852,6 +6156,11 @@ model McpRegistrySyncRun {
 /// side table and never awaited by a catalogue read: health must not be able
 /// to slow or fail the store rendering.
 model McpServerHealth {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   catalogEntryId           String   @id @map("catalog_entry_id") @db.Uuid
   reachable                Boolean  @default(false)
   initializationSuccessful Boolean  @default(false) @map("initialization_successful")
@@ -5869,6 +6178,8 @@ model McpServerHealth {
 }
 
 model McpServerInstance {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                        String                  @id @default(uuid()) @db.Uuid
   catalogEntryId            String                  @map("catalog_entry_id") @db.Uuid
   organizationId            String                  @map("organization_id") @db.Uuid
@@ -5897,15 +6208,20 @@ model McpServerInstance {
   toolRegistryEntries    ToolRegistryEntry[]
   productIntegrationRuns ProductIntegrationRun[]
   appConnectionRequests  AgentAppConnectionRequest[]
+  triggerDependencies    AgentTriggerMcpDependency[]
+  credentialFailures     McpCredentialFailure[]
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([catalogEntryId, scopeType, scopeId])
+  @@unique([organizationId, teamId, catalogEntryId, scopeType, scopeId], map: "nessie_team_key_613b6c12d1b97bd34efa")
   @@index([organizationId, scopeType, scopeId])
   @@index([organizationId, lifecycleState])
   @@map("mcp_server_instances")
 }
 
 model McpServerCredentialOverride {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String                     @id @default(uuid()) @db.Uuid
   instanceId    String                     @map("instance_id") @db.Uuid
   principalType McpCredentialPrincipalType @map("principal_type")
@@ -5922,6 +6238,8 @@ model McpServerCredentialOverride {
 }
 
 model ToolBundle {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String           @id @default(uuid()) @db.Uuid
   organizationId String           @map("organization_id") @db.Uuid
   apiVersion     String           @map("api_version")
@@ -5941,12 +6259,15 @@ model ToolBundle {
   tools        ToolRegistryEntry[]
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, bundleName, version])
+  @@unique([organizationId, teamId, bundleName, version], map: "nessie_team_key_8d2d12c84395833f8a2f")
   @@index([organizationId, status])
   @@map("tool_bundles")
 }
 
 model ToolGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String          @id @default(uuid()) @db.Uuid
   toolId    String          @map("tool_id") @db.Uuid
   state     ToolGrantState  @default(inherit)
@@ -5973,6 +6294,8 @@ model ToolGrant {
 }
 
 model TemporaryContextSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String       @id @default(uuid()) @db.Uuid
   organizationId     String       @map("organization_id") @db.Uuid
   agentId            String?      @map("agent_id") @db.Uuid
@@ -5995,6 +6318,8 @@ model TemporaryContextSession {
 }
 
 model Task {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                      String                   @id @default(uuid()) @db.Uuid
   runId                   String?                  @map("run_id") @db.Uuid
   agentId                 String?                  @map("agent_id") @db.Uuid
@@ -6082,6 +6407,9 @@ model Task {
 /// ticket text remains on Task; this row is replaced whenever that text hash
 /// or the configured embedding model changes.
 model TaskEmbedding {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             String                 @id @default(uuid()) @db.Uuid
   taskId         String                 @unique @map("task_id") @db.Uuid
   contentHash    String                 @map("content_hash")
@@ -6103,6 +6431,8 @@ model TaskEmbedding {
 /// is audit metadata only: task collaborators receive the copied work, never
 /// an entitlement to the private agent or its template library.
 model TaskChecklist {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                    String              @id @default(uuid()) @db.Uuid
   taskId                String              @unique @map("task_id") @db.Uuid
   organizationId        String              @map("organization_id") @db.Uuid
@@ -6123,6 +6453,9 @@ model TaskChecklist {
 }
 
 model TaskChecklistStep {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id           String        @id @default(uuid()) @db.Uuid
   checklistId  String        @map("checklist_id") @db.Uuid
   sequence     Int
@@ -6140,6 +6473,9 @@ model TaskChecklistStep {
 }
 
 model TaskEvent {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String            @id @default(uuid()) @db.Uuid
   taskId            String            @map("task_id") @db.Uuid
   eventType         String            @map("event_type")
@@ -6153,6 +6489,9 @@ model TaskEvent {
 }
 
 model ToolCall {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String           @id @default(uuid()) @db.Uuid
   runId             String           @map("run_id") @db.Uuid
   agentId           String           @map("agent_id") @db.Uuid
@@ -6185,6 +6524,16 @@ model ToolCall {
 /// This model documents the raw-SQL queue table so Prisma Migrate stays in sync
 /// with the development database. Queue polling and dequeue remain SQL-backed.
 model QueueJob {
+  authorizerUserId String? @map("authorizer_user_id") @db.Uuid
+  sourceAuthorityKind String? @map("source_authority_kind")
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence")
+  claimReceiptId String? @map("claim_receipt_id") @db.Uuid
+  claimFence String? @map("claim_fence")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   topic           String
   payload         Json
@@ -6198,8 +6547,6 @@ model QueueJob {
   completedAt     DateTime?        @map("completed_at") @db.Timestamptz(6)
   errorMessage    String?          @map("error_message")
   executorCommand ExecutorCommand?
-
-  @@unique([idempotencyKey])
   @@index([status, enqueuedAt])
   /// Partial poll index `idx_queue_jobs_poll` on (topic, status, locked_until)
   /// WHERE status IN ('pending','processing') exists in the DB (created in
@@ -6208,11 +6555,15 @@ model QueueJob {
   /// recreates it idempotently. Prisma may still report it as drift — this is a
   /// known limitation, not a missing index.
   @@map("queue_jobs")
+
+  @@unique([organizationId, teamId, topic, idempotencyKey])
 }
 
 /// A paired user-controlled execution endpoint. It is intentionally separate
 /// from `McpServerInstance` and hosted `ExecutionEnvironment*` resources.
 model Executor {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                     String                          @id @default(uuid()) @db.Uuid
   organizationId         String                          @map("organization_id") @db.Uuid
   projectId              String?                         @map("project_id") @db.Uuid
@@ -6279,6 +6630,8 @@ model Executor {
 
 /// Sharing belongs to one selected team; members only receive use access.
 model ExecutorTeamAccess {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
   executorId String   @id @map("executor_id") @db.Uuid
   teamId     String   @map("team_id") @db.Uuid
   everyone   Boolean  @default(false)
@@ -6289,6 +6642,9 @@ model ExecutorTeamAccess {
 }
 
 model ExecutorProjectAccess {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   executorId String   @map("executor_id") @db.Uuid
   projectId  String   @map("project_id") @db.Uuid
   executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
@@ -6300,6 +6656,9 @@ model ExecutorProjectAccess {
 
 /// Short-lived, owner-only screen relay. Durable terminal history stays on the executor.
 model ExecutorHostSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   executorId       String   @map("executor_id") @db.Uuid
   sessionId        String   @map("session_id") @db.Uuid
   ownerKey         String   @map("owner_key")
@@ -6320,6 +6679,9 @@ model ExecutorHostSession {
 }
 
 model ExecutorHostSessionShare {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   executorId String @map("executor_id") @db.Uuid
   sessionId  String @map("session_id") @db.Uuid
   userId     String @map("user_id") @db.Uuid
@@ -6333,6 +6695,9 @@ model ExecutorHostSessionShare {
 }
 
 model ExecutorPairingCode {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                   String    @id @db.Uuid
   codeVerifier         String    @unique @map("code_verifier")
   codeNonce            Int       @default(0) @map("code_nonce")
@@ -6356,6 +6721,9 @@ model ExecutorPairingCode {
 }
 
 model ExecutorEnrollment {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                 String    @id @default(uuid()) @db.Uuid
   executorId         String    @map("executor_id") @db.Uuid
   challengeVerifier  String    @unique @map("challenge_verifier")
@@ -6372,6 +6740,9 @@ model ExecutorEnrollment {
 }
 
 model ExecutorCapabilityRevision {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                     String                          @id @default(uuid()) @db.Uuid
   executorId             String                          @map("executor_id") @db.Uuid
   revision               Int
@@ -6393,6 +6764,9 @@ model ExecutorCapabilityRevision {
 }
 
 model ExecutorPrivateAssignment {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String                                 @id @default(uuid()) @db.Uuid
   executorId    String                                 @map("executor_id") @db.Uuid
   principalKind ExecutorPrivateAssignmentPrincipalKind @map("principal_kind")
@@ -6413,6 +6787,9 @@ model ExecutorPrivateAssignment {
 }
 
 model ExecutorAgentOperationGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                    String                           @id @default(uuid()) @db.Uuid
   executorId            String                           @map("executor_id") @db.Uuid
   agentId               String                           @map("agent_id") @db.Uuid
@@ -6432,6 +6809,9 @@ model ExecutorAgentOperationGrant {
 }
 
 model ExecutorSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                    String                @id @default(uuid()) @db.Uuid
   executorId            String                @map("executor_id") @db.Uuid
   runId                 String?               @map("run_id") @db.Uuid
@@ -6453,6 +6833,9 @@ model ExecutorSession {
 }
 
 model ExecutorBinding {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                    String                     @id @default(uuid()) @db.Uuid
   executorId            String                     @map("executor_id") @db.Uuid
   capabilityRevisionId  String                     @map("capability_revision_id") @db.Uuid
@@ -6509,6 +6892,8 @@ model ExecutorBinding {
 /// unique index `executor_conversation_leases_one_live` allows a single live
 /// lease per (thread, root message, agent, person).
 model ExecutorConversationLease {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String            @id @default(uuid()) @db.Uuid
   organizationId    String            @map("organization_id") @db.Uuid
   executorId        String            @map("executor_id") @db.Uuid
@@ -6554,6 +6939,9 @@ model ExecutorConversationLease {
 /// by a person's Close. Resolved once a local-MCP report taken after it no
 /// longer lists what it names, or after 24 hours.
 model ExecutorCodingSessionCloseRequest {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String    @id @default(uuid()) @db.Uuid
   executorId        String    @map("executor_id") @db.Uuid
   /// `sha256:` + hex SHA-256 of `executorCodingSessionOwnerKeyInput`, as the
@@ -6581,6 +6969,9 @@ model ExecutorCodingSessionCloseRequest {
 /// run/operation lock, rather than accepting a model- or browser-supplied
 /// executor identifier.
 model ExecutorAvailabilityCandidate {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                    String                     @id @default(uuid()) @db.Uuid
   executorId            String                     @map("executor_id") @db.Uuid
   capabilityRevisionId  String                     @map("capability_revision_id") @db.Uuid
@@ -6620,6 +7011,11 @@ model ExecutorAvailabilityCandidate {
 /// policy is live or suspended (`executor_standing_policies_one_binding`) and
 /// at most one is preparing (`executor_standing_policies_one_preparing`).
 model ExecutorStandingPolicy {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String                           @id @default(uuid()) @db.Uuid
   organizationId  String                           @map("organization_id") @db.Uuid
   /// The pairing owner of every executor in the pool.
@@ -6670,6 +7066,9 @@ model ExecutorStandingPolicy {
 /// because an array cannot hold a foreign key. `position` is 0 or 1 (a CHECK
 /// in the migration) and unique within the policy.
 model ExecutorStandingPolicyExecutor {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   policyId               String                 @map("policy_id") @db.Uuid
   executorId             String                 @map("executor_id") @db.Uuid
   position               Int
@@ -6694,6 +7093,9 @@ model ExecutorStandingPolicyExecutor {
 /// here too, in the same transaction; a record's own `costUsd` is a lifetime
 /// total and cannot be split across midnight.
 model ExecutorStandingPolicyDailySpend {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   policyId  String                 @map("policy_id") @db.Uuid
   day       DateTime               @db.Date
   costUsd   Decimal                @default(0) @map("cost_usd") @db.Decimal(20, 8)
@@ -6705,6 +7107,9 @@ model ExecutorStandingPolicyDailySpend {
 }
 
 model ExecutorCommand {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                        String                      @id @default(uuid()) @db.Uuid
   bindingId                 String                      @map("binding_id") @db.Uuid
   queueJobId                String                      @unique @map("queue_job_id") @db.Uuid
@@ -6729,6 +7134,9 @@ model ExecutorCommand {
 }
 
 model ExecutorContinuation {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                      String                      @id @default(uuid()) @db.Uuid
   executorId              String                      @map("executor_id") @db.Uuid
   bindingId               String?                     @map("binding_id") @db.Uuid
@@ -6758,6 +7166,9 @@ model ExecutorContinuation {
 // the same transaction that advances the daemon connection fence. This keeps
 // an intercepted, still-valid challenge from opening a second connection.
 model ExecutorDaemonChallenge {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String    @id @default(uuid()) @db.Uuid
   executorId    String    @map("executor_id") @db.Uuid
   challengeHash String    @unique @map("challenge_hash")
@@ -6774,6 +7185,10 @@ model ExecutorDaemonChallenge {
 // ─── Phase 2 Models ─────────────────────────────────────────────────────────
 
 model PolicyRule {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String             @id @default(uuid()) @db.Uuid
   organizationId String             @map("organization_id") @db.Uuid
   scope          PolicyScope
@@ -6810,6 +7225,11 @@ model PolicyRule {
 }
 
 model PolicyBinding {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id           String     @id @default(uuid()) @db.Uuid
   policyRuleId String     @map("policy_rule_id") @db.Uuid
   actorType    String     @map("actor_type")
@@ -6822,6 +7242,7 @@ model PolicyBinding {
 }
 
 model ApprovalRequest {
+  isolationState String @default("sealed") @map("isolation_state")
   id                      String                 @id @default(uuid()) @db.Uuid
   organizationId          String                 @map("organization_id") @db.Uuid
   projectId               String?                @map("project_id") @db.Uuid
@@ -6894,6 +7315,10 @@ model ApprovalRequest {
 /// forensic retention, so org deletes must not cascade them away. Do not add a
 /// FK here.
 model AuditLog {
+  chainAnchorDigest String? @map("chain_anchor_digest")
+  chainVersion Int @default(1) @map("chain_version")
+  isolationState String @default("sealed") @map("isolation_state")
+  owningTeamId String? @map("owning_team_id") @db.Uuid
   id             String         @id @default(uuid()) @db.Uuid
   organizationId String         @map("organization_id") @db.Uuid
   projectId      String?        @map("project_id") @db.Uuid
@@ -6933,13 +7358,14 @@ model AuditLog {
 /// organization_id. Ledger rows must survive organization deletion for billing /
 /// audit retention, so org deletes must not cascade them away. Do not add a FK.
 model TokenLedgerEvent {
+  isolationState String @default("sealed") @map("isolation_state")
   id                    String                 @id @default(uuid()) @db.Uuid
   occurredAt            DateTime               @map("occurred_at") @db.Timestamptz(6)
   /// Stable per-inference idempotency key. The write path
   /// (worker persistInvocationLedgerEvents) sets this from the inference
   /// invocation id; a unique constraint + skipDuplicates makes redelivery after
   /// a crash a no-op instead of double-counting cost. Nullable for legacy rows.
-  inferenceInvocationId String?                @unique @map("inference_invocation_id")
+  inferenceInvocationId String? @map("inference_invocation_id")
   organizationId        String                 @map("organization_id") @db.Uuid
   userId                String?                @map("user_id") @db.Uuid
   projectId             String?                @map("project_id") @db.Uuid
@@ -7007,6 +7433,7 @@ model TokenLedgerEvent {
   // need indexes leading with project_id / team_id, not organization_id.
   @@index([projectId, occurredAt(sort: Desc)])
   @@index([teamId, occurredAt(sort: Desc)])
+  @@unique([organizationId, teamId, inferenceInvocationId], map: "nessie_team_key_a2e4e4943536a0863b31")
   @@map("token_ledger_events")
 }
 
@@ -7031,6 +7458,10 @@ enum BudgetPeriod {
 }
 
 model Budget {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                   String          @id @default(uuid()) @db.Uuid
   organizationId       String          @map("organization_id") @db.Uuid
   scopeType            BudgetScopeType @map("scope_type")
@@ -7050,7 +7481,7 @@ model Budget {
   updatedAt            DateTime        @updatedAt @map("updated_at")
   organization         Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([scopeType, scopeId])
+  @@unique([organizationId, teamId, scopeType, scopeId], map: "nessie_team_key_c25b89a233e2d530289d")
   @@index([organizationId])
   @@map("budgets")
 }
@@ -7063,8 +7494,11 @@ model Budget {
 // inserter delivers the notification. organizationId carries a real FK that
 // cascades on organization delete — unlike token_ledger_events, which is
 // deliberately FK-free so billing rows outlive the tenant. This is ops
-// telemetry about a budget that is itself org-scoped, so it goes with the org.
+// attention about a governing budget; the marker always belongs to the exact
+// admitted real team even when the fixed policy cap is inherited from the org.
 model BudgetAlert {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String          @id @default(uuid()) @db.Uuid
   organizationId String          @map("organization_id") @db.Uuid
   scopeType      BudgetScopeType @map("scope_type")
@@ -7079,7 +7513,7 @@ model BudgetAlert {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userAlerts     UserAlert[]     @relation("BudgetAlertUserAlert")
 
-  @@unique([scopeType, scopeId, periodStart, kind])
+  @@unique([organizationId, teamId, scopeType, scopeId, periodStart, kind], map: "nessie_team_key_426bd24b6ac6ea5db12d")
   @@index([organizationId, createdAt])
   @@map("budget_alerts")
 }
@@ -7103,6 +7537,8 @@ model BudgetAlert {
 /// moment the run records actual usage, and rows whose run reached a terminal
 /// state are both ignored by the aggregate and swept in the worker.
 model BudgetReservation {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String          @id @default(uuid()) @db.Uuid
   organizationId  String          @map("organization_id") @db.Uuid
   scopeType       BudgetScopeType @map("scope_type")
@@ -7122,6 +7558,10 @@ model BudgetReservation {
 }
 
 model ModelPricingProfile {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                     String        @id @default(uuid()) @db.Uuid
   organizationId         String        @map("organization_id") @db.Uuid
   provider               String
@@ -7171,6 +7611,7 @@ enum ConnectorType {
 // calls + units instead of tokens. Written by recordConnectorUsage
 // (@nessie/runtime) at the runtime dispatch site.
 model ConnectorUsageEvent {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String          @id @default(uuid()) @db.Uuid
   occurredAt     DateTime        @map("occurred_at") @db.Timestamptz(6)
   organizationId String          @map("organization_id") @db.Uuid
@@ -7216,6 +7657,7 @@ model ConnectorUsageEvent {
 // by that scope, which is race-free and self-healing. Written exclusively by
 // the FileService (@nessie/runtime).
 model StorageUsageEvent {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String          @id @default(uuid()) @db.Uuid
   occurredAt     DateTime        @map("occurred_at") @db.Timestamptz(6)
   organizationId String          @map("organization_id") @db.Uuid
@@ -7244,6 +7686,7 @@ model StorageUsageEvent {
 // ─── Memory Models ──────────────────────────────────────────────────────────
 
 model Thought {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String                       @id @default(uuid()) @db.Uuid
   content        String
   contentHash    String                       @map("content_hash")
@@ -7311,6 +7754,7 @@ model Thought {
 }
 
 model KnowledgeSpace {
+  isolationState String @default("sealed") @map("isolation_state")
   id          String  @id @default(uuid()) @db.Uuid
   name        String
   description String?
@@ -7365,6 +7809,8 @@ model KnowledgeSpace {
 // space. Exactly one of userId/agentId is set (enforced in the service layer;
 // both columns are nullable so either principal kind can be granted).
 model KnowledgeSpaceMember {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   spaceId        String   @map("space_id") @db.Uuid
   userId         String?  @map("user_id") @db.Uuid
@@ -7386,6 +7832,7 @@ model KnowledgeSpaceMember {
 }
 
 model KnowledgePage {
+  isolationState String @default("sealed") @map("isolation_state")
   id           String                @id @default(uuid()) @db.Uuid
   spaceId      String                @map("space_id") @db.Uuid
   title        String
@@ -7472,6 +7919,8 @@ model KnowledgePage {
 /// state is the IronCalc workbook itself — `hotSnapshot` plus every journal
 /// batch after `hotSnapshotSeq` rebuilds it on any replica.
 model SpreadsheetHead {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   pageId               String    @id @map("page_id") @db.Uuid
   organizationId       String    @map("organization_id") @db.Uuid
   headSeq              BigInt    @default(0) @map("head_seq")
@@ -7506,6 +7955,8 @@ model SpreadsheetHead {
 /// decoded outside the engine, and is advisory only — never an input to an
 /// authorization decision.
 model SpreadsheetOpBatch {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String              @id @default(uuid()) @db.Uuid
   pageId            String              @map("page_id") @db.Uuid
   organizationId    String              @map("organization_id") @db.Uuid
@@ -7544,6 +7995,8 @@ model SpreadsheetOpBatch {
 /// Revocation is a hard delete: the audit trail (`kb.page.unshared`) is the
 /// history, and a tombstone row would have to be excluded from every read.
 model KnowledgePageShare {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
   pageId          String                   @map("page_id") @db.Uuid
@@ -7569,6 +8022,9 @@ model KnowledgePageShare {
 }
 
 model KnowledgePageVersion {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String                  @id @default(uuid()) @db.Uuid
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
@@ -7605,6 +8061,9 @@ model KnowledgePageVersion {
 // opaque here because each source family's authorization remains in its own
 // service; callers must recheck it before loading this version into a run.
 model KnowledgeDocumentEvidence {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String                              @id @default(uuid()) @db.Uuid
   versionId       String                              @map("version_id") @db.Uuid
   sourceType      KnowledgeDocumentEvidenceSourceType @map("source_type")
@@ -7624,6 +8083,9 @@ model KnowledgeDocumentEvidence {
 // itself owns publication; this mapping makes the role and legacy migration
 // provenance explicit and prevents filename-based instruction loading.
 model AgentCoreDocument {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id               String                @id @default(uuid()) @db.Uuid
   agentId          String                @map("agent_id") @db.Uuid
   pageId           String                @unique @map("page_id") @db.Uuid
@@ -7644,6 +8106,8 @@ model AgentCoreDocument {
 // System blueprints are immutable. A person's preferences for one are mapped
 // to that person's My Docs, never to an organisation-shared notebook.
 model PersonalAgentCoreOverlay {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String                @id @default(uuid()) @db.Uuid
   agentId        String                @map("agent_id") @db.Uuid
   organizationId String                @map("organization_id") @db.Uuid
@@ -7664,6 +8128,9 @@ model PersonalAgentCoreOverlay {
 // Admission pins exact published revisions. A continuation may use this same
 // snapshot only after its sources remain readable; it never re-resolves drafts.
 model RunCoreDocumentSnapshot {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String                @id @default(uuid()) @db.Uuid
   runId     String                @map("run_id") @db.Uuid
   versionId String                @map("version_id") @db.Uuid
@@ -7681,6 +8148,8 @@ model RunCoreDocumentSnapshot {
 // A marker makes a blank legacy configuration a durable cutover too. Without
 // it, a concurrent request could mistake no mappings for an unfinished import.
 model AgentCoreDocumentMigration {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   agentId        String   @unique @map("agent_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
@@ -7695,6 +8164,8 @@ model AgentCoreDocumentMigration {
 }
 
 model KnowledgePageVersionBasisScope {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   versionId      String   @map("version_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
@@ -7711,6 +8182,8 @@ model KnowledgePageVersionBasisScope {
 }
 
 model KnowledgePageVersionDisclosureSource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   versionId          String   @map("version_id") @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
@@ -7731,6 +8204,7 @@ model KnowledgePageVersionDisclosureSource {
 }
 
 model KnowledgePageChunk {
+  isolationState String @default("sealed") @map("isolation_state")
   id          String @id @default(uuid()) @db.Uuid
   pageId      String @map("page_id") @db.Uuid
   versionId   String @map("version_id") @db.Uuid
@@ -7782,6 +8256,8 @@ model KnowledgePageChunk {
 // targetPageId is null for unresolved [[Title]] links; creating a page whose
 // title matches resolves them.
 model KnowledgePageLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   sourcePageId   String   @map("source_page_id") @db.Uuid
@@ -7800,6 +8276,8 @@ model KnowledgePageLink {
 }
 
 model PageLabel {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   pageId         String   @map("page_id") @db.Uuid
@@ -7817,6 +8295,8 @@ model PageLabel {
 }
 
 model KnowledgePageAnnotation {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id      String                   @id @default(uuid()) @db.Uuid
   pageId  String                   @map("page_id") @db.Uuid
   spaceId String                   @map("space_id") @db.Uuid
@@ -7865,6 +8345,8 @@ model KnowledgePageAnnotation {
 }
 
 model KnowledgePageAnnotationReaction {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   annotationId   String   @map("annotation_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
@@ -7883,6 +8365,8 @@ model KnowledgePageAnnotationReaction {
 }
 
 model ThoughtReasoning {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id        String  @id @default(uuid()) @db.Uuid
   thoughtId String  @map("thought_id") @db.Uuid
   thought   Thought @relation(fields: [thoughtId], references: [id], onDelete: Cascade)
@@ -7915,6 +8399,9 @@ model ThoughtReasoning {
 }
 
 model ThoughtLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String              @id @default(uuid()) @db.Uuid
   sourceId  String              @map("source_id") @db.Uuid
   targetId  String              @map("target_id") @db.Uuid
@@ -7930,6 +8417,9 @@ model ThoughtLink {
 }
 
 model ThoughtAuditLog {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String   @id @default(uuid()) @db.Uuid
   thoughtId String   @map("thought_id") @db.Uuid
   thought   Thought  @relation(fields: [thoughtId], references: [id], onDelete: Cascade)
@@ -7944,6 +8434,9 @@ model ThoughtAuditLog {
 }
 
 model ThoughtRecall {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                 String                       @id @default(uuid()) @db.Uuid
   thoughtId          String                       @map("thought_id") @db.Uuid
   thought            Thought                      @relation(fields: [thoughtId], references: [id], onDelete: Cascade)
@@ -7971,6 +8464,9 @@ model ThoughtRecall {
 }
 
 model Call {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String            @id @default(uuid()) @db.Uuid
   channelId         String            @map("channel_id") @db.Uuid
   roomId            String?           @unique @map("room_id")
@@ -7996,6 +8492,9 @@ model Call {
 }
 
 model CallInvite {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id          String    @id @default(uuid()) @db.Uuid
   callId      String    @map("call_id") @db.Uuid
   userId      String    @map("user_id") @db.Uuid
@@ -8010,6 +8509,9 @@ model CallInvite {
 }
 
 model CallParticipant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id       String    @id @default(uuid()) @db.Uuid
   callId   String    @map("call_id") @db.Uuid
   userId   String    @map("user_id") @db.Uuid
@@ -8026,10 +8528,20 @@ model CallParticipant {
 /// Rows hold AES-256-GCM ciphertext of the OAuth token bundle keyed by the
 /// opaque `secret_oauth_*` ref handed back to the credential resolution chain.
 model McpOAuthSecret {
+  /// Unplaced credentials belong to their original human. Shared placement is a fixed AUTH command.
+  ownerUserId String? @map("owner_user_id") @db.Uuid
+  credentialAudience String? @map("credential_audience")
+  credentialPlacementId String? @map("credential_placement_id") @db.Uuid
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   ref        String   @id
   ciphertext String
   iv         String
   authTag    String   @map("auth_tag")
+  /// Short original credential-refresh lease. Provider I/O never holds a database transaction.
+  refreshFence String? @map("refresh_fence") @db.Uuid
+  refreshExpiresAt DateTime? @map("refresh_expires_at")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 
@@ -8039,6 +8551,8 @@ model McpOAuthSecret {
 /// Nessie-managed metadata for a secret held by an external vault. No secret
 /// value, ciphertext, key material, or vault token may be added to this model.
 model Secret {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String          @id @default(uuid()) @db.Uuid
   reference      String          @unique @map("reference")
   organizationId String          @map("organization_id") @db.Uuid
@@ -8064,7 +8578,7 @@ model Secret {
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   grants       SecretGrant[]
 
-  @@unique([organizationId, scopeType, scopeId, name])
+  @@unique([organizationId, teamId, scopeType, scopeId, name], map: "nessie_team_key_ded8172751d12241d05a")
   @@index([organizationId, scopeType, scopeId])
   @@index([organizationId, status])
   @@map("secrets")
@@ -8073,6 +8587,9 @@ model Secret {
 /// Explicit permissions supplement a secret's home scope. An agent can receive
 /// only `use`; the API refuses every other permission for an agent principal.
 model SecretGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String              @id @default(uuid()) @db.Uuid
   secretId      String              @map("secret_id") @db.Uuid
   principalType SecretPrincipalType @map("principal_type")
@@ -8096,6 +8613,8 @@ model SecretGrant {
 /// rest (AES-256-GCM under the versioned, purpose-bound at-rest key ring); the
 /// plaintext is only ever read to verify an inbound HMAC signature.
 model ProductWebhookSecret {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   productSlug    String   @map("product_slug")
@@ -8107,7 +8626,7 @@ model ProductWebhookSecret {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, productSlug])
+  @@unique([organizationId, teamId, productSlug], map: "nessie_team_key_c68e08c4c4ac97358ea2")
   @@map("product_webhook_secrets")
 }
 
@@ -8116,6 +8635,16 @@ model ProductWebhookSecret {
 /// API/worker process can mint a flow that another process completes; rows
 /// are deleted on first read and expire after 10 minutes.
 model McpOAuthState {
+  /// Immutable original human/session metadata; historical NULL rows remain sealed.
+  actorId String? @map("actor_id") @db.Uuid
+  instanceId String? @map("instance_id") @db.Uuid
+  originalSessionId String? @map("original_session_id") @db.Uuid
+  originalScopeGeneration BigInt? @map("original_scope_generation")
+  originalSubjectVersion BigInt? @map("original_subject_version")
+  clientSecretRef String? @map("client_secret_ref")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   token     String   @id
   payload   Json
   expiresAt DateTime @map("expires_at")
@@ -8129,6 +8658,12 @@ model McpOAuthState {
 /// secret; when a server issues one anyway it is stored behind an encrypted
 /// `secret_*` ref, never in plaintext.
 model McpOAuthClient {
+  /// Captured only after the closed registration-metadata ingress validates safe fields.
+  registrationMetadataSafe Boolean @default(false) @map("registration_metadata_safe")
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String       @id @default(uuid()) @db.Uuid
   organizationId  String       @map("organization_id") @db.Uuid
   issuer          String
@@ -8140,7 +8675,7 @@ model McpOAuthClient {
   updatedAt       DateTime     @updatedAt @map("updated_at")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, issuer])
+  @@unique([organizationId, teamId, issuer], map: "nessie_team_key_dc5150abcb0ca9fa968a")
   @@map("mcp_oauth_clients")
 }
 
@@ -8150,6 +8685,8 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
   uploaderId         String?  @map("uploader_id") @db.Uuid
@@ -8233,6 +8770,8 @@ model Attachment {
 // it is mirrored to an issue (github_issue_number/url) and status becomes
 // "submitted" (else "saved"; "failed" if the GitHub call errored).
 model Feedback {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String       @id @default(uuid()) @db.Uuid
   organizationId    String       @map("organization_id") @db.Uuid
   userId            String       @map("user_id") @db.Uuid
@@ -8365,6 +8904,8 @@ model PushCredential {
 }
 
 model PushDelivery {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String             @id @default(uuid()) @db.Uuid
   organizationId String             @map("organization_id") @db.Uuid
   userId         String             @map("user_id") @db.Uuid
@@ -8399,6 +8940,8 @@ model PushDelivery {
 // endpoint, so the credential itself is never copied into this table and the
 // claim survives a token row being pruned and re-registered.
 model PushSendClaim {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
   notificationKey String             @map("notification_key")
@@ -8412,7 +8955,7 @@ model PushSendClaim {
 
   // Named explicitly: the generated name would exceed Postgres' 63-character
   // identifier limit and be silently truncated.
-  @@unique([organizationId, notificationKey, endpointKey], map: "push_send_claims_notification_endpoint_key")
+  @@unique([organizationId, teamId, notificationKey, endpointKey], map: "push_send_claims_notification_endpoint_key")
   @@index([claimedAt])
   @@map("push_send_claims")
 }
@@ -8464,6 +9007,11 @@ enum CommsSubscriptionStatus {
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                     String                @id @default(uuid()) @db.Uuid
   organizationId         String                @map("organization_id") @db.Uuid
   ownerUserId            String                @map("owner_user_id") @db.Uuid
@@ -8504,7 +9052,7 @@ model CommsConnection {
   appConnectionRequests AgentAppConnectionRequest[]
   organization          Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, ownerUserId, provider, externalTenantId, externalUserId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalTenantId, externalUserId], map: "nessie_team_key_3392bf1e1abf6b2aac83")
   @@index([organizationId, ownerUserId])
   @@index([status])
   @@map("comms_connections")
@@ -8520,6 +9068,11 @@ model CommsConnection {
 /// button alike — and it is also where the conditional `draft → sending → sent`
 /// claim lives, so a double click or a retried job cannot send twice.
 model GmailDraftAction {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String                @id @default(uuid()) @db.Uuid
   organizationId     String                @map("organization_id") @db.Uuid
   ownerUserId        String                @map("owner_user_id") @db.Uuid
@@ -8605,6 +9158,8 @@ enum SendAuthorizationMode {
 }
 
 model SendAuthorizationGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String                @id @default(uuid()) @db.Uuid
   mode            SendAuthorizationMode @default(always)
   /// The owner's boundary, in their own words. Judged by a model on every
@@ -8641,6 +9196,9 @@ model SendAuthorizationGrant {
 /// browser. `keyVersion` mirrors the authenticated envelope version; `scopeHash` lets a
 /// re-auth detect a scope change without decrypting.
 model CommsConnectionCredential {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                     String    @id @default(uuid()) @db.Uuid
   connectionId           String    @unique @map("connection_id") @db.Uuid
   accessTokenCiphertext  String    @map("access_token_ciphertext")
@@ -8661,6 +9219,8 @@ model CommsConnectionCredential {
 /// redirect parameters the callback needs. Consumed on first read and expired
 /// by TTL, mirroring `mcp_oauth_states`.
 model CommsOAuthState {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   token          String        @id
   organizationId String        @map("organization_id") @db.Uuid
   userId         String        @map("user_id") @db.Uuid
@@ -8681,6 +9241,9 @@ model CommsOAuthState {
 /// string so providers can name their own container kinds. Unique per external
 /// id within the connection.
 model CommsResource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String   @id @default(uuid()) @db.Uuid
   connectionId  String   @map("connection_id") @db.Uuid
   resourceType  String   @map("resource_type")
@@ -8706,6 +9269,9 @@ model CommsResource {
 /// it rather than restarting. `oldest`/`newestImportedAt` bound the imported
 /// window for history back-fill and incremental catch-up.
 model CommsSyncJob {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id               String          @id @default(uuid()) @db.Uuid
   connectionId     String          @map("connection_id") @db.Uuid
   resourceId       String?         @map("resource_id") @db.Uuid
@@ -8733,6 +9299,8 @@ model CommsSyncJob {
 /// of the same canonical id rather than mutating in place, so the unique key is
 /// (connectionId, canonicalMessageId, version). Deletes flip `isDeleted`.
 model CommsEvent {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String        @id @default(uuid()) @db.Uuid
   organizationId     String        @map("organization_id") @db.Uuid
   connectionId       String        @map("connection_id") @db.Uuid
@@ -8777,6 +9345,11 @@ model CommsEvent {
 /// renewal sweep queries by `status` + `expiresAt`. `clientState` is the
 /// provider-echoed validation token.
 model CommsSubscription {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                     String                  @id @default(uuid()) @db.Uuid
   connectionId           String                  @map("connection_id") @db.Uuid
   resourceId             String?                 @map("resource_id") @db.Uuid
@@ -8891,6 +9464,8 @@ enum DashboardAccessMode {
 /// rather than guarding it: `project_id` is NOT NULL, the audience is the
 /// project's members, and there is no second column to disagree with it.
 model Dashboard {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   projectId      String @map("project_id") @db.Uuid
@@ -8924,6 +9499,11 @@ model Dashboard {
 }
 
 model DashboardDataSource {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
   name           String
@@ -8979,7 +9559,7 @@ model DashboardDataSource {
   widgets      DashboardWidget[]
   material     DashboardSourceMaterial?
 
-  @@unique([organizationId, name])
+  @@unique([organizationId, teamId, name], map: "nessie_team_key_837a16c041457b9284f9")
   @@index([nextRunAt, claimedAt])
   @@map("dashboard_data_sources")
 }
@@ -8987,6 +9567,8 @@ model DashboardDataSource {
 /// One immutable normalized fetch. Bytes live in an Attachment through the
 /// FileService chokepoint, so they carry storage accounting like every blob.
 model DashboardDataset {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   sourceId       String   @map("source_id") @db.Uuid
@@ -9008,6 +9590,8 @@ model DashboardDataset {
 /// The normalized dataset is retained through DashboardDataset; this row keeps
 /// its origin auditable even if the original upload or article later changes.
 model DashboardSourceMaterial {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                   String   @id @default(uuid()) @db.Uuid
   organizationId       String   @map("organization_id") @db.Uuid
   sourceId             String   @unique @map("source_id") @db.Uuid
@@ -9031,6 +9615,8 @@ model DashboardSourceMaterial {
 }
 
 model DashboardWidget {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   dashboardId    String @map("dashboard_id") @db.Uuid
@@ -9059,6 +9645,8 @@ model DashboardWidget {
 /// `widgetId` is a loose column deliberately — a snapshot outlives the widget
 /// it came from, because it has already been quoted into a message or a page.
 model DashboardWidgetSnapshot {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   widgetId       String @map("widget_id") @db.Uuid
@@ -9085,6 +9673,8 @@ model DashboardWidgetSnapshot {
 /// Append-only. A version captures STRUCTURE, never data — data has its own
 /// immutable lineage in datasets and snapshots. Restore appends a new version.
 model DashboardVersion {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   dashboardId    String @map("dashboard_id") @db.Uuid
@@ -9115,6 +9705,8 @@ model DashboardVersion {
 /// The validated, idempotent operation log. A snapshot is retained beside the
 /// delta so a resync never has to replay unbounded history.
 model DashboardDelta {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
   dashboardId    String              @map("dashboard_id") @db.Uuid
@@ -9138,6 +9730,8 @@ model DashboardDelta {
 /// An explicit grant. Audience grants (channel/team/project/knowledge space)
 /// follow membership dynamically; user and agent grants are exact principals.
 model DashboardGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
   resourceType   String              @map("resource_type")
@@ -9158,6 +9752,8 @@ model DashboardGrant {
 /// Where an embed physically sits. Grants NOTHING by itself: every read
 /// re-checks both the target container and the resource.
 model DashboardEmbedPlacement {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id               String  @id @default(uuid()) @db.Uuid
   organizationId   String  @map("organization_id") @db.Uuid
   mode             String
@@ -9247,6 +9843,8 @@ enum EmailDomainStatus {
 }
 
 model AgentMailbox {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String                 @id @default(uuid()) @db.Uuid
   organizationId  String                 @map("organization_id") @db.Uuid
   agentId         String                 @unique @map("agent_id") @db.Uuid
@@ -9287,9 +9885,13 @@ model AgentMailbox {
 /// facts; the DNS records an operator pastes are rendered from them at read
 /// time, never stored pre-rendered (rendered records go stale against SES).
 model EmailDomain {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String            @id @default(uuid()) @db.Uuid
   organizationId  String            @map("organization_id") @db.Uuid
-  domain          String            @unique
+  domain          String
   status          EmailDomainStatus @default(pending_dns)
   statusReason    String?           @map("status_reason")
   sesIdentityArn  String?           @map("ses_identity_arn")
@@ -9304,6 +9906,7 @@ model EmailDomain {
   mailboxes    AgentMailbox[]
 
   @@index([organizationId, status])
+  @@unique([organizationId, teamId, domain], map: "nessie_team_key_06699b12c71a46084072")
   @@map("email_domains")
 }
 
@@ -9313,6 +9916,8 @@ model EmailDomain {
 /// approval/bounce chips the mailbox list renders are DERIVED from the live
 /// ApprovalRequest / EmailMessage rows rather than a second mutable copy.
 model EmailConversation {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   mailboxId      String   @map("mailbox_id") @db.Uuid
@@ -9335,6 +9940,8 @@ model EmailConversation {
 }
 
 model EmailMessage {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String                     @id @default(uuid()) @db.Uuid
   organizationId     String                     @map("organization_id") @db.Uuid
   mailboxId          String                     @map("mailbox_id") @db.Uuid
@@ -9343,12 +9950,12 @@ model EmailMessage {
   // Inbound idempotency key: the SES receipt / SNS message id. SNS and SES
   // legitimately retry, so the claim-and-wake transaction turns on THIS, never
   // on the RFC Message-ID (which can be absent, duplicated or attacker-forged).
-  receiptId          String?                    @unique @map("receipt_id")
+  receiptId          String? @map("receipt_id")
   // Outbound idempotency key: `{runId}:{toolCallId}`, the same identity the
   // approval machinery uses. A replayed run re-issues the same tool call, and
   // without this each replay inserted another queued row — two rows claim
   // independently and the recipient gets two copies, which cannot be undone.
-  sendKey            String?                    @unique @map("send_key")
+  sendKey            String? @map("send_key")
   // Raw MIME staging reference in the inbound bucket (transport staging only —
   // every durable byte goes through FileService).
   s3ObjectKey        String?                    @map("s3_object_key")
@@ -9391,6 +9998,8 @@ model EmailMessage {
   // conversation, not drop or mis-merge a message.
   @@index([mailboxId, rfcMessageId])
   @@index([mailboxId, deliveryState])
+  @@unique([organizationId, teamId, receiptId], map: "nessie_team_key_344fe649b9b34c5b0b38")
+  @@unique([organizationId, teamId, sendKey], map: "nessie_team_key_ad44a6f84b7325692d4d")
   @@map("email_messages")
 }
 
@@ -9462,6 +10071,7 @@ model VoiceInstallation {
 /// Only the token's digest is stored; `sessionId` binds it to the sign-in it
 /// came from, so it cannot outlive that.
 model VoiceDeviceCredential {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String    @id @default(uuid()) @db.Uuid
   organizationId String    @map("organization_id") @db.Uuid
   userId         String    @map("user_id") @db.Uuid
@@ -9495,6 +10105,8 @@ model VoiceDeviceCredential {
 /// never re-read from ambient request context, which could have drifted to
 /// another team mid-call.
 model VoiceSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   userId         String @map("user_id") @db.Uuid
@@ -9595,6 +10207,9 @@ enum InferenceBillingSource {
 /// `providerAccountId` is part of the natural key and why an agent points at a
 /// subscription by id rather than by provider string.
 model ModelSubscription {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  modelRestrictions ModelSubscriptionModelRestriction[]
   id                String                        @id @default(uuid()) @db.Uuid
   organizationId    String                        @map("organization_id") @db.Uuid
   userId            String                        @map("user_id") @db.Uuid
@@ -9628,15 +10243,28 @@ model ModelSubscription {
   agents       Agent[]
   runs         Run[]
   organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, exactly as `Agent.ownerUserId` does it:
-  /// the owner must be a member of THIS organization. It does not prove the
-  /// membership is live — every read re-derives `deactivatedAt: null`.
-  owner        OrganizationMember?          @relation("ModelSubscriptionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable subject only; exact real-team RLS and fresh admission prove authority.
+  owner User @relation("ModelSubscriptionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_68f4319c6db0cb8b7db6")
 
-  @@unique([organizationId, userId, provider, providerAccountId])
+  @@unique([organizationId, teamId, userId, provider, providerAccountId], map: "nessie_team_key_b48846167de42f4786da")
   @@index([organizationId, userId])
   @@index([status])
   @@map("model_subscriptions")
+}
+
+/// Provider-rejected models, scoped to a linked account and credential generation.
+/// Metadata only. A model denial does not invalidate the entire account.
+model ModelSubscriptionModelRestriction {
+  subscriptionId String @map("subscription_id") @db.Uuid
+  epoch Int
+  model String @db.VarChar(200)
+  reason String @db.VarChar(500)
+  contextWindowTokens Int? @map("context_window_tokens")
+  createdAt DateTime @default(now()) @map("created_at")
+  subscription ModelSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, epoch, model])
+  @@map("model_subscription_model_restrictions")
 }
 
 /// The vault pointer for a subscription. Deliberately holds NO ciphertext:
@@ -9645,6 +10273,9 @@ model ModelSubscription {
 /// records where. `expiresAt` is an advisory copy for cheap "refresh soon"
 /// queries — the vault bundle is the truth.
 model ModelSubscriptionCredential {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String    @id @default(uuid()) @db.Uuid
   subscriptionId  String    @unique @map("subscription_id") @db.Uuid
   vaultReference  String    @unique @map("vault_reference")
@@ -9661,14 +10292,25 @@ model ModelSubscriptionCredential {
 /// A vault secret whose PostgreSQL pointer is gone (disconnect, owner
 /// deactivation, organization deletion) and which still has to be deleted from
 /// the vault. Without this, a cascade would strand a live refresh token that
-/// nothing can address any more. Swept idempotently; `deletedAt` closes it.
+/// nothing can address any more. An unproved external writer can finish late,
+/// so each exact retired address remains eligible after a fixed cooldown.
 model ModelSubscriptionVaultTombstone {
+  /// Original pre-publication mint intent; erased only after its private reservation is retired.
+  mintReservationId String? @map("mint_reservation_id") @db.Uuid
+  /// Historical retired pointer; captured against a real original-owner subscription at mint.
+  subscriptionId String? @map("subscription_id") @db.Uuid
+  credentialId String? @map("credential_id") @db.Uuid
+  retirementCaptured Boolean @default(false) @map("retirement_captured")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String    @id @default(uuid()) @db.Uuid
   organizationId  String    @map("organization_id") @db.Uuid
   userId          String    @map("user_id") @db.Uuid
   vaultSecretName String    @map("vault_secret_name")
   attempts        Int       @default(0)
   lastError       String?   @map("last_error")
+  lastErasedAt    DateTime? @map("last_erased_at")
+  nextErasureAt   DateTime? @map("next_erasure_at")
   deletedAt       DateTime? @map("deleted_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
@@ -9682,6 +10324,8 @@ model ModelSubscriptionVaultTombstone {
 /// `comms_oauth_states` / `mcp_oauth_states` pattern. `pollLeaseUntil` is what
 /// stops several tabs or replicas from each polling the provider.
 model ModelSubscriptionAuthState {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   token          String                    @id
   organizationId String                    @map("organization_id") @db.Uuid
   userId         String                    @map("user_id") @db.Uuid
@@ -9717,18 +10361,19 @@ model ModelSubscriptionAuthState {
 /// locked it is carried out to the surface, so a control a person cannot
 /// change is greyed with the reason rather than silently ignoring their edit.
 ///
-/// Structurally the hierarchy is Organisation → Project → Team, and budgets
-/// cascade through all three. Settings deliberately expose only the three
-/// scopes people work in; adding a project tier later is a scope value and a
-/// resolver step, not a redesign.
+/// Structurally the hierarchy is Organisation → Team → Project. Only the
+/// allowlisted fixed organization-policy kind is inherited. Product/team and
+/// person settings always retain the admitted real team's owning tuple.
 model ScopedSetting {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
   id             String       @id @default(uuid()) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
   scope          SettingScope
-  /// Exactly one of these is set, per scope: neither at organization scope,
-  /// `teamId` at team scope, `userId` at user scope. A CHECK ties each to its
-  /// scope, so a malformed write cannot produce a row the resolver would read
-  /// at the wrong level.
+  /// Product settings always have `teamId`; user settings additionally require
+  /// `userId`. Only ORG_ACCESS_SETTING has both NULL, through the fixed policy
+  /// broker. The active kind/target CHECK keeps these branches disjoint.
   teamId         String?      @map("team_id") @db.Uuid
   userId         String?      @map("user_id") @db.Uuid
   /// Dotted, e.g. `calls.provider`, `browser.connection`.
@@ -9746,24 +10391,16 @@ model ScopedSetting {
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Teams carry no organization_id of their own (tenancy runs through their
-  /// project), so this FK proves the team exists and the service re-checks
-  /// that it belongs to this organization.
+  /// The canonical Team carries its direct organization binding.
   team         Team?               @relation("ScopedSettingTeam", fields: [teamId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent: a
-  /// user-scoped row's owner must be a member of THIS organization. It does
-  /// not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("ScopedSettingOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable subject only; exact real-team RLS and fresh admission prove authority.
+  owner User? @relation("ScopedSettingOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_c27ba088292872f09bb9")
 
   @@index([organizationId, key])
-  /// ONE ROW PER LEVEL PER KEY, and it is already enforced — by three PARTIAL
-  /// unique indexes created in 20260903130000_scoped_settings, one per scope:
-  /// `scoped_settings_org_scope_key` (organization_id, key) WHERE
-  /// scope='organization', `scoped_settings_team_scope_key` (team_id, key)
-  /// WHERE scope='team', and `scoped_settings_user_scope_key`
-  /// (organization_id, user_id, key) WHERE scope='user'. Together with
-  /// `scoped_settings_scope_target_chk` they cover every value of
-  /// `SettingScope`, so no duplicate target is representable.
+  /// Active fixed organization-policy keys use (organization_id,key). Active
+  /// private keys use (organization_id,team_id,key) at team scope and
+  /// (organization_id,team_id,user_id,key) at user scope. Migration 30 replaces
+  /// the historical partial keys; migration 29 enforces their exact kind shape.
   ///
   /// They are partial because `teamId`/`userId` are NULL at the levels that do
   /// not use them and Postgres treats NULLs as distinct, which a plain
@@ -9783,6 +10420,8 @@ model ScopedSetting {
 /// no endpoint URL: the endpoint is a local-machine concern, never a server
 /// dial target.  `inventory` is a bounded last observation, not authority.
 model LocalInferenceHost {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                       String                    @id @default(uuid()) @db.Uuid
   inferenceResourceId      String?                   @map("inference_resource_id") @db.Uuid
   organizationId           String                    @map("organization_id") @db.Uuid
@@ -9816,6 +10455,9 @@ model LocalInferenceHost {
 /// letting a delayed poll block a heartbeat while still making an old signed
 /// heartbeat unable to extend a lease.
 model LocalInferenceHostSequence {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   hostId       String   @map("host_id") @db.Uuid
   purpose      String
   lastSequence BigInt   @map("last_sequence")
@@ -9828,6 +10470,9 @@ model LocalInferenceHostSequence {
 /// Serializes every protected local-inference policy mutation with prepare,
 /// activation and revocation.  It is not a copied membership/role authority.
 model LocalInferencePolicyVersion {
+  controlProvenanceDigest String? @map("control_provenance_digest")
+  dataKind String? @map("data_kind")
+  isolationState String @default("sealed") @map("isolation_state")
   organizationId String   @id @map("organization_id") @db.Uuid
   version        Int      @default(0)
   updatedAt      DateTime @updatedAt @map("updated_at")
@@ -9838,6 +10483,8 @@ model LocalInferencePolicyVersion {
 /// Consent is intentionally inactive until the ordinary Agent Designer Save
 /// transaction atomically selects it.  The history remains after revocation.
 model AgentLocalInferenceBinding {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
   agentId                  String                      @map("agent_id") @db.Uuid
@@ -9850,9 +10497,12 @@ model AgentLocalInferenceBinding {
   /// The exact editor and their server credential generation that prepared
   /// this consent. Save cannot be completed by a different browser session.
   preparedEditorUserId     String?                     @map("prepared_editor_user_id") @db.Uuid
+  /// Original admitted browser session and selected Team generation. Historical NULL pairs cannot activate.
+  preparedEditorSessionId String? @map("prepared_editor_session_id") @db.Uuid
+  preparedEditorScopeGeneration BigInt? @map("prepared_editor_scope_generation")
   preparedEditorTokenVersion Int?                      @map("prepared_editor_token_version")
-  /// UOA deployments also retain the opaque subject/version provenance that
-  /// the live account link must still prove at confirmation and Save.
+  /// UOA deployments retain only the opaque subject/epoch provenance that the
+  /// independently refreshed original editor session must prove at confirmation and Save.
   preparedEditorUoaSubject String?                     @map("prepared_editor_uoa_subject")
   preparedEditorUoaTokenVersion Int?                   @map("prepared_editor_uoa_token_version")
   /// Re-pairing and key repair must invalidate an unactivated consent too.
@@ -9878,6 +10528,8 @@ model AgentLocalInferenceBinding {
 /// A hashed, one-use, short-lived consent capability.  Display text stays in
 /// the canonical signed native projection and is never trusted from a webview.
 model LocalInferenceChallenge {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String   @id @default(uuid()) @db.Uuid
   organizationId    String   @map("organization_id") @db.Uuid
   hostId            String   @map("host_id") @db.Uuid
@@ -9898,10 +10550,12 @@ model LocalInferenceChallenge {
 /// Encrypted, bounded transport state.  Prompt/result bytes are never normal
 /// transcript rows and are swept after acknowledgement or hard expiry.
 model LocalInferenceAttempt {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String                     @id @default(uuid()) @db.Uuid
-  pollRequestId      String?                    @unique @map("poll_request_id") @db.Uuid
+  pollRequestId      String? @map("poll_request_id") @db.Uuid
   resourceAdmissionId String?                    @map("resource_admission_id") @db.Uuid
-  invocationId       String                     @unique @map("invocation_id")
+  invocationId       String @map("invocation_id")
   organizationId     String                     @map("organization_id") @db.Uuid
   runId              String                     @map("run_id") @db.Uuid
   hostId             String                     @map("host_id") @db.Uuid
@@ -9927,10 +10581,15 @@ model LocalInferenceAttempt {
   @@index([resourceAdmissionId])
   @@index([runId, state])
   @@index([terminalAt])
+  @@unique([organizationId, teamId, invocationId], map: "nessie_team_key_a0207969e03710980ff2")
+  @@unique([organizationId, teamId, pollRequestId], map: "nessie_team_key_7fbb59a882d440c7b96d")
   @@map("local_inference_attempts")
 }
 
 model LocalInferenceFrame {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id            String   @id @default(uuid()) @db.Uuid
   attemptId     String   @map("attempt_id") @db.Uuid
   dispatchFence Int      @map("dispatch_fence")
@@ -9986,15 +10645,16 @@ enum CloudBrowserSessionStatus {
 /// member's own account (the free tier is the intended on-ramp) which powers
 /// only runs that member requested.
 model CloudBrowserConnection {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String                      @id @default(uuid()) @db.Uuid
   organizationId String                      @map("organization_id") @db.Uuid
   scope          CloudBrowserConnectionScope
-  /// Exactly one of these is set, per scope: neither at organization scope,
-  /// `teamId` at team scope, `userId` at user scope. A CHECK ties each to its
-  /// scope, and partial unique indexes keep one row per organization, one per
-  /// team, and one per (organization, member).
+  /// Every private connection owns the admitted real team. User connections
+  /// also name their stable subject. The historical organization scope label
+  /// remains confined to that same real team; it is never inherited content.
   teamId         String?                     @map("team_id") @db.Uuid
   userId         String?                     @map("user_id") @db.Uuid
+  /// Opaque Browserbase project handle; never a Nessie Project reference.
   /// Browserbase resolves the project from the API key, so this is not
   /// asked for and is null on every connection made since 2026-09-06. Rows
   /// created before that keep theirs, and it is still sent on their
@@ -10022,13 +10682,9 @@ model CloudBrowserConnection {
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent:
-  /// a user-scoped connection's owner must be a member of THIS organization.
-  /// It does not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("CloudBrowserConnectionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
-  /// Teams carry no organization_id of their own (tenancy runs through their
-  /// project), so this FK proves the team exists and the service re-checks
-  /// that it belongs to this organization.
+  /// Stable subject only; exact real-team RLS and fresh admission prove authority.
+  owner User? @relation("CloudBrowserConnectionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_bf0be9fb9387d394d5ee")
+  /// The canonical Team carries its direct organization binding.
   team         Team?               @relation("CloudBrowserConnectionTeam", fields: [teamId], references: [id], onDelete: Cascade)
 
   sessions      CloudBrowserSession[]
@@ -10043,6 +10699,8 @@ model CloudBrowserConnection {
 /// release is fused to every terminal writer and a reaper stops whatever a
 /// crashed worker left running.
 model CloudBrowserSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String  @id @default(uuid()) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   /// Mandatory: the reaper cannot stop a remote session without knowing which
@@ -10169,6 +10827,8 @@ enum CloudBrowserInteractionTransport {
 /// facts only: Browserbase owns the ephemeral cookie state and Nessie never
 /// stores it. Origins, user, agent, run and thread are immutable after create.
 model BrowserPersonalAccessGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String                           @id @default(uuid()) @db.Uuid
   organizationId String                           @map("organization_id") @db.Uuid
   userId         String                           @map("user_id") @db.Uuid
@@ -10186,7 +10846,7 @@ model BrowserPersonalAccessGrant {
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "browser_personal_access_grants_organization_id_fkey")
   user         User                 @relation("BrowserPersonalAccessGrantUser", fields: [userId], references: [id], onDelete: Cascade, map: "browser_personal_access_grants_user_id_fkey")
-  membership   OrganizationMember   @relation("BrowserPersonalAccessGrantMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction, map: "browser_personal_access_grants_member_fkey")
+  boundSubject User @relation("BrowserPersonalAccessGrantMember", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_82b2e286f3cb408e6ef9")
   agent        Agent                @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "browser_personal_access_grants_agent_org_fkey")
   run          Run                  @relation(fields: [runId, agentId, threadId], references: [id, agentId, threadId], onDelete: Cascade, onUpdate: Cascade, map: "browser_personal_access_grants_run_agent_thread_fkey")
   thread       Thread               @relation(fields: [threadId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "browser_personal_access_grants_thread_id_fkey")
@@ -10201,6 +10861,8 @@ model BrowserPersonalAccessGrant {
 /// person's existing private agent browser. Cookie values never enter this
 /// row: the dedicated upload route streams them directly to Browserbase.
 model BrowserCookieImport {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String                   @id @default(uuid()) @db.Uuid
   organizationId String                   @map("organization_id") @db.Uuid
   actorId        String                   @map("actor_id") @db.Uuid
@@ -10219,7 +10881,7 @@ model BrowserCookieImport {
   updatedAt      DateTime                 @updatedAt @map("updated_at")
 
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actorMembership OrganizationMember @relation("BrowserCookieImportActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction)
+  actor User @relation("BrowserCookieImportActor", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_a8d3843fd85317b13874")
   agent           Agent              @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
   thread          Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
   executor        Executor           @relation(fields: [organizationId, executorId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
@@ -10237,6 +10899,8 @@ model BrowserCookieImport {
 /// structurally impossible; the only contention left is one agent running in
 /// two threads at once, which the single-live-session index refuses.
 model AgentBrowser {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                   String  @id @default(uuid()) @db.Uuid
   organizationId       String  @map("organization_id") @db.Uuid
   agentId              String  @map("agent_id") @db.Uuid
@@ -10248,13 +10912,10 @@ model AgentBrowser {
   connectionId         String  @map("connection_id") @db.Uuid
   /// Whose browser this is, for an agent every person meets as their own.
   ///
-  /// The Personal Assistant is one agent row per organisation and every global
-  /// agent is one row per slug; what makes them feel personal is a per-user DM
-  /// and a per-user presence binding, not a per-user agent. Keyed by agent
-  /// alone, one durable browser therefore served the whole organisation — so
-  /// one person signing into Gmail put their mailbox inside every colleague's
-  /// assistant, and anything a colleague signed into landed in theirs. It is
-  /// the principal, not the agent, that owns the cookie jar for those.
+  /// Each Personal Assistant belongs to one original human in one real Team;
+  /// each app-agent instance also belongs to one real Team. The browser keeps
+  /// that original human's additional principal binding so a durable cookie
+  /// jar can never be reused by another person through an app-agent instance.
   ///
   /// NULL for an ordinary team or private agent, whose browser is shared with
   /// everyone who can reach it — which is what its sharing banner says, and
@@ -10298,10 +10959,8 @@ model AgentBrowser {
   /// never ride another tenant's key.
   agent        Agent                  @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
   connection   CloudBrowserConnection @relation(fields: [organizationId, connectionId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
-  /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
-  /// be a member of THIS organization, so one tenant's person can never hold a
-  /// browser inside another tenant's.
-  principal    OrganizationMember?    @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable principal reference; original admission and exact team own the browser.
+  principal User? @relation("AgentBrowserPrincipal", fields: [principalUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_9d57c7088167cf219b3f")
 
   logins   AgentBrowserLogin[]
   sessions CloudBrowserSession[]
@@ -10324,6 +10983,8 @@ model AgentBrowser {
 /// quota, a thumbnail and a message to hang off. It is small by construction —
 /// a JPEG scaled to fit a thumbnail column (`agent-browser-tabs.ts`).
 model AgentBrowserTab {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   agentBrowserId String @map("agent_browser_id") @db.Uuid
@@ -10354,6 +11015,8 @@ model AgentBrowserTab {
 /// in during an ad-hoc control claim, so "is this browser authenticated" is a
 /// monotone fact on the session, never derived from these rows alone.
 model AgentBrowserLogin {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   agentBrowserId String   @map("agent_browser_id") @db.Uuid
@@ -10365,7 +11028,7 @@ model AgentBrowserLogin {
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)
-  member       OrganizationMember @relation("AgentBrowserLoginMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  userSubject User @relation("AgentBrowserLoginMember", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_1fbd3766cb394d225ee9")
 
   @@index([agentBrowserId])
   @@index([organizationId, userId])
@@ -10387,9 +11050,11 @@ model AgentBrowserLogin {
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
+  isolationState String @default("sealed") @map("isolation_state")
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
-  /// Exactly one of these is set; the CHECK constraint is the scope.
+  /// Every mailbox owns its real team; a private mailbox also names its stable
+  /// human owner. No organization-only or member-mirror ownership path exists.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
@@ -10414,10 +11079,8 @@ model MailboxConnection {
 
   organization    Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team?                          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  /// Tenancy in the database, the `Agent.ownerMembership` pattern: the
-  /// composite key proves the owner is a member of THIS organization. NoAction
-  /// because SET NULL on a composite key blanks organizationId with it.
-  ownerMembership OrganizationMember?            @relation("MailboxConnectionOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable owner reference; private mailbox authority is freshly admitted in this team.
+  ownerUser User? @relation("MailboxConnectionOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_054a72b4e7ef0b838e2a")
   credential      MailboxConnectionCredential?
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]
@@ -10434,6 +11097,11 @@ model MailboxConnection {
 /// make a retry identifiable without giving a lost DATA response permission to
 /// send a second copy.
 model MailboxSendAction {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                 String                 @id @db.Uuid
   organizationId     String                 @map("organization_id") @db.Uuid
   ownerUserId        String                 @map("owner_user_id") @db.Uuid
@@ -10467,6 +11135,9 @@ enum MailboxSendActionState {
 /// is: every list, status and presenter read touches the connection row only, so
 /// secret-bearing rows are never on a read path that renders to a browser.
 model MailboxConnectionCredential {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id               String   @id @default(uuid()) @db.Uuid
   connectionId     String   @unique @map("connection_id") @db.Uuid
   /// AES-256-GCM through the shared `sealSecret` packing. Never leaves the
@@ -10489,6 +11160,8 @@ model MailboxConnectionCredential {
 /// mailbox connected afterwards. Access is a per-pair row instead, so
 /// connecting a second team mailbox grants nothing to anybody.
 model MailboxConnectionAgentAccess {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   connectionId    String   @map("connection_id") @db.Uuid
@@ -10514,6 +11187,9 @@ model MailboxConnectionAgentAccess {
 /// different action wearing the same id and is refused rather than served
 /// from cache.
 model VoiceToolCall {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   voiceSessionId String   @map("voice_session_id") @db.Uuid
   /// The id Gemini assigned the call; unique per session.
@@ -10591,6 +11267,8 @@ model AutomaticMembershipDomain {
 }
 
 model AutomaticMembershipRule {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
   id           String  @id @default(uuid()) @db.Uuid
   domainId     String  @map("domain_id") @db.Uuid
   teamId       String  @map("team_id") @db.Uuid
@@ -10731,6 +11409,9 @@ enum AgentAuthorizationStatus {
 /// here creates access from nothing: the credential inherits the approving
 /// person's entitlements, so a person has to choose to lend them.
 model AgentAuthorizationRequest {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
 
   /// SHA-256 of the device code. Like every credential in this schema the
@@ -10785,6 +11466,7 @@ model AgentAuthorizationRequest {
 /// It is never an identity of its own: it names a human, and every tool call
 /// runs as that human against the same service functions the HTTP routes call.
 model AgentAccessCredential {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   /// The human this credential acts as. Their entitlements are the ceiling.
@@ -10837,6 +11519,8 @@ model AgentAccessCredential {
 
 /// Shared local capacity is enrolled independently of Desktop/executor transport.
 model LocalInferenceResource {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                   String   @id @default(uuid()) @db.Uuid
   organizationId       String   @map("organization_id") @db.Uuid
   custodianUserId       String   @map("custodian_user_id") @db.Uuid
@@ -10856,9 +11540,12 @@ model LocalInferenceResource {
 
 /// Never expire an occupied slot merely because a server lease elapsed.
 model InferenceResourceAdmission {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   resourceId     String   @map("resource_id") @db.Uuid
-  reservationKey String   @unique @map("reservation_key")
+  reservationKey String @map("reservation_key")
   runId          String?  @map("run_id") @db.Uuid
   attemptId      String?  @unique @map("attempt_id") @db.Uuid
   fence          String   @unique @default(uuid()) @db.Uuid
@@ -10869,11 +11556,17 @@ model InferenceResourceAdmission {
   resource       LocalInferenceResource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
 
   @@index([resourceId, state])
+  @@unique([organizationId, teamId, reservationKey], map: "nessie_team_key_267121e599369d8f9283")
   @@map("inference_resource_admissions")
 }
 
 /// An ordered, finite work ledger. Source bytes remain in Documents versions.
 model TaskSet {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                  String   @id @default(uuid()) @db.Uuid
   organizationId      String   @map("organization_id") @db.Uuid
   ownerUserId         String   @map("owner_user_id") @db.Uuid
@@ -10928,6 +11621,9 @@ model TaskSet {
 }
 
 model TaskSetItem {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   taskSetId       String   @map("task_set_id") @db.Uuid
   sequence        Int
@@ -10960,6 +11656,9 @@ model TaskSetItem {
 }
 
 model TaskSetAttempt {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   itemId          String   @map("item_id") @db.Uuid
   number          Int
@@ -10980,6 +11679,9 @@ model TaskSetAttempt {
 }
 
 model TaskSetItemRevision {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id        String      @id @default(uuid()) @db.Uuid
   itemId    String      @map("item_id") @db.Uuid
   revision  Int
@@ -10992,6 +11694,9 @@ model TaskSetItemRevision {
 }
 
 model TaskSetStep {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id          String         @id @default(uuid()) @db.Uuid
   attemptId   String         @map("attempt_id") @db.Uuid
   sequence    Int
@@ -11007,6 +11712,8 @@ model TaskSetStep {
 
 /// Private, derived homepage prompts; never an identity or transcript store.
 model AgentConversationSuggestions {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   userId String @map("user_id") @db.Uuid
   agentId String @map("agent_id") @db.Uuid
@@ -11131,6 +11838,10 @@ enum CommsCrmProvider {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
   id                  String              @id @default(uuid()) @db.Uuid
   organizationId      String              @map("organization_id") @db.Uuid
   teamId              String              @map("team_id") @db.Uuid
@@ -11178,7 +11889,7 @@ model CommsEndpoint {
   agentAccess CommsEndpointAgentAccess[]
   userAlerts UserAlert[]
 
-  @@unique([organizationId, provider, externalAccountId])
+  @@unique([organizationId, teamId, provider, externalAccountId], map: "nessie_team_key_10b0633062aec53135d6")
   @@index([organizationId, teamId, status])
   @@index([metaPageConnectionId])
   @@map("comms_endpoints")
@@ -11190,6 +11901,9 @@ enum CommsEndpointGrantRole {
 }
 
 model CommsEndpointGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   endpointId String @map("endpoint_id") @db.Uuid
   userId String @map("user_id") @db.Uuid
@@ -11204,6 +11918,9 @@ model CommsEndpointGrant {
 }
 
 model CommsStream {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                String   @id @default(uuid()) @db.Uuid
   endpointId        String   @map("endpoint_id") @db.Uuid
   externalStreamId  String   @map("external_stream_id")
@@ -11235,6 +11952,8 @@ model CommsStream {
 }
 
 model CommsConversation {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                      String                 @id @default(uuid()) @db.Uuid
   organizationId          String                 @map("organization_id") @db.Uuid
   topic                   String
@@ -11271,6 +11990,9 @@ model CommsConversation {
 }
 
 model CommsConversationStream {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   conversationId String @map("conversation_id") @db.Uuid
   streamId       String @map("stream_id") @db.Uuid
   linkedAt       DateTime @default(now()) @map("linked_at")
@@ -11283,12 +12005,15 @@ model CommsConversationStream {
 }
 
 model CommsMessage {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                 String            @id @default(uuid()) @db.Uuid
   conversationId     String            @map("conversation_id") @db.Uuid
   streamId           String?           @map("stream_id") @db.Uuid
   providerMessageId  String?           @map("provider_message_id")
   rfcMessageId       String?           @map("rfc_message_id")
-  clientRequestId    String?           @unique @map("client_request_id") @db.Uuid
+  clientRequestId    String? @map("client_request_id") @db.Uuid
   sendActionId       String?           @map("send_action_id") @db.Uuid
   replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
@@ -11320,12 +12045,15 @@ model CommsMessage {
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
   @@index([replyClaimId])
+  @@unique([organizationId, teamId, clientRequestId], map: "nessie_team_key_d25e0c6476f5b89613a3")
   @@map("comms_messages")
 }
 
 // Append-only record of decisions that change response ownership or authority.
 // It is written in the same transaction as each domain mutation.
 model CommsActivity {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id             String            @id @default(uuid()) @db.Uuid
   organizationId String            @map("organization_id") @db.Uuid
   endpointId     String?           @map("endpoint_id") @db.Uuid
@@ -11356,6 +12084,10 @@ model CommsActivity {
 /// One Facebook Page a team connected, and the Instagram professional account
 /// linked to it. Holds no token: the credential is its own table.
 model CommsMetaPageConnection {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
+  isolationState String @default("sealed") @map("isolation_state")
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
   teamId             String   @map("team_id") @db.Uuid
@@ -11380,11 +12112,14 @@ model CommsMetaPageConnection {
   endpoints    CommsEndpoint[]
   comments     CommsMetaComment[]
 
-  @@unique([organizationId, pageId])
+  @@unique([organizationId, teamId, pageId], map: "nessie_team_key_bb7288ed52352c756397")
   @@map("comms_meta_page_connections")
 }
 
 model CommsMetaPageCredential {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id                   String   @id @default(uuid()) @db.Uuid
   connectionId         String   @unique @map("connection_id") @db.Uuid
   /// `sealSecret` with purpose `comms.meta.credential`.
@@ -11407,6 +12142,8 @@ model CommsMetaPageCredential {
 /// (`20260929141000_comms_meta_comments`): a Nessie-sent reply (`sendKey`) is
 /// the account's own and names who wrote it — its agent, or its person.
 model CommsMetaComment {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
   endpointId        String    @map("endpoint_id") @db.Uuid
@@ -11432,7 +12169,7 @@ model CommsMetaComment {
   /// A reply Nessie sent: who wrote it and how the send went.
   authorAgentId     String?   @map("author_agent_id") @db.Uuid
   sentByUserId      String?   @map("sent_by_user_id") @db.Uuid
-  sendKey           String?   @unique @map("send_key") @db.Uuid
+  sendKey           String? @map("send_key") @db.Uuid
   deliveryState     CommsDeliveryState? @map("delivery_state")
   deliveryErrorCode String?   @map("delivery_error_code")
   dispatchedAt      DateTime? @map("dispatched_at")
@@ -11444,12 +12181,15 @@ model CommsMetaComment {
   @@unique([endpointId, externalCommentId])
   @@index([endpointId, externalPostId, createdAt])
   @@index([endpointId, answeredAt, createdAt])
+  @@unique([organizationId, teamId, sendKey], map: "nessie_team_key_cd341609629caef8435b")
   @@map("comms_meta_comments")
 }
 
 /// One attempt to connect: the OAuth state, then what Facebook returned, until
 /// the person confirms. Single use, 15 minutes.
 model CommsMetaConnectSession {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id                  String   @id @default(uuid()) @db.Uuid
   organizationId      String   @map("organization_id") @db.Uuid
   userId              String   @map("user_id") @db.Uuid
@@ -11479,6 +12219,8 @@ model CommsMetaConnectSession {
 /// channel — lives only in the migration (`20260929130100_comms_meta_channels`),
 /// because Prisma cannot express a partial index.
 model CommsEndpointAgentAccess {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   endpointId      String   @map("endpoint_id") @db.Uuid
@@ -11501,6 +12243,7 @@ model CommsEndpointAgentAccess {
 // One selected customer authority for the exact UOA organisation/team pair.
 // Unbound local installs keep their local ids and null external bindings.
 model CommsCrmAuthority {
+  isolationState String @default("sealed") @map("isolation_state")
   id                String           @id @default(uuid()) @db.Uuid
   organizationId    String           @map("organization_id") @db.Uuid
   teamId            String           @map("team_id") @db.Uuid
@@ -11578,6 +12321,7 @@ enum CommsContactMergeCrmState {
 // migration — checked at commit, once the delete's cascades have run — rather
 // than RESTRICT, which would refuse the organisation's own delete.
 model CommsContact {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid
@@ -11605,6 +12349,9 @@ model CommsContact {
 // One provider-stable way a person reached a team's endpoint, with the sender
 // name the provider attached (latest seen). Transport facts only.
 model CommsContactIdentity {
+  sourceAuthorityRef String? @map("source_authority_ref") @db.Uuid
+  sourceAuthorityFence String? @map("source_authority_fence") @db.VarChar(64)
+  isolationState String @default("sealed") @map("isolation_state")
   id             String                @id @default(uuid()) @db.Uuid
   organizationId String                @map("organization_id") @db.Uuid
   teamId         String                @map("team_id") @db.Uuid
@@ -11636,6 +12383,9 @@ model CommsContactIdentity {
 // A projection of senderLabel for the model-judged shortlist; never an
 // authority. Same contract as task_embeddings.
 model CommsContactNameEmbedding {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id             String                 @id @default(uuid()) @db.Uuid
   identityId     String                 @unique @map("identity_id") @db.Uuid
   contentHash    String                 @map("content_hash")
@@ -11655,6 +12405,9 @@ model CommsContactNameEmbedding {
 }
 
 model CommsContactRecordLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
   id               String                @id @default(uuid()) @db.Uuid
   contactId        String                @map("contact_id") @db.Uuid
   authorityId      String                @map("authority_id") @db.Uuid
@@ -11680,12 +12433,13 @@ model CommsContactRecordLink {
 // that a contact is one CRM record (link). An evaluation that finds evidence
 // again replaces the evidence and never changes the status.
 model CommsContactSuggestion {
+  isolationState String @default("sealed") @map("isolation_state")
   id               String                       @id @default(uuid()) @db.Uuid
   organizationId   String                       @map("organization_id") @db.Uuid
   teamId           String                       @map("team_id") @db.Uuid
   kind             CommsContactSuggestionKind
   status           CommsContactSuggestionStatus @default(open)
-  pairKey          String                       @unique @map("pair_key")
+  pairKey          String @map("pair_key")
   contactId        String                       @map("contact_id") @db.Uuid
   otherContactId   String?                      @map("other_contact_id") @db.Uuid
   authorityId      String?                      @map("authority_id") @db.Uuid
@@ -11704,12 +12458,14 @@ model CommsContactSuggestion {
   @@index([organizationId, teamId, status, kind])
   @@index([contactId])
   @@index([otherContactId])
+  @@unique([organizationId, teamId, pairKey], map: "nessie_team_key_17ceac3a730e971fe765")
   @@map("comms_contact_suggestions")
 }
 
 // One model verdict per pair and input. The row is what makes a pair "judged
 // once": a later job finds it and asks nothing.
 model CommsContactJudgement {
+  isolationState String @default("sealed") @map("isolation_state")
   id             String                       @id @default(uuid()) @db.Uuid
   organizationId String                       @map("organization_id") @db.Uuid
   teamId         String                       @map("team_id") @db.Uuid
@@ -11727,7 +12483,7 @@ model CommsContactJudgement {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([pairKey, inputHash])
+  @@unique([organizationId, teamId, pairKey, inputHash], map: "nessie_team_key_e53cabcf76d0c51cf5b7")
   @@index([organizationId, teamId, judgedAt])
   @@index([contactId])
   @@index([otherContactId])
@@ -11736,6 +12492,7 @@ model CommsContactJudgement {
 
 // A merge of one contact into another: local first, then (by choice) the CRM.
 model CommsContactMerge {
+  isolationState String @default("sealed") @map("isolation_state")
   id                  String                    @id @default(uuid()) @db.Uuid
   organizationId      String                    @map("organization_id") @db.Uuid
   teamId              String                    @map("team_id") @db.Uuid
@@ -11764,9 +12521,34 @@ model CommsContactMerge {
   @@map("comms_contact_merges")
 }
 
+/// Identity-control bytes for the unbound no-IdP install only. Never a team Attachment.
+model LocalDirectoryAsset {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  purpose String
+  storageKey String @unique @map("storage_key")
+  mimeType String @map("mime_type")
+  byteSize BigInt @map("byte_size")
+  contentDigest String @map("content_digest")
+  width Int
+  height Int
+  revision Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz(6)
+  deleteAfter DateTime? @map("delete_after") @db.Timestamptz(6)
+  organization Organization @relation("LocalAssetOrganization", fields: [organizationId], references: [id], onDelete: Restrict)
+  user User? @relation("LocalAssetUser", fields: [userId], references: [id], onDelete: Restrict)
+  currentAvatar User? @relation("CurrentLocalAvatar")
+  currentBrand Organization? @relation("CurrentLocalBrand")
+  @@index([organizationId, purpose])
+  @@map("local_directory_assets")
+}
+
 // Cross-CRM transfer bookkeeping only. Customer values and email bodies remain
 // in HubSpot/DeepCRM; preview rows store scoped references and versions.
 model HubspotSyncConnection {
+  isolationState String @default("sealed") @map("isolation_state")
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
@@ -11785,6 +12567,9 @@ model HubspotSyncConnection {
 }
 
 model HubspotSyncLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   connectionId String @map("connection_id") @db.Uuid
   objectGroup String @map("object_group")
@@ -11799,6 +12584,9 @@ model HubspotSyncLink {
 }
 
 model HubspotSyncRun {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   connectionId String @map("connection_id") @db.Uuid
   requesterUserId String @map("requester_user_id") @db.Uuid
@@ -11820,6 +12608,9 @@ model HubspotSyncRun {
 }
 
 model HubspotSyncItem {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   runId String @map("run_id") @db.Uuid
   objectGroup String @map("object_group")
@@ -11843,6 +12634,9 @@ model HubspotSyncItem {
 
 // Owner-private temporary Clients imports. CRM remains the record authority.
 model CommsCustomerImportBatch {
+  /// Boolean presence projection; discovery never reads the encrypted staging column.
+  stagingPresent Boolean @default(false) @map("staging_present")
+  isolationState String @default("sealed") @map("isolation_state")
   id                          String                   @id @default(uuid()) @db.Uuid
   organizationId              String                   @map("organization_id") @db.Uuid
   ownerSubject                String                   @map("owner_subject")
@@ -11852,6 +12646,9 @@ model CommsCustomerImportBatch {
   provider                    CommsCrmProvider
   state                       String                   @default("source")
   source                      Json
+  /// Fixed DB extraction of the exact document source; never a provider record key.
+  sourcePageId                String?                  @map("source_page_id") @db.Uuid
+  sourceVersionId             String?                  @map("source_version_id") @db.Uuid
   sourceAttachmentId          String?                  @map("source_attachment_id") @db.Uuid
   sourceAttachmentFingerprint String?                  @map("source_attachment_fingerprint")
   sourceHash                  String                   @map("source_hash")
@@ -11876,6 +12673,9 @@ model CommsCustomerImportBatch {
 }
 
 model CommsCustomerImportRow {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id             String                   @id @default(uuid()) @db.Uuid
   batchId        String                   @map("batch_id") @db.Uuid
   ordinal        Int
@@ -12038,4 +12838,31 @@ model LearningEvaluationProof {
 
   @@index([organizationId, agentId])
   @@map("learning_evaluation_proofs")
+}
+
+
+
+/// Exact credential used by a saved routine; server-owned, never exposed in DTOs.
+model AgentTriggerMcpDependency {
+  triggerId            String @map("trigger_id") @db.Uuid
+  instanceId           String @map("instance_id") @db.Uuid
+  credentialRef        String @map("credential_ref")
+  pausedHealthRevision Int?   @map("paused_health_revision")
+  trigger              AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  instance             McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@id([triggerId, instanceId])
+  @@index([instanceId, credentialRef])
+  @@map("agent_trigger_mcp_dependencies")
+}
+
+/// A provider rejection belongs to the selected credential, never the shared install.
+model McpCredentialFailure {
+  instanceId    String @map("instance_id") @db.Uuid
+  credentialRef String @map("credential_ref")
+  failedAt      DateTime @default(now()) @map("failed_at")
+  instance      McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@id([instanceId, credentialRef])
+  @@map("mcp_credential_failures")
 }

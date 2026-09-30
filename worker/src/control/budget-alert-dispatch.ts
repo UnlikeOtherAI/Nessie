@@ -1,4 +1,8 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { budgetPeriodLabel, budgetScopeLabel, formatBudgetSpend, formatPushCopy } from './push-notification-copy.js'
@@ -55,18 +59,12 @@ export type BudgetAlertDispatchDeps = {
  * excluded.
  */
 const resolveRecipientUserIds = async (
-  prisma: BudgetAlertDispatchPrisma,
-  payload: BudgetAlertDispatchJobPayload,
+  _prisma: BudgetAlertDispatchPrisma,
+  _payload: BudgetAlertDispatchJobPayload,
 ): Promise<string[]> => {
-  const orgMembers = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: payload.organizationId,
-      deactivatedAt: null,
-      role: { in: ['owner', 'admin'] },
-    },
-    select: { userId: true },
-  })
-  return orgMembers.map((member) => member.userId)
+  const members = await readWorkerTeamDirectory()
+  return members.filter((member) => member.organizationRole === 'owner' || member.organizationRole === 'admin')
+    .map((member) => member.userId)
 }
 
 const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
@@ -120,9 +118,12 @@ const writeBudgetAlertRows = async (
   recipientIds: readonly string[],
 ): Promise<number> => {
   if (!payload.periodStart || recipientIds.length === 0) return 0
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== payload.organizationId) throw new TeamScopeError()
   const marker = await prisma.budgetAlert.findUnique({
     where: {
-      scopeType_scopeId_periodStart_kind: {
+      organizationId_teamId_scopeType_scopeId_periodStart_kind: {
+        organizationId: original.organizationId, teamId: original.teamId,
         kind: payload.kind,
         periodStart: new Date(payload.periodStart),
         scopeId: payload.scopeId,
@@ -139,6 +140,7 @@ const writeBudgetAlertRows = async (
       eventKey,
       kind: 'budget_alert' as const,
       organizationId: payload.organizationId,
+      teamId: original.teamId,
       userId,
     })),
     skipDuplicates: true,
@@ -165,10 +167,7 @@ export const handleBudgetAlertDispatch = async (
     return summary
   }
 
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: candidateIds } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(candidateIds)
   const now = deps.now?.() ?? new Date()
   const recipientIds = users
     .filter((user) => !shouldSuppressPushForPreferences(user.preferences, now, 'budgetAlerts'))
@@ -178,6 +177,8 @@ export const handleBudgetAlertDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: 'budgetAlerts', revalidateRecipient: async (userId) =>
+      (await resolveRecipientUserIds(deps.prisma, payload)).includes(userId) },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,

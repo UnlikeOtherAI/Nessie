@@ -5,6 +5,7 @@ import { taskSetCanonicalJson, taskSetHash, type TaskSetArtifactReceipt } from '
 import { z } from 'zod'
 import { TaskSetDisclosureSchema } from '@nessie/schemas'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 
 const Receipt = z.object({
   attachmentId: z.string().uuid(), contentHash: z.string(), filename: z.string(), mime: z.string(),
@@ -60,6 +61,8 @@ export const updateTaskSetFinalization = async (
 ): Promise<void> => prisma.$transaction(async (tx) => {
   await lockTaskSet(tx, claim.set.id)
   const set = await tx.taskSet.findUniqueOrThrow({ where: { id: claim.set.id } })
+  const original = requireAdmittedTeamScope()
+  if (original.organizationId !== set.organizationId || original.teamId !== set.teamId) throw new TeamScopeError()
   const state = readState(set)
   if (state.lease?.token !== claim.token) throw new TaskSetWait('output_claim_lost')
   if (!patch.release && !['running', 'waiting', 'completed'].includes(set.status)) throw new TaskSetWait('paused')
@@ -85,7 +88,8 @@ export const updateTaskSetFinalization = async (
     nextAttemptAt: new Date(now.getTime() + (patch.release ? 30_000 : LEASE_MS)),
   } })
   if (patch.deliveryStatus === 'blocked' && healthChanged) await tx.userAlert.upsert({
-    where: { userId_eventKey: {
+    where: { organizationId_teamId_userId_eventKey: {
+      organizationId: original.organizationId, teamId: original.teamId,
       userId: set.ownerUserId, eventKey: `task-set-health:${set.id}:${updated.healthRevision}`,
     } },
     create: { organizationId: set.organizationId, userId: set.ownerUserId,

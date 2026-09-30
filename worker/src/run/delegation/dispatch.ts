@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import {
   assertAgentSpecialistInvocation, assertOutcomeJobDesignInvocation,
@@ -33,6 +35,10 @@ export const createDelegation = async (
   },
   transaction?: Prisma.TransactionClient,
 ): Promise<AgentDelegation> => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== context.channel.organizationId || original.teamId !== context.channel.teamId) {
+    throw new TeamScopeError()
+  }
   const sources = requireConsumedSources(context)
   const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? randomUUID()}`
   const write = async (tx: Prisma.TransactionClient) => {
@@ -56,7 +62,9 @@ export const createDelegation = async (
     })
     const rootRunId = parent.delegationRootRunId ?? context.run.id
     await lockDelegationJob(tx, rootRunId)
-    const existing = await tx.agentDelegation.findUnique({ where: { correlationKey } })
+    const existing = await tx.agentDelegation.findUnique({ where: { organizationId_teamId_correlationKey: {
+      organizationId: original.organizationId, teamId: original.teamId, correlationKey,
+    } } })
     if (existing) return existing
     if (parent.cancelRequestedAt) throw new Error('This run was cancelled; no new assignments may start.')
     await assertDelegationCapacity(tx, {
@@ -108,6 +116,8 @@ export const createDelegation = async (
 
 /** The existing per-agent DM owns an isolated thread for this assignment only. */
 const createExecutionThread = async (tx: Prisma.TransactionClient, record: AgentDelegation) => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== record.organizationId || original.teamId !== record.teamId) throw new TeamScopeError()
   const target = await tx.agent.findUniqueOrThrow({ where: { id: record.targetAgentId } })
   const origin = await tx.thread.findUniqueOrThrow({
     where: { id: record.returnThreadId }, include: { channel: true },
@@ -117,9 +127,11 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   })
   let channelId: string
   if ((record.kind === 'design' || record.kind === 'lead') && record.requestingUserId && target.systemSlug) {
-    const home = await tx.channel.findUnique({ where: { dmKey: globalAgentHomeDmKey({
-      organizationId: record.organizationId, slug: target.systemSlug, userId: record.requestingUserId,
-    }) }, select: { id: true } })
+    const home = await tx.channel.findUnique({ where: { organizationId_teamId_dmKey: {
+      organizationId: original.organizationId, teamId: original.teamId, dmKey: globalAgentHomeDmKey({
+        organizationId: record.organizationId, slug: target.systemSlug, userId: record.requestingUserId,
+      }),
+    } }, select: { id: true } })
     if (!home) throw new InvalidDelegationTargetError('The built-in agent home is unavailable for this requester.')
     channelId = home.id
   } else if (record.kind === 'temporary' && parent.principalUserId) {
@@ -127,8 +139,8 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
     channelId = origin.channelId
   } else if (target.visibility === 'private') {
     if (!target.ownerUserId) throw new InvalidDelegationTargetError('The private specialist has no active owner.')
-    const teamId = target.teamId ?? origin.channel.teamId
-    if (!await tx.team.count({ where: { id: teamId, project: { organizationId: record.organizationId } } })) {
+    const teamId = target.teamId
+    if (!teamId || teamId !== original.teamId || origin.channel.teamId !== original.teamId) {
       throw new InvalidDelegationTargetError('The private specialist needs a valid home team before it can work.')
     }
     channelId = await ensurePrivateAgentHome(tx, {

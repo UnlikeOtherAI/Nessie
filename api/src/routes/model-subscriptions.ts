@@ -2,6 +2,8 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
   disconnectSubscription,
+  readSubscriptionModels,
+  resolveSubscriptionModels,
   linkSubscription,
   listSubscriptionAdapters,
   listUserSubscriptions,
@@ -100,7 +102,7 @@ const serializeSubscription = (row: {
     healthReason: row.healthReason,
     id: row.id,
     lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
-    models: adapter.models,
+    models: [],
     provider: row.provider,
     status: row.status,
   }
@@ -130,7 +132,7 @@ export const registerModelSubscriptionRoutes = (
         authStrategy: adapter.authStrategy,
         displayName: adapter.displayName,
         key: adapter.key,
-        models: adapter.models,
+        models: [],
         termsNote: adapter.termsNote,
       })),
     })
@@ -144,7 +146,33 @@ export const registerModelSubscriptionRoutes = (
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
     })
-    return createApiResponse(rows.map(serializeSubscription))
+    return createApiResponse(await Promise.all(rows.map(async (row) => ({
+      ...serializeSubscription(row),
+      ...(row.status === 'active' ? await readSubscriptionModels(coordinator(), {
+        organizationId: actorContext.tenant.organizationId, subscriptionId: row.id,
+        expectedOwnerUserId: actorContext.actor.actorId,
+      }) : { models: [], source: 'unavailable', checkedAt: null,
+        error: 'Reconnect this account to check its models.' }),
+    }))))
+  })
+
+  app.post('/api/model-subscriptions/:id/models/refresh', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const params = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)
+    if (!params) return reply
+    if (!await guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'subscriptionDeviceIp'), request, reply, {
+      account: rateLimitFor(deps.config, 'subscriptionDeviceAccount'), accountIdentity: actorContext.actor.actorId,
+    })) return reply
+    try {
+      return createApiResponse(await resolveSubscriptionModels(coordinator(), {
+        organizationId: actorContext.tenant.organizationId, subscriptionId: params.id,
+        expectedOwnerUserId: actorContext.actor.actorId, forceRefresh: true,
+      }))
+    } catch (error) {
+      if (sendSubscriptionError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.post('/api/model-subscriptions', async (request, reply) => {
@@ -175,7 +203,10 @@ export const registerModelSubscriptionRoutes = (
         resourceType: 'model_subscription',
       })
       return reply.code(created ? 201 : 200).send(
-        createApiResponse(serializeSubscription(subscription)),
+        createApiResponse({ ...serializeSubscription(subscription), ...await readSubscriptionModels(coordinator(), {
+          organizationId: actorContext.tenant.organizationId, subscriptionId: subscription.id,
+          expectedOwnerUserId: actorContext.actor.actorId,
+        }) }),
       )
     } catch (error) {
       if (sendSubscriptionError(reply, error)) return reply

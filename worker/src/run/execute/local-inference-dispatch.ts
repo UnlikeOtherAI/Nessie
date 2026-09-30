@@ -8,7 +8,9 @@ import {
   LocalInferenceResultSchema,
   type LocalInferenceAttemptRequest,
 } from '@nessie/schemas'
-import { openLocalInferenceAttempt, sealLocalInferenceAttempt, type InferenceResult, type ToolSchemaDescriptor } from '@nessie/runtime'
+import { freshTeamAuthority, openLocalInferenceAttempt, sealLocalInferenceAttempt,
+  type InferenceResult, type ToolSchemaDescriptor } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 
 import {
   resolveLocalInferenceReceiptBinding, resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
@@ -208,8 +210,15 @@ export const dispatchLocalInference = async (input: {
   } catch {
     throw new LocalInferenceDispatchError('The local inference request is too large.')
   }
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== input.context.channel.organizationId
+    || original.teamId !== input.context.channel.teamId) {
+    throw new TeamScopeError()
+  }
   const existing = await input.deps.prisma.localInferenceAttempt.findUnique({
-    where: { invocationId },
+    where: { organizationId_teamId_invocationId: {
+      organizationId: original.organizationId, teamId: original.teamId, invocationId,
+    } },
     select: { deadlineAt: true, encryptedResult: true, id: true, modelDigest: true, requestDigest: true, state: true },
   })
   if (existing && (existing.id !== request.attemptId || existing.requestDigest !== requestDigest

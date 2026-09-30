@@ -1,21 +1,23 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import type { AgentRecord } from '@nessie/schemas'
+import { isAdminRole, type AgentRecord } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
+import { agentActivityInclude } from './agent-activity.js'
 
 import {
-  AGENT_OWNER_MEMBERSHIP_SELECT,
-  buildAccessibleChannelWhere,
   mapAgentRecord,
+  withLiveAgentOwners,
+  withLiveAgentOwner,
 } from './agent-record.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
  * as the Agents page lists them.
  *
- * Entitlement, never ambient context: an owner or admin reaches every non-system agent
- * in the organization including unbound ones, everybody else reaches an agent
- * through a channel they can see it working in (public, or one they belong to).
- * Nothing here narrows by the caller's project/team.
+ * The original Team is the content boundary. Owners and admins manage shared
+ * agents there, including unbound ones. Everybody else reaches an agent through
+ * a room they may read. Private agents always require the original owner.
  *
  * Shared with the assistant's `agent_list` tool, which is how it resolves the
  * `agentId` that `agent_bind_channel` / `agent_trigger_create` demand — the
@@ -30,7 +32,7 @@ import {
  */
 export type AgentEntitlementScope = {
   includeSystemManaged?: boolean
-  /** Organization owners and admins reach shared agents in the tenant, bound or not. */
+  /** Management includes unbound shared agents inside the original Team. */
   includeUnbound: boolean
   organizationId: string
   userId: string
@@ -43,18 +45,20 @@ export type AgentEntitlementScope = {
  * second `where` beside this one would be exactly the fork Rule zero names —
  * the list and the detail read would start agreeing and quietly stop.
  */
-export const buildAgentEntitlementWhere = (
+export const buildAgentEntitlementWhere = async (
   scope: AgentEntitlementScope,
-): Prisma.AgentWhereInput => {
+): Promise<Prisma.AgentWhereInput> => {
   const { includeSystemManaged = false, includeUnbound, organizationId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
     buildVisibleAgentWhere({ organizationId, userId }),
   ]
 
-  if (includeUnbound) {
-    // Organization owners and admins widen the ordinary entitlement to every
-    // agent in the tenant, including private-channel and unbound agents. This
-    // remains an additional route-only arm, not part of the shared member rule.
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId
+    || authority.scope.principalKind !== 'user' || authority.scope.principalId !== userId) throw new TeamScopeError()
+  if (includeUnbound && isAdminRole(authority.organizationRole)) {
+    // Management can discover shared definitions and unbound agents in this
+    // Team. Their channel activity retains its own disclosure rules.
     visibilityFilters.push(
       { systemManaged: false, bindings: { some: { channel: { organizationId } } } },
       { systemManaged: false, bindings: { none: {} } },
@@ -80,48 +84,13 @@ export const buildAgentEntitlementWhere = (
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
+    teamId: authority.scope.teamId,
     OR: visibilityFilters,
   }
 }
 
-/** The joins `mapAgentRecord` reads, scoped to channels the caller can see. */
-export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
-  const visibleChannelWhere = buildAccessibleChannelWhere({
-    includeAllOrgChannels: scope.includeUnbound,
-    organizationId: scope.organizationId,
-    userId: scope.userId,
-  })
-  return {
-    ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
-    bindings: {
-      where: { channel: visibleChannelWhere },
-      orderBy: { createdAt: 'asc' },
-      select: { channelId: true },
-    },
-    messages: {
-      where: { thread: { channel: visibleChannelWhere } },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
-      take: 1,
-    },
-    runs: {
-      include: {
-        toolCalls: {
-          orderBy: { startedAt: 'desc' },
-          select: {
-            endedAt: true,
-            startedAt: true,
-            toolName: true,
-          },
-          take: 1,
-        },
-      },
-      where: { thread: { channel: visibleChannelWhere } },
-      orderBy: { createdAt: 'desc' },
-      take: 1,
-    },
-  } satisfies Prisma.AgentInclude
-}
+/** The joins `mapAgentRecord` reads, scoped to the original person's visible rooms. */
+export const agentEntitlementInclude = (scope: AgentEntitlementScope) => agentActivityInclude(scope)
 
 export const listAgentsForUser = async (
   prisma: PrismaClient,
@@ -137,12 +106,12 @@ export const listAgentsForUser = async (
     userId,
   }
   const agents = await prisma.agent.findMany({
-    where: buildAgentEntitlementWhere(scope),
-    include: agentEntitlementInclude(scope),
+    where: await buildAgentEntitlementWhere(scope),
+    include: await agentEntitlementInclude(scope),
     orderBy: { createdAt: 'asc' },
   })
 
-  return agents.map(mapAgentRecord)
+  return withLiveAgentOwners(agents.map(mapAgentRecord), organizationId)
 }
 
 /**
@@ -156,8 +125,8 @@ export const findEntitledAgent = async (
   scope: AgentEntitlementScope,
 ): Promise<AgentRecord | null> => {
   const agent = await prisma.agent.findFirst({
-    where: { ...buildAgentEntitlementWhere(scope), id: agentId },
-    include: agentEntitlementInclude(scope),
+    where: { ...await buildAgentEntitlementWhere(scope), id: agentId },
+    include: await agentEntitlementInclude(scope),
   })
-  return agent ? mapAgentRecord(agent) : null
+  return agent ? withLiveAgentOwner(mapAgentRecord(agent), scope.organizationId) : null
 }

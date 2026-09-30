@@ -2,8 +2,8 @@ import { createHash, randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { loadConfig, type ModelConfig } from '@nessie/config'
-import { enqueueQueueJob } from '@nessie/db'
-import { recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
+import { enqueueQueueJob, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
 import {
   COMMS_CONTACT_JUDGE_TOPIC,
   commsContactJudgeJobKey,
@@ -174,6 +174,10 @@ export const executeCommsContactJudgeJob = async (
   payload: CommsContactJudgeJobPayload,
 ): Promise<void> => {
   const { prisma } = deps
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== payload.organizationId || original.teamId !== payload.teamId) {
+    throw new TeamScopeError()
+  }
   const now = deps.now ?? (() => new Date())
   const identity = await prisma.commsContactIdentity.findFirst({
     where: { id: payload.identityId, organizationId: payload.organizationId, teamId: payload.teamId },
@@ -203,7 +207,9 @@ export const executeCommsContactJudgeJob = async (
     const pairKey = mergeSuggestionPairKey(identity.teamId, identity.contactId, candidate.contact_id)
     // Asked once: any suggestion row — open, dismissed, applied or stale — is
     // the pair's answer already, and a dismissal is a person's.
-    const answered = await prisma.commsContactSuggestion.findUnique({ where: { pairKey }, select: { id: true } })
+    const answered = await prisma.commsContactSuggestion.findUnique({ where: { organizationId_teamId_pairKey: {
+      organizationId: original.organizationId, teamId: original.teamId, pairKey,
+    } }, select: { id: true } })
     if (answered) continue
     const [low, high] = identity.contactId < candidate.contact_id
       ? [identity.contactId, candidate.contact_id] : [candidate.contact_id, identity.contactId]
@@ -211,7 +217,9 @@ export const executeCommsContactJudgeJob = async (
     if (input.a.names.length === 0 || input.b.names.length === 0) continue
     const inputHash = contactJudgeInputHash(input)
     const judged = await prisma.commsContactJudgement.findUnique({
-      where: { pairKey_inputHash: { pairKey, inputHash } }, select: { id: true },
+      where: { organizationId_teamId_pairKey_inputHash: {
+        organizationId: original.organizationId, teamId: original.teamId, pairKey, inputHash,
+      } }, select: { id: true },
     })
     if (judged) continue
 

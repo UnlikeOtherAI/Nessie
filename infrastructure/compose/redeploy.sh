@@ -24,6 +24,21 @@ fi
 # configuration, so a bad host .env fails before migrations or the rollout.
 bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose/.env
 
+# The host's bootstrap password is only for Postgres/one-shot migrations.
+# Generate restricted, disjoint serving environments and durable scope keys
+# before any Compose command resolves secrets or starts a process.
+python3 infrastructure/compose/prepare-team-isolation.py infrastructure/compose/.env
+compose_version="$(docker compose version --short)"
+if ! python3 - "$compose_version" <<'PY'
+import re, sys
+match = re.match(r'^v?(\d+)\.(\d+)(?:\.(\d+))?', sys.argv[1])
+raise SystemExit(0 if match and tuple(map(int, match.groups(default='0'))) >= (2, 30, 0) else 1)
+PY
+then
+  echo "Team isolation requires Docker Compose 2.30+ for literal private environment files." >&2
+  exit 1
+fi
+
 # Image source. With NESSIE_IMAGE_TAG set (the Deploy workflow always sets it)
 # the images were built on GitHub runners and are pulled here; the host
 # compiles nothing. Unset, the script falls back to building locally, which is
@@ -122,86 +137,8 @@ for attempt in $(seq 1 30); do
   sleep 2
 done
 
-# Migrations run below, BEFORE the container swap, while the previous build's
-# API and worker replicas still serve. A migration that drops or retypes what
-# the old generated clients still read (DROP COLUMN, DROP TABLE, SET NOT NULL,
-# a type change) breaks them for the whole build+swap window — P2022 on every
-# query of the table — so those migrations must never apply over a live old
-# generation. They are listed in api/prisma/deploy-incompatible-migrations.json
-# (lint-migrations.mjs fails any migration carrying such a clause that is not
-# listed), and while ANY of them is pending this gate drains every old API and
-# worker replica before Prisma runs. Every ordinary migration keeps the
-# health-gated blue-green path below.
-INCOMPATIBLE_MIGRATIONS_MANIFEST='api/prisma/deploy-incompatible-migrations.json'
-if [ ! -f "$INCOMPATIBLE_MIGRATIONS_MANIFEST" ]; then
-  # The manifest is the only record of which migrations are unsafe over a live
-  # old generation; guessing here is exactly the gap this gate exists to close.
-  echo "Missing $INCOMPATIBLE_MIGRATIONS_MANIFEST — refusing to deploy without the drain list" >&2
-  exit 1
-fi
-
-# The host is only guaranteed bash + docker, so no jq/node: the manifest keeps
-# one entry per line and the name pattern is anchored in the grep itself, which
-# makes every extracted value [0-9a-z_] by construction — safe to interpolate
-# into the SQL below without further quoting. grep -o prints each match on its
-# own line, so even a reformatted multi-entry line cannot smuggle a name past.
-# The `|| true` keeps an EMPTY manifest from aborting the deploy: grep exits 1
-# on no match, and under `set -euo pipefail` that would kill the assignment.
-incompatible_migrations="$(
-  grep -oE '"migration"[[:space:]]*:[[:space:]]*"[0-9]+_[A-Za-z0-9_]+"' "$INCOMPATIBLE_MIGRATIONS_MANIFEST" \
-    | sed -E 's/^.*"([0-9]+_[A-Za-z0-9_]+)"$/\1/' || true
-)"
-
-incompatible_pending="f"
-if [ -n "$incompatible_migrations" ]; then
-  # Same pending semantics as the original single-migration gate, widened to a
-  # list: a migration is pending unless _prisma_migrations records it finished
-  # and not rolled back, and a database too fresh to have the table at all has
-  # nothing old serving, so it reports false.
-  pending_values="$(printf '%s\n' $incompatible_migrations | sed "s/.*/('&'),/" | tr -d '\n')"
-  pending_values="${pending_values%,}"
-  incompatible_pending="$(
-    $COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
-      "SELECT CASE WHEN to_regclass('_prisma_migrations') IS NULL THEN false ELSE EXISTS (SELECT 1 FROM (VALUES $pending_values) AS manifest(name) WHERE NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = manifest.name AND finished_at IS NOT NULL AND rolled_back_at IS NULL)) END;" \
-      2>/dev/null | tr -d '[:space:]'
-  )"
-fi
-
-if [ "$incompatible_pending" = "t" ]; then
-  echo "==> Draining every API and worker replica before pending deploy-incompatible migration(s)"
-  $COMPOSE stop nessie-api nessie-worker
-  for legacy in api worker; do
-    legacy_ids="$(running_service_containers "$legacy")"
-    if [ -n "$legacy_ids" ]; then
-      echo "$legacy_ids" | xargs docker stop >/dev/null
-    fi
-  done
-
-  running_ids="$(
-    for service in nessie-api nessie-worker api worker; do
-      running_service_containers "$service"
-    done
-  )"
-  if [ -n "$running_ids" ]; then
-    echo "API or worker containers remained running; refusing incompatible migration" >&2
-    exit 1
-  fi
-
-  # The old worker held the fixed `nessie-worker` container name. It has now
-  # stopped cleanly, so remove it before the compatible worker starts later.
-  legacy_worker_ids="$(legacy_service_containers worker)"
-  if [ -n "$legacy_worker_ids" ]; then
-    echo "$legacy_worker_ids" | xargs docker rm >/dev/null
-  fi
-else
-  # Normal redeploys retain blue-green API availability. Only the renamed
-  # worker has a fixed container name, so release a pre-rename one here.
-  legacy_worker_ids="$(legacy_service_containers worker)"
-  if [ -n "$legacy_worker_ids" ]; then
-    echo "==> Removing pre-rename 'worker' container(s); it now runs as nessie-worker"
-    echo "$legacy_worker_ids" | xargs docker rm -f >/dev/null
-  fi
-fi
+source infrastructure/compose/schema-cutover.sh
+prepare_schema_cutover "$COMPOSE" "$NESSIE_IMAGE_TAG"
 
 # Prisma stops at the first failed migration and refuses every later one
 # (P3009), so a single migration that died mid-deploy parks the whole
@@ -232,12 +169,20 @@ for migration in "${RESOLVABLE_FAILED_MIGRATIONS[@]}"; do
   )"
   if [ "$failed" = "1" ]; then
     echo "==> Marking failed migration $migration for retry"
-    $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api run prisma:migrate:resolve-rolled-back "$migration"
+    $COMPOSE run --rm --no-deps nessie-migrate sh -c \
+      'export DATABASE_URL="$MIGRATION_DATABASE_URL"; exec pnpm --filter @nessie/api run prisma:migrate:resolve-rolled-back "$1"' sh "$migration"
   fi
 done
 
 echo "==> Applying database migrations"
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
+$COMPOSE run --rm --no-deps nessie-migrate sh -c \
+  'export DATABASE_URL="$MIGRATION_DATABASE_URL"; exec pnpm --filter @nessie/api prisma:migrate:deploy'
+
+echo "==> Installing and verifying restricted serving roles and scope deployment"
+$COMPOSE run --rm --no-deps nessie-migrate pnpm --filter @nessie/db install:team-isolation
+
+echo "==> Attesting verified encrypted Team webhook pointers"
+$COMPOSE run --rm --no-deps nessie-migrate pnpm --filter @nessie/api attest:product-webhook-keys
 
 # The App Store's first-party rows are seeded by migration, but their curated
 # copy, categories, trust and Featured flags — and the two curated connectors
@@ -248,8 +193,8 @@ $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:
 # rows as uncategorised "Other" cards. The ~5,500 registry apps are NOT seeded
 # here — that is the worker's scheduled sync (heavy, external, 6-hourly).
 echo "==> Seeding App Store catalogue (first-party + curated connectors)"
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
+$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api seed:connectors
+$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api seed:apps
 
 # Boot connects and listens — nothing else (docs/standards/horizontal-scaling.md
 # §5). Default policy rules, the protected-MCP grant backfill, Personal
@@ -259,7 +204,7 @@ $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
 # listen. Every step is idempotent, so a redeploy that changes none of them
 # reports zero rows created.
 echo "==> Reconciling policy defaults and tool grants"
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
+$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api reconcile
 
 # Zero-downtime rollout for the services Caddy fronts. Instead of the
 # stop-then-start recreate (which took the site down for the whole API boot,
@@ -346,6 +291,10 @@ rollout() {
     done
   fi
 }
+
+echo "==> Ensuring authenticated file storage is healthy"
+$COMPOSE up -d --wait --wait-timeout 90 nessie-minio
+$COMPOSE run --rm --no-deps nessie-minio-setup
 
 echo "==> Rolling out api (health-gated blue-green swap)"
 rollout nessie-api 240

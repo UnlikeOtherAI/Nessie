@@ -8,16 +8,20 @@ import type {
 } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { UiLanguage } from '@nessie/schemas'
+import { isActiveWorkerTeamMember, readWorkerPersonNames } from '../authority/team-directory.js'
+import { readWorkerNotificationPreferences } from '../authority/notification-recipients.js'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy } from './push-notification-copy.js'
+import { authorizePushRecipient, type PushRecipientAdmission } from './push-recipient-admission.js'
 import {
   deliverToRecipients,
   loadPushCredentials,
   type PushDeliveryPrisma,
   type PushDispatchSummary,
   type PushSenders,
+  type DeliverToRecipientsInput,
 } from './push-delivery-core.js'
 
 const CALL_PUSH_PROTOCOL_VERSION = '1'
@@ -25,7 +29,7 @@ const CALL_PUSH_CATEGORY = 'incoming-calls'
 
 export type CallRingDispatchPrisma = PushDeliveryPrisma & Pick<
   PrismaClient,
-  'call' | 'channelMember' | 'organizationMember' | 'user'
+  'call' | 'channelMember'
 >
 
 export type CallRingDispatchDeps = {
@@ -38,18 +42,21 @@ export type CallRingDispatchDeps = {
   webPush?: WebPushCredentials
 }
 
-type CallPushContext = {
+type CallDeliveryTarget = {
   callId: string
   channelId: string
-  channelLabel: string
-  meetingUri: string | null
   organizationId: string
   revision: number
+  userId: string
+}
+
+type CallPushContext = CallDeliveryTarget & {
+  channelLabel: string
+  meetingUri: string | null
   ringExpiresAt: Date | null
   startedByDisplayName: string
   status: string
   inviteState: string
-  userId: string
   userPreferences: unknown
 }
 
@@ -68,29 +75,23 @@ const loadCallPushContext = async (
       meetingUri: true,
       revision: true,
       ringExpiresAt: true,
-      startedBy: { select: { displayName: true } },
+      startedById: true,
       status: true,
     },
   })
   if (!call) return null
   const [invite] = call.invites
   if (!invite || call.invites.length !== 1) return null
-  const [membership, channelMembership, user] = await Promise.all([
-    prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: call.channel.organizationId,
-        userId: input.userId,
-      },
-      select: { id: true },
-    }),
+  const [membership, channelMembership, preferences] = await Promise.all([
+    isActiveWorkerTeamMember(call.channel.organizationId, input.userId),
     prisma.channelMember.findFirst({
       where: { channelId: call.channel.id, userId: input.userId },
       select: { id: true },
     }),
-    prisma.user.findUnique({ where: { id: input.userId }, select: { preferences: true } }),
+    readWorkerNotificationPreferences(input.userId),
   ])
-  if (!membership || !channelMembership || !user) return null
+  if (!membership || !channelMembership || !preferences) return null
+  const names = await readWorkerPersonNames([call.startedById])
 
   return {
     callId: call.id,
@@ -100,15 +101,15 @@ const loadCallPushContext = async (
     organizationId: call.channel.organizationId,
     revision: call.revision,
     ringExpiresAt: call.ringExpiresAt,
-    startedByDisplayName: call.startedBy.displayName,
+    startedByDisplayName: names.get(call.startedById) ?? 'Unavailable person',
     status: call.status,
     inviteState: invite.state,
     userId: input.userId,
-    userPreferences: user.preferences,
+    userPreferences: preferences,
   }
 }
 
-const ringPath = (context: CallPushContext): string =>
+const ringPath = (context: CallDeliveryTarget): string =>
   `/channels/${context.channelId}?incomingCall=${context.callId}`
 
 const nativeRingPayload = (context: CallPushContext, locale: UiLanguage = 'en-GB'): PushPayload => ({
@@ -146,7 +147,7 @@ const webRingPayload = (context: CallPushContext, authSecret: string, locale: Ui
   }
 }
 
-const cancelPayload = (context: CallPushContext): PushPayload => ({
+const cancelPayload = (context: CallDeliveryTarget): PushPayload => ({
   body: '',
   category: CALL_PUSH_CATEGORY,
   collapseId: context.callId,
@@ -163,15 +164,17 @@ const cancelPayload = (context: CallPushContext): PushPayload => ({
 
 const deliver = async (
   deps: CallRingDispatchDeps,
-  context: CallPushContext,
-  kind: 'ring' | 'cancel',
+  context: CallDeliveryTarget,
+  admission: PushRecipientAdmission,
   payload: PushPayload,
-  webPayload?: PushPayload,
+  localized: Pick<DeliverToRecipientsInput, 'payloadForLocale' | 'webPayloadForLocale' | 'webPayload'> = {},
 ): Promise<PushDispatchSummary> => {
+  const kind = admission.kind === 'call_cancellation' ? 'cancel' : 'ring'
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return emptySummary()
   return deliverToRecipients({
     apnsCreds,
+    admission,
     bypassSurfaceSuppression: true,
     deepLinkUrl: ringPath(context),
     fcmCreds,
@@ -184,15 +187,13 @@ const deliver = async (
     now: deps.now ?? (() => new Date()),
     organizationId: context.organizationId,
     payload,
-    ...(kind === 'ring' ? { payloadForLocale: (locale: UiLanguage) => nativeRingPayload(context, locale) } : {}),
-    ...(kind === 'ring' ? { webPayloadForLocale: (locale: UiLanguage) => webRingPayload(context, deps.authSecret, locale) } : {}),
+    ...localized,
     prisma: deps.prisma,
     recipientIds: [context.userId],
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
     ...(deps.senders ? { senders: deps.senders } : {}),
     surface: { kind: 'ops_usage' },
     ...(deps.webPush ? { webPush: deps.webPush } : {}),
-    ...(webPayload ? { webPayload } : {}),
   })
 }
 
@@ -216,18 +217,38 @@ export const handleCallRingDispatch = async (
   return deliver(
     deps,
     context,
-    'ring',
+    { kind: 'human', preferenceKind: 'incomingCalls', revalidateRecipient: async (userId) => {
+      const current = await loadCallPushContext(deps.prisma, { callId: context.callId, userId })
+      return current !== null && current.revision === context.revision && current.status === 'ringing'
+        && current.inviteState === 'ringing' && current.meetingUri !== null
+        && current.ringExpiresAt !== null && current.ringExpiresAt > (deps.now?.() ?? new Date())
+    } },
     nativeRingPayload(context),
-    webRingPayload(context, deps.authSecret),
+    {
+      payloadForLocale: (locale) => nativeRingPayload(context, locale),
+      webPayloadForLocale: (locale) => webRingPayload(context, deps.authSecret, locale),
+      webPayload: webRingPayload(context, deps.authSecret),
+    },
   )
 }
 
-/** A cancellation is silent protocol cleanup, so it still reaches a device after a preference change. */
+/** Silent cleanup uses only the exact closed call receipt; it has no human profile authority. */
 export const handleCallRingCancel = async (
   deps: CallRingDispatchDeps,
   payload: CallRingCancelJobPayload,
 ): Promise<PushDispatchSummary> => {
-  const context = await loadCallPushContext(deps.prisma, payload)
-  if (!context) return emptySummary()
-  return deliver(deps, context, 'cancel', cancelPayload(context))
+  const call = await deps.prisma.call.findUnique({
+    where: { id: payload.callId },
+    select: { id: true, revision: true, channel: { select: { id: true, organizationId: true } } },
+  })
+  if (!call) return emptySummary()
+  const context: CallDeliveryTarget = {
+    callId: call.id, channelId: call.channel.id, organizationId: call.channel.organizationId,
+    revision: call.revision, userId: payload.userId,
+  }
+  const admission: PushRecipientAdmission = { kind: 'call_cancellation', callId: call.id, revision: call.revision }
+  if (!await authorizePushRecipient(deps.prisma, payload.userId, admission, deps.now?.() ?? new Date())) {
+    return emptySummary()
+  }
+  return deliver(deps, context, admission, cancelPayload(context))
 }

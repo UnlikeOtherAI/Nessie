@@ -2,373 +2,207 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
-import { Pool } from 'pg'
 
 import {
-  LOCK_RENEWAL_FAILED_REASON,
-  PgQueueProvider,
-  QueueRetryAfterError,
-  type QueueJob,
-  type QueueSubscription,
+  LOCK_RENEWAL_FAILED_REASON, QueueRetryAfterError,
+  type PgQueueProvider, type QueueJob, type QueueSubscription,
 } from '../src/queue.js'
+import { withQueueTeamFixture, type QueueTeamFixture } from './helpers/queue-team-fixture.js'
 
-// The lease race, against a real database, because nothing about it can be
-// shown with a stub: worker A claims a job, its handler outlives the lock,
-// worker B re-claims the row, and then A finally comes back and tries to
-// settle. `attempt` is the claim's identity — `claimNextJob` increments and
-// returns it — so A's settle names attempt N while the row carries N+1, and
-// the fence is what turns that into zero rows instead of a write.
-//
-// Unfenced, A's nack flipped a job B was executing back to `pending` for a
-// third worker to pick up, and A's acknowledge marked it `done` mid-run.
-
-const runIfDatabase = process.env['DATABASE_URL'] ? test : test.skip
-
-// Every case owns a topic nobody else can name, so its claims and settles are
-// scoped to its own rows even though the database is shared.
+// Each job is captured under its real original human session before either
+// worker boot claims it. The controlled lease expiry is fixture setup; claim,
+// hydrate, renewed authority and fenced settles are actual restricted operations.
 const uniqueTopic = (): string => `test.queue-settle-fence.${randomUUID()}`
-
 type JobRow = {
-  attempt: number
-  error_message: string | null
-  id: string
-  locked_until: Date | null
-  status: string
+  attempt: number; error_message: string | null; id: string; locked_until: Date | null; status: string
 }
-
-const readJob = async (pool: Pool, jobId: string): Promise<JobRow> => {
-  const result = await pool.query<JobRow>(
-    'SELECT id, status, attempt, error_message, locked_until FROM queue_jobs WHERE id = $1',
-    [jobId],
-  )
-  return result.rows[0]!
+const readJob = async (fixture: QueueTeamFixture, jobId: string): Promise<JobRow> =>
+  (await fixture.query<JobRow>(
+    'SELECT id,status,attempt,error_message,locked_until FROM queue_jobs WHERE id=$1', [jobId],
+  )).rows[0]!
+const deferred = <T = void>(): { promise: Promise<T>; resolve: (value: T) => void } => {
+  let resolve: (value: T) => void = () => undefined
+  const promise = new Promise<T>((innerResolve) => { resolve = innerResolve })
+  return { promise, resolve }
 }
-
-// The queue has one enqueue door (`enqueueQueueJob` in `@nessie/db`, which owns
-// the idempotency-key semantics) and `PgQueueProvider` exposes only the claim
-// side, so a plain insert keeps this file testing the settle fence rather than
-// a second write path.
-const seedPendingJob = async (pool: Pool, topic: string): Promise<string> => {
-  const id = randomUUID()
-  await pool.query(
-    `
-      INSERT INTO queue_jobs (id, topic, payload, status, attempt, max_attempts, enqueued_at)
-      VALUES ($1, $2, '{}'::jsonb, 'pending', 0, 5, now())
-    `,
-    [id, topic],
-  )
-  return id
-}
-
-const withPool = async (run: (pool: Pool) => Promise<void>): Promise<void> => {
-  const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 6 })
+const until = async <T>(work: Promise<T>, milliseconds = 10_000): Promise<T> => {
+  const timeout = new AbortController()
   try {
-    await run(pool)
-  } finally {
-    await pool.end()
-  }
+    return await Promise.race([work, delay(milliseconds, undefined, { signal: timeout.signal }).then(() => {
+      throw new Error('The original-source queue race did not reach its bounded gate.')
+    })])
+  } finally { timeout.abort() }
 }
 
-runIfDatabase('a retry-after failure preserves retry capacity and stays pending until due', async () => {
-  await withPool(async (pool) => {
+test('a retry-after failure preserves retry capacity and stays pending until due', async () => {
+  await withQueueTeamFixture(async (fixture) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
-    const jobId = await seedPendingJob(pool, topic)
+    const provider = await fixture.createProvider()
+    const jobId = await fixture.seedPendingJob(topic)
+    const initial = (await fixture.query<{ attempt: number; max_attempts: number }>(
+      'SELECT attempt,max_attempts FROM queue_jobs WHERE id=$1', [jobId],
+    )).rows[0]!
     let subscription: QueueSubscription | undefined
-    subscription = provider.subscribe(
-      topic,
-      async () => {
-        subscription?.stop()
-        throw new QueueRetryAfterError('wait for a stale external lease', 2_000)
-      },
-      { pollIntervalMs: 25 },
-    )
-
+    subscription = provider.subscribe(topic, async () => {
+      subscription?.stop()
+      throw new QueueRetryAfterError('wait for a stale external lease', 2_000)
+    }, { pollIntervalMs: 25 })
     try {
-      await subscription.done
-      const result = await pool.query<JobRow & { enqueued_at: Date; max_attempts: number }>(
-        `SELECT id, status, attempt, max_attempts, error_message, locked_until, enqueued_at
-         FROM queue_jobs WHERE id = $1`,
-        [jobId],
+      await until(subscription.done)
+      const result = await fixture.query<JobRow & { enqueued_at: Date; max_attempts: number }>(
+        `SELECT id,status,attempt,max_attempts,error_message,locked_until,enqueued_at
+         FROM queue_jobs WHERE id=$1`, [jobId],
       )
       const row = result.rows[0]!
       assert.equal(row.status, 'pending')
       assert.equal(row.attempt, 1)
-      assert.equal(row.max_attempts, 6)
-      assert.equal(row.error_message, 'wait for a stale external lease')
+      assert.equal(row.max_attempts, initial.max_attempts + 1)
+      assert.equal(row.max_attempts - row.attempt, initial.max_attempts - initial.attempt,
+        'Retry-after keeps the original retry capacity rather than consuming an attempt')
+      // The metadata broker persists its closed outcome, never arbitrary handler text.
+      assert.equal(row.error_message, 'retry')
       assert.ok(row.enqueued_at.getTime() > Date.now() + 1_000)
-    } finally {
-      subscription.stop()
-      await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
-    }
+    } finally { subscription.stop(); await until(subscription.done) }
   })
 })
 
-const deferred = <T = void>(): { promise: Promise<T>; resolve: (value: T) => void } => {
-  let resolve: (value: T) => void = () => undefined
-  const promise = new Promise<T>((innerResolve) => {
-    resolve = innerResolve
-  })
-  return { promise, resolve }
-}
-
 type Superseded = {
-  claimA: QueueJob
-  claimB: QueueJob
-  releaseA: () => void
-  releaseB: () => void
-  settledA: Promise<void>
-  stopAll: () => Promise<void>
+  claimA: QueueJob; claimB: QueueJob; holder: PgQueueProvider
+  releaseA: () => void; releaseB: () => void; settledA: Promise<void>; stopAll: () => Promise<void>
 }
-
-// Drives the race through the provider's own claim path — no hand-built claim
-// identities — so what the settle is fenced against is the attempt the database
-// actually handed out.
-//
-// `outcomeA` decides which settle the loser attempts: a handler that resolves
-// is acknowledged, one that throws is nacked.
 const supersedeClaim = async (
-  pool: Pool,
+  fixture: QueueTeamFixture,
   topic: string,
   outcomeA: 'acknowledge' | 'nack',
 ): Promise<Superseded> => {
-  const jobId = await seedPendingJob(pool, topic)
-  // Two instances over one database, each with the production five-minute TTL,
-  // so neither one's renewal timer fires inside the test.
-  const instanceA = new PgQueueProvider(pool)
-  const instanceB = new PgQueueProvider(pool)
-
+  const jobId = await fixture.seedPendingJob(topic)
+  const instanceA = await fixture.createProvider()
+  const instanceB = await fixture.createProvider()
   const claimedA = deferred<QueueJob>()
   const releaseA = deferred()
-  const subscriptionA = instanceA.subscribe(
-    topic,
-    async (job) => {
-      claimedA.resolve(job)
-      await releaseA.promise
-      if (outcomeA === 'nack') {
-        throw new Error('handler failed after losing the claim')
-      }
-    },
-    { pollIntervalMs: 25 },
-  )
-  const claimA = await claimedA.promise
-
-  // A's lease runs out while its handler is still going. This is the only step
-  // a test has to fake — everything after it is what two real workers do.
-  await pool.query(
-    "UPDATE queue_jobs SET locked_until = now() - interval '1 minute' WHERE id = $1",
-    [jobId],
-  )
-
-  const claimedB = deferred<QueueJob>()
+  const subscriptionA = instanceA.subscribe(topic, async (job, context) => {
+    claimedA.resolve(job)
+    await releaseA.promise
+    await assert.rejects(context.runWithFreshClaimAuthority(async () => fixture.scopedPool.query(
+      'SELECT id FROM queue_jobs WHERE id=$1', [job.id],
+    )), /authority|scope|retired/i)
+    if (outcomeA === 'nack') throw new Error('handler failed after losing the claim')
+  }, { pollIntervalMs: 25 })
+  let subscriptionB: QueueSubscription | undefined
   const releaseB = deferred()
-  const subscriptionB = instanceB.subscribe(
-    topic,
-    async (job) => {
+  try {
+    const claimA = await until(claimedA.promise)
+    await fixture.expireJobLock(jobId)
+    const claimedB = deferred<QueueJob>()
+    subscriptionB = instanceB.subscribe(topic, async (job) => {
       claimedB.resolve(job)
       await releaseB.promise
-    },
-    { pollIntervalMs: 25 },
-  )
-  const claimB = await claimedB.promise
-  assert.equal(claimB.id, claimA.id, 'the second instance claimed a different row')
-  assert.equal(claimB.attempt, claimA.attempt + 1, 'the re-claim did not advance the attempt')
-
-  // Stopping A's loop before it settles keeps it from claiming anything else;
-  // the job it holds is settled either way, which is the write under test.
-  subscriptionA.stop()
-
-  return {
-    claimA,
-    claimB,
-    releaseA: () => releaseA.resolve(),
-    releaseB: () => releaseB.resolve(),
-    settledA: subscriptionA.done,
-    stopAll: async (): Promise<void> => {
-      releaseA.resolve()
-      releaseB.resolve()
-      subscriptionA.stop()
-      subscriptionB.stop()
-      await subscriptionA.done
-      await subscriptionB.done
-    },
+    }, { pollIntervalMs: 25 })
+    const claimB = await until(claimedB.promise)
+    assert.equal(claimB.id, claimA.id)
+    assert.equal(claimB.attempt, claimA.attempt + 1)
+    assert.notEqual(claimB.receiptId, claimA.receiptId)
+    assert.notEqual(claimB.fence, claimA.fence)
+    subscriptionA.stop()
+    const stopAll = async (): Promise<void> => {
+      releaseA.resolve(); releaseB.resolve(); subscriptionA.stop(); subscriptionB!.stop()
+      await until(Promise.all([subscriptionA.done, subscriptionB!.done]))
+    }
+    return { claimA, claimB, holder: instanceB, releaseA: () => releaseA.resolve(),
+      releaseB: () => releaseB.resolve(), settledA: subscriptionA.done, stopAll }
+  } catch (error) {
+    releaseA.resolve(); releaseB.resolve(); subscriptionA.stop(); subscriptionB?.stop()
+    await until(Promise.all([subscriptionA.done, subscriptionB?.done]))
+    throw error
   }
 }
 
-runIfDatabase('a superseded worker cannot nack the job its successor is running', async () => {
-  await withPool(async (pool) => {
-    const topic = uniqueTopic()
-    const race = await supersedeClaim(pool, topic, 'nack')
-
+test('a superseded worker cannot nack the job its successor is running', async () => {
+  await withQueueTeamFixture(async (fixture) => {
+    const race = await supersedeClaim(fixture, uniqueTopic(), 'nack')
     try {
       race.releaseA()
-      await race.settledA
-
-      const row = await readJob(pool, race.claimA.id)
-      // Unfenced this was `pending` with A's failure in `error_message`, free
-      // for a third worker to claim while B was still executing it.
+      await until(race.settledA)
+      const row = await readJob(fixture, race.claimA.id)
       assert.equal(row.status, 'processing')
       assert.equal(row.attempt, race.claimB.attempt)
       assert.equal(row.error_message, null)
-      assert.notEqual(row.locked_until, null)
-      assert.ok(
-        row.locked_until!.getTime() > Date.now(),
-        'the successor no longer holds a live lock on the row',
-      )
-    } finally {
-      await race.stopAll()
-      await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
-    }
+      assert.ok(row.locked_until && row.locked_until.getTime() > Date.now())
+    } finally { await race.stopAll() }
   })
 })
 
-runIfDatabase('a superseded worker cannot acknowledge the job its successor is running', async () => {
-  await withPool(async (pool) => {
-    const topic = uniqueTopic()
-    const race = await supersedeClaim(pool, topic, 'acknowledge')
-
+test('a superseded worker cannot acknowledge the job its successor is running', async () => {
+  await withQueueTeamFixture(async (fixture) => {
+    const race = await supersedeClaim(fixture, uniqueTopic(), 'acknowledge')
     try {
       race.releaseA()
-      await race.settledA
-
-      const row = await readJob(pool, race.claimA.id)
-      // Unfenced this was `done`, so B's own settle later flipped a completed
-      // job back to `pending` — or the work simply vanished from the queue
-      // while it was still running.
+      await until(race.settledA)
+      const row = await readJob(fixture, race.claimA.id)
       assert.equal(row.status, 'processing')
       assert.equal(row.attempt, race.claimB.attempt)
-      assert.notEqual(row.locked_until, null)
-      assert.ok(
-        row.locked_until!.getTime() > Date.now(),
-        'the successor no longer holds a live lock on the row',
-      )
-    } finally {
-      await race.stopAll()
-      await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
-    }
+      assert.equal(row.error_message, null)
+      assert.ok(row.locked_until && row.locked_until.getTime() > Date.now())
+    } finally { await race.stopAll() }
   })
 })
 
-runIfDatabase('a refused settle reports itself, and the holder of the claim still settles', async () => {
-  await withPool(async (pool) => {
-    const topic = uniqueTopic()
-    const race = await supersedeClaim(pool, topic, 'acknowledge')
-
+test('copied claims refuse settlement while the original owning boot can still settle', async () => {
+  await withQueueTeamFixture(async (fixture) => {
+    const race = await supersedeClaim(fixture, uniqueTopic(), 'acknowledge')
     try {
-      // The provider says which it was rather than swallowing it: `false` is
-      // "you lost the claim, and your work may be a duplicate", the same signal
-      // `renewLock` gives a renewal that matched no row.
-      const loser = new PgQueueProvider(pool)
-      assert.equal(await loser.nack(race.claimA, 'stale'), false)
-      assert.equal(await loser.acknowledge(race.claimA), false)
-      // ...and the fence is not a blanket refusal: the instance that holds the
-      // claim still settles it.
-      assert.equal(await loser.acknowledge(race.claimB), true)
-
-      const row = await readJob(pool, race.claimA.id)
+      const outsider = await fixture.createProvider()
+      assert.equal(await outsider.nack(race.claimA, 'stale'), false)
+      assert.equal(await outsider.acknowledge(race.claimA), false)
+      assert.equal(await outsider.acknowledge(race.claimB), false, 'copying B does not transfer its private boot')
+      assert.equal(await race.holder.acknowledge({ ...race.claimB }), false)
+      assert.equal(await race.holder.acknowledge(race.claimB), true)
+      const row = await readJob(fixture, race.claimA.id)
       assert.equal(row.status, 'done')
       assert.equal(row.error_message, null)
-    } finally {
-      await race.stopAll()
-      await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
-    }
+    } finally { await race.stopAll() }
   })
 })
 
-runIfDatabase('a re-claim aborts the superseded handler instead of letting it finish', async () => {
-  await withPool(async (pool) => {
+test('a re-claim aborts the superseded handler instead of letting it finish', async () => {
+  await withQueueTeamFixture(async (fixture) => {
     const topic = uniqueTopic()
-    const jobId = await seedPendingJob(pool, topic)
-    // A one-second TTL renews once a second, so the two consecutive misses that
-    // abort the handler land in about two seconds.
-    const instanceA = new PgQueueProvider(pool, { lockTtlSeconds: 1 })
-    const instanceB = new PgQueueProvider(pool)
-
+    const jobId = await fixture.seedPendingJob(topic)
+    const instanceA = await fixture.createProvider({ lockTtlSeconds: 3 })
+    const instanceB = await fixture.createProvider()
     const claimedA = deferred<QueueJob>()
     let abortReason: unknown
     let subscriptionA: QueueSubscription | undefined
-    subscriptionA = instanceA.subscribe(
-      topic,
-      async (job, { signal }) => {
-        claimedA.resolve(job)
-        // Bounded, so a renewal that never notices the re-claim fails the
-        // assertion instead of hanging the suite. The bound is cancelled on the
-        // way out: an uncancelled one holds the event loop open for its whole
-        // duration after the case has already passed.
-        const bound = new AbortController()
-        await Promise.race([
-          new Promise<void>((resolve) => {
-            signal.addEventListener('abort', () => resolve(), { once: true })
-          }),
-          delay(10_000, undefined, { signal: bound.signal }).catch(() => undefined),
-        ])
-        bound.abort()
-        abortReason = signal.aborted ? signal.reason : undefined
-        subscriptionA?.stop()
-      },
-      { pollIntervalMs: 25 },
-    )
-    await claimedA.promise
-
-    const claimedB = deferred<QueueJob>()
+    subscriptionA = instanceA.subscribe(topic, async (job, { signal }) => {
+      claimedA.resolve(job)
+      await until(new Promise<void>((resolve) => {
+        signal.addEventListener('abort', () => resolve(), { once: true })
+      }))
+      abortReason = signal.aborted ? signal.reason : undefined
+      subscriptionA?.stop()
+    }, { pollIntervalMs: 25 })
+    let subscriptionB: QueueSubscription | undefined
     const releaseB = deferred()
-    const subscriptionB = instanceB.subscribe(
-      topic,
-      async (job) => {
+    try {
+      await until(claimedA.promise)
+      // Exact queue/receipt lease equality makes one controlled expiry enough;
+      // a stale owner cannot renew over it. No global expiry poller is required.
+      await fixture.expireJobLock(jobId)
+      const claimedB = deferred<QueueJob>()
+      subscriptionB = instanceB.subscribe(topic, async (job) => {
         claimedB.resolve(job)
         await releaseB.promise
-      },
-      { pollIntervalMs: 25 },
-    )
-
-    const expiryStop = new AbortController()
-    // Serialize expiry writes: an interval floods the pool under load and
-    // leaves B's claim waiting behind the writes intended to let it proceed.
-    const expiring = (async (): Promise<void> => {
-      while (!expiryStop.signal.aborted) {
-        await pool.query(
-          "UPDATE queue_jobs SET locked_until = now() - interval '1 minute' WHERE id = $1",
-          [jobId],
-        )
-        await delay(50, undefined, { signal: expiryStop.signal }).catch(() => undefined)
-      }
-    })()
-    try {
-      // A is still renewing its one-second lease. Once B holds the row,
-      // A's renewals name the wrong attempt.
-      const claimB = await Promise.race([
-        claimedB.promise,
-        delay(30_000, undefined, { signal: expiryStop.signal }).then(() => {
-          throw new Error('the successor did not reclaim the expired job within 30 seconds')
-        }),
-        expiring.then(() => { throw new Error('expiry stopped before the successor claimed the job') }),
-      ])
-      expiryStop.abort()
-      await expiring
-
-      await subscriptionA.done
-
-      // A status-only fence left the loser renewing the row happily — extending
-      // its successor's lock, never learning it had been superseded, and
-      // running the job to completion beside it.
-      assert.equal(
-        (abortReason as Error | undefined)?.message,
-        LOCK_RENEWAL_FAILED_REASON,
-        'the superseded handler was never told it had lost the claim',
-      )
-      const row = await readJob(pool, jobId)
+      }, { pollIntervalMs: 25 })
+      const claimB = await until(claimedB.promise)
+      await until(subscriptionA.done)
+      assert.equal((abortReason as Error | undefined)?.message, LOCK_RENEWAL_FAILED_REASON)
+      const row = await readJob(fixture, jobId)
       assert.equal(row.status, 'processing')
       assert.equal(row.attempt, claimB.attempt)
       assert.equal(row.error_message, null)
     } finally {
-      expiryStop.abort()
-      releaseB.resolve()
-      subscriptionA.stop()
-      subscriptionB.stop()
-      await subscriptionA.done
-      await subscriptionB.done
-      await expiring
-      await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
+      releaseB.resolve(); subscriptionA.stop(); subscriptionB?.stop()
+      await until(Promise.all([subscriptionA.done, subscriptionB?.done]))
     }
   })
 })

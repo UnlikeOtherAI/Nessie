@@ -41,6 +41,7 @@ export type DelegateRunner = (
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: (
     name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
@@ -212,6 +213,7 @@ export const runDelegate = async (
     },
     initialMessages: buildInitialMessages(task, hint),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      contextWindowTokens: ctx.contextWindowTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
     runInference: (messages, captured, _options, snapshot) => {

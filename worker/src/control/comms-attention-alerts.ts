@@ -1,3 +1,5 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -61,15 +63,8 @@ const liveGrantHolders = async (
     select: { userId: true },
   })
   if (grants.length === 0) return []
-  const members = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: input.organizationId,
-      deactivatedAt: null,
-      userId: { in: grants.map((grant) => grant.userId) },
-    },
-    select: { userId: true },
-  })
-  return [...new Set(members.map((member) => member.userId))].sort()
+  const liveIds = new Set((await readWorkerTeamDirectory()).map((member) => member.userId))
+  return [...new Set(grants.map((grant) => grant.userId))].filter((id) => liveIds.has(id)).sort()
 }
 
 /**
@@ -256,10 +251,7 @@ export const handleCommsAttentionAlert = async (
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return summary
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: cause.recipientUserIds } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(cause.recipientUserIds)
   const now = deps.now?.() ?? new Date()
   const pushableIds = users
     .filter((user) => !shouldSuppressPushForPreferences(user.preferences, now, 'clientsAttention'))
@@ -267,6 +259,8 @@ export const handleCommsAttentionAlert = async (
   if (pushableIds.length === 0) return summary
 
   return deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: 'clientsAttention', revalidateRecipient: async (userId) =>
+      (await resolveCommsAttentionCause(deps.prisma, payload))?.recipientUserIds.includes(userId) ?? false },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,

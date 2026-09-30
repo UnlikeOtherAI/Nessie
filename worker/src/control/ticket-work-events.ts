@@ -1,3 +1,4 @@
+import { findWorkerTeamMember } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
@@ -98,7 +99,7 @@ type Loader = { prisma: PrismaClient; organizationId: string; projectId: string 
 /** Who a `TaskEvent.by`, a comment or a message names, and whether their words are trusted. */
 const personAuthor = async (loader: Loader, userId: string): Promise<Author> => {
   const [user, editor] = await Promise.all([
-    loader.prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } }),
+    findWorkerTeamMember(userId),
     canMemberEditProjectBoards(loader.prisma, {
       organizationId: loader.organizationId,
       userId,
@@ -257,9 +258,10 @@ const describeTaskEvent = async (
     case 'unassigned': {
       const task = await loader.prisma.task.findUnique({
         where: { id: input.taskId },
-        select: { assignee: { select: { displayName: true } }, assigneeAgent: { select: { name: true } } },
+        select: { assigneeUserId: true, assigneeAgent: { select: { name: true } } },
       })
-      const now = task?.assignee?.displayName ?? task?.assigneeAgent?.name ?? 'nobody'
+      const person = task?.assigneeUserId ? await findWorkerTeamMember(task.assigneeUserId) : null
+      const now = person?.displayName ?? task?.assigneeAgent?.name ?? 'nobody'
       return { text: `${author.name} changed the assignee; the ticket is now assigned to ${now}.`, summary: `${author.name} changed the assignee` }
     }
     default:

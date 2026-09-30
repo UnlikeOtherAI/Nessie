@@ -10,7 +10,6 @@ import { enqueueQueueJob } from '../queue.js'
 import type { CommsMetaJobDeps } from './comms-meta-webhook.js'
 
 const PAGE_SIZE = 100
-const SESSION_RETENTION_MS = 24 * 60 * 60 * 1000
 
 /**
  * One verify job per active Page connection for this 15-minute bucket, and
@@ -22,12 +21,14 @@ export const sweepCommsMetaConnections = async (
   prisma: PrismaClient,
   bucket: number,
   now = new Date(),
+  connectionId?: string,
 ): Promise<number> => {
   let afterId: string | undefined
   let queued = 0
   for (;;) {
     const page = await prisma.commsMetaPageConnection.findMany({
-      where: { status: 'active', ...(afterId ? { id: { gt: afterId } } : {}) },
+      where: { status: 'active', ...(connectionId ? { id: connectionId } : afterId ? { id: { gt: afterId } } : {}),
+        OR: [{ lastVerifiedAt: null }, { lastVerifiedAt: { lt: new Date(now.getTime() - 15 * 60_000) } }] },
       orderBy: { id: 'asc' },
       take: PAGE_SIZE,
       select: { id: true },
@@ -41,11 +42,10 @@ export const sweepCommsMetaConnections = async (
       queued += 1
     }
     afterId = page.at(-1)?.id
-    if (page.length < PAGE_SIZE) break
+    if (connectionId || page.length < PAGE_SIZE) break
   }
-  await prisma.commsMetaConnectSession.deleteMany({
-    where: { expiresAt: { lt: new Date(now.getTime() - SESSION_RETENTION_MS) } },
-  })
+  // Connect-session expiry is an identity control operation; Team content
+  // admission never opens that store.
   return queued
 }
 

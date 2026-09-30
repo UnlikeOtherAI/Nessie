@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+
+import { createTeamSessionAdmitter, type TeamAuthorityRecord } from '../../src/team-admission.js'
+import { withTeamAuthority } from '../../src/team-authority-context.js'
+
+const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+const settings = {
+  authBaseUrl: 'https://uoa.admission.invalid', clientSecret: 'fixture-only-client-secret',
+  configUrl: 'https://nessie.admission.invalid/config', kid: 'fixture', sourceDomain: 'nessie.admission.invalid',
+  privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
+}
+
+/** Genuine original admission; provider/source fakes make role and revocation changes deterministic. */
+export const liveTeamAdmissionFixture = async (uoa = false) => {
+  const row: TeamAuthorityRecord = {
+    organizationId: randomUUID(), teamId: randomUUID(), principalKind: 'user', principalId: randomUUID(),
+    subjectVersion: '2', authorityKind: 'human_session', authorityRef: randomUUID(), authorityFence: '3',
+    evidenceDigest: 'a'.repeat(64), sourceMode: 'interactive', expiresAt: Date.now() + 60_000,
+    externalOrganizationId: uoa ? 'fixture-org' : null, externalTeamId: uoa ? 'fixture-team-a' : null,
+    uoaSubject: uoa ? 'fixture-subject' : null, uoaTokenVersion: uoa ? 5 : null,
+    localOrganizationRole: uoa ? null : 'owner', localTeamRole: uoa ? null : 'member',
+  }
+  let role = 'owner'
+  let revoked = false
+  let unavailable = false
+  let selectedTeam = row.teamId
+  const proof = Object.freeze({ originalSession: randomUUID() })
+  const admitter = createTeamSessionAdmitter({
+    uoaConfigured: uoa,
+    ...(uoa ? { settings, resolveHost: async () => ['8.8.8.8'] as never,
+      fetchImpl: (async () => {
+        if (unavailable) return new Response('', { status: 503 })
+        return new Response(JSON.stringify({ org: {
+          org_id: row.externalOrganizationId, org_role: role,
+          teams: ['fixture-team-a', 'fixture-team-b'],
+          team_roles: { 'fixture-team-a': 'member', 'fixture-team-b': 'admin' },
+        } }), { status: 200 })
+      }) as never } : {}),
+    resolveAuthority: async (value: typeof proof) => {
+      assert.equal(value, proof)
+      return revoked ? null : { ...row, teamId: selectedTeam,
+        localOrganizationRole: uoa ? null : role,
+        authorityFence: selectedTeam === row.teamId ? row.authorityFence : '4' }
+    },
+  })
+  const original = await admitter.authorize(proof)
+  return {
+    row, original,
+    run: <T>(body: () => T): T => withTeamAuthority(original, body),
+    setRole: (value: string) => { role = value },
+    revoke: () => { revoked = true },
+    setUnavailable: () => { unavailable = true },
+    switchTeam: () => { selectedTeam = randomUUID() },
+    actor: { organizationId: row.organizationId, userId: row.principalId },
+    context: { actionContext: { requestId: randomUUID() },
+      actor: { actorType: 'user' as const, actorId: row.principalId, roles: ['owner'] },
+      tenant: { organizationId: row.organizationId } },
+  }
+}

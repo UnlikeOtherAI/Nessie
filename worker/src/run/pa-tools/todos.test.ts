@@ -36,11 +36,11 @@ const createFixture = async (prisma: PrismaClient): Promise<TodoToolFixture> => 
   await prisma.organization.create({
     data: { id: organizationId, name: `todo-tool-${organizationId}` },
   })
-  await prisma.project.create({
-    data: { id: projectId, name: 'To-do tool project', organizationId },
-  })
   await prisma.team.create({
-    data: { id: teamId, name: 'To-do tool team', projectId },
+    data: { id: teamId, name: 'To-do tool team', organizationId },
+  })
+  await prisma.project.create({
+    data: { id: projectId, name: 'To-do tool project', organizationId, teamId },
   })
   await prisma.channel.create({
     data: {

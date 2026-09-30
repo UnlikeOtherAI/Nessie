@@ -6,7 +6,8 @@ import {
   type AgentMailConfig,
   type AgentMailTransport,
 } from '@nessie/agent-mail'
-import { recordConnectorUsage } from '@nessie/runtime'
+import { freshTeamAuthority, recordConnectorUsage } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 
 /**
  * Outbound send — crash-safe by construction.
@@ -106,11 +107,16 @@ export const queueOutboundEmail = async (
   deps: OutboundDeps,
   input: QueueOutboundInput,
 ): Promise<{ id: string; conversationId: string; rfcMessageId: string }> => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== input.organizationId) throw new TeamScopeError()
+  const sendKey = { organizationId_teamId_sendKey: {
+    organizationId: original.organizationId, teamId: original.teamId, sendKey: input.sendKey,
+  } }
   // An already-queued send for this exact tool call is the send, not a second
   // one. Checked before the transaction so a replay costs one indexed read.
   const existing = await deps.prisma.emailMessage.findUnique({
     select: { conversationId: true, id: true, rfcMessageId: true },
-    where: { sendKey: input.sendKey },
+    where: sendKey,
   })
   if (existing) return existing
 
@@ -175,7 +181,7 @@ export const queueOutboundEmail = async (
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       const raced = await deps.prisma.emailMessage.findUnique({
         select: { conversationId: true, id: true, rfcMessageId: true },
-        where: { sendKey: input.sendKey },
+        where: sendKey,
       })
       if (raced) return raced
     }

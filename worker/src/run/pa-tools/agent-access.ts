@@ -313,7 +313,7 @@ export const runAgentDeepWaterAccessSetTool = async (
   const team = await context.prisma.team.findFirst({
     where: {
       id: args.teamId,
-      project: { organizationId: member.organizationId },
+      organizationId: member.organizationId,
     },
     select: { id: true },
   })

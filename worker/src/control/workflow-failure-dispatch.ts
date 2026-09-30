@@ -1,3 +1,5 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -25,7 +27,7 @@ import {
  */
 
 export type WorkflowFailureDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'channelMember' | 'organizationMember' | 'user' | 'userAlert' | 'workflowInstallation' | 'workflowRun'>
+  Pick<PrismaClient, 'channelMember' | 'userAlert' | 'workflowInstallation' | 'workflowRun'>
 
 export type WorkflowFailureDispatchDeps = {
   prisma: WorkflowFailureDispatchPrisma
@@ -37,7 +39,7 @@ export type WorkflowFailureDispatchDeps = {
 }
 
 /**
- * Recipients: the installation creator (when still an active org member) plus
+ * Recipients: the installation creator (when still a live team member) plus
  * current managers (channel owners) of the installation's channel. Both sets are resolved from
  * live membership rows, so a demoted manager or deactivated creator stops
  * receiving alerts immediately.
@@ -54,20 +56,10 @@ export const resolveWorkflowFailureRecipientIds = async (
     return []
   }
 
+  const liveIds = new Set((await readWorkerTeamDirectory()).map((member) => member.userId))
   const candidateIds = new Set<string>()
-
-  if (installation.createdByActorType === 'user') {
-    const creatorMembership = await prisma.organizationMember.findFirst({
-      where: {
-        organizationId: payload.organizationId,
-        userId: installation.createdByActorId,
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    })
-    if (creatorMembership) {
-      candidateIds.add(creatorMembership.userId)
-    }
+  if (installation.createdByActorType === 'user' && liveIds.has(installation.createdByActorId)) {
+    candidateIds.add(installation.createdByActorId)
   }
 
   if (installation.channelId) {
@@ -80,7 +72,7 @@ export const resolveWorkflowFailureRecipientIds = async (
     }
   }
 
-  return [...candidateIds]
+  return [...candidateIds].filter((id) => liveIds.has(id))
 }
 
 const buildWorkflowFailurePayload = (
@@ -129,10 +121,7 @@ export const handleWorkflowRunFailureDispatch = async (
     return summary
   }
 
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: candidateIds } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(candidateIds)
   const recipientIds = users.map((user) => user.id)
   if (recipientIds.length === 0) {
     return summary
@@ -168,6 +157,14 @@ export const handleWorkflowRunFailureDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: 'assignedWork', revalidateRecipient: async (userId) => {
+      const current = await deps.prisma.workflowRun.findFirst({
+        where: { id: payload.workflowRunId, installationId: payload.workflowInstallationId,
+          organizationId: payload.organizationId, status: 'failed' },
+        select: { id: true },
+      })
+      return Boolean(current) && (await resolveWorkflowFailureRecipientIds(deps.prisma, payload)).includes(userId)
+    } },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,

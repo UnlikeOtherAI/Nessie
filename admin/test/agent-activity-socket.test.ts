@@ -310,3 +310,12 @@ test('every tab draws its own first reconnect delay, instead of sharing a consta
     assert.ok(delay >= 500 && delay <= 1_000, `${delay} outside the first window`)
   }
 })
+
+
+test('the activity connection subscribes once to the authenticated owner for private invalidations', () => {
+  const userId = '55555555-5555-4555-8555-555555555555'
+  const scope = { channelIds: [], dashboardIds: [], organizationId, userId }
+  assert.deepEqual(unionActivityScopes([scope, scope]), [
+    { kind: 'user', organizationId, userId }, { kind: 'organization', organizationId },
+  ])
+})

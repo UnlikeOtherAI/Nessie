@@ -1,3 +1,4 @@
+import { isActiveWorkerTeamMember } from '../../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 
 import type { RunContext } from './types.js'
@@ -46,14 +47,7 @@ export const assertPersonalAssistantPresenceRunPlacement = async (
     },
     select: { id: true },
   })
-  const activeMembership = await prisma.organizationMember.findFirst({
-    where: {
-      deactivatedAt: null,
-      organizationId: context.channel.organizationId,
-      userId: principalUserId,
-    },
-    select: { id: true },
-  })
+  const activeMembership = await isActiveWorkerTeamMember(context.channel.organizationId, principalUserId)
   if (!binding || !activeMembership) {
     throw new PersonalAssistantPresencePlacementError()
   }

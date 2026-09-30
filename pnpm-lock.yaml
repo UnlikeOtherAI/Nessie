@@ -844,12 +844,25 @@ importers:
 
   packages/db:
     dependencies:
+      '@nessie/config':
+        specifier: workspace:*
+        version: link:../config
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      pg:
+        specifier: ^8.16.3
+        version: 8.20.0
+    devDependencies:
+      '@nessie/retrieval':
+        specifier: workspace:*
+        version: link:../retrieval
+      '@types/pg':
+        specifier: ^8.15.5
+        version: 8.20.0
 
   packages/executor-console: {}
 
@@ -955,6 +968,9 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/mcp-client':
         specifier: workspace:*
         version: link:../mcp-client
@@ -1036,6 +1052,9 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@types/node':
         specifier: ^20.19.24
         version: 20.19.39

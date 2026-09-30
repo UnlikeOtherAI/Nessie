@@ -1,6 +1,8 @@
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { recordProductWebhookKeyComparison } from '@nessie/db'
+import { isAdminRole } from '@nessie/schemas'
 import {
   DEEPSIGNAL_MCP_CREDENTIAL_REF,
   AT_REST_SECRET_PURPOSE,
@@ -8,11 +10,12 @@ import {
   encryptWithKeyRing,
   toEncryptionKeyRing,
   verifyHmacSignature,
+  freshTeamAuthority,
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
 /**
- * Per-organization inbound-webhook signing secret store (DeepSignal §6).
+ * Inbound-webhook signing secrets belong to one admitted real Team (DeepSignal §6).
  *
  * A product (DeepSignal) returns a signing secret exactly once when a webhook is
  * registered on its side; a Nessie org admin pastes it here. It is stored
@@ -43,6 +46,9 @@ const assertWebhookSecretIsIndependent = (
   env: NodeJS.ProcessEnv = process.env,
 ): void => {
   if (input.productSlug !== 'deepsignal') return
+  if (!input.secret || input.secret !== input.secret.trim()) {
+    throw new Error('The webhook signing secret must use its exact canonical bytes.')
+  }
   const reservedNames = [
     DEEPSIGNAL_MCP_CREDENTIAL_REF,
     'LEDGER_PROXY_TOKEN',
@@ -51,7 +57,7 @@ const assertWebhookSecretIsIndependent = (
     'NESSIE_AUTH_SECRET',
   ]
   const reused = reservedNames.some((name) => {
-    const value = env[name]?.trim()
+    const value = env[name]
     return Boolean(value && sameSecret(value, input.secret))
   })
   if (reused) throw new ProductWebhookSecretError()
@@ -62,6 +68,14 @@ export const setProductWebhookSecret = async (
   encryption: EncryptionKeyRingInput,
   input: { organizationId: string; productSlug: string; secret: string },
 ): Promise<void> => {
+  const requireWriter = async () => {
+    const current = await freshTeamAuthority()
+    if (current.scope.organizationId !== input.organizationId || !isAdminRole(current.organizationRole)) {
+      throw new Error('The scoped database operation was refused.')
+    }
+    return current
+  }
+  const authority = await requireWriter()
   assertWebhookSecretIsIndependent(input)
   const keyRing = toEncryptionKeyRing(encryption)
   const { ciphertext, iv, authTag } = encryptWithKeyRing(
@@ -69,21 +83,28 @@ export const setProductWebhookSecret = async (
     AT_REST_SECRET_PURPOSE.productWebhook,
     input.secret,
   )
-  await prisma.productWebhookSecret.upsert({
-    where: {
-      organizationId_productSlug: {
-        organizationId: input.organizationId,
-        productSlug: input.productSlug,
+  await prisma.$transaction(async (tx) => {
+    await requireWriter()
+    const row = await tx.productWebhookSecret.upsert({
+      where: {
+        organizationId_teamId_productSlug: {
+          organizationId: input.organizationId,
+          teamId: authority.scope.teamId,
+          productSlug: input.productSlug,
+        },
       },
-    },
-    create: {
-      organizationId: input.organizationId,
-      productSlug: input.productSlug,
-      ciphertext,
-      iv,
-      authTag,
-    },
-    update: { ciphertext, iv, authTag },
+      create: {
+        organizationId: input.organizationId,
+        teamId: authority.scope.teamId,
+        productSlug: input.productSlug,
+        ciphertext,
+        iv,
+        authTag,
+      },
+      update: { ciphertext, iv, authTag },
+    })
+    await recordProductWebhookKeyComparison(tx, row, input.secret)
+    await requireWriter()
   })
 }
 

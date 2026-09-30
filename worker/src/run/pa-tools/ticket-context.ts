@@ -1,5 +1,4 @@
-import { isAdminRole } from '@nessie/schemas'
-
+import { readWorkerTeamDirectory } from '../../authority/team-directory.js'
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
@@ -229,18 +228,15 @@ export const assertProjectWriteDestination = async (
   })
   const projectMemberIds = new Set(members.map(({ userId }) => userId))
   const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
-  const organizationMembers = await context.prisma.organizationMember.findMany({
-    where: { deactivatedAt: null, organizationId: input.organizationId },
-    select: { role: true, userId: true },
-  })
-  const readers = organizationMembers.filter(({ role, userId }) => (
-    isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
+  const directory = await readWorkerTeamDirectory()
+  const readers = directory.filter(({ organizationRole, userId }) => (
+    organizationRole === 'owner' || organizationRole === 'admin' || projectMemberIds.has(userId) || taskUserIds.has(userId)
   ))
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
-    const visible = await Promise.all(readers.map(async ({ role, userId }) => (
+    const visible = await Promise.all(readers.map(async ({ organizationRole, userId }) => (
       isAgentAccessibleToActor(context.prisma, {
         ...context.actorContext,
-        actor: { ...context.actorContext.actor, actorId: userId, roles: [role] },
+        actor: { ...context.actorContext.actor, actorId: userId, roles: organizationRole ? [organizationRole] : [] },
       }, agentId)
     )))
     return !visible.includes(false)

@@ -164,7 +164,7 @@ test('the Designer holds every act-as-user verb its handlers do not refuse', () 
   const paOnly = BUILTIN_TOOL_DEFINITIONS
     .filter((tool) => tool.personalAssistantOnly === true)
   const held = new Set(AGENT_DESIGNER_BLUEPRINT.identityToolIds)
-  const paDmOnly = ['app_connect_request', 'pa_join_channel']
+  const paDmOnly = ['pa_join_channel']
   const outside = paOnly.filter((tool) => !held.has(tool.id))
   for (const tool of outside) {
     assert.ok(

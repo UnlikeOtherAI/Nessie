@@ -7,7 +7,6 @@ import type {
   AgentAvatarBackgroundColor,
   AgentEffort,
   AgentOwner,
-  AgentOwnerState,
   AgentRecord,
   AgentRunLimits,
   VoiceName,
@@ -19,42 +18,46 @@ import {
   parseChannelId,
   parseRunId,
   VoiceNameSchema,
+  isAdminRole,
 } from '@nessie/schemas'
 import {
   BROWSER_OPEN_TOOL_ID,
   agentHoldsExplicitBuiltin,
   redactExplicitToolPolicyProvenance,
+  freshTeamAuthority,
+  type TeamDirectoryMember,
 } from '@nessie/runtime'
 
 import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
+import { readTeamPeople } from './team-people.js'
+import { TeamScopeError } from '@nessie/db'
 
 const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
 
 export type { AgentVisibilityScope } from '@nessie/db'
 
-export const buildAccessibleChannelWhere = (
+export const buildAccessibleChannelWhere = async (
   visibility: AgentVisibilityScope,
-): Prisma.ChannelWhereInput => ({
-  organizationId: visibility.organizationId,
-  // Soft-deleted channels are hidden from every thread and agent read built on
-  // this fragment (`findThreadForUser`, the agent conversation list).
-  deletedAt: null,
-  ...(visibility.includeAllOrgChannels
-    ? {}
-    : {
-        OR: [
-          // DMs and system rooms remain participant-only even if their stored
-          // visibility is public. Only ordinary channels are browsable.
-          { type: 'standard', systemChannelType: null, visibility: 'public' },
-          { members: { some: { userId: visibility.userId } } },
-        ],
-      }),
-})
+): Promise<Prisma.ChannelWhereInput> => {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== visibility.organizationId
+    || authority.scope.principalKind !== 'user' || authority.scope.principalId !== visibility.userId) {
+    throw new TeamScopeError('Channel reads require the original person and Team.')
+  }
+  return {
+    organizationId: visibility.organizationId, teamId: authority.scope.teamId, deletedAt: null,
+    OR: [
+      { type: 'standard', systemChannelType: null,
+        ...(isAdminRole(authority.organizationRole) ? {} : { visibility: 'public' }) },
+      { members: { some: { userId: visibility.userId } } },
+    ],
+  }
+}
 
-export const buildAccessibleThreadWhere = (
+export const buildAccessibleThreadWhere = async (
   visibility: AgentVisibilityScope,
-): Prisma.ThreadWhereInput => ({
-  channel: buildAccessibleChannelWhere(visibility),
+): Promise<Prisma.ThreadWhereInput> => ({
+  channel: await buildAccessibleChannelWhere(visibility),
 })
 
 export { buildAgentVisibilityWhere }
@@ -142,47 +145,27 @@ export const isDmAddressableAgent = (agent: {
   isDmAddressableSystemAgent(agent)
   || (!agent.systemManaged && agent.visibility === 'private' && agent.parentAgentId === null)
 
-/**
- * A stored `ownerUserId` names a membership row that exists — the composite
- * foreign key guarantees that much — but not one that is still entitled:
- * deactivated memberships are retained deliberately for audit history. So the
- * steward is resolved from the live row on every read, the same way
- * `resolveDisclosureViewer` refuses to trust retained channel/team rows.
- */
-export const AGENT_OWNER_MEMBERSHIP_SELECT = {
-  select: {
-    deactivatedAt: true,
-    userId: true,
-    user: { select: { avatarAttachmentId: true, displayName: true } },
-  },
-} as const
-
-type AgentOwnerMembershipRow = {
-  deactivatedAt: Date | null
-  userId: string
-  user?: { avatarAttachmentId?: string | null; displayName?: string | null } | null
-} | null
-
+/** Product stewardship is a stable reference; its label comes from the live Team directory. */
 export const resolveAgentOwner = (
   ownerUserId: string | null | undefined,
-  membership: AgentOwnerMembershipRow | undefined,
-): AgentOwner | null => {
-  if (!ownerUserId) return null
-  // The pointer is set but no membership row came back — either the caller did
-  // not include it or the row is unreachable. Say `unknown` rather than
-  // inventing a lifecycle claim.
-  const ownerState: AgentOwnerState = membership
-    ? (membership.deactivatedAt === null ? 'active' : 'deactivated')
-    : 'unknown'
-  return {
-    userId: ownerUserId,
-    ownerState,
-    ...(membership?.user?.displayName ? { displayName: membership.user.displayName } : {}),
-    ...(membership?.user?.avatarAttachmentId
-      ? { avatarAttachmentId: membership.user.avatarAttachmentId }
-      : {}),
-  }
+  member: TeamDirectoryMember | undefined,
+): AgentOwner | null => ownerUserId ? {
+  userId: ownerUserId, ownerState: member ? 'active' : 'unknown',
+  ...(member ? { displayName: member.displayName } : {}),
+} : null
+
+export const withLiveAgentOwners = async (
+  records: AgentRecord[], organizationId: string,
+): Promise<AgentRecord[]> => {
+  if (records.length === 0) return records
+  const people = await readTeamPeople(organizationId)
+  return records.map((record) => ({ ...record,
+    owner: resolveAgentOwner(record.ownerUserId, record.ownerUserId ? people.get(record.ownerUserId) : undefined),
+  }))
 }
+
+export const withLiveAgentOwner = async (record: AgentRecord, organizationId: string): Promise<AgentRecord> =>
+  (await withLiveAgentOwners([record], organizationId))[0]!
 
 const toTimestamp = (value: Date | null | undefined): string | undefined =>
   value ? value.toISOString() : undefined
@@ -234,7 +217,7 @@ export const mapAgentRecord = (agent: {
   messages?: Array<{ createdAt: Date }>
   name: string
   ownerUserId?: string | null
-  ownerMembership?: AgentOwnerMembershipRow
+  owner?: AgentOwner | null
   parentAgentId: string | null
   role: string
   runs?: Array<{
@@ -292,7 +275,7 @@ export const mapAgentRecord = (agent: {
     ?? latestRun?.createdAt
     ?? agent.updatedAt
 
-  const owner = resolveAgentOwner(agent.ownerUserId, agent.ownerMembership)
+  const owner = agent.owner ?? resolveAgentOwner(agent.ownerUserId, undefined)
 
   return {
     id: parseAgentId(agent.id),

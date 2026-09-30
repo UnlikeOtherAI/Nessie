@@ -1,3 +1,5 @@
+import { readWorkerPersonNames, readWorkerTeamDescriptor } from '../authority/team-directory.js'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { deepCrmToolClassFromMetadata } from '@nessie/mcp-manage'
 import {
@@ -132,11 +134,16 @@ export const prepareDeepCrmRun = async (
     })
     : null
   const teamIds = [...new Set(input.rows.map((row) => row.teamId))].sort()
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== input.organizationId || teamIds.some((teamId) => teamId !== scope.teamId)) {
+    throw new TeamScopeError('The DeepCRM catalogue is outside the original team.')
+  }
+  const descriptor = teamIds.length === 0 ? null : await readWorkerTeamDescriptor()
   const enablements = teamIds.length === 0 ? [] : await prisma.productTeamEnablement.findMany({
     where: { organizationId: input.organizationId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true,
       teamId: { in: teamIds } },
     select: {
-      teamId: true, externalOrgId: true, externalTeamId: true, metadata: true, team: { select: { name: true } },
+      teamId: true, externalOrgId: true, externalTeamId: true, metadata: true,
     },
   })
   const { actor } = actorContext
@@ -144,20 +151,22 @@ export const prepareDeepCrmRun = async (
   const personUserId = actor.actorType === 'user' ? actor.actorId : effectiveUserId
   const userIds = [...new Set([personUserId, effectiveUserId, actor.actorType === 'user' ? actor.actorId : null]
     .filter((id): id is string => Boolean(id)))]
-  const users = userIds.length === 0 || (input.rows.length === 0 && !continuation) ? [] : await prisma.user.findMany({
-    where: { id: { in: userIds } }, select: { id: true, displayName: true },
-  })
+  const names = (input.rows.length === 0 && !continuation) ? new Map<string, string>()
+    : await readWorkerPersonNames(userIds)
   const nameOf = (userId: string | null, fallback: string) =>
-    deepCrmPersonLabel(users.find((user) => user.id === userId)?.displayName, fallback)
+    deepCrmPersonLabel(userId ? names.get(userId) : null, fallback)
   const personName = nameOf(personUserId, 'the person you act for')
 
   const teams = new Map<string, TeamState>()
   for (const enablement of enablements) {
     const instanceId = input.rows.find((row) => row.teamId === enablement.teamId)?.instanceId
-    if (!instanceId || !enablement.externalOrgId || !enablement.externalTeamId) continue
+    if (!instanceId || !descriptor || enablement.teamId !== descriptor.id
+      || enablement.externalOrgId !== descriptor.externalOrgId
+      || enablement.externalTeamId !== descriptor.externalTeamId
+      || !enablement.externalOrgId || !enablement.externalTeamId) continue
     const team = { externalOrgId: enablement.externalOrgId, externalTeamId: enablement.externalTeamId }
     teams.set(enablement.teamId, {
-      teamId: enablement.teamId, teamName: enablement.team.name, instanceId, ...team,
+      teamId: enablement.teamId, teamName: descriptor.name, instanceId, ...team,
       guides: guidesOf(enablement.metadata),
       resolution: identity ? resolveDeepCrmPerson(actorContext, team) : { refusal: 'unavailable' },
     })

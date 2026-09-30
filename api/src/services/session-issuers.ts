@@ -1,68 +1,17 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { freshTeamAuthority, TeamAdmissionError } from '@nessie/runtime'
 
-import {
-  issueSessionToken,
-  type SessionTokenClaims,
-} from '../auth/session.js'
-import { recordAuthSession } from './auth-session-registry.js'
+import { issueSessionToken, type SessionTokenClaims } from '../auth/session.js'
 import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
-import { loadLocalSessionScope } from './local-session-scope.js'
-import { nextPushRegistrationGeneration } from './push-registration-generation.js'
 
-/** Build fresh or renewed access sessions from authoritative local context. */
+/** JWT issuance consumes an already-created, freshly admitted scoped SID. */
 export const createSessionIssuers = (input: {
   authSecret: string
   defaultProviderType: SessionTokenClaims['providerType']
   prisma: PrismaClient
   tokenTtlSeconds: number
 }) => {
-  const buildLocalSession = async (
-    userId: string,
-    roles: string[],
-    provider?: {
-      providerId: string
-      providerType: SessionTokenClaims['providerType']
-    },
-    options?: {
-      // A refresh keeps the stable session id; a fresh login mints a new one.
-      sessionId?: string
-      uoaIdentity?: UoaSessionIdentity
-      userAgent?: string | null
-    },
-  ) => {
-    const { sessionId, uoaIdentity, userAgent } = options ?? {}
-    const scope = await loadLocalSessionScope(input.prisma, userId)
-    const resolvedRoles = roles.length > 0 ? roles : [scope.role]
-
-    const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
-    const issued = issueSessionToken(
-      {
-        sub: userId,
-        org: scope.organizationId,
-        proj: scope.projectId,
-        team: scope.teamId,
-        roles: resolvedRoles,
-        providerId: provider?.providerId ?? LOCAL_AUTH_PROVIDER_ID,
-        providerType: provider?.providerType ?? input.defaultProviderType,
-        tv: scope.tokenVersion,
-        pv: pushRegistrationVersion,
-        ...(uoaIdentity ? { uoaIdentity } : {}),
-      },
-      input.authSecret,
-      input.tokenTtlSeconds,
-      sessionId,
-    )
-    // The AuthSession row makes this sid revocable (workstream 1e): upsert,
-    // since a refresh rotation reissues the same sid.
-    await recordAuthSession(input.prisma, {
-      sessionId: issued.sessionId,
-      userAgent,
-      userId,
-    })
-    return issued
-  }
-
   const buildSessionForUser = async (session: {
     organizationId: string
     projectId: string
@@ -75,39 +24,54 @@ export const createSessionIssuers = (input: {
     userAgent?: string | null
     userId: string
   }) => {
-    // Stamp the current revocation generation so a logout that happened between
-    // this issue and the next request invalidates the token immediately.
-    const user = await input.prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { tokenVersion: true },
+    const authority = await freshTeamAuthority()
+    const scope = authority.scope
+    if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+      || scope.principalId !== session.userId || scope.organizationId !== session.organizationId
+      || scope.teamId !== session.teamId || (session.sessionId && scope.authorityRef !== session.sessionId)
+      || (session.providerType === 'uoa') !== Boolean(authority.uoaIdentity)
+      || (session.uoaIdentity && (!authority.uoaIdentity
+        || session.uoaIdentity.subject !== authority.uoaIdentity.subject
+        || session.uoaIdentity.organizationId !== authority.uoaIdentity.organizationId
+        || session.uoaIdentity.teamId !== authority.uoaIdentity.teamId
+        || session.uoaIdentity.tokenVersion !== authority.uoaIdentity.tokenVersion))) {
+      throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original scoped session is required.')
+    }
+    const project = await input.prisma.project.findFirst({
+      where: { id: session.projectId, organizationId: scope.organizationId, teamId: scope.teamId, deletedAt: null },
+      select: { id: true },
     })
-    const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
-    const issued = issueSessionToken(
-      {
-        sub: session.userId,
-        org: session.organizationId,
-        proj: session.projectId,
-        team: session.teamId,
-        roles: session.roles,
-        providerId: session.providerId,
-        providerType: session.providerType,
-        tv: user?.tokenVersion ?? 0,
-        pv: pushRegistrationVersion,
-        ...(session.uoaIdentity ? { uoaIdentity: session.uoaIdentity } : {}),
-      },
-      input.authSecret,
-      input.tokenTtlSeconds,
-      session.sessionId,
-    )
-    // Same registry write as buildLocalSession — both issuance funnels record
-    // the sid they mint so DELETE /sessions and password change can revoke it.
-    await recordAuthSession(input.prisma, {
-      sessionId: issued.sessionId,
-      userAgent: session.userAgent,
-      userId: session.userId,
-    })
-    return issued
+    const tokenVersion = Number(scope.subjectVersion)
+    if (!project || !Number.isSafeInteger(tokenVersion) || tokenVersion < 0) {
+      throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original scoped session is unavailable.')
+    }
+    return issueSessionToken({
+      sub: scope.principalId, org: scope.organizationId, team: scope.teamId, proj: project.id,
+      sg: scope.authorityFence, tv: tokenVersion,
+      roles: authority.organizationRole ? [authority.organizationRole] : [],
+      providerId: session.providerId, providerType: session.providerType,
+      ...(authority.uoaIdentity ? { uoaIdentity: authority.uoaIdentity } : {}),
+    }, input.authSecret, input.tokenTtlSeconds, scope.authorityRef)
   }
 
+  const buildLocalSession = async (
+    userId: string,
+    roles: string[],
+    provider?: { providerId: string; providerType: SessionTokenClaims['providerType'] },
+    options?: { sessionId?: string; uoaIdentity?: UoaSessionIdentity; userAgent?: string | null },
+  ) => {
+    const { scope } = await freshTeamAuthority()
+    const root = await input.prisma.project.findFirst({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId, channelRoot: true, deletedAt: null },
+      select: { id: true },
+    })
+    if (!root) throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The scoped session root is unavailable.')
+    return buildSessionForUser({
+      userId, roles, organizationId: scope.organizationId, teamId: scope.teamId, projectId: root.id,
+      providerId: provider?.providerId ?? LOCAL_AUTH_PROVIDER_ID,
+      providerType: provider?.providerType ?? input.defaultProviderType,
+      ...options,
+    })
+  }
   return { buildLocalSession, buildSessionForUser }
 }

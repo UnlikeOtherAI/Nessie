@@ -1,3 +1,4 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BoardSourceHealth } from '@nessie/schemas'
 
@@ -86,29 +87,25 @@ export const healthAlertRecipients = async (
   })
   if (!source) return null
 
-  const [projectAdmins, orgOwners] = await Promise.all([
+  const [projectAdmins, directory] = await Promise.all([
     prisma.projectMember.findMany({
       where: { projectId: source.projectId, role: { in: ['owner', 'admin'] } },
       select: { userId: true },
     }),
-    prisma.organizationMember.findMany({
-      where: {
-        organizationId: source.organizationId,
-        role: { in: ['owner', 'admin'] },
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    }),
+    readWorkerTeamDirectory(),
   ])
 
   const userIds = [
     ...new Set([
       source.connection.ownerUserId,
       ...projectAdmins.map((member) => member.userId),
-      ...orgOwners.map((member) => member.userId),
+      ...directory.filter((member) => member.organizationRole === 'owner' || member.organizationRole === 'admin')
+        .map((member) => member.userId),
     ]),
   ]
-  return { organizationId: source.organizationId, projectId: source.projectId, userIds }
+  const liveIds = new Set(directory.map((member) => member.userId))
+  return { organizationId: source.organizationId, projectId: source.projectId,
+    userIds: userIds.filter((id) => liveIds.has(id)) }
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { readCurrentTeamDirectory } from '@nessie/runtime'
 import {
   ExecutorStandingPolicyStatusSchema,
   ExecutorStandingPolicySuspendedReasonSchema,
@@ -91,7 +92,6 @@ export const listExecutorStandingPolicies = async (
     take: 100,
     select: {
       agent: { select: { name: true } },
-      author: { select: { displayName: true } },
       authorUserId: true,
       confirmedAt: true,
       createdAt: true,
@@ -102,12 +102,13 @@ export const listExecutorStandingPolicies = async (
       _count: { select: { ticketWork: { where: { executorId: input.executorId, status: 'active' } } } },
     },
   })
+  const directory = await readCurrentTeamDirectory()
   return policies.map((policy) => {
     const suspended = ExecutorStandingPolicySuspendedReasonSchema.safeParse(policy.suspendedReason)
     return {
       activeTickets: policy._count.ticketWork,
       agentName: policy.agent.name || null,
-      authorName: policy.author.displayName,
+      authorName: directory.find((member) => member.userId === policy.authorUserId)?.displayName ?? 'Unavailable member',
       confirmedAt: policy.confirmedAt?.toISOString() ?? null,
       createdAt: policy.createdAt.toISOString(),
       id: policy.id,

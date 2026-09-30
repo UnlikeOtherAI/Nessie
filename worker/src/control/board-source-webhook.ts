@@ -1,3 +1,4 @@
+import { bindServiceToWorkerClaims } from '../authority/claim-services.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   AdapterNotRegisteredError,
@@ -52,7 +53,9 @@ export const processBoardSourceWebhook = async (
 
   let adapter
   try {
-    adapter = resolveBoardSourceAdapter(job.provider)
+    adapter = bindServiceToWorkerClaims(resolveBoardSourceAdapter(job.provider), {
+      network: true, lifecycleMethods: ['parseWebhook', 'verifyWebhook'],
+    })
   } catch (cause) {
     if (cause instanceof AdapterNotRegisteredError) return { applied: 0, reason: 'not_configured' }
     throw cause

@@ -1,3 +1,4 @@
+import { readTeamContentContext } from './team-content-context'
 // The desktop platform is a structural fact published by the Tauri shell's init
 // script (`window.__nessieDesktopPlatform`, from Rust `std::env::consts::OS`)
 // before any admin code runs. Never derive it from the user agent — the WebView
@@ -54,8 +55,11 @@ type DesktopPendingWindow = Window & { __nessieDesktopPendingPath?: unknown }
 export const consumeDesktopPendingPath = (): string | null => {
   if (typeof window === 'undefined') return null
   const target = window as DesktopPendingWindow
-  const path = target.__nessieDesktopPendingPath
+  const pending = target.__nessieDesktopPendingPath
   delete target.__nessieDesktopPendingPath
+  if (typeof pending !== 'object' || pending === null || !('path' in pending)
+    || !('contentGeneration' in pending) || pending.contentGeneration !== readTeamContentContext().generation) return null
+  const path = pending.path
   return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : null
 }
 

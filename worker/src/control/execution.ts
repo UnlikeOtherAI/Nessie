@@ -1,3 +1,6 @@
+import { runWorkerExternalOperation } from '../authority/claim-context.js'
+import { recheckWorkerClaim } from '../authority/claim-prisma.js'
+import type { WorkerDispatchRuntime } from '../sweeps/runtime.js'
 import { type PrismaClient } from '@prisma/client'
 import type { CommandRunner } from './execution/command-runner.js'
 import { loadProvisioningContext, loadTerminationContext } from './execution/claims.js'
@@ -21,7 +24,6 @@ import {
 export { buildGcloudRunJobArgs } from './execution/gcloud-provider.js'
 export {
   expireExecutionLeases,
-  reapStaleExecutionRunners,
   renewExecutionLeases,
 } from './execution/leases.js'
 export { registerExecutionRunners } from './execution/runners.js'
@@ -31,14 +33,17 @@ export const allocateExecutionEnvironmentInstance = async (
   input: {
     commandRunner?: CommandRunner
     instanceId: string
-    runnerLabelPrefix?: string
+    dispatchRuntime: WorkerDispatchRuntime
   },
 ): Promise<boolean> => {
-  const context = await loadProvisioningContext(
-    prisma,
-    input.instanceId,
-    input.runnerLabelPrefix ?? `${process.env.HOSTNAME ?? 'local-worker'}`,
-  )
+  const source = await prisma.executionEnvironmentInstance.findUnique({
+    where: { id: input.instanceId }, select: { template: { select: { provider: true } } },
+  })
+  if (!source) return false
+  const capacity = await recheckWorkerClaim(() => input.dispatchRuntime.listCapacityForAdmittedExecution({
+    provider: source.template.provider, instanceId: input.instanceId,
+  }))
+  const context = await loadProvisioningContext(prisma, input.instanceId, capacity)
   if (!context) {
     const terminalInstance = await loadWorkflowInstanceState(prisma, input.instanceId)
     if (terminalInstance?.status === 'failed') {
@@ -72,15 +77,15 @@ export const allocateExecutionEnvironmentInstance = async (
     // only knowable after the fact (docker) derive nothing and this is a no-op.
     await persistDerivedProviderInstanceRef(prisma, context)
 
-    const provisioned = await provisionProviderInstance(context, {
+    const provisioned = await runWorkerExternalOperation(() => provisionProviderInstance(context, {
       commandRunner: input.commandRunner,
-    })
+    }))
     const persisted = await persistProvisionSuccess(prisma, context, provisioned)
 
     if (!persisted) {
-      await cleanupProvisionedInstance(context, provisioned, {
+      await runWorkerExternalOperation(() => cleanupProvisionedInstance(context, provisioned, {
         commandRunner: input.commandRunner,
-      })
+      }))
       const terminalInstance = await loadWorkflowInstanceState(prisma, context.instance.id)
       if (terminalInstance && ['failed', 'terminated'].includes(terminalInstance.status)) {
         await maybeContinueWorkflowForInstance(prisma, {
@@ -152,7 +157,7 @@ export const terminateExecutionEnvironmentInstance = async (
     return true
   }
 
-  const termination = await terminateProviderInstance(context, dependencies)
+  const termination = await runWorkerExternalOperation(() => terminateProviderInstance(context, dependencies))
   await persistTermination(prisma, context, termination)
 
   // A workflow step waiting on this environment is told what the row says, not

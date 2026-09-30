@@ -2,10 +2,9 @@
  * Binds the dashboard tools to the shared services.
  *
  * The services live in `@nessie/dashboard` precisely so this file can call the
- * same functions the API routes call. The actor is resolved from the LIVE
- * OrganizationMember row on every call, never from the run's enqueue-time
- * snapshot, so a membership deactivated after a run was queued cannot keep
- * acting.
+ * same functions the API routes call. Each bundle belongs to the original
+ * active worker claim; its actor and content use that claim's fresh team
+ * authority rather than a handle cached by an earlier job.
  */
 
 import type { PrismaClient } from '@prisma/client'
@@ -33,6 +32,8 @@ import type { FileService } from '@nessie/runtime'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { randomUUID } from 'node:crypto'
+import { retainServiceInWorkerClaim } from '../../authority/claim-services.js'
+import { bindFileServiceToWorkerClaims } from '../../authority/file-service.js'
 
 export type DashboardToolServices = {
   prisma: PrismaClient
@@ -180,17 +181,13 @@ export const createDashboardToolServices = (input: {
 /**
  * Lazily builds the tool services from deployment config.
  *
- * The dispatcher has no FileService on its context (it never needed one before
- * dashboards), so this constructs the same chokepoint the worker's entry point
- * builds and memoizes it — one per process, not one per tool call.
+ * Each bundle constructs the same FileService chokepoint as the worker entry
+ * point and retains the active claim. Neither its Prisma handle nor nested
+ * service methods can be borrowed by a subsequent job.
  */
-let cachedServices: DashboardToolServices | null = null
-
 export const resolveDashboardToolServices = async (
   prisma: PrismaClient,
 ): Promise<DashboardToolServices> => {
-  if (cachedServices) return cachedServices
-
   const [{ loadConfig }, runtime, mcpManage, schemas] = await Promise.all([
     import('@nessie/config'),
     import('@nessie/runtime'),
@@ -198,12 +195,12 @@ export const resolveDashboardToolServices = async (
     import('@nessie/schemas'),
   ])
   const config = loadConfig()
-  const fileService = runtime.createFileService({
+  const fileService = bindFileServiceToWorkerClaims(runtime.createFileService({
     prisma,
     storage: runtime.getStorage(config.storage),
     maxUploadBytes: config.storage.maxUploadBytes,
     signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
-  })
+  }))
   const encryptionKeyRing = resolveWorkerAtRestKeyRing()
   const resolver = mcpManage.createPgSecretResolver(prisma, encryptionKeyRing)
 
@@ -223,7 +220,7 @@ export const resolveDashboardToolServices = async (
     },
   }
 
-  cachedServices = createDashboardToolServices({
+  return retainServiceInWorkerClaim(createDashboardToolServices({
     prisma,
     fileService,
     credentials,
@@ -243,6 +240,5 @@ export const resolveDashboardToolServices = async (
       }
       return JSON.parse(Buffer.concat(chunks).toString('utf8'))
     },
-  })
-  return cachedServices
+  }))
 }

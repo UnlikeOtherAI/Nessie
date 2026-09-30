@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope } from '@nessie/db'
 import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
   isAdminRole,
@@ -118,17 +119,11 @@ const authorStillStands = async (
   deps: StandingPolicyBinderDeps,
 ): Promise<boolean> => {
   const origin = ScheduledTriggerLaunchOriginSchema.safeParse(input.authorOrigin)
+  const scope = requireAdmittedTeamScope()
   if (!origin.success || origin.data.userId !== input.authorUserId
-    || origin.data.organizationId !== input.organizationId) return false
-  const team = await prisma.team.findFirst({
-    where: {
-      id: origin.data.teamId,
-      members: { some: { userId: input.authorUserId } },
-      project: { organizationId: input.organizationId },
-    },
-    select: { id: true },
-  })
-  if (!team) return false
+    || origin.data.organizationId !== input.organizationId || input.organizationId !== scope.organizationId
+    || origin.data.teamId !== scope.teamId || scope.principalKind !== 'user'
+    || input.authorUserId !== scope.principalId) return false
   const live = await resolveLiveEntitlementDecision(prisma, {
     organizationId: input.organizationId,
     userId: input.authorUserId,

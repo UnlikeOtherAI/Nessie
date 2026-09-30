@@ -15,6 +15,7 @@ import {
   type ProjectTaskRecord,
 } from './project-task-records.js'
 import { findAccessibleTask, isUuid, taskEventBy, type TaskActor } from './task-access.js'
+import { readTeamPeople } from './team-people.js'
 
 /**
  * A ticket's files. Bytes arrive only through the one upload door
@@ -31,9 +32,13 @@ export const mapProjectTasksWithCounts = async (
   prisma: { attachment: { groupBy: PrismaClient['attachment']['groupBy'] } },
   tasks: readonly TaskRowForMap[],
 ): Promise<ProjectTaskRecord[]> => {
+  if (tasks.length === 0) return []
+  const organizationId = tasks[0]!.organizationId
+  if (tasks.some((task) => task.organizationId !== organizationId)) throw new Error('A task page requires one owner.')
+  const people = await readTeamPeople(organizationId)
   const counts = await countTaskAttachments(prisma, tasks.map((task) => task.id))
   return tasks.map((task) =>
-    mapProjectTaskWithContext(task, { attachmentCount: counts.get(task.id) ?? 0 }))
+    mapProjectTaskWithContext(task, { people, attachmentCount: counts.get(task.id) ?? 0 }))
 }
 
 export const mapProjectTaskWithCount = async (

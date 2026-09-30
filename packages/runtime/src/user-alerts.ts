@@ -1,5 +1,8 @@
 import { isAdminRole } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope } from '@nessie/db'
+
+import { readCurrentTeamDirectory } from './team-directory.js'
 
 // ─── mention resolution ──────────────────────────────────────────────────────
 // Shared by the api (human-authored messages) and the worker (agent-authored
@@ -53,15 +56,15 @@ export const resolveMessageMentions = (
 // ─── mention audience ────────────────────────────────────────────────────────
 // Who an @name in a channel can address. A channel member always can. In an
 // *open* channel — public, not a DM, not a system conversation — every active
-// organisation member already reads the room, so every active member is
+// member of the admitted team can read the room and is
 // addressable too. In a private or protected channel a non-member is not: the
 // author is asked to invite them before sending (the admin composer), and a
 // send without inviting must not hand them an alert, a push, or a snippet.
-// Only people with an `OrganizationMember` row (they accepted their invitation
-// and have a Nessie principal) can ever be addressed; deactivated ones never.
+// Identity and membership come from the live exact-team directory.
 
 export type MentionAudienceChannel = {
   organizationId: string
+  teamId?: string | null
   systemChannelType?: string | null
   type?: string | null
   visibility?: string | null
@@ -73,19 +76,17 @@ export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =
   channel.visibility === 'public' && channel.type !== 'dm' && !channel.systemChannelType
 
 /**
- * The active organisation members an open channel adds to its mention
+ * The active exact-team members an open channel adds to its mention
  * candidates; nobody for any other channel, whose candidates stay its members.
  */
 export const listOpenChannelMentionCandidates = async (
-  prisma: Pick<PrismaClient, 'organizationMember'>,
+  _prisma: Pick<PrismaClient, 'organizationMember'>,
   channel: MentionAudienceChannel,
 ): Promise<MentionCandidate[]> => {
   if (!isOpenMentionChannel(channel)) return []
-  const rows = await prisma.organizationMember.findMany({
-    where: { organizationId: channel.organizationId, deactivatedAt: null },
-    select: { user: { select: { id: true, displayName: true } } },
-  })
-  return rows.map((row) => ({ userId: row.user.id, displayName: row.user.displayName }))
+  const scope = requireAdmittedTeamScope()
+  if (channel.organizationId !== scope.organizationId || channel.teamId !== scope.teamId) return []
+  return (await readCurrentTeamDirectory()).map(({ userId, displayName }) => ({ userId, displayName }))
 }
 
 export const mergeMentionCandidates = (

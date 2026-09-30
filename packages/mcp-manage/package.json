@@ -13,9 +13,12 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:mcp-refresh-isolation": "node --test --test-concurrency=1 --import tsx test/mcp-secret-refresh.actual-postgres.test.ts",
+    "typecheck:mcp-refresh-isolation": "tsc --noEmit -p tsconfig.refresh.json"
   },
   "dependencies": {
+    "@nessie/db": "workspace:*",
     "@nessie/mcp-client": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@nessie/runtime": "workspace:*",

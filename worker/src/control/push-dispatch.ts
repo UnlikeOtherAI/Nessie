@@ -1,9 +1,10 @@
+import { readWorkerPersonNames, readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadDisclosureBasis,
   isOpenMentionChannel,
   notificationPreview,
-  resolveLiveEntitlementDecision,
   type BasisScopeRow,
 } from '@nessie/runtime'
 import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
@@ -91,13 +92,54 @@ type PushMessage = {
   agent: { name: string } | null
   basisScopes: BasisScopeRow[]
   disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
-  user: { displayName: string } | null
+  userId: string | null
 }
 
 // Message text is Markdown; a notification shows it raw, so it is shown as
 // words (`notificationPreview`). Snippets its producers already stripped pass
 // through unchanged in substance.
 const previewOf = (content: string): string => notificationPreview(content, 300)
+
+const revalidateMessageRecipient = async (
+  prisma: PushDispatchPrisma,
+  payload: PushDispatchJobPayload,
+  userId: string,
+  mandatory: boolean,
+): Promise<boolean> => {
+  const message = await prisma.message.findUnique({
+    where: { id: payload.messageId },
+    select: { deletedAt: true, agentId: true, isAnnouncement: true,
+      basisScopes: { select: { scopeId: true, scopeType: true } },
+      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+    },
+  })
+  if (!message || message.deletedAt) return false
+  const channel = await prisma.channel.findUnique({
+    where: { id: payload.channelId },
+    select: { type: true, visibility: true, systemChannelType: true, organizationId: true, teamId: true },
+  })
+  if (!channel) return false
+  const membership = await prisma.channelMember.findFirst({
+    where: { channelId: payload.channelId, userId }, select: { muted: true },
+  })
+  if (mandatory) {
+    if (!message.isAnnouncement) return false
+    const member = (await readWorkerTeamDirectory()).find((entry) => entry.userId === userId)
+    if (!member) return false
+    const delivery = await prisma.announcementDelivery.findFirst({
+      where: { messageId: payload.messageId, OR: [
+        { recipientUserId: userId }, ...(member.uoaSubject ? [{ recipientUoaSub: member.uoaSubject }] : []),
+      ] }, select: { id: true },
+    })
+    if (!delivery) return false
+  } else if (membership?.muted || (!membership && !(payload.mentionUserIds.includes(userId)
+    && isOpenMentionChannel(channel)))) return false
+  return canUserReadDisclosureBasis(prisma, {
+    agentId: message.agentId, basis: message.basisScopes, channelId: payload.channelId,
+    disclosureSources: message.disclosureSources, messageId: payload.messageId,
+    organizationId: payload.organizationId, userId,
+  })
+}
 
 export const handlePushDispatch = async (
   deps: PushDispatchDeps,
@@ -119,6 +161,8 @@ export const handlePushDispatch = async (
   // both cases, muted members, disabled push preferences, and users currently
   // inside quiet hours are excluded. Channel rows are retained when somebody is
   // deactivated, so membership alone must never be treated as current access.
+  const directory = await readWorkerTeamDirectory()
+  const liveIds = new Set(directory.map((member) => member.userId))
   const recipientUserIds = payload.recipientUserIds
   const members = await deps.prisma.channelMember.findMany({
     where: {
@@ -126,11 +170,6 @@ export const handlePushDispatch = async (
       userId: recipientUserIds
         ? { in: recipientUserIds }
         : { not: payload.authorUserId },
-      user: {
-        organizationMembers: {
-          some: { deactivatedAt: null, organizationId: payload.organizationId },
-        },
-      },
     },
     select: { muted: true, userId: true },
   })
@@ -152,32 +191,12 @@ export const handlePushDispatch = async (
       where: { messageId: payload.messageId },
       select: { recipientUserId: true, recipientUoaSub: true },
     })
-    const subjects = deliveries.flatMap((delivery) =>
-      delivery.recipientUoaSub ? [delivery.recipientUoaSub] : [],
-    )
-    const subjectUsers = subjects.length > 0 ? await deps.prisma.user.findMany({
-      where: { uoaSub: { in: subjects } }, select: { id: true, uoaSub: true },
-    }) : []
-    const userBySubject = new Map(subjectUsers.flatMap((user) =>
-      user.uoaSub ? [[user.uoaSub, user.id] as const] : [],
-    ))
+    const userBySubject = new Map(directory.flatMap((member) => member.uoaSubject
+      ? [[member.uoaSubject, member.userId] as const] : []))
     for (const delivery of deliveries) {
       const userId = delivery.recipientUserId
         ?? (delivery.recipientUoaSub ? userBySubject.get(delivery.recipientUoaSub) : undefined)
-      if (!userId) continue
-      const decision = await resolveLiveEntitlementDecision(deps.prisma, {
-        allowStoredIdentity: true, organizationId: payload.organizationId, userId,
-      })
-      if (decision.status === 'unavailable') throw new Error('UOA unavailable for announcement push')
-      if (decision.status !== 'allowed') continue
-      const currentMember = channel.project.channelRoot
-        ? true
-        : decision.entitlements.kind === 'uoa'
-          ? decision.entitlements.teamIds.includes(channel.teamId)
-          : (await deps.prisma.teamMember.count({
-            where: { teamId: channel.teamId, userId },
-          })) > 0
-      if (currentMember) announcementRecipientIds.add(userId)
+      if (userId && liveIds.has(userId)) announcementRecipientIds.add(userId)
     }
   }
   // An open channel (public, not a DM, not a system conversation) is readable
@@ -196,14 +215,7 @@ export const handlePushDispatch = async (
     ...channel,
     organizationId: payload.organizationId,
   })
-    ? (await deps.prisma.organizationMember.findMany({
-      where: {
-        deactivatedAt: null,
-        organizationId: payload.organizationId,
-        userId: { in: openChannelMentionCandidates },
-      },
-      select: { userId: true },
-    })).map((row) => row.userId)
+    ? openChannelMentionCandidates.filter((userId) => liveIds.has(userId))
     : []
   const unmutedRecipientIds = [
     ...members.filter((member) => !member.muted && (
@@ -216,10 +228,7 @@ export const handlePushDispatch = async (
     return summary
   }
 
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: [...new Set(unmutedRecipientIds)] } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(unmutedRecipientIds.filter((id) => liveIds.has(id)))
   // A protected reply is delivered only to a requester who still passes the
   // same basis + grant predicate that gates the conversation feed. A preview
   // may be sent only after this current check, and uses the durable message
@@ -238,7 +247,7 @@ export const handlePushDispatch = async (
       agent: { select: { name: true } },
       basisScopes: { select: { scopeId: true, scopeType: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      user: { select: { displayName: true } },
+      userId: true,
     },
   })
   if (!replyMessage || replyMessage.deletedAt) {
@@ -249,7 +258,6 @@ export const handlePushDispatch = async (
       user,
       readable: await canUserReadDisclosureBasis(deps.prisma, {
         agentId: replyMessage.agentId,
-        allowStoredUoaIdentity: true,
         basis: replyMessage.basisScopes,
         channelId: payload.channelId,
         disclosureSources: replyMessage.disclosureSources,
@@ -274,10 +282,9 @@ export const handlePushDispatch = async (
   // agent's home, a DM with a person — is just its name, mention or not.
   const direct = channel?.type === 'dm'
   const roomSubtitle = direct ? channelLabel : `# ${channelLabel}`
+  const authorNames = await readWorkerPersonNames(replyMessage.userId ? [replyMessage.userId] : [])
   const authorName = replyMessage.agent?.name
-    ?? payload.authorName
-    ?? replyMessage?.user?.displayName
-    ?? 'Nessie'
+    ?? (replyMessage.userId ? authorNames.get(replyMessage.userId) ?? 'Unavailable person' : 'Nessie')
   // A mention keeps its framing — and its preference class — when its content
   // is withheld: the framing says who it is for, never what it says, and the
   // recipient set above already holds only people the message addresses.
@@ -343,6 +350,9 @@ export const handlePushDispatch = async (
         userId,
       })
       return deliverToRecipients({
+        admission: { kind: 'human', preferenceKind: announcementRecipientIds.has(userId)
+          ? 'announcements' : mentioned ? 'mentions' : 'messages', revalidateRecipient: (recipientId) =>
+          revalidateMessageRecipient(deps.prisma, payload, recipientId, announcementRecipientIds.has(recipientId)) },
         prisma: deps.prisma,
         apnsCreds,
         fcmCreds,
@@ -350,12 +360,12 @@ export const handlePushDispatch = async (
         ...(deps.senders ? { senders: deps.senders } : {}),
         retryDelayMs,
         payload: buildPayload(subtitle, badge, showPreview),
-        payloadForLocale: (locale) => buildPayload(
+        payloadForPreferences: (preferences, locale) => buildPayload(
           mentioned && !direct
             ? formatPushCopy(locale, 'mentionedChannel', { channel: channelLabel })
             : roomSubtitle,
           badge,
-          showPreview,
+          shouldShowPushMessagePreview(preferences),
           locale,
         ),
         recipientIds: [userId],

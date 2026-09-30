@@ -48,7 +48,7 @@ export const screenBarJsonSchema = {
 export const screenBarMessageJsonSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: 'screen-bar-message.json',
-  ...object({ type: { const: 'nessie:screen-bar' },
+  ...object({ type: { const: 'nessie:screen-bar' }, contentGeneration: identifier,
     layerKey: { oneOf: [identifier, { type: 'null' }] },
     bar: { oneOf: [{ $ref: SCREEN_BAR_SCHEMA_PATH }, { type: 'null' }] },
   }),

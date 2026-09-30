@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 
 import type { LedgerAttribution } from '../src/ledger.js'
+import { createTeamSessionAdmitter, type TeamAuthorityRecord } from '../src/team-admission.js'
+import { withTeamAuthority } from '../src/team-authority-context.js'
+import { loadUoaDelegatedIdentitySettings } from '../src/uoa-delegated-identity.js'
 
 const keys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
 const privateKeyPem = keys.privateKey.export({
@@ -119,3 +122,31 @@ export const linkedPrisma = (
     }),
   },
 })
+
+/** Controlled issuer source; the production admitter still verifies the original proof and live UOA response. */
+export const createOriginalDeepSignalFixture = async () => {
+  let active = true
+  let member = true
+  const proof = Object.freeze({ token: 'original-fixture-session' })
+  const row: TeamAuthorityRecord = {
+    organizationId: attribution.organizationId, teamId: attribution.teamId!, principalKind: 'user',
+    principalId: attribution.userId!, subjectVersion: '0', authorityKind: 'human_session',
+    authorityRef: crypto.randomUUID(), authorityFence: '0', evidenceDigest: 'a'.repeat(64),
+    externalOrganizationId: 'uoa-org', externalTeamId: 'uoa-team', uoaSubject: 'uoa-user', uoaTokenVersion: 7,
+    localOrganizationRole: null, localTeamRole: null, sourceMode: 'interactive', expiresAt: Date.now() + 300_000,
+  }
+  const admitter = createTeamSessionAdmitter({
+    settings: loadUoaDelegatedIdentitySettings(env()), uoaConfigured: true,
+    resolveAuthority: async (value) => { assert.equal(value, proof); return active ? row : null },
+    resolveHost: async () => ['8.8.8.8'],
+    fetchImpl: async () => new Response(JSON.stringify({ org: {
+      org_id: 'uoa-org', org_role: 'owner', teams: member ? ['uoa-team', 'sibling-team'] : ['sibling-team'],
+      team_roles: { 'uoa-team': 'member', 'sibling-team': 'admin' },
+    } })),
+  })
+  const authority = await admitter.authorize(proof)
+  return {
+    run: <T>(body: () => Promise<T>): Promise<T> => withTeamAuthority(authority, async () => await body()),
+    revoke: () => { active = false }, removeMembership: () => { member = false },
+  }
+}

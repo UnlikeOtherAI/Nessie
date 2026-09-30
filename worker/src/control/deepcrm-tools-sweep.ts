@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { withSweepLock, writeAuditEntry, type SweepLockPool } from '@nessie/db'
+import { writeAuditEntry } from '@nessie/db'
 import {
   announceDeepCrmNeedsReauthorization,
   announceDeepCrmToolsSynced,
@@ -26,6 +26,9 @@ import {
   deepCrmCallTransport,
   type DeepCrmConnection,
 } from '../run/deepcrm-transport.js'
+import { recheckWorkerClaim } from '../authority/claim-prisma.js'
+import { runWorkerExternalOperation } from '../authority/claim-context.js'
+import { startClaimedTeamSweeps, type WorkerDispatchRuntime } from '../sweeps/runtime.js'
 import { probeDeepCrmTools, type DeepCrmProbe, type DeepCrmProbeResult } from './deepcrm-tools-probe.js'
 
 /**
@@ -36,20 +39,14 @@ import { probeDeepCrmTools, type DeepCrmProbe, type DeepCrmProbeResult } from '.
  * present, and stopping loudly, never silently, when that person can no
  * longer be signed as.
  *
- * The `registry-sync-sweep` shape: one replica per tick under `withSweepLock`,
- * self-gated on each team's `metadata.sync.lastAttemptAt` so a restart or a
- * frequent tick never re-reads a team inside its interval, at most fifty
- * teams per tick, each in its own short transaction. DeepCRM's list etag is
- * its server build, so an unchanged list moves two timestamps and nothing
- * else. A person's health transition is classified once, persisted with its
- * reason and revision, and a team whose sync identity stopped verifying is
- * skipped until a person presses Sync as me (capability-health-alerts.md).
- * The reading, the attempt record and the announcements are the ones the
- * API's Refresh and Sync as me use (`@nessie/mcp-manage`).
+ * Fixed broker metadata decides which one owned enablement is due. Its scoped
+ * continuation retains the original sync identity and source generation through
+ * the provider read, short persistence and announcement. A historical source
+ * without provable captured authority remains sealed until configured again.
  */
 
-export const DEEP_CRM_TOOLS_SWEEP_LOCK = 'deep-crm-tools-sweep'
 export const DEEP_CRM_TOOLS_SWEEP_BATCH = 50
+const DEEP_CRM_SWEEP_COMPONENT = 'deepcrm_tools_due'
 
 const DEFAULT_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000
 const DEFAULT_TICK_MS = 30 * 60 * 1000
@@ -97,7 +94,6 @@ export const deepCrmSweepNotifier = (deps: DeepCrmAnnounceDeps): DeepCrmSweepNot
 
 export type DeepCrmSweepDeps = {
   prisma: PrismaClient
-  pool: SweepLockPool
   connection: DeepCrmConnection
   /** The network read; tests inject it. */
   probe?: DeepCrmProbe
@@ -106,6 +102,7 @@ export type DeepCrmSweepDeps = {
   notify?: DeepCrmSweepNotifier
   now?: () => Date
   intervalMs?: number
+  enablementId?: string
 }
 
 export type DeepCrmSweepTeamOutcome =
@@ -127,7 +124,7 @@ export type DeepCrmSweepTeamOutcome =
   | { teamId: string; outcome: 'skipped'; reason: 'no_instance' | 'identity_changed' }
 
 export type DeepCrmSweepResult =
-  | { ran: false; reason: 'not_configured' | 'locked_elsewhere' }
+  | { ran: false; reason: 'not_configured' }
   | { ran: true; teams: DeepCrmSweepTeamOutcome[] }
 
 type TeamToSync = {
@@ -137,9 +134,11 @@ type TeamToSync = {
 }
 
 /** Enabled DeepCRM teams whose last attempt is older than the interval and whose sync identity still stands. */
-const dueTeams = async (prisma: PrismaClient, now: Date, intervalMs: number): Promise<TeamToSync[]> => {
+const dueTeams = async (
+  prisma: PrismaClient, now: Date, intervalMs: number, enablementId?: string,
+): Promise<TeamToSync[]> => {
   const rows = await prisma.productTeamEnablement.findMany({
-    where: { productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true },
+    where: { productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true, ...(enablementId ? { id: enablementId } : {}) },
     select: { organizationId: true, teamId: true, metadata: true },
   })
   const attemptedAt = (team: TeamToSync) =>
@@ -176,7 +175,7 @@ const auditSync = async (
     organizationId: team.organizationId,
     teamId: team.teamId,
     actorType: 'system',
-    actorId: DEEP_CRM_TOOLS_SWEEP_LOCK,
+    actorId: DEEP_CRM_SWEEP_COMPONENT,
     action: 'integration.deepcrm.tools_synced',
     resourceType: 'product_team_enablement',
     resourceId: team.teamId,
@@ -211,7 +210,7 @@ const syncTeam = async (
   })
   if (!instance) return { teamId: team.teamId, outcome: 'skipped', reason: 'no_instance' }
   const { identity } = team.state.sync
-  const requestId = `${DEEP_CRM_TOOLS_SWEEP_LOCK}:${team.teamId}:${now.getTime()}`
+  const requestId = `${DEEP_CRM_SWEEP_COMPONENT}:${team.teamId}:${now.getTime()}`
   const scope = { organizationId: team.organizationId, teamId: team.teamId }
   const unavailable = async (reason: string): Promise<DeepCrmSweepTeamOutcome> => {
     const recorded = await recordAttempt(prisma, team, { health: 'unavailable', reason, synced: false, now })
@@ -241,10 +240,10 @@ const syncTeam = async (
       audience: connection.mcpUrl,
       requestId,
     })
-    probed = await (deps.probe ?? probeDeepCrmTools)({
+    probed = await runWorkerExternalOperation(() => (deps.probe ?? probeDeepCrmTools)({
       transport: deepCrmCallTransport({ identity: connection.identity, mcpUrl: connection.mcpUrl, headers }),
       knownEtag: team.state.sync.toolListEtag,
-    })
+    }))
   } catch (error) {
     // The shared reading refuses a list that would not project before any guide is read.
     if (error instanceof DeepCrmProjectionError) return unavailable('malformed_list')
@@ -273,7 +272,7 @@ const syncTeam = async (
       toolListEtag: fresh.toolListEtag,
       guides: fresh.guides,
       now,
-    }), { timeout: 60_000 })
+    }))
   } catch (error) {
     if (!(error instanceof DeepCrmProjectionError)) throw error
     if (error.code === 'DEEP_CRM_SYNC_IDENTITY_WRONG_TEAM') return refused()
@@ -292,37 +291,26 @@ const syncTeam = async (
   return { teamId: team.teamId, outcome: 'synced', result, toolsChangedKey }
 }
 
-/** One tick: the due teams under the cluster-wide lock, one at a time. */
+/** Continue the receipt-selected enabled source, with provider work outside persistence. */
 export const runDeepCrmToolsSweep = async (deps: DeepCrmSweepDeps): Promise<DeepCrmSweepResult> => {
   const identity = deps.connection.identity
   if (!identity) return { ran: false, reason: 'not_configured' }
   const signed = { ...deps, connection: { identity, mcpUrl: deps.connection.mcpUrl } }
-  const outcome = await withSweepLock(deps.pool, DEEP_CRM_TOOLS_SWEEP_LOCK, async () => {
-    const now = deps.now?.() ?? new Date()
-    const teams = await dueTeams(deps.prisma, now, resolveDeepCrmSyncIntervalMs(deps.intervalMs))
-    const outcomes: DeepCrmSweepTeamOutcome[] = []
-    for (const team of teams) {
-      try {
-        outcomes.push(await syncTeam(signed, team, now))
-      } catch (error) {
-        console.error('[worker.deep-crm-sweep] team sync failed', team.teamId, error)
-      }
-    }
-    return outcomes
-  })
-  return outcome.ran ? { ran: true, teams: outcome.result } : { ran: false, reason: 'locked_elsewhere' }
+  const now = deps.now?.() ?? new Date()
+  const teams = await dueTeams(deps.prisma, now, resolveDeepCrmSyncIntervalMs(deps.intervalMs), deps.enablementId)
+  const outcomes: DeepCrmSweepTeamOutcome[] = []
+  for (const team of teams) {
+    outcomes.push(await recheckWorkerClaim(() => syncTeam(signed, team, now)))
+  }
+  return { ran: true, teams: outcomes }
 }
 
-/** The worker's timer: a cheap tick that only asks which teams are due. */
 export const startDeepCrmToolsSweep = (
-  deps: DeepCrmSweepDeps & { tickMs?: number },
+  deps: DeepCrmSweepDeps & { tickMs?: number; dispatchRuntime: WorkerDispatchRuntime; abortSignal: AbortSignal },
 ): { stop: () => void } => {
-  if (!deps.connection.identity) return { stop: () => undefined }
   const tickMs = positive(deps.tickMs) ?? positive(process.env.NESSIE_DEEPCRM_TOOLS_SWEEP_MS) ?? DEFAULT_TICK_MS
-  const timer = setInterval(() => {
-    void runDeepCrmToolsSweep(deps).catch((error: unknown) => {
-      console.error('[worker.deep-crm-sweep] failed', error)
-    })
-  }, tickMs)
-  return { stop: () => clearInterval(timer) }
+  return { stop: startClaimedTeamSweeps(deps.dispatchRuntime, [{
+    kind: 'deepcrm_tools_due', intervalMs: tickMs, enabled: Boolean(deps.connection.identity),
+    continueTarget: async (target) => { await runDeepCrmToolsSweep({ ...deps, enablementId: target.id }) },
+  }], deps.abortSignal) }
 }

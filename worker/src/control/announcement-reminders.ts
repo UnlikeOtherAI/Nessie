@@ -1,15 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { notificationPreview, publishMessageEnvelope, resolveLiveEntitlementDecision,
+import { notificationPreview, publishMessageEnvelope, freshTeamAuthority,
   type MessageEnvelopePublisher } from '@nessie/runtime'
 import { isAdminRole, parseChannelId,
   type AnnouncementReminderJobPayload } from '@nessie/schemas'
 import { ensureDefaultThread, isAnnouncementAdministrator } from '@nessie/team-admin'
+import { findWorkerTeamMember, readWorkerTeamDirectory } from '../authority/team-directory.js'
 
 type ReminderDeps = { prisma: PrismaClient; realtimeTransport: MessageEnvelopePublisher | null }
-
-const liveEntitlement = (prisma: PrismaClient, organizationId: string, userId: string) =>
-  resolveLiveEntitlementDecision(prisma, { allowStoredIdentity: true, organizationId, userId })
 
 export const handleAnnouncementReminders = async (
   deps: ReminderDeps,
@@ -26,8 +24,6 @@ export const handleAnnouncementReminders = async (
         id: true, organizationId: true, projectId: true, teamId: true,
         type: true, systemChannelType: true,
         project: { select: { channelRoot: true } },
-        organization: { select: { externalOrgId: true } },
-        team: { select: { externalTeamId: true } },
       } } } },
     },
   })
@@ -44,45 +40,22 @@ export const handleAnnouncementReminders = async (
     if (!(await prisma.channelMember.count({ where: {
       channelId: channel.id, userId: payload.senderUserId,
     } }))) return false
-    const senderDecision = await liveEntitlement(prisma, payload.organizationId, payload.senderUserId)
-    if (senderDecision.status === 'unavailable') {
-      await markOutstandingError('Administrator membership could not be verified')
-      throw new Error('UOA unavailable for reminder sender')
-    }
-    if (senderDecision.status !== 'allowed') return false
-    if (senderDecision.entitlements.kind === 'uoa') {
-      return isAnnouncementAdministrator({
-        channelType: channel.type, systemChannelType: channel.systemChannelType,
-        isOrganizationAdmin: isAdminRole(senderDecision.entitlements.organizationRole),
-        externalOrgId: channel.organization.externalOrgId,
-        externalTeamId: channel.team.externalTeamId,
-        uoaTeamRoles: senderDecision.entitlements.teamRoles,
-      })
-    }
-    const [orgMember, teamMember] = await Promise.all([
-        prisma.organizationMember.findFirst({
-          where: { organizationId: payload.organizationId, userId: payload.senderUserId,
-            deactivatedAt: null }, select: { role: true },
-        }),
-        prisma.teamMember.findUnique({
-          where: { teamId_userId: { teamId: channel.teamId,
-            userId: payload.senderUserId } }, select: { role: true },
-        }),
-    ])
+    const authority = await freshTeamAuthority()
+    const { scope } = authority
+    if (scope.organizationId !== payload.organizationId || scope.teamId !== channel.teamId
+      || scope.principalKind !== 'user' || scope.principalId !== payload.senderUserId) return false
     return isAnnouncementAdministrator({
-        channelType: channel.type, systemChannelType: channel.systemChannelType,
-        isOrganizationAdmin: isAdminRole(orgMember?.role),
-        externalOrgId: null, externalTeamId: null,
-        localTeamRole: teamMember?.role,
+      channelType: channel.type, systemChannelType: channel.systemChannelType,
+      isOrganizationAdmin: isAdminRole(authority.organizationRole),
+      externalOrgId: scope.externalOrganizationId, externalTeamId: scope.externalTeamId,
+      ...(scope.externalTeamId && authority.teamRole
+        ? { uoaTeamRoles: { [scope.externalTeamId]: authority.teamRole } }
+        : { localTeamRole: authority.teamRole ?? undefined }),
     })
   }
   const senderAdmin = await senderCanRemind()
   if (!senderAdmin) {
-    await prisma.announcementDelivery.updateMany({
-      where: { messageId: message.id, acknowledgedAt: null, reminderMessageId: null,
-        reminderClaimedAt: { not: null } },
-      data: { reminderError: 'Sender can no longer remind from this channel' },
-    })
+    await markOutstandingError('Sender can no longer remind from this channel')
     return
   }
 
@@ -91,53 +64,21 @@ export const handleAnnouncementReminders = async (
       reminderClaimedAt: { not: null }, reminderMessageId: null },
     select: { id: true, recipientUoaSub: true, recipientUserId: true },
   })
-  const subjects = receipts.flatMap((receipt) =>
-    receipt.recipientUoaSub ? [receipt.recipientUoaSub] : [],
-  )
-  const subjectUsers = subjects.length ? await prisma.user.findMany({
-    where: { uoaSub: { in: subjects } }, select: { id: true, uoaSub: true },
-  }) : []
-  const userBySubject = new Map(subjectUsers.flatMap((user) =>
-    user.uoaSub ? [[user.uoaSub, user.id] as const] : [],
-  ))
+  const directory = await readWorkerTeamDirectory()
+  const userBySubject = new Map(directory.flatMap((member) => member.uoaSubject
+    ? [[member.uoaSubject, member.userId] as const] : []))
   for (const receipt of receipts) {
     if (!(await senderCanRemind())) {
-      await prisma.announcementDelivery.updateMany({
-        where: { messageId: message.id, acknowledgedAt: null,
-          reminderMessageId: null, reminderClaimedAt: { not: null } },
-        data: { reminderError: 'Sender can no longer remind from this channel' },
-      })
+      await markOutstandingError('Sender can no longer remind from this channel')
       return
     }
     const recipientUserId = receipt.recipientUserId
       ?? (receipt.recipientUoaSub ? userBySubject.get(receipt.recipientUoaSub) : undefined)
     if (!recipientUserId || recipientUserId === payload.senderUserId) continue
-    const decision = await liveEntitlement(prisma, payload.organizationId, recipientUserId)
-    if (decision.status === 'unavailable') {
+    if (!await findWorkerTeamMember(recipientUserId)) {
       await prisma.announcementDelivery.updateMany({
         where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
-        data: { reminderError: 'Recipient membership could not be verified' },
-      })
-      throw new Error('UOA unavailable for reminder recipient')
-    }
-    if (decision.status !== 'allowed') {
-      await prisma.announcementDelivery.updateMany({
-        where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
-        data: { reminderError: 'Recipient is no longer in scope' },
-      })
-      continue
-    }
-    const eligible = channel.project.channelRoot
-      ? true
-      : decision.entitlements.kind === 'uoa'
-        ? decision.entitlements.teamIds.includes(channel.teamId)
-        : (await prisma.teamMember.count({
-          where: { teamId: channel.teamId, userId: recipientUserId },
-        })) > 0
-    if (!eligible) {
-      await prisma.announcementDelivery.updateMany({
-        where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
-        data: { reminderError: 'Recipient is no longer in scope' },
+        data: { reminderError: 'Recipient is no longer in the original team' },
       })
       continue
     }
@@ -161,7 +102,9 @@ export const handleAnnouncementReminders = async (
         const dmKey = [payload.organizationId, channel.teamId,
           ...[payload.senderUserId, recipientUserId].sort()].join(':')
         const dm = await tx.channel.upsert({
-          where: { dmKey },
+          where: { organizationId_teamId_dmKey: {
+            organizationId: payload.organizationId, teamId: channel.teamId, dmKey,
+          } },
           create: { dmKey, label: 'Direct Message', type: 'dm', visibility: 'private',
             organizationId: payload.organizationId, teamId: channel.teamId,
             projectId: channel.projectId,

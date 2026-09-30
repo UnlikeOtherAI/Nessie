@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { CONVERSATION_TITLE_MAX_CHARS } from '@nessie/schemas'
+import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 
 /*
  * A Clients channel's agent activity room and its threads
@@ -46,18 +47,20 @@ export const ensureCommsEndpointRoom = async (
 ): Promise<CommsEndpointRoom> => {
   if (endpoint.roomChannelId) {
     const existing = await tx.channel.findFirst({
-      where: { id: endpoint.roomChannelId, deletedAt: null },
+      where: { id: endpoint.roomChannelId, organizationId: endpoint.organizationId,
+        teamId: endpoint.teamId, deletedAt: null },
       select: { id: true, projectId: true, teamId: true },
     })
     if (existing) return existing
   }
-  const team = await tx.team.findUniqueOrThrow({ where: { id: endpoint.teamId }, select: { projectId: true } })
+  const root = await ensureSharedChannelRootInTransaction(tx, endpoint.organizationId)
+  if (root.teamId !== endpoint.teamId) throw new Error('A Clients room must retain the endpoint’s original Team.')
   const room = await tx.channel.create({
     data: {
       description: ROOM_DESCRIPTION,
       label: `${endpoint.label} · agent activity`,
       organizationId: endpoint.organizationId,
-      projectId: team.projectId,
+      projectId: root.projectId,
       slug: roomSlug(endpoint),
       systemChannelType: 'client_channel',
       teamId: endpoint.teamId,

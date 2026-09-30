@@ -19,6 +19,7 @@ export type ScreenType = 'root' | 'detail' | 'nested' | 'tabHost' | 'flow'
 
 /** Messages emitted by the hosted admin across the persistent WebView bridge. */
 export type NativeShellMessage = {
+  contentGeneration?: string
   accent?: string
   direction?: string
   durationMs?: number
@@ -197,12 +198,14 @@ export type ScreenTransitionMessage = NativeShellMessage & {
   from: string
   to: string
   type: 'nessie:screen-transition'
+  contentGeneration: string
 }
 
 export const isScreenTransitionMessage = (
   message: NativeShellMessage,
 ): message is ScreenTransitionMessage =>
   message.type === 'nessie:screen-transition'
+  && typeof message.contentGeneration === 'string'
   && (message.direction === 'back' || message.direction === 'forward')
   && typeof message.durationMs === 'number'
   && Number.isFinite(message.durationMs)

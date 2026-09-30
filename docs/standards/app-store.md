@@ -61,6 +61,26 @@ file is the rule**.
   existing `McpServerInstance`; it never creates a duplicate, and capability
   refresh preserves `requiresExplicitToolGrant` so newly discovered tools stay
   unavailable until someone grants them.
+- **Connection cards are available to every agent.** `app_connect_request` is
+  available on the requesting person's live turn, under the normal builtin
+  authority rules. It checks current membership, conversation access and agent
+  binding; the presenter and every press are private to that requester.
+  The request pointer is stored under `metadata.appSetupCard`. Cards call the
+  existing connection services, including reconnect on the same instance and
+  masked key submission. They never accept credentials as model arguments.
+- **Credential recovery stops only dependent work.** Actual tool calls record
+  the instance and selected opaque credential against their saved routine.
+  Typed HTTP 401 records one credential failure, stops active dependent routines
+  through the canonical trigger-health transition, and offers one private card
+  per affected conversation. HTTP 403, outages and tool-result prose do not
+  prove revoked sign-in. Reconnecting leaves routines paused. Explicit
+  **Resume and catch up** probes the replacement credential, checks live
+  authority and the exact failure revision, then rearms cadence and queues one
+  idempotent catch-up per routine in the same transaction. Deliberate pauses
+  and other failures stay stopped. Existing routines acquire dependencies on
+  their first actual call after this upgrade. Implementation contract:
+  [conversational recovery](../done/2026-09-30-connector-recovery.md);
+  [durable evaluation](../testing/app-connection-recovery.md).
 - **A lock reaches everyone its holder reaches, so the entry's reach decides
   who may set which lock.** Locking stops members connecting an app
   themselves; accounts that already exist keep working. The entry's flag on an

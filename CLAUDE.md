@@ -106,7 +106,10 @@ Agent tool discovery uses the execution-scoped `tool_catalog` for bounded guides
 connected-app defaults follow install metadata, and credentials enter only secure forms. Read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
+All agents can offer private connection cards; rejected credentials pause dependent routines
+and an explicit recovery press queues catch-up. Read [the Apps standard](docs/standards/app-store.md).
 That standard also covers the instance-level endpoint for separately installed DeepCRM.
+Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
 
 ## Notes specific to Claude Code
 
@@ -556,6 +559,7 @@ That standard also covers the instance-level endpoint for separately installed D
   stall fails the run. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md)
   before changing deployment automation.
+- **Product data requires an admitted real-team scope and restricted database credentials; migration credentials never reach serving processes.** Read [team isolation deployment](docs/deployment/team-isolation.md) before changing database credentials, scope keys or cutover automation, and use the [restricted fixture proofs](docs/standards/testing.md) for queue claim and revocation checks.
 - **Worktrees are mandatory** and the main checkout stays on `main`. **`main` is
   protected — every change lands through a pull request and only a green one can
   merge**, but no human approval is needed: merge as soon as CI passes. Full
@@ -586,3 +590,11 @@ Independent fixture-only browser evaluation follows [the evaluation contract](do
 Personal/shared summary memory controls, remote pairing checks and canonical edit/forget authority follow [learning memory controls](docs/standards/learning-memory-controls.md).
 
 Permanent learning controls browser checks follow [learning controls evaluation](docs/testing/learning-controls-e2e.md).
+Built-in agents keep requester-private checklist inventories in their exact home
+conversations; shared blueprints never own personal working state. Automatic
+recall and private checklist writes share the intrinsic owner/home source boundary.
+Tool catalog entries distinguish callable operations from instructional references and refresh
+on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Personal AI-plan model discovery, owner-scoped refresh and run context pins follow
+[personal model subscriptions](docs/standards/personal-model-subscriptions.md#account-model-discovery).

@@ -1,3 +1,4 @@
+import { nativeSelectTabScript } from './src/lib/native-phone-navigation'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   AppState,
@@ -48,6 +49,8 @@ import { shouldInstallNativeBackHandler } from './src/lib/native-phone-navigatio
 import { useNativePushNavigation } from './src/lib/native-push-navigation'
 import {
   DEFAULT_NATIVE_SCREEN_BAR_STATE,
+  isNewerContentGeneration,
+  contentGenerationDocument,
   reduceNativeScreenBar,
 } from './src/lib/native-screen-bar-state'
 import {
@@ -120,6 +123,8 @@ const Shell = (): React.JSX.Element => {
     (version: number) => version + 1,
     0,
   )
+  const contentGenerationRef = useRef<string | null>(null)
+  const retiredContentDocuments = useRef(new Set<string>())
   const currentPathRef = useRef<string | null>(null)
   const pushSurfaceClientId = useRef(createNativePushSurfaceClientId())
   const nativeAppForeground = useRef(AppState.currentState === 'active')
@@ -163,6 +168,7 @@ const Shell = (): React.JSX.Element => {
   const phoneBack = useNativePhoneBack(
     shouldInstallNativeBackHandler(IS_ANDROID),
     runScript,
+    screenBarState.contentGeneration,
   )
 
   const cachePushPath = useCallback((path: string): void => {
@@ -200,8 +206,8 @@ const Shell = (): React.JSX.Element => {
     })()
 
   const navigateTo = useCallback((path: string): void => {
-    runScript(`window.__nessieNavigate && window.__nessieNavigate(${JSON.stringify(path)});`)
-  }, [runScript])
+    runScript(nativeSelectTabScript(path, screenBarState.contentGeneration))
+  }, [runScript, screenBarState.contentGeneration])
 
   const sendNativePushRegistration = useCallback((registration: NativePushRegistration): void => {
     runScript(
@@ -281,7 +287,10 @@ const Shell = (): React.JSX.Element => {
     return () => subscription.remove()
   }, [flushExternalAuthDelivery, runScript])
 
-  const nativeActions = useMemo(() => createNativeWebviewActions(runScript), [runScript])
+  const nativeActions = useMemo(
+    () => createNativeWebviewActions(runScript, screenBarState.contentGeneration),
+    [runScript, screenBarState.contentGeneration],
+  )
   const onScreenBarTransitionEnd = useCallback(() => dispatchScreenBar({ kind: 'transition-end' }), [])
 
   const runExternalAuth = async (authorizeUrl: string, state?: string): Promise<void> => {
@@ -303,6 +312,7 @@ const Shell = (): React.JSX.Element => {
       return
     }
     handleNativeShellMessage(msg, {
+      contentGeneration: contentGenerationRef.current,
       acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
       acknowledgePushPath,
       currentPathRef,
@@ -337,13 +347,26 @@ const Shell = (): React.JSX.Element => {
       setCurrentPath,
       setIndex,
       setLastKnownScreen,
-      setScreenBar: (message) => dispatchScreenBar({ message, kind: 'bar' }),
+      setScreenBar: (message) => {
+        if (retiredContentDocuments.current.has(contentGenerationDocument(message.contentGeneration))) return
+        if (message.contentGeneration !== contentGenerationRef.current) {
+          if (!isNewerContentGeneration(contentGenerationRef.current, message.contentGeneration)) return
+          contentGenerationRef.current = message.contentGeneration
+          setLastKnownScreen(DEFAULT_LAST_KNOWN_SCREEN)
+          dismissNativeMenus()
+          dispatchPresentation({ type: 'nessie:attention', badges: {} })
+          void reconcileNativeAttentionPresentation(0).catch(() => undefined)
+          void endNativeVoiceCall().catch(() => undefined)
+        }
+        dispatchScreenBar({ message, kind: 'bar' })
+      },
       startScreenBarTransition: (transition) => dispatchScreenBar({ kind: 'transition', transition }),
       triggerHaptic,
     })
   }
 
   const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+    contentGeneration: screenBarState.contentGeneration,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
     dismissNativeMenus,
@@ -390,6 +413,10 @@ const Shell = (): React.JSX.Element => {
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
           onLoadStart={() => {
             phoneBack.noteTransientMenu(false)
+            if (contentGenerationRef.current) {
+              retiredContentDocuments.current.add(contentGenerationDocument(contentGenerationRef.current))
+            }
+            contentGenerationRef.current = null
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
           }}

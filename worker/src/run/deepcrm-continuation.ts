@@ -1,3 +1,4 @@
+import { findWorkerTeamMember } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
@@ -82,7 +83,7 @@ export const deepCrmContinuationToolCallId = (approvalId: string): string =>
 
 /** Read the approval this run continues — without consuming it — so the toolset can route its call. */
 export const loadDeepCrmContinuation = async (
-  prisma: Pick<PrismaClient, 'approvalRequest' | 'user'>,
+  prisma: Pick<PrismaClient, 'approvalRequest'>,
   input: { organizationId: string; continuation: DeepCrmContinuationInput },
 ): Promise<LoadedDeepCrmContinuation | null> => {
   const { continuation } = input
@@ -99,7 +100,7 @@ export const loadDeepCrmContinuation = async (
   if (!row || !resume.success || !resume.data.deepCrm || !context.success || !context.data.deepCrm) return null
   const approverUserId = continuation.approverId ?? row.resolverId
   const approver = approverUserId
-    ? await prisma.user.findUnique({ where: { id: approverUserId }, select: { displayName: true } })
+    ? await findWorkerTeamMember(approverUserId)
     : null
   return {
     approvalId: continuation.approvalId,

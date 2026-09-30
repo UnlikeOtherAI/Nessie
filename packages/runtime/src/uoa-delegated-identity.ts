@@ -1,10 +1,12 @@
 import crypto, { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { currentAdmittedTeamScope } from '@nessie/db'
 
 import type { LedgerAttribution } from './ledger.js'
 import { completeLedgerAttribution } from './ledger-attribution.js'
 import { UoaDelegatedIdentityError, exchangeUoaDelegation } from './uoa-delegation-exchange.js'
+import { currentTeamAuthority, freshTeamAuthority } from './team-authority-context.js'
 
 const NESSIE_PRODUCT = 'nessie'
 const DEFAULT_AUTH_BASE_URL = 'https://authentication.unlikeotherai.com'
@@ -20,7 +22,7 @@ type IdentityLink = {
   uoaTokenVersion: number | null
 }
 
-type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
+type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink'>
 
 export type UoaDelegatedIdentitySettings = {
   authBaseUrl: string
@@ -143,7 +145,7 @@ const resolveUserId = (attribution: LedgerAttribution): string | null =>
  * that produced that outage.
  */
 export const activeTeamMatchesAttribution = async (
-  prisma: UoaIdentityPrisma,
+  _prisma: UoaIdentityPrisma,
   attribution: LedgerAttribution,
   identity: UoaProductIdentity | null,
 ): Promise<boolean> => {
@@ -154,22 +156,9 @@ export const activeTeamMatchesAttribution = async (
   ) {
     return false
   }
-  const team = await prisma.team.findFirst({
-    where: {
-      id: attribution.teamId,
-      project: { organizationId: attribution.organizationId },
-    },
-    select: {
-      externalOrgId: true,
-      externalTeamId: true,
-    },
-  })
-  return Boolean(
-    team?.externalOrgId
-    && team.externalTeamId
-    && team.externalOrgId === identity.organizationId
-    && team.externalTeamId === identity.teamId,
-  )
+  const scope = currentAdmittedTeamScope()
+  return Boolean(scope && scope.organizationId === attribution.organizationId && scope.teamId === attribution.teamId
+    && scope.externalOrganizationId === identity.organizationId && scope.externalTeamId === identity.teamId)
 }
 
 const contextSubject = (
@@ -267,35 +256,17 @@ export const createUoaSubjectAssertion = (
   })
 
 export const loadUoaProductIdentity = async (
-  prisma: UoaIdentityPrisma,
+  _prisma: UoaIdentityPrisma,
   attribution: LedgerAttribution,
-  productSlug: string,
+  _productSlug: string,
 ): Promise<UoaProductIdentity | null> => {
   const userId = resolveUserId(attribution)
-  const sessionIdentity = attribution.uoaIdentity
-  if (!userId || !sessionIdentity) return null
-  const link = await prisma.productAccountLink.findUnique({
-    where: {
-      organizationId_userId_productSlug: {
-        organizationId: attribution.organizationId,
-        userId,
-        productSlug,
-      },
-    },
-    select: {
-      status: true,
-      uoaSub: true,
-      uoaTokenVersion: true,
-    },
-  })
-  if (
-    link?.status !== 'linked'
-    || sessionIdentity.tokenVersion === null
-    || link.uoaSub !== sessionIdentity.subject
-    || (link.uoaTokenVersion ?? null) !== sessionIdentity.tokenVersion
-  ) {
-    return null
-  }
+  if (!userId || !currentTeamAuthority()) return null
+  const authority = await freshTeamAuthority()
+  const scope = authority.scope
+  const sessionIdentity = authority.uoaIdentity
+  if (!sessionIdentity || scope.principalId !== userId || scope.organizationId !== attribution.organizationId
+    || scope.teamId !== attribution.teamId) return null
   return {
     organizationId: sessionIdentity.organizationId,
     subject: sessionIdentity.subject,

@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
+import { requireAdmittedTeamScope } from '@nessie/db'
+import { currentTeamAuthority } from '@nessie/runtime'
 
 type Client = PrismaClient | Prisma.TransactionClient
 
@@ -7,32 +9,36 @@ type Client = PrismaClient | Prisma.TransactionClient
 export const resolveExecutorSharedAccess = async (
   prisma: Client, executorId: string, userId: string, projectId?: string | null,
 ): Promise<{ use: boolean; admin: boolean }> => {
-  const sharing = await prisma.executorTeamAccess.findUnique({
-    where: { executorId },
+  const scope = requireAdmittedTeamScope()
+  const authority = currentTeamAuthority()
+  if (scope.principalKind !== 'user' || scope.principalId !== userId || !authority) return { use: false, admin: false }
+  const sharing = await prisma.executorTeamAccess.findFirst({
+    where: { executorId, teamId: scope.teamId },
     include: {
-      team: { select: { members: { where: { userId }, select: { role: true } } } },
       executor: { select: { projectAccess: { select: {
         projectId: true, project: { select: { members: { where: { userId }, select: { userId: true } } } },
       } } } },
     },
   })
   if (!sharing) return { use: false, admin: false }
-  const membership = sharing.team.members[0]
   const projects = sharing.executor.projectAccess
-  const admin = Boolean(membership && isAdminRole(membership.role) && (sharing.everyone || projects.length > 0))
+  const admin = Boolean(isAdminRole(authority.teamRole) && (sharing.everyone || projects.length > 0))
   return {
     admin,
-    use: admin || Boolean(sharing.everyone && membership) || projects.some((entry) =>
+    use: admin || sharing.everyone || projects.some((entry) =>
       entry.project.members.length > 0 && (projectId === undefined || entry.projectId === projectId)),
   }
 }
 
-/** A read filter, not a session-team filter: every explicit entitlement remains visible. */
-export const executorSharingVisibility = (userId: string): Prisma.ExecutorWhereInput => ({
-  OR: [
-    { teamAccess: { everyone: true, team: { members: { some: { userId } } } } },
+/** ACLs refine the admitted team; neither membership nor admin expands its boundary. */
+export const executorSharingVisibility = (userId: string): Prisma.ExecutorWhereInput => {
+  const scope = requireAdmittedTeamScope()
+  const authority = currentTeamAuthority()
+  if (scope.principalKind !== 'user' || scope.principalId !== userId || !authority) return { id: { in: [] } }
+  return { organizationId: scope.organizationId, teamId: scope.teamId, OR: [
+    { teamAccess: { everyone: true, teamId: scope.teamId } },
     { projectAccess: { some: { project: { members: { some: { userId } } } } } },
-    { teamAccess: { team: { members: { some: { userId, role: { in: ['owner', 'admin'] } } } },
-      OR: [{ everyone: true }, { executor: { projectAccess: { some: {} } } }] } },
-  ],
-})
+    ...(isAdminRole(authority.teamRole) ? [{ teamAccess: { teamId: scope.teamId,
+      OR: [{ everyone: true }, { executor: { projectAccess: { some: {} } } }] } }] : []),
+  ] }
+}

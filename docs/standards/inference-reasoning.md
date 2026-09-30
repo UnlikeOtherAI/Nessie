@@ -141,7 +141,9 @@ These are protocol tests, not a claim that every hosted model was live-tested.
   connected personal subscription on 2026-09-25). Tools are no longer XML
   instructions in the system prompt, and text that resembles a tool call
   never executes. Native streamed arguments also reach the tool-delta lane.
-  Non-streaming utility calls explicitly disable thinking; streamed main
+  For direct `k3` and `k3-256k`, thinking stays enabled even on utility
+  calls, with low effort when none was requested: disabling it serves K2.8
+  instead of the selected K3. Other Kimi utility calls disable thinking; streamed main
   turns keep provider thinking unless effort is `none`, the request is JSON,
   or forced tool choice requires it off. The cloud graph honors the caller's
   stream setting, so completion reviews use this utility path as intended.

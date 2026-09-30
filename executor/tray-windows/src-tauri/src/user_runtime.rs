@@ -8,7 +8,7 @@ use nessie_windows_common::runtime::verify_packaged_runtime;
 pub fn command() -> Result<Command, String> {
     #[cfg(all(windows, not(debug_assertions)))]
     nessie_windows_provenance::require_release_signature(
-        option_env!("NESSIE_DESKTOP_WINDOWS_SIGNER_THUMBPRINT"),
+        option_env!("NESSIE_DESKTOP_WINDOWS_SIGNER_EKU"),
     )?;
     let root = std::env::current_exe().ok().and_then(|file| file.parent().map(PathBuf::from))
         .ok_or("Could not locate the packaged executor.")?;

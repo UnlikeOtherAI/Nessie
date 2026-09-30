@@ -8,6 +8,7 @@ import {
 } from '@nessie/team-admin'
 
 import { sweepStaleMailboxSendActions } from './mailbox-send-sweep.js'
+import { recheckWorkerClaim } from '../authority/claim-prisma.js'
 
 /**
  * Dispatch email whose undo window has elapsed.
@@ -53,12 +54,13 @@ export const writeGmailDraftDispatchAudit = async (
 
 export const sweepDueGmailSends = async (
   prisma: PrismaClient,
-  deps: { encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput; now?: () => Date },
+  deps: { encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput; now?: () => Date; actionId?: string },
 ): Promise<{ dispatched: number; failed: number; deliveryUnknown: number }> => {
   const now = deps.now?.() ?? new Date()
-  await resolveStaleGmailDraftUpdates(prisma, { now: () => now })
-  await resolveStaleGmailDraftValidations(prisma, { now: () => now })
-  const staleDeliveryUnknown = await resolveStaleGmailDispatches(prisma, { now: () => now })
+  const exact = { now: () => now, ...(deps.actionId ? { actionId: deps.actionId } : {}) }
+  await resolveStaleGmailDraftUpdates(prisma, exact)
+  await resolveStaleGmailDraftValidations(prisma, exact)
+  const staleDeliveryUnknown = await resolveStaleGmailDispatches(prisma, exact)
   for (const row of staleDeliveryUnknown) {
     await writeGmailDraftDispatchAudit(prisma, {
       action: 'gmail.draft.delivery_unknown', id: row.id, organizationId: row.organizationId,
@@ -66,9 +68,9 @@ export const sweepDueGmailSends = async (
   }
   // SMTP sends have no scheduled delivery work, but their abandoned claims use
   // this same periodic mail-send seam to settle safely and surface once.
-  await sweepStaleMailboxSendActions(prisma, { now: () => now })
+  if (!deps.actionId) await sweepStaleMailboxSendActions(prisma, { now: () => now })
   const due = await prisma.gmailDraftAction.findMany({
-    where: { state: 'sending', sendAfter: { lte: now } },
+    where: { state: 'sending', sendAfter: { lte: now }, ...(deps.actionId ? { id: deps.actionId } : {}) },
     select: { id: true, organizationId: true },
     // Bounded so one very large backlog cannot monopolise a sweep tick.
     take: 50,
@@ -79,7 +81,7 @@ export const sweepDueGmailSends = async (
   let failed = 0
   for (const row of due) {
     try {
-      await dispatchClaimedDraft(prisma, row.id, deps)
+      await recheckWorkerClaim(() => dispatchClaimedDraft(prisma, row.id, deps))
       await writeGmailDraftDispatchAudit(prisma, {
         action: 'gmail.draft.sent', id: row.id, organizationId: row.organizationId,
       })

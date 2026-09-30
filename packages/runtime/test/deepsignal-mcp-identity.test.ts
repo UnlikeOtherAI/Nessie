@@ -5,14 +5,12 @@ import {
   createDeepSignalMcpIdentityServiceFromEnv,
   DeepSignalMcpIdentityError,
 } from '../src/deepsignal-mcp-identity.js'
-import {
-  deriveSecretKey,
-  encryptWithKey,
-} from '../src/secret-crypto.js'
+import { TeamScopeError } from '@nessie/db'
 import {
   appKey,
   attribution,
   claimsOf,
+  createOriginalDeepSignalFixture,
   delegationToken,
   env,
   linkedPrisma,
@@ -30,6 +28,10 @@ test('hosted modes fail at startup without a valid dedicated dsk key', () => {
       error instanceof DeepSignalMcpIdentityError
       && error.code === 'DEEPSIGNAL_MCP_APP_KEY_REQUIRED',
   )
+  for (const key of [` ${appKey}`, `${appKey} `, '\t', '\n']) {
+    assert.throws(() => createDeepSignalMcpIdentityServiceFromEnv(linkedPrisma() as never,
+      env({ DEEPSIGNAL_MCP_APP_KEY: key })), { code: 'DEEPSIGNAL_MCP_APP_KEY_INVALID' })
+  }
   assert.throws(
     () =>
       createDeepSignalMcpIdentityServiceFromEnv(
@@ -108,27 +110,24 @@ test('credential separation decodes URL userinfo and plural key collections', ()
   }
 })
 
-test('startup validation rejects app-key reuse with an existing encrypted webhook secret', async () => {
-  const authSecret = 'nessie-auth-secret'
-  const encrypted = encryptWithKey(deriveSecretKey(authSecret), appKey)
-  const prisma = {
-    ...linkedPrisma(),
-    productWebhookSecret: {
-      findMany: async () => [encrypted],
-    },
-  }
-  const service = createDeepSignalMcpIdentityServiceFromEnv(
-    prisma as never,
-    env(),
-    { encryptionKeyRing: authSecret },
-  )
+test('startup validation requires a genuine original runtime and never enumerates encrypted webhooks', async (t) => {
+  const previous = process.env.DEEPSIGNAL_MCP_APP_KEY
+  t.after(() => {
+    if (previous === undefined) delete process.env.DEEPSIGNAL_MCP_APP_KEY
+    else process.env.DEEPSIGNAL_MCP_APP_KEY = previous
+  })
+  process.env.DEEPSIGNAL_MCP_APP_KEY = appKey
+  const prisma = { ...linkedPrisma(), productWebhookSecret: new Proxy({}, {
+    get() { assert.fail('Startup must not access encrypted Team webhook content.') },
+  }) }
+  const service = createDeepSignalMcpIdentityServiceFromEnv(prisma as never, env())
   assert.ok(service)
   await assert.rejects(
-    service.validateStoredCredentialSeparation(),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_APP_KEY_REUSED',
+    service.validateStoredCredentialSeparation({} as never), TeamScopeError,
   )
+  process.env.DEEPSIGNAL_MCP_APP_KEY = `${appKey}x`
+  await assert.rejects(service.validateStoredCredentialSeparation({} as never),
+    { code: 'DEEPSIGNAL_MCP_WEBHOOK_SECRET_CHECK_FAILED' })
 })
 
 test('hosted modes fail when UOA signing/exchange identity is incomplete', () => {
@@ -152,6 +151,7 @@ test('hosted modes fail when UOA signing/exchange identity is incomplete', () =>
 })
 
 test('mints exact DeepSignal delegation and fresh signed request provenance', async () => {
+  const original = await createOriginalDeepSignalFixture()
   const exchanges: Array<Record<string, unknown>> = []
   const lookedUpProducts: string[] = []
   const service = createDeepSignalMcpIdentityServiceFromEnv(
@@ -173,16 +173,16 @@ test('mints exact DeepSignal delegation and fresh signed request provenance', as
   assert.ok(service)
   assert.equal(service.credentialRef, 'DEEPSIGNAL_MCP_APP_KEY')
 
-  const first = await service.requestHeaders(attribution, {
+  const first = await original.run(() => service.requestHeaders(attribution, {
     audience: 'https://api.deepsignal.live/mcp',
     toolCallId: 'request-1:chat',
-  })
-  const second = await service.requestHeaders(attribution, {
+  }))
+  const second = await original.run(() => service.requestHeaders(attribution, {
     audience: 'https://api.deepsignal.live/mcp',
     toolCallId: 'request-1:conversation_history',
-  })
+  }))
 
-  assert.deepEqual(lookedUpProducts, ['deepsignal', 'deepsignal'])
+  assert.deepEqual(lookedUpProducts, [], 'Stored UOA profile/account mirrors are never identity authority.')
   assert.equal(exchanges.length, 1)
   assert.equal('Authorization' in first, false)
   assert.equal(first['X-UOA-Delegation'], delegationToken())
@@ -231,219 +231,82 @@ test('mints exact DeepSignal delegation and fresh signed request provenance', as
   )
 })
 
-test('fails before exchange when active UOA team or provenance is absent', async () => {
-  const noTeam = {
-    channel: linkedPrisma().channel,
-    productAccountLink: {
-      findUnique: async () => ({
-        activeOrgId: null,
-        activeTeamId: null,
-        status: 'linked',
-        uoaSub: 'uoa-user',
-      }),
-    },
-    productTeamEnablement: {
-      findUnique: async () => ({
-        enabled: true,
-        externalOrgId: 'uoa-org',
-        externalTeamId: 'uoa-team',
-      }),
-    },
-    productWebhookSecret: {
-      findMany: async () => [],
-    },
-    team: {
-      findFirst: async () => ({
-        externalOrgId: 'uoa-org',
-        externalTeamId: 'uoa-team',
-      }),
-    },
-  }
-  const service = createDeepSignalMcpIdentityServiceFromEnv(
-    noTeam as never,
-    env(),
-  )
+test('refuses missing provenance and sibling owner tuples before any exchange', async () => {
+  const original = await createOriginalDeepSignalFixture()
+  let exchanges = 0
+  const service = createDeepSignalMcpIdentityServiceFromEnv(linkedPrisma() as never, env(), {
+    fetchImpl: async () => { exchanges += 1; throw new Error('Exchange must not run.') },
+  })
   assert.ok(service)
-
-  await assert.rejects(
-    service.requestHeaders(attribution, {
-      audience: 'https://api.deepsignal.live',
-      toolCallId: 'request-1:chat',
-    }),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_UOA_IDENTITY_REQUIRED',
-  )
-  await assert.rejects(
-    service.requestHeaders(
-      { ...attribution, requestId: null },
-      {
-        audience: 'https://api.deepsignal.live',
-        toolCallId: 'request-1:chat',
-      },
-    ),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_PROVENANCE_REQUIRED',
-  )
+  const request = { audience: 'https://api.deepsignal.live', toolCallId: 'request-1:chat' }
+  await assert.rejects(original.run(() => service.requestHeaders({ ...attribution, requestId: null }, request)),
+    { code: 'DEEPSIGNAL_MCP_PROVENANCE_REQUIRED' })
+  await assert.rejects(original.run(() => service.requestHeaders({ ...attribution,
+    teamId: '00000000-0000-4000-8000-000000000030' }, request)), { code: 'DEEPSIGNAL_MCP_TEAM_NOT_ENABLED' })
+  await assert.rejects(service.requestHeaders(attribution, request), TeamScopeError)
+  assert.equal(exchanges, 0)
 })
 
-test('blocks disabled or mismatched originating teams before UOA exchange', async () => {
+test('disabled, stale or legacy channel bindings never reach a DeepSignal exchange', async () => {
+  const original = await createOriginalDeepSignalFixture()
+  const request = { audience: 'https://api.deepsignal.live', toolCallId: 'request-1:chat' }
   let exchanges = 0
-  const request = {
-    audience: 'https://api.deepsignal.live',
-    toolCallId: 'request-1:chat',
+  const fetchImpl: typeof fetch = async () => { exchanges += 1; throw new Error('Exchange must not run.') }
+  for (const binding of [
+    { enabled: false, externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' },
+    { enabled: true, externalOrgId: 'other-org', externalTeamId: 'other-team' },
+    { enabled: true, externalOrgId: 'uoa-org', externalTeamId: 'previous-uoa-team' },
+  ]) {
+    const service = createDeepSignalMcpIdentityServiceFromEnv({ ...linkedPrisma(),
+      productTeamEnablement: { findUnique: async () => binding },
+    } as never, env(), { fetchImpl })
+    assert.ok(service)
+    await assert.rejects(original.run(() => service.requestHeaders(attribution, request)),
+      { code: 'DEEPSIGNAL_MCP_TEAM_NOT_ENABLED' })
   }
-  const disabled = createDeepSignalMcpIdentityServiceFromEnv(
-    {
-      ...linkedPrisma(),
-      productTeamEnablement: {
-        findUnique: async () => ({
-          enabled: false,
-          externalOrgId: 'uoa-org',
-          externalTeamId: 'uoa-team',
-        }),
-      },
-    } as never,
-    env(),
-    {
-      fetchImpl: (async () => {
-        exchanges += 1
-        throw new Error('must not exchange')
-      }) as typeof fetch,
-    },
-  )
-  assert.ok(disabled)
-  await assert.rejects(
-    disabled.requestHeaders(attribution, request),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_TEAM_NOT_ENABLED',
-  )
-
-  const mismatched = createDeepSignalMcpIdentityServiceFromEnv(
-    {
-      ...linkedPrisma(),
-      team: {
-        findFirst: async () => ({
-          externalOrgId: 'other-org',
-          externalTeamId: 'other-team',
-        }),
-      },
-      productTeamEnablement: {
-        findUnique: async () => ({
-          enabled: true,
-          externalOrgId: 'other-org',
-          externalTeamId: 'other-team',
-        }),
-      },
-      channel: {
-        findFirst: async () => ({
-          dmKey:
-            `extagent:deepsignal:${attribution.organizationId}:${attribution.userId}:other-team`,
-        }),
-      },
-    } as never,
-    env(),
-    {
-      fetchImpl: (async () => {
-        exchanges += 1
-        throw new Error('must not exchange')
-      }) as typeof fetch,
-    },
-  )
-  assert.ok(mismatched)
-  await assert.rejects(
-    mismatched.requestHeaders(attribution, request),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_UOA_IDENTITY_REQUIRED',
-  )
-
-  const staleEnablement = createDeepSignalMcpIdentityServiceFromEnv(
-    {
-      ...linkedPrisma(),
-      productTeamEnablement: {
-        findUnique: async () => ({
-          enabled: true,
-          externalOrgId: 'uoa-org',
-          externalTeamId: 'previous-uoa-team',
-        }),
-      },
-    } as never,
-    env(),
-    {
-      fetchImpl: (async () => {
-        exchanges += 1
-        throw new Error('must not exchange')
-      }) as typeof fetch,
-    },
-  )
-  assert.ok(staleEnablement)
-  await assert.rejects(
-    staleEnablement.requestHeaders(attribution, request),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_TEAM_NOT_ENABLED',
-  )
-
-  let checkedMembership = false
-  const removedMember = createDeepSignalMcpIdentityServiceFromEnv(
-    {
-      ...linkedPrisma(),
-      team: {
-        findFirst: async (args: {
-          where: { members?: { some: { userId: string } } }
-        }) => {
-          checkedMembership =
-            args.where.members?.some.userId === attribution.userId
-          return null
-        },
-      },
-    } as never,
-    env(),
-    {
-      fetchImpl: (async () => {
-        exchanges += 1
-        throw new Error('must not exchange')
-      }) as typeof fetch,
-    },
-  )
-  assert.ok(removedMember)
-  await assert.rejects(
-    removedMember.requestHeaders(attribution, request),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_TEAM_NOT_ENABLED',
-  )
-  assert.equal(checkedMembership, true)
-
-  const legacyChannel = createDeepSignalMcpIdentityServiceFromEnv(
-    {
-      ...linkedPrisma(),
-      channel: {
-        findFirst: async () => ({
-          dmKey:
-            `extagent:deepsignal:${attribution.organizationId}:${attribution.userId}`,
-        }),
-      },
-    } as never,
-    env(),
-    {
-      fetchImpl: (async () => {
-        exchanges += 1
-        throw new Error('must not exchange')
-      }) as typeof fetch,
-    },
-  )
-  assert.ok(legacyChannel)
-  await assert.rejects(
-    legacyChannel.requestHeaders(attribution, request),
-    (error: unknown) =>
-      error instanceof DeepSignalMcpIdentityError
-      && error.code === 'DEEPSIGNAL_MCP_CHANNEL_TEAM_MISMATCH',
-  )
+  const legacy = createDeepSignalMcpIdentityServiceFromEnv({ ...linkedPrisma(), channel: {
+    findFirst: async () => ({ dmKey: `extagent:deepsignal:${attribution.organizationId}:${attribution.userId}` }),
+  } } as never, env(), { fetchImpl })
+  assert.ok(legacy)
+  await assert.rejects(original.run(() => legacy.requestHeaders(attribution, request)),
+    { code: 'DEEPSIGNAL_MCP_CHANNEL_TEAM_MISMATCH' })
   assert.equal(exchanges, 0)
+})
+
+test('fresh UOA removal refuses even the original owner who still belongs to a sibling Team', async () => {
+  const original = await createOriginalDeepSignalFixture()
+  original.removeMembership()
+  let exchanges = 0
+  const service = createDeepSignalMcpIdentityServiceFromEnv(linkedPrisma() as never, env(), {
+    fetchImpl: async () => { exchanges += 1; throw new Error('Exchange must not run.') },
+  })
+  assert.ok(service)
+  await assert.rejects(original.run(() => service.requestHeaders(attribution, {
+    audience: 'https://api.deepsignal.live', toolCallId: 'request-1:chat',
+  })), { code: 'AUTHORITY_REVOKED' })
+  assert.equal(exchanges, 0)
+})
+
+test('an exchange held across original source revocation cannot return signed headers', async () => {
+  const original = await createOriginalDeepSignalFixture()
+  let entered!: () => void, resume!: () => void
+  const started = new Promise<void>((resolve) => { entered = resolve })
+  const held = new Promise<void>((resolve) => { resume = resolve })
+  const service = createDeepSignalMcpIdentityServiceFromEnv(linkedPrisma() as never, env(), {
+    now: () => 2_000_000_000_000,
+    fetchImpl: async () => {
+      entered()
+      await held
+      return new Response(JSON.stringify({ access_token: delegationToken(), expires_in: 300 }))
+    },
+  })
+  assert.ok(service)
+  const pending = original.run(() => service.requestHeaders(attribution, {
+    audience: 'https://api.deepsignal.live', toolCallId: 'request-1:chat',
+  }))
+  const refused = assert.rejects(pending, { code: 'AUTHORITY_REVOKED' })
+  try { await started; original.revoke() } finally { resume() }
+  await refused
 })
 
 test('refuses to sign a DeepSignal app-key call for any other origin', async () => {

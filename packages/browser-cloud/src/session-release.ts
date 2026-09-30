@@ -100,7 +100,7 @@ export const releaseCloudBrowserSession = async (
         status: 'unknown',
         endedAt: new Date(),
         releasedBy: input.releasedBy,
-        lastError: (error as Error).message.slice(0, 500),
+        lastError: input.releasedBy === 'reaper' ? 'BROWSER_RELEASE_FAILED' : (error as Error).message.slice(0, 500),
       },
     })
     return false
@@ -146,18 +146,28 @@ export const releaseSessionsForRun = async (
  */
 export const reapExpiredCloudBrowserSessions = async (
   deps: CloudBrowserDeps,
-  options: { limit?: number } = {},
+  options: { limit?: number; sessionId?: string; personalGrantId?: string } = {},
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
+  if (options.sessionId && options.personalGrantId) throw new Error('A single browser expiry target is required.')
+  if (options.personalGrantId) {
+    const expired = await deps.prisma.browserPersonalAccessGrant.updateMany({
+      where: { id: options.personalGrantId, expiresAt: { lte: now }, status: { in: ['pending', 'active'] } },
+      data: { revokedAt: now, status: 'expired' },
+    })
+    return expired.count
+  }
   // A waiting card has no CloudBrowserSession yet, so the session reaper is
   // also its expiry authority. This closes the local grant before any remote
   // stop attempt and prevents a later card press from reviving it.
   await deps.prisma.browserPersonalAccessGrant.updateMany({
-    where: { expiresAt: { lte: now }, status: { in: ['pending', 'active'] } },
+    where: { ...(options.sessionId ? { sessionId: options.sessionId } : {}),
+      expiresAt: { lte: now }, status: { in: ['pending', 'active'] } },
     data: { revokedAt: now, status: 'expired' },
   })
   const rows = await deps.prisma.cloudBrowserSession.findMany({
     where: {
+      ...(options.sessionId ? { id: options.sessionId } : {}),
       // `unknown` is included on purpose: it is the state a failed remote stop
       // leaves behind, and it is exactly the row most likely to still be
       // costing money.
@@ -177,6 +187,7 @@ export const reapExpiredCloudBrowserSessions = async (
     if (await releaseCloudBrowserSession(deps, {
       sessionId: row.id,
       releasedBy: 'reaper',
+      skipCapture: true,
     })) {
       reaped += 1
     }

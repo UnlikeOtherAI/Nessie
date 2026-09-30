@@ -7,6 +7,7 @@ import type {
 } from '@nessie/schemas'
 import {
   buildScopeChain,
+  freshPolicyScopeChain,
   loadRulesForChecks,
   resolveDecision,
 } from '@nessie/team-admin'
@@ -29,7 +30,7 @@ export const checkPolicyBatch = async (
   }
 
   const orgId = actorContext.tenant.organizationId
-  const chain = buildScopeChain(actorContext)
+  const chain = await freshPolicyScopeChain(orgId, buildScopeChain(actorContext))
   const resourceTypes = Array.from(new Set(checks.map((c) => c.resourceType)))
   const actions = Array.from(new Set(checks.map((c) => c.action)))
 
@@ -63,7 +64,7 @@ export const getEffectivePolicy = async (
   ]
 
   const orgId = actorContext.tenant.organizationId
-  const chain = buildScopeChain(actorContext)
+  const chain = await freshPolicyScopeChain(orgId, buildScopeChain(actorContext))
 
   const grouped = await loadRulesForChecks(
     prisma,

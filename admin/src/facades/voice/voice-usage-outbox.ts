@@ -1,3 +1,5 @@
+import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey, type TeamContentContext } from '../../lib/team-content-context'
+
 /**
  * A durable queue for per-turn usage reports.
  *
@@ -31,9 +33,11 @@ export type UsageReport = {
   complete: boolean
 }
 
-const read = (): UsageReport[] => {
+const read = (context: TeamContentContext): UsageReport[] => {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const key = scopedContentStorageKey(STORAGE_KEY, context)
+    if (!key) return []
+    const raw = window.localStorage.getItem(key)
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as UsageReport[]) : []
@@ -42,16 +46,18 @@ const read = (): UsageReport[] => {
   }
 }
 
-const write = (entries: UsageReport[]): void => {
+const write = (entries: UsageReport[], context: TeamContentContext): void => {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.slice(-MAX_ENTRIES)))
+    const key = scopedContentStorageKey(STORAGE_KEY, context)
+    if (!key) return
+    window.localStorage.setItem(key, JSON.stringify(entries.slice(-MAX_ENTRIES)))
   } catch {
     // Quota or a store that refuses access. The call continues either way.
   }
 }
 
-export const enqueueUsageReport = (report: UsageReport): void => {
-  const entries = read()
+export const enqueueUsageReport = (report: UsageReport, context = readTeamContentContext()): void => {
+  const entries = read(context)
   // The server is idempotent on (session, sequence), but replaying a duplicate
   // wastes a request per turn on a flaky connection, so drop it here too.
   const exists = entries.some(
@@ -59,23 +65,26 @@ export const enqueueUsageReport = (report: UsageReport): void => {
       entry.voiceSessionId === report.voiceSessionId && entry.sequence === report.sequence,
   )
   if (exists) return
-  write([...entries, report])
+  write([...entries, report], context)
 }
 
-export const pendingUsageReports = (): UsageReport[] =>
+export const pendingUsageReports = (context = readTeamContentContext()): UsageReport[] =>
   // Ascending sequence per session: Ledger accepts reports in order and
   // rejects a stale one with a conflict, so replay must not shuffle them.
-  read().sort((a, b) =>
+  read(context).sort((a, b) =>
     a.voiceSessionId === b.voiceSessionId
       ? a.sequence - b.sequence
       : a.voiceSessionId.localeCompare(b.voiceSessionId),
   )
 
-export const removeUsageReport = (voiceSessionId: string, sequence: number): void => {
+export const removeUsageReport = (
+  voiceSessionId: string, sequence: number, context = readTeamContentContext(),
+): void => {
   write(
-    read().filter(
+    read(context).filter(
       (entry) => !(entry.voiceSessionId === voiceSessionId && entry.sequence === sequence),
     ),
+    context,
   )
 }
 
@@ -92,14 +101,17 @@ export type UsageDrainDeps = {
  * next drain. A report the server permanently rejects (a 4xx that is not a
  * conflict) is dropped, because retrying it forever would wedge the queue.
  */
-export const drainUsageOutbox = async (deps: UsageDrainDeps): Promise<void> => {
-  for (const report of pendingUsageReports()) {
+export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamContentContext()): Promise<void> => {
+  for (const report of pendingUsageReports(context)) {
+    if (!isCurrentTeamContent(context)) return
     try {
       await deps.send(report)
-      removeUsageReport(report.voiceSessionId, report.sequence)
+      if (!isCurrentTeamContent(context)) return
+      removeUsageReport(report.voiceSessionId, report.sequence, context)
     } catch (error) {
+      if (!isCurrentTeamContent(context)) return
       if (isPermanentRejection(error)) {
-        removeUsageReport(report.voiceSessionId, report.sequence)
+        removeUsageReport(report.voiceSessionId, report.sequence, context)
         continue
       }
       return
@@ -129,9 +141,11 @@ export type PendingTranscript = {
   durationMs: number
 }
 
-const readTranscripts = (): PendingTranscript[] => {
+const readTranscripts = (context: TeamContentContext): PendingTranscript[] => {
   try {
-    const raw = window.localStorage.getItem(TRANSCRIPT_KEY)
+    const key = scopedContentStorageKey(TRANSCRIPT_KEY, context)
+    if (!key) return []
+    const raw = window.localStorage.getItem(key)
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as PendingTranscript[]) : []
@@ -140,27 +154,29 @@ const readTranscripts = (): PendingTranscript[] => {
   }
 }
 
-const writeTranscripts = (entries: PendingTranscript[]): void => {
+const writeTranscripts = (entries: PendingTranscript[], context: TeamContentContext): void => {
   try {
-    window.localStorage.setItem(TRANSCRIPT_KEY, JSON.stringify(entries.slice(-10)))
+    const key = scopedContentStorageKey(TRANSCRIPT_KEY, context)
+    if (!key) return
+    window.localStorage.setItem(key, JSON.stringify(entries.slice(-10)))
   } catch {
     // A call that cannot buffer its record still completes.
   }
 }
 
 /** Records the in-progress transcript, replacing any earlier snapshot of it. */
-export const stashTranscript = (entry: PendingTranscript): void => {
+export const stashTranscript = (entry: PendingTranscript, context = readTeamContentContext()): void => {
   writeTranscripts([
-    ...readTranscripts().filter((held) => held.voiceSessionId !== entry.voiceSessionId),
+    ...readTranscripts(context).filter((held) => held.voiceSessionId !== entry.voiceSessionId),
     entry,
-  ])
+  ], context)
 }
 
-export const clearTranscript = (voiceSessionId: string): void => {
-  writeTranscripts(readTranscripts().filter((held) => held.voiceSessionId !== voiceSessionId))
+export const clearTranscript = (voiceSessionId: string, context = readTeamContentContext()): void => {
+  writeTranscripts(readTranscripts(context).filter((held) => held.voiceSessionId !== voiceSessionId), context)
 }
 
-export const pendingTranscripts = (): PendingTranscript[] => readTranscripts()
+export const pendingTranscripts = (context = readTeamContentContext()): PendingTranscript[] => readTranscripts(context)
 
 /**
  * Submits buffered call records.
@@ -170,15 +186,18 @@ export const pendingTranscripts = (): PendingTranscript[] => readTranscripts()
  */
 export const drainTranscriptOutbox = async (deps: {
   send: (entry: PendingTranscript) => Promise<void>
-}): Promise<void> => {
-  for (const entry of readTranscripts()) {
+}, context = readTeamContentContext()): Promise<void> => {
+  for (const entry of readTranscripts(context)) {
+    if (!isCurrentTeamContent(context)) return
     try {
       await deps.send(entry)
-      clearTranscript(entry.voiceSessionId)
+      if (!isCurrentTeamContent(context)) return
+      clearTranscript(entry.voiceSessionId, context)
     } catch (error) {
+      if (!isCurrentTeamContent(context)) return
       const status = (error as { status?: unknown } | null)?.status
       if (typeof status === 'number' && status >= 400 && status < 500) {
-        clearTranscript(entry.voiceSessionId)
+        clearTranscript(entry.voiceSessionId, context)
         continue
       }
       return

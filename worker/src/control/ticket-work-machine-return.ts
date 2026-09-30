@@ -131,11 +131,13 @@ const strandedOffline = (prisma: PrismaClient, record: Waiting, now: Date): Prom
 const eachWaiting = async (
   prisma: PrismaClient,
   decide: (record: Waiting) => Promise<boolean>,
+  workId?: string,
 ): Promise<number> => {
   let moved = 0
   for (let after: string | null = null; ;) {
     const page: Waiting[] = await prisma.agentTicketWork.findMany({
       where: {
+        ...(workId ? { id: workId } : {}),
         executorId: { not: null }, stateReason: 'machine_offline', status: 'waiting_machine', triggerId: { not: null },
         ...(after ? { id: { gt: after } } : {}),
       },
@@ -152,18 +154,22 @@ const eachWaiting = async (
         console.error('[worker.ticket-work-sweep] machine return failed', JSON.stringify({ workId: record.id }), error)
       }
     }
-    if (page.length < PAGE) break
+    if (workId || page.length < PAGE) break
     after = page[page.length - 1]!.id
   }
   return moved
 }
 
-export const resumeWorkWhoseMachineIsBack = (prisma: PrismaClient, deps: { now: Date }): Promise<number> =>
+export const resumeWorkWhoseMachineIsBack = (
+  prisma: PrismaClient, deps: { now: Date; workId?: string },
+): Promise<number> =>
   eachWaiting(prisma, (record) => (ticketWorkMachineOnline(record.executor, deps.now)
     ? backOnline(prisma, record, deps.now)
-    : Promise.resolve(false)))
+    : Promise.resolve(false)), deps.workId)
 
-export const requeueWorkStrandedOffline = (prisma: PrismaClient, deps: { now: Date }): Promise<number> =>
+export const requeueWorkStrandedOffline = (
+  prisma: PrismaClient, deps: { now: Date; workId?: string },
+): Promise<number> =>
   eachWaiting(prisma, (record) => {
     if (ticketWorkMachineOnline(record.executor, deps.now)) return Promise.resolve(false)
     // It cannot have waited longer than its machine has been quiet: skip the transaction until then.
@@ -171,4 +177,4 @@ export const requeueWorkStrandedOffline = (prisma: PrismaClient, deps: { now: Da
     const quietSince = record.executor?.lastSeenAt?.getTime() ?? 0
     if (deps.now.getTime() - quietSince < hours * 3_600_000) return Promise.resolve(false)
     return strandedOffline(prisma, record, deps.now)
-  })
+  }, deps.workId)

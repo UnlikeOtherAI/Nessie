@@ -7,10 +7,9 @@ import {
   type PrivateConversationSource,
 } from './disclosure-sources.js'
 import { computeFingerprint } from './fingerprint.js'
-import { getEmbedding } from './embed.js'
-import { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
-import { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
-import { gateExtraction } from './extraction-gate.js'
+import type { ThoughtMetadata } from './extract-metadata.js'
+import type { ReasoningExtraction } from './extract-reasoning.js'
+import { withCaptureInference } from './capture-inference.js'
 import { preserveLegacyPrivateAudienceSource, sourcesForCapture } from './capture-disclosure.js'
 import { withTransaction } from './transaction.js'
 
@@ -75,7 +74,7 @@ export type CapturedThought = {
 
 export type CaptureConfig = {
   pool: Pool
-  /** Runs inside each mutating transaction, before any insert or disclosure update. */
+  /** Runs inside each mutating transaction before persisting. */
   beforePersist?: (client: PoolClient) => Promise<void>
   modelClient: ModelClient
   /** Jev, asked whether each extraction is worth generating; absent off Ledger. */
@@ -194,35 +193,6 @@ const resolveAudience = (
   }
 }
 
-// Attribution for the embedding/extraction model calls. Ordinary captures
-// derive it from the memory owner/scope; durable background jobs provide an
-// immutable inferenceAttribution so storage scope cannot replace billing scope.
-const buildCaptureAttribution = (input: CaptureThoughtInput): LedgerAttribution =>
-  input.inferenceAttribution ?? ({
-    organizationId: input.organizationId,
-    userId:
-      input.userId
-      ?? (input.ownerType === 'user' ? input.ownerId : null),
-    projectId: input.projectId ?? null,
-    teamId: input.teamId ?? null,
-    channelId: input.channelId ?? null,
-    threadId: input.threadId ?? null,
-    sessionId: input.sessionId ?? null,
-    taskId: input.taskId ?? null,
-    runId: input.runId ?? null,
-    actorId: input.actorId ?? input.ownerId,
-    actorType: input.actorType ?? input.ownerType,
-    agentId:
-      input.agentId
-      ?? input.privateToAgentId
-      ?? (input.ownerType === 'agent' ? input.ownerId : null),
-    agentKind: input.agentKind ?? null,
-    requestId: input.requestId ?? null,
-    correlationId: input.correlationId ?? null,
-    systemComponent: input.systemComponent ?? 'memory-capture',
-    ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
-  })
-
 export const captureThought = async (
   input: CaptureThoughtInput,
   config: CaptureConfig,
@@ -302,134 +272,122 @@ export const captureThought = async (
     }
   }
 
-  // Bill the embedding + extraction LLM calls to the memory's owner/scope.
-  const usage = buildCaptureAttribution(input)
+  return withCaptureInference(input, config, async ({ embedding, metadata, reasoning }) => {
+    const mergedMetadata =
+      metadata || input.metadata
+        ? ({
+            ...(metadata ?? {}),
+            ...(input.metadata ?? {}),
+          } as ThoughtMetadata)
+        : null
 
-  // Embedding runs beside Jev's extraction gate; each generative extraction
-  // then runs unless Jev was sure it has nothing to find.
-  const embedded = getEmbedding(input.content, config.modelClient, usage).catch(() => null)
-  const gate = config.decisionClient
-    ? await gateExtraction(config.decisionClient, input.content, usage)
-    : null
-  const [embedding, metadata, reasoning] = await Promise.all([
-    embedded,
-    gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),
-    gate?.skipReasoning ? null : extractReasoning(input.content, config.modelClient, usage).catch(() => null),
-  ])
-  const mergedMetadata =
-    metadata || input.metadata
-      ? ({
-          ...(metadata ?? {}),
-          ...(input.metadata ?? {}),
-        } as ThoughtMetadata)
-      : null
+    // Insert thought
+    const sensitivityTier = input.sensitivityTier ?? 'normal'
+    const memoryType = input.memoryType ?? 'semantic'
+    const memoryCategory = resolveMemoryCategory(input, mergedMetadata)
+    const importance = input.importance ?? 0.5
 
-  // Insert thought
-  const sensitivityTier = input.sensitivityTier ?? 'normal'
-  const memoryType = input.memoryType ?? 'semantic'
-  const memoryCategory = resolveMemoryCategory(input, mergedMetadata)
-  const importance = input.importance ?? 0.5
-
-  return withTransaction(config.pool, async (client) => {
-    await config.beforePersist?.(client)
-    const insertResult = await client.query(
-      `INSERT INTO thoughts (
-        id, content, content_hash, embedding, owner_id, owner_type,
-        audience_type, audience_id,
-        organization_id, project_id, team_id, channel_id, thread_id, user_id,
-        visibility, sensitivity_tier, importance, metadata,
-        private_to_agent_id, embedding_model, dims, memory_type, memory_category,
-        created_at, updated_at
-      ) VALUES (
-        gen_random_uuid(), $1, $2, $3::vector, $4, $5,
-        $6::"ThoughtAudienceType", $7::uuid,
-        $8, $9, $10, $11, $12, $13,
-        $14, $15, $16, $17,
-        $18::uuid, $19, $20, $21::"ThoughtMemoryType", $22::"ThoughtMemoryCategory",
-        now(), now()
-      ) RETURNING id, created_at`,
-      [
-        input.content,
-        contentHash,
-        embedding ? `[${embedding.join(',')}]` : null,
-        input.ownerId,
-        input.ownerType,
-        resolvedAudience.audienceType,
-        resolvedAudience.audienceId,
-        input.organizationId,
-        input.projectId ?? null,
-        input.teamId ?? null,
-        input.channelId ?? null,
-        input.threadId ?? null,
-        resolvedAudience.userId,
-        visibility,
-        sensitivityTier,
-        importance,
-        mergedMetadata ? JSON.stringify(mergedMetadata) : null,
-        input.privateToAgentId ?? null,
-        embedding ? config.modelClient.embeddingModel : null,
-        embedding ? EMBEDDING_DIMENSIONS : null,
-        memoryType,
-        memoryCategory,
-      ],
-    )
-
-    const row = insertResult.rows[0] as { id: string; created_at: string }
-    const thoughtId = row.id
-    const createdAt = row.created_at
-
-    await insertThoughtDisclosureSources(client, {
-      organizationId: input.organizationId,
-      sources,
-      thoughtId,
-    })
-
-    // If reasoning was extracted, insert a ThoughtReasoning record
-    if (reasoning?.hasReasoning) {
-      await client.query(
-        `INSERT INTO thought_reasonings (
-          id, thought_id, reasoning_type, alternatives, criteria, constraints,
-          tradeoffs, confidence, reasoning, actor_type, actor_id, outcome,
-          organization_id, created_at, updated_at
+    return withTransaction(config.pool, async (client) => {
+      await config.beforePersist?.(client)
+      const insertResult = await client.query(
+        `INSERT INTO thoughts (
+          id, content, content_hash, embedding, owner_id, owner_type,
+          audience_type, audience_id,
+          organization_id, project_id, team_id, channel_id, thread_id, user_id,
+          visibility, sensitivity_tier, importance, metadata,
+          private_to_agent_id, embedding_model, dims, memory_type, memory_category,
+          created_at, updated_at
         ) VALUES (
-          gen_random_uuid(), $1, $2, $3, $4, $5,
-          $6, $7, $8, $9, $10, 'pending',
-          $11, now(), now()
-        )`,
+          gen_random_uuid(), $1, $2, $3::vector, $4, $5,
+          $6::"ThoughtAudienceType", $7::uuid,
+          $8, $9, $10, $11, $12, $13,
+          $14, $15, $16, $17,
+          $18::uuid, $19, $20, $21::"ThoughtMemoryType", $22::"ThoughtMemoryCategory",
+          now(), now()
+        ) RETURNING id, created_at`,
         [
-          thoughtId,
-          reasoning.reasoningType,
-          reasoning.alternatives ? JSON.stringify(reasoning.alternatives) : null,
-          reasoning.criteria ? JSON.stringify(reasoning.criteria) : null,
-          reasoning.constraints ? JSON.stringify(reasoning.constraints) : null,
-          reasoning.tradeoffs,
-          reasoning.confidence,
-          reasoning.reasoningSummary,
-          input.ownerType,
+          input.content,
+          contentHash,
+          embedding ? `[${embedding.join(',')}]` : null,
           input.ownerId,
+          input.ownerType,
+          resolvedAudience.audienceType,
+          resolvedAudience.audienceId,
           input.organizationId,
+          input.projectId ?? null,
+          input.teamId ?? null,
+          input.channelId ?? null,
+          input.threadId ?? null,
+          resolvedAudience.userId,
+          visibility,
+          sensitivityTier,
+          importance,
+          mergedMetadata ? JSON.stringify(mergedMetadata) : null,
+          input.privateToAgentId ?? null,
+          embedding ? config.modelClient.embeddingModel : null,
+          embedding ? EMBEDDING_DIMENSIONS : null,
+          memoryType,
+          memoryCategory,
         ],
       )
-    }
 
-    // Write audit log
-    await client.query(
-      `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, created_at)
-       VALUES (gen_random_uuid(), $1, 'created', $2, $3, now())`,
-      [thoughtId, input.ownerType, input.ownerId],
-    )
+      const row = insertResult.rows[0] as { id: string; created_at: string }
+      const thoughtId = row.id
+      const createdAt = row.created_at
 
-    return {
-      id: thoughtId,
-      content: input.content,
-      contentHash,
-      metadata: mergedMetadata,
-      reasoning,
-      memoryType,
-      memoryCategory,
-      isDuplicate: false,
-      embeddingFailed: embedding === null,
-      createdAt: String(createdAt),
-    }
+      await insertThoughtDisclosureSources(client, {
+        organizationId: input.organizationId,
+        sources,
+        thoughtId,
+      })
+
+      // If reasoning was extracted, insert a ThoughtReasoning record
+      if (reasoning?.hasReasoning) {
+        await client.query(
+          `INSERT INTO thought_reasonings (
+            id, thought_id, reasoning_type, alternatives, criteria, constraints,
+            tradeoffs, confidence, reasoning, actor_type, actor_id, outcome,
+            organization_id, created_at, updated_at
+          ) VALUES (
+            gen_random_uuid(), $1, $2, $3, $4, $5,
+            $6, $7, $8, $9, $10, 'pending',
+            $11, now(), now()
+          )`,
+          [
+            thoughtId,
+            reasoning.reasoningType,
+            reasoning.alternatives ? JSON.stringify(reasoning.alternatives) : null,
+            reasoning.criteria ? JSON.stringify(reasoning.criteria) : null,
+            reasoning.constraints ? JSON.stringify(reasoning.constraints) : null,
+            reasoning.tradeoffs,
+            reasoning.confidence,
+            reasoning.reasoningSummary,
+            input.ownerType,
+            input.ownerId,
+            input.organizationId,
+          ],
+        )
+      }
+
+      // Write audit log
+      await client.query(
+        `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, created_at)
+         VALUES (gen_random_uuid(), $1, 'created', $2, $3, now())`,
+        [thoughtId, input.ownerType, input.ownerId],
+      )
+
+      return {
+        id: thoughtId,
+        content: input.content,
+        contentHash,
+        metadata: mergedMetadata,
+        reasoning,
+        memoryType,
+        memoryCategory,
+        isDuplicate: false,
+        embeddingFailed: embedding === null,
+        createdAt: String(createdAt),
+      }
+    })
   })
 }

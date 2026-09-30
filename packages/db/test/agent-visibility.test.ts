@@ -70,15 +70,15 @@ test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {
           },
         },
       },
-      { ownerUserId: userId, parentAgentId: null },
+      { organizationId, ownerUserId: userId, parentAgentId: null },
     ],
   })
   assert.equal(JSON.stringify(where).includes('teamId'), false)
 })
 
-test('a stale local owner row cannot stand in for a fresh UOA proof', () => {
+test('product stewardship never uses a local membership projection as authority', () => {
   assert.deepEqual(buildOwnedAgentWhere({ organizationId, userId }), {
-    ownerMembership: { deactivatedAt: null },
+    organizationId,
     ownerUserId: userId,
     parentAgentId: null,
   })
