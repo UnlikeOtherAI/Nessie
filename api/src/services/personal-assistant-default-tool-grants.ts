@@ -5,7 +5,7 @@ import {
   mcpToolDescriptorAnnotationsFromMetadata,
 } from '@nessie/mcp-manage'
 
-import { acquireAgentToolPolicyLock } from './agent-tool-policy.js'
+import { acquireAgentToolPolicyLock } from '@nessie/team-admin'
 
 type PersonalAssistantDefaultGrantTarget = {
   agentId: string
