@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { distilLearning, verifyLearning, selectLearningContext, type LearningDocument,
+import { distilLearning, selectLearningContext, type LearningDocument,
   type LearningInference } from '@deep/agent'
 import {
   createRememberLearningClient, RememberAuthorityError,
@@ -8,11 +8,12 @@ import {
 import { completeLedgerAttribution, type DecisionModelClient, type LedgerIdentityService } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, RunIdSchema, parseAgentId } from '@nessie/schemas'
 import { requestHash, RememberLearningError, type LearningReceipt, type MemoryRevision } from '@remember-ninja/learning'
-import { loadLearningReviewContext } from './learning-review-context.js'
+import { loadLearningReviewOrigin, materialiseLearningReviewEvidence } from './learning-review-context.js'
 import { createMemoryUtilityInference } from './memory-inference.js'
 import { markExplicitLearningInstructions } from './learning-instruction-judge.js'
 import { admitLearningProposal } from './learning-proposal.js'
-import { LEARNING_PROCEDURE_INSTRUCTIONS, judgeLearningProcedureCompleteness } from './learning-procedure.js'
+import { LEARNING_PROCEDURE_INSTRUCTIONS, verifyLearningRoleAndSupport,
+  judgeLearningProcedureCompleteness } from './learning-procedure.js'
 import { selectLearningDescriptors } from './learning-descriptor-selection.js'
 
 type ReviewDependencies = {
@@ -22,7 +23,7 @@ type ReviewDependencies = {
   infer?: LearningInference
   clientFactory?: typeof createRememberLearningClient
   brokerOverrides?: Partial<RememberClientDependencies>
-  sourceOverrides?: Parameters<typeof loadLearningReviewContext>[2]
+  sourceOverrides?: Parameters<typeof loadLearningReviewOrigin>[2]
 }
 
 const commitReceipt = async (prisma: PrismaClient, input: {
@@ -71,13 +72,13 @@ export const executeLearningReview = async (
   })
   if (claimed.count !== 1) return
   try {
-    const context = await loadLearningReviewContext(deps.prisma, reviewId, deps.sourceOverrides)
-    const { actor, userId, teamId, cohort, review, window, sources } = context
+    const origin = await loadLearningReviewOrigin(deps.prisma, reviewId, deps.sourceOverrides)
+    const { actor, userId, teamId, cohort, review, window, sources } = origin
     const attribution = completeLedgerAttribution({ actorType: 'system', actorId: userId,
       organizationId: actor.tenant.organizationId, userId, teamId, agentId: null, runId: null, agentKind: 'system',
       requestId: `learning-review:${reviewId}`, systemComponent: 'memory-consolidation',
       threadId: review.stream.threadId, channelId: actor.actionContext.channelId,
-      projectId: actor.tenant.projectId, uoaIdentity: context.identity, toolCallId: `${reviewId}:distil` })
+      projectId: actor.tenant.projectId, uoaIdentity: origin.identity, toolCallId: `${reviewId}:distil` })
     const inferenceActor = AuthorizedActionContextSchema.parse({ ...actor,
       actor: { actorType: 'agent', actorId: attribution.agentId },
       actionContext: { ...actor.actionContext, agentId: parseAgentId(attribution.agentId),
@@ -85,7 +86,7 @@ export const executeLearningReview = async (
     const infer = deps.infer ?? createMemoryUtilityInference(deps, { attribution, actorContext: inferenceActor })
     const factory = deps.clientFactory ?? createRememberLearningClient
     const requestContext = { actorContext: actor, agentId: review.stream.agentId,
-      runId: context.sourceRunId,
+      runId: origin.sourceRunId,
       destinationId: `knowledge:${review.stream.agentId}` }
     // The source run, when present, is attribution; a human correction review
     // has no browser run. Never substitute the system inference run here.
@@ -96,6 +97,7 @@ export const executeLearningReview = async (
       return
     }
     await client.call('fence', { reviewId, cohort, window, epoch, expiresAt: Math.floor(Date.now() / 1000) + 300 })
+    const context = await materialiseLearningReviewEvidence(deps.prisma, origin, deps.sourceOverrides?.loadSource)
     const selected = selectLearningContext({ evidence: context.evidence, documents: [], maxInputTokens: 12_000 })
     if (selected.omittedEvidenceIds.length) throw new RememberAuthorityError('evidence_budget_exceeded')
     const evidence = await markExplicitLearningInstructions([...selected.evidence], {
@@ -130,7 +132,7 @@ export const executeLearningReview = async (
       ] }),
       maxInputTokens: 16_000, maxOutputTokens: 4_000 })
     if (distilled.context.omittedEvidenceIds.length) throw new RememberAuthorityError('evidence_budget_exceeded')
-    const verification = await verifyLearning({ proposal: distilled.proposal, context: distilled.context,
+    const verification = await verifyLearningRoleAndSupport({ proposal: distilled.proposal, context: distilled.context,
       infer, maxInputTokens: 20_000, maxOutputTokens: 2_000 })
     const sourceByEvidenceId = new Map(context.evidence.map((item, index) => [item.id, sources[index]!]))
     const admission = admitLearningProposal({ distilled, verification, cohort,

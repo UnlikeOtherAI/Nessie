@@ -105,5 +105,6 @@ export { appendLearningEvidence, captureLearningEvidence, learningEvidenceManife
   type LearningEvidenceCapture, type LearningReviewQueuePayload } from './learning-evidence.js'
 
 export { learningEvaluationSourceLoader, evaluationOwnerHash } from './learning-verification-proof.js'
-export { renderLearningMaterialisations, LEARNING_GUIDANCE_MARKER } from './learning-materialisation.js'
+export { renderLearningMaterialisations, materialisedLearningUnits,
+  LEARNING_GUIDANCE_MARKER } from './learning-materialisation.js'
 export { FIXTURE_BROWSER_CONTRACT, FIXTURE_APPLICABILITY, FIXTURE_POLICY, FIXTURE_CHECKER } from './learning-evaluation-contract.js'
