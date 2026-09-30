@@ -26,6 +26,7 @@
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:team-isolation": "node --test --import tsx test/team-admission.test.ts test/team-isolation-realtime.actual-postgres.test.ts test/team-isolation-queue-subscription.test.ts test/team-isolation-queue.actual-postgres.test.ts",
+    "test:queue-isolation": "node --test --test-concurrency=1 --import tsx test/queue-drain.test.ts test/queue-concurrent-claim.test.ts test/queue-settle-fence.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

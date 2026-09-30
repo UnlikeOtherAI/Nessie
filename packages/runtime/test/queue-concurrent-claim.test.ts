@@ -2,95 +2,78 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
-import { Pool } from 'pg'
 
-import { PgQueueProvider, type QueueJob } from '../src/queue.js'
+import { type QueueJob, type QueueHandlerContext } from '../src/queue.js'
+import { withQueueTeamFixture } from './helpers/queue-team-fixture.js'
 
-// Several subscriptions to one topic inside one process — the worker runs four
-// on `executor.command`, because each job there is held for its command's whole
-// life. Each subscription is its own claim loop, and the claim is
-// `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED LIMIT 1)`, so they must
-// run different jobs at the same time and never the same job twice. Only a real
-// database can show that: the row lock is the whole mechanism.
-
-const runIfDatabase = process.env['DATABASE_URL'] ? test : test.skip
-
-const seedPendingJob = async (pool: Pool, topic: string): Promise<string> => {
-  const id = randomUUID()
-  await pool.query(
-    `
-      INSERT INTO queue_jobs (id, topic, payload, status, attempt, max_attempts, enqueued_at)
-      VALUES ($1, $2, '{}'::jsonb, 'pending', 0, 5, now())
-    `,
-    [id, topic],
-  )
-  return id
-}
-
+// Four production claim loops share one topic and one private worker boot.
+// Original-source capture and content hydration use the restricted facade;
+// only a real database can prove SKIP LOCKED claim ownership and overlap.
 const deferred = (): { promise: Promise<void>; resolve: () => void } => {
   let resolve: () => void = () => undefined
   const promise = new Promise<void>((settle) => { resolve = settle })
   return { promise, resolve }
 }
 
-runIfDatabase('subscriptions on one topic run different jobs at once, each exactly once', async () => {
-  const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 10 })
-  const topic = `test.queue-concurrent-claim.${randomUUID()}`
-  const provider = new PgQueueProvider(pool)
-  const lanes = 4
-  const seeded = await Promise.all(Array.from({ length: lanes }, () => seedPendingJob(pool, topic)))
-  const claimed: string[] = []
-  const allRunning = deferred()
-  const release = deferred()
-  let running = 0
-  let mostRunning = 0
-
-  const handler = async (job: QueueJob): Promise<void> => {
-    claimed.push(job.id)
-    running += 1
-    mostRunning = Math.max(mostRunning, running)
-    if (running === lanes) allRunning.resolve()
-    // Held, like an executor command waiting on its machine.
-    await release.promise
-    running -= 1
-  }
-  const subscriptions = Array.from({ length: lanes }, () => (
-    provider.subscribe(topic, handler, { pollIntervalMs: 25 })
-  ))
-
-  try {
-    const timedOut = await Promise.race([
-      allRunning.promise.then(() => false),
-      delay(10_000).then(() => true),
-    ])
-    assert.equal(timedOut, false, `only ${mostRunning} of ${lanes} jobs ever ran at once`)
-    assert.equal(mostRunning, lanes)
-    assert.deepEqual([...claimed].sort(), [...seeded].sort(), 'every job was claimed, none twice')
-
-    release.resolve()
-    for (let poll = 0; poll < 200; poll += 1) {
-      const done = await pool.query<{ count: string }>(
-        `SELECT count(*) FROM queue_jobs WHERE topic = $1 AND status = 'done'`,
-        [topic],
-      )
-      if (Number(done.rows[0]?.count) === lanes) break
-      await delay(25)
+test('subscriptions on one topic run different original-source jobs at once, each exactly once', async () => {
+  await withQueueTeamFixture(async (fixture) => {
+    const topic = `test.queue-concurrent-claim.${randomUUID()}`
+    const provider = await fixture.createProvider()
+    const lanes = 4
+    const seeded = await Promise.all(Array.from({ length: lanes }, () => fixture.seedPendingJob(topic)))
+    const claimed: string[] = []
+    const allRunning = deferred()
+    const release = deferred()
+    let running = 0
+    let mostRunning = 0
+    const handler = async (job: QueueJob, context: QueueHandlerContext): Promise<void> => {
+      // The original fresh operation sees only the row owned by its current receipt.
+      await context.runWithFreshClaimAuthority(async () => {
+        const rows = await fixture.scopedPool.query<{ id: string; team_id: string }>(
+          'SELECT id,team_id FROM queue_jobs WHERE id=$1', [job.id],
+        )
+        assert.equal(rows.rows[0]!.id, job.id)
+        assert.equal(rows.rows[0]!.team_id, job.teamId)
+      })
+      assert.equal(await provider.acknowledge({ ...job }), false, 'a copied tuple is not the original claim')
+      claimed.push(job.id)
+      running += 1
+      mostRunning = Math.max(mostRunning, running)
+      if (running === lanes) allRunning.resolve()
+      await release.promise
+      running -= 1
     }
-    const rows = await pool.query<{ attempt: number; status: string }>(
-      'SELECT status, attempt FROM queue_jobs WHERE topic = $1',
-      [topic],
-    )
-    assert.deepEqual(
-      rows.rows.map((row) => `${row.status}:${row.attempt}`),
-      Array.from({ length: lanes }, () => 'done:1'),
-      'each job was acknowledged on its first and only claim',
-    )
-    assert.equal(claimed.length, lanes)
-  } finally {
-    release.resolve()
-    for (const subscription of subscriptions) subscription.stop()
-    await Promise.all(subscriptions.map((subscription) => subscription.done))
-    await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
-    await pool.end()
-  }
+    const subscriptions = Array.from({ length: lanes }, () =>
+      provider.subscribe(topic, handler, { pollIntervalMs: 25 }))
+    const deadline = new AbortController()
+    try {
+      const timedOut = await Promise.race([
+        allRunning.promise.then(() => false),
+        delay(10_000, undefined, { signal: deadline.signal }).then(() => true),
+      ])
+      assert.equal(timedOut, false, `only ${mostRunning} of ${lanes} jobs ever ran at once`)
+      deadline.abort()
+      assert.equal(mostRunning, lanes)
+      assert.deepEqual([...claimed].sort(), [...seeded].sort(), 'every job was claimed, none twice')
+      release.resolve()
+      for (let poll = 0; poll < 200; poll += 1) {
+        const done = await fixture.query<{ count: string }>(
+          "SELECT count(*) FROM queue_jobs WHERE topic=$1 AND status='done'", [topic],
+        )
+        if (Number(done.rows[0]?.count) === lanes) break
+        await delay(25)
+      }
+      const rows = await fixture.query<{ attempt: number; status: string }>(
+        'SELECT status,attempt FROM queue_jobs WHERE topic=$1', [topic],
+      )
+      assert.deepEqual(rows.rows.map((row) => `${row.status}:${row.attempt}`),
+        Array.from({ length: lanes }, () => 'done:1'))
+      assert.equal(claimed.length, lanes)
+    } finally {
+      deadline.abort()
+      release.resolve()
+      for (const subscription of subscriptions) subscription.stop()
+      await Promise.all(subscriptions.map((subscription) => subscription.done))
+    }
+  })
 })
