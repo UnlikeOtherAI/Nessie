@@ -96,13 +96,30 @@ target. Local timers and compiled queue control ticks share the same fixed
 continuation. Control timers retain no team or worker claim context.
 
 The dedicated `test:team-isolation` worker task includes eight lifetime cases,
-two timer cases and an actual restricted PostgreSQL facade test. The database
-case uses a private migration-only fixture for construction and the normal
-restricted role for serving. It is designed to check worker facade scope renewal,
-sibling team denial and revoked writes; real queue/sweep receipt admission still needs
-the integrated broker tests. This strict fixture task requires its explicit
-private fixture variables and cannot silently skip. It is separate from the
-ordinary CI database fixture suite.
+two timer cases and an actual restricted PostgreSQL worker test. The database
+case captures a queued job from its original human session and claims it with a
+private worker boot receipt. It checks sibling reads and writes, pinned callback
+transactions, and session revocation while a provider request is suspended.
+Private output, persistence, event publication and a prepared tool must refuse
+after that revocation. Only fixture construction and bounded negative-effect
+assertions use the private migrator. This strict task requires its explicit
+private fixture variables and cannot silently skip.
+
+The uncached runtime `test:queue-isolation` task preserves the historical drain,
+four-worker concurrency, lease-loss, retry and stale-settlement scenarios using
+the same real source capture and private boot receipt fixture. It runs through
+Turbo with dependency builds and all ten restricted-fixture variables. Controlled
+lease expiration changes only an owned fixture job; serving claim, hydration,
+renewal and settlement use the restricted runtime and fixed dispatch operations.
+The private-fixture Turbo run passed all 13 cases with zero skips on 2026-09-30.
+Expiry uses a genuine fixed mechanical sweep receipt and refuses a different
+eligible same-team job; ordinary human admission cannot call that retirement
+lane. The suite makes no assertion about global candidates or receipt counts.
+
+The focused worker task builds the database, runtime and schema packages that
+these adapter tests actually import. Full worker compilation and its complete
+unit/database suites remain separate required checks; this narrower receipt
+proof does not establish a package-wide build or deployment result.
 
 Focused ESLint passed for the adapters, timer runtime and scheduler refactors.
 Two Turbo attempts stopped during dependency builds before worker tests: first
