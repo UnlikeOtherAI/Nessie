@@ -55,6 +55,7 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
   }
   const queue = createDispatchQueueOperations(boot, options.authorizeClaim, track)
   let heartbeatBusy = false
+  let closing: Promise<void> | undefined
   const heartbeat = withoutTeamAuthority(() => setInterval(() => {
     if (boot.retired || heartbeatBusy) return
     heartbeatBusy = true
@@ -137,18 +138,25 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
       const fresh = await withoutTeamAuthority(() => original.refresh())
       return Object.freeze(CapacitySchema.parse(await broker.listCapacityForAdmittedExecution(fresh.control, input)))
     },
-    close: async () => {
-      if (boot.retired) { clearInterval(heartbeat); return }
+    close: () => {
+      if (closing) return closing
       clearInterval(heartbeat)
-      const closing = await cap()
+      const wasRetired = boot.retired
+      const admitted = wasRetired ? undefined : cap()
       boot.retired = true
       for (const lifetime of lifetimes) lifetime.retire()
-      await withoutTeamAuthority(() => broker.revokeWorkerBoot(closing, bootInput()))
-      let deadline: ReturnType<typeof setTimeout> | undefined
-      try {
-        await Promise.race([Promise.allSettled([...sweeps.values()]),
-          new Promise<void>((resolve) => { deadline = setTimeout(resolve, CLOSE_GRACE_MS) })])
-      } finally { if (deadline) clearTimeout(deadline); lifetimes.clear() }
+      closing = withoutTeamAuthority(async () => {
+        let deadline: ReturnType<typeof setTimeout> | undefined
+        try {
+          if (admitted) await broker.revokeWorkerBoot(await admitted, bootInput())
+        } finally {
+          try {
+            await Promise.race([Promise.allSettled([...sweeps.values()]),
+              new Promise<void>((resolve) => { deadline = setTimeout(resolve, CLOSE_GRACE_MS) })])
+          } finally { if (deadline) clearTimeout(deadline); lifetimes.clear() }
+        }
+      })
+      return closing
     },
   })
   installDispatchQueue(runtime, queue)
