@@ -1,0 +1,2947 @@
+[
+  {
+    "model": "ProductIntegrationRun",
+    "table": "product_integration_runs",
+    "baseReferenceGuard": "security.valid_product_integration_runs_references",
+    "currentRowGuard": "security.valid_product_integration_runs_parents",
+    "equations": [
+      "threadId.channelId=channelId",
+      "messageId.threadId=threadId",
+      "originRunId.agentId=originAgentId",
+      "originRunId.threadId=threadId",
+      "resultMessageId.threadId=threadId",
+      "wakeMessageId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "ProductIntegrationRun.product"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "Origin run.agentId=originAgentId and run.threadId=threadId when set; origin/message/result/wake messages must name the pinned delivery thread; thread.channelId=channelId; connector/catalogue product identity pinned; report/sources files have same run/source provenance."
+    ]
+  },
+  {
+    "model": "BoardSharePublication",
+    "table": "board_share_publications",
+    "baseReferenceGuard": "security.valid_board_share_publications_references",
+    "currentRowGuard": "security.valid_board_share_publications_parents",
+    "equations": [
+      "boardId.projectId=projectId",
+      "boardId.organizationId=sourceOrganizationId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "board.projectId=projectId and board.organizationId=sourceOrganizationId; source owning team is board/project team; archive any effective cross-team publication."
+    ]
+  },
+  {
+    "model": "BoardSharedField",
+    "table": "board_shared_fields",
+    "baseReferenceGuard": "security.valid_board_shared_fields_references",
+    "currentRowGuard": "security.valid_board_shared_fields_parents",
+    "equations": [
+      "fieldDefinitionId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "publication and fieldDefinition share exact project/board/owner; each allowedOptionIds element belongs to pinned fieldDefinition.options; source publication revision immutable."
+    ]
+  },
+  {
+    "model": "BoardSharedIteration",
+    "table": "board_shared_iterations",
+    "baseReferenceGuard": "security.valid_board_shared_iterations_references",
+    "currentRowGuard": "security.valid_board_shared_iterations_parents",
+    "equations": [
+      "iterationId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "iteration.projectId=publication.projectId and exact team; no recipient team grant."
+    ]
+  },
+  {
+    "model": "BoardSharedResource",
+    "table": "board_shared_resources",
+    "baseReferenceGuard": "security.valid_board_shared_resources_references",
+    "currentRowGuard": "security.valid_board_shared_resources_parents",
+    "equations": [
+      "pageId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "page.projectId=publication.projectId and exact team; page source/disclosure still required; no recipient team grant."
+    ]
+  },
+  {
+    "model": "BoardWatcher",
+    "table": "board_watchers",
+    "baseReferenceGuard": "security.valid_board_watchers_references",
+    "currentRowGuard": "security.valid_board_watchers_parents",
+    "equations": [
+      "threadId.channelId=channelId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "board.projectId determines watch team; optional channel/thread must match each other; agent and author stay in that team; launchOrigin does not override."
+    ]
+  },
+  {
+    "model": "BoardWatchNotification",
+    "table": "board_watch_notifications",
+    "baseReferenceGuard": "security.valid_board_watch_notifications_references",
+    "currentRowGuard": "security.valid_board_watch_notifications_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "task has a TaskBoardPlacement for watcher.boardId; notification watched event/agent/run/action match watcher and task, all team scoped."
+    ]
+  },
+  {
+    "model": "TaskBoardPlacement",
+    "table": "task_board_placements",
+    "baseReferenceGuard": "security.valid_task_board_placements_references",
+    "currentRowGuard": "security.valid_task_board_placements_parents",
+    "equations": [
+      "columnId.boardId=boardId",
+      "taskId.projectId=boardId.projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "column.boardId=boardId; task.projectId=board.projectId; placement board is same team even for non-primary placement."
+    ]
+  },
+  {
+    "model": "BoardSource",
+    "table": "board_sources",
+    "baseReferenceGuard": "security.valid_board_sources_references",
+    "currentRowGuard": "security.valid_board_sources_parents",
+    "equations": [
+      "boardId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "board.projectId=projectId; board.organizationId=organizationId; connection exact owner/team; mapping IDs belong to this board/source; webhook fixed source purpose."
+    ]
+  },
+  {
+    "model": "TaskExternalLink",
+    "table": "task_external_links",
+    "baseReferenceGuard": "security.valid_task_external_links_references",
+    "currentRowGuard": "security.valid_task_external_links_parents",
+    "equations": [
+      "taskId.projectId=sourceId.projectId"
+    ],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "task.projectId=source.projectId and task primary board/source lineage or explicit same-project placement verified; external ID names exact source connection/provider namespace."
+    ]
+  },
+  {
+    "model": "TaskLabel",
+    "table": "task_labels",
+    "baseReferenceGuard": "security.valid_task_labels_references",
+    "currentRowGuard": "security.valid_task_labels_parents",
+    "equations": [
+      "boardId.projectId=projectId",
+      "sourceId.projectId=projectId",
+      "sourceId.boardId=boardId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "board.projectId=projectId; if sourceId set source.projectId/boardId match; externalId only that source namespace."
+    ]
+  },
+  {
+    "model": "TaskType",
+    "table": "task_types",
+    "baseReferenceGuard": "security.valid_task_types_references",
+    "currentRowGuard": "security.valid_task_types_parents",
+    "equations": [
+      "boardId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "board.projectId=projectId; role immutable and only typed parent-task validation controls epic relation."
+    ]
+  },
+  {
+    "model": "TaskLabelLink",
+    "table": "task_label_links",
+    "baseReferenceGuard": "security.valid_task_label_links_references",
+    "currentRowGuard": "security.valid_task_label_links_parents",
+    "equations": [
+      "taskId.projectId=labelId.projectId"
+    ],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "task.projectId=label.projectId and task has placement in label.boardId; no label reuse by UUID across projects/teams."
+    ]
+  },
+  {
+    "model": "TaskComment",
+    "table": "task_comments",
+    "baseReferenceGuard": "security.valid_task_comments_references",
+    "currentRowGuard": "security.valid_task_comments_parents",
+    "equations": [
+      "taskId.projectId=sourceId.projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "task canonical project/board same as source when sourceId set; authorAgent exact team; external comment parent belongs same source/task."
+    ]
+  },
+  {
+    "model": "TaskExternalAsset",
+    "table": "task_external_assets",
+    "baseReferenceGuard": "security.valid_task_external_assets_references",
+    "currentRowGuard": "security.valid_task_external_assets_parents",
+    "equations": [
+      "taskCommentId.taskId=taskId",
+      "taskId.projectId=sourceId.projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "taskComment.taskId=taskId if set; Attachment task/comment identity must agree when linked; source project/board equals task source lineage; external/provider object same source namespace."
+    ]
+  },
+  {
+    "model": "Thread",
+    "table": "threads",
+    "baseReferenceGuard": "security.valid_threads_references",
+    "currentRowGuard": "security.valid_threads_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "channel.projectId/teamId determines owner; private-home agent binding and principal channel memberships must match exact team and home purpose."
+    ]
+  },
+  {
+    "model": "ThreadReadState",
+    "table": "thread_read_states",
+    "baseReferenceGuard": "security.valid_thread_read_states_references",
+    "currentRowGuard": "security.valid_thread_read_states_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "thread owns receipt; user stable subject with permitted same-team thread; cursor metadata only in that thread."
+    ]
+  },
+  {
+    "model": "MessageConversationReadState",
+    "table": "message_conversation_read_states",
+    "baseReferenceGuard": "security.valid_message_conversation_read_states_references",
+    "currentRowGuard": "security.valid_message_conversation_read_states_parents",
+    "equations": [
+      "rootMessageId.rootMessageId=@null",
+      "lastReadMessageId.threadId=rootMessageId.threadId"
+    ],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "rootMessage.threadId=threadId and root is top-level; lastReadMessage belongs same thread and exact root conversation; user stable subject."
+    ]
+  },
+  {
+    "model": "UserAlert",
+    "table": "user_alerts",
+    "baseReferenceGuard": "security.valid_user_alerts_references",
+    "currentRowGuard": "security.valid_user_alerts_parents",
+    "equations": [
+      "messageId.threadId=threadId",
+      "threadId.channelId=channelId",
+      "channelId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Every source/ref exact team; message/thread/channel/project chain matches when present; source family IDs and action discriminator agree; links/payload cannot introduce sibling-team refs. Pure SSO relay alert may only use typed content-free broker DTO, no generic row read."
+    ]
+  },
+  {
+    "model": "AnnouncementDelivery",
+    "table": "announcement_deliveries",
+    "baseReferenceGuard": "security.valid_announcement_deliveries_references",
+    "currentRowGuard": "security.valid_announcement_deliveries_parents",
+    "equations": [
+      "reminderMessageId.threadId=messageId.threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message channel is announcement source; reminderMessage same thread/root policy; recipient stable subject admitted to exact source team; no unrelated channel routing."
+    ]
+  },
+  {
+    "model": "ThreadStreamEvent",
+    "table": "thread_stream_events",
+    "baseReferenceGuard": "security.valid_thread_stream_events_references",
+    "currentRowGuard": "security.valid_thread_stream_events_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "thread and event envelope exact source team; referenced run/message/card/session validated against that thread before persistence and after hydration."
+    ]
+  },
+  {
+    "model": "RealtimeEvent",
+    "table": "realtime_events",
+    "baseReferenceGuard": "security.valid_realtime_events_references",
+    "currentRowGuard": "security.valid_realtime_events_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "planned owning org/team equals every event source and recipient capability; closed deliveryKind/storageLane/replayEligible/expiresAt. Reuse this table for transient doc/sheet/thinking/presence with expiresAt=60s and replayEligible=false. NOTIFY version/opaqueId/org/team/storageLane metadata only; exact-subscriber-scope hydration."
+    ]
+  },
+  {
+    "model": "UserPresence",
+    "table": "user_presence",
+    "baseReferenceGuard": "security.valid_user_presence_references",
+    "currentRowGuard": "security.valid_user_presence_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Principal+org+team unique key; selected activity refs (if carried) exact team; no last-team history on identity directory."
+    ]
+  },
+  {
+    "model": "UserPushSurfacePresence",
+    "table": "user_push_surface_presence",
+    "baseReferenceGuard": "security.valid_user_push_surface_presence_references",
+    "currentRowGuard": "security.valid_user_push_surface_presence_parents",
+    "equations": [
+      "threadId.channelId=channelId",
+      "rootMessageId.threadId=threadId",
+      "rootMessageId.rootMessageId=@null",
+      "channelId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "thread.channelId=channelId; rootMessage.threadId=threadId; channel.projectId=projectId where both present; surface knowledgeSpace belongs same active team; client ID names principal/team device surface."
+    ]
+  },
+  {
+    "model": "UserStatusRule",
+    "table": "user_status_rules",
+    "baseReferenceGuard": "security.valid_user_status_rules_references",
+    "currentRowGuard": "security.valid_user_status_rules_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "channel/project selector matches scope enum; status belongs same principal/team; referring Agent adds no cross-team ownership."
+    ]
+  },
+  {
+    "model": "Message",
+    "table": "messages",
+    "baseReferenceGuard": "security.valid_messages_references",
+    "currentRowGuard": "security.valid_messages_parents",
+    "equations": [
+      "rootMessageId.threadId=threadId",
+      "rootMessageId.rootMessageId=@null"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "rootMessage.threadId=threadId and rootMessage.rootMessageId IS NULL; reply authors/agent refs exact team; participant cache recomputed only from this conversation."
+    ]
+  },
+  {
+    "model": "MessageBasisScope",
+    "table": "message_basis_scopes",
+    "baseReferenceGuard": "security.valid_message_basis_scopes_references",
+    "currentRowGuard": "security.valid_message_basis_scopes_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Message row owner and every source scope same team; sourceType user/org markers do not establish data team; original author/source channel proof retained."
+    ]
+  },
+  {
+    "model": "RunCheckpointDisclosureSource",
+    "table": "run_checkpoint_disclosure_sources",
+    "baseReferenceGuard": "security.valid_run_checkpoint_disclosure_sources_references",
+    "currentRowGuard": "security.valid_run_checkpoint_disclosure_sources_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "checkpoint.runId owns row; sourceChannel exact same team as checkpoint; sourceAuthor stable and original author evidence preserved, never current org membership backfill."
+    ]
+  },
+  {
+    "model": "ThoughtDisclosureSource",
+    "table": "thought_disclosure_sources",
+    "baseReferenceGuard": "security.valid_thought_disclosure_sources_references",
+    "currentRowGuard": "security.valid_thought_disclosure_sources_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "thought owning team equals sourceChannel team; original source author proof retained."
+    ]
+  },
+  {
+    "model": "MessageDisclosureSource",
+    "table": "message_disclosure_sources",
+    "baseReferenceGuard": "security.valid_message_disclosure_sources_references",
+    "currentRowGuard": "security.valid_message_disclosure_sources_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message owning team equals sourceChannel team; original source author proof retained."
+    ]
+  },
+  {
+    "model": "DisclosureGrant",
+    "table": "disclosure_grants",
+    "baseReferenceGuard": "security.valid_disclosure_grants_references",
+    "currentRowGuard": "security.valid_disclosure_grants_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message owning team equals destination channel when channel audience; user destination is only stable subject admitted to message team; grants never lift team boundary."
+    ]
+  },
+  {
+    "model": "ScopeDisclosureGrant",
+    "table": "scope_disclosure_grants",
+    "baseReferenceGuard": "security.valid_scope_disclosure_grants_references",
+    "currentRowGuard": "security.valid_scope_disclosure_grants_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "source target, destinationChannel and agent same team; grant subject original identity/proof valid; org marker never means sibling content."
+    ]
+  },
+  {
+    "model": "RunBasisScope",
+    "table": "run_basis_scopes",
+    "baseReferenceGuard": "security.valid_run_basis_scopes_references",
+    "currentRowGuard": "security.valid_run_basis_scopes_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run owner equals each resolved content source; identity source does not establish team; no source union across teams."
+    ]
+  },
+  {
+    "model": "MessageReaction",
+    "table": "message_reactions",
+    "baseReferenceGuard": "security.valid_message_reactions_references",
+    "currentRowGuard": "security.valid_message_reactions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message.thread and agent source same team; onBehalfOf subject explicit approved delegation; no creator shortcut."
+    ]
+  },
+  {
+    "model": "Agent",
+    "table": "agents",
+    "baseReferenceGuard": "security.valid_agents_references",
+    "currentRowGuard": "security.valid_agents_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "Agent.routingProfile"
+    ],
+    "cycleField": "parentAgentId",
+    "planContract": [
+      "parentAgent/routing/private subscription/local binding/avatar all exact team; personal owner stable subject; system blueprint slug unique by org+real-team, no per-org shared mutable instance."
+    ]
+  },
+  {
+    "model": "AgentSpecialist",
+    "table": "agent_specialists",
+    "baseReferenceGuard": "security.valid_agent_specialists_references",
+    "currentRowGuard": "security.valid_agent_specialists_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "coordinator and specialist same org+real-team; distinct IDs intentional; relationship actor snapshot never widens authority."
+    ]
+  },
+  {
+    "model": "AgentSpecialistGraphRevision",
+    "table": "agent_specialist_graph_revisions",
+    "baseReferenceGuard": "security.valid_agent_specialist_graph_revisions_references",
+    "currentRowGuard": "security.valid_agent_specialist_graph_revisions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "coordinator and every snapshot specialist/edge/ref same team; immutable graph/revision source hash; no unknown graph ID refs."
+    ]
+  },
+  {
+    "model": "AgentDelegation",
+    "table": "agent_delegations",
+    "baseReferenceGuard": "security.valid_agent_delegations_references",
+    "currentRowGuard": "security.valid_agent_delegations_parents",
+    "equations": [
+      "relationshipId.coordinatorAgentId=coordinatorAgentId",
+      "relationshipId.specialistAgentId=targetAgentId",
+      "parentRunId.agentId=coordinatorAgentId",
+      "targetRunId.agentId=targetAgentId",
+      "continuationRunId.agentId=coordinatorAgentId",
+      "continuationRunId.threadId=returnThreadId",
+      "parentRunId.threadId=returnThreadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "relationship.coordinatorAgentId=coordinatorAgentId and relationship.specialistAgentId=targetAgentId when relationshipId set; parent/root runs carry coordinator/root lineage; targetRun.agentId=targetAgentId; continuation run restores pinned root/thread; returnThreadId pinned originating conversation; job and all consumed sources same team."
+    ]
+  },
+  {
+    "model": "OutcomeJob",
+    "table": "outcome_jobs",
+    "baseReferenceGuard": "security.valid_outcome_jobs_references",
+    "currentRowGuard": "security.valid_outcome_jobs_parents",
+    "equations": [
+      "currentSetupRevisionId.outcomeJobId=id",
+      "approvedSetupRevisionId.outcomeJobId=id",
+      "rootRunId.outcomeJobId=id",
+      "rootRunId.agentId=leadAgentId",
+      "rootRunId.threadId=originThreadId",
+      "taskId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "current/approved revision.outcomeJobId=id; rootRun.outcomeJobId=id and leadAgent origin lineage; originThread and task/project agree; savedLeadAgent allowed distinct same-team reusable template."
+    ]
+  },
+  {
+    "model": "OutcomeJobSetupRevision",
+    "table": "outcome_job_setup_revisions",
+    "baseReferenceGuard": "security.valid_outcome_job_setup_revisions_references",
+    "currentRowGuard": "security.valid_outcome_job_setup_revisions_parents",
+    "equations": [
+      "proposedByRunId.agentId=proposedByAgentId",
+      "proposedByRunId.outcomeJobId=outcomeJobId",
+      "approvalCardId.runId=proposedByRunId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "job/agent/run/card match exact job; proposedByRun.agentId=proposedByAgentId and outcomeJobId=job.id; card run/thread matches proposal origin."
+    ]
+  },
+  {
+    "model": "OutcomeJobSpecialist",
+    "table": "outcome_job_specialists",
+    "baseReferenceGuard": "security.valid_outcome_job_specialists_references",
+    "currentRowGuard": "security.valid_outcome_job_specialists_parents",
+    "equations": [
+      "setupRevisionId.outcomeJobId=outcomeJobId",
+      "routingProfileRevisionId.profileId=routingProfileId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "OutcomeJobSpecialist.routingProfile",
+      "OutcomeJobSpecialist.routingProfileRevision"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "setupRevision.outcomeJobId=outcomeJobId; coordinator/specialist profile/revision same job/team; revision.profileId=routingProfileId; targetOwner stable subject cannot change team."
+    ]
+  },
+  {
+    "model": "OutcomeJobConfiguredAgent",
+    "table": "outcome_job_configured_agents",
+    "baseReferenceGuard": "security.valid_outcome_job_configured_agents_references",
+    "currentRowGuard": "security.valid_outcome_job_configured_agents_parents",
+    "equations": [
+      "agentId=plannedAgentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "server plannedAgentId belongs reservation/job; materialized agentId=plannedAgentId and agent same team; no UUID adoption of pre-existing cross-team Agent."
+    ]
+  },
+  {
+    "model": "OutcomeJobAccessBlock",
+    "table": "outcome_job_access_blocks",
+    "baseReferenceGuard": "security.valid_outcome_job_access_blocks_references",
+    "currentRowGuard": "security.valid_outcome_job_access_blocks_parents",
+    "equations": [
+      "runId.outcomeJobId=outcomeJobId",
+      "runId.agentId=agentId",
+      "delegationId.outcomeJobId=outcomeJobId",
+      "delegationId.targetAgentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.outcomeJobId=outcomeJobId and run.agentId=agentId; delegation.outcomeJobId and targetAgentId match; connector_tool requires tool.mcpInstanceId=resourceId; executor operation grant exact work/agent/resource; browser requires BrowserPersonalAccessGrant.runId/agentId/threadId/userId match run/current requester; resourceRef canonical equality only."
+    ]
+  },
+  {
+    "model": "OutcomeJobArtifact",
+    "table": "outcome_job_artifacts",
+    "baseReferenceGuard": "security.valid_outcome_job_artifacts_references",
+    "currentRowGuard": "security.valid_outcome_job_artifacts_parents",
+    "equations": [
+      "producedByRunId.outcomeJobId=outcomeJobId",
+      "producedByRunId.agentId=producedByAgentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "producedByRun.outcomeJobId=outcomeJobId and run.agentId=producedByAgentId; typed document/attachment/task target same job team and disclosed sources; external is opaque no deref."
+    ]
+  },
+  {
+    "model": "InferenceProvider",
+    "table": "inference_providers",
+    "baseReferenceGuard": "security.valid_inference_providers_references",
+    "currentRowGuard": "security.valid_inference_providers_parents",
+    "equations": [
+      "activeCredentialBindingId.providerId=id"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "InferenceProvider.activeCredentialBinding"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "TEAM content binding provider org/team exact. DEPLOYMENT activeCredentialBinding.providerId=id and matching same org deployment kind; secret handle immutable vault purpose, DTO never includes it."
+    ]
+  },
+  {
+    "model": "InferenceCredentialBinding",
+    "table": "inference_credential_bindings",
+    "baseReferenceGuard": "security.valid_inference_credential_bindings_references",
+    "currentRowGuard": "security.valid_inference_credential_bindings_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "InferenceCredentialBinding.provider"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "providerId exact branch compatible provider; Deployment credential broker only same approved provider/issuer/org; Team credential same team."
+    ]
+  },
+  {
+    "model": "InferenceModel",
+    "table": "inference_models",
+    "baseReferenceGuard": "security.valid_inference_models_references",
+    "currentRowGuard": "security.valid_inference_models_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "InferenceModel.provider"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "providerId exact compatible approved org capability or same-team custom provider; capability snapshot discriminator/version/hash; no authored payload silently promoted."
+    ]
+  },
+  {
+    "model": "InferenceRoutingProfile",
+    "table": "inference_routing_profiles",
+    "baseReferenceGuard": "security.valid_inference_routing_profiles_references",
+    "currentRowGuard": "security.valid_inference_routing_profiles_parents",
+    "equations": [
+      "currentRevisionId.profileId=id"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "InferenceRoutingProfile.currentRevision"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "currentRevision.profileId=id and revision kind/org/team matches; CODE_ROUTE exact static typed graph/provenance only; obsolete toolMediatorProfileId NULL on new writes."
+    ]
+  },
+  {
+    "model": "InferenceRoutingProfileRevision",
+    "table": "inference_routing_profile_revisions",
+    "baseReferenceGuard": "security.valid_inference_routing_profile_revisions_references",
+    "currentRowGuard": "security.valid_inference_routing_profile_revisions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "InferenceRoutingProfileRevision.profile"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "profileId exact immutable parent/version/hash; no arbitrary snapshot free-text for CODE_ROUTE; TEAM profile snapshots same team."
+    ]
+  },
+  {
+    "model": "AgentBinding",
+    "table": "agent_bindings",
+    "baseReferenceGuard": "security.valid_agent_bindings_references",
+    "currentRowGuard": "security.valid_agent_bindings_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "agent/channel same team; principalUserId presence must correspond ChannelMember(channelId,userId) in SQL-only FK; private homes exact user/agent purpose."
+    ]
+  },
+  {
+    "model": "Run",
+    "table": "runs",
+    "baseReferenceGuard": "security.valid_runs_references",
+    "currentRowGuard": "security.valid_runs_parents",
+    "equations": [
+      "triggerDeliveryId.triggerId=triggerId",
+      "triggerMessageId.threadId=threadId",
+      "delegationInvocationId.targetAgentId=agentId",
+      "restartOfRunId.agentId=agentId",
+      "restartOfRunId.threadId=threadId",
+      "continuationOfRunId.agentId=agentId",
+      "continuationOfRunId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "Run.outcomeProfileRevision"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "triggerDelivery.triggerId=triggerId; triggerMessage.threadId=threadId; trigger.agentId=agentId unless explicitly workflow installation target; checkpoint/restart/continuation/delegation roots original immutable lineage; delegationInvocation targetAgentId=agentId; outcome profile revision/job exact pin; local host/binding/admission/run fence same run; modelSubscription owner scoped team."
+    ]
+  },
+  {
+    "model": "AgentCard",
+    "table": "agent_cards",
+    "baseReferenceGuard": "security.valid_agent_cards_references",
+    "currentRowGuard": "security.valid_agent_cards_parents",
+    "equations": [
+      "threadId.channelId=channelId",
+      "messageId.threadId=threadId",
+      "responseMessageId.threadId=threadId",
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "waitRunId.agentId=agentId",
+      "waitRunId.threadId=threadId",
+      "resumedByRunId.agentId=agentId",
+      "resumedByRunId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message/thread/channel chain exact; responseMessage same conversation; originating run.agentId=agentId and threadId=threadId; wait/resumed run same continuation lineage; prepared executor/browser/app targets validated before use."
+    ]
+  },
+  {
+    "model": "AgentAppConnectionRequest",
+    "table": "agent_app_connection_requests",
+    "baseReferenceGuard": "security.valid_agent_app_connection_requests_references",
+    "currentRowGuard": "security.valid_agent_app_connection_requests_parents",
+    "equations": [
+      "originRunId.agentId=agentId",
+      "originRunId.threadId=threadId",
+      "messageId.threadId=threadId",
+      "originTriggerMessageId.threadId=threadId",
+      "continuationRunId.agentId=agentId",
+      "continuationRunId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "AgentAppConnectionRequest.selectedCatalogEntry"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "originRun/thread/message/triggerMessage same originating conversation and agent; selectedCatalogEntryId element of immutable candidate list/consent digest; mcp/comms instance owner and bound scope matches request; continuation same original team/run purpose."
+    ]
+  },
+  {
+    "model": "AgentHandoffRequest",
+    "table": "agent_handoff_requests",
+    "baseReferenceGuard": "security.valid_agent_handoff_requests_references",
+    "currentRowGuard": "security.valid_agent_handoff_requests_parents",
+    "equations": [
+      "originRunId.agentId=fromAgentId",
+      "destinationThreadId.channelId=destinationChannelId",
+      "briefMessageId.threadId=destinationThreadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "fromAgent matches originRun agent; destinationThread.channelId=destinationChannelId and briefMessage destination thread; targetAgent/home same team; no automatic cross-team handoff."
+    ]
+  },
+  {
+    "model": "RunCheckpoint",
+    "table": "run_checkpoints",
+    "baseReferenceGuard": "security.valid_run_checkpoints_references",
+    "currentRowGuard": "security.valid_run_checkpoints_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "rootMessageId.threadId=threadId",
+      "consumedByRunId.agentId=agentId",
+      "consumedByRunId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId; run.threadId=threadId; task/rootMessage same source run/thread; consumedByRun same exact continuation lineage; sources/crash caches conjunction preserve original proofs."
+    ]
+  },
+  {
+    "model": "RunToolEffect",
+    "table": "run_tool_effects",
+    "baseReferenceGuard": "security.valid_run_tool_effects_references",
+    "currentRowGuard": "security.valid_run_tool_effects_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "provider toolCallId opaque inside run, not ToolCall UUID; result source/returned attachment refs same team and original run; effect idempotency scoped run+team."
+    ]
+  },
+  {
+    "model": "RunDocumentSession",
+    "table": "run_document_sessions",
+    "baseReferenceGuard": "security.valid_run_document_sessions_references",
+    "currentRowGuard": "security.valid_run_document_sessions_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "parentPageId.spaceId=spaceId",
+      "overrideParentPageId.spaceId=overrideSpaceId",
+      "attachmentId.knowledgePageId=pageId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId and run.threadId=threadId; model/user override page belongs selected space, each tuple validates independently; saved page/attachment/version identity agrees; claimToken matches owning run execution fence."
+    ]
+  },
+  {
+    "model": "RunDocumentChunk",
+    "table": "run_document_chunks",
+    "baseReferenceGuard": "security.valid_run_document_chunks_references",
+    "currentRowGuard": "security.valid_run_document_chunks_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "session.runId and exact team owns chunk sequence; no unrelated session append."
+    ]
+  },
+  {
+    "model": "RunThinkingChunk",
+    "table": "run_thinking_chunks",
+    "baseReferenceGuard": "security.valid_run_thinking_chunks_references",
+    "currentRowGuard": "security.valid_run_thinking_chunks_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run owns chunk; provider toolCallId opaque per run, returned resource previews resolve only same-team."
+    ]
+  },
+  {
+    "model": "RunThreadPendingMessage",
+    "table": "run_thread_pending_messages",
+    "baseReferenceGuard": "security.valid_run_thread_pending_messages_references",
+    "currentRowGuard": "security.valid_run_thread_pending_messages_parents",
+    "equations": [
+      "messageId.threadId=threadId",
+      "threadId.channelId=channelId",
+      "triggerDeliveryId.triggerId=triggerId",
+      "mailboxMessageId.threadId=threadId",
+      "mailboxMessageId.toAgentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message.threadId=threadId and message channel equals channelId; trigger/delivery pairs match; mailbox/todoTemplate references agent/thread purpose; actorContext exact admitted source team."
+    ]
+  },
+  {
+    "model": "AgentTrigger",
+    "table": "agent_triggers",
+    "baseReferenceGuard": "security.valid_agent_triggers_references",
+    "currentRowGuard": "security.valid_agent_triggers_parents",
+    "equations": [
+      "targetThreadId.channelId=targetChannelId",
+      "scopeBoardId.projectId=scopeProjectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "targetThread.channelId=targetChannelId; scopeBoard.projectId=scopeProjectId; workflowInstallation/channel and agent target same team; scopeKind/resolver exact; config references all same team; scheduler claim purpose/fence."
+    ]
+  },
+  {
+    "model": "AgentTriggerSubjectThread",
+    "table": "agent_trigger_subject_threads",
+    "baseReferenceGuard": "security.valid_agent_trigger_subject_threads_references",
+    "currentRowGuard": "security.valid_agent_trigger_subject_threads_parents",
+    "equations": [
+      "triggerId.agentId=threadId.agentId",
+      "triggerId.targetChannelId=threadId.channelId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "trigger.agentId equals thread.agentId; thread.channelId matches trigger target channel; subjectKey is event-defined opaque scoped key, social-page-comment post external endpoint/provider namespace or finance request correlation; never infer local Task/Document target by its string. Source JSON explicit briefPageId validates KnowledgePage exact team."
+    ]
+  },
+  {
+    "model": "AgentTicketWork",
+    "table": "agent_ticket_work",
+    "baseReferenceGuard": "security.valid_agent_ticket_work_references",
+    "currentRowGuard": "security.valid_agent_ticket_work_parents",
+    "equations": [
+      "taskId.projectId=projectId",
+      "triggerId.agentId=agentId",
+      "startedByEventId.taskId=taskId",
+      "policyId.agentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "task.projectId=projectId; trigger.agentId=agentId; startedByEvent.taskId=taskId; policy.agentId=agentId and executor offered through that policy; thread/run/session-origin chain source job exact team; host session namespace composite executor+provider+session."
+    ]
+  },
+  {
+    "model": "AgentReminder",
+    "table": "agent_reminders",
+    "baseReferenceGuard": "security.valid_agent_reminders_references",
+    "currentRowGuard": "security.valid_agent_reminders_parents",
+    "equations": [
+      "workId.agentId=agentId",
+      "workId.threadId=threadId",
+      "createdByRunId.agentId=agentId",
+      "createdByRunId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "work.agentId=agentId and work.threadId=threadId when set; createdByRun original agent/thread; wake/thread exact team."
+    ]
+  },
+  {
+    "model": "Plan",
+    "table": "plans",
+    "baseReferenceGuard": "security.valid_plans_references",
+    "currentRowGuard": "security.valid_plans_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "channelId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId and run.thread/channel/project agrees when stored; plan steps/resources same plan/team, actor scoped."
+    ]
+  },
+  {
+    "model": "AgentTodoTemplate",
+    "table": "agent_todo_templates",
+    "baseReferenceGuard": "security.valid_agent_todo_templates_references",
+    "currentRowGuard": "security.valid_agent_todo_templates_parents",
+    "equations": [
+      "proposedByRunId.agentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "proposedByRun.agentId=agentId; all step scope/resource refs same team; version immutable source pin."
+    ]
+  },
+  {
+    "model": "AgentTodo",
+    "table": "agent_todos",
+    "baseReferenceGuard": "security.valid_agent_todos_references",
+    "currentRowGuard": "security.valid_agent_todos_parents",
+    "equations": [
+      "templateId.agentId=agentId",
+      "activeRunId.agentId=agentId",
+      "activeRunId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "template.agentId=agentId; activeRun.agentId=agentId, threadId equals configured thread; trigger/steps same owner purpose; steps and template version identity pinned."
+    ]
+  },
+  {
+    "model": "PlanStep",
+    "table": "plan_steps",
+    "baseReferenceGuard": "security.valid_plan_steps_references",
+    "currentRowGuard": "security.valid_plan_steps_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "planId owner; assignedAgent same team; payload/artifacts typed targets same plan/run lineage before use."
+    ]
+  },
+  {
+    "model": "AgentMailboxMessage",
+    "table": "agent_mailbox_messages",
+    "baseReferenceGuard": "security.valid_agent_mailbox_messages_references",
+    "currentRowGuard": "security.valid_agent_mailbox_messages_parents",
+    "equations": [
+      "planStepId.planId=planId",
+      "workflowStepRunId.workflowRunId=workflowRunId",
+      "threadId.channelId=channelId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "planStep.planId=planId; workflowStepRun.workflowRunId=workflowRunId; thread.channelId=channelId; from/to agents intentionally distinct same team; taskSet delivery purpose/taskset owner matches; actor/UOA/disclosure source tuple exact."
+    ]
+  },
+  {
+    "model": "WorkflowInstallation",
+    "table": "workflow_installations",
+    "baseReferenceGuard": "security.valid_workflow_installations_references",
+    "currentRowGuard": "security.valid_workflow_installations_parents",
+    "equations": [
+      "channelId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "workflowTemplate current pinned revision exact team; channel.projectId=projectId and teamId canonical; resolvedBindings identifiers must be present in declared bindingSchema and same team."
+    ]
+  },
+  {
+    "model": "WorkflowStateEntry",
+    "table": "workflow_state_entries",
+    "baseReferenceGuard": "security.valid_workflow_state_entries_references",
+    "currentRowGuard": "security.valid_workflow_state_entries_parents",
+    "equations": [
+      "workflowRunId.installationId=workflowInstallationId",
+      "workflowStepRunId.workflowRunId=workflowRunId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "workflowRun.installationId=workflowInstallationId and workflowStepRun.workflowRunId=workflowRunId; key/value refs cannot name another installation/workflow/team."
+    ]
+  },
+  {
+    "model": "WorkflowRun",
+    "table": "workflow_runs",
+    "baseReferenceGuard": "security.valid_workflow_runs_references",
+    "currentRowGuard": "security.valid_workflow_runs_parents",
+    "equations": [
+      "originThreadId.channelId=originChannelId",
+      "originMessageId.threadId=originThreadId",
+      "replyRootMessageId.threadId=originThreadId",
+      "replyRootMessageId.rootMessageId=@null",
+      "triggerDeliveryId.triggerId=triggerId",
+      "planStepId.planId=planId",
+      "retriedFromWorkflowRunId.installationId=installationId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "originThread.channelId=originChannelId; originMessage/replyRootMessage thread matches origin; triggerDelivery.triggerId=triggerId; planStep.planId=planId; parent/retried workflows same installation/team and immutable graph source; output typed refs still validated."
+    ]
+  },
+  {
+    "model": "WorkflowStepRun",
+    "table": "workflow_step_runs",
+    "baseReferenceGuard": "security.valid_workflow_step_runs_references",
+    "currentRowGuard": "security.valid_workflow_step_runs_parents",
+    "equations": [
+      "agentRunId.agentId=assignedAgentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "agentRun.agentId=assignedAgentId; graph stepKey exists pinned workflow graph, task/run/environment related same workflow/team; lease fence scoped step/workflow."
+    ]
+  },
+  {
+    "model": "ExecutionEnvironmentTemplate",
+    "table": "execution_environment_templates",
+    "baseReferenceGuard": "security.valid_execution_environment_templates_references",
+    "currentRowGuard": "security.valid_execution_environment_templates_parents",
+    "equations": [
+      "channelId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "project/team/channel placement consistent; launchConfig refs permitted only approved template schema, secrets/files exact team."
+    ]
+  },
+  {
+    "model": "ExecutionEnvironmentInstance",
+    "table": "execution_environment_instances",
+    "baseReferenceGuard": "security.valid_execution_environment_instances_references",
+    "currentRowGuard": "security.valid_execution_environment_instances_parents",
+    "equations": [
+      "workflowStepRunId.workflowRunId=workflowRunId",
+      "runId.agentId=agentId",
+      "channelId.projectId=projectId",
+      "workflowRunId.sourceAuthorityRef=sourceAuthorityRef",
+      "workflowRunId.sourceAuthorityFence=sourceAuthorityFence"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "templateId same team; workflowStepRun.workflowRunId=workflowRunId; run.agentId=agentId; placement chain consistent with owning workflow/run and inherited template; providerInstanceRef opaque outside content."
+    ]
+  },
+  {
+    "model": "ExecutionLease",
+    "table": "execution_leases",
+    "baseReferenceGuard": "security.valid_execution_leases_references",
+    "currentRowGuard": "security.valid_execution_leases_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "instance same team; runner ID/capacity lease fenced and org-compatible; global runner metadata broker never sees instance config/history."
+    ]
+  },
+  {
+    "model": "ExecutionUsageLedger",
+    "table": "execution_usage_ledger",
+    "baseReferenceGuard": "security.valid_execution_usage_ledger_references",
+    "currentRowGuard": "security.valid_execution_usage_ledger_parents",
+    "equations": [
+      "workflowStepRunId.workflowRunId=workflowRunId",
+      "instanceId.templateId=templateId",
+      "instanceId.workflowRunId=workflowRunId",
+      "instanceId.workflowStepRunId=workflowStepRunId",
+      "instanceId.agentId=agentId",
+      "instanceId.runId=runId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "workflowStepRun.workflowRunId=workflowRunId; instance.templateId=templateId; instance/run/agent/placement attribution exact original owner; historical refs immutable after validated source proof."
+    ]
+  },
+  {
+    "model": "ResourceLock",
+    "table": "resource_locks",
+    "baseReferenceGuard": "security.valid_resource_locks_references",
+    "currentRowGuard": "security.valid_resource_locks_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "planId.runId=runId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId; plan/run lineage exact team; resourcePath opaque lock label scoped team, no local-file/env privilege."
+    ]
+  },
+  {
+    "model": "ToolRegistryEntry",
+    "table": "tool_registry_entries",
+    "baseReferenceGuard": "security.valid_tool_registry_entries_references",
+    "currentRowGuard": "security.valid_tool_registry_entries_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "TEAM_CUSTOM bundle/mcpInstance exact team; code/public descriptor branch bundleId/mcpInstanceId NULL and no credential/team-authored config; toolId symbolic catalogue handler ID, never arbitrary content UUID."
+    ]
+  },
+  {
+    "model": "McpCatalogEntry",
+    "table": "mcp_catalog_entries",
+    "baseReferenceGuard": "security.valid_mcp_catalog_entries_references",
+    "currentRowGuard": "security.valid_mcp_catalog_entries_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "TEAM_CUSTOM icon Attachment exact team and creator stable subject; public descriptor kind icon is static verified registry URL/hash only, iconAttachmentId NULL; publication alone cannot reclassify."
+    ]
+  },
+  {
+    "model": "McpCatalogOrganizationLock",
+    "table": "mcp_catalog_organization_locks",
+    "baseReferenceGuard": "security.valid_mcp_catalog_organization_locks_references",
+    "currentRowGuard": "security.valid_mcp_catalog_organization_locks_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "McpCatalogOrganizationLock.catalogEntry"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "target only VERIFIED_PUBLIC_DESCRIPTOR; exact org lock restriction fields only, no custom/private catalogue include."
+    ]
+  },
+  {
+    "model": "McpServerHealth",
+    "table": "mcp_server_health",
+    "baseReferenceGuard": "security.valid_mcp_server_health_references",
+    "currentRowGuard": "security.valid_mcp_server_health_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "McpServerHealth.catalogEntry"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "inherits catalogue explicit kind and team; public health redacted structural status only, no transport/auth/error payload."
+    ]
+  },
+  {
+    "model": "McpServerInstance",
+    "table": "mcp_server_instances",
+    "baseReferenceGuard": "security.valid_mcp_server_instances_references",
+    "currentRowGuard": "security.valid_mcp_server_instances_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "McpServerInstance.catalogEntry"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "catalogue public immutable or private same team; scopeId resolves exact team union; transport credentials bound instance/owner/purpose; system scope retired no authority, new per-team provisioning."
+    ]
+  },
+  {
+    "model": "McpServerCredentialOverride",
+    "table": "mcp_server_credential_overrides",
+    "baseReferenceGuard": "security.valid_mcp_server_credential_overrides_references",
+    "currentRowGuard": "security.valid_mcp_server_credential_overrides_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "instanceId same team; principal typed closed resolver exact team/stable subject; credential handle registry matches this instance and principal, no another-team default."
+    ]
+  },
+  {
+    "model": "ToolGrant",
+    "table": "tool_grants",
+    "baseReferenceGuard": "security.valid_tool_grants_references",
+    "currentRowGuard": "security.valid_tool_grants_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "ToolGrant.tool"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "agentId exact team always; target tool exact team or explicit public immutable descriptor; roleId live UOA/local role identifier no separate database membership authority."
+    ]
+  },
+  {
+    "model": "TemporaryContextSession",
+    "table": "temporary_context_sessions",
+    "baseReferenceGuard": "security.valid_temporary_context_sessions_references",
+    "currentRowGuard": "security.valid_temporary_context_sessions_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "agent/run/thread relation consistent where stored; toolIds exact registry branches; callback/context references fresh and same team before resume."
+    ]
+  },
+  {
+    "model": "Task",
+    "table": "tasks",
+    "baseReferenceGuard": "security.valid_tasks_references",
+    "currentRowGuard": "security.valid_tasks_parents",
+    "equations": [
+      "boardId.projectId=projectId",
+      "iterationId.projectId=projectId",
+      "typeId.boardId=boardId",
+      "typeId.projectId=projectId",
+      "parentTaskId.projectId=projectId",
+      "parentTaskId.boardId=boardId",
+      "runId.agentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": "parentTaskId",
+    "planContract": [
+      "board.projectId=projectId; iteration.projectId=projectId; type.boardId=boardId and type.projectId=projectId; parentTask project/board same, cycle/epic-role checks; run.agentId=agentId when coupled; assigneeAgent may differ but same team."
+    ]
+  },
+  {
+    "model": "TaskChecklist",
+    "table": "task_checklists",
+    "baseReferenceGuard": "security.valid_task_checklists_references",
+    "currentRowGuard": "security.valid_task_checklists_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "task owner same team; sourceTemplate.agentId matches applying agent/context, version snapshot pinned; steps cannot acquire unrelated task/team refs."
+    ]
+  },
+  {
+    "model": "ToolCall",
+    "table": "tool_calls",
+    "baseReferenceGuard": "security.valid_tool_calls_references",
+    "currentRowGuard": "security.valid_tool_calls_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "parentToolCallId.runId=runId",
+      "parentToolCallId.agentId=agentId",
+      "executorBindingId.runId=runId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId; parentToolCall.runId=runId and parentToolCall.agentId=agentId; executorBinding.runId=runId, exact original capability."
+    ]
+  },
+  {
+    "model": "Executor",
+    "table": "executors",
+    "baseReferenceGuard": "security.valid_executors_references",
+    "currentRowGuard": "security.valid_executors_parents",
+    "equations": [
+      "pairingTeamId=teamId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "pairingTeamId equals canonical team after audited assignment; projectId belongs same real team; physical host does not union product machine state across teams."
+    ]
+  },
+  {
+    "model": "ExecutorHostSession",
+    "table": "executor_host_sessions",
+    "baseReferenceGuard": "security.valid_executor_host_sessions_references",
+    "currentRowGuard": "security.valid_executor_host_sessions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "sessionId provider/host namespace keyed exact executor+team; share rows principal scoped to same machine/team, no owner-private all-team discovery."
+    ]
+  },
+  {
+    "model": "ExecutorPrivateAssignment",
+    "table": "executor_private_assignments",
+    "baseReferenceGuard": "security.valid_executor_private_assignments_references",
+    "currentRowGuard": "security.valid_executor_private_assignments_parents",
+    "equations": [
+      "executorId.pairingOwnerUserId=userId",
+      "agentId.ownerUserId=userId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "executor pairing principal user matches userId when required; agent ownerUserId and exact team/purpose match assignment, never owner-other-team bypass."
+    ]
+  },
+  {
+    "model": "ExecutorAgentOperationGrant",
+    "table": "executor_agent_operation_grants",
+    "baseReferenceGuard": "security.valid_executor_agent_operation_grants_references",
+    "currentRowGuard": "security.valid_executor_agent_operation_grants_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "executor+agent same team; allowlisted operationKey only; revision/author exact resource, no generic machine share across teams."
+    ]
+  },
+  {
+    "model": "ExecutorSession",
+    "table": "executor_sessions",
+    "baseReferenceGuard": "security.valid_executor_sessions_references",
+    "currentRowGuard": "security.valid_executor_sessions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run and executor same team; controlLeaseUser stable subject granted exact session/capability; terminalReceipt refs same session."
+    ]
+  },
+  {
+    "model": "ExecutorBinding",
+    "table": "executor_bindings",
+    "baseReferenceGuard": "security.valid_executor_bindings_references",
+    "currentRowGuard": "security.valid_executor_bindings_parents",
+    "equations": [
+      "capabilityRevisionId.executorId=executorId",
+      "sessionId.executorId=executorId",
+      "sessionId.runId=runId",
+      "leaseId.executorId=executorId",
+      "leaseId.agentId=runId.agentId",
+      "ticketWorkId.agentId=runId.agentId",
+      "standingPolicyId.agentId=runId.agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "capabilityRevision.executorId=executorId; session.executorId=executorId and session.runId=runId; lease.executorId=executorId; standingPolicy/ticketWork agent/task/root thread consistent with run."
+    ]
+  },
+  {
+    "model": "ExecutorConversationLease",
+    "table": "executor_conversation_leases",
+    "baseReferenceGuard": "security.valid_executor_conversation_leases_references",
+    "currentRowGuard": "security.valid_executor_conversation_leases_parents",
+    "equations": [
+      "launchRunId.agentId=agentId",
+      "launchRunId.threadId=threadId",
+      "rootMessageId.threadId=threadId",
+      "rootMessageId.rootMessageId=@null"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "launchRun.agentId=agentId and threadId=threadId; rootMessage.threadId=threadId; exact executor/capability owner and actor; lease lifecycle fence."
+    ]
+  },
+  {
+    "model": "ExecutorAvailabilityCandidate",
+    "table": "executor_availability_candidates",
+    "baseReferenceGuard": "security.valid_executor_availability_candidates_references",
+    "currentRowGuard": "security.valid_executor_availability_candidates_parents",
+    "equations": [
+      "capabilityRevisionId.executorId=executorId",
+      "runId.agentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "capabilityRevision.executorId=executorId; run.agentId=agentId; projectId same placement/team; candidate admission not stale permission."
+    ]
+  },
+  {
+    "model": "ExecutorStandingPolicy",
+    "table": "executor_standing_policies",
+    "baseReferenceGuard": "security.valid_executor_standing_policies_references",
+    "currentRowGuard": "security.valid_executor_standing_policies_parents",
+    "equations": [
+      "triggerId.agentId=agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "trigger.agentId=agentId; hostProfile resources and pinnedTerms/source origin same team; policy executor entries same team and live grants."
+    ]
+  },
+  {
+    "model": "ExecutorCommand",
+    "table": "executor_commands",
+    "baseReferenceGuard": "security.valid_executor_commands_references",
+    "currentRowGuard": "security.valid_executor_commands_parents",
+    "equations": [
+      "bindingId.runId=toolCallId.runId",
+      "toolCallId.executorBindingId=bindingId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "binding.runId=toolCall.runId; toolCall.executorBindingId=bindingId; queueJob type/command/claim exact ID/team; request/result ciphertext purpose includes command+executor+org/team."
+    ]
+  },
+  {
+    "model": "ExecutorContinuation",
+    "table": "executor_continuations",
+    "baseReferenceGuard": "security.valid_executor_continuations_references",
+    "currentRowGuard": "security.valid_executor_continuations_parents",
+    "equations": [
+      "bindingId.executorId=executorId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "binding.executorId=executorId; actor/resource operation scope/revision/verification nonce exact continuation; no session ID reconstruction bypass."
+    ]
+  },
+  {
+    "model": "ApprovalRequest",
+    "table": "approval_requests",
+    "baseReferenceGuard": "security.valid_approval_requests_references",
+    "currentRowGuard": "security.valid_approval_requests_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "channelId.projectId=projectId",
+      "taskId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "agentId XOR agentAccessCredentialId; requesterId exactly selected requester field; run.agentId/thread project/channel match; approver explicit stable subject/role in source team; prepared args/toolCall opaque source run key, no another-team replay."
+    ]
+  },
+  {
+    "model": "AuditLog",
+    "table": "audit_logs",
+    "baseReferenceGuard": "security.valid_audit_logs_references",
+    "currentRowGuard": "security.valid_audit_logs_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Historical v1 hashed team/project/channel/actor/resource/metadata immutable; owningTeamId sidecar only proven by conjunctive lineage, else quarantine. V2 source refs validate exact current team then hash; historical filtered adjacency never verified as complete chain."
+    ]
+  },
+  {
+    "model": "TokenLedgerEvent",
+    "table": "token_ledger_events",
+    "baseReferenceGuard": "security.valid_token_ledger_events_references",
+    "currentRowGuard": "security.valid_token_ledger_events_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "threadId.channelId=channelId",
+      "channelId.projectId=projectId",
+      "taskId.projectId=projectId",
+      "localInferenceBindingId.agentId=agentId",
+      "localInferenceBindingId.hostId=localInferenceHostId",
+      "modelId.providerId=providerId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "TokenLedgerEvent.inferenceProvider",
+      "TokenLedgerEvent.inferenceModel"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "All stored run/agent/thread/project/channel/subscription/local-host/binding attribution exact team and coherent source invocation; snapshots immutable; pricing target same-team or APPROVED_RATE_POLICY; source invocation ID opaque provider identity."
+    ]
+  },
+  {
+    "model": "BudgetAlert",
+    "table": "budget_alerts",
+    "baseReferenceGuard": "security.valid_budget_alerts_references",
+    "currentRowGuard": "security.valid_budget_alerts_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Alert derived facts and source run/team exact; org-cap enforcement result no cross-team totals/history, member alert must not carry org spend snapshot."
+    ]
+  },
+  {
+    "model": "BudgetReservation",
+    "table": "budget_reservations",
+    "baseReferenceGuard": "security.valid_budget_reservations_references",
+    "currentRowGuard": "security.valid_budget_reservations_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run owning team immutable, org cap marker only policy parent; scoped reservation keyed run+team; cross-team aggregate only fixed budget predicate."
+    ]
+  },
+  {
+    "model": "ConnectorUsageEvent",
+    "table": "connector_usage_events",
+    "baseReferenceGuard": "security.valid_connector_usage_events_references",
+    "currentRowGuard": "security.valid_connector_usage_events_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "threadId.channelId=channelId",
+      "channelId.projectId=projectId",
+      "taskId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Source connector/run/agent/thread/task attribution coherent exact team; numeric ledger event not org shared content."
+    ]
+  },
+  {
+    "model": "StorageUsageEvent",
+    "table": "storage_usage_events",
+    "baseReferenceGuard": "security.valid_storage_usage_events_references",
+    "currentRowGuard": "security.valid_storage_usage_events_parents",
+    "equations": [
+      "attachmentId.uploaderId=uploaderId",
+      "spaceId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "attachment/uploader/space/project attribution coherent exact team, including thumbnails; append-only signed deltas; org-cap predicate sees numeric delta only."
+    ]
+  },
+  {
+    "model": "Thought",
+    "table": "thoughts",
+    "baseReferenceGuard": "security.valid_thoughts_references",
+    "currentRowGuard": "security.valid_thoughts_parents",
+    "equations": [
+      "threadId.channelId=channelId",
+      "channelId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "All content source/owner/audience/project/channel/thread/private-agent refs one team; owner user/org audience cannot establish unknown historical team; metadata derivation source proofs conjunctive."
+    ]
+  },
+  {
+    "model": "KnowledgeSpace",
+    "table": "knowledge_spaces",
+    "baseReferenceGuard": "security.valid_knowledge_spaces_references",
+    "currentRowGuard": "security.valid_knowledge_spaces_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "project placement, ownerAgent/privateAgent/user home all same team; public means current team, no org root shared notebook."
+    ]
+  },
+  {
+    "model": "KnowledgePage",
+    "table": "knowledge_pages",
+    "baseReferenceGuard": "security.valid_knowledge_pages_references",
+    "currentRowGuard": "security.valid_knowledge_pages_parents",
+    "equations": [
+      "parentPageId.spaceId=spaceId",
+      "parentPageId.projectId=projectId",
+      "publishedVersionId.pageId=id",
+      "spaceId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": "parentPageId",
+    "planContract": [
+      "parentPage.spaceId=spaceId and same canonical project/home; publishedVersion.pageId=id; placement denormalizations agree with space; task/private agent refs same team; no cycles or move that drops retained disclosure."
+    ]
+  },
+  {
+    "model": "SpreadsheetHead",
+    "table": "spreadsheet_heads",
+    "baseReferenceGuard": "security.valid_spreadsheet_heads_references",
+    "currentRowGuard": "security.valid_spreadsheet_heads_parents",
+    "equations": [
+      "snapshotVersionId.pageId=pageId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "page exact team; snapshotVersion.pageId=pageId; cache revision source digest matches page version and persisted ops."
+    ]
+  },
+  {
+    "model": "SpreadsheetOpBatch",
+    "table": "spreadsheet_op_batches",
+    "baseReferenceGuard": "security.valid_spreadsheet_op_batches_references",
+    "currentRowGuard": "security.valid_spreadsheet_op_batches_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "page owns batch; actor/agent/run/paired credential purpose same page/team; clientOpId uniqueness scoped page+team; interpreted operations do not create unchecked resource refs."
+    ]
+  },
+  {
+    "model": "KnowledgePageShare",
+    "table": "knowledge_page_shares",
+    "baseReferenceGuard": "security.valid_knowledge_page_shares_references",
+    "currentRowGuard": "security.valid_knowledge_page_shares_parents",
+    "equations": [
+      "pageId.spaceId=spaceId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "page.spaceId=spaceId; grantee stable subject admitted to exact team, grantor original team authority; no org-user share to sibling content."
+    ]
+  },
+  {
+    "model": "KnowledgePageVersion",
+    "table": "knowledge_page_versions",
+    "baseReferenceGuard": "security.valid_knowledge_page_versions_references",
+    "currentRowGuard": "security.valid_knowledge_page_versions_parents",
+    "equations": [
+      "attachmentId.knowledgePageId=pageId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "pageId owner; attachment.knowledgePageId=pageId when set; bodyRef canonical attachment or registered exact-purpose scoped staged source; author typed user/agent same team; version provenance immutable."
+    ]
+  },
+  {
+    "model": "KnowledgeDocumentEvidence",
+    "table": "knowledge_document_evidence",
+    "baseReferenceGuard": "security.valid_knowledge_document_evidence_references",
+    "currentRowGuard": "security.valid_knowledge_document_evidence_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message/run/doc-version typed same-team source; document_version requires sourceVersionId=sourceId; non-document requires sourceVersionId NULL; outcome kind retired denied."
+    ]
+  },
+  {
+    "model": "AgentCoreDocument",
+    "table": "agent_core_documents",
+    "baseReferenceGuard": "security.valid_agent_core_documents_references",
+    "currentRowGuard": "security.valid_agent_core_documents_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "page agent-home owner matches agentId and exact team/role; no code blueprint migration copy across teams."
+    ]
+  },
+  {
+    "model": "PersonalAgentCoreOverlay",
+    "table": "personal_agent_core_overlays",
+    "baseReferenceGuard": "security.valid_personal_agent_core_overlays_references",
+    "currentRowGuard": "security.valid_personal_agent_core_overlays_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "page user/private-agent home equals userId+agentId in exact team; stable subject not per-org shared overlay."
+    ]
+  },
+  {
+    "model": "RunCoreDocumentSnapshot",
+    "table": "run_core_document_snapshots",
+    "baseReferenceGuard": "security.valid_run_core_document_snapshots_references",
+    "currentRowGuard": "security.valid_run_core_document_snapshots_parents",
+    "equations": [],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "version document role and agent core/overlay mapping match originating run.agentId/principal; immutable published source revision exact team."
+    ]
+  },
+  {
+    "model": "KnowledgePageChunk",
+    "table": "knowledge_page_chunks",
+    "baseReferenceGuard": "security.valid_knowledge_page_chunks_references",
+    "currentRowGuard": "security.valid_knowledge_page_chunks_parents",
+    "equations": [
+      "versionId.pageId=pageId",
+      "pageId.projectId=projectId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "version.pageId=pageId; page/space placement and audience denormalizations exact; embedding/source text derived only pinned same-team version, mixed cache quarantined."
+    ]
+  },
+  {
+    "model": "KnowledgePageLink",
+    "table": "knowledge_page_links",
+    "baseReferenceGuard": "security.valid_knowledge_page_links_references",
+    "currentRowGuard": "security.valid_knowledge_page_links_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "source and target same team; sourceVersion belongs sourcePage if carried in metadata; within-team cross-project link still rechecks both ACLs on resolve, no grant by link."
+    ]
+  },
+  {
+    "model": "KnowledgePageAnnotation",
+    "table": "knowledge_page_annotations",
+    "baseReferenceGuard": "security.valid_knowledge_page_annotations_references",
+    "currentRowGuard": "security.valid_knowledge_page_annotations_parents",
+    "equations": [
+      "parentId.pageId=pageId",
+      "parentId.parentId=@null",
+      "pageId.spaceId=spaceId",
+      "anchorVersionId.pageId=pageId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "parent.pageId=pageId and parent.parentId NULL; page.spaceId=spaceId; anchorVersion.pageId=pageId; delegated/resolver agents same team; anchor is textual within pinned source version."
+    ]
+  },
+  {
+    "model": "KnowledgePageAnnotationReaction",
+    "table": "knowledge_page_annotation_reactions",
+    "baseReferenceGuard": "security.valid_knowledge_page_annotation_reactions_references",
+    "currentRowGuard": "security.valid_knowledge_page_annotation_reactions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "annotation owns team; user/agent exactly one typed author; reaction never grants source access."
+    ]
+  },
+  {
+    "model": "ThoughtLink",
+    "table": "thought_links",
+    "baseReferenceGuard": "security.valid_thought_links_references",
+    "currentRowGuard": "security.valid_thought_links_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "source and target same team; union does not discard stronger source privacy/disclosure."
+    ]
+  },
+  {
+    "model": "ThoughtRecall",
+    "table": "thought_recalls",
+    "baseReferenceGuard": "security.valid_thought_recalls_references",
+    "currentRowGuard": "security.valid_thought_recalls_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "thought/source/query/output scope exact team; original selected search scope pinned; queryEmbedding/source cache provenance mandatory, never all-human-team recall."
+    ]
+  },
+  {
+    "model": "Call",
+    "table": "calls",
+    "baseReferenceGuard": "security.valid_calls_references",
+    "currentRowGuard": "security.valid_calls_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "channel owns exact team; createdViaAgent same team; external roomId is opaque scoped call capability, never another call reference."
+    ]
+  },
+  {
+    "model": "Secret",
+    "table": "secrets",
+    "baseReferenceGuard": "security.valid_secrets_references",
+    "currentRowGuard": "security.valid_secrets_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "scope union resolves same team or stable personal subject/org marker; private vault binding exact secret/team/purpose; org placement never share content to another team."
+    ]
+  },
+  {
+    "model": "SecretGrant",
+    "table": "secret_grants",
+    "baseReferenceGuard": "security.valid_secret_grants_references",
+    "currentRowGuard": "security.valid_secret_grants_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "secret own team and typed principal exact same team/stable subject; creation subject live authority; grant does not widen data tuple."
+    ]
+  },
+  {
+    "model": "Attachment",
+    "table": "attachments",
+    "baseReferenceGuard": "security.valid_attachments_references",
+    "currentRowGuard": "security.valid_attachments_parents",
+    "equations": [
+      "taskCommentId.taskId=taskId",
+      "emailMessageId.conversationId.threadId=messageId.threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Every optional message/page/email/task/comment/executor-command source must share exact team; taskComment.taskId=taskId and email/page contexts agree; anonymous staged upload tuple server-bound; canonical storage object/thumbnail purpose/digest immutable."
+    ]
+  },
+  {
+    "model": "PushDelivery",
+    "table": "push_deliveries",
+    "baseReferenceGuard": "security.valid_push_deliveries_references",
+    "currentRowGuard": "security.valid_push_deliveries_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "message and source payload exact team; user stable subject, device registration only opaque deliver capability; no cross-team history/push body."
+    ]
+  },
+  {
+    "model": "CommsConnection",
+    "table": "comms_connections",
+    "baseReferenceGuard": "security.valid_comms_connections_references",
+    "currentRowGuard": "security.valid_comms_connections_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "owner stable subject; provider account/tenant credential namespace per org+real-team; no org/user reused token connection/histories."
+    ]
+  },
+  {
+    "model": "GmailDraftAction",
+    "table": "gmail_draft_actions",
+    "baseReferenceGuard": "security.valid_gmail_draft_actions_references",
+    "currentRowGuard": "security.valid_gmail_draft_actions_parents",
+    "equations": [
+      "connectionId.ownerUserId=ownerUserId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "connection owner equals ownerUserId exact team; card message source conversation in same team; provider draft/thread/send IDs external connection namespace; immutable fingerprint/revision replay."
+    ]
+  },
+  {
+    "model": "SendAuthorizationGrant",
+    "table": "send_authorization_grants",
+    "baseReferenceGuard": "security.valid_send_authorization_grants_references",
+    "currentRowGuard": "security.valid_send_authorization_grants_parents",
+    "equations": [
+      "connectionId.ownerUserId=grantedByUserId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "connection/agent same team and approving owner exact subject; no grant relay across team through user ownership."
+    ]
+  },
+  {
+    "model": "CommsSyncJob",
+    "table": "comms_sync_jobs",
+    "baseReferenceGuard": "security.valid_comms_sync_jobs_references",
+    "currentRowGuard": "security.valid_comms_sync_jobs_parents",
+    "equations": [
+      "resourceId.connectionId=connectionId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "resource.connectionId=connectionId; provider/tenant webhook capability exact scoped resource; no org-wide raw payload access."
+    ]
+  },
+  {
+    "model": "CommsEvent",
+    "table": "comms_events",
+    "baseReferenceGuard": "security.valid_comms_events_references",
+    "currentRowGuard": "security.valid_comms_events_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "CommsResource/connection owning team exact; canonical external provider IDs not Nessie Message/Thread FKs; attachment refs only staged transport/FileService same team."
+    ]
+  },
+  {
+    "model": "CommsSubscription",
+    "table": "comms_subscriptions",
+    "baseReferenceGuard": "security.valid_comms_subscriptions_references",
+    "currentRowGuard": "security.valid_comms_subscriptions_parents",
+    "equations": [
+      "resourceId.connectionId=connectionId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "resource.connectionId=connectionId; external subscription webhook bound same connection/team/purpose."
+    ]
+  },
+  {
+    "model": "Dashboard",
+    "table": "dashboards",
+    "baseReferenceGuard": "security.valid_dashboards_references",
+    "currentRowGuard": "security.valid_dashboards_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "project owning team fixed; layout widget/source/embed refs same dashboard and team; creator stable subject does not imply another-team reach."
+    ]
+  },
+  {
+    "model": "DashboardDataSource",
+    "table": "dashboard_data_sources",
+    "baseReferenceGuard": "security.valid_dashboard_data_sources_references",
+    "currentRowGuard": "security.valid_dashboard_data_sources_parents",
+    "equations": [
+      "latestDatasetId.sourceId=id"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "dashboard source belongs same project/team; authorityUser stable subject with bound credential; latestDataset.sourceId=id, credential bound exact source/purpose."
+    ]
+  },
+  {
+    "model": "DashboardDataset",
+    "table": "dashboard_datasets",
+    "baseReferenceGuard": "security.valid_dashboard_datasets_references",
+    "currentRowGuard": "security.valid_dashboard_datasets_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "sourceId owning dashboard/team; attachment same source/material/page purpose; immutable dataset hash/version/source provenance."
+    ]
+  },
+  {
+    "model": "DashboardSourceMaterial",
+    "table": "dashboard_source_materials",
+    "baseReferenceGuard": "security.valid_dashboard_source_materials_references",
+    "currentRowGuard": "security.valid_dashboard_source_materials_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "source exact team; originalAttachment team/source provenance; provenance/accessBasis strict tagged refs, sourceReference label non-authority; normalizationLosses cannot introduce readable mixed source."
+    ]
+  },
+  {
+    "model": "DashboardWidget",
+    "table": "dashboard_widgets",
+    "baseReferenceGuard": "security.valid_dashboard_widgets_references",
+    "currentRowGuard": "security.valid_dashboard_widgets_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "sourceId belongs same dashboard as dashboardId; spec referenced data columns/datasets source-bound and version-pinned."
+    ]
+  },
+  {
+    "model": "DashboardWidgetSnapshot",
+    "table": "dashboard_widget_snapshots",
+    "baseReferenceGuard": "security.valid_dashboard_widget_snapshots_references",
+    "currentRowGuard": "security.valid_dashboard_widget_snapshots_parents",
+    "equations": [
+      "widgetId.dashboardId=dashboardId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "widget.dashboardId=dashboardId and snapshot spec/source revision pinned; takenBy stable subject; all sources same team."
+    ]
+  },
+  {
+    "model": "DashboardVersion",
+    "table": "dashboard_versions",
+    "baseReferenceGuard": "security.valid_dashboard_versions_references",
+    "currentRowGuard": "security.valid_dashboard_versions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "layout/widgets graph IDs same dashboard, snapshots source pins immutable and team proven; author/run compatible."
+    ]
+  },
+  {
+    "model": "DashboardDelta",
+    "table": "dashboard_deltas",
+    "baseReferenceGuard": "security.valid_dashboard_deltas_references",
+    "currentRowGuard": "security.valid_dashboard_deltas_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "operations IDs same dashboard/widget/source/target context and same team; version sequence parent exact; mutation id scoped team/dashboard."
+    ]
+  },
+  {
+    "model": "DashboardGrant",
+    "table": "dashboard_grants",
+    "baseReferenceGuard": "security.valid_dashboard_grants_references",
+    "currentRowGuard": "security.valid_dashboard_grants_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Closed resource and subject unions same team/stable subject; resource owning dashboard+source access enforced; grant cannot skip embed destination ACL."
+    ]
+  },
+  {
+    "model": "DashboardEmbedPlacement",
+    "table": "dashboard_embed_placements",
+    "baseReferenceGuard": "security.valid_dashboard_embed_placements_references",
+    "currentRowGuard": "security.valid_dashboard_embed_placements_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "live mode widgetId only, frozen mode widgetSnapshotId only; target message/version exact team, widget/snapshot owning dashboard source same team; container and resource ACL both fresh."
+    ]
+  },
+  {
+    "model": "AgentMailbox",
+    "table": "agent_mailboxes",
+    "baseReferenceGuard": "security.valid_agent_mailboxes_references",
+    "currentRowGuard": "security.valid_agent_mailboxes_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [
+      "AgentMailbox.domain"
+    ],
+    "cycleField": null,
+    "planContract": [
+      "agent/channel match exact team; EmailDomain only verified org send domain through use broker, no inverse mailbox enumeration; mailbox alias unique per exact team/provider authority."
+    ]
+  },
+  {
+    "model": "EmailConversation",
+    "table": "email_conversations",
+    "baseReferenceGuard": "security.valid_email_conversations_references",
+    "currentRowGuard": "security.valid_email_conversations_parents",
+    "equations": [
+      "threadId.channelId=mailboxId.channelId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "thread.channelId equals mailbox.channelId; mailbox and thread source ownership exact; participants external recipients not local user membership."
+    ]
+  },
+  {
+    "model": "EmailMessage",
+    "table": "email_messages",
+    "baseReferenceGuard": "security.valid_email_messages_references",
+    "currentRowGuard": "security.valid_email_messages_parents",
+    "equations": [
+      "conversationId.mailboxId=mailboxId",
+      "sentByRunId.threadId=conversationId.threadId",
+      "sentByRunId.agentId=mailboxId.agentId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "conversation.mailboxId=mailboxId; sentByRun agent/thread maps originating mailbox; approval exact same send purpose/team; external receipt/RFC/SES IDs bound mailbox/provider, envelope routing never MIME labels."
+    ]
+  },
+  {
+    "model": "VoiceDeviceCredential",
+    "table": "voice_device_credentials",
+    "baseReferenceGuard": "security.valid_voice_device_credentials_references",
+    "currentRowGuard": "security.valid_voice_device_credentials_parents",
+    "equations": [
+      "installationId.userId=userId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "installation subject equals userId; AuthSession issuing identity matches stable subject; project belongs canonical team; installed device metadata never authorizes team content."
+    ]
+  },
+  {
+    "model": "VoiceSession",
+    "table": "voice_sessions",
+    "baseReferenceGuard": "security.valid_voice_sessions_references",
+    "currentRowGuard": "security.valid_voice_sessions_parents",
+    "equations": [
+      "threadId.channelId=channelId",
+      "transcriptMessageId.threadId=threadId",
+      "installationId.userId=userId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "deviceCredential same subject/installation/team; thread.channelId=channelId and channel/project/team match; agent and transcript message same conversation; ledgerSession external credential capability source."
+    ]
+  },
+  {
+    "model": "ModelSubscription",
+    "table": "model_subscriptions",
+    "baseReferenceGuard": "security.valid_model_subscriptions_references",
+    "currentRowGuard": "security.valid_model_subscriptions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "owner stable subject, exact real team; providerAccount identity under team credential namespace; refresh family product specific owner/team."
+    ]
+  },
+  {
+    "model": "ScopedSetting",
+    "table": "scoped_settings",
+    "baseReferenceGuard": "security.valid_scoped_settings_references",
+    "currentRowGuard": "security.valid_scoped_settings_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "ORG_ACCESS_SETTING exact closed policy keys/value with no team resource refs; TEAM_SETTING/PERSON_TEAM_SETTING non-null exact team and stable owner subject. Org or user alone cannot be product setting scope."
+    ]
+  },
+  {
+    "model": "LocalInferenceHost",
+    "table": "local_inference_hosts",
+    "baseReferenceGuard": "security.valid_local_inference_hosts_references",
+    "currentRowGuard": "security.valid_local_inference_hosts_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "custodian/executor/resource host-key binding same team; inventory descriptors do not expose cached other-team prompt/session state."
+    ]
+  },
+  {
+    "model": "AgentLocalInferenceBinding",
+    "table": "agent_local_inference_bindings",
+    "baseReferenceGuard": "security.valid_agent_local_inference_bindings_references",
+    "currentRowGuard": "security.valid_agent_local_inference_bindings_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "agent,host,resource exact team; custodian/editor consent stable exact subjects; key epoch/digest/capability pin binds same host."
+    ]
+  },
+  {
+    "model": "LocalInferenceChallenge",
+    "table": "local_inference_challenges",
+    "baseReferenceGuard": "security.valid_local_inference_challenges_references",
+    "currentRowGuard": "security.valid_local_inference_challenges_parents",
+    "equations": [
+      "bindingId.hostId=hostId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "host/binding key epoch and purpose agree; org+team immutable, single use and expiry, no arbitrary host discovery."
+    ]
+  },
+  {
+    "model": "LocalInferenceAttempt",
+    "table": "local_inference_attempts",
+    "baseReferenceGuard": "security.valid_local_inference_attempts_references",
+    "currentRowGuard": "security.valid_local_inference_attempts_parents",
+    "equations": [
+      "bindingId.agentId=runId.agentId",
+      "bindingId.hostId=hostId",
+      "resourceAdmissionId.runId=runId",
+      "resourceAdmissionId.attemptId=id",
+      "resourceAdmissionId.resourceId=hostId.inferenceResourceId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "binding.agentId=run.agentId and binding.hostId=hostId; admission.resourceId=host.inferenceResourceId, admission.runId=runId; admission.attemptId=id; encryption/fences/full source team fixed."
+    ]
+  },
+  {
+    "model": "LocalInferenceFrame",
+    "table": "local_inference_frames",
+    "baseReferenceGuard": "security.valid_local_inference_frames_references",
+    "currentRowGuard": "security.valid_local_inference_frames_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "attempt owns exact team/fence/source request; seq per attempt, no frame visibility across host-owned teams."
+    ]
+  },
+  {
+    "model": "CloudBrowserConnection",
+    "table": "cloud_browser_connections",
+    "baseReferenceGuard": "security.valid_cloud_browser_connections_references",
+    "currentRowGuard": "security.valid_cloud_browser_connections_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "project/team placement exact; owner stable subject; vault API key purpose bound this connection/team, no org-private browser pool."
+    ]
+  },
+  {
+    "model": "CloudBrowserSession",
+    "table": "cloud_browser_sessions",
+    "baseReferenceGuard": "security.valid_cloud_browser_sessions_references",
+    "currentRowGuard": "security.valid_cloud_browser_sessions_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "agentBrowserId.agentId=agentId",
+      "agentBrowserId.connectionId=connectionId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId and run.threadId=threadId; agentBrowser.agentId/principal/connection matches; credential generation and originating grant scope fixed."
+    ]
+  },
+  {
+    "model": "BrowserPersonalAccessGrant",
+    "table": "browser_personal_access_grants",
+    "baseReferenceGuard": "security.valid_browser_personal_access_grants_references",
+    "currentRowGuard": "security.valid_browser_personal_access_grants_parents",
+    "equations": [
+      "runId.agentId=agentId",
+      "runId.threadId=threadId",
+      "sessionId.runId=runId",
+      "sessionId.agentId=agentId",
+      "sessionId.threadId=threadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "run.agentId=agentId and run.threadId=threadId; session same agent/run/thread/team; user exact granting subject and expiry; adoption only same-team continuation."
+    ]
+  },
+  {
+    "model": "BrowserCookieImport",
+    "table": "browser_cookie_imports",
+    "baseReferenceGuard": "security.valid_browser_cookie_imports_references",
+    "currentRowGuard": "security.valid_browser_cookie_imports_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "executor/agent/thread exact team, actor stable subject; capture-purpose/user-consent digest, no user-profile/global cookies lookup."
+    ]
+  },
+  {
+    "model": "AgentBrowser",
+    "table": "agent_browsers",
+    "baseReferenceGuard": "security.valid_agent_browsers_references",
+    "currentRowGuard": "security.valid_agent_browsers_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "connection/org/team/principal/agent exact; external persistent context names this team persona only, no per-org private persona fallback."
+    ]
+  },
+  {
+    "model": "AgentBrowserTab",
+    "table": "agent_browser_tabs",
+    "baseReferenceGuard": "security.valid_agent_browser_tabs_references",
+    "currentRowGuard": "security.valid_agent_browser_tabs_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "parent browser owns exact team and provider session; URL text no resource privilege."
+    ]
+  },
+  {
+    "model": "AgentBrowserLogin",
+    "table": "agent_browser_logins",
+    "baseReferenceGuard": "security.valid_agent_browser_logins_references",
+    "currentRowGuard": "security.valid_agent_browser_logins_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "browser/team and stable user grant match; no owned human cross-team login state shortcut."
+    ]
+  },
+  {
+    "model": "MailboxConnection",
+    "table": "mailbox_connections",
+    "baseReferenceGuard": "security.valid_mailbox_connections_references",
+    "currentRowGuard": "security.valid_mailbox_connections_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "team/project placement consistent; owner stable subject; team-specific credential and provider account, no same-user reuse across teams."
+    ]
+  },
+  {
+    "model": "MailboxSendAction",
+    "table": "mailbox_send_actions",
+    "baseReferenceGuard": "security.valid_mailbox_send_actions_references",
+    "currentRowGuard": "security.valid_mailbox_send_actions_parents",
+    "equations": [
+      "connectionId.ownerUserId=ownerUserId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "connection owner equals ownerUserId; messageId generated RFC external ID, not Nessie Message; send context/stream/reply target same connection/team; client key scoped."
+    ]
+  },
+  {
+    "model": "MailboxConnectionAgentAccess",
+    "table": "mailbox_connection_agent_access",
+    "baseReferenceGuard": "security.valid_mailbox_connection_agent_access_references",
+    "currentRowGuard": "security.valid_mailbox_connection_agent_access_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "connection/agent same team; grantor subject live access; no same-user cross-team authority."
+    ]
+  },
+  {
+    "model": "AutomaticMembershipRule",
+    "table": "automatic_membership_rules",
+    "baseReferenceGuard": "security.valid_automatic_membership_rules_references",
+    "currentRowGuard": "security.valid_automatic_membership_rules_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "domain broker exact org/external policy; teamId real target local-UOA binding; authorizer source UOA team assertion not rule content ownership; status only org broker DTO."
+    ]
+  },
+  {
+    "model": "AutomaticMembershipReconciliation",
+    "table": "automatic_membership_reconciliations",
+    "baseReferenceGuard": "security.valid_automatic_membership_reconciliations_references",
+    "currentRowGuard": "security.valid_automatic_membership_reconciliations_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "every ruleIds element same domain; external authorized source org/team+principal assertion live per batch; counters/status fixed DTO only; never read rule/team content."
+    ]
+  },
+  {
+    "model": "AgentAuthorizationRequest",
+    "table": "agent_authorization_requests",
+    "baseReferenceGuard": "security.valid_agent_authorization_requests_references",
+    "currentRowGuard": "security.valid_agent_authorization_requests_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "Preapproval device code purpose/principal/expiry only; after approval exact approved org/team/project and live UOA binding; redeem once; no unbound product permission."
+    ]
+  },
+  {
+    "model": "AgentAccessCredential",
+    "table": "agent_access_credentials",
+    "baseReferenceGuard": "security.valid_agent_access_credentials_references",
+    "currentRowGuard": "security.valid_agent_access_credentials_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "approving user subject and exact project/team binding; stored UOA identity metadata never independently grants access; credential revocation/token-version fresh per operation."
+    ]
+  },
+  {
+    "model": "LocalInferenceResource",
+    "table": "local_inference_resources",
+    "baseReferenceGuard": "security.valid_local_inference_resources_references",
+    "currentRowGuard": "security.valid_local_inference_resources_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "custodian/key pairing binds exact team, host relation exact proof; global numeric capacity sharing only explicitly bounded allocator metadata, no host/session content."
+    ]
+  },
+  {
+    "model": "InferenceResourceAdmission",
+    "table": "inference_resource_admissions",
+    "baseReferenceGuard": "security.valid_inference_resource_admissions_references",
+    "currentRowGuard": "security.valid_inference_resource_admissions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "resource own team; optional run/attempt refer same source invocation; attempt.host/binding/resource chain same; reservation key/fence current scoped capability."
+    ]
+  },
+  {
+    "model": "TaskSet",
+    "table": "task_sets",
+    "baseReferenceGuard": "security.valid_task_sets_references",
+    "currentRowGuard": "security.valid_task_sets_parents",
+    "equations": [
+      "currentItemId.taskSetId=id"
+    ],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "executionThread and executionAgent home same team/owner; sourceVersion.pageId=source.pageId; source Attachment pinned by version; output space/parent and receiver agent/channel same team; currentItem.taskSetId=id, outputPage exact configured home; source/basis/proc pins conjunctive."
+    ]
+  },
+  {
+    "model": "TaskSetItem",
+    "table": "task_set_items",
+    "baseReferenceGuard": "security.valid_task_set_items_references",
+    "currentRowGuard": "security.valid_task_set_items_parents",
+    "equations": [
+      "currentAttemptId.itemId=id"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "currentAttempt.itemId=id; currentAttempt.item.taskSetId=taskSetId; outputPage belongs configured output home; every dependency element same taskset, acyclic; no TaskSetAttempt.taskSetId column exists."
+    ]
+  },
+  {
+    "model": "TaskSetAttempt",
+    "table": "task_set_attempts",
+    "baseReferenceGuard": "security.valid_task_set_attempts_references",
+    "currentRowGuard": "security.valid_task_set_attempts_parents",
+    "equations": [
+      "runId.agentId=itemId.taskSetId.executionAgentId",
+      "runId.threadId=itemId.taskSetId.executionThreadId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "item.taskSet owns attempt; runId targets Run and taskId targets Task under same canonical owner. run.agentId=item.taskSet.executionAgentId and run.threadId=item.taskSet.executionThreadId; task/run source lineage matches item and attempt immutable input/fence. Do not infer ownership from nonexistent Run.taskSetId or TaskSetAttempt.taskSetId."
+    ]
+  },
+  {
+    "model": "TaskSetItemRevision",
+    "table": "task_set_item_revisions",
+    "baseReferenceGuard": "security.valid_task_set_item_revisions_references",
+    "currentRowGuard": "security.valid_task_set_item_revisions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "snapshot source lineage equals item/taskset; input hashes/source locators are non-authority, preserved disclosure cannot disappear."
+    ]
+  },
+  {
+    "model": "TaskSetStep",
+    "table": "task_set_steps",
+    "baseReferenceGuard": "security.valid_task_set_steps_references",
+    "currentRowGuard": "security.valid_task_set_steps_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "attemptId owns step and step.attempt.item.taskSetId pins taskset; exact source run via attempt.runId; result typed source/target references inherit all attempt/item/taskset proofs."
+    ]
+  },
+  {
+    "model": "AgentConversationSuggestions",
+    "table": "agent_conversation_suggestions",
+    "baseReferenceGuard": "security.valid_agent_conversation_suggestions_references",
+    "currentRowGuard": "security.valid_agent_conversation_suggestions_parents",
+    "equations": [],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "agent is exact selected-team private home for userId; unique key adds team; every sources entry Message/KnowledgePageVersion with version/hash remains same team/principal and current readable source. No threadId column assumed on this model; current private thread derived via agent binding. Mixed/unknown cache quarantines."
+    ]
+  },
+  {
+    "model": "CommsEndpoint",
+    "table": "comms_endpoints",
+    "baseReferenceGuard": "security.valid_comms_endpoints_references",
+    "currentRowGuard": "security.valid_comms_endpoints_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "mailboxConnection/metaPageConnection exact owner team and provider kind; roomChannel exact team; monitor/activatedBy stable subject; credential/handover source proof immutable."
+    ]
+  },
+  {
+    "model": "CommsStream",
+    "table": "comms_streams",
+    "baseReferenceGuard": "security.valid_comms_streams_references",
+    "currentRowGuard": "security.valid_comms_streams_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "endpoint and identity same team/contact purpose; provider external stream ID scoped endpoint/account; send claim fence same stream."
+    ]
+  },
+  {
+    "model": "CommsConversation",
+    "table": "comms_conversations",
+    "baseReferenceGuard": "security.valid_comms_conversations_references",
+    "currentRowGuard": "security.valid_comms_conversations_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "all linked streams endpoints and contact ownership same team; assigned/previous subject refs no ownership inference."
+    ]
+  },
+  {
+    "model": "CommsConversationStream",
+    "table": "comms_conversation_streams",
+    "baseReferenceGuard": "security.valid_comms_conversation_streams_references",
+    "currentRowGuard": "security.valid_comms_conversation_streams_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "stream.endpoint owning team equals conversation team; subject identity matches linked conversation contact where present."
+    ]
+  },
+  {
+    "model": "CommsMessage",
+    "table": "comms_messages",
+    "baseReferenceGuard": "security.valid_comms_messages_references",
+    "currentRowGuard": "security.valid_comms_messages_parents",
+    "equations": [
+      "replyToMessageId.conversationId=conversationId",
+      "replyToMessageId.streamId=streamId"
+    ],
+    "purposeJoin": true,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "stream linked to conversation via CommsConversationStream; replyToMessage same conversation/stream; sendAction exact email stream connection or NULL for Meta; authors exact stable person/team agent; external receipt scoped endpoint."
+    ]
+  },
+  {
+    "model": "CommsActivity",
+    "table": "comms_activities",
+    "baseReferenceGuard": "security.valid_comms_activities_references",
+    "currentRowGuard": "security.valid_comms_activities_parents",
+    "equations": [
+      "messageId.conversationId=conversationId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "conversation includes endpoint stream; message belongs conversation; contact equals conversation contact if set; actor team scope; detail links strict provenance."
+    ]
+  },
+  {
+    "model": "CommsMetaPageConnection",
+    "table": "comms_meta_page_connections",
+    "baseReferenceGuard": "security.valid_comms_meta_page_connections_references",
+    "currentRowGuard": "security.valid_comms_meta_page_connections_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "provider page/Instagram IDs external account namespace per real team; connectedBy stable subject and credential bound purpose."
+    ]
+  },
+  {
+    "model": "CommsMetaComment",
+    "table": "comms_meta_comments",
+    "baseReferenceGuard": "security.valid_comms_meta_comments_references",
+    "currentRowGuard": "security.valid_comms_meta_comments_parents",
+    "equations": [
+      "endpointId.metaPageConnectionId=connectionId"
+    ],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "endpoint.metaPageConnectionId=connectionId, provider/page namespace exact; parentCommentId provider identity same thread/post/team, never local UUID; authorAgent/grant same team."
+    ]
+  },
+  {
+    "model": "CommsMetaConnectSession",
+    "table": "comms_meta_connect_sessions",
+    "baseReferenceGuard": "security.valid_comms_meta_connect_sessions_references",
+    "currentRowGuard": "security.valid_comms_meta_connect_sessions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "subject/org/team and encryption purpose current; discovered tokens/providers account-scoped, selected per-team provisioning only."
+    ]
+  },
+  {
+    "model": "CommsEndpointAgentAccess",
+    "table": "comms_endpoint_agent_access",
+    "baseReferenceGuard": "security.valid_comms_endpoint_agent_access_references",
+    "currentRowGuard": "security.valid_comms_endpoint_agent_access_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "endpoint and agent exact team; grantor stable subject live access, no org default."
+    ]
+  },
+  {
+    "model": "CommsCrmAuthority",
+    "table": "comms_crm_authorities",
+    "baseReferenceGuard": "security.valid_comms_crm_authorities_references",
+    "currentRowGuard": "security.valid_comms_crm_authorities_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "stable external UOA org/team equals canonical source team; provider credential handle names exact team authority/account, immutable data origin and key purpose."
+    ]
+  },
+  {
+    "model": "CommsContact",
+    "table": "comms_contacts",
+    "baseReferenceGuard": "security.valid_comms_contacts_references",
+    "currentRowGuard": "security.valid_comms_contacts_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": "mergedIntoId",
+    "planContract": [
+      "home team exact; mergedInto/contact owner link same team; external CRM linkage never second human identity authority."
+    ]
+  },
+  {
+    "model": "CommsContactIdentity",
+    "table": "comms_contact_identities",
+    "baseReferenceGuard": "security.valid_comms_contact_identities_references",
+    "currentRowGuard": "security.valid_comms_contact_identities_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "contact.teamId=teamId and contact.org equals org; type-normalized identity is product external contact data, not User identity; origin streams team proof."
+    ]
+  },
+  {
+    "model": "CommsContactRecordLink",
+    "table": "comms_contact_record_links",
+    "baseReferenceGuard": "security.valid_comms_contact_record_links_references",
+    "currentRowGuard": "security.valid_comms_contact_record_links_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "authority.teamId=contact.teamId; providerRecordId exact authority/provider namespace; origin grantor stable subject."
+    ]
+  },
+  {
+    "model": "CommsContactSuggestion",
+    "table": "comms_contact_suggestions",
+    "baseReferenceGuard": "security.valid_comms_contact_suggestions_references",
+    "currentRowGuard": "security.valid_comms_contact_suggestions_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "contact/otherContact/authority exact team; evidence IDs source-proven; same-different pair IDs cannot widen team; provider record match authority."
+    ]
+  },
+  {
+    "model": "CommsContactJudgement",
+    "table": "comms_contact_judgements",
+    "baseReferenceGuard": "security.valid_comms_contact_judgements_references",
+    "currentRowGuard": "security.valid_comms_contact_judgements_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "both contact IDs exact own team/org; origin subject stable; judgement unique scoped unordered pair/team."
+    ]
+  },
+  {
+    "model": "CommsContactMerge",
+    "table": "comms_contact_merges",
+    "baseReferenceGuard": "security.valid_comms_contact_merges_references",
+    "currentRowGuard": "security.valid_comms_contact_merges_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "survivor and merged same team; suggestion pair matches them; moved identities/record links must belong original merge participants or recorded survivor after move; CRM external receipt bound authority; unmerge preserves exact lineage/source versions."
+    ]
+  },
+  {
+    "model": "AgentTriggerDelivery",
+    "table": "agent_trigger_deliveries",
+    "baseReferenceGuard": "security.valid_agent_trigger_deliveries_references",
+    "currentRowGuard": "security.valid_agent_trigger_deliveries_parents",
+    "equations": [],
+    "purposeJoin": false,
+    "descriptorEdges": [],
+    "cycleField": null,
+    "planContract": [
+      "trigger/agent/run/thread parent refs all exact source owner and configured event; event subjectKey/dedupe key source-specific opaque namespace under trigger+event+team, payload local targets through strict event schema."
+    ]
+  }
+]
