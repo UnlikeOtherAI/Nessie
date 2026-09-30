@@ -577,3 +577,5 @@ Executor CLI packages, Homebrew app casks and WinGet manifests follow [package d
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
+
+Independent fixture-only browser evaluation follows [the evaluation contract](docs/testing/learning-browser-evaluation.md); scripted acceptance never certifies model competence.

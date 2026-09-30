@@ -170,7 +170,8 @@ databaseTest('processor sees only accepted graphs and refuses private other-huma
     liveAuthority: async () => {},
     externalSourceLoader: async ({ source }) => ({ source, content: 'fixture content',
       basis: [{ scopeType: 'user', scopeId: f.ids.user }], channelId: randomUUID(), teamId: f.ids.team,
-      publicChannel: false, humanAuthorId: source.id === other.id ? 'other-human' : derived ? null : f.ids.user }),
+      publicChannel: false, humanAuthorId: source.id === other.id ? 'other-human' : derived ? null : f.ids.user,
+      disclosureSources: derived ? [{ sourceAuthorUserId: null, sourceChannelId: 'unknown-source' }] : [] }),
     authorizeProcessor: async input => { seen = input.revisionSources.map(row => row.revisionId)
       return authorizeRememberProcessor(f.prisma, input) },
   } })

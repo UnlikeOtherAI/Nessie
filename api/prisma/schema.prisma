@@ -12017,3 +12017,25 @@ model LearningAuthorityRequest {
   @@index([expiresAt])
   @@map("learning_authority_requests")
 }
+
+/// Immutable independent fixture observations; no transcript or canonical learned body.
+model LearningEvaluationProof {
+  id               String   @id @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  agentId          String   @map("agent_id") @db.Uuid
+  scope            String
+  ownerHash        String   @map("owner_hash")
+  cohortHash       String   @map("cohort_hash")
+  bodyHash         String   @unique @map("body_hash")
+  runId            String   @unique @map("run_id") @db.Uuid
+  conversationId   String   @unique @map("conversation_id") @db.Uuid
+  browserSessionId String   @unique @map("browser_session_id") @db.Uuid
+  verification     Json
+  observation      Json
+  observationHash  String   @map("observation_hash")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, agentId])
+  @@map("learning_evaluation_proofs")
+}

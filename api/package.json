@@ -8,7 +8,7 @@
     "predev": "node scripts/check-dev-port.mjs",
     "dev": "nodemon --legacy-watch --watch src --watch ../worker/dist --ext ts,js,json,mjs --exec \"tsx --env-file=../.env src/index.ts\"",
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "eslint src tools/learning-evaluation eval --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",
@@ -22,12 +22,14 @@
     "seed:connectors": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-connectors-cli.ts",
     "sync:registry": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/sync-registry-cli.ts",
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
-    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json && node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.learning-eval.json",
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx test/executor-coding-session-routes.test.ts test/executor-coding-sessions-control.test.ts",
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/at-rest-secret-rotation.test.ts",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
-    "test:learning": "node --test --test-concurrency=1 --import tsx test/message-learning-capture.test.ts test/remember-source-authority.test.ts test/remember-processor-disclosure.test.ts test/message-create-atomicity.test.ts test/ticket-work-thread-routes.test.ts"
+    "test:learning": "node --test --test-concurrency=1 --import tsx test/message-learning-capture.test.ts test/remember-source-authority.test.ts test/remember-processor-disclosure.test.ts test/message-create-atomicity.test.ts test/ticket-work-thread-routes.test.ts",
+    "eval:learning-browser": "node --test --test-concurrency=1 --import tsx eval/learning-browser.eval.ts",
+    "learning:evaluate": "tsx tools/learning-evaluation/cli.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

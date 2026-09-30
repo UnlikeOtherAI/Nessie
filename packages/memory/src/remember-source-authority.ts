@@ -9,6 +9,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { bindingMatchesActor, rememberActorIdentity, RememberAuthorityError,
   requireRememberLiveAuthority } from './remember-identity.js'
+import { resolveLearningVerificationHash } from './learning-verification-proof.js'
 import { mayProcessRememberSource } from './remember-processor-disclosure.js'
 import { loadRememberSource, sourceFitsRememberAudience,
   type ExternalRememberSourceLoader } from './remember-sources.js'
@@ -107,6 +108,9 @@ export const authorizeRememberSources = async (
       sources: [...allowed.values()],
       revisionSources: input.revisionSources.filter(row => allowedRevisionIds.includes(row.revisionId)),
       actorContext: actor }))
+  const verificationHash = await resolveLearningVerificationHash(prisma, { binding: input.binding,
+    actorContext: actor, endpoint: (handle.request as { endpoint?: unknown }).endpoint,
+    allowedSources: [...allowed.values()], allowedRevisionIds })
   const checkedAt = Math.floor((dependencies.now ?? Date.now)() / 1000)
   const expiresAt = Math.min(Math.floor(handle.expiresAt.getTime() / 1000), checkedAt + 30)
   if (expiresAt <= checkedAt) throw new RememberAuthorityError('source_handle_unavailable')
@@ -117,7 +121,6 @@ export const authorizeRememberSources = async (
     allowedRevisionIds, allowedSources: [...allowed.values()],
     checkedAt, expiresAt,
     admission: handle.admission ? AdmissionAuthoritySchema.parse(handle.admission) : null,
-    // Independent execution evidence is admitted by the evaluation harness, never a caller flag.
-    verificationHash: null,
+    verificationHash,
   })
 }
