@@ -3,17 +3,25 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { enqueueQueueJob } from '@nessie/db'
+import { RunExecuteJobPayloadSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { createPgPool, createWorkerDispatchRuntime, createWorkerTeamAuthorityRuntime,
-  installPersonalSettingsRelay, PgQueueProvider } from '@nessie/runtime'
+  captureConfiguredSourceAuthority, installPersonalSettingsRelay, PgQueueProvider } from '@nessie/runtime'
 import { notificationRecipientFixture } from '../../../packages/runtime/test/helpers/notification-recipient-fixture.js'
 import { bindWorkerHandler } from '../../src/authority/claim-context.js'
 import { bindPrismaToWorkerClaims } from '../../src/authority/claim-prisma.js'
 
 /** Actual original UOA session, queue receipt and registered recipient; no fabricated claim callback. */
-export const notificationWorkerFixture = async () => {
+export const notificationWorkerFixture = async (input: {
+  /** Holds an actual UOA request without replacing its original signed authority. */
+  beforeUoaRequest?: (request: unknown, init?: RequestInit) => Promise<void>
+} = {}) => {
   const f = await notificationRecipientFixture()
-  installPersonalSettingsRelay({ settings: f.settings, keyRing: f.keyRing, deps: f.deps })
-  const original = createWorkerTeamAuthorityRuntime({ settings: f.settings, ...f.deps, uoaConfigured: true })
+  const deps = { ...f.deps, fetchImpl: async (request: unknown, init?: RequestInit) => {
+    await input.beforeUoaRequest?.(request, init)
+    return f.deps.fetchImpl(request, init)
+  } }
+  installPersonalSettingsRelay({ settings: f.settings, keyRing: f.keyRing, deps })
+  const original = createWorkerTeamAuthorityRuntime({ settings: f.settings, ...deps, uoaConfigured: true })
   const workerInstanceId = randomUUID()
   const dispatch = await createWorkerDispatchRuntime({ workerInstanceId, authorizeClaim: original.authorizeClaim })
   const boot = await f.offline.query<{ id: string }>(`SELECT id FROM security.worker_boot_receipts
@@ -29,26 +37,51 @@ export const notificationWorkerFixture = async () => {
     assigneeUserId: f.recipient.userId, status: 'assigned', title: 'ORIGINAL-RECIPIENT-TASK-SENTINEL' } })
   const alert = await f.fixture.userAlert.create({ data: { ...own, userId: f.recipient.userId,
     kind: 'task_assigned', taskId: task.id, projectId: project.id, eventKey: `fixture:${randomUUID()}` } })
-  const runJob = async <T>(body: (jobId: string) => Promise<T>): Promise<T> => {
+  const runQueue = async <T>(topic: 'attention.dispatch' | 'run.execute', payload: Record<string, unknown>,
+    body: (jobId: string) => Promise<T>): Promise<T> => {
     const key = randomUUID()
     const jobId = await f.run(async () => {
-      assert.equal(await enqueueQueueJob(f.db, { topic: 'attention.dispatch',
-        payload: { alertId: alert.id }, idempotencyKey: key }), true)
-      return (await f.db.queueJob.findFirstOrThrow({ where: { topic: 'attention.dispatch', idempotencyKey: key } })).id
+      assert.equal(await enqueueQueueJob(f.db, { topic, payload, idempotencyKey: key }), true)
+      return (await f.db.queueJob.findFirstOrThrow({ where: { topic, idempotencyKey: key } })).id
     })
+    return runStoredQueue(topic, jobId, body)
+  }
+  const runStoredQueue = async <T>(topic: 'attention.dispatch' | 'run.execute', jobId: string,
+    body: (jobId: string) => Promise<T>): Promise<T> => {
+    assert.ok(await f.fixture.queueJob.findFirst({ where: { id: jobId, topic,
+      organizationId: own.organizationId, teamId: own.teamId } }))
     let resolve!: (value: T) => void, reject!: (error: unknown) => void
     const finished = new Promise<T>((yes, no) => { resolve = yes; reject = no })
-    const subscription = provider.subscribe('attention.dispatch', bindWorkerHandler(async (job) => {
+    const subscription = provider.subscribe(topic, bindWorkerHandler(async (job) => {
       subscription.stop()
       try { assert.equal(job.id, jobId); resolve(await body(job.id)) } catch (error) { reject(error) }
     }), { pollIntervalMs: 10 })
     const timeout = new AbortController()
     try {
       return await Promise.race([finished, subscription.done.then(() => finished),
-        delay(20_000, undefined, { signal: timeout.signal }).then(() => {
+        delay(45_000, undefined, { signal: timeout.signal }).then(() => {
           throw new Error('The actual recipient worker did not reach its bounded gate.')
         })])
     } finally { timeout.abort(); subscription.stop(); await subscription.done }
+  }
+  const runConfiguredExecutionAs = async <T>(person: Parameters<typeof f.runAs>[0], payload: RunExecuteJobPayload,
+    body: (jobId: string) => Promise<T>): Promise<T> => {
+    const parsed = RunExecuteJobPayloadSchema.strict().parse(payload)
+    const source = await f.runAs(person, async () => {
+      const run = await f.db.run.findFirstOrThrow({ where: { id: parsed.runId,
+        organizationId: own.organizationId, teamId: own.teamId, agentId: parsed.agentId, threadId: parsed.threadId },
+        select: { trigger: { select: { id: true, sourceAuthorityGeneration: true } } } })
+      assert.ok(run.trigger, 'A configured test must own its actual canonical trigger.')
+      return captureConfiguredSourceAuthority('agent_trigger', run.trigger.id, run.trigger.sourceAuthorityGeneration)
+    })
+    // Only the producer row is offline fixture data. Its authority comes from
+    // real AUTH capture above and real DISPATCH admission below.
+    const job = await f.fixture.queueJob.create({ data: { ...own, dataKind: 'TEAM_CONTENT_JOB',
+      topic: 'run.execute', payload: JSON.parse(JSON.stringify(parsed)),
+      authorizerUserId: source.authorizerUserId, sourceAuthorityKind: source.kind,
+      sourceAuthorityRef: source.id, sourceAuthorityFence: source.fence } })
+    await f.offline.query('UPDATE queue_jobs SET enqueued_at=clock_timestamp()-interval \'1 second\' WHERE id=$1', [job.id])
+    return runStoredQueue('run.execute', job.id, body)
   }
   const close = async () => {
     await dispatch.close(); await pool.end()
@@ -62,5 +95,12 @@ export const notificationWorkerFixture = async () => {
     await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
     await f.close()
   }
-  return { ...f, prisma, project, task, alert, runJob, close }
+  return { ...f, deps, prisma, project, task, alert,
+    runJob: <T>(body: (jobId: string) => Promise<T>) => runQueue('attention.dispatch', { alertId: alert.id }, body),
+    runExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
+      runQueue('run.execute', RunExecuteJobPayloadSchema.strict().parse(payload), body),
+    runConfiguredExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
+      runConfiguredExecutionAs(f.author, payload, body),
+    runConfiguredExecutionAs,
+    close }
 }

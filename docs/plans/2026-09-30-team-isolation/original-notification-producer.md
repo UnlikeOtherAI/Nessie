@@ -4,7 +4,8 @@ Status: required AUTH221 design; not implemented or a release proof. The home
 remains the existing private alerts and notification delivery paths. No new UI
 or parallel producer is introduced. The candidate migration name is
 `20260930170050_original_notification_producer_commit`, after AUTH212 and the
-reserved AUTH220 correction; the DB specialist must confirm ordering.
+reserved AUTH220 correction. The DB specialist approved that order in
+`learning-notification-review.md`; implementation and actual proofs remain required.
 
 The current independently admitted recipient fixes which person and selected
 Team owns a write. Fresh author checks before and after that callback do not
@@ -28,6 +29,12 @@ inside its explicit restricted Prisma transaction. It cannot run in a separate
 implicit transaction or return a new admission, signer, tuple or ordinary
 database client. A copied projection, another author, a replacement recipient
 session, or a different Team cannot enter this callback.
+
+The scoped Prisma facade exposes `assertExplicitAdmittedTeamTransaction()` as
+a zero-argument check of its private original callback unit. Implicit single
+queries cannot establish that unit, and it expires when the callback ends. This
+check exports no source, client, setter or transaction handle. It is a
+prerequisite for the fixed consumer, not the dual-source SQL permit itself.
 
 The fixed SQL consumer sees the actual installed recipient scope and this
 opaque handle. Its private owner may read and lock only the source, session,

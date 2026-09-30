@@ -36,9 +36,13 @@ export type CurrentTeamNotificationRecipient = Readonly<{
   scope: AdmittedTeamScope
   authority: AdmittedAuthControl
 }>
-type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmission }>
+type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmission;
+  familyUse: Readonly<{ id: string; fence: string }> }>
 const originalRecipients = new WeakMap<CurrentTeamNotificationRecipient, OriginalRecipient>()
-const recipientCallbacks = new AsyncLocalStorage<{ admission: TeamAdmission; active: boolean }>()
+const recipientCallbacks = new AsyncLocalStorage<{
+  admission: TeamAdmission; author: TeamAdmission; active: boolean;
+  organizationRole: string | null; teamRole: string | null;
+}>()
 
 /** Zero-input provenance check; no admission, tuple or callback marker escapes. */
 export const assertCurrentTeamNotificationRecipient = (): void => {
@@ -46,6 +50,18 @@ export const assertCurrentTeamNotificationRecipient = (): void => {
   if (!frame?.active || frame.admission !== currentTeamAuthority()) {
     throw new TeamScopeError('An active original registered recipient callback is required.')
   }
+}
+
+/** Fixed notification work rechecks both originals before committing, without exporting either proof. */
+export const recheckCurrentTeamNotificationRecipient = async (): Promise<void> => {
+  assertCurrentTeamNotificationRecipient()
+  const frame = recipientCallbacks.getStore()!
+  await withoutTeamAuthority(() => withTeamAuthority(frame.author, freshTeamAuthority))
+  const current = await freshTeamAuthority()
+  if (current.organizationRole !== frame.organizationRole || current.teamRole !== frame.teamRole) {
+    throw new TeamScopeError('The original recipient role changed during notification work.')
+  }
+  assertCurrentTeamNotificationRecipient()
 }
 
 /** Only the registered projection may enter its independently admitted recipient's content frame. */
@@ -70,15 +86,17 @@ export const runWithCurrentTeamNotificationRecipient = async <T>(
     const recipient = await withoutTeamAuthority(() => withTeamAuthority(retained.recipient, freshTeamAuthority))
     const result = await withoutTeamAuthority(() => withTeamAuthority(recipient, async () => {
       const current = await freshTeamAuthority()
-      const frame = { admission: recipient, active: true }
+      if (current.organizationRole !== retained.recipient.organizationRole
+        || current.teamRole !== retained.recipient.teamRole) {
+        throw new TeamScopeError('The original recipient role changed before notification work.')
+      }
+      const frame = { admission: recipient, author: retained.author, active: true,
+        organizationRole: retained.recipient.organizationRole, teamRole: retained.recipient.teamRole }
       try {
         return await recipientCallbacks.run(frame, async () => {
           const value = await body(Object.freeze({ preferences: projection.preferences,
             scope: current.scope, authority: current.control }))
-          const after = await freshTeamAuthority()
-          if (after.organizationRole !== current.organizationRole || after.teamRole !== current.teamRole) {
-            throw new TeamScopeError('The original recipient role changed during notification work.')
-          }
+          await recheckCurrentTeamNotificationRecipient()
           return value
         })
       } finally { frame.active = false }
@@ -127,7 +145,8 @@ export const createPersonalSettingsRelay = (input: {
     return recipient
   }
   const relay = async (recipient?: string, patch?: UserPreferences, includeRecipient = false): Promise<
-    (CurrentPersonalSettings & { recipientAuthority?: TeamAdmission }) | null
+    (CurrentPersonalSettings & { recipientAuthority?: TeamAdmission;
+      recipientFamilyUse?: Readonly<{ id: string; fence: string }> }) | null
   > => {
     const original = await freshTeamAuthority()
     const purpose = recipient === undefined ? 'own_uoa_personal_settings' : 'push_recipient_personal_settings'
@@ -205,7 +224,9 @@ export const createPersonalSettingsRelay = (input: {
     })
     if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(confirmed).success) throw new TeamScopeError()
     const recipientAuthority = includeRecipient ? await admitRecipient(receipt, original) : undefined
-    return Object.freeze({ profile: successor.profile, preferences, recipientAuthority })
+    return Object.freeze({ profile: successor.profile, preferences, recipientAuthority,
+      ...(includeRecipient ? { recipientFamilyUse: Object.freeze({ id: receipt.id, fence: receipt.fence }) } : {}),
+    })
   }
   return Object.freeze({
     readCurrentPersonalSettings: async () => {
@@ -226,10 +247,11 @@ export const createPersonalSettingsRelay = (input: {
         const author = currentTeamAuthority()
         if (!author) throw new TeamScopeError()
         const result = await relay(userId, undefined, true)
-        if (!result?.recipientAuthority) return null
+        if (!result?.recipientAuthority || !result.recipientFamilyUse) return null
         const projection = Object.freeze({ preferences: result.preferences, scope: result.recipientAuthority.scope,
           authority: result.recipientAuthority.control })
-        originalRecipients.set(projection, { author, recipient: result.recipientAuthority })
+        originalRecipients.set(projection, { author, recipient: result.recipientAuthority,
+          familyUse: result.recipientFamilyUse })
         return projection
       } catch { return null }
     },

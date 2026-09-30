@@ -15,6 +15,8 @@ export type OriginalMcpExecutionParents = Readonly<{
   projectId: string
   runId: string
   taskId: string
+  threadId: string
+  triggerId: string | null
 }>
 type RetainedExecution = {
   original: TeamAdmission
@@ -52,7 +54,7 @@ const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'
     db.run.findFirst({
       where: { id: payload.runId, organizationId: scope.organizationId, teamId: scope.teamId,
         agentId: payload.agentId, threadId: payload.threadId, status: 'running', cancelRequestedAt: null },
-      select: { executorToken: true, principalUserId: true,
+      select: { executorToken: true, principalUserId: true, triggerId: true,
         agent: { select: { id: true, organizationId: true, teamId: true, parentAgentId: true,
           visibility: true, ownerUserId: true, deletedAt: true } },
         thread: { select: { id: true, channel: { select: {
@@ -117,7 +119,8 @@ const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'
   }
   return { executorToken: run.executorToken, parents: Object.freeze({ organizationId: scope.organizationId,
     teamId: scope.teamId, userId, agentId: agent.id, channelId: channel.id,
-    projectId: project.id, runId: payload.runId, taskId: task.id }) }
+    projectId: project.id, runId: payload.runId, taskId: task.id, threadId: run.thread.id,
+    triggerId: run.triggerId }) }
 }
 
 /** Zero-input factory. Only the actual current claimed execution can mint this opaque context. */
