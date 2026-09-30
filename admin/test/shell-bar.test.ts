@@ -4,13 +4,13 @@ import { screenBarFixtures } from '@nessie/screen-bar'
 import { buildShellBar } from '../src/layouts/admin-shell/shell-bar'
 import { performScreenBarAction, publishScreenBar, resetScreenBars } from '../src/navigation/screen-bar'
 
-const row = (canBack = false, canForward = false) => {
+const row = (canBack = false, canForward = false, showAccount = true) => {
   const calls: string[] = []
   const published = buildShellBar('Example team', {
     items: screenBarFixtures['channels-root']!.items,
     handlers: { account: () => calls.push('account'), team: () => calls.push('team') },
   }, {
-    canBack, canForward,
+    showAccount, canBack, canForward,
     labels: { back: 'Back', forward: 'Forward', search: 'Search', help: 'Help' },
     onBack: () => calls.push('back'), onForward: () => calls.push('forward'),
     onSearch: () => calls.push('search'), onHelp: () => calls.push('help'),
@@ -43,4 +43,8 @@ test('live ledger state guards history taps and shares root handlers under the s
   }
   assert.deepEqual(enabled.calls, ['back', 'forward', 'search', 'help', 'account', 'team'])
   resetScreenBars()
+})
+
+test('tablet account is absent outside the Channels menu page', () => {
+  assert.ok(!row(false, false, false).published.bar.items.some((item) => item.kind === 'account'))
 })

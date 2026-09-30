@@ -75,17 +75,24 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   taps call `__nessieScreenBarAction(layerKey, id, itemId?)` or
   `__nessieScreenBarBack(layerKey)`. Unknown, removed or disabled items do
   nothing, including menu entries. Back is the header's own action; gestures
-  and hardware Back still use the shared resolver. A menu may open a native
-  sheet, but only the web submits forms, navigates, changes Focus or opens the
+  and hardware Back still use the shared resolver. A native button opens a web
+  popover, but only the web submits forms, navigates, changes Focus or opens the
   canonical account and team menus.
 
   A team leading owns the title lane: its name replaces the visible title and
   subtitle, while the web keeps the screen's accessible heading. Root items
-  carry Recents, Alerts and account; Focus appears on the Channels menu alone.
+  carry Recents and Alerts; account and Focus appear on the Channels menu alone.
   Tablet shell rows also carry history, search and help. Phones allocate
   trailing slots from width and leading kind, reserve More whenever items
-  overflow, and pin account/Focus when present. iOS sheets use localized
-  Cancel; Android draws a native bottom sheet from the same entries.
+  overflow, and pin account/Focus when present. Native buttons open the shared
+  React page-header menu below the native band,
+  aligned to the WebView right edge on phones and tablets. There are no native
+  action sheets for header menus or the iPhone More tab. More carries only the
+  ids overflowed by the native partition; the web resolves live entries and
+  handlers, toggles a repeated tap closed, and rejects retired/replaced sources.
+  Menus share the transient lane with account/team menus and close on navigation,
+  rotation or another header action. Android hardware Back dismisses an open
+  web menu before navigating, including at a root and on tablets.
 
 - **Native account and team items open the canonical web menus.** Their
   avatars and presence come from `nessie:account` and `nessie:team`, not a
@@ -515,9 +522,9 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   shells accept `comms` directly and select the Clients tab. The native badge
   stays zero until the admin publishes an authorized Clients count.
   On iPhone the native tab bar has four direct destinations — Channels,
-  Clients, Projects and Knowledge — plus **More**. More opens a native action
-  sheet with Admin and Search; those choices select their original sections
-  through the same tab ledger, and Cancel preserves the current section.
+  Clients, Projects and Knowledge — plus **More**. More opens a
+  web popover with Admin and Search; those choices select their original sections
+  through the same tab ledger; dismissing the popover preserves the current section.
   When Admin or Search is active, More carries the selected indicator and the
   two sections' combined attention count. This is the accepted native iPhone
   overflow behavior. A UIKit-generated sixth-tab More list would be clipped
@@ -550,3 +557,12 @@ for startup UI. iOS permission prompt copy is supplied to Expo through
 `desktop/src-tauri/infoplist/<language>.lproj/InfoPlist.strings`; Tauri bundles
 these into the macOS app's Resources directory for both Developer ID and App
 Store builds.
+
+### Root identity controls
+
+The full team name appears only on the Channels menu page (`/channels`). Other
+root pages show the team icon and chevron, retaining the team switch action
+and accessible name. This applies on iPhone, Android and tablets. The account
+button also belongs only to the Channels menu page; other roots retain their
+own page actions and Recents/Alerts. The floating Channels creation control
+keeps its existing expanding design.

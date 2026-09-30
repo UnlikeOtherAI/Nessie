@@ -314,6 +314,7 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen,
       markBooted: bootRecovery.markBooted,
       noteBackState: phoneBack.noteBackState,
+      noteTransientMenu: phoneBack.noteTransientMenu,
       openConnectorAuthorization: (url) => openConnectorAuthorizationUrl(
         url,
         (targetUrl) => Linking.openURL(targetUrl),
@@ -388,6 +389,7 @@ const Shell = (): React.JSX.Element => {
           onHttpError={bootRecovery.recoverBlankWebView}
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
           onLoadStart={() => {
+            phoneBack.noteTransientMenu(false)
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
           }}

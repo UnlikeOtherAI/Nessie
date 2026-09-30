@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type RefObject,
 } from 'react'
 import {
@@ -172,33 +171,12 @@ export const useResponsivePageHeaderOverflow = ({
     closeMenu(false)
     handlers[id]?.(itemId)
   }
-  const handleMenuKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      closeMenu()
-      return
-    }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    const items = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])'),
-    )
-    if (items.length === 0) return
-    event.preventDefault()
-    const current = items.indexOf(document.activeElement as HTMLElement)
-    const next = event.key === 'Home'
-      ? 0
-      : event.key === 'End'
-        ? items.length - 1
-        : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-    items[next]?.focus()
-  }
   const toggleMenu = (id: string) => setOpenMenu((current) => (current === id ? null : id))
 
   return {
     actionMeasureRefs,
     anchorRefFor,
     closeMenu,
-    handleMenuKeys,
     headerRef,
     leadingMeasureRef,
     measurementRef,

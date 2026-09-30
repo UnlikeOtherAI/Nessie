@@ -3,6 +3,9 @@ import type { NativeCreationAction } from './native-shell-layout'
 type RunScript = (script: string) => void
 
 export const createNativeWebviewActions = (runScript: RunScript) => ({
+  toggleTabMenu: (): void => {
+    runScript('window.__nessieToggleTabMenu && window.__nessieToggleTabMenu();')
+  },
   closeTransientMenus: (): void => {
     runScript('window.__nessieCloseTransientMenus && window.__nessieCloseTransientMenus();')
   },
@@ -11,6 +14,10 @@ export const createNativeWebviewActions = (runScript: RunScript) => ({
   },
   createFromNativeMenu: (action: NativeCreationAction): void => {
     runScript(`window.__nessieCreateFromPhoneMenu && window.__nessieCreateFromPhoneMenu(${JSON.stringify(action)});`)
+  },
+  openScreenBarMenu: (layerKey: string, menuId: string | null, itemIds: readonly string[] = []): void => {
+    runScript(`window.__nessieScreenBarMenu && window.__nessieScreenBarMenu(${JSON.stringify(layerKey)}, ${
+      JSON.stringify(menuId)}, ${JSON.stringify(itemIds)});`)
   },
   openSearchOverlay: (): void => {
     runScript("window.dispatchEvent(new Event('nessie:open-search-overlay'));")
