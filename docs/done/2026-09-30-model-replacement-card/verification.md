@@ -37,6 +37,10 @@ fetches fresh metadata. The card expires after one day.
 - Real database route tests: successful save and queued verification, duplicate
   press, concurrent selection change, changed credential epoch, inactive owner,
   failed discovery, removed replacement and retained provider denial.
+- An additional focused Turbo run passed 26 API tests with zero skips, including
+  the real database notification checks for private and public card responses.
+  Agent configuration invalidation carries only the agent ID; response content
+  continues through the channel disclosure rule.
 - Worker tests: verified missing model versus discovery failure; isolated
   non-streaming probe with no tools or conversation; provider/empty-output failure.
 - Seven-locale card construction, exact future model IDs and 35 model options.
