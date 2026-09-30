@@ -80,6 +80,22 @@ def validate() -> None:
         for pending in entry.get("requiredStructuralEnvelope", []):
             assert re.fullmatch(r"[a-z][a-z0-9_]+", pending)
 
+    graphs = json.loads((ROOT / "worker/src/sweeps/mechanical-graphs.json").read_text())["graphs"]
+    for graph in graphs:
+        assert graph["kind"] in expected
+        root_table = graph["root"]["table"]
+        assert graph["root"]["key"] in tables[root_table]
+        for grant in graph["grants"]:
+            assert grant["table"] in tables
+            assert set(grant["verbs"]) <= {"select", "insert", "update", "delete"}
+            for column in grant["writeColumns"]:
+                assert column in tables[grant["table"]], f"Unknown effect column: {grant['table']}.{column}"
+            for left, left_column, right, right_column in grant["equalityPath"]:
+                left_table = root_table if left == "root" else left
+                right_table = root_table if right == "root" else right
+                assert left_column in tables[left_table], f"Unknown graph edge: {left_table}.{left_column}"
+                assert right_column in tables[right_table], f"Unknown graph edge: {right_table}.{right_column}"
+
 
 if __name__ == "__main__":
     validate()

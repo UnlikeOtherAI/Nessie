@@ -51,6 +51,19 @@ ticket work, standing executor policy and dead ticket job for
 The broker chooses the variant. A caller cannot choose a replacement table,
 predicate or authorizer, and one variant's scope cannot run the others.
 
+[`mechanical-graphs.json`](../../../../worker/src/sweeps/mechanical-graphs.json)
+records the worker-owned mechanical continuations' target and parent equality
+paths, CRUD verbs, lifecycle columns and fixed output sinks. The database
+policy compiler must constrain these graphs to the selected receipt and the
+canonical team pair; it cannot turn mechanical admission into all-team access.
+Root-owned queue expiry, push-claim expiry, replay pruning and runner controls,
+and API-owned maintenance graphs, are deliberately owned by those tranches.
+Identity references and provider credential resolution use their named control
+services. These graphs never grant product handlers access to identity tables.
+Receipt revision advances are database AFTER guards in the same content
+transaction as the lifecycle update; source configuration changes invalidate
+the original grant instead of being blessed by another connection.
+
 The standalone source validator checks exact 62-kind closure against the
 approved document, mapped schema table/key/column names, maximum page size,
 authority class and absence of JSON/byte projections:
