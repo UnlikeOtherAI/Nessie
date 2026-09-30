@@ -124,7 +124,11 @@ const withSeed = async (
 ): Promise<void> => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
+  let seeded: Seed | null = null
   t.after(async () => {
+    if (seeded) await prisma.queueJob.deleteMany({
+      where: { idempotencyKey: `orchestrate:card:${seeded.cardId}` },
+    })
     await prisma.organization.deleteMany({ where: { name: `card-commit-${suffix}` } })
     await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
     await prisma.$disconnect()
@@ -136,7 +140,8 @@ const withSeed = async (
     { model: 'other-model', displayName: 'Other model', availability: 'listed' },
   ]
   t.after(() => { adapter.discoverModels = previous })
-  await run(prisma, await seedCard(prisma, suffix))
+  seeded = await seedCard(prisma, suffix)
+  await run(prisma, seeded)
 }
 
 
