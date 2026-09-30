@@ -71,3 +71,24 @@ continuations supply that target inside the original fresh claim authority.
 The existing no-target form is restricted by the ordinary admitted team and
 remains available to explicit within-team calls. Browser personal-grant expiry
 does not discover sessions; session expiry does not expire unrelated grants.
+
+`20260930120300` freezes seventeen structural source projections. Only private
+NOLOGIN verifier functions read their canonical owner, active state, generation,
+source envelope and scalar authorizer reference. Their kind/table switch has
+no caller-selected SQL or content projection. `20260930120400` captures one
+configured source through the original signed authority and atomically replaces
+only its source reference/fence under a private nonce, backend and transaction
+permit. Existing source permission checks still precede capture. A generation
+change refuses a stale capture; retries at the same generation are idempotent.
+The shared `captureConfiguredSourceAuthority(kind,id,generation)` accepts no
+principal or organization/team tuple. Job and sweep capture requires the
+dependent private dispatch metadata helper; its absence refuses.
+
+The restricted PostgreSQL suite now passes thirteen tests with zero skips.
+Configured-source positives and adversarial checks cover sibling-team guesses
+by the same human organization owner, exact source generation, immutable
+envelope writes, idempotent retries, original-team retention after a selection
+change, source disconnect/resume invalidation and original SID revocation.
+Each of the seventeen compiled projection branches resolves against the real
+schema. Child snapshots and configured own-terminal precommit proofs remain
+dependent work and are not covered by this milestone's positive claim tests.
