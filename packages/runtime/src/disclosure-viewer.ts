@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { listVisibleAgentIdsForUser } from '@nessie/db'
+import { currentAdmittedTeamScope, listVisibleAgentIdsForUser } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
 import {
@@ -39,6 +39,7 @@ const entitlementMatches = (
 ): boolean => entitlements.kind !== 'denied'
   && entitlements.organizationId === organizationId
   && entitlements.userId === userId
+  && entitlements.teamId === currentAdmittedTeamScope()?.teamId
 
 /** An agent has only its product bindings and configured hierarchy. */
 const agentScopes = async (
@@ -46,8 +47,10 @@ const agentScopes = async (
   organizationId: string,
   agentId: string,
 ): Promise<DisclosureViewer> => {
+  const scope = currentAdmittedTeamScope()
+  if (!scope || scope.organizationId !== organizationId) return { kind: 'denied' }
   const agent = await prisma.agent.findFirst({
-    where: { id: agentId, organizationId },
+    where: { id: agentId, organizationId, teamId: scope.teamId },
     select: {
       id: true,
       projectId: true,
@@ -75,33 +78,29 @@ const userScopes = async (
   userId: string,
   entitlements: LiveEntitlements,
 ): Promise<DisclosureViewer> => {
-  if (entitlements.kind === 'denied') return { kind: 'denied' }
-  const uoa = entitlements.kind === 'uoa'
+  const scope = currentAdmittedTeamScope()
+  if (entitlements.kind === 'denied' || !scope || scope.organizationId !== organizationId
+    || entitlements.teamId !== scope.teamId) return { kind: 'denied' }
   const [channels, teams, projects, visibleAgentIds] = await Promise.all([
     prisma.channelMember.findMany({
       where: {
         userId,
-        channel: { organizationId },
+        channel: { organizationId, teamId: scope.teamId },
       },
       select: { channelId: true },
     }),
-    uoa
-      ? Promise.resolve(entitlements.teamIds.map((teamId) => ({ teamId })))
-      : prisma.teamMember.findMany({
-        where: { userId, team: { project: { organizationId } } },
-        select: { teamId: true },
-      }),
+    Promise.resolve([{ teamId: scope.teamId }]),
     prisma.projectMember.findMany({
       where: {
         userId,
-        project: { organizationId },
+        project: { organizationId, teamId: scope.teamId },
       },
       select: { projectId: true },
     }),
     listVisibleAgentIdsForUser(prisma, {
       organizationId,
       userId,
-      ...(uoa ? { uoaMembershipVerified: true } : {}),
+      uoaMembershipVerified: true,
     }),
   ])
   return {
@@ -125,10 +124,11 @@ export const resolveDisclosureViewer = async (
   userId: string | null | undefined,
   authority: DisclosureViewerAuthority = {},
 ): Promise<DisclosureViewer> => {
+  if (currentAdmittedTeamScope()?.organizationId !== organizationId) return { kind: 'denied' }
   if (!userId) {
     return authority.agentId
       ? agentScopes(prisma, organizationId, authority.agentId)
-      : { kind: 'autonomous' }
+      : { kind: 'denied' }
   }
   const entitlements = authority.liveEntitlements
     ? entitlementMatches(authority.liveEntitlements, organizationId, userId)
