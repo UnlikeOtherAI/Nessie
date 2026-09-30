@@ -4,7 +4,8 @@ import { PrismaClient } from '@prisma/client'
 import { Client } from 'pg'
 import { createAuthControlAdmitter, createTeamScopeAdmitter, disconnectControlPools, disconnectPrismaClient,
   getDispatchControl, getPrismaClient, withAdmittedTeamScope, type AuthControlAdmission,
-  type TeamScopeAdmission } from '../../src/index.js'
+  type TeamScopeAdmission, reserveModelSubscriptionCredentialMint,
+  publishModelSubscriptionCredentialMint } from '../../src/index.js'
 
 const required = (key: string): string => {
   const value = process.env[key]
@@ -106,6 +107,16 @@ export const createMaintenanceFixture = async () => {
 }
 
 export type MaintenanceFixture = Awaited<ReturnType<typeof createMaintenanceFixture>>
+
+/** Test producer uses the real original reservation/publication path, never fixture bypass insertion. */
+export const mintMaintenanceCredential = async (db: MaintenanceFixture['db'], subscriptionId: string) => {
+  const subscription = await db.modelSubscription.findUniqueOrThrow({ where: { id: subscriptionId } })
+  const reserved = await reserveModelSubscriptionCredentialMint(db,
+    { subscriptionId, expectedEpoch: subscription.credentialEpoch })
+  await db.$transaction(async (tx) => publishModelSubscriptionCredentialMint(tx,
+    { reservationId: reserved.reservationId, expiresAt: null }))
+  return db.modelSubscriptionCredential.findUniqueOrThrow({ where: { id: reserved.credentialId } })
+}
 
 export const preparePrivateMaintenanceHome = async (f: MaintenanceFixture, proof: number) =>
   f.scoped(proof, async () => {

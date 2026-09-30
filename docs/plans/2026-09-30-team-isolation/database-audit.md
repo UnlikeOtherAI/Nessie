@@ -681,8 +681,9 @@ same-org/two-team mixed legacy fixture. Verify counts and attachment digests,
 not only migration success. Large scope indexes must use the existing reviewed
 CONCURRENTLY strategy and row policies must use verified-scope initplans or
 another measured statement-local equivalent; HMAC per returned row is an
-avoidable performance trap. Evaluate expiry against statement time, not a
-long transaction's frozen start time. Application transactions remain short.
+avoidable performance trap. Evaluate authority expiry against the current
+database clock after every source lock; even a statement timestamp becomes
+stale while waiting. Application transactions remain short.
 
 Protected binaries start only after schema/role/verifier coverage passes. Each
 startup fails closed on superuser/BYPASSRLS/content ownership, a missing table

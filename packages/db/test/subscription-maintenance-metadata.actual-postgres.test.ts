@@ -6,6 +6,7 @@ import {
   createScopedPgPool, createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
   withAdmittedTeamScope, type TeamScopeAdmission,
 } from '../src/index.js'
+import { mintMaintenanceCredential } from './helpers/maintenance-fixture.js'
 
 const required = (key: string): string => {
   const value = process.env[key]
@@ -51,7 +52,7 @@ test('subscription retirement pins the original private credential and maintenan
   const db = getPrismaClient({ connectionLimit: 1 }), native = createScopedPgPool(runtime.toString(), { max: 1 })
   const subscriptions: string[] = [], credentials: string[] = [], names: string[] = []
   let tombstoneId = '', stateToken = ''
-  const credentialData = (subscriptionId: string, id = randomUUID()) => {
+  const credentialData = (subscriptionId: string, id: string = randomUUID()) => {
     const name = `model-subscription-${subscriptionId}-${id}`
     return { id, subscriptionId, vaultSecretName: name, vaultReference: `vault://model-subscriptions/${name}` }
   }
@@ -113,7 +114,7 @@ test('subscription retirement pins the original private credential and maintenan
       for (const proof of [0, 1, 2]) await scoped(proof, async () => {
         const subscription = await db.modelSubscription.create({ data: { organizationId: org.id,
           userId: identity(proof).human.id, provider: 'kimi', providerAccountId: 'same provider account' } })
-        const credential = await db.modelSubscriptionCredential.create({ data: credentialData(subscription.id) })
+        const credential = await mintMaintenanceCredential(db, subscription.id)
         subscriptions.push(subscription.id); credentials.push(credential.id); names.push(credential.vaultSecretName)
         assert.equal(credential.teamId, identity(proof).team.id)
       })
@@ -166,7 +167,7 @@ test('subscription retirement pins the original private credential and maintenan
     })
     await t.test('reconnect has a distinct pointer and no retired credential ID can be reused', async () => {
       await scoped(0, async () => {
-        const reconnected = await db.modelSubscriptionCredential.create({ data: credentialData(subscriptions[0]!) })
+        const reconnected = await mintMaintenanceCredential(db, subscriptions[0]!)
         assert.notEqual(reconnected.id, credentials[0])
         assert.notEqual(reconnected.vaultSecretName, names[0])
         assert.equal((await db.modelSubscriptionVaultTombstone.findUniqueOrThrow({ where: { id: tombstoneId } }))
