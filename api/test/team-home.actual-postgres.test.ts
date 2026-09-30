@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import { disconnectControlPools, disconnectPrismaClient, getPrismaClient, TeamScopeError } from '@nessie/db'
 import { withTeamAuthority, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { PrismaClient } from '@prisma/client'
@@ -26,10 +28,8 @@ const required = (name: string): string => {
 }
 
 test('real Team homes and person-owned assistants use restricted PostgreSQL', async (t) => {
-  const url = required('MIGRATION_DATABASE_URL')
-  assert.ok(['nessie_team_isolation_db_0930_6d1580b1', 'nessie_team_isolation_db_api_0930_5e4dfd6d',
-    'nessie_team_isolation_db_api_0930_5d2d4476']
-    .includes(new URL(url).pathname.slice(1)), 'Use an explicitly reserved isolated fixture.')
+  const url = requireIsolatedAuthFixture().migrationUrl
+
   assert.equal(new URL(required('DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
