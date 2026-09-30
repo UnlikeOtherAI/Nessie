@@ -228,7 +228,8 @@ const replacementSpec = buildAgentModelReplacementCard({ model: 'retired-model',
   { model: 'new-provider-model', displayName: 'new-provider-model', availability: 'listed' },
   { model: 'preview-model', displayName: 'Preview model', availability: 'listed' },
 ] })!
-const replacementCard: AgentCardPresenter = { ...card, ...replacementSpec,
+const replacementCard: AgentCardPresenter = { ...card,
+  title: replacementSpec.title, message: replacementSpec.message, actions: replacementSpec.actions,
   blocks: replacementSpec.blocks as AgentCardPresenter['blocks'],
   cardId: REPLACEMENT_CARD_ID, agentName: 'Researcher', subtitle: undefined,
 }
