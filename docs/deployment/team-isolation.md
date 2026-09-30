@@ -24,7 +24,8 @@ The preflight regenerates three private files next to the host `.env`:
 | `.env.migration` | One-shot migrator only: the same restricted URLs plus `MIGRATION_DATABASE_URL`. Only the explicit Prisma DDL process substitutes that URL into `DATABASE_URL`. |
 | `.env.gateway` | Push gateway only: its bearer credential and APNs/FCM configuration. No database, model or UOA credentials. |
 
-Docker Compose 2.30+ is required for `env_file.format: raw`; it preserves dollar
+The deployment host requires Python 3 and Docker Compose 2.30+. Python runs the
+private environment preflight; Compose's `env_file.format: raw` preserves dollar
 signs, quotes and backslashes literally. The checked-in runtime allowlist is
 closed. A new product environment key requires an explicit allowlist update.
 Bootstrap passwords, migrator URLs, libpq password overrides and vault bootstrap
@@ -46,7 +47,7 @@ login classes receive execution authority, never owner membership.
 Use `redeploy.sh` through the exact-SHA deployment gate described in
 [redeploying](redeploying.md). The script performs these phases:
 
-1. Validate encryption configuration, prepare private isolation environments and
+1. Validate host prerequisites and encryption configuration, prepare private isolation environments and
    check Compose support before any service starts.
 2. Pull the verified images and establish Postgres health.
 3. For a pending deploy-incompatible migration, drain all current and legacy API

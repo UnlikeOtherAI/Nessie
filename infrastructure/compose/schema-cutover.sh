@@ -31,7 +31,8 @@ prepare_schema_cutover() {
     exit 1
   fi
 
-  # The host is only guaranteed bash + docker, so no jq/node: the manifest keeps
+  # This phase does not need jq or Node; the preflight checks Python separately.
+  # The manifest keeps
   # one entry per line and the name pattern is anchored in the grep itself, which
   # makes every extracted value [0-9a-z_] by construction — safe to interpolate
   # into the SQL below without further quoting. grep -o prints each match on its
