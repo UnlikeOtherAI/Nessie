@@ -37,6 +37,18 @@ team switch through the original-proof refresh closure. Runtime domain identity
 now uses admitted external references rather than the retired Team-to-Project
 inverse. Open-channel mentions read a live exact-team roster through fixed
 stable-subject projection; disclosure predicates include the exact admitted team.
+
+The standalone and embedded worker share `createWorkerTeamAuthorityRuntime()`.
+Its mandatory proof is exactly `{kind: 'job' | 'sweep', receiptId, fence, nonce,
+workerBootId, workerBootToken}` with UUID identifiers and 64-character hex secrets.
+No owner tuple is accepted in that proof. The fixed AUTH probe resolves the
+original source, shared admission verifies that source's live UOA identity,
+and fixed dispatch admission consumes the genuine control receipt for the same
+claim. `authorizeClaim` returns `TeamAdmission`; `runWithClaimAuthority` installs
+both scope and original authority for domain brokers. Mechanical sweeps retain
+their real external organisation/team references and a service principal,
+without a human UOA identity or org role. The fixed dispatch output is only
+boolean success and its persisted expiry cannot exceed source/claim/control expiry.
 Actual restricted PostgreSQL broker evidence will be added with the broker
 migrations; these admission tests alone do not prove serving-route coverage.
 
