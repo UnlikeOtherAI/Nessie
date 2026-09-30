@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { getGlobalAgentBlueprint } from '@nessie/team-admin'
+import { getGlobalAgentBlueprint, listGlobalAgentBlueprints } from '@nessie/team-admin'
 import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-adapter.js'
 import { resolveAgentTools, type AgentKind } from './tool-policy.js'
 
@@ -10,8 +10,9 @@ const registry = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
 const personas: Array<{ name: string; kind: AgentKind; slug?: string }> = [
   { name: 'ordinary agent', kind: 'shared' },
   { name: 'Personal Assistant', kind: 'personal_assistant' },
-  { name: 'Agent Designer', kind: 'shared', slug: 'agent-designer' },
-  { name: 'Dashboard Designer', kind: 'shared', slug: 'dashboard-designer' },
+  ...listGlobalAgentBlueprints().map((blueprint) => ({
+    name: blueprint.name, kind: 'shared' as const, slug: blueprint.slug,
+  })),
 ]
 
 for (const persona of personas) test(`${persona.name}: every admitted builtin is discoverable and individually loadable`, () => {
