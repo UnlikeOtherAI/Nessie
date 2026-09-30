@@ -10,6 +10,7 @@ const DEFAULT_MODELS: Record<ModelProviderConfig['provider'], string> = {
   deepseek: 'deepseek-v4-flash',
   openai: 'gpt-5-mini',
   'codex-subscription': 'gpt-5-codex',
+  'grok-subscription': 'grok-4',
   'openai-compatible': 'gpt-5-mini',
 }
 

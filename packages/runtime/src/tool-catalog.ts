@@ -87,6 +87,8 @@ const gateway = (briefs: string): ToolSchemaDescriptor => ({
   description: 'Discover and load only the operations needed for the current task. '
     + 'Load operation IDs you already know directly; open a capability only to find them. '
     + 'Before saying a task is unavailable, list and open relevant capabilities. '
+    + 'Follow nextCursor until null to inspect a complete list or guide. '
+    + 'Only entries with kind=operation are callable; references are instructions and groups use groupId. '
     + 'Loading grants no access. Available capabilities:\n' + briefs,
   inputSchema: {
     type: 'object',
@@ -112,7 +114,7 @@ export class ToolCatalog {
   private readonly operations: Map<string, CatalogOperation>
   private readonly capabilities: Map<string, CatalogOperation[]>
   private readonly guides: Map<string, CatalogGuide>
-  private readonly gateway: ToolSchemaDescriptor
+  private gateway: ToolSchemaDescriptor
   private readonly active = new Set<string>()
   private availabilityRevision: string
 
@@ -138,14 +140,7 @@ export class ToolCatalog {
         ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
       ])
     }
-    const briefs = [...new Set([...this.capabilities.keys(), ...this.guides.keys()])]
-      .sort(compare)
-      .map((id) => {
-        const entry = this.capabilities.get(id)?.[0] ?? this.guides.get(id)
-        return `${id}: ${boundedSummary(entry!.capabilityBrief)}`
-      })
-      .join('\n')
-    this.gateway = gateway(briefs)
+    this.gateway = this.buildGateway([...this.operations.values()])
     this.availabilityRevision = fingerprint({ gateway: this.gateway,
       operations: [...this.operations.values()], guides })
     if (size(this.gateway) > this.budgetBytes || tokens(this.gateway) > this.budgetTokens) {
@@ -180,23 +175,43 @@ export class ToolCatalog {
     return this.operations.get(operationId)?.capabilityId ?? null
   }
 
-  /** Add a freshly inspected provider catalog to this run's existing projection. */
+  /** Validate a discovery update completely before changing the model's projection. */
   addOperations(operations: readonly CatalogOperation[]): void {
+    const proposed = new Map(this.operations)
     for (const operation of operations) {
       const id = operation.descriptor.toolName
       if (id === TOOL_CATALOG_NAME || !operation.capabilityId || !operation.summary
         || !operation.capabilityBrief) throw new Error(`Incomplete catalog membership: ${id}`)
-      const previous = this.operations.get(id)
+      const previous = proposed.get(id)
       if (previous && JSON.stringify(previous) !== JSON.stringify(operation)) {
         throw new Error(`Catalog operation changed within a run: ${id}`)
       }
-      if (previous) continue
+      proposed.set(id, operation)
+    }
+    const projectedGateway = this.buildGateway([...proposed.values()])
+    const descriptors = [projectedGateway,
+      ...[...this.active].map((id) => proposed.get(id)!.descriptor)]
+    if (size(descriptors) > this.budgetBytes
+      || descriptors.reduce((sum, item) => sum + tokens(item), 0) > this.budgetTokens) {
+      throw new Error('Discovery exceeds the catalog context budget. Release unneeded operations first.')
+    }
+    this.operations.clear()
+    this.capabilities.clear()
+    for (const [id, operation] of proposed) {
       this.operations.set(id, operation)
-      this.capabilities.set(operation.capabilityId, [
-        ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
-      ])
+      this.capabilities.set(operation.capabilityId,
+        [...(this.capabilities.get(operation.capabilityId) ?? []), operation])
     }
     this.refreshRevision()
+  }
+
+  private buildGateway(operations: readonly CatalogOperation[]): ToolSchemaDescriptor {
+    const entries = new Map<string, CatalogOperation | CatalogGuide>(
+      [...this.guides.values()].map((guide) => [guide.capabilityId, guide]))
+    for (const operation of operations) entries.set(operation.capabilityId, operation)
+    const briefs = [...entries].sort(([left], [right]) => compare(left, right))
+      .map(([id, entry]) => `${id}: ${boundedSummary(entry.capabilityBrief)}`).join('\n')
+    return gateway(briefs)
   }
 
   dropOperations(ids: readonly string[]): void {
@@ -214,6 +229,7 @@ export class ToolCatalog {
   }
 
   private refreshRevision(): void {
+    this.gateway = this.buildGateway([...this.operations.values()])
     this.availabilityRevision = fingerprint({ gateway: this.gateway,
       operations: [...this.operations.values()], guides: [...this.guides.values()] })
   }
@@ -274,17 +290,18 @@ export class ToolCatalog {
       const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
         : entries.filter((entry) => !entry.groupId)
       const sorted = [
-        ...selected.map((entry) => ({ id: entry.descriptor.toolName,
+        ...selected.map((entry) => ({ kind: 'operation' as const, id: entry.descriptor.toolName,
           summary: boundedSummary(entry.summary), guide: entry.descriptor.description })),
-        ...(!groupId ? [...groups].map(([id, group]) => ({ id: `group:${id}`,
+        ...(!groupId ? [...groups].map(([id, group]) => ({ kind: 'group' as const, groupId: id, id: `group:${id}`,
           summary: `${group.label} (${group.count} operations)`,
           guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's operations.`,
         })) : []),
-        ...(!groupId ? reference?.entries ?? [] : []),
+        ...(!groupId ? (reference?.entries ?? []).map((entry) => ({ ...entry, kind: 'reference' as const })) : []),
       ].sort((a, b) => compare(a.id, b.id))
       const guide = sorted.flatMap((entry) => {
         const parts = guideParts(entry.guide)
-        return parts.map((part, index) => ({ id: entry.id,
+        return parts.map((part, index) => ({ kind: entry.kind,
+          ...(entry.kind === 'group' ? { groupId: entry.groupId } : {}), id: entry.id,
           summary: boundedSummary(entry.summary), part: index + 1,
           parts: parts.length, guide: part }))
       })

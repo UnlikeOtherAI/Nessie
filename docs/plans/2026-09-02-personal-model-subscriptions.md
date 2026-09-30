@@ -50,8 +50,8 @@ Nessie's own device-code grant:
   `codex-subscription` runtime provider (`store: false`, streaming mapped onto
   the existing `output_text.delta` / `tool_call.delta` / `reasoning_text.delta`
   vocabulary, so the loop, thinking recorder and document streaming see nothing
-  new). Grok rides the existing `openai-compatible` connector at
-  `cli-chat-proxy.grok.com/v1`; both carry adapter-declared transport headers
+  new). Grok uses `grok-subscription` on the shared Responses transport at
+  `api.x.ai/v1`; both carry adapter-declared transport headers
   through a new `ModelProviderConfig.extraHeaders` that only code can populate.
 - **Refresh** uses the same claim/CAS coordinator as phase 1, never retried on
   a transport failure, keeping a rotated refresh token when the provider sends
@@ -194,9 +194,10 @@ interface SubscriptionProviderAdapter {
   shared public client `b1a00492-073a-47ea-816f-4c329264a828`, scopes
   `openid profile email offline_access grok-cli:access api:access`;
   discovered endpoints must pass an `x.ai`/`*.x.ai` host check. Inference
-  rides the existing `openai-compatible` connector against
-  `https://cli-chat-proxy.grok.com/v1` with an `X-XAI-Token-Auth` header.
-  Subscription eligibility is enforced by xAI at auth time; a token response
+  uses the shared Responses transport (`grok-subscription`) against
+  `https://api.x.ai/v1` with an `X-XAI-Token-Auth` header.
+  Subscription eligibility is enforced by xAI at inference time too; a token
+  response
   without a `refresh_token` is a hard link failure, and xAI's consent screen
   may label the app "Grok Build" because the client is shared (say so in the
   linking UI). (Constants verified against OpenClaw `extensions/xai/`,
@@ -506,8 +507,8 @@ implementation time:
   provider-approved Nessie client registration is preferred wherever a
   vendor offers one.
 - **Grok:** §2.1 — OIDC discovery on `auth.x.ai`, shared public client,
-  device-code grant, `cli-chat-proxy.grok.com/v1` backend on the
-  `openai-compatible` connector.
+  device-code grant, `api.x.ai/v1/responses` backend on the
+  `grok-subscription` connector, refresh at `auth.x.ai/oauth2/token`.
 
 **Refresh discipline (hardening §2.2's coordinator with OpenClaw's field
 lessons):**
@@ -530,8 +531,8 @@ lessons):**
 Connector work: Codex needs a new `codex-subscription` runtime provider
 speaking the Responses API (streaming deltas mapped onto the existing
 `output_text.delta` / `tool_call.delta` event shape so the loop, thinking
-recorder, and document streaming see nothing new); Grok rides the existing
-`openai-compatible` connector with its header additions. Vision per each
+recorder, and document streaming see nothing new); Grok shares this Responses
+transport through `grok-subscription` with its header additions. Vision per each
 backend's actual support; `structuredOutputMode` and tool calling are native
 for both.
 
@@ -614,7 +615,8 @@ Anthropic: excluded outright (§ top).
 2. **Phase 2 — OAuth device-code: Codex + Grok.** Server-side device flow
    (start/poll lease/complete/refresh with the §2.2/§2.5 discipline),
    settings UI for the code+link+confirm-identity steps, the
-   `codex-subscription` Responses-API connector; Grok on `openai-compatible`.
+   `codex-subscription` Responses-API connector; Grok on the shared Responses
+   transport as `grok-subscription`.
    Entirely server-side — no desktop work in the critical path. Gated on the
    vendor-sanction verification in §2.5.
 3. **Phase 3 — polish.** Health probe sweep (mark dead links before a run

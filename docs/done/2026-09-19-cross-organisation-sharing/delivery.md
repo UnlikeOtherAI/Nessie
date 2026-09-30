@@ -1,5 +1,7 @@
 # Delivery, decisions and verification
 
+> Retired on 30 September 2026 by the [hard Team isolation contract](../../plans/2026-09-30-team-isolation/plan.md). Existing cross-Team and cross-organisation ResourceShare offers and grants confer no product access. Same-Team collaboration uses native project, board and channel entitlements. This document is historical evidence, not an implementation contract.
+
 Part of the [cross-organisation sharing plan](overview.md).
 
 ## 1. Phased sequence and gates
@@ -70,7 +72,7 @@ outside the share. The wiring PR's recipient projection carries `type`,
 `parentTaskId`, `epics` and `progress`; `epics` are computed over the shared
 board's own pool, and when the recipient cannot read part of it, `progress`
 counts only what the recipient can read — the rule every read already keeps
-([epics and ticket types §6.7](../2026-09-29-epics-and-ticket-types/agents-and-integrations.md),
+([epics and ticket types §6.7](../../plans/2026-09-29-epics-and-ticket-types/agents-and-integrations.md),
 [ticket types and epics](../../standards/ticket-types-and-epics.md) → "Reads").
 
 **Exit:** real source and recipient browser contexts use all doorways, see only

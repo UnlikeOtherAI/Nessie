@@ -11,7 +11,12 @@ import {
 } from '@nessie/schemas'
 
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { mapAgentRecord, withLiveAgentOwner } from './agent-record.js'
+import { readTeamPeople } from './team-people.js'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { buildAgentVisibilityWhere } from '@nessie/db'
+import { agentActivityInclude } from './agent-activity.js'
+import { TeamScopeError } from '@nessie/db'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
 
 // `Agent.runLimits` write value. `undefined` leaves the stored limits alone
@@ -66,35 +71,6 @@ export class AgentManagementError extends Error {
   }
 }
 
-// Shape of the row every agent read returns, kept next to the writer so a new
-// field is mapped the same way whichever surface created the agent.
-export const agentRecordInclude = {
-  bindings: {
-    select: { channelId: true },
-  },
-  ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
-  messages: {
-    orderBy: { createdAt: 'desc' },
-    select: { createdAt: true },
-    take: 1,
-  },
-  runs: {
-    include: {
-      toolCalls: {
-        orderBy: { startedAt: 'desc' },
-        select: {
-          endedAt: true,
-          startedAt: true,
-          toolName: true,
-        },
-        take: 1,
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 1,
-  },
-} satisfies Prisma.AgentInclude
-
 /**
  * Create a shared agent. Used by `POST /api/agents` and by the personal
  * assistant's `agent_create` tool, so an agent described in chat is the same
@@ -143,25 +119,20 @@ export type CreateAgentRecordInput = {
 }
 
 /**
- * The owner must be an active member of the agent's organization. The composite
- * foreign key already makes a cross-tenant owner impossible, and the retained
- * deactivated row would satisfy it — so this check exists to refuse in words,
- * and to catch deactivation, rather than to be the only line of defence.
+ * Ownership is a product reference to an active person in the original Team.
+ * Read the live identity directory; product membership/profile rows grant nothing.
  */
 export const assertAgentOwnerIsActiveMember = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
+  _prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
   ownerUserId: string | undefined,
 ): Promise<void> => {
   if (!ownerUserId) return
-  const membership = await prisma.organizationMember.findFirst({
-    where: { deactivatedAt: null, organizationId, userId: ownerUserId },
-    select: { id: true },
-  })
-  if (!membership) {
+  const member = (await readTeamPeople(organizationId)).get(ownerUserId)
+  if (!member) {
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
-      'An agent can only be owned by an active member of its organization.',
+      'An agent can only be owned by an active member of its team.',
     )
   }
 }
@@ -191,11 +162,15 @@ export const validateAgentCreateInput = async (
   await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId)
 
   if (input.parentAgentId) {
+    const authority = await freshTeamAuthority()
+    if (authority.scope.principalKind !== 'user') throw new TeamScopeError()
     const parent = await prisma.agent.findFirst({
       where: {
         id: input.parentAgentId,
         organizationId: input.organizationId,
         systemManaged: false,
+        ...buildAgentVisibilityWhere({ organizationId: input.organizationId,
+          userId: authority.scope.principalId }),
       },
       select: { id: true },
     })
@@ -223,7 +198,24 @@ export const createAgentRecord = async (
     throw new Error('PERSONAL_ASSISTANT_CREATE_REQUIRES_BOOTSTRAP')
   }
 
+  const authority = await freshTeamAuthority()
+  if (authority.scope.principalKind !== 'user' || authority.scope.organizationId !== input.organizationId
+    || (input.teamId && input.teamId !== authority.scope.teamId)) throw new TeamScopeError()
+  if (input.projectId && !await prisma.project.findFirst({
+    where: { id: input.projectId, organizationId: input.organizationId,
+      teamId: authority.scope.teamId, deletedAt: null },
+    select: { id: true },
+  })) throw new TeamScopeError('The agent project is outside the original Team.')
   const visibility = input.visibility ?? 'team'
+  if (visibility === 'private' && (authority.scope.principalKind !== 'user'
+    || authority.scope.principalId !== input.ownerUserId)) {
+    throw new TeamScopeError('A private agent belongs to its original acting person.')
+  }
+  const teamId = authority.scope.teamId
+  const include = await agentActivityInclude({
+    organizationId: input.organizationId, userId: authority.scope.principalId,
+  })
+  await validateAgentCreateInput(prisma, input)
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
     ...(input.id ? { id: input.id } : {}),
     agentKind: 'shared',
@@ -245,7 +237,7 @@ export const createAgentRecord = async (
     surfacePolicy: 'shared',
     systemPrompt: input.systemPrompt,
     systemManaged: false,
-    teamId: input.teamId,
+    teamId,
     todosEnabled: input.todosEnabled ?? false,
     voiceName: input.voiceName ?? null,
     speakingStyle: speakingStyleWriteValue(input.speakingStyle) ?? null,
@@ -257,16 +249,14 @@ export const createAgentRecord = async (
   // needs the encompassing transaction because its home is part of the agent's
   // creation invariant, not a follow-up repair.
   if (visibility === 'team') {
-    await validateAgentCreateInput(prisma, input)
     const agent = await prisma.agent.create({
       data: createData(),
-      include: agentRecordInclude,
+      include,
     })
-    return mapAgentRecord(agent)
+    return withLiveAgentOwner(mapAgentRecord(agent), input.organizationId)
   }
 
   const createPrivate = async (tx: Prisma.TransactionClient) => {
-    await validateAgentCreateInput(tx, input)
     const ownerUserId = input.ownerUserId
     if (!ownerUserId) {
       throw new AgentManagementError(
@@ -283,15 +273,16 @@ export const createAgentRecord = async (
       label: input.name,
       organizationId: input.organizationId,
       ownerUserId,
-      teamId: input.teamId,
+      teamId,
     })
     const record = await tx.agent.findUniqueOrThrow({
       where: { id: agent.id },
-      include: agentRecordInclude,
+      include,
     })
     return mapAgentRecord({ ...record, homeChannelId })
   }
-  return '$transaction' in prisma
-    ? prisma.$transaction(createPrivate)
-    : createPrivate(prisma)
+  const record = '$transaction' in prisma
+    ? await prisma.$transaction(createPrivate)
+    : await createPrivate(prisma)
+  return withLiveAgentOwner(record, input.organizationId)
 }

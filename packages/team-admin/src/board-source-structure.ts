@@ -1,3 +1,6 @@
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { isAdminRole } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { boardSourcePollingIntervalMs, type ContainerDescription } from '@nessie/board-sources'
 import {
@@ -22,6 +25,7 @@ import {
   type IdentityLinkProjection,
   reprojectIdentityLinks,
   tenantSourceProjectIds,
+  identityTargetsBelongToCurrentTeam,
 } from './board-source-identity.js'
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
 
@@ -403,7 +407,10 @@ export const putBoardSourceMappings = async (
     // in project A would otherwise hand you that person's tickets in project B.
     // Every project that reads this tenant must be one the saver may change;
     // an organisation owner or admin reaches all of them.
-    if (!input.viewer.isOrganizationAdmin) {
+    const authority = await freshTeamAuthority()
+    if (authority.scope.principalKind !== 'user' || authority.scope.principalId !== input.actorUserId
+      || authority.scope.organizationId !== tenant.organizationId) throw new TeamScopeError()
+    if (!isAdminRole(authority.organizationRole)) {
       const [tenantProjectIds, accessible] = await Promise.all([
         tenantSourceProjectIds(prisma, tenant),
         listAccessibleProjectIds(prisma, input.viewer),
@@ -413,11 +420,13 @@ export const putBoardSourceMappings = async (
         return { error: 'IDENTITY_MAPPING_FORBIDDEN' }
       }
     }
-    if (!(await identityTargetsBelongToOrganization(prisma, tenant.organizationId, changed))) {
+    if (!(await identityTargetsBelongToCurrentTeam(prisma, tenant.organizationId, changed))) {
       return { error: 'IDENTITY_TARGET_INVALID' }
     }
   }
 
+  const original = requireAdmittedTeamScope()
+  if (original.organizationId !== tenant.organizationId) throw new TeamScopeError()
   const updated = await prisma.$transaction(async (tx) => {
     for (const link of changed) {
       const data = {
@@ -429,15 +438,15 @@ export const putBoardSourceMappings = async (
       }
       await tx.boardSourceIdentityLink.upsert({
         where: {
-          organizationId_provider_externalTenantKey_externalUserId: {
-            organizationId: tenant.organizationId,
+          organizationId_teamId_provider_externalTenantKey_externalUserId: {
+            organizationId: tenant.organizationId, teamId: original.teamId,
             provider: tenant.provider,
             externalTenantKey: tenant.externalTenantKey,
             externalUserId: link.externalUserId,
           },
         },
         create: {
-          organizationId: tenant.organizationId,
+          organizationId: tenant.organizationId, teamId: original.teamId,
           provider: tenant.provider,
           externalTenantKey: tenant.externalTenantKey,
           externalUserId: link.externalUserId,
@@ -472,22 +481,3 @@ export const putBoardSourceMappings = async (
  * source's organisation, or an agent of it. The ids arrive in the request body,
  * so without this a link could point tasks at a foreign or deactivated account.
  */
-const identityTargetsBelongToOrganization = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  links: readonly IdentityLinkProjection[],
-): Promise<boolean> => {
-  const userIds = [...new Set(links.flatMap((link) => (link.userId ? [link.userId] : [])))]
-  const agentIds = [...new Set(links.flatMap((link) => (link.agentId ? [link.agentId] : [])))]
-  const [members, agents] = await Promise.all([
-    userIds.length === 0
-      ? Promise.resolve(0)
-      : prisma.organizationMember.count({
-        where: { organizationId, userId: { in: userIds }, deactivatedAt: null },
-      }),
-    agentIds.length === 0
-      ? Promise.resolve(0)
-      : prisma.agent.count({ where: { organizationId, id: { in: agentIds } } }),
-  ])
-  return members === userIds.length && agents === agentIds.length
-}

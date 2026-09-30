@@ -8,6 +8,7 @@ import type {
 import type { PaginationMeta } from '@nessie/schemas'
 import {
   createUoaSubjectAssertion,
+  freshTeamAuthority,
   type UoaDelegatedIdentitySettings,
   type UoaSubjectAssertionIdentity,
 } from '@nessie/runtime'
@@ -33,33 +34,11 @@ export {
 } from './uoa-org-request.js'
 
 /**
- * Team rosters and invitations, read and written on UnlikeOtherAI's `/org/*`
- * API. UOA owns human identity, membership and invitations; Nessie stores none
- * of it, so every call here is a live relay and every record is display-only.
- *
- * Lives in `@nessie/team-admin` (re-exported by
- * `api/src/services/uoa-org-roster.ts`) because the personal assistant's
- * `people_search` answers "who is X" from the same roster the Members page
- * shows, and the worker cannot import `api/src/services/*`.
- *
- * **Signed subject mode.** Nessie never holds or forwards a spendable UOA
- * access token. Each interactive call instead carries a one-minute RS256
- * assertion of the current session's UOA subject and exact active org/team.
- * UOA verifies the assertion through Nessie's published config JWKS and
- * re-resolves the credential epoch and live membership before applying its
- * ordinary user-mode roles and audit attribution. A missing or mismatched UOA
- * session is an error, never a fallback to tenant-wide backend mode.
- *
- * The audience is derived from the configured base URL (`${authBaseUrl}/org`)
- * while UOA pins the canonical constant, so a deployment pointed at a
- * non-canonical UOA host fails closed with `401 INVALID_SUBJECT_TOKEN` rather
- * than silently downgrading — deliberate, but worth knowing when a staging
- * instance suddenly cannot read its own roster.
- *
- * Contract verified 2026-08-15 against https://authentication.unlikeotherai.com/llm
- * §4.6b/§4.7/§4.7a/§4.7b and the machine-readable `/api` endpoint list; the
- * assertion header verified live against §4.6c and `/api` on 2026-09-02, after
- * UOA deployed it (UnlikeOtherAuthenticator `42ece69`).
+ * Live UOA team membership/invitation relay, shared by the API and PA.
+ * Every call retains the original issuer subject, generation and org/Team;
+ * UOA rechecks live membership and roles. No identity/profile mirror or
+ * backend-mode fallback exists here. The short-lived subject assertion's
+ * audience is the configured UOA org API. See docs/standards/team-model.md.
  */
 
 /** The invitee already belongs to another UOA org on this product domain. */
@@ -188,16 +167,16 @@ export const withUoaRosterSubjectAssertion = (
  * caller answers 404: there is no local roster to fall back to.
  */
 export const resolveUoaRosterTeam = async (
-  prisma: UoaRosterPrisma,
+  _prisma: UoaRosterPrisma,
   input: { organizationId: string; teamId: string | null | undefined },
 ): Promise<UoaRosterTeam | null> => {
   if (!input.teamId || !rosterSettings()) return null
-  const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
-  return team?.externalOrgId && team.externalTeamId
-    ? { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId }
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== input.organizationId || authority.scope.teamId !== input.teamId) {
+    throw new UoaRosterIdentityError('The roster must retain its original Team.')
+  }
+  return authority.scope.externalOrganizationId && authority.scope.externalTeamId
+    ? { externalOrgId: authority.scope.externalOrganizationId, externalTeamId: authority.scope.externalTeamId }
     : null
 }
 

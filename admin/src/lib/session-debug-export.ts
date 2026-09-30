@@ -26,9 +26,9 @@ const decodeJwtPayload = (token: string | null): unknown => {
 
 const readLocalStorage = (): Record<string, string> => {
   const entries: Record<string, string> = {}
+  const prefix = scopedContentStorageKey('')
   for (let index = 0; index < localStorage.length; index += 1) {
     const key = localStorage.key(index)
-    const prefix = scopedContentStorageKey('')
     if (key && prefix && key.startsWith(prefix)) entries[key] = localStorage.getItem(key) ?? ''
   }
   return entries

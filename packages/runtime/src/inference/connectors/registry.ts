@@ -5,6 +5,7 @@ import type {
   ProviderConnector,
 } from '../types.js'
 import { createCodexConnector } from './codex.js'
+import { createGrokConnector } from './grok.js'
 import { createKimiConnector } from './kimi.js'
 import { createOpenAiLikeConnector } from './openai.js'
 
@@ -14,6 +15,7 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
     (config: ModelProviderConfig) => ProviderConnector
   >([
     ['codex-subscription', createCodexConnector],
+    ['grok-subscription', createGrokConnector],
     ['kimi', createKimiConnector],
     ['deepseek', (config) => createOpenAiLikeConnector('deepseek', {
       ...config,

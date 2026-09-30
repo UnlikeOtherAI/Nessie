@@ -36,7 +36,6 @@ export type VoiceCall = {
   dispose: () => void
 }
 
-
 export type VoiceCallDeps = {
   api: VoiceApi
   onState: (state: VoiceCallState) => void

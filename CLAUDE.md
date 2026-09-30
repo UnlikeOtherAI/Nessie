@@ -100,6 +100,8 @@ Agent tool discovery uses the execution-scoped `tool_catalog` for bounded guides
 connected-app defaults follow install metadata, and credentials enter only secure forms. Read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
+All agents can offer private connection cards; rejected credentials pause dependent routines
+and an explicit recovery press queues catch-up. Read [the Apps standard](docs/standards/app-store.md).
 That standard also covers the instance-level endpoint for separately installed DeepCRM.
 Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
 
@@ -576,3 +578,12 @@ Executor CLI packages, Homebrew app casks and WinGet manifests follow [package d
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
+
+Built-in agents keep requester-private checklist inventories in their exact home
+conversations; shared blueprints never own personal working state. Automatic
+recall and private checklist writes share the intrinsic owner/home source boundary.
+Tool catalog entries distinguish callable operations from instructional references and refresh
+on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Personal AI-plan model discovery, owner-scoped refresh and run context pins follow
+[personal model subscriptions](docs/standards/personal-model-subscriptions.md#account-model-discovery).

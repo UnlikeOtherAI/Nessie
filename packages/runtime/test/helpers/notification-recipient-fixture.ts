@@ -138,6 +138,7 @@ export const notificationRecipientFixture = async () => {
     await Promise.all([fixture.$disconnect(), offline.end(), disconnectControlPools()])
   }
   return { author, recipient, teams, org, fixture, db, offline, relay, establish, register, runAs,
+    settings, deps, keyRing,
     run: <T>(body: () => Promise<T>) => runAs(author, body),
     setRecipientRole: (value: string) => { recipientRole = value }, close }
 }

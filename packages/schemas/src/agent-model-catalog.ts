@@ -25,6 +25,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    * every consumer that passes a parsed value onward fight the divergence.
    * Absent means `ledger`.
    */
+  contextWindowTokens: z.number().int().positive().optional(),
+  modelAvailability: z.enum(['listed', 'unverified', 'unavailable']).optional(),
   source: z.enum(['ledger', 'subscription', 'local']).optional(),
   /**
    * Set only on a `subscription` option: WHICH linked account it spends. A

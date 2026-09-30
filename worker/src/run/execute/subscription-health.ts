@@ -1,19 +1,12 @@
 import {
   parseSubscriptionProviderColumn,
   recordSubscriptionFailure,
+  recordSubscriptionModelRestriction,
   recordSubscriptionSuccess,
   requireSubscriptionAdapter,
 } from '@nessie/model-subscriptions'
 import { providerFailureDetails } from '@nessie/runtime'
 import type { ExecutionDependencies, RunContext } from './types.js'
-
-const statusFromError = (error: unknown): number | undefined => {
-  const details = providerFailureDetails(error)
-  if (details?.statusCode) return details.statusCode
-  const message = error instanceof Error ? error.message : ''
-  const match = message.match(/(?:status|http)[:\s]*(\d{3})/i)
-  return match ? parseInt(match[1]!, 10) : undefined
-}
 
 export const noteSubscriptionFailure = async (
   deps: ExecutionDependencies,
@@ -27,12 +20,20 @@ export const noteSubscriptionFailure = async (
   const providerKey = parseSubscriptionProviderColumn(context.agent.provider ?? '')
   if (!providerKey) return
 
-  const status = statusFromError(input.error)
+  const details = providerFailureDetails(input.error)
+  const status = details?.statusCode
   if (!status) return
 
   try {
     const adapter = requireSubscriptionAdapter(providerKey)
-    const kind = adapter.classifyFailure({ status })
+    const kind = adapter.classifyFailure({ status, body: { error: { code: details?.providerCode } } })
+    if (kind === 'entitlement' && context.agent.model) {
+      await recordSubscriptionModelRestriction({ prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null }, {
+        subscriptionId, epoch, model: context.agent.model,
+        ...(details?.providerCode === 'model_context_restricted' ? { contextWindowTokens: 262_144 } : {}),
+      })
+      return
+    }
     await recordSubscriptionFailure(
       { prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null },
       {

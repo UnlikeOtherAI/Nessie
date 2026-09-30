@@ -7,9 +7,12 @@ import { Pool } from 'pg'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { retrieveRelevantMemories } from '../../src/run/execute/memory.js'
+import { privateTodoRecallScopeForTools } from '../../src/run/execute/agent-todo-disclosure.js'
+import { resolveRunAgentTodoScope } from '../../src/run/execute/delegated-run-scopes.js'
 import { runChannelFindTool, runChannelListTool } from '../../src/run/pa-tools/channels.js'
 import { runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
 import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
+import { runTodoStartTool, runTodoTemplateProposeTool } from '../../src/run/pa-tools/todos.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
 
@@ -296,5 +299,69 @@ runDatabaseTest('a genuine private-content read still stamps the basis and block
     assert.equal(await prisma.task.count({
       where: { organizationId: s.organizationId, title: 'Copy the freeze' },
     }), 0)
+  })
+})
+
+runDatabaseTest('a private Designer recalls only intrinsic material and can save checklists until a chosen foreign read', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const agent = await prisma.agent.create({ data: {
+      name: 'Dashboard Designer', organizationId: s.organizationId, agentKind: 'shared',
+      systemManaged: true, systemSlug: 'dashboard-designer', todosEnabled: true,
+    } })
+    const channel = await prisma.channel.create({ data: {
+      label: 'Dashboard home', slug: `dashboard-home-${randomUUID()}`, organizationId: s.organizationId,
+      projectId: s.projectId, teamId: s.teamId, type: 'dm', visibility: 'private',
+      systemChannelType: 'system_agent', dmKey: `gagent:dashboard-designer:${s.organizationId}:${s.requesterId}`,
+    } })
+    await prisma.channelMember.create({ data: { channelId: channel.id, userId: s.requesterId } })
+    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    const ids = { own: randomUUID(), foreign: randomUUID(), legacy: randomUUID() }
+    for (const [kind, id] of Object.entries(ids)) {
+      await pool.query(`INSERT INTO thoughts (
+        id, content, content_hash, embedding, owner_id, owner_type, audience_type, audience_id,
+        organization_id, visibility, sensitivity_tier, importance, metadata, embedding_model, dims, created_at, updated_at
+      ) VALUES ($1, $2, $3, $4::vector, $5, 'user', $6, $7, $8, 'private',
+        'normal', 0.9, '{}'::jsonb, 'test-embedding', $9, now(), now())`,
+      [id, `Webhook planning ${kind}`, `hash-${id}`, `[${vector().join(',')}]`, s.requesterId,
+        kind === 'legacy' ? 'channel' : 'user', kind === 'legacy' ? channel.id : s.requesterId,
+        s.organizationId, EMBEDDING_DIMENSIONS])
+      if (kind !== 'legacy') await pool.query(`INSERT INTO thought_disclosure_sources (
+        id, thought_id, organization_id, source_channel_id, source_author_user_id, created_at
+      ) VALUES (gen_random_uuid(), $1, $2, $3, $4, now())`,
+      [id, s.organizationId, kind === 'own' ? channel.id : s.dmId, s.requesterId])
+    }
+    const sink = createConsumedSourceSink()
+    const context = { ...toolContext(prisma, pool, s, sink), agentId: agent.id, agentKind: agent.agentKind,
+      channel, run: { id: run.id, threadId: thread.id, messageId: randomUUID() }, runContext: { agent, channel } } as
+      unknown as BuiltinToolRuntimeContext
+    const privateTodoScope = privateTodoRecallScopeForTools(
+      resolveRunAgentTodoScope(context.runContext!, context.actorContext), channel.id, new Set(['todo_start']))
+    assert.ok(privateTodoScope)
+    const memories = await retrieveRelevantMemories({ prisma,
+      searchConfig: { modelClient: { embed: async () => vector() }, pool } } as never,
+    { ...context.runContext, consumedSources: sink, run: context.run, task: { id: randomUUID() } } as never,
+    { actorContext: context.actorContext } as never, 'webhook',
+    { kind: 'local', organizationId: s.organizationId, userId: s.requesterId }, { privateTodoScope })
+    assert.deepEqual(memories.map(({ id }) => id), [ids.own])
+    assert.deepEqual(sink.privateConversationSources(), [{ sourceChannelId: channel.id, sourceAuthorUserId: s.requesterId }])
+    const thoughtIds = [...Object.values(ids), ...Object.values(s.thoughts)]
+    const recalls = await pool.query<{ thought_id: string }>(
+      'SELECT thought_id FROM thought_recalls WHERE thought_id=ANY($1::uuid[])', [thoughtIds])
+    assert.deepEqual(recalls.rows.map(({ thought_id }) => thought_id), [ids.own])
+    const accessed = await pool.query<{ id: string; access_count: number }>(
+      'SELECT id, access_count FROM thoughts WHERE id=ANY($1::uuid[])', [thoughtIds])
+    for (const row of accessed.rows) assert.equal(row.access_count, row.id === ids.own ? 1 : 0)
+    await runTodoStartTool(context, { title: 'Own fictional work',
+      steps: [{ title: 'Plan', instructions: 'Propose three fictional metrics.' }] })
+    await runTodoTemplateProposeTool(context, { name: 'Own reusable plan',
+      steps: [{ title: 'Plan', instructions: 'Propose three fictional metrics.' }] })
+    assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: agent.id, status: 'active' } }), 1)
+    await runChannelListTool(context, { channelId: s.dmId })
+    assert.ok(sink.list().some((source) => source.scopeType === 'channel' && source.scopeId === s.dmId))
+    await assert.rejects(runTodoTemplateProposeTool(context, { name: 'Refused foreign plan',
+      steps: [{ title: 'No copy', instructions: 'Foreign material.' }] }), /restricted material/)
+    assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: agent.id } }), 1)
   })
 })

@@ -77,6 +77,7 @@ export const ModelCombobox = ({
   value,
 }: ModelComboboxProps) => {
   const { t } = useTranslation('agents')
+  const { t: connectionT } = useTranslation('settingsConnections')
   const { t: tiersT } = useTranslation('modelTiers')
   const [open, setOpen] = useState(false)
   // `null` means "not typing": the field then shows the selected model rather
@@ -317,6 +318,10 @@ export const ModelCombobox = ({
                   </div>
                   <div className="truncate text-[8px] leading-[12px] text-[color:var(--tx3)]">
                     {pickerRowDetail(row)}
+                    {option.contextWindowTokens ? ` · ${connectionT('subscription.contextTokens', {
+                      tokens: option.contextWindowTokens.toLocaleString(),
+                    })}` : ''}
+                    {option.modelAvailability === 'unverified' ? ` · ${connectionT('subscription.modelUnverified')}` : ''}
                   </div>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { kimiProtocolErrorCode } from './kimi-protocol-errors.js'
 import { randomUUID } from 'node:crypto'
 import {
   ProviderHttpError,
@@ -102,7 +103,9 @@ export const providerHttpError = async (input: {
   } catch {
     body = undefined
   }
-  const providerCode = providerCodeFromBody(body)
+  const providerCode = input.provider === 'kimi' && !input.ledgerRouted
+    ? kimiProtocolErrorCode(input.response.status, extractProviderErrorMessage(body)) ?? providerCodeFromBody(body)
+    : providerCodeFromBody(body)
   const detail = formatProviderErrorDetail(rawBody, body)
   const baseMessage = `${input.provider} ${input.operation} request failed with HTTP ${input.response.status}`
   return new ProviderHttpError(

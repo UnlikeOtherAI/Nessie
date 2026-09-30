@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   fingerprintMcpToolDescriptor,
-  isCurrentAllowedMcpToolGrant,
+  isMcpOperationAllowed,
   mcpToolDescriptorAnnotationsFromMetadata,
 } from '@nessie/mcp-manage'
 import {
@@ -10,6 +10,8 @@ import {
   type AppSetupCardPresenter,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
+
+import { getAppConnectionRecoveryState } from './app-connection-recovery-state.js'
 
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -35,14 +37,13 @@ const descriptorName = (entry: Pick<ProjectedTool, 'toolId' | 'transportConfig'>
     : null
 }
 
-const toolIsAvailableToAssistant = (
+const toolIsAvailableToAgent = (
   entry: ProjectedTool,
   toolPolicy: unknown,
   grants: readonly { config: unknown; state: string; toolId: string }[],
+  agentId: string,
+  scopeType: string,
 ): boolean => {
-  if (record(entry.metadata).requiresExplicitGrant !== true) {
-    return record(toolPolicy)[entry.id] !== false
-  }
   const name = descriptorName(entry)
   if (!name) return false
   const fingerprint = fingerprintMcpToolDescriptor({
@@ -52,9 +53,9 @@ const toolIsAvailableToAssistant = (
     name,
     outputSchema: entry.outputSchema,
   })
-  return grants.some((grant) =>
-    grant.toolId === entry.id
-    && isCurrentAllowedMcpToolGrant(grant, fingerprint))
+  return isMcpOperationAllowed(record(toolPolicy) as Record<string, boolean>, entry.id, scopeType,
+    entry.metadata, grants.filter((grant) => grant.toolId === entry.id).map((grant) => ({ ...grant, agentId })),
+    agentId, fingerprint)
 }
 
 /**
@@ -91,6 +92,10 @@ export const getAppConnectionRequestPresenter = async (
         },
       },
       agentId: true,
+      threadId: true,
+      mcpInstanceId: true,
+      recoveryCredentialRef: true,
+      recoveryResumedAt: true,
       candidateCatalogEntryIds: true,
       consentSnapshot: true,
       expiresAt: true,
@@ -99,6 +104,8 @@ export const getAppConnectionRequestPresenter = async (
       mcpInstance: {
         select: {
           lifecycleState: true,
+          scopeType: true,
+          scopeId: true,
           toolRegistryEntries: {
             where: { enabled: true, status: 'active' },
             select: {
@@ -153,16 +160,15 @@ export const getAppConnectionRequestPresenter = async (
   }
 
   const channel = request.thread.channel
-  const isExactPersonalAssistantConversation =
-    channel.systemChannelType === 'personal_assistant'
-    && channel.dmKey === `pa:${organizationId}:${userId}`
-    && channel.members.length === 1
-    && channel.members[0]?.userId === userId
+  const hasLiveConversationAccess =
+    channel.members.some((member) => member.userId === userId)
     && request.agent.id === request.agentId
-    && request.agent.agentKind === 'personal_assistant'
-    && request.agent.systemManaged
     && request.agent.bindings.some((binding) => binding.channelId === channel.id)
-  if (!isExactPersonalAssistantConversation) return null
+  if (!hasLiveConversationAccess) return null
+
+  const recoveryState = request.recoveryCredentialRef
+    ? await getAppConnectionRecoveryState(prisma, actorContext, request) : null
+  if (request.recoveryCredentialRef && !recoveryState) return null
 
   const projectedTools = request.mcpInstance?.toolRegistryEntries ?? []
   const grants = projectedTools.length === 0
@@ -175,28 +181,38 @@ export const getAppConnectionRequestPresenter = async (
         },
         select: { config: true, state: true, toolId: true },
       })
-  const assistantCanUseConnectedApp = projectedTools.some((tool) =>
-    toolIsAvailableToAssistant(tool, request.agent.toolPolicy, grants))
+  const agentCanUseConnectedApp = projectedTools.some((tool) => toolIsAvailableToAgent(
+    tool, request.agent.toolPolicy, grants, request.agentId, request.mcpInstance?.scopeType ?? 'organization',
+  ))
   const expired = request.expiresAt.getTime() <= Date.now()
   const completedConnectionStatus = request.mcpInstance?.lifecycleState === 'active'
-    ? projectedTools.length === 0 || assistantCanUseConnectedApp
+    ? projectedTools.length === 0 || agentCanUseConnectedApp
       ? 'ready'
       : 'awaiting_grant'
     : request.mcpInstance?.lifecycleState === 'error'
       ? 'failed'
       : null
-  const status = expired && request.status === 'offered'
+  const baseStatus = expired && request.status === 'offered'
     ? 'expired'
     : completedConnectionStatus
       && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
       ? completedConnectionStatus
       : request.status
+  const status = recoveryState
+    ? recoveryState.recovered
+      ? projectedTools.length > 0 && !agentCanUseConnectedApp ? 'awaiting_grant' : 'ready'
+      : request.status
+    : baseStatus
   const detail = status === 'ready' && projectedTools.length === 0
     ? 'Connected, but this app did not expose any capabilities for the assistant to use.'
     : status === 'awaiting_grant'
-      ? 'Connected, but Personal Assistant access is switched off in App Management.'
+      ? 'Connected, but this agent’s access is switched off in App Management.'
       : null
-  const action = status === 'offered' ? 'begin' : 'none'
+  const action = recoveryState
+    ? request.recoveryResumedAt ? 'none' : recoveryState.recovered
+      ? status === 'ready' && recoveryState.recovery.pausedRoutineCount > 0 ? 'resume' : 'none'
+      : status === 'connecting' || status === 'needs_secret' ? 'none' : 'reconnect'
+    : status === 'offered' ? 'begin' : 'none'
 
   return AppSetupCardPresenterSchema.parse({
     action,
@@ -205,6 +221,7 @@ export const getAppConnectionRequestPresenter = async (
     detail,
     expiresAt: request.expiresAt.toISOString(),
     failureCode: status === 'failed' ? request.failureCode ?? 'CONNECTION_FAILED' : request.failureCode,
+    ...(recoveryState ? { recovery: recoveryState.recovery } : {}),
     requestId: request.id,
     scope: {
       label: snapshot.data.scope.label,

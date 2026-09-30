@@ -1,3 +1,4 @@
+import { commsMessageRequestKey } from './comms-idempotency.js'
 import type { Prisma } from '@prisma/client'
 
 type Resolution = 'sent' | 'dispatching' | 'delivery_unknown' | 'failed'
@@ -20,7 +21,7 @@ export const settleCommsReply = async (
   },
 ): Promise<void> => {
   const outbound = await tx.commsMessage.findUnique({
-    where: { clientRequestId: input.clientRequestId },
+    where: commsMessageRequestKey(input.clientRequestId),
     select: {
       id: true, conversationId: true, streamId: true,
       deliveryState: true,

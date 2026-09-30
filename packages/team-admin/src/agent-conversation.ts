@@ -1,7 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 import { ensureDefaultThread } from './channel-records.js'
 import { privateAgentHomeDmKey } from './private-agent-home.js'
+import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 
 type TransactionClient = PrismaClient | Prisma.TransactionClient
 
@@ -33,9 +36,9 @@ export const agentDmKey = (input: {
 /**
  * The DM between one person and one shared agent, created if it is not there.
  *
- * Deliberately does no permission work: both callers have already decided the
- * person may address this agent, and duplicating that decision here would make
- * two answers to one question.
+ * Keeps the caller's independently admitted original Team and person. The
+ * caller still decides the agent's product access; attribution never widens
+ * this home to a sibling Team or another person's private conversation.
  */
 export const ensureSharedAgentDm = async (
   prisma: TransactionClient,
@@ -48,11 +51,19 @@ export const ensureSharedAgentDm = async (
     userId: string
   },
 ): Promise<string> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.teamId !== input.teamId
+    || original.scope.principalKind !== 'user' || original.scope.principalId !== input.userId) {
+    throw new TeamScopeError()
+  }
   const dmKey = agentDmKey(input)
+  const where = { organizationId_teamId_dmKey: {
+    organizationId: input.organizationId, teamId: input.teamId, dmKey,
+  } }
   let channel: { id: string }
   try {
     channel = await prisma.channel.upsert({
-      where: { dmKey },
+      where,
       create: {
         dmKey,
         label: input.agentName,
@@ -71,12 +82,13 @@ export const ensureSharedAgentDm = async (
     // opening it. The upsert is not atomic against that, so the loser re-reads
     // rather than failing a notification pass that had nothing wrong with it.
     if (!isUniqueConstraintError(error)) throw error
-    channel = await prisma.channel.findUniqueOrThrow({ where: { dmKey }, select: { id: true } })
+    channel = await prisma.channel.findUniqueOrThrow({ where, select: { id: true } })
   }
   await prisma.agentBinding.createMany({
     data: [{ agentId: input.agentId, channelId: channel.id }],
     skipDuplicates: true,
   })
+  await freshTeamAuthority()
   return channel.id
 }
 
@@ -99,16 +111,19 @@ export const resolveAgentConversation = async (
     /** Whose DM to use for a shared agent — the person who added the watcher. */
     onBehalfOfUserId: string
     /**
-     * The team whose DM this is. Supplied by the caller's session, never worked
-     * out here: `agentDmKey` includes it, and the interactive route takes it
-     * from the session — so a second rule for the same key would open a second
-     * DM for the same pair, and the wake would post into the one nobody opens.
+     * The original independently admitted real Team. It is a comparison field,
+     * never a replacement selection or an authority supplied by the caller.
      */
     teamId: string
   },
 ): Promise<AgentConversationTarget | null> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.teamId !== input.teamId
+    || original.scope.principalKind !== 'user' || original.scope.principalId !== input.onBehalfOfUserId) {
+    throw new TeamScopeError()
+  }
   const agent = await prisma.agent.findFirst({
-    where: { id: input.agentId, organizationId: input.organizationId },
+    where: { id: input.agentId, organizationId: input.organizationId, teamId: original.scope.teamId },
     select: {
       id: true,
       name: true,
@@ -120,6 +135,7 @@ export const resolveAgentConversation = async (
       projectId: true,
     },
   })
+  await freshTeamAuthority()
   if (!agent) return null
   if (agent.systemManaged || agent.systemSlug || agent.agentKind === 'personal_assistant') {
     return null
@@ -129,33 +145,31 @@ export const resolveAgentConversation = async (
   // not to whoever put it on a watch list. Waking it anywhere else would be a
   // second home for an agent that has one.
   if (agent.visibility === 'private') {
-    if (!agent.ownerUserId) return null
+    if (!agent.ownerUserId || agent.ownerUserId !== original.scope.principalId) return null
     const dmKey = privateAgentHomeDmKey({
       agentId: agent.id,
       organizationId: input.organizationId,
       ownerUserId: agent.ownerUserId,
     })
-    const home = await prisma.channel.findUnique({ where: { dmKey }, select: { id: true } })
+    const home = await prisma.channel.findUnique({ where: { organizationId_teamId_dmKey: {
+      organizationId: input.organizationId, teamId: input.teamId, dmKey,
+    } }, select: { id: true } })
     // Re-provision rather than refuse: an agent that predates the home
     // provisioner still has an owner and a team, and the ensure is idempotent.
     if (!home) return null
     return { channelId: home.id, threadId: await ensureDefaultThread(prisma, home.id) }
   }
 
-  const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { projectId: true },
-  })
-  if (!team) return null
+  const root = await ensureSharedChannelRootInTransaction(prisma, input.organizationId)
+  if (root.teamId !== input.teamId) return null
 
   const channelId = await ensureSharedAgentDm(prisma, {
     agentId: agent.id,
     agentName: agent.name,
     organizationId: input.organizationId,
-    projectId: team.projectId,
+    projectId: root.projectId,
     teamId: input.teamId,
     userId: input.onBehalfOfUserId,
   })
   return { channelId, threadId: await ensureDefaultThread(prisma, channelId) }
 }
-

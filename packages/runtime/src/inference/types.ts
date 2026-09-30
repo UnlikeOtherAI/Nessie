@@ -11,6 +11,7 @@ export type ModelProviderName =
    * is a provider of its own instead of another `openai-compatible` base URL.
    */
   | 'codex-subscription'
+  | 'grok-subscription'
 
 export type ModelProviderConfig = {
   apiKey?: string

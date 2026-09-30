@@ -14,6 +14,7 @@
     "dev": "tsx watch --env-file=../.env src/index.ts",
     "lint": "eslint src --max-warnings 0",
     "test": "pnpm run test:unit && pnpm run test:db",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/subscription-lane.test.ts src/run/context-compaction.test.ts test/account-connections.test.ts test/db/designer-model-catalogue.test.ts",
     "test:unit": "node --test --test-concurrency=4 --import tsx \"test/*.test.ts\" \"src/**/*.test.ts\"",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx \"src/task-sets/*.test.ts\"",
     "test:team-isolation": "node --test --test-concurrency=1 --import tsx test/worker-claim-lifetime.test.ts test/worker-target-sweep.test.ts test/isolation/actual-postgres.test.ts",
@@ -24,7 +25,11 @@
     "test:e2e:mail-agent": "node test-harness/mail-agent-e2e.mjs",
     "test:triggers": "tsx test-harness/trigger-smoke.ts",
     "history:backfill-messages": "tsx src/control/message-embedding-backfill-cli.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:notification-recipient-isolation": "node --test --test-concurrency=1 --import tsx test/attention-dispatch.test.ts test/isolation/notification-recipient.actual-postgres.test.ts",
+    "typecheck:notification-recipient-isolation": "tsc --noEmit -p tsconfig.notification.json",
+    "knowledge:backfill-markdown": "tsx src/control/knowledge-markdown-backfill-cli.ts",
+    "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",

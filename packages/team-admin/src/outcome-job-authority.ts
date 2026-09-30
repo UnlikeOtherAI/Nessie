@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type CreateOutcomeJobBody } from '@nessie/schemas'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { isProjectAccessibleToUser } from './project-structure.js'
@@ -14,33 +14,19 @@ export class OutcomeJobError extends Error {
 
 export type OutcomeJobDb = PrismaClient | Prisma.TransactionClient
 
-const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionContext) => {
+const liveRequester = async (_prisma: OutcomeJobDb, context: AuthorizedActionContext) => {
   if (context.actor.actorType !== 'user') {
     throw new OutcomeJobError('OUTCOME_JOB_USER_REQUIRED', 'An authorized person is required.')
   }
   const organizationId = context.tenant.organizationId
   const userId = context.actor.actorId
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId,
-    userId,
-    ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
-  })
-  if (entitlements.kind === 'denied') {
-    throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your organization access is unavailable.')
+  const original = await freshTeamAuthority()
+  if (original.scope.principalKind !== 'user' || original.scope.principalId !== userId
+    || original.scope.organizationId !== organizationId) {
+    throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your original Team access is unavailable.')
   }
-  let role = entitlements.kind === 'uoa' ? entitlements.organizationRole : null
-  if (entitlements.kind === 'local') {
-    const member = await prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { deactivatedAt: true, role: true },
-    })
-    if (!member || member.deactivatedAt) {
-      throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your membership is inactive.')
-    }
-    role = member.role
-  }
-  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
-    isOrganizationAdmin: Boolean(role && isAdminRole(role)) }
+  return { organizationId, userId, uoaMembershipVerified: original.uoaIdentity !== null,
+    isOrganizationAdmin: isAdminRole(original.organizationRole) }
 }
 
 export const requireOutcomeJob = async (
@@ -54,7 +40,7 @@ export const requireOutcomeJob = async (
   })
   if (!job) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
   const origin = await prisma.thread.findFirst({
-    where: { id: job.originThreadId, channel: buildAccessibleChannelWhere(viewer) },
+    where: { id: job.originThreadId, channel: await buildAccessibleChannelWhere(viewer) },
     select: { id: true },
   })
   if (!origin) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
@@ -89,7 +75,7 @@ export const createOutcomeJob = async (
     }
   }
   const thread = await prisma.thread.findFirst({
-    where: { id: input.originThreadId, channel: buildAccessibleChannelWhere(viewer) },
+    where: { id: input.originThreadId, channel: await buildAccessibleChannelWhere(viewer) },
   })
   if (!thread) throw new OutcomeJobError('OUTCOME_JOB_ORIGIN_INVALID', 'Origin thread not found.', 404)
   const lead = await prisma.agent.findFirst({
