@@ -94,7 +94,7 @@ const DELETING_CLAIM_HORIZON_MS = 10 * 60 * 1000
  */
 export const reconcileTombstonedAgentBrowsers = async (
   deps: CloudBrowserDeps,
-  options: { limit?: number } = {},
+  options: { limit?: number; agentBrowserId?: string } = {},
 ): Promise<number> => {
   // A row is this sweep's to take if it is tombstoned, or if it is a
   // `deleting` claim old enough to be a corpse. `updatedAt` is the claim's
@@ -108,7 +108,7 @@ export const reconcileTombstonedAgentBrowsers = async (
     },
   ]
   const rows = await deps.prisma.agentBrowser.findMany({
-    where: { OR: claimable },
+    where: { ...(options.agentBrowserId ? { id: options.agentBrowserId } : {}), OR: claimable },
     select: {
       id: true,
       browserbaseContextId: true,

@@ -91,11 +91,12 @@ const advanceClaims = (tx: DeepWaterBriefDb, selected: Prisma.Sql) => tx.$queryR
  */
 export const claimDueDeepWaterWatchRuns = async (
   tx: DeepWaterBriefDb,
-  input: { limit: number },
+  input: { limit: number; runId?: string },
 ): Promise<DeepWaterWatchClaim[]> => {
   const due = (watched: Prisma.Sql) => Prisma.sql`
     SELECT "id" FROM "product_integration_runs"
     WHERE ${watched}
+      ${input.runId ? Prisma.sql`AND "id"=CAST(${input.runId} AS uuid)` : Prisma.empty}
       AND "reconcile_after" <= now()
     ORDER BY "reconcile_after"
     FOR UPDATE SKIP LOCKED
@@ -226,12 +227,13 @@ export const holdDeepWaterScopeStartReplay = async (
  */
 export const findUnconfirmedDeepWaterBriefs = async (
   db: DeepWaterBriefDb,
-  input: { limit: number },
+  input: { limit: number; runId?: string },
 ): Promise<Array<{ runId: string; organizationId: string }>> => {
   const rows = await db.$queryRaw<Array<{ id: string; organization_id: string }>>(Prisma.sql`
     SELECT "id"::text AS "id", "organization_id"::text AS "organization_id"
     FROM "product_integration_runs"
     WHERE "product_slug" = ${DEEP_WATER_PRODUCT_SLUG}
+      ${input.runId ? Prisma.sql`AND "id"=CAST(${input.runId} AS uuid)` : Prisma.empty}
       AND "uoa_identity" IS NOT NULL
       AND "external_run_id" IS NULL
       AND "status" = 'queued'
