@@ -76,7 +76,7 @@ authority class and absence of JSON/byte projections:
 python3 worker/src/sweeps/validate-manifest.py
 ```
 
-This check passed against integrated foundation `4c126db455ee8ab257999b60ea113e0f7d7a291b`.
+This check passes against the current canonical-team schema and closed registry.
 It does not execute broker SQL, exercise RLS, establish source authority or
 prove a user flow. Those checks remain required with the integrated broker,
 worker handlers and restricted database fixture.
@@ -87,15 +87,27 @@ The worker adapters retain the runtime's original opaque claim hook. A new
 standalone Prisma/pg or named service operation refreshes that hook; callback
 transactions admit once and keep their pinned client until completion. Lazy
 queries cannot cross claim or transaction lifetimes, and inherited callbacks
-cannot reuse a retired frame. Named provider results and streaming chunks are
-rechecked before returning private output; network calls cannot occur in a
-content transaction. These adapters do not create team or control authority.
+cannot reuse a retired frame. Prepared tools, caller-facing stream iterators
+and job-created service bundles capture that exact original frame. An iterator
+cannot start or resume under another active job, including after its first yield.
+Named provider results and each streaming chunk are rechecked before returning
+private output; network calls cannot occur in a content transaction. These
+adapters do not create team or control authority.
+
+Worker file reads use the same original-frame iterator boundary for every byte
+chunk. Storage bytes never enter the wrapper's ordinary Node readable buffer,
+which would let a later callback consume already buffered private content. The
+worker's existing awaited-iterator consumers remain supported; raw buffer/data
+consumption refuses. Refusal cancels only the already opened storage/provider
+object outside product authority and cannot disclose its cleanup result.
+Dashboard tool bundles and their nested methods retain their originating frame
+instead of caching the first job's Prisma/FileService handle process-wide.
 
 Claimed timers start outside product ALS and dispatch only the broker-selected
 target. Local timers and compiled queue control ticks share the same fixed
 continuation. Control timers retain no team or worker claim context.
 
-The dedicated `test:team-isolation` worker task includes eight lifetime cases,
+The dedicated `test:team-isolation` worker task includes fifteen lifetime cases,
 two timer cases and an actual restricted PostgreSQL worker test. The database
 case captures a queued job from its original human session and claims it with a
 private worker boot receipt. It checks sibling reads and writes, pinned callback
@@ -103,7 +115,10 @@ transactions, and session revocation while a provider request is suspended.
 Private output, persistence, event publication and a prepared tool must refuse
 after that revocation. Only fixture construction and bounded negative-effect
 assertions use the private migrator. This strict task requires its explicit
-private fixture variables and cannot silently skip.
+private fixture variables and cannot silently skip. The private-fixture Turbo
+run passed all 18 cases with zero skips on 2026-09-30. Retained-stream, byte-read
+and saved-service-method cases also prove that a second active frame cannot
+borrow the first frame; original-frame continuation still succeeds.
 
 The uncached runtime `test:queue-isolation` task preserves the historical drain,
 four-worker concurrency, lease-loss, retry and stale-settlement scenarios using
@@ -121,12 +136,11 @@ these adapter tests actually import. Full worker compilation and its complete
 unit/database suites remain separate required checks; this narrower receipt
 proof does not establish a package-wide build or deployment result.
 
-Focused ESLint passed for the adapters, timer runtime and scheduler refactors.
-Two Turbo attempts stopped during dependency builds before worker tests: first
-at shared runtime canonical-team projections, then at executor-manage
-canonical-team/profile projections. Shared runtime now builds after its
-prerequisite merge. No worker test pass or successful worker rebuild is claimed
-at this milestone.
+Focused ESLint passed for the changed adapters, worker wiring and tests. The
+required full worker rebuild was attempted again after these changes and stops
+on shared knowledge/MCP/team-admin canonical-team and profile projections,
+plus pending shared control, recipient-preference and fixed-effect exports.
+The focused worker and queue passes do not establish a successful full rebuild.
 
 ## Production worker wiring
 
@@ -162,21 +176,15 @@ owner is Project.teamId; channel formatters read Channel.project directly.
 Approval liveness refuses a departed pinned approver instead of widening the
 request to other channel readers.
 
-All changed worker source files passed focused ESLint after these edits. A
-worker rebuild was attempted but currently stops at pending shared control and
-per-target exports plus remaining legacy team/profile projections. The strict
-Turbo worker task has not reached its tests yet. Those failed prerequisite
-builds are not PostgreSQL, provider or end-to-end evidence.
-
-## Remaining worker delivery
-
-Remaining notification recipient/preferences and profile joins are being
-replaced with the shared live exact-team projection. Shared target signatures,
-control-service exports, original-source schema fences and integrated SQL must
-land before the worker rebuild and focused task can complete. Meaningful claim replacement, expiry/revocation,
-two-team sweep, resume/retry and external-delivery tests, worker rebuild and
-the parent integrated verification are outstanding. No production or shared
-development database has been changed by this tranche.
+The organization-only `knowledge:backfill-markdown` live CLI is retired.
+Historical markdown repair belongs to the reviewed offline migration/archive
+stage and may repair only exact validated source/team lineage; unresolved rows
+remain held. Existing user-driven page rebuilds retain their original admitted
+page/job source. `history:backfill-messages` accepts no organization, actor or
+cursor arguments. One invocation runs a bounded fixed `pending_message_embedding`
+sweep, and each continuation admits only the selected message before its pinned
+embedding claim/enqueue. It reports aggregate examined/queued counts and closes
+its worker boot even if content-service initialization fails.
 
 ## Notification and identity boundaries
 
@@ -209,13 +217,6 @@ and workflow's immutable captured source and exact step link before finishing,
 and repeats that closure before a generative followup. The mechanical cleanup
 does not load workflow configuration or synthesize an authorizer.
 
-Focused ESLint covers the changed worker source and ported live-directory tests.
-The worker rebuild still stops on pending shared control, recipient projection
-and fixed effect exports, plus shared canonical-team projection errors. The
-worker tests have not executed through their required Turbo prerequisite builds;
-no worker PostgreSQL or provider test pass is claimed for this milestone.
-
-
 The compiled mechanical graph now also covers exact execution-lease renewal,
 expired push-send claim removal and expired processing-attempt retirement.
 Renewal is bound to the original runner boot and extends only its own acknowledged
@@ -247,3 +248,14 @@ Terminal retention cannot repeatedly re-expire an already expired attempt or
 hydrate encrypted request, result or frame content. Source validation now checks
 API graph coverage and exact variant root table/key equality as well as the worker
 mechanical consumers. These are source-contract checks, not positive lease proof.
+
+## Remaining worker delivery
+
+The shared control services, recipient-owned preference projection and fixed
+workflow/cancellation effects must land before the full worker rebuild can pass.
+Complete worker unit/database suites, notification retry/provider delivery,
+all fixed sweep consumer/effect paths and parent integrated verification remain
+required. In particular, the exact mechanical message-embedding claim and child
+job path needs its own positive restricted-database proof; the repaired CLI's
+source wiring is not that proof. No production or shared development database
+has been changed by this tranche.

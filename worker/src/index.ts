@@ -23,6 +23,7 @@ import { getPrismaClient } from '@nessie/db'
 import { bindWorkerHandler } from './authority/claim-context.js'
 import { bindPrismaToWorkerClaims, recheckWorkerClaim } from './authority/claim-prisma.js'
 import { bindPgToWorkerClaims, bindServiceToWorkerClaims } from './authority/claim-services.js'
+import { bindFileServiceToWorkerClaims } from './authority/file-service.js'
 import { releaseSessionsForRun, type CloudBrowserDeps } from '@nessie/browser-cloud'
 import { captureTabsForRun } from './run/browser-cloud/tab-capture.js'
 import { setCloudBrowserReleaseHook } from './run/browser-cloud/release-hook.js'
@@ -110,13 +111,12 @@ export const startWorker = async (
   // reads bytes back out (knowledge.extract), it never stores/deletes, but the
   // guardrail is "route all blob file work through FileService", not "only
   // where writes happen".
-  const fileService = bindServiceToWorkerClaims(createFileService({
+  const fileService = bindFileServiceToWorkerClaims(createFileService({
     prisma,
     storage: getStorage(config.storage),
     maxUploadBytes: config.storage.maxUploadBytes,
     signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
-  }), { networkMethods: ['store', 'openStream', 'openDownload', 'delete', 'purgeKnowledgePageFiles',
-    'purgeEmailMessageFiles', 'copy', 'openThumbnailStream', 'setThumbnail'] })
+  }))
   // The shared model client (orchestrator engagement, memory capture/search/
   // consolidation) bills through the same token ledger as the agentic loop when
   // a call supplies attribution.
