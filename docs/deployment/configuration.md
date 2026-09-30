@@ -86,12 +86,19 @@ pnpm --filter @nessie/api rotate:at-rest-secrets [--batch-size 1..1000]
 It authenticates and conditionally rewrites every durable encrypted-at-rest
 store: UOA refresh credentials, `mcp_oauth_secret` OAuth/MCP/push/browser and
 dashboard references, product webhook secrets, board-source credentials and
-webhook secrets, communications credentials, mailbox passwords, cloud-browser
+webhook secrets, communications credentials, temporary Clients import staging,
+mailbox passwords, cloud-browser
 session capabilities, and executor command payloads/results. It prints only a
 per-store `{rotated, conflicts}` report, never plaintext or root material. A
 conflict exits `2`; authentication/configuration failure exits `1`. There is no
 dry run because the report is a verified result of authenticated conditional
 writes, and a rerun is safe.
+
+Import staging is included while its `stagingCiphertext` is non-null, even
+before an expired batch is swept. Its authenticated purpose is
+`comms.customer-import.<batch id>`. The conditional ciphertext update preserves
+a concurrent preview write or cancellation; the 24-hour retention limit does
+not exempt staging from rotation before retiring a root.
 
 Follow this exact sequence: deploy API and worker with the old and new roots in
 `NESSIE_ENCRYPTION_KEY_RING`, with

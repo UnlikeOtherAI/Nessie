@@ -36,10 +36,10 @@ const codes = DEEP_WATER_BRIEF_ERROR_CODES
  * (the facades' `onDeepWaterActionError`), so a dialog still holding a stale
  * "ready" verdict gives way to the readiness screen and its way forward.
  */
-const readinessReason = (details: unknown, viewerIsOwner: boolean): string | null => {
+const readinessReason = (details: unknown, viewerIsOrganizationAdmin: boolean): string | null => {
   const reason = (details as { reason?: unknown } | null | undefined)?.reason
   const parsed = DeepWaterResearchReadinessStateSchema.safeParse(reason)
-  return parsed.success && parsed.data !== 'ready' ? readinessCopy(parsed.data, viewerIsOwner).message : null
+  return parsed.success && parsed.data !== 'ready' ? readinessCopy(parsed.data, viewerIsOrganizationAdmin).message : null
 }
 
 /**
@@ -63,11 +63,11 @@ const BUSY_COPY: Record<BriefAction, string> = {
   start: deepWaterText('brief.busyReply'),
 }
 
-/** `viewerIsOwner`: the session's owner role, which decides a not-ready refusal's remedy. */
+/** `viewerIsOrganizationAdmin`: the session's owner role, which decides a not-ready refusal's remedy. */
 export const briefActionFailure = (
   error: unknown,
   action: BriefAction,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): BriefActionFailure => {
   if (!(error instanceof ApiClientError)) {
     return { message: NO_ANSWER, refetch: false, retrySameAction: true }
@@ -92,7 +92,7 @@ export const briefActionFailure = (
     case codes.TEAM_MISMATCH:
       return refuse(deepWaterText('brief.teamMismatch'))
     case codes.NOT_READY:
-      return refuse(readinessReason(error.details, viewerIsOwner) ?? deepWaterText('brief.notReady'))
+      return refuse(readinessReason(error.details, viewerIsOrganizationAdmin) ?? deepWaterText('brief.notReady'))
     case codes.RESEARCH_NOT_FOUND:
       return refuse(deepWaterText('brief.notAvailable'), true)
     case codes.RUN_NOT_CANCELLABLE:
@@ -126,8 +126,8 @@ export const briefActionFailure = (
  * — kept in the form's draft, so closing the dialog or reloading keeps it too —
  * and the same brief answers.
  */
-export const newBriefFailure = (error: unknown, viewerIsOwner: boolean): BriefActionFailure => {
-  const read = briefActionFailure(error, 'create', viewerIsOwner)
+export const newBriefFailure = (error: unknown, viewerIsOrganizationAdmin: boolean): BriefActionFailure => {
+  const read = briefActionFailure(error, 'create', viewerIsOrganizationAdmin)
   if (!(error instanceof ApiClientError)) {
     return {
       ...read,

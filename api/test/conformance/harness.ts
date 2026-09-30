@@ -1,6 +1,6 @@
+import { isAdminActor } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 import {
-  isAdminActor,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
@@ -110,7 +110,7 @@ export const seedTenants = (store: TenantStore): void => {
  * `createRequestHelpers` runs against the fake prisma so accessibility gates
  * (`isAgentAccessibleToActor`, `getChannelIfMember`, `isTriggerAccessibleToActor`,
  * …) exercise their genuine `organizationId` filters. `requireActorContext`,
- * `requireOwner`, and `requireUserActor` mirror the production guards exactly.
+ * `requireOrgAdmin`, and `requireUserActor` mirror the production guards exactly.
  */
 export const buildDeps = (store: TenantStore): RouteDeps => {
   const prisma = store.client
@@ -123,12 +123,6 @@ export const buildDeps = (store: TenantStore): RouteDeps => {
     if (request.actorContext) return request.actorContext
     sendApiError(reply as never, 401, 'AUTH_REQUIRED', 'Authentication required')
     return null
-  }
-
-  const requireOwner = (ctx: AuthorizedActionContext, reply: unknown): boolean => {
-    if (ctx.actor.roles?.includes('owner')) return true
-    sendApiError(reply as never, 403, 'FORBIDDEN', 'Owner access required')
-    return false
   }
 
   // Owner **or** admin, exactly as `createServerContext` defines it. The agent
@@ -168,7 +162,6 @@ export const buildDeps = (store: TenantStore): RouteDeps => {
     authSecret: 'test-conformance-secret',
     requireActorContext,
     requireOrgAdmin,
-    requireOwner,
     requireUserActor,
     requireSuperAdmin,
     realtimeHub,

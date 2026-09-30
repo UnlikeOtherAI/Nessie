@@ -4,13 +4,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExplicitToolAgentAccessPanel } from '../components/features/workflow-tools/ExplicitToolAgentAccessPanel'
 import { ToolDetailSection } from '../components/features/workflow-tools/ToolDetailSection'
 import { ToolReviewActions } from '../components/features/workflow-tools/ToolReviewActions'
-import { OwnerGate } from '../components/shared/OwnerGate'
+import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ToolBadge } from '../components/shared/ToolBadge'
 import { ToolPermissionPill } from '../components/shared/ToolPermissionPill'
 import { ToolTransportPill } from '../components/shared/ToolTransportPill'
-import { useIsOwner } from '../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import {
   useAgentToolPolicyTargets,
   useMcpToolRegistry,
@@ -28,9 +28,9 @@ export const ToolDetailPage = () => {
   const { t } = useTranslation('workflowTools')
   const navigate = useNavigate()
   const { toolId } = useParams<{ toolId?: string }>()
-  const isOwner = useIsOwner()
-  const toolsQuery = useMcpToolRegistry({}, isOwner)
-  const policyTargetsQuery = useAgentToolPolicyTargets(isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const toolsQuery = useMcpToolRegistry({}, isOrganizationAdmin)
+  const policyTargetsQuery = useAgentToolPolicyTargets(isOrganizationAdmin)
 
   const allTools = useMemo(() => toolsQuery.data ?? [], [toolsQuery.data])
   const tool = allTools.find((candidate) => candidate.id === toolId)
@@ -52,7 +52,7 @@ export const ToolDetailPage = () => {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader backLabel={t('detail.back')} onBack={backToList} title={t('detail.title')} />
-        <OwnerGate>
+        <OrganizationAdminGate>
           <QueryState
             className="flex flex-1 items-center justify-center"
             emptyLabel={t('detail.notFound')}
@@ -63,7 +63,7 @@ export const ToolDetailPage = () => {
           >
             {() => null}
           </QueryState>
-        </OwnerGate>
+        </OrganizationAdminGate>
       </div>
     )
   }
@@ -90,7 +90,7 @@ export const ToolDetailPage = () => {
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <OwnerGate>
+        <OrganizationAdminGate>
           <div className="grid max-w-3xl gap-6">
             {tool.description ? (
               <p className="text-sm leading-6 text-[color:var(--tx2)]">{tool.description}</p>
@@ -137,7 +137,7 @@ export const ToolDetailPage = () => {
               )}
             </section>
           </div>
-        </OwnerGate>
+        </OrganizationAdminGate>
       </div>
     </div>
   )

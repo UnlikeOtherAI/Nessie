@@ -25,7 +25,7 @@ export type AgentTicketMember = {
   userId: null
   agentId: string
   organizationId: string
-  isOwner: false
+
   isOrganizationAdmin: false
   actorContext: AuthorizedActionContext
 }
@@ -38,7 +38,7 @@ export const resolveTicketMember = async (context: BuiltinToolRuntimeContext): P
         userId: null,
         agentId: context.agentId,
         organizationId: context.channel.organizationId,
-        isOwner: false,
+
         isOrganizationAdmin: false,
         actorContext: context.actorContext,
       }

@@ -1,5 +1,26 @@
 # Arriving with content, and drafts
 
+## Team content lifetime
+
+The authenticated shell and standalone document window own a separate query
+client for each admitted API origin, person, organisation and real team. A
+team switch retires the previous content generation synchronously, before the
+replacement session is rendered. Returning to the first team creates a fresh
+generation. Its saved read cache is namespaced by that team's identity; it is
+restored only after the current session has been verified.
+
+Content requests, query and mutation callbacks, redirects, streams and fetched
+image bytes retain their initiating generation. A retired generation cannot
+update the replacement team's cache, render a late success or error, trigger a
+toast or navigate to its old destination. The shared session coordinator stays
+outside the keyed product subtree so authentication and account switches remain
+serialised. This browser lifetime does not grant API or database access.
+
+The client generation evaluation is `pnpm --filter @nessie/admin
+test:e2e:team-content`; it drives the existing team picker with held HTTP
+responses in headless Chromium. Its controlled boundary proves browser
+retirement, not server-side team entitlement or PostgreSQL row security.
+
 Chapter of [Navigation — how it is done](overview.md). §14–§15: prewarm,
 previous data and the one skeleton that make a screen arrive with content, and
 the draft rules that keep a half-written thing from being lost to a Back.
@@ -194,8 +215,9 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   })
 ```
 
-- **Key scheme — `draft:<surface>:<entityId>`** (`draftKey(surface, entityId)`;
-  a null entity means no store, so the surface keeps its state in memory only).
+- **Key scheme — `draft:<surface>:<entityId>` inside the admitted content namespace**
+  (`draftKey(surface, entityId)` adds the API origin, person, organisation and real team;
+  a null entity or unadmitted context means no store, so the surface keeps its state in memory only).
   The key is the **entity**, never the screen, which is what fixes the
   reset-on-channel-change leak: a composer draft is per channel, a reply draft
   per root message, a task draft per task, an editor draft per page.
@@ -212,6 +234,11 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   | trigger editor | `draft:trigger:<triggerId \| new>`, or its doorway's own (`agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |
   | dashboard edit mode | `draft:dashboard-layout:<dashboardId>` |
   | workflow designer (pre-existing, its own store) | `nessie.workflow-designer.draft.<templateId \| new>` |
+
+  Every key in the table is namespaced by the admitted content identity.
+  Unowned legacy drafts stay untouched and are never imported into another
+  team's namespace. A retired draft mount can persist its own local buffer;
+  its pending server save cannot run against the replacement team.
 
 - **Two lanes, a signature diff, and no retry loop.** The local lane buffers on
   a short debounce; the server lane flushes on a longer one. Both compare a

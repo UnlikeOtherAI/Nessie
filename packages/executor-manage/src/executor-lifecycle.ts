@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -57,7 +58,7 @@ const canBreakGlassRevoke = async (
       select: { deactivatedAt: true, role: true },
     }),
   ])
-  return Boolean(executor && membership && !membership.deactivatedAt && membership.role === 'owner')
+  return Boolean(executor && membership && !membership.deactivatedAt && isAdminRole(membership.role))
 }
 
 export const nextExecutorLifecycleStatus = (
@@ -129,10 +130,10 @@ export const transitionExecutorLifecycleInTransaction = async (
       },
       select: { deactivatedAt: true, role: true },
     })
-    if (!membership || membership.deactivatedAt || membership.role !== 'owner') {
+    if (!membership || membership.deactivatedAt || !isAdminRole(membership.role)) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-        'Only an active organization owner may break-glass revoke an executor.',
+        'Only an active organization owner or admin may break-glass revoke an executor.',
       )
     }
   } else {

@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -107,11 +109,11 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
 
-    const isOwner = actorContext.actor.roles?.includes('owner') ?? false
+    const isOrganizationAdmin = isAdminActor(actorContext)
     const isPinnedApprover = approval.requiredApproverUserId === actorContext.actor.actorId
     // A pinned approval is that person's alone; an unpinned one falls back to
     // the owner role, which is what the gate itself does.
-    if (approval.requiredApproverUserId ? !isPinnedApprover : !isOwner) {
+    if (approval.requiredApproverUserId ? !isPinnedApprover : !isOrganizationAdmin) {
       // Indistinguishable from absent: an approval id is a global UUID.
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }

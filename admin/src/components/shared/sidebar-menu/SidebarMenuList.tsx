@@ -176,7 +176,11 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
   const open = expansion.isExpanded(fold.id, fold.startsOpen ?? false)
   const childrenId = domId(menuId, `${fold.id}-children`)
   return (
-    <div className="sidebar-menu-node" data-testid={fold.testId}>
+    <div
+      className="sidebar-menu-node"
+      data-indent-fold={fold.indentChildren ? 'true' : undefined}
+      data-testid={fold.testId}
+    >
       <button
         aria-controls={childrenId}
         aria-expanded={open}
@@ -201,7 +205,15 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
       </button>
       <SidebarMenuCollapse open={open}>
         {open ? (
-          <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+          fold.indentChildren ? (
+            <div className="sidebar-menu-children" data-parent-slot={shape.slot ? 'true' : undefined}>
+              <SidebarMenuChildrenView
+                id={childrenId} level={shape.level + 1} sectioned={false} state={fold.children}
+              />
+            </div>
+          ) : (
+            <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+          )
         ) : null}
       </SidebarMenuCollapse>
     </div>

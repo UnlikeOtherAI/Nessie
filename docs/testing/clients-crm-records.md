@@ -1,0 +1,106 @@
+# Clients, businesses and rich CRM profiles
+
+The [CRM records contract](../standards/clients-crm-records.md) names the UI
+doorways, provider authority, supported controls and human write gates.
+The [completed implementation brief](../done/2026-09-29-clients-businesses-fields.md)
+records the reviewed scope.
+The [rich-profile brief](../done/2026-09-30-rich-client-profiles.md) and its
+[completed review](../done/2026-09-30-rich-client-profiles-implementation-review.md)
+cover native structures, relationships, typed fields and recoverable setup.
+
+## Repeatable verification
+
+`pnpm --filter @nessie/admin test:e2e:crm-records` starts the hot-reload admin
+on the worktree's resolved ports, then walks the real router/components with
+intercepted HTTP responses for HubSpot and DeepCRM at 1440 and 390 pixels.
+It covers business creation and changed-key edits, custom definitions and
+values for both kinds, field archive/confirmation, permission refusals,
+same-ID object separation, redaction, legacy-link ambiguity and discovery
+failure/retry. Screenshots use `CRM_SHOTS_DIR`, or the user-state testing
+directory outside the checkout; Chromium runs headless.
+An admitted create whose response cannot be confirmed sends one request and
+asks the person to check the CRM before another attempt.
+
+The API provider tests and PostgreSQL route tests live in
+`api/test/comms-crm-records-{providers,db}.test.ts`. Run them through the
+Turbo prerequisite graph or the isolated CI test-leg runner, with a dedicated
+migrated `DATABASE_URL`. The route fixture supplies the admitted human ID and
+UOA subject directly; it stores no human profile or membership copy.
+
+`pnpm --filter @nessie/admin test:e2e:crm-profiles` walks HubSpot and DeepCRM
+at 1440, 820 and 390 pixels. It creates two venues belonging to one business,
+overnight opening hours and a dated closure, concurrent and historical
+affiliations, precise turnover observations and a selected current turnover,
+social profiles, and a custom native record type with an editable field.
+It checks lossless structured values, parent-specific creation drafts,
+relationship replacement recovery after reload, native confirmation, and
+identity changes. Every feature screenshot asserts no horizontal overflow.
+`CRM_PROFILE_SHOTS_DIR` overrides the user-state screenshot directory.
+
+The same suite exercises reviewed model mappings and setup continuation at
+1440 and 390 pixels for both providers. It verifies manual recovery after an
+ambiguous provider response, native object doorways, capability refusal in
+all seven locales, permission refusal, external approval and reader access.
+Fixture provider responses are intercepted; the suite does not write to a
+live HubSpot or DeepCRM account.
+
+`pnpm --filter @nessie/admin test:e2e:clients-menu` checks the Clients menu at
+320, 820 and 1280 pixels. It verifies standalone Dashboard and Channels,
+uppercase toggle-only sections with chevrons, and the Contacts plus opening
+the shared creation dialog for the current team. `test:e2e:comms` covers the
+full existing Clients workflow, including import recovery in seven locales.
+
+With a dedicated migrated `DATABASE_URL` exported, run the focused API
+prerequisites and suites together:
+
+```sh
+pnpm exec turbo run test:crm-profiles test:customer-imports test:hubspot-sync --filter=@nessie/api --concurrency=1
+```
+
+These suites cover provider-native model setup and receipts, frozen DeepCRM
+confirmation, relationship recovery, schema administration, live human/team
+entitlements, scoped native IDs, existing contact/business records, import
+and sync. Some provider and record tests belong to more than one suite;
+their per-suite counts are not a unique-test total.
+
+## 2026-09-30 foundation verification (PR #1031)
+
+- On Minis (Windows), 32 CRM provider/route/entitlement tests passed with
+  zero skips, including the existing customer adapter tests. The database
+  tests used an isolated disposable PostgreSQL database.
+- After integrating spreadsheet import, all 110 focused import tests also
+  passed with zero skips. Canonical and ambiguous legacy contact read routes
+  are covered by the expanded PostgreSQL fixture.
+- All 39 API/admin typecheck tasks passed. All 2,964 admin and 496 shared-schema
+  tests passed with zero skips.
+- On dictator (macOS), all four provider/viewport CRM browser workflows
+  passed. Desktop, phone, field-definition and discovery-failure screenshots
+  were inspected; pages had no uncaught errors or horizontal overflow.
+- The existing Clients browser workflow passed, including contact creation,
+  import recovery in seven locales, and the native screen bar's Back action
+  returning to the Clients menu. Imported values use the shared editor, and
+  field permission refusal preserves the basic contact read with Retry.
+- Scoped ESLint and `git diff --check` passed. Required CI checks remain
+  the merge gate; local browser suites are not part of GitHub Actions.
+
+## 2026-09-30 integrated rich-profile verification
+
+- On dictator (macOS), 14 profile/record tests, 111 customer-import tests
+  and 68 sync/provider/record tests passed through Turbo, all with zero skips.
+  PostgreSQL coverage used a migrated disposable database on the existing
+  Minis container, never the shared development database.
+- All 2,963 admin tests and 516 shared-schema tests passed with zero skips.
+  All 39 API/admin typecheck tasks, root lint and `git diff --check` passed.
+- All six rich-profile browser journeys passed, together with the four
+  responsive setup flows and all seven locale/capability states. Desktop,
+  tablet and phone screenshots were inspected, with no uncaught page errors
+  or horizontal overflow.
+- The four existing contact/business browser journeys, the complete Clients
+  workflow, the three-width menu evaluation and standalone import recovery
+  passed. The regression fixtures use each provider's actual object-ID shape.
+
+The browser data is a fixture, and the API tests use controlled provider
+responses. These results do not prove live-provider writes or production
+promotion. HubSpot has no atomic record compare-and-swap. The older internal
+User profile mirrors remain a separate
+[UOA refactor and migration](../plans/2026-08-14-uoa-sso-gap-analysis.md).

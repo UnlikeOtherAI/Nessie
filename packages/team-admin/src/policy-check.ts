@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import type {
@@ -140,7 +141,10 @@ const bindingMatchesActor = (
 ): boolean => {
   if (rule.actorId === '*') return true
   if (rule.actorType === 'user' && rule.actorId === chain.actorId) return true
-  if (rule.actorType === 'role' && chain.actorRoles.includes(rule.actorId)) return true
+  if (rule.actorType === 'role' && (
+    chain.actorRoles.includes(rule.actorId)
+    || (isAdminRole(rule.actorId) && chain.actorRoles.some(isAdminRole))
+  )) return true
   if (rule.actorType === 'agent' && rule.actorId === chain.agentId) return true
   return false
 }

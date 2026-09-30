@@ -138,7 +138,7 @@ export const checkBrowser = async (
   steps.push(agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)
     ? pass('agent', 'Agent allowed', 'browser_granted', `${agent.name} may use the cloud browser.`)
     : fail('agent', 'Agent allowed', 'browser_not_granted', `${agent.name} has not been given the cloud browser.`,
-      viewer.isOwner
+      viewer.isOrganizationAdmin
         ? { code: 'turn_on_tools', href: agentToolsHref(agent.id), label: 'Give it the cloud browser' }
         : { code: 'ask_owner', href: null, label: 'Ask an organisation owner' }))
   steps.push(skip('tools', 'Agent’s own tools', 'covered_by_grant', 'The grant above is the tool switch.'))

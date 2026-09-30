@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import { buildAccessibleChannelWhere, isAgentAccessibleToActor } from '@nessie/team-admin'
@@ -83,7 +84,7 @@ const mapTemporaryContextSession = (session: {
 
 const visibleAgentWhereForActor = (
   actorContext: AuthorizedActionContext,
-): Prisma.AgentWhereInput => actorContext.actor.roles?.includes('owner')
+): Prisma.AgentWhereInput => isAdminActor(actorContext)
   ? {
       AND: [buildAgentVisibilityWhere({
         organizationId: actorContext.tenant.organizationId,

@@ -1,6 +1,6 @@
 import type { ApiResponse, PaginationMeta } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
-import type { ZodType } from 'zod'
+import type { ZodType, ZodTypeDef } from 'zod'
 
 export const createApiResponse = <T>(
   data: T,
@@ -25,7 +25,7 @@ export const sendApiError = (
   })
 
 export const parseInput = <T>(
-  schema: ZodType<T>,
+  schema: ZodType<T, ZodTypeDef, unknown>,
   payload: unknown,
   reply: FastifyReply,
   field = 'body',

@@ -56,7 +56,7 @@ export type InferenceRouteHelpers = {
     request: FastifyRequest,
     reply: FastifyReply,
   ) => AuthorizedActionContext | null
-  requireOwner: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
+  requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
 }
 
 const INFERENCE_ERROR_MAP: Record<string, { status: number; code: string; message: string }> = {
@@ -129,14 +129,14 @@ export const registerInferenceControlPlaneRoutes = (
   app: FastifyInstance,
   helpers: InferenceRouteHelpers,
 ): void => {
-  const { requireActorContext, requireOwner } = helpers
+  const { requireActorContext, requireOrgAdmin } = helpers
   const prisma = helpers.prisma as unknown as InferenceServicePrismaClient
 
   // ─── Providers ──────────────────────────────────────────────────────────
   app.get('/api/inference/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const providers = await listInferenceProviders(
       prisma,
@@ -148,7 +148,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(CreateInferenceProviderBodySchema, request.body, reply)
     if (!body) return reply
@@ -167,7 +167,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.get('/api/inference/providers/:providerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { providerId } = request.params as { providerId: string }
     const provider = await getInferenceProvider(
@@ -185,7 +185,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.patch('/api/inference/providers/:providerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { providerId } = request.params as { providerId: string }
     const body = parseInput(UpdateInferenceProviderBodySchema, request.body, reply)
@@ -207,7 +207,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/providers/:providerId/approve', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { providerId } = request.params as { providerId: string }
     const provider = await approveInferenceProvider(prisma, actorContext, providerId)
@@ -221,7 +221,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/providers/:providerId/health', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { providerId } = request.params as { providerId: string }
     const body = parseInput(SetInferenceProviderHealthBodySchema, request.body, reply)
@@ -239,7 +239,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.get('/api/inference/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as { providerId?: string }
     const bindings = await listInferenceCredentialBindings(
@@ -253,7 +253,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(CreateInferenceCredentialBindingBodySchema, request.body, reply)
     if (!body) return reply
@@ -272,7 +272,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/credentials/:bindingId/revoke', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { bindingId } = request.params as { bindingId: string }
     const binding = await revokeInferenceCredentialBinding(prisma, actorContext, bindingId)
@@ -292,7 +292,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.get('/api/inference/models', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as { providerId?: string }
     const models = await listInferenceModels(
@@ -306,7 +306,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/models', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(CreateInferenceModelBodySchema, request.body, reply)
     if (!body) return reply
@@ -323,7 +323,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.get('/api/inference/models/:modelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { modelId } = request.params as { modelId: string }
     const model = await getInferenceModel(prisma, actorContext.tenant.organizationId, modelId)
@@ -337,7 +337,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.patch('/api/inference/models/:modelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { modelId } = request.params as { modelId: string }
     const body = parseInput(UpdateInferenceModelBodySchema, request.body, reply)
@@ -359,7 +359,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/models/:modelId/approve', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { modelId } = request.params as { modelId: string }
     const model = await approveInferenceModel(prisma, actorContext, modelId)
@@ -374,7 +374,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.get('/api/inference/routing-profiles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const profiles = await listInferenceRoutingProfiles(
       prisma,
@@ -386,7 +386,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/routing-profiles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(CreateInferenceRoutingProfileBodySchema, request.body, reply)
     if (!body) return reply
@@ -405,7 +405,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.get('/api/inference/routing-profiles/:profileId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { profileId } = request.params as { profileId: string }
     const profile = await getInferenceRoutingProfile(
@@ -428,7 +428,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.patch('/api/inference/routing-profiles/:profileId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { profileId } = request.params as { profileId: string }
     const body = parseInput(UpdateInferenceRoutingProfileBodySchema, request.body, reply)
@@ -460,7 +460,7 @@ export const registerInferenceControlPlaneRoutes = (
   app.post('/api/inference/routing-profiles/:profileId/approve', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { profileId } = request.params as { profileId: string }
     try {

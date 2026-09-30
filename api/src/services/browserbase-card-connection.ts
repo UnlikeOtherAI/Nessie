@@ -49,7 +49,7 @@ export const prepareBrowserbaseCardConnection = async (
   input: {
     browserCloud: BrowserbaseCardSecretDeps
     destination: BrowserbaseDestination
-    isOwner: boolean
+    isOrganizationAdmin: boolean
     key: string
     organizationId: string
     userId: string
@@ -57,11 +57,11 @@ export const prepareBrowserbaseCardConnection = async (
   },
 ): Promise<PreparedBrowserbaseCardConnection> => {
   const { destination } = input
-  if (destination.scope !== 'user' && !input.isOwner) {
+  if (destination.scope !== 'user' && !input.isOrganizationAdmin) {
     throw new BrowserbaseCardConnectionError(
       403,
       'CARD_SECRET_REFUSED',
-      'Only an organisation owner can connect a shared Browserbase account.',
+      'Only an organisation owner or admin can connect a shared Browserbase account.',
     )
   }
   if (destination.scope === 'team') {

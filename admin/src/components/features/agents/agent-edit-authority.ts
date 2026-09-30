@@ -1,5 +1,5 @@
 import type { AgentRecord } from '../../../lib/api-client'
-import { isOrganizationAdminSession, isOwnerSession } from '../../../facades/auth/hooks'
+import { isOrganizationAdminSession } from '../../../facades/auth/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /**
@@ -24,14 +24,6 @@ export const agentOwnershipState = (agent: AgentRecord): AgentOwnershipState => 
 }
 
 export type AgentEditViewer = {
-  /**
-   * Owner, and only owner. Still narrower than `isOrgAdmin` and not a duplicate
-   * of it: the server keeps ownership transfer and the to-do toggle
-   * owner-only (`agent-edit-authority.ts`, `changesOwnership` / `changesTodos`)
-   * while ordinary editing moved to owner-or-admin. Both flags are carried so
-   * each control can ask the question the route actually asks.
-   */
-  isOrgOwner: boolean
   /** Owner **or** admin — what editing and deleting an agent now take. */
   isOrgAdmin: boolean
   userId: string | null
@@ -60,8 +52,8 @@ export const canEditAgentRecord = (
 
 /**
  * Ownership transitions are narrower than editing: transfer, and release to the
- * team, belong to the current owner or an organization owner. Claiming a
- * team-owned agent is therefore organization-owner-only by construction, since
+ * team, belong to the current owner or an organization owner or admin. Claiming a
+ * team-owned agent therefore takes organisation management access, since
  * a team-owned agent has no current owner to be.
  */
 export const canChangeAgentOwner = (
@@ -72,14 +64,13 @@ export const canChangeAgentOwner = (
   // A private agent's owner is encoded in its owner-only home DM, so v1 asks
   // the person to publish before transferring rather than orphaning that home.
   if (state === 'system' || state === 'private') return false
-  return viewer.isOrgOwner || (Boolean(viewer.userId) && agent.ownerUserId === viewer.userId)
+  return viewer.isOrgAdmin || (Boolean(viewer.userId) && agent.ownerUserId === viewer.userId)
 }
 
 export const useAgentEditViewer = (): AgentEditViewer => {
   const { me } = useAuthSession()
   return {
     isOrgAdmin: isOrganizationAdminSession(me),
-    isOrgOwner: isOwnerSession(me),
     userId: me?.user.id ?? null,
   }
 }

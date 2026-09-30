@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import {
   canManageInstanceScope,
   createInstance,
@@ -5,7 +6,6 @@ import {
   getCatalogEntry,
   getInstance,
   healthcheckInstance,
-  isOwnerRole,
   isManagedIntegrationCatalogEntry,
   isManagedIntegrationInstance,
   listInstances,
@@ -124,7 +124,7 @@ export const registerMcpInstanceRoutes = (
     scopeType: string,
     scopeId: string,
   ): Promise<boolean> => {
-    if (isOwnerRole(actorContext)) return true
+    if (isAdminActor(actorContext)) return true
     const access = await accessFor(actorContext)
     return canManageInstanceScope(
       access,
@@ -175,7 +175,7 @@ export const registerMcpInstanceRoutes = (
 
     // Owners see everything; everyone else sees their own user-scope installs
     // plus the shared-scope installs they can reach.
-    const instances = isOwnerRole(actorContext)
+    const instances = isAdminActor(actorContext)
       ? await listInstances(prisma, actorContext.tenant.organizationId, {
           scopeType,
           scopeId: query.scopeId,
@@ -376,7 +376,7 @@ export const registerMcpInstanceRoutes = (
     }
     const access = await accessFor(actorContext)
     const manageable =
-      isOwnerRole(actorContext)
+      isAdminActor(actorContext)
       || canManageInstanceScope(
         access,
         actorContext.actor.actorId,
@@ -408,7 +408,7 @@ export const registerMcpInstanceRoutes = (
       const result = await storeInstanceSecret(prisma, ctx.mcpSecretStore, {
         instance,
         userId: actorContext.actor.actorId,
-        access: isOwnerRole(actorContext) ? { role: 'owner' } : access,
+        access: isAdminActor(actorContext) ? { role: 'admin' } : access,
         authMethod: catalogEntry.authMethod,
         authConfig: catalogEntry.authConfig,
         secret: body.secret,

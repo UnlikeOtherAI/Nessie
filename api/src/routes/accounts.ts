@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import {
@@ -6,7 +7,6 @@ import {
   AccountListResponseSchema,
   AgentAccountGrantsSchema,
   SetAccountAgentAccessBodySchema,
-  isAdminActor,
   parseAccountId,
   parseAccountListScope,
   parseListedAccountId,
@@ -44,7 +44,7 @@ const AgentParams = z.object({ agentId: z.string().uuid() }).strict()
 
 export const accountViewer = (actor: AuthorizedActionContext): AccountViewer => ({
   isManager: isAdminActor(actor),
-  isOwner: (actor.actor.roles ?? []).includes('owner'),
+  isOrganizationAdmin: isAdminActor(actor),
   organizationId: actor.tenant.organizationId,
   userId: actor.actor.actorId,
 })

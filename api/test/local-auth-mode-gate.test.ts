@@ -175,7 +175,7 @@ const buildUsersApp = async (mode: Mode, externalOrgId: string | null) => {
       organization: { findUnique: async () => ({ externalOrgId }) },
     } as never,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     // Only an unknown role is submitted below, so this never has to resolve.
     resolveMembershipRole: () => null,
   } as never)

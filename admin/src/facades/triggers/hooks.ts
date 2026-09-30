@@ -31,7 +31,7 @@ export const useTriggers = (enabled = true) => {
 }
 
 /**
- * One trigger by id, for its page when the viewer cannot read the owner-only
+ * One trigger by id, for its page when the viewer cannot read the organisation-management
  * list: a ticket trigger's author reaches its Machine access section this way.
  */
 export const useTrigger = (triggerId?: string, enabled = true) => {

@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { createAgentRecord } from '@nessie/team-admin'
 
 import { countPausedPrivateAgents } from '../src/services/private-agent-lifecycle.js'
-import { setOrganizationMemberDeactivated } from '../src/services/users.js'
+import { setOrganizationMemberDeactivated } from '../src/services/local-organization-membership.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

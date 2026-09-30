@@ -59,7 +59,12 @@ operation with its description, while `tool_catalog load` puts only selected
 exact input schemas into the provider declaration snapshot. Neither guide
 results nor transcript tool results carry full schemas. The model-facing
 operation name binds the computer, program, original tool and descriptor
-revision with a collision-resistant digest. Its call maps back to the same
+revision with a collision-resistant digest. Names start with `nessie_`, the
+shared secret scanner's public identifier prefix, so catalog IDs survive
+tool-result redaction and can be loaded verbatim. Descriptions and other
+program-supplied content still pass through ordinary credential redaction.
+The name keeps its full 128-bit identity digest within the 64-character
+provider limit. Its call maps back to the same
 reviewed `executor_mcp_call` transport, authorization and effect ledger.
 The generic `executor_mcp_tools` and `executor_mcp_call` descriptors remain
 internal transport metadata; they are never separately offered to the model.

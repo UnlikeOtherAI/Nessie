@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 /**
  * The one way a person's secret reaches the vault.
  *
@@ -36,28 +37,28 @@ export const vaultSecretName = (reference: string): string =>
  */
 export const canManageSecretScope = async (input: {
   actorId: string
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   organizationId: string
   prisma: Pick<PrismaClient, 'project' | 'team'>
   scopeId?: string
   scopeType: SecretScope
 }): Promise<{ allowed: boolean; scopeId: string }> => {
-  const { actorId, isOwner, organizationId, prisma, scopeType } = input
+  const { actorId, isOrganizationAdmin, organizationId, prisma, scopeType } = input
   if (scopeType === 'personal') return { allowed: true, scopeId: actorId }
-  if (scopeType === 'organization') return { allowed: isOwner, scopeId: organizationId }
+  if (scopeType === 'organization') return { allowed: isOrganizationAdmin, scopeId: organizationId }
   if (!input.scopeId) return { allowed: false, scopeId: '' }
   if (scopeType === 'project') {
     const project = await prisma.project.findFirst({
       select: { id: true },
       where: { id: input.scopeId, organizationId, deletedAt: null },
     })
-    return { allowed: isOwner && Boolean(project), scopeId: input.scopeId }
+    return { allowed: isOrganizationAdmin && Boolean(project), scopeId: input.scopeId }
   }
   const team = await prisma.team.findFirst({
     select: { id: true },
     where: { id: input.scopeId, project: { organizationId } },
   })
-  return { allowed: isOwner && Boolean(team), scopeId: input.scopeId }
+  return { allowed: isOrganizationAdmin && Boolean(team), scopeId: input.scopeId }
 }
 
 /**
@@ -158,7 +159,7 @@ export const canManageSecret = async (
       secretId: secret.id,
     })
   }
-  return actorContext.actor.roles?.includes('owner') === true
+  return (actorContext.actor.roles ?? []).some(isAdminRole)
     || await hasSecretPermission({
       actorId: actorContext.actor.actorId,
       permission,
@@ -182,7 +183,7 @@ export const canManageSecret = async (
  */
 export const secretsVisibleToActor = async (input: {
   actorId: string
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   organizationId: string
   prisma: Pick<PrismaClient, 'projectMember' | 'secret' | 'teamMember'>
 }) => {
@@ -199,7 +200,7 @@ export const secretsVisibleToActor = async (input: {
     { scopeType: 'personal' as const, scopeId: input.actorId },
     { scopeType: 'personal' as const, grants: { some: personalManagementGrant } },
   ]
-  if (input.isOwner) {
+  if (input.isOrganizationAdmin) {
     return input.prisma.secret.findMany({
       where: {
         organizationId: input.organizationId,

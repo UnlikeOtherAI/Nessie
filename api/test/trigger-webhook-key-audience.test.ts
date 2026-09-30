@@ -13,7 +13,7 @@ import {
 
 // The webhook intake key is a bearer credential: whoever holds it can post to
 // the public intake endpoint forever, with no session. `POST /api/triggers/:id/
-// fire` is member-level (requireUserActor, NOT requireOwner) and returns the
+// fire` is member-level (requireUserActor, NOT requireOrgAdmin) and returns the
 // mapped trigger record, so while the record always carried `webhookApiKey`
 // every member who could fire a webhook trigger was handed its key.
 //

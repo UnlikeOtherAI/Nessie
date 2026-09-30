@@ -14,7 +14,7 @@ import type {
 } from './types'
 
 // Every read is the owner's (the routes refuse anyone else), so each takes an
-// `enabled` flag: a page stands behind `OwnerGate` and must not fire requests
+// `enabled` flag: a page stands behind `OrganizationAdminGate` and must not fire requests
 // the gate is about to refuse on screen.
 
 /** Usage and limits: what each team, agent or person used this period. */

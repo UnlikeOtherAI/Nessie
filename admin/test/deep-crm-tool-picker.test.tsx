@@ -341,16 +341,16 @@ test('explicit rows say why they are off; a stale grant says DeepCRM changed it'
   }
 })
 
-test('a member sees explicit rows disabled and the group says owners switch them', async () => {
+test('a member sees explicit rows disabled and the group says owners and admins switch them', async () => {
   const { cleanup, click, container, toggles } = await mount(false)
   try {
     await click(headerNamed(container, /^DeepCRM/)!)
-    assert.match(container.textContent ?? '', /Only an owner switches the tool here that needs an owner's grant\./)
-    assert.match(container.textContent ?? '', /Only an owner switches the 2 tools here that need an owner's grant\./)
+    assert.match(container.textContent ?? '', /Only an owner or admin switches the tool here that needs an owner’s or admin’s grant\./)
+    assert.match(container.textContent ?? '', /Only an owner or admin switches the 2 tools here that need an owner’s or admin’s grant\./)
     await click(headerNamed(container, /^Records/)!)
     const deleteSwitch = container.querySelector(`#agent-tool-${id(3)} [role="switch"]`) as HTMLButtonElement
     assert.equal(deleteSwitch.disabled, true)
-    assert.match(container.textContent ?? '', /Off until an owner grants it\./)
+    assert.match(container.textContent ?? '', /Off until an owner or admin grants it\./)
     const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][1]!
     await click(recordsSwitch)
     assert.deepEqual(toggles.map((change) => change.key), [id(1), id(2)])

@@ -25,7 +25,7 @@ Four checks, applied to every change that adds or alters a capability:
    duplicate spaces beside the real ones.)
 3. **Every element names the decision it drives.** If you cannot say which
    decision or action a number, row, or chip enables, cut it. Prefer a short
-   screen that is all signal. Owner-only operational telemetry never appears on
+   screen that is all signal. Administrative operational telemetry never appears on
    a member-facing surface, and customer billing never renders beside local
    ops telemetry (see the `/admin/billing` vs `/admin/usage` split).
 4. **Reuse the surface; never fork it.** When the same thing must appear in two
@@ -77,6 +77,7 @@ before changing their data, publishers, actions or layout.
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
+- API declaration builds use a bounded 5 GiB compiler heap; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
@@ -210,10 +211,19 @@ Every change must keep documentation and stated goals in sync with the code. Thi
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
+- Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
+
+## Organisation administration
+
+Organisation owners and admins have identical product management permissions;
+real ownership, personal privacy, UOA authority, last-owner continuity and
+platform super-admin remain distinct. Read
+[organisation administration](docs/standards/organization-administration.md)
+before changing role gates or their UI and assistant mirrors.
 
 ## Architecture
 
@@ -593,6 +603,10 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here.
+- **HubSpot ↔ DeepCRM sync** lives in Your settings with a Clients CRM
+  doorway; reviewed transfers act as the current person and email history
+  stays in DeepCRM activities. Read [HubSpot sync](docs/hubspot-sync.md) and
+  [its verification guide](docs/testing/hubspot-sync.md) before changing it.
 - **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.

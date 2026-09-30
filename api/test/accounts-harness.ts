@@ -1,8 +1,9 @@
+import { isAdminActor } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AuthorizedActionContext } from '@nessie/schemas'
 import { listAccessibleProjectIds } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
@@ -239,14 +240,10 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
       },
     },
     requireActorContext: () => actor(),
+
     requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
-      if (isAdminActor(context)) return true
+      if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
-      return false
-    },
-    requireOwner: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
-      if (context.actor.roles?.includes('owner')) return true
-      sendApiError(reply, 403, 'FORBIDDEN', 'Owner access required')
       return false
     },
     requireUserActor: () => true,

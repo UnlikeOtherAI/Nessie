@@ -28,6 +28,7 @@ const SURFACE_FILES = [
   'admin/src/navigation/admin-organization-surfaces.ts',
   'admin/src/navigation/settings-surfaces.ts',
   'admin/src/navigation/connected-mail-surfaces.ts',
+  'admin/src/navigation/clients-surfaces.ts',
 ]
 
 const readRepoFile = (relativePath) =>

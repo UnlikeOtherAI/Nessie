@@ -1,4 +1,5 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
+
 import { type PrismaClient } from '@prisma/client'
 import {
   type AuthorizedActionContext,
@@ -191,9 +192,8 @@ export const resolveMcpUserAccess = async (
 }
 
 /**
- * Owners manage every scope; admins additionally manage the shared scopes
- * ("make this connector available to the whole team/org"); everyone manages
- * their own user scope.
+ * Owners and admins manage every connector scope in their organisation.
+ * Other members manage their own user scope.
  */
 export const canManageInstanceScope = (
   access: Pick<McpUserAccess, 'role'>,
@@ -201,13 +201,7 @@ export const canManageInstanceScope = (
   scopeType: McpServerScopeType | string,
   scopeId: string,
 ): boolean => {
-  if (access.role === 'owner') return true
-  if (
-    access.role === 'admin'
-    && ['organization', 'project', 'team', 'channel'].includes(scopeType)
-  ) {
-    return true
-  }
+  if (isAdminRole(access.role)) return true
   return scopeType === 'user' && scopeId === userId
 }
 

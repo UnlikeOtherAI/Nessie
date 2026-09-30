@@ -187,7 +187,7 @@ test('mcp instances: list is empty for a foreign org', async () => {
       registerMcpRoutes(instance, {
         prisma: deps.prisma,
         requireActorContext: deps.requireActorContext,
-        requireOwner: deps.requireOwner,
+        requireOrgAdmin: deps.requireOrgAdmin,
       } as unknown as Parameters<typeof registerMcpRoutes>[1]),
     store,
     foreignOwner(),

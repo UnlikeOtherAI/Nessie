@@ -51,7 +51,7 @@ import type { RouteDeps } from './types.js'
  * their own page and never render beside these figures.
  */
 export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
   // Read when a route needs the model service, not at registration: the
   // routes that never reach it need no model configuration.
   const pricingDeps = (): ModelServicePricingDeps => ({
@@ -80,7 +80,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/usage', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as { by?: string; period?: string }
     const by = LocalUsageBySchema.safeParse(query.by ?? 'team')
@@ -103,7 +103,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/tokens/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     await ensureModelServicePricing(pricingDeps(), actorContext)
     const query = request.query as Record<string, string | undefined>
@@ -131,7 +131,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/runs/timing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as Record<string, string | undefined>
     const rows = await getRecentRunTimings(
@@ -149,7 +149,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/tokens/by-outcome', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as Record<string, string | undefined>
     const summary = await getRunOutcomeUsageSummary(prisma, actorContext.tenant.organizationId, {
@@ -163,7 +163,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/connectors/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as Record<string, string | undefined>
     const summary = await getConnectorUsageSummary(prisma, actorContext.tenant.organizationId, {
@@ -183,7 +183,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/files/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as Record<string, string | undefined>
     const summary = await getFileUsageSummary(prisma, actorContext.tenant.organizationId, {
@@ -197,7 +197,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/tokens/monthly-estimate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const estimate = await getMonthlyEstimate(prisma, actorContext.tenant.organizationId)
     return createApiResponse(estimate)
@@ -206,7 +206,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/tokens/pricing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     await ensureModelServicePricing(pricingDeps(), actorContext)
     const profiles = await listPricingProfiles(prisma, actorContext.tenant.organizationId)
@@ -218,7 +218,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.post('/api/ledger/tokens/pricing/sync', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     try {
       return createApiResponse(await syncModelServicePricing(pricingDeps(), actorContext))
@@ -231,7 +231,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.post('/api/ledger/tokens/pricing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetPricingProfileBodySchema, request.body, reply)
     if (!body) return reply
@@ -264,7 +264,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.delete('/api/ledger/tokens/pricing/:profileId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { profileId } = request.params as { profileId: string }
     try {
@@ -282,7 +282,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.post('/api/ledger/tokens/recompute-costs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const result = await recomputeTokenLedgerCosts(prisma, actorContext.tenant.organizationId)
     return createApiResponse(result)
@@ -313,7 +313,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/budgets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const organizationId = actorContext.tenant.organizationId
     const statuses = await listBudgetStatuses(prisma, organizationId)
@@ -324,7 +324,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.put('/api/ledger/budget', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetBudgetBodySchema, request.body, reply)
     if (!body) return reply
@@ -343,7 +343,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.delete('/api/ledger/budget', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as { scopeType?: string; scopeId?: string }
     const parsedScope = BudgetScopeTypeSchema.safeParse(query.scopeType)

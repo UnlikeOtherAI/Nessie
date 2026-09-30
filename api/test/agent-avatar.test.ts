@@ -119,7 +119,7 @@ const makeApp = (attachments: AttachmentRow[]) => {
     isAgentAccessibleToActor: async (_context: AuthorizedActionContext, id: string) => id === agentId,
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
   } as unknown as Parameters<typeof registerAgentRoutes>[1])
 
   return { app, getSavedAvatar: () => savedAvatarAttachmentId }

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test as nodeTest, type TestContext } from 'node:test'
+import { randomUUID } from 'node:crypto'
+import { createTeamSessionAdmitter, withTeamAuthority, type TeamAuthorityRecord } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   createInMemorySubscriptionSecretStore,
@@ -13,6 +15,29 @@ import {
   sweepSubscriptionVaultTombstones,
 } from '../src/index.js'
 import { ModelSubscriptionError } from '../src/types.js'
+
+const ORG_ID = '2e9c0000-1000-4000-8000-000000000001'
+const TEAM_ID = '2e9c0000-2000-4000-8000-000000000001'
+const USER_ID = '2e9c0000-3000-4000-8000-000000000001'
+
+// This fake supplies a trusted source record to the real admission issuer.
+// Product code receives its signed, branded original frame; no tuple is cast
+// into an authority and no database/provider fake grants a membership.
+const test = (name: string, body: (t: TestContext, original: { revoke: () => void }) => Promise<void>) =>
+  nodeTest(name, async (t) => {
+    let revoked = false
+    const source: TeamAuthorityRecord = {
+      organizationId: ORG_ID, teamId: TEAM_ID, principalKind: 'user', principalId: USER_ID,
+      subjectVersion: '0', authorityKind: 'human_session', authorityRef: randomUUID(), authorityFence: '0',
+      evidenceDigest: '0'.repeat(64), externalOrganizationId: null, externalTeamId: null,
+      uoaSubject: null, uoaTokenVersion: null, localOrganizationRole: 'admin', localTeamRole: 'member',
+      sourceMode: 'interactive', expiresAt: Date.now() + 60_000,
+    }
+    const issuer = createTeamSessionAdmitter({ uoaConfigured: false,
+      resolveAuthority: async (proof: string) => proof === source.authorityRef && !revoked ? source : null })
+    await withTeamAuthority(await issuer.authorize(source.authorityRef), () =>
+      body(t, { revoke: () => { revoked = true } }))
+  })
 
 /**
  * These exercise the rules that make a credential safe to share between a
@@ -80,9 +105,6 @@ const makeFake = (seed: {
         return row
       },
     },
-    organizationMember: {
-      findUnique: async () => state.membership,
-    },
   } as unknown as PrismaClient
   return { prisma, state }
 }
@@ -92,29 +114,19 @@ const ACTIVE_SUBSCRIPTION = {
   credentialEpoch: 3,
   healthReason: 'ok',
   id: '11111111-1111-4111-8111-111111111111',
-  organizationId: 'org-1',
+  organizationId: ORG_ID,
+  teamId: TEAM_ID,
   provider: 'glm',
   providerAccountId: 'acct-1',
   status: 'active',
-  userId: 'user-1',
+  userId: USER_ID,
 }
 
-test('a deactivated owner cannot spend their subscription', async () => {
-  // The composite FK proves the membership row EXISTS; deactivated rows are
-  // retained deliberately, so liveness has to be re-derived on every read.
-  const { prisma } = makeFake({
-    membership: { deactivatedAt: new Date() },
-    subscription: ACTIVE_SUBSCRIPTION,
-  })
-  await assert.rejects(
-    loadSpendableSubscription(
-      { prisma, secretStore: null },
-      { organizationId: 'org-1', subscriptionId: ACTIVE_SUBSCRIPTION.id },
-    ),
-    (error: unknown) =>
-      error instanceof ModelSubscriptionError
-      && error.code === 'MODEL_SUBSCRIPTION_OWNER_INACTIVE',
-  )
+test('a revoked original source cannot spend its subscription despite a live local mirror', async (_t, original) => {
+  const { prisma } = makeFake({ membership: { deactivatedAt: null }, subscription: ACTIVE_SUBSCRIPTION })
+  original.revoke()
+  await assert.rejects(loadSpendableSubscription({ prisma, secretStore: null },
+    { organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id }), { code: 'AUTHORITY_REVOKED' })
 })
 
 test('a subscription belonging to another person is indistinguishable from absent', async () => {
@@ -127,7 +139,7 @@ test('a subscription belonging to another person is indistinguishable from absen
       { prisma, secretStore: null },
       {
         expectedOwnerUserId: 'someone-else',
-        organizationId: 'org-1',
+        organizationId: ORG_ID,
         subscriptionId: ACTIVE_SUBSCRIPTION.id,
       },
     ),
@@ -184,7 +196,7 @@ test('resolving a credential reads the bundle from the vault, never the database
   })
   const resolved = await resolveSubscriptionCredential(
     { prisma, secretStore: store },
-    { organizationId: 'org-1', subscriptionId: ACTIVE_SUBSCRIPTION.id },
+    { organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id },
   )
   assert.equal(resolved.accessToken, 'key-live')
   assert.equal(resolved.epoch, 3)
@@ -199,9 +211,9 @@ test('linking without a configured vault refuses instead of storing in Postgres'
       { prisma, secretStore: null },
       {
         bundle: { accessToken: 'sk-whatever-123456' },
-        organizationId: 'org-1',
+        organizationId: ORG_ID,
         providerKey: 'kimi',
-        userId: 'user-1',
+        userId: USER_ID,
       },
     ),
     (error: unknown) =>
@@ -224,7 +236,7 @@ test('disconnect tombstones the vault secret and the sweep deletes it', async ()
 
   await disconnectSubscription(
     { prisma, secretStore: store },
-    { organizationId: 'org-1', subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: 'user-1' },
+    { organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: USER_ID },
   )
   assert.equal(state.tombstones.length, 1)
   assert.equal(store.entries.has(name), false)
@@ -267,4 +279,34 @@ test('a success records lastUsedAt and clears prior poor health', async () => {
   assert.equal((state.subscription as Row).healthReason, 'ok')
   assert.equal((state.subscription as Row).healthDetail, null)
   assert.ok((state.subscription as Row).lastUsedAt instanceof Date)
+})
+
+test('revocation while vault bytes are awaited prevents returning the original credential', async (_t, original) => {
+  const { prisma } = makeFake({ subscription: ACTIVE_SUBSCRIPTION,
+    credential: { vaultSecretName: 'fixture-only' } })
+  let entered!: () => void
+  let resume!: () => void
+  const started = new Promise<void>((resolve) => { entered = resolve })
+  const held = new Promise<void>((resolve) => { resume = resolve })
+  const secretStore = {
+    read: async () => { entered(); await held; return { accessToken: 'PRIVATE-FIXTURE-TOKEN' } },
+    write: async () => { assert.fail('A read cannot publish a new credential') },
+    remove: async () => { assert.fail('A read cannot retire a credential') },
+  }
+  const pending = resolveSubscriptionCredential({ prisma, secretStore },
+    { organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id })
+  const refused = assert.rejects(pending, { code: 'AUTHORITY_REVOKED' })
+  await started
+  original.revoke()
+  resume()
+  await refused
+})
+
+test('a mismatched personal linking target is refused before provider or vault work', async () => {
+  const { prisma } = makeFake({ subscription: ACTIVE_SUBSCRIPTION })
+  const secretStore = { read: async () => { assert.fail('No credential read') },
+    write: async () => { assert.fail('No credential write') }, remove: async () => undefined }
+  await assert.rejects(linkSubscription({ prisma, secretStore }, {
+    organizationId: ORG_ID, userId: randomUUID(), providerKey: 'glm', bundle: { accessToken: 'fixture' },
+  }), { code: 'MODEL_SUBSCRIPTION_NOT_FOUND' })
 })
