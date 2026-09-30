@@ -408,3 +408,46 @@ flows, responsive screenshots and real-provider claims must retain their
 separate observed verification status. After the draft collision is fixed and
 its regression passes, this focused review has no other concrete blocking
 finding at the inspected revision.
+
+## Narrow follow-up at 48c3a3166: contextual draft finding resolved
+
+Reviewed the committed contextual-draft fix and new setup notices/browser
+orchestration cases at `48c3a3166` (the subsequent integration `0dc66e4ab`
+adds this report). Source was read through Git without editing the integration
+worktree. This review changes only the report.
+
+**Verdict: the remaining contextual-creation P2 is resolved.**
+
+- `CreateCrmRecordDialog` requires a stable context key and label whenever
+  initial values are supplied; global creation has its own explicit default.
+- `CrmRelatedRecords` derives that key from source object ID, source record ID,
+  target role and target field. Display names are labels, not identity.
+- The dialog's form mount key and the persisted new-record draft key both
+  include that context, alongside the existing account/authority/schema scope.
+  Therefore A and B no longer share an address or affiliation draft; reopening
+  A retains A's own draft. Contextual prefilled fields are also visible in the
+  form's primary group, and the dialog names its parent.
+- The new browser assertions check A→B→reopen A with distinct draft names and
+  the expected native parent reference. The orchestrator reports this passed
+  for HubSpot at 1440, 820 and 390 pixels. I inspected the assertions but did
+  not rerun them.
+
+The new setup capability notice uses the catalog's individual capability
+states, and the orchestration cases cover reviewed mapping fidelity, explicit
+native confirmation, stopping after an ambiguous response, status restoration
+on reload, separate approval-required behavior and unavailable capabilities.
+Those fixtures explicitly scope themselves to browser commands; they do not
+pretend to exercise native setup persistence. I found no clear blocking
+mismatch in these additions. Their still-running results are not certified by
+this review.
+
+Minor copy refinement, not a delivery blocker: the unauthorized notice says
+“Your CRM account does not have permission.” For HubSpot the configured
+connection's permissions are the relevant authority, so “The CRM connection
+does not have permission for this operation” would describe both provider
+paths more accurately. Keep this wording separate from subscription support.
+
+No new evidence reopens backend findings A–E. This focused review has no
+remaining concrete blocker. Completion still requires the orchestrator's
+outstanding rich-flow/setup-flow verification and normal delivery checks;
+no test or production result is inferred from this source approval.
