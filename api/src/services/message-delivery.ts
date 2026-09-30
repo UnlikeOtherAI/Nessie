@@ -15,6 +15,8 @@ import {
 } from '@nessie/schemas'
 import { enqueueOrchestrateDecide } from '@nessie/db'
 
+import { structuralLearningAgentIds } from './message-learning-capture.js'
+import { guardLegacyMessageCapture, mayCaptureLegacyMessage } from './message-memory-mode.js'
 import type { CreateThreadMessageResult } from './message-create.js'
 
 /**
@@ -73,6 +75,7 @@ export type MessageDeliveryDeps = {
 
 export type DeliveredMessageThread = {
   id: string
+  agentId?: string | null
   channel: {
     id: string
     systemChannelType: ChannelSystemType | null
@@ -189,38 +192,48 @@ export const deliverCreatedMessage = async (
     : null
 
   if (messageMemoryCaptureConfig) {
-    // Fire-and-forget: memory capture must never delay message posting.
-    void captureUserMessageMemory(
-      {
-        channelId: thread.channel.id,
-        content: result.message.content,
-        memoryOrigin:
-          thread.channel.systemChannelType === 'personal_assistant'
-            ? 'personal_assistant_dm'
-            : 'user_authored_team_message',
-        messageId: result.message.id,
-        organizationId: actorContext.tenant.organizationId,
-        projectId: actorContext.tenant.projectId,
-        teamId:
-          actorContext.tenant.teamId
-          ?? actorContext.actionContext.teamId,
-        sourceAudience: thread.channel.type === 'dm' ? 'dm' : 'channel',
-        threadId: thread.id,
-        userId: actorContext.actor.actorId,
-        sessionId: actorContext.actionContext.sessionId,
-        taskId: actorContext.actionContext.taskId,
-        agentId: actorContext.actionContext.agentId,
-        actorId: actorContext.actor.actorId,
-        actorType: actorContext.actor.actorType,
-        requestId: actorContext.actionContext.requestId,
-        correlationId: actorContext.actionContext.correlationId,
-        systemComponent: 'memory-capture',
-        privateConversationSources: sourceAuthorUserId
-          ? [{ sourceAuthorUserId, sourceChannelId: thread.channel.id }]
-          : [],
-      },
-      messageMemoryCaptureConfig,
-    ).catch((error) =>
+    const memoryScope = { actorContext, threadId: thread.id,
+      agentIds: result.learningAgentIds ?? structuralLearningAgentIds(
+        thread.agentId, result.channelAgents, actorContext.actor.actorId) }
+    // Transactional Remember capture already committed with the message. This
+    // tail is the legacy writer only, rechecked again at its final write.
+    void (async () => {
+      if (!(await mayCaptureLegacyMessage(prisma, memoryScope))) return
+      await captureUserMessageMemory(
+        {
+          channelId: thread.channel.id,
+          content: result.message.content,
+          memoryOrigin:
+            thread.channel.systemChannelType === 'personal_assistant'
+              ? 'personal_assistant_dm'
+              : 'user_authored_team_message',
+          messageId: result.message.id,
+          organizationId: actorContext.tenant.organizationId,
+          projectId: actorContext.tenant.projectId,
+          teamId:
+            actorContext.tenant.teamId
+            ?? actorContext.actionContext.teamId,
+          sourceAudience: thread.channel.type === 'dm' ? 'dm' : 'channel',
+          threadId: thread.id,
+          userId: actorContext.actor.actorId,
+          sessionId: actorContext.actionContext.sessionId,
+          taskId: actorContext.actionContext.taskId,
+          agentId: actorContext.actionContext.agentId,
+          actorId: actorContext.actor.actorId,
+          actorType: actorContext.actor.actorType,
+          requestId: actorContext.actionContext.requestId,
+          correlationId: actorContext.actionContext.correlationId,
+          systemComponent: 'memory-capture',
+          privateConversationSources: sourceAuthorUserId
+            ? [{ sourceAuthorUserId, sourceChannelId: thread.channel.id }]
+            : [],
+        },
+        { ...messageMemoryCaptureConfig, beforePersist: async (client) => {
+          await guardLegacyMessageCapture(client, memoryScope)
+          await messageMemoryCaptureConfig.beforePersist?.(client)
+        } },
+      )
+    })().catch((error: unknown) =>
       log.error(
         { err: error, messageId: result.message.id },
         'capture_user_message_memory_failed',

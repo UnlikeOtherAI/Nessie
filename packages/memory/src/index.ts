@@ -98,6 +98,6 @@ export { authorizeRememberSources } from './remember-source-authority.js'
 export { loadRememberSource, rememberMessageRevision, rememberToolRevision, rememberEventRevision,
   sourceFitsRememberAudience, type RememberSourceContent,
   type ExternalRememberSourceLoader } from './remember-sources.js'
-export { resolveLearningCohort, type LearningCohortResolution } from './learning-cohort.js'
+export { resolveLearningCohort, selectLearningCohortConfiguration, type LearningCohortResolution } from './learning-cohort.js'
 export { appendLearningEvidence, captureLearningEvidence, LEARNING_REVIEW_TOPIC,
   type LearningEvidenceCapture, type LearningReviewQueuePayload } from './learning-evidence.js'

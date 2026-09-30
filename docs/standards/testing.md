@@ -19,7 +19,9 @@ For focused learning attribution and review coverage, run
 `pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1`
 with `DATABASE_URL` exported. This target builds dependencies through Turbo
 and discovers the worker's memory tests; it does not replace the full worker
-suite or the required worker rebuild after source changes.
+suite or the required worker rebuild after source changes. The API uses the same
+target with `--filter=@nessie/api` for transactional human-message evidence and
+legacy-writer cutover coverage; see [learning evidence capture](learning-evidence-capture.md).
 
 CI runs the package suites as seven legs of the `test-legs` job, each on its
 own runner with its own freshly migrated Postgres, and the required `Test`
