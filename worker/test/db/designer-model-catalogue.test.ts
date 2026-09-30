@@ -7,6 +7,8 @@ import {
   ensureGlobalAgentBootstrap,
 } from '@nessie/team-admin'
 
+import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+
 import { loadGlobalAgentCatalogueBlock } from '../../src/run/execute/global-agent-catalogue.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runAgentCreateTool } from '../../src/run/pa-tools/provisioning.js'
@@ -90,6 +92,21 @@ const linkKimi = async (prisma: PrismaClient, value: Seed, label: string): Promi
     },
   })).id
 
+const discoveryFixture = async (prisma: PrismaClient, ids: string[], t: { after: (fn: () => void) => void }) => {
+  const store = createInMemorySubscriptionSecretStore()
+  for (const subscriptionId of ids) {
+    const name = `designer-model-${randomUUID()}`
+    await store.write({ name, bundle: { accessToken: 'test-only-key' } })
+    await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name } })
+  }
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [{ model: 'future-coding-id', displayName: 'future-coding-id', availability: 'listed' },
+    { model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' }]
+  t.after(() => { adapter.discoverModels = original })
+  return store
+}
+
 const actorContextFor = (value: Seed) => ({
   actionContext: {
     effectiveUserId: value.ownerId,
@@ -151,9 +168,11 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   const prisma = new PrismaClient()
   const value = await seed(prisma)
   t.after(() => cleanup(prisma, value).then(() => prisma.$disconnect()))
-  await linkKimi(prisma, value, 'sk-…a1b2')
+  const subscriptionId = await linkKimi(prisma, value, 'sk-…a1b2')
+  const subscriptionSecrets = await discoveryFixture(prisma, [subscriptionId], t)
 
   const home = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
+    subscriptionSecrets,
     actorContext: actorContextFor(value) as never,
     ledgerIdentity: null,
     resolvedToolIds: new Set([
@@ -166,10 +185,8 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   assert.doesNotMatch(home.brief, /subscription\/kimi|Tools you can give an agent/)
   const homeGuide = home.guide.entries[0]!.guide
   assert.match(homeGuide, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
-  assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — Kimi for Coding/)
-  for (const model of ['k3', 'k3-256k', 'kimi-for-coding-highspeed']) {
-    assert.ok(homeGuide.includes(`provider subscription/kimi, model ${model} —`))
-  }
+  assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — kimi-for-coding/)
+  assert.match(homeGuide, /provider subscription\/kimi, model future-coding-id — future-coding-id/)
   // No Ledger key here: the deployment half is unreadable and is said to be,
   // rather than reported as a deployment with no models.
   assert.match(homeGuide, /The deployment's model catalogue could not be read just now/)
@@ -203,6 +220,7 @@ runDatabaseTest('agent_create puts an agent on the named one of two linked accou
   const first = await linkKimi(prisma, value, 'sk-…a1b2')
   const second = await linkKimi(prisma, value, 'sk-…c3d4')
   const context = toolContextFor(prisma, value)
+  context.subscriptionSecrets = await discoveryFixture(prisma, [first, second], t)
 
   // Two accounts at one provider: the validator refuses to guess between them.
   const message = await refusal(runAgentCreateTool(context, {

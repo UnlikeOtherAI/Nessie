@@ -105,3 +105,48 @@ test('Grok discovery shares the OAuth inference origin and transport authenticat
     assert.equal((await adapter.discoverModels!({ accessToken: 'test-only' }))[0]?.model, 'new-grok-model')
   } finally { globalThis.fetch = original }
 })
+
+
+test('missing credentials return no invented models', async () => {
+  const f = await fixture()
+  const catalog = await readSubscriptionModels({ ...f.deps, secretStore: null }, f.input)
+  assert.equal(catalog.source, 'unavailable')
+  assert.deepEqual(catalog.models, [])
+  assert.ok(catalog.error)
+})
+
+for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {
+  test(`${provider} refresh replaces metadata without retaining removed or empty model lists`, async () => {
+    const f = await fixture()
+    f.row.provider = provider
+    const adapter = requireSubscriptionAdapter(provider)
+    const original = adapter.discoverModels
+    let rows = [{ model: 'old-model', displayName: 'old-model', availability: 'listed' as const }]
+    adapter.discoverModels = async () => rows
+    try {
+      assert.equal((await resolveSubscriptionModels(f.deps, f.input)).models[0]?.model, 'old-model')
+      rows = [{ model: 'future-model-with-dashes', displayName: 'Provider name', availability: 'listed' }]
+      assert.equal((await resolveSubscriptionModels(f.deps, f.input)).models[0]?.model, 'old-model')
+      const next = await resolveSubscriptionModels(f.deps, { ...f.input, forceRefresh: true })
+      assert.deepEqual(next.models, rows)
+      rows = []
+      f.advance()
+      assert.deepEqual((await resolveSubscriptionModels(f.deps, f.input)).models, [])
+    } finally { adapter.discoverModels = original }
+  })
+}
+
+
+for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {
+  test(`${provider} adapter accepts a future ID and preserves provider metadata`, async () => {
+    const original = globalThis.fetch
+    globalThis.fetch = async () => Response.json(provider === 'openai_codex'
+      ? { models: [{ slug: 'future-id-with-dashes', visibility: 'list', context_window: 524288 }] }
+      : { data: [{ id: 'future-id-with-dashes', context_length: 524288 }] })
+    try {
+      assert.deepEqual(await requireSubscriptionAdapter(provider).discoverModels({ accessToken: 'test-only-key' }),
+        [{ model: 'future-id-with-dashes', displayName: 'future-id-with-dashes',
+          contextWindowTokens: 524288, availability: 'listed' }])
+    } finally { globalThis.fetch = original }
+  })
+}

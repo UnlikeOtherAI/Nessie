@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { safeFetch, fetchKimiModelList, fetchProviderModelList, KIMI_CODING_MODELS } from '@nessie/runtime'
+import { safeFetch, fetchKimiModelList, fetchProviderModelList } from '@nessie/runtime'
 import {
   createCodexDeviceFlow,
   createGrokDeviceFlow,
@@ -157,7 +157,6 @@ const kimiAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyKimiFailure,
   displayName: 'Kimi for Coding',
   key: 'kimi',
-  models: KIMI_CODING_MODELS,
   discoverModels: async (bundle) => fetchKimiModelList('https://api.kimi.com/coding', {
     'x-api-key': bundle.accessToken, 'anthropic-version': '2023-06-01',
   }),
@@ -189,10 +188,6 @@ const glmAdapter: SubscriptionProviderAdapter = {
     url: 'https://api.z.ai/api/coding/paas/v4/models',
     headers: { Authorization: `Bearer ${bundle.accessToken}` }, provider: 'openai-compatible',
   }),
-  models: [
-    { description: 'Z.ai’s flagship GLM model.', displayName: 'GLM-4.6', model: 'glm-4.6' },
-    { description: 'Faster, lighter GLM.', displayName: 'GLM-4.5-Air', model: 'glm-4.5-air' },
-  ],
   termsNote:
     'Runs on your own GLM coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   transport: {
@@ -226,13 +221,6 @@ const deepseekAdapter: SubscriptionProviderAdapter = {
     url: DEEPSEEK_MODELS_URL,
     headers: { Authorization: `Bearer ${bundle.accessToken}` }, provider: 'deepseek',
   }),
-  models: [
-    {
-      description: 'DeepSeek-V4.1-Flash with tool calling.',
-      displayName: 'DeepSeek Flash',
-      model: 'deepseek-flash',
-    },
-  ],
   termsNote:
     'Runs against your own DeepSeek API balance, including topped-up or granted balance, not your organisation’s Ledger credits. Nessie stores the key securely so your agents can use it while you are away.',
   // The compiled `deepseek` connector owns the wire dialect: thinking on for
@@ -375,9 +363,6 @@ const codexAdapter: SubscriptionProviderAdapter = {
     headers: { Authorization: `Bearer ${bundle.accessToken}`, ...codexAdapter.transportHeaders!(bundle) },
     provider: 'codex-subscription',
   }),
-  models: [
-    { description: 'OpenAI’s Codex model.', displayName: 'GPT-5 Codex', model: 'gpt-5-codex' },
-  ],
   refresh: async (bundle) =>
     refreshOAuthGrant({
       bundle,
@@ -444,10 +429,6 @@ const grokAdapter: SubscriptionProviderAdapter = {
     headers: { Authorization: `Bearer ${bundle.accessToken}`, 'X-XAI-Token-Auth': 'xai-grok-cli' },
     provider: 'openai-compatible',
   }),
-  models: [
-    { description: 'xAI’s flagship Grok model.', displayName: 'Grok 4', model: 'grok-4' },
-    { description: 'Fast Grok model for coding.', displayName: 'Grok Code Fast', model: 'grok-code-fast-1' },
-  ],
   refresh: async (bundle) =>
     refreshOAuthGrant({
       bundle,

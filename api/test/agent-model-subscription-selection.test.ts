@@ -137,6 +137,18 @@ const cleanup = async (prisma: PrismaClient, value: Seed) => {
   await prisma.organization.deleteMany({ where: { id: value.organizationId } })
 }
 
+const discoveryFixture = async (prisma: PrismaClient, subscriptionId: string, t: { after: (fn: () => void) => void }) => {
+  const store = createInMemorySubscriptionSecretStore()
+  const name = `model-fixture-${randomUUID()}`
+  await store.write({ name, bundle: { accessToken: 'test-only-key' } })
+  await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name } })
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [{ model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' }]
+  t.after(() => { adapter.discoverModels = original })
+  return store
+}
+
 // The catalogue config is never reached: a `subscription/<key>` pair is decided
 // entirely against this person's own links.
 const NO_LEDGER = { apiKey: undefined, baseUrl: undefined }
@@ -149,7 +161,9 @@ runDatabaseTest('moving an agent to another provider’s plan resolves that plan
     await prisma.$disconnect()
   })
 
+  const subscriptionSecrets = await discoveryFixture(prisma, value.kimiSubscriptionId, t)
   const selection = await assertAgentModelSelection(prisma, {
+    subscriptionSecrets,
     actingUserId: value.userId,
     config: NO_LEDGER,
     model: 'kimi-for-coding',
@@ -206,7 +220,9 @@ runDatabaseTest('an explicit pointer picks between two accounts at one provider'
     await prisma.$disconnect()
   })
 
+  const subscriptionSecrets = await discoveryFixture(prisma, second.id, t)
   const selection = await assertAgentModelSelection(prisma, {
+    subscriptionSecrets,
     actingUserId: value.userId,
     config: NO_LEDGER,
     model: 'kimi-for-coding',
