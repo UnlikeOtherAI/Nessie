@@ -129,13 +129,17 @@ test('CRM and imports use the original Team and human with actual restricted Pos
     })
     await t.test('staged imports and row receipts are private to each original person and Team', async () => {
       for (const proof of [0, 1, 2]) await scoped(proof, async () => {
-        const batch = await db.commsCustomerImportBatch.create({ data: batchData(proof) })
+        const batch = await db.commsCustomerImportBatch.create({ data: { ...batchData(proof), stagingPresent: false } })
+        assert.equal(batch.stagingPresent, true)
         batches.push(batch.id)
         const row = await db.commsCustomerImportRow.create({ data: { batchId: batch.id, ordinal: 1,
           outcome: 'pending', idempotencyKey: `own:${randomUUID()}`, recordKey: { provider: 'deepcrm', orgId: org.id,
             teamId: identity(proof).team.id, recordId: projects[1]! } } })
         assert.equal(batch.teamId, identity(proof).team.id)
         assert.equal(row.organizationId, org.id)
+        const wiped = await db.commsCustomerImportBatch.update({ where: { id: batch.id },
+          data: { stagingCiphertext: null, stagingPresent: true } })
+        assert.equal(wiped.stagingPresent, false)
         await assert.rejects(db.commsCustomerImportRow.create({ data: { batchId: batch.id, ordinal: 2,
           outcome: 'pending', idempotencyKey: `wrong:${randomUUID()}`, recordKey: {
             provider: 'deepcrm', orgId: org.id, teamId: teams[proof === 2 ? 0 : 1]!.id, recordId: 'remote',
