@@ -5,7 +5,6 @@ import {
   loadSpaceViewer,
   type KnowledgeSpaceRecord,
 } from '@nessie/knowledge'
-import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 /**
@@ -50,16 +49,11 @@ export const loadDocumentTriggerReaders = async (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; author: DocumentTriggerAuthor },
 ): Promise<DocumentTriggerReaders> => {
-  const liveEntitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: input.organizationId,
-    userId: input.author.userId,
-    ...(input.author.uoaIdentity ? { uoaIdentity: input.author.uoaIdentity } : {}),
-  })
   const [authorViewer, agentViewer] = await Promise.all([
-    loadSpaceViewer(prisma, input.organizationId, { actorType: 'user', actorId: input.author.userId }, {
-      liveEntitlements,
+    loadSpaceViewer(prisma, input.organizationId, { actorType: 'user', actorId: input.author.userId }),
+    loadSpaceViewer(prisma, input.organizationId, { actorType: 'agent', actorId: input.agentId }, {
+      effectiveUserId: input.author.userId,
     }),
-    loadSpaceViewer(prisma, input.organizationId, { actorType: 'agent', actorId: input.agentId }),
   ])
   const provider = createNativeKnowledgeProvider(prisma)
   const decided = new Map<string, Promise<SpaceRead>>()

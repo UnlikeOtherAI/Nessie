@@ -1,3 +1,4 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig,
@@ -201,20 +202,13 @@ export const createAgentTrigger = async (
     if (agent.organizationId !== launchOrigin.organizationId) {
       return null
     }
-    const launchTeam = await prisma.team.findFirst({
-      where: {
-        id: launchOrigin.teamId,
-        ...(launchOrigin.projectId
-          ? { projectId: launchOrigin.projectId }
-          : {}),
-        members: { some: { userId: launchOrigin.userId } },
-        project: { organizationId: launchOrigin.organizationId },
-      },
-      select: { id: true },
-    })
-    if (!launchTeam) {
-      return null
-    }
+    const authority = await freshTeamAuthority()
+    if (authority.scope.organizationId !== launchOrigin.organizationId || authority.scope.teamId !== launchOrigin.teamId
+      || authority.scope.principalKind !== 'user' || authority.scope.principalId !== launchOrigin.userId) return null
+    if (launchOrigin.projectId && !await prisma.project.findFirst({
+      where: { id: launchOrigin.projectId, organizationId: launchOrigin.organizationId,
+        teamId: launchOrigin.teamId, deletedAt: null }, select: { id: true },
+    })) return null
   }
 
   const create = async (tx: Prisma.TransactionClient | PrismaClient) => {

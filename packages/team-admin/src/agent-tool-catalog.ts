@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_GRANT_DEFINITIONS, readCurrentTeamDescriptor } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   deepCrmToolClassFromMetadata,
@@ -228,10 +229,14 @@ export const loadAgentToolCatalog = async (
     builtinRows.filter((row) => !row.enabled).map((row) => row.toolId),
   )
   const deepCrmTeamIds = [...new Set(connectorRows.flatMap((row) => deepCrmTeamOf(row) ?? []))]
-  const teamNames = new Map(deepCrmTeamIds.length === 0 ? [] : (await prisma.team.findMany({
-    where: { id: { in: deepCrmTeamIds }, project: { organizationId: input.organizationId } },
-    select: { id: true, name: true },
-  })).map((team) => [team.id, team.name] as const))
+  const teamNames = new Map<string, string>()
+  if (deepCrmTeamIds.length) {
+    const team = await readCurrentTeamDescriptor()
+    if (team.organizationId !== input.organizationId || deepCrmTeamIds.some((id) => id !== team.id)) {
+      throw new TeamScopeError('The connector catalogue has a different team owner.')
+    }
+    teamNames.set(team.id, team.name)
+  }
 
   const togglable: AgentToolCatalogEntry[] = []
   const restricted: AgentToolCatalogRestrictedEntry[] = []

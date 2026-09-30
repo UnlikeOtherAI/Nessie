@@ -139,7 +139,9 @@ const resolveDmChannel = async (
 
   try {
     const channel = await prisma.channel.upsert({
-      where: { dmKey },
+      where: { organizationId_teamId_dmKey: {
+        organizationId: scope.organizationId, teamId: scope.teamId, dmKey,
+      } },
       create: {
         label: targetUser?.displayName ?? 'Direct Message',
         type: 'dm',
@@ -159,7 +161,7 @@ const resolveDmChannel = async (
       select: {
         id: true,
         label: true,
-        project: { select: { name: true } },
+        project: { select: { name: true, channelRoot: true } },
       },
     })
 
@@ -175,11 +177,13 @@ const resolveDmChannel = async (
       && (error as { code?: string }).code === 'P2002'
     ) {
       const channel = await prisma.channel.findUniqueOrThrow({
-        where: { dmKey },
+        where: { organizationId_teamId_dmKey: {
+          organizationId: scope.organizationId, teamId: scope.teamId, dmKey,
+        } },
         select: {
           id: true,
           label: true,
-          project: { select: { name: true } },
+          project: { select: { name: true, channelRoot: true } },
           },
       })
       return {

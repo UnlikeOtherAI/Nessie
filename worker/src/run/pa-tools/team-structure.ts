@@ -4,7 +4,6 @@ import {
   listBoards,
   listProjectsForUser,
   ProjectValidationError,
-  UoaBoundOrganizationError,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 import { readWorkerTeamDescriptor } from '../../authority/team-directory.js'
@@ -112,7 +111,7 @@ export const runProjectCreateTool = async (
 
   // Data a person can be handed as it is, like agent_create's: a raw
   // `projectId=<uuid>` is copied into the reply as it stands. The id a later
-  // call takes (channel_create, team_create) is the link's last segment. The
+  // project tool takes is the link's last segment. The
   // team stays in the result too, with the teamId channel_create takes, so
   // that call never depends on the model still holding this call's arguments.
   // Not creating a second channel unasked is a rule in the tool's description
@@ -139,7 +138,7 @@ export const runProjectCreateTool = async (
 
 const TeamCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
-  projectId: z.string().uuid(),
+  slug: z.string().min(1).optional(),
 })
 
 export const runTeamCreateTool = async (
@@ -156,36 +155,18 @@ export const runTeamCreateTool = async (
     team = await createTeamForUser(context.prisma, {
       name: args.name,
       organizationId: member.organizationId,
-      projectId: args.projectId,
+      ...(args.slug ? { slug: args.slug } : {}),
       userId: member.userId,
     })
   } catch (error) {
     if (error instanceof ProjectValidationError) throw new Error(error.message)
-    // The route's own 403: inside a UOA-bound organisation a team is a UOA
-    // team, so it is created upstream and never here.
-    if (error instanceof UoaBoundOrganizationError) throw new Error(error.message)
     throw error
   }
-  // The route's own 404: a project of another organisation is indistinguishable
-  // from one that does not exist.
-  if (!team) {
-    throw new Error('Project not found. Resolve it with project_list first.')
-  }
-
-  // The project as a link, the team by name with the teamId channel_create
-  // takes; what to do with it is the tool description's to say. The project's
-  // name is directory material, stamped as project_list stamps it.
-  const project = await context.prisma.project.findUnique({
-    where: { id: team.projectId },
-    select: { id: true, name: true },
-  })
-  recordProjectDirectoryRead(context, member, [team.projectId])
   return {
-    inputSummary: `name="${args.name}" projectId=${args.projectId}`,
+    inputSummary: `name="${args.name}"`,
     outputPreview: [
-      `Created team ${formatTeamRef(team)} in `
-      + formatProjectMarkdownLink(project ?? { id: team.projectId, name: 'project' }),
-      'You are its only member and its owner — nobody else was added.',
+      `Created team ${formatTeamRef(team)}.`,
+      `It has ${team.memberCount} current member${team.memberCount === 1 ? '' : 's'}. Switch to it to create its projects.`,
     ].join('\n'),
     toolName: 'team_create',
   }

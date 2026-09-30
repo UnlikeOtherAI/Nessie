@@ -24,12 +24,12 @@ import {
   assertAgentFieldAuthority,
   type AgentEditActor,
 } from './agent-edit-authority.js'
-import { resolveLiveEntitlements } from '@nessie/runtime'
 import {
   acquireAgentToolPolicyLock,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { mapAgentRecord, withLiveAgentOwner } from './agent-record.js'
+import { agentActivityInclude } from './agent-activity.js'
 import { activateConsentedLocalInferenceBinding } from './local-inference-binding-activation.js'
 
 /**
@@ -93,12 +93,10 @@ export const updateAgentRecord = async (
   actor: AgentEditActor,
   input: UpdateAgentRecordInput,
 ): Promise<AgentRecord | null> => {
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId,
-    uoaIdentity: actor.uoaIdentity,
-    userId: actor.userId,
-  })
-  return prisma.$transaction(async (tx) => {
+  if (input.ownerUserId !== undefined) {
+    await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId ?? undefined)
+  }
+  const record = await prisma.$transaction(async (tx) => {
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
       where: {
@@ -138,12 +136,12 @@ export const updateAgentRecord = async (
     }
 
     // Edit authority plus the two narrower field gates, over the row actually
-    // being written and the entitlement resolved before this transaction — never
-    // the session claim or a network read while this lock is held.
+    // being written, with the original admission freshly verified for each
+    // field gate while this transaction holds the resource lock.
     await assertAgentFieldAuthority(tx, actor, existing, {
       ...(input.ownerUserId === undefined ? {} : { ownerUserId: input.ownerUserId }),
       ...(input.todosEnabled === undefined ? {} : { todosEnabled: input.todosEnabled }),
-    }, entitlements)
+    })
 
     // A transfer is any change of steward to a different person (or to the
     // unowned pool) on an agent currently running on a personal subscription.
@@ -241,17 +239,6 @@ export const updateAgentRecord = async (
       })
     }
 
-    // A system-managed agent has no steward by construction (the CHECK would
-    // refuse), and a transfer target must be an active member of THIS agent's
-    // organization — refused in words here rather than as a raw constraint
-    // violation.
-    if (input.ownerUserId !== undefined && !existing.systemManaged) {
-      await assertAgentOwnerIsActiveMember(
-        tx,
-        input.organizationId,
-        input.ownerUserId ?? undefined,
-      )
-    }
     // `undefined` carries the stored style forward; `null` (an emptied field)
     // clears it.
     const speakingStyle = speakingStyleWriteValue(input.speakingStyle)
@@ -294,33 +281,7 @@ export const updateAgentRecord = async (
         speakingStyle: speakingStyle === undefined ? existing.speakingStyle : speakingStyle,
         toolPolicy: toolPolicy ?? undefined,
       },
-      include: {
-        ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
-        bindings: {
-          orderBy: { createdAt: 'asc' },
-          select: { channelId: true },
-        },
-        messages: {
-          orderBy: { createdAt: 'desc' },
-          select: { createdAt: true },
-          take: 1,
-        },
-        runs: {
-          include: {
-            toolCalls: {
-              orderBy: { startedAt: 'desc' },
-              select: {
-                endedAt: true,
-                startedAt: true,
-                toolName: true,
-              },
-              take: 1,
-            },
-          },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-        },
-      },
+      include: await agentActivityInclude(actor),
     })
     // The agent's definition is part of what a standing policy's author
     // agreed to: an edit of it pauses their machine access, whoever saved it.
@@ -328,6 +289,7 @@ export const updateAgentRecord = async (
 
     return mapAgentRecord(agent)
   })
+  return record ? withLiveAgentOwner(record, actor.organizationId) : null
 }
 
 /**
@@ -371,34 +333,8 @@ export const updateAgentAvatar = async (
       avatarAttachmentId,
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
     },
-    include: {
-      ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
-      bindings: {
-        orderBy: { createdAt: 'asc' },
-        select: { channelId: true },
-      },
-      messages: {
-        orderBy: { createdAt: 'desc' },
-        select: { createdAt: true },
-        take: 1,
-      },
-      runs: {
-        include: {
-          toolCalls: {
-            orderBy: { startedAt: 'desc' },
-            select: {
-              endedAt: true,
-              startedAt: true,
-              toolName: true,
-            },
-            take: 1,
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-      },
-    },
+    include: await agentActivityInclude(actor),
   })
 
-  return mapAgentRecord(agent)
+  return withLiveAgentOwner(mapAgentRecord(agent), actor.organizationId)
 }

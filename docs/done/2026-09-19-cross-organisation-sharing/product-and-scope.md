@@ -1,5 +1,7 @@
 # Product model and resource scope
 
+> Retired on 30 September 2026 by the [hard Team isolation contract](../../plans/2026-09-30-team-isolation/plan.md). Existing cross-Team and cross-organisation ResourceShare offers and grants confer no product access. Same-Team collaboration uses native project, board and channel entitlements. This document is historical evidence, not an implementation contract.
+
 Part of the [cross-organisation sharing plan](overview.md).
 
 ## 1. Terms and invariants

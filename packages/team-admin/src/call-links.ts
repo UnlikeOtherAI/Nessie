@@ -2,6 +2,9 @@ import { randomBytes as nodeRandomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { readTeamPeople } from './team-people.js'
+import { readTeamProductMetadata } from './team-product-metadata.js'
 import {
   createGoogleMeetSpace,
   GOOGLE_MEET_CREATE_SCOPE,
@@ -168,35 +171,13 @@ export const createCallLinkForTeamUser = async (
   input: CreateCallLinkInput,
   dependencies: CreateCallLinkDependencies = {},
 ): Promise<CreateCallLinkResult> => {
-  const team = await prisma.team.findUnique({
-    where: { id: input.teamId },
-    select: {
-      callProvider: true,
-      project: { select: { organizationId: true } },
-    },
-  })
-  // A team in another organisation is indistinguishable from one that does not
-  // exist: the caller's tenant is the only tenant this operation may act in.
-  if (!team || team.project.organizationId !== input.organizationId) {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== input.organizationId || authority.scope.teamId !== input.teamId
+    || authority.scope.principalKind !== 'user' || authority.scope.principalId !== input.userId
+    || !(await readTeamPeople(input.organizationId)).has(input.userId)) throw new CallLinkError('TEAM_NOT_FOUND')
+  const team = await readTeamProductMetadata(input.organizationId)
+  if (team.id !== input.teamId) {
     throw new CallLinkError('TEAM_NOT_FOUND')
-  }
-
-  const activeInOrganization = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!activeInOrganization) throw new CallLinkError('TEAM_NOT_FOUND')
-
-  if (input.entitlement === 'team_member') {
-    const teamMembership = await prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-      select: { id: true },
-    })
-    if (!teamMembership) throw new CallLinkError('TEAM_NOT_FOUND')
   }
 
   const parsedProvider = CallLinkProviderSchema.safeParse(
@@ -245,9 +226,11 @@ export const createCallLinkForTeamUser = async (
   }
 
   try {
+    await freshTeamAuthority()
     const meetingUri = await (
       dependencies.createGoogleMeeting ?? createGoogleMeetSpace
     )(credential.credential.accessToken)
+    await freshTeamAuthority()
     return { provider, meetingUri }
   } catch (error) {
     if (error instanceof GoogleMeetApiError && error.status === 401) {

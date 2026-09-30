@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import {
   FILESYSTEM_BUILTIN_TOOLS,
   localOnlyCapabilityMessage,
@@ -43,10 +45,12 @@ const loadTransportConfig = async (
   organizationId: string,
   toolId: string,
 ): Promise<unknown> => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== organizationId) throw new TeamScopeError()
   const entry = await prisma.toolRegistryEntry.findUnique({
     where: {
-      organizationId_scopeKey_toolId: {
-        organizationId,
+      organizationId_teamId_scopeKey_toolId: {
+        organizationId, teamId: original.teamId,
         scopeKey: BUILTIN_REGISTRY_SCOPE_KEY,
         toolId,
       },

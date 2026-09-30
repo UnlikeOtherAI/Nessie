@@ -1,9 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 
 import type { AgentRecord } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError, buildAgentVisibilityWhere } from '@nessie/db'
+import { agentActivityInclude } from './agent-activity.js'
+import { canModifyChannel } from './resource-authority.js'
 import {
   isChannelBindableAgent,
   mapAgentRecord,
+  withLiveAgentOwner,
 } from './agent-record.js'
 import { endStandingPoliciesForAgentUnboundInTransaction } from './standing-policy-fences.js'
 
@@ -39,11 +44,17 @@ export const bindAgentToChannel = async (
   prisma: PrismaClient,
   input: AgentChannelBindingInput,
 ): Promise<AgentRecord | null> => {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== input.organizationId || authority.scope.principalKind !== 'user'
+    || (input.userId && input.userId !== authority.scope.principalId)) throw new TeamScopeError()
+  const userId = authority.scope.principalId
+  if (!await canModifyChannel(prisma, { ...input, userId })) return null
   const [agent, channel] = await Promise.all([
     prisma.agent.findFirst({
       where: {
         id: input.agentId,
-        organizationId: input.organizationId,
+        organizationId: input.organizationId, teamId: authority.scope.teamId,
+        ...buildAgentVisibilityWhere({ organizationId: input.organizationId, userId }),
       },
       select: {
         agentKind: true,
@@ -65,7 +76,7 @@ export const bindAgentToChannel = async (
     prisma.channel.findFirst({
       where: {
         id: input.channelId,
-        organizationId: input.organizationId,
+        organizationId: input.organizationId, teamId: authority.scope.teamId,
       },
       select: { systemChannelType: true, teamId: true, adminOnlyPosting: true },
     }),
@@ -85,7 +96,7 @@ export const bindAgentToChannel = async (
     // Only the private agent's owner gets the actionable refusal. Everybody
     // else receives the same null/not-found result as an unknown id, so this
     // chokepoint cannot become an existence oracle for private agents.
-    if (input.userId && agent.ownerUserId === input.userId) {
+    if (agent.ownerUserId === userId) {
       throw new AgentBindingError(
         AGENT_BINDING_ERROR_CODES.PRIVATE_VISIBILITY,
         'Private agents cannot be added to channels.',
@@ -168,35 +179,10 @@ export const bindAgentToChannel = async (
       id: input.agentId,
       organizationId: input.organizationId,
     },
-    include: {
-      bindings: {
-        orderBy: { createdAt: 'asc' },
-        select: { channelId: true },
-      },
-      messages: {
-        orderBy: { createdAt: 'desc' },
-        select: { createdAt: true },
-        take: 1,
-      },
-      runs: {
-        include: {
-          toolCalls: {
-            orderBy: { startedAt: 'desc' },
-            select: {
-              endedAt: true,
-              startedAt: true,
-              toolName: true,
-            },
-            take: 1,
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-      },
-    },
+    include: await agentActivityInclude({ organizationId: input.organizationId, userId }),
   })
 
-  return boundAgent ? mapAgentRecord(boundAgent) : null
+  return boundAgent ? withLiveAgentOwner(mapAgentRecord(boundAgent), input.organizationId) : null
 }
 
 /**
@@ -215,10 +201,15 @@ export const unbindAgentFromChannel = async (
   prisma: PrismaClient,
   input: AgentChannelBindingInput,
 ): Promise<void> => {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== input.organizationId || authority.scope.principalKind !== 'user'
+    || (input.userId && input.userId !== authority.scope.principalId)) throw new TeamScopeError()
+  const userId = authority.scope.principalId
+  if (!await canModifyChannel(prisma, { ...input, userId })) return
   const binding = await prisma.agent.findFirst({
     where: {
       id: input.agentId,
-      organizationId: input.organizationId,
+      organizationId: input.organizationId, teamId: authority.scope.teamId,
       agentKind: { not: 'personal_assistant' },
       // A private agent's one binding is its owner-only home, provisioned with
       // it and the only conversation it may have; unbinding it would leave a
@@ -251,7 +242,7 @@ export const unbindAgentFromChannel = async (
     // The agent's trigger in this channel can no longer be worked here: its
     // standing machine access ends with the binding.
     await endStandingPoliciesForAgentUnboundInTransaction(tx, {
-      actor: { userId: input.userId ?? null }, agentId: input.agentId, channelId: input.channelId,
+      actor: { userId }, agentId: input.agentId, channelId: input.channelId,
     })
   })
 }

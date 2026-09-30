@@ -160,6 +160,44 @@
         "NESSIE_TEST_DATABASE_ROLE_PREFIX"
       ]
     },
+    "@nessie/worker#typecheck:notification-recipient-isolation": {
+      "dependsOn": [
+        "@nessie/db#build",
+        "@nessie/runtime#build",
+        "@nessie/schemas#build",
+        "@nessie/knowledge#build",
+        "@nessie/team-admin#build",
+        "@nessie/push#build"
+      ],
+      "outputs": []
+    },
+    "@nessie/worker#test:notification-recipient-isolation": {
+      "dependsOn": [
+        "@nessie/db#build",
+        "@nessie/runtime#build",
+        "@nessie/schemas#build",
+        "@nessie/knowledge#build",
+        "@nessie/team-admin#build",
+        "@nessie/push#build"
+      ],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
+        "NESSIE_ENCRYPTION_KEY_RING",
+        "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
     "@nessie/worker#test:team-isolation": {
       "dependsOn": ["@nessie/db#build", "@nessie/runtime#build", "@nessie/schemas#build"],
       "cache": false,

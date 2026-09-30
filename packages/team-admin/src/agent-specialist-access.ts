@@ -1,6 +1,6 @@
 import type { Agent, Prisma, PrismaClient } from '@prisma/client'
 import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { resolveAgentEditAuthority, resolveLiveEntitlements } from '@nessie/runtime'
+import { freshTeamAuthority, resolveAgentEditAuthority, resolveLiveEntitlements } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
 export class AgentSpecialistError extends Error {
@@ -26,14 +26,12 @@ export const resolveSpecialistViewer = async (
   if (entitlements.kind === 'denied') {
     throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization access could not be verified.')
   }
-  const membership = entitlements.kind === 'local' ? await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: actor.organizationId, userId: actor.userId } },
-    select: { deactivatedAt: true, role: true },
-  }) : null
-  if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt)) {
-    throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization membership is inactive.')
+  const authority = await freshTeamAuthority()
+  if (authority.scope.principalKind !== 'user' || authority.scope.principalId !== actor.userId
+    || authority.scope.organizationId !== actor.organizationId) {
+    throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'The original specialist viewer changed.')
   }
-  const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role
+  const role = authority.organizationRole
   const scope = { ...actor, uoaMembershipVerified: entitlements.kind === 'uoa' }
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.organizationId, deletedAt: null, systemManaged: false, parentAgentId: null,
@@ -41,7 +39,7 @@ export const resolveSpecialistViewer = async (
   }
   return {
     actor, entitlements, where,
-    canEdit: async (agent: Agent) => (await resolveAgentEditAuthority(prisma, actor, agent, entitlements)).canEdit,
+    canEdit: async (agent: Agent) => (await resolveAgentEditAuthority(prisma, actor, agent)).canEdit,
   }
 }
 

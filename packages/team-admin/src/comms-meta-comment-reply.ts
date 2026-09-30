@@ -1,3 +1,4 @@
+import { commsMetaSendKey } from './comms-idempotency.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { MetaGraphError, type MetaErrorCode, type MetaGraphClient, type MetaProvider } from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -238,7 +239,7 @@ export const sendCommsMetaCommentReply = async (
 ): Promise<{ deliveryState: 'sent' | 'delivery_unknown'; commentId: string | null }> => {
   const now = () => deps.now?.() ?? new Date()
   const previous = await prisma.commsMetaComment.findUnique({
-    where: { sendKey: input.idempotencyKey },
+    where: commsMetaSendKey(input.idempotencyKey),
     select: { endpointId: true, text: true, deliveryState: true, externalCommentId: true, deliveryErrorCode: true },
   })
   if (previous) return replayed(input, previous)
@@ -278,7 +279,7 @@ export const sendCommsMetaCommentReply = async (
       // Meta may have posted it. The echo settles it when it comes.
       await settleRow(prisma, input.idempotencyKey, { deliveryState: 'delivery_unknown' }, ['dispatching'])
       const row = await prisma.commsMetaComment.findUniqueOrThrow({
-        where: { sendKey: input.idempotencyKey }, select: { deliveryState: true, externalCommentId: true },
+        where: commsMetaSendKey(input.idempotencyKey), select: { deliveryState: true, externalCommentId: true },
       })
       if (row.deliveryState === 'sent') return { deliveryState: 'sent', commentId: row.externalCommentId }
       throw new CommsMetaCommentError('DELIVERY_UNKNOWN')
