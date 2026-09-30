@@ -52,6 +52,26 @@ The companion [API audit](api-audit.md), [database audit](database-audit.md) and
 database inventory must account for every current Prisma table, native-SQL
 table, view and partition, rather than protecting a handful of examples.
 
+Freeze the inventory's mixed/non-content exceptions as follows. Unlisted fields
+and operations remain team content or denied; no class permits a generic
+unscoped delegate/include/raw-query surface.
+
+| Exception | Allowed inherited/control projection |
+|---|---|
+| Identity and real-team directory | Stable subject/session/external-org/external-team references, verified live UOA labels/branding/roles and selectable team metadata. Token refresh/revocation and one-use switch intents stay issuer/subject restricted. No project, room, history or activity nested in the directory. |
+| Organisation access/policy | Typed capability restrictions, automatic-membership relay rule/receipt IDs and status, organisation budget caps and explicit access settings. No free-text team prompts, source data, team grant details, usage ledger, spend history or activity. Per-team restrictions remain exact-team. |
+| Inference control plane | Approved provider/model identifiers, capability/availability limits, numeric routing/cost policy and redacted health. An org-funded credential is used only by a bounded broker for an admitted team; no credential/config/history row is returned to a member. Team-authored profiles/revisions/prompts remain team data. |
+| Public descriptors/platform | Immutable code/registry-seeded builtin tool/product/model descriptors, public platform news/images and principal-only public-news read receipts. Team-authored/private catalogue entries, tool grants, instances, credentials and custom descriptions remain team data. |
+| Operational brokers | Rate-limit/bootstrap/push/provider signing material, execution capacity, registry sync and prune counters are specific server operations with typed results. No general member enumeration, stored payload dump or arbitrary privileged SQL. Email suppression checks return only the allow/refuse decision for an admitted send. |
+| Opaque/pre-auth state | Exact subject/nonce/purpose/expiry-bound token/state operations. After binding to a product source, retain the exact owning team. Queue, OAuth secret/state, webhook, pairing and push claim capability never authorises an org-wide content query. |
+
+`PolicyRule`/`PolicyBinding`, `Budget`, `ScopedSetting`, inference tables,
+catalogue/registry/health, mail domain and OAuth client rows need the explicit
+immutable kind or coherent split named by the database audit. Broad `scope=org`,
+`systemManaged`, `visibility=public`, creator ownership or NULL-team values are
+not substitutes for the allowlist. Broker tests must prove secret/content fields
+are absent even when a malformed row carries them.
+
 ## 1. One admitted team data scope
 
 Introduce the shared, immutable `TeamDataScope` contract in the existing
@@ -212,6 +232,15 @@ collections, counts, detail reads, writes, bulk operations, joins, downloads,
 share links and user-visible errors. Organisation-only resource IDs are not
 content authority. Organisation configuration responses allow only intended
 policy/identity fields; no sibling-team content is nested in those responses.
+
+Provider connection identity/dedup keys and OAuth state include the immutable
+owning team, not only org/user/provider/external account. The real-team UOA
+directory/roster returns selectable identity metadata without sibling channel
+IDs, project IDs, authored status/presence or call-provider configuration.
+Presence, product status schedules/rules and favourites are team owned.
+Attachment publication separates verified UOA/profile/org-brand identity assets
+from team-authored agent/project/feedback assets; an avatar/publication arm must
+not make arbitrary team files readable from another team.
 
 Dispatch each job under its persisted owning team, derived from a validated
 producer/resource and preserved over retries, resume, sub-agents, checkpoints,
