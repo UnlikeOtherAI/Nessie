@@ -20,6 +20,7 @@
     "test:e2e:connected-mail": "node e2e/connected-mail/run.mjs",
     "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",
+    "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
     "test:e2e:comms-revoked": "node e2e/comms/revoked-customer.mjs",
     "test:e2e:comms-meta": "node e2e/comms/meta.mjs",
     "test:e2e:stale-build": "node e2e/stale-build/run.mjs",

@@ -1,3 +1,4 @@
+import type { CustomerImportProvider } from './customer-import/provider.js'
 import type {
   CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleSummary,
 } from '@nessie/schemas'
@@ -19,6 +20,8 @@ export type CustomerRecordUnmergeOutcome =
 
 /** Provider reads always run under the current human/agent identity. */
 export type CustomerProvider = {
+  /** Live typed import operations; optional for read-only test/custom adapters. */
+  import?: CustomerImportProvider
   list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
   get(recordId: string): Promise<CommsCustomerSummary | null>
   create(input: { displayName: string; email?: string }): Promise<CommsCustomerSummary>
@@ -62,6 +65,7 @@ export class CustomerProviderError extends Error {
   constructor(
     public readonly code: 'UNAVAILABLE' | 'UNAUTHORIZED' | 'INVALID_RESPONSE' | 'UPSTREAM_ERROR',
     message: string,
+    public readonly upstreamStatus?: number,
   ) {
     super(message)
   }
