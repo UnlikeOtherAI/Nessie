@@ -174,3 +174,22 @@ refusal and original SID revocation during the recipient's independent role
 read. Runtime build and focused lint pass. Callers must enter the returned
 recipient scope and pass its control brand to operational alert visibility;
 worker delivery integration remains pending.
+
+The private `worker-control-purpose-actions` module accepts the original boot
+control, exact current tick, one of the five compiled purposes and a private
+supplier that revalidates that same original boot and tick before issuing a new
+bounded control. It is not exported by the runtime package. The public runtime
+factory owns these values; callers cannot supply a proof or an executor.
+DeepSignal comparison computes the deployment-key fingerprint through the fixed
+protected signer and submits only its version and fingerprint to AUTH. It never
+enumerates or decrypts Team secrets. The other actions refuse until their actual
+original-source capture, installed descriptor manifest and pinned public registry
+import are available. A successful cadence receipt does not complete those actions.
+
+This module is a wiring prerequisite, with five Turbo typecheck tasks and focused
+lint passing. A draft purpose migration additionally passed the 60-check AUTH
+task on the fresh ordered fixture, including real sealed-comparison positives,
+changed pointers, reused keys, foreign boots, tampered ticks, raw login refusals
+and original tick expiry just before the broker. The draft SQL and its complete
+purpose proof remain unpublished until the remaining actual actions are implemented;
+this prerequisite does not establish backend deployment readiness.
