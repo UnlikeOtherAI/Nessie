@@ -275,6 +275,12 @@ const run = async () => {
           assert.deepEqual(phoneFixture.allUnhandled(), [])
         }
         assert.deepEqual(phone.errors, [])
+      } catch (error) {
+        await shot(phone.page, `failure-phone-${locale}`)
+        process.stderr.write(JSON.stringify({ locale, errors: phone.errors,
+          unhandled: phoneFixture.allUnhandled() }) + '\n')
+        process.stderr.write((await phone.page.locator('body').innerText()).slice(-5000) + '\n')
+        throw error
       } finally {
         await phone.context.close()
       }
