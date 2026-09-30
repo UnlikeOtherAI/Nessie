@@ -95,6 +95,8 @@ export { createRememberLearningClient,
 export { RememberAuthorityError, rememberActorIdentity, rememberAttribution,
   requireRememberLiveAuthority } from './remember-identity.js'
 export { authorizeRememberSources } from './remember-source-authority.js'
+export { mayWriteLegacyLearning, guardLegacyLearningWrite, LegacyLearningWriteBlocked,
+  type LegacyLearningScope } from './learning-legacy-write.js'
 export { loadRememberSource, rememberMessageRevision, rememberToolRevision, rememberEventRevision,
   sourceFitsRememberAudience, type RememberSourceContent,
   type ExternalRememberSourceLoader } from './remember-sources.js'

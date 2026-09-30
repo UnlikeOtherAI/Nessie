@@ -67,6 +67,8 @@ export type AgenticLoopInput = {
   contextPlan?: ContextPlan
   /** Rebuild the plan from the exact descriptor snapshot sent to inference. */
   contextPlanForTools?: (schemaTokens: number) => ContextPlan
+  /** Input units added by the provider adapter; counted in run and output admission. */
+  additionalInputTokens?: () => number
     getToolSnapshot?: () => ToolCatalogSnapshot
     getLocalProgramSources?: () => Array<{ server: string; executorId?: string }>
   /** Tools a batch dispatches one after another; see `executeToolBatch`. */

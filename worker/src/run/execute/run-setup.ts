@@ -3,7 +3,6 @@ import {
   holdsProjectWriteTools, isProjectDelegatedRun, resolveProjectDelegatedToolIds, resolveWithheldRunToolIds,
 } from './run-tool-admission.js'
 export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
-import { markRecallsInjected } from '@nessie/memory'
 import { loadActivePersonalBrowserAccessForRun } from '@nessie/browser-cloud'
 import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
@@ -32,17 +31,12 @@ import {
   loadRunCheckpointForRun,
 } from './checkpoint.js'
 import {
-  buildMemoryContext,
   readsRoomHistoryAsRoom,
-  retrieveRelevantMemories,
   runDelegationFacts,
 } from './memory.js'
 import { addedReplyRestriction } from './agent-message.js'
-import {
-  RETRIEVED_CONTEXT_TOKEN_BUDGET,
-  retrieveRelevantHistory,
-} from './history-recall.js'
-import { estimateTokens } from '../context-management.js'
+import { prepareRunRecall } from './run-recall.js'
+import { admitCheckpointLearning } from './learning-guidance.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
 import { loadOutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { loadExecutorReachFacts } from './executor-reach-facts.js'
@@ -339,31 +333,9 @@ export const prepareRunExecution = async (
   // what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !clientsReply && !confined
-  const memories = recall
-    ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
-        holdsProjectWriteTools: projectWriteRecall,
-      })
-    : []
-  const legacyMemoryContext = buildMemoryContext(memories)
-  const history = recall
-    ? await retrieveRelevantHistory(deps, context, payload, {
-        holdsProjectWriteTools: projectWriteRecall,
-        liveEntitlements,
-        prompt: input.prompt,
-        tokenBudget: Math.max(0, RETRIEVED_CONTEXT_TOKEN_BUDGET - estimateTokens(legacyMemoryContext ?? '')),
-        viewer,
-      })
-    : { context: null, messageIds: [], tokenCount: 0 }
-  const injectedRecallIds = memories.flatMap((memory) =>
-    memory.recallId ? [memory.recallId] : [],
-  )
-  const memoryContext = [legacyMemoryContext, history.context]
-    .filter((value): value is string => Boolean(value))
-    .join('\n\n') || null
-
-  if (injectedRecallIds.length > 0) {
-    await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
-  }
+  const { memories, memoryContext } = await prepareRunRecall(deps, context, payload, {
+    recall, prompt: input.prompt, projectWriteRecall, liveEntitlements, viewer,
+  })
 
   // Checkpoint resume (§5): a continuation claimed for this run, or — what
   // makes a plain "keep going" reply work — a person's own reply in the
@@ -400,6 +372,7 @@ export const prepareRunExecution = async (
   // Its note may also quote local program output, which its basis cannot say
   // (`loadCheckpointHostOutputScopes`); admitting it re-stamps that too.
   if (checkpoint) {
+    await admitCheckpointLearning(deps, context, checkpoint.id)
     await admitRunCheckpoint(deps.prisma, context.consumedSources, checkpoint)
   }
 

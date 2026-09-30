@@ -355,6 +355,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         maxRunTokens: budget.maxTokens,
         messages,
         toolSchemaTokens: activeToolSchemaTokens,
+        additionalInputTokens: input.additionalInputTokens?.() ?? 0,
       })
       let currentAdmission = admission()
       // Compact before inference when the answer reserve makes the transcript unsafe.
