@@ -8,7 +8,7 @@ export const preserveLegacyPrivateAudienceSource = async (
   input: CaptureThoughtInput,
   sources: readonly PrivateConversationSource[],
   thoughtId: string,
-  beforePersist?: (client: PoolClient) => Promise<void>,
+  beforePersist?: (client: Pick<PoolClient, 'query'>) => Promise<void>,
 ): Promise<void> => {
   if (sources.length === 0) return
 

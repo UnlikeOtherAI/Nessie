@@ -31,7 +31,7 @@ export const mayWriteLegacyLearning = async (
 
 /** Call only inside the final write transaction; covers first-time configuration inserts too. */
 export const guardLegacyLearningWrite = async (
-  client: PoolClient, input: LegacyLearningScope,
+  client: Pick<PoolClient, 'query'>, input: LegacyLearningScope,
 ): Promise<void> => {
   await client.query('LOCK TABLE learning_cohorts IN SHARE MODE')
   if (!(await mayWriteLegacyLearning(client, input))) throw new LegacyLearningWriteBlocked()

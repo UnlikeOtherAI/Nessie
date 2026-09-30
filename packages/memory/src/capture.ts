@@ -75,7 +75,7 @@ export type CapturedThought = {
 export type CaptureConfig = {
   pool: Pool
   /** Runs inside each mutating transaction before persisting. */
-  beforePersist?: (client: PoolClient) => Promise<void>
+  beforePersist?: (client: Pick<PoolClient, 'query'>) => Promise<void>
   modelClient: ModelClient
   /** Jev, asked whether each extraction is worth generating; absent off Ledger. */
   decisionClient?: DecisionModelClient

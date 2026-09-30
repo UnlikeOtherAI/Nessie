@@ -54,7 +54,7 @@ export const authorizeRememberSources = async (
     data: { checksRemaining: { decrement: 1 }, lastCheckedAt: new Date(consumedAt) },
   })
   if (consumed.count !== 1) throw new RememberAuthorityError('source_handle_consumed')
-  await (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor, dependencies.entitlementDeps)
+  await (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor)
   let personalDestination = false
   if (input.binding.destinationId === `knowledge:${input.binding.agentId}`) {
     personalDestination = cohort?.scope !== 'shared'
@@ -118,6 +118,7 @@ export const authorizeRememberSources = async (
       const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: actor.tenant.organizationId,
         userId, uoaIdentity: actor.actionContext.uoaIdentity }, dependencies.entitlementDeps)
       mayForget = decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+        && decision.entitlements.organizationRole !== null
         && ['owner', 'admin'].includes(decision.entitlements.organizationRole)
         && decision.entitlements.teamIds.includes(teamId)
     }

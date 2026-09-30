@@ -1,10 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import type { MemoryBinding } from '@remember-ninja/learning'
+import { TeamScopeError } from '@nessie/db'
 import {
   completeLedgerAttribution,
-  resolveLiveEntitlementDecision,
+  freshTeamAuthority,
+  TeamAdmissionError,
   type LedgerAttribution,
-  type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -60,24 +61,29 @@ export const rememberAttribution = (
 }
 
 export const requireRememberLiveAuthority = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<void> => {
   const { actor, identity, userId, teamId } = rememberActorIdentity(actorContext)
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: actor.tenant.organizationId, userId, uoaIdentity: identity,
-  }, deps)
-  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
-    || !decision.entitlements.teamIds.includes(teamId)) {
-    throw new RememberAuthorityError(decision.status === 'unavailable' ? 'uoa_unavailable' : 'authority_revoked')
-  }
-  const team = await prisma.team.findFirst({
-    where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
-  if (team?.externalOrgId !== identity.organizationId || team.externalTeamId !== identity.teamId) {
-    throw new RememberAuthorityError('external_team_mismatch')
+  try {
+    const admission = await freshTeamAuthority()
+    const scope = admission.scope
+    const originalIdentity = admission.uoaIdentity
+    // Both interactive and configured user work must retain their original
+    // principal and exact team. Actor JSON is compared only as attribution.
+    if (scope.principalKind !== 'user' || scope.principalId !== userId
+      || scope.organizationId !== actor.tenant.organizationId || scope.teamId !== teamId
+      || !originalIdentity || originalIdentity.subject !== identity.subject
+      || originalIdentity.organizationId !== identity.organizationId
+      || originalIdentity.teamId !== identity.teamId || originalIdentity.tokenVersion !== identity.tokenVersion) {
+      throw new RememberAuthorityError('original_authority_mismatch')
+    }
+  } catch (error) {
+    if (error instanceof TeamAdmissionError) {
+      throw new RememberAuthorityError(error.code === 'AUTHORITY_UNAVAILABLE' ? 'uoa_unavailable' : 'authority_revoked')
+    }
+    if (error instanceof TeamScopeError) throw new RememberAuthorityError('original_authority_required')
+    throw error
   }
 }
 

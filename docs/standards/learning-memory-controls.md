@@ -35,7 +35,12 @@ The canonical service rejects stale edits. Forget removes the canonical record,
 dependent guidance and measurements within its owner scope and suppresses relearning there. Native source deletion still withdraws all dependent owner scopes.
 
 Human route admission requires agent access; canonical delegation and fresh
-source authorization independently check every operation. Configuration is
+source authorization independently check every operation. The broker compares
+attribution against the original branded admission and refreshes that same
+proof around delegation and provider delivery. A response arriving after
+revocation is discarded. Stored actor JSON, a live roster
+or a directory lookup cannot create replacement authority. Revocation during
+delegation prevents grant persistence and delivery. Configuration is
 product-specific data and stores only stable human/team references. Browser
 profile persistence is separate from these learned procedures.
 
