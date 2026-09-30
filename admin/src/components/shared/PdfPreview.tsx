@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 
 type PdfState = { document: PDFDocumentProxy | null; error: boolean; loading: boolean }
 
@@ -16,6 +17,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    const content = readTeamContentContext()
     let cancelled = false
     let document: PDFDocumentProxy | null = null
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
@@ -26,8 +28,8 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         // The authenticated bytes already live at this object URL. Passing
         // data to PDF.js avoids another request from its worker and never runs
         // scripts or follows links embedded in an uploaded document.
-        const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
-        if (cancelled) return
+        const bytes = new Uint8Array(await (await fetch(url, { signal: content.signal })).arrayBuffer())
+        if (cancelled || !isCurrentTeamContent(content)) return
         const [{ default: pdfApiUrl }, { default: pdfWorkerUrl }] = await Promise.all([
           import('pdfjs-dist/build/pdf.min.mjs?url'),
           import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
@@ -38,7 +40,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         const apiUrl = new URL(pdfApiUrl, window.location.href)
         apiUrl.searchParams.set('nessie-pdf-runtime', `2-${attempt}`)
         const pdfjs = await import(/* @vite-ignore */ apiUrl.href) as typeof import('pdfjs-dist')
-        if (cancelled) return
+        if (cancelled || !isCurrentTeamContent(content)) return
         // The worker was once served as octet-stream with an immutable one-year
         // cache lifetime. Its content hash did not change when nginx's MIME type
         // was fixed, so existing browsers can still reuse the bad response.
@@ -47,9 +49,9 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href
         loadingTask = pdfjs.getDocument({ data: bytes })
         document = await loadingTask.promise
-        if (!cancelled) setState({ document, error: false, loading: false })
+        if (!cancelled && isCurrentTeamContent(content)) setState({ document, error: false, loading: false })
       } catch {
-        if (!cancelled) setState({ document: null, error: true, loading: false })
+        if (!cancelled && isCurrentTeamContent(content)) setState({ document: null, error: true, loading: false })
       }
     })()
     return () => {
@@ -74,13 +76,14 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     const pdf = state.document
     const canvas = canvasRef.current
     if (!pdf || !canvas || width <= 0) return
+    const content = readTeamContentContext()
     let cancelled = false
     let task: RenderTask | null = null
     setRenderError(false)
     void (async () => {
       try {
         const page = await pdf.getPage(pageNumber)
-        if (cancelled) return
+        if (cancelled || !isCurrentTeamContent(content)) return
         const base = page.getViewport({ scale: 1 })
         const scale = Math.min(2, width / base.width)
         const viewport = page.getViewport({ scale })
@@ -99,7 +102,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         })
         await task.promise
       } catch {
-        if (!cancelled) setRenderError(true)
+        if (!cancelled && isCurrentTeamContent(content)) setRenderError(true)
       }
     })()
     return () => {

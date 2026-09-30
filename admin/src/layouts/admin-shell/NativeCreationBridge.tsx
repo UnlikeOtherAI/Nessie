@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useEffect, useState } from 'react'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import {
@@ -11,7 +12,7 @@ export type NativeCreationAction = 'project' | 'channel' | 'message' | 'agent' |
 // it, and the control it drives is no longer phone-only.
 type NativeCreationWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
-  __nessieCreateFromPhoneMenu?: (action: NativeCreationAction) => void
+  __nessieCreateFromPhoneMenu?: (action: NativeCreationAction, generation?: string) => void
 }
 
 /**
@@ -55,8 +56,10 @@ export const NativeCreationBridge = ({
 }: NativeCreationBridgeProps) => {
   useEffect(() => {
     if (!isReactNativeWebView()) return undefined
+    const context = readTeamContentContext()
     const target = window as NativeCreationWindow
-    target.__nessieCreateFromPhoneMenu = (action) => {
+    target.__nessieCreateFromPhoneMenu = (action, generation) => {
+      if (generation !== context.generation || !isCurrentTeamContent(context)) return
       if (action === 'project') {
         onCreateProject()
       } else if (action === 'channel') {

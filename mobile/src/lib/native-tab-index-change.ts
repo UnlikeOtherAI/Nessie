@@ -2,6 +2,7 @@ import { nativeSelectTabScript } from './native-phone-navigation'
 import { TABS } from './tabs'
 
 type Input = {
+  contentGeneration?: string | null
   closeSearchOverlay: () => void
   closeTransientMenus: () => void
   dismissNativeMenus: () => void
@@ -29,5 +30,5 @@ export const applyNativeTabIndexChange = (input: Input): void => {
     input.navigateTo(tab.path)
     return
   }
-  input.runScript(nativeSelectTabScript(tab.path))
+  input.runScript(nativeSelectTabScript(tab.path, input.contentGeneration))
 }

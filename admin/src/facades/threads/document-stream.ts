@@ -12,7 +12,8 @@
 // off the wire either way.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   DocumentStreamDetailResponse,
   DocumentStreamListResponse,
