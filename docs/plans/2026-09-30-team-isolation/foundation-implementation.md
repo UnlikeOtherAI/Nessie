@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930100800`.
+The immutable core migrations are `20260930100000` through `20260930100900`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -172,6 +172,40 @@ there is no whole-schema exemption. The actual PostgreSQL catalogue exposed
 two extra legacy search functions and the standalone news version sequence;
 all three have explicit source dispositions and registry entries.
 
+`security.check_closed_catalogue(expected_class text)` applies that same
+closed registry to each serving class. Callable functions in an unrelated
+application schema also refuse startup. Broker migrations register only
+their literal function names/signatures and update only their named changed
+table contracts, for example:
+
+```sql
+INSERT INTO security.protected_catalogue
+  (schema_name,object_name,object_kind,signature,definition_digest,privilege_digest)
+SELECT 'security',p.proname,'function',p.proargtypes::text,
+  security.function_contract_digest(p.oid),
+  encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex')
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+WHERE n.nspname='security' AND p.proname IN ('auth_inspect_session');
+SELECT security.record_table_contracts('public',ARRAY['auth_sessions']);
+```
+
+Changing an existing registered function uses the same exact signature/name
+predicate for its UPDATE; it never re-fingerprints every function. New internal
+tables need their explicit frozen registry entry, ENABLE+FORCE, nonowner
+serving denial and exact NOLOGIN owner policies before their first fingerprint.
+
+The public fixed control interfaces are `createAuthControlAdmitter(adapter)`
+and `getAuthControl()`, `getOrgPolicy()`, `getDescriptors()`. Every literal
+method accepts `(brandedAdmission, closedInput)`; handles are frozen and
+expose no query, connection or signing operation. The adapter verifies the
+original opaque proof outside inherited team ALS. Probe kinds confer no
+content authority. Each fixed call uses its dedicated class connection,
+READ COMMITTED, actual transaction facts, a fresh nonce, and the existing
+private deployment key. The private executor signs the approved27-string
+control frame with fixed class purpose/operation and SQL-jsonb input digest.
+Control frames and team-data frames have separate domains; the API tranche
+owns their strict SQL verifier, one-use receipts and typed function results.
+
 ## Evidence and remaining foundation coverage
 
 The dedicated disposable database
@@ -181,7 +215,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed13/13 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed15/15 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
@@ -190,6 +224,11 @@ verify independent anchors/chains. Follow-up lifetime tests prove expired
 Prisma/native outer callbacks roll back writes, native callbacks cannot move
 to another or missing admission, and explicit renewal calls the original
 authority outside ALS while rejecting changed tuple/principal/version/fence.
+All four control classes pass actual catalogue checks while direct content
+and signing-key reads fail. An unregistered callable function in another
+schema makes a fresh native serving pool fail startup. The fixed executor's
+SQL operations await the API broker migration and have not yet been claimed
+as verified by these tests.
 Package lint and typecheck pass.
 
 The remaining foundation work is mandatory: implement all730+9 declared FK,

@@ -86,6 +86,11 @@ export {
 
 export { getPrismaClient, disconnectPrismaClient, type DbClientOptions } from './scoped-prisma.js'
 export {
+  createAuthControlAdmitter, type AuthControlAdmission, type AdmittedAuthControl, type AuthControlAuthority,
+  type AuthControlAdmissionKind,
+} from './auth-control-admission.js'
+export { getAuthControl, getOrgPolicy, getDescriptors, disconnectControlPools } from './control-rpc.js'
+export {
   createTeamScopeAdmitter, withAdmittedTeamScope, withoutAdmittedTeamScope,
   refreshAdmittedTeamScope, withRefreshedTeamScope,
   currentAdmittedTeamScope, requireAdmittedTeamScope, TeamScopeError,
