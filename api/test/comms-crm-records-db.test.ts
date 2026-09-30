@@ -69,7 +69,7 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
   const path = `/api/comms/crm-records/businesses/deepcrm/${team.id}`
   const headers = { origin: 'https://app.example.test' }
   const revision = { authorityVersion: authority.updatedAt.toISOString(), schemaVersion: 'schema-1' }
-  const directory = await app.inject({ url: '/api/comms/crm-records/businesses' })
+  const directory = await app.inject({ url: '/api/comms/crm-records/businesses?direction=forward&limit=25' })
   assert.equal(directory.statusCode, 200)
   assert.deepEqual(directory.json().data.scopes.map((scope: { teamId: string }) => scope.teamId), [team.id])
   assert.deepEqual(resolutions, [team.id], 'ambient hidden team must not narrow or redirect visible reads')
