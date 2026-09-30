@@ -236,3 +236,32 @@ private person/Team separation, unchanged UOA identity storage and restricted
 channel includes. Focused lint passes. Broad Team-admin typecheck is currently
 blocked by the separate worker-owned executor-logical-tools selector update;
 this milestone does not claim complete request or production login wiring.
+
+AUTH215 introduces original-source relying-party cookies. Each private binding
+retains the issued hash, exact SID/generation, stable principal/version, real
+Team, provider and original UOA tuple. A presented cookie is independently
+admitted through AUTH and fresh UOA access before obtaining a twenty-second
+private prepare receipt. The application closure retains that receipt; no
+browser field supplies a family, SID, Team or receipt. Deliberate no-IdP mode
+requires the original local memberships and has no UOA credential mirror.
+
+Rotation takes the same UOA-family then refresh-family locks as credential
+retirement. It rechecks the original session and wall-clock receipt expiry
+after waiting, then performs the deterministic successor CAS. Concurrent
+requests and lost-response retries converge on the active head of that same
+original family. A consumed original receipt permits the bounded request to
+finish after its predecessor retires. It does not adopt a newer login or Team
+selection. Reuse after the sixty-second grace retires only the proved family
+and exact original session; an obsolete selected generation grants no such
+retirement authority.
+
+The protocol stores only token hashes and scoped encrypted UOA refresh material.
+SQL responses contain expiry, replay/depth facts or private receipt metadata;
+no plaintext token, family row, ciphertext or hosted profile is projected. All
+five login classes are denied direct private-table/helper access. The final
+focused cookie proof passes twelve actual PostgreSQL checks with zero skips,
+including real held-lock generation and expiry races, live membership removal,
+explicit local-mode rotation and closed catalogues. The combined original AUTH,
+cookie and canonical-home regression passes 79 actual PostgreSQL checks with
+zero skips. The route lifecycle and explicit switch caller cutover remain
+required before backend deployment.
