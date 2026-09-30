@@ -561,3 +561,39 @@ compiled BOOT counter. Provider transport was controlled; this proof does not
 claim a full API declaration build, live UOA flow or backend promotion. The
 new-Team audit producer, local bootstrap and remaining source/metadata-purpose
 closures are still outstanding.
+
+## Original new-Team audit genesis
+
+Correction 319 installs a v2 audit anchor only for the actual fixed AUTH209/219
+or AUTH211 canonical Team INSERT. The same transaction captures an immutable private
+receipt naming that new UUID, original org/external tuple, actual control nonce,
+source digest, original creation intent/fence and backend/xid. A private
+receipt-only installer derives the separate new-Team genesis digest and consumes
+the receipt once. Its existing NOLOGIN AUTH broker owns no new content read or
+write privilege; the new anchor grant is INSERT only under the exact original
+unconsumed receipt. The verifier reads only the narrow creation metadata.
+
+Original AUTH211 human creation takes its retained SID row lock. PostgreSQL applies
+UPDATE USING to FOR SHARE, so the fixed intent has a lock-only session policy
+with `WITH CHECK(false)`; it cannot modify a session. Fresh source/DB-clock
+checks run after waits and an initially deferred constraint trigger confirms
+the actual original AUTH209 binding or consumed AUTH211 intent again at commit. A legacy
+conflict, imported/offline row or unsupported insert creates no receipt/anchor,
+and cannot borrow a new-Team namespace to initialize historical audit.
+
+An exclusively owned fresh fixture replayed committed 228961f9a plus only the explicit
+owned 319 correction in lexical order with exact checksums. Its final SQL SHA256
+was `2477e46262b478cf7484296307bbcaa9f0c76c5351ba6be397467d88fc5043e9`.
+The full Turbo AUTH task passed 181 assertions, zero failures, cancellations or
+skips, and all six tasks succeeded. Twelve new assertions prove genuine exchange
+and admin/local creation, real restricted first/linked v2 appends, parallel
+conflict reuse, independent sibling chains, historical/import refusal,
+actual held-SID natural expiry/retirement rollback, expiry between SQL return
+and the actual COMMIT, immutable receipts and all five closed catalogues/raw
+denials. The test source compiler and focused lint pass.
+
+The proof uses a controlled upstream authority and actual restricted PostgreSQL;
+it is not live SSO, a full API declaration build or backend promotion. New
+no-IdP installation itself remains in 218/318, distinct from AUTH211 creation by an
+already authenticated local administrator. Original request/credential routes
+and real metadata-purpose bodies still gate the complete backend cutover.

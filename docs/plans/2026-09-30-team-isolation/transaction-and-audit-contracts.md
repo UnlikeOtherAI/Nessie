@@ -143,6 +143,25 @@ tip reads and writes use the scoped transaction facade. No new v1 append is
 permitted after cutover. New rows have `teamId = owningTeamId` and both equal
 the admitted real team.
 
+An actually new Team needs no historical checkpoint. Append-only correction 319
+captures a private receipt only when the fixed original AUTH209/219 exchange or
+AUTH211 creation really inserts that canonical non-system Team UUID. It binds
+the exact org/Team/external pair, authenticated control nonce/evidence, original
+creation intent when present and actual backend/xid. Its receipt-only installer
+derives the anchor under `nessie.audit.new-team-genesis.v1`, consumes that receipt
+once and returns no metadata. Original human creation locks its retained SID;
+post-wait database-clock checks and a deferred commit guard reject expiry,
+retirement or selection changes. The lock-only session policy has a false write
+check and permits no session mutation. The AUTH broker receives anchor INSERT
+only, limited to that exact unconsumed original receipt.
+
+An `ON CONFLICT` result is an existing Team and creates no receipt or anchor.
+Offline/imported/unsupported inserts also create none. Missing legacy anchors
+remain on the separate 1800 checkpoint/assignment namespace; signing in or
+creating a new intent can never adopt or reset historical audit history. The
+producer is internal metadata reached by the existing sign-in and Team-create
+doorways. Audit append and verification remain on their existing surfaces.
+
 The member-accessible `/api/audit-log/verify`, list, summary and CSV export
 operate only on the selected team. The verifier reports v2 chain validity and
 its own checked count/break ID. It reports legacy owned entries separately as
