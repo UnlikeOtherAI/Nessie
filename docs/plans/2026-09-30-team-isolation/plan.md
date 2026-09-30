@@ -146,6 +146,12 @@ lineage. Run the existing team-shape inspector and an exhaustive ownership
 report first. Multiple candidate owners, orphaned roots, mixed-parent lineage
 and organisation-only historical content are not assigned by name, oldest row,
 creation timestamp, current session or the author's current memberships.
+The offline migration may use a legacy inverse anchor as structural proof only
+when exactly one non-system real Team claims that Project, its organisation and
+external binding are independently verified, and every canonical and dependent
+source proof agrees. A missing canonical link caused by the provisioning bug is
+not itself ambiguity. Conflicting or multiply claimed links quarantine; no
+serving reader keeps the inverse link as a compatibility fallback.
 
 Preserve unresolved legacy bytes/rows in an explicitly recorded quarantine.
 They have no admitted team and no content policy makes them readable. New rows
