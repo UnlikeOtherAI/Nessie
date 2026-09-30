@@ -158,3 +158,14 @@ or egress-guard test.
 Worker test prerequisites include `@nessie/local-inference-host#build` explicitly:
 the real executor bridge fixture imports that package through executor source.
 A worker-only test selection must build it even when the executor is unaffected.
+
+
+## Query-log performance measurements
+
+Prisma query results can resolve before their `$on('query')` events arrive.
+A test comparing SQL counts must drain those events before snapshotting or
+resetting its counter. Issue a fixed marker query and await its matching log
+event, excluding only that marker from the count. This retains actual relation
+queries and avoids timing sleeps or per-row performance regressions hidden by
+counting only client operations. The Clients alert pagination test demonstrates
+this measurement boundary.
