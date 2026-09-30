@@ -251,7 +251,7 @@ test('iPad and Android keep top safe-area ownership in the native frame', () => 
     new RegExp(`--nessie-native-bottom-overlay: ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE}px`),
   )
   assert.match(androidCss, new RegExp(`--nessie-native-creation-clearance: ${NATIVE_CREATION_LANE_CLEARANCE}px`))
-  assert.match(androidCss, /\.admin-topbar \{ height: var\(--topbar-h\); padding-top: 0; \}/)
+  assert.doesNotMatch(androidCss, /\.admin-topbar/)
   assert.match(androidCss, /\[data-testid="channel-content-scroll"\] \{ overflow-x: hidden; \}/)
   assert.match(androidCss, /\.admin-message-code-block \{ overflow-x: auto; overflow-y: hidden; \}/)
 })

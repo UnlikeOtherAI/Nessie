@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { Icon } from '../../../primitives/icons'
 import { useTranslation } from 'react-i18next'
 
 import type { ChatTool, ChatToolId } from './chat-tools'
@@ -20,42 +20,6 @@ type ChatToolRailProps = {
    */
   tools: readonly ChatTool[]
   onToggle: (tool: ChatToolId) => void
-}
-
-const BrowserMark = () => (
-  <svg
-    aria-hidden="true"
-    className="h-5 w-5"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    viewBox="0 0 24 24"
-  >
-    <circle cx="12" cy="12" r="9" />
-    <path d="M3 12h18" strokeLinecap="round" />
-    <path d="M12 3c2.5 2.6 3.75 5.6 3.75 9S14.5 18.4 12 21C9.5 18.4 8.25 15.4 8.25 12S9.5 5.6 12 3Z" />
-  </svg>
-)
-
-const ConversationsMark = () => (
-  <svg
-    aria-hidden="true"
-    className="h-5 w-5"
-    fill="none"
-    stroke="currentColor"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth="1.6"
-    viewBox="0 0 24 24"
-  >
-    <path d="M8.5 15.5H6l-3 3v-11a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8.5Z" />
-    <path d="M9.5 11.5v2a2 2 0 0 0 2 2h5l2.5 2.5v-8a2 2 0 0 0-2-2h-2" />
-  </svg>
-)
-
-const TOOL_MARKS: Record<ChatToolId, () => ReactElement> = {
-  browser: BrowserMark,
-  conversations: ConversationsMark,
 }
 
 /** What a live dot on each tool means, read out to a screen reader. */
@@ -100,7 +64,6 @@ export const ChatToolRail = ({
     ].join(' ')}
   >
     {tools.map((tool) => {
-      const Mark = TOOL_MARKS[tool.id]
       const live = liveTools.has(tool.id)
       return (
         <button
@@ -117,7 +80,7 @@ export const ChatToolRail = ({
           type="button"
         >
           <span className="admin-rail-btn-icon relative">
-            <Mark />
+            <Icon name={tool.icon} size="lg" />
             {live ? (
               <span
                 aria-hidden="true"

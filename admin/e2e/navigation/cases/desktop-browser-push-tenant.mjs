@@ -115,6 +115,8 @@ export const desktopBrowserPushTenant = {
     await page.getByText('Disabled for this organization', { exact: true }).waitFor()
     frames.push(await shot(page, 'desktop-browser-push-tenant', '01-disabled-current-tenant'))
     await page.setViewportSize({ height: 844, width: 390 })
+    await page.locator('[data-navigation="single"]').waitFor()
+    await messageText.waitFor({ state: 'visible' })
     await messageText.scrollIntoViewIfNeeded()
     const messageTextBounds = await messageText.boundingBox()
     checks.ok('the message text switch keeps its full width on a phone',
@@ -132,6 +134,8 @@ export const desktopBrowserPushTenant = {
     // same person. Logout then clears those retained enrollments before a
     // different account is allowed to use the endpoint.
     registrations = [ENDPOINT]
+    await page.setViewportSize({ height: 844, width: 1280 })
+    await page.locator('[data-navigation="split"]').waitFor()
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('button', { name: 'Sign out' }).click()
     await page.waitForURL('**/login')

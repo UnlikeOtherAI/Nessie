@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
-import type { MailboxConnectionScope, TeamRecord } from '../../../lib/api-client'
+import type { MailboxConnectionScope } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
 import { MailboxConnectionIdentityFields } from './MailboxConnectionIdentityFields'
 import { MailboxTechnicalDetails } from './MailboxTechnicalDetails'
@@ -16,14 +16,12 @@ type MailboxServerStepProps = {
   onLabelChange: (value: string) => void
   onPasswordChange: (value: string) => void
   onServerChange: (value: string) => void
-  onTeamChange: (value: string) => void
   onUsernameChange: (value: string) => void
   password: string
   pending: boolean
   scope: MailboxConnectionScope
   server: string
   teamId: string
-  teams: TeamRecord[]
   technicalDetails: string[]
   username: string
 }
@@ -52,14 +50,12 @@ export const MailboxServerStep = ({
   onLabelChange,
   onPasswordChange,
   onServerChange,
-  onTeamChange,
   onUsernameChange,
   password,
   pending,
   scope,
   server,
   teamId,
-  teams,
   technicalDetails,
   username,
 }: MailboxServerStepProps) => {
@@ -115,10 +111,7 @@ export const MailboxServerStep = ({
     <MailboxConnectionIdentityFields
       label={label}
       onLabelChange={onLabelChange}
-      onTeamChange={onTeamChange}
       scope={scope}
-      teamId={teamId}
-      teams={teams}
     />
 
     {error ? (

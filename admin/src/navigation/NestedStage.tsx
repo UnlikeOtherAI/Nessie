@@ -2,7 +2,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -13,7 +12,7 @@ import { createPortal } from 'react-dom'
 import { OverlayLayerProvider, useLayerCovered } from './overlay-layer'
 import { useLocalBack } from './LocalBackContext'
 import { ScreenBarLayerProvider } from './ScreenBarLayer'
-import { setLayerFallback } from './screen-bar'
+import { useScreenBar } from './useScreenBar'
 
 // A nested stage is how a state-driven screen joins the navigation stack: a
 // column browser's next column, a Knowledge document or editor, a dashboard's
@@ -70,6 +69,16 @@ export type NestedStageProps = {
   // create panel). It is used only when nothing inside the stage has published
   // one, so a stage that does draw a header still wins (screen-bar.ts).
   title?: string
+}
+
+const StageBarFallback = ({ active, label, onBack, title }: {
+  active: boolean; label: string; onBack: () => void; title?: string
+}) => {
+  useScreenBar({
+    bar: { title: title ?? '', subtitle: null, leading: { kind: 'back', label }, items: [] },
+    onBack, handlers: {},
+  }, { active: active && title !== undefined, fallback: true })
+  return null
 }
 
 const createContainer = (): HTMLElement | null => {
@@ -141,7 +150,6 @@ export const NestedStage = ({
   // The stage's bar of last resort, for a stage that draws no header. Set
   // only by the owning instance, and only while it is the stage on top, so a
   // retained instance beneath cannot overwrite it.
-  const stageLayerKey = owned && host ? host.layerKeyOf(id) : null
   const backRef = useRef(onBack)
   backRef.current = onBack
   // Handed to whatever renders inside: a pane owns its title and its actions
@@ -150,15 +158,6 @@ export const NestedStage = ({
     () => ({ label, onBack: () => backRef.current() }),
     [label],
   )
-  useEffect(() => {
-    if (!stageLayerKey) return undefined
-    setLayerFallback(stageLayerKey, title === undefined ? null : {
-      actions: [],
-      back: { label, onBack: () => backRef.current() },
-      title,
-    })
-    return () => setLayerFallback(stageLayerKey, null)
-  }, [label, stageLayerKey, title])
 
   const hostRef = useRef(host)
   hostRef.current = host
@@ -179,6 +178,7 @@ export const NestedStage = ({
             isStage
             layerKey={owned ? host.layerKeyOf(id) : null}
           >
+            <StageBarFallback active={owned} label={label} onBack={stageBack.onBack} title={title} />
             {children}
           </ScreenBarLayerProvider>
         </OverlayLayerProvider>,

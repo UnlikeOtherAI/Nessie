@@ -89,7 +89,7 @@ export const ExecutorDetailContent = ({ teamId }: { teamId?: string }) => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel="Back to Computers" eyebrow="Computers" onBack={onBack} title={executor.label}
         actions={menu.length ? [{ id: 'machine', kind: 'menu', label: 'Computer', priority: 20, items: menu }] : []}
-        subtitle={<div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx3)]">
+        subtitleContent={<div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx3)]">
           <Pill height="control" tone={status.tone} uppercase={false}>{status.label}</Pill>
           <span>{executorScopeSummary(executor)}</span>
         </div>}

@@ -30,7 +30,7 @@ test('a pinned action never collapses into More, however narrow the header', () 
   // through, and More renders menu rows, which it has none of. `primary` is
   // already exempt for the opposite reason — it is the screen's main verb.
   const withPinned = [
-    { id: 'assignee', pinned: true, priority: 20, width: 180 },
+    { id: 'assignee', collapse: 'never', priority: 20, width: 180 },
     { id: 'configure', priority: 60, width: 96 },
     { id: 'new-task', primary: true, priority: 100, width: 82 },
   ]
@@ -45,7 +45,7 @@ test('a pinned action is not a reason to keep anything else', () => {
   // It is exempt, not privileged: everything around it still overflows by
   // priority, lowest first.
   const actions = [
-    { id: 'assignee', pinned: true, priority: 20, width: 180 },
+    { id: 'assignee', collapse: 'never', priority: 20, width: 180 },
     { id: 'filter', priority: 30, width: 90 },
     { id: 'configure', priority: 60, width: 96 },
   ]

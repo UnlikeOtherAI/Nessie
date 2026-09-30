@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { iphoneMoreChoiceTabIndex, iphoneTabNavigationState } from './iphone-tab-navigation'
+import { iphoneTabNavigationState } from './iphone-tab-navigation'
 import type { NativeTabNavigationState } from './native-shell-layout'
 
 const state: NativeTabNavigationState = {
@@ -30,11 +30,4 @@ test('iPhone keeps Clients direct and aggregates overflow attention on native Mo
 test('Admin and Search select More without changing their shared destination indices', () => {
   assert.equal(iphoneTabNavigationState({ ...state, index: 4 }, 'More').index, 4)
   assert.equal(iphoneTabNavigationState({ ...state, index: 5 }, 'More').index, 4)
-  assert.equal(iphoneMoreChoiceTabIndex(0), 4)
-  assert.equal(iphoneMoreChoiceTabIndex(1), 5)
-})
-
-test('cancelling or dismissing More preserves the current section', () => {
-  assert.equal(iphoneMoreChoiceTabIndex(2), null)
-  assert.equal(iphoneMoreChoiceTabIndex(-1), null)
 })

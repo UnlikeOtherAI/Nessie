@@ -1,11 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  faGear,
-  faMagnifyingGlass,
-  faPhone,
-  faStar,
-  faUsers,
-} from '@fortawesome/free-solid-svg-icons'
+
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { isGlobalAgentChannel } from '../../../facades/personal-assistant/channel-kinds'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
@@ -13,10 +7,7 @@ import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import type { ChannelTitleFavorite } from './ChannelFavoriteButton'
-import {
-  renameConversationHeaderActions,
-  type ConversationRenameDoorway,
-} from './rename-conversation'
+import { renameConversationHeaderActions, type ConversationRenameDoorway } from './rename-conversation'
 import { chatToolHeaderActions, type ChatToolId } from './tool-rail/chat-tools'
 import { channelRoomControls } from './channel-room-controls'
 
@@ -139,7 +130,7 @@ export const ChannelHeader = ({
     ...(titleFavorite ? [{
       compact: true,
       disabled: titleFavorite.isPending,
-      icon: faStar,
+      icon: 'star',
       id: 'favorite',
       label: titleFavorite.isFavorite ? t('header.removeFavorite') : t('header.addFavorite'),
       onSelect: titleFavorite.onToggle,
@@ -153,7 +144,7 @@ export const ChannelHeader = ({
     // A room's Members count opens Details at People; a direct message has no
     // count to show, and its gear below is its one doorway.
     ...(activeChannel?.type !== 'dm' && !isPersonalAssistantConversation ? [{
-      icon: faUsers,
+      icon: 'users',
       id: 'members',
       label: t('header.members', { count: participantCount }),
       onSelect: onOpenMembers,
@@ -175,6 +166,7 @@ export const ChannelHeader = ({
       agents: chatToolAgents,
       hideConversations,
       onOpenTool: onOpenChatTool,
+      primary: !shouldJoin,
       single,
       t,
     }),
@@ -182,7 +174,7 @@ export const ChannelHeader = ({
     // not change it reads it there, with who can (plan R9).
     ...(canOpenDetails ? [{
       compact: true,
-      icon: faGear,
+      icon: 'settings',
       id: 'details',
       label: t('header.details'),
       onSelect: onOpenDetails,
@@ -192,7 +184,7 @@ export const ChannelHeader = ({
       ? {
           compact: true,
           href: callMeetingUri,
-          icon: faPhone,
+          icon: 'phone',
           id: 'call',
           kind: 'link',
           label: callLabel,
@@ -206,7 +198,7 @@ export const ChannelHeader = ({
           disabled: voiceCallSupported
             ? false
             : !callEligible || activeCall || callStarting,
-          icon: faPhone,
+          icon: 'phone',
           id: 'call',
           label: callLabel,
           onSelect: onCallButton,
@@ -215,7 +207,7 @@ export const ChannelHeader = ({
         } satisfies PageHeaderAction,
     {
       compact: true,
-      icon: faMagnifyingGlass,
+      icon: 'search',
       id: 'search',
       label: t('header.searchMessages'),
       onSelect: onToggleSearch,

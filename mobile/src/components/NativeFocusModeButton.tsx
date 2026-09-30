@@ -4,6 +4,8 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useNativeCopy } from '../i18n/native'
 
 type NativeFocusModeButtonProps = {
+  accessibilityLabel?: string
+  disabled?: boolean
   activeBackgroundColor: string
   activeTintColor: string
   enabled: boolean
@@ -15,6 +17,8 @@ type NativeFocusModeButtonProps = {
 // native control mirrors its confirmed state and gives that 300ms transition a
 // matching, restrained moon motion in the surrounding native chrome.
 export const NativeFocusModeButton = ({
+  accessibilityLabel,
+  disabled = false,
   activeBackgroundColor,
   activeTintColor,
   enabled,
@@ -34,13 +38,15 @@ export const NativeFocusModeButton = ({
 
   return (
     <Pressable
-      accessibilityLabel={enabled ? copy.focus.turnOff : copy.focus.turnOn}
+      accessibilityLabel={accessibilityLabel ?? (enabled ? copy.focus.turnOff : copy.focus.turnOn)}
       accessibilityRole="button"
-      accessibilityState={{ selected: enabled }}
+      accessibilityState={{ selected: enabled, disabled }}
+      disabled={disabled}
       hitSlop={6}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        disabled ? { opacity: 0.4 } : null,
         { backgroundColor: enabled ? activeBackgroundColor : 'transparent' },
         pressed ? styles.pressed : null,
       ]}

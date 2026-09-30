@@ -102,6 +102,9 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
+      '@nessie/screen-bar':
+        specifier: workspace:*
+        version: link:../packages/screen-bar
       '@nessie/sign-in-surface':
         specifier: workspace:*
         version: link:../packages/sign-in-surface
@@ -437,6 +440,9 @@ importers:
 
   mobile:
     dependencies:
+      '@nessie/screen-bar':
+        specifier: workspace:*
+        version: link:../packages/screen-bar
       '@react-native-async-storage/async-storage':
         specifier: ^2.2.0
         version: 2.2.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))
@@ -1089,6 +1095,21 @@ importers:
       zod:
         specifier: ^3.25.76
         version: 3.25.76
+
+  packages/screen-bar:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.13.1
+        version: 22.20.1
+      ajv:
+        specifier: ^8.18.0
+        version: 8.18.0
+      tsx:
+        specifier: ^4.20.6
+        version: 4.21.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/sign-in-surface:
     dependencies:

@@ -8,8 +8,7 @@ import { browserCloudKeys } from '../../../facades/browser-cloud/keys'
 import { useBrowserControl } from '../../../facades/browser-cloud/hooks'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../navigation/LocalBackContext'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
-import { PhoneBackButton } from '../../../navigation/PhoneBackButton'
-import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
+import { ScreenHeader } from '../../shared/ScreenHeader'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
 import { SidePanelShell } from '../channels/side-panel/SidePanelShell'
@@ -144,24 +143,18 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
     priority: LOCAL_BACK_PRIORITY.chatToolPanel,
   })
 
-  const { hidden: nativeBarOwnsHeader } = useNativeBarHeader({
-    actions: sessionId === null ? [] : [{
-      checked: null,
-      disabled: false,
-      id: 'agent-screen-fullscreen-toggle',
-      items: null,
-      kind: 'button' as const,
+  const headerActions = [
+    ...(sessionId === null ? [] : [{
+      id: 'agent-screen-fullscreen-toggle', priority: 100, primary: true, selected: overlay.mounted,
       label: t(overlay.mounted ? 'navigation.exitFullscreen' : 'navigation.fullscreen'),
-      perform: overlay.mounted ? overlay.requestClose : () => setFullscreen(true),
-      primary: true,
-      priority: 100,
-      selected: overlay.mounted,
-      submit: false,
-      tone: null,
-    }],
-    back: { label: t('navigation.backToConversation'), onBack: onClose },
-    title: t('common.browser'),
-  })
+      onSelect: overlay.mounted ? overlay.requestClose : () => setFullscreen(true),
+    }]),
+    ...(!phoneLayout || overlay.mounted ? [{
+      id: 'agent-screen-close', label: t('common.close'), priority: 10, onSelect: onClose,
+    }] : []),
+  ]
+  const header = <ScreenHeader role="panel" actions={headerActions} backLabel={t('navigation.backToConversation')}
+    flowOwnsBack onBack={onClose} title={t('common.browser')} />
 
   if (overlay.mounted) {
     return (
@@ -175,27 +168,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
           style={overlay.layerStyle}
           tabIndex={-1}
         >
-          {nativeBarOwnsHeader ? null : (
-          <header className="flex flex-shrink-0 items-center justify-between gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-            <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('common.browser')}</h2>
-            <div className="flex items-center gap-2">
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                onClick={overlay.requestClose}
-                type="button"
-              >
-                {t('navigation.exitFullscreen')}
-              </button>
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                onClick={onClose}
-                type="button"
-              >
-                {t('common.close')}
-              </button>
-            </div>
-          </header>
-          )}
+          {header}
           {sessionId === null ? null : (
             <AgentScreenViewer
               agent={agent}
@@ -223,33 +196,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       resizePanelWithKeyboard={geometry.resizePanelWithKeyboard}
       viewportWidth={geometry.viewportWidth}
     >
-      {nativeBarOwnsHeader ? null : (
-      <header className="flex flex-shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-        {phoneLayout ? (
-        <PhoneBackButton label={t('navigation.backToConversation')} onBack={onClose} />
-        ) : null}
-        <h2 className="flex-1 truncate text-sm font-semibold text-[color:var(--tx)]">{t('common.browser')}</h2>
-        {sessionId === null ? null : (
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            onClick={() => setFullscreen(true)}
-            type="button"
-          >
-            {t('navigation.fullscreen')}
-          </button>
-        )}
-        {phoneLayout ? null : (
-          <button
-            aria-label={t('navigation.closePanel')}
-            className="admin-icon-button"
-            onClick={onClose}
-            type="button"
-          >
-            ×
-          </button>
-        )}
-      </header>
-      )}
+      {header}
       {sessionId === null ? (
         <BrowserLastState
           agent={agent}

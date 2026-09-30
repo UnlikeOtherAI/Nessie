@@ -74,7 +74,8 @@ export const SettingsPanel = ({
         {...(label ? { backLabel: label } : {})}
         eyebrow={host?.eyebrow ?? eyebrow}
         {...(back ? { onBack: back } : {})}
-        subtitle={subtitle}
+        subtitle={typeof subtitle === 'string' ? subtitle : undefined}
+      subtitleContent={typeof subtitle === 'string' ? undefined : subtitle}
         tabs={host?.tabs ?? tabs}
         title={host?.title ?? title}
       />

@@ -123,3 +123,10 @@ export const useNavigationLayout = (): NavigationLayout => {
 // the implementation of `navigation === 'single'`; new code reads
 // useNavigationLayout() directly.
 export const usePhoneLayout = (): boolean => useNavigationLayout() === 'single'
+
+// Native phone stacks have one bar on iOS and Android; split layouts keep web headers.
+export const useNativeScreenBar = (): boolean => {
+  const nativePhone = useNativePhoneApp()
+  const layout = useNavigationLayout()
+  return nativePhone && layout === 'single'
+}
