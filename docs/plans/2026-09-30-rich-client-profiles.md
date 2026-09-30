@@ -319,3 +319,11 @@ and reachable custom objects across responsive layouts and identity switches.
 ### Provider and setup implementation checkpoint
 
 The integrated shared record service now carries actual authority/object identities and raw typed composites. DeepCRM references are checked against visible native links; HubSpot profile references use named native associations and retain other labels during link/unlink. CRM catalogs, generic object record routes, related-record commands and the additive profile setup journal are implemented. The journal stores scoped structural references, fingerprints and encrypted native continuations, never customer records or copied CRM definitions. Hierarchy and turnover writes reauthorize their references and reject incomplete checks. The API dependency type check passed; provider contracts, database tests, complete reachable UI and rendered journeys remain required before delivery.
+# Implementation checkpoint
+
+The native catalogue, reviewable profile setup, generic object routes, typed
+composite controls, shared directories and relationship controls are implemented.
+HubSpot association setup records the pair, label and limit as separate durable
+steps. Selected turnover observations must belong to the chosen business.
+The shared record detail and custom field editor still need final integration,
+and this checkpoint does not claim completed browser or provider verification.

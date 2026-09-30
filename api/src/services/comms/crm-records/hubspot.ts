@@ -22,7 +22,8 @@ const PROTECTED = ['firstname', 'lastname', 'email', 'phone', 'mobilephone', 'na
 export const createHubSpotRecordProvider = (input: {
   objectId: string; objectType: string; nameField: string; requiredProperties?: string[];
   accessToken: string; fetchImpl?: typeof safeFetch; mapping?: ClientProfileMapping | null;
-  referenceFields?: CrmField[]; readReferences?: (id: string, field: CrmField) => Promise<unknown>;
+  referenceFields?: CrmField[]; profileRequired?: string[]; readReferences?: (id: string, field: CrmField) => Promise<unknown>;
+  updateAssociations?: (id: string, values: Record<string, unknown>) => Promise<void>;
   createAssociations?: (values: Record<string, unknown>) => Promise<unknown[]>;
 }): CrmRecordProvider & { summary(id: string): Promise<ReturnType<typeof CrmRecordSchema.parse>> } => {
   const objectType = input.objectType
@@ -37,12 +38,12 @@ export const createHubSpotRecordProvider = (input: {
     const fields: CrmField[] = properties.map((property) => {
       const presentation = input.mapping?.presentations.find((item) => item.objectId === input.objectId
         && item.fieldKey === property.name && property.type === 'string')
-      const type = presentation?.type ?? ['file', 'html'].includes(property.fieldType) ? 'unsupported' : property.name === 'email' ? 'email'
+      const type = ['file', 'html'].includes(property.fieldType) ? 'unsupported' : presentation?.type ?? (property.name === 'email' ? 'email'
         : property.fieldType === 'phonenumber' || ['phone', 'mobilephone'].includes(property.name) ? 'phone'
-          : property.fieldType === 'textarea' ? 'textarea' : TYPES[property.type] ?? 'unsupported'
+          : property.fieldType === 'textarea' ? 'textarea' : TYPES[property.type] ?? 'unsupported')
       return { key: property.name, label: property.label, description: property.description, type,
         multiple: presentation?.multiple ?? property.fieldType === 'checkbox',
-        group: property.groupName,
+        group: property.groupName, profileRequired: input.profileRequired?.includes(property.name) === true,
         required: property.name === input.nameField || input.requiredProperties?.includes(property.name) === true,
         readOnly: property.calculated === true || property.fieldType === 'calculation_equation'
           || property.modificationMetadata?.readOnlyValue === true
@@ -149,7 +150,9 @@ export const createHubSpotRecordProvider = (input: {
       return { state: 'done', recordId: created.id }
     },
     async update(id, values) {
-      await request(new URL(`${objectUrl}/${encodeURIComponent(id)}`), 'PATCH', { properties: await propertyValues(values) })
+      if (input.updateAssociations) await input.updateAssociations(id, values)
+      const properties = await propertyValues(values)
+      if (Object.keys(properties).length) await request(new URL(`${objectUrl}/${encodeURIComponent(id)}`), 'PATCH', { properties })
       return { state: 'done' }
     },
     async defineField(field) {

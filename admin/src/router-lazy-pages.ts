@@ -231,3 +231,11 @@ export const GoogleAccountPage = lazy(() => import('./pages/settings/AccountPage
 export const CommsBusinessesPage = lazy(() => import('./pages/comms/CommsBusinessesPage').then((m) => ({ default: m.CommsBusinessesPage })))
 export const CommsBusinessDetailPage = lazy(() => import('./pages/comms/CommsBusinessDetailPage').then((m) => ({ default: m.CommsBusinessDetailPage })))
 export const CommsCrmFieldsPage = lazy(() => import('./pages/comms/CommsCrmFieldsPage').then((m) => ({ default: m.CommsCrmFieldsPage })))
+
+export const CommsObjectsPage = lazy(() => import('./pages/comms/CommsObjectsPage').then((m) => ({ default: m.CommsObjectsPage })))
+
+export const CommsLocationsPage = lazy(() => import('./pages/comms/CommsLocationsPage').then((m) => ({ default: m.CommsLocationsPage })))
+
+export const CommsRecordDetailPage = lazy(() => import('./pages/comms/CommsRecordDetailPage').then((m) => ({ default: m.CommsRecordDetailPage })))
+
+export const CommsProfileModelPage = lazy(() => import('./pages/comms/CommsProfileModelPage').then((m) => ({ default: m.CommsProfileModelPage })))

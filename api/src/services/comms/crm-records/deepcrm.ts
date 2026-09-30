@@ -66,7 +66,7 @@ export const createDeepCrmRecordProvider = (input: {
         archivable: !attribute.is_system && !input.protectedFields.includes(attribute.slug)
           && attribute.slug !== object.primary_attribute,
         options, hasDefault: attribute.default_value !== undefined, config: { ...attribute.config,
-          nativeType: attribute.type }, ...(attribute.group ? { group: attribute.group,
+          nativeType: attribute.type, nativeWritable: attribute.value_source === 'stored' }, ...(attribute.group ? { group: attribute.group,
           groupLabel: object.attribute_groups.find((group) => group.slug === attribute.group)?.name } : {}),
         ...(type === 'reference' ? { targetObjectIds: targets.map((item) => item.id), relationId: relation?.id } : {}) }
     })

@@ -41,5 +41,10 @@ export const deepCrmMutation = (call: DeepCrmHumanCall) => async (
     if (created.record.object_type !== args.object_type) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
     return { state: 'done', recordId: created.record.id }
   }
+  if (tool === 'crm_object_type_define') {
+    const created = z.object({ id: z.string(), slug: z.string() }).parse(value)
+    if (created.slug !== args.slug) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
+    return { state: 'done', objectId: created.id }
+  }
   return { state: 'done' }
 }

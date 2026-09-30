@@ -3,6 +3,33 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string): Surface[] => [
   {
+    depth: 2, pattern: /^\/comms\/records\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
+    keyScope: () => 'crm-record', root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: (match) => ({ label: 'Back to Records', pathname: `/comms/objects/${match[1]}/${match[2]}/${match[3]}` }),
+    intent: { state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
+      'related_limit', 'related_scope', 'reference_cursor', 'reference_trail', 'reference_page', 'reference_direction',
+      'reference_limit', 'reference_scope'] },
+  },
+  {
+    depth: 2, pattern: /^\/comms\/profile-model\/([^/]+)\/([^/]+)$/,
+    identityOf: (match) => `crm-profile:${match[1]}:${match[2]}`, keyScope: () => 'crm-profile',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
+  },
+  {
+    depth: 1, pattern: /^\/comms\/objects\/([^/]+)\/([^/]+)(?:\/([^/]+))?$/,
+    identityOf: (match) => `crm-objects:${match[1]}:${match[2]}:${match[3] ?? ''}`, keyScope: () => 'crm-objects',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
+    intent: { state: ['q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
+  },
+  {
+    depth: 1, pattern: /^\/comms\/locations$/, root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    intent: { state: ['team', 'q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
+  },
+  {
     depth: 2, identityOf: (match) => `comms-business:${match[1]}:${match[2]}:${match[3]}`,
     keyScope: () => 'comms-business', parent: 'origin',
     parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
@@ -15,7 +42,7 @@ export const createClientsSurfaces = (commsRoot: string): Surface[] => [
       ? { label: 'Back to Businesses', pathname: '/comms/businesses' }
       : { label: 'Back to Contacts', pathname: '/comms/customers' },
     pattern: /^\/comms\/fields\/([^/]+)$/,
-    intent: { state: ['team'] }, root: commsRoot, section: 'comms', type: 'detail',
+    intent: { state: ['team', 'object'] }, root: commsRoot, section: 'comms', type: 'detail',
   },
   {
     depth: 1, identityOf: () => 'comms-businesses', keyScope: () => 'comms-businesses',

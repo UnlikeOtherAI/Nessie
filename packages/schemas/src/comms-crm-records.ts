@@ -13,7 +13,7 @@ export const CrmFieldSchema = z.object({
   config: z.record(z.unknown()).optional(), group: z.string().optional(), groupLabel: z.string().optional(),
   targetObjectIds: z.array(z.string()).optional(), relationId: z.string().optional(),
   relationIds: z.array(z.string()).optional(),
-  immutableOnUpdate: z.boolean().optional(),
+  immutableOnUpdate: z.boolean().optional(), profileRequired: z.boolean().optional(),
 })
 export const CrmRecordSchema = z.object({
   id: z.string(), displayName: z.string(), version: z.string().nullable(),
@@ -52,7 +52,7 @@ export const CrmFieldDefinitionSchema = z.object({
 export const CrmFieldWriteSchema = CrmWriteScopeSchema.extend({ field: CrmFieldDefinitionSchema }).strict()
 export const CrmFieldArchiveSchema = CrmWriteScopeSchema.extend({ confirmed: z.literal(true) }).strict()
 export const CrmMutationResultSchema = z.discriminatedUnion('state', [
-  z.object({ state: z.literal('done'), recordId: z.string().optional() }),
+  z.object({ state: z.literal('done'), recordId: z.string().optional(), objectId: z.string().optional() }),
   z.object({ state: z.literal('confirmation'), message: z.string(), continuation: z.string() }),
   z.object({ state: z.literal('approval_required') }),
 ])

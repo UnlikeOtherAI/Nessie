@@ -26,7 +26,8 @@ export const CrmCompositeInputs = ({ type, value, onChange, disabled }: {
         {clientCurrencies.map((currency) => <option key={currency} value={currency}>{currency}</option>)}
       </Select> : <Input disabled={disabled} value={String(object[key] ?? '')}
         inputMode={key === 'amount' ? 'decimal' : undefined}
-        maxLength={key === 'country' ? 2 : key === 'postal' ? 32 : key === 'full' ? 250 : 200}
+        maxLength={key === 'country' ? 2 : key === 'postal' ? 32 : key === 'full' ? 250 : key === 'amount' ? 100
+          : ['first', 'last', 'city', 'region'].includes(key) ? 120 : 200}
         max={key === 'lat' ? 90 : key === 'lng' ? 180 : undefined}
         min={key === 'lat' ? -90 : key === 'lng' ? -180 : undefined}
         onChange={(event) => update(key, event.target.value === '' ? '' : key === 'lat' || key === 'lng'
