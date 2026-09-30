@@ -26,6 +26,9 @@ relationships. Field tests exercise both-way baselines/conflicts, names,
 addresses, lists, currency, dates, option IDs, payload size and privacy.
 Matching tests exercise exact identifiers, non-English names and companies,
 model unavailability, incomplete searches and invalid candidate IDs.
+Provider identifier tests cover multi email/domain membership, scalar equality,
+case canonicalization, shared identifiers, missing/archived attributes, and
+dirty identifiers held for review without hiding unrelated provider refusals.
 
 Postgres tests use the production services and route gates with fixture
 provider boundaries. They cover live entitlement, members/agents/foreign
