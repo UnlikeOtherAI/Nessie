@@ -8,6 +8,7 @@ import {
   resolveSubscriptionModels,
   resolveSubscriptionCredential,
 } from '@nessie/model-subscriptions'
+import type { AgentModelReplacement, SubscriptionModelOption } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -33,7 +34,7 @@ export type RunSubscriptionBinding = {
 export type RunSubscriptionResolution =
   | { kind: 'ledger' }
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
-  | { kind: 'unavailable'; reason: string; remedy?: 'models' }
+  | { kind: 'unavailable'; reason: string; remedy?: 'models'; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
 
 /**
  * Resolve the run's lane from the agent's persisted selection.
@@ -114,7 +115,14 @@ export const resolveRunSubscriptionBinding = async (
     const model = catalog.models.find((row) => row.model === context.agent.model)
     if (!model || model.availability === 'unavailable') {
       return { kind: 'unavailable', remedy: 'models',
-        reason: model?.accessReason ?? 'This model is no longer listed for this personal account' }
+        reason: model?.accessReason ?? 'This model is no longer listed for this personal account',
+        replacement: context.agent.model ? {
+          binding: { schemaVersion: 1, subscriptionId, epoch, ownerUserId,
+            provider: context.agent.provider!, model: context.agent.model },
+          models: catalog.models.filter((row) => row.availability !== 'unavailable'
+            && row.model !== context.agent.model),
+        } : undefined,
+      }
     }
     const advertisedCapacity = model.contextWindowTokens
     const pinnedCapacity = context.run.modelContextWindowTokens
