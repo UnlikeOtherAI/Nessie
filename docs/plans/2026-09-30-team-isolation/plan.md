@@ -306,6 +306,22 @@ Unscoped persisted recents/drafts are never displayed under the new key. Native
 push/deep links first verify/switch the destination team; a deep link cannot
 paint content from another team while the selected team remains unchanged.
 
+Voice transcript outboxes, OAuth continuation markers and diagnostic storage
+exports use this same key. A retry drains only its original admitted scope;
+discarding a failed transcript does not silently move it into the new team.
+Unscoped legacy outboxes are held separately until their ownership is proven.
+
+An installation's verified selected org/team and selection generation determine
+its push/badge scope. Badges count only that selected team's unread items. Push
+claims carry the destination org/team/generation and stale deliveries are
+discarded. OS-visible payloads use a generic activity label without team content
+or resource names; hydrate details only after the device confirms the matching
+verified scope. A notification/deep link carries an opaque destination reference
+and may open content only after the existing authorized team switch. Neither an
+org-public mention nor membership in both teams expands recipients, unread
+counts or memory retrieval. PA/native memory remains exact-team even in a
+private home.
+
 ## 7. Durable negative verification
 
 Seed one organisation with teams A and B and another organisation C. Use
@@ -348,6 +364,11 @@ assert both DOM and network payloads contain no other-team sentinel. Return to
 the original team and verify its own draft/history. Test mobile-sized rendering
 and native bridge contracts where altered. Keep these as durable evaluations,
 not a one-off screenshot or response fixture that pretends to be PostgreSQL.
+
+Include voice outbox retry, OAuth completion after switch, diagnostic export,
+push queued before switch, stale installation generation, badge totals and
+public mentions. Use the dual-member and org-admin fixtures for PA/native memory
+retrieval, not only the member who lacks access to B.
 
 Run tests through Turbo with DATABASE_URL and the required fixture encryption
 ring. Use dedicated disposable migrated databases, reuse the shared Postgres
