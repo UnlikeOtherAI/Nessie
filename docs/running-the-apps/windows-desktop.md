@@ -4,6 +4,11 @@ Chapter of [Running the Native Apps](overview.md).
 
 ## Pairing and unpairing
 
+The release tray verifies its publisher using the compiled
+`NESSIE_DESKTOP_WINDOWS_SIGNER_EKU`, the same profile pin supplied by the
+Windows release workflow. This gate applies both to pairing commands and to
+starting existing user connections at login; a missing pin refuses either.
+
 The standalone **Nessie Executor** tray pairs new teams under your signed-in
 Windows account, where your coding tools are installed and authenticated.
 Its console is identical to macOS's. **Paired teams → Add team** gets a code;
