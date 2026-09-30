@@ -20,6 +20,7 @@
     "test:e2e:connected-mail": "node e2e/connected-mail/run.mjs",
     "test:e2e:clients-menu": "node e2e/comms/clients-menu.mjs",
     "test:e2e:mobile-tabs": "node e2e/navigation/mobile-tabs.mjs",
+    "test:e2e:native-swipe-race": "node e2e/navigation/native-swipe-race.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",
     "test:e2e:comms-revoked": "node e2e/comms/revoked-customer.mjs",
     "test:e2e:comms-meta": "node e2e/comms/meta.mjs",
