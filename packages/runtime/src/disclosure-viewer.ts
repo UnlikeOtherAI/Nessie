@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { currentAdmittedTeamScope, listVisibleAgentIdsForUser } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
+import { freshTeamAuthority } from './team-authority-context.js'
 import {
   resolveLiveEntitlements,
   type LiveEntitlements,
@@ -24,22 +25,8 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
 export type DisclosureViewerAuthority = {
   agentId?: string
   allowStoredUoaIdentity?: boolean
-  /**
-   * One fresh entitlement may serve several reads in the same request. It is
-   * accepted only for the exact human and organization it was resolved for.
-   */
-  liveEntitlements?: LiveEntitlements
   uoaIdentity?: UoaSessionIdentity
 }
-
-const entitlementMatches = (
-  entitlements: LiveEntitlements,
-  organizationId: string,
-  userId: string,
-): boolean => entitlements.kind !== 'denied'
-  && entitlements.organizationId === organizationId
-  && entitlements.userId === userId
-  && entitlements.teamId === currentAdmittedTeamScope()?.teamId
 
 /** An agent has only its product bindings and configured hierarchy. */
 const agentScopes = async (
@@ -59,6 +46,7 @@ const agentScopes = async (
     },
   })
   if (!agent) return { kind: 'denied' }
+  await freshTeamAuthority()
   return {
     agentId,
     kind: 'agent',
@@ -103,6 +91,8 @@ const userScopes = async (
       uoaMembershipVerified: true,
     }),
   ])
+  const fresh = await resolveLiveEntitlements(prisma, { organizationId, userId })
+  if (fresh.kind === 'denied' || fresh.teamId !== scope.teamId) return { kind: 'denied' }
   return {
     kind: 'user',
     scopes: [
@@ -125,21 +115,18 @@ export const resolveDisclosureViewer = async (
   authority: DisclosureViewerAuthority = {},
 ): Promise<DisclosureViewer> => {
   if (currentAdmittedTeamScope()?.organizationId !== organizationId) return { kind: 'denied' }
+  await freshTeamAuthority()
   if (!userId) {
     return authority.agentId
       ? agentScopes(prisma, organizationId, authority.agentId)
       : { kind: 'denied' }
   }
-  const entitlements = authority.liveEntitlements
-    ? entitlementMatches(authority.liveEntitlements, organizationId, userId)
-      ? authority.liveEntitlements
-      : { kind: 'denied' } as const
-    : await resolveLiveEntitlements(prisma, {
+  const entitlements = await resolveLiveEntitlements(prisma, {
       allowStoredIdentity: authority.allowStoredUoaIdentity,
       organizationId,
       uoaIdentity: authority.uoaIdentity,
       userId,
-    })
+  })
   return userScopes(prisma, organizationId, userId, entitlements)
 }
 
