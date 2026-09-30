@@ -322,12 +322,12 @@ export const runConnectorUninstallTool = async (
   }
   // Registered tools cascade via the registry's mcpInstanceId FK (SetNull) —
   // sweep them explicitly so stale entries don't linger as orphans.
-  await context.prisma.$transaction([
-    context.prisma.toolRegistryEntry.deleteMany({
+  await context.prisma.$transaction(async (tx) => {
+    await tx.toolRegistryEntry.deleteMany({
       where: { mcpInstanceId: loaded.instance.id },
-    }),
-    context.prisma.mcpServerInstance.delete({ where: { id: loaded.instance.id } }),
-  ])
+    })
+    await tx.mcpServerInstance.delete({ where: { id: loaded.instance.id } })
+  })
   return {
     inputSummary: `instanceId=${input.instanceId}`,
     outputPreview: 'Connector uninstalled and its registered tools removed.',

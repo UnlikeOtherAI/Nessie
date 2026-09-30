@@ -54,7 +54,8 @@ def validate() -> None:
         if entry["table"] is None:
             assert entry.get("noDatabaseRead") and entry.get("noTargetPage")
             continue
-        names = [entry["key"], *entry["candidateColumns"], *authority["sourceFenceColumns"]]
+        names = [entry["key"], *entry["candidateColumns"], *authority["sourceFenceColumns"],
+                 *entry.get("targetRevisionColumns", [])]
         if authority["authorizerColumn"]:
             names.append(authority["authorizerColumn"])
         check_columns(entry["table"], names)
@@ -65,7 +66,8 @@ def validate() -> None:
         for variant in variants:
             assert re.fullmatch(r"[a-z][a-z_]+", variant["variant"])
             variant_authority = variant["authority"]
-            columns = [variant["key"], *variant["candidateColumns"], *variant_authority["sourceFenceColumns"]]
+            columns = [variant["key"], *variant["candidateColumns"], *variant_authority["sourceFenceColumns"],
+                       *variant.get("targetRevisionColumns", [])]
             if variant_authority["authorizerColumn"]:
                 columns.append(variant_authority["authorizerColumn"])
             check_columns(variant["table"], columns)
@@ -77,10 +79,28 @@ def validate() -> None:
             check_columns(entry["table"], ["organization_id", "team_id", "isolation_state"])
         if authority["mode"] == "configured_human":
             assert authority["requiresAuthorizerEnvelope"], f"Unproven configured authorizer: {entry['kind']}"
+            for source in [entry, *entry.get("sourceVariants", [])]:
+                if source["authority"]["mode"] != "configured_human":
+                    continue
+                capture = source["authority"]["capturedSource"]
+                assert capture["storage"] in {"anchor", "child_snapshot", "queue_snapshot"}
+                check_columns(source["table"], [capture["referenceColumn"], capture["fenceColumn"]])
+                if capture["storage"] == "anchor":
+                    check_columns(source["table"], [capture["generationColumn"]])
         for pending in entry.get("requiredStructuralEnvelope", []):
             assert re.fullmatch(r"[a-z][a-z0-9_]+", pending)
 
     graphs = json.loads((ROOT / "worker/src/sweeps/mechanical-graphs.json").read_text())["graphs"]
+    graph_keys = {(graph['kind'], graph['sourceVariant']) for graph in graphs}
+    assert len(graph_keys) == len(graphs), 'Duplicate mechanical graph'
+    worker_mechanical = set(re.findall(r"kind: '([a-z_]+)'", (ROOT / 'worker/src/sweeps/mechanical.ts').read_text()))
+    for entry in entries:
+        if entry['kind'] not in worker_mechanical:
+            continue
+        assert entry['lane'] == 'team' and entry['authority']['mode'] == 'mechanical'
+        variants = [entry.get('defaultSourceVariant', 'primary'),
+                    *[variant['variant'] for variant in entry.get('sourceVariants', [])]]
+        assert all((entry['kind'], variant) in graph_keys for variant in variants), entry['kind']
     for graph in graphs:
         assert graph["kind"] in expected
         root_table = graph["root"]["table"]

@@ -131,9 +131,10 @@ export const sweepExpiredActiveCalls = async (
   prisma: PrismaClient,
   realtimeTransport: PgRealtimeTransport,
   before: Date,
+  callId?: string,
 ): Promise<number> => {
   const candidates = await prisma.call.findMany({
-    where: { startedAt: { lt: before }, status: 'active' },
+    where: { startedAt: { lt: before }, status: 'active', ...(callId ? { id: callId } : {}) },
     select: { id: true },
   })
   let count = 0

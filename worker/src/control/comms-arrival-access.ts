@@ -1,3 +1,4 @@
+import { isActiveWorkerTeamMember } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
@@ -25,15 +26,8 @@ export const loadEmailArrivalOwner = async (
     select: { ownerUserId: true, organizationId: true },
   })
   if (!connection) return null
-  const member = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: connection.organizationId,
-      userId: connection.ownerUserId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  return member ? connection.ownerUserId : null
+  return await isActiveWorkerTeamMember(connection.organizationId, connection.ownerUserId)
+    ? connection.ownerUserId : null
 }
 
 /** Personal arrival metadata stays in its owner's immutable private home. */

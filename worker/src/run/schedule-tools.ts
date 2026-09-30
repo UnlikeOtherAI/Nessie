@@ -120,14 +120,12 @@ type ChannelTargetRow = {
   id: string
   label: string
   slug: string | null
-  team: {
-    name: string
-    project: { name: string }
-  } | null
+  team: { name: string | null } | null
+  project: { name: string }
 }
 
 const formatChannelTarget = (channel: ChannelTargetRow): string =>
-  `#${channel.label} (${channel.team?.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
+  `#${channel.label} (${channel.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
   + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
 
 const resolveNamedChannelTarget = async (
@@ -154,12 +152,8 @@ const resolveNamedChannelTarget = async (
       id: true,
       label: true,
       slug: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      project: { select: { name: true } },
+      team: { select: { name: true } },
     },
   })
 
@@ -167,7 +161,7 @@ const resolveNamedChannelTarget = async (
     ? candidates.filter(
         (channel) =>
           getChannelSlug(channel) === scopedTarget.channelSlug
-          && toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
+          && toChannelSlug(channel.project.name ?? '') === scopedTarget.projectSlug,
       )
     : candidates
 

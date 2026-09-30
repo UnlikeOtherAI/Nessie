@@ -152,12 +152,12 @@ export const createDurableLane = (input: DurableLaneInput) => {
     dirty = false
     const content = input.readSnapshot?.() ?? ''
     try {
-      await input.prisma.$transaction([
-        input.prisma.runDocumentChunk.deleteMany({ where: { sessionId: input.sessionId } }),
-        input.prisma.runDocumentChunk.create({
+      await input.prisma.$transaction(async (tx) => {
+        await tx.runDocumentChunk.deleteMany({ where: { sessionId: input.sessionId } })
+        await tx.runDocumentChunk.create({
           data: { content, offset: 0, sessionId: input.sessionId },
-        }),
-      ])
+        })
+      })
     } catch (error) {
       console.warn('[worker] document stream snapshot flush failed', error)
     }

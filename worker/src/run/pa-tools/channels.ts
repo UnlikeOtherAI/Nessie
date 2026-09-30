@@ -1,3 +1,4 @@
+import { isActiveWorkerTeamMember } from '../../authority/team-directory.js'
 import { ChannelDecisionPolicySchema, ChannelIdSchema, type ChannelRecord } from '@nessie/schemas'
 import {
   ChannelDecisionPolicyError,
@@ -27,7 +28,8 @@ import { clampLimit, formatChannelRef, formatSection, truncate } from './tool-ou
 const toChannelRef = (channel: ChannelRecord) => ({
   label: channel.label,
   slug: channel.slug,
-  team: { name: channel.teamName, project: { name: channel.projectName } },
+  team: { name: channel.teamName },
+  project: { name: channel.projectName },
 })
 
 export const runChannelListTool = async (
@@ -55,12 +57,8 @@ export const runChannelListTool = async (
       archivedAt: true,
       decisionPolicy: true,
       agentBindings: { select: { agentId: true, principalUserId: true } },
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      project: { select: { name: true } },
+      team: { select: { name: true } },
     },
     take,
   })
@@ -127,18 +125,14 @@ export const runChannelFindTool = async (
       slug: true,
       type: true,
       visibility: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      project: { select: { name: true } },
+      team: { select: { name: true } },
     },
     take,
   })).filter(
     (channel) =>
       !scopedTarget
-      || toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
+      || toChannelSlug(channel.project.name ?? '') === scopedTarget.projectSlug,
   )
 
   // Same obligation as `channel_list`: a match found through the person's own
@@ -303,12 +297,8 @@ export const runChannelJoinTool = async (
       label: true,
       visibility: true,
       archivedAt: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      project: { select: { name: true } },
+      team: { select: { name: true } },
     },
   })
   if (!channel || channel.organizationId !== organizationId) {
@@ -318,11 +308,8 @@ export const runChannelJoinTool = async (
     throw new Error('Only active public channels can be joined.')
   }
 
-  const isOrgMember = await context.prisma.organizationMember.count({
-    where: { organizationId, userId },
-  })
-  if (!isOrgMember) {
-    throw new Error('You are not a member of this organization.')
+  if (!await isActiveWorkerTeamMember(organizationId, userId)) {
+    throw new Error('You are not a member of this team.')
   }
 
   await context.prisma.channelMember.upsert({

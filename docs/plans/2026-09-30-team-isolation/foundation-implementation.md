@@ -394,6 +394,14 @@ Policy bindings have disjoint branches: team actors require a team policy;
 organization access bindings require the exact organization policy and a
 closed role or UOA subject. Fixed policy operations validate that subject's
 live organization authority, and serving content queries cannot read it.
+Migration `20260930102000` adds immutable source-authority snapshots to
+`WorkflowRun` and `ExecutionEnvironmentInstance`. The same private mandatory
+snapshot predicate checks their original source at creation; changing either
+captured reference or fence through Prisma/native writes fails. Unproven
+snapshots fail closed. The dispatch continuation uses these child snapshots,
+and cannot adopt a mutable installation's latest grant. The separate push
+send key now includes the exact team, and actual same-key A/B insert/retry
+tests pass independently.
 The native memory suite proves positive own-team lexical results, persisted
 recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
 private-channel recipient containment, no pinned transaction during inference,

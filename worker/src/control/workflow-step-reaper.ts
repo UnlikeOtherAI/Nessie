@@ -37,7 +37,7 @@ type ReapedStepRow = {
   stepRunId: string
 }
 
-const REAPED_STEP_SELECT = Prisma.sql`
+const reapedStepSelect = (stepRunId?: string) => Prisma.sql`
   SELECT
     wsr."id" AS "stepRunId",
     wsr."lease_expires_at" AS "leaseExpiresAt",
@@ -60,6 +60,7 @@ const REAPED_STEP_SELECT = Prisma.sql`
   JOIN "workflow_runs" AS wr ON wr."id" = wsr."workflow_run_id"
   JOIN "workflow_installations" AS wi ON wi."id" = wr."installation_id"
   WHERE wsr."status" = 'running'::"WorkflowStepRunStatus"
+    ${stepRunId ? Prisma.sql`AND wsr.id = ${stepRunId}::uuid` : Prisma.empty}
     AND wr."status" IN ('pending'::"WorkflowRunStatus", 'running'::"WorkflowRunStatus")
     AND (
       (wsr."lease_expires_at" IS NOT NULL AND wsr."lease_expires_at" <= now())
@@ -71,7 +72,7 @@ const REAPED_STEP_SELECT = Prisma.sql`
 
 export const reapStuckWorkflowSteps = async (
   prisma: PrismaClient,
-  input: { limit?: number } = {},
+  input: { limit?: number; stepRunId?: string } = {},
 ): Promise<{ reaped: number }> => {
   const limit = input.limit ?? 20
 
@@ -81,7 +82,7 @@ export const reapStuckWorkflowSteps = async (
   // lock scope.
   const reaped = await prisma.$transaction(async (tx) => {
     return tx.$queryRaw<ReapedStepRow[]>(Prisma.sql`
-      ${REAPED_STEP_SELECT}
+      ${reapedStepSelect(input.stepRunId)}
       LIMIT ${limit}
     `)
   })

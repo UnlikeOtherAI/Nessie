@@ -1,3 +1,4 @@
+import { isActiveWorkerTeamMember } from '../../authority/team-directory.js'
 import { Prisma } from '@prisma/client'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import {
@@ -146,17 +147,8 @@ export const runAgentHandoffTool = async (
   }
   const organizationId = context.channel.organizationId
 
-  // The acting membership is re-read live, exactly as the route-mirroring
-  // PA tools do: a run's actor context is a snapshot from enqueue time.
-  const membership = await context.prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId: requesterUserId } },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
-    throw new Error(
-      'Your access to this organisation is not active, so I cannot open a specialist '
-      + 'conversation for you.',
-    )
+  if (!await isActiveWorkerTeamMember(organizationId, requesterUserId)) {
+    throw new Error('Your access to this team is not active, so I cannot open a specialist conversation for you.')
   }
 
   // Idempotent, and the same function login runs — the person may never have

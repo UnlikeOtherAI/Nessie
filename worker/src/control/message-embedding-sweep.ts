@@ -19,7 +19,7 @@ const claimMessageEmbedding = async (
  */
 export const sweepMessageEmbeddings = async (
   prisma: PrismaClient,
-  input: { embeddingModel: string; limit?: number },
+  input: { embeddingModel: string; limit?: number; messageId?: string },
 ): Promise<number> => {
   const limit = Math.min(Math.max(input.limit ?? 100, 1), 500)
   const rows = await prisma.$queryRaw<PendingMessage[]>(Prisma.sql`
@@ -29,6 +29,7 @@ export const sweepMessageEmbeddings = async (
     JOIN channels c ON c.id = t.channel_id
     LEFT JOIN message_embeddings me ON me.message_id = m.id
     WHERE m.deleted_at IS NULL
+      ${input.messageId ? Prisma.sql`AND m.id = ${input.messageId}::uuid` : Prisma.empty}
       AND m.role IN ('user', 'assistant')
       AND (
         me.id IS NULL
@@ -51,6 +52,7 @@ export const sweepMessageEmbeddings = async (
 export const reapDeletedMessageEmbeddings = async (
   prisma: PrismaClient,
   limit = 100,
+  embeddingId?: string,
 ): Promise<number> => {
   const boundedLimit = Math.min(Math.max(limit, 1), 500)
   return prisma.$executeRaw(Prisma.sql`
@@ -58,7 +60,8 @@ export const reapDeletedMessageEmbeddings = async (
       SELECT me.id
       FROM message_embeddings me
       LEFT JOIN messages m ON m.id = me.message_id
-      WHERE m.id IS NULL OR m.deleted_at IS NOT NULL
+      WHERE (m.id IS NULL OR m.deleted_at IS NOT NULL)
+        ${embeddingId ? Prisma.sql`AND me.id = ${embeddingId}::uuid` : Prisma.empty}
       ORDER BY me.updated_at, me.id
       LIMIT ${boundedLimit}
     )

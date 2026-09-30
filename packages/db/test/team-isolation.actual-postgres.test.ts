@@ -381,6 +381,20 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         assert.equal(unchanged.sourceAuthorityGeneration, 3n)
       })
     })
+    await t.test('identical push endpoints and notification keys stay independent across teams', async () => {
+      const notification = randomUUID()
+      const endpoint = randomUUID()
+      for (const name of ['A', 'B'] as const) {
+        const scope = await admitter.admit(name)
+        await withAdmittedTeamScope(scope, async () => {
+          const sql = `INSERT INTO push_send_claims(id,organization_id,team_id,notification_key,endpoint_key,provider)
+            VALUES(gen_random_uuid(),$1::uuid,$2::uuid,$3,$4,'fcm')
+            ON CONFLICT(organization_id,team_id,notification_key,endpoint_key) DO NOTHING RETURNING id`
+          assert.equal((await native.query(sql, [org.id, scope.teamId, notification, endpoint])).rowCount, 1)
+          assert.equal((await native.query(sql, [org.id, scope.teamId, notification, endpoint])).rowCount, 0)
+        })
+      }
+    })
     await t.test('mixed references fail and own cascades preserve sealed historical dependents', async () => {
       const scope = await admitter.admit('A')
       await withAdmittedTeamScope(scope, async () => {

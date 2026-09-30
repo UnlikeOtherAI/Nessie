@@ -1,3 +1,4 @@
+import { currentTeamAuthority } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
@@ -94,19 +95,16 @@ const resolveLiveOfferContext = async (
   context: BuiltinToolRuntimeContext,
   userId: string,
 ): Promise<LiveMember> => {
-  const [membership, channel, agent] = await Promise.all([
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: context.channel.organizationId,
-          userId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    }),
+  const authority = currentTeamAuthority()
+  if (!authority || authority.scope.organizationId !== context.channel.organizationId
+    || authority.scope.principalKind !== 'user' || authority.scope.principalId !== userId
+    || !authority.organizationRole) {
+    throw new Error('Your original access to this team is not active, so I cannot offer an app connection.')
+  }
+  const [channel, agent] = await Promise.all([
     tx.channel.findFirst({
       where: {
-        dmKey: `pa:${context.channel.organizationId}:${userId}`,
+        dmKey: `pa:${context.channel.organizationId}:${authority.scope.teamId}:${userId}`,
         id: context.channel.id,
         organizationId: context.channel.organizationId,
         systemChannelType: 'personal_assistant',
@@ -126,13 +124,10 @@ const resolveLiveOfferContext = async (
     }),
   ])
 
-  if (!membership || membership.deactivatedAt) {
-    throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
-  }
   if (!channel || channel.members.length !== 1 || channel.members[0]?.userId !== userId || !agent) {
     throw new Error('App connection requests are available only in your Personal Assistant conversation.')
   }
-  return { role: membership.role, userId }
+  return { role: authority.organizationRole, userId }
 }
 
 const loadVisibleCandidates = async (

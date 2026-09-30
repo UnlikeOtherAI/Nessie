@@ -11,6 +11,7 @@ import {
 import type {
   RunnerCapacity, WorkerDispatchOptions, WorkerDispatchRuntime, WorkerSweepTarget,
 } from './worker-dispatch-contract.js'
+import { resolveAdmittedSweepTargetKey } from './worker-dispatch-target.js'
 
 const SweepRowSchema = z.object({ id: z.string().uuid(), organizationId: z.string().uuid(), teamId: z.string().uuid(),
   revision: z.string().min(1).max(200), receiptId: z.string().uuid(), sourceVariant: z.string().min(1).max(200),
@@ -54,6 +55,7 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
   }
   const queue = createDispatchQueueOperations(boot, options.authorizeClaim, track)
   let heartbeatBusy = false
+  let closing: Promise<void> | undefined
   const heartbeat = withoutTeamAuthority(() => setInterval(() => {
     if (boot.retired || heartbeatBusy) return
     heartbeatBusy = true
@@ -96,10 +98,18 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
         }, SWEEP_TTL_SECONDS * 1_000 / 3))
         renewal.unref()
         const work = withoutTeamAuthority(async () => {
-          try { await handler(target, lifetime) }
+          try {
+            await lifetime.runWithFreshClaimAuthority(async () => {
+              const key = await resolveAdmittedSweepTargetKey(kind, row.receiptId)
+              const scopedTarget = z.string().uuid().safeParse(key).success
+                ? Object.freeze({ ...target, id: key }) : target
+              await handler(scopedTarget, lifetime)
+            })
+          }
           finally {
             clearInterval(renewal)
-            await broker.settleSweepClaim(await cap(), { ...lifetime.proof }).catch(() => undefined)
+            await withoutTeamAuthority(async () => broker.settleSweepClaim(await cap(), { ...lifetime.proof }))
+              .catch(() => undefined)
             lifetime.retire(); lifetimes.delete(lifetime); sweeps.delete(lifetime)
           }
         })
@@ -128,18 +138,25 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
       const fresh = await withoutTeamAuthority(() => original.refresh())
       return Object.freeze(CapacitySchema.parse(await broker.listCapacityForAdmittedExecution(fresh.control, input)))
     },
-    close: async () => {
-      if (boot.retired) { clearInterval(heartbeat); return }
+    close: () => {
+      if (closing) return closing
       clearInterval(heartbeat)
-      const closing = await cap()
+      const wasRetired = boot.retired
+      const admitted = wasRetired ? undefined : cap()
       boot.retired = true
       for (const lifetime of lifetimes) lifetime.retire()
-      await withoutTeamAuthority(() => broker.revokeWorkerBoot(closing, bootInput()))
-      let deadline: ReturnType<typeof setTimeout> | undefined
-      try {
-        await Promise.race([Promise.allSettled([...sweeps.values()]),
-          new Promise<void>((resolve) => { deadline = setTimeout(resolve, CLOSE_GRACE_MS) })])
-      } finally { if (deadline) clearTimeout(deadline); lifetimes.clear() }
+      closing = withoutTeamAuthority(async () => {
+        let deadline: ReturnType<typeof setTimeout> | undefined
+        try {
+          if (admitted) await broker.revokeWorkerBoot(await admitted, bootInput())
+        } finally {
+          try {
+            await Promise.race([Promise.allSettled([...sweeps.values()]),
+              new Promise<void>((resolve) => { deadline = setTimeout(resolve, CLOSE_GRACE_MS) })])
+          } finally { if (deadline) clearTimeout(deadline); lifetimes.clear() }
+        }
+      })
+      return closing
     },
   })
   installDispatchQueue(runtime, queue)

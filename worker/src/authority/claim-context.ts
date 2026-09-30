@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-import { requireAdmittedTeamScope, TeamScopeError, withoutAdmittedTeamScope } from '@nessie/db'
-import type { QueueHandler, QueueHandlerContext } from '@nessie/runtime'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
+import { withoutTeamAuthority, type QueueHandler, type QueueHandlerContext } from '@nessie/runtime'
 
 export type FreshClaimAuthority = {
   runWithFreshClaimAuthority<T>(body: () => Promise<T>): Promise<T>
@@ -47,7 +47,7 @@ export const runWithFreshWorkerClaim = async <T>(body: () => Promise<T>): Promis
     requireAdmittedTeamScope()
     return body()
   }
-  return withoutAdmittedTeamScope(() => frame.runWithFreshClaimAuthority(async () => {
+  return withoutTeamAuthority(() => frame.runWithFreshClaimAuthority(async () => {
     if (!frame.active) throw new TeamScopeError('The worker claim has ended.')
     return body()
   }))
@@ -63,6 +63,13 @@ export const inWorkerContentTransaction = async <T>(body: () => Promise<T>): Pro
 
 export const assertOutsideWorkerTransaction = (): void => {
   if (transactions.getStore()) throw new TeamScopeError('Network work cannot run in a worker content transaction.')
+}
+
+/** Provider submission and private output are separate authority boundaries. */
+export const runWorkerExternalOperation = async <T>(body: () => Promise<T>): Promise<T> => {
+  assertOutsideWorkerTransaction()
+  const result = await runWithFreshWorkerClaim(body)
+  return runWithFreshWorkerClaim(async () => result)
 }
 
 /** Queries are lazy and cannot escape a finished claim or callback transaction. */

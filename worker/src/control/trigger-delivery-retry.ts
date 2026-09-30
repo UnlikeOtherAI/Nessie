@@ -142,7 +142,7 @@ type RetryReattempt = (
 export const retryFailedTriggerDeliveries = async (
   prisma: PrismaClient,
   reattempt: RetryReattempt,
-  options: { limit?: number } = {},
+  options: { limit?: number; deliveryId?: string } = {},
 ): Promise<void> => {
   const limit = options.limit ?? 10
   const now = new Date()
@@ -179,6 +179,7 @@ export const retryFailedTriggerDeliveries = async (
         SELECT d.id
         FROM "agent_trigger_deliveries" AS d
         WHERE d."status" = 'failed'::"AgentTriggerDeliveryStatus"
+          ${options.deliveryId ? Prisma.sql`AND d.id = ${options.deliveryId}::uuid` : Prisma.empty}
           AND d."next_retry_at" IS NOT NULL
           AND d."next_retry_at" <= ${now}
           AND d."retry_count" < ${MAX_DELIVERY_RETRIES}

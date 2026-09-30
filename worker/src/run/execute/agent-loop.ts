@@ -40,6 +40,7 @@ import type { RunInference } from './run-inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
+import { bindToolDispatchToWorkerClaims } from '../../authority/tool-dispatch.js'
 import {
   claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
 } from './prepared-card-call.js'
@@ -398,14 +399,14 @@ export const runExecutionAgentLoop = async (
   // `builtinMetaNames` is left out because the gateway only rewrites the
   // run's own view of its tool list. The claim is
   // decided on the name dispatch resolves, so `default.<tool>` is claimed too.
-  const effects = createToolEffectLedger(deps.prisma, {
+  const effects = bindToolDispatchToWorkerClaims(createToolEffectLedger(deps.prisma, {
     isExternalDispatch: (name) => localPrograms.calls.has(name) || externalDispatchPredicate({
       executorToolset: input.executorToolset,
       mcpView,
     })(name),
     normalizeToolName,
     runId: context.run.id,
-  }, mainDispatch)
+  }, mainDispatch))
 
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({

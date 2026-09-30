@@ -41,7 +41,7 @@ export const createRealtimeTeamFixture = async () => {
       externalOrganizationId: null, externalTeamId: null, expiresAt: Date.now() + 30_000 }
   } })
   const run = async <T>(team: 0 | 1, body: () => Promise<T>): Promise<T> =>
-    withAdmittedTeamScope(await admitter.admit(team), body)
+    withAdmittedTeamScope(await admitter.admit(team), async () => await body())
   const db = getPrismaClient({ connectionLimit: 1, log: [] })
   const pool = createPgPool(url, { max: 1 })
   const transport = new PgRealtimeTransport(pool, url)

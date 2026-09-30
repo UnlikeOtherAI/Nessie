@@ -43,14 +43,14 @@ export const changeTaskSetHealthInTransaction = async (
     if (input.waiting) await enqueueTaskSet(tx, id, updated.revision, delayMs)
 }
 
-export const sweepTaskSets = async (prisma: PrismaClient, now = new Date()): Promise<void> => {
+export const sweepTaskSets = async (prisma: PrismaClient, now = new Date(), taskSetId?: string): Promise<void> => {
   const active = { OR: [
     { status: { in: ['running', 'waiting', 'importing'] } },
     { currentItemId: { not: null } },
     { status: 'completed', deliveryStatus: 'pending' },
   ] }
   const due = await prisma.taskSet.findMany({
-    where: { ...active, nextAttemptAt: { lte: now } },
+    where: { ...active, nextAttemptAt: { lte: now }, ...(taskSetId ? { id: taskSetId } : {}) },
     orderBy: [{ nextAttemptAt: 'asc' }, { id: 'asc' }], take: 50, select: { id: true },
   })
   for (const row of due) await prisma.$transaction(async (tx) => {
