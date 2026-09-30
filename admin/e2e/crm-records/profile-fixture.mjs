@@ -189,7 +189,8 @@ export const createProfileFixture = (provider) => {
         const body = request.postDataJSON()
         writes.push({ type: operation, objectId, method, body })
         if (operation === 'fields') {
-          fields.get(objectId).push(field(body.field.key, body.field.label, body.field.type, body.field)); schemaRevision++
+          fields.get(objectId).push(field(body.field.key, body.field.label, body.field.type, body.field))
+          schemaRevision++
         } else {
           const record = method === 'POST' ? { id: `created-${records.get(objectId).size}`, version: '0',
             values: {}, redactedKeys: objectId === objects.business ? ['private'] : [] }

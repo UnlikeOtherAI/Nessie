@@ -730,6 +730,18 @@
         "approval_required": "CRM vyžaduje schválení",
         "reconcile_required": "Zkontrolujte částečné nastavení",
         "complete": "Profily klientů jsou nastavené"
+      },
+      "capabilities": {
+        "records": "Záznamy",
+        "objectDefinition": "Nové typy záznamů",
+        "associationMetadata": "Definice vztahů",
+        "associationWrite": "Změny vztahů"
+      },
+      "capabilityStates": {
+        "unconfigured": "Toto připojení CRM není nastaveno.",
+        "unauthorized": "Váš účet CRM nemá oprávnění k této operaci.",
+        "unavailable": "CRM není dostupné. Zkuste to znovu.",
+        "unsupported": "Tento účet CRM tuto operaci nepodporuje."
       }
     },
     "json": {
@@ -759,6 +771,7 @@
       "social_entity": "Klient sociálního profilu",
       "current_turnover": "Vybraný obrat"
     },
-    "invalidValues": "Zkontrolujte povinná pole a formát zadaných hodnot."
+    "invalidValues": "Zkontrolujte povinná pole a formát zadaných hodnot.",
+    "forRecord": "Pro {{name}}"
   }
 }

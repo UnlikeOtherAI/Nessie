@@ -62,6 +62,9 @@ const CommsProfileModelBody = () => {
     }
   }, [])
   const current = catalog.data
+  const unavailableCapabilities = current
+    ? Object.entries(current.capabilities).filter(([, capability]) => capability.state !== 'ready')
+    : []
   const setup = progress ?? status.data
   const selection = mapping ??
     current?.mapping ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
@@ -152,6 +155,18 @@ const CommsProfileModelBody = () => {
                   current ? (
                     <div className="grid gap-5">
                       <p className="text-sm text-[color:var(--tx2)]">{t('profiles.setup.help')}</p>
+                      {unavailableCapabilities.length ? (
+                        <Notice tone="neutral">
+                          <ul className="grid gap-2">
+                            {unavailableCapabilities.map(([name, capability]) => (
+                              <li key={name}>
+                                {t(`profiles.setup.capabilities.${name}`)}:{' '}
+                                {t(`profiles.setup.capabilityStates.${capability.state}`)}
+                              </li>
+                            ))}
+                          </ul>
+                        </Notice>
+                      ) : null}
                       {error ? (
                         <Notice role="alert" tone="danger">
                           {t(`fields.errors.${error}`, { defaultValue: t('fields.failed') })}

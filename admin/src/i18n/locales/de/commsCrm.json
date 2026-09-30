@@ -726,6 +726,18 @@
         "approval_required": "CRM-Freigabe erforderlich",
         "reconcile_required": "Teileinrichtung prüfen",
         "complete": "Kundenprofile eingerichtet"
+      },
+      "capabilities": {
+        "records": "Datensätze",
+        "objectDefinition": "Neue Datensatztypen",
+        "associationMetadata": "Beziehungsdefinitionen",
+        "associationWrite": "Beziehungsänderungen"
+      },
+      "capabilityStates": {
+        "unconfigured": "Diese CRM-Verbindung ist nicht eingerichtet.",
+        "unauthorized": "Ihr CRM-Konto hat keine Berechtigung für diesen Vorgang.",
+        "unavailable": "Das CRM konnte nicht erreicht werden. Versuchen Sie es erneut.",
+        "unsupported": "Dieses CRM-Konto unterstützt diesen Vorgang nicht."
       }
     },
     "json": {
@@ -755,6 +767,7 @@
       "social_entity": "Kunde des sozialen Profils",
       "current_turnover": "Ausgewählter Umsatz"
     },
-    "invalidValues": "Prüfen Sie die Pflichtfelder und das Format der eingegebenen Werte."
+    "invalidValues": "Prüfen Sie die Pflichtfelder und das Format der eingegebenen Werte.",
+    "forRecord": "Für {{name}}"
   }
 }

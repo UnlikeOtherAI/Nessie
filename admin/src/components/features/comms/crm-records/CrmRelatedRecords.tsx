@@ -52,11 +52,16 @@ export const CrmRelatedRecords = ({
         : []),
     ])
   const selected =
-    relations.find((item) => `${item.relation.id}:${item.direction}` === params.get('relationship')) ??
-    relations[0]
+    relations.find(
+      (item) => `${item.relation.id}:${item.direction}` === params.get('relationship'),
+    ) ?? relations[0]
   const [target, setTarget] = useState<unknown>(null)
   const [picker, setPicker] = useState<string | null>(null)
-  const [creating, setCreating] = useState<{ objectId: string; values: Record<string, unknown> } | null>(null)
+  const [creating, setCreating] = useState<{
+    objectId: string
+    values: Record<string, unknown>
+    context: string
+  } | null>(null)
   const list = useCrmRelations(
     catalog,
     schema.objectId,
@@ -74,16 +79,22 @@ export const CrmRelatedRecords = ({
     recovered: recovery.data,
   })
   const mapped = catalog.mapping
-  const parentIds = [...(mapped?.relations.legal_parent ?? []), ...(mapped?.relations.physical_parent ?? [])]
+  const parentIds = [
+    ...(mapped?.relations.legal_parent ?? []),
+    ...(mapped?.relations.physical_parent ?? []),
+  ]
   const parentField = schema.fields.find(
     (field) =>
-      field.relationId === selected?.relation.id || field.relationIds?.includes(selected?.relation.id ?? ''),
+      field.relationId === selected?.relation.id ||
+      field.relationIds?.includes(selected?.relation.id ?? ''),
   )
   const existingParent = parentField
     ? ClientRecordReferenceSchema.safeParse(record.values[parentField.key])
     : null
   const chosen = ClientRecordReferenceSchema.safeParse(target)
-  const isTurnover = Boolean(selected && mapped?.relations.current_turnover?.includes(selected.relation.id))
+  const isTurnover = Boolean(
+    selected && mapped?.relations.current_turnover?.includes(selected.relation.id),
+  )
   const isParent = Boolean(selected && parentIds.includes(selected.relation.id))
   const editable = Boolean(
     selected &&
@@ -130,10 +141,21 @@ export const CrmRelatedRecords = ({
         onClick={() =>
           setCreating({
             objectId: mapped.objects[role]!,
+            context: JSON.stringify([schema.objectId, record.id, role, field]),
             values: {
               [field]: multiple
-                ? [{ objectId: schema.objectId, recordId: record.id, displayName: record.displayName }]
-                : { objectId: schema.objectId, recordId: record.id, displayName: record.displayName },
+                ? [
+                    {
+                      objectId: schema.objectId,
+                      recordId: record.id,
+                      displayName: record.displayName,
+                    },
+                  ]
+                : {
+                    objectId: schema.objectId,
+                    recordId: record.id,
+                    displayName: record.displayName,
+                  },
             },
           })
         }
@@ -168,6 +190,7 @@ export const CrmRelatedRecords = ({
         <CreateCrmRecordDialog
           kind="objects"
           initialValues={creating.values}
+          context={{ key: creating.context, label: record.displayName }}
           scope={{ ...scope, objectId: creating.objectId }}
           onClose={() => setCreating(null)}
         />
@@ -201,7 +224,11 @@ export const CrmRelatedRecords = ({
               </option>
             ))}
           </Select>
-          <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={list.query}>
+          <QueryState
+            errorLabel={t('fields.loadFailed')}
+            loadingLabel={t('loading')}
+            query={list.query}
+          >
             {() =>
               list.items.length ? (
                 <RowList label={t('profiles.relationships')}>

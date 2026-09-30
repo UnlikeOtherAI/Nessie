@@ -114,7 +114,11 @@ export const clientProfileHubSpot = () => {
       const key = `${parts.at(-3)}/${parts.at(-2)}`
       if (method === 'GET') response = { results: labels.get(key) ?? [] }
       else {
-        const label: Label = { category: 'USER_DEFINED', typeId: ++serial, label: String(body.label) }
+        const label: Label = {
+          category: 'USER_DEFINED',
+          typeId: ++serial,
+          label: String(body.label),
+        }
         labels.set(key, [...(labels.get(key) ?? []), label])
         response = { results: [label] }
       }
@@ -193,12 +197,20 @@ export const clientProfileHubSpot = () => {
             ),
           )
           response = {}
-        } else
+        } else {
+          const targets = new Map(links.get(key) ?? [])
+          // HubSpot also returns reverse candidates; named forward labels are proved separately by the adapter.
+          for (const [source, edges] of links) {
+            const [from, sourceId, to] = source.split('/')
+            if (from === targetObject && to === object && (edges.get(id)?.length ?? 0) > 0)
+              targets.set(sourceId!, (labels.get(`${object}/${targetObject}`) ?? []).slice(0, 1))
+          }
           response = {
-            results: [...(links.get(key)?.entries() ?? [])]
+            results: [...targets.entries()]
               .filter(([, types]) => types.length)
               .map(([target, types]) => ({ toObjectId: target, associationTypes: types })),
           }
+        }
       } else if (path.endsWith('/batch/read')) {
         response = {
           results: (body.inputs as { id: string }[]).flatMap((input) =>
