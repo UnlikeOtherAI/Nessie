@@ -18,6 +18,11 @@ let serving: PrismaClient | undefined
 let startup: Promise<void> | undefined
 
 const normalizeIntegrityError = (error: unknown): never => {
+  if (error instanceof Prisma.PrismaClientUnknownRequestError) {
+    throw new Prisma.PrismaClientKnownRequestError('The scoped database operation was refused.', {
+      code: 'P2004', clientVersion: error.clientVersion,
+    })
+  }
   if (error instanceof Prisma.PrismaClientKnownRequestError
     && ['P2002', 'P2003', 'P2004', 'P2010'].includes(error.code)) {
     throw new Prisma.PrismaClientKnownRequestError('The scoped database operation was refused.', {
@@ -151,7 +156,8 @@ export const getPrismaClient = (options: DbClientOptions = {}): PrismaClient => 
   if (!configured) throw new Error('DATABASE_URL must contain the restricted serving credential.')
   const url = new URL(configured)
   if (options.connectionLimit) url.searchParams.set('connection_limit', String(options.connectionLimit))
-  raw = new PrismaClient({ log: options.log ?? ['error'], datasources: { db: { url: url.toString() } } })
+  // Prisma's direct error/query logs can contain constraint details from hidden rows or scope assertions.
+  raw = new PrismaClient({ log: [], datasources: { db: { url: url.toString() } } })
   serving = facade()
   return serving
 }
