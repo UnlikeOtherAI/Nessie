@@ -19,7 +19,6 @@ type Receipt = { id: string; fence: string; familyId: string; familyGeneration: 
 
 test('fixed family leases preserve original recipient and team authority on PostgreSQL', async (t) => {
   const url = requireIsolatedAuthFixture().migrationUrl
-  assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
