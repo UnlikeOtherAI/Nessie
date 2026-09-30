@@ -315,3 +315,7 @@ concurrent/repeated affiliations, authority/object ID isolation, parent
 replacement and traversal exhaustion, overnight/date/DST schedule cases,
 decimal precision and distinct periods, setup timeout/concurrency/revocation,
 and reachable custom objects across responsive layouts and identity switches.
+
+### Provider and setup implementation checkpoint
+
+The integrated shared record service now carries actual authority/object identities and raw typed composites. DeepCRM references are checked against visible native links; HubSpot profile references use named native associations and retain other labels during link/unlink. CRM catalogs, generic object record routes, related-record commands and the additive profile setup journal are implemented. The journal stores scoped structural references, fingerprints and encrypted native continuations, never customer records or copied CRM definitions. Hierarchy and turnover writes reauthorize their references and reject incomplete checks. The API dependency type check passed; provider contracts, database tests, complete reachable UI and rendered journeys remain required before delivery.

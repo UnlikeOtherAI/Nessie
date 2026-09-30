@@ -2,25 +2,29 @@ import type { PrismaClient, CommsCrmAuthority } from '@prisma/client'
 import type { SecretResolver } from '@nessie/mcp-manage'
 import { openSecret, sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { AuthorizedActionContext, CrmRecordKind, CrmFieldDefinition, CrmMutationResult,
-  AuditAction } from '@nessie/schemas'
+  AuditAction, ClientProfileRole } from '@nessie/schemas'
 import { TeamIdSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
-import { listVisibleCustomerAuthorities, loadVisibleCustomerAuthority } from '../customer-authority-access.js'
-import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
+import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
+import { createCrmAuthorityAccess } from './access.js'
 import { customerViewer, type DeepCrmConnection } from '../customer-provider-resolution.js'
 import { CrmRecordError, validateCrmValues, type CrmProviderMutation } from './provider.js'
 import { resolveCrmRecordProvider } from './resolution.js'
+import { resolveCrmAuthorityProvider } from './resolution.js'
+import { readProfileMapping } from './access.js'
+import { validateProfileValues } from './profile-values.js'
 
-export type CrmScope = { kind: CrmRecordKind; provider: 'deepcrm' | 'hubspot'; teamId: string }
+export type CrmScope = { kind: CrmRecordKind; provider: 'deepcrm' | 'hubspot'; teamId: string; objectId?: string }
 export type CrmWrite = {
   authorityVersion: string; schemaVersion: string;
 } & ({ operation: 'create' | 'update'; recordId?: string; version?: string | null; values: Record<string, unknown> }
   | { operation: 'define' | 'edit'; field: CrmFieldDefinition }
   | { operation: 'archive'; fieldKey: string })
 const Pending = z.object({
-  scope: z.object({ kind: z.enum(['contacts', 'businesses']), provider: z.literal('deepcrm'), teamId: z.string() }),
+  scope: z.object({ kind: z.enum(['contacts', 'businesses', 'objects']), provider: z.literal('deepcrm'), teamId: z.string(),
+    objectId: z.string().optional() }),
   organizationId: z.string(), actorId: z.string(), subject: z.string(), expires: z.number(),
   authorityVersion: z.string(), schemaVersion: z.string(), operation: z.enum(['create', 'update', 'define',
     'edit', 'archive']),
@@ -38,36 +42,16 @@ export const createCrmRecordService = (deps: {
   prisma: PrismaClient; secretResolver: SecretResolver; deepCrm: DeepCrmConnection;
   encryptionKeyRing: EncryptionKeyRingInput; resolveProvider?: typeof resolveCrmRecordProvider;
 }) => {
-  const authorityFor = async (actor: AuthorizedActionContext, scope: CrmScope) => {
-    const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, scope.teamId)
-    if (!authority || authority.provider !== scope.provider) throw new CrmRecordError(404, 'CRM_SCOPE_NOT_FOUND')
-    return authority
-  }
+  const { authorityFor, locked } = createCrmAuthorityAccess(deps)
   const providerFor = (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority) =>
-    (deps.resolveProvider ?? resolveCrmRecordProvider)({ kind: scope.kind, authority,
+    (deps.resolveProvider ?? resolveCrmRecordProvider)({ kind: scope.kind, objectId: scope.objectId, authority,
       viewer: customerViewer(actor, actor.actionContext.requestId), secretResolver: deps.secretResolver,
         deepCrm: deps.deepCrm })
   const schemaFor = async (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority) => ({
     ...await (await providerFor(actor, scope, authority)).schema(), ...scope,
-    authorityVersion: authority.updatedAt.toISOString(), canConfigure: canConfigureTeamCrm(actor,
+    authorityId: authority.id, authorityVersion: authority.updatedAt.toISOString(), canConfigure: canConfigureTeamCrm(actor,
       authority.externalTeamId),
   })
-  const assertRevision = (authority: CommsCrmAuthority, version: string) => {
-    if (authority.updatedAt.toISOString() !== version) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
-  }
-  const locked = async <T>(actor: AuthorizedActionContext, scope: CrmScope, version: string,
-    action: (authority: CommsCrmAuthority) => Promise<T>): Promise<T> => {
-    // Recheck live membership; the provider independently enforces each human's rights.
-    const visible = await authorityFor(actor, scope)
-    assertRevision(visible, version)
-    return withCustomerAuthorityLock(deps.prisma, { organizationId: actor.tenant.organizationId, teamId: scope.teamId },
-      async (tx) => {
-        const authority = await tx.commsCrmAuthority.findUnique({ where: { id: visible.id } })
-        if (!authority) throw new CrmRecordError(404, 'CRM_SCOPE_NOT_FOUND')
-        assertRevision(authority, version)
-        return action(authority)
-      }, { timeout: 65000 })
-  }
   const finish = async (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority,
     input: { operation: CrmWrite['operation']; schemaVersion: string; fieldKeys: string[]; recordId?: string },
     result: CrmProviderMutation): Promise<CrmMutationResult> => {
@@ -95,18 +79,24 @@ export const createCrmRecordService = (deps: {
   }
   return {
     async list(actor: AuthorizedActionContext, kind: CrmRecordKind,
-      query: { teamId?: string; query?: string; cursor?: string; limit: number }) {
+      query: { teamId?: string; objectId?: string; role?: ClientProfileRole; query?: string; cursor?: string; limit: number }) {
+      if (kind === 'objects' && !query.role && (!query.teamId || !query.objectId)) {
+        throw new CrmRecordError(400, 'CRM_OBJECT_REQUIRED')
+      }
       if (query.cursor && !query.teamId) throw new CrmRecordError(400, 'CRM_TEAM_REQUIRED')
       const authorities = (await listVisibleCustomerAuthorities(deps.prisma, actor))
         .filter((authority) => !query.teamId || query.teamId === authority.teamId)
       const records = []; const scopes = []
       for (const authority of authorities) {
-        const scope = { kind, provider: authority.provider, teamId: authority.teamId }
+        const scope = { kind, provider: authority.provider, teamId: authority.teamId,
+          objectId: query.role ? readProfileMapping(authority)?.objects[query.role] : query.objectId }
         try {
+          if (query.role && !scope.objectId) throw new CrmRecordError(409, 'CRM_MODEL_UNCONFIGURED')
           const provider = await providerFor(actor, scope, authority)
-          await provider.schema()
+          const schema = await provider.schema()
           const page = await provider.list(query)
-          records.push(...page.records.map((record) => ({ ...record, teamId: scope.teamId, provider: scope.provider })))
+          records.push(...page.records.map((record) => ({ ...record, teamId: scope.teamId, provider: scope.provider,
+            objectId: schema.objectId, authorityId: authority.id, authorityVersion: authority.updatedAt.toISOString() })))
           scopes.push({ teamId: scope.teamId, status: 'ready', nextCursor: page.nextCursor })
         } catch (error) {
           const code = error instanceof CrmRecordError ? error.code : 'CRM_UNAVAILABLE'
@@ -137,6 +127,10 @@ export const createCrmRecordService = (deps: {
             throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
           }
           validateCrmValues(schema, input.values, current)
+          if (authority.profileModel) await validateProfileValues({ objectId: schema.objectId, record: current,
+            values: input.values, mapping: readProfileMapping(authority), provider: await resolveCrmAuthorityProvider({
+              authority, viewer: customerViewer(actor, actor.actionContext.requestId),
+              secretResolver: deps.secretResolver, deepCrm: deps.deepCrm }) })
           result = input.operation === 'create' ? await provider.create(input.values)
             : await provider.update(input.recordId!, input.values, input.version ?? null)
           keys = Object.keys(input.values)
@@ -172,7 +166,7 @@ export const createCrmRecordService = (deps: {
       if (pending.actorId !== actor.actor.actorId || pending.organizationId !== actor.tenant.organizationId
         || pending.subject !== actor.actionContext.uoaIdentity?.subject || pending.expires <= Date.now()
         || pending.scope.teamId !== scope.teamId || pending.scope.kind !== scope.kind
-          || pending.scope.provider !== scope.provider) {
+          || pending.scope.provider !== scope.provider || pending.scope.objectId !== scope.objectId) {
         throw new CrmRecordError(403, 'CRM_CONFIRMATION_INVALID')
       }
       return locked(actor, scope, pending.authorityVersion, async (authority) => {

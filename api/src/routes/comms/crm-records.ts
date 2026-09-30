@@ -3,6 +3,7 @@ import {
   CrmScopeParamsSchema, CrmRecordParamsSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
   CrmFieldWriteSchema, CrmFieldArchiveSchema, CrmContinuationSchema, CrmObjectSchema,
   CrmRecordDetailSchema, CrmDirectorySchema, CrmMutationResultSchema, MAX_PAGE_LIMIT,
+  ClientProfileRoleSchema,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -11,10 +12,12 @@ import { createCrmRecordService } from '../../services/comms/crm-records/service
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
+import { registerCrmProfileRoutes } from './crm-profiles.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const ListParams = z.object({ kind: CrmRecordKindSchema }).strict()
-const ListQuery = z.object({ teamId: z.string().uuid().optional(), query: z.string().trim().min(1).max(200).optional(),
+const ListQuery = z.object({ teamId: z.string().uuid().optional(), objectId: z.string().min(1).max(200).optional(), query: z.string().trim().min(1).max(200).optional(),
+  role: ClientProfileRoleSchema.optional(),
   cursor: z.string().max(2048).optional(),
   direction: z.literal('forward').optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25) }).strict()
@@ -42,6 +45,9 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
       throw error
     }
   }
+  registerCrmProfileRoutes(app, { prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing }, { actorFor, answer })
   app.get('/api/comms/crm-records/:kind', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = parseInput(ListParams, request.params, reply, 'params')
@@ -49,19 +55,20 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     if (!actor || !params || !query) return reply
     return answer(reply, async () => CrmDirectorySchema.parse(await service.list(actor, params.kind, query)))
   })
-  app.get(`${BASE}/schema`, async (request, reply) => {
+  for (const scopedBase of [BASE, `${BASE}/objects/:objectId`]) {
+  app.get(`${scopedBase}/schema`, async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
     return answer(reply, async () => CrmObjectSchema.parse(await service.schema(actor, params)))
   })
-  app.get(`${BASE}/records/:recordId`, async (request, reply) => {
+  app.get(`${scopedBase}/records/:recordId`, async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
     return answer(reply, async () => CrmRecordDetailSchema.parse(await service.get(actor, params, params.recordId)))
   })
-  app.post(`${BASE}/records`, async (request, reply) => {
+  app.post(`${scopedBase}/records`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmRecordWriteSchema, request.body, reply)
@@ -69,7 +76,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
       { ...body, operation: 'create' })))
   })
-  app.patch(`${BASE}/records/:recordId`, async (request, reply) => {
+  app.patch(`${scopedBase}/records/:recordId`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmRecordWriteSchema, request.body, reply)
@@ -77,7 +84,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
       { ...body, operation: 'update', recordId: params.recordId })))
   })
-  app.post(`${BASE}/fields`, async (request, reply) => {
+  app.post(`${scopedBase}/fields`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmFieldWriteSchema, request.body, reply)
@@ -85,7 +92,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
       { ...body, operation: 'define' })))
   })
-  app.put(`${BASE}/fields/:fieldKey`, async (request, reply) => {
+  app.put(`${scopedBase}/fields/:fieldKey`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(FieldParams, request.params, reply, 'params')
     const body = parseInput(CrmFieldWriteSchema, request.body, reply)
@@ -95,7 +102,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
       { ...body, operation: 'edit' })))
   })
-  app.post(`${BASE}/fields/:fieldKey/archive`, async (request, reply) => {
+  app.post(`${scopedBase}/fields/:fieldKey/archive`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(FieldParams, request.params, reply, 'params')
     const body = parseInput(CrmFieldArchiveSchema, request.body, reply)
@@ -103,7 +110,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
       { ...body, operation: 'archive', fieldKey: params.fieldKey })))
   })
-  app.post(`${BASE}/continue`, async (request, reply) => {
+  app.post(`${scopedBase}/continue`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmContinuationSchema, request.body, reply)
@@ -111,4 +118,5 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.confirm(actor, params,
       body.continuation)))
   })
+  }
 }

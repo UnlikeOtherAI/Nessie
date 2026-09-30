@@ -1,121 +1,156 @@
-import type { McpToolResult } from '@nessie/mcp-client'
-import { CrmRecordSchema, type CrmField, type CrmFieldDefinition } from '@nessie/schemas'
+import { CrmRecordSchema, clientJsonForm, ClientCurrencySchema, ClientRecordReferenceSchema,
+  type ClientProfileMapping, type CrmObjectIdentity, type CrmRelationIdentity,
+  type CrmField, type CrmFieldDefinition } from '@nessie/schemas'
 import { z } from 'zod'
 import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
-import { CrmRecordError, schemaFingerprint, type CrmProviderMutation, type CrmRecordProvider } from './provider.js'
+import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
+
+import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'
+import { clientOpeningHoursJsonSchema } from './profile-definitions.js'
 
 const Attribute = z.object({
   slug: z.string(), name: z.string(), description: z.string().default(''), type: z.string(),
   config: z.record(z.unknown()).default({}), is_multi: z.boolean().default(false),
   is_required: z.boolean().default(false), is_system: z.boolean().default(false),
-  value_source: z.string(), archived_at: z.string().nullable(), default_value: z.unknown().optional(),
+  group: z.string().nullable().optional(), value_source: z.string(), archived_at: z.string().nullable(),
+  default_value: z.unknown().optional(),
 })
-const ObjectSchema = z.object({ slug: z.string(), primary_attribute: z.string().nullable(),
+const ObjectSchema = z.object({ id: z.string(), slug: z.string(), primary_attribute: z.string().nullable(),
+  attribute_groups: z.array(z.object({ slug: z.string(), name: z.string() })).default([]),
   archived_at: z.string().nullable(), attributes: z.array(Attribute) })
 const Record = z.object({ id: z.string(), object_type: z.string(), display_name: z.string(),
   version: z.number().int().positive(), data: z.record(z.unknown()), redacted_attributes: z.array(z.string()) })
 const Page = z.object({ records: z.array(Record), next_cursor: z.string().nullable() })
 const Options = z.array(z.object({ id: z.string(), label: z.string(), archived: z.boolean().optional() }).passthrough())
 const TYPES: Readonly<Record<string, CrmField['type']>> = {
-  text: 'text', rich_text: 'unsupported', personal_name: 'text', number: 'number', percent: 'number',
+  text: 'text', rich_text: 'unsupported', personal_name: 'personal_name',
+  location: 'location', currency: 'currency', json: 'json', record_reference: 'reference', registry_id: 'text',
+  number: 'number', percent: 'number',
   rating: 'number', boolean: 'boolean', date: 'date', datetime: 'datetime', email: 'email',
   phone: 'phone', url: 'url', domain: 'text', select: 'select', status: 'select',
 }
-const payload = (result: McpToolResult): unknown => {
-  if (result.isError) {
-    const code = z.object({ code: z.string() }).safeParse(result.structuredContent)
-    const value = code.success ? code.data.code : ''
-    const status = ['NOT_FOUND', 'MERGED'].includes(value) ? 404
-      : ['POLICY_DENIED', 'ACCESS_DENIED', 'ROLE_REQUIRED'].includes(value) ? 403
-        : ['VERSION_CONFLICT', 'SCHEMA_CONFLICT'].includes(value) ? 409 : 502
-    throw new CrmRecordError(status, status === 404 ? 'CRM_RECORD_NOT_FOUND'
-      : status === 403 ? 'CRM_UNAUTHORIZED' : status === 409 ? 'CRM_RECORD_CHANGED' : 'CRM_UPSTREAM_ERROR')
-  }
-  return result.structuredContent
-}
-
 export const createDeepCrmRecordProvider = (input: {
-  objectType: string; call: DeepCrmHumanCall; protectedFields: string[]
+  objectType: string; call: DeepCrmHumanCall; protectedFields: string[]; requirePrimary?: boolean;
+  presentations?: ClientProfileMapping['presentations']; protectedRelations?: string[];
+  catalog?: () => Promise<{ objects: CrmObjectIdentity[]; relations: CrmRelationIdentity[] }>
 }): CrmRecordProvider => {
-  const schema = async () => {
+  const mutate = deepCrmMutation(input.call)
+  const loadSchema = async () => {
     const result = await input.call('crm_schema_get', { object_type: input.objectType })
     if (result.isError) throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
     const object = ObjectSchema.parse(payload(result))
-    if (object.slug !== input.objectType || object.archived_at || !object.primary_attribute) {
+    if (object.slug !== input.objectType || object.archived_at || ((input.requirePrimary ?? true) && !object.primary_attribute)) {
       throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
     }
+    const catalog = input.catalog ? await input.catalog() : { objects: [], relations: [] }
     const attributes = object.attributes.filter((attribute) => !attribute.archived_at)
     const fields: CrmField[] = attributes.map((attribute) => {
-      const type = TYPES[attribute.type] ?? 'unsupported'
+      const presentation = input.presentations?.find((item) => item.objectId === object.id
+        && item.fieldKey === attribute.slug)
+      const type = attribute.type === 'json' && presentation?.type === 'hours'
+        && schemaFingerprint(attribute.config.schema) === schemaFingerprint(clientOpeningHoursJsonSchema())
+        ? 'hours' : TYPES[attribute.type] ?? 'unsupported'
+      const targets = Array.isArray(attribute.config.objectTypes)
+        ? catalog.objects.filter((item) => (attribute.config.objectTypes as unknown[]).includes(item.key)) : []
+      const relation = catalog.relations.find((item) => item.key === (attribute.config.relationTypeSlug
+        ?? `${object.slug}_${attribute.slug}`))
       const options = ['select', 'status'].includes(attribute.type)
         ? Options.parse(attribute.config.options ?? []).filter((option) => !option.archived)
           .map((option) => ({ value: option.id, label: option.label })) : []
       return { key: attribute.slug, label: attribute.name, description: attribute.description,
         type, multiple: attribute.is_multi, required: attribute.is_required,
-        readOnly: attribute.value_source !== 'stored' || type === 'unsupported', custom: !attribute.is_system,
+        readOnly: attribute.value_source !== 'stored' || type === 'unsupported'
+          || (type === 'json' && !clientJsonForm(attribute.config.schema))
+          || (type === 'reference' && (!targets.length || input.protectedRelations?.includes(relation?.id ?? '')
+            || relation?.key === 'person_works_at')), custom: !attribute.is_system,
         archivable: !attribute.is_system && !input.protectedFields.includes(attribute.slug)
           && attribute.slug !== object.primary_attribute,
-        options, hasDefault: attribute.default_value !== undefined }
+        options, hasDefault: attribute.default_value !== undefined, config: { ...attribute.config,
+          nativeType: attribute.type }, ...(attribute.group ? { group: attribute.group,
+          groupLabel: object.attribute_groups.find((group) => group.slug === attribute.group)?.name } : {}),
+        ...(type === 'reference' ? { targetObjectIds: targets.map((item) => item.id), relationId: relation?.id } : {}) }
     })
-    if (!fields.some((field) => field.key === object.primary_attribute)) {
+    if (object.primary_attribute && !fields.some((field) => field.key === object.primary_attribute)) {
       throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
     }
-    return { objectType: object.slug, nameField: object.primary_attribute,
+    return { objectId: object.id, objectType: object.slug, nameField: object.primary_attribute ?? '',
       schemaVersion: schemaFingerprint(object), fields, attributes }
   }
-  const record = (raw: unknown, attributes: z.infer<typeof Attribute>[] = []) => {
+  let pendingSchema: ReturnType<typeof loadSchema> | null = null
+  const schema = () => pendingSchema ??= loadSchema()
+  const Linked = z.object({ related: z.object({ id: z.string(), object_type: z.string(), display_name: z.string() }) })
+  const Links = z.record(z.array(Linked))
+  const record = async (raw: unknown, links?: z.infer<typeof Links>) => {
     const parsed = Record.parse(raw)
     if (parsed.object_type !== input.objectType) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
-    const values = Object.fromEntries(Object.entries(parsed.data).map(([key, value]) => {
-      if (attributes.find((attribute) => attribute.slug === key)?.type !== 'personal_name') return [key, value]
-      const name = (entry: unknown) => {
-        const parsed = z.object({ full: z.string().optional(), first: z.string().optional(),
-          last: z.string().optional() }).parse(entry)
-        return parsed.full ?? [parsed.first, parsed.last].filter(Boolean).join(' ')
-      }
-      return [key, value === null ? null : Array.isArray(value) ? value.map(name) : name(value)]
-    }))
-    for (const key of parsed.redacted_attributes) delete values[key]
+    const values = { ...parsed.data }
+    const redactedKeys = [...parsed.redacted_attributes]
+    const current = await schema()
+    const catalog = await input.catalog?.()
+    for (const attribute of current.attributes.filter((item) => item.type === 'record_reference')) {
+      const original = values[attribute.slug]
+      if (original == null || redactedKeys.includes(attribute.slug)) continue
+      const ids = attribute.is_multi ? original : [original]
+      const relationKey = String(attribute.config.relationTypeSlug ?? `${input.objectType}_${attribute.slug}`)
+      const visible = links?.[relationKey] ?? []
+      const references = Array.isArray(ids) ? ids.map((id) => {
+        const related = visible.find((entry) => entry.related.id === id)?.related
+        const object = catalog?.objects.find((item) => item.key === related?.object_type)
+        return related && object ? { objectId: object.id, recordId: related.id, displayName: related.display_name } : null
+      }) : [null]
+      if (references.some((item) => !item)) redactedKeys.push(attribute.slug)
+      else values[attribute.slug] = attribute.is_multi ? references : references[0]
+    }
+    for (const key of redactedKeys) delete values[key]
     return CrmRecordSchema.parse({ id: parsed.id, displayName: parsed.display_name,
-      version: String(parsed.version), values, redactedKeys: parsed.redacted_attributes })
-  }
-  const mutate = async (tool: string, args: Record<string, unknown>, continuation?: Parameters<DeepCrmHumanCall>[2])
-    : Promise<CrmProviderMutation> => {
-    const result = await input.call(tool, args, continuation)
-    if (result.resultType === 'input_required') {
-      const request = result.inputRequests?.confirm
-      if (!request || Object.keys(result.inputRequests ?? {}).length !== 1) return { state: 'approval_required' }
-      const parsed = z.object({ message: z.string(), requestedSchema: z.object({
-        type: z.literal('object'), properties: z.object({ confirmed: z.object({ type: z.literal('boolean') }) }).strict(),
-        required: z.tuple([z.literal('confirmed')]),
-      }) }).safeParse(request.params)
-      if (!parsed.success || !result.requestState) {
-        return { state: 'approval_required' }
-      }
-      return { state: 'confirmation', message: parsed.data.message, tool, args, requestState: result.requestState }
-    }
-    const refused = z.object({ code: z.literal('APPROVAL_REQUIRED') }).safeParse(result.structuredContent)
-    if (result.isError && refused.success) return { state: 'approval_required' }
-    const value = payload(result)
-    if (tool === 'crm_record_create') {
-      const created = z.object({ record: Record }).parse(value)
-      return { state: 'done', recordId: record(created.record).id }
-    }
-    return { state: 'done' }
+      version: String(parsed.version), values, redactedKeys })
   }
   const data = async (values: Record<string, unknown>) => {
-    const current = await schema()
-    return Object.fromEntries(Object.entries(values).map(([key, value]) => [key,
-      current.attributes.find((attribute) => attribute.slug === key)?.type === 'personal_name' && value !== null
-        ? Array.isArray(value) ? value.map((entry) => ({ full: entry })) : { full: value } : value]))
+    const current = await schema(); const catalog = await input.catalog?.()
+    const entries: [string, unknown][] = []
+    for (const [key, value] of Object.entries(values)) {
+      const attribute = current.attributes.find((item) => item.slug === key)
+      if (attribute?.type !== 'record_reference' || value === null) { entries.push([key, value]); continue }
+      const references = (attribute.is_multi ? value as unknown[] : [value]).map((item) =>
+        ClientRecordReferenceSchema.parse(item))
+      for (const reference of references) {
+        const target = catalog?.objects.find((item) => item.id === reference.objectId)
+        const visible = z.object({ record: Record }).parse(payload(await input.call('crm_record_get', {
+          id: reference.recordId }))).record
+        if (!target || visible.object_type !== target.key || visible.id !== reference.recordId) {
+          throw new CrmRecordError(400, 'CRM_REFERENCE_INVALID')
+        }
+      }
+      entries.push([key, attribute.is_multi ? references.map((item) => item.recordId) : references[0]?.recordId])
+    }
+    return Object.fromEntries(entries)
   }
-  const definition = (field: CrmFieldDefinition) => ({
-    object_type: input.objectType, slug: field.key, name: field.label, description: field.description,
-    type: field.type === 'textarea' ? 'text' : field.type,
-    is_multi: field.multiple, ...(field.type === 'select'
-      ? { config: { type: 'select', options: field.options.map((option) => ({ id: option.value,
-        label: option.label })) } } : {}),
-  })
+  const definition = async (field: CrmFieldDefinition) => {
+    const config: Record<string, unknown> = {}
+    if (field.type === 'select') config.options = field.options.map((option) => ({ id: option.value,
+      label: option.label }))
+    if (field.type === 'currency') {
+      for (const key of ['defaultCurrency', 'fixedCurrency']) if (field.config?.[key] !== undefined) {
+        config[key] = ClientCurrencySchema.parse(field.config[key])
+      }
+    }
+    if (field.type === 'json') {
+      if (!clientJsonForm(field.config?.schema)) throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
+      config.schema = field.config?.schema
+    }
+    if (field.type === 'hours') config.schema = clientOpeningHoursJsonSchema()
+    if (field.type === 'reference') {
+      const catalog = await input.catalog?.()
+      const targets = catalog?.objects.filter((item) => field.targetObjectIds?.includes(item.id)) ?? []
+      if (!targets.length || targets.length !== field.targetObjectIds?.length) {
+        throw new CrmRecordError(400, 'CRM_REFERENCE_INVALID')
+      }
+      config.objectTypes = targets.map((item) => item.key)
+    }
+    return { object_type: input.objectType, slug: field.key, name: field.label, description: field.description,
+      type: field.type === 'hours' ? 'json' : field.type === 'reference' ? 'record_reference' : field.type,
+      is_multi: field.multiple, ...(Object.keys(config).length ? { config } : {}) }
+  }
   const assertDefinition = (field: CrmFieldDefinition) => {
     if (field.label.length > 120 || field.description.length > 500
       || field.options.some((option) => !/^[a-z][a-z0-9_]{1,62}$/.test(option.value) || option.label.length > 120)) {
@@ -125,17 +160,27 @@ export const createDeepCrmRecordProvider = (input: {
   return {
     schema,
     async list({ query, cursor, limit }) {
-      const current = await schema()
+      await schema()
       const page = Page.parse(payload(await input.call('crm_records_query', {
         object_type: input.objectType, limit, ...(cursor ? { cursor } : {}),
         ...(query ? { filter: { text: query } } : {}),
       })))
-      return { records: page.records.map((item) => record(item, current.attributes)), nextCursor: page.next_cursor }
+      return { records: await Promise.all(page.records.map((item) => record(item))), nextCursor: page.next_cursor }
     },
     async get(id) {
-      const raw = z.object({ record: Record }).parse(payload(await input.call('crm_record_get', { id }))).record
+      const get = async (key: string) => z.object({ record: Record, links: Links.optional() })
+        .parse(payload(await input.call('crm_record_get', { id: key, include_links: true })))
+      let response = await get(id)
+      let raw = response.record
+      if (raw.id !== id) {
+        const actualId = raw.id
+        response = await get(actualId)
+        raw = response.record
+        if (raw.id !== actualId) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+      }
       if (raw.object_type !== input.objectType) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
-      return record(raw, (await schema()).attributes)
+      await schema()
+      return record(raw, response.links)
     },
     async create(values) { return mutate('crm_record_create', { object_type: input.objectType,
       data: await data(values) }) },
@@ -145,8 +190,8 @@ export const createDeepCrmRecordProvider = (input: {
     },
     async defineField(field) {
       assertDefinition(field)
-      if (field.type === 'textarea') throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
-      return mutate('crm_attribute_define', definition(field))
+      if (['textarea', 'decimal'].includes(field.type)) throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
+      return mutate('crm_attribute_define', await definition(field))
     },
     async updateField(field, optionsChanged = true) {
       assertDefinition(field)
