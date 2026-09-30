@@ -4,6 +4,10 @@ dist/
 .pnpm-store/
 *.local
 .env
+.env.runtime
+.env.migration
+.env.gateway
+.env.infisical
 .DS_Store
 macos/**/*.xcuserstate
 macos/**/xcuserdata/
