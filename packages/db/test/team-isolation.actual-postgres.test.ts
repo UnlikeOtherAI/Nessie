@@ -42,6 +42,12 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
     id: randomUUID(), userId: human.id, selectedOrganizationId: org.id, selectedTeamId: team.id,
   } })))
   assert.ok(sa && sb)
+  for (const [session, team] of [[sa, a], [sb, b]]) {
+    await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings
+      (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,provider_id,evidence_digest,expires_at)
+      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
+    session!.id, human.id, org.id, team!.id, 'a'.repeat(64))
+  }
   const [pa, pb] = await Promise.all([a, b].map((team) => fixture.project.create({ data: {
     name: `Own project ${team.name}`, organizationId: org.id, teamId: team.id, isolationState: 'active',
   } })))
@@ -334,8 +340,20 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
             organizationId: org.id,
             teamId: scope.teamId, projectId: name === 'A' ? pa.id : pb.id } })
           const thread = await db.thread.create({ data: { channelId: channel.id } })
+          const call = await db.call.create({ data: { channelId: channel.id, startedById: human.id } })
+          await db.callInvite.create({ data: { callId: call.id, userId: human.id } })
+          await withScopedPgTransaction(native, scope, async (tx) => {
+            const source = (await tx.query('SELECT security.capture_queue_source_authority() AS source')).rows[0].source
+            const sql = `INSERT INTO queue_jobs(organization_id,team_id,idempotency_key,topic,payload,
+              source_authority_kind,source_authority_ref,source_authority_fence,authorizer_user_id)
+              VALUES($1::uuid,$2::uuid,$3,'call.ring-cancel',$4::jsonb,$5,$6::uuid,$7,$8::uuid)
+              ON CONFLICT(organization_id,team_id,topic,idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING RETURNING id`
+            const values = [org.id, scope.teamId, key, JSON.stringify({ callId: call.id, userId: human.id }),
+              source.kind, source.id, source.fence, source.authorizerUserId]
+            assert.equal((await tx.query(sql, values)).rowCount, 1)
+            assert.equal((await tx.query(sql, values)).rowCount, 0)
+          })
           for (const [table, insert, tuple, conflict] of [
-            ['queue_jobs', 'topic,payload', "'proof','{}'::jsonb", 'organization_id,team_id,topic,idempotency_key'],
             ['realtime_events', 'event_type,payload', "'proof','{}'::jsonb", 'organization_id,team_id,idempotency_key'],
             ['thread_stream_events', 'thread_id,event_name,data', '$4::uuid,\'proof\',\'{}\'::jsonb',
               'organization_id,team_id,idempotency_key'],
@@ -404,7 +422,9 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
           organizationId: org.id, teamId: a.id, projectId: pa.id } })
         const active = await db.thread.create({ data: { channelId: channel.id } })
         const historical = await fixture.thread.create({ data: { channelId: channel.id } })
-        await assert.rejects(db.channel.delete({ where: { id: channel.id } }), { code: 'P2003' })
+        await assert.rejects(db.channel.delete({ where: { id: channel.id } }), {
+          message: 'The scoped database operation was refused.',
+        })
         assert.equal((await db.thread.findUnique({ where: { id: active.id } }))?.id, active.id)
         assert.equal((await fixture.thread.findUnique({ where: { id: historical.id } }))?.id, historical.id)
         await fixture.thread.delete({ where: { id: historical.id } })

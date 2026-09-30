@@ -361,7 +361,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed33/33 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed42/42 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
@@ -412,6 +412,53 @@ restricted source suite proves non-null workflow/environment snapshots with
 the same grant and fence and rejects substituted or unproven values. Fixture
 sessions carry explicit local immutable authority bindings; no serving
 fallback invents one. Absent helpers or missing bindings refuse the insert.
+Migrations `20260930102200` through `20260930102500` add conjunctive
+parent checks and reverse validation to the existing exhaustive reference
+checks. The generated ownership/FK/reference catalogue remains the authority:
+all 296 model predicates and the 197 reviewed parent families are present.
+The finer parent equations supplement the original 730+9 FK, 636 scalar and
+50 typed union dispositions; JSON/provenance completion remains tracked below.
+There are 255 explicit field-path equalities across 95 structural families,
+four cycle checks and seven fixed purpose joins. Every field/edge path is
+checked against the current schema. No query infers ownership from names,
+UUID-looking content or a first available parent. Reusable agents may execute
+inside another project of their own real team; their execution project is not
+incorrectly forced to equal the agent's home project.
+
+Deferred validators read the final current row, so multiple edits inside one
+short callback transaction can reach a consistent final state. Deleted rows
+are absent from the final checks. Stable primary keys and owning tuples cannot
+be changed. The 122 reverse target graphs recheck final active dependents on
+parent edits and deletes, including undeclared scalar/array targets. Native
+scoped CASCADE removes proven active descendants; original existence keys
+still prevent deleting sealed legacy descendants. A before-statement exact
+team advisory lock orders structural inserts, edits and deletes before row
+locks. Concurrent parent/child writers cannot both commit inconsistent
+metadata, while content bodies and external IO do not acquire a long request
+transaction. Tests run both parent-first and child-first interleavings.
+
+The immutable `23` migration contained a token replacement defect in the
+reverse functions. `24` replaces all 122 function bodies with token-bound
+substitution while retaining their exact contracts; earlier applied migration
+bytes are preserved. `25` block-qualifies the private PL/pgSQL metadata variable,
+so a child column named `anchor` cannot shadow it. Every one of its 1,602 generated reverse lookup branches
+executes against actual PostgreSQL. This compilation coverage uses a bounded
+privileged fixture and returns no content; separate restricted-role tests prove
+the intended positive and negative behavior. Valid board/type moves, root
+conversations, target deletion after dependent removal, private descriptor
+parents, explicit shared-channel task-set bindings and sole-human app-agent DM
+caches are exercised. Cache reads recheck the private DM audience; adding a
+second human hides the cached suggestions immediately without blocking normal
+membership changes. Callback writes and raw native writes face the same checks.
+
+`security.queue_payload_target_permitted(uuid,text,jsonb)` is an EXECUTE-only
+Boolean for the dispatch NOLOGIN owner. It accepts exactly `call.ring-cancel`
+with `{callId,userId}` or `workflow.environment.finish` with `{instanceId}`,
+checks the current admitted claim/job/fence, exact immutable payload, owner
+pair and actual target metadata, and never returns queue payload or accepts a
+caller-selected table/path. Missing, sibling, malformed or extra references
+fail. The root dispatch suite owns positive claimed-job routing evidence.
+
 The native memory suite proves positive own-team lexical results, persisted
 recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
 private-channel recipient containment, no pinned transaction during inference,
@@ -424,7 +471,7 @@ Package lint and typecheck pass.
 The remaining foundation work is mandatory: implement all730+9 declared FK,
 636scalar,208JSON/provenance,50closed union and197 parent consistency
 dispositions; scoped natural uniqueness; fixed-point offline lineage and
-quarantine propagation; native memory conversions; complete role/receipt
+quarantine propagation; complete role/receipt
 revocation/retry/clone/adversarial tests; real pre-upgrade v1 byte/hash proof in
 the separately authorized disposable `_upgrade` database. API control/cap
 projections and runtime dispatch/realtime proofs are owned by the dependent
