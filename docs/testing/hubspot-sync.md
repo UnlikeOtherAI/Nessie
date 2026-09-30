@@ -77,7 +77,9 @@ Minis Postgres container, leaving `nessie_shared` untouched:
 - Admin and shared-schema suites: **2,964 and 496 passed, zero skipped** through Turbo.
 - Browser-cloud regression suite: **94 passed, zero skipped** in two runs,
   including a barrier proving overlapping personal-grant activation.
-- API, admin and browser-cloud TypeScript checks passed.
+- API, admin and browser-cloud TypeScript checks passed. A cold API declaration
+  build passed with its package-scoped 5 GiB heap; diagnostics reported about
+  4.1 GiB used by the combined schema graph.
 - Root `pnpm lint` passed all repository guards and 44 package lint tasks.
 - Headless Chromium passed desktop setup/review/recovery, all seven phone
   locales, phone mappings/matching/history, member status and schema repair.
