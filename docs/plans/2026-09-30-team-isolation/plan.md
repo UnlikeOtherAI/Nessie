@@ -62,6 +62,9 @@ the database transaction proof protocol, replay protection and historical
 audit-chain transition. They supersede the initial less specific descriptions
 below. The remaining review amendments freeze every exceptional broker and
 relationship before implementation begins.
+The [runtime and event contracts](runtime-and-event-contracts.md) fix the
+claim/admission/hydration order, reference-only NOTIFY transport, transient
+retention, scoped replay and external capability delivery.
 
 Freeze the inventory's mixed/non-content exceptions as follows. Unlisted fields
 and operations remain team content or denied; no class permits a generic
