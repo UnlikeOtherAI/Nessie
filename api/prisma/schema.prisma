@@ -4628,6 +4628,8 @@ model AgentCard {
 }
 
 model AgentAppConnectionRequest {
+  recoveryUseReceiptId String? @map("recovery_use_receipt_id") @db.Uuid
+  recoveryCredentialEpoch String? @map("recovery_credential_epoch") @db.Uuid
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id                        String                          @id @default(uuid()) @db.Uuid
@@ -5364,7 +5366,7 @@ model AgentTodoTemplate {
   id              String                  @id @default(uuid()) @db.Uuid
   organizationId  String                  @map("organization_id") @db.Uuid
   principalUserId String? @map("principal_user_id") @db.Uuid
-  principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
+  principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   agentId         String                  @map("agent_id") @db.Uuid
   name            String
   description     String?
@@ -5398,7 +5400,7 @@ model AgentTodo {
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
   principalUserId String? @map("principal_user_id") @db.Uuid
-  principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
+  principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   agentId         String             @map("agent_id") @db.Uuid
   templateId      String?            @map("template_id") @db.Uuid
   templateVersion Int?               @map("template_version")
@@ -8528,6 +8530,8 @@ model CallParticipant {
 /// Rows hold AES-256-GCM ciphertext of the OAuth token bundle keyed by the
 /// opaque `secret_oauth_*` ref handed back to the credential resolution chain.
 model McpOAuthSecret {
+  credentialMintId String? @map("credential_mint_id") @db.Uuid
+  credentialEpoch String? @map("credential_epoch") @db.Uuid
   /// Unplaced credentials belong to their original human. Shared placement is a fixed AUTH command.
   ownerUserId String? @map("owner_user_id") @db.Uuid
   credentialAudience String? @map("credential_audience")
@@ -12701,6 +12705,18 @@ model CommsCustomerImportRow {
 
 /// Exact credential used by a saved routine; server-owned, never exposed in DTOs.
 model AgentTriggerMcpDependency {
+  id String @id @default(uuid()) @db.Uuid
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
+  useReceiptId String? @map("use_receipt_id") @db.Uuid
+  credentialMintId String? @map("credential_mint_id") @db.Uuid
+  credentialEpoch String? @map("credential_epoch") @db.Uuid
+  effectiveUserId String? @map("effective_user_id") @db.Uuid
+  originalAuthorityKind String? @map("original_authority_kind")
+  originalAuthorityRef String? @map("original_authority_ref") @db.Uuid
+  originalAuthorityFence String? @map("original_authority_fence")
+  originalSubjectVersion BigInt? @map("original_subject_version")
   triggerId            String @map("trigger_id") @db.Uuid
   instanceId           String @map("instance_id") @db.Uuid
   credentialRef        String @map("credential_ref")
@@ -12708,18 +12724,30 @@ model AgentTriggerMcpDependency {
   trigger              AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
   instance             McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
 
-  @@id([triggerId, instanceId])
+  @@unique([triggerId, instanceId, credentialEpoch], map: "mcp_trigger_dependency_original_epoch")
   @@index([instanceId, credentialRef])
   @@map("agent_trigger_mcp_dependencies")
 }
 
 /// A provider rejection belongs to the selected credential, never the shared install.
 model McpCredentialFailure {
+  id String @id @default(uuid()) @db.Uuid
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
+  useReceiptId String? @map("use_receipt_id") @db.Uuid
+  credentialMintId String? @map("credential_mint_id") @db.Uuid
+  credentialEpoch String? @map("credential_epoch") @db.Uuid
+  effectiveUserId String? @map("effective_user_id") @db.Uuid
+  originalAuthorityKind String? @map("original_authority_kind")
+  originalAuthorityRef String? @map("original_authority_ref") @db.Uuid
+  originalAuthorityFence String? @map("original_authority_fence")
+  originalSubjectVersion BigInt? @map("original_subject_version")
   instanceId    String @map("instance_id") @db.Uuid
   credentialRef String @map("credential_ref")
   failedAt      DateTime @default(now()) @map("failed_at")
   instance      McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
 
-  @@id([instanceId, credentialRef])
+  @@unique([instanceId, credentialRef, credentialEpoch], map: "mcp_failure_original_epoch")
   @@map("mcp_credential_failures")
 }

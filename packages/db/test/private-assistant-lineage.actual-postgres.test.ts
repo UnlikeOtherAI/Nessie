@@ -16,7 +16,8 @@ const required = (key: string): string => {
 
 type Home = { agent: string; channel: string; thread: string; message: string; run: string;
   checkpoint: string; document: string; chunk: bigint; page: string; version: string;
-  todo: string; step: string; browser: string; tab: string; login: string; call: string; participant: string }
+  template: string; todo: string; step: string; browser: string; tab: string; login: string;
+  call: string; participant: string }
 
 test('private assistant descendants require the original human throughout structural closure', async (t) => {
   const runtime = new URL(required('DATABASE_URL'))
@@ -103,8 +104,12 @@ test('private assistant descendants require the original human throughout struct
         await db.agentCoreDocument.create({ data: { agentId: agent.id, pageId: page.id, role: 'working_rules' } })
         // This legitimate page/version/core-document cycle must terminate.
         await db.knowledgePage.update({ where: { id: page.id }, data: { publishedVersionId: version.id } })
+        const template = await db.agentTodoTemplate.create({ data: { organizationId: org.id, agentId: agent.id,
+          principalUserId: human.id, createdByUserId: human.id, authorType: 'user', name: 'Own private routine', steps: [] } })
         const todo = await db.agentTodo.create({ data: { organizationId: org.id, agentId: agent.id,
-          createdByUserId: human.id, title: 'Own reminder work', threadId: thread.id } })
+          principalUserId: human.id, createdByUserId: human.id,
+          templateId: template.id, templateVersion: template.version,
+          title: 'Own reminder work', threadId: thread.id } })
         const step = await db.agentTodoStep.create({ data: { todoId: todo.id, sequence: 0, key: 'own',
           title: 'Own private step', instructions: 'Original private instructions' } })
         const connection = await db.cloudBrowserConnection.create({ data: { organizationId: org.id,
@@ -122,7 +127,7 @@ test('private assistant descendants require the original human throughout struct
         await db.messageEmbedding.create({ data: { messageId: message.id, contentHash: randomUUID() } })
         homes.push({ agent: agent.id, channel: channel.id, thread: thread.id, message: message.id, run: run.id,
           checkpoint: checkpoint.id, document: document.id, chunk: chunk.id, page: page.id, version: version.id,
-          todo: todo.id, step: step.id, browser: browser.id, tab: tab.id, login: login.id,
+          template: template.id, todo: todo.id, step: step.id, browser: browser.id, tab: tab.id, login: login.id,
           call: call.id, participant: participant.id })
         assert.equal((await db.runDocumentChunk.findUniqueOrThrow({ where: { id: chunk.id } })).content, 'Private document bytes')
         assert.equal((await db.knowledgePageVersion.findUniqueOrThrow({ where: { id: version.id } })).body, 'Private working rules')
@@ -133,7 +138,7 @@ test('private assistant descendants require the original human throughout struct
       ['agents', home.agent], ['channels', home.channel], ['threads', home.thread], ['messages', home.message],
       ['runs', home.run], ['run_checkpoints', home.checkpoint], ['run_document_sessions', home.document],
       ['run_document_chunks', home.chunk], ['knowledge_pages', home.page], ['knowledge_page_versions', home.version],
-      ['agent_todos', home.todo], ['agent_todo_steps', home.step], ['agent_browsers', home.browser],
+      ['agent_todo_templates', home.template], ['agent_todos', home.todo], ['agent_todo_steps', home.step], ['agent_browsers', home.browser],
       ['agent_browser_tabs', home.tab], ['agent_browser_logins', home.login], ['calls', home.call], ['call_participants', home.participant],
     ]
     await t.test('same-Team colleagues and the same human in a sibling Team cannot read or delete private descendants', async () => {
