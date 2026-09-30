@@ -147,4 +147,4 @@ staging and receipts remain separate, with integration consolidating provider
 schema discovery before either feature's final delivery.
 
 The current concrete contract is documented in
-[CRM records and fields](../../standards/clients-crm-records.md).
+[CRM records and fields](../standards/clients-crm-records.md).
