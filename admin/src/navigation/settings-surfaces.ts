@@ -36,8 +36,8 @@ export const createAdminPersonalSettingsSurfaces = (adminRoot: string): Surface[
 const PERSONAL_PATTERNS = {
   settings: {
     page: {
-      pattern:
-      /^\/settings\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
+      // eslint-disable-next-line max-len -- The navigation totality gate requires a complete regex literal.
+      pattern: /^\/settings\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security|hubspot)$/,
     },
     status: { pattern: /^\/settings\/status\/([^/]+)$/ },
     google: { pattern: /^\/settings\/google\/([^/]+)$/ },
@@ -46,8 +46,8 @@ const PERSONAL_PATTERNS = {
   },
   admin: {
     page: {
-      pattern:
-      /^\/admin\/personal\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
+      // eslint-disable-next-line max-len -- The navigation totality gate requires a complete regex literal.
+      pattern: /^\/admin\/personal\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security|hubspot)$/,
     },
     status: { pattern: /^\/admin\/personal\/status\/([^/]+)$/ },
     google: { pattern: /^\/admin\/personal\/google\/([^/]+)$/ },
@@ -76,7 +76,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       // belongs to.
       intent: {
         consume: ['code', 'connected', 'error', 'provider'],
-        state: ['tab', 'filter', 'status'],
+        state: ['tab', 'filter', 'status', 'team'],
       },
       parent: admin ? undefined : 'origin',
       parentOf: admin ? toAdmin : toSettings,

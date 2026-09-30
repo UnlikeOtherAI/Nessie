@@ -18,12 +18,12 @@ import { describeAuditExportFilters, streamAuditLogCsv } from '../services/audit
 import type { RouteDeps } from './types.js'
 
 export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   app.get('/api/audit-log', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(AuditLogQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -50,7 +50,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/audit-log/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(AuditLogSummaryQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -73,7 +73,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/audit-log/verify', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const organizationId = actorContext.tenant.organizationId
     // The walk checks only entries written since the chain existed; the ones
@@ -93,7 +93,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/audit-log/export', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(AuditLogExportQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -131,7 +131,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/audit-log/:entryId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { entryId } = request.params as { entryId: string }
     const entry = await getAuditLogEntry(prisma, entryId, actorContext.tenant.organizationId)

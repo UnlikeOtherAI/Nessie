@@ -18,7 +18,7 @@ import {
 /**
  * Routes for admin-driven `NessieToolBundle` import (spec
  * `docs/tool-registry-spec.md` §4.1, plan §6). All endpoints require an owner
- * actor — only owners can publish or revoke tools for the organization.
+ * actor — owners and admins can publish or revoke tools for the organization.
  */
 
 export type ToolBundleRouteHelpers = {
@@ -27,7 +27,7 @@ export type ToolBundleRouteHelpers = {
     request: FastifyRequest,
     reply: FastifyReply,
   ) => AuthorizedActionContext | null
-  requireOwner: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
+  requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
 }
 
 const ImportBundleBodySchema = z.object({
@@ -63,12 +63,12 @@ export const registerToolBundleRoutes = (
   app: FastifyInstance,
   helpers: ToolBundleRouteHelpers,
 ): void => {
-  const { prisma, requireActorContext, requireOwner } = helpers
+  const { prisma, requireActorContext, requireOrgAdmin } = helpers
 
   app.get('/api/tools/bundles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as { status?: string }
     const statusFilter = query.status
@@ -90,7 +90,7 @@ export const registerToolBundleRoutes = (
   app.post('/api/tools/bundles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(ImportBundleBodySchema, request.body, reply)
     if (!body) return reply
@@ -110,7 +110,7 @@ export const registerToolBundleRoutes = (
   app.get('/api/tools/bundles/:bundleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { bundleId } = request.params as { bundleId: string }
     const bundle = await getBundle(prisma, actorContext.tenant.organizationId, bundleId)
@@ -124,7 +124,7 @@ export const registerToolBundleRoutes = (
   app.post('/api/tools/bundles/:bundleId/transition', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { bundleId } = request.params as { bundleId: string }
     const body = parseInput(TransitionBundleStatusBodySchema, request.body, reply)
@@ -146,7 +146,7 @@ export const registerToolBundleRoutes = (
   app.delete('/api/tools/bundles/:bundleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { bundleId } = request.params as { bundleId: string }
     const deleted = await deleteBundle(prisma, actorContext.tenant.organizationId, bundleId)

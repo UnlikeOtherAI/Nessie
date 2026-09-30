@@ -1,9 +1,9 @@
+import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
-  isAdminActor,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
@@ -205,31 +205,7 @@ export const createServerContext = () => {
     return null
   }
 
-  const requireOwner = (
-    actorContext: AuthorizedActionContext,
-    reply: FastifyReply,
-  ): boolean => {
-    if (actorContext.actor.roles?.includes('owner')) {
-      return true
-    }
-
-    sendApiError(reply, 403, 'FORBIDDEN', 'Owner access required')
-    return false
-  }
-
-  /**
-   * Owner **or** organisation admin, the pair `ORGANIZATION_ADMIN_ROLES`
-   * defines. It sits beside `requireOwner` rather than replacing it: several
-   * decisions are still deliberately owner-only, and this is not a substitute
-   * for those.
-   *
-   * It exists because the same predicate was spelled inline in three route
-   * modules while the contract that owns it lived in `@nessie/schemas`
-   * (2026-09-05 review, FO1-3), so each new route re-decided which spelling
-   * applied. `actor.roles` is re-resolved from the live `OrganizationMember`
-   * row on every request (`authenticateRequest`), so a demotion lands here on
-   * the next call.
-   */
+  /** Organisation management uses the live owner-or-admin membership on every request. */
   const requireOrgAdmin = (
     actorContext: AuthorizedActionContext,
     reply: FastifyReply,
@@ -427,7 +403,6 @@ export const createServerContext = () => {
     getAuthorizationToken,
     authenticateRequest,
     requireActorContext,
-    requireOwner,
     requireOrgAdmin,
     requireSuperAdmin,
     resolveMembershipRole,

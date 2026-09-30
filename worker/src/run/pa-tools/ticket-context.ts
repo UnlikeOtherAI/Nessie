@@ -137,7 +137,7 @@ export const recordProjectRead = (
 ): void => {
   // Owners reach every project by their organization role, so applying a
   // membership-only project basis would withhold this PA reply from its owner.
-  if (!member.isOwner) {
+  if (!member.isOrganizationAdmin) {
     context.consumedSources?.add({ scopeId: projectId, scopeType: 'project' })
   }
 }

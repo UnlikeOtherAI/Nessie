@@ -13,7 +13,7 @@ import { AgentTriggerStatusSchema, parseAgentId, parseOrganizationId } from '@ne
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOwnerMember, resolveActingMember } from './access.js'
+import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { assertOperatorTriggerUpdateScope } from './provisioning-operator-trigger.js'
 import { emitWorkerAuditEvent } from '../execute/policy.js'
@@ -30,7 +30,7 @@ const triggerLink = (trigger: { id: string; name?: string | null; type: string }
 
 const requireAccessibleAgent = async (context: BuiltinToolRuntimeContext, agentId: string) => {
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'manage another agent’s lifecycle')
+  requireOrganizationAdminMember(member, 'manage another agent’s lifecycle')
   if (!await isAgentAccessibleToActor(context.prisma, member.actorContext, agentId)) {
     throw new Error('Agent not found.')
   }
@@ -73,7 +73,7 @@ export const runAgentTriggerUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AgentTriggerUpdateInputSchema.parse(input)
   const { member, operatorProjectId } = await resolveOperatorAwareMember(context)
-  requireOwnerMember(member, 'update an agent’s trigger')
+  requireOrganizationAdminMember(member, 'update an agent’s trigger')
   const trigger = await context.prisma.agentTrigger.findFirst({
     where: {
       id: args.triggerId,
@@ -136,7 +136,7 @@ export const runAgentTriggerDeleteTool = async (
 ): Promise<ToolExecutionResult> => {
   const { triggerId } = z.object({ triggerId: Id }).parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'delete another agent’s trigger')
+  requireOrganizationAdminMember(member, 'delete another agent’s trigger')
   const trigger = await context.prisma.agentTrigger.findFirst({
     where: {
       id: triggerId,

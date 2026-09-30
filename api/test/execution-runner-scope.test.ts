@@ -68,7 +68,7 @@ const makeApp = (superAdmin: boolean) => {
   registerExecutionEnvironmentRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
   } as unknown as Parameters<typeof registerExecutionEnvironmentRoutes>[1])
   return { app, queries }
 }
@@ -116,7 +116,7 @@ test('a non-owner is refused before any runner is read', async () => {
       actor: { actorId: ownerId, actorType: 'user', roles: ['member'] },
       tenant: { organizationId },
     }) as unknown as AuthorizedActionContext,
-    requireOwner: (_context: unknown, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+    requireOrgAdmin: (_context: unknown, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
       reply.code(403).send({ error: { code: 'FORBIDDEN' } })
       return false
     },

@@ -16,7 +16,7 @@ import {
   TicketWorkThreadEventSchema,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
-import { messageInclude, type MessageWithReactions } from '@nessie/team-admin'
+import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
 
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
 
@@ -377,6 +377,11 @@ export const listThreadMessages = async (
   const page = hasMore ? rows.slice(0, limit) : rows
   const oldest = page.at(-1)
   const attachmentCounts = await loadAttachmentCounts(prisma, page.map((row) => row.id))
+  const unreadReplies = options.viewerUserId && !options.rootMessageId
+    ? await loadUnreadReplyCounts(
+      prisma, page.filter((row) => row.replyCount > 0).map((row) => row.id), options.viewerUserId,
+    )
+    : new Map<string, number>()
 
   // Disclosure predicate: a caller who does not satisfy a message's basis gets
   // the row without its content, so the feed shows a placeholder rather than an
@@ -455,7 +460,7 @@ export const listThreadMessages = async (
       .slice()
       .reverse()
       .map((row) =>
-        mapThreadMessageRecord(
+        ({ ...mapThreadMessageRecord(
           row,
           attachmentCounts.get(row.id) ?? 0,
           withheldIds.has(row.id),
@@ -470,7 +475,7 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
-        )),
+        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })),
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,

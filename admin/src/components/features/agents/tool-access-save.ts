@@ -9,7 +9,7 @@ import { AGENT_TOOL_POLICY_BATCH_LIMIT } from '@nessie/schemas'
  * Two writers decide an agent's tools. Ordinary keys — builtins, connector
  * rows, DeepCRM's standard rows — go in the generic agent PUT, a full
  * replacement of the ordinary policy. Explicit-grant rows are refused there:
- * each is granted through the owner-only registry writer, which fingerprints
+ * each is granted through the organisation-management registry writer, which fingerprints
  * the grant. A DeepCRM group spans both, so one Save can send several requests:
  *
  * 1. one PATCH per changed explicit builtin (the single-row route, as before);

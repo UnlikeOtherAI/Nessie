@@ -38,12 +38,12 @@ test('an owner label does not rename a shared agent as team-owned', () => {
   } as AgentRecord
 
   assert.equal(
-    agentOwnershipLabel(agent, { isOrgOwner: false, userId: 'viewer-1' }),
+    agentOwnershipLabel(agent, { userId: 'viewer-1' }),
     'Owned by you',
   )
   const teamOwnedLabel = agentOwnershipLabel(
     { ...agent, ownerUserId: null },
-    { isOrgOwner: false, userId: 'viewer-1' },
+    { userId: 'viewer-1' },
   )
   assert.ok(teamOwnedLabel)
   assert.notEqual(teamOwnedLabel, agentSelectionLabel('Morning Joke', 'team'))

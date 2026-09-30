@@ -146,6 +146,9 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
         >
           {() => team ? (
             <div className="grid w-full gap-5">
+              <Link className="text-sm text-[color:var(--accent)]" to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
+                {t('settings.hubSpotSync')}
+              </Link>
               {team && !team.canConfigure ? (
                 <p className="text-sm text-[var(--tx2)]">{t('settings.adminRequired')}</p>
               ) : null}

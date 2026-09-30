@@ -254,3 +254,7 @@ export const useAddLocalTeamMember = (teamId: string) =>
       api.post(`/api/teams/${encodeURIComponent(teamId)}/members`, { role: 'member', userId: input.userId }),
     (error) => error instanceof ApiClientError && error.code === 'USER_ALREADY_IN_TEAM',
   )
+
+export const useTransferOrganizationOwnership = () =>
+  useRosterMutation<{ memberId: string }>((api, input) =>
+    api.post('/api/organization/ownership-transfer', input))

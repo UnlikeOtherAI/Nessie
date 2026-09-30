@@ -86,7 +86,7 @@
     "openNow_many": "{{count}} open now",
     "minutesUsed": "{{count}} browser minutes used",
     "openNow": "{{count}} open now",
-    "ownerOnly": "Only the organization owner can connect, replace, or disconnect this account.",
+    "ownerOnly": "Only the organization owner or admin can connect, replace, or disconnect this account.",
     "accountsLoadFailed": "Could not check saved browser accounts. Try again before reconnecting."
   },
   "connection": {
@@ -198,7 +198,7 @@
   "resume": {
     "connect": "Connect Browserbase",
     "reconnect": "Reconnect Browserbase",
-    "askOwner": "Ask an organization owner to connect or reconnect Browserbase.",
+    "askOwner": "Ask an organization owner or admin to connect or reconnect Browserbase.",
     "noConnection": "This agent needs a Browserbase connection before its browser can open.",
     "authFailed": "The Browserbase connection needs to be reconnected before this browser can open.",
     "alreadyOpen": "This agent is using its browser right now. Wait for it to finish, then try again.",

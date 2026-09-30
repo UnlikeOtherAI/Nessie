@@ -64,7 +64,7 @@ export const DeepWaterTeamControls = () => {
   }
   const state = readiness.state
   const teamEnabled = readiness.product?.teamEnablement?.enabled === true
-  const controls = deepWaterTeamControls(state, teamEnabled, readiness.viewerIsOwner)
+  const controls = deepWaterTeamControls(state, teamEnabled, readiness.viewerIsOrganizationAdmin)
 
   const change = (enabled: boolean) => {
     setFailure(null)
@@ -85,7 +85,7 @@ export const DeepWaterTeamControls = () => {
   return (
     <div className="flex max-w-2xl flex-col gap-3" data-state={state} data-testid="deep-water-team-controls">
       <p className="text-sm text-[color:var(--tx2)]">
-        {deepWaterTeamStatus(state, teamEnabled, readiness.viewerIsOwner)}
+        {deepWaterTeamStatus(state, teamEnabled, readiness.viewerIsOrganizationAdmin)}
       </p>
       {controls.length > 0 ? (
         <div className="flex flex-wrap gap-2">
@@ -120,7 +120,7 @@ export const DeepWaterTeamControls = () => {
           }}
           refusedAgain={requestedAt !== undefined && refusals > requestedAt}
           run={failure.run}
-          viewerIsOwner={readiness.viewerIsOwner}
+          viewerIsOrganizationAdmin={readiness.viewerIsOrganizationAdmin}
         />
       ) : null}
       <ConfirmDialog
@@ -154,13 +154,13 @@ export const DeepWaterTeamControls = () => {
  * with its reason and Cancel offered again. One who may not read it learns
  * only from trying the change again, and is offered Cancel again then.
  */
-const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAgain, run, viewerIsOwner }: {
+const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAgain, run, viewerIsOrganizationAdmin }: {
   canCancel: boolean
   cancelRequested: boolean
   onCancelRequested: () => void
   refusedAgain: boolean
   run: DeepWaterActiveRunConflict
-  viewerIsOwner: boolean
+  viewerIsOrganizationAdmin: boolean
 }) => {
   const { t } = useTranslation('deepWater')
   const resolveActor = useActorNames()
@@ -187,7 +187,7 @@ const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAg
     const id = actionId.take({ cancel: run.id })
     cancel.mutate({ actionId: id, runId: run.id }, {
       onError: (failure) => {
-        const read = briefActionFailure(failure, 'cancel', viewerIsOwner)
+        const read = briefActionFailure(failure, 'cancel', viewerIsOrganizationAdmin)
         actionId.settle(read.retrySameAction)
         setError(read.message)
       },

@@ -15,6 +15,7 @@
     "knowledge": "Wissen",
     "admin": "Admin",
     "search": "Suchen",
+    "more": "Mehr",
     "main": "Hauptnavigation",
     "title": "Navigation",
     "open": "Navigation öffnen",
@@ -56,7 +57,9 @@
       "backClients": "Zurück zu Klienten",
       "backInbox": "Zurück zum Posteingang",
       "backContacts": "Zurück zu Kontakten",
-      "backCustomers": "Zurück zu Kunden"
+      "backCustomers": "Zurück zu Kunden",
+      "backBusinesses": "Zurück zu Unternehmen",
+      "backRecords": "Zurück zu den Datensätzen"
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback"
@@ -149,7 +152,8 @@
         "agents": "Agenten",
         "organisation": "Organisation",
         "advanced": "Erweitert",
-        "personal": "Persönlich"
+        "personal": "Persönlich",
+        "clients": "Klienten"
       },
       "items": {
         "agents": "Agenten",
@@ -173,7 +177,10 @@
         "announcements": "Ankündigungen",
         "systemHealth": "Systemstatus",
         "mobilePush": "Mobile Push-Einrichtung",
-        "sessionDebug": "Sitzungsdiagnose"
+        "sessionDebug": "Sitzungsdiagnose",
+        "clientChannels": "Kanäle",
+        "savedReplies": "Gespeicherte Antworten",
+        "customerRecords": "Kundendaten"
       }
     }
   },
@@ -329,7 +336,8 @@
       "keys": "Gespeicherte Schlüssel",
       "usage": "Nutzung",
       "security": "Sicherheit",
-      "google": "Google"
+      "google": "Google",
+      "hubspot": "HubSpot-Synchronisierung"
     }
   },
   "accounts": {

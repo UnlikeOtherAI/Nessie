@@ -8,38 +8,14 @@ import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
-import { walkInboxLayout } from './inbox-layout.mjs'
+import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
 import { walkClientCreation } from './client-creation.mjs'
+import { walkClientImport } from './client-import.mjs'
+import { createCommsPage as createPage } from './page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
 const assert = (value, message) => { if (!value) throw new Error(message) }
-
-const createPage = async (browser, fixture, width, height, nativeTablet = false) => {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
-    hasTouch: nativeTablet })
-  if (nativeTablet) {
-    await context.addInitScript(() => {
-      window.__nessieNativeShell = { platform: 'android', formFactor: 'tablet' }
-      window.ReactNativeWebView = { postMessage: () => {} }
-    })
-  }
-  await context.addInitScript(() => {
-    localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
-    class QuietWebSocket extends EventTarget {
-      static OPEN = 1
-      readyState = 1
-      close() {}
-      send() {}
-    }
-    window.WebSocket = QuietWebSocket
-  })
-  await context.route('**/api/**', (route, request) => fixture.respond(route, request))
-  const page = await context.newPage()
-  page.setDefaultTimeout(20_000)
-  page.setDefaultNavigationTimeout(60_000)
-  return { context, page }
-}
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 
@@ -71,6 +47,8 @@ const run = async () => {
     const fixture = createCommsFixtures()
     const { context, page } = await createPage(browser, fixture, 1440, 900)
     const errors = []
+    const consoleErrors = []
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`))
     page.on('response', (response) => {
@@ -84,12 +62,12 @@ const run = async () => {
       await page.getByRole('heading', { name: 'Team members' }).waitFor()
       await page.getByRole('region', { name: 'Lifecycle', exact: true }).getByText('Lead', { exact: true }).waitFor()
       await shot(page, 'dashboard-desktop')
-      await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: /^Inbox/ }).click()
+      await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/inbox?view=all"]').click()
       await page.waitForURL((url) => url.pathname === '/comms/inbox')
       await page.getByText('Casey Morgan').first().waitFor()
     } catch (error) {
       process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
-      process.stderr.write(`Page errors: ${errors.join('\n')}\n`)
+      process.stderr.write(`Page errors: ${errors.join('\n')}\n${consoleErrors.join('\n')}\n`)
       const moduleResponse = await fetch(`${adminUrl}/src/providers/ApiClientProvider.tsx`)
       process.stderr.write(`Vite module: ${(await moduleResponse.text()).slice(0, 2_000)}\n`)
       throw error
@@ -134,19 +112,19 @@ const run = async () => {
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
-    await page.getByRole('link', { name: 'Contacts', exact: true }).click()
-    await page.waitForURL('**/comms/customers')
+    await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=all"]').click()
+    await page.waitForURL('**/comms/customers?view=all')
     await page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await shot(page, 'customers-desktop')
     const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
-    await desktopMenu.getByRole('link', { name: /^Inbox/ }).click()
+    await desktopMenu.locator('a[href="/comms/inbox?view=all"]').click()
     await page.waitForURL((url) => url.pathname === '/comms/inbox')
     await page.getByText('Select a conversation').waitFor()
-    // All is the current row and Inbox, the section it sits in, is its parent.
-    await desktopMenu
-      .locator('[data-menu-depth="1"] > a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
-    await desktopMenu.locator('[data-menu-state="ancestor"] > a[href="/comms/inbox?view=all"]').waitFor()
+    // All owns selection; the Inbox heading only folds the section.
+    await desktopMenu.locator('a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
+    assert(await desktopMenu.getByRole('button', { name: 'Inbox', exact: true })
+      .getAttribute('aria-expanded') === 'true', 'The active Inbox section was folded')
     assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
       'Contacts stayed current after Inbox')
     // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
@@ -246,7 +224,7 @@ const run = async () => {
       && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
     await shot(page, 'crm-settings-deepcrm-saved')
     // The wide layout's Back follows the navigation registry parent.
-    await page.getByRole('button', { name: 'Back to Clients settings' }).click()
+    await page.getByRole('button', { name: 'Back to Channels' }).click()
     await page.waitForURL('**/comms/accounts')
     await page.getByRole('heading', { level: 1, name: 'Channels' }).waitFor()
     await shot(page, 'crm-settings-back-desktop')
@@ -316,13 +294,13 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).waitFor()
+    await clientsMenu.locator('a[href="/comms/customers?view=all"]').waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.getByRole('link', { name: 'Contacts', exact: true }).click()
-    await phone.page.waitForURL('**/comms/customers')
+    await clientsMenu.locator('a[href="/comms/customers?view=all"]').click()
+    await phone.page.waitForURL('**/comms/customers?view=all')
     await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
@@ -436,13 +414,15 @@ const run = async () => {
       await reply.waitFor()
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
-      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
+      await tablet.page.locator('#admin-shell-main')
+        .getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
-      await tablet.page.getByRole('button', { name: 'Inbox', exact: true }).click()
+      await tablet.page.locator('#admin-shell-main')
+        .getByRole('button', { name: 'Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
         await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
@@ -458,59 +438,7 @@ const run = async () => {
       await tablet.context.close()
     }
 
-    // An iPad in Safari, landscape: the queue is a drag-resizable column,
-    // wider than the old fixed 260px, and every ordinary Clients menu row and
-    // every conversation row carries its icon. A title row (Dashboard, Settings:
-    // `tone: 'title'`) is an uppercase heading with no mark by design — see
-    // docs/standards/design-system.md → "One sidebar menu". The component sets
-    // that tone on the row's own wrapper, never on a list around it.
-    const ipadFixture = createCommsFixtures()
-    const ipad = await createPage(browser, ipadFixture, 1180, 820)
-    const ipadErrors = []
-    ipad.page.on('pageerror', (error) => ipadErrors.push(String(error)))
-    await ipad.page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
-    await ipad.page.getByText('Casey Morgan').first().waitFor()
-    const menuRows = await ipad.page.getByRole('navigation', { name: 'Clients' }).locator('a').evaluateAll(
-      (links) => links.map((link) => ({
-        label: link.textContent?.trim(),
-        title: link.closest('[data-menu-item="row"]')?.getAttribute('data-tone') === 'title',
-        icon: Boolean(link.querySelector('svg')),
-      })))
-    const iconRows = menuRows.filter((row) => !row.title)
-    const bareRows = iconRows.filter((row) => !row.icon)
-    assert(iconRows.length >= 9 && bareRows.length === 0,
-      `Clients menu rows without an icon (${iconRows.length} ordinary of ${menuRows.length}): ${JSON.stringify(bareRows)}`)
-    // The customer tile is one svg; the conversation's channel mark is the other.
-    const rowIcons = await ipad.page.locator('a[href^="/comms/conversations/"]').evaluateAll(
-      (rows) => rows.map((row) => row.querySelectorAll('svg').length))
-    assert(rowIcons.length > 0 && rowIcons.every((count) => count >= 2),
-      `Inbox rows without a channel mark: ${JSON.stringify(rowIcons)}`)
-    const queue = ipad.page.getByRole('separator', { name: 'Resize the conversation list' })
-    const queueWidth = () => queue.evaluate((element) => element.parentElement?.getBoundingClientRect().width ?? 0)
-    const firstWidth = await queueWidth()
-    assert(firstWidth >= 330, `iPad queue opens only ${firstWidth}px wide`)
-    await shot(ipad.page, 'inbox-ipad-1180')
-    const handle = await queue.boundingBox()
-    await ipad.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
-    await ipad.page.mouse.down()
-    await ipad.page.mouse.move(handle.x + handle.width / 2 + 60, handle.y + handle.height / 2, { steps: 6 })
-    await ipad.page.mouse.up()
-    const widened = await queueWidth()
-    assert(widened >= firstWidth + 50, `Dragging the queue edge moved it from ${firstWidth}px to ${widened}px`)
-    const readerWidth = await ipad.page.getByText('Select a conversation').evaluate(
-      (element) => element.getBoundingClientRect().width)
-    assert(readerWidth >= 448, `A widened queue left the reader ${readerWidth}px`)
-    await shot(ipad.page, 'inbox-ipad-1180-widened')
-    await ipad.page.reload({ waitUntil: 'domcontentloaded' })
-    await ipad.page.getByText('Casey Morgan').first().waitFor()
-    const restored = await queueWidth()
-    assert(Math.abs(restored - widened) <= 1, `The queue came back ${restored}px after being set to ${widened}px`)
-    await ipad.page.keyboard.press('Tab')
-    await queue.focus()
-    await ipad.page.keyboard.press('Home')
-    assert(Math.round(await queueWidth()) === 260, 'Home does not narrow the queue to its minimum')
-    assert(ipadErrors.length === 0, `iPad browser errors: ${ipadErrors.join('\n')}`)
-    await ipad.context.close()
+    await walkIpadInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
 
     // The iPhone app draws its own bar and no web header, so a menu behind the
     // header's drawer doorway could never open there: the tab lands on it.
@@ -530,7 +458,7 @@ const run = async () => {
     })
     await ios.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const iosMenu = ios.page.getByRole('navigation', { name: 'Clients' })
-    await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
+    await iosMenu.locator('a[href="/comms/inbox?view=all"]').waitFor()
     // The app injects its tab bar's height (49pt bar + 34pt home indicator);
     // the menu's last rows must end above it, not under the glass.
     await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
@@ -539,18 +467,25 @@ const run = async () => {
     const rowBottom = (await customerRecords.boundingBox()).y + (await customerRecords.boundingBox()).height
     assert(rowBottom <= 844 - 83, `Customer records ends at ${rowBottom}px, under the iPhone tab bar`)
     await shot(ios.page, 'clients-tab-iphone-app')
-    await iosMenu.getByRole('link', { name: /^Inbox/ }).click()
+    await iosMenu.locator('a[href="/comms/inbox?view=all"]').click()
     await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await ios.page.getByText('Casey Morgan').first().waitFor()
     // The native bar's Back is what returns to the menu there.
-    await ios.page.waitForFunction(() => window.__nessieScreenBars
-      .some((message) => message.back?.label === 'Back to Clients'))
+    await ios.page.waitForFunction(() => {
+      const message = window.__nessieScreenBars.findLast((bar) => bar.layerKey !== 'shell')
+      return message?.bar?.leading?.kind === 'back' && message.bar.leading.label === 'Back to Clients'
+    })
     await shot(ios.page, 'inbox-iphone-app')
+    await ios.page.evaluate(() => window.__nessieScreenBarBack(
+      window.__nessieScreenBars.findLast((bar) => bar.layerKey !== 'shell').layerKey))
+    await ios.page.waitForURL((url) => url.pathname === '/comms')
+    await iosMenu.locator('a[href="/comms/inbox?view=all"]').waitFor()
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()

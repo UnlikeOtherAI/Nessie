@@ -114,7 +114,7 @@ export const resolveAgentCardSecretPlacements = async (
   prisma: PrismaClient,
   input: {
     browserCloud: BrowserbaseCardSecretDeps
-    isOwner: boolean
+    isOrganizationAdmin: boolean
     organizationId: string
     secrets: Record<string, string>
     spec: AgentCardSpec
@@ -137,7 +137,7 @@ export const resolveAgentCardSecretPlacements = async (
         const destination = block.destination
         const scope = await canManageSecretScope({
           actorId: input.userId,
-          isOwner: input.isOwner,
+          isOrganizationAdmin: input.isOrganizationAdmin,
           organizationId: input.organizationId,
           prisma,
           ...(destination.scopeId === undefined ? {} : { scopeId: destination.scopeId }),
@@ -252,7 +252,7 @@ export const resolveAgentCardSecretPlacements = async (
           browserbaseConnection.push(await prepareBrowserbaseCardConnection(prisma, {
             browserCloud: input.browserCloud,
             destination: block.destination,
-            isOwner: input.isOwner,
+            isOrganizationAdmin: input.isOrganizationAdmin,
             key: block.key,
             organizationId: input.organizationId,
             userId: input.userId,

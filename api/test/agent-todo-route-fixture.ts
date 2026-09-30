@@ -192,7 +192,7 @@ export const createAgentTodoRouteApp = (
   const app = Fastify({ logger: false })
   registerAgentTodoRoutes(app, {
     createAgentVisibilityScope: (context) => ({
-      includeAllOrgChannels: context.actor.roles?.includes('owner') ?? false,
+      includeAllOrgChannels: (context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin') ?? false,
       organizationId: context.tenant.organizationId,
       userId: context.actor.actorId,
     }),
@@ -201,10 +201,10 @@ export const createAgentTodoRouteApp = (
     prisma,
     realtimeHub: { publishWs: async () => undefined },
     requireActorContext: () => actorContext,
-    requireOwner: (context, reply) => {
-      if (context.actor.roles?.includes('owner')) return true
+    requireOrgAdmin: (context, reply) => {
+      if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       void reply.code(403).send({
-        error: { code: 'FORBIDDEN', message: 'Owner access required' },
+        error: { code: 'FORBIDDEN', message: 'Owner or admin access required' },
       })
       return false
     },

@@ -73,9 +73,9 @@
     "pausedMany": "Tutti i {{count}} account di questa app sono disattivati.",
     "managedIntegration": "Il prodotto ha attivato questa app per il team; qui non è collegato alcun account.",
     "managed": "Gestito dall’amministratore.",
-    "blocked": "Bloccato per questa organizzazione. Un proprietario può rimuovere il blocco.",
-    "retired": "Non più offerto dall’editore. Un proprietario può consigliare un’alternativa.",
-    "unreachable": "Nessie non ha raggiunto il server dell’app. Riprova tra poco; se il problema persiste, avvisa un proprietario.",
+    "blocked": "Bloccato per questa organizzazione. Un proprietario o amministratore può rimuovere il blocco.",
+    "retired": "Non più offerto dall’editore. Un proprietario o amministratore può consigliare un’alternativa.",
+    "unreachable": "Nessie non ha raggiunto il server dell’app. Riprova tra poco; se il problema persiste, avvisa un proprietario o amministratore.",
     "open": "Apri",
     "connect": "Collega",
     "finishSetup": "Completa configurazione",
@@ -332,7 +332,7 @@
     "eyebrow": "Agenti"
   },
   "manage": {
-    "ownerOnly": "Solo un proprietario dell’organizzazione può esaminare le nuove funzionalità.",
+    "ownerOnly": "Solo un proprietario o amministratore dell’organizzazione può esaminare le nuove funzionalità.",
     "checking": "Controllo delle nuove funzionalità…",
     "checkFailed": "Impossibile controllare le nuove funzionalità.",
     "nothingWaiting": "Non ci sono elementi in attesa di revisione.",

@@ -21,7 +21,6 @@ import {
   parseChannelProjectIdFromPath,
   parseThreadIdFromPath,
 } from '../../lib/channel-route';
-import { useIsOwner } from '../../facades/auth/hooks';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { matchesAdminRoute, matchesSettingsRoute } from '../../navigation/nav-items';
 import { projectSettingsPath } from '../../navigation/project-sections';
@@ -62,7 +61,7 @@ export const useAdminShell = () => {
   const { data: favorites = [] } = useFavorites();
   const setFavorite = useSetFavorite();
   const isAdmin = me?.user.roleIds.includes('admin') ?? false;
-  const isOwner = useIsOwner();
+  const isOwner = me?.user.roleIds.includes('owner') ?? false;
   const isSuperAdmin = me?.user.superAdmin ?? false;
   // UOA owns membership on an UnlikeOtherAI session, which changes who the
   // Members doorway belongs to (any active member reads the roster).
@@ -74,7 +73,8 @@ export const useAdminShell = () => {
   const canManageOrganization = organization.data?.administration.status === 'allowed';
   const isSettingsRoute = matchesSettingsRoute(location.pathname);
   const isKnowledgeRoute = location.pathname.startsWith('/knowledge-base');
-  const isCommsRoute = location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail');
+  const isCommsRoute = !matchesAdminRoute(location.pathname)
+    && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail'));
   const isProjectsRoute = location.pathname.startsWith('/projects');
   const isFeedbackRoute = location.pathname.startsWith('/feedback');
   const isAdminRoute = matchesAdminRoute(location.pathname);

@@ -237,7 +237,7 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
 
   assert.deepEqual(messages, [{
     agentId: ID.agent,
-    content: 'No API key is configured for the model provider. Ask a team owner to add the provider credential, then try again.',
+    content: 'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.',
     role: 'assistant',
     rootMessageId: null,
     threadId: ID.thread,

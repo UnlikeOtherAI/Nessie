@@ -45,6 +45,8 @@ export type MemberRosterPermissions = {
   deactivateMember?: boolean
   reactivateMember?: boolean
   viewMemberEmail: boolean
+  /** Only the live canonical owner may hand over ownership. Absent verdicts fail closed. */
+  transferOwnership?: boolean
   searchMemberCandidates?: boolean
   /** UOA's live, assignable team-role vocabulary (never ownership). */
   teamRoleOptions?: string[]

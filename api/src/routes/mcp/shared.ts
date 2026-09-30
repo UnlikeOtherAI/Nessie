@@ -56,7 +56,7 @@ export type McpRouteHelpers = {
     request: FastifyRequest,
     reply: FastifyReply,
   ) => AuthorizedActionContext | null
-  requireOwner: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
+  requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
   /**
    * Override the OAuth secret store for tests. Production should always wire
    * a KMS-backed implementation (`SecretStore.put` must persist plaintext
@@ -94,7 +94,7 @@ export type McpSubRegistrarContext = {
   config: AppConfig
   rateLimiter: RateLimiter
   requireActorContext: McpRouteHelpers['requireActorContext']
-  requireOwner: McpRouteHelpers['requireOwner']
+  requireOrgAdmin: McpRouteHelpers['requireOrgAdmin']
   oauthSecretStore: SecretStore
   secretResolver: SecretResolver
   mcpSecretStore: SecretStore

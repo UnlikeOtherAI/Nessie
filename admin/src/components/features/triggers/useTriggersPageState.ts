@@ -9,7 +9,7 @@ import {
   useWorkflowInstallations,
   useWorkflowTemplates,
 } from '../../../facades/workflows/hooks'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { useTabParam } from '../../../navigation/useTabParam'
 import type {
@@ -79,7 +79,7 @@ export type TriggerRegistry = {
  * column browser that no longer exists.
  */
 export const useTriggerRegistry = (): TriggerRegistry => {
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const { data: listedAgents = [] } = useAgents()
   // The agents list leaves out the Personal Assistant, which holds triggers
   // too — each its author's own, in their own PA conversation — so its record
@@ -93,8 +93,8 @@ export const useTriggerRegistry = (): TriggerRegistry => {
     [listedAgents, personalAssistantAgent],
   )
   const { data: channels = [] } = useChannels()
-  const { data: workflowInstallations = [] } = useWorkflowInstallations(isOwner)
-  const { data: workflowTemplates = [] } = useWorkflowTemplates(isOwner)
+  const { data: workflowInstallations = [] } = useWorkflowInstallations(isOrganizationAdmin)
+  const { data: workflowTemplates = [] } = useWorkflowTemplates(isOrganizationAdmin)
 
   const agentsById = useMemo(
     () => new Map(agents.map((agent) => [agent.id, agent])),
@@ -155,10 +155,10 @@ export type TriggersPageState = TriggerRegistry & {
 }
 
 export const useTriggersPageState = (): TriggersPageState => {
-  // The four owner-only reads stay gated on this flag; the page's refusal is
-  // <OwnerGate>, which asks the same question of the same session.
-  const isOwner = useIsOwner()
-  const triggersQuery = useTriggers(isOwner)
+  // The four organisation-management reads stay gated on this flag; the page's refusal is
+  // <OrganizationAdminGate>, which asks the same question of the same session.
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const triggersQuery = useTriggers(isOrganizationAdmin)
   // Memoised: the empty-array fallback would otherwise be a fresh literal on
   // every render, and the sort/filter memos below key off this identity.
   const triggers = useMemo(() => triggersQuery.data ?? [], [triggersQuery.data])
@@ -278,8 +278,8 @@ export const useTriggersPageState = (): TriggersPageState => {
     filteredTriggers,
     isCreateDialogOpen: createDialogOpen,
     // A disabled query reports `pending` forever, so a non-owner (whose
-    // refusal is <OwnerGate>) must not read as loading.
-    isPending: isOwner && triggersPending,
+    // refusal is <OrganizationAdminGate>) must not read as loading.
+    isPending: isOrganizationAdmin && triggersPending,
     projectFilter,
     projectOptions,
     searchQuery,

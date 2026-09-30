@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
@@ -131,10 +133,10 @@ app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
     return reply
   }
 
-  const isOwner = actorContext.actor.roles?.includes('owner') ?? false
+  const isOrganizationAdmin = isAdminActor(actorContext)
   const isSteward = browser.agent.ownerUserId === userId
   const isSigner = browser.logins.some((login) => login.userId === userId)
-  if (!isOwner && !isSteward && !isSigner) {
+  if (!isOrganizationAdmin && !isSteward && !isSigner) {
     sendApiError(
       reply,
       403,

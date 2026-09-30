@@ -12,7 +12,7 @@ import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
 
 /**
- * Clients › Channels: the list of channels beside the one that is open. Adding
+ * Admin › Clients › Channels: the list of channels beside the one that is open. Adding
  * a channel is the screen's one primary action, offered to administrators
  * wherever the list is on screen.
  */

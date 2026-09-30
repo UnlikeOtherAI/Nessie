@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDeleteAgent } from '../../../../facades/agents/mutations'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -101,7 +101,7 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
  */
 export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
   const { t } = useTranslation('agentPage')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const readOnly = builtIn || !canEdit
   return (
     <PageBody>
@@ -118,7 +118,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
       </Section>
       {builtIn ? null : (
         <Section title={t('settings.todos')}>
-          <AgentTodosSetting canManageTodos={isOwner} form={form} readOnly={readOnly} />
+          <AgentTodosSetting canManageTodos={isOrganizationAdmin} form={form} readOnly={readOnly} />
         </Section>
       )}
       {builtIn ? null : (

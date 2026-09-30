@@ -73,9 +73,9 @@
     "pausedMany": "Les {{count}} comptes de cette application sont désactivés.",
     "managedIntegration": "Le produit a activé cette application pour votre équipe ; aucun compte n’est connecté ici.",
     "managed": "Géré par votre administrateur.",
-    "blocked": "Bloqué pour cette organisation. Un propriétaire peut lever le blocage.",
-    "retired": "N’est plus proposé par son éditeur. Un propriétaire peut suggérer une alternative.",
-    "unreachable": "Nessie n’a pas pu joindre le serveur de l’application. Réessayez bientôt ; si le problème persiste, contactez un propriétaire.",
+    "blocked": "Bloqué pour cette organisation. Un propriétaire ou administrateur peut lever le blocage.",
+    "retired": "N’est plus proposé par son éditeur. Un propriétaire ou administrateur peut suggérer une alternative.",
+    "unreachable": "Nessie n’a pas pu joindre le serveur de l’application. Réessayez bientôt ; si le problème persiste, contactez un propriétaire ou administrateur.",
     "open": "Ouvrir",
     "connect": "Connecter",
     "finishSetup": "Terminer la configuration",
@@ -332,7 +332,7 @@
     "eyebrow": "Agents"
   },
   "manage": {
-    "ownerOnly": "Seul un propriétaire de l’organisation examine les nouvelles fonctionnalités.",
+    "ownerOnly": "Seul un propriétaire ou administrateur de l’organisation examine les nouvelles fonctionnalités.",
     "checking": "Vérification des nouvelles fonctionnalités…",
     "checkFailed": "Impossible de vérifier les nouvelles fonctionnalités.",
     "nothingWaiting": "Aucun élément n’attend d’examen.",

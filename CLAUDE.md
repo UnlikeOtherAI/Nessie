@@ -20,6 +20,9 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
+API declaration builds use a bounded 5 GiB compiler heap; see
+[build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+
 The dictator Mac already has Android's SDK and Android Studio's bundled Java;
 use [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator)
 before installing either or treating `/usr/bin/java` failure as a missing runtime.
@@ -78,6 +81,9 @@ touches a routed area, open the linked file before writing code.**
 When a rule changes, its standards file changes in the same turn. The routing
 sentence changes only if the invariant itself did.
 
+- **Organisation owners and admins have identical product management permissions.**
+  Role gates, personal privacy and external authority follow
+  [organisation administration](docs/standards/organization-administration.md).
 - **Connected-mail chat review and drafts** reuse the viewer-scoped `/mail`
   surface and its approval gate; read
   [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md).
@@ -115,6 +121,9 @@ That standard also covers the instance-level endpoint for separately installed D
   leg still missing, then every field — and asserts the posted payload as well
   as the screen, because a form that posts an untyped port looks identical and
   silently disables the server-side sweep.
+- Clients creation and spreadsheet-import verification follow
+  [the client import evaluation](docs/testing/client-import-e2e.md), using this
+  worktree's ports and a dedicated migrated database for API tests.
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,
@@ -426,6 +435,11 @@ That standard also covers the instance-level endpoint for separately installed D
   wire, so the projection is played by `projectDeepCrmTeamTools` and pressing
   Approve is the production proof's (T47 in the testing doc). It never adopts a
   running pair.
+- **HubSpot ↔ DeepCRM sync coverage:** run the focused Turbo database/provider
+  task and `pnpm --filter @nessie/admin test:e2e:hubspot-sync` as described in
+  [HubSpot sync testing](docs/testing/hubspot-sync.md). The page's current-human
+  authority, matching, historical-email and recovery contracts are in
+  [HubSpot sync](docs/hubspot-sync.md); fixture passes do not prove a live import.
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite
   over the real navigation stack, in the same lifecycle after the task-dialog
