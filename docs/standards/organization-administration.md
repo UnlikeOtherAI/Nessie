@@ -13,6 +13,10 @@ other organisation capability.
 API management routes use `requireOrgAdmin`, after authentication resolves the
 live membership. Assistant tools resolve the acting person's current membership
 and use `requireOrganizationAdminMember`; an enqueue-time role grants nothing.
+Agent access, editing and disclosure refresh the same original admission at the
+decision boundary. A cached entitlement or an earlier owner/admin role cannot
+survive demotion, revocation or a different Team selection. Unbound local roles
+come from the fixed AUTH source; serving code does not query membership mirrors.
 The UI uses `useIsOrganizationAdmin` for controls and query admission, and
 `OrganizationAdminGate` for shared refusals. Navigation and scope doorways use
 the same entitlement, independent of the active team.

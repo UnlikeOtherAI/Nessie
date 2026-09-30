@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { TeamScopeError } from '@nessie/db'
 
 import { currentTeamAuthority, freshTeamAuthority } from './team-authority-context.js'
 import { TeamAdmissionError } from './team-admission.js'
@@ -12,7 +13,7 @@ export type UoaLiveEntitlementsPrisma = Pick<PrismaClient,
 
 /** Product reach is always the exact admitted team, including for org owners. */
 export type LiveEntitlements =
-  | { kind: 'local'; organizationId: string; teamId: string; userId: string }
+  | { kind: 'local'; organizationId: string; teamId: string; userId: string; organizationRole: string | null }
   | {
     kind: 'uoa'; organizationId: string; teamId: string; userId: string
     organizationRole: string | null
@@ -63,7 +64,8 @@ const resolve = async (
     if (!ownSubject && !(await readCurrentTeamDirectory(deps)).some((member) => member.userId === input.userId)) {
       return { kind: 'denied' }
     }
-    if (!identity) return { kind: 'local', organizationId: scope.organizationId, teamId: scope.teamId, userId: input.userId }
+    if (!identity) return { kind: 'local', organizationId: scope.organizationId, teamId: scope.teamId,
+      userId: input.userId, organizationRole: ownSubject ? authority.organizationRole : null }
     return {
       kind: 'uoa', organizationId: scope.organizationId, teamId: scope.teamId, userId: input.userId,
       organizationRole: ownSubject ? authority.organizationRole : null,
@@ -74,6 +76,7 @@ const resolve = async (
     if (error instanceof TeamAdmissionError) {
       return error.code === 'AUTHORITY_UNAVAILABLE' ? { kind: 'unavailable' } : { kind: 'denied' }
     }
+    if (error instanceof TeamScopeError) return { kind: 'denied' }
     if (error instanceof UoaOrgRequestUnavailableError) return { kind: 'unavailable' }
     throw error
   }

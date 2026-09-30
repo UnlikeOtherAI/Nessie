@@ -98,5 +98,6 @@ export {
 } from './team-data-scope.js'
 export { createScopedPgPool, withScopedPgTransaction, type ScopedPgClient } from './scoped-pg.js'
 export { assertDatabaseServingRole } from './serving-role-guard.js'
+export { createProductWebhookKeyFingerprint, recordProductWebhookKeyComparison } from './product-webhook-key-comparison.js'
 
 export { sweepPendingThreadMessages } from './thread-message-sweep.js'
