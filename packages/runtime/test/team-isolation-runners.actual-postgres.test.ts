@@ -6,7 +6,8 @@ import { Pool } from 'pg'
 import { getDispatchControl } from '@nessie/db'
 
 import { dispatchQueue } from '../src/worker-dispatch-state.js'
-import { assertGenuineControlRuntime, runOriginalControlTickAction } from '../src/worker-control-purpose.js'
+import { assertGenuineControlRuntime, createWorkerControlServices,
+  runFixedWorkerControlPurpose, runOriginalControlTickAction } from '../src/worker-control-purpose.js'
 import { freshTeamAuthority } from '../src/team-authority-context.js'
 import { withQueueTeamFixture } from './helpers/queue-team-fixture.js'
 
@@ -27,10 +28,17 @@ test('runner registry uses original boots and capacity uses original execution c
         assert.notEqual(left.workerBootId, right.workerBootId)
         assert.equal(await a.claimTick('deepsignal_key_separation'), null)
         assert.throws(() => assertGenuineControlRuntime({ ...first }))
+        assert.throws(() => createWorkerControlServices({ ...first }))
+        const fixed = createWorkerControlServices(first)
+        assert.deepEqual(Object.keys(fixed).sort(), ['membershipDomainRevalidate', 'membershipReconciliationResume',
+          'deepSignalKeySeparation', 'coreCodeDescriptorSeed', 'registrySync'].sort())
+        await assert.rejects(() => fixed.membershipDomainRevalidate())
+        await assert.rejects(() => runFixedWorkerControlPurpose(first, 'caller_selected_purpose' as never))
         await a.runTick(left, async () => {
           await assert.rejects(() => runOriginalControlTickAction(second, 'deepsignal_key_separation',
             async () => assert.fail('Another runtime cannot consume the original tick.')))
           await assert.rejects(() => first.heartbeatOwnRunner())
+          await assert.rejects(() => fixed.membershipReconciliationResume())
           let reached = false
           await runOriginalControlTickAction(first, 'deepsignal_key_separation', async () => { reached = true })
           assert.equal(reached, true)
@@ -38,6 +46,7 @@ test('runner registry uses original boots and capacity uses original execution c
         assert.equal(await a.settleTick(left), true)
         assert.equal(await b.settleTick(right), true)
         await assert.rejects(() => runOriginalControlTickAction(first, 'deepsignal_key_separation', async () => undefined))
+        await assert.rejects(() => fixed.deepSignalKeySeparation())
       })
       await t.test('both boots register their own coarse providers and cannot smuggle labels or use expired ticks', async () => {
         const left = await a.claimTick('runner_registration'), right = await b.claimTick('runner_registration')

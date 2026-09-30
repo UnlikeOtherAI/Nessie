@@ -4,6 +4,7 @@ import { getDispatchControl, TeamScopeError, type AdmittedAuthControl } from '@n
 import { z } from 'zod'
 
 import { bootAdmitter, type PrivateBoot } from './worker-boot-authority.js'
+import { runWorkerControlPurposeActions } from './worker-control-purpose-actions.js'
 import { withoutTeamAuthority } from './team-authority-context.js'
 import type { WorkerDispatchRuntime } from './worker-dispatch-contract.js'
 
@@ -19,6 +20,14 @@ type TickFrame = { runtime: WorkerDispatchRuntime; claim: TickClaim; lifetime: T
   boot: PrivateBoot; validate: (claim: TickClaim) => Promise<boolean> }
 const originalTick = new AsyncLocalStorage<TickFrame>()
 const registeredRuntimes = new WeakMap<WorkerDispatchRuntime, PrivateBoot>()
+const fixedTickKinds: Readonly<Record<FixedWorkerControlPurpose, string>> = Object.freeze({
+  membershipDomainRevalidate: 'membership_domain_revalidate',
+  membershipReconciliationResume: 'membership_reconciliation_resume',
+  deepSignalKeySeparation: 'deepsignal_key_separation',
+  coreCodeDescriptorSeed: 'core_code_descriptor_seed',
+  registrySync: 'registry_sync',
+})
+export type WorkerControlServices = Readonly<Record<FixedWorkerControlPurpose, () => Promise<void>>>
 
 /** Package-internal construction check; a copied interface never becomes a deployment runtime. */
 export const assertGenuineControlRuntime = (runtime: WorkerDispatchRuntime): void => {
@@ -44,6 +53,29 @@ export const runOriginalControlTickAction = async <T>(
     throw new TeamScopeError('The original control purpose has retired.')
   }
   return result
+}
+
+/** Fixed deployment work cannot receive caller-selected principals, labels, tuples or a signer. */
+export const runFixedWorkerControlPurpose = async (
+  runtime: WorkerDispatchRuntime, purpose: FixedWorkerControlPurpose,
+): Promise<void> => {
+  if (!Object.hasOwn(fixedTickKinds, purpose)) throw new TeamScopeError('A compiled control purpose is required.')
+  const kind = fixedTickKinds[purpose]
+  await runOriginalControlTickAction(runtime, kind, (cap, proof) => runWorkerControlPurposeActions(
+    cap, proof, purpose, () => runOriginalControlTickAction(runtime, kind, async (current) => current),
+  ))
+}
+
+/** Construction accepts only the original deployment runtime; every closure still needs its own live tick. */
+export const createWorkerControlServices = (runtime: WorkerDispatchRuntime): WorkerControlServices => {
+  assertGenuineControlRuntime(runtime)
+  return Object.freeze({
+    membershipDomainRevalidate: () => runFixedWorkerControlPurpose(runtime, 'membershipDomainRevalidate'),
+    membershipReconciliationResume: () => runFixedWorkerControlPurpose(runtime, 'membershipReconciliationResume'),
+    deepSignalKeySeparation: () => runFixedWorkerControlPurpose(runtime, 'deepSignalKeySeparation'),
+    coreCodeDescriptorSeed: () => runFixedWorkerControlPurpose(runtime, 'coreCodeDescriptorSeed'),
+    registrySync: () => runFixedWorkerControlPurpose(runtime, 'registrySync'),
+  })
 }
 
 /** Internal registration: genuine dispatch alone can install a boot and its original claimed ticks. */
