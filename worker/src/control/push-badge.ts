@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { requireAdmittedTeamScope, TeamScopeError, visibleUserAlertWhere, type AdmittedAuthControl } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 
 type UnreadMessageRow = { unread_count: bigint | number }
@@ -40,15 +41,21 @@ export const loadPushBadgeCount = async (
   const scope = requireAdmittedTeamScope()
   if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
     || scope.principalId !== input.userId) throw new TeamScopeError('A badge requires its original recipient.')
+  const original = await freshTeamAuthority()
   const [messages, attention] = await Promise.all([
     unreadMessageCount(prisma, input),
     prisma.userAlert.count({
       where: {
-        ...visibleUserAlertWhere(input),
+        ...visibleUserAlertWhere({ organizationId: scope.organizationId,
+          userId: scope.principalId, authority: original.control }),
         kind: { in: ['task_assigned', 'knowledge_published'] },
         readAt: null,
       },
     }),
   ])
+  const after = await freshTeamAuthority()
+  if (after.organizationRole !== original.organizationRole || after.teamRole !== original.teamRole) {
+    throw new TeamScopeError('The original badge reader role changed.')
+  }
   return Math.max(0, Math.floor(messages + attention))
 }

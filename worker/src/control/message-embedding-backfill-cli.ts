@@ -13,6 +13,7 @@ const run = async (): Promise<void> => {
     throw new Error('history:backfill-messages runs one fixed pending-message sweep and accepts no arguments.')
   }
   const config = loadConfig()
+  process.env.NESSIE_MODE ??= config.mode
   const dispatch = await createWorkerDispatchRuntime({ workerInstanceId: randomUUID(),
     authorizeClaim: createWorkerTeamAuthorityRuntime().authorizeClaim })
   let modelClient: ReturnType<typeof createModelClient> | undefined
@@ -20,14 +21,12 @@ const run = async (): Promise<void> => {
   let queued = 0
   try {
     const controlServices = createWorkerControlServices(dispatch)
-    if (config.mode !== 'local' || process.env.DEEPSIGNAL_MCP_APP_KEY?.trim()) {
-      let checked = false
-      await dispatch.runControlTick('deepsignal_key_separation', async () => {
-        await controlServices.deepSignalKeySeparation()
-        checked = true
-      })
-      if (!checked) throw new Error('The original worker DeepSignal startup check did not run.')
-    }
+    let checked = false
+    await dispatch.runControlTick('deepsignal_key_separation', async () => {
+      await controlServices.deepSignalKeySeparation()
+      checked = true
+    })
+    if (!checked) throw new Error('The original worker DeepSignal startup check did not run.')
     const prisma = bindPrismaToWorkerClaims(getPrismaClient({ connectionLimit: 1, log: [] }))
     modelClient = createModelClient(config.model, { embedding: config.embedding })
     const embeddingModel = modelClient.embeddingModel

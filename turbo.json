@@ -203,6 +203,7 @@
     "@nessie/worker#typecheck:notification-recipient-isolation": {
       "dependsOn": [
         "@nessie/db#build",
+        "@nessie/executor-manage#build",
         "@nessie/runtime#build",
         "@nessie/schemas#build",
         "@nessie/knowledge#build",
@@ -214,6 +215,7 @@
     "@nessie/worker#test:notification-recipient-isolation": {
       "dependsOn": [
         "@nessie/db#build",
+        "@nessie/executor-manage#build",
         "@nessie/runtime#build",
         "@nessie/schemas#build",
         "@nessie/knowledge#build",
