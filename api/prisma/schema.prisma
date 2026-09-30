@@ -4344,7 +4344,7 @@ model AgentBinding {
   id              String   @id @default(uuid()) @db.Uuid
   agentId         String   @map("agent_id") @db.Uuid
   channelId       String   @map("channel_id") @db.Uuid
-  // Non-null only for the per-user presence of the organization-singleton PA.
+  // Non-null only for the original human presence of their real Team PA.
   // The partial database indexes retain pair uniqueness for ordinary bindings
   // and key presences by (agent, channel, principal).
   principalUserId String?  @map("principal_user_id") @db.Uuid
@@ -10848,13 +10848,10 @@ model AgentBrowser {
   connectionId         String  @map("connection_id") @db.Uuid
   /// Whose browser this is, for an agent every person meets as their own.
   ///
-  /// The Personal Assistant is one agent row per organisation and every global
-  /// agent is one row per slug; what makes them feel personal is a per-user DM
-  /// and a per-user presence binding, not a per-user agent. Keyed by agent
-  /// alone, one durable browser therefore served the whole organisation — so
-  /// one person signing into Gmail put their mailbox inside every colleague's
-  /// assistant, and anything a colleague signed into landed in theirs. It is
-  /// the principal, not the agent, that owns the cookie jar for those.
+  /// Each Personal Assistant belongs to one original human in one real Team;
+  /// each app-agent instance also belongs to one real Team. The browser keeps
+  /// that original human's additional principal binding so a durable cookie
+  /// jar can never be reused by another person through an app-agent instance.
   ///
   /// NULL for an ordinary team or private agent, whose browser is shared with
   /// everyone who can reach it — which is what its sharing banner says, and
