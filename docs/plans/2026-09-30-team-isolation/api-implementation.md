@@ -143,3 +143,20 @@ PostgreSQL fixture, including both management roles, original-session races,
 single-use intent replay, explicit local creation and closed login privileges.
 Focused lint passes. The global request, login and refresh callers remain
 pending; this milestone proves the creation protocol, not deployed route wiring.
+
+Notification delivery can now request `readCurrentTeamNotificationRecipient`,
+which returns only preferences and genuine recipient-specific scope/control
+brands. AUTH212 resolves the recipient from the exact consumed registration
+receipt, original SID/generation and rotated family. The relay independently
+checks that recipient's current UOA membership and organisation role, then
+confirms the same original receipt again. The author's role never becomes the
+recipient's management permission. Detached scope renewal captures the original
+author verifier and the same receipt, so it cannot select another session,
+family or registration. It returns no tokens or encrypted credential handles.
+
+The restricted PostgreSQL AUTH task passes 54 checks with zero skips, including
+an admin recipient versus an owner author, recipient demotion, copied-brand
+refusal and original SID revocation during the recipient's independent role
+read. Runtime build and focused lint pass. Callers must enter the returned
+recipient scope and pass its control brand to operational alert visibility;
+worker delivery integration remains pending.
