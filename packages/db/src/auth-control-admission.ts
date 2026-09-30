@@ -2,7 +2,7 @@ import { TeamScopeError, withoutAdmittedTeamScope } from './team-data-scope.js'
 
 export type AuthControlAdmissionKind = 'interactive_session' | 'session_probe' | 'verified_uoa_binding'
   | 'local_install' | 'refresh_family' | 'credential_bearer' | 'job_receipt' | 'local_login'
-  | 'deployment_service' | 'worker_boot' | 'sweep_receipt' | 'credential_authority'
+  | 'deployment_service' | 'worker_boot' | 'sweep_receipt' | 'credential_authority' | 'policy_source'
 export type AuthControlAdmission = Readonly<{
   kind: AuthControlAdmissionKind
   principalId?: string | null
@@ -30,7 +30,7 @@ export interface AuthControlAuthority {
 const admissions = new WeakSet<object>()
 const kinds = new Set<AuthControlAdmissionKind>(['interactive_session', 'session_probe', 'verified_uoa_binding',
   'local_install', 'refresh_family', 'credential_bearer', 'job_receipt', 'local_login',
-  'deployment_service', 'worker_boot', 'sweep_receipt', 'credential_authority'])
+  'deployment_service', 'worker_boot', 'sweep_receipt', 'credential_authority', 'policy_source'])
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const nullableFields = ['principalId', 'subjectVersion', 'organizationId', 'teamId', 'authorityRef', 'authorityFence',
   'externalOrganizationId', 'externalTeamId', 'uoaSubject', 'uoaTokenVersion', 'uoaOrganizationRole'] as const
@@ -63,9 +63,18 @@ export const createAuthControlAdmitter = (authority: AuthControlAuthority): {
   for (const field of ['subjectVersion', 'uoaTokenVersion'] as const) {
     if (clean[field] !== null && !/^\d+$/.test(String(clean[field]))) throw new TeamScopeError()
   }
-  if ((clean.organizationId === null) !== (clean.teamId === null)
-    || (clean.externalOrganizationId === null) !== (clean.externalTeamId === null)
+  if ((candidate.kind !== 'policy_source' && ((clean.organizationId === null) !== (clean.teamId === null)
+    || (clean.externalOrganizationId === null) !== (clean.externalTeamId === null)))
     || (clean.uoaSubject === null) !== (clean.uoaTokenVersion === null)) throw new TeamScopeError()
+  if (candidate.kind === 'policy_source') {
+    if (candidate.issuerId !== 'nessie.org-policy.relay.v1'
+      || ['principalId', 'subjectVersion', 'organizationId', 'authorityRef', 'authorityFence']
+        .some((field) => clean[field] === null)
+      || clean.teamId !== null || clean.externalTeamId !== null
+      || !/^[0-9a-f]{64}$/.test(String(clean.authorityFence))
+      || (clean.externalOrganizationId === null) !== (clean.uoaSubject === null)
+      || !['owner', 'admin'].includes(String(clean.uoaOrganizationRole))) throw new TeamScopeError()
+  }
   if (['interactive_session', 'session_probe', 'job_receipt', 'sweep_receipt', 'credential_authority'].includes(candidate.kind)
     && ['principalId', 'subjectVersion', 'organizationId', 'teamId', 'authorityRef', 'authorityFence']
       .some((field) => clean[field] === null)) throw new TeamScopeError()
