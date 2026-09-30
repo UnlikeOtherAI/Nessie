@@ -1,3 +1,4 @@
+import { commsMessageRequestKey } from './comms-idempotency.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { settleCommsReply } from './comms-reply-settlement.js'
@@ -39,7 +40,7 @@ export const recoverCommsReply = async (
   now = new Date(),
 ): Promise<'pending' | 'dispatching' | 'delivery_unknown' | 'sent' | 'failed' | null> => {
   const initial = await prisma.commsMessage.findUnique({
-    where: { clientRequestId },
+    where: commsMessageRequestKey(clientRequestId),
     select: {
       streamId: true,
       stream: { select: { endpointId: true } },
@@ -58,7 +59,7 @@ export const recoverCommsReply = async (
     await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${endpointId}::uuid FOR UPDATE`
     await tx.$queryRaw`SELECT id FROM comms_streams WHERE id = ${streamId}::uuid FOR UPDATE`
     const message = await tx.commsMessage.findUnique({
-      where: { clientRequestId },
+      where: commsMessageRequestKey(clientRequestId),
       select: {
         deliveryState: true, createdAt: true, dispatchedAt: true, streamId: true, sendActionId: true,
       },
@@ -126,9 +127,11 @@ export const recoverCommsReply = async (
 export const sweepStaleCommsReplies = async (
   prisma: PrismaClient,
   now = new Date(),
+  messageId?: string,
 ): Promise<number> => {
   const candidates = await prisma.commsMessage.findMany({
     where: {
+      ...(messageId ? { id: messageId } : {}),
       kind: 'outbound',
       clientRequestId: { not: null },
       deliveryState: { in: ['pending', 'dispatching'] },

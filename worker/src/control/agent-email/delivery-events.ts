@@ -70,6 +70,7 @@ export const sweepInboundRetention = async (
     retentionDays: number
   },
   limit = 200,
+  emailMessageId?: string,
 ): Promise<number> => {
   if (deps.retentionDays <= 0) return 0
   const cutoff = new Date(Date.now() - deps.retentionDays * 24 * 60 * 60 * 1000)
@@ -77,7 +78,8 @@ export const sweepInboundRetention = async (
     orderBy: { createdAt: 'asc' },
     select: { id: true, s3ObjectKey: true },
     take: limit,
-    where: { createdAt: { lt: cutoff }, direction: 'inbound', s3ObjectKey: { not: null } },
+    where: { createdAt: { lt: cutoff }, direction: 'inbound', s3ObjectKey: { not: null },
+      ...(emailMessageId ? { id: emailMessageId } : {}) },
   })
 
   let deleted = 0
@@ -124,11 +126,13 @@ export const SEND_CLAIM_TIMEOUT_MS = 10 * 60 * 1000
 export const sweepStuckSends = async (
   prisma: PrismaClient,
   now: Date = new Date(),
+  emailMessageId?: string,
 ): Promise<number> => {
   const cutoff = new Date(now.getTime() - SEND_CLAIM_TIMEOUT_MS)
   const stuck = await prisma.emailMessage.updateMany({
     data: { deliveryState: 'delivery_unknown' },
     where: {
+      ...(emailMessageId ? { id: emailMessageId } : {}),
       deliveryState: 'sending',
       direction: 'outbound',
       // `occurredAt` is set when the row is queued, so this is "claimed long

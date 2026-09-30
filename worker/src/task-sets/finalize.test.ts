@@ -144,11 +144,14 @@ dbTest('an owner-only room implies its owner\'s teams, never a private room of t
   const set = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
     receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' },
   } })
-  const crmTeam = await f.prisma.team.create({ data: { projectId: f.channel.projectId, name: 'CRM' } })
+  const crmTeam = await f.prisma.team.create({ data: { organizationId: f.org.id, name: 'CRM' } })
+  const crmProject = await f.prisma.project.create({ data: {
+    organizationId: f.org.id, teamId: crmTeam.id, name: 'CRM',
+  } })
   await f.prisma.teamMember.create({ data: { teamId: crmTeam.id, userId: f.user.id } })
   // Another private room the owner reads: theirs to read, but only its members' audience.
   const board = await f.prisma.channel.create({ data: {
-    organizationId: f.org.id, projectId: f.channel.projectId, teamId: crmTeam.id, label: 'Board',
+    organizationId: f.org.id, projectId: crmProject.id, teamId: crmTeam.id, label: 'Board',
     slug: `board-${randomUUID().slice(0, 8)}`, visibility: 'private', members: { create: { userId: f.user.id } },
   } })
   const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)

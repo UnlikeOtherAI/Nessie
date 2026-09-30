@@ -94,7 +94,7 @@ const DELETING_CLAIM_HORIZON_MS = 10 * 60 * 1000
  */
 export const reconcileTombstonedAgentBrowsers = async (
   deps: CloudBrowserDeps,
-  options: { limit?: number } = {},
+  options: { limit?: number; agentBrowserId?: string } = {},
 ): Promise<number> => {
   // A row is this sweep's to take if it is tombstoned, or if it is a
   // `deleting` claim old enough to be a corpse. `updatedAt` is the claim's
@@ -108,7 +108,7 @@ export const reconcileTombstonedAgentBrowsers = async (
     },
   ]
   const rows = await deps.prisma.agentBrowser.findMany({
-    where: { OR: claimable },
+    where: { ...(options.agentBrowserId ? { id: options.agentBrowserId } : {}), OR: claimable },
     select: {
       id: true,
       browserbaseContextId: true,
@@ -153,12 +153,12 @@ export const reconcileTombstonedAgentBrowsers = async (
       await client.deleteContext(row.browserbaseContextId)
       await deps.prisma.agentBrowser.delete({ where: { id: row.id } })
       deleted += 1
-    } catch (error) {
+    } catch {
       // Hand the row back, or a provider blip strands the context in
       // `deleting` where no sweep will ever look at it again.
       await deps.prisma.agentBrowser.updateMany({
         where: { id: row.id, status: 'deleting' },
-        data: { lastError: (error as Error).message.slice(0, 500), status: 'tombstoned' },
+        data: { lastError: 'BROWSER_CONTEXT_DELETE_FAILED', status: 'tombstoned' },
       }).catch(() => undefined)
     }
   }

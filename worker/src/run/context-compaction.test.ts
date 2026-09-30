@@ -159,3 +159,12 @@ test('context windows are per model with a conservative default', () => {
   assert.equal(plan.targetTokens, Math.floor(plan.availableTokens * 0.6))
   assert.ok(plan.availableTokens < 400_000, 'estimator headroom must be reserved')
 })
+
+test('account-reported context drives compaction and survives tool replanning', () => {
+  const input = { model: 'k3', contextWindowTokens: 1_048_576, toolSchemaTokens: 2000 }
+  const full = buildContextPlan(input)
+  const smaller = buildContextPlan({ ...input, contextWindowTokens: 262_144 })
+  assert.ok(full.availableTokens > smaller.availableTokens * 3.9)
+  assert.ok(buildContextPlan({ ...input, toolSchemaTokens: 5000 }).availableTokens > 800_000)
+  assert.equal(buildContextPlan({ ...input, contextWindowTokens: -1 }).availableTokens, smaller.availableTokens)
+})

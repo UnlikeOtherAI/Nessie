@@ -1,3 +1,4 @@
+import { commsMessageRequestKey } from './comms-idempotency.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { MetaGraphError, type MetaErrorCode, type MetaGraphClient, type MetaProvider } from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -161,7 +162,7 @@ const admitDispatch = (
       select: { assignedUserId: true, automationPausedAt: true },
     }),
     tx.commsMessage.findUnique({
-      where: { clientRequestId: input.idempotencyKey },
+      where: commsMessageRequestKey(input.idempotencyKey),
       select: { deliveryState: true },
     }),
   ])
@@ -177,7 +178,7 @@ const admitDispatch = (
   const window = await windowFor(tx, input, context)
   if (window.state !== 'open') return refuse('REPLY_WINDOW_CLOSED')
   await tx.commsMessage.update({
-    where: { clientRequestId: input.idempotencyKey },
+    where: commsMessageRequestKey(input.idempotencyKey),
     data: { deliveryState: 'dispatching', dispatchedAt: context.now },
   })
   return { refused: null, humanAgent: window.extended }
@@ -266,7 +267,7 @@ export const sendCommsMetaReply = async (
 ): Promise<Result> => {
   const now = () => deps.now?.() ?? new Date()
   const previous = await prisma.commsMessage.findUnique({
-    where: { clientRequestId: input.idempotencyKey },
+    where: commsMessageRequestKey(input.idempotencyKey),
     select: { id: true, conversationId: true, streamId: true, body: true },
   })
   if (previous) return replayed(prisma, input, previous)
@@ -304,7 +305,7 @@ export const sendCommsMetaReply = async (
   if (claim === 'changed') throw new CommsMetaReplyError('CONVERSATION_CHANGED')
   if (claim === 'limit') throw new CommsMetaReplyError('REPLY_LIMIT_REACHED')
   const claimed = await prisma.commsMessage.findUniqueOrThrow({
-    where: { clientRequestId: input.idempotencyKey }, select: { id: true },
+    where: commsMessageRequestKey(input.idempotencyKey), select: { id: true },
   })
   let authorized: boolean
   try {

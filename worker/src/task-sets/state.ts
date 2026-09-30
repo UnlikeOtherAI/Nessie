@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueTaskSet, lockTaskSet } from '@nessie/team-admin'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 
 export class TaskSetWait extends Error {
   constructor(readonly reason: string, readonly offline = false) { super(reason) }
@@ -22,6 +23,8 @@ export const changeTaskSetHealthInTransaction = async (
   const delayMs = input.delayMs ?? 30_000
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
+    const original = requireAdmittedTeamScope()
+    if (original.organizationId !== set.organizationId || original.teamId !== set.teamId) throw new TeamScopeError()
     if (['paused', 'cancelled', 'completed'].includes(set.status)) return
     const offlineSince = input.offline ? set.offlineSince ?? now : null
     const prolonged = offlineSince !== null && now.getTime() - offlineSince.getTime() >= 30 * 60_000
@@ -35,7 +38,8 @@ export const changeTaskSetHealthInTransaction = async (
       nextAttemptAt: new Date(now.getTime() + delayMs),
     } })
     if (shouldAlert) await tx.userAlert.upsert({
-      where: { userId_eventKey: { userId: set.ownerUserId, eventKey: `task-set-health:${id}:${updated.healthRevision}` } },
+      where: { organizationId_teamId_userId_eventKey: { organizationId: original.organizationId,
+        teamId: original.teamId, userId: set.ownerUserId, eventKey: `task-set-health:${id}:${updated.healthRevision}` } },
       create: { organizationId: set.organizationId, userId: set.ownerUserId,
         kind: 'task_set_health', taskSetId: id, eventKey: `task-set-health:${id}:${updated.healthRevision}` },
       update: {},
@@ -43,14 +47,14 @@ export const changeTaskSetHealthInTransaction = async (
     if (input.waiting) await enqueueTaskSet(tx, id, updated.revision, delayMs)
 }
 
-export const sweepTaskSets = async (prisma: PrismaClient, now = new Date()): Promise<void> => {
+export const sweepTaskSets = async (prisma: PrismaClient, now = new Date(), taskSetId?: string): Promise<void> => {
   const active = { OR: [
     { status: { in: ['running', 'waiting', 'importing'] } },
     { currentItemId: { not: null } },
     { status: 'completed', deliveryStatus: 'pending' },
   ] }
   const due = await prisma.taskSet.findMany({
-    where: { ...active, nextAttemptAt: { lte: now } },
+    where: { ...active, nextAttemptAt: { lte: now }, ...(taskSetId ? { id: taskSetId } : {}) },
     orderBy: [{ nextAttemptAt: 'asc' }, { id: 'asc' }], take: 50, select: { id: true },
   })
   for (const row of due) await prisma.$transaction(async (tx) => {

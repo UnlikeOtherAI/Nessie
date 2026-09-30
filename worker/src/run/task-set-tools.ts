@@ -34,7 +34,8 @@ export const inheritedTaskSetDisclosure = (context: BuiltinToolRuntimeContext): 
 
 type TaskSetRunner = (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) => Promise<unknown>
 const modelDeps = (context: BuiltinToolRuntimeContext) => ({
-  prisma: context.prisma, ledgerIdentity: context.ledgerIdentity, modelConfig: loadConfig().model,
+  prisma: context.prisma, subscriptionSecrets: context.subscriptionSecrets,
+  ledgerIdentity: context.ledgerIdentity, modelConfig: loadConfig().model,
 })
 const setSummary = (set: TaskSetRecord) => ({
   id: set.id, name: set.name, status: set.status, reason: set.reason?.slice(0, 512) ?? null,

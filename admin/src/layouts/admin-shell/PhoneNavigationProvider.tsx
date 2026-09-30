@@ -25,6 +25,7 @@ import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
+import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
 import { canGoBack, canGoForward, resolveSectionTarget } from '../../navigation/history'
 import {
   deferredRedirect,
@@ -130,6 +131,11 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   }, [location, navigationType])
 
   const stateRef = useRef({ localBack, location, navigate })
+  const tabPressSequence = useRef(0)
+  useLayoutEffect(() => () => {
+    // A queued tap cannot navigate after this account/team's provider leaves.
+    tabPressSequence.current += 1
+  }, [])
   useLayoutEffect(() => {
     stateRef.current = { localBack, location, navigate }
   }, [localBack, location, navigate])
@@ -240,7 +246,18 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
       },
       sectionTarget: (section, root) => resolveSectionTarget(ledger, section, root),
       pressActiveTab: () => apply(resolvePhoneTabPress(currentLedger())),
-      selectTab: (tabRoot) => apply(resolvePhoneTabSelect(currentLedger(), tabRoot)),
+      selectTab: (tabRoot) => {
+        const press = ++tabPressSequence.current
+        const select = () => {
+          if (press !== tabPressSequence.current) return
+          apply(resolvePhoneTabSelect(currentLedger(), tabRoot))
+        }
+        // Browser Back is asynchronous even after the swipe's animation has
+        // finished. A push before its popstate would become the entry that
+        // Back removes. Preserve the latest tap, then read the settled ledger.
+        if (isStackTransitioning()) void whenStackSettled().then(select)
+        else select()
+      },
     }
   }, [ledger, localBack, redirect, t])
 

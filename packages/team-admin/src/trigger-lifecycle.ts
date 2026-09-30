@@ -22,6 +22,8 @@ import { validateTodoTemplateTriggerConfig } from './trigger-create.js'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import {
   applyTriggerEditToStandingPolicyInTransaction,
+  presentStandingPolicyTriggerEdit,
+  type StandingPolicyTriggerEditDecision,
   type StandingPolicyTriggerEditEffect,
 } from './standing-policy-trigger-edit.js'
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
@@ -115,7 +117,7 @@ const updateTicketChangedTrigger = async (
   options: AgentTriggerWriteOptions,
 ): Promise<AgentTriggerUpdateResult | null> => {
   const actor = options.actor ?? { userId: null }
-  let machineAccess: StandingPolicyTriggerEditEffect | null = null
+  let machineDecision: StandingPolicyTriggerEditDecision | null = null
   const agentId = existing.agentId
   if (!agentId) return null
   const status = input.status ?? (input.enabled === undefined ? undefined : input.enabled ? 'active' : 'paused')
@@ -162,10 +164,11 @@ const updateTicketChangedTrigger = async (
     if (enabled === false) {
       await endTicketWorkForTrigger(tx, { actor, reason: 'trigger_disabled', triggerId: existing.id })
     } else if (reresolve) {
-      machineAccess = await applyTriggerEditToStandingPolicyInTransaction(tx, { actor, trigger: updated })
+      machineDecision = await applyTriggerEditToStandingPolicyInTransaction(tx, { actor, trigger: updated })
     }
     return updated
   })
+  const machineAccess = await presentStandingPolicyTriggerEdit(machineDecision)
   return trigger
     ? { ...mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE), ...(machineAccess ? { machineAccess } : {}) }
     : null

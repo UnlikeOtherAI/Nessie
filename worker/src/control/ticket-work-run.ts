@@ -16,6 +16,7 @@ import {
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff, ticketWorkConfigOf } from './ticket-work-kickoff.js'
+import { readWorkerPersonNames } from '../authority/team-directory.js'
 import type { DescribedWakeEvent } from './ticket-work-events.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
 
@@ -172,7 +173,7 @@ const kickoffEvent = (event: DescribedWakeEvent): TicketWorkKickoffEvent => ({
  * work in this thread, which then runs on its own content.
  */
 export const rerenderTicketWorkKickoff = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
+  prisma: PrismaClient,
   input: { messageId: string; metadata: Prisma.JsonValue | null; agentId: string; threadId: string },
 ): Promise<string | null> => {
   const record = input.metadata && typeof input.metadata === 'object' && !Array.isArray(input.metadata)
@@ -190,7 +191,16 @@ export const rerenderTicketWorkKickoff = async (
     wakeNumber: kickoff.data.wakeNumber ?? work.wakeCount,
     trigger: { config: work.trigger?.config ?? null },
   })
-  const content = renderTicketWorkKickoff(facts, kickoff.data.events)
+  const personIds = [facts.ticket.assigneeUserId, facts.work.startedByUserId]
+    .filter((id): id is string => typeof id === 'string')
+  const names = await readWorkerPersonNames(personIds)
+  const content = renderTicketWorkKickoff({
+    ...facts,
+    ticket: { ...facts.ticket, assignee: facts.ticket.assigneeUserId
+      ? names.get(facts.ticket.assigneeUserId) ?? 'Unavailable person' : facts.ticket.assignee },
+    work: { ...facts.work, startedBy: facts.work.startedByUserId
+      ? names.get(facts.work.startedByUserId) ?? 'Unavailable person' : facts.work.startedBy },
+  }, kickoff.data.events)
   await prisma.message.update({ where: { id: input.messageId }, data: { content } })
   return content
 }

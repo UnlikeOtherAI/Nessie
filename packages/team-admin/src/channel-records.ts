@@ -11,6 +11,8 @@ import {
   parseUserId,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
+import { currentAdmittedTeamScope } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import { canManageChannelAgents } from './channel-agent-authority.js'
@@ -24,10 +26,6 @@ type ChannelWithProject = Channel & {
     channelRoot: boolean
     id: string
     name: string
-  }
-  team?: {
-    name: string
-    externalTeamId?: string | null
   }
 }
 
@@ -76,17 +74,11 @@ export const isGroupDm = (
   && !channel.systemChannelType
   && channel.dmKey?.split(':')[2] === 'group'
 
-// Shared include so create/upsert sites return the channel's explicit project
-// and team in one query — mapChannelRecord then never needs a follow-up lookup.
+// Product placement is readable under the original Team's content admission.
+// Human hierarchy labels come from the live Team descriptor, never a Team join.
 export const channelTeamInclude = {
   project: {
     select: { channelRoot: true, id: true, name: true },
-  },
-  team: {
-    select: {
-      name: true,
-      externalTeamId: true,
-    },
   },
 } satisfies Prisma.ChannelInclude
 
@@ -97,30 +89,15 @@ export const loadTeamProjectScope = async (
     teamId: string
   },
 ): Promise<TeamProjectScope | null> => {
-  const team = await prisma.team.findUnique({
-    where: { id: input.teamId },
-    select: {
-      name: true,
-      project: {
-        select: {
-          channelRoot: true,
-          id: true,
-          name: true,
-          organizationId: true,
-        },
-      },
-    },
+  const scope = currentAdmittedTeamScope()
+  if (!scope || scope.organizationId !== input.organizationId || scope.teamId !== input.teamId) return null
+  const project = await prisma.project.findFirst({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, channelRoot: true, deletedAt: null },
+    select: { id: true, name: true },
   })
-
-  if (!team || team.project.organizationId !== input.organizationId) {
-    return null
-  }
-
-  return {
-    projectId: team.project.id,
-    projectName: team.project.name,
-    teamName: team.name,
-  }
+  if (!project) return null
+  const team = await readCurrentTeamDescriptor()
+  return { projectId: project.id, projectName: project.name, teamName: team.name }
 }
 
 // Last activity per thread: `MAX(created_at)` over the thread's messages, the
@@ -237,14 +214,12 @@ export const mapChannelRecord = async (
   prisma: PrismaClient,
   channel: ChannelWithProject,
   userId?: string,
-  /**
-   * See `ChannelModifier.isOrganizationAdmin`: the caller's verified role.
-   * Agent binding management now admits owner or admin, so this passes
-   * `isOrganizationAdmin`; omitted, it is read from the membership row, so a
-   * caller that has it saves a query rather than deciding the answer.
-   */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  _viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
 ): Promise<ChannelRecord> => {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== channel.organizationId || authority.scope.teamId !== channel.teamId
+    || (userId && authority.scope.principalId !== userId)) throw new Error('CHANNEL_ORIGINAL_TEAM_REQUIRED')
+  const isOrganizationAdmin = isAdminRole(authority.organizationRole)
   const defaultThreadId = await ensureDefaultThread(prisma, channel.id)
   const unreadCount = userId
     ? await loadChannelUnreadCount(prisma, channel.id, userId)
@@ -257,10 +232,7 @@ export const mapChannelRecord = async (
   const lastMessageAt =
     (await loadLastMessageAtByThread(prisma, [defaultThreadId])).get(defaultThreadId) ?? null
   const [team, project] = await Promise.all([
-    channel.team ?? prisma.team.findUniqueOrThrow({
-      where: { id: channel.teamId },
-      select: { name: true, externalTeamId: true },
-    }),
+    readCurrentTeamDescriptor(),
     channel.project ?? prisma.project.findUniqueOrThrow({
       where: { id: channel.projectId },
       select: { channelRoot: true, id: true, name: true },
@@ -277,7 +249,7 @@ export const mapChannelRecord = async (
   const viewerCanManage = userId
     ? (await canModifyChannel(prisma, {
         channelId: channel.id,
-        isOrganizationAdmin: viewer.isOrganizationAdmin,
+        isOrganizationAdmin,
         organizationId: channel.organizationId,
         userId,
       })) !== null
@@ -293,38 +265,19 @@ export const mapChannelRecord = async (
           systemChannelType: channel.systemChannelType ?? null,
           type: channel.type,
         },
-        isOrganizationAdmin: viewer.isOrganizationAdmin,
+        isOrganizationAdmin,
         userId,
       })
     : false
 
-  const [organization, localOrgMember, localTeamMember] = userId
-    ? await Promise.all([
-      prisma.organization.findUnique({
-        where: { id: channel.organizationId }, select: { externalOrgId: true },
-      }),
-      viewer.isOrganizationAdmin === undefined
-        ? prisma.organizationMember.findUnique({
-          where: { organizationId_userId: { organizationId: channel.organizationId, userId } },
-          select: { role: true },
-        })
-        : Promise.resolve(null),
-      prisma.teamMember.findUnique({
-        where: { teamId_userId: { teamId: channel.teamId, userId } },
-        select: { role: true },
-      }),
-    ])
-    : [null, null, null]
   const viewerCanConfigureAnnouncements = Boolean(userId) && isAnnouncementAdministrator({
     channelType: channel.type,
     systemChannelType: channel.systemChannelType,
-    isOrganizationAdmin: viewer.isOrganizationAdmin ?? (
-      !organization?.externalOrgId && isAdminRole(localOrgMember?.role)
-    ),
-    externalOrgId: organization?.externalOrgId ?? null,
+    isOrganizationAdmin: isAdminRole(authority.organizationRole),
+    externalOrgId: team.externalOrgId,
     externalTeamId: team.externalTeamId ?? null,
-    uoaTeamRoles: viewer.actorContext?.actionContext.uoaTeamRoles,
-    localTeamRole: localTeamMember?.role,
+    uoaTeamRoles: team.externalTeamId && authority.teamRole ? { [team.externalTeamId]: authority.teamRole } : undefined,
+    localTeamRole: authority.teamRole,
   })
 
   return {

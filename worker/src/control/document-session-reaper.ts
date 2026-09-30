@@ -174,6 +174,7 @@ export type DocumentSessionReaperStore = Pick<PrismaClient, '$queryRaw'> & {
 
 export type ReapAbandonedDocumentSessionsOptions = {
   limit?: number
+  sessionId?: string
   /**
    * Optional, because the reaper's contract is the row: a popup that is still
    * open learns from this, and one opened later learns from the API's list
@@ -209,6 +210,7 @@ export const reapAbandonedDocumentSessions = async (
     FROM run_document_sessions s
     JOIN runs r ON r.id = s.run_id
     WHERE s.status IN ('streaming', 'saving')
+      ${options.sessionId ? Prisma.sql`AND s.id = ${options.sessionId}::uuid` : Prisma.empty}
       AND s.updated_at < now() - make_interval(secs => ${silenceSeconds}::double precision)
       -- The session's claim is not live. Live is both halves at once: the
       -- execution that opened this session still holds the run, AND that

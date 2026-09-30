@@ -3,7 +3,7 @@ import { buildVisibleAgentWhere } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
   loadSpaceViewer, mapSpace, spaceInclude, viewerHoldsPageShare } from '@nessie/knowledge'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
-  resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+  resolveDisclosureViewer } from '@nessie/runtime'
 import { z } from 'zod'
 import { OutcomeJobRecordSchema, OutcomeJobSetupProposalSchema,
   type AuthorizedActionContext, type OutcomeJobRecord } from '@nessie/schemas'
@@ -55,12 +55,8 @@ const artifactForViewer = async (
       id: page.spaceId, organizationId: viewer.organizationId, deletedAt: null,
     }, include: spaceInclude })
     if (!space) return null
-    const entitlements = await resolveLiveEntitlements(prisma, {
-      organizationId: viewer.organizationId, userId: viewer.userId,
-      ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
-    })
     const spaceViewer = await loadSpaceViewer(prisma, viewer.organizationId,
-      { actorType: 'user', actorId: viewer.userId }, { liveEntitlements: entitlements })
+      { actorType: 'user', actorId: viewer.userId })
     const provider = createNativeKnowledgeProvider(prisma)
     const pageRecord = await provider.getPage(viewer.organizationId, page.id)
     if (!pageRecord) return null

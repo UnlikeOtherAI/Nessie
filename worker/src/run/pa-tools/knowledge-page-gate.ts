@@ -10,7 +10,7 @@ import {
   type KnowledgeSpaceRecord,
   type SpaceViewer,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
 
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -34,34 +34,26 @@ export type KnowledgeAccessViewers = {
   viewer: SpaceViewer
 }
 
-// One fresh human UOA proof governs both ordinary KB home access and version
-// disclosure. A tool reuses this pair through all of its reads and mutations;
-// resolving either side per page would be both slower and an authority split.
+// Each reader refreshes the same captured original source. Attribution never
+// substitutes for the person or agent that admission independently verified.
 export const resolveKnowledgeAccessViewers = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<KnowledgeAccessViewers> => {
   const organizationId = String(context.channel.organizationId)
   const effectiveUserId = resolveEffectiveUserId(context)
-  const liveEntitlements = effectiveUserId
-    ? await resolveLiveEntitlements(context.prisma, {
-        organizationId,
-        userId: effectiveUserId,
-        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      })
-    : undefined
   const disclosureViewer = await resolveDisclosureViewer(
     context.prisma,
     organizationId,
     effectiveUserId,
     effectiveUserId
-      ? { liveEntitlements }
+      ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
       : { agentId: context.agentId },
   )
   const viewer = await loadSpaceViewer(
     context.prisma,
     organizationId,
     buildSpaceViewerPrincipal(context),
-    liveEntitlements ? { liveEntitlements, effectiveUserId } : {},
+    effectiveUserId ? { effectiveUserId } : {},
   )
   return { disclosureViewer, viewer }
 }

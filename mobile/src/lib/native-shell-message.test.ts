@@ -64,10 +64,10 @@ test('isAttentionMessage accepts only a nessie:attention message carrying a badg
 test('screen-bar messages use the shared descriptor envelope, including retirement', () => {
   const bar = { title: 'Design review', subtitle: 'Architecture',
     leading: { kind: 'back', label: 'Channels' }, items: [] }
-  const valid = { type: 'nessie:screen-bar', layerKey: 'channels:2:channel', bar }
+  const valid = { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: 'channels:2:channel', bar }
   assert.equal(isScreenBarMessage(valid), true)
-  assert.equal(isScreenBarMessage({ type: 'nessie:screen-bar', layerKey: null, bar: null }), true)
-  assert.equal(isScreenBarMessage({ type: 'nessie:screen-bar', layerKey: 'shell', bar: null }), true)
+  assert.equal(isScreenBarMessage({ type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: null, bar: null }), true)
+  assert.equal(isScreenBarMessage({ type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: 'shell', bar: null }), true)
   assert.equal(isScreenBarMessage({ ...valid, bar: { ...bar, subtitle: 1 } }), false)
   assert.equal(isScreenBarMessage({ ...valid, bar: { ...bar, items: [{ kind: 'unknown' }] } }), false)
   assert.equal(isScreenBarMessage({ type: 'nessie:screen-bar' }), false)
@@ -77,7 +77,7 @@ test('screen-bar messages use the shared descriptor envelope, including retireme
 
 test('a screen-transition message names both ends of the motion and its duration', () => {
   assert.equal(isScreenTransitionMessage({
-    type: 'nessie:screen-transition',
+    type: 'nessie:screen-transition', contentGeneration: 'document:1',
     direction: 'forward',
     durationMs: 300,
     from: 'channels:0:root:channels:/channels',
@@ -86,7 +86,7 @@ test('a screen-transition message names both ends of the motion and its duration
   // A released swipe settles over whatever travel remains, so zero and
   // fractional durations are ordinary — reduced motion is zero.
   assert.equal(isScreenTransitionMessage({
-    type: 'nessie:screen-transition',
+    type: 'nessie:screen-transition', contentGeneration: 'document:1',
     direction: 'back',
     durationMs: 0,
     from: 'a:1:b',
@@ -96,7 +96,7 @@ test('a screen-transition message names both ends of the motion and its duration
 
 test('a malformed screen-transition is refused rather than animating to nowhere', () => {
   const valid = {
-    type: 'nessie:screen-transition',
+    type: 'nessie:screen-transition', contentGeneration: 'document:1',
     direction: 'forward',
     durationMs: 300,
     from: 'a:0:b',

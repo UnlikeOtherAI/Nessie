@@ -247,7 +247,7 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   const ownerActions: string[] = []
   const owner = await mount(
     createElement(TodoTemplateCard, {
-      isOrganizationAdmin: true,
+      canManageTemplates: true, canSchedule: false, agent, channels: [],
       onArchive: () => ownerActions.push('archive'),
       onEdit: () => ownerActions.push('edit'),
       onRefuseOwnerAction: () => ownerActions.push('refusal'),
@@ -266,7 +266,7 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   const memberActions: string[] = []
   const member = await mount(
     createElement(TodoTemplateCard, {
-      isOrganizationAdmin: false,
+      canManageTemplates: false, canSchedule: false, agent, channels: [],
       onArchive: () => memberActions.push('archive'),
       onEdit: () => memberActions.push('edit'),
       onRefuseOwnerAction: () => memberActions.push('refusal'),
@@ -347,7 +347,7 @@ test('agent proposals show their review state and never a second decision', () =
   }
   const proposedTemplate = { ...template, authorType: 'agent' as const, status: 'draft' as const }
   const owner = renderToStaticMarkup(createElement(TodoTemplateCard, {
-    isOrganizationAdmin: true,
+    canManageTemplates: true, canSchedule: false, agent, channels: [],
     onArchive: () => undefined,
     onEdit: () => undefined,
     onRefuseOwnerAction: () => undefined,
@@ -360,7 +360,7 @@ test('agent proposals show their review state and never a second decision', () =
   assert.doesNotMatch(owner, />Reject<\/button>/)
 
   const member = renderToStaticMarkup(createElement(TodoTemplateCard, {
-    isOrganizationAdmin: false,
+    canManageTemplates: false, canSchedule: false, agent, channels: [],
     onArchive: () => undefined,
     onEdit: () => undefined,
     onRefuseOwnerAction: () => undefined,

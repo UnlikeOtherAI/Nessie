@@ -31,10 +31,10 @@ export const assertTaskSetActor = async (prisma: PrismaClient, actor: Authorized
 export const assertTaskSetDisclosure = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, value: unknown,
 ): Promise<void> => {
-  const { userId, decision } = await assertTaskSetActor(prisma, actor)
+  const { userId } = await assertTaskSetActor(prisma, actor)
   const disclosure = TaskSetDisclosureSchema.parse(value)
   const viewer = await resolveDisclosureViewer(prisma, actor.tenant.organizationId, userId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements,
+    uoaIdentity: actor.actionContext.uoaIdentity,
   })
   if (!viewerSatisfiesBasis(disclosure.basisScopes, viewer)
     || disclosure.disclosureSources.some((source) => source.sourceAuthorUserId === null)) {

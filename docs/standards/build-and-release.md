@@ -20,6 +20,12 @@ summary and points here; **this file is the rule.**
 
 ## Hosted admin diagnostics
 
+Backend images exclude all real `.env` files, including generated runtime and
+migration environments. Serving containers receive restricted database logins;
+DDL runs in a separate one-shot process. Preserve the outside-checkout signing
+keys and follow [team isolation deployment](../deployment/team-isolation.md)
+before changing Compose, database credentials or cutover automation.
+
 The hosted admin's `VITE_SENTRY_DSN` is baked into its image at build time from
 the `NESSIE_SENTRY_DSN` GitHub Actions secret. The same argument is supplied to
 both CI's image build and Deploy's legacy fallback, so an exact-SHA image keeps

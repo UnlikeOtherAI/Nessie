@@ -1,3 +1,4 @@
+import { requireAdmittedTeamScope } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   extractTriggerEffectiveUserId,
@@ -171,47 +172,23 @@ export const resolveTriggerExecutionOrigin = (input: {
   }
 }
 
+/** The fixed receipt owns the saved origin; project ownership is checked through Project.teamId. */
 export const assertTriggerExecutionOriginTenant = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'team'>,
+  prisma: Pick<PrismaClient, 'team' | 'project'>,
   origin: TriggerExecutionOrigin,
 ): Promise<void> => {
-  const [organizationMember, team] = await Promise.all([
-    origin.userId
-      ? prisma.organizationMember.findFirst({
-          where: {
-            deactivatedAt: null,
-            organizationId: origin.organizationId,
-            userId: origin.userId,
-          },
-          select: { id: true },
-        })
-      : Promise.resolve(null),
-    origin.teamId
-      ? prisma.team.findFirst({
-          where: {
-            id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
-            ...(origin.userId
-              ? { members: { some: { userId: origin.userId } } }
-              : {}),
-            project: { organizationId: origin.organizationId },
-          },
-          select: { id: true },
-        })
-      : Promise.resolve(null),
-  ])
-
-  if (origin.userId && !organizationMember) {
-    throw new TriggerLaunchOriginError(
-      'member_inactive',
-      'its saved user is no longer an active member of its saved organization',
-    )
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== origin.organizationId || (origin.teamId && scope.teamId !== origin.teamId)
+    || (origin.userId && (scope.principalKind !== 'user' || scope.principalId !== origin.userId))) {
+    throw new TriggerLaunchOriginError('member_inactive', 'its original team authority is no longer available')
   }
-  if (origin.teamId && !team) {
-    throw new TriggerLaunchOriginError(
-      'team_unreachable',
-      'its saved team does not belong to its saved organization and project, '
-      + 'or its saved user is no longer a member',
-    )
+  const [team, project] = await Promise.all([
+    prisma.team.findFirst({ where: { id: scope.teamId, organizationId: scope.organizationId }, select: { id: true } }),
+    origin.projectId ? prisma.project.findFirst({
+      where: { id: origin.projectId, organizationId: scope.organizationId, teamId: scope.teamId }, select: { id: true },
+    }) : Promise.resolve(null),
+  ])
+  if (!team || (origin.projectId && !project)) {
+    throw new TriggerLaunchOriginError('team_unreachable', 'its saved project is no longer in its original team')
   }
 }

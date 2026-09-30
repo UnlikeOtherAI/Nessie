@@ -1,11 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   acquireAgentToolPolicyLock,
   assertGenericAgentToolPolicyInput,
   ensureDefaultThread,
+  ensureSharedChannelRootInTransaction,
   ensureSystemTeam,
-  loadTeamProjectScope,
   mergeGenericAgentToolPolicy,
 } from '@nessie/team-admin'
 
@@ -49,6 +50,8 @@ export type PersonalAssistantBootstrapResult = {
 
 const createPersonalAssistantAgentData = (
   organizationId: string,
+  teamId: string,
+  userId: string,
   config?: PersonalAssistantAgentConfig,
   current?: PersonalAssistantAgentCurrentConfig,
 ) => ({
@@ -57,10 +60,14 @@ const createPersonalAssistantAgentData = (
   model: config?.model ?? current?.model ?? null,
   name: PERSONAL_ASSISTANT_NAME,
   organizationId,
+  teamId,
+  ownerUserId: userId,
+  visibility: 'private' as const,
   provider: config?.provider ?? current?.provider ?? null,
   role: config?.role ?? current?.role ?? 'assistant',
   surfacePolicy: PERSONAL_ASSISTANT_SURFACE_POLICY,
   systemManaged: true,
+  todosEnabled: true,
   systemPrompt: config?.systemPrompt ?? current?.systemPrompt ?? null,
   toolPolicy: config?.toolPolicy ?? current?.toolPolicy ?? undefined,
 })
@@ -69,18 +76,24 @@ export const ensurePersonalAssistantAgent = async (
   prisma: PrismaClient,
   organizationId: string,
   config?: PersonalAssistantAgentConfig,
-): Promise<string> =>
-  prisma.$transaction(async (tx) => {
+): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId || scope.principalKind !== 'user') {
+    throw new Error('PERSONAL_ASSISTANT_ORIGINAL_OWNER_REQUIRED')
+  }
+  return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
-        hashtext(${organizationId}),
-        hashtext('personal_assistant_agent')
+        hashtext(${scope.teamId}),
+        hashtext(${`personal_assistant_agent:${scope.principalId}`})
       )
     `
 
     const existing = await tx.agent.findFirst({
       where: {
         organizationId,
+        teamId: scope.teamId,
+        ownerUserId: scope.principalId,
         agentKind: PERSONAL_ASSISTANT_AGENT_KIND,
         systemManaged: true,
       },
@@ -91,7 +104,7 @@ export const ensurePersonalAssistantAgent = async (
     if (existing) {
       await acquireAgentToolPolicyLock(tx, existing.id)
       // Re-read after taking the shared per-agent policy lock. A targeted
-      // grant may have committed after the org-level bootstrap lookup.
+      // grant may have committed after the original Team bootstrap lookup.
       const current = await tx.agent.findUniqueOrThrow({
         where: { id: existing.id },
         select: {
@@ -117,6 +130,8 @@ export const ensurePersonalAssistantAgent = async (
         where: { id: existing.id },
         data: createPersonalAssistantAgentData(
           organizationId,
+          scope.teamId,
+          scope.principalId,
           safeConfig,
           current,
         ),
@@ -133,7 +148,7 @@ export const ensurePersonalAssistantAgent = async (
       await assertGenericAgentToolPolicyInput(tx, config.toolPolicy)
     }
     const agent = await tx.agent.create({
-      data: createPersonalAssistantAgentData(organizationId, config),
+      data: createPersonalAssistantAgentData(organizationId, scope.teamId, scope.principalId, config),
       select: { id: true, organizationId: true },
     })
     await reconcilePersonalAssistantDefaultToolGrants(tx, {
@@ -142,6 +157,7 @@ export const ensurePersonalAssistantAgent = async (
     })
     return parseAgentId(agent.id)
   })
+}
 
 export const ensurePersonalAssistantChannel = async (
   prisma: PrismaClient,
@@ -151,35 +167,29 @@ export const ensurePersonalAssistantChannel = async (
     userId: string
   },
 ): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.teamId !== input.teamId
+    || scope.principalKind !== 'user' || scope.principalId !== input.userId) {
+    throw new Error('PERSONAL_ASSISTANT_ORIGINAL_OWNER_REQUIRED')
+  }
   const dmKey = `pa:${input.organizationId}:${input.userId}`
-  const teamProject = await loadTeamProjectScope(prisma, {
-    organizationId: input.organizationId,
-    teamId: input.teamId,
-  })
-  if (!teamProject) {
-    throw new Error('Personal Assistant team does not belong to this organization')
-  }
-
-  // Bootstrap repairs its own DM: nothing legitimate archives or deletes a
-  // system DM (`canModifyChannel` refuses both), so either stamp is collateral
-  // — a project deletion took the whole seed project's channels with it once —
-  // and would otherwise hide the one conversation a person has with their
-  // assistant.
-  const channelData = {
-    archivedAt: null,
-    deletedAt: null,
-    label: PERSONAL_ASSISTANT_NAME,
-    type: 'dm' as const,
-    organizationId: input.organizationId,
-    projectId: teamProject.projectId,
-    teamId: input.teamId,
-    visibility: 'private' as const,
-    systemChannelType: PERSONAL_ASSISTANT_CHANNEL_TYPE,
-  }
-
-  try {
-    const channel = await prisma.channel.upsert({
-      where: { dmKey },
+  return prisma.$transaction(async (tx) => {
+    const root = await ensureSharedChannelRootInTransaction(tx, input.organizationId)
+    const channelData = {
+      archivedAt: null,
+      deletedAt: null,
+      label: PERSONAL_ASSISTANT_NAME,
+      type: 'dm' as const,
+      organizationId: input.organizationId,
+      projectId: root.projectId,
+      teamId: input.teamId,
+      visibility: 'private' as const,
+      systemChannelType: PERSONAL_ASSISTANT_CHANNEL_TYPE,
+    }
+    const channel = await tx.channel.upsert({
+      where: { organizationId_teamId_dmKey: {
+        organizationId: scope.organizationId, teamId: scope.teamId, dmKey,
+      } },
       create: {
         ...channelData,
         dmKey,
@@ -193,7 +203,7 @@ export const ensurePersonalAssistantChannel = async (
       select: { id: true },
     })
 
-    await prisma.channelMember.upsert({
+    await tx.channelMember.upsert({
       where: {
         channelId_userId: {
           channelId: channel.id,
@@ -207,7 +217,7 @@ export const ensurePersonalAssistantChannel = async (
       update: {},
     })
 
-    await prisma.channelMember.deleteMany({
+    await tx.channelMember.deleteMany({
       where: {
         channelId: channel.id,
         userId: {
@@ -217,49 +227,7 @@ export const ensurePersonalAssistantChannel = async (
     })
 
     return parseChannelId(channel.id)
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      const fallback = await prisma.channel.findUnique({
-        where: { dmKey },
-        select: { id: true },
-      })
-      if (!fallback) {
-        throw error
-      }
-
-      await prisma.channel.update({
-        where: { id: fallback.id },
-        data: channelData,
-      })
-
-      await prisma.channelMember.upsert({
-        where: {
-          channelId_userId: {
-            channelId: fallback.id,
-            userId: input.userId,
-          },
-        },
-        create: {
-          channelId: fallback.id,
-          userId: input.userId,
-        },
-        update: {},
-      })
-
-      await prisma.channelMember.deleteMany({
-        where: {
-          channelId: fallback.id,
-          userId: {
-            not: input.userId,
-          },
-        },
-      })
-
-      return parseChannelId(fallback.id)
-    }
-
-    throw error
-  }
+  })
 }
 
 export const ensurePersonalAssistantBinding = async (
@@ -269,8 +237,10 @@ export const ensurePersonalAssistantBinding = async (
     channelId: string
   },
 ): Promise<void> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.principalKind !== 'user') throw new Error('PERSONAL_ASSISTANT_ORIGINAL_OWNER_REQUIRED')
   await prisma.agentBinding.createMany({
-    data: [{ agentId: input.agentId, channelId: input.channelId }],
+    data: [{ agentId: input.agentId, channelId: input.channelId, principalUserId: scope.principalId }],
     skipDuplicates: true,
   })
 }
@@ -279,6 +249,9 @@ export const ensurePersonalAssistantBootstrap = async (
   prisma: PrismaClient,
   input: PersonalAssistantBootstrapInput,
 ): Promise<PersonalAssistantBootstrapResult> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) throw new Error('PERSONAL_ASSISTANT_ORIGINAL_OWNER_REQUIRED')
   const systemTeamId = await ensureSystemTeam(prisma, {
     lockKey: 'personal_assistant_system_team',
     name: PERSONAL_ASSISTANT_SYSTEM_TEAM_NAME,

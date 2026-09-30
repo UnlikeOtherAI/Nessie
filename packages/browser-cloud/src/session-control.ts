@@ -135,9 +135,11 @@ export const releaseSessionControl = async (
 export const expireStaleControlClaims = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
   now: Date = new Date(),
+  sessionId?: string,
 ): Promise<number> =>
   prisma.cloudBrowserSession.count({
     where: {
+      ...(sessionId ? { id: sessionId } : {}),
       controlledByUserId: { not: null },
       controlClaimedAt: { lt: new Date(now.getTime() - CONTROL_CLAIM_TTL_MS) },
     },

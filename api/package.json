@@ -10,7 +10,9 @@
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src tools/learning-evaluation eval --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
+    "test:team-isolation-auth": "node --test --test-concurrency=1 --import tsx test/team-isolation-auth.actual-postgres.test.ts test/session-team-admission.actual-postgres.test.ts test/session-token-uoa-identity.test.ts test/uoa-family-purpose.actual-postgres.test.ts test/personal-settings-relay.actual-postgres.test.ts test/team-creation-purpose.actual-postgres.test.ts test/team-product-metadata.actual-postgres.test.ts test/refresh-cookie-team-admission.actual-postgres.test.ts test/organization-policy.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/team-home.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/worker-purpose.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx test/policy-source-upgrade.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/request-rate-limit.actual-postgres.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/agent-model-subscription-selection.test.ts",
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",
     "prisma:migrate:deploy": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma migrate deploy --schema prisma/schema.prisma",
     "prisma:migrate:dev": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma migrate dev --schema prisma/schema.prisma",
@@ -18,6 +20,7 @@
     "prisma:migrate:status": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma migrate status --schema prisma/schema.prisma",
     "reconcile": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/reconcile-cli.ts",
     "rotate:at-rest-secrets": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/rotate-at-rest-secrets-cli.ts",
+    "attest:product-webhook-keys": "tsx src/db/attest-product-webhook-keys-cli.ts",
     "seed:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-apps-cli.ts",
     "seed:connectors": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-connectors-cli.ts",
     "sync:registry": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/sync-registry-cli.ts",
@@ -29,7 +32,8 @@
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
     "test:learning": "node --test --test-concurrency=1 --import tsx test/message-learning-capture.test.ts test/remember-source-authority.test.ts test/remember-processor-disclosure.test.ts test/message-create-atomicity.test.ts test/ticket-work-thread-routes.test.ts test/learning-configuration.test.ts",
     "eval:learning-browser": "node --test --test-concurrency=1 --import tsx eval/learning-browser.eval.ts",
-    "learning:evaluate": "tsx tools/learning-evaluation/cli.ts"
+    "learning:evaluate": "tsx tools/learning-evaluation/cli.ts",
+    "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

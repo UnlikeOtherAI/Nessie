@@ -23,6 +23,7 @@ test('the narrow bridge message launches connector authorization, never a call l
   const externalUrls: string[] = []
   const externalAuthUrls: string[] = []
   const input = {
+    contentGeneration: 'document:1',
     acknowledgeExternalAuthDelivery: () => undefined,
     acknowledgePushPath: () => false,
     currentPathRef: { current: null },
@@ -71,6 +72,7 @@ test('the haptic bridge message routes to the native trigger, never a connector 
   const externalUrls: string[] = []
   const hapticKinds: string[] = []
   const input = {
+    contentGeneration: 'document:1',
     acknowledgeExternalAuthDelivery: () => undefined,
     acknowledgePushPath: () => false,
     currentPathRef: { current: null },

@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import type { VoiceSessionCredential } from '@nessie/schemas'
 
 import {
@@ -18,7 +19,6 @@ import {
   type VoiceCapture,
   type VoicePlayback,
 } from './voice-audio'
-import type { VoiceApi } from './voice-api'
 import {
   clearTranscript,
   drainUsageOutbox,
@@ -28,33 +28,16 @@ import {
 import { collectTranscript, type TranscriptCollector } from './voice-transcript-collector'
 import { createAssistantHandoff, type AssistantHandoff } from './voice-assistant-handoff'
 import { normaliseUsage } from './voice-usage-normalization'
-import { IDLE_STATE, type VoiceCallState } from './voice-call-state'
-export type { VoiceCallPhase, VoiceCallState } from './voice-call-state'
+import { IDLE_STATE, type VoiceCall, type VoiceCallDeps, type VoiceCallState } from './voice-call-state'
+export type { VoiceCall, VoiceCallPhase, VoiceCallState } from './voice-call-state'
 
 /** Browser call controller; authority and durable records stay server-side. */
 
 /** Rotate a minute early, leaving room for a retry before the credential dies. */
 const ROTATE_LEAD_MS = 60_000
 
-export type VoiceCall = {
-  start: () => Promise<void>
-  end: () => Promise<void>
-  setMuted: (muted: boolean) => void
-  getState: () => VoiceCallState
-  dispose: () => void
-}
-
-export const createVoiceCall = (deps: {
-  api: VoiceApi
-  onState: (state: VoiceCallState) => void
-  /**
-   * Fired once the call's record is written, so the feed can refetch.
-   * The server publishes a realtime event too, but the record must appear
-   * without depending on that arriving — it did not, and the record stayed
-   * invisible until the conversation was re-entered.
-   */
-  onRecordWritten?: (threadId: string) => void
-}): VoiceCall => {
+export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
+  const context = readTeamContentContext()
   let state: VoiceCallState = { ...IDLE_STATE }
   let socket: WebSocket | null = null
   let capture: VoiceCapture | null = null
@@ -74,10 +57,11 @@ export const createVoiceCall = (deps: {
 
   const publish = (patch: Partial<VoiceCallState>): void => {
     state = { ...state, ...patch }
-    deps.onState(state)
+    if (!disposed && isCurrentTeamContent(context)) deps.onState(state)
   }
 
   const send = (payload: Record<string, unknown>): void => {
+    if (!isCurrentTeamContent(context)) return
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
   }
 
@@ -248,7 +232,7 @@ export const createVoiceCall = (deps: {
       voiceSessionId: credential.voiceSessionId,
       lines,
       durationMs: Date.now() - state.startedAt,
-    })
+    }, context)
   }
 
   const recordUsage = (metadata: Record<string, unknown>): void => {
@@ -260,29 +244,17 @@ export const createVoiceCall = (deps: {
       model: credential.model,
       usage: normaliseUsage(metadata),
       complete: false,
-    })
-    void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report).then(() => undefined) })
+    }, context)
+    void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report).then(() => undefined) }, context)
   }
 
   const openSocket = (accessToken: string, websocketUrl: string): Promise<void> =>
     new Promise((resolve, reject) => {
       const previousSocket = socket
-      // A browser cannot set request headers on a WebSocket, so the ephemeral
-      // credential travels in the query string. It must be `access_token`,
-      // not `key`: an ephemeral `auth_tokens/…` credential is not an API key,
-      // and Google closes a `?key=` socket with 1007 "Obtain one from
-      // CreateAuthToken and pass it in an `access_token` query param".
-      // Verified against the live service, which is the only place the
-      // difference shows.
+      // Gemini ephemeral credentials use access_token, never the API-key parameter.
       const url = `${websocketUrl}?access_token=${encodeURIComponent(accessToken)}`
       const next = new WebSocket(url)
-      // Gemini Live answers in BINARY frames, so `message.data` would arrive
-      // as a Blob and every frame would die in the parser's catch — the socket
-      // opens, setup is sent, `setupComplete` comes back, and the client
-      // ignores all of it with no error anywhere. Node's `ws` hides this
-      // because a Buffer stringifies, which is why probes passed while the
-      // browser could never work. ArrayBuffer decodes synchronously; a Blob
-      // would need an await inside the frame handler.
+      // Decode binary frames synchronously so ordering stays deterministic.
       next.binaryType = 'arraybuffer'
       socket = next
       let settled = false
@@ -307,6 +279,7 @@ export const createVoiceCall = (deps: {
         resolve()
       }
       next.onmessage = (message: MessageEvent<ArrayBuffer | string>) => {
+        if (socket !== next || disposed || !isCurrentTeamContent(context)) return
         const raw =
           typeof message.data === 'string'
             ? message.data
@@ -413,10 +386,19 @@ export const createVoiceCall = (deps: {
     playback = null
   }
 
+  const dispose = () => {
+    disposed = true
+    stashCurrentTranscript()
+    context.signal.removeEventListener('abort', dispose)
+    void teardown()
+  }
+  context.signal.addEventListener('abort', dispose, { once: true })
+
   return {
     getState: () => state,
 
     start: async () => {
+      if (disposed || !isCurrentTeamContent(context)) return
       if (state.phase !== 'idle' && state.phase !== 'failed') return
       publish({ ...IDLE_STATE, phase: 'connecting' })
       collector = collectTranscript()
@@ -432,6 +414,7 @@ export const createVoiceCall = (deps: {
           onFrame: (frame) => send(buildAudioPayload(encodePcmFrame(frame))),
         })
 
+        if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
         const installationId = await deps.api.ensureInstallation()
         credential = await deps.api.startSession(installationId)
         latestCatalogSequence = credential.catalogSequence
@@ -475,11 +458,11 @@ export const createVoiceCall = (deps: {
             model: active.model,
             usage: null,
             complete: true,
-          })
+          }, context)
         }
         await drainUsageOutbox({
           send: (report) => deps.api.reportUsage(report).then(() => undefined),
-        }).catch(() => undefined)
+        }, context).catch(() => undefined)
 
         try {
           if (lines.length > 0) {
@@ -488,8 +471,8 @@ export const createVoiceCall = (deps: {
               lines,
               startedAt ? Date.now() - startedAt : 0,
             )
-            clearTranscript(active.voiceSessionId)
-            deps.onRecordWritten?.(active.threadId)
+            clearTranscript(active.voiceSessionId, context)
+            if (isCurrentTeamContent(context)) deps.onRecordWritten?.(active.threadId)
           } else {
             await deps.api.endSession(active.voiceSessionId)
           }
@@ -508,9 +491,6 @@ export const createVoiceCall = (deps: {
       publish({ muted })
     },
 
-    dispose: () => {
-      disposed = true
-      void teardown()
-    },
+    dispose,
   }
 }

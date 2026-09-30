@@ -575,6 +575,7 @@
     "templates": {
       "title": "Templates",
       "description": "Reusable checklists for this agent. Step instructions are visible to everyone who can see the agent, so never put secrets in them.",
+      "privateDescription": "Reusable checklists for your private work with this agent. Only you can see these templates and their progress.",
       "new": "New template",
       "emptyOwner": "No templates yet. Create one to give this agent a reusable checklist.",
       "emptyMember": "No templates are available.",

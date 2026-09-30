@@ -1,12 +1,11 @@
-import { isAdminRole } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
   resolveAccessibleScopes,
   type ScopeResolutionMode,
 } from '@nessie/memory'
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
-import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { isAdminRole, TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { freshTeamAuthority, resolveLiveEntitlements } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 export type ChannelAgent = {
@@ -27,8 +26,8 @@ export type ChannelAgent = {
 // every delegated system DM (`isDelegatedSystemDmChannelType`), not from
 // `agentKind`. `requireActingUserId` and `resolveActingMember` build on it, so
 // the Agent Designer's identity tools already act as the person whose home DM
-// they are running in, and `resolveActingMember` still re-reads that person's
-// live `OrganizationMember` role at call time.
+// they are running in, and `resolveActingMember` still revalidates that person's
+// original live UOA role at call time.
 // Takes the actor context alone so callers that hold one without a full tool
 // runtime context — the structural mailbox-send gate runs before any tool is
 // built — resolve the acting user identically. They must: the gate reading
@@ -106,15 +105,13 @@ export const resolveActingMember = async (
 ): Promise<ActingMember> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
-  const membership = await context.prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  if (!membership || membership.deactivatedAt) {
-    throw new Error(
-      'Your access to this organisation is not active, so I cannot do this on your behalf.',
-    )
+  const authority = await freshTeamAuthority()
+  const { scope } = authority
+  if (scope.organizationId !== organizationId || scope.principalKind !== 'user' || scope.principalId !== userId
+    || !authority.organizationRole) {
+    throw new Error('Your original access to this team is not active, so I cannot act on your behalf.')
   }
+  const membership = { role: authority.organizationRole }
 
   return {
     actorContext: {

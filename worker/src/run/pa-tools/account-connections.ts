@@ -1,5 +1,5 @@
 import { listCloudBrowserConnectionMetadata } from '@nessie/browser-cloud'
-import { listUserSubscriptions, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { listUserSubscriptions, requireSubscriptionAdapter, readSubscriptionModels } from '@nessie/model-subscriptions'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -43,12 +43,18 @@ export const runAccountConnectionsListTool = async (
     ? ['Personal model subscriptions could not be read. Their presence is unknown.']
     : plans.value === null ? [] : plans.value.length === 0
       ? ['No personal model subscription is linked in this organisation.']
-      : plans.value.map((row) => {
+      : await Promise.all(plans.value.map(async (row) => {
           const adapter = requireSubscriptionAdapter(row.provider)
+          const catalog = row.status === 'active' ? await readSubscriptionModels({
+            prisma: context.prisma, secretStore: context.subscriptionSecrets ?? null,
+          }, { subscriptionId: row.id, organizationId: member.organizationId,
+            expectedOwnerUserId: member.userId }) : null
           return `- ${adapter.displayName}: status=${row.status}; health=${row.healthReason}; `
             + `modelSubscriptionId=${row.id}; provider=subscription/${adapter.key}; `
-            + `models=${adapter.models.map((model) => model.model).join(', ')}`
-        })
+            + `models=${catalog ? catalog.models.map((model) => `${model.model} (${model.availability ?? 'unverified'}${
+              model.contextWindowTokens ? `; context=${model.contextWindowTokens}` : ''})`).join(', ') : 'not checked'}`
+            + (catalog?.error ? `; discovery=${catalog.error}` : '')
+        }))
   return {
     inputSummary: `area=${area}`,
     outputPreview: [

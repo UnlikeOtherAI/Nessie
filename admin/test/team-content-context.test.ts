@@ -4,6 +4,9 @@ import {
   activateTeamContent, isCurrentTeamContent, readTeamContentContext, retireTeamContent,
   runInTeamContent, scopedContentStorageKey,
 } from '../src/lib/team-content-context'
+import {
+  drainTranscriptOutbox, pendingTranscripts, stashTranscript,
+} from '../src/facades/voice/voice-usage-outbox'
 
 const identity = { apiOrigin: 'https://api.example.test', userId: 'human', organizationId: 'org', teamId: 'A' }
 
@@ -41,6 +44,38 @@ test('durable keys survive a return but differ by API, human, organization and r
   assert.equal(readTeamContentContext(), stable, 'token renewal must not discard drafts')
   retireTeamContent()
   assert.equal(scopedContentStorageKey('draft:channel:same-id'), null)
+})
+
+test('voice retirement preserves A transcript without replaying it through B; legacy remains held', async () => {
+  const values = new Map<string, string>()
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+  } } })
+  try {
+    const entry = { voiceSessionId: 'call-A', lines: [{ speaker: 'user' as const, text: 'A private', atMs: 1 }], durationMs: 10 }
+    values.set('nessie.voice.transcript-outbox', JSON.stringify([entry]))
+    activateTeamContent(identity)
+    assert.deepEqual(pendingTranscripts(), [], 'never adopt legacy unowned transcript')
+    const origin = readTeamContentContext()
+    activateTeamContent({ ...identity, teamId: 'B' })
+    stashTranscript(entry, origin)
+    assert.deepEqual(pendingTranscripts(), [])
+    let sends = 0
+    await drainTranscriptOutbox({ send: async () => { sends += 1 } }, origin)
+    assert.equal(sends, 0)
+    activateTeamContent(identity)
+    assert.deepEqual(pendingTranscripts(), [entry])
+    await drainTranscriptOutbox({ send: async () => { sends += 1 } })
+    assert.equal(sends, 1)
+    assert.deepEqual(pendingTranscripts(), [])
+    assert.ok(values.has('nessie.voice.transcript-outbox'))
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
 })
 
 test('late optimistic rollback and invalidation retain A client after B is mounted', async () => {

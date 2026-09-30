@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { QueueRetryAfterError } from '@nessie/runtime'
+import { requireAdmittedTeamScope } from '@nessie/db'
+import { RUN_COMPLETION_FOLLOWUP_TOPIC } from '@nessie/schemas'
 
 import {
   currentExecutorToken,
@@ -34,9 +36,13 @@ const verifySuccessfulCommit = async (
   )
   if (rows[0]?.status !== 'completed') return false
 
+  const scope = requireAdmittedTeamScope()
   const followup = await tx.queueJob.findUnique({
     select: { id: true },
-    where: { idempotencyKey: `run-completion-followup:${runId}` },
+    where: { organizationId_teamId_topic_idempotencyKey: {
+      organizationId: scope.organizationId, teamId: scope.teamId,
+      topic: RUN_COMPLETION_FOLLOWUP_TOPIC, idempotencyKey: `run-completion-followup:${runId}`,
+    } },
   })
   return followup !== null
 })

@@ -16,7 +16,7 @@ import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fenc
  * Channels no longer block: they are soft-deleted with the project, which is
  * exactly as recoverable as the channel archive the old guard protected.
  *
- * Three families still refuse, because their data is reachable from surfaces
+ * Two families still refuse, because their data is reachable from surfaces
  * that do not pass through the project's own entitlement, so hiding the project
  * would not hide them:
  *
@@ -27,11 +27,8 @@ import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fenc
  * - **Executors** (`Executor.project`, Restrict). The database already refuses
  *   this one. Before, it surfaced as an unhandled P2003 → 500 instead of the
  *   409 the channel case got.
- * - **Teams bound to UOA** (`Team.externalTeamId`). A bound `Team` is the local
- *   half of a UOA-owned object. Deleting it locally — with every `TeamMember`
- *   under it — makes the local mirror diverge from the authority in the
- *   destructive direction, and UOA is never told. Unbind or delete the team in
- *   UOA first.
+ * The owning real Team remains intact. A project is product content inside
+ * that Team; deleting the project never deletes UOA directory structure.
  *
  * The counts and the stamps run in one transaction, so a knowledge page created
  * between the two cannot slip under a project that is being hidden.
@@ -40,7 +37,6 @@ import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fenc
 export type ProjectDeletionBlockCode =
   | 'PROJECT_HAS_KNOWLEDGE'
   | 'PROJECT_HAS_EXECUTORS'
-  | 'PROJECT_HAS_EXTERNAL_TEAMS'
 
 export type ProjectDeletionBlock = {
   code: ProjectDeletionBlockCode
@@ -67,7 +63,6 @@ const blockedBy = (
 
 const collectBlocks = (counts: {
   executors: number
-  externalTeams: number
   knowledgePages: number
   knowledgeSpaces: number
 }): ProjectDeletionBlock[] => {
@@ -85,13 +80,6 @@ const collectBlocks = (counts: {
       'PROJECT_HAS_EXECUTORS',
       counts.executors,
       "Detach or delete the project's executors before deleting it",
-    ))
-  }
-  if (counts.externalTeams > 0) {
-    blocks.push(blockedBy(
-      'PROJECT_HAS_EXTERNAL_TEAMS',
-      counts.externalTeams,
-      'This project backs a team in UnlikeOtherAI. Delete the team there first.',
     ))
   }
   return blocks
@@ -126,17 +114,12 @@ export const deleteProject = async (
               knowledgeSpaces: true,
             },
           },
-          teams: {
-            where: { externalTeamId: { not: null } },
-            select: { id: true },
-          },
         },
       })
       if (!project) return { kind: 'not_found' }
 
       const blocks = collectBlocks({
         executors: project._count.executors,
-        externalTeams: project.teams.length,
         knowledgePages: project._count.knowledgePages,
         knowledgeSpaces: project._count.knowledgeSpaces,
       })

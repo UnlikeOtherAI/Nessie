@@ -42,12 +42,14 @@ export const PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS = 15 * 60 * 1000
 
 export const sweepExpiredPushSendClaims = async (
   prisma: PushSendClaimPrisma,
+  claimId?: string,
 ): Promise<number> => {
   const retentionSeconds = PUSH_SEND_CLAIM_RETENTION_MS / 1000
   const deleted = await prisma.$executeRaw(
     Prisma.sql`
       DELETE FROM push_send_claims
       WHERE claimed_at < now() - make_interval(secs => ${retentionSeconds}::double precision)
+        ${claimId ? Prisma.sql`AND id = ${claimId}::uuid` : Prisma.empty}
     `,
   )
   return Number(deleted)

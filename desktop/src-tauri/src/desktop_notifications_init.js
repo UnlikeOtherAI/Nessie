@@ -31,10 +31,10 @@
   // a quit app arrives before the SPA has subscribed, and the root redirect
   // replays it (docs/navigation/overview.md §8), exactly as the native shell's
   // pending push path is replayed. The SPA clears it once consumed.
-  const emitOpen = (path) => {
-    if (isInternalPath(path)) {
-      window.__nessieDesktopPendingPath = path
-      window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { path } }))
+  const emitOpen = (target) => {
+    if (target && isInternalPath(target.path) && target.contentGeneration === window.__nessieContentGeneration) {
+      window.__nessieDesktopPendingPath = target
+      window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: target }))
     }
   }
 
@@ -58,11 +58,8 @@
     window.__nessieDesktopNotificationClicks = true
     void api.onAction((event) => {
       const notification = event && event.notification ? event.notification : event
-      const path = stringFrom(
-        notification && notification.extra && notification.extra.path,
-        notification && notificationRoutes.get(notification.id),
-      )
-      void focusDesktopWindow().finally(() => emitOpen(path))
+      const target = notification && (notification.extra || notificationRoutes.get(notification.id))
+      void focusDesktopWindow().finally(() => emitOpen(target))
     }).catch(() => undefined)
   }
 
@@ -97,19 +94,21 @@
     }
   }
   window.__nessieDesktopNotify = async (input) => {
-    if (!input || !isInternalPath(input.path)) return false
+    if (!input || !isInternalPath(input.path)
+      || input.contentGeneration !== window.__nessieContentGeneration) return false
     const api = notificationApi()
     if (!api || typeof api.sendNotification !== 'function' || !(await requestPermission())) {
       return false
     }
 
+    if (input.contentGeneration !== window.__nessieContentGeneration) return false
     const id = Math.floor(Math.random() * 2147483647)
-    notificationRoutes.set(id, input.path)
+    notificationRoutes.set(id, { path: input.path, contentGeneration: input.contentGeneration })
     try {
       await api.sendNotification({
         autoCancel: true,
         body: stringFrom(input.body),
-        extra: { path: input.path },
+        extra: { path: input.path, contentGeneration: input.contentGeneration },
         id,
         title: stringFrom(input.title) ?? 'Nessie',
       })
@@ -120,5 +119,9 @@
     }
   }
 
+  window.__nessieDesktopRetireContent = () => {
+    notificationRoutes.clear()
+    delete window.__nessieDesktopPendingPath
+  }
   registerNotificationClickHandler()
 })()

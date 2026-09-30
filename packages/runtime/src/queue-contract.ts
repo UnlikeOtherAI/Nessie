@@ -9,6 +9,13 @@ export type QueueJob = {
   maxAttempts: number
   payload: unknown
   topic: string
+  organizationId: string
+  teamId: string
+  receiptId: string
+  fence: string
+  nonce: string
+  workerBootId: string
+  leaseUntil: string
 }
 
 // One worker's hold on a row, not the row. `claimNextJob` increments `attempt`
@@ -22,6 +29,13 @@ export type QueueJobClaim = {
   attempt: number
   id: string
   topic: string
+  organizationId: string
+  teamId: string
+  receiptId: string
+  fence: string
+  nonce: string
+  workerBootId: string
+  leaseUntil: string
 }
 
 export type QueueHandlerContext = {
@@ -43,9 +57,18 @@ export type QueueHandlerContext = {
   //   re-claimed the row, even that nack is refused by the fence.
   // - **Deadline (`abandon`).** The job is taken away outright.
   signal: AbortSignal
+  runWithFreshClaimAuthority<T>(body: () => Promise<T>): Promise<T>
 }
 
 export type QueueHandler = (job: QueueJob, context: QueueHandlerContext) => Promise<void>
+export type ControlTickJob = Readonly<{
+  topic: string
+  tickKind: string
+  receiptId: string
+  fence: string
+  workerBootId: string
+}>
+export type ControlTickHandler = (job: ControlTickJob, context: { signal: AbortSignal }) => Promise<void>
 
 // The handle `subscribe` hands back. `stop()` is the graceful half of a drain:
 // the loop takes no new job, the job it holds is told the drain has begun (its
@@ -74,6 +97,11 @@ export interface QueueProvider {
   subscribe(
     topic: string,
     handler: QueueHandler,
+    options?: { pollIntervalMs?: number; signal?: AbortSignal },
+  ): QueueSubscription
+  subscribeControlTick(
+    topic: string,
+    handler: ControlTickHandler,
     options?: { pollIntervalMs?: number; signal?: AbortSignal },
   ): QueueSubscription
 }

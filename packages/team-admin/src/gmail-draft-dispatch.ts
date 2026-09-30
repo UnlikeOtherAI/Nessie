@@ -20,12 +20,13 @@ export const STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
  */
 export const resolveStaleGmailDispatches = async (
   prisma: PrismaClient,
-  deps: Pick<GmailDraftDeps, 'now'> = {},
+  deps: Pick<GmailDraftDeps, 'now'> & { actionId?: string } = {},
 ): Promise<Array<{ id: string; organizationId: string }>> => {
   const now = deps.now?.() ?? new Date()
   const staleAt = new Date(now.getTime() - STALE_CLAIM_WINDOW_MS)
   const candidates = await prisma.gmailDraftAction.findMany({
     where: {
+      ...(deps.actionId ? { id: deps.actionId } : {}),
       state: { in: ['creating', 'dispatching'] },
       claimedAt: { lt: staleAt },
     },
@@ -55,12 +56,12 @@ export const resolveStaleGmailDispatches = async (
  */
 export const resolveStaleGmailDraftUpdates = async (
   prisma: PrismaClient,
-  deps: Pick<GmailDraftDeps, 'now'> = {},
+  deps: Pick<GmailDraftDeps, 'now'> & { actionId?: string } = {},
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
   const staleAt = new Date(now.getTime() - STALE_CLAIM_WINDOW_MS)
   const recovered = await prisma.gmailDraftAction.updateMany({
-    where: { state: 'updating', claimedAt: { lt: staleAt } },
+    where: { ...(deps.actionId ? { id: deps.actionId } : {}), state: 'updating', claimedAt: { lt: staleAt } },
     data: { state: 'draft', claimedAt: null },
   })
   return recovered.count
@@ -69,12 +70,12 @@ export const resolveStaleGmailDraftUpdates = async (
 /** A stalled validation has not started Gmail send, so release it safely. */
 export const resolveStaleGmailDraftValidations = async (
   prisma: PrismaClient,
-  deps: Pick<GmailDraftDeps, 'now'> = {},
+  deps: Pick<GmailDraftDeps, 'now'> & { actionId?: string } = {},
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
   const staleAt = new Date(now.getTime() - STALE_CLAIM_WINDOW_MS)
   const recovered = await prisma.gmailDraftAction.updateMany({
-    where: { state: 'sending', sendAfter: null, claimedAt: { lt: staleAt } },
+    where: { ...(deps.actionId ? { id: deps.actionId } : {}), state: 'sending', sendAfter: null, claimedAt: { lt: staleAt } },
     data: { state: 'draft', claimedAt: null },
   })
   return recovered.count

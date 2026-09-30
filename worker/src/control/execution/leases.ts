@@ -1,38 +1,12 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueAbandonedMachineTermination } from './reclaim.js'
-import {
-  buildWorkflowInstanceOutput,
-  loadWorkflowInstanceState,
-  maybeContinueWorkflowForInstance,
-} from './workflow-continuation.js'
-import type { ExecutionProvider } from './types.js'
+import { enqueueWorkflowContinuationForAdmittedTarget } from '@nessie/runtime'
 
 export const DEFAULT_LEASE_TTL_MS = 5 * 60_000
 export const DEFAULT_RUNNER_STALE_MS = 90_000
 // An hour is two orders of magnitude past the 30 s heartbeat, so a row this
 // old belongs to a process that is gone rather than to one that is slow.
 export const RUNNER_RETENTION_MS = 60 * 60_000
-
-export const selectRunner = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    organizationId: string
-    provider: ExecutionProvider
-    runnerLabelPrefix: string
-  },
-) =>
-  tx.executionRunner.findFirst({
-    where: {
-      provider: input.provider,
-      status: 'active',
-      label: `${input.runnerLabelPrefix}-${input.provider}`,
-      heartbeatAt: {
-        gt: new Date(Date.now() - DEFAULT_RUNNER_STALE_MS),
-      },
-      OR: [{ organizationId: input.organizationId }, { organizationId: null }],
-    },
-    orderBy: [{ organizationId: 'desc' }, { updatedAt: 'desc' }],
-  })
 
 export const acknowledgeLease = async (
   prisma: PrismaClient,
@@ -57,71 +31,14 @@ export const acknowledgeLease = async (
   return updated.count === 1
 }
 
+/** The current sweep receipt and SQL policy bind this lease to this worker boot. */
 export const renewExecutionLeases = async (
   prisma: PrismaClient,
-  input: {
-    runnerLabelPrefix: string
-  },
-): Promise<number> => {
-  const now = new Date()
-  const runnerIds = await prisma.executionRunner.findMany({
-    where: {
-      label: {
-        in: ['docker', 'gcloud'].map((provider) => `${input.runnerLabelPrefix}-${provider}`),
-      },
-      status: 'active',
-      heartbeatAt: {
-        gt: new Date(now.getTime() - DEFAULT_RUNNER_STALE_MS),
-      },
-    },
-    select: { id: true },
-  })
-  if (runnerIds.length === 0) {
-    return 0
-  }
-
-  const updated = await prisma.executionLease.updateMany({
-    where: {
-      runnerId: {
-        in: runnerIds.map((runner) => runner.id),
-      },
-      status: 'acknowledged',
-    },
-    data: {
-      expiresAt: new Date(now.getTime() + DEFAULT_LEASE_TTL_MS),
-    },
-  })
-
-  return updated.count
-}
-
-// Every worker process now registers its own `execution_runners` rows (one per
-// provider, keyed by a per-boot label), so without a reaper the table grows two
-// rows per restart forever. Deleting is only safe while the runner holds no
-// non-terminal lease: `execution_leases.runner_id` is a cascading FK, so a
-// delete would take a live lease with it. `expireExecutionLeases` runs first in
-// the same sweep, which is what turns an abandoned lease terminal in time for
-// the next pass to collect its runner.
-export const reapStaleExecutionRunners = async (
-  prisma: PrismaClient,
-): Promise<number> => {
-  const deleted = await prisma.executionRunner.deleteMany({
-    where: {
-      heartbeatAt: {
-        lt: new Date(Date.now() - RUNNER_RETENTION_MS),
-      },
-      leases: {
-        none: {
-          status: {
-            in: ['issued', 'acknowledged'],
-          },
-        },
-      },
-    },
-  })
-
-  return deleted.count
-}
+  input: { leaseId: string },
+): Promise<number> => (await prisma.executionLease.updateMany({
+  where: { id: input.leaseId, status: 'acknowledged' },
+  data: { expiresAt: new Date(Date.now() + DEFAULT_LEASE_TTL_MS) },
+})).count
 
 export const finalizeLease = async (
   tx: Prisma.TransactionClient,
@@ -165,10 +82,12 @@ const EXPIRED_LEASE_SWEEP_BATCH = 50
 
 export const expireExecutionLeases = async (
   prisma: PrismaClient,
+  leaseId?: string,
 ): Promise<number> => {
   const now = new Date()
   const expiredLeases = await prisma.executionLease.findMany({
     where: {
+      ...(leaseId ? { id: leaseId } : {}),
       expiresAt: {
         lt: now,
       },
@@ -256,34 +175,21 @@ export const expireExecutionLeases = async (
             providerInstanceRef: lease.instance.providerInstanceRef,
             reason: 'lease-expired',
           })
-        }
 
+          // The fixed handoff records only an intent with the immutable original
+          // workflow source. A fresh configured claim executes that child later.
+          await enqueueWorkflowContinuationForAdmittedTarget(tx, { instanceId: lease.instanceId })
+        }
         return true
       })
 
       if (result) {
-        const terminalInstance = await loadWorkflowInstanceState(prisma, lease.instanceId)
-        if (terminalInstance?.status === 'failed') {
-          await maybeContinueWorkflowForInstance(prisma, {
-            instance: terminalInstance,
-            output: buildWorkflowInstanceOutput({
-              errorMessage: terminalInstance.errorMessage,
-              instanceId: terminalInstance.id,
-              metadata: terminalInstance.metadata,
-              providerInstanceRef: terminalInstance.providerInstanceRef,
-              status: terminalInstance.status,
-            }),
-            success: false,
-            summary: terminalInstance.errorMessage ?? 'Execution environment lease expired.',
-          })
-        }
         expiredCount += 1
       }
     } catch (error) {
       // Per lease, never per pass. The batch above is the *oldest* expired
       // leases, and a row that throws deterministically — an `enqueueQueueJob`
-      // that keeps failing, a `maybeContinueWorkflowForInstance` that throws on
-      // a malformed workflow graph — leaves the predicate unchanged, so the next
+      // or fixed handoff that fails — leaves the predicate unchanged, so the next
       // pass reads the same batch and meets the same row first. Letting that
       // throw out of the loop would mean the sweep never gets past it: no lease
       // behind it is ever reclaimed and the whole fleet keeps billing behind one

@@ -575,6 +575,7 @@
     "templates": {
       "title": "Modelli",
       "description": "Liste riutilizzabili per questo agente. Le istruzioni dei passaggi sono visibili a chiunque possa vedere l’agente: non inserirvi segreti.",
+      "privateDescription": "Liste riutilizzabili per il tuo lavoro privato con questo agente. Solo tu puoi vedere questi modelli e i loro progressi.",
       "new": "Nuovo modello",
       "emptyOwner": "Nessun modello. Creane uno con una lista riutilizzabile per l’agente.",
       "emptyMember": "Nessun modello disponibile.",

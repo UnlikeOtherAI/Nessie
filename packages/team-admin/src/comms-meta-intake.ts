@@ -1,3 +1,4 @@
+import { commsMessageRequestKey } from './comms-idempotency.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { MetaInboundEvent, MetaProvider } from '@nessie/comms-meta'
 import { CommsMessageAttachmentSchema, type CommsAttachmentKind } from '@nessie/schemas'
@@ -164,7 +165,7 @@ const matchOutbound = async (
   if (byMid) return byMid
   const key = SendKeySchema.safeParse(event.metadata)
   if (key.success) {
-    const byKey = await tx.commsMessage.findUnique({ where: { clientRequestId: key.data }, select })
+    const byKey = await tx.commsMessage.findUnique({ where: commsMessageRequestKey(key.data), select })
     if (byKey?.streamId === stream.id && byKey.kind === 'outbound') return byKey
   }
   if (!stream.sendClaimId) return null

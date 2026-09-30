@@ -295,7 +295,7 @@ export const refreshDashboardDataSource = async (
  */
 export const sweepDueDashboardSources = async (
   prisma: PrismaClient,
-  input: { limit: number; now?: Date },
+  input: { limit: number; now?: Date; sourceId?: string },
 ): Promise<{ sourceId: string }[]> => {
   const now = input.now ?? new Date()
   // A claim older than 15 minutes belonged to a worker that died mid-fetch;
@@ -305,6 +305,7 @@ export const sweepDueDashboardSources = async (
   const due = await prisma.dashboardDataSource.findMany({
     where: {
       archivedAt: null,
+      ...(input.sourceId ? { id: input.sourceId } : {}),
       kind: 'http',
       refreshMode: 'interval',
       nextRunAt: { lte: now },

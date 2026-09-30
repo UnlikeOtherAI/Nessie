@@ -10,16 +10,16 @@ import { assertTaskSetActor } from './task-set-authority.js'
 export const taskSetKnowledgeAccess = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, options: { processingAgentId?: string } = {},
 ): Promise<TaskSetKnowledgeAccess> => {
-  const { userId, decision } = await assertTaskSetActor(prisma, actor)
+  const { userId } = await assertTaskSetActor(prisma, actor)
   const organizationId = actor.tenant.organizationId
   const disclosureViewer = await resolveDisclosureViewer(prisma, organizationId, userId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements,
+    uoaIdentity: actor.actionContext.uoaIdentity,
   })
   const principal = options.processingAgentId
     ? { actorType: 'agent' as const, actorId: options.processingAgentId }
     : { actorType: 'user' as const, actorId: userId }
   const viewer = await loadSpaceViewer(prisma, organizationId, principal, {
-    liveEntitlements: decision.entitlements, effectiveUserId: userId,
+    effectiveUserId: userId,
   })
   return { prisma, organizationId, actorType: principal.actorType, disclosureViewer, viewer }
 }

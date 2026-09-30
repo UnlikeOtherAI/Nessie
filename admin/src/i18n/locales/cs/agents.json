@@ -575,6 +575,7 @@
     "templates": {
       "title": "Šablony",
       "description": "Opakovaně použitelné seznamy pro tohoto agenta. Pokyny ke krokům vidí každý, kdo může vidět agenta, proto do nich nevkládejte tajné údaje.",
+      "privateDescription": "Opakovaně použitelné seznamy pro vaši soukromou práci s tímto agentem. Tyto šablony a jejich průběh vidíte pouze vy.",
       "new": "Nová šablona",
       "emptyOwner": "Zatím žádné šablony. Vytvořte seznam, který bude agent opakovaně používat.",
       "emptyMember": "Nejsou k dispozici žádné šablony.",

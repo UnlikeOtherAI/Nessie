@@ -1,62 +1,21 @@
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS, CAPABILITY_GRANT_DEFINITIONS, freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
+import { ensureBuiltinToolRegistered } from '@nessie/team-admin'
 import type { RunContext } from './types.js'
 
-const BUILTIN_TOOL_SCOPE_KEY = 'builtin'
+// This cache records installation work only, after original admission is refreshed.
+const seededBuiltinTeams = new Set<string>()
 
-// Builtin registry entries only change on deploy, so seeding them on every run
-// is N pointless writes. Seed each organisation at most once per worker process
-// (lazily on its first run) and read enabled entries on every run thereafter.
-const seededBuiltinOrganizations = new Set<string>()
-
-const seedBuiltinToolRegistry = async (
-  prisma: PrismaClient,
-  organizationId: string,
-): Promise<void> => {
-  if (seededBuiltinOrganizations.has(organizationId)) {
-    return
-  }
-
-  // The capability grants (`project_operator`) are registered beside the
-  // builtins so the grant verbs and the Tools page can name them by registry
-  // id; the selection below still offers only callable builtins.
-  await Promise.all(
-    [...BUILTIN_TOOL_DEFINITIONS, ...CAPABILITY_GRANT_DEFINITIONS].map((tool) =>
-      prisma.toolRegistryEntry.upsert({
-        where: {
-          organizationId_scopeKey_toolId: {
-            organizationId,
-            scopeKey: BUILTIN_TOOL_SCOPE_KEY,
-            toolId: tool.id,
-          },
-        },
-        create: {
-          builtin: true,
-          description: tool.description,
-          // Builtins ship with short one-line descriptions that double as the
-          // human-readable summary required by spec §3.1.
-          overview: tool.description,
-          enabled: true,
-          handlerKind: 'builtin',
-          label: tool.label,
-          organizationId,
-          scopeKey: BUILTIN_TOOL_SCOPE_KEY,
-          safe: tool.safe,
-          toolId: tool.id,
-        },
-        update: {
-          builtin: true,
-          description: tool.description,
-          handlerKind: 'builtin',
-          label: tool.label,
-          scopeKey: BUILTIN_TOOL_SCOPE_KEY,
-          safe: tool.safe,
-        },
-      }),
-    ),
-  )
-
-  seededBuiltinOrganizations.add(organizationId)
+const seedBuiltinToolRegistry = async (prisma: PrismaClient, organizationId: string): Promise<void> => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== organizationId) throw new TeamScopeError()
+  const key = JSON.stringify([organizationId, original.teamId])
+  if (seededBuiltinTeams.has(key)) return
+  await Promise.all([...BUILTIN_TOOL_DEFINITIONS, ...CAPABILITY_GRANT_DEFINITIONS]
+    .map((tool) => ensureBuiltinToolRegistered(prisma, organizationId, tool.id)))
+  await freshTeamAuthority()
+  seededBuiltinTeams.add(key)
 }
 
 export const loadToolSelection = async (

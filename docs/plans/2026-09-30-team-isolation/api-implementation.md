@@ -1,0 +1,389 @@
+# API implementation evidence
+
+## Reproducible isolated database baseline
+
+`api/scripts/provision-team-isolation-test-fixture.ts` pins the current committed
+Git revision, replays its immutable SQL files once in lexical order, and records
+each exact Prisma migration name, SHA-256 checksum and successful completion.
+Uncommitted correction drafts cannot enter that baseline. The helper requires an
+exclusively owned fixture's migration login and private signing-key reference;
+it creates a new database and five restricted serving/control logins and writes
+credentials only to a private file outside the checkout. `--local-identity`
+explicitly installs the isolated no-IdP mode for its local-authority positives.
+The fresh baseline through core33 completed all migrations, passed closed
+catalogue startup and the 54 existing AUTH tests with zero skips. This is fresh
+installation evidence; historical seeded-upgrade proof remains separate.
+
+Implementation follows the Astra and Kimix approved plan. The API branch starts
+at integrated foundation `7483ce6511e90c980c3def03e2393f186d292539` and consumes
+the fixed-control and refresh foundation at
+`1d88c486c2e0b727680758c8022f35bbc52ac590`.
+
+The first shared boundary is `@nessie/runtime` `team-admission.ts`. Session,
+alternate credential and job admitters resolve only original opaque issuer or
+claim proofs through fixed brokers. A strict record names the real team, stable
+principal, original authority reference/fence, UOA subject/epoch and expiry.
+They query live UOA for that exact original team, then resolve the same proof
+again before returning a branded database scope. Revocation, a changed selected
+session generation, source revision or lease loss during the network call
+refuses admission. A configured job's original grant is independent of a later
+interactive selection. Org ownership does not substitute for team membership.
+
+`createTeamSessionAdmitter`, `createTeamCredentialAdmitter` and
+`createTeamJobAdmitter` expose `admit(proof)` for database callers and
+`authorize(proof)` for an API actor's live role/identity and genuine branded
+fixed-control receipt. `withTeamAuthority` installs that result with its scoped
+database boundary. `freshTeamAuthority` verifies the same original proof again
+and refuses a change in the tuple, principal, issuing authority or fence. Jobs additionally
+require a fixed `confirmLiveAuthority` operation which commits the fresh
+original control receipt to the exact current dispatch receipt. Mechanical target
+receipts carry a service principal and actual external team binding, with no
+fabricated human UOA identity. They must never be constructed from a body tuple.
+
+Focused regression task:
+`pnpm exec turbo run test:team-isolation --filter=@nessie/runtime`. It covers
+same-org owner selection, a team switch and revocation during UOA verification,
+configured original-source jobs, lease refusal, membership removal, upstream
+outage, alternate credential kinds, malformed records and explicit no-IdP mode.
+It also proves that domain entitlement reads do not access durable UOA mirrors,
+never union sibling teams, reject a copied admission object, and reject a later
+team switch through the original-proof refresh closure. Runtime domain identity
+now uses admitted external references rather than the retired Team-to-Project
+inverse. Open-channel mentions read a live exact-team roster through fixed
+stable-subject projection; disclosure predicates include the exact admitted team.
+
+The standalone and embedded worker share `createWorkerTeamAuthorityRuntime()`.
+Its mandatory proof is exactly `{kind: 'job' | 'sweep', receiptId, fence, nonce,
+workerBootId, workerBootToken}` with UUID identifiers and 64-character hex secrets.
+No owner tuple is accepted in that proof. The fixed AUTH probe resolves the
+original source, shared admission verifies that source's live UOA identity,
+and fixed dispatch admission consumes the genuine control receipt for the same
+claim. `authorizeClaim` returns `TeamAdmission`; `runWithClaimAuthority` installs
+both scope and original authority for domain brokers. Mechanical sweeps retain
+their real external organisation/team references and a service principal,
+without a human UOA identity or org role. The fixed dispatch output is only
+boolean success and its persisted expiry cannot exceed source/claim/control expiry.
+Actual restricted PostgreSQL broker evidence will be added with the broker
+migrations; these admission tests alone do not prove serving-route coverage.
+
+The preadmission broker protocol reuses the private deployment key with a
+distinct control purpose, exact compiled operation and canonical SQL JSONB
+input digest. Its 27-string frame includes the actual database name/OID,
+backend PID/full transaction ID, original identity/authority bindings, a trusted
+live UOA organisation role, expiry no later than 30 seconds and a one-use UUID.
+`verified_scope()` never accepts it. Private control nonce records and explicit
+installed no-IdP mode remain forced-RLS control state. A serving process cannot
+choose an operation or sign a frame through a generic pool or signer export.
+
+The API session primitive `createSessionTeamAdmission` now verifies the actual
+local HS256 token before creating a fixed `session_probe`, resolves the exact
+SID/generation through AUTH, checks live UOA access to that original external
+Team and resolves the same original proof again. The token requires a valid
+SID, selected generation (`sg`) and subject version (`tv`); missing generations,
+extra segments, algorithm substitutions and malformed claims refuse. Role
+claims do not supply live authority. The issuer consumes an existing genuine
+human-session admission and verifies its Project inside that same real Team;
+it no longer creates unscoped session rows or reads identity/membership mirrors.
+
+The focused AUTH task now passes 30 checks with zero skips: 26 actual restricted
+PostgreSQL checks and four token-contract checks. Session positives use the
+real fixed AUTH role plus a pinned injected UOA response. Selection changes
+and SID revocation during the live read invalidate the original proof, and a
+same-human organization owner cannot substitute a sibling Team. Runtime build
+and focused lint pass. These are admission-primitive proofs; the global request
+hook, directory-first login/refresh/switch callers and account profile/settings
+relay are still being wired, so this milestone is not serving-route or login
+completion.
+
+The UOA relying-party relay now renews only the original subject, epoch and
+external organization/team through the pinned confidential issuer endpoint.
+`createPersonalSettingsRelay` receives the real deployment encryption ring at
+startup. Its own-settings path uses the exact original interactive SID, or the
+original human SID retained by an interactive PA job; configured and mechanical
+sources cannot choose a different personal account. `readCurrentPersonalSettings`
+and `updateCurrentPersonalPreferences` project UOA profile/settings live and
+never persist email, display name, locale or preferences in Nessie `User` rows.
+Product starred IDs are excluded from the ecosystem settings contract.
+
+`readCurrentTeamNotificationPreferences(userId)` requires that recipient's own
+active native/web registration, original SID/generation and coupled encrypted
+UOA refresh family. The registration must belong to the exact original Team.
+The private AUTH family receipt expires within 20 seconds; successor commit is
+a one-use compare-and-swap on the captured family generation and predecessor
+hash. It checks the request source, recipient SID and registration before use
+and confirms them after the provider await. Both live UOA membership checks
+use the recipient's own issuer identity. Missing, switched or revoked recipient
+authority returns `null`, which suppresses normal delivery. Cancellation-only
+delivery is a separate fixed transport purpose and does not need settings.
+
+The focused AUTH task passes 43 checks with zero skips, including actual
+restricted PostgreSQL positives, family/selection/revocation races and a pinned
+UOA settings wire fixture. Runtime build and focused lint pass. AUTH210 installs
+the fixed purpose receipts and private registration metadata; production
+registration mutation, server/worker relay installation and global request/
+login/refresh/switch wiring are still outstanding. These primitives do not yet
+prove all 114 route families or a deployable backend slice.
+
+The relay additionally refreshes its original author and confirms the consumed
+family receipt immediately before submitting UOA settings GET or PATCH, then
+confirms them again after the provider await. An actual PostgreSQL fault fixture
+revokes the recipient's original SID atomically with successor storage: the
+successor remains durably rotated, but no settings request is submitted. The
+focused AUTH task now passes 44 checks with zero skips on its dedicated API
+fixture. This does not claim production request or registration wiring.
+
+Team creation now has a fixed original-authorizer protocol. An interactive
+owner or admin prepares a short-lived, single-use intent before calling UOA.
+The verified UOA creation response may bind only its newly created Team, inside
+the same external organisation, while retaining the original SID, generation,
+stable subject and issuer epoch. An interactive PA job retains its original
+human session. This creates a stable directory reference only: no product
+project, local UOA membership or session retarget. A changed or revoked original
+SID, foreign issuer, substituted tuple or consumed intent refuses the binding.
+Platform super-admin lookup returns only the original person's separate flag.
+
+An explicitly installed no-IdP mode creates a named local Team and its creator's
+local admin membership. AUTH211 corrects the two immutable core16 class-I
+membership predicates: `valid_team_members_references` follows the explicit
+Team to its real, non-system, unbound organisation and stable local User;
+`valid_organization_members_references` follows its explicit unbound
+organisation and local User. Neither invents a content-owner tuple or permits
+UOA-bound local memberships. The existing fixed AUTH intent/RLS still controls
+writes. Only the two private function definitions and required metadata-column
+grants change; the original foundation migration remains immutable.
+
+The focused AUTH task passes 52 checks with zero skips on the dedicated API
+PostgreSQL fixture, including both management roles, original-session races,
+single-use intent replay, explicit local creation and closed login privileges.
+Focused lint passes. The global request, login and refresh callers remain
+pending; this milestone proves the creation protocol, not deployed route wiring.
+
+Notification delivery can now request `readCurrentTeamNotificationRecipient`,
+which returns only preferences and genuine recipient-specific scope/control
+brands. AUTH212 resolves the recipient from the exact consumed registration
+receipt, original SID/generation and rotated family. The relay independently
+checks that recipient's current UOA membership and organisation role, then
+confirms the same original receipt again. The author's role never becomes the
+recipient's management permission. Detached scope renewal captures the original
+author verifier and the same receipt, so it cannot select another session,
+family or registration. It returns no tokens or encrypted credential handles.
+
+The restricted PostgreSQL AUTH task passes 54 checks with zero skips, including
+an admin recipient versus an owner author, recipient demotion, copied-brand
+refusal and original SID revocation during the recipient's independent role
+read. Runtime build and focused lint pass. Callers must enter the returned
+recipient scope and pass its control brand to operational alert visibility;
+worker delivery integration remains pending.
+
+The private `worker-control-purpose-actions` module accepts the original boot
+control, exact current tick, one of the five compiled purposes and a private
+supplier that revalidates that same original boot and tick before issuing a new
+bounded control. It is not exported by the runtime package. The public runtime
+factory owns these values; callers cannot supply a proof or an executor.
+DeepSignal comparison computes the deployment-key fingerprint through the fixed
+protected signer and submits only its version and fingerprint to AUTH. It never
+enumerates or decrypts Team secrets. The other actions refuse until their actual
+original-source capture, installed descriptor manifest and pinned public registry
+import are available. A successful cadence receipt does not complete those actions.
+
+This module is a wiring prerequisite, with five Turbo typecheck tasks and focused
+lint passing. A draft purpose migration additionally passed the 60-check AUTH
+task on the fresh ordered fixture, including real sealed-comparison positives,
+changed pointers, reused keys, foreign boots, tampered ticks, raw login refusals
+and original tick expiry just before the broker. The draft SQL and its complete
+purpose proof remain unpublished until the remaining actual actions are implemented;
+this prerequisite does not establish backend deployment readiness.
+
+AUTH214 adds `readCurrentTeamProductMetadata(originalControl, {})` for the
+Team-admin list presenter. It returns only `id`, `organizationId`, UTC
+`createdAt` and `callProvider` from the same original real Team. Supplying a
+Team or organisation selector is refused. Serving code cannot select even
+`Team.id` directly; labels, hosted profiles and membership remain live UOA data.
+The private authority helper verifies the current original session, paired
+credential or fenced human job source before and after the fixed projection.
+
+The existing local directory method additionally accepts `own_local_profile`
+only for a genuine original human session in the explicitly installed no-IdP
+mode. It returns that person's local profile and identity preferences, removing
+product `starred` references. Hosted sessions cannot use this as a fallback;
+product favorites remain subject to their own Team entitlement.
+
+The published metadata milestone passes 60 AUTH checks with zero skips on the
+fresh ordered fixture, including exact output, sibling/probe/input refusal,
+selected-generation and original SID retirement, deliberate local profiles and
+all five restricted login ACLs. DB typecheck passes all four Turbo tasks and
+focused lint passes. This establishes the fixed metadata seam; request, browser
+login/refresh/switch and production caller cutover are still required.
+
+Canonical home creation now uses the original real Team's hidden channel-root
+Project, protected by a transaction advisory lock. General and random are
+seeded once per root; archived defaults stay archived. Personal assistants are
+private to the original person within that Team, with a single-owner home,
+default thread and explicit owner binding. Global blueprints repeat per Team,
+with separate private conversations per person. No system Team is fabricated.
+Channel records read product placement without a protected Team join and obtain
+hierarchy labels from UOA's live original-Team descriptor.
+
+Agent mailbox rooms stay in their agent's original Team. Default-domain creation,
+read, update and retirement use the current original authority; owner and admin
+management roles have parity. An externally routable address collision returns
+one unavailable-address refusal with no foreign rows or suggested variants.
+Custom-domain policy admission is still a separate fixed POLICY dependency.
+
+The combined AUTH and home task passes 67 actual PostgreSQL checks with zero
+skips on a fresh ordered fixture through core34, including concurrent roots,
+private person/Team separation, unchanged UOA identity storage and restricted
+channel includes. Focused lint passes. Broad Team-admin typecheck is currently
+blocked by the separate worker-owned executor-logical-tools selector update;
+this milestone does not claim complete request or production login wiring.
+
+AUTH215 introduces original-source relying-party cookies. Each private binding
+retains the issued hash, exact SID/generation, stable principal/version, real
+Team, provider and original UOA tuple. A presented cookie is independently
+admitted through AUTH and fresh UOA access before obtaining a twenty-second
+private prepare receipt. The application closure retains that receipt; no
+browser field supplies a family, SID, Team or receipt. Deliberate no-IdP mode
+requires the original local memberships and has no UOA credential mirror.
+
+Rotation takes the same UOA-family then refresh-family locks as credential
+retirement. It rechecks the original session and wall-clock receipt expiry
+after waiting, then performs the deterministic successor CAS. Concurrent
+requests and lost-response retries converge on the active head of that same
+original family. A consumed original receipt permits the bounded request to
+finish after its predecessor retires. It does not adopt a newer login or Team
+selection. Reuse after the sixty-second grace retires only the proved family
+and exact original session; an obsolete selected generation grants no such
+retirement authority.
+
+The protocol stores only token hashes and scoped encrypted UOA refresh material.
+SQL responses contain expiry, replay/depth facts or private receipt metadata;
+no plaintext token, family row, ciphertext or hosted profile is projected. All
+five login classes are denied direct private-table/helper access. The final
+focused cookie proof passes twelve actual PostgreSQL checks with zero skips,
+including real held-lock generation and expiry races, live membership removal,
+explicit local-mode rotation and closed catalogues. The combined original AUTH,
+cookie and canonical-home regression passes 79 actual PostgreSQL checks with
+zero skips. The route lifecycle and explicit switch caller cutover remain
+required before backend deployment.
+
+## Original organisation access policy
+
+AUTH/POLICY216 installs the existing compiled default rule manifest through the
+fixed `ensureOrganizationDefaults(originalControl,{})` operation. Its only
+writer is the genuinely admitted original human owner or admin. It keeps the
+existing organisation advisory lock and stable seed keys, then checks and locks
+that original SID and scope generation before any write. `createdBy` is the
+original stable subject, never a saved membership's owner. A first installation
+creates all 17 rules; subsequent calls restore only the 11 self-healing keys.
+The compiled every-role shorthand becomes explicit owner/admin/member bindings
+in durable organisation policy. Removed new-only defaults remain removed.
+
+An ordinary member can sign in before an administrator's first installation:
+when the organisation has no active policy of any scope, the evaluator uses
+the same compiled baseline without writes or fabricated administrator authority.
+An existing Team policy suppresses that new-organisation baseline, while its
+private rule rows remain inaccessible from siblings. No serving startup global
+reconcile is needed for these defaults.
+
+`getEffectiveOrgPolicy` has the literal `access_decisions` purpose and strict
+resource/action arrays. It returns only `baseline` and coarse decisions with
+approved approval/review enums. Organisation rule IDs, actor bindings, subjects,
+source provenance and Team content never enter that inherited projection. The
+fixed broker evaluates fresh original roles, owner/admin parity for allow, deny
+and approval, bounded UTC time windows and deny precedence. Unsupported or
+malformed conditions refuse. The shared API/assistant evaluator combines this
+projection with ordinary RLS reads of `TEAM_POLICY` and `TEAM_BINDING` in exactly
+the original Team. Cached role arrays and substituted actor IDs provide no
+authority. Its public check/batch signatures are preserved.
+
+The focused proof uses an ordered isolated baseline through core35, AUTH215 and
+control310, plus the new216 migration. Ten focused actual PostgreSQL checks
+with zero skips cover ordinary-member baseline, sibling policy invisibility,
+concurrent owner/admin installation, typed manifests, private Team denies,
+owner/admin approval and deny parity, strict conditions, self-healing boundaries,
+fresh role/membership loss, copied controls and actor substitution, original SID
+generation loss while waiting on the real advisory lock, and all five login
+classes' column/function/catalogue restrictions. The combined AUTH and canonical
+home task passes 89 checks with zero skips; focused source typecheck and lint
+pass. Broader login/refresh/switch
+route cutover remains a separate milestone.
+
+### Original-BOOT DeepSignal startup configuration
+
+Immutable correction 308 routes deployment-key comparison through the original
+registered BOOT and its current `deepsignal_key_separation` tick. The private
+runtime action reads the actual deployment environment. Exact `NESSIE_MODE=local`
+and absent app-key bytes use the fixed disabled-configuration operation; hosted
+mode or a configured key must prove separation against every current sealed
+Team-key pointer. Whitespace around a configured key is refused. Configuration
+changes while acquiring fresh original-BOOT authority are refused, and neither
+operation accepts a caller-supplied disabled flag or Team selector.
+
+Seven actual restricted PostgreSQL assertions passed without skips, including
+exact local-mode and missing-key combinations, configuration changes during an
+await, incomplete/stale encrypted attestations, equality with a Team key,
+copied/foreign BOOT proofs, altered tick nonce/fence, original tick retirement
+and raw metadata denial for all five serving/control logins. Runtime dependency
+builds and focused lint passed. This completes the DeepSignal startup branch;
+real membership, compiled-descriptor and pinned-registry purpose bodies remain
+separate prerequisites for the full backend deployment.
+
+### Ordered POLICY source prerequisite and portable database proof
+
+A fresh lexical replay exposed that immutable POLICY216 grants and invokes the
+original claim-source verifier first created by immutable302. Three ordered
+corrections preserve both published files: 21530 installs the complete original
+source checks with closed missing-metadata refusal; 30130 retires only the exact
+registered prerequisite definition before302 creates the final typed verifier;
+30230 grants POLICY only private execution and records the final ACL contract.
+Existing final verifiers survive this upgrade byte-for-byte. Serving/control
+logins gain neither direct helper invocation nor metadata-table access.
+
+Full lexical replay from committed HEAD plus these three exact correction files
+passed on a fresh isolated database. The combined API authority, personal
+settings, Team creation, refresh cookies, policy, canonical homes, deployment-key
+and upgrade proof passed 100 actual PostgreSQL assertions, with zero skips. The
+upgrade checks preserve final source bytes/ACLs, prove all five closed catalogues
+and reject fabricated raw source controls. The fixture gate now accepts fresh
+protected Team-test databases only when all six URLs use that same database and
+server with their configured migrator/restricted login prefix; shared databases,
+mixed servers, missing credentials and substituted login names refuse before SQL.
+
+
+## Original process request counters
+
+Immutable control316 replaces serving `RateLimitBucket` access with two fixed
+AUTH operations. `countRequestRateLimit(originalBoot,{bucket,keyHash})` uses
+only the compiled 29-rule manifest and database time, counts atomically across
+replicas, and prunes at most 100 old windows of that same bucket.
+`readRequestRateLimitWindows(originalBoot,{})` returns only numeric aggregates
+for those fixed current windows. Neither operation accepts limits, clocks,
+cutoffs, identities, Team pointers or row IDs. A private NOLOGIN metadata owner
+has no product-content grants; a separate private verifier checks the original
+BOOT ID, generation, worker digest, token evidence and current deployment using
+real elapsed database time before and after waits. Direct serving/control row
+reads and private helper execution are refused.
+
+`ApiRequestRateLimitCounter` is a process-owned callable closure with an optional
+`readWindows` closure. Both acquire only that process's original BOOT privately;
+no serving call receives a BOOT token or generic authority callback.
+`createServerContext({requestRateLimitCounter})` wires this one counter through
+all route guards. The ordinary test application can inject a test counter and
+remains free of BOOT startup. Missing real counter authority returns 503 rather
+than fail-open. Pre-authentication lockout logging contains hash metadata and
+never fabricates a tenant audit author.
+
+The shared configuration manifest retains every existing default. The real
+process must call `assertCompiledApiRateLimits(config.api.rateLimit)` before
+serving; a different configured threshold is an explicit cutover blocker until
+its exact deployment rule contract has been reviewed. Configuration overrides
+must not be ignored silently. Source/HTTP primitives are separately verified;
+this prerequisite does not claim the remaining lifecycle, webhook, push,
+metadata CLI or global request cutover is production-ready.
+
+A fresh full lexical migration replay, including this exact counter migration,
+passed on an exclusively owned fixture. The combined API authority suite passed
+111 actual PostgreSQL checks with zero skips, including concurrent replicas,
+numeric aggregate visibility, all restricted-login ACLs, exact bucket cleanup,
+real HTTP 429/503 responses, and original authority expiry during a row wait.
+Focused API typechecking, config/DB typechecking and touched-source lint passed.

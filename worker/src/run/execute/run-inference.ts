@@ -1,3 +1,4 @@
+import { runWorkerExternalOperation } from '../../authority/claim-context.js'
 import { loadConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
@@ -227,6 +228,7 @@ export const createRunInference = (
         modelConfig: runtimeModelConfig,
         subscription: options.subscription
           ? {
+            epoch: options.subscription.epoch,
             ownerUserId: options.subscription.ownerUserId,
             secretStore: deps.subscriptionSecrets ?? null,
             subscriptionId: options.subscription.subscriptionId,
@@ -306,7 +308,7 @@ export const createRunInference = (
     meterDelegationInference(deps.prisma, payload.actorContext, {
       agentId: context.agent.id, runId: context.run.id,
     }, async () => {
-      const result = await unmeteredCall(...args)
+      const result = await runWorkerExternalOperation(() => unmeteredCall(...args))
       if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
       const metadata = {
         ...utilityOptions.invocationMetadata?.(result.outputText),

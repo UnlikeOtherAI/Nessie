@@ -1,15 +1,19 @@
-import { Prisma } from '@prisma/client'
+import { nowOf, personalSubscriptionAuthority, requireOriginalCredentialName, requireOriginalSubscriptionPointer,
+  requireStore,
+  type SubscriptionCoordinatorDeps } from './subscription-authority.js'
+export { subscriptionSecretName, type SubscriptionCoordinatorDeps } from './subscription-authority.js'
+export { disconnectSubscription, subscriptionTombstoneCount, sweepSubscriptionVaultTombstones }
+  from './subscription-retirement.js'
+
 import type {
   ModelSubscription,
+  ModelSubscriptionCredential,
   ModelSubscriptionHealthReason,
-  PrismaClient,
 } from '@prisma/client'
 import { requireSubscriptionAdapter } from './adapters.js'
-import type { SubscriptionSecretStore } from './secret-store.js'
 import {
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
-  type SubscriptionAccountIdentity,
   type SubscriptionCredentialBundle,
   type SubscriptionFailureKind,
   type SubscriptionProviderAdapter,
@@ -52,48 +56,23 @@ export type ResolvedSubscriptionCredential = {
   runtimeProvider: SubscriptionProviderAdapter['transport']['runtimeProvider']
 }
 
-export type SubscriptionCoordinatorDeps = {
-  prisma: PrismaClient
-  secretStore: SubscriptionSecretStore | null
-  now?: () => Date
-}
-
-const requireStore = (deps: SubscriptionCoordinatorDeps): SubscriptionSecretStore => {
-  if (!deps.secretStore) {
-    throw new ModelSubscriptionError(
-      SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE,
-      'Personal subscriptions are not available on this deployment.',
-      'The credential vault is not configured.',
-    )
-  }
-  return deps.secretStore
-}
-
-const nowOf = (deps: SubscriptionCoordinatorDeps): Date => deps.now?.() ?? new Date()
-
-/**
- * The vault secret name for a link. Derived from the subscription id, so it is
- * stable across rotations, unguessable from a user id alone, and recoverable
- * for cleanup after the row is gone.
- */
-export const subscriptionSecretName = (subscriptionId: string): string =>
-  `model-subscription-${subscriptionId}`
-
 /**
  * Load a subscription and prove it may be spent right now.
  *
- * The composite FK proves the owner's membership row EXISTS; it never proves
- * the membership is live, so liveness is re-derived here on every read — the
- * same discipline `buildVisibleAgentWhere` applies to agent ownership.
+ * The original human source is refreshed before reading. Local organisation
+ * membership rows and a selected sibling Team grant no access to a credential.
  */
 export const loadSpendableSubscription = async (
   deps: SubscriptionCoordinatorDeps,
   input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
 ): Promise<ModelSubscription> => {
+  const authority = await personalSubscriptionAuthority(input.organizationId, input.expectedOwnerUserId)
   const subscription = await deps.prisma.modelSubscription.findFirst({
-    where: { id: input.subscriptionId, organizationId: input.organizationId },
+    where: { id: input.subscriptionId, organizationId: input.organizationId, teamId: authority.scope.teamId,
+      userId: authority.scope.principalId },
   })
-  if (!subscription) {
+  if (!subscription || subscription.userId !== authority.scope.principalId
+    || subscription.teamId !== authority.scope.teamId) {
     throw new ModelSubscriptionError(
       SUBSCRIPTION_ERROR_CODES.NOT_FOUND,
       'That personal subscription is no longer linked.',
@@ -116,21 +95,6 @@ export const loadSpendableSubscription = async (
         : 'That personal subscription is not active.',
     )
   }
-  const membership = await deps.prisma.organizationMember.findUnique({
-    select: { deactivatedAt: true },
-    where: {
-      organizationId_userId: {
-        organizationId: subscription.organizationId,
-        userId: subscription.userId,
-      },
-    },
-  })
-  if (!membership || membership.deactivatedAt !== null) {
-    throw new ModelSubscriptionError(
-      SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE,
-      'The person who owns this subscription is no longer active in this team.',
-    )
-  }
   return subscription
 }
 
@@ -142,7 +106,7 @@ export const loadSpendableSubscription = async (
 const claimRefresh = async (
   deps: SubscriptionCoordinatorDeps,
   input: { subscriptionId: string; epoch: number },
-): Promise<boolean> => {
+): Promise<Date | null> => {
   const now = nowOf(deps)
   const leaseFloor = new Date(now.getTime() - REFRESH_CLAIM_LEASE_MS)
   const claimed = await deps.prisma.modelSubscription.updateMany({
@@ -153,16 +117,30 @@ const claimRefresh = async (
       id: input.subscriptionId,
     },
   })
-  return claimed.count === 1
+  return claimed.count === 1 ? now : null
 }
 
 const releaseRefreshClaim = async (
   deps: SubscriptionCoordinatorDeps,
-  subscriptionId: string,
+  input: { subscriptionId: string; epoch: number; claim: Date },
 ): Promise<void> => {
   await deps.prisma.modelSubscription
-    .updateMany({ data: { refreshClaimedAt: null }, where: { id: subscriptionId } })
+    .updateMany({ data: { refreshClaimedAt: null }, where: {
+      id: input.subscriptionId, credentialEpoch: input.epoch, refreshClaimedAt: input.claim,
+    } })
     .catch(() => undefined)
+}
+
+const requireRefreshClaim = async (
+  prisma: Pick<import('@prisma/client').PrismaClient, 'modelSubscription' | 'modelSubscriptionCredential'>,
+  input: { subscription: ModelSubscription; credential: ModelSubscriptionCredential; claim: Date },
+) => {
+  const current = await requireOriginalSubscriptionPointer(prisma, input.subscription, input.credential)
+  if (current.refreshClaimedAt?.getTime() !== input.claim.getTime()) {
+    throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING,
+      'That personal subscription needs to be reconnected.')
+  }
+  return current
 }
 
 const shouldRefresh = (
@@ -189,6 +167,8 @@ const performRefresh = async (
     adapter: SubscriptionProviderAdapter
     bundle: SubscriptionCredentialBundle
     subscription: ModelSubscription
+    credential: ModelSubscriptionCredential
+    claim: Date
   },
 ): Promise<SubscriptionCredentialBundle> => {
   const store = requireStore(deps)
@@ -197,12 +177,15 @@ const performRefresh = async (
 
   let next: SubscriptionCredentialBundle
   try {
+    await requireRefreshClaim(deps.prisma, input)
     next = await refresh(input.bundle)
+    await requireRefreshClaim(deps.prisma, input)
   } catch (error) {
     // A refresh grant is NEVER retried on a transport failure: the provider may
     // already have consumed and rotated the token, and a resend would burn the
     // family. Park it for explicit recovery instead.
-    await releaseRefreshClaim(deps, input.subscription.id)
+    await releaseRefreshClaim(deps, { subscriptionId: input.subscription.id,
+      epoch: input.subscription.credentialEpoch, claim: input.claim })
     if (error instanceof ModelSubscriptionError) throw error
     throw new ModelSubscriptionError(
       SUBSCRIPTION_ERROR_CODES.REFRESH_INDETERMINATE,
@@ -211,18 +194,30 @@ const performRefresh = async (
     )
   }
 
+  await requireRefreshClaim(deps.prisma, input)
   await store.write({
     bundle: next,
-    name: subscriptionSecretName(input.subscription.id),
+    name: requireOriginalCredentialName(input.subscription, input.credential),
   })
-  await deps.prisma.modelSubscription.updateMany({
-    data: { credentialEpoch: { increment: 1 }, refreshClaimedAt: null },
-    where: { credentialEpoch: input.subscription.credentialEpoch, id: input.subscription.id },
+  await deps.prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`nessie:model-subscription:${input.subscription.id}`}))`
+    await requireRefreshClaim(tx, input)
+    const updated = await tx.modelSubscription.updateMany({
+      data: { credentialEpoch: { increment: 1 }, refreshClaimedAt: null },
+      where: { credentialEpoch: input.subscription.credentialEpoch, id: input.subscription.id,
+        refreshClaimedAt: input.claim, status: 'active' },
+    })
+    if (updated.count !== 1) {
+      throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING,
+        'That personal subscription needs to be reconnected.')
+    }
+    await tx.modelSubscriptionCredential.updateMany({
+      data: { expiresAt: next.expiresAt === undefined ? null : new Date(next.expiresAt) },
+      where: { id: input.credential.id, subscriptionId: input.subscription.id },
+    })
   })
-  await deps.prisma.modelSubscriptionCredential.updateMany({
-    data: { expiresAt: next.expiresAt === undefined ? null : new Date(next.expiresAt) },
-    where: { subscriptionId: input.subscription.id },
-  })
+  await requireOriginalSubscriptionPointer(deps.prisma,
+    { ...input.subscription, credentialEpoch: input.subscription.credentialEpoch + 1 }, input.credential)
   return next
 }
 
@@ -247,7 +242,9 @@ export const resolveSubscriptionCredential = async (
     )
   }
 
-  let bundle = await store.read(credential.vaultSecretName)
+  await requireOriginalSubscriptionPointer(deps.prisma, subscription, credential)
+  let bundle = await store.read(requireOriginalCredentialName(subscription, credential))
+  await requireOriginalSubscriptionPointer(deps.prisma, subscription, credential)
   let epoch = subscription.credentialEpoch
 
   if (shouldRefresh(bundle, adapter, nowOf(deps))) {
@@ -256,20 +253,26 @@ export const resolveSubscriptionCredential = async (
       subscriptionId: subscription.id,
     })
     if (claimed) {
-      bundle = await performRefresh(deps, { adapter, bundle, subscription })
+      bundle = await performRefresh(deps, { adapter, bundle, subscription, credential, claim: claimed })
       epoch = subscription.credentialEpoch + 1
     } else {
-      // Another writer is rotating, or already has. Re-read and adopt its
-      // result rather than spending our own refresh token on the same family.
+      // Only a completed rotation of this exact original pointer may be used.
       const fresh = await deps.prisma.modelSubscription.findUnique({
         select: { credentialEpoch: true },
         where: { id: subscription.id },
       })
+      if (!fresh || fresh.credentialEpoch <= epoch) {
+        throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE,
+          'That personal subscription is currently refreshing.')
+      }
+      await requireOriginalSubscriptionPointer(deps.prisma,
+        { ...subscription, credentialEpoch: fresh.credentialEpoch }, credential)
       bundle = await store.read(credential.vaultSecretName)
-      epoch = fresh?.credentialEpoch ?? epoch
+      epoch = fresh.credentialEpoch
     }
   }
 
+  await requireOriginalSubscriptionPointer(deps.prisma, { ...subscription, credentialEpoch: epoch }, credential)
   const extraHeaders = adapter.transportHeaders?.(bundle)
   return {
     accessToken: bundle.accessToken,
@@ -360,185 +363,7 @@ export const recordSubscriptionSuccess = async (
   })
 }
 
-/**
- * Link a credential, or re-link an existing one.
- *
- * A relink must land on the SAME provider account: silently re-pointing a
- * subscription at a different account would move an agent's work to a stranger's
- * plan without anybody being told.
- */
-export const linkSubscription = async (
-  deps: SubscriptionCoordinatorDeps,
-  input: {
-    organizationId: string
-    userId: string
-    providerKey: string
-    bundle: SubscriptionCredentialBundle
-    /**
-     * Identity already proven by the device flow's id_token. Supplied so an
-     * OAuth link does not spend a second round trip re-deriving what the token
-     * exchange just established.
-     */
-    identity?: SubscriptionAccountIdentity
-    /** Set when re-linking a known row; refuses a different account. */
-    subscriptionId?: string
-  },
-): Promise<{ subscription: ModelSubscription; created: boolean }> => {
-  const store = requireStore(deps)
-  const adapter = requireSubscriptionAdapter(input.providerKey)
-  const identity = input.identity ?? (await adapter.verify(input.bundle))
-
-  const existing = input.subscriptionId
-    ? await deps.prisma.modelSubscription.findFirst({
-      where: {
-        id: input.subscriptionId,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    })
-    : await deps.prisma.modelSubscription.findUnique({
-      where: {
-        organizationId_userId_provider_providerAccountId: {
-          organizationId: input.organizationId,
-          provider: adapter.key,
-          providerAccountId: identity.providerAccountId,
-          userId: input.userId,
-        },
-      },
-    })
-
-  if (existing && existing.providerAccountId !== identity.providerAccountId) {
-    throw new ModelSubscriptionError(
-      SUBSCRIPTION_ERROR_CODES.ACCOUNT_MISMATCH,
-      'That credential belongs to a different account than the one linked here.',
-    )
-  }
-
-  const subscription = existing
-    ? await deps.prisma.modelSubscription.update({
-      data: {
-        accountLabel: identity.accountLabel ?? null,
-        credentialEpoch: { increment: 1 },
-        healthDetail: null,
-        healthReason: 'ok',
-        refreshClaimedAt: null,
-        status: 'active',
-      },
-      where: { id: existing.id },
-    })
-    : await deps.prisma.modelSubscription.create({
-      data: {
-        accountLabel: identity.accountLabel ?? null,
-        organizationId: input.organizationId,
-        provider: adapter.key,
-        providerAccountId: identity.providerAccountId,
-        userId: input.userId,
-      },
-    })
-
-  const name = subscriptionSecretName(subscription.id)
-  await store.write({ bundle: input.bundle, name })
-  await deps.prisma.modelSubscriptionCredential.upsert({
-    create: {
-      expiresAt: input.bundle.expiresAt === undefined ? null : new Date(input.bundle.expiresAt),
-      subscriptionId: subscription.id,
-      vaultReference: `vault://model-subscriptions/${name}`,
-      vaultSecretName: name,
-    },
-    update: {
-      expiresAt: input.bundle.expiresAt === undefined ? null : new Date(input.bundle.expiresAt),
-    },
-    where: { subscriptionId: subscription.id },
-  })
-
-  return { created: !existing, subscription }
-}
-
-/**
- * Disconnect a link.
- *
- * The tombstone is written in the SAME transaction that removes the pointer,
- * because a cascade that deletes the row without it would strand a live refresh
- * token in the vault that nothing can address any more. The sweep then deletes
- * it idempotently.
- */
-export const disconnectSubscription = async (
-  deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; organizationId: string; userId?: string },
-): Promise<void> => {
-  const subscription = await deps.prisma.modelSubscription.findFirst({
-    where: {
-      id: input.subscriptionId,
-      organizationId: input.organizationId,
-      ...(input.userId ? { userId: input.userId } : {}),
-    },
-  })
-  if (!subscription) {
-    throw new ModelSubscriptionError(
-      SUBSCRIPTION_ERROR_CODES.NOT_FOUND,
-      'That personal subscription is no longer linked.',
-    )
-  }
-  const name = subscriptionSecretName(subscription.id)
-  await deps.prisma.$transaction([
-    deps.prisma.modelSubscriptionVaultTombstone.create({
-      data: {
-        organizationId: subscription.organizationId,
-        userId: subscription.userId,
-        vaultSecretName: name,
-      },
-    }),
-    // Agents keep their row and lose the pointer (SetNull). The run-time gate
-    // then refuses with a named remedy, which is what a person expects to see.
-    deps.prisma.modelSubscriptionCredential.deleteMany({
-      where: { subscriptionId: subscription.id },
-    }),
-    deps.prisma.modelSubscription.update({
-      data: { healthReason: 'ok', status: 'disconnected' },
-      where: { id: subscription.id },
-    }),
-  ])
-  await sweepSubscriptionVaultTombstones(deps, { limit: 10 })
-}
-
-/**
- * Delete vault secrets whose pointers are gone. Idempotent by construction: an
- * already-absent secret counts as deleted, so a retry after a partial failure
- * converges instead of erroring forever.
- */
-export const sweepSubscriptionVaultTombstones = async (
-  deps: SubscriptionCoordinatorDeps,
-  options: { limit?: number } = {},
-): Promise<{ deleted: number }> => {
-  if (!deps.secretStore) return { deleted: 0 }
-  const pending = await deps.prisma.modelSubscriptionVaultTombstone.findMany({
-    orderBy: { createdAt: 'asc' },
-    take: options.limit ?? 50,
-    where: { deletedAt: null },
-  })
-  let deleted = 0
-  for (const tombstone of pending) {
-    try {
-      await deps.secretStore.remove(tombstone.vaultSecretName)
-      await deps.prisma.modelSubscriptionVaultTombstone.update({
-        data: { deletedAt: nowOf(deps) },
-        where: { id: tombstone.id },
-      })
-      deleted += 1
-    } catch (error) {
-      await deps.prisma.modelSubscriptionVaultTombstone
-        .update({
-          data: {
-            attempts: { increment: 1 },
-            lastError: error instanceof Error ? error.message.slice(0, 500) : 'unknown',
-          },
-          where: { id: tombstone.id },
-        })
-        .catch(() => undefined)
-    }
-  }
-  return { deleted }
-}
+export { linkSubscription } from './subscription-link.js'
 
 /**
  * Every subscription a person may currently select, newest account first.
@@ -549,32 +374,13 @@ export const listUserSubscriptions = async (
   deps: SubscriptionCoordinatorDeps,
   input: { organizationId: string; userId: string; activeOnly?: boolean },
 ): Promise<ModelSubscription[]> => {
-  const membership = await deps.prisma.organizationMember.findUnique({
-    select: { deactivatedAt: true },
-    where: {
-      organizationId_userId: {
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    },
-  })
-  if (!membership || membership.deactivatedAt !== null) return []
+  const authority = await personalSubscriptionAuthority(input.organizationId, input.userId)
   return deps.prisma.modelSubscription.findMany({
     orderBy: [{ provider: 'asc' }, { createdAt: 'asc' }],
     where: {
-      organizationId: input.organizationId,
+      organizationId: input.organizationId, teamId: authority.scope.teamId,
       userId: input.userId,
       ...(input.activeOnly === false ? {} : { status: 'active' }),
     },
   })
-}
-
-/** Raw SQL escape hatch used by the tombstone sweep tests. */
-export const subscriptionTombstoneCount = async (
-  deps: SubscriptionCoordinatorDeps,
-): Promise<number> => {
-  const rows = await deps.prisma.$queryRaw<Array<{ count: bigint }>>(
-    Prisma.sql`SELECT COUNT(*)::bigint AS count FROM model_subscription_vault_tombstones WHERE deleted_at IS NULL`,
-  )
-  return Number(rows[0]?.count ?? 0)
 }

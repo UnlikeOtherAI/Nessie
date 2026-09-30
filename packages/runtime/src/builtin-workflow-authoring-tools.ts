@@ -1,3 +1,4 @@
+import { WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const WorkflowGraphParameter = {
@@ -11,9 +12,12 @@ const WorkflowGraphParameter = {
         type: 'object',
         properties: {
           id: { type: 'string' },
-          type: { type: 'string' },
+          type: { type: 'string', enum: [...WORKFLOW_EXECUTABLE_STEP_TYPE_IDS] },
           title: { type: 'string' },
-          input: { type: 'object' },
+          input: { type: 'object', description: 'agent/agent_task require agentId and use prompt for the task; '
+            + 'tool/tool_call require toolName; environment_launch requires templateId or templateBindingKey; '
+            + 'message_send requires body; transform requires a JMESPath expression. '
+            + 'Manual checklist steps belong to todo_start, not a workflow graph.' },
           when: { type: 'string' },
         },
         required: ['id', 'type'],

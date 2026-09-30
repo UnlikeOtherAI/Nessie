@@ -1,4 +1,6 @@
 import { Prisma } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import type { McpServerScopeType } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock } from '@nessie/team-admin'
@@ -231,6 +233,8 @@ export const projectMcpToolDescriptors = async (
   },
 ): Promise<void> => {
   const { organizationId, instance, descriptors, classify } = input
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId) throw new TeamScopeError()
   const scopeKey = toRegistryScopeKey(
     organizationId,
     instance.scopeType,
@@ -274,10 +278,10 @@ export const projectMcpToolDescriptors = async (
       : false
     const projectedEntry = await tx.toolRegistryEntry.upsert({
       where: {
-        organizationId_scopeKey_toolId: { organizationId, scopeKey, toolId },
+        organizationId_teamId_scopeKey_toolId: { organizationId, teamId: authority.scope.teamId, scopeKey, toolId },
       },
       create: {
-        organizationId,
+        organizationId, teamId: authority.scope.teamId, dataKind: 'TEAM_TOOL',
         scopeKey,
         toolId,
         label: descriptor.title ?? descriptor.name,

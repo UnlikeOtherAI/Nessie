@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { readWorkerTeamDescriptor } from '../authority/team-directory.js'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import {
@@ -120,14 +121,12 @@ type ChannelTargetRow = {
   id: string
   label: string
   slug: string | null
-  team: {
-    name: string
-    project: { name: string }
-  } | null
+  team: { name: string | null } | null
+  project: { name: string }
 }
 
 const formatChannelTarget = (channel: ChannelTargetRow): string =>
-  `#${channel.label} (${channel.team?.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
+  `#${channel.label} (${channel.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
   + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
 
 const resolveNamedChannelTarget = async (
@@ -135,6 +134,7 @@ const resolveNamedChannelTarget = async (
   target: string,
   userId: string | null,
 ): Promise<ChannelTargetRow> => {
+  const team = await readWorkerTeamDescriptor()
   const scopedTarget = parseScopedChannelTarget(target)
   const channelSlug = scopedTarget?.channelSlug ?? toChannelSlug(target.replace(/^#/, ''))
   const candidates = await context.prisma.channel.findMany({
@@ -154,12 +154,7 @@ const resolveNamedChannelTarget = async (
       id: true,
       label: true,
       slug: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      project: { select: { name: true } },
     },
   })
 
@@ -167,18 +162,19 @@ const resolveNamedChannelTarget = async (
     ? candidates.filter(
         (channel) =>
           getChannelSlug(channel) === scopedTarget.channelSlug
-          && toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
+          && toChannelSlug(channel.project.name ?? '') === scopedTarget.projectSlug,
       )
     : candidates
+  const described = matches.map((channel) => ({ ...channel, team }))
 
   if (matches.length === 1) {
-    return matches[0]!
+    return described[0]!
   }
 
   if (matches.length > 1) {
     throw new Error(
       `Channel "${target}" is ambiguous. Use channelId or a scoped slug:\n`
-      + matches.map(formatChannelTarget).join('\n'),
+      + described.map(formatChannelTarget).join('\n'),
     )
   }
 

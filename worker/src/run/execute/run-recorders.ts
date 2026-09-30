@@ -1,4 +1,4 @@
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveDisclosureViewer } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { readMarkdownDocument } from '../pa-tools/knowledge-document-io.js'
@@ -40,26 +40,12 @@ export const createRunRecorders = (
   const organizationId = String(context.channel.organizationId)
   const effectiveUserId = actorContext.actionContext.effectiveUserId
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null)
-  let documentDisclosureViewer: ReturnType<typeof resolveDisclosureViewer> | null = null
-  const resolveDocumentDisclosureViewer = () => {
-    if (documentDisclosureViewer) return documentDisclosureViewer
-    documentDisclosureViewer = (async () => {
-      const liveEntitlements = effectiveUserId
-        ? await resolveLiveEntitlements(deps.prisma, {
-            organizationId,
-            userId: effectiveUserId,
-            uoaIdentity: actorContext.actionContext.uoaIdentity,
-          })
-        : undefined
-      return resolveDisclosureViewer(
+  const resolveDocumentDisclosureViewer = () => resolveDisclosureViewer(
         deps.prisma,
         organizationId,
         effectiveUserId,
-        effectiveUserId ? { liveEntitlements } : { agentId: context.agent.id },
+        effectiveUserId ? undefined : { agentId: context.agent.id },
       )
-    })()
-    return documentDisclosureViewer
-  }
   // The thought log and a document are the run's records, read against its
   // whole basis — a share into this room lifts neither — so their live lanes
   // close on the whole basis too, not on what restricts the reply in its room.

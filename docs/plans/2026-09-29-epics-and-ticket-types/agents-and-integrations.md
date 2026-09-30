@@ -168,7 +168,7 @@ source, as every mapped field is labelled.
   (`packages/team-admin/src/resource-share-authority.ts:280-453`).
 - **H4 already satisfies the sharing plan.** The plan requires that
   "cross-board parent/child rows/labels/counts are absent"
-  (`2026-09-19-cross-organisation-sharing/product-and-scope.md:181`) and that
+  (`docs/done/2026-09-19-cross-organisation-sharing/product-and-scope.md`) and that
   related ids, parent tasks included, are constrained (`architecture.md:254`).
   A parent is always on its child's board, so a shared board's tree is whole
   and never points outside the share.

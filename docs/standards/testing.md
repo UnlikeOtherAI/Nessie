@@ -8,6 +8,11 @@ file is the rule.**
 ## How tests are invoked
 
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`), not `pnpm --filter <pkg> test`. Tests import sibling packages through their `dist` exports, so only the Turbo path guarantees the `^build` that CI's "Build shared packages" step performs. Invoked directly, a package's tests run against whatever `packages/*/dist` happens to be on disk, and a missing build surfaces as `ERR_MODULE_NOT_FOUND` rather than a test failure.
+- Team isolation PostgreSQL proofs use `pnpm exec turbo run test:team-isolation --filter=@nessie/db --filter=@nessie/runtime --concurrency=1` with all restricted-control URLs, migration URL and private signing-key reference exported. This uncached task builds dependencies and preserves the strict environment boundary. The focused AUTH broker proof uses `pnpm exec turbo run test:team-isolation-auth --filter=@nessie/api --concurrency=1` with the same private fixture variables; it builds database, schema and runtime dependencies for the fixed AUTH/session source. The runtime task includes real metadata-wire, scoped hydrate/replay, exact expiry effects, original-authorizer workflow handoffs and original worker-tick lease retirement/reclaim. Deployment credential tests use `python3 -m unittest discover -s infrastructure/compose -p 'test_prepare_team_isolation.py'`; real Compose rendering is a configuration check, not RLS or product-flow evidence.
+- Canonical Team-admin and MCP content proofs use `test:team-isolation` with their package filter and all protected fixture variables. Those focused uncached tasks build database, runtime and schemas; their source tests import only the owning modules so unrelated SDK compilation cannot turn a missing database proof into a pass.
+- Original MCP execution and registered notification recipient proofs use `pnpm exec turbo run test:mcp-execution-isolation test:notification-recipient-isolation --filter=@nessie/runtime --concurrency=1` with the same protected fixture variables. Their genuine original-source capture, retained-byte boundary and verification limits are documented in [original content continuations](original-content-continuations.md).
+- Original MCP refresh proof uses `pnpm exec turbo run test:mcp-refresh-isolation --filter=@nessie/mcp-manage --concurrency=1` with those protected variables. Its short original-pointer lease and fresh committed migration replay are specified in [original credential refresh](mcp-original-credential-refresh.md).
+- Queue drain, concurrent reclaim and successor-fence proofs use `pnpm exec turbo run test:queue-isolation --filter=@nessie/runtime --concurrency=1` with the same private fixture variables. This uncached task preserves genuine original-source, boot and attempt admission and runs the three suites serially; copied successor metadata cannot settle a receipt.
 - **A package's test scripts never build another package.** Turbo's `test` task already builds every workspace dependency first (`^build`), and it runs different packages' suites at the same time. A `pretest` that re-ran `tsc` for a shared package rewrote that package's `dist` while other suites were importing it; `tsc` does not write a file atomically, so a concurrent import read a half-written module and failed with `does not provide an export named …` for an export that exists. `@nessie/mcp-manage`, `@nessie/knowledge` and `@nessie/api` each had such a `pretest`; it failed worker suites in CI (`builtin-tools.js`, `budget-admin.js`) whenever the rebuild overlapped them. Declare the dependency in `package.json` so `^build` covers it, and run the package through Turbo.
 - **Export `DATABASE_URL` for that Turbo run, or the database suites do nothing.** Turbo runs in strict env mode, so a task only sees variables it declares; the `test` task declares `DATABASE_URL` (and `NESSIE_TEST_PRISTINE_DATABASE`) in `turbo.json` for exactly this reason. Every Postgres-backed suite gates on `process.env.DATABASE_URL ? test : test.skip`, so with the variable unset they report `# SKIP` and the run is green with zero database coverage — 47 skipped in `@nessie/api` alone. The `test` task is also `"cache": false`: its result depends on a database Turbo cannot hash, so replaying a cached pass over a database that has since been reset or re-pointed would be a false green.
 - **A test file must live where its package's `test` script globs, and `pnpm lint:test-globs` enforces it.** `node --test` is handed explicit globs, so a `*.test.ts` outside them is not skipped loudly — it is never discovered. It reviews as coverage, and runs neither locally nor in CI. `admin/src/lib/popover-placement.test.ts` lived that way from the commit that introduced it: ten cases, two of which had never been true, and nothing said so for as long as the file sat beside its module while the script globbed `test/`. `packages/memory/src/scope-for-visibility.test.ts` was the same, on code the disclosure-boundaries standard names. Colocating tests with source is fine and several packages do it on purpose — `worker`, `mobile` and `packages/mock-llm` all glob `src/**`; what is not fine is a package globbing one place and writing tests in another. `scripts/lint-test-globs.mjs` (part of root `pnpm lint`) compares the two per package, following intra-package `pnpm run` hops, and reports a package whose runner discovers its own files (vitest) as unchecked rather than passing it silently.
@@ -71,6 +76,20 @@ Local hosted-mode suites also need the deterministic test encryption ring and
 active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
 without them the dedicated-key startup check fails before those assertions.
+
+Team-isolation suites use `DATABASE_URL` for the restricted content login and
+`MIGRATION_DATABASE_URL` only for offline fixture DDL/seeding. Export the separate
+`AUTH_CONTROL_DATABASE_URL`, `POLICY_CONTROL_DATABASE_URL`,
+`DISPATCH_CONTROL_DATABASE_URL` and `DESCRIPTOR_CONTROL_DATABASE_URL`, plus
+`NESSIE_SCOPE_AUDIENCE`, `NESSIE_SCOPE_SIGNING_KEY_ID` and
+`NESSIE_SCOPE_SIGNING_KEY_FILE`, for their fixed broker/proof paths. These names
+are declared on the uncached Turbo test tasks; absence must fail the isolation
+suite rather than produce skipped database coverage. Signer keys and generated
+fixture credentials live in private files outside the checkout and are removed
+with the disposable fixture. Never print them or pass migration credentials to
+a serving process or tool child. `NESSIE_TEST_DATABASE_ROLE_PREFIX` identifies
+dedicated disposable login roles; tests must not rotate/drop another task's
+cluster-wide login or migrate the shared development database.
 
 ## Browser usability evaluations
 
@@ -166,3 +185,14 @@ or egress-guard test.
 Worker test prerequisites include `@nessie/local-inference-host#build` explicitly:
 the real executor bridge fixture imports that package through executor source.
 A worker-only test selection must build it even when the executor is unaffected.
+
+
+## Query-log performance measurements
+
+Prisma query results can resolve before their `$on('query')` events arrive.
+A test comparing SQL counts must drain those events before snapshotting or
+resetting its counter. Issue a fixed marker query and await its matching log
+event, excluding only that marker from the count. This retains actual relation
+queries and avoids timing sleeps or per-row performance regressions hidden by
+counting only client operations. The Clients alert pagination test demonstrates
+this measurement boundary.

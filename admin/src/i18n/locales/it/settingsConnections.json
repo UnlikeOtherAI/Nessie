@@ -260,7 +260,17 @@
     "subscriptionsLoading": "Caricamento abbonamenti…",
     "linkTitle": "Collega {{provider}}",
     "keyLabel": "Chiave dell’abbonamento",
-    "disconnectTitle": "Disconnettere {{provider}}?"
+    "disconnectTitle": "Disconnettere {{provider}}?",
+    "models": "Modelli",
+    "listingNotice": "L’elenco del fornitore non garantisce l’accesso. I modelli non verificati vengono controllati durante l’uso.",
+    "contextTokens": "{{tokens}} token di contesto",
+    "contextUnknown": "Limite di contesto non indicato",
+    "modelListed": "Elencato dal fornitore",
+    "modelUnavailable": "Non disponibile per questo account",
+    "modelUnverified": "Accesso non verificato",
+    "noModels": "Nessun modello elencato per questo account.",
+    "refreshModels": "Aggiorna modelli",
+    "refreshingModels": "Aggiornamento dei modelli…"
   },
   "device": {
     "startFailed": "Impossibile avviare l’accesso.",

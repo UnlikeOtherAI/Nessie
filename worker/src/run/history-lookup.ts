@@ -36,6 +36,7 @@ Rules:
 - ${AGENT_SECRET_SAFETY_INSTRUCTION}`
 
 export type HistoryLookupContext = {
+  contextWindowTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: DelegateExecuteContext['wrapToolCall']
   /** The same pre-dispatch gate the main loop runs, for the nested tool name. */
@@ -167,6 +168,7 @@ export const runHistoryLookup = async (
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      contextWindowTokens: ctx.contextWindowTokens,
       toolSchemaTokens: schemaTokens }),
     runInference: (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()

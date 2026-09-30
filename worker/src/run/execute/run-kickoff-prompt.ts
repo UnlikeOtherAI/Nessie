@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { rerenderClientsReplyKickoff } from '../../control/clients-reply-kickoff.js'
@@ -27,7 +28,12 @@ import type { RunContext } from './types.js'
 export const resolveRunKickoffPrompt = async (
   prisma: PrismaClient,
   context: RunContext,
-  input: { messageId: string; metadata: Prisma.JsonValue | null; prompt: string },
+  input: {
+    actorContext?: AuthorizedActionContext
+    messageId: string
+    metadata: Prisma.JsonValue | null
+    prompt: string
+  },
 ): Promise<string> => {
   const prompt = await resolveAgentTodoKickoffPrompt(prisma, context, input)
   const rerender = {

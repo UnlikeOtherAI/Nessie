@@ -22,4 +22,5 @@ import { deleteSettledBudgetReservations } from '@nessie/runtime'
  */
 export const sweepSettledBudgetReservations = async (
   prisma: PrismaClient,
-): Promise<number> => deleteSettledBudgetReservations(prisma)
+  reservationId?: string,
+): Promise<number> => deleteSettledBudgetReservations(prisma, reservationId)

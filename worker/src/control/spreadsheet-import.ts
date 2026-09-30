@@ -1,3 +1,4 @@
+import { findWorkerTeamMember } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   completeSpreadsheetImport,
@@ -117,9 +118,6 @@ const resolveActor = async (
       agentId: payload.actorId,
     }
   }
-  const user = await prisma.user.findUnique({
-    where: { id: payload.actorId },
-    select: { displayName: true },
-  })
+  const user = await findWorkerTeamMember(payload.actorId)
   return { type: 'user', id: payload.actorId, displayName: user?.displayName ?? 'Someone' }
 }

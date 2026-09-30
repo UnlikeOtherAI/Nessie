@@ -146,6 +146,7 @@ export const loadRunContext = async (
       trigger: run.trigger,
       modelSubscriptionId: run.modelSubscriptionId,
       modelSubscriptionEpoch: run.modelSubscriptionEpoch,
+      modelContextWindowTokens: run.modelContextWindowTokens,
     },
     task,
   }

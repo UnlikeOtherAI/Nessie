@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { API_RATE_LIMIT_DEFAULTS } from './api-rate-limit-contract.js'
 import { EncryptionConfigSchema } from './encryption-key-ring.js'
 import { isBareOrigin } from './origin-allowlist.js'
 
@@ -217,76 +218,76 @@ export const NessieConfigSchema = z.object({
     trustedProxyHops: z.number().int().nonnegative().default(0),
     // Brute-force limits for auth-sensitive endpoints (api/src/services/rate-limit.ts).
     // Fixed-window counters stored in Postgres (`rate_limit_buckets`); every rule is
-    // `{max, windowMs}` and independently env-tunable. Defaults below mirror
-    // DEFAULT_RATE_LIMIT_CONFIG and docs/deployment.md.
+    // `{max, windowMs}`. The loader recognizes named overrides; the isolated
+    // API process refuses values outside the reviewed compiled broker rules.
     rateLimit: z.object({
-      loginIp: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
-      loginAccount: RateLimitRuleSchema.default({ max: 5, windowMs: 10 * 60_000 }),
-      refreshIp: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
-      refreshAccount: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
-      bootstrapIp: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
-      mcpOauthIp: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
-      mcpSecretWriteIp: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
-      mcpSecretWriteAccount: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
-      executorDaemonIp: RateLimitRuleSchema.default({ max: 60, windowMs: 10 * 60_000 }),
-      stepUpIp: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
-      stepUpAccount: RateLimitRuleSchema.default({ max: 5, windowMs: 10 * 60_000 }),
+      loginIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.loginIp),
+      loginAccount: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.loginAccount),
+      refreshIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.refreshIp),
+      refreshAccount: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.refreshAccount),
+      bootstrapIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.bootstrapIp),
+      mcpOauthIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.mcpOauthIp),
+      mcpSecretWriteIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.mcpSecretWriteIp),
+      mcpSecretWriteAccount: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.mcpSecretWriteAccount),
+      executorDaemonIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.executorDaemonIp),
+      stepUpIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.stepUpIp),
+      stepUpAccount: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.stepUpAccount),
       // Polling is legitimately repetitive — a person may sit on the code
       // screen for a minute or two — so the account allowance is generous
       // while still bounding what one member can aim at the provider.
-      subscriptionDeviceIp: RateLimitRuleSchema.default({ max: 240, windowMs: 10 * 60_000 }),
-      subscriptionDeviceAccount: RateLimitRuleSchema.default({ max: 120, windowMs: 10 * 60_000 }),
+      subscriptionDeviceIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.subscriptionDeviceIp),
+      subscriptionDeviceAccount: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.subscriptionDeviceAccount),
       // Dictation posts an audio clip per utterance. The IP ceiling bounds an
       // unauthenticated flood; the account ceiling bounds what one signed-in
       // person can aim at the speech provider, which is billed per second.
-      voiceTranscriptionIp: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
-      voiceTranscriptionAccount: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
+      voiceTranscriptionIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.voiceTranscriptionIp),
+      voiceTranscriptionAccount: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.voiceTranscriptionAccount),
       // SSO authorize-URL minting used to borrow `mcpOauthIp`'s thresholds
       // because it had no rule of its own; it is a different surface and now
       // carries one (2026-09-05 review, FO3-7). Same starting numbers.
-      ssoAuthorizeIp: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
+      ssoAuthorizeIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.ssoAuthorizeIp),
       // --- Buckets applied by the global hook (api/src/routes/auth-rate-limit.ts).
       // These four replace the hard-coded in-process limiter that used to run
       // beside this one with its own thresholds and its own IP keying
       // (2026-09-05 review, FO3-3/FO4-1); the numbers are the ones that
       // limiter carried.
-      threadMessageIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
+      threadMessageIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.threadMessageIp),
       // Discovery fans one address out to DNS and several bounded HTTPS
       // requests, so it needs an IP budget even though it is authenticated.
-      mailboxDiscoverIp: RateLimitRuleSchema.default({ max: 30, windowMs: 60_000 }),
-      agentWriteIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
+      mailboxDiscoverIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.mailboxDiscoverIp),
+      agentWriteIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.agentWriteIp),
       // `GET /api/auth/me` is public and counts users when unauthenticated.
-      authMeIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
+      authMeIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.authMeIp),
       // `GET /api/auth/landing-teams`: the public landing asks once per page
       // view, and a signed-in answer can fan out to one UOA address read per
       // team, so it sits well below `/api/auth/me`.
-      landingTeamsIp: RateLimitRuleSchema.default({ max: 120, windowMs: 60_000 }),
+      landingTeamsIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.landingTeamsIp),
       // `GET /api/hosts/team`: one read per cold load of a tenant host, so a
       // person costs a handful a minute at most. It is deliberately tight
       // because the route answers "is there a team at this address" — a
       // question whose value to an attacker is entirely in being able to ask
       // it thousands of times. The membership check refuses each guess; this
       // bounds how many guesses a signed-in account gets to make.
-      hostsTeamIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
+      hostsTeamIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.hostsTeamIp),
       // Unauthenticated key-guessing surface: a bearer webhook key is the only
       // thing between a caller and a trigger fire, so this is the tightest of
       // the intake buckets.
-      triggerWebhookIp: RateLimitRuleSchema.default({ max: 120, windowMs: 60_000 }),
-      commsWebhookIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
-      boardSourceWebhookIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
-      agentEmailInboundIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
+      triggerWebhookIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.triggerWebhookIp),
+      commsWebhookIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.commsWebhookIp),
+      boardSourceWebhookIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.boardSourceWebhookIp),
+      agentEmailInboundIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.agentEmailInboundIp),
       // The executor daemon's session routes (claim/heartbeat/descriptor/
       // command poll + receipt/enrollment submit). `executorDaemonIp` above
       // governs the pairing challenge only: the daemon polls for commands once
       // a second (executor/src/daemon.ts), so several daemons behind one NAT
       // legitimately produce a high steady rate and this is a flood ceiling,
       // not a per-daemon budget.
-      executorDaemonSessionIp: RateLimitRuleSchema.default({ max: 6_000, windowMs: 60_000 }),
+      executorDaemonSessionIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.executorDaemonSessionIp),
       // The daemon's image upload, the one daemon route whose body is raised
       // past 1 MiB. Twice one executor's own attempt rate (60 a minute,
       // `EXECUTOR_ATTACHMENT_RATE_MAXIMUM`), so two daemons behind one NAT
       // upload at full rate and an unsigned flood is bounded before it is read.
-      executorAttachmentIp: RateLimitRuleSchema.default({ max: 120, windowMs: 60_000 }),
+      executorAttachmentIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.executorAttachmentIp),
       // Coverage-by-default floor for every route declaring `config.public`
       // that does not name a bucket above, so a new public route is limited
       // from the moment it exists instead of when somebody remembers
@@ -295,7 +296,7 @@ export const NessieConfigSchema = z.object({
       // budget name their own bucket. A route that already guards itself in
       // its handler still counts here — the floor is additional, never a
       // replacement.
-      publicRouteIp: RateLimitRuleSchema.default({ max: 1_200, windowMs: 60_000 }),
+      publicRouteIp: RateLimitRuleSchema.default(API_RATE_LIMIT_DEFAULTS.publicRouteIp),
     }).default({}),
     // Public origin of the API as reachable from a user's browser (e.g.
     // https://api.nessie.works). Used to build OAuth redirect URIs minted

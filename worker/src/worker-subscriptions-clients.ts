@@ -1,3 +1,5 @@
+import { bindServiceToWorkerClaims } from './authority/claim-services.js'
+import { runClaimedTeamSweep, startClaimedTeamSweeps, type TeamSweep } from './sweeps/runtime.js'
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
 import {
   COMMS_AGENT_WAKE_TOPIC,
@@ -28,9 +30,9 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
  * ever — and return without doing anything. The agent wake needs no client.
  */
 export const registerWorkerClientsSubscriptions = (
-  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
-): { metaConfigured: boolean } => {
-  const { abortSignal, encryptionKeyRing, prisma, subscribe } = deps
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe' | 'subscribeControlTick' | 'dispatchRuntime'>,
+): { metaConfigured: boolean; stop: () => void } => {
+  const { abortSignal, encryptionKeyRing, prisma, subscribe, subscribeControlTick, dispatchRuntime } = deps
   const state = readMetaAppConfig(process.env)
   if (state.status === 'partial') {
     console.warn(
@@ -40,7 +42,9 @@ export const registerWorkerClientsSubscriptions = (
   const jobDeps: CommsMetaJobDeps = {
     prisma,
     encryptionKeyRing,
-    client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
+    client: state.status === 'configured' ? bindServiceToWorkerClaims(createMetaGraphClient({ config: state.config }), {
+      network: true, lifecycleMethods: ['buildAuthorizeUrl'],
+    }) : null,
   }
 
   subscribe(
@@ -59,15 +63,13 @@ export const registerWorkerClientsSubscriptions = (
     { signal: abortSignal },
   )
 
-  subscribe(
-    COMMS_META_VERIFY_SWEEP_TOPIC,
-    async (job) => {
-      if (!jobDeps.client) return
-      const { bucket } = CommsMetaVerifySweepJobPayloadSchema.parse(job.payload)
-      await sweepCommsMetaConnections(prisma, bucket)
-    },
-    { signal: abortSignal },
-  )
+  const verifySweep: TeamSweep = { kind: 'comms_meta_verify_due', intervalMs: 15 * 60_000,
+    enabled: Boolean(jobDeps.client), continueTarget: async (target) => {
+      await sweepCommsMetaConnections(prisma, Math.floor(Date.now() / (15 * 60_000)), new Date(), target.id)
+    } }
+  subscribeControlTick(COMMS_META_VERIFY_SWEEP_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, verifySweep),
+    { signal: abortSignal })
+
 
   subscribe(
     COMMS_META_VERIFY_TOPIC,
@@ -87,5 +89,6 @@ export const registerWorkerClientsSubscriptions = (
     { signal: abortSignal },
   )
 
-  return { metaConfigured: jobDeps.client !== null }
+  return { metaConfigured: jobDeps.client !== null,
+    stop: startClaimedTeamSweeps(dispatchRuntime, [verifySweep], abortSignal) }
 }

@@ -340,6 +340,9 @@ jobs:
             --exclude '/admin/*.png' \
             --exclude '.env' \
             --exclude 'infrastructure/compose/.env' \
+            --exclude 'infrastructure/compose/.env.runtime' \
+            --exclude 'infrastructure/compose/.env.migration' \
+            --exclude 'infrastructure/compose/.env.gateway' \
             --exclude 'infrastructure/compose/.env.infisical' \
             -e "ssh -i ~/.ssh/id_ed25519" \
             ./ "$DEPLOY_USER@$DEPLOY_HOST:/srv/nessie/"

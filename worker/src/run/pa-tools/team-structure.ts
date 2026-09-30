@@ -3,11 +3,10 @@ import {
   createTeamForUser,
   listBoards,
   listProjectsForUser,
-  listTeamsForOrganization,
   ProjectValidationError,
-  UoaBoundOrganizationError,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { readWorkerTeamDescriptor } from '../../authority/team-directory.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireOrganizationAdminMember } from './access.js'
@@ -15,31 +14,7 @@ import { resolveOperatorAwareMember } from './project-operator.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } from './tool-output.js'
 
-/**
- * Projects and the teams inside them — the containers a channel needs.
- *
- * `project_create` mirrors `POST /api/projects`, which any active member may
- * call: `createProjectForUser` itself refuses a team the person is not in
- * (unless they are an organisation owner or admin). `team_create` mirrors
- * `POST /api/teams`, which is `requireOrgAdmin`, so it is an organisation-owner
- * action refused in words (naming who can do it) for anybody else rather than
- * hidden. Role comes from the live `OrganizationMember` row at call time, never
- * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/projects`,
- * which any active member may call.
- *
- * Each calls the very same `@nessie/team-admin` function its route calls,
- * so the board columns a project starts with and its single owner membership row
- * cannot drift between clicking and asking.
- *
- * A project created here has exactly ONE member: the person who asked for it.
- * Neither write announces itself to the organisation or adds anybody else.
- */
-
-/**
- * A team as these tools name it. A team has no admin page of its own, so it
- * cannot be a link; its teamId, which `channel_create` takes, stays beside the
- * name — the one raw id these outputs still print.
- */
+/** Route-mirrored project work remains inside the original canonical Team. */
 const formatTeamRef = (team: { id: string; name: string }): string =>
   `"${team.name}" (teamId=${team.id})`
 
@@ -51,23 +26,7 @@ const ProjectListInputSchema = z.object({
     .optional(),
 })
 
-/**
- * Provenance for a project-directory read.
- *
- * An organisation OWNER or ADMIN reaches every project by role, so for them a
- * project name is organisation-level material the destination already implies —
- * stamping `project:<id>` would compute a basis the requesting person does not
- * satisfy (viewer project scopes come from `ProjectMember` rows alone) and
- * withhold the answer from the only reader of their own DM. That is exactly the
- * reasoning `recordVisibleAgentRead` applies to team-visible agents.
- *
- * Anybody else reached these projects through their own membership, so the
- * scope is stamped and they satisfy it.
- *
- * Team names are deliberately not stamped: `GET /api/teams` narrows teams by
- * organisation only, so a team's existence and name are organisation-level
- * material for every member.
- */
+/** Restricted project reads retain their explicit product disclosure basis. */
 const recordProjectDirectoryRead = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
   viewer: { isOrganizationAdmin: boolean },
@@ -92,12 +51,7 @@ export const runProjectListTool = async (
     organizationId: member.organizationId,
     userId: member.userId,
   })
-  // Teams are narrowed to the projects this person can already read, which is
-  // strictly narrower than `GET /api/teams`'s own organisation scope.
-  const teams = await listTeamsForOrganization(context.prisma, {
-    organizationId: member.organizationId,
-    projectIds: projects.map((project) => project.id),
-  })
+  const team = await readWorkerTeamDescriptor()
 
   recordProjectDirectoryRead(context, member, projects.map((project) => project.id))
 
@@ -107,21 +61,14 @@ export const runProjectListTool = async (
   const matches = projects.filter((project) => {
     if (!needle) return true
     if (project.name.toLowerCase().includes(needle)) return true
-    return teams.some(
-      (team) =>
-        (team.projectIds ?? []).includes(project.id) && team.name.toLowerCase().includes(needle),
-    )
+    return team.name.toLowerCase().includes(needle)
   })
 
   // Each project is a link, as project_create's is: its last segment is the
   // projectId a later call takes. A team has no page to link, so it keeps
   // beside its name the teamId channel_create takes.
   const lines = matches.map((project) => {
-    const projectTeams = teams.filter((team) => (team.projectIds ?? []).includes(project.id))
-    const teamText = projectTeams.length === 0
-      ? 'no teams yet — a channel needs one'
-      : projectTeams.map(formatTeamRef).join(', ')
-    return `- ${formatProjectMarkdownLink(project)} | teams: ${teamText}`
+    return `- ${formatProjectMarkdownLink(project)} | team: ${formatTeamRef(team)}`
   })
 
   const empty = needle
@@ -164,7 +111,7 @@ export const runProjectCreateTool = async (
 
   // Data a person can be handed as it is, like agent_create's: a raw
   // `projectId=<uuid>` is copied into the reply as it stands. The id a later
-  // call takes (channel_create, team_create) is the link's last segment. The
+  // project tool takes is the link's last segment. The
   // team stays in the result too, with the teamId channel_create takes, so
   // that call never depends on the model still holding this call's arguments.
   // Not creating a second channel unasked is a rule in the tool's description
@@ -172,7 +119,7 @@ export const runProjectCreateTool = async (
   // Its board, by column id, so the one it starts with is shaped rather than a
   // second made beside it.
   const [team, boards] = await Promise.all([
-    context.prisma.team.findUnique({ where: { id: args.teamId }, select: { id: true, name: true } }),
+    readWorkerTeamDescriptor(),
     listBoards(context.prisma, { id: project.id, organizationId: member.organizationId })
       .then((found) => withBoardTypes(context.prisma, found)),
   ])
@@ -180,7 +127,7 @@ export const runProjectCreateTool = async (
     inputSummary: `name="${args.name}" teamId=${args.teamId}`,
     outputPreview: [
       `Created project ${formatProjectMarkdownLink(project)}`
-      + ` in team ${formatTeamRef(team ?? { id: args.teamId, name: 'team' })}`,
+      + ` in team ${formatTeamRef(team)}`,
       'You are its only member — nobody else was added. Anyone you add later has the same rights in it as you.',
       'It already has its own #general channel, and its board:',
       ...boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id })),
@@ -191,7 +138,7 @@ export const runProjectCreateTool = async (
 
 const TeamCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
-  projectId: z.string().uuid(),
+  slug: z.string().min(1).optional(),
 })
 
 export const runTeamCreateTool = async (
@@ -208,36 +155,18 @@ export const runTeamCreateTool = async (
     team = await createTeamForUser(context.prisma, {
       name: args.name,
       organizationId: member.organizationId,
-      projectId: args.projectId,
+      ...(args.slug ? { slug: args.slug } : {}),
       userId: member.userId,
     })
   } catch (error) {
     if (error instanceof ProjectValidationError) throw new Error(error.message)
-    // The route's own 403: inside a UOA-bound organisation a team is a UOA
-    // team, so it is created upstream and never here.
-    if (error instanceof UoaBoundOrganizationError) throw new Error(error.message)
     throw error
   }
-  // The route's own 404: a project of another organisation is indistinguishable
-  // from one that does not exist.
-  if (!team) {
-    throw new Error('Project not found. Resolve it with project_list first.')
-  }
-
-  // The project as a link, the team by name with the teamId channel_create
-  // takes; what to do with it is the tool description's to say. The project's
-  // name is directory material, stamped as project_list stamps it.
-  const project = await context.prisma.project.findUnique({
-    where: { id: team.projectId },
-    select: { id: true, name: true },
-  })
-  recordProjectDirectoryRead(context, member, [team.projectId])
   return {
-    inputSummary: `name="${args.name}" projectId=${args.projectId}`,
+    inputSummary: `name="${args.name}"`,
     outputPreview: [
-      `Created team ${formatTeamRef(team)} in `
-      + formatProjectMarkdownLink(project ?? { id: team.projectId, name: 'project' }),
-      'You are its only member and its owner — nobody else was added.',
+      `Created team ${formatTeamRef(team)}.`,
+      `It has ${team.memberCount} current member${team.memberCount === 1 ? '' : 's'}. Switch to it to create its projects.`,
     ].join('\n'),
     toolName: 'team_create',
   }

@@ -1,3 +1,5 @@
+import { readWorkerTeamDirectory } from '../authority/team-directory.js'
+import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
@@ -123,32 +125,16 @@ const loadTriggerContext = async (
  * them: an alert whose link is a wall trains people to ignore alerts.
  */
 const resolveRecipientUserIds = async (
-  prisma: TriggerHealthDispatchPrisma,
+  _prisma: TriggerHealthDispatchPrisma,
   context: TriggerContext,
 ): Promise<string[]> => {
+  const members = await readWorkerTeamDirectory()
   if (context.agentVisibility === 'private') {
     const ownerUserId = context.agentOwnerUserId ?? context.ownerUserId
-    if (!ownerUserId) return []
-    const owner = await prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: context.organizationId,
-        userId: ownerUserId,
-      },
-      select: { userId: true },
-    })
-    return owner ? [owner.userId] : []
+    return ownerUserId && members.some((member) => member.userId === ownerUserId) ? [ownerUserId] : []
   }
-
-  const members = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: context.organizationId,
-      deactivatedAt: null,
-      role: { in: ['owner', 'admin'] },
-    },
-    select: { userId: true },
-  })
-  return [...new Set(members.map((member) => member.userId))]
+  return members.filter((member) => member.organizationRole === 'owner' || member.organizationRole === 'admin')
+    .map((member) => member.userId)
 }
 
 /**
@@ -210,7 +196,8 @@ export const handleTriggerHealthAlert = async (
   }
 
   const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context)
-  const recipientIds = [...new Set(recipients.userIds)]
+  const liveIds = new Set((await readWorkerTeamDirectory()).map((member) => member.userId))
+  const recipientIds = [...new Set(recipients.userIds)].filter((id) => liveIds.has(id))
   if (recipientIds.length === 0) {
     return summary
   }
@@ -238,10 +225,7 @@ export const handleTriggerHealthAlert = async (
     return summary
   }
 
-  const users = await deps.prisma.user.findMany({
-    where: { id: { in: recipientIds } },
-    select: { id: true, preferences: true },
-  })
+  const users = await readWorkerNotificationRecipients(recipientIds)
   const now = deps.now?.() ?? new Date()
   const pushableIds = users
     .filter((user) => !shouldSuppressPushForPreferences(user.preferences, now, 'triggerHealth'))
@@ -251,6 +235,11 @@ export const handleTriggerHealthAlert = async (
   }
 
   const delivered = await deliverToRecipients({
+    admission: { kind: 'human', preferenceKind: 'triggerHealth', revalidateRecipient: async (userId) => {
+      const current = await loadTriggerContext(deps.prisma, payload.triggerId)
+      if (!current) return false
+      return (await resolveRecipients(deps.prisma, payload.triggerId, current)).userIds.includes(userId)
+    } },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,

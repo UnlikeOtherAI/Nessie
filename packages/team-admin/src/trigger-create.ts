@@ -1,3 +1,5 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig,
@@ -38,15 +40,21 @@ export const validateTodoTemplateTriggerConfig = async (
   if (todoTemplateId === undefined) return true
   if (typeof todoTemplateId !== 'string') return false
   const agent = await prisma.agent.findUnique({
-    select: { organizationId: true, todosEnabled: true },
+    select: { organizationId: true, todosEnabled: true, agentKind: true, systemSlug: true },
     where: { id: agentId },
   })
   if (!agent?.todosEnabled || !agent.organizationId) return false
+  // Config identity was normalized by the write boundary, never by the model.
+  const origin = ScheduledTriggerLaunchOriginSchema.safeParse(config['launchOrigin'])
+  const principalUserId = hasPersonalAgentTodoScope(agent)
+    ? origin.success ? origin.data.userId : null : null
+  if (hasPersonalAgentTodoScope(agent) && !principalUserId) return false
   return Boolean(await prisma.agentTodoTemplate.findFirst({
     select: { id: true },
     where: {
       agentId,
       id: todoTemplateId,
+      ...agentTodoScopeWhere({ principalUserId }),
       organizationId: agent.organizationId,
       status: 'active',
     },
@@ -201,20 +209,13 @@ export const createAgentTrigger = async (
     if (agent.organizationId !== launchOrigin.organizationId) {
       return null
     }
-    const launchTeam = await prisma.team.findFirst({
-      where: {
-        id: launchOrigin.teamId,
-        ...(launchOrigin.projectId
-          ? { projectId: launchOrigin.projectId }
-          : {}),
-        members: { some: { userId: launchOrigin.userId } },
-        project: { organizationId: launchOrigin.organizationId },
-      },
-      select: { id: true },
-    })
-    if (!launchTeam) {
-      return null
-    }
+    const authority = await freshTeamAuthority()
+    if (authority.scope.organizationId !== launchOrigin.organizationId || authority.scope.teamId !== launchOrigin.teamId
+      || authority.scope.principalKind !== 'user' || authority.scope.principalId !== launchOrigin.userId) return null
+    if (launchOrigin.projectId && !await prisma.project.findFirst({
+      where: { id: launchOrigin.projectId, organizationId: launchOrigin.organizationId,
+        teamId: launchOrigin.teamId, deletedAt: null }, select: { id: true },
+    })) return null
   }
 
   const create = async (tx: Prisma.TransactionClient | PrismaClient) => {

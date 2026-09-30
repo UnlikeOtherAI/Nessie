@@ -1,3 +1,4 @@
+import { readTeamContentContext } from '../lib/team-content-context'
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -169,7 +170,8 @@ export const NativeShellBridge = () => {
       return;
     }
     (window as RnWindow).ReactNativeWebView?.postMessage(
-      JSON.stringify({ type: 'nessie:route', path: `${location.pathname}${location.search}` }),
+      JSON.stringify({ type: 'nessie:route', path: `${location.pathname}${location.search}`,
+        contentGeneration: readTeamContentContext().generation }),
     );
   }, [location.pathname, location.search]);
 

@@ -22,6 +22,7 @@ const buildInput = () => {
   }
   const screenActiveRef = { current: false }
   const input = {
+    contentGeneration: 'document:1',
     acknowledgeExternalAuthDelivery: () => undefined,
     acknowledgePushPath: () => false,
     currentPathRef: { current: null as string | null },
@@ -71,7 +72,7 @@ test('nessie:screen updates the last-known screen and selects its section\'s tab
     screenType: 'detail',
     section: 'knowledge',
     title: 'Runbook',
-    type: 'nessie:screen',
+    type: 'nessie:screen', contentGeneration: 'document:1',
   }, input)
 
   assert.deepEqual(state.lastKnownScreen, {
@@ -93,7 +94,7 @@ test('Comms reader selects its tab and retains native Back', () => {
     screenType: 'detail',
     section: 'comms',
     title: 'Conversation',
-    type: 'nessie:screen',
+    type: 'nessie:screen', contentGeneration: 'document:1',
   }, input)
 
   assert.equal(state.index, TABS.findIndex((tab) => tab.key === 'comms'))
@@ -111,7 +112,7 @@ test('hardware Back consumption follows nessie:screen.hasBack', () => {
     screenType: 'root',
     section: 'channels',
     title: 'Channels',
-    type: 'nessie:screen',
+    type: 'nessie:screen', contentGeneration: 'document:1',
   }, input)
   assert.equal(state.lastBackDepth, false)
 
@@ -122,7 +123,7 @@ test('hardware Back consumption follows nessie:screen.hasBack', () => {
     screenType: 'detail',
     section: 'channels',
     title: 'General',
-    type: 'nessie:screen',
+    type: 'nessie:screen', contentGeneration: 'document:1',
   }, input)
   assert.equal(state.lastBackDepth, true)
 })
@@ -134,7 +135,7 @@ test('nessie:screen wins over a nessie:back-state message once it has arrived', 
   const { input, screenActiveRef, state } = buildInput()
 
   // Before any nessie:screen message, back-state applies normally.
-  handleNativeShellMessage({ hasBackDepth: true, type: 'nessie:back-state' }, input)
+  handleNativeShellMessage({ hasBackDepth: true, type: 'nessie:back-state', contentGeneration: 'document:1' }, input)
   assert.equal(state.lastBackDepth, true)
   assert.equal(screenActiveRef.current, false)
 
@@ -145,13 +146,13 @@ test('nessie:screen wins over a nessie:back-state message once it has arrived', 
     screenType: 'root',
     section: 'channels',
     title: 'Channels',
-    type: 'nessie:screen',
+    type: 'nessie:screen', contentGeneration: 'document:1',
   }, input)
   assert.equal(screenActiveRef.current, true)
   assert.equal(state.lastBackDepth, false)
 
   // A stale nessie:back-state arriving afterward no longer overrides it.
-  handleNativeShellMessage({ hasBackDepth: true, type: 'nessie:back-state' }, input)
+  handleNativeShellMessage({ hasBackDepth: true, type: 'nessie:back-state', contentGeneration: 'document:1' }, input)
   assert.equal(state.lastBackDepth, false)
 })
 
@@ -165,7 +166,7 @@ test('nessie:search-overlay closing restores the last-known section\'s tab, not 
     screenType: 'root',
     section: 'admin',
     title: 'Admin',
-    type: 'nessie:screen',
+    type: 'nessie:screen', contentGeneration: 'document:1',
   }, input)
   assert.equal(state.index, TABS.findIndex((tab) => tab.key === 'admin'))
 
@@ -178,7 +179,7 @@ test('nessie:search-overlay closing restores the last-known section\'s tab, not 
 
 const VOICE_CALL_PROVISIONING = {
   agentName: 'Personal Assistant',
-  apiBaseUrl: 'https://api.nessie.works',
+  contentGeneration: 'document:1', apiBaseUrl: 'https://api.nessie.works',
   installationId: '8f2e6d9a-1c3b-4a5e-9f70-2b6c8d1e4a30',
   refreshAfter: '2026-09-03T11:30:00.000Z',
   token: 'nvc1_abc',
@@ -221,13 +222,13 @@ test('the two in-call controls reach the native call', () => {
 
 test('the bridge forwards parsed per-layer bars and explicit retirements', () => {
   const { input, state } = buildInput()
-  const message: ScreenBarMessage = { type: 'nessie:screen-bar', layerKey: 'channels:2:channel',
+  const message: ScreenBarMessage = { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: 'channels:2:channel',
     bar: { title: 'Design review', subtitle: null, leading: { kind: 'back', label: 'Channels' }, items: [] } }
   handleNativeShellMessage(message, input)
   assert.deepEqual(state.screenBar, message)
   assert.equal(state.lastKnownScreen.type, 'root')
-  handleNativeShellMessage({ type: 'nessie:screen-bar', layerKey: null, bar: null }, input)
-  assert.deepEqual(state.screenBar, { type: 'nessie:screen-bar', layerKey: null, bar: null })
+  handleNativeShellMessage({ type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: null, bar: null }, input)
+  assert.deepEqual(state.screenBar, { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: null, bar: null })
   handleNativeShellMessage({ ...message, bar: { title: 'broken' } }, input)
   assert.equal(state.screenBar?.bar, null, 'malformed bars cannot replace a valid retirement')
 })

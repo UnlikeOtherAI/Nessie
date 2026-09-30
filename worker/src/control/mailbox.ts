@@ -71,6 +71,7 @@ const buildScopes = (input: {
 
 const claimNextMailboxMessage = async (
   prisma: PrismaClient,
+  mailboxMessageId?: string,
 ): Promise<ClaimedMailboxMessage | null> => {
   const rows = await prisma.$queryRaw<ClaimedMailboxMessage[]>(
     Prisma.sql`
@@ -78,6 +79,7 @@ const claimNextMailboxMessage = async (
         SELECT amm.id
         FROM "agent_mailbox_messages" AS amm
         WHERE amm."status" = 'queued'::"MailboxMessageStatus"
+          ${mailboxMessageId ? Prisma.sql`AND amm.id = ${mailboxMessageId}::uuid` : Prisma.empty}
           AND amm."visible_at" <= now()
           AND amm."to_agent_id" IS NOT NULL
         ORDER BY amm."visible_at" ASC, amm."created_at" ASC
@@ -142,6 +144,7 @@ const deadLetterMailboxMessage = async (
 
 export const reclaimExpiredMailboxMessages = async (
   prisma: PrismaClient,
+  mailboxMessageId?: string,
 ): Promise<number> => {
   const rows = await prisma.$executeRaw(
     Prisma.sql`
@@ -159,6 +162,7 @@ export const reclaimExpiredMailboxMessages = async (
           ELSE now() + interval '60 seconds'
         END
       WHERE "status" = 'processing'::"MailboxMessageStatus"
+        ${mailboxMessageId ? Prisma.sql`AND id = ${mailboxMessageId}::uuid` : Prisma.empty}
         AND "delivered_at" IS NULL
         AND "claimed_at" < ${new Date(Date.now() - CLAIM_TIMEOUT_MS)}
     `,
@@ -178,8 +182,9 @@ const resolveMailboxActorType = (message: ClaimedMailboxMessage): 'agent' | 'ser
 export const dispatchNextMailboxMessage = async (
   prisma: PrismaClient,
   realtimeTransport: PgRealtimeTransport,
+  mailboxMessageId?: string,
 ): Promise<boolean> => {
-  const message = await claimNextMailboxMessage(prisma)
+  const message = await claimNextMailboxMessage(prisma, mailboxMessageId)
   if (!message) {
     return false
   }

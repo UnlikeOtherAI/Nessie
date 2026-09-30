@@ -1,4 +1,4 @@
-import { BeginAppConnectionRequestSchema } from '@nessie/schemas'
+import { AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -13,6 +13,7 @@ import {
   AppConnectionRequestActionError,
   beginAppConnectionRequest,
 } from '../services/app-connection-request-actions.js'
+import { resumeAppConnectionRecovery, submitAppConnectionRequestSecret } from '../services/app-connection-recovery-actions.js'
 import { getAppConnectionRequestPresenter } from '../services/app-connection-request-presenter.js'
 import type { RouteDeps } from './types.js'
 
@@ -43,7 +44,36 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(presenter)
   })
 
-  app.post('/api/agent-app-connection-requests/:id/begin', async (request, reply) => {
+  for (const action of ['secret', 'resume'] as const) {
+    app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
+      const actorContext = requireActorContext(request, reply)
+      if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+      if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
+      const params = parseInput(RequestParamsSchema, request.params, reply, 'id')
+      if (!params) return reply
+      const secret = action === 'secret' ? parseInput(AppConnectionRequestSecretSchema, request.body, reply) : null
+      if (action === 'secret' && !secret) return reply
+      const context = buildAppConnectContext(request, reply, actorContext, deps)
+      if (!context) return reply
+      try {
+        if (secret) {
+          await submitAppConnectionRequestSecret(prisma, context, params.id, secret.secret)
+          return createApiResponse({ submitted: true })
+        }
+        return createApiResponse(await resumeAppConnectionRecovery(prisma, context, params.id))
+      } catch (error) {
+        if (error instanceof AppConnectionRequestActionError) {
+          sendApiError(reply, error.code === APP_CONNECTION_REQUEST_ACTION_ERROR_CODES.NOT_FOUND ? 404 : 409,
+            error.code, error.message)
+          return reply
+        }
+        if (sendAppsConnectError(reply, error)) return reply
+        throw error
+      }
+    })
+  }
+
+  app.post('/api/agent-app-connection-requests/:id/begin' , async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
