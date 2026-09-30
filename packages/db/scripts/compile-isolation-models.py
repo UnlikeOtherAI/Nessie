@@ -33,6 +33,10 @@ def parse(text):
     return result
 
 models = parse(source)
+assert set(models) <= set(entries), (
+    "Historical model compiler cannot rewrite current extensions; use their immutable correction compiler.",
+    sorted(set(models) - set(entries)),
+)
 sql = ["-- Canonical real-team ownership. Existing rows remain sealed until an audited offline receipt."]
 
 def add(name, field, declaration, sql_type, default=""):
