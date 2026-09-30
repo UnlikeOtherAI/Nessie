@@ -527,7 +527,7 @@ public descriptor/operational seed.
 | agent_email_retention C | worker-subscriptions-integrations.ts:342-345 | EmailMessage retention deadline/status -> scoped fixed retention delete and owned attachment lifecycle; no global mail contents. |
 | api_approval_expiry C | api/src/services/api-maintenance.ts:41,122-124 | Approval pending/expiresAt/revision -> scoped expiration and conversation notice under fixed lifecycle capability. |
 | api_agent_card_expiry C | api/src/services/api-maintenance.ts:75-89,125-127 | AgentCard and temporary browser-login card purpose/expiry/revision -> scoped card transition, exact browser/session/run cancellation; no userId/org-only actor. |
-| api_refresh_credential_expiry I | api/src/services/api-maintenance.ts:47-60,128-130 | UoaSessionCredential expiry/family/revoke revision -> fixed secure erasure and generation invalidation; no token material output. |
+| expired_refresh_retirement I | api/src/services/api-maintenance.ts; immutable AUTH315 | Original live BOOT and fixed five-minute tick -> fixed DB-clock expired-family retirement and generation invalidation; no token material output, caller cutoff or raw credential scan. |
 | api_push_presence_expiry C | api/src/services/api-maintenance.ts:97-103,131-133 | PushSurfacePresence exact tuple/expiry -> scoped presence cleanup; no orgwide channel/badge visibility. |
 | api_local_inference_expiry M/C | api/src/services/api-maintenance.ts:110-117,134-136 | Challenge/attempt expiry/fence -> fixed challenge expiry; scoped attempt payload erase/lease release and status effects. |
 | api_bootstrap_state I | api/src/index.ts:453; api/src/lib/server-context.ts:171-185 | Fixed configured no-IdP/install-initialized predicate -> bootstrap-needed boolean and private one-use capability flow. No unrestricted user count as content authority. |
@@ -536,6 +536,8 @@ public descriptor/operational seed.
 | reconcile_pa_grants C | api/src/db/reconcile-cli.ts:79-83 | Exact per-team blueprint/PA instance/version -> scoped default grant seed; no org/user shared PA row. |
 | reconcile_contacts C | api/src/db/reconcile-cli.ts:102-107 | Exact team/source migration envelope -> scoped contacts/CRM disclosure read, name folding and projection. Unresolved lineage backfill is offline migrator only. |
 | local_directory_asset_gc I/O | Planned dedicated local identity/brand store only | Fixed expired/retired local directory asset IDs/purpose/owner/revision -> delete own separately stored object after active-pointer recheck. No team Attachment lookup or arbitrary supplied storage key. |
+| import_staging_expiry M | api/src/services/api-maintenance.ts; immutable core311 | Exact expired staging receipt and captured source presence -> fixed staging ciphertext/presence retirement; no plaintext read or caller-selected batch. |
+| model_subscription_vault_erasure M | packages/model-subscriptions/src/subscription-vault-erasure.ts; immutable core37/313 | Original captured retirement/mint address and exact mechanical receipt -> repeated fixed erasure attempt with DB-clock cooldown; never current-pointer substitution or unproved terminal settlement. |
 
 The table includes background intervals living outside worker-sweeps.ts; moving
 one into a timer module cannot grant extra privileges. Registry sync currently
@@ -546,13 +548,38 @@ in application code; explicit lastAttemptAt/health/revision envelope replaces
 that global metadata scan. Its actual probe already signs for the captured
 exact team and records identity CAS (deepcrm-tools-sweep.ts:215-271); preserve it.
 
-Fixed realtime prune uses database now(), current cadence and retention constants.
-claimReplayExpiryBatch returns only storageLane/rowId/orgId/teamId/expiry and
-opaque target claim receipt; it has no payload SELECT or content DELETE grants.
-deleteClaimedExpiredEvent runs inside the exact team proof derived from that
-current fixed mechanical lease. A serving role cannot invoke arbitrary
+Fixed realtime prune uses the database clock, one original sixty-second control
+tick and the existing twenty-four-hour retention window for both durable logs.
+Each expiry receipt retains the exact original tick id/fence/nonce digest.
+An ordinary sweep-page entry cannot claim replay without that tick. The expiry
+selector retains older branches unchanged, adds the thread-stream lane and
+includes durable realtime rows whose explicit expiry is NULL.
+The append-only `20260930131650_original_sweep_control_delegation` correction
+delegates ordinary sweep kinds to their original compiled RPC, which consumes
+the exact transaction-bound control nonce once. The wrapper validates a replay
+refusal locally; it never makes the nonce reusable or skips original admission.
+claimReplayExpiryBatch returns only bounded original claim metadata: opaque
+target/receipt ids, exact org/Team, lane, revision, fence, nonce and BOOT id.
+Its physical key is resolved only after admission. The discovery owner has no
+payload SELECT or content DELETE grants.
+The runtime uses the private receipt's actual UUID or PostgreSQL BIGINT key,
+preserving values above JavaScript's safe integer limit. Its callback receives
+an exact Team-bound opaque claim; no event content can be hydrated by that
+mechanical scope. deleteClaimedExpiredEvent consumes only its original frame
+through the fixed control RPC. A separate NOLOGIN owner has thin metadata
+and DELETE privileges, with exact-row RLS; it never selects either payload.
+It rechecks the original tick, BOOT, source, receipt and DB clock after lock
+waits, then marks only that pinned transaction's exact effect terminal.
+A serving role cannot invoke arbitrary
 retention/window or query/delete payload by guessed ID. Prune discovery privilege
 is not replay-read privilege.
+
+Independently admitting a notification recipient establishes its private Team
+frame; it does not alone serialize the original author's retirement against
+the recipient's eventual commit. The required fixed dual-source AUTH221
+consumer and actual held-effect proof are specified in
+[original notification producer commit](original-notification-producer.md).
+That purpose remains an implementation and release gate.
 
 Reuse RealtimeEvent for transient document_op, spreadsheet_op, thinking and
 presence delivery kinds. Persist strict kind-specific payload/source references
