@@ -65,7 +65,7 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
   await markThreadRead(prisma, { ...input, rootMessageId: rootA.id, lastReadMessageId: first.id })
   await markThreadRead(prisma, input)
   assert.equal((await counts()).get(s.threadId), 1, 'reopening the main chat preserves the completed reply cursor')
-  await markThreadRead(prisma, { ...input, rootMessageId: rootB.id, lastReadMessageId: replies[2].id })
+  await markThreadRead(prisma, { ...input, rootMessageId: rootB.id })
   assert.equal((await counts()).get(s.threadId), 0)
   assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
   assert.equal(await loadPushBadgeCount(prisma, badgeInput), 0)
