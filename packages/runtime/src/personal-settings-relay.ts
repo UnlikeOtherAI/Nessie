@@ -6,7 +6,8 @@ import type { UserPreferences } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { decryptWithKeyRing, encryptWithKeyRing, type EncryptionKeyRing } from './secret-crypto.js'
-import { freshTeamAuthority, withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
+import { currentTeamAuthority, freshTeamAuthority,
+  withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
 import { createTeamSessionAdmitter, type TeamAdmission } from './team-admission.js'
 import { readUoaOrgMe } from './uoa-org-me.js'
 import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
@@ -34,6 +35,47 @@ export type CurrentTeamNotificationRecipient = Readonly<{
   scope: AdmittedTeamScope
   authority: AdmittedAuthControl
 }>
+type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmission }>
+const originalRecipients = new WeakMap<CurrentTeamNotificationRecipient, OriginalRecipient>()
+
+/** Only the registered projection may enter its independently admitted recipient's content frame. */
+export const runWithCurrentTeamNotificationRecipient = async <T>(
+  projection: CurrentTeamNotificationRecipient,
+  body: (current: CurrentTeamNotificationRecipient) => Promise<T>,
+): Promise<T> => {
+  const retained = originalRecipients.get(projection)
+  const active = currentTeamAuthority()
+  if (!retained || !active) throw new TeamScopeError('An original registered notification recipient is required.')
+  try {
+    const a = retained.author.scope, b = active.scope
+    if (a.organizationId !== b.organizationId || a.teamId !== b.teamId
+      || a.principalKind !== b.principalKind || a.principalId !== b.principalId
+      || a.authorityKind !== b.authorityKind || a.authorityRef !== b.authorityRef
+      || a.authorityFence !== b.authorityFence || a.subjectVersion !== b.subjectVersion
+      || a.externalOrganizationId !== b.externalOrganizationId || a.externalTeamId !== b.externalTeamId) {
+      throw new TeamScopeError('Another author cannot adopt the original notification recipient.')
+    }
+    await withoutTeamAuthority(() => withTeamAuthority(retained.author, freshTeamAuthority))
+    await freshTeamAuthority()
+    const recipient = await withoutTeamAuthority(() => withTeamAuthority(retained.recipient, freshTeamAuthority))
+    const result = await withoutTeamAuthority(() => withTeamAuthority(recipient, async () => {
+      const current = await freshTeamAuthority()
+      const value = await body(Object.freeze({ preferences: projection.preferences,
+        scope: current.scope, authority: current.control }))
+      const after = await freshTeamAuthority()
+      if (after.organizationRole !== current.organizationRole || after.teamRole !== current.teamRole) {
+        throw new TeamScopeError('The original recipient role changed during notification work.')
+      }
+      return value
+    }))
+    await withoutTeamAuthority(() => withTeamAuthority(retained.author, freshTeamAuthority))
+    await freshTeamAuthority()
+    return result
+  } catch (error) {
+    originalRecipients.delete(projection)
+    throw error
+  }
+}
 type PersonalSettingsRelay = Readonly<{
   readCurrentPersonalSettings: () => Promise<CurrentPersonalSettings>
   updateCurrentPersonalPreferences: (patch: Record<string, unknown>) => Promise<UserPreferences>
@@ -166,10 +208,14 @@ export const createPersonalSettingsRelay = (input: {
     },
     readCurrentTeamNotificationRecipient: async (userId) => {
       try {
+        const author = currentTeamAuthority()
+        if (!author) throw new TeamScopeError()
         const result = await relay(userId, undefined, true)
         if (!result?.recipientAuthority) return null
-        return Object.freeze({ preferences: result.preferences, scope: result.recipientAuthority.scope,
+        const projection = Object.freeze({ preferences: result.preferences, scope: result.recipientAuthority.scope,
           authority: result.recipientAuthority.control })
+        originalRecipients.set(projection, { author, recipient: result.recipientAuthority })
+        return projection
       } catch { return null }
     },
   })

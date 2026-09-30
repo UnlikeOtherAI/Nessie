@@ -86,6 +86,8 @@ export * from './team-admission.js'
 export * from './team-authority-context.js'
 export * from './team-directory.js'
 export * from './worker-team-authority.js'
+export { readOriginalMcpExecution, recheckOriginalMcpExecution,
+  type OriginalMcpExecution, type OriginalMcpExecutionParents } from './original-mcp-execution.js'
 export * from './configured-source-authority.js'
 export * from './mechanical-child-effects.js'
 export * from './uoa-relying-session.js'
