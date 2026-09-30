@@ -82,10 +82,6 @@ const ALLOWLIST = new Map([
     'The doorway renders the controller\'s decision; the controller itself mounts the shell (NativePhoneNavigationBridge) and stays in layouts.',
   ],
   [
-    'admin/src/navigation/PhoneNavigationButton.tsx -> admin/src/layouts/admin-shell/ShellStateContext',
-    'The same doorway opens the shell\'s section menu at a tab root — shell state, read by the one component that renders it.',
-  ],
-  [
     'admin/src/components/features/channels/useReplyThread.ts -> admin/src/layouts/admin-shell/PhoneNavigationProvider',
     'The reply panel closes through the phone controller\'s Back; same controller-in-layouts reason as the doorway above.',
   ],
@@ -108,10 +104,6 @@ const ALLOWLIST = new Map([
   [
     'admin/src/providers/AgentIdentityProvider.tsx -> admin/src/components/shared/agent-identity',
     'The identity shape the provider publishes is declared beside its consumers; the type, not a component.',
-  ],
-  [
-    'admin/src/components/shared/ResponsivePageHeader.tsx -> admin/src/layouts/admin-shell/ShellStateContext',
-    'The one header renders the shell\'s account menu and mobile nav on the phone; that state is the shell\'s and has no lower home.',
   ],
 ])
 

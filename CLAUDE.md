@@ -20,6 +20,10 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
+The dictator Mac already has Android's SDK and Android Studio's bundled Java;
+use [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator)
+before installing either or treating `/usr/bin/java` failure as a missing runtime.
+
 The hosted admin's Sentry destination is supplied at image build time from the
 `NESSIE_SENTRY_DSN` Actions secret. Follow [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics)
 before changing that path.
@@ -127,6 +131,12 @@ That standard also covers the instance-level endpoint for separately installed D
   access naming the step that stops, Used in), both scopes of Company
   connections, a company account's page and the ten Integrations pages. The
   rules are in [`docs/standards/accounts.md`](docs/standards/accounts.md).
+- **Unified screen-bar browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:screen-bar` for the shared descriptor,
+  web renderer and simulated iOS/Android dispatch. Run
+  `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:ios-nav-bar` for real
+  channel navigation and native split-layout publication. Both are local
+  headless suites; device renderer proof is recorded separately.
 - **Document-window browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:document-window`. Not in
   CI — it owns its servers through the navigation lifecycle, so give it ports
@@ -546,3 +556,7 @@ existing executor authorization and one default-on local disable switch; see
 [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 
 Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust.
+
+Screen bars share the `@nessie/screen-bar` descriptor across web and native
+renderers; read [the native shell contract](docs/navigation/native-shell.md)
+before changing their data, publishers, actions or layout.

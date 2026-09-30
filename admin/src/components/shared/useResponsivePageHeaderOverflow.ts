@@ -5,22 +5,16 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type RefObject,
 } from 'react'
 import {
   partitionPageHeaderActions,
   type PageHeaderActionLayout,
 } from './responsive-page-header-layout'
-import type {
-  PageHeaderAction,
-  PageHeaderButtonAction,
-  PageHeaderMenuButtonItem,
-  PageHeaderToggleAction,
-} from './ResponsivePageHeader'
+import type { HeaderRenderItem } from './page-header-render-types'
+import type { ScreenBarHandlers } from '../../navigation/screen-bar'
 
 const ACTION_GAP = 8
-const ACCOUNT_MENU_WIDTH = 40
 // Minimum title lane when the header carries no measured extras at all.
 const MIN_LEADING_WIDTH = 152
 export const MORE_ACTION_ID = '__page-header-more'
@@ -29,10 +23,10 @@ const sameIds = (left: string[], right: string[]): boolean =>
   left.length === right.length && left.every((id, index) => id === right[index])
 
 export type UseResponsivePageHeaderOverflowOptions = {
-  actions: PageHeaderAction[]
+  actions: HeaderRenderItem[]
   minimumLeadingWidth?: number
   onBack?: () => void
-  showHeaderAccountMenu: boolean
+  handlers: ScreenBarHandlers
 }
 
 // The overflow-measurement engine behind `ResponsivePageHeader`: it measures
@@ -45,12 +39,12 @@ export const useResponsivePageHeaderOverflow = ({
   actions,
   minimumLeadingWidth = MIN_LEADING_WIDTH,
   onBack,
-  showHeaderAccountMenu,
+  handlers,
 }: UseResponsivePageHeaderOverflowOptions) => {
   const headerRef = useRef<HTMLElement>(null)
   const measurementRef = useRef<HTMLDivElement>(null)
   const leadingMeasureRef = useRef<HTMLDivElement>(null)
-  const actionMeasureRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const actionMeasureRefs = useRef<Record<string, HTMLElement | null>>({})
   const moreMeasureRef = useRef<HTMLDivElement>(null)
   const triggerRefs = useRef<Record<string, HTMLElement | null>>({})
   // One stable RefObject per action id, reading through to the live trigger
@@ -88,7 +82,7 @@ export const useResponsivePageHeaderOverflow = ({
       const moreWidth = moreMeasureRef.current?.getBoundingClientRect().width ?? 0
       const layouts: PageHeaderActionLayout[] = actions.map((action) => ({
         id: action.id,
-        pinned: action.pinned,
+        collapse: action.collapse,
         primary: action.primary,
         priority: action.priority,
         width: actionMeasureRefs.current[action.id]?.getBoundingClientRect().width ?? 0,
@@ -109,7 +103,7 @@ export const useResponsivePageHeaderOverflow = ({
         layouts,
         Math.max(
           0,
-          header.clientWidth - leadingReserve - (showHeaderAccountMenu ? ACCOUNT_MENU_WIDTH : 0),
+          header.clientWidth - leadingReserve - 32,
         ),
         moreWidth,
         ACTION_GAP,
@@ -131,11 +125,17 @@ export const useResponsivePageHeaderOverflow = ({
     // (D8).
     const measurement = measurementRef.current
     if (measurement) observer?.observe(measurement)
+    // The account control has a single live instance; measure and observe it
+    // in place so its intrinsic size participates in the same partition.
+    for (const action of actions) {
+      const element = actionMeasureRefs.current[action.id]
+      if (action.kind === 'account' && element) observer?.observe(element)
+    }
     return () => {
       if (frame !== undefined) cancelAnimationFrame(frame)
       observer?.disconnect()
     }
-  }, [actions, minimumLeadingWidth, onBack, showHeaderAccountMenu])
+  }, [actions, minimumLeadingWidth, onBack])
 
   // Outside press and Escape belong to the Popover primitive; the header keeps
   // only the menu's own keyboard model — first item focused on open, arrows
@@ -145,7 +145,7 @@ export const useResponsivePageHeaderOverflow = ({
     if (!openMenu) return undefined
     const menuId = `${menuIdPrefix}-${openMenu}`
     const frame = requestAnimationFrame(() => {
-      document.getElementById(menuId)?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus()
+      document.getElementById(menuId)?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])')?.focus()
     })
     return () => cancelAnimationFrame(frame)
   }, [menuIdPrefix, openMenu])
@@ -161,35 +161,15 @@ export const useResponsivePageHeaderOverflow = ({
     setOpenMenu(null)
     if (menu && restoreFocus) requestAnimationFrame(() => triggerRefs.current[menu]?.focus())
   }
-  const selectMenuItem = (
-    item: PageHeaderMenuButtonItem | PageHeaderButtonAction | PageHeaderToggleAction,
-  ) => {
+  const selectMenuItem = (id: string, itemId?: string) => {
+    const action = actionById.get(id)
+    if (!action || action.disabled || action.kind === 'custom') return
+    if (action.kind === 'menu') {
+      const entry = action.entries.find((item) => item.id === itemId)
+      if (!entry || entry.kind !== 'item' || entry.disabled) return
+    }
     closeMenu(false)
-    if ('kind' in item && item.kind === 'toggle') {
-      item.onChange(!item.checked)
-      return
-    }
-    item.onSelect()
-  }
-  const handleMenuKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      closeMenu()
-      return
-    }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    const items = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
-    )
-    if (items.length === 0) return
-    event.preventDefault()
-    const current = items.indexOf(document.activeElement as HTMLElement)
-    const next = event.key === 'Home'
-      ? 0
-      : event.key === 'End'
-        ? items.length - 1
-        : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-    items[next]?.focus()
+    handlers[id]?.(itemId)
   }
   const toggleMenu = (id: string) => setOpenMenu((current) => (current === id ? null : id))
 
@@ -197,7 +177,6 @@ export const useResponsivePageHeaderOverflow = ({
     actionMeasureRefs,
     anchorRefFor,
     closeMenu,
-    handleMenuKeys,
     headerRef,
     leadingMeasureRef,
     measurementRef,

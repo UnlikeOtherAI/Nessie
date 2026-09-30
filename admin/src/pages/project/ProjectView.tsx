@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, CalendarClock, LayoutGrid, ListTree, PackageCheck, Plus, Rows3, Settings, UsersRound } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -15,12 +14,7 @@ import type {
 import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
-import {
-  isSourceSyncing,
-  useProjectSources,
-  useSourceAction,
-} from '../../facades/board-sources/hooks'
-import { SOURCE_HEALTH, sourceStatusDetail } from '../../facades/board-sources/health'
+import { useProjectBoardSourceMenu } from './useProjectBoardSourceMenu'
 import { boardTypeFilterAction } from './board-type-filter-action'
 import { useBoardChrome } from './useBoardChrome'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
@@ -125,12 +119,7 @@ export const ProjectView = () => {
   // behind both, so the header's controls and the board they steer cannot
   // disagree. Above the `projectId` guard with every other hook.
   const chrome = useBoardChrome(onBoard ? projectId : undefined, onBoard ? board?.id : undefined)
-  // The Configure menu's sync rows read the same source list the board used
-  // to draw its status strip from — one query key, one fetch, one cache
-  // entry, so the menu and the board can never disagree about freshness.
-  // Only the board section asks: no other tab has a sync row to answer for.
-  const { data: boardSources = [] } = useProjectSources(onBoard ? projectId : undefined, board?.id)
-  const sourceAction = useSourceAction(projectId ?? '')
+  const syncItems = useProjectBoardSourceMenu({ active: onBoard, boardId: board?.id, canAdminister, projectId })
   const archiveDone = useArchiveDoneTasks()
   const { pushToast } = useToasts()
 
@@ -185,53 +174,6 @@ export const ProjectView = () => {
   }
   const boardsFailedWithContent = Boolean(boardsQuery.isError && hasCurrentBoards && boardsQuery.data)
 
-  // The sync block is the menu's first rows on a remote board: "is what I am
-  // looking at current?" is the question a person answers immediately before
-  // dragging a card, so the answer and its remedy stay one press from the
-  // board (docs/standards/capability-health-alerts.md). The row's detail
-  // carries the freshness sentence the retired status strip used to paint on
-  // the board itself.
-  const syncItems: PageHeaderMenuItem[] = boardSources.flatMap((source): PageHeaderMenuItem[] => {
-    const detail = sourceStatusDetail(source)
-    // No press may promise an action the server would refuse: somebody who
-    // cannot administer the project still reads the freshness, as a
-    // footnote rather than a button.
-    if (!canAdminister) {
-      return [{ id: `source-${source.id}`, kind: 'note', label: detail }]
-    }
-    const remedy = SOURCE_HEALTH[source.healthState].remedy
-    const syncing = isSourceSyncing(source) || sourceAction.isPending
-    return [{
-      detail,
-      disabled: syncing,
-      id: `source-${source.id}`,
-      label: syncing
-        ? t('boardView.syncing')
-        : boardSources.length === 1 ? t('boardView.sync') : t('boardView.syncNamed', { name: source.name }),
-      onSelect: () => {
-        // A source whose health names a remedy cannot be fixed by syncing:
-        // the row is the doorway to the remedy instead.
-        if (remedy) {
-          void navigate(`${projectSettingsPath(projectId, 'sources')}&source=${source.id}`)
-          return
-        }
-        sourceAction.mutate(
-          { id: source.id, action: 'sync' },
-          {
-            // A press that changed nothing has to say so: the freshness line
-            // reads the same either way, so silence here is indistinguishable
-            // from a sync that has not started.
-            onError: (cause) =>
-              pushToast({
-                body: formErrorMessage(cause, t('boardView.syncStartFailed')),
-                title: t('boardView.syncFailedNamed', { name: source.name }),
-              }),
-          },
-        )
-      },
-    }]
-  })
-
   // Tucking completed work into Archived without cancelling it. Scoped to the
   // board on screen — a board owns its tickets, so this must not reach the
   // completed work of a sibling board — and offered only where the board has a
@@ -240,8 +182,8 @@ export const ProjectView = () => {
     ? [
         { id: 'archive-separator', kind: 'separator' },
         ...[
-          { days: null, icon: PackageCheck, id: 'archive-all-done', label: t('board.archiveAllDone') },
-          { days: 7, icon: CalendarClock, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
+          { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
+          { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
         ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
           disabled: archiveDone.isPending,
           id,
@@ -254,7 +196,7 @@ export const ProjectView = () => {
                   pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
               },
             ),
-          outlineIcon: icon,
+          icon: icon,
         })),
       ]
     : []
@@ -285,7 +227,7 @@ export const ProjectView = () => {
       // Whose cards are on screen is the state the board is read through, and
       // a menu row cannot stand in for a picker with avatars and a search.
       label: t('board.assigneeFilter.label'),
-      pinned: true,
+      collapse: 'never',
       priority: 90,
       render: () => (
         <BoardAssigneeFilter
@@ -307,14 +249,14 @@ export const ProjectView = () => {
           : []),
         {
           checked: chrome.view === 'cards',
-          outlineIcon: LayoutGrid,
+          icon: 'dashboard' as const,
           id: 'view-cards',
           label: t('boardView.cards'),
           onSelect: () => chrome.setView('cards'),
         },
         {
           checked: chrome.view === 'lines',
-          outlineIcon: Rows3,
+          icon: 'rows' as const,
           id: 'view-lines',
           label: t('boardView.lines'),
           onSelect: () => chrome.setView('lines'),
@@ -322,7 +264,7 @@ export const ProjectView = () => {
         },
         {
           checked: chrome.view === 'list',
-          outlineIcon: ListTree,
+          icon: 'listTree' as const,
           id: 'view-list',
           label: t('boardView.list'),
           onSelect: () => chrome.setView('list'),
@@ -332,7 +274,7 @@ export const ProjectView = () => {
         {
           checkbox: true,
           checked: chrome.showArchived,
-          outlineIcon: Archive,
+          icon: 'archive' as const,
           id: 'show-archived',
           label: t('boardView.showArchived'),
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
@@ -341,7 +283,7 @@ export const ProjectView = () => {
         ...(project
           ? [
               {
-                outlineIcon: UsersRound,
+                icon: 'users' as const,
                 id: 'project-members',
                 label: t('boardView.members', { count: project.memberCount }),
                 onSelect: openMembers,
@@ -354,7 +296,7 @@ export const ProjectView = () => {
         ...(canAdminister
           ? [
               {
-                 outlineIcon: Settings,
+                 icon: 'settings' as const,
                 id: 'edit-columns',
                 label: t('boardView.settings'),
                 onSelect: () =>
@@ -366,7 +308,7 @@ export const ProjectView = () => {
               },
               { id: 'board-admin-separator', kind: 'separator' } as const,
               {
-                 outlineIcon: Plus,
+                 icon: 'plus' as const,
                 id: 'new-board',
                 label: t('boardView.newBoard'),
                 onSelect: () => void navigate(`${projectSettingsPath(projectId, 'boards')}&create=board`),

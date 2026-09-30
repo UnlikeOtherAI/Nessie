@@ -104,7 +104,14 @@ const connectForm = async (h) => {
   await page.getByText('Finish signing in with Facebook, then come back here.').waitFor()
   await h.shot('connect', 'pending')
   // Facebook answers while the screen waits: the next read shows the form.
-  meta.setSession({ status: 'authorized', pages: sessionPages.three, teams: sessionTeams.two })
+  // A draft from before the picker was removed may still name another team.
+  // Restore account choices, but never let that old destination override auth.
+  await page.evaluate(({ session, teamId }) => {
+    localStorage.setItem(`draft:comms-meta-connect:${session}`, JSON.stringify({
+      ticks: {}, teamId, repliesEnabled: true,
+    }))
+  }, { session: metaIds.session, teamId: metaIds.teamSales })
+  meta.setSession({ status: 'authorized', pages: sessionPages.three, teams: [...sessionTeams.two].reverse() })
   await page.getByRole('checkbox', { name: 'Facebook messages' }).first().waitFor({ timeout: 8_000 })
 
   const connect = page.getByRole('button', { name: /^Connect \d+ channels?$/ })
@@ -116,7 +123,7 @@ const connectForm = async (h) => {
   await page.getByText("Facebook didn't grant permission to read messages").waitFor()
   assert(await page.getByRole('checkbox', { name: 'Instagram messages · @tidewater.press' }).isDisabled(),
     'an account without permission can be ticked')
-  assert(await page.getByRole('combobox', { name: 'Team that answers' }).count() === 1, 'two teams: no team select')
+  assert(await page.getByRole('combobox', { name: 'Team that answers' }).count() === 0, 'the authenticated team was asked for again')
   await h.shot('connect', 'form-three-pages')
 
   // A reload keeps the ticks: the choices are a draft.
@@ -146,15 +153,14 @@ const connectForm = async (h) => {
   await page.getByRole('alert').filter({ hasText: "You can't add channels to that team. Choose another team." }).waitFor()
   await h.shot('connect', 'form-team-refused')
 
-  // The completion posts exactly the ticked accounts, the chosen team and the switch.
+  // The completion posts exactly the ticked accounts, the authenticated team and the switch.
   await h.reload()
   await page.getByRole('checkbox', { name: 'Facebook messages' }).first().waitFor()
-  await page.getByRole('combobox', { name: 'Team that answers' }).selectOption(metaIds.teamSales)
   await page.getByRole('switch', { name: 'Send replies from Nessie' }).click()
   await connect.click()
   await page.waitForURL(`**${FACEBOOK}`)
   sameJson(h.posted('POST', `/api/comms/meta/connect/${metaIds.session}/complete`).at(-1), {
-    teamId: metaIds.teamSales,
+    teamId: metaIds.teamSupport,
     selections: [
       { pageId: '100200300', facebook: true, instagram: false },
       { pageId: '100200301', facebook: true, instagram: false },
@@ -176,10 +182,10 @@ const connectForm = async (h) => {
   await page.getByText('You need the Messaging task on this Page').waitFor()
   await h.shot('connect', 'form-missing-task')
 
-  meta.setSession({ pages: sessionPages.one, teams: sessionTeams.none })
+  meta.setSession({ pages: sessionPages.one, teams: [sessionTeams.two[1]] })
   await h.reload()
-  await page.getByText('You need to belong to a team before you can add a channel.').waitFor()
-  assert(await page.getByRole('button', { name: /^Connect \d/ }).count() === 0, 'no team: Connect is offered')
+  await page.getByText("You can't add channels to that team. Choose another team.").waitFor()
+  assert(await page.getByRole('button', { name: /^Connect \d/ }).count() === 0, 'the absent active team fell back to another available team')
   await h.shot('connect', 'form-no-team')
 
   const endings = [

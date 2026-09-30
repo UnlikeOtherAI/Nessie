@@ -13,6 +13,9 @@ export type IpadNativeAccount = {
 }
 
 type IpadNativeAccountButtonProps = IpadNativeAccount & {
+  accessibilityLabel?: string
+  disabled?: boolean
+  selected?: boolean
   onPress: () => void
   theme: IpadNativeChromeTheme
 }
@@ -45,6 +48,9 @@ const PresenceBadge = ({
 // This is the native presentation of the web account trigger. Its press
 // delegates to the WebView, which keeps the same account menu and actions.
 export const IpadNativeAccountButton = ({
+  accessibilityLabel,
+  disabled = false,
+  selected = false,
   avatarUrl,
   focusModeEnabled,
   name,
@@ -52,14 +58,19 @@ export const IpadNativeAccountButton = ({
   presence,
   statusEmoji,
   theme,
-}: IpadNativeAccountButtonProps): React.JSX.Element => (
+}: IpadNativeAccountButtonProps): React.JSX.Element => {
+  const copy = useNativeCopy()
+  return (
   <Pressable
-    accessibilityLabel={useNativeCopy().account.menu}
+    accessibilityLabel={accessibilityLabel ?? copy.account.menu}
     accessibilityRole="button"
+    accessibilityState={{ disabled, selected }}
+    disabled={disabled}
     hitSlop={4}
     onPress={onPress}
     style={({ pressed }) => [
       styles.trigger,
+      disabled ? { opacity: 0.4 } : null,
       pressed ? { backgroundColor: theme.pressedBackgroundColor } : null,
     ]}
   >
@@ -79,7 +90,8 @@ export const IpadNativeAccountButton = ({
     ) : null}
     <PresenceBadge focusModeEnabled={focusModeEnabled} presence={presence} theme={theme} />
   </Pressable>
-)
+  )
+}
 
 const styles = StyleSheet.create({
   awayMark: { color: '#2b2018', fontSize: 8, fontWeight: '700', lineHeight: 9 },

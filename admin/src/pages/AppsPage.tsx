@@ -1,4 +1,4 @@
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -35,7 +35,7 @@ export const AppsPage = () => {
   // Adding an app by address belongs to the tier that lists every app.
   const actions: PageHeaderAction[] = tier === 'all'
     ? [{
-      icon: faPlus,
+      icon: 'plus',
       id: 'apps-add-custom',
       label: appText('catalogue.addCustom'),
       onSelect: openCustomAppDialog,

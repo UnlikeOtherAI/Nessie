@@ -1,3 +1,4 @@
+import type { ScreenBarMessage } from '@nessie/screen-bar'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -5,7 +6,6 @@ import { handleNativeShellMessage } from './native-shell-message-handler'
 import {
   DEFAULT_LAST_KNOWN_SCREEN,
   type LastKnownScreen,
-  type NativeScreenBar,
 } from './native-shell-layout'
 import { TABS } from './tabs'
 
@@ -15,7 +15,8 @@ const buildInput = () => {
     index: 0,
     lastBackDepth: undefined as boolean | undefined,
     lastKnownScreen: DEFAULT_LAST_KNOWN_SCREEN as LastKnownScreen,
-    screenBar: null as NativeScreenBar | null,
+    screenBar: null as ScreenBarMessage | null,
+    menuActive: false,
     appIcons: [] as string[],
     voiceCalls: [] as Array<{ action: string; detail?: unknown }>,
   }
@@ -32,6 +33,7 @@ const buildInput = () => {
     flushExternalAuthDelivery: () => undefined,
     get lastKnownScreen() { return state.lastKnownScreen },
     markBooted: () => undefined,
+    noteTransientMenu: (active: boolean) => { state.menuActive = active },
     noteBackState: (hasBackDepth: boolean) => { state.lastBackDepth = hasBackDepth },
     openConnectorAuthorization: () => undefined,
     openExternalUrl: () => undefined,
@@ -46,7 +48,7 @@ const buildInput = () => {
       state.index = typeof value === 'function' ? value(state.index) : value
     },
     setLastKnownScreen: (screen: LastKnownScreen) => { state.lastKnownScreen = screen },
-    setScreenBar: (bar: NativeScreenBar | null) => { state.screenBar = bar },
+    setScreenBar: (bar: ScreenBarMessage | null) => { state.screenBar = bar },
     startScreenBarTransition: () => undefined,
     setNativeVoiceCallMuted: (muted: boolean) => {
       state.voiceCalls.push({ action: 'mute', detail: muted })
@@ -217,37 +219,17 @@ test('the two in-call controls reach the native call', () => {
   ])
 })
 
-test('the native bar reads the admin\'s per-layer descriptor, not the screen message', () => {
+test('the bridge forwards parsed per-layer bars and explicit retirements', () => {
   const { input, state } = buildInput()
-  handleNativeShellMessage({
-    type: 'nessie:screen-bar',
-    actions: [],
-    hasDescriptor: true,
-    layerKey: 'channels:2:channels:channel',
-    title: 'Design review',
-    back: { label: 'Channels' },
-  } as never, input)
-  assert.deepEqual(state.screenBar, {
-    actions: [],
-    back: { label: 'Channels' },
-    hasDescriptor: true,
-    layerKey: 'channels:2:channels:channel',
-    title: 'Design review',
-  })
-
-  // A stage over a root publishes its own bar under its own layer. Keyed by
-  // pathname — or derived from the screen message's `screenType` — this would
-  // read as a root and show the team switcher over an open editor.
-  handleNativeShellMessage({
-    type: 'nessie:screen-bar',
-    actions: [],
-    hasDescriptor: true,
-    layerKey: 'knowledge:1:stage:knowledge:editor',
-    title: 'Onboarding',
-    back: { label: 'Back to folder' },
-  } as never, input)
-  assert.equal(state.screenBar?.title, 'Onboarding')
+  const message: ScreenBarMessage = { type: 'nessie:screen-bar', layerKey: 'channels:2:channel',
+    bar: { title: 'Design review', subtitle: null, leading: { kind: 'back', label: 'Channels' }, items: [] } }
+  handleNativeShellMessage(message, input)
+  assert.deepEqual(state.screenBar, message)
   assert.equal(state.lastKnownScreen.type, 'root')
+  handleNativeShellMessage({ type: 'nessie:screen-bar', layerKey: null, bar: null }, input)
+  assert.deepEqual(state.screenBar, { type: 'nessie:screen-bar', layerKey: null, bar: null })
+  handleNativeShellMessage({ ...message, bar: { title: 'broken' } }, input)
+  assert.equal(state.screenBar?.bar, null, 'malformed bars cannot replace a valid retirement')
 })
 
 test('nessie:app-icon hands a known icon to the native switch', () => {
@@ -266,4 +248,13 @@ test('nessie:app-icon ignores an icon the shell does not ship', () => {
   handleNativeShellMessage({ type: 'nessie:app-icon' }, input)
 
   assert.deepEqual(state.appIcons, [])
+})
+
+test('both transient-menu states reach Android hardware Back independently of screen messages', () => {
+  const { input, state, screenActiveRef } = buildInput()
+  screenActiveRef.current = true
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: true }, input)
+  assert.equal(state.menuActive, true)
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: false }, input)
+  assert.equal(state.menuActive, false)
 })

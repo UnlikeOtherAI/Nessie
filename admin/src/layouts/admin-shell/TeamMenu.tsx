@@ -4,6 +4,7 @@ import { faCheck, faPlus, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { UoaPendingTeamInvite } from '@nessie/schemas'
 
+import type { PopoverPlacement } from '../../components/overlays/placePopover'
 import { Popover } from '../../components/overlays/Popover'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
@@ -15,6 +16,7 @@ import {
 
 type TeamMenuProps = {
   anchorRef: RefObject<HTMLElement | null>
+  placement?: PopoverPlacement
   teams: Team[]
   activeTeamId: string | null
   ssoProviderId: string | null
@@ -53,6 +55,7 @@ const panelClassName = [
 
 export const TeamMenu = ({
   anchorRef,
+  placement = 'right',
   teams,
   activeTeamId,
   ssoProviderId,
@@ -80,7 +83,7 @@ export const TeamMenu = ({
       label={t('teams.title')}
       onClose={onClose}
       open={open}
-      placement="right"
+      placement={placement}
       role="menu"
       style={{ width: MENU_WIDTH }}
     >
