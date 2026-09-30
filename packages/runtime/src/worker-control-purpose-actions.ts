@@ -48,15 +48,22 @@ export const runWorkerControlPurposeActions = async (
       result = await auth.beginPurposeCapability(cap, { ...original, purpose: 'worker_membership_reconciliation_resume' })
       break
     case 'deepSignalKeySeparation': {
-      const appKey = process.env.DEEPSIGNAL_MCP_APP_KEY?.trim()
-      if (!appKey) throw new TeamScopeError('The deployment DeepSignal credential is unavailable.')
-      const comparison = await createProductWebhookKeyFingerprint(appKey)
+      const mode = process.env.NESSIE_MODE
+      const appKey = process.env.DEEPSIGNAL_MCP_APP_KEY
+      const disabled = appKey === undefined || appKey === ''
+      if ((disabled && mode !== 'local') || (!disabled && appKey !== appKey.trim())) {
+        throw new TeamScopeError('The deployment DeepSignal configuration is unavailable.')
+      }
+      const comparison = disabled ? undefined : await createProductWebhookKeyFingerprint(appKey)
       const current = await acquireOriginalBootControl()
       if (current.authorityRef !== cap.authorityRef || current.principalId !== cap.principalId
         || current.authorityFence !== cap.authorityFence || current.evidenceDigest !== cap.evidenceDigest
-        || current.kind !== cap.kind || current.issuerId !== cap.issuerId) throw new TeamScopeError()
-      result = await auth.beginPurposeCapability(current, { ...original, purpose: 'worker_deepsignal_key_separation',
-        comparisonKeyVersion: comparison.comparisonKeyVersion, appKeyFingerprint: comparison.fingerprint })
+        || current.kind !== cap.kind || current.issuerId !== cap.issuerId
+        || process.env.NESSIE_MODE !== mode || process.env.DEEPSIGNAL_MCP_APP_KEY !== appKey) throw new TeamScopeError()
+      result = await auth.beginPurposeCapability(current, comparison
+        ? { ...original, purpose: 'worker_deepsignal_key_separation',
+            comparisonKeyVersion: comparison.comparisonKeyVersion, appKeyFingerprint: comparison.fingerprint }
+        : { ...original, purpose: 'worker_deepsignal_disabled_configuration' })
       break
     }
     case 'coreCodeDescriptorSeed':
