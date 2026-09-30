@@ -93,7 +93,7 @@ export const markThreadRead = async (
         id: input.rootMessageId,
         rootMessageId: null,
         threadId: input.threadId,
-        deletedAt: null,
+        role: { not: 'system' },
       },
       select: {
         agentId: true,
@@ -207,8 +207,9 @@ export const markThreadRead = async (
     if (input.lastReadMessageId && latestMessage && !canRead(latestMessage)) return false
 
     const cursorCandidates = [
-      { at: root.createdAt, id: root.id },
-      ...(latestMessage ? [{ at: latestMessage.createdAt, id: latestMessage.id }] : []),
+      latestMessage
+        ? { at: latestMessage.createdAt, id: latestMessage.id }
+        : { at: root.createdAt, id: root.id },
       ...(legacyReadState ? [{ at: legacyReadState.lastReadAt, id: '' }] : []),
     ]
     const cursor = cursorCandidates.reduce((latest, candidate) =>
@@ -220,7 +221,8 @@ export const markThreadRead = async (
     // A read acknowledgement can arrive late from another tab or device. The
     // database, rather than timing in the browser, owns the monotonic cursor:
     // conflicting writes keep the lexicographically greatest (time, message)
-    // pair, including Postgres timestamp(3) ties.
+    // pair, including Postgres timestamp(3) ties. Reading a reply advances a
+    // root-only cursor even when the root's UUID sorts after that reply.
     await prisma.$executeRaw(Prisma.sql`
       INSERT INTO "message_conversation_read_states" (
         "id", "root_message_id", "user_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
@@ -239,8 +241,12 @@ export const markThreadRead = async (
           WHEN EXCLUDED."last_read_at" > "message_conversation_read_states"."last_read_at"
             OR (
               EXCLUDED."last_read_at" = "message_conversation_read_states"."last_read_at"
-              AND COALESCE(EXCLUDED."last_read_message_id"::text, '')
-                > COALESCE("message_conversation_read_states"."last_read_message_id"::text, '')
+              AND EXCLUDED."last_read_message_id" IS DISTINCT FROM ${input.rootMessageId}::uuid
+              AND (
+                "message_conversation_read_states"."last_read_message_id" = ${input.rootMessageId}::uuid
+                OR COALESCE(EXCLUDED."last_read_message_id"::text, '')
+                  > COALESCE("message_conversation_read_states"."last_read_message_id"::text, '')
+              )
             )
           THEN EXCLUDED."last_read_at"
           ELSE "message_conversation_read_states"."last_read_at"
@@ -249,8 +255,12 @@ export const markThreadRead = async (
           WHEN EXCLUDED."last_read_at" > "message_conversation_read_states"."last_read_at"
             OR (
               EXCLUDED."last_read_at" = "message_conversation_read_states"."last_read_at"
-              AND COALESCE(EXCLUDED."last_read_message_id"::text, '')
-                > COALESCE("message_conversation_read_states"."last_read_message_id"::text, '')
+              AND EXCLUDED."last_read_message_id" IS DISTINCT FROM ${input.rootMessageId}::uuid
+              AND (
+                "message_conversation_read_states"."last_read_message_id" = ${input.rootMessageId}::uuid
+                OR COALESCE(EXCLUDED."last_read_message_id"::text, '')
+                  > COALESCE("message_conversation_read_states"."last_read_message_id"::text, '')
+              )
             )
           THEN EXCLUDED."last_read_message_id"
           ELSE "message_conversation_read_states"."last_read_message_id"
@@ -266,20 +276,30 @@ export const markThreadRead = async (
   const baseline = legacyReadState?.lastReadAt ?? new Date(0)
   await prisma.$executeRaw(Prisma.sql`
     INSERT INTO "message_conversation_read_states" (
-      "id", "root_message_id", "user_id", "last_read_at", "created_at", "updated_at"
+      "id", "root_message_id", "user_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
     )
     SELECT
       gen_random_uuid(),
       m.id,
       ${input.userId}::uuid,
       GREATEST(m.created_at, ${baseline}),
+      CASE WHEN m.created_at >= ${baseline} THEN m.id ELSE NULL END,
       CURRENT_TIMESTAMP,
       CURRENT_TIMESTAMP
     FROM "messages" m
     WHERE m.thread_id = ${input.threadId}::uuid
       AND m.root_message_id IS NULL
     ON CONFLICT ("root_message_id", "user_id") DO UPDATE
-      SET "last_read_at" = GREATEST(
+      SET "last_read_message_id" = CASE
+        WHEN EXCLUDED."last_read_at" > "message_conversation_read_states"."last_read_at"
+          OR (
+            EXCLUDED."last_read_at" = "message_conversation_read_states"."last_read_at"
+            AND "message_conversation_read_states"."last_read_message_id" IS NULL
+          )
+        THEN EXCLUDED."last_read_message_id"
+        ELSE "message_conversation_read_states"."last_read_message_id"
+      END,
+      "last_read_at" = GREATEST(
         "message_conversation_read_states"."last_read_at",
         EXCLUDED."last_read_at"
       ),

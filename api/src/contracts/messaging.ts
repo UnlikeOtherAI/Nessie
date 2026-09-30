@@ -58,6 +58,7 @@ export const ThreadMessageRecordSchema = z.object({
   // root they belong to); the metadata fields are materialized on roots.
   rootMessageId: z.string().uuid().nullish(),
   replyCount: z.number().int().nonnegative().optional(),
+  unreadReplyCount: z.number().int().nonnegative().optional(),
   lastReplyAt: TimestampSchema.nullish(),
   replyParticipantIds: z.array(z.string().uuid()).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
